@@ -43,7 +43,7 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'validation issue keys, translated where the form shows them',
     },
     {
-        file: 'lib/utils/rules/custom-mechanics.ts',
+        file: 'lib/utils/rules/mechanics/custom-mechanics.ts',
         reason: 'a validation issue key: only the rules form and its PATCH show it, a sheet just salvages the stored list',
     },
     {

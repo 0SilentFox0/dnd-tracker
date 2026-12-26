@@ -105,15 +105,32 @@ const withoutKey = (changes: Partial<Ruleset>, key: keyof Ruleset) => {
     return next;
 };
 
+interface RulesFormOptions {
+    initial?: CampaignRulesView;
+    /** True for a page that keeps this draft */
+    keeps?: (url: URL) => boolean;
+    /** Names a section in the conflict question */
+    labelOf?: (key: string) => string;
+}
+
+const editedKeys = (
+    changes: Partial<Ruleset>,
+    server: Ruleset | undefined
+): (keyof Ruleset)[] =>
+    server
+        ? (Object.keys(changes) as (keyof Ruleset)[]).filter(
+              (key) => !jsonEqual(changes[key], server[key])
+          )
+        : [];
+
+const hasBrokenMechanic = (data: Ruleset | undefined): boolean =>
+    !data?.customMechanics.list.every(
+        (m) => CustomMechanicSchema.safeParse(m).success
+    );
+
 export function useRulesForm(
     campaignId: string,
-    opts?: {
-        initial?: CampaignRulesView;
-        /** True for a page that keeps this draft */
-        keeps?: (url: URL) => boolean;
-        /** Names a section in the conflict question */
-        labelOf?: (key: string) => string;
-    }
+    opts?: RulesFormOptions
 ) {
     const query = useCampaignRules(campaignId, opts);
 
@@ -134,11 +151,7 @@ export function useRulesForm(
 
     const data: Ruleset | undefined = server && shownRules(server, changes);
 
-    const dirtyKeys = server
-        ? (Object.keys(changes) as (keyof Ruleset)[]).filter(
-              (key) => !jsonEqual(changes[key], server[key])
-          )
-        : [];
+    const dirtyKeys = editedKeys(changes, server);
 
     useUnsavedChangesGuard(dirtyKeys.length > 0, undefined, opts?.keeps);
 
@@ -163,10 +176,7 @@ export function useRulesForm(
             : null;
 
     const invalid =
-        dirtyKeys.includes('customMechanics') &&
-        !data?.customMechanics.list.every(
-            (m) => CustomMechanicSchema.safeParse(m).success
-        );
+        dirtyKeys.includes('customMechanics') && hasBrokenMechanic(data);
 
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;

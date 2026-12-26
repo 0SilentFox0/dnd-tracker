@@ -12,7 +12,13 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: server }),
     useUpdateCampaignRules: () => ({ mutateAsync, isPending: false }),
 }));
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common', () => ({
+    useNotify: () => vi.fn(),
+    useUnsavedChangesGuard: () => undefined,
+    useContentSave: () => async (body: object, send: (b: object) => unknown) => ({
+        saved: await send(body),
+    }),
+}));
 
 const mechanic = (name: string) => ({
     id: 'm',

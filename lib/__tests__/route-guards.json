@@ -113,7 +113,7 @@
     "POST /api/campaigns/[id]/battles/[battleId]/audio": "dm",
     "POST /api/campaigns/[id]/battles/[battleId]/aura-zone": "member; checks actor",
     "POST /api/campaigns/[id]/battles/[battleId]/bonus-action": "member; checks actor",
-    "POST /api/campaigns/[id]/battles/[battleId]/check-roll": "member",
+    "POST /api/campaigns/[id]/battles/[battleId]/check-roll": "member; checks actor",
     "POST /api/campaigns/[id]/battles/[battleId]/complete": "dm",
     "POST /api/campaigns/[id]/battles/[battleId]/conditions": "dm",
     "POST /api/campaigns/[id]/battles/[battleId]/counter-window": "member; checks actor",

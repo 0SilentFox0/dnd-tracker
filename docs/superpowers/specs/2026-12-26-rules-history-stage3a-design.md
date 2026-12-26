@@ -15,17 +15,17 @@
 | Факт | Де |
 |---|---|
 | Правила = один JSON на кампанію, `campaigns.rules` | `prisma/schema/core.prisma:65` |
-| Форма, API та імпорт компендіуму пишуть через `updateCampaignRules` | `lib/server/campaigns/rules.ts:79`, `lib/server/compendium-import/repository.ts:332-334` |
-| ШІ теж іде через нього, після підтвердження ДМ | `lib/server/content/operation-service.ts:168`, `lib/server/assistant/actions/content-operations.ts:71` |
+| Форма, API та імпорт компендіуму пишуть через `updateCampaignRules` | `lib/server/campaigns/rules/rules.ts:79`, `lib/server/compendium-import/repository.ts:332-334` |
+| ШІ теж іде через нього, після підтвердження ДМ | `lib/server/content/operations/service.ts:168`, `lib/server/assistant/actions/content/operations.ts:71` |
 | Оновлення з шаблону пише правила **саме**, повз цю функцію | `lib/server/templates/sync/apply/write.ts:201-208` |
 | Кампанії, що читають шаблон через шар, під час оновлення правил не міняють | `lib/server/templates/sync/layered-apply.ts:155`: лише `baseVersion` |
-| Нова кампанія отримує правила при створенні | `lib/server/campaigns/create-campaign.ts:76-92`, `:121` |
+| Нова кампанія отримує правила при створенні | `lib/server/campaigns/lifecycle/create-campaign.ts:76-92`, `:121` |
 | Скидання демо пише правила саме | `lib/server/demo/seed/build.ts:24-29`, `lib/server/demo/seed/libraries.ts:234` |
-| Скрипти теж пишуть повз функцію | `scripts/templates/lib/store.ts:124`, `scripts/db/backfill-default-attacks.ts:46`, `scripts/db/lib/backfill-rule-modules-db.ts:70` |
-| Запис правил бере замок на рядок кампанії й читає правила вже під ним | `lib/server/content/write.ts:54`, `lib/server/campaigns/rules.ts:85-86` |
+| Скрипти теж пишуть повз функцію | `scripts/templates/lib/store.ts:124`, `scripts/db/backfill-default-attacks.ts:46`, `scripts/db/lib/backfill-rule-modules/db.ts:70` |
+| Запис правил бере замок на рядок кампанії й читає правила вже під ним | `lib/server/content/write.ts:54`, `lib/server/campaigns/rules/rules.ts:85-86` |
 | Запис зберігає й розділи вимкнених модулів | `lib/utils/rules/schema.ts:299` |
 | Розпочатий бій має власну копію правил; підготовлений читає правила кампанії | `lib/server/battles/mutations/start/start-mutation.ts:82`, `lib/server/battles/store/load-battle.ts:319-321` |
-| Схожа історія вже є в сценарію: повний знімок, до 20 штук, крок 10 хвилин | `lib/server/scenario/versions.ts:12-65`, `lib/constants/scenario.ts:56-57` |
+| Схожа історія вже є в сценарію: повний знімок, до 20 штук, крок 10 хвилин | `lib/server/scenario/versions.ts:12-65`, `lib/constants/campaign/scenario.ts:56-57` |
 
 ## Рішення
 
@@ -93,7 +93,7 @@ CREATE TABLE "campaign_rules_versions" (
 - Зайве, починаючи з найстаріших, видаляється в тій самій транзакції, що додає нову. Нічного завдання й строку в днях немає.
 - Однаково для всіх тарифів: повернення захищає дані, це не платна функція. Зміна тарифу історію не чіпає.
 
-Чому межа в байтах: один запит із правилами може важити до 1 МБ (`lib/constants/body-limits.ts:8`), 30 таких версій зайняли б 30 МБ.
+Чому межа в байтах: один запит із правилами може важити до 1 МБ (`lib/constants/platform/body-limits.ts:8`), 30 таких версій зайняли б 30 МБ.
 
 ### 6. Повернення
 
@@ -108,8 +108,8 @@ CREATE TABLE "campaign_rules_versions" (
 | Версія дорівнює поточним правилам | кнопки немає, нова версія не з'являється |
 | Стан, якого немає в старій версії, десь використовується | **лишаємо його** й показуємо попередження зі списком назв |
 | Змінюється модуль, що перераховує героїв (`toggle: 'setup'`), і герої є | попередження; кнопка в діалозі і є підтвердженням |
-| Змінюється склад модулів, а йде бій | не можна до кінця бою, як і у формі (`lib/server/campaigns/modules.ts:49-54`) |
-| Інша система правил, а в кампанії є герої або істоти | не можна, як і у формі (`lib/server/campaigns/rules.ts:113-118`) |
+| Змінюється склад модулів, а йде бій | не можна до кінця бою, як і у формі (`lib/server/campaigns/rules/modules.ts:49-54`) |
+| Інша система правил, а в кампанії є герої або істоти | не можна, як і у формі (`lib/server/campaigns/rules/rules.ts:113-118`) |
 | Разом зі станами, що лишаються, виходить понад 50 (межа списку) | не можна; ДМ спершу прибирає зайві |
 | Незбережена чернетка у формі | кнопка чекає: «Спершу збережіть або скасуйте зміни» |
 
@@ -147,7 +147,7 @@ CREATE TABLE "campaign_rules_versions" (
 
 ### 10. Хто бачить
 
-Лише ДМ кампанії, у звичайній сесії. Гравець не бачить нічого: у версіях є приховані розділи, наприклад таблиці WFRP (`systems/wfrp/rules/sections.ts:25-29`). API-токени та ШІ історії не читають і не повертають. Маршрути тому не входять у `CONTENT_OPERATIONS`: з цього списку автоматично будуються дії ШІ (`lib/server/assistant/actions/content-operations.ts:160`).
+Лише ДМ кампанії, у звичайній сесії. Гравець не бачить нічого: у версіях є приховані розділи, наприклад таблиці WFRP (`systems/wfrp/rules/sections.ts:25-29`). API-токени та ШІ історії не читають і не повертають. Маршрути тому не входять у `CONTENT_OPERATIONS`: з цього списку автоматично будуються дії ШІ (`lib/server/assistant/actions/content/operations.ts:160`).
 
 ### 11. Екран
 
@@ -204,7 +204,7 @@ CREATE TABLE "campaign_rules_versions" (
 | `runContent`, `NEED.readSession`, `NEED.writeAll` | маршрути лише для сесії ДМ |
 | `ResponsiveDialog`, `ErrorState`, `HudPill`, `useMechanicText` | екран |
 | Підхід `useEffectRows` (`components/rules/builder/EffectsPanel.tsx:20-60`) | підписи пунктів із `rules.sections.*` |
-| Порядок дій `useCampaignModules` після запису (`lib/hooks/campaigns/useCampaignModules.ts:46-50`) | оновлення кешу після повернення |
+| Порядок дій `useCampaignModules` після запису (`lib/hooks/campaigns/rules/useCampaignModules.ts:46-50`) | оновлення кешу після повернення |
 
 **Чому нова таблиця**, а не спільна з `scenario_page_versions`: та прив'язана до сторінки сценарію й не має джерела, номера й списку змін. **Чому нове порівняння:** картка ШІ показує сирий JSON «до» і «після» (`components/ai/assistant/AssistantIntentCard.tsx:36-54`), для ДМ це не читається.
 
@@ -212,7 +212,7 @@ CREATE TABLE "campaign_rules_versions" (
 
 | Випадок | Поведінка |
 |---|---|
-| Кампанію видалено | версії зникають каскадом; `deleteCampaignRows` (`lib/server/campaigns/delete-campaign-rows.ts:7`) не міняється |
+| Кампанію видалено | версії зникають каскадом; `deleteCampaignRows` (`lib/server/campaigns/lifecycle/delete-campaign-rows.ts:7`) не міняється |
 | Акаунт автора видалено | його кампанії видаляються (`lib/server/account/delete-account.ts:139`); у чужих версії лишаються, автор = «Видалений користувач» |
 | Копія кампанії, шаблон, експорт | історія не копіюється: пакет містить лише нинішні правила (`lib/server/templates/bundle.ts:206`) |
 | Скидання демо | історію демо очищаємо |

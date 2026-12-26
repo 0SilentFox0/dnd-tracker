@@ -58,6 +58,7 @@ describe('once per turn outside the own turn', () => {
 const limited = (key: string, limits: object) => ({
     key,
     limits,
+    source: { type: 'race', id: 'r' },
     trigger: { event: 'passive' },
     effects: [],
 });

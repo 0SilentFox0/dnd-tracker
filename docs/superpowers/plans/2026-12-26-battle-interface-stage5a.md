@@ -177,7 +177,7 @@ export function useUiLayoutSync(campaignId: string, battleId: string): void;
 
 **Files:**
 - Create: `components/battle/scene/layout/grid/{HudGrid,HudSlot,hud-slot-context,FoldedPanels}.tsx`, `lib/hooks/battle/scene/useHudGrid.ts`, `components/battle/hud/hud-grid.css`
-- Modify: `components/battle/scene/layout/{DesktopBattleLayout,HudBlock}.tsx`, `components/battle/scene/drawers/BattleDrawer.tsx`, `lib/hooks/battle/scene/useHudVisibility.ts:10`, `lib/hooks/battle/index.ts`
+- Modify: `components/battle/scene/layout/{DesktopBattleLayout,HudBlock}.tsx`, `components/battle/scene/drawers/BattleDrawer.tsx`, `lib/hooks/battle/scene/hud/useHudVisibility.ts:10`, `lib/hooks/battle/index.ts`
 - Test: `components/battle/scene/__tests__/{hud-legacy-snapshot,hud-grid}.test.tsx`
 
 ```ts

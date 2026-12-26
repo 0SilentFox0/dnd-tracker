@@ -54,12 +54,12 @@
 | `lib/utils/abilities/registry/effects/extra-turn.ts` (новий) | ефект «додатковий хід» |
 | `lib/utils/abilities/registry/effects/strike-back.ts` (новий) | ефект «удар у відповідь»: лише запит |
 | `lib/utils/battle/attack-phase/strike-back.ts` (новий) | виконання запитів після удару |
-| `lib/utils/rules/custom-mechanics.ts` (новий) | схема, порятунок списку |
+| `lib/utils/rules/mechanics/custom-mechanics.ts` (новий) | схема, порятунок списку |
 | `lib/utils/abilities/build/mechanics.ts` (новий) | механіки → `ResolvedAbility[]` |
-| `lib/utils/battle/turn/first-turn.ts` (новий) | `turnStart` механік для першого ходу бою |
-| `lib/utils/rules/mechanic-conflicts.ts` (новий) | перевірка конфліктів |
-| `lib/utils/rules/mechanic-preview.ts`, `preview-party.ts` (нові) | превью й частота |
-| `lib/utils/rules/mechanic-templates.ts` (новий) | шаблони «Мораль», «Відсіч» |
+| `lib/utils/battle/turn/start/first-turn.ts` (новий) | `turnStart` механік для першого ходу бою |
+| `lib/utils/rules/mechanics/mechanic-conflicts.ts` (новий) | перевірка конфліктів |
+| `lib/utils/rules/mechanics/mechanic-preview.ts`, `preview-party.ts` (нові) | превью й частота |
+| `lib/utils/rules/mechanics/mechanic-templates.ts` (новий) | шаблони «Мораль», «Відсіч» |
 | `components/rules/sections/CustomMechanicsSection.tsx`, `components/rules/mechanics/*` (нові) | форма |
 
 ---
@@ -150,7 +150,7 @@ it.each([[9, 15], [8, 7]])('a roll of %i leaves %i hp', (d10, hp) => {
 
 **Files:**
 - Create: `lib/server/battles/mutations/check-roll/check-roll-mutation.ts`, `app/api/campaigns/[id]/battles/[battleId]/check-roll/route.ts`, `lib/hooks/battle/turn/useCheckRoll.ts`, `components/battle/overlays/{CheckRollDialog,CheckWaitingBanner}.tsx`
-- Modify: `lib/schemas/battles.ts`, `lib/server/battles/operations.ts`, `lib/utils/battle/pipeline/run-battle-mutation/guard.ts:171`, `lib/api/battle-ops.ts`, `lib/hooks/battle/turn/useTurnTimer.ts:64`, `lib/utils/battle/view/{redact-participants,player-fields,log-secrets}.ts`, `lib/utils/battle/turn/{advance-turn,run-advance-turn-loop}.ts`, `lib/server/battles/mutations/attack/attack-mutation.ts:336`, `lib/server/battles/store/prepare-save.ts:97`, `participant-patch.ts` (`PATCHABLE_PARTICIPANT_FIELDS`, `CLEARABLE`), екран бою поруч із `CounterWindowDialog`, `lib/constants/api-errors*.ts`, `messages/{uk,en}/battle.json`
+- Modify: `lib/schemas/battle/battles.ts`, `lib/server/battles/operations/operations.ts`, `lib/utils/battle/pipeline/run-battle-mutation/guard.ts:171`, `lib/api/battle-ops.ts`, `lib/hooks/battle/turn/useTurnTimer.ts:64`, `lib/utils/battle/view/{redact-participants,player-fields,log-secrets}.ts`, `lib/utils/battle/turn/{advance-turn,run-advance-turn-loop}.ts`, `lib/server/battles/mutations/attack/attack-mutation.ts:336`, `lib/server/battles/store/prepare-save.ts:97`, `participant-patch.ts` (`PATCHABLE_PARTICIPANT_FIELDS`, `CLEARABLE`), екран бою поруч із `CounterWindowDialog`, `lib/constants/api-errors*.ts`, `messages/{uk,en}/battle.json`
 - Test: `lib/server/battles/mutations/check-roll/__tests__/check-roll-mutation.test.ts`, `components/battle/overlays/__tests__/check-roll-dialog.test.tsx`
 
 **Interfaces — Produces:**
@@ -191,7 +191,7 @@ export function useCheckRoll(): {
 
 **Files:**
 - Create: `lib/utils/abilities/registry/effects/extra-turn.ts`
-- Modify: `lib/utils/abilities/schema/effects.ts`, `lib/utils/abilities/registry/effects/index.ts`, `messages/{uk,en}/{abilityRegistry,abilityText}.json`
+- Modify: `lib/utils/abilities/schema/effects/effects.ts`, `lib/utils/abilities/registry/effects/index.ts`, `messages/{uk,en}/{abilityRegistry,abilityText}.json`
 - Test: `lib/utils/battle/turn/__tests__/extra-turn-effect.test.ts`
 
 **Interfaces — Produces:**
@@ -288,15 +288,15 @@ export interface PendingStrike { id: string; kind: 'strike'; ability: StrikeBack
 
 - [ ] **Step 2:** запустити → FAIL.
 - [ ] **Step 3:** реалізувати за рішеннями вище.
-- [ ] **Step 4:** тест + `pnpm test:related lib/utils/battle/attack-phase/strike.ts lib/utils/abilities/engine/core/run-abilities.ts` → PASS.
+- [ ] **Step 4:** тест + `pnpm test:related lib/utils/battle/attack-phase/strike.ts lib/utils/abilities/engine/core/run/run-abilities.ts` → PASS.
 - [ ] **Step 5:** `git commit -m "feat(battle): a strike-back effect answers one strike and never chains"`
 
 ### Task 5: Секція правил і збірка учасника
 
 **Files:**
-- Create: `lib/utils/rules/custom-mechanics.ts`, `lib/utils/abilities/build/mechanics.ts`, `lib/utils/battle/turn/first-turn.ts`
-- Modify: `lib/utils/rules/{section-shapes,core-sections,defaults}.ts`, `types/abilities.ts:16` (`'mechanic'` у `CoreAbilitySourceType`), `lib/server/battles/participant/from-character/resources.ts:129`, `lib/utils/battle/participant/from-unit.ts:161`, `lib/server/battles/mutations/start/start-battle-handler.ts`, `lib/utils/battle/turn/enter-turn.ts:59`, `lib/server/campaigns/rules.ts`
-- Test: `lib/utils/rules/__tests__/custom-mechanics.test.ts`, `lib/utils/abilities/build/__tests__/mechanics.test.ts`, `lib/utils/battle/turn/__tests__/first-turn.test.ts`
+- Create: `lib/utils/rules/mechanics/custom-mechanics.ts`, `lib/utils/abilities/build/mechanics.ts`, `lib/utils/battle/turn/start/first-turn.ts`
+- Modify: `lib/utils/rules/{section-shapes,core-sections,defaults}.ts`, `types/abilities.ts:16` (`'mechanic'` у `CoreAbilitySourceType`), `lib/server/battles/participant/from-character/resources.ts:129`, `lib/utils/battle/participant/sources/from-unit.ts:161`, `lib/server/battles/mutations/start/start-battle-handler.ts`, `lib/utils/battle/turn/start/enter-turn.ts:59`, `lib/server/campaigns/rules/rules.ts`
+- Test: `lib/utils/rules/mechanics/__tests__/custom-mechanics.test.ts`, `lib/utils/abilities/build/__tests__/mechanics.test.ts`, `lib/utils/battle/turn/start/__tests__/first-turn.test.ts`
 
 **Interfaces — Produces:**
 

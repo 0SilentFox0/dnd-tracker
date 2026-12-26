@@ -14,7 +14,7 @@
 - Міграція expand-only, `ENABLE ROW LEVEL SECURITY` у тому ж файлі. На prod її застосовує лише збірка з `main`.
 - Ядро не називає систем і модулів. Порівняння працює за схемою розділів, а не за їхніми назвами. Наявне звертання `rules.ts` до `conditions.custom` не поширюємо далі `planRestore`.
 - Компоненти не імпортують `@/lib/api/*`; логіка в `lib/utils` і `lib/hooks`.
-- Клієнт бере з `lib/utils/rules-history` лише типи: реєстр розділів тягне всі системи в чанк (`lib/hooks/campaigns/useRulesForm.ts:28`).
+- Клієнт бере з `lib/utils/rules-history` лише типи: реєстр розділів тягне всі системи в чанк (`lib/hooks/rules-form/useRulesForm.ts:28`).
 - Тексти в обох мовах в одному коміті. Коментарі мінімальні, англійською.
 - Конфлікти правил лише попереджають. Заборони про іншу систему за наявності героїв чи істот, про склад модулів під час бою і про 50 власних станів уже діють у формі й лишаються.
 - Агент запускає лише свої тести; `tsc`, ratchets, повний прогін і браузер робить координатор. Без push.
@@ -25,7 +25,7 @@
 | Файл | Власник у 1а | Що робить 3а | Порядок |
 |---|---|---|---|
 | `lib/utils/rules/*` | А3 | нічого; новий код у `lib/utils/rules-history/` | без черги |
-| `lib/server/campaigns/rules.ts` | А3 править `updateCampaignRules` | заміна одного `update`, третій параметр, `export` для `systemBoundContent` | **задача 4 після коміту А3** і вливання `feat/rules-constructor` |
+| `lib/server/campaigns/rules/rules.ts` | А3 править `updateCampaignRules` | заміна одного `update`, третій параметр, `export` для `systemBoundContent` | **задача 4 після коміту А3** і вливання `feat/rules-constructor` |
 | `lib/hooks/campaigns/{index,keys}.ts`, `components/rules/builder/RulesDashboard.tsx` | А4 володіє теками | по 1–8 рядків | **задача 6 після коміту А4** |
 | `messages/{uk,en}/rulesBuilder.json` | коміт контрактів, координатор | новий блок верхнього рівня `history` | задача 6, після вливання |
 | `messages/{uk,en}/errors.json`, `lib/constants/api-errors.ts`, `lib/__tests__/route-guards.json` | А2 і координатор | нові рядки | задача 5; конфлікт лише сусідніх рядків, розводить координатор |
@@ -154,7 +154,7 @@ export function planRestore(input: {
 ### Task 4: Усі, хто пише правила
 **Починати після коміту А3 і вливання `feat/rules-constructor`.**
 **Files:**
-- Modify: `lib/server/campaigns/rules.ts:47,79,161-167`, `lib/server/content/write-context.ts:8` (`origin?: 'assistant'`), `lib/server/assistant/actions/content-effects.ts:62-85`, `lib/server/templates/sync/apply.ts:130-197`, `lib/server/templates/sync/apply/write.ts:178-209`, `lib/server/templates/sync/context.ts:30` (`SyncDb` + `campaignRulesVersion`), `lib/server/compendium-import/repository.ts:332`, `lib/server/demo/seed/build.ts:45`
+- Modify: `lib/server/campaigns/rules/rules.ts:47,79,161-167`, `lib/server/content/write-context.ts:8` (`origin?: 'assistant'`), `lib/server/assistant/actions/content/effects.ts:62-85`, `lib/server/templates/sync/apply.ts:130-197`, `lib/server/templates/sync/apply/write.ts:178-209`, `lib/server/templates/sync/context.ts:30` (`SyncDb` + `campaignRulesVersion`), `lib/server/compendium-import/repository.ts:332`, `lib/server/demo/seed/build.ts:45`
 - Test: `lib/server/campaigns/__tests__/rules-history-sources.integration.test.ts`, `lib/__tests__/campaign-rules-writer.test.ts`; моки `db` у `rules{,-lock,-modules}.test.ts`
 
 **Interfaces — Produces:** `updateCampaignRules(actor, patch, source?: RulesVersionSource)`; `export` для `systemBoundContent`.
