@@ -1,12 +1,13 @@
 'use client';
 
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
     ARTIFACT_FORM_TAB,
     type ArtifactFormTabId,
 } from './artifact-form-tabs';
+import { artifactGear } from './artifact-gear';
 import { ArtifactArmorFields } from './ArtifactArmorFields';
 import { ArtifactItemFields } from './ArtifactItemFields';
 import { ArtifactPreviewCard } from './ArtifactPreviewCard';
@@ -31,16 +32,16 @@ import { SelectField } from '@/components/ui/select-field';
 import {
     ARTIFACT_RARITY_VALUES,
     ARTIFACT_SLOT_VALUES,
-    ArtifactSlot,
 } from '@/lib/constants/artifacts';
-import { useArtifactForm } from '@/lib/hooks/artifacts/form';
+import {
+    useArtifactForm,
+    useArtifactPreview,
+} from '@/lib/hooks/artifacts/form';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import type { ArtifactFormSubmitPayload } from '@/lib/utils/artifacts/artifact-form';
-import { toArtifactReferencePreview } from '@/lib/utils/artifacts/reference-preview';
-import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
@@ -212,17 +213,7 @@ export function ArtifactForm({
 
     const [tab, setTab] = useState<ArtifactFormTabId>(ARTIFACT_FORM_TAB.basic);
 
-    const preview = useDeferredValue(
-        useMemo(
-            () =>
-                toArtifactReferencePreview(data, {
-                    setName:
-                        artifactSets.find((x) => x.id === data.setId)?.name ??
-                        null,
-                }),
-            [data, artifactSets]
-        )
-    );
+    const preview = useArtifactPreview(data, artifactSets);
 
     const rules = useCampaignRules(campaignId).data;
 
@@ -234,27 +225,17 @@ export function ArtifactForm({
 
     const StatsEditor = ui?.ArtifactStatsEditor;
 
-    const hasWeapon = !!parts?.artifactWeapon && isWeaponSlot(data.slot);
-
     const [statsValid, setStatsValid] = useState(true);
-
-    const hasClasses = classesEnabled(rules);
 
     const itemsEnabled = !!rules?.items?.enabled;
 
-    const hasArmor =
-        !!parts?.artifactArmor &&
-        hasClasses &&
-        data.slot === ArtifactSlot.ARMOR &&
-        !data.item?.property;
+    const { hasWeapon, hasArmor, unreadGear } = artifactGear(data, {
+        parts,
+        hasClasses: classesEnabled(rules),
+    });
 
     // numbers of another system's editor stay stored, but no attack or armour comes of them
     const UnreadGear = ui?.ArtifactUnreadGear;
-
-    const unreadGear =
-        !data.systemStats &&
-        ((!parts?.artifactWeapon && Object.keys(data.weapon).length > 0) ||
-            (!parts?.artifactArmor && !!data.armor));
 
     const tabMissing = (id: ArtifactFormTabId) =>
         (id === ARTIFACT_FORM_TAB.weapon && !hasWeapon) ||

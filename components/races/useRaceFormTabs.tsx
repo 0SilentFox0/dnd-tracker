@@ -4,16 +4,12 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { RACE_FORM_TAB, type RaceFormTabId } from './race-form-tabs';
+import { RaceIdentityFields, RacePassiveField } from './RaceBasicFields';
 import { RaceEditFormStatModifiers } from './RaceEditFormStatModifiers';
 
 import { AbilityListEditor } from '@/components/abilities';
-import { ColorField } from '@/components/common/fields/ColorField';
-import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { HudSection, type HudTab } from '@/components/hud/form';
 import { systemUiOf } from '@/components/systems';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { RaceFormData } from '@/types/races';
@@ -59,74 +55,9 @@ export function useRaceFormTabs({
         onAbilitiesValidityChange?.(ok, errorCount);
     };
 
-    const identityFields = (
-        <>
-            <div className="space-y-2">
-                <Label htmlFor="name">
-                    {compact ? t('form.nameRequired') : t('form.name')}
-                </Label>
-                <Input
-                    id="name"
-                    value={formData.name}
-                    onChange={(e) =>
-                        setFormData((prev) => ({
-                            ...prev,
-                            name: e.target.value,
-                        }))
-                    }
-                    required
-                    placeholder={
-                        compact ? t('form.namePlaceholder') : undefined
-                    }
-                />
-            </div>
+    const identityFields = <RaceIdentityFields form={form} compact={compact} />;
 
-            <ImageUpload
-                value={formData.icon ?? ''}
-                onChange={(v) => setFormData((prev) => ({ ...prev, icon: v }))}
-                label={t('form.icon')}
-                fallbackText={formData.name}
-                allowFile={false}
-            />
-
-            <ColorField
-                id="race-color"
-                label={t('form.color')}
-                value={formData.color ?? ''}
-                onChange={(color) =>
-                    setFormData((prev) => ({ ...prev, color }))
-                }
-                description={t('form.colorDescription')}
-            />
-        </>
-    );
-
-    const passiveField = (
-        <div className="ds-span space-y-2">
-            <Label htmlFor="passiveDescription">
-                {t('form.passiveDescription')}
-            </Label>
-            <Textarea
-                id="passiveDescription"
-                value={formData.passiveAbility?.description || ''}
-                onChange={(e) =>
-                    setFormData((prev) => ({
-                        ...prev,
-                        passiveAbility: {
-                            ...prev.passiveAbility,
-                            description: e.target.value,
-                            statImprovements:
-                                prev.passiveAbility?.statImprovements || '',
-                            statModifiers:
-                                prev.passiveAbility?.statModifiers || {},
-                        },
-                    }))
-                }
-                placeholder={t('form.passivePlaceholder')}
-                rows={3}
-            />
-        </div>
-    );
+    const passiveField = <RacePassiveField form={form} />;
 
     const tabs: HudTab<RaceFormTabId>[] = [
         {

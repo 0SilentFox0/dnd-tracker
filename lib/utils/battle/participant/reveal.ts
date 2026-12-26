@@ -52,6 +52,24 @@ function insertAfterCurrent(
     return [...order.slice(0, at), p, ...order.slice(at)];
 }
 
+/** The initiative of those who joined, counted with everything that joining put on them */
+const withInitiative = (
+    order: BattleParticipant[],
+    ids: ReadonlySet<string>,
+    rules: Ruleset
+): BattleParticipant[] =>
+    order.map((p) =>
+        ids.has(p.basicInfo.id)
+            ? {
+                  ...p,
+                  abilities: {
+                      ...p.abilities,
+                      initiative: calculateInitiative(p, order, { rules }),
+                  },
+              }
+            : p
+    );
+
 export function revealReserve(
     input: RevealInput,
     ids: string[],
@@ -127,18 +145,10 @@ export function revealReserve(
         [...idSet]
     );
 
-    const participants = joined.participants.map((p) =>
-        idSet.has(p.basicInfo.id)
-            ? {
-                  ...p,
-                  abilities: {
-                      ...p.abilities,
-                      initiative: calculateInitiative(p, joined.participants, {
-                          rules: input.rules,
-                      }),
-                  },
-              }
-            : p
+    const participants = withInitiative(
+        joined.participants,
+        idSet,
+        input.rules
     );
 
     const names = revealed.map((p) => p.basicInfo.name).join(', ');
