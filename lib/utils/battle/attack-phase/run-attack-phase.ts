@@ -7,6 +7,7 @@ import type {
 } from './phase-types';
 import { type PhasePlan, planPhase } from './plan';
 import { liveOf, strikeAt } from './strike';
+import { dropLostStrikes } from './strike-back';
 import { damageDiceCursor, damageFractions } from './strike-rolls';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -77,6 +78,7 @@ function runPhase(
         actions: [],
         summons: [],
         heldBack: [],
+        strikes: [],
         sceneState: input.sceneState,
     };
 
@@ -103,7 +105,7 @@ function runPhase(
     return {
         result: {
             finalInitiativeOrder: restoreHeldBack(
-                st.order,
+                dropLostStrikes(st.order, st.strikes),
                 attacker.basicInfo.id,
                 st.heldBack
             ),

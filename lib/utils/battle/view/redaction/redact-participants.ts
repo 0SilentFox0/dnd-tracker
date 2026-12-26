@@ -14,6 +14,7 @@ import {
 import { hideDcs, withoutDcs, zeroDcs } from './redact-dcs';
 import { canSeeExactStats, type Viewer } from './visibility';
 
+import { AttackType } from '@/lib/constants/battle';
 import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import { NEUTRAL_HIDDEN_STATS } from '@/lib/utils/battle/combat-stats';
 import { withoutPosition } from '@/lib/utils/battle/fog/place';
@@ -34,7 +35,7 @@ import type {
     BattleAttack,
     BattleParticipant,
 } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle/checks';
+import type { PendingEntry, PendingStrike } from '@/types/battle/checks';
 
 export const NEUTRAL_SCORES = {
     strength: 10,
@@ -146,12 +147,36 @@ function redactEffect(e: ActiveEffect): ActiveEffect {
     });
 }
 
+/** `targetId: ''` marks it: only who waits and for which ability */
+const redactStrike = ({
+    id,
+    ownerId,
+    abilityKey,
+    round,
+    ability,
+}: PendingStrike): PendingStrike => ({
+    kind: 'strike',
+    id,
+    ownerId,
+    abilityKey,
+    round,
+    ability: { key: ability.key, name: ability.name },
+    targetId: '',
+    attackKind: AttackType.MELEE,
+    usesReaction: false,
+    refundable: false,
+});
+
 /** Only who waits and for which ability: no dice, numbers, branches or triggering event; `dice: ''` marks it. */
 function redactChecks(
-    checks: readonly PendingCheck[],
+    checks: readonly PendingEntry[],
     abilities: readonly ResolvedAbility[]
-): PendingCheck[] {
-    return checks.map(({ id, ownerId, abilityKey, round, fallback }) => {
+): PendingEntry[] {
+    return checks.map((entry) => {
+        if (entry.kind === 'strike') return redactStrike(entry);
+
+        const { id, ownerId, abilityKey, round, fallback } = entry;
+
         const found =
             fallback ?? abilities.find((a) => a.key === abilityKey);
 

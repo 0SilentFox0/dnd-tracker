@@ -1,5 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { WhatsNewEntry } from '@/lib/onboarding/types';
+import type { ReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
 import { ARTIFACTSETS_META } from '@/systems/artifactsets/meta';
@@ -87,7 +88,7 @@ export interface SystemI18n {
 export type SystemKind = 'base' | 'addon' | 'preset';
 
 /** What a module already does that a built mechanic could do twice */
-export type MechanicTag = 'extraTurn';
+export type MechanicTag = 'extraTurn' | 'strikeBack';
 
 /** English prompt fragments that name the game world to a generator; see `aiSettingOf` */
 export interface AiSetting {
@@ -225,6 +226,8 @@ export interface SystemMeta {
         modules: readonly string[];
         /** Damage by the percent model instead of the canon of the base: resistances add up, damage of abilities is not resisted, cover does not help against effects */
         percentDamage?: true;
+        /** Ready mechanics a campaign of the preset starts with */
+        mechanics?: readonly ReadyMechanicId[];
     };
     requires?: readonly string[];
     conflicts?: readonly string[];
@@ -246,6 +249,8 @@ export interface SystemMeta {
     i18n: SystemI18n;
     /** Read by the conflict check of built mechanics */
     provides?: readonly MechanicTag[];
+    /** `section.item` of the rule whose `false` silences the module */
+    switchedBy?: string;
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];

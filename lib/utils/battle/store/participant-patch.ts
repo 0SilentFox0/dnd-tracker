@@ -39,6 +39,7 @@ const CORE_PATCHABLE_FIELDS = {
         'escaped',
         'mazeWakeRound',
         'pendingChecks',
+        'strikeBacks',
         'turnResume',
         'turnPausedAt',
         'extraTurnRound',

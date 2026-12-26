@@ -101,6 +101,44 @@ describe('RulesDashboard', () => {
         );
     });
 
+    it('has separate slim cards for modules and mechanics', () => {
+        renderBuilder(<RulesDashboard />);
+
+        for (const group of ['modules', 'mechanics']) {
+            const card = screen.getByRole('link', {
+                name: new RegExp(`rulesBuilder\\.groups\\.${group}`),
+            });
+
+            expect(card).toHaveAttribute(
+                'href',
+                `/campaigns/c1/dm/rules/${group}`
+            );
+            expect(
+                card.querySelector('[data-slot="rule-group-art"]')
+            ).toBeNull();
+        }
+    });
+
+    it('finds the ready mechanic by the word of the module it replaces', () => {
+        renderBuilder(<RulesDashboard />);
+
+        fireEvent.change(screen.getByRole('searchbox'), {
+            target: { value: 'module.retaliation' },
+        });
+
+        const results = document.querySelector<HTMLElement>(
+            '[data-slot="rules-results"]'
+        );
+
+        expect(
+            within(results as HTMLElement)
+                .getAllByRole('link')
+                .map((link) => link.getAttribute('href'))
+        ).toContain(
+            '/campaigns/c1/dm/rules/mechanics?section=customMechanics'
+        );
+    });
+
     it('says so when nothing matches', () => {
         renderBuilder(<RulesDashboard />);
 

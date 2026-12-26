@@ -50,4 +50,15 @@ describe('rules search index', () => {
     it('returns everything for a blank query', () => {
         expect(searchRules(index, '  ')).toHaveLength(3);
     });
+
+    it('finds a section by its extra words', () => {
+        const withKeywords = buildRulesIndex(
+            sections,
+            ['morale'],
+            (key, part) => TEXTS[key][part === 'label' ? 0 : 1],
+            () => 'Відсіч'
+        );
+
+        expect(searchRules(withKeywords, 'відсіч')).toHaveLength(1);
+    });
 });

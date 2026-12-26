@@ -20,7 +20,6 @@ import { MORALE_ABILITY_MODULE } from '@/systems/morale/rules/ability-install';
 import { OFFHAND_MODULE } from '@/systems/offhand';
 import { OPPORTUNITY_MODULE } from '@/systems/opportunity';
 import { RETALIATION_MODULE } from '@/systems/retaliation';
-import { RETALIATION_ABILITY_MODULE } from '@/systems/retaliation/rules/ability-install';
 import { SKILLTREES_MODULE } from '@/systems/skilltrees';
 import { WFRP_MODULE } from '@/systems/wfrp';
 import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
@@ -60,7 +59,6 @@ export const ABILITY_MODULES: Record<string, AbilityModule> = {
     d20: D20_ABILITY_MODULE,
     deathsaves: DEATHSAVES_ABILITY_MODULE,
     morale: MORALE_ABILITY_MODULE,
-    retaliation: RETALIATION_ABILITY_MODULE,
     wfrp: WFRP_ABILITY_MODULE,
     // </systems:generated>
 };

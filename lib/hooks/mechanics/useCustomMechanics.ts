@@ -8,17 +8,17 @@ import {
     type CustomMechanic,
     CustomMechanicSchema,
     MAX_MECHANICS,
+    ownMechanics,
+    withFreshId,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanics/mechanic-templates';
-
-function withFreshId(m: CustomMechanic, taken: ReadonlySet<string>) {
-    let id = m.id;
-
-    for (let n = 2; taken.has(id); n++) id = `${m.id.slice(0, 37)}-${n}`;
-
-    return id === m.id ? m : { ...m, id, ability: { ...m.ability, id } };
-}
+import {
+    readyEntries,
+    restoreReady,
+    toOwnCopy,
+    upsertMechanic,
+} from '@/lib/utils/rules/mechanics/ready/section';
 
 /** Why the rules will not save the mechanic; fields show their own errors, so only issues with message keys count */
 const issuesOf = (m: CustomMechanic) =>
@@ -27,7 +27,7 @@ const issuesOf = (m: CustomMechanic) =>
     ) ?? [];
 
 export function useCustomMechanics(form: RulesFormState) {
-    const t = useTranslations('rules.customMechanics');
+    const t = useTranslations('rules');
 
     const section = form.data.customMechanics;
 
@@ -35,10 +35,31 @@ export function useCustomMechanics(form: RulesFormState) {
 
     const [selectedId, setSelectedId] = useState<string | null>(null);
 
-    const selected = list.find((m) => m.id === selectedId) ?? list[0] ?? null;
+    const ready = readyEntries(form.data);
+
+    const own = ownMechanics(list);
+
+    const shown = [...own, ...ready.map((entry) => entry.mechanic)];
+
+    // an unused ready one opens only on request
+    const selected =
+        shown.find((m) => m.id === selectedId) ?? own[0] ?? list[0] ?? null;
+
+    const canAdd = own.length < MAX_MECHANICS;
 
     const set = (next: CustomMechanic[]) =>
         form.set('customMechanics', { ...section, list: next });
+
+    const put = (next: CustomMechanic) =>
+        form.set('customMechanics', upsertMechanic(section, next));
+
+    const nameOf = (m: CustomMechanic) =>
+        m.name || (m.ready ? t(`readyMechanics.${m.ready}.name`) : '');
+
+    const addOwn = (added: CustomMechanic) => {
+        set([...list, added]);
+        setSelectedId(added.id);
+    };
 
     const actions = {
         select: (id: string) => setSelectedId(id),
@@ -47,45 +68,49 @@ export function useCustomMechanics(form: RulesFormState) {
                 (x) => x.id === templateId
             );
 
-            if (!template || list.length >= MAX_MECHANICS) return;
+            if (!template || !canAdd) return;
 
             const name =
                 template.id === 'blank'
-                    ? t('newName')
-                    : t(`templates.${template.id}`);
+                    ? t('customMechanics.newName')
+                    : t(`customMechanics.templates.${template.id}`);
 
-            const added = withFreshId(
-                template.build(name, form.data),
-                new Set(list.map((m) => m.id))
+            addOwn(
+                withFreshId(
+                    template.build(name, form.data),
+                    new Set(shown.map((m) => m.id))
+                )
             );
-
-            set([...list, added]);
-            setSelectedId(added.id);
         },
-        update: (next: CustomMechanic) =>
-            set(list.map((m) => (m.id === next.id ? next : m))),
-        remove: (id: string) => {
-            const index = list.findIndex((m) => m.id === id);
+        /** Switched off: next to its source it would act twice */
+        copy: (source: CustomMechanic) => {
+            if (!canAdd) return;
 
-            const rest = list.filter((m) => m.id !== id);
+            const copy = toOwnCopy(source, nameOf(source), shown);
+
+            addOwn({ ...copy, enabled: false });
+        },
+        restore: (m: CustomMechanic) => put(restoreReady(m, form.data)),
+        update: put,
+        remove: (id: string) => {
+            const index = own.findIndex((m) => m.id === id);
+
+            const rest = own.filter((m) => m.id !== id);
 
             setSelectedId(rest[Math.min(index, rest.length - 1)]?.id ?? null);
-            set(rest);
+            set(list.filter((m) => m.id !== id));
         },
-        toggle: (id: string) =>
-            set(
-                list.map((m) =>
-                    m.id === id ? { ...m, enabled: !m.enabled } : m
-                )
-            ),
+        toggle: (m: CustomMechanic) => put({ ...m, enabled: !m.enabled }),
     };
 
     return {
-        list,
+        ready,
+        own,
         selected,
         conflicts: mechanicConflicts(form.data),
         issuesOf,
-        canAdd: list.length < MAX_MECHANICS,
+        nameOf,
+        canAdd,
         templates: MECHANIC_TEMPLATES.map((x) => x.id),
         actions,
     };

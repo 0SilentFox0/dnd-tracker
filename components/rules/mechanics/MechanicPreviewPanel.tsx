@@ -58,7 +58,9 @@ export function MechanicPreviewPanel({
                                     percent: percent(result.odds.fired),
                                 })}
                             </p>
-                            {(['extraTurn', 'skipsTurn'] as const).map(
+                            {(
+                                ['extraTurn', 'skipsTurn', 'strikesBack'] as const
+                            ).map(
                                 (key) =>
                                     result.odds[key] > 0 && (
                                         <p key={key}>

@@ -1,0 +1,152 @@
+import { runAfterAttack } from './after-attack';
+import type { PhaseCtx, PhaseState } from './phase-types';
+import { answerStrikeBacks, markStrikeChecks } from './strike-back';
+
+import {
+    findParticipant,
+    mergeParticipants,
+} from '@/lib/utils/abilities/engine/core/participants';
+import type { StrikeBackRequest } from '@/lib/utils/abilities/engine/core/types';
+import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
+import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type {
+    AfterAttackCtx,
+    AfterAttackResult,
+} from '@/lib/utils/rules/systems/types';
+import type { BattleParticipant } from '@/types/battle';
+
+interface Struck {
+    target: BattleParticipant;
+    /** The defender and the order as they were before the strike */
+    defenderBefore: BattleParticipant;
+    orderBefore: readonly BattleParticipant[];
+    first: boolean;
+    attackResult: ProcessAttackResult;
+    requests: readonly StrikeBackRequest[];
+}
+
+/** Lets the system hooks and then the strike backs of the defender answer one strike */
+export function afterStrike(
+    ctx: PhaseCtx,
+    st: PhaseState,
+    struck: Struck
+): void {
+    const { input, request } = ctx;
+
+    const { target, attackResult } = struck;
+
+    const attackerId = request.attacker.basicInfo.id;
+
+    const defenderId = target.basicInfo.id;
+
+    const strike = counterStrikeOf(ctx, st, target, attackResult);
+
+    const critFail = attackResult.attackRoll?.isCriticalFail;
+
+    const after = runAfterAttack(
+        ruleSystemOf(input.rules).combat.afterAttack ?? [],
+        {
+            participants: st.order,
+            attackerId,
+            defenderId,
+            defenderBefore: struck.defenderBefore,
+            criticalEffect: attackResult.criticalEffectApplied,
+            first: struck.first,
+            round: input.battle.currentRound,
+            rules: input.rules,
+            sceneState: st.sceneState,
+            critFail,
+            counterStrike: strike,
+        }
+    );
+
+    if (after) applyAfter(ctx, st, after);
+
+    const context = {
+        first: struck.first,
+        blocked:
+            !!after?.handled ||
+            !!critFail ||
+            attackResult.criticalEffectApplied?.effect.type ===
+                'ignore_reactions',
+    };
+
+    st.order = markStrikeChecks(
+        struck.orderBefore,
+        st.order,
+        defenderId,
+        context
+    );
+
+    if (!struck.requests.length) return;
+
+    const answered = answerStrikeBacks({
+        participants: st.order,
+        attackerId,
+        defenderId,
+        attackKind: attackKindOf(request.attack.type),
+        criticalEffect: attackResult.criticalEffectApplied,
+        round: input.battle.currentRound,
+        rules: input.rules,
+        map: input.map,
+        sceneState: st.sceneState,
+        requests: struck.requests,
+        context,
+        strike,
+    });
+
+    applyAfter(ctx, st, answered);
+    st.strikes.push(...answered.queued);
+}
+
+function counterStrikeOf(
+    ctx: PhaseCtx,
+    st: PhaseState,
+    target: BattleParticipant,
+    attackResult: ProcessAttackResult
+): AfterAttackCtx['counterStrike'] {
+    const { input, request, rng } = ctx;
+
+    return (provoked, from) => {
+        const answer = counterStrike({
+            participants: from?.participants ?? st.order,
+            attackerId: request.attacker.basicInfo.id,
+            defenderId: target.basicInfo.id,
+            attack: request.attack,
+            criticalEffect: attackResult.criticalEffectApplied,
+            provoked,
+            round: input.battle.currentRound,
+            battleId: input.battleId,
+            rng,
+            crit: input.crit,
+            map: input.map,
+            rules: input.rules,
+            sceneState: from?.sceneState ?? st.sceneState,
+        });
+
+        return (
+            answer && {
+                participants: answer.participants,
+                actions: [answer.battleAction],
+                sceneState: answer.sceneState,
+            }
+        );
+    };
+}
+
+function applyAfter(
+    ctx: PhaseCtx,
+    st: PhaseState,
+    result: AfterAttackResult
+): void {
+    st.sceneState = result.sceneState ?? st.sceneState;
+    st.order = mergeParticipants(st.order, result.participants);
+    st.attacker =
+        findParticipant(
+            result.participants,
+            ctx.request.attacker.basicInfo.id
+        ) ?? st.attacker;
+    st.actions.push(...result.actions);
+}

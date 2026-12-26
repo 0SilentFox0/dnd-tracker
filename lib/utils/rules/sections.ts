@@ -37,8 +37,6 @@ export interface RulesSection {
     group?: RulesGroup;
     /** Menu entry inside the group page; defaults to the section key */
     subgroup?: string;
-    /** Listed after the other sections of its group */
-    last?: true;
     /** Namespace holding `label` and `description` of the section when it is not core (`rules.mechanics.<name>`) */
     labels?: string;
     /** Last touch on the value the form sends (e.g. fill blanks) */

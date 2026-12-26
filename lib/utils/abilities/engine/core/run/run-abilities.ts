@@ -34,6 +34,7 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { isEffectInSystem } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
+import { hasStrikeBack } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { adjacencyOf } from '@/lib/utils/battle/grid/reach/adjacency';
 import { trackSwallowDamage } from '@/lib/utils/battle/participant/presence/swallow';
@@ -106,7 +107,9 @@ const answers = (
     ctx: AbilityRunContext
 ): boolean =>
     !grantedByThisAct(ability, event, ctx) &&
-    triggerMatches(ability.trigger, event, owner, ps);
+    triggerMatches(ability.trigger, event, owner, ps) &&
+    // a strike back answers only an attack that collects it, so it can never chain
+    (!!ctx.onStrikeBack || !hasStrikeBack(ability.effects));
 
 // A self-targeted effect must test the creature type of the event's target, not the owner's own
 function perTargetEvent(

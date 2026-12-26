@@ -97,7 +97,7 @@ describe('check effect', () => {
             atLeast: 11,
             depth: 0,
         });
-        expect(openChecksOf(a)[0].fallback).toBeUndefined();
+        expect(openChecksOf(a)[0]).not.toHaveProperty('fallback');
     });
 
     it.each([
@@ -299,7 +299,7 @@ describe('check effect', () => {
             ctx
         ).participants;
 
-        expect(openChecksOf(a)[0].depth).toBe(1);
+        expect(openChecksOf(a)[0]).toMatchObject({ depth: 1 });
     });
 
     it('does not add past the limit and says so', () => {

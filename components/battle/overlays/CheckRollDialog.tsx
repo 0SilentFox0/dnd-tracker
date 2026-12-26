@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
 import { CheckWaitingBanner } from './CheckWaitingBanner';
+import { StrikeRoll } from './StrikeRoll';
 
 import { AiRollButton, DamageDice, DiceGrid } from '@/components/battle/hud/DiceInput';
 import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
@@ -20,6 +21,7 @@ import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { diceSlots } from '@/lib/utils/common/dice';
 import { signed } from '@/lib/utils/common/format/format';
+import type { PendingCheck } from '@/types/battle/checks';
 
 type View = ReturnType<typeof useCheckRoll>;
 
@@ -95,24 +97,11 @@ function RollWindow({
 }) {
     const t = useTranslations('battle.checkRoll');
 
-    const { check, roller, abilityName } = entry;
+    const { check, roller, abilityName, strike } = entry;
 
     const { actions, pending, mine } = view;
 
-    const slots = diceSlots(check.dice);
-
-    const [values, setValues] = useState<(number | undefined)[]>([]);
-
-    const single = slots.length === 1 && slots[0] <= 20;
-
-    const filled = slots.every((_, i) => values[i] !== undefined);
-
     const own = mine.filter((m) => m.own).length;
-
-    const winning = Array.from(
-        { length: slots[0] ?? 0 },
-        (_, i) => i + 1
-    ).filter((n) => n + check.bonus >= check.atLeast);
 
     return (
         <ResponsiveDialog
@@ -140,46 +129,22 @@ function RollWindow({
             }
         >
             <div className="space-y-3 py-2">
-                <p className="text-center text-lg">
-                    {t('need', { target: check.atLeast })}
-                    {check.bonus !== 0 && (
-                        <span className="ml-2 text-[var(--hud-muted)]">
-                            {t('bonus', { bonus: signed(check.bonus) })}
-                        </span>
-                    )}
-                </p>
-                {single ? (
-                    <DiceGrid
-                        sides={slots[0]}
-                        disabled={pending}
-                        highlight={{ rolls: winning, tone: 'gold' }}
-                        onPick={(n) => actions.submit(check.id, [n])}
-                    />
-                ) : (
-                    <>
-                        <DamageDice
-                            slots={slots}
-                            values={values}
-                            onChange={(i, v) =>
-                                setValues((prev) => {
-                                    const next = [...prev];
-
-                                    next[i] = v;
-
-                                    return next;
-                                })
+                {check.kind === 'strike' ? (
+                    strike && (
+                        <StrikeRoll
+                            {...strike}
+                            disabled={pending}
+                            onRoll={(rolled) =>
+                                actions.submit(check.id, { strike: rolled })
                             }
                         />
-                        <Button
-                            className="w-full"
-                            disabled={pending || !filled}
-                            onClick={() =>
-                                actions.submit(check.id, values as number[])
-                            }
-                        >
-                            {t('submit')}
-                        </Button>
-                    </>
+                    )
+                ) : (
+                    <CheckDice
+                        check={check}
+                        disabled={pending}
+                        onRoll={(dice) => actions.submit(check.id, dice)}
+                    />
                 )}
                 <AiRollButton
                     label={t('auto')}
@@ -193,5 +158,74 @@ function RollWindow({
                 )}
             </div>
         </ResponsiveDialog>
+    );
+}
+
+function CheckDice({
+    check,
+    disabled,
+    onRoll,
+}: {
+    check: PendingCheck;
+    disabled: boolean;
+    onRoll: (dice: number[]) => void;
+}) {
+    const t = useTranslations('battle.checkRoll');
+
+    const slots = diceSlots(check.dice);
+
+    const [values, setValues] = useState<(number | undefined)[]>([]);
+
+    const single = slots.length === 1 && slots[0] <= 20;
+
+    const filled = slots.every((_, i) => values[i] !== undefined);
+
+    const winning = Array.from(
+        { length: slots[0] ?? 0 },
+        (_, i) => i + 1
+    ).filter((n) => n + check.bonus >= check.atLeast);
+
+    return (
+        <>
+            <p className="text-center text-lg">
+                {t('need', { target: check.atLeast })}
+                {check.bonus !== 0 && (
+                    <span className="ml-2 text-[var(--hud-muted)]">
+                        {t('bonus', { bonus: signed(check.bonus) })}
+                    </span>
+                )}
+            </p>
+            {single ? (
+                <DiceGrid
+                    sides={slots[0]}
+                    disabled={disabled}
+                    highlight={{ rolls: winning, tone: 'gold' }}
+                    onPick={(n) => onRoll([n])}
+                />
+            ) : (
+                <>
+                    <DamageDice
+                        slots={slots}
+                        values={values}
+                        onChange={(i, v) =>
+                            setValues((prev) => {
+                                const next = [...prev];
+
+                                next[i] = v;
+
+                                return next;
+                            })
+                        }
+                    />
+                    <Button
+                        className="w-full"
+                        disabled={disabled || !filled}
+                        onClick={() => onRoll(values as number[])}
+                    >
+                        {t('submit')}
+                    </Button>
+                </>
+            )}
+        </>
     );
 }

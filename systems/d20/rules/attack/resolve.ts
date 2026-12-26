@@ -27,9 +27,10 @@ const rollMode = (second: NonNullable<AttackRollResult['secondRoll']>) =>
 function resolveOffTurn(ctx: ResolveAttackCtx, noun: TextRef): ResolvedAttack {
     const { attacker, target, attack, participants, rng } = ctx;
 
-    const first = rollDie(20, rng);
+    const first = ctx.manualRoll ?? rollDie(20, rng);
 
-    const second = rollDie(20, rng);
+    const second =
+        ctx.roll?.advantage ?? ctx.roll?.disadvantage ?? rollDie(20, rng);
 
     const roll = calculateAttackRoll(attacker, attack, first, second, second, {
         participants,

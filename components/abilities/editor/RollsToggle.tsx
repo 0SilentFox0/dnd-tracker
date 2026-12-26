@@ -7,6 +7,7 @@ import { FieldErrors } from './FieldErrors';
 
 import { HudSegmented } from '@/components/hud';
 import type { Ability, AnyEffect } from '@/lib/utils/abilities/schema';
+import { hasStrikeBack } from '@/lib/utils/abilities/schema/effects/nested-effects';
 
 export function RollsToggle({
     ability,
@@ -21,8 +22,11 @@ export function RollsToggle({
 
     const errors = useErrorsUnder(`${path}.rolls`);
 
-    if (!ability.effects.some((e) => (e as AnyEffect).kind === 'check'))
-        return null;
+    const rolled =
+        ability.effects.some((e) => (e as AnyEffect).kind === 'check') ||
+        hasStrikeBack(ability.effects);
+
+    if (!rolled) return null;
 
     return (
         <div className="space-y-1">

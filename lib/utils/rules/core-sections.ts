@@ -2,7 +2,10 @@ import { sectionItems } from './section-items';
 import type { RulesSection, SectionsContribution } from './sections';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import { salvageMechanics } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import {
+    salvageMechanics,
+    salvageSeeded,
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
 
 const mergeEncounters: NonNullable<RulesSection['merge']> = (
     current,
@@ -30,9 +33,12 @@ const mergeEncounters: NonNullable<RulesSection['merge']> = (
 };
 
 const mechanicsItems = () => {
-    const items = sectionItems('customMechanics', ['list']);
+    const items = sectionItems('customMechanics', ['list', 'seeded']);
 
-    return { list: { ...items.list, upgrade: salvageMechanics } };
+    return {
+        list: { ...items.list, upgrade: salvageMechanics },
+        seeded: { ...items.seeded, upgrade: salvageSeeded },
+    };
 };
 
 export const CORE_SECTIONS: SectionsContribution = {
@@ -56,8 +62,7 @@ export const CORE_SECTIONS: SectionsContribution = {
         },
         customMechanics: {
             owner: 'core',
-            group: 'combat',
-            last: true,
+            group: 'mechanics',
             mechanic: true,
             items: mechanicsItems(),
         },

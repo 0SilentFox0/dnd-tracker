@@ -1,7 +1,10 @@
 import type { AttackRollResult } from './attack';
 import type { CastableSpell } from './spell-process';
 
-import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import type {
+    StrikeBackRequest,
+    SummonRequest,
+} from '@/lib/utils/abilities/engine/core/types';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -43,6 +46,7 @@ export interface ProcessAttackParams {
     serverRolled?: { d20?: boolean; damageFrom?: number };
     map?: BattleMapConfig | null;
     rules: Ruleset;
+    onStrikeBack?: (request: StrikeBackRequest) => void;
     hitSpells?: ReadonlyMap<string, CastableSpell>;
 }
 

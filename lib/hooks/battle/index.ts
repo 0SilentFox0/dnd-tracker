@@ -116,7 +116,11 @@ export { useSpellMapTargeting } from './spells/useSpellMapTargeting';
 export { useActionHotkeys } from './turn/useActionHotkeys';
 export { ACTION_RESULT_MS, useActionResult } from './turn/useActionResult';
 export { useAutoEndTurnSetting } from './turn/useAutoEndTurnSetting';
-export { type RollableCheck, useCheckRoll } from './turn/useCheckRoll';
+export {
+    type RollableCheck,
+    type RolledDice,
+    useCheckRoll,
+} from './turn/useCheckRoll';
 export { type HpChange, useDamageShake, useHpChange } from './turn/useHpChange';
 export { useInitiativeDrag } from './turn/useInitiativeDrag';
 export { useInitiativeOrder, useTrackReorder } from './turn/useInitiativeOrder';

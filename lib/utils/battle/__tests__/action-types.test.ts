@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    actionTypeVocab,
     counterActionType,
     counterBlockFlags,
     isAttackFxAction,
@@ -10,9 +11,8 @@ import {
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
 import { localSource } from '@/lib/i18n/scopes/local-source';
-import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
-describe('action types from the module vocabulary', () => {
+describe('core and module action types', () => {
     it('isCounterAction knows retaliation and opportunity only', () => {
         expect(isCounterAction('retaliation')).toBe(true);
         expect(isCounterAction('opportunity')).toBe(true);
@@ -38,7 +38,7 @@ describe('action types from the module vocabulary', () => {
     });
 
     it.each(LOCALES)('%s: every server-attack label key resolves', async (locale) => {
-        for (const { label } of moduleVocab('actionTypes')) {
+        for (const { label } of actionTypeVocab()) {
             if (!label) continue;
 
             for (const key of [label.title, label.noun]) {

@@ -36,6 +36,10 @@ export function RulesDashboardSkeleton() {
                         </div>
                     ))}
                 </div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <Bone className="h-16 w-full rounded-xl" />
+                    <Bone className="h-16 w-full rounded-xl" />
+                </div>
                 <Bone className="h-16 w-full rounded-xl" />
             </div>
         </SkeletonPage>

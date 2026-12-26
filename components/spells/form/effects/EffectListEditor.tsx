@@ -8,7 +8,11 @@ import { SPELL_EFFECT_TRIGGER } from '@/lib/utils/spells/editor/spell-only';
 
 export const NESTED_KINDS = allowedEffectKinds(SPELL_EFFECT_TRIGGER).filter(
     (k) =>
-        k !== 'randomOf' && k !== 'when' && k !== 'check' && k !== 'extraTurn'
+        k !== 'randomOf' &&
+        k !== 'when' &&
+        k !== 'check' &&
+        k !== 'extraTurn' &&
+        k !== 'strikeBack'
 );
 
 const KINDS_WITH_WHEN = [...NESTED_KINDS, 'when' as const];

@@ -6,6 +6,8 @@ export const RETALIATION_META = {
     keys: [],
     requires: ['d20'],
     after: ['opportunity'],
+    provides: ['strikeBack'],
+    switchedBy: 'actions.retaliation',
     i18n: {
         log: ['retaliationLog'],
         legacyKeys: {
@@ -14,22 +16,5 @@ export const RETALIATION_META = {
             'battleCommon.actionKinds.retaliation': 'retaliationLog.actionKind',
             'battle.result.retaliation': 'retaliationLog.result',
         },
-    },
-    vocab: {
-        actionTypes: [
-            {
-                id: 'retaliation',
-                counter: true,
-                serverLabel: true,
-                fx: 'attack',
-                logged: true,
-                blockFlag: 'noRetaliation',
-                label: {
-                    title: 'retaliationLog.title',
-                    noun: 'retaliationLog.noun',
-                    result: 'retaliationLog.result',
-                },
-            },
-        ],
     },
 } as const satisfies SystemMeta;

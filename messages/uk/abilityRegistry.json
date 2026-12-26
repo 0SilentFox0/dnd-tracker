@@ -254,6 +254,12 @@
     },
     "extraTurn": {
       "label": "Додатковий хід"
+    },
+    "strikeBack": {
+      "label": "Удар у відповідь",
+      "fields": {
+        "usesReaction": "Витрачає реакцію"
+      }
     }
   },
   "triggers": {
@@ -1008,7 +1014,8 @@
       "tallyBanish": "вигнано з мапи",
       "emitLight": "світить яскраво на {bright} фт і тьмяно ще на {dim} фт",
       "check": "перевірка {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; успіх: {success}} other {}}{hasFailure, select, yes {; провал: {failure}} other {}}",
-      "extraTurn": "додатковий хід"
+      "extraTurn": "додатковий хід",
+      "strikeBack": "удар у відповідь{usesReaction, select, yes { (реакція)} other {}}"
     },
     "flags": {
       "sense": "{sense} {range} фт",

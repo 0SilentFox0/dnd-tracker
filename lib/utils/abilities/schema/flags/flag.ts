@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { flagBase, ignoreDifficultTerrainFlag, linkableFlagBase } from './base';
+import { COUNTER_FLAG_SCHEMAS } from './counter';
 import { DAMAGE_FLAG_SCHEMAS } from './damage';
 import { SAVE_FLAG_SCHEMAS } from './save';
 import { SPELL_FLAG_SCHEMAS } from './spell';
@@ -234,5 +235,6 @@ export const FlagSchema = z.discriminatedUnion('flag', [
                 .min(1),
         ]),
     }),
+    ...COUNTER_FLAG_SCHEMAS,
     ...SYSTEM_FLAG_SCHEMAS,
 ]);

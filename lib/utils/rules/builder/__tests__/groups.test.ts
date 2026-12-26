@@ -10,8 +10,8 @@ import { rulePaths } from '@/lib/utils/rules/sections';
 
 describe('rule groups', () => {
     it('declares seven groups with unique accents', () => {
-        expect(RULE_GROUP_IDS).toHaveLength(7);
-        expect(new Set(RULE_GROUPS.map((g) => g.accent)).size).toBe(7);
+        expect(RULE_GROUP_IDS).toHaveLength(9);
+        expect(new Set(RULE_GROUPS.map((g) => g.accent)).size).toBe(9);
         expect(isRulesGroup('combat')).toBe(true);
         expect(isRulesGroup('system')).toBe(false);
     });

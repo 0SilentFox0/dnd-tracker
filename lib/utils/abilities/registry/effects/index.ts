@@ -26,6 +26,7 @@ import {
     describeModifyStat,
     modifyStatFields,
 } from './static';
+import { applyStrikeBack, describeStrikeBack } from './strike-back';
 import { SUMMON_EFFECT_ROWS } from './summon-rows';
 import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from './system-rows';
 import type {
@@ -256,6 +257,13 @@ const BASE_EFFECT_REGISTRY: {
         fields: [TARGET_FIELD],
         describe: () => [seg('summary.effects.extraTurn')],
         apply: applyExtraTurn,
+    },
+    strikeBack: {
+        kind: 'strikeBack',
+        static: false,
+        fields: [{ name: 'usesReaction', input: 'toggle' }],
+        describe: describeStrikeBack,
+        apply: applyStrikeBack,
     },
     randomOf: {
         kind: 'randomOf',

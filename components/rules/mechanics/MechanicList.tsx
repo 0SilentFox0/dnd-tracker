@@ -2,15 +2,17 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plus, TriangleAlert } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
-import { useConflictText } from './ConflictNotes';
-import { useIssueText } from './use-issue-text';
+import { MechanicRow } from './MechanicRow';
+import { ReadyMechanicList } from './ReadyMechanicList';
 
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
-import { cn } from '@/lib/utils';
+
+function GroupTitle({ children }: { children: string }) {
+    return <h3 className="hud-sc text-sm text-hud-soft">{children}</h3>;
+}
 
 export function MechanicList({
     mechanics,
@@ -19,103 +21,66 @@ export function MechanicList({
 }) {
     const t = useTranslations('rules.customMechanics');
 
-    const { list, selected, conflicts, issuesOf, canAdd, templates, actions } =
-        mechanics;
+    const { ready, own, canAdd, templates, actions } = mechanics;
 
     const [picking, setPicking] = useState(false);
 
-    const conflictText = useConflictText();
-
-    const issueText = useIssueText();
-
-    const warningOf = (id: string) =>
-        conflicts
-            .filter((c) => c.mechanicIds.includes(id))
-            .map(conflictText)
-            .join('. ');
-
-    const open = picking || list.length === 0;
-
     return (
-        <div className="space-y-2">
-            {list.length > 0 && (
-                <ul className="space-y-1">
-                    {list.map((m) => (
-                        <li key={m.id} className="flex items-center gap-3">
-                            <Switch
-                                aria-label={t('enabledAria', { name: m.name })}
-                                checked={m.enabled}
-                                onCheckedChange={() => actions.toggle(m.id)}
-                            />
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                aria-current={
-                                    m.id === selected?.id ? 'true' : undefined
-                                }
-                                onClick={() => actions.select(m.id)}
-                                className={cn(
-                                    'min-w-0 flex-1 justify-start gap-2 border border-transparent',
-                                    m.id === selected?.id &&
-                                        'border-hud-accent/45 bg-hud-accent/10',
-                                    !m.enabled && 'text-hud-muted'
-                                )}
-                            >
-                                <span className="truncate">
-                                    {m.name || t('newName')}
-                                </span>
-                                {issuesOf(m).length > 0 && (
-                                    <TriangleAlert
-                                        role="img"
-                                        aria-label={issueText(issuesOf(m))}
-                                        className="size-4 shrink-0 text-hud-danger"
-                                    />
-                                )}
-                                {warningOf(m.id) && (
-                                    <TriangleAlert
-                                        role="img"
-                                        aria-label={warningOf(m.id)}
-                                        className="size-4 shrink-0 text-hud-accent-fg"
-                                    />
-                                )}
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {!open && (
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={!canAdd}
-                    onClick={() => setPicking(true)}
-                >
-                    <Plus aria-hidden />
-                    {t('add')}
-                </Button>
-            )}
-            {open && canAdd && (
-                <div className="flex flex-wrap gap-2">
-                    {templates.map((id) => (
-                        <Button
-                            key={id}
-                            type="button"
-                            variant="outline"
-                            size="tile"
-                            onClick={() => {
-                                actions.add(id);
-                                setPicking(false);
-                            }}
-                        >
-                            <span>{t(`templates.${id}`)}</span>
-                            <span className="text-xs font-normal text-hud-muted">
-                                {t(`templateHints.${id}`)}
-                            </span>
-                        </Button>
-                    ))}
+        <div className="space-y-4">
+            {ready.length > 0 && (
+                <div className="space-y-2">
+                    <GroupTitle>{t('ready')}</GroupTitle>
+                    <ReadyMechanicList mechanics={mechanics} />
                 </div>
             )}
+            <div className="space-y-2">
+                <GroupTitle>{t('yours')}</GroupTitle>
+                {own.length > 0 ? (
+                    <ul className="space-y-1">
+                        {own.map((mechanic) => (
+                            <MechanicRow
+                                key={mechanic.id}
+                                mechanic={mechanic}
+                                mechanics={mechanics}
+                            />
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-hud-muted">{t('noneYet')}</p>
+                )}
+                {picking && canAdd ? (
+                    <div className="flex flex-wrap gap-2">
+                        {templates.map((id) => (
+                            <Button
+                                key={id}
+                                type="button"
+                                variant="outline"
+                                size="tile"
+                                onClick={() => {
+                                    actions.add(id);
+                                    setPicking(false);
+                                }}
+                            >
+                                <span>{t(`templates.${id}`)}</span>
+                                <span className="text-xs font-normal text-hud-muted">
+                                    {t(`templateHints.${id}`)}
+                                </span>
+                            </Button>
+                        ))}
+                    </div>
+                ) : (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={!canAdd}
+                        onClick={() => setPicking(true)}
+                    >
+                        <Plus aria-hidden />
+                        {t('add')}
+                    </Button>
+                )}
+            </div>
         </div>
     );
 }

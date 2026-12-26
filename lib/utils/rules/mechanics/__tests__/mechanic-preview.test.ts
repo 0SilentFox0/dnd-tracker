@@ -203,7 +203,11 @@ describe('previewMechanic', () => {
         ).toEqual({
             fired: false,
             lines: [],
-            outcome: { extraTurn: false, skipsTurn: false },
+            outcome: {
+                extraTurn: false,
+                skipsTurn: false,
+                strikesBack: false,
+            },
         });
     });
 
@@ -212,5 +216,30 @@ describe('previewMechanic', () => {
             previewMechanic(mechanic({}, { enabled: false }), DEFAULT_RULES, 1)
                 .fired
         ).toBe(true);
+    });
+});
+
+describe('a strike back in the preview', () => {
+    const counter = mechanic({
+        trigger: { event: 'attack', phase: 'after', role: 'target' },
+        effects: [
+            { kind: 'strikeBack', usesReaction: true },
+        ] as unknown as Ability['effects'],
+    });
+
+    it('is reported with a line naming who strikes back', () => {
+        const preview = previewMechanic(counter, DEFAULT_RULES, 1);
+
+        expect(preview.fired).toBe(true);
+        expect(preview.outcome.strikesBack).toBe(true);
+        expect(preview.lines).toContainEqual(
+            expect.objectContaining({
+                message: 'rules.customMechanics.preview.strikeLine',
+            })
+        );
+    });
+
+    it('counts in the odds', () => {
+        expect(previewOdds(counter, DEFAULT_RULES, 20).strikesBack).toBe(1);
     });
 });

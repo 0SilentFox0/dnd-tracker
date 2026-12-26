@@ -567,6 +567,10 @@
     "collapse": "Collapse",
     "expand": "Open the roll",
     "more": "Rolls left: {count}",
-    "waiting": "Waiting for a roll: {names}"
+    "waiting": "Waiting for a roll: {names}",
+    "strikeAt": "Strike back at {name}",
+    "strikeDie": "Attack roll (d{sides})",
+    "strikeSecond": "Second die (advantage or disadvantage)",
+    "strikeDamage": "Damage (counted only on a hit)"
   }
 }

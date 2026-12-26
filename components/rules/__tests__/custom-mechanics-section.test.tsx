@@ -1,14 +1,21 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CustomMechanicsSection } from '../sections/CustomMechanicsSection';
 
+import '@/lib/test/install-systems';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 
 const stubs = vi.hoisted(() => ({ conflicts: [] as unknown[] }));
 
@@ -69,7 +76,12 @@ vi.mock('@/lib/utils/rules/mechanics/mechanic-preview', () => ({
         lines: ['line-1'],
         outcome: { extraTurn: true, skipsTurn: false },
     }),
-    previewOdds: () => ({ fired: 1, extraTurn: 0.3, skipsTurn: 0 }),
+    previewOdds: () => ({
+        fired: 1,
+        extraTurn: 0.3,
+        skipsTurn: 0,
+        strikesBack: 0,
+    }),
 }));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: undefined }),
@@ -84,17 +96,31 @@ const record = (list: CustomMechanic[]) => {
 
 const client = new QueryClient();
 
-function Harness({ initial = [] }: { initial?: CustomMechanic[] }) {
-    const [list, setList] = useState(initial);
+let seeded: string[] | undefined;
+
+function Harness({
+    initial = [],
+    system = 'dnd5e',
+}: {
+    initial?: CustomMechanic[];
+    system?: string;
+}) {
+    const [section, setSection] = useState<Ruleset['customMechanics']>({
+        list: initial,
+    });
 
     const form = {
         campaignId: 'c',
-        data: { customMechanics: { list } } as unknown as Ruleset,
+        data: {
+            ...parseRules({ system: { key: system } }),
+            customMechanics: section,
+        },
         set: (_key: unknown, value: unknown) => {
-            const next = (value as { list: CustomMechanic[] }).list;
+            const next = value as Ruleset['customMechanics'];
 
-            record(next);
-            setList(next);
+            record(next.list);
+            seeded = next.seeded;
+            setSection(next);
         },
     };
 
@@ -110,12 +136,22 @@ const ns = 'rules.customMechanics';
 // the editor is a lazy chunk: its first import is slow
 const LAZY = { timeout: 5000 };
 
-const add = (template: string) =>
+const add = (template: string) => {
+    fireEvent.click(screen.getByRole('button', { name: `${ns}.add` }));
     fireEvent.click(
         screen.getByRole('button', {
             name: new RegExp(`${ns}.templates.${template}`),
         })
     );
+};
+
+const readyName = 'rules.readyMechanics.counterBlow.name';
+
+const button = (key: string) =>
+    screen.getByRole('button', { name: new RegExp(`${ns}.${key}`) });
+
+const switches = () =>
+    screen.getAllByRole('switch', { name: new RegExp(`${ns}.enabledAria`) });
 
 afterEach(() => {
     cleanup();
@@ -135,7 +171,6 @@ describe('campaign mechanics builder', () => {
     it('a second copy of a template gets its own id', () => {
         renderWithConfirm(<Harness initial={[courage('A')]} />);
 
-        fireEvent.click(screen.getByRole('button', { name: `${ns}.add` }));
         add('courageCheck');
 
         expect(latest.map((m) => m.id)).toEqual(['courage', 'courage-2']);
@@ -145,11 +180,7 @@ describe('campaign mechanics builder', () => {
     it('switches a mechanic off', () => {
         renderWithConfirm(<Harness initial={[courage('A')]} />);
 
-        fireEvent.click(
-            screen.getByRole('switch', {
-                name: new RegExp(`${ns}.enabledAria`),
-            })
-        );
+        fireEvent.click(switches()[1]!);
 
         expect(latest[0]?.enabled).toBe(false);
     });
@@ -177,7 +208,6 @@ describe('campaign mechanics builder', () => {
 
         expect(latest[0]?.ability.rolls).toBe('auto');
 
-        fireEvent.click(screen.getByRole('button', { name: `${ns}.add` }));
         add('blank');
 
         await screen.findByDisplayValue(`${ns}.newName`);
@@ -258,5 +288,78 @@ describe('campaign mechanics builder', () => {
         expect((await screen.findByRole('alert')).textContent).toContain(
             'rules.validation.mechanicField'
         );
+    });
+});
+
+describe('ready mechanics', () => {
+    it('shows the counter blow switched off and stores it only when turned on', () => {
+        latest = [];
+        seeded = undefined;
+
+        renderWithConfirm(<Harness system="homm" />);
+
+        const [ready] = switches();
+
+        expect(ready).toHaveAttribute('aria-checked', 'false');
+        expect(screen.getAllByText(readyName).length).toBeGreaterThan(0);
+        expect(latest).toEqual([]);
+
+        fireEvent.click(ready!);
+
+        expect(latest).toMatchObject([{ ready: 'counterBlow', enabled: true }]);
+        expect(seeded).toEqual(['counterBlow']);
+
+        fireEvent.click(switches()[0]!);
+
+        expect(latest[0]?.enabled).toBe(false);
+    });
+
+    it('can be changed and restored, never deleted', async () => {
+        renderWithConfirm(<Harness system="homm" />);
+
+        fireEvent.click(button('edit'));
+
+        const name = await screen.findByLabelText(`${ns}.name`, {}, LAZY);
+
+        expect(name).toHaveAttribute('placeholder', readyName);
+        expect(name).not.toHaveAttribute('aria-invalid');
+        expect(
+            screen.queryByRole('button', { name: `${ns}.delete` })
+        ).toBeNull();
+        expect(screen.queryByText('counterBlow')).toBeNull();
+        expect(
+            screen.queryByRole('button', { name: new RegExp(`${ns}.restore`) })
+        ).toBeNull();
+
+        fireEvent.change(name, { target: { value: 'Mine' } });
+
+        expect(latest[0]?.ability.name).toBe('Mine');
+
+        fireEvent.click(button('restore'));
+        fireEvent.click(
+            await screen.findByRole('button', {
+                name: 'common.confirm.confirm',
+            })
+        );
+
+        await waitFor(() => expect(latest[0]?.name).toBe(''));
+        expect(latest[0]?.ability.name).toBe('counterBlow');
+    });
+
+    it('copies into the own ones with a new id and no origin mark', () => {
+        renderWithConfirm(<Harness system="homm" />);
+
+        fireEvent.click(button('copy'));
+
+        expect(latest).toHaveLength(1);
+        expect(latest[0]?.ready).toBeUndefined();
+        expect(latest[0]?.id).not.toBe('counter-blow');
+        expect(latest[0]?.name).toBe(readyName);
+    });
+
+    it('offers no ready mechanic to a base that cannot use it', () => {
+        renderWithConfirm(<Harness system="wfrp" />);
+
+        expect(screen.queryByText(readyName)).toBeNull();
     });
 });

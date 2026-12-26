@@ -1,8 +1,10 @@
-import { flagSeg, plain, type SystemFlagRows } from '@/lib/utils/battle/kit';
+import { type FlagDefinition, flagSeg, plain } from './kit';
 
-export const RETALIATION_FLAG_ROWS: SystemFlagRows<
-    'noRetaliation' | 'unlimitedRetaliation' | 'extraRetaliations'
-> = {
+export const COUNTER_FLAG_ROWS: {
+    noRetaliation: FlagDefinition<'noRetaliation'>;
+    unlimitedRetaliation: FlagDefinition<'unlimitedRetaliation'>;
+    extraRetaliations: FlagDefinition<'extraRetaliations'>;
+} = {
     noRetaliation: plain('noRetaliation'),
     unlimitedRetaliation: plain('unlimitedRetaliation'),
     extraRetaliations: {

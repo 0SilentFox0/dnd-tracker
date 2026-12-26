@@ -1,4 +1,5 @@
 import { type FlagDefinition, flagSeg } from './kit';
+import { COUNTER_FLAG_ROWS } from './rows-counter';
 import { DAMAGE_FLAG_ROWS } from './rows-damage';
 import { SAVE_FLAG_ROWS } from './rows-save';
 import { SPELL_FLAG_ROWS } from './rows-spell';
@@ -35,4 +36,5 @@ export const EXTRA_FLAG_ROWS = {
     ...SAVE_FLAG_ROWS,
     ...SPELL_FLAG_ROWS,
     ...TERRAIN_FLAG_ROWS,
+    ...COUNTER_FLAG_ROWS,
 };

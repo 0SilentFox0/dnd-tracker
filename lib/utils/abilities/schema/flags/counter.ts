@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { flagBase } from '@/lib/utils/systems-kit/ability-schema';
+import { flagBase } from './base';
 
-export const RETALIATION_FLAG_SCHEMAS = [
+export const COUNTER_FLAG_SCHEMAS = [
     z.object({ ...flagBase, flag: z.literal('noRetaliation') }),
     z.object({ ...flagBase, flag: z.literal('unlimitedRetaliation') }),
     z.object({

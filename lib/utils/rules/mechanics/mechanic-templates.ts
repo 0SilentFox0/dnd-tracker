@@ -5,7 +5,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
 export interface MechanicTemplate {
-    id: 'courageCheck' | 'blank';
+    id: 'courageCheck' | 'counterBlow' | 'blank';
     /** `name` is the translated name of the new mechanic */
     build(name: string, rules: Ruleset): CustomMechanic;
 }
@@ -41,6 +41,28 @@ export const MECHANIC_TEMPLATES: readonly MechanicTemplate[] = [
                     }),
                 ],
             }),
+    },
+    {
+        id: 'counterBlow',
+        build: (name) => ({
+            id: 'counter',
+            name,
+            enabled: true,
+            appliesTo: 'all',
+            ability: {
+                id: 'counter',
+                name,
+                trigger: { event: 'attack', phase: 'after', role: 'target' },
+                rolls: 'auto',
+                effects: [
+                    // parsed, like `check`: outside the spell-compatible `Effect`
+                    EffectSchema.parse({
+                        kind: 'strikeBack',
+                        usesReaction: true,
+                    }),
+                ],
+            },
+        }),
     },
     {
         id: 'blank',

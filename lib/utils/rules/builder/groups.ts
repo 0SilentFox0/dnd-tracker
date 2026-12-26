@@ -5,6 +5,8 @@ export const RULE_GROUP_IDS = [
     'magic',
     'heroes',
     'world',
+    'modules',
+    'mechanics',
     'advanced',
 ] as const;
 
@@ -23,6 +25,8 @@ const ACCENTS: Record<RulesGroup, string> = {
     magic: '#7c3aed',
     heroes: '#0e7490',
     world: '#15803d',
+    modules: '#1d4ed8',
+    mechanics: '#a16207',
     advanced: '#475569',
 };
 

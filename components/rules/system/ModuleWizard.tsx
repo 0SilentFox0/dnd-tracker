@@ -12,6 +12,10 @@ import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 
 type Step = 'modules' | 'summary';
 
+/** Remounts the wizard when the stored composition changes */
+export const moduleWizardKey = ({ key, modules }: SystemSelection) =>
+    `${key}:${(modules ?? []).join(',')}`;
+
 export function ModuleWizard({
     system,
     modules,
@@ -31,7 +35,7 @@ export function ModuleWizard({
     const isBusy = isDirty || modules.isPending;
 
     return (
-        <div className="mt-6 space-y-3">
+        <div className="space-y-3">
             <h3 className="hud-book text-2xl font-medium text-hud-ink">
                 {t('system.modules.title')}
             </h3>

@@ -1,4 +1,5 @@
 import {
+    Blocks,
     Cog,
     Crosshair,
     Crown,
@@ -19,6 +20,7 @@ import {
     Tent,
     Users,
     WandSparkles,
+    Workflow,
     Zap,
 } from 'lucide-react';
 
@@ -31,6 +33,8 @@ export const GROUP_ICONS: Record<RulesGroup, LucideIcon> = {
     magic: WandSparkles,
     heroes: Crown,
     world: Mountain,
+    modules: Blocks,
+    mechanics: Workflow,
     advanced: Cog,
 };
 

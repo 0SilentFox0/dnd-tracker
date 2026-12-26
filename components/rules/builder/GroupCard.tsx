@@ -57,7 +57,7 @@ export function GroupCard({ view, wide }: { view: GroupView; wide?: boolean }) {
                 'ds-interactive group flex h-full gap-4 transition-colors hover:border-hud-accent/60',
                 wide
                     ? 'items-center px-4 py-3'
-                    : 'aspect-[9/4] min-h-32 overflow-hidden'
+                    : 'aspect-[9/4]'
             )}
         >
             {wide ? (

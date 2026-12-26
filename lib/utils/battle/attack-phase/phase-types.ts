@@ -11,6 +11,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
+import type { PendingStrike } from '@/types/battle/checks';
 
 export type AttackPhaseInput = PhasePlanInput & {
     battleId: string;
@@ -44,5 +45,7 @@ export interface PhaseState {
     actions: BattleAction[];
     summons: SummonRequest[];
     heldBack: ActiveEffect[];
+    /** Strike backs waiting for a person's roll */
+    strikes: PendingStrike[];
     sceneState?: SystemSlot;
 }

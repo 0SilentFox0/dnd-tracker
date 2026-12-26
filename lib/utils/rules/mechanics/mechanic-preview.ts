@@ -1,5 +1,6 @@
 import { previewEvent, previewParty } from './preview-party';
 
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
@@ -12,7 +13,7 @@ import type { LogLine } from '@/types/text';
 export interface MechanicPreview {
     fired: boolean;
     lines: LogLine[];
-    outcome: { extraTurn: boolean; skipsTurn: boolean };
+    outcome: { extraTurn: boolean; skipsTurn: boolean; strikesBack: boolean };
 }
 
 /** Shares of runs, 0..1 */
@@ -20,6 +21,7 @@ export interface MechanicOdds {
     fired: number;
     extraTurn: number;
     skipsTurn: number;
+    strikesBack: number;
 }
 
 /** One run of the mechanic by the real engine on made-up participants */
@@ -42,7 +44,11 @@ export function previewMechanic(
         return {
             fired: false,
             lines: [],
-            outcome: { extraTurn: false, skipsTurn: false },
+            outcome: {
+                extraTurn: false,
+                skipsTurn: false,
+                strikesBack: false,
+            },
         };
 
     const event = previewEvent(ability.trigger, ability);
@@ -63,19 +69,32 @@ export function previewMechanic(
 
     const rng = mulberry32(seed);
 
+    // the engine only asks for the strike: the attack phase that makes it needs a real battle
+    const strikers: string[] = [];
+
     const run = runAbilities(party, event, {
         round: 1,
         rng,
         rules,
         rollCheck: (check) => rollDiceList(check.dice, rng),
+        onStrikeBack: (request) => strikers.push(request.ownerId),
     });
+
+    const strikeLines = party
+        .filter((p) => strikers.includes(p.basicInfo.id))
+        .map((p) =>
+            textRef('rules.customMechanics.preview.strikeLine', {
+                name: p.basicInfo.name,
+            })
+        );
 
     return {
         fired: run.fired.length > 0,
-        lines: run.messages,
+        lines: [...run.messages, ...strikeLines],
         outcome: {
             extraTurn: run.participants.some((p) => p.actionFlags.hasExtraTurn),
             skipsTurn: run.participants.some(losesTurn),
+            strikesBack: strikers.length > 0,
         },
     };
 }
@@ -86,7 +105,7 @@ export function previewOdds(
     rules: Ruleset,
     runs = 200
 ): MechanicOdds {
-    const count = { fired: 0, extraTurn: 0, skipsTurn: 0 };
+    const count = { fired: 0, extraTurn: 0, skipsTurn: 0, strikesBack: 0 };
 
     for (let seed = 1; seed <= runs; seed++) {
         const { fired, outcome } = previewMechanic(mechanic, rules, seed);
@@ -94,11 +113,13 @@ export function previewOdds(
         count.fired += Number(fired);
         count.extraTurn += Number(outcome.extraTurn);
         count.skipsTurn += Number(outcome.skipsTurn);
+        count.strikesBack += Number(outcome.strikesBack);
     }
 
     return {
         fired: count.fired / runs,
         extraTurn: count.extraTurn / runs,
         skipsTurn: count.skipsTurn / runs,
+        strikesBack: count.strikesBack / runs,
     };
 }

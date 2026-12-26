@@ -2,34 +2,59 @@ import {
     moduleVocab,
     type ModuleVocabFlagged,
     type ModuleVocabId,
+    type VocabEntry,
 } from '@/lib/utils/rules/systems/vocab';
 
-export type ModuleActionType = ModuleVocabId<'actionTypes'>;
+const CORE_ACTION_TYPES = [
+    {
+        id: 'retaliation',
+        counter: true,
+        serverLabel: true,
+        fx: 'attack',
+        logged: true,
+        blockFlag: 'noRetaliation',
+        label: {
+            title: 'battleLog.offTurn.titles.retaliation',
+            noun: 'battleLog.offTurn.nouns.retaliation',
+            result: 'battleLog.offTurn.counterResult',
+        },
+    },
+] as const satisfies readonly VocabEntry<'actionTypes'>[];
+
+type CoreActionType = (typeof CORE_ACTION_TYPES)[number]['id'];
+
+/** Action types beyond the ones every attack flow writes: core's and every installed module's */
+export type ModuleActionType = CoreActionType | ModuleVocabId<'actionTypes'>;
 
 /** Action types a server-driven attack can be labelled with in the log */
-export type ServerLabelType = ModuleVocabFlagged<'actionTypes', 'serverLabel'>;
+export type ServerLabelType =
+    | CoreActionType
+    | ModuleVocabFlagged<'actionTypes', 'serverLabel'>;
 
-const actionTypes = () => moduleVocab('actionTypes');
+export const actionTypeVocab = (): readonly VocabEntry<'actionTypes'>[] => [
+    ...CORE_ACTION_TYPES,
+    ...moduleVocab('actionTypes'),
+];
 
 export const isCounterAction = (type: string): boolean =>
-    actionTypes().some((e) => e.id === type && e.counter === true);
+    actionTypeVocab().some((e) => e.id === type && e.counter === true);
 
 /** Entries that render and resolve like a plain attack in the fx layer */
 export const isAttackFxAction = (type: string): boolean =>
-    actionTypes().some((e) => e.id === type && e.fx === 'attack');
+    actionTypeVocab().some((e) => e.id === type && e.fx === 'attack');
 
 export const moduleLoggedActionTypes = (): readonly string[] =>
-    actionTypes()
+    actionTypeVocab()
         .filter((e) => e.logged)
         .map((e) => e.id);
 
 /** Flags that stop the attacker from being struck back */
 export const counterBlockFlags = (): readonly string[] =>
-    actionTypes().flatMap((e) => (e.blockFlag ? [e.blockFlag] : []));
+    actionTypeVocab().flatMap((e) => (e.blockFlag ? [e.blockFlag] : []));
 
 /** The log type a server counter-strike is stored under */
 export const counterActionType = (): ServerLabelType => {
-    const entry = actionTypes().find((e) => e.counter && e.fx === 'attack');
+    const entry = actionTypeVocab().find((e) => e.counter && e.fx === 'attack');
 
     if (!entry) throw new Error('no counter-strike action type is installed');
 

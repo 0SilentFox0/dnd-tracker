@@ -31,12 +31,12 @@ describe('counterOutcome', () => {
         ).toEqual({
             name: 'Гоблін',
             damage: 4,
-            resultKey: 'retaliationLog.result',
+            resultKey: 'battleLog.offTurn.counterResult',
         });
         expect(counterOutcome([ret(9, 0)], new Set())).toEqual({
             name: 'Гоблін',
             damage: 0,
-            resultKey: 'retaliationLog.result',
+            resultKey: 'battleLog.offTurn.counterResult',
         });
         expect(counterOutcome([ret(4, 3)], new Set([4]))).toBeUndefined();
     });

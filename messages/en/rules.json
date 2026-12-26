@@ -28,7 +28,8 @@
     "tablesLast": "The last row must end at 100",
     "tablesEffect": "This effect type is not allowed in this table",
     "mechanicField": "This field is not available in campaign mechanics",
-    "mechanicIds": "Two mechanics have the same id"
+    "mechanicIds": "Two mechanics have the same id",
+    "mechanicLimit": "No more than 30 mechanics of your own"
   },
   "sections": {
     "criticals": {
@@ -177,8 +178,8 @@
       "description": "Which Grim d100 edition the campaign plays by: legacy or 5e canon. Existing campaigns stay on legacy until switched."
     },
     "customMechanics": {
-      "label": "Custom mechanics",
-      "description": "Combat rules of your table: when, under which condition and what happens. Players can see them."
+      "label": "Mechanics",
+      "description": "Rules of your table: when something happens, the game does what you set. Edit the ready ones or create your own. Players can see them."
     }
   },
   "customConditions": {
@@ -221,7 +222,8 @@
       "dirtyHint": "Save or discard your rule changes to switch modules.",
       "confirmTitle": "Change a rule module?",
       "confirmBody": "The \"{module}\" module changes how existing heroes are calculated. Nothing is deleted: turn the module back on and everything returns.",
-      "confirmAction": "Change"
+      "confirmAction": "Change",
+      "description": "Ready-made parts of the game. You can switch them on or off."
     },
     "wizard": {
       "step": "Step {current} of {total}:",
@@ -271,15 +273,17 @@
     },
     "enabled": "Enabled",
     "enabledAria": "Enable \"{name}\"",
-    "add": "Add",
-    "empty": "No mechanics yet. Start from a template.",
+    "add": "Create a mechanic",
+    "empty": "Pick a mechanic to set it up.",
     "templates": {
       "courageCheck": "Morale",
-      "blank": "Blank"
+      "blank": "Blank",
+      "counterBlow": "Counter blow"
     },
     "templateHints": {
       "courageCheck": "A check at the start of the turn, success gives an extra turn",
-      "blank": "Build from scratch"
+      "blank": "Build from scratch",
+      "counterBlow": "Whoever was attacked strikes back"
     },
     "newName": "New mechanic",
     "delete": "Delete mechanic",
@@ -293,12 +297,30 @@
       "extraTurn": "Extra turn: {percent}%",
       "skipsTurn": "Turn skipped: {percent}%",
       "runs": "Over {runs} runs",
-      "notInDifficulty": "The battle difficulty hint does not count this mechanic yet"
+      "notInDifficulty": "The battle difficulty hint does not count this mechanic yet",
+      "strikesBack": "Strikes back: {percent}%",
+      "strikeLine": "{name} strikes back"
     },
     "conflicts": {
       "extraTurnTwice": "Several mechanics give an extra turn to the same participants",
       "extraTurnModule": "The \"{module}\" module already gives an extra turn",
-      "effectOff": "One of the effects belongs to a module that is off and will not work"
+      "effectOff": "One of the effects belongs to a module that is off and will not work",
+      "strikeBackTwice": "Several mechanics strike back for the same participants",
+      "strikeBackModule": "The \"{module}\" module already strikes back: with both, the creature answers twice",
+      "strikeBackUnlimited": "A strike back with neither a reaction nor a limit answers every attack"
+    },
+    "ready": "Ready",
+    "yours": "Yours",
+    "noneYet": "No mechanics of your own yet.",
+    "edit": "Edit \"{name}\"",
+    "copy": "Copy \"{name}\" to yours",
+    "restore": "Restore the standard \"{name}\"",
+    "restoreTitle": "Restore the standard \"{name}\"? Your changes will be lost."
+  },
+  "readyMechanics": {
+    "counterBlow": {
+      "name": "Counter blow",
+      "description": "When a creature is attacked, it strikes back, spending its reaction."
     }
   }
 }
