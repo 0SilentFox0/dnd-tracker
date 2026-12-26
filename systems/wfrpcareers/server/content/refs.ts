@@ -5,11 +5,8 @@ import { collectKeysAndStrings } from '@/lib/server/systems/kit';
 import type { SyncDb } from '@/lib/server/systems/kit/content';
 import type { ContentRefSource } from '@/lib/server/systems/types';
 import { isRecord } from '@/lib/utils/common/is-record';
-import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import {
-    parseSpeciesProfile,
-    profileRefIds,
-} from '@/systems/wfrp/server/public';
+import { parseProfile, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { profileRefIds } from '@/systems/wfrp/server/public';
 
 const speciesProfiles = async (db: SyncDb, campaignId: string) =>
     (
@@ -18,8 +15,6 @@ const speciesProfiles = async (db: SyncDb, campaignId: string) =>
             select: { profile: true },
         })
     ).flatMap((r) => (r.profile == null ? [] : [r.profile]));
-
-const EMPTY_PROFILE = { careerTable: [], talents: [], randomTalents: [] };
 
 async function featRefs(db: SyncDb, campaignId: string): Promise<Set<string>> {
     const [profiles, careers] = await Promise.all([
@@ -49,12 +44,8 @@ async function careerRefs(
         }),
     ]);
 
-    const used = new Set<string>();
-
-    for (const p of profiles)
-        for (const id of profileRefIds(parseSpeciesProfile(p) ?? EMPTY_PROFILE)
-            .careers)
-            used.add(id);
+    // every stored string, so an id in an unreadable part still counts
+    const used = collectKeysAndStrings(profiles);
 
     for (const { characteristics } of characters) {
         const career = isRecord(characteristics)
@@ -89,11 +80,7 @@ async function danglingProfileWarnings(
     const featIds = new Set(feats.map((f) => f.id));
 
     return races.flatMap(({ name, profile }) => {
-        const p = parseSpeciesProfile(profile);
-
-        if (!p) return [];
-
-        const refs = profileRefIds(p);
+        const refs = profileRefIds(parseProfile(profile));
 
         const missing = [
             ...refs.careers.filter((id) => !careerIds.has(id)),

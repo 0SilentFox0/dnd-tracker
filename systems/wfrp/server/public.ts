@@ -12,10 +12,7 @@ export {
     withLockedCharacter,
 } from '@/systems/wfrp/server/locked-character';
 export { WFRP_SHARED_SCHEMAS } from '@/systems/wfrp/server/shared-schemas';
-export {
-    parseSpeciesProfile,
-    profileRefIds,
-} from '@/systems/wfrp/server/species-profile';
+export { profileRefIds } from '@/systems/wfrp/server/species-profile';
 export {
     loadFeatsById,
     withStoredTalentStats,
