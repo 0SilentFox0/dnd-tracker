@@ -132,7 +132,7 @@ describe('grim bestiary end to end', () => {
         });
 
         expect(
-            joined.psychology.targets.map((t) => t.participantId).sort()
+            joined.joinTests.targets.map((t) => t.participantId).sort()
         ).toEqual(party.map((h) => h.basicInfo.id).sort());
 
         for (const h of party) {

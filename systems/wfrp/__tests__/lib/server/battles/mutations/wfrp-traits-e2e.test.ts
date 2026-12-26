@@ -231,10 +231,10 @@ describe('wfrp unit traits end to end', () => {
             joined.participants.find((p) => p.basicInfo.id === 'h')
         );
 
-        expect(joined.psychology.targets).toEqual([
+        expect(joined.joinTests.targets).toEqual([
             { participantId: 'h', participantName: hero.basicInfo.name },
         ]);
-        expect(JSON.stringify(joined.psychology.lines)).toContain(
+        expect(JSON.stringify(joined.joinTests.lines)).toContain(
             'psychologyFail'
         );
         expect(psychologyState(hero).psychologyTested).toEqual({ fear: 1 });
@@ -382,7 +382,7 @@ describe('wfrp unit traits end to end', () => {
             { round: 1, rng: () => FAIL, map: null, rules: DEFAULT_RULES }
         );
 
-        expect(joined.psychology).toEqual({ lines: [], targets: [] });
+        expect(joined.joinTests).toEqual({ lines: [], targets: [] });
         expect(JSON.stringify(joined.participants)).not.toContain(
             'psychologyTested'
         );
