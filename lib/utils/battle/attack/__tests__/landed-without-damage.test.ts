@@ -7,10 +7,10 @@ import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { BattleAttack } from '@/types/battle';
 
 const miss = (landed?: true) => {
-    const target = placed('t', { x: 1, y: 0 });
+    const target = placed('t');
 
     return buildBattleActionForMiss({
-        attacker: placed('a', { x: 0, y: 0 }),
+        attacker: placed('a'),
         target,
         targetAfter: target,
         attack: { name: 'Fist', type: 'melee' } as unknown as BattleAttack,

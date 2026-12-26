@@ -37,6 +37,24 @@ export const isThrownAtRange = (
         reach: reachOf(rules),
     });
 
+/** A weapon thrown at a distant target counts as ranged */
+export const shownAttackKind = (
+    attacker: BattleParticipant | undefined,
+    attack: BattleAttack | undefined,
+    target: BattleParticipant | undefined,
+    map: BattleMapConfig | null | undefined,
+    rules: Ruleset
+): 'ranged' | 'melee' | null => {
+    if (!attack) return null;
+
+    return attackKindOf(attack.type) === AttackType.RANGED ||
+        (attacker &&
+            target &&
+            isThrownAtRange(attacker, attack, target, map, rules))
+        ? 'ranged'
+        : 'melee';
+};
+
 export const rangeDisadvantageReasons = (
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],

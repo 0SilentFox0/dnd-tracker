@@ -143,7 +143,6 @@ export function processAttack(
 
     const branch = {
         critFlavor,
-        landed: judged.landed,
         flow,
         attackerId,
         targetId,
@@ -167,7 +166,7 @@ export function processAttack(
     if (missHandler) {
         reactToAttack(run);
 
-        const r = missHandler(branch);
+        const r = missHandler({ ...branch, landed: judged.landed });
 
         finish(r.battleAction);
         appendHpChanges(r.battleAction, before, flow.ps);

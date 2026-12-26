@@ -2,6 +2,7 @@ import type { BattleSceneData } from '@/lib/hooks/battle/types';
 import type { StrikeRiderEffect } from '@/lib/utils/abilities/schema';
 import { ammoStatus } from '@/lib/utils/battle/ammo';
 import type { AttackFlowState } from '@/lib/utils/battle/flows';
+import { shownAttackKind } from '@/lib/utils/battle/grid/attack-reach';
 import { canSeeExactStats } from '@/lib/utils/battle/view';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -49,6 +50,31 @@ export const ammoView = (
         : {};
 
 /** What a server-judged system tells before the roll: the target number of the attack and of each weapon */
+/** What the wizard shows about the aimed targets: the kind of the attack and whether reach is checked */
+export function aimView(
+    { battle }: BattleSceneData,
+    attacker: BattleParticipant | null,
+    attack: BattleAttack | null,
+    { strikes, index, targetIds }: AttackFlowState
+) {
+    const byId = (id: string) =>
+        battle.initiativeOrder.find((p) => p.basicInfo.id === id);
+
+    return {
+        attackKind: shownAttackKind(
+            attacker ?? undefined,
+            attack ?? undefined,
+            byId(strikes[index]?.targetId ?? targetIds[0] ?? ''),
+            battle.map,
+            battle.rules
+        ),
+        reachChecked:
+            !!battle.map &&
+            !!attacker?.battleData.position &&
+            targetIds.every((id) => !!byId(id)?.battleData.position),
+    };
+}
+
 export function judgedTargets(
     attacker: BattleParticipant | null,
     attack: BattleAttack | null,

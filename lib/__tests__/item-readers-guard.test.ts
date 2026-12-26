@@ -12,6 +12,7 @@ const RAW_OK: Record<string, string> = {
     'lib/server/characters/operations/inventory-update.ts':
         'stores raw refs; what they point at is checked in inventory-checks.ts',
     'lib/hooks/characters/useStash.ts': 'characterKeys.stash query key',
+    'lib/hooks/characters/useOutOfCombat.ts': 'characterKeys.stash query key',
     'lib/hooks/characters/useCharacterEditor.ts':
         'seeds the DM editor state with raw refs',
     'lib/server/templates/sync/ref-checker.ts':

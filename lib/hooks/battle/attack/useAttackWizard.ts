@@ -2,11 +2,10 @@
 
 import { useMemo, useReducer } from 'react';
 
-import { AttackType } from '@/lib/constants/battle';
 import {
-    ammoView,
+    aimView,     ammoView,
     hitsUnknownDefense,
-    judgedTargets,
+judgedTargets,
     riderView,
 } from '@/lib/hooks/battle/attack/attack-view';
 import { useAttackActions } from '@/lib/hooks/battle/attack/useAttackActions';
@@ -20,13 +19,11 @@ import { attackCounter } from '@/lib/utils/battle/attack/attacks-left';
 import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { canUseInspiration } from '@/lib/utils/battle/attack/inspiration';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
     attackFlow,
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
-import { isThrownAtRange } from '@/lib/utils/battle/grid/attack-reach';
 import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -133,14 +130,6 @@ export function useAttackWizard(
         ]
     );
 
-    const aimed = byId(currentStrike?.targetId ?? state.targetIds[0] ?? '');
-
-    const thrownAtRange =
-        !!attacker &&
-        !!attack &&
-        !!aimed &&
-        isThrownAtRange(attacker, attack, aimed, map, scene.battle.rules);
-
     const view = {
         rules: scene.battle.rules,
         cunning: riderView(cunningOffer, state.cunningStrike),
@@ -164,15 +153,7 @@ export function useAttackWizard(
             attackerSide: attacker?.basicInfo.side,
             weaponTargets,
         },
-        attackKind: attack
-            ? attackKindOf(attack.type) === AttackType.RANGED || thrownAtRange
-                ? ('ranged' as const)
-                : ('melee' as const)
-            : null,
-        reachChecked:
-            !!scene.battle.map &&
-            !!attacker?.battleData.position &&
-            state.targetIds.every((id) => !!byId(id)?.battleData.position),
+        ...aimView(scene, attacker, attack, state),
         rollMode: currentMode,
         forcedMode: currentStrike?.forced,
         inspirationAvailable: canUseInspiration(attacker, scene.battle.rules),

@@ -25,6 +25,7 @@ interface Judged {
     second: SecondRoll;
     targetAC: number;
     isHit: boolean;
+    landed?: true;
     attackRoll: AttackRollResult;
     /** What the verdict counted, cover included: a reaction re-judges with the same */
     modifiers: Modifiers;
