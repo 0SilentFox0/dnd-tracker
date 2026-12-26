@@ -41,9 +41,9 @@ export function ExperienceDialog({
 
     const [note, setNote] = useState('');
 
-    const value = Number.parseInt(amount, 10);
+    const value = Number(amount);
 
-    const valid = Number.isFinite(value) && value !== 0 && picked.size > 0;
+    const valid = Number.isInteger(value) && value !== 0 && picked.size > 0;
 
     const submit = () =>
         void award
