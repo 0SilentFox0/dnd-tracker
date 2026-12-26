@@ -64,11 +64,11 @@
    }
   },
   "en": [
-   "wrestler → Scarred Brute #1: miss | 🎲 Opposed: 14 vs 80 (SL 7) — defence parry: 63 vs 40 (SL -2), net 9 | ⚡ Momentum goes to the winner | wrestler grapples Scarred Brute #1: both are locked in a hold, Scarred Brute #1 is Entangled"
+   "wrestler → Scarred Brute #1: 0 damage | 🎲 Opposed: 14 vs 80 (SL 7) — defence parry: 63 vs 40 (SL -2), net 9 | ⚡ Momentum goes to the winner | wrestler grapples Scarred Brute #1: both are locked in a hold, Scarred Brute #1 is Entangled"
   ],
   "step": "attack wrestler {\"targetId\":\"brute\",\"attackId\":\"unarmed\",\"d20Roll\":14,\"system\":{\"key\":\"wfrp\",\"data\":{\"kind\":\"none\",\"mods\":{\"grapple\":true}}}}",
   "uk": [
-   "wrestler → Scarred Brute #1: промах | 🎲 Протиборство: 14 проти 80 (РУ 7) — захист парирування: 63 проти 40 (РУ -2), різниця 9 | ⚡ Імпульс переходить до переможця | wrestler хапає Scarred Brute #1: обидва в захваті, Scarred Brute #1 Entangled"
+   "wrestler → Scarred Brute #1: 0 шкоди | 🎲 Протиборство: 14 проти 80 (РУ 7) — захист парирування: 63 проти 40 (РУ -2), різниця 9 | ⚡ Імпульс переходить до переможця | wrestler хапає Scarred Brute #1: обидва в захваті, Scarred Brute #1 Entangled"
   ]
  },
  {
