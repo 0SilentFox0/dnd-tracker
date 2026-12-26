@@ -32,6 +32,10 @@ export interface Outcome {
     factor: number;
     raceMultiplier: number;
     critExtra?: number;
+    /** The `additional_damage` die, already counted in `critExtra` */
+    critDie?: number;
+    /** Dice of a part with its own roll show their maximum instead of doubling */
+    maxDice?: boolean;
     negateEffects?: boolean;
     halfMiss?: boolean;
     /** Passed the spell's tested resolution and takes only the reduced damage: no rider effects */

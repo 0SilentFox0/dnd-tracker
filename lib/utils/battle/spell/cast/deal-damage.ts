@@ -98,18 +98,24 @@ interface SpellDamageAt {
     /** Share of the effect's own dice the target takes; the spell roll comes in already scaled */
     ownShare: number;
     ownMultiplier: number;
+    maxDice?: boolean;
+    /** A crit die no shared roll carries */
+    ownExtra?: number;
 }
 
 function plannedDamage(
     state: SpellCastState,
     effect: Extract<Effect, { kind: 'dealDamage' }>,
     target: BattleParticipant,
-    { roll, index, ownShare, ownMultiplier, crit }: SpellDamageAt
+    at: SpellDamageAt
 ) {
+    const { roll, index, ownShare, ownMultiplier, crit, maxDice } = at;
+
     const { flow, spell } = state;
 
     const amount =
         typeof effect.amount === 'string' &&
+        !maxDice &&
         critDoublesDice(flow.ctx.rules, crit)
             ? doubledDice(effect.amount)
             : effect.amount;
@@ -133,21 +139,22 @@ function plannedDamage(
                 owner: getP(flow, casterIdOf(state)),
                 target,
                 spellRoll: roll,
-                rng: state.rng,
+                rng: maxDice ? () => 1 - Number.EPSILON : state.rng,
                 participants: flow.ps,
                 rules: flow.ctx.rules,
             }),
         0
     );
 
-    const raw = Math.floor(rolled * ownShare * ownMultiplier);
+    const raw = Math.floor(
+        (rolled + (at.ownExtra ?? 0)) * ownShare * ownMultiplier
+    );
 
     const share = effect.falloff
         ? effect.falloff[Math.min(index, effect.falloff.length - 1)]
         : 100;
 
-    const lethal =
-        ownShare === 1 && isLethal(target, effect.killIfHpAtMost);
+    const lethal = ownShare === 1 && isLethal(target, effect.killIfHpAtMost);
 
     const planned = lethal
         ? lethalAmount(target)
@@ -213,21 +220,16 @@ export function dealSpellDamage(
               immunityApplied: false,
               perTurnSpent: false,
           }
-        : applyResistance(
-              victim,
-              soak?.amount ?? planned,
-              damageType,
-              {
-                  participants: flow.ps,
-                  fromSpell: true,
-                  school: spell.groupId,
-                  extra: state.actionModifiers[id],
-                  rules: flow.ctx.rules,
-                  rng: state.rng,
-                  attacker: getP(flow, casterIdOf(state)),
-                  perTurnSpent: reductionSpentThisHit(state, victimId),
-              }
-          );
+        : applyResistance(victim, soak?.amount ?? planned, damageType, {
+              participants: flow.ps,
+              fromSpell: true,
+              school: spell.groupId,
+              extra: state.actionModifiers[id],
+              rules: flow.ctx.rules,
+              rng: state.rng,
+              attacker: getP(flow, casterIdOf(state)),
+              perTurnSpent: reductionSpentThisHit(state, victimId),
+          });
 
     const { finalDamage, steps, immunityApplied, perTurnSpent } = resisted;
 
@@ -366,4 +368,3 @@ export const baseFor = (state: SpellCastState, e: Effect, id: string) => {
         ? maxedHeal(state)
         : state.power.heal;
 };
-

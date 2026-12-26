@@ -81,10 +81,16 @@ function critExtraDamage(
             state.rng
         ).reduce((a, b) => a + b, 0);
 
-    if (type === 'additional_damage')
-        critExtra += rollGroups([{ count: 1, size: 6 }], state.rng)[0];
+    const critDie =
+        type === 'additional_damage'
+            ? rollGroups([{ count: 1, size: 6 }], state.rng)[0]
+            : 0;
 
-    return { critExtra, doubled: doublesDice && !maxed };
+    return {
+        critExtra: critExtra + critDie,
+        critDie,
+        doubled: doublesDice && !maxed,
+    };
 }
 
 function logAttackCrit(
@@ -241,7 +247,7 @@ export function resolveSpellAttack(
 
     const type = effect?.effect.type;
 
-    const { critExtra, doubled } = critExtraDamage(state, type, hit, crit);
+    const { critExtra, critDie, doubled } = critExtraDamage(state, type, hit, crit);
 
     logAttackResult(ctx, { pre, rolled, judged, doubled, effect });
 
@@ -252,6 +258,8 @@ export function resolveSpellAttack(
         factor: 1,
         raceMultiplier: raceMultiplier * (type === 'double_damage' ? 2 : 1),
         ...(critExtra > 0 && { critExtra }),
+        ...(critDie > 0 && { critDie }),
+        ...(type === 'max_damage' && { maxDice: true }),
         attack: { kind: attackKindOf(ctx.pseudoAttack.type), crit },
     };
 }

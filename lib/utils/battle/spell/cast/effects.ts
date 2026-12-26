@@ -200,7 +200,28 @@ export function applyPoolHeal(
     });
 
     if (open.length)
-        runEffect(state, effect, effectIndex, open, baseFor(state, effect, open[0]));
+        runEffect(
+            state,
+            effect,
+            effectIndex,
+            open,
+            baseFor(state, effect, open[0])
+        );
+}
+
+/** Without a shared roll the crit die goes to the first part with dice of its own, once */
+function ownCritExtra(
+    state: SpellCastState,
+    effectIndex: number,
+    outcome: Outcome
+): number | undefined {
+    const { effects } = state.spell.definition;
+
+    const carried = effects.some((e) => e.kind === 'dealDamage' && usesRoll(e));
+
+    return !carried && effects.findIndex(hasOwnDamage) === effectIndex
+        ? outcome.critDie
+        : undefined;
 }
 
 interface EffectAt {
@@ -348,6 +369,10 @@ function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
             crit: !!outcome.attack?.crit,
             ownShare: own ? outcome.factor * (outcome.halfMiss ? 0.5 : 1) : 1,
             ownMultiplier: own ? outcome.raceMultiplier : 1,
+            ...(own && {
+                maxDice: outcome.maxDice,
+                ownExtra: ownCritExtra(state, effectIndex, outcome),
+            }),
         });
     else runEffect(state, effect, effectIndex, [id], roll);
 }
