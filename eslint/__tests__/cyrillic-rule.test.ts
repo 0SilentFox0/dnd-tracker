@@ -75,7 +75,7 @@ describe('cyrillic ratchet', () => {
         ).toHaveLength(0);
         expect(
             await cyrillicErrors(
-                'lib/utils/characters/generate/generate-character.ts',
+                'lib/utils/characters/generate/backstory.ts',
                 literal
             )
         ).toHaveLength(1);

@@ -7,13 +7,8 @@ import { Button } from '@/components/ui/button';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useEscape } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import {
-    type AbilityMethod,
-    type AbilityScores,
-    POINT_BUY_BUDGET,
-    STANDARD_ARRAY,
-} from '@/lib/utils/systems-kit/hero-generate';
 import type { AbilityMethodModel } from '@/systems/d20/hooks/hero/useAbilityMethod';
+import { type AbilityMethod, type AbilityScores, POINT_BUY_BUDGET, STANDARD_ARRAY } from '@/systems/d20/rules/hero/ability-methods';
 
 interface RevealView {
     rolling: boolean;

@@ -2,18 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import type { RollStep } from '@/lib/hooks/systems-kit';
-import {
-    type AbilityMethod,
-    type AbilityRoll,
-    type AbilityScores,
-    pointBuySpent,
-    recommendedScores,
-    rollAbilityArray,
-    ROLLED_MAX,
-    ROLLED_MIN,
-    rolledScores,
-    validateAbilityScores,
-} from '@/lib/utils/systems-kit/hero-generate';
+import { type AbilityMethod, type AbilityRoll, type AbilityScores, pointBuySpent, recommendedScores, rollAbilityArray, ROLLED_MAX, ROLLED_MIN, rolledScores, validateAbilityScores } from '@/systems/d20/rules/hero/ability-methods';
 
 export interface UseAbilityMethodArgs {
     scores: AbilityScores;

@@ -7,7 +7,7 @@ import { useAbilityMethod } from '@/systems/d20/hooks/hero/useAbilityMethod';
 import {
     type AbilityScores,
     recommendedScores,
-} from '@/lib/utils/characters/generate';
+} from '@/systems/d20/rules/hero/ability-methods';
 
 const setup = (extra: Partial<Parameters<typeof useAbilityMethod>[0]> = {}) =>
     renderHook(() => {

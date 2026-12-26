@@ -13,6 +13,7 @@ import type {
     BattleParticipant,
     SpellGrant,
 } from '@/types/battle';
+import type { CharacterFormData } from '@/types/characters';
 import type {
     ChoiceGroup,
     ChoiceSelections,
@@ -20,7 +21,7 @@ import type {
     Picks,
     TextRef,
 } from '@/types/choices';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 import type { PreviewScore } from '@/types/quiz';
 import type { SpellSlotProgression } from '@/types/races';
 
@@ -68,6 +69,12 @@ export interface HeroFormRules {
     ): HeroBuild['slots'];
     /** Scores on the preview card of the creation quiz */
     scores(values: Record<AbilityKey, number>): PreviewScore[];
+    /** `next` with the ability scores this base proposes after a change of class or archetype; absent = scores are only typed by hand */
+    suggestScores?(
+        prev: CharacterFormData,
+        next: CharacterFormData,
+        classesById: Record<string, GameClassData>
+    ): CharacterFormData;
 }
 
 /** The stored columns a hero's picks live in */

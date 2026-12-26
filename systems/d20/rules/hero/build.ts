@@ -3,6 +3,7 @@ import { proficiencyForLevel } from '../proficiency/level';
 import { classAbilityGroups } from './class-groups';
 import { classPools } from './class-pools';
 import { heroClassEntries } from './entries';
+import { withRecommendedScores } from './recommended-scores';
 import { heroSlots } from './slots';
 import { pickedSpellGrants } from './spell-grants';
 import { fullSpellSlots } from './spell-slots';
@@ -83,6 +84,7 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
     describePicks: describeFeatPicks,
     readsFeats: (row) => selectionNeedsFeats(choicesStateOf(row), true),
     form: {
+        suggestScores: withRecommendedScores,
         saves: classSaveKeys,
         slots: fullSpellSlots,
         scores: previewScores,

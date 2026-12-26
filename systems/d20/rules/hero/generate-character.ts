@@ -4,17 +4,19 @@ import {
     assignByPriority,
     assignStandardArray,
     classPrimaryAbilities,
-} from './abilities';
-import { archetypeClasses } from './archetype-class';
-import { generateBackstory } from './backstory';
-import { generateName } from './names';
+} from './ability-methods';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
 import { ALIGNMENTS } from '@/lib/constants/alignment';
 import type { GoalKind } from '@/lib/constants/characters';
 import { HERO_KINDS, type HeroKind } from '@/lib/constants/hero-kinds';
-import type { Locale } from '@/lib/i18n/config';
+import type { Locale } from '@/lib/utils/battle/kit';
 import { mulberry32, pick } from '@/lib/utils/common/rng';
+import {
+    archetypeClasses,
+    generateBackstory,
+    generateName,
+} from '@/lib/utils/systems-kit/hero-generate';
 import type { GameClassData } from '@/types/classes';
 
 export type GeneratorClass = Pick<

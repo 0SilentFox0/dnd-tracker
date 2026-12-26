@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
+import { createRng } from '@/lib/utils/characters/generate';
 import {
     assignStandardArray,
-    createRng,
     isUntouchedScores,
     pointBuySpent,
     recommendedPriority,
     recommendedScores,
     validateAbilityScores,
-} from '@/lib/utils/characters/generate';
+} from '@/systems/d20/rules/hero/ability-methods';
 
 const s = (
     str: number,

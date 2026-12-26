@@ -3,7 +3,7 @@ import {
     type AbilityScores,
     recommendedPriority,
     rerecommendScores,
-} from '@/lib/utils/characters/generate';
+} from '@/systems/d20/rules/hero/ability-methods';
 import type { CharacterFormData } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
 

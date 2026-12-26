@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { BACKSTORY_EN } from '../backstory.en';
-import { BACKSTORY_UK } from '../backstory.uk';
-import { NAME_TABLES_EN } from '../names.en';
-import { NAME_TABLES_UK } from '../names.uk';
-
 import {
     createRng,
-    generateCharacter,
     generateName,
-    GENERATOR_POOLS,
-    validateAbilityScores,
 } from '@/lib/utils/characters/generate';
+import { BACKSTORY_EN } from '@/lib/utils/characters/generate/backstory.en';
+import { BACKSTORY_UK } from '@/lib/utils/characters/generate/backstory.uk';
+import { NAME_TABLES_EN } from '@/lib/utils/characters/generate/names.en';
+import { NAME_TABLES_UK } from '@/lib/utils/characters/generate/names.uk';
+import { validateAbilityScores } from '@/systems/d20/rules/hero/ability-methods';
+import {
+    generateCharacter,
+    GENERATOR_POOLS,
+} from '@/systems/d20/rules/hero/generate-character';
 
 describe('generateCharacter', () => {
     it('is deterministic for a seed', () => {

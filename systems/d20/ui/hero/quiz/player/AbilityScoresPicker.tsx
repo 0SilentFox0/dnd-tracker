@@ -1,6 +1,6 @@
-import { AbilityMethodPicker } from '@/systems/d20/ui/stats/abilities/AbilityMethodPicker';
-import type { AbilityScores } from '@/lib/utils/systems-kit/hero-generate';
 import type { usePlayerDraftForm } from '@/systems/d20/hooks/hero';
+import type { AbilityScores } from '@/systems/d20/rules/hero/ability-methods';
+import { AbilityMethodPicker } from '@/systems/d20/ui/stats/abilities/AbilityMethodPicker';
 
 type DraftForm = ReturnType<typeof usePlayerDraftForm>;
 

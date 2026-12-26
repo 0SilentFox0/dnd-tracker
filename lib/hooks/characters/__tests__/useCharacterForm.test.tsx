@@ -72,6 +72,31 @@ describe('useCharacterForm', () => {
         expect(built.result.current.skills.classSaves).toEqual(['strength']);
     });
 
+    it('scores are proposed only by a base that proposes them', () => {
+        const classesById = { f: { id: 'f' } as GameClassData };
+
+        const suggestScores = vi.fn((_prev, next) => next);
+
+        const heroForm = { saves: () => [], slots: () => ({}), scores: () => [] };
+
+        for (const form of [heroForm, { ...heroForm, suggestScores }]) {
+            const { result } = renderHook(() =>
+                useCharacterForm({
+                    onSubmit: vi.fn(),
+                    recommendScores: classesById,
+                    heroForm: form,
+                })
+            );
+
+            act(() =>
+                result.current.basicInfo.set('archetype', 'warrior')
+            );
+        }
+
+        expect(suggestScores).toHaveBeenCalledTimes(1);
+        expect(suggestScores.mock.calls[0]).toContain(classesById);
+    });
+
     it('set секції оновлює лише свій ключ', () => {
         const { result } = renderHook(() =>
             useCharacterForm({ onSubmit: vi.fn() })

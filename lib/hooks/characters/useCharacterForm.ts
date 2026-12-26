@@ -9,7 +9,6 @@ import {
     initialFormData,
     type InitialFormOptions,
 } from '@/lib/utils/characters/form/initial';
-import { withRecommendedScores } from '@/lib/utils/characters/form/recommended-scores';
 import type { CharacterFormData } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';
 
@@ -51,6 +50,8 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
 
     const recommendScores = options.recommendScores;
 
+    const suggestScores = heroForm?.suggestScores;
+
     const requireRace = options.requireRace ?? true;
 
     const requireClass = options.requireClass ?? true;
@@ -61,11 +62,11 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
                 const next =
                     typeof update === 'function' ? update(prev) : update;
 
-                return recommendScores
-                    ? withRecommendedScores(prev, next, recommendScores)
+                return recommendScores && suggestScores
+                    ? suggestScores(prev, next, recommendScores)
                     : next;
             }),
-        [recommendScores]
+        [recommendScores, suggestScores]
     );
 
     const handleSubmit = useCallback(
