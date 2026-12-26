@@ -228,7 +228,7 @@
     "grappledByCaster": "Схоплена кастером",
     "movementFly": "Лише літаючі цілі",
     "requiresLineOfSight": "Потрібна пряма видимість",
-    "unarmored": "Лише без обладунку"
+    "unarmored": "Без обладунку"
   },
   "profile": {
     "lore": "Лор",

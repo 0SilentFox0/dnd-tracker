@@ -1,5 +1,6 @@
 import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
+import { wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { canFly } from '@/lib/utils/battle/grid/movement-modes';
@@ -14,7 +15,6 @@ import {
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
-import { wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
