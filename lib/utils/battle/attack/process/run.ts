@@ -63,6 +63,7 @@ export function processAttack(
             map: params.map,
             rules: params.rules,
             crit: params.crit,
+            onStrikeBack: params.onStrikeBack,
         },
         sceneState: params.sceneState,
     };

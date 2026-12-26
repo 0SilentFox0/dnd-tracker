@@ -654,7 +654,7 @@ exports[`the fields the bases give the core schemas > race update answers as bef
 ]
 `;
 
-exports[`the fields the bases give the core schemas > the OpenAPI document reads the same 1`] = `"768f32773e1e137700ec84b6ab38b920b8e9b13794754df95a2f3cbbc9ac45af"`;
+exports[`the fields the bases give the core schemas > the OpenAPI document reads the same 1`] = `"dbefbdaae87a9ff7a9d8a875537b42a6f5cfe835cc2ddb7ffa772925529b3df4"`;
 
 exports[`the fields the bases give the core schemas > update broken answers as before 1`] = `
 [

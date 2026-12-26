@@ -21,7 +21,7 @@ type Apply = (input: EffectApplyInput) => EffectApplyResult;
 
 // random, not the key and a counter: a key has no length limit, a counter gives an answered id again;
 // not `ctx.rng` (a check must not shift the dice), not `randomUUID` (absent over plain http)
-const newCheckId = () =>
+export const newCheckId = () =>
     Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) =>
         n.toString(36)
     ).join('');

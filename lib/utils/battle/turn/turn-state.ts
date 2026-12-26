@@ -21,6 +21,7 @@ export function resetTurnState(
         battleData: {
             ...p.battleData,
             ...(p.battleData.movementUsed && { movementUsed: 0 }),
+            ...(p.battleData.strikeBacks && { strikeBacks: 0 }),
             turnStartPosition: p.battleData.position,
             returnedThisTurn: undefined,
             extraMovement: undefined,

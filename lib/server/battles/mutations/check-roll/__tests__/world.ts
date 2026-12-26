@@ -1,4 +1,5 @@
 import { ParticipantSide } from '@/lib/constants/battle';
+import type { CheckRollInput } from '@/lib/schemas/battle/battles';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import {
@@ -174,7 +175,7 @@ export function world(
     };
 
     const roll = (
-        rolls: [string, string, number[] | 'auto'][],
+        rolls: [string, string, CheckRollInput['rolls'][number]['dice']][],
         userId = 'dm'
     ) =>
         send(

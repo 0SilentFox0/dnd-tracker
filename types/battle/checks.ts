@@ -1,7 +1,11 @@
+import type { AttackType } from '@/lib/constants/battle';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 
 /** A check in a participant's queue; the numbers are already counted */
 export interface PendingCheck {
+    kind?: undefined;
+    /** Set on a check a strike of an attack phase opened: what a strike back of its branch must respect */
+    strike?: StrikeContext;
     id: string;
     /** Whose ability it is; the one who holds the entry rolls */
     ownerId: string;
@@ -16,3 +20,31 @@ export interface PendingCheck {
     bonus: number;
     atLeast: number;
 }
+
+export interface StrikeContext {
+    /** The first strike of its series */
+    first: boolean;
+    /** Somebody answered already, or nobody may */
+    blocked: boolean;
+}
+
+/** A strike back waiting for its roll: the limit and the reaction are already spent */
+export interface PendingStrike {
+    kind: 'strike';
+    id: string;
+    ownerId: string;
+    abilityKey: string;
+    ability: Pick<ResolvedAbility, 'key' | 'name' | 'limits' | 'rolls'>;
+    /** Whom to strike */
+    targetId: string;
+    attackKind: AttackType;
+    usesReaction: boolean;
+    round: number;
+    /** The use goes back when the strike cannot happen */
+    refundable: boolean;
+    /** The answer was counted against the reaction */
+    counted?: true;
+}
+
+/** An entry of the queue a battle waits on */
+export type PendingEntry = PendingCheck | PendingStrike;

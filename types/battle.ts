@@ -25,7 +25,7 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
-import { type PendingCheck } from '@/types/battle/checks';
+import { type PendingEntry } from '@/types/battle/checks';
 import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
@@ -417,7 +417,9 @@ export interface BattleParticipantBattleData {
     /** The round of the last extra turn taken: one per round */
     extraTurnRound?: number;
     /** Checks waiting for a person to roll them */
-    pendingChecks?: PendingCheck[];
+    pendingChecks?: PendingEntry[];
+    /** Strike backs the reaction paid for since the owner's turn began */
+    strikeBacks?: number;
     /** What the server resumes once the open checks are answered */
     turnResume?: 'advance' | 'forced';
     /** On the current participant while checks are open: the turn timer gets this time back */

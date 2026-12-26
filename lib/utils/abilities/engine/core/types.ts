@@ -3,6 +3,7 @@ import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { ResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { PendingCheck } from '@/types/battle/checks';
 import type {
@@ -28,6 +29,16 @@ export interface AbilityRunContext {
     rollCheck?: (check: PendingCheck) => readonly number[];
     /** Set on the follow-ups of a check branch, so a check cannot ask in a circle */
     inCheckBranch?: true;
+    /** Only an attack that can be answered passes it: without it an ability that strikes back stays silent */
+    onStrikeBack?: (request: StrikeBackRequest) => void;
+}
+
+export interface StrikeBackRequest {
+    ownerId: string;
+    ability: Pick<ResolvedAbility, 'key' | 'name' | 'limits' | 'rolls'>;
+    usesReaction: boolean;
+    /** Striking back is all the ability does, so an unused one costs nothing */
+    refundable: boolean;
 }
 
 export interface InlineSummon {

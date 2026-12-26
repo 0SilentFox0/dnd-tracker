@@ -1,9 +1,8 @@
-import { openChecksOf } from './queue';
+import { openChecksOf, withoutEntry } from './queue';
 
 import {
     findParticipant,
     resolvedAbilitiesOf,
-    updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import {
     finishRun,
@@ -35,19 +34,9 @@ export function resolveCheck(
 
     const check = roller && openChecksOf(roller).find((c) => c.id === checkId);
 
-    if (!check) return finishRun(newState(ps), ctx);
+    if (!check || check.kind === 'strike') return finishRun(newState(ps), ctx);
 
-    const rest = roller.battleData.pendingChecks?.filter((c) => c !== check);
-
-    const state = newState(
-        updateParticipant(ps, rollerId, (p) => ({
-            ...p,
-            battleData: {
-                ...p.battleData,
-                pendingChecks: rest?.length ? rest : undefined,
-            },
-        }))
-    );
+    const state = newState(withoutEntry(ps, rollerId, checkId));
 
     const owner = findParticipant(state.ps, check.ownerId);
 

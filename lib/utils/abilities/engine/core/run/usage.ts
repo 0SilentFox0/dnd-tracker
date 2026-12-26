@@ -154,3 +154,25 @@ export function resetUsage(
 
     return { ...p, battleData: { ...p.battleData, abilityUsage: next } };
 }
+
+/** Takes back what `recordUse` counted for a use that never happened */
+export function refundUse(
+    p: BattleParticipant,
+    key: string,
+    pool?: { key: string; cost: number }
+): BattleParticipant {
+    const drop = ({ lastRound: _, ...c }: AbilityUsageCounter, n: number) => ({
+        battle: Math.max(0, c.battle - n),
+        round: Math.max(0, c.round - n),
+        turn: Math.max(0, c.turn - n),
+    });
+
+    const usage = {
+        ...p.battleData.abilityUsage,
+        [key]: drop(usageOf(p, key), 1),
+    };
+
+    if (pool) usage[pool.key] = drop(usageOf(p, pool.key), pool.cost);
+
+    return { ...p, battleData: { ...p.battleData, abilityUsage: usage } };
+}

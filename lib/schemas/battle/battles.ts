@@ -301,6 +301,21 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
 
 export type CounterWindowBody = z.infer<typeof counterWindowSchema>;
 
+const rolledDie = z.number().int().min(1).max(100);
+
+/** The dice a person rolled for a waiting strike back */
+const enteredStrikeSchema = z.object({
+    manualRoll: rolledDie,
+    roll: z
+        .object({ advantage: rolledDie, disadvantage: rolledDie })
+        .partial()
+        .optional(),
+    damageRolls: z
+        .array(z.number().int().min(1).max(1000))
+        .max(200)
+        .optional(),
+});
+
 export const checkRollSchema = z.object({
     rolls: z
         .array(
@@ -310,6 +325,7 @@ export const checkRollSchema = z.object({
                 dice: z.union([
                     z.literal('auto'),
                     z.array(z.number().int().min(1).max(1000)).min(1).max(100),
+                    z.object({ strike: enteredStrikeSchema }),
                 ]),
             })
         )

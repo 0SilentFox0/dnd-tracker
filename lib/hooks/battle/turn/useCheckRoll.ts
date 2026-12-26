@@ -7,20 +7,33 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
+import type { CheckRollInput } from '@/lib/schemas/battle/battles';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
+import {
+    type StrikeDice,
+    strikeDiceOf,
+} from '@/lib/utils/battle/checks/strike-dice';
 import type { BattleParticipant } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle/checks';
+import type { PendingEntry } from '@/types/battle/checks';
 
 export interface RollableCheck {
     roller: BattleParticipant;
-    check: PendingCheck;
+    check: PendingEntry;
     abilityName: string;
+    /** Only of a strike back a person can roll */
+    strike?: { target: string; dice: StrikeDice | null };
     /** false: the DM may roll it for a player, but it does not pop up by itself */
     own: boolean;
 }
 
-const abilityNameOf = (p: BattleParticipant, c: PendingCheck): string =>
-    c.fallback?.name ??
+export type RolledDice = CheckRollInput['rolls'][number]['dice'];
+
+/** Without numbers the view hides the entry from this viewer */
+const visible = (c: PendingEntry): boolean =>
+    c.kind === 'strike' ? !!c.targetId : !!c.dice;
+
+const abilityNameOf = (p: BattleParticipant, c: PendingEntry): string =>
+    (c.kind === 'strike' ? c.ability.name : c.fallback?.name) ??
     p.battleData.resolvedAbilities?.find((a) => a.key === c.abilityKey)?.name ??
     '';
 
@@ -29,7 +42,7 @@ export function useCheckRoll(): {
     waitingFor: string[];
     pending: boolean;
     actions: {
-        submit(checkId: string, dice: number[]): void;
+        submit(checkId: string, dice: Exclude<RolledDice, 'auto'>): void;
         auto(checkId: string): void;
         autoAll(): void;
     };
@@ -55,19 +68,36 @@ export function useCheckRoll(): {
         (!!viewer.userId && controlledBy(p) === viewer.userId) ||
         (viewer.isDM && controlledBy(p) === CONTROLLED_BY_DM);
 
+    const strikeOf = (check: PendingEntry) => {
+        if (check.kind !== 'strike') return undefined;
+
+        const target = rollers.find(
+            (p) => p.basicInfo.id === check.targetId
+        );
+
+        return {
+            target: target?.basicInfo.name ?? '',
+            dice: strikeDiceOf(rollers, check, {
+                rules: battle.rules,
+                round: battle.currentRound,
+                map: battle.map,
+            }),
+        };
+    };
+
     const mine = viewer.readOnly
         ? []
         : open
               .filter(
-                  // no dice: the view hides the numbers from this viewer
                   ({ roller, check }) =>
-                      !!check.dice && (viewer.isDM || isOwn(roller))
+                      visible(check) && (viewer.isDM || isOwn(roller))
               )
               .map(({ roller, check }) => ({
                   roller,
                   check,
                   abilityName: abilityNameOf(roller, check),
                   own: isOwn(roller),
+                  strike: strikeOf(check),
               }))
               .sort((a, b) => Number(b.own) - Number(a.own));
 
@@ -81,7 +111,7 @@ export function useCheckRoll(): {
 
     const send = (
         entries: readonly RollableCheck[],
-        dice: number[] | 'auto'
+        dice: RolledDice
     ) => {
         if (entries.length === 0) return;
 
