@@ -1,9 +1,8 @@
 'use client';
 
 import type { ComponentType } from 'react';
-import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
 
+import { KindCard } from '../KindCard';
 import { GrantAbilityEditor } from './GrantAbilityEditor';
 import { GrantCastEditor } from './GrantCastEditor';
 import { NaturalWeaponEditor } from './NaturalWeaponEditor';
@@ -13,8 +12,6 @@ import { WeaponOverrideEditor } from './WeaponOverrideEditor';
 
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
 import { NESTED_KINDS } from '@/components/spells/form/effects/EffectListEditor';
-import { Button } from '@/components/ui/button';
-import { SelectField } from '@/components/ui/select-field';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind } from '@/lib/utils/abilities/schema';
@@ -71,8 +68,6 @@ export function ChooseOneOptionCard({
 
     const tr = useTranslator('abilityRegistry');
 
-    const ta = useTranslations('abilities.effect');
-
     const kindOptions = OPTION_KINDS.map((k) => ({
         value: k,
         label: t(`spellEffects.kinds.${k}`),
@@ -119,30 +114,11 @@ export function ChooseOneOptionCard({
     ];
 
     return (
-        <div
-            className="space-y-2 rounded-lg border bg-muted/30 p-2"
-            data-testid="choose-one-grant-option"
+        <KindCard
+            testId="choose-one-grant-option"
+            kind={{ value: effect.kind, options, onChange: switchKind }}
+            onRemove={actions.onRemove}
         >
-            <div className="flex items-start gap-2">
-                <div className="flex-1">
-                    <SelectField
-                        aria-label={ta('kind')}
-                        value={effect.kind}
-                        options={options}
-                        onValueChange={switchKind}
-                    />
-                </div>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={actions.onRemove}
-                    disabled={!actions.onRemove}
-                    aria-label={t('spellEffects.delete')}
-                >
-                    <X className="h-4 w-4" />
-                </Button>
-            </div>
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 <Editor
                     effect={effect}
@@ -150,6 +126,6 @@ export function ChooseOneOptionCard({
                     onChange={actions.onChange}
                 />
             </div>
-        </div>
+        </KindCard>
     );
 }

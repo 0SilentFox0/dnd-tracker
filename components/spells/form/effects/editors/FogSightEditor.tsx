@@ -1,6 +1,7 @@
 'use client';
 
 import type { SpellOnlyEditorProps } from '../spell-only-types';
+import { AnchorField } from './AnchorField';
 import { MapNumberField } from './MapNumberField';
 
 import { Label } from '@/components/ui/label';
@@ -11,8 +12,6 @@ import {
     pruneEmpty,
     type SpellOnlyEffect,
 } from '@/lib/utils/spells/editor/spell-only';
-
-const ANCHORS = ['aim', 'caster', 'target'] as const;
 
 const MOVE_BY = ['action', 'bonusAction'] as const;
 
@@ -59,25 +58,12 @@ export function FogSightEditor(props: Props) {
                     rounds !== undefined && change({ rounds })
                 }
             />
-            <div className="col-span-3 min-w-0 space-y-1">
-                <Label
-                    htmlFor={`${path}.at`}
-                    className="text-xs text-muted-foreground"
-                >
-                    {f('at')}
-                </Label>
-                <SelectField
-                    id={`${path}.at`}
-                    value={effect.at}
-                    options={ANCHORS.map((value) => ({
-                        value,
-                        label: t(`spellEffects.options.at.${value}`),
-                    }))}
-                    onValueChange={(at) =>
-                        change({ at: at as (typeof ANCHORS)[number] })
-                    }
-                />
-            </div>
+            <AnchorField
+                id={`${path}.at`}
+                label={f('at')}
+                value={effect.at}
+                onChange={(at) => change({ at })}
+            />
             {sensor && (
                 <>
                     <div className="col-span-6 flex items-center gap-2">

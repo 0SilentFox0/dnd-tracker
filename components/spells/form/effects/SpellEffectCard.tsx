@@ -1,9 +1,8 @@
 'use client';
 
 import type { ComponentType } from 'react';
-import { useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
 
+import { KindCard } from './KindCard';
 import { SPELL_ONLY_EDITORS } from './spell-only-editors';
 import type { SpellOnlyEditorProps } from './spell-only-types';
 
@@ -13,8 +12,6 @@ import {
 } from '@/components/abilities/editor/editor-context';
 import { FieldErrors } from '@/components/abilities/editor/FieldErrors';
 import { EffectCard } from '@/components/abilities/flow/EffectCard';
-import { Button } from '@/components/ui/button';
-import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useTranslator } from '@/lib/i18n/use-translator';
@@ -44,8 +41,6 @@ export function SpellEffectCard({
     const t = useTranslator('editors');
 
     const tr = useTranslator('abilityRegistry');
-
-    const ta = useTranslations('abilities.effect');
 
     const text = useAbilityText();
 
@@ -100,30 +95,11 @@ export function SpellEffectCard({
     ];
 
     return (
-        <div
-            className="space-y-2 rounded-lg border bg-muted/30 p-2"
-            data-testid={`spell-only-${effect.kind}`}
+        <KindCard
+            testId={`spell-only-${effect.kind}`}
+            kind={{ value: effect.kind, options, onChange: switchKind }}
+            onRemove={actions.onRemove}
         >
-            <div className="flex items-start gap-2">
-                <div className="flex-1">
-                    <SelectField
-                        aria-label={ta('kind')}
-                        value={effect.kind}
-                        options={options}
-                        onValueChange={switchKind}
-                    />
-                </div>
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    onClick={actions.onRemove}
-                    disabled={!actions.onRemove}
-                    aria-label={t('spellEffects.delete')}
-                >
-                    <X className="h-4 w-4" />
-                </Button>
-            </div>
             <FieldErrors errors={errors} />
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 <Editor
@@ -136,6 +112,6 @@ export function SpellEffectCard({
                 <span aria-hidden>= </span>
                 <span>{text.effect(effect)}</span>
             </p>
-        </div>
+        </KindCard>
     );
 }
