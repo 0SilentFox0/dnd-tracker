@@ -11,7 +11,7 @@ import { FormField } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { type Coin, COINS } from '@/lib/constants/inventory';
 import { useStashAction } from '@/lib/hooks/characters';
-import { useNotify } from '@/lib/hooks/common';
+import { useDialogSession,useNotify } from '@/lib/hooks/common';
 import type { CurrencyView } from '@/lib/hooks/systems';
 import { changedFields } from '@/lib/utils/common/changed-fields';
 import type { MoneyMode, Purse } from '@/types/inventory';
@@ -76,6 +76,8 @@ export function MoneyDialog({
 
     const notify = useNotify();
 
+    const begin = useDialogSession(open);
+
     const label = (c: Coin) => (currency ? currency.label(c) : t(`coins.${c}`));
 
     const [amount, setAmount] = useState('1');
@@ -98,6 +100,8 @@ export function MoneyDialog({
         const n = Math.floor(Number(amount));
 
         if (mode === 'set' && changed.length === 0) return onOpenChange(false);
+
+        const isCurrent = begin();
 
         try {
             if (mode === 'set')
@@ -122,7 +126,7 @@ export function MoneyDialog({
                     ...(note.trim() && { note: note.trim() }),
                 });
 
-            onOpenChange(false);
+            if (isCurrent()) onOpenChange(false);
         } catch (err) {
             notify((err as Error).message || t('errors.actionFailed'));
         }

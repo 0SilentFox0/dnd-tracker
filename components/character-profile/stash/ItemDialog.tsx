@@ -13,7 +13,7 @@ import { FormField } from '@/components/ui/labeled-input';
 import { Textarea } from '@/components/ui/textarea';
 import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
-import { useGuardedClose, useNotify } from '@/lib/hooks/common';
+import { useDialogSession,useGuardedClose, useNotify } from '@/lib/hooks/common';
 import { changedFields } from '@/lib/utils/common/changed-fields';
 import { ingredientKey as ingredientSlug } from '@/lib/utils/spells/ingredients';
 import type { SpecialItem } from '@/types/inventory';
@@ -38,6 +38,8 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
     const action = useStashAction(campaignId, characterId);
 
     const notify = useNotify();
+
+    const begin = useDialogSession(open);
 
     // only what differs from the opening values is sent: the item may be used behind the dialog
     const [opened] = useState(() => ({
@@ -97,6 +99,8 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
         if (item && Object.keys(changed).length === 0)
             return onOpenChange(false);
 
+        const isCurrent = begin();
+
         try {
             await action.mutateAsync(
                 item
@@ -120,7 +124,8 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
                       }
                     : { action: 'addItem', ...fields }
             );
-            onOpenChange(false);
+
+            if (isCurrent()) onOpenChange(false);
         } catch (err) {
             notify((err as Error).message || t('errors.itemSaveFailed'));
         }

@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useDialogSession } from '@/lib/hooks/common';
 import { useCreateBackgroundForm } from '@/systems/d20/hooks/backgrounds';
 import {
     SkillsField,
@@ -43,17 +43,9 @@ export function CustomBackgroundDialog({
     );
 
     // a background created for a cancelled dialog is not selected
-    const session = useRef(0);
+    const begin = useDialogSession(open);
 
-    useEffect(() => {
-        if (!open) session.current += 1;
-    }, [open]);
-
-    const submit = () => {
-        const sent = session.current;
-
-        actions.submit(() => session.current === sent);
-    };
+    const submit = () => actions.submit(begin());
 
     return (
         <FormDialog

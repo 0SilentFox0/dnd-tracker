@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { MainSkillFormFields } from './MainSkillFormFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { useNotify } from '@/lib/hooks/common';
+import { useDialogSession,useNotify } from '@/lib/hooks/common';
 import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { useCreateMainSkill } from '@/systems/skilltrees/hooks';
 import { buildMainSkillPayload } from '@/systems/skilltrees/rules/form/payload';
@@ -46,12 +46,7 @@ export function CreateMainSkillDialog({
 
     const [formData, setFormData] = useState<MainSkillFormData>(EMPTY);
 
-    // an answer that arrives after the dialog closed must not touch the next one
-    const session = useRef(0);
-
-    useEffect(() => {
-        if (!open) session.current += 1;
-    }, [open]);
+    const begin = useDialogSession(open);
 
     const handleSubmit = async () => {
         if (!formData.name.trim()) {
@@ -60,7 +55,7 @@ export function CreateMainSkillDialog({
             return;
         }
 
-        const sent = session.current;
+        const isCurrent = begin();
 
         try {
             await createMainSkillMutation.mutateAsync(
@@ -68,7 +63,7 @@ export function CreateMainSkillDialog({
             );
             router.refresh();
 
-            if (session.current !== sent) return;
+            if (!isCurrent()) return;
 
             setFormData(EMPTY);
             onOpenChange(false);

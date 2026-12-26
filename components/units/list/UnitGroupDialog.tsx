@@ -7,7 +7,7 @@ import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { useUpdateCampaignRules } from '@/lib/hooks/campaigns';
-import { useDraftState } from '@/lib/hooks/common';
+import { useDialogSession,useDraftState } from '@/lib/hooks/common';
 import { useGroupLabel } from '@/lib/hooks/units';
 import { isHttpUrl } from '@/lib/utils/common/image-url';
 import type { UnitRaceGroup } from '@/lib/utils/units/group-units';
@@ -36,7 +36,11 @@ export function UnitGroupDialog({
 
     const { name, icon } = draft;
 
+    const begin = useDialogSession();
+
     const submit = async () => {
+        const isCurrent = begin();
+
         try {
             await update.mutateAsync({
                 encounters: {
@@ -51,7 +55,8 @@ export function UnitGroupDialog({
                     },
                 },
             });
-            onClose();
+
+            if (isCurrent()) onClose();
         } catch {
             // Keep the form open; the mutation error is shown below.
         }

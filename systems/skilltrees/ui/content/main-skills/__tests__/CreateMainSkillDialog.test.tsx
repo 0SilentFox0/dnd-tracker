@@ -10,7 +10,10 @@ const refresh = vi.fn();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<object>()),
+    useNotify: () => vi.fn(),
+}));
 
 vi.mock('@/lib/hooks/systems-kit', () => ({
     useSpellGroups: () => ({ data: [] }),
