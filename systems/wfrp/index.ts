@@ -20,6 +20,7 @@ import { isOutOfFight, wfrpOnRevived } from './rules/combat/critical';
 import { wfrpActionDetails } from './rules/combat/details';
 import { wfrpAttackBlocked } from './rules/combat/disarm';
 import { extractWfrpAttacks } from './rules/combat/extract-attacks';
+import { WFRP_HEALTH_LINES } from './rules/combat/health-lines';
 import { wfrpHitModel, wfrpHitModelFor } from './rules/combat/hit-model';
 import { wfrpInitiative } from './rules/combat/initiative';
 import { assertWfrpInput } from './rules/combat/input';
@@ -82,6 +83,7 @@ export const WFRP_MODULE: RuleSystemDefinition = {
             chip: textRef('gameTerms.stats.wounds'),
             scale: textRef('battleDm.row.scaleWounds'),
             logChange: textRef('battleLog.details.woundsChange'),
+            logLines: WFRP_HEALTH_LINES,
             buffHint: textRef('battleDm.panel.buffHintWounds'),
             debuffHint: textRef('battleDm.panel.debuffHintWounds'),
             revive: textRef('battleDm.revive.messageWounds'),

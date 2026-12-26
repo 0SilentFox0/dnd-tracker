@@ -3,11 +3,42 @@ import { legacyLines } from './legacy';
 import { formatText, joinLines, lineKey } from '@/lib/i18n/text-ref';
 import type { Translator } from '@/lib/i18n/translator';
 import type { BattleAction } from '@/types/battle-actions';
-import type { LogLine } from '@/types/text';
+import type { LogLine, TextRef } from '@/types/text';
 
 export const uniqueLines = (lines: LogLine[]): LogLine[] => [
     ...new Map(lines.map((l) => [lineKey(l), l])).values(),
 ];
+
+/** The line with its keys and the keys of the refs inside it replaced; stored rows stay as they are */
+export function renameLines(
+    line: LogLine,
+    words?: Readonly<Record<string, string>>
+): LogLine {
+    if (!words || typeof line === 'string') return line;
+
+    return {
+        message: words[line.message] ?? line.message,
+        ...(line.params && {
+            params: Object.fromEntries(
+                Object.entries(line.params).map(([key, value]) => [
+                    key,
+                    typeof value === 'object'
+                        ? (renameLines(value, words) as TextRef)
+                        : value,
+                ])
+            ),
+        }),
+    };
+}
+
+export function renameLog<T extends Pick<BattleAction, 'log'>>(
+    action: T,
+    words?: Readonly<Record<string, string>>
+): T {
+    return words && action.log
+        ? { ...action, log: action.log.map((l) => renameLines(l, words)) }
+        : action;
+}
 
 export function actionLines(
     action: Pick<BattleAction, 'log' | 'resultText'>

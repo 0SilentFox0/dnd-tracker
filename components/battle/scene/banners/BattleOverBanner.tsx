@@ -5,9 +5,13 @@ import { useTranslations } from 'next-intl';
 import { Trophy } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
-import { useBattleSceneChrome, useBattleSceneData } from '@/lib/hooks/battle';
+import {
+    useBattleRules,
+    useBattleSceneChrome,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { formatBattleLog } from '@/lib/utils/battle/log/lines';
+import { formatBattleLog, renameLog } from '@/lib/utils/battle/log/lines';
 import { lastAction } from '@/lib/utils/battle/view';
 
 export const BattleOverBanner = memo(function BattleOverBanner() {
@@ -16,6 +20,8 @@ export const BattleOverBanner = memo(function BattleOverBanner() {
     const ts = useTranslations('battle.scene');
 
     const { battle } = useBattleSceneData();
+
+    const { hpLabel } = useBattleRules();
 
     const {
         dialogs: { resultScreen },
@@ -35,7 +41,7 @@ export const BattleOverBanner = memo(function BattleOverBanner() {
             </span>
             {last && (
                 <span className="truncate text-sm text-hud-soft">
-                    {formatBattleLog(t, last)}
+                    {formatBattleLog(t, renameLog(last, hpLabel.logLines))}
                 </span>
             )}
         </HudButton>

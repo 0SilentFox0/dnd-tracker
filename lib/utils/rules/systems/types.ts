@@ -109,6 +109,8 @@ export interface HpLabel {
     scale: TextRef;
     /** `{value}` HP change line of the battle log */
     logChange: TextRef;
+    /** Core log lines that name health, said with the word of the system: stored key -> own key of the same values */
+    logLines?: Readonly<Record<string, string>>;
     buffHint: TextRef;
     debuffHint: TextRef;
     /** Rich text with `{name}` and `<b>` */

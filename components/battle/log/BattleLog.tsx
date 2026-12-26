@@ -12,6 +12,7 @@ import {
     useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
+import { renameLog } from '@/lib/utils/battle/log/lines';
 import {
     canRollbackEntry,
     filterLog,
@@ -33,12 +34,15 @@ export function BattleLog() {
     const entries = useMemo(
         () =>
             [...(battleLog ?? [])].reverse().map((e) =>
-                sanitizeLogEntry(e, viewer, {
-                    participants: initiativeOrder,
-                    rules,
-                })
+                renameLog(
+                    sanitizeLogEntry(e, viewer, {
+                        participants: initiativeOrder,
+                        rules,
+                    }),
+                    hpLabel.logLines
+                )
             ),
-        [battleLog, viewer, initiativeOrder, rules]
+        [battleLog, viewer, initiativeOrder, rules, hpLabel]
     );
 
     const shown = useMemo(() => filterLog(entries, filter), [entries, filter]);

@@ -426,5 +426,28 @@
     "inFighting": "Ближній бій впритул",
     "reactionStrike": "Удар у відповідь на натиск готовий",
     "reactionSpent": "Удар у відповідь на натиск цього раунду використано"
+  },
+  "health": {
+    "vampirism": "Вампіризм: {attacker}, Рани +{heal}",
+    "hot": "{name}: Рани +{heal} від {effect}",
+    "hotTemp": "{name}: тимчасові Рани до {heal} від {effect}",
+    "banish": "🚫 Вигнання: {name}, Рани −{percent}% ({hp}/{max})",
+    "maneuverDamage": "💥 {ability}: {target}, Рани −{dealt}{note}",
+    "changed": "Зміна Ран (DM): {name}, {old} → {new}",
+    "changedHidden": "Зміна Ран (DM): {name}",
+    "revived": "Повернуто до життя (DM): {name}, Рани: {hp}",
+    "scaleBuff": "Підсилення ворожих юнітів (DM): Рани і шкода ×{step}",
+    "scaleNerf": "Послаблення ворожих юнітів (DM): Рани і шкода ÷{step}",
+    "pendingHit": "💥 «{spell}» влучає: {target}, Рани −{damage}",
+    "transformed": "🐾 {name} перетворюється: {unit} (Рани: {hp}, КЗ {ac})",
+    "abilityDamage": "💥 {ability}: {target}, Рани −{amount}",
+    "abilityHeal": "💚 {label}: {target}, Рани +{amount}",
+    "abilityRevive": "✝️ {label}: {target} повертається, Рани: {hp}",
+    "abilityHot": "💚 {ability}: Рани +{amount}/раунд → {target} ({rounds})",
+    "abilityTemp": "🛡 {ability}: {target} отримує тимчасові Рани: {amount}",
+    "raisedDead": "💀 {ability}: {target} повстали (Рани {percent}%)",
+    "abilityHotTemp": "🛡 {ability}: тимчасові Рани +{amount}/раунд → {target} ({rounds})",
+    "maxReduced": "💔 {ability}: {target} втрачає максимум Ран: {amount}",
+    "maxBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних Ран"
   }
 }

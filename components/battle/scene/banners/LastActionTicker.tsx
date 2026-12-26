@@ -5,10 +5,13 @@ import { useTranslations } from 'next-intl';
 
 import { Portrait } from '@/components/battle/hud';
 import { HudButton } from '@/components/hud';
-import { useBattleSceneData } from '@/lib/hooks/battle';
+import {
+    useBattleRules,
+    useBattleSceneData,
+} from '@/lib/hooks/battle';
 import { useServiceActorName } from '@/lib/i18n/use-service-actor-name';
 import { useTranslator } from '@/lib/i18n/use-translator';
-import { formatBattleLog } from '@/lib/utils/battle/log/lines';
+import { formatBattleLog, renameLog } from '@/lib/utils/battle/log/lines';
 import { lastAction } from '@/lib/utils/battle/view';
 import { signedDelta } from '@/lib/utils/common/format';
 
@@ -24,6 +27,8 @@ export const LastActionTicker = memo(function LastActionTicker({
     const serviceActorName = useServiceActorName();
 
     const { battle } = useBattleSceneData();
+
+    const { hpLabel } = useBattleRules();
 
     const last = lastAction(battle.battleLog ?? []);
 
@@ -65,7 +70,7 @@ export const LastActionTicker = memo(function LastActionTicker({
             )}
             {!target && change === 0 && (
                 <span className="min-w-0 truncate text-[var(--hud-muted)]">
-                    {formatBattleLog(t, last)}
+                    {formatBattleLog(t, renameLog(last, hpLabel.logLines))}
                 </span>
             )}
             {onOpenLog && (

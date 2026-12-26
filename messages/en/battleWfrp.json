@@ -426,5 +426,28 @@
     "inFighting": "In-fighting",
     "reactionStrike": "Reaction Strike ready",
     "reactionSpent": "Reaction Strike used this round"
+  },
+  "health": {
+    "vampirism": "Vampirism: {attacker} +{heal} Wounds",
+    "hot": "{name}: +{heal} Wounds from {effect}",
+    "hotTemp": "{name}: temporary Wounds raised to {heal} by {effect}",
+    "banish": "🚫 Banishment: {name} −{percent}% Wounds ({hp}/{max})",
+    "maneuverDamage": "💥 {ability}: {target} −{dealt} Wounds{note}",
+    "changed": "Wounds changed (DM): {name}, {old} → {new}",
+    "changedHidden": "Wounds changed (DM): {name}",
+    "revived": "Revived (DM): {name}, Wounds: {hp}",
+    "scaleBuff": "Enemy units strengthened (DM): Wounds and damage ×{step}",
+    "scaleNerf": "Enemy units weakened (DM): Wounds and damage ÷{step}",
+    "pendingHit": "💥 “{spell}” hits: {target} −{damage} Wounds",
+    "transformed": "🐾 {name} transforms: {unit} ({hp} Wounds, AC {ac})",
+    "abilityDamage": "💥 {ability}: {target} −{amount} Wounds",
+    "abilityHeal": "💚 {label}: {target} +{amount} Wounds",
+    "abilityRevive": "✝️ {label}: {target} returns with {hp} Wounds",
+    "abilityHot": "💚 {ability}: +{amount} Wounds/round → {target} ({rounds})",
+    "abilityTemp": "🛡 {ability}: {target} gains {amount} temporary Wounds",
+    "raisedDead": "💀 {ability}: {target} rise again ({percent}% Wounds)",
+    "abilityHotTemp": "🛡 {ability}: +{amount} temp. Wounds/round → {target} ({rounds})",
+    "maxReduced": "💔 {ability}: {target} loses {amount} maximum Wounds",
+    "maxBoost": "✚ {ability}: {target} gains +{amount} maximum and current Wounds"
   }
 }

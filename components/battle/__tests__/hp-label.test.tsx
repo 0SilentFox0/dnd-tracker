@@ -12,6 +12,7 @@ import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { textRef } from '@/lib/i18n/text-ref';
+import { WFRP_HEALTH_LINES } from '@/systems/wfrp/rules/combat/health-lines';
 
 enableRealIntl();
 
@@ -114,10 +115,11 @@ describe('hpLabel: підпис HP за системою', () => {
                     less: textRef('battleDm.row.woundsMinus'),
                     more: textRef('battleDm.row.woundsPlus'),
                 },
+                logLines: WFRP_HEALTH_LINES,
             },
         ],
     ] as const)(
-        'useBattleRules: усі 8 ролей hpLabel для %s',
+        'useBattleRules: усі ролі hpLabel для %s',
         (_name, system, expected) => {
             const { wrapper } = fakeScene({ system });
 

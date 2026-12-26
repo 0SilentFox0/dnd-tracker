@@ -58,7 +58,8 @@ export const WFRP_META = {
         },
         budgetKb: {
             packs: {
-                battle: 9.96,
+                // raised from 9.96 for the health lines of the log: owner's yes 2026-12-26
+                battle: 10.47,
                 characterSheet: 11.4,
                 contentLibrary: 10.1,
                 abilityDisplay: 7.8,
