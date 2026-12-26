@@ -11,5 +11,13 @@
     "notFound": "Participant not found in the initiative order"
   },
   "rejectFirst": "A morale check is needed first",
-  "actionKind": "morale"
+  "actionKind": "morale",
+  "stat": "morale",
+  "effect": "morale {delta}",
+  "flags": {
+    "moraleChance": "extra turn chance from morale +{percent}%",
+    "noNegativeMorale": "negative morale = 0",
+    "ignoreMorale": "morale has no effect",
+    "minMorale": "morale at least {value}"
+  }
 }

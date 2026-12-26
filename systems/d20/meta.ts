@@ -119,6 +119,16 @@ export const D20_META = {
             'battleLog.morale.': 'moraleLog.check.',
             'battleLog.reject.moraleFirst': 'moraleLog.rejectFirst',
             'battleCommon.actionKinds.morale_skip': 'moraleLog.actionKind',
+            'abilityRegistry.stats.morale': 'moraleLog.stat',
+            'abilityRegistry.summary.effects.changeMorale': 'moraleLog.effect',
+            'abilityRegistry.summary.flags.moraleChance':
+                'moraleLog.flags.moraleChance',
+            'abilityRegistry.summary.flags.noNegativeMorale':
+                'moraleLog.flags.noNegativeMorale',
+            'abilityRegistry.summary.flags.ignoreMorale':
+                'moraleLog.flags.ignoreMorale',
+            'abilityRegistry.summary.flags.minMorale':
+                'moraleLog.flags.minMorale',
             // written while the retaliation module existed
             'retaliationLog.title': 'battleLog.offTurn.titles.retaliation',
             'retaliationLog.noun': 'battleLog.offTurn.nouns.retaliation',

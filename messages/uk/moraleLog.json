@@ -11,5 +11,13 @@
     "notFound": "Учасник не знайдений в initiativeOrder"
   },
   "rejectFirst": "Спершу потрібна перевірка моралі",
-  "actionKind": "мораль"
+  "actionKind": "мораль",
+  "stat": "мораль",
+  "effect": "мораль {delta}",
+  "flags": {
+    "moraleChance": "шанс додаткового ходу від моралі +{percent}%",
+    "noNegativeMorale": "від'ємна мораль = 0",
+    "ignoreMorale": "мораль не діє",
+    "minMorale": "мораль не нижче {value}"
+  }
 }
