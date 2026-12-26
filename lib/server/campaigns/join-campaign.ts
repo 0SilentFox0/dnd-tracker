@@ -44,8 +44,7 @@ export function checkJoinable(
     if (campaign.kind === CampaignKind.TEMPLATE)
         return failure(API_ERRORS.TEMPLATE_NOT_JOINABLE, 403);
 
-    if (isDemoCopy(campaign))
-        return failure(API_ERRORS.DEMO_NOT_JOINABLE, 403);
+    if (isDemoCopy(campaign)) return failure(API_ERRORS.DEMO_NOT_JOINABLE, 403);
 
     if (campaign.status !== CampaignStatus.ACTIVE)
         return failure(API_ERRORS.CAMPAIGN_NOT_ACTIVE, 400);

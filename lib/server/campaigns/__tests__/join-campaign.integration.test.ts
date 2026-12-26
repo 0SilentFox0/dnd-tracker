@@ -76,86 +76,97 @@ async function whileRowIsLocked<T>(
     return (await pending)[0];
 }
 
-describe.skipIf(!isLocalDevDatabaseEnv())('join vs invite code rotation', () => {
-    beforeEach(async () => {
-        await prisma.campaign.deleteMany({ where: { dmUserId: dm } });
+describe.skipIf(!isLocalDevDatabaseEnv())(
+    'join vs invite code rotation',
+    () => {
+        beforeEach(async () => {
+            await prisma.campaign.deleteMany({ where: { dmUserId: dm } });
 
-        for (const id of [dm, joiner, other])
-            await prisma.user.upsert({
-                where: { id },
-                create: { id, email: `${id}@test.invalid`, displayName: id },
-                update: {},
+            for (const id of [dm, joiner, other])
+                await prisma.user.upsert({
+                    where: { id },
+                    create: {
+                        id,
+                        email: `${id}@test.invalid`,
+                        displayName: id,
+                    },
+                    update: {},
+                });
+
+            const campaign = await prisma.campaign.create({
+                data: {
+                    name: 'join race',
+                    dmUserId: dm,
+                    inviteCode: OLD_CODE,
+                    members: {
+                        create: [
+                            { userId: dm, role: CampaignRole.DM },
+                            { userId: other, role: CampaignRole.PLAYER },
+                        ],
+                    },
+                },
             });
 
-        const campaign = await prisma.campaign.create({
-            data: {
-                name: 'join race',
-                dmUserId: dm,
-                inviteCode: OLD_CODE,
-                members: {
-                    create: [
-                        { userId: dm, role: CampaignRole.DM },
-                        { userId: other, role: CampaignRole.PLAYER },
-                    ],
-                },
-            },
+            campaignId = campaign.id;
         });
 
-        campaignId = campaign.id;
-    });
-
-    afterAll(async () => {
-        await prisma.campaign.deleteMany({ where: { dmUserId: dm } });
-        await prisma.user.deleteMany({
-            where: { id: { in: [dm, joiner, other] } },
-        });
-        await prisma.$disconnect();
-    });
-
-    it('a join that waited for the rotation gets 404', async () => {
-        const result = await whileRowIsLocked(join, (tx) =>
-            tx.campaign.update({
-                where: { id: campaignId },
-                data: { inviteCode: randomUUID().toUpperCase() },
-            })
-        );
-
-        expect(result).toMatchObject({
-            status: 'rejected',
-            reason: { status: 404, message: API_ERRORS.CAMPAIGN_NOT_FOUND },
-        });
-        expect(await isMember()).toBe(false);
-    });
-
-    it('a join that waited for another write still succeeds', async () => {
-        const result = await whileRowIsLocked(join, async () => undefined);
-
-        expect(result).toMatchObject({ status: 'fulfilled', value: { ok: true } });
-        expect(await isMember()).toBe(true);
-    });
-
-    it('parallel joins, a rotation and a removal finish without a deadlock', async () => {
-        const actor = sessionDmActor(campaignId, dm);
-
-        const { id: memberId } = await prisma.campaignMember.findFirstOrThrow({
-            where: { campaignId, userId: other },
+        afterAll(async () => {
+            await prisma.campaign.deleteMany({ where: { dmUserId: dm } });
+            await prisma.user.deleteMany({
+                where: { id: { in: [dm, joiner, other] } },
+            });
+            await prisma.$disconnect();
         });
 
-        const [first, second, rotated, removed] = await Promise.allSettled([
-            join(),
-            join(),
-            rotateInviteCode(actor),
-            removeCampaignMember(actor, memberId),
-        ]);
+        it('a join that waited for the rotation gets 404', async () => {
+            const result = await whileRowIsLocked(join, (tx) =>
+                tx.campaign.update({
+                    where: { id: campaignId },
+                    data: { inviteCode: randomUUID().toUpperCase() },
+                })
+            );
 
-        expect([rotated.status, removed.status]).toEqual([
-            'fulfilled',
-            'fulfilled',
-        ]);
+            expect(result).toMatchObject({
+                status: 'rejected',
+                reason: { status: 404, message: API_ERRORS.CAMPAIGN_NOT_FOUND },
+            });
+            expect(await isMember()).toBe(false);
+        });
 
-        // a loser is either late for the code (404) or told it is already a member
-        for (const result of [first, second])
-            if (result.status === 'rejected')
-                expect(result.reason.status).toBe(404);
-    });
-});
+        it('a join that waited for another write still succeeds', async () => {
+            const result = await whileRowIsLocked(join, async () => undefined);
+
+            expect(result).toMatchObject({
+                status: 'fulfilled',
+                value: { ok: true },
+            });
+            expect(await isMember()).toBe(true);
+        });
+
+        it('parallel joins, a rotation and a removal finish without a deadlock', async () => {
+            const actor = sessionDmActor(campaignId, dm);
+
+            const { id: memberId } =
+                await prisma.campaignMember.findFirstOrThrow({
+                    where: { campaignId, userId: other },
+                });
+
+            const [first, second, rotated, removed] = await Promise.allSettled([
+                join(),
+                join(),
+                rotateInviteCode(actor),
+                removeCampaignMember(actor, memberId),
+            ]);
+
+            expect([rotated.status, removed.status]).toEqual([
+                'fulfilled',
+                'fulfilled',
+            ]);
+
+            // a loser is either late for the code (404) or told it is already a member
+            for (const result of [first, second])
+                if (result.status === 'rejected')
+                    expect(result.reason.status).toBe(404);
+        });
+    }
+);

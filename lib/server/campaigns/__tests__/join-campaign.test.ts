@@ -150,9 +150,9 @@ describe('joinCampaignByCode player limit', () => {
         db.campaignMember.count.mockResolvedValue(7);
         db.campaignMember.create.mockResolvedValue({ id: 'm1' });
 
-        expect(
-            (await joinCampaignByCode('u1', {} as never, 'X')).ok
-        ).toBe(true);
+        expect((await joinCampaignByCode('u1', {} as never, 'X')).ok).toBe(
+            true
+        );
         expect(plan.getUserPlan).toHaveBeenCalledWith('dm');
     });
 
@@ -160,7 +160,9 @@ describe('joinCampaignByCode player limit', () => {
         const order: string[] = [];
 
         db.$queryRaw.mockImplementation(async (sql: TemplateStringsArray) => {
-            order.push(sql.join('?').includes('FOR NO KEY UPDATE') ? 'row' : 'other');
+            order.push(
+                sql.join('?').includes('FOR NO KEY UPDATE') ? 'row' : 'other'
+            );
 
             return [{ id: 'c1' }];
         });
@@ -183,7 +185,14 @@ describe('joinCampaignByCode player limit', () => {
 
         await joinCampaignByCode('u1', {} as never, 'X');
 
-        expect(order).toEqual(['code', 'row', 'lock', 'code', 'count', 'create']);
+        expect(order).toEqual([
+            'code',
+            'row',
+            'lock',
+            'code',
+            'count',
+            'create',
+        ]);
     });
 });
 
