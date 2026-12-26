@@ -34,7 +34,15 @@ const courage = (name: string): CustomMechanic => ({
 
 vi.mock('@/lib/utils/rules/mechanic-templates', () => ({
     MECHANIC_TEMPLATES: [
-        { id: 'courageCheck', build: (name: string) => courage(name) },
+        {
+            id: 'courageCheck',
+            // the real template reads the campaign rules for its bonus
+            build: (name: string, rules: Ruleset) => {
+                if (!rules.customMechanics) throw new Error('no rules');
+
+                return courage(name);
+            },
+        },
         {
             id: 'blank',
             build: (name: string): CustomMechanic => ({

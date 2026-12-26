@@ -49,7 +49,7 @@ export function useCustomMechanics(form: RulesFormState) {
                     : t(`templates.${template.id}`);
 
             const added = withFreshId(
-                template.build(name),
+                template.build(name, form.data),
                 new Set(list.map((m) => m.id))
             );
 
