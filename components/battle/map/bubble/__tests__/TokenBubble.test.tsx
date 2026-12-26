@@ -198,6 +198,9 @@ describe('TokenBubble', () => {
 
         act(() => selection.pick(null));
 
+        // the closed dialog gives focus back on a timeout, which would dismiss the next popover
+        await act(() => new Promise((done) => setTimeout(done)));
+
         document.body.appendChild(token);
 
         act(() => selection.pick('orc'));
