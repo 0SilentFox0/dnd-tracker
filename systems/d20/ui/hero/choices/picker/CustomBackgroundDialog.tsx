@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
@@ -41,6 +42,19 @@ export function CustomBackgroundDialog({
         }
     );
 
+    // a background created for a cancelled dialog is not selected
+    const session = useRef(0);
+
+    useEffect(() => {
+        if (!open) session.current += 1;
+    }, [open]);
+
+    const submit = () => {
+        const sent = session.current;
+
+        actions.submit(() => session.current === sent);
+    };
+
     return (
         <FormDialog
             dialog={{
@@ -55,7 +69,7 @@ export function CustomBackgroundDialog({
                 pending: status.isSaving,
             }}
             cancel={{ label: tc('actions.cancel') }}
-            onSubmit={actions.submit}
+            onSubmit={submit}
         >
             <div className="space-y-2">
                 <Label htmlFor="custom-background-name">{t('form.name')}</Label>

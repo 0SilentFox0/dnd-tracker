@@ -28,11 +28,13 @@ export function useCreateBackgroundForm(
     const patch = (next: Partial<BackgroundFormData>) =>
         set((prev) => ({ ...prev, ...next }));
 
-    const submit = () => {
+    const submit = (isCurrent: () => boolean = () => true) => {
         create.mutate(
             { ...data, name: data.name.trim() },
             {
                 onSuccess: (background) => {
+                    if (!isCurrent()) return;
+
                     set(EMPTY);
                     onCreated(background);
                 },

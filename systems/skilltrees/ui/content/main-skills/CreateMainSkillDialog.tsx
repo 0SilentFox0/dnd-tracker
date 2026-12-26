@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -46,6 +46,13 @@ export function CreateMainSkillDialog({
 
     const [formData, setFormData] = useState<MainSkillFormData>(EMPTY);
 
+    // an answer that arrives after the dialog closed must not touch the next one
+    const session = useRef(0);
+
+    useEffect(() => {
+        if (!open) session.current += 1;
+    }, [open]);
+
     const handleSubmit = async () => {
         if (!formData.name.trim()) {
             void notify(t('common.form.nameRequired'));
@@ -53,13 +60,18 @@ export function CreateMainSkillDialog({
             return;
         }
 
+        const sent = session.current;
+
         try {
             await createMainSkillMutation.mutateAsync(
                 buildMainSkillPayload(formData)
             );
+            router.refresh();
+
+            if (session.current !== sent) return;
+
             setFormData(EMPTY);
             onOpenChange(false);
-            router.refresh();
         } catch (error) {
             console.error('Error creating main skill:', error);
             void notify(
