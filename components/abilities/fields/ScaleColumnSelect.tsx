@@ -11,11 +11,13 @@ export function ScaleColumnSelect({
     value,
     onChange,
     poolsOnly = false,
+    className,
 }: {
     id: string;
     value: string | undefined;
     onChange: (key: string) => void;
     poolsOnly?: boolean;
+    className?: string;
 }) {
     const t = useTranslations('abilities.fields');
 
@@ -28,6 +30,7 @@ export function ScaleColumnSelect({
             id={id}
             aria-label={t('classColumn')}
             triggerClassName={`${HUD_SELECT_TRIGGER_CLASS} w-full`}
+            className={className}
             value={value ?? ''}
             onValueChange={onChange}
             placeholder="—"

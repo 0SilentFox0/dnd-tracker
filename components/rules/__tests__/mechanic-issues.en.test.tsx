@@ -25,8 +25,8 @@ afterEach(cleanup);
 const mechanic = (
     over: Partial<CustomMechanic>,
     ability: object = {}
-): CustomMechanic =>
-    ({
+): CustomMechanic => {
+    const input: unknown = {
         id: 'courage',
         name: 'Courage',
         enabled: true,
@@ -46,7 +46,10 @@ const mechanic = (
             ],
             ...ability,
         },
-    }) as CustomMechanic;
+    };
+
+    return input as CustomMechanic;
+};
 
 const KEY = /\b[a-zA-Z]+(\.[a-zA-Z]+)+\b/;
 
