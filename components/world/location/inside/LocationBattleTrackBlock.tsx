@@ -84,7 +84,7 @@ export function LocationBattleTrackBlock({
 
     const { battleIds, trackIds } = links;
 
-    const { battles, tracks, actions, pending, error, retry } =
+    const { battles, tracks, actions, pending, loading, error, retry } =
         useLocationLinks({
             campaignId,
             battleIds,
@@ -100,14 +100,12 @@ export function LocationBattleTrackBlock({
     const remove = (key: 'battleIds' | 'trackIds', id: string) =>
         onChange({ [key]: links[key].filter((x) => x !== id) });
 
-    const rows = (list: typeof battles | typeof tracks) => (error ? [] : list);
-
     return (
         <div className="space-y-4">
             {error ? <ErrorState error={error} onRetry={retry} /> : null}
             <LinkSection
                 title={t('battles')}
-                rows={error ? [] : battles}
+                rows={loading || error ? [] : battles}
                 nameOf={(item) => item.name}
                 metaOf={(item) => t(`status.${item.status}`)}
                 missingLabel={t('missing')}
@@ -134,7 +132,7 @@ export function LocationBattleTrackBlock({
             />
             <LinkSection
                 title={t('tracks')}
-                rows={error ? [] : tracks}
+                rows={loading || error ? [] : tracks}
                 nameOf={(item) => item.title}
                 missingLabel={t('missing')}
                 removeLabel={t('remove')}

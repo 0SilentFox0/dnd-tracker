@@ -4,7 +4,11 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Images } from 'lucide-react';
 
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { Button } from '@/components/ui/button';
@@ -31,9 +35,9 @@ export function SlidePickerDialog({
 }: Props) {
     const t = useTranslations('scenario.slidePicker');
 
-    const { data: decks = [], isLoading } = useDecks(campaignId, {
-        enabled: open,
-    });
+    const query = useDecks(campaignId, { enabled: open });
+
+    const { data: decks = [], isLoading } = query;
 
     const own = decks.filter((d) => d.scenarioPageId === pageId);
 
@@ -69,6 +73,11 @@ export function SlidePickerDialog({
         >
             {isLoading ? (
                 <LoadingState />
+            ) : query.isError ? (
+                <ErrorState
+                    error={query.error}
+                    onRetry={() => void query.refetch()}
+                />
             ) : decks.length === 0 ? (
                 <EmptyState icon={Images} title={t('empty')} />
             ) : (

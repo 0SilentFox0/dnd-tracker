@@ -3,7 +3,11 @@
 import { useTranslations } from 'next-intl';
 import { Swords } from 'lucide-react';
 
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
@@ -22,9 +26,9 @@ export function BattlePickerDialog({
 }) {
     const t = useTranslations('scenario.battlePicker');
 
-    const { data: briefs = [], isLoading } = useBattleBriefs(campaignId, {
-        enabled: open,
-    });
+    const query = useBattleBriefs(campaignId, { enabled: open });
+
+    const { data: briefs = [], isLoading } = query;
 
     const sorted = [...briefs].sort(
         (a, b) =>
@@ -41,6 +45,11 @@ export function BattlePickerDialog({
         >
             {isLoading ? (
                 <LoadingState />
+            ) : query.isError ? (
+                <ErrorState
+                    error={query.error}
+                    onRetry={() => void query.refetch()}
+                />
             ) : sorted.length === 0 ? (
                 <EmptyState icon={Swords} title={t('empty')} />
             ) : (
@@ -56,8 +65,7 @@ export function BattlePickerDialog({
                                 onOpenChange(false);
                             }}
                         >
-                            {b.name} ·{' '}
-                            {t(`status.${b.status}`)}
+                            {b.name} · {t(`status.${b.status}`)}
                         </Button>
                     ))}
                 </div>
