@@ -38,7 +38,8 @@ const Say = Node.create({
     name: 'say',
     group: 'block',
     content: 'inline*',
-    parseHTML: () => [{ tag: 'p.say' }],
+    // above the plain paragraph, which also matches `p`
+    parseHTML: () => [{ tag: 'p.say', priority: 60 }],
     renderHTML: () => ['p', { class: 'say' }, 0],
 });
 
@@ -47,8 +48,27 @@ const Callout = Node.create({
     group: 'block',
     content: '(paragraph|bulletList|orderedList|readAloud|say|table)+',
     defining: true,
-    addAttributes: () => ({ kind: { default: 'event' }, tag: { default: '' } }),
-    parseHTML: () => [{ tag: 'div.mark' }],
+    addAttributes: () => ({
+        kind: {
+            default: 'event',
+            parseHTML: (el: HTMLElement) =>
+                [...el.classList].find((c) => c !== 'mark') ?? 'event',
+        },
+        tag: {
+            default: '',
+            parseHTML: (el: HTMLElement) =>
+                el.querySelector(':scope > .tag')?.textContent?.trim() ?? '',
+        },
+    }),
+    parseHTML: () => [
+        {
+            tag: 'div.mark',
+            // the tag label is an attribute, not a part of the text
+            contentElement: (el: globalThis.Node) =>
+                (el as HTMLElement).querySelector<HTMLElement>(':scope > div') ??
+                (el as HTMLElement),
+        },
+    ],
     renderHTML: ({ node }) => [
         'div',
         { class: `mark ${node.attrs.kind}` },
@@ -103,10 +123,18 @@ const ScenarioImage = Node.create({
                 el.querySelector('figcaption')?.textContent || null,
         },
     }),
-    parseHTML: () => [{ tag: 'figure[data-media-id]' }],
+    // images of rich pages have no media id
+    parseHTML: () => [
+        { tag: 'figure[data-media-id]' },
+        { tag: 'figure[data-image]' },
+    ],
     renderHTML: ({ node }) => [
         'figure',
-        { 'data-media-id': node.attrs.mediaId, contenteditable: 'false' },
+        {
+            'data-image': '',
+            'data-media-id': node.attrs.mediaId,
+            contenteditable: 'false',
+        },
         node.attrs.src
             ? ['img', { src: node.attrs.src, alt: node.attrs.alt ?? '' }]
             : [
