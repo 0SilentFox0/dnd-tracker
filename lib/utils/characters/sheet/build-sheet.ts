@@ -27,8 +27,8 @@ import type {
     SheetEffectEntry,
 } from '@/types/character-sheet';
 import type { TokenColor } from '@/types/character-tokens';
-import type { HeroClassEntry } from '@/types/hero-classes';
 import type { FeatEntry } from '@/types/feats';
+import type { HeroClassEntry } from '@/types/hero-classes';
 import type { HeroSelections } from '@/types/hero-picks';
 import type { Picks } from '@/types/picks';
 import type { StoryChapter } from '@/types/scenario';

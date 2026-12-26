@@ -1,12 +1,12 @@
 'use client';
 
 import type { CharacterFormBindings } from '@/lib/utils/battle/kit';
-import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import {
     classesLabel,
     classTotalLevel,
     subclassesLabel,
 } from '@/systems/d20/rules/classes/derive';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import type {
     CharacterClassEntry,
     GameClassData,

@@ -9,8 +9,8 @@ import { hasSpellChoice, readChoices } from '@/systems/d20/rules/choices/read';
 import { d20Feats, featureChoices } from '@/systems/d20/rules/choices/rows';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type { Choice, FeatData } from '@/systems/d20/types/choices';
-import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { GameClassData } from '@/systems/d20/types/classes';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { SpellRef } from '@/types/spells';
 
 const NO_SPELLS: SpellRef[] = [];

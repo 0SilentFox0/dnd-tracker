@@ -1,9 +1,9 @@
-import { d20ClassTable } from '@/systems/d20/rules/classes/entries';
 import 'server-only';
 import { getCachedClasses } from '@/lib/server/systems/kit';
 import { classesEnabled } from '@/lib/server/systems/kit';
 import type { ContextPreparer } from '@/lib/server/systems/types';
 import type { CampaignSpellContext } from '@/lib/utils/battle/kit';
+import { d20ClassTable } from '@/systems/d20/rules/classes/entries';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 import { heroClassEntries } from '@/systems/d20/rules/hero/entries';

@@ -1,6 +1,6 @@
 import { collectModifiers } from '@/lib/utils/battle/kit';
-import type { BattleParticipant } from '@/types/battle';
 import type { GameClassData } from '@/systems/d20/types/classes';
+import type { BattleParticipant } from '@/types/battle';
 
 type Lines = { armor: string[]; weapons: string[] };
 

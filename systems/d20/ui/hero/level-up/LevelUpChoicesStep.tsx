@@ -6,8 +6,8 @@ import { LoadingState } from '@/components/common/states';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { useChoiceRefs } from '@/systems/d20/hooks/hero';
-import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import type { CharacterClassEntry } from '@/systems/d20/types/classes';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import type { Picks } from '@/types/picks';
 
 interface LevelUpChoicesStepProps {

@@ -1,7 +1,7 @@
 import { classPoolKey } from '@/lib/utils/systems-kit/items';
 import { columnValueAt } from '@/systems/d20/rules/classes/column-value';
-import type { AbilityPool } from '@/types/battle';
 import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
+import type { AbilityPool } from '@/types/battle';
 
 export function classPools(
     entries: readonly ResolvedClassEntry[]

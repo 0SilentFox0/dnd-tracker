@@ -7,8 +7,8 @@ import {
     listOptions,
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
-import { ClassFeaturesEditor } from '@/systems/d20/ui/content/classes/ClassFeaturesEditor';
 import type { ClassFeature } from '@/systems/d20/types/classes';
+import { ClassFeaturesEditor } from '@/systems/d20/ui/content/classes/ClassFeaturesEditor';
 
 vi.mock('@/components/abilities', () => ({
     AbilityListEditor: ({

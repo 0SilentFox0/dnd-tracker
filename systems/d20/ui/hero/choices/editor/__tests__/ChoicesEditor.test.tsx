@@ -16,8 +16,8 @@ import {
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 import type { GameClassData } from '@/systems/d20/types/classes';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
 
 const view = { ...refs, ready: true, feats: Object.values(featsById), spells };
 

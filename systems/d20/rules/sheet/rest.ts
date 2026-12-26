@@ -1,8 +1,8 @@
-import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import type {
     SheetRestCtx,
     SheetRestPart,
 } from '@/lib/utils/rules/systems/types';
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { arcaneRecoveryOffer } from '@/systems/d20/rules/rest/arcane-recovery';
 import { hitDicePool } from '@/systems/d20/rules/rest/hit-dice';
 

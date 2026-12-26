@@ -33,9 +33,9 @@ import type { AbilityGroup } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { PoolValues, ResourcesStored } from '@/types/character-operations';
 import type { CharacterResources } from '@/types/character-state';
+import type { FeatEntry } from '@/types/feats';
 import type { HeroClassEntry } from '@/types/hero-classes';
 import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
-import type { FeatEntry } from '@/types/feats';
 import type { LogLine, TextRef } from '@/types/text';
 
 export interface CharacterHpInput {

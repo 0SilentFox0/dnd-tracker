@@ -1,8 +1,8 @@
-import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { hitDicePool, restoreHitDice } from './hit-dice';
 
 import type { RuleSystemRest } from '@/lib/utils/rules/systems/types-rest';
 import { PACT_KEY } from '@/systems/d20/constants/slots';
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import type { CharacterResources } from '@/types/character-state';
 
 const withoutPact = (slots: CharacterResources['slotsSpent']) =>

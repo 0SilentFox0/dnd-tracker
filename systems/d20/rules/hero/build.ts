@@ -13,11 +13,6 @@ import type {
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
-import {
-    classEntriesOf,
-    d20ClassTable,
-    resolveClassEntries,
-} from '@/systems/d20/rules/classes/entries';
 import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import {
@@ -33,11 +28,16 @@ import {
 import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
 import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
 import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
+import {
+    classEntriesOf,
+    d20ClassTable,
+    resolveClassEntries,
+} from '@/systems/d20/rules/classes/entries';
 import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { ChoiceOwnerVisit } from '@/systems/d20/types/owners';
 import type { ChoiceSelections } from '@/systems/d20/types/selections';
-import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 function picksOf(
     { character, race, refs }: HeroBuildInput,

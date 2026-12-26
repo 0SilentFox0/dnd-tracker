@@ -1,9 +1,5 @@
 'use client';
 
-import {
-    d20ClassMode,
-    d20StoredEntries,
-} from '@/systems/d20/rules/classes/entries';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
@@ -13,6 +9,10 @@ import type { HeroClassFieldProps } from '@/components/systems/types';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useClassEntriesField } from '@/systems/d20/hooks/hero';
+import {
+    d20ClassMode,
+    d20StoredEntries,
+} from '@/systems/d20/rules/classes/entries';
 import { CharacterClassesField } from '@/systems/d20/ui/hero/class-field/CharacterClassesField';
 
 /** Level and subclass of the picked class; several classes get the rows of the character form */

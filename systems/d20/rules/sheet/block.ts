@@ -1,4 +1,3 @@
-import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
@@ -15,6 +14,7 @@ import { abilityLabel } from '@/lib/utils/systems-kit/hero';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import { classTableLines } from '@/systems/d20/rules/classes/columns';
 import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { pactSlot } from '@/systems/d20/rules/magic/pact-slot';
 

@@ -12,8 +12,8 @@ import {
     makeAbility,
     makeClass,
 } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
-import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 import type { GameClassData } from '@/systems/d20/types/classes';
+import { ClassLevelUpDialog } from '@/systems/d20/ui/hero/level-up/ClassLevelUpDialog';
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: ({

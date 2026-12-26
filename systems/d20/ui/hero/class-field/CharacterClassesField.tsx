@@ -6,11 +6,11 @@ import { ClassEntryRow } from './ClassEntryRow';
 
 import { Button } from '@/components/ui/button';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import {
     classTotalLevel,
     hitDiceLabel,
 } from '@/systems/d20/rules/classes/derive';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type {
     CharacterClassEntry,

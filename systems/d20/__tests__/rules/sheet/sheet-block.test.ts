@@ -15,9 +15,9 @@ import {
     armorTotal,
     checkBonus,
 } from '@/systems/d20/rules/sheet/lines';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { BattleParticipant } from '@/types/battle';
 import type { SheetAttack } from '@/types/character-sheet';
-import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 const armorMod = (flat: number) =>
     ({ kind: 'modifyStat', stat: 'armor', flat }) as unknown as StaticEffect;

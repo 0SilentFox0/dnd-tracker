@@ -7,8 +7,8 @@ import {
     choiceSelections,
     type SelectionInput,
 } from '@/systems/d20/rules/choices/selections';
-import type { Ability } from '@/types/abilities';
 import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
+import type { Ability } from '@/types/abilities';
 
 const entry = (
     cls: typeof sorcerer,

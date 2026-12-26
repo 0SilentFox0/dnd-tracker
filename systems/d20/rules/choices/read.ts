@@ -3,8 +3,8 @@ import { fromJson } from '@/lib/utils/common/json';
 import { keptAbilities } from '@/lib/utils/systems-kit/ability-sources';
 import { CHOICE_KINDS } from '@/systems/d20/constants/choices';
 import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
-import type { Ability } from '@/types/abilities';
 import type { ClassFeature } from '@/systems/d20/types/classes';
+import type { Ability } from '@/types/abilities';
 
 const KINDS = new Set<string>(CHOICE_KINDS);
 

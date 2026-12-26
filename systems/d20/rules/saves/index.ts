@@ -1,3 +1,4 @@
+import { d20Class } from '../classes/entries';
 import {
     classProficiencies,
     withGrantedProficiencies,
@@ -7,7 +8,6 @@ import {
     armorPenalty,
     isWeaponProficient,
 } from '../proficiency/trained';
-import { d20Class } from '../classes/entries';
 import { evasionFactor, hasEvasion } from './evasion';
 import { resolveSave } from './legendary';
 import { bestSaveAbility, rollSave } from './roll-save';

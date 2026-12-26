@@ -1,7 +1,6 @@
 import type { PublicUser } from './campaigns';
 import type { ShownInitiative } from './character-sheet';
 import type { CharacterGoal, CharacterResources } from './character-state';
-import type { StoredClassEntry } from '@/types/hero-classes';
 import type { EquippedItems, InventoryItem } from './inventory';
 
 import type {
@@ -14,6 +13,7 @@ import type { SkillLevel } from '@/lib/utils/characters/skills';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import type { HeroRole } from '@/types/character-roster';
+import type { StoredClassEntry } from '@/types/hero-classes';
 import type { BackgroundSelection } from '@/types/picks';
 import type { CharacterFeat, Picks } from '@/types/picks';
 

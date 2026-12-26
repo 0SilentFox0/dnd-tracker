@@ -15,8 +15,8 @@ import {
     STANDARD_ARRAY,
 } from '@/systems/d20/rules/hero/ability-methods';
 import { generateCharacter } from '@/systems/d20/rules/hero/generate-character';
-import type { DraftInput } from '@/types/characters';
 import type { GameClassData } from '@/systems/d20/types/classes';
+import type { DraftInput } from '@/types/characters';
 
 export type RollKey =
     | 'race'

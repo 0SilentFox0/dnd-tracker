@@ -8,12 +8,12 @@ import { wrapMentions } from './wrap-mentions';
 
 import type { Translator } from '@/lib/i18n/translator';
 import type { ScenarioAiOp, ScenarioAiOpInput } from '@/types/ai';
-import type { TextParams } from '@/types/text';
 import type {
     ScenarioContent,
     ScenarioRow,
     ScenarioSection,
 } from '@/types/scenario';
+import type { TextParams } from '@/types/text';
 
 type Resolved =
     | { ok: true; ops: ScenarioAiOp[] }

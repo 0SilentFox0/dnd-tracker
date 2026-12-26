@@ -2,7 +2,6 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import { halfProficiencyOf } from '@/lib/utils/systems-kit/hero';
 import {
     skillBudget,
@@ -13,6 +12,7 @@ import { readSkillLevels } from '@/lib/utils/systems-kit/hero';
 import { classSkillPool } from '@/systems/d20/rules/choices/class-skills';
 import { skillPicksBySource } from '@/systems/d20/rules/choices/skill-picks';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { WalkRefs } from '@/systems/d20/types/owners';
 

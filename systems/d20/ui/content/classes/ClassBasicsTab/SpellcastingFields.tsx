@@ -9,8 +9,8 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import type { ClassFormData } from '@/systems/d20/rules/classes/types';
-import { SpellListHint } from '@/systems/d20/ui/content/classes/SpellListHint';
 import type { ClassCaster } from '@/systems/d20/types/classes';
+import { SpellListHint } from '@/systems/d20/ui/content/classes/SpellListHint';
 
 interface Props {
     data: ClassFormData;

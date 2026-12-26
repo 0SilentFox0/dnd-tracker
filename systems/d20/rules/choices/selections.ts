@@ -5,9 +5,9 @@ import { textRef } from '@/lib/utils/battle/kit';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { ChoiceSelections } from '@/systems/d20/types/selections';
 import type { AbilitySource, DerivedAbility } from '@/types/abilities';
-import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { CharacterFeat, Picks } from '@/types/picks';
 
 export interface SelectionInput {

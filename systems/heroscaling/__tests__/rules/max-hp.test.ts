@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import { heroHpFallback } from '@/systems/heroscaling/rules/hero-hp';
 import { heroMaxHp } from '@/systems/heroscaling/rules/max-hp';
-import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 const character = { level: 4, constitution: 14, archetype: 'warrior' };
 

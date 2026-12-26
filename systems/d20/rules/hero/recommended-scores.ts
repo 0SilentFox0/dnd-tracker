@@ -4,8 +4,8 @@ import {
     recommendedPriority,
     rerecommendScores,
 } from '@/systems/d20/rules/hero/ability-methods';
-import type { CharacterFormData } from '@/types/characters';
 import type { GameClassData } from '@/systems/d20/types/classes';
+import type { CharacterFormData } from '@/types/characters';
 
 const priorityOf = (
     data: CharacterFormData,

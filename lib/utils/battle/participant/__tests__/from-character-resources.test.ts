@@ -6,9 +6,9 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { exhaustionLevel } from '@/lib/utils/battle/conditions';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
-import type { GameClassData } from '@/systems/d20/types/classes';
 
 const base = {
     id: 'ch1',

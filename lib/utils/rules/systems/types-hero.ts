@@ -10,8 +10,8 @@ import type {
     SpellGrant,
 } from '@/types/battle';
 import type { CharacterFormData } from '@/types/characters';
-import type { HeroClassRow, HeroClassEntry } from '@/types/hero-classes';
 import type { FeatEntry } from '@/types/feats';
+import type { HeroClassEntry,HeroClassRow } from '@/types/hero-classes';
 import type { HeroSelections } from '@/types/hero-picks';
 import type { Picks } from '@/types/picks';
 import type { PreviewScore } from '@/types/quiz';

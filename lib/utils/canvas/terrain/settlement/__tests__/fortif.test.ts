@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { riverCrossings, wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
+import { riverCrossings, wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
 
 const town = (over: { coast?: boolean; river?: boolean; kind?: 'town' | 'city' } = {}) =>
     generateSettlement({ seedKey: 'alpha', kind: over.kind ?? 'town', w: 1400, h: 1000, wall: true, river: over.river ?? false, coast: over.coast ?? false }).settlement;

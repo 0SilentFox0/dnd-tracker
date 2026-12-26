@@ -6,8 +6,8 @@ import {
     readPicks,
 } from '@/lib/utils/systems-kit/hero';
 import type { ChoicesBody, ChoicesState } from '@/systems/d20/types/choices';
-import type { CharacterFormData, DraftInput } from '@/types/characters';
 import type { CharacterClassEntry } from '@/systems/d20/types/classes';
+import type { CharacterFormData, DraftInput } from '@/types/characters';
 
 function readEntries(raw: unknown): CharacterClassEntry[] {
     if (!Array.isArray(raw)) return [];

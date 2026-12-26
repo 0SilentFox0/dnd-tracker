@@ -15,11 +15,11 @@ import {
 } from '@/systems/d20/rules/classes/multiclass';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import type { ProgressionRow } from '@/systems/d20/rules/classes/types';
-import type { Character } from '@/types/characters';
 import type {
     CharacterClassEntry,
     GameClassData,
 } from '@/systems/d20/types/classes';
+import type { Character } from '@/types/characters';
 import type { Picks } from '@/types/picks';
 
 interface UseClassLevelUpFormArgs {

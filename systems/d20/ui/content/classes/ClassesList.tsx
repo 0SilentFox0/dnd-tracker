@@ -17,9 +17,9 @@ import { ContentTransferButtons } from '@/components/content-import/shared/Conte
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
+import type { ClassCaster } from '@/systems/d20/types/classes';
 import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';
-import type { ClassCaster } from '@/systems/d20/types/classes';
 
 const classesBanner = (
     stats: ReturnType<typeof useClassesList>['stats'],

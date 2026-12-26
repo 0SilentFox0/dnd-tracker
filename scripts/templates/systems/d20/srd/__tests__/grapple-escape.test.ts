@@ -8,7 +8,9 @@ function unescapable(node: unknown, at: string): string[] {
     if (!node || typeof node !== 'object') return [];
 
     const row = node as Record<string, unknown>;
+
     const name = row.slug ?? row.name;
+
     const here = typeof name === 'string' ? `${at}/${name}` : at;
 
     const own =
