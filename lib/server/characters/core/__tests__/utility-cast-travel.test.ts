@@ -147,23 +147,6 @@ describe('prepareSpellTravel', () => {
             message: API_ERRORS.OOC_CAST_BAD_TARGETS,
         });
     });
-
-    it('409 when a traveller is in an active battle', async () => {
-        assertNotInActiveBattle.mockRejectedValue(
-            Object.assign(new Error('x'), { status: 409 })
-        );
-
-        await expect(
-            prepareSpellTravel(gate(), def, {
-                markerId: 'm1',
-                companionIds: ['a'],
-            })
-        ).rejects.toMatchObject({ status: 409 });
-        expect(assertNotInActiveBattle).toHaveBeenCalledWith('camp', [
-            'c',
-            'a',
-        ]);
-    });
 });
 
 describe('commitSpellTravel', () => {

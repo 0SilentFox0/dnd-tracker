@@ -38,8 +38,6 @@ export async function spendHitDieFor(
     if (!rules.outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const { participant, context } = await buildCharacterParticipant(
         character,
         { maxLevel, rules }
@@ -59,6 +57,13 @@ export async function spendHitDieFor(
     const result = await prisma.$transaction(async (tx) => {
         const locked = (await lockCharacters(tx, [character.id])).get(
             character.id
+        );
+
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
         );
 
         const spent = spendHitDie(

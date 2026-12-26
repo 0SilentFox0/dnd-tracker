@@ -38,8 +38,6 @@ export async function arcaneRecoveryFor(
     if (!rules.outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const { participant } = await buildCharacterParticipant(character, {
         maxLevel,
         rules,
@@ -49,6 +47,13 @@ export async function arcaneRecoveryFor(
         const current =
             (await lockCharacters(tx, [character.id])).get(character.id)
                 ?.resources ?? readResources(character.resources);
+
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
+        );
 
         if (current.dead)
             throw new ContentError(API_ERRORS.CHARACTER_DEAD, 409);

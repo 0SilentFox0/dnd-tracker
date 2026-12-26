@@ -3,7 +3,6 @@ import type { Prisma } from '@prisma/client';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import type { CharacterGate } from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { knownDestination } from '@/lib/server/world/travel-destinations';
@@ -75,8 +74,6 @@ export async function prepareSpellTravel(
     )
         throw new ContentError(API_ERRORS.OOC_CAST_BAD_TARGETS, 422);
 
-    await assertNotInActiveBattle(campaignId, ids);
-
     const { layerId, ...arrival } = target;
 
     const secret =
@@ -118,5 +115,4 @@ export const commitSpellTravel = (
 export const announceSpellTravel = (
     { campaignId, dest }: PreparedTravel,
     change: WorldChange
-) =>
-    afterContentCommit(() => publishWorldChanged(campaignId, dest.id, change));
+) => afterContentCommit(() => publishWorldChanged(campaignId, dest.id, change));

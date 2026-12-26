@@ -14,6 +14,7 @@ import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
 import {
     assertNotInActiveBattle,
+    assertUnchanged,
     type CharacterGate,
     ContentError,
     lockCharacters,
@@ -29,7 +30,10 @@ import {
 } from '@/lib/utils/rules/systems/column-view';
 import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
-import { choicesStateOf } from '@/systems/d20/rules/choices/state';
+import {
+    choicesBodyOf,
+    choicesStateOf,
+} from '@/systems/d20/rules/choices/state';
 import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
 import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
@@ -80,15 +84,25 @@ export async function saveCharacterChoices(
     if (!access.isDM && character.status === CharacterStatus.PENDING)
         throw new ContentError(API_ERRORS.DRAFT_EDIT_VIA_DRAFT, 403);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const { rules } = access.campaign;
 
     return prisma.$transaction(async (tx) => {
         await lockCharacters(tx, [character.id]);
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
+        );
+
+        const include = {
+            user: { select: PUBLIC_USER_SELECT },
+            inventory: true,
+        } as const;
 
         const stored = await tx.character.findUnique({
             where: { id: character.id },
+            include,
         });
 
         if (!stored)
@@ -97,6 +111,14 @@ export async function saveCharacterChoices(
         const row = withColumnView(stored, ruleSystemOf(rules));
 
         const before = choicesStateOf(row);
+
+        const { _base, ...sent } = body;
+
+        // every field was given up to the value stored: there is only the answer to give
+        if (Object.keys(sent).length === 0)
+            return columnViewDto(stored, ruleSystemOf(rules));
+
+        assertUnchanged(_base, sent, choicesBodyOf(before));
 
         const refs = await loadChoiceRefs(row.campaignId, row.race, {
             classMode: characterClassMode(rules, before.classes),
@@ -137,7 +159,7 @@ export async function saveCharacterChoices(
                 ),
                 ...(label !== undefined && { subclass: label }),
             },
-            include: { user: { select: PUBLIC_USER_SELECT }, inventory: true },
+            include,
         });
 
         const scores = Object.fromEntries(

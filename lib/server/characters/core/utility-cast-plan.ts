@@ -4,7 +4,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
 import type { CharacterGate } from '@/lib/server/characters/access';
-import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import {
     buildTargetParticipants,
     resolveCastTargets,
@@ -99,10 +98,6 @@ export async function planUtilityCast(
                   definition.targeting.kind === 'self'
               )
             : [];
-
-    await assertNotInActiveBattle(character.campaignId, [
-        ...new Set([character.id, ...targets.map((t) => t.id)]),
-    ]);
 
     const travel = await prepareSpellTravel(gate, definition, body.travel);
 

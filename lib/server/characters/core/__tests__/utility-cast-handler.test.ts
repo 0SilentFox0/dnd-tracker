@@ -631,9 +631,11 @@ describe('castUtilityFor', () => {
             targetFindMany.mockResolvedValue([{ id: 'd', name: 'Ally' }]);
             allyLocks();
 
-            const hook = vi.fn((_arg: { targets?: unknown[]; mishap?: boolean }) => ({
-                d: { wfrpPending: { corruption: 1 } },
-            }));
+            const hook = vi.fn(
+                (_arg: { targets?: unknown[]; mishap?: boolean }) => ({
+                    d: { wfrpPending: { corruption: 1 } },
+                })
+            );
 
             utilityCast.mockReturnValue(hook);
 
@@ -644,7 +646,9 @@ describe('castUtilityFor', () => {
 
             expect(lockCharacters.mock.calls[0][1]).toEqual(['c', 'd']);
             expect(hook.mock.calls[0][0].targets).toEqual([
-                expect.objectContaining({ resources: { wfrpPending: { corruption: 2 } } }),
+                expect.objectContaining({
+                    resources: { wfrpPending: { corruption: 2 } },
+                }),
             ]);
             expect(tx.character.update).toHaveBeenCalledTimes(1);
             expect(tx.character.update.mock.calls[0][0]).toMatchObject({
@@ -688,13 +692,17 @@ describe('castUtilityFor', () => {
             });
             spellFindFirst.mockResolvedValue(
                 bodyRow({
-                    casting: { magic: { cn: 4, kind: 'miracle', overcast: null } },
+                    casting: {
+                        magic: { cn: 4, kind: 'miracle', overcast: null },
+                    },
                 })
             );
 
-            const hook = vi.fn((_arg: { targets?: unknown[]; mishap?: boolean }) => ({
-                c: { wfrpPending: { corruption: 4 } },
-            }));
+            const hook = vi.fn(
+                (_arg: { targets?: unknown[]; mishap?: boolean }) => ({
+                    c: { wfrpPending: { corruption: 4 } },
+                })
+            );
 
             utilityCast.mockReturnValue(hook);
 
@@ -736,7 +744,9 @@ describe('castUtilityFor', () => {
             });
             spellFindFirst.mockResolvedValue(
                 bodyRow({
-                    casting: { magic: { cn: 4, kind: 'miracle', overcast: null } },
+                    casting: {
+                        magic: { cn: 4, kind: 'miracle', overcast: null },
+                    },
                 })
             );
 
@@ -745,7 +755,9 @@ describe('castUtilityFor', () => {
             utilityCast.mockReturnValue(hook);
 
             try {
-                await castUtilityFor(gate({ ...WFRP_RULES }), { spellId: 's1' });
+                await castUtilityFor(gate({ ...WFRP_RULES }), {
+                    spellId: 's1',
+                });
             } finally {
                 tested.castTest = original;
             }
@@ -883,10 +895,12 @@ describe('castUtilityFor', () => {
                 targetCharacterIds: ['c', 'd'],
             });
 
-            expect(assertNotInActiveBattle).toHaveBeenCalledWith('camp', [
-                'c',
-                'd',
-            ]);
+            expect(assertNotInActiveBattle).toHaveBeenCalledWith(
+                'camp',
+                ['c', 'd'],
+                undefined,
+                expect.anything()
+            );
         });
 
         it('a concentration cast strips the caster older concentration records', async () => {

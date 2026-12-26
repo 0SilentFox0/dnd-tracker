@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
+import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import type { UtilityCastPlan } from '@/lib/server/characters/core/utility-cast-plan';
 import { planRestBenefit } from '@/lib/server/characters/core/utility-cast-rest';
 import { patchesByCharacter } from '@/lib/server/characters/core/utility-cast-targets';
@@ -147,6 +148,19 @@ async function lockCast(
     const rows = await lockCharacters(tx, [
         ...new Set([...ids, ...(plan.arrival?.ids ?? [])]),
     ]);
+
+    await assertNotInActiveBattle(
+        character.campaignId,
+        [
+            ...new Set([
+                character.id,
+                ...plan.targets.map((t) => t.id),
+                ...(plan.arrival?.ids ?? []),
+            ]),
+        ],
+        undefined,
+        tx
+    );
 
     return { ids, rows };
 }

@@ -20,14 +20,19 @@ export async function setInspiration(
     if (!rerollTokenOn(access.campaign.rules))
         throw new ContentError(API_ERRORS.OOC_INSPIRATION_DISABLED, 409);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     await prisma.$transaction(async (tx) => {
         const fresh = (await lockCharacters(tx, [character.id])).get(
             character.id
         );
 
         if (!fresh) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
+
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
+        );
 
         await tx.character.update({
             where: { id: character.id },

@@ -80,15 +80,8 @@ export async function rollForSheet(
     const spends =
         body.kind === 'test' ? (system.sheetTest.spends?.(extra) ?? []) : [];
 
-    if (spends.length > 0)
-        await assertNotInActiveBattle(character.campaignId, [character.id]);
-
-    if (inspired) {
-        if (!rerollTokenOn(rules))
-            throw new ContentError(API_ERRORS.OOC_INSPIRATION_DISABLED, 409);
-
-        await assertNotInActiveBattle(character.campaignId, [character.id]);
-    }
+    if (inspired && !rerollTokenOn(rules))
+        throw new ContentError(API_ERRORS.OOC_INSPIRATION_DISABLED, 409);
 
     const built = await buildCharacterParticipant(character, {
         maxLevel,
@@ -131,6 +124,16 @@ export async function rollForSheet(
     const before = readResources(character.resources);
 
     const logged = await prisma.$transaction(async (tx) => {
+        if (spends.length > 0 || inspired) {
+            await lockCharacters(tx, [character.id]);
+            await assertNotInActiveBattle(
+                character.campaignId,
+                [character.id],
+                undefined,
+                tx
+            );
+        }
+
         if (resourcesAfter) {
             const row = (await lockCharacters(tx, [character.id])).get(
                 character.id

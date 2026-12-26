@@ -177,7 +177,12 @@ describe('rollForSheet by rule system', () => {
         it('a Fortune or Fate spend is refused during a battle check', async () => {
             locked({});
             await spend({ fortune: 'advantage' });
-            expect(assertNotInActiveBattle).toHaveBeenCalledWith('camp', ['c']);
+            expect(assertNotInActiveBattle).toHaveBeenCalledWith(
+                'camp',
+                ['c'],
+                undefined,
+                expect.anything()
+            );
 
             assertNotInActiveBattle.mockClear();
             await spend({ fortune: 'notFail' });

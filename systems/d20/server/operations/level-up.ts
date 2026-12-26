@@ -180,12 +180,16 @@ async function applyClassLevelUp(
 }
 
 async function levelUpWithClass(gate: Gate, pick: LevelUpPick) {
-    if (hasPicks(pick.choices))
-        await assertNotInActiveBattle(gate.character.campaignId, [
-            gate.character.id,
-        ]);
+    const { id, campaignId } = gate.character;
 
-    return prisma.$transaction((tx) => applyClassLevelUp(tx, { gate, pick }));
+    return prisma.$transaction(async (tx) => {
+        if (hasPicks(pick.choices)) {
+            await lockCharacters(tx, [id]);
+            await assertNotInActiveBattle(campaignId, [id], undefined, tx);
+        }
+
+        return applyClassLevelUp(tx, { gate, pick });
+    });
 }
 
 async function applyFlatLevelUp(
