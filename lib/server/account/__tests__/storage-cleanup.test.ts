@@ -110,6 +110,7 @@ describe('planUserStorage', () => {
             'avatars',
             'battle-maps',
             'battle-music',
+            'campaign-covers',
             'scene-slides',
             'soundboard',
             'user-avatars',

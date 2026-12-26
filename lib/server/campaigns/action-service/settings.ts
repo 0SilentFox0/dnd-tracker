@@ -16,6 +16,7 @@ import {
     withCampaignRuntimeWrite,
 } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
+import { resolveCoverForPersistence } from '@/lib/supabase/campaign-cover-storage';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isPlatformAdmin } from '@/lib/utils/api/platform-admin';
 
@@ -37,6 +38,17 @@ export async function updateCampaignSettings(actor: Actor, raw: unknown) {
                 !isPlatformAdmin(actor.userId)
             )
                 throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+        }
+
+        if (data.coverImage !== undefined) {
+            const cover = await resolveCoverForPersistence(
+                data.coverImage,
+                actor.campaignId
+            );
+
+            if (!cover.ok) throw new ContentError(cover.message, 400);
+
+            data.coverImage = cover.value;
         }
 
         const updated = await prisma.campaign.update({

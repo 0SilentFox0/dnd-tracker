@@ -117,7 +117,7 @@ export async function joinCampaignByCode(
     const campaign = await prisma.campaign.findUnique({
         where: { inviteCode: code },
         include: { members: { select: { userId: true, role: true } } },
-        omit: { aiInstructions: true },
+        omit: { aiInstructions: true, coverImage: true },
     });
 
     const rejected = checkJoinable(campaign, userId);

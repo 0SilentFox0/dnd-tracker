@@ -35,7 +35,7 @@ export const getOperation = defineCharacterOperation({
                         user: { select: PUBLIC_USER_SELECT },
                         inventory: true,
                         campaign: {
-                            omit: { aiInstructions: true },
+                            omit: { aiInstructions: true, coverImage: true },
                             include: { members: { where: { userId } } },
                         },
                     },

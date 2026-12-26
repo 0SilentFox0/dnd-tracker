@@ -8,6 +8,7 @@ import { referencedObjectNames } from '@/lib/server/uploads/object-references';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { AVATARS_BUCKET } from '@/lib/supabase/avatar-storage';
 import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
+import { CAMPAIGN_COVERS_BUCKET } from '@/lib/supabase/campaign-cover-storage';
 import { listEntries, type StorageBucket } from '@/lib/supabase/list-entries';
 import { removeObjects } from '@/lib/supabase/remove-objects';
 
@@ -23,6 +24,7 @@ const USER_BUCKETS = [
 
 const CAMPAIGN_BUCKETS = [
     AVATARS_BUCKET,
+    CAMPAIGN_COVERS_BUCKET,
     BATTLE_MAPS_BUCKET,
     BATTLE_MUSIC_BUCKET,
     SCENE_SLIDES_BUCKET,

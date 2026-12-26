@@ -13,6 +13,8 @@ import type { PublicUser } from '@/types/campaigns';
 // aiInstructions is DM-only and always omitted from page reads
 type PublicCampaign = Omit<Campaign, 'aiInstructions'>;
 
+type AccessCampaign = Omit<PublicCampaign, 'coverImage'>;
+
 type SlimMembership = {
     userId: string;
     role: string;
@@ -24,7 +26,8 @@ const campaignWithMembership = cache((campaignId: string, userId: string) =>
     prisma.campaign.findUnique({
         where: { id: campaignId },
         include: { members: { where: { userId } } },
-        omit: { aiInstructions: true },
+        // the cover may still be a data URL of megabytes; only the dashboard shows it
+        omit: { aiInstructions: true, coverImage: true },
     })
 );
 
@@ -34,7 +37,7 @@ export function getCampaignForLayout(campaignId: string, userId: string) {
 }
 
 export async function requireCampaignMember(campaignId: string): Promise<{
-    campaign: PublicCampaign;
+    campaign: AccessCampaign;
     userId: string;
     role: string;
     isDM: boolean;
@@ -63,7 +66,7 @@ export async function requireCampaignMember(campaignId: string): Promise<{
 }
 
 export async function requireCampaignDM(campaignId: string): Promise<{
-    campaign: PublicCampaign;
+    campaign: AccessCampaign;
     userId: string;
     authUser: Awaited<ReturnType<typeof getAuthUser>>;
 }> {
