@@ -26,14 +26,14 @@ vi.mock('@/components/battle/plan/BattlePlanEditor', () => ({
 vi.mock('@/components/battle/dm/dialogs/AddParticipantDialog', () => ({
     AddParticipantDialog: ({
         open,
-        defaultReserved,
+        battle,
     }: {
         open: boolean;
-        defaultReserved: boolean;
+        battle: { defaultReserved: boolean };
     }) =>
         open ? (
             <div data-testid="add">
-                {defaultReserved ? 'reserved' : 'field'}
+                {battle.defaultReserved ? 'reserved' : 'field'}
             </div>
         ) : null,
 }));

@@ -16,44 +16,42 @@ export function AudioDockBar({
 }: AudioDockView & { youtube: ReactNode }) {
     const t = useTranslations('music');
 
-        return (
-            <div
-                data-battle-audio="bar"
-                data-tour="music.dock"
-                className="flex min-w-0 items-center gap-1"
+    return (
+        <div
+            data-battle-audio="bar"
+            data-tour="music.dock"
+            className="flex min-w-0 items-center gap-1"
+        >
+            {track?.locked && <UnlockSoundButton className="size-8" />}
+            <HudButton
+                type="button"
+                data-tour="music.expand"
+                aria-expanded={expanded}
+                aria-label={
+                    expanded
+                        ? t('player.collapse')
+                        : t('player.expand', {
+                              title: track?.title ?? t('player.label'),
+                          })
+                }
+                onClick={() => set(!expanded)}
+                className="flex h-8 max-w-48 min-w-0 items-center gap-1.5 rounded-sm px-2 text-sm text-hud-text hover:bg-hud-panel-2"
             >
-                {track?.locked && (
-                    <UnlockSoundButton className="size-8" />
+                <NowPlayingLabel
+                    title={track?.title ?? t('player.label')}
+                    className="max-sm:hidden"
+                />
+            </HudButton>
+            <div
+                data-audio-panel={expanded ? 'open' : 'collapsed'}
+                aria-hidden={!expanded || undefined}
+                inert={!expanded}
+                className={cn(
+                    expanded ? 'absolute top-full left-0 z-30 mt-2' : 'sr-only'
                 )}
-                <HudButton
-                    type="button"
-                    data-tour="music.expand"
-                    aria-expanded={expanded}
-                    aria-label={
-                        expanded
-                            ? t('player.collapse')
-                            : t('player.expand', {
-                                  title: track?.title ?? t('player.label'),
-                              })
-                    }
-                    onClick={() => set(!expanded)}
-                    className="flex h-8 max-w-48 min-w-0 items-center gap-1.5 rounded-sm px-2 text-sm text-hud-text hover:bg-hud-panel-2"
-                >
-                    <NowPlayingLabel
-                        title={track?.title ?? t('player.label')}
-                        className="max-sm:hidden"
-                    />
-                </HudButton>
-                <div
-                    data-audio-panel={expanded ? 'open' : 'collapsed'}
-                    aria-hidden={!expanded || undefined}
-                    inert={!expanded}
-                    className={cn(
-                        expanded ? 'absolute top-full left-0 z-30 mt-2' : 'sr-only'
-                    )}
-                >
-                    <AudioPlayerPanel view={{}}>{youtube}</AudioPlayerPanel>
-                </div>
+            >
+                <AudioPlayerPanel view={{}}>{youtube}</AudioPlayerPanel>
             </div>
-        );
+        </div>
+    );
 }

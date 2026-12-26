@@ -1,9 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import type {
-    MediaItem,
-    MediaReason,
-} from '@/types/compendium-import';
+import type { MediaItem, MediaReason } from '@/types/compendium-import';
 export type {
     MediaItem,
     MediaReason,

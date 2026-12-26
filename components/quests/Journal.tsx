@@ -8,10 +8,7 @@ import { QuestEditor } from './QuestEditor';
 import { QuestTabs } from './QuestTabs';
 
 import { EmptyState, ErrorState, QueryState } from '@/components/common/states';
-import {
-    HudPage,
-    HudPageHeader,
-} from '@/components/hud/page';
+import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Presence } from '@/components/ui/presence';
 import { useLastDefined, useSearch } from '@/lib/hooks/common';

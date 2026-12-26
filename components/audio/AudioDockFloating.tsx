@@ -50,9 +50,7 @@ export function AudioDockFloating({
                 >
                     <AudioPlayerPanel
                         view={{
-                            onCollapse: inline
-                                ? undefined
-                                : () => set(false),
+                            onCollapse: inline ? undefined : () => set(false),
                             capped: strip,
                             full: inline,
                             noVideo: !video,

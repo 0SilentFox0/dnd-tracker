@@ -94,9 +94,7 @@ function readDamage(text: string) {
         tail = tail.slice(connector.length + m[0].length);
     }
 
-    return types.length > 0
-        ? { groups, flat, types, extras, tail }
-        : undefined;
+    return types.length > 0 ? { groups, flat, types, extras, tail } : undefined;
 }
 
 /** The printed bonus is Dexterity's, and Dexterity is the better of the two */
@@ -161,7 +159,10 @@ export function parseAttack(
     const ownBonus = Number(hit) - proficiencyForChallenge(cr ?? 0);
 
     const finesse =
-        adjust && melee && !tag?.includes('s') && usesDexterity(scores, ownBonus);
+        adjust &&
+        melee &&
+        !tag?.includes('s') &&
+        usesDexterity(scores, ownBonus);
 
     const kind = melee ? 'melee' : 'ranged';
 

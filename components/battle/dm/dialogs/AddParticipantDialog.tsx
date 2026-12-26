@@ -29,8 +29,8 @@ interface AddParticipantDialogProps {
     status?: { isPending?: boolean; isError?: boolean };
     /** map mode: the unit is not added right away but waits for a cell click */
     onPlace?: (data: AddParticipantData) => void;
-    defaultReserved?: boolean;
-    inBattle?: BattleParticipant[];
+    /** what the battle already holds, and whether the newcomer starts in its reserve */
+    battle?: { defaultReserved?: boolean; inBattle?: BattleParticipant[] };
 }
 
 export function AddParticipantDialog({
@@ -40,8 +40,7 @@ export function AddParticipantDialog({
     onAdd,
     status,
     onPlace,
-    defaultReserved,
-    inBattle,
+    battle,
 }: AddParticipantDialogProps) {
     const t = useTranslations('battleDm.addParticipant');
 
@@ -60,8 +59,7 @@ export function AddParticipantDialog({
         onAdd,
         onPlace,
         isError: status?.isError,
-        defaultReserved,
-        inBattle,
+        ...battle,
     });
 
     return (

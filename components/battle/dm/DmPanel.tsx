@@ -109,11 +109,13 @@ export function DmPanel(drawerProps: DmPanelProps) {
                         })
                     }
                     onPlace={onPlace}
-                    defaultReserved={dialogs.addParticipant.defaultReserved}
-                    inBattle={[
-                        ...battle.initiativeOrder,
-                        ...(battle.pendingSummons ?? []),
-                    ]}
+                    battle={{
+                        defaultReserved: dialogs.addParticipant.defaultReserved,
+                        inBattle: [
+                            ...battle.initiativeOrder,
+                            ...(battle.pendingSummons ?? []),
+                        ],
+                    }}
                 />
             </DialogBoundary>
             <DialogBoundary

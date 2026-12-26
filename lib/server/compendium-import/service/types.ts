@@ -14,10 +14,7 @@ import {
     type JsonRecord,
 } from '@/lib/utils/compendium-import/parse';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
-import type {
-    CompendiumReport,
-    ImportInput,
-} from '@/types/compendium-import';
+import type { CompendiumReport, ImportInput } from '@/types/compendium-import';
 export type {
     CompendiumReport,
     DependencyChoice,

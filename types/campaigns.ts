@@ -291,4 +291,3 @@ export interface DashboardPageData {
     player: PlayerDashboardData | null;
     onboarding: CampaignOnboardingResponse | null;
 }
-

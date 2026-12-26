@@ -2,9 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    MAX_BUNDLE_BYTES,
-} from '@/lib/schemas/templates';
+import { MAX_BUNDLE_BYTES } from '@/lib/schemas/templates';
 import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
