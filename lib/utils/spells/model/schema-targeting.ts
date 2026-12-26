@@ -6,6 +6,7 @@ import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { ConditionSchema } from '@/lib/utils/abilities/schema/conditions';
 import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects';
 import { SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
+import { freeOfAbilityOnlyKinds } from '@/lib/utils/spells/model/ability-only';
 import {
     bounded,
     orFormula,
@@ -152,7 +153,12 @@ export const SpellResolutionSchema = z.discriminatedUnion('kind', [
             .optional(),
         saveModeIf: SaveModeIfSchema.optional(),
         ignoresCover: z.literal(true).optional(),
-        onSuccessEffects: z.array(NonRandomEffectSchema).min(1).max(3).optional(),
+        onSuccessEffects: z
+            .array(NonRandomEffectSchema)
+            .min(1)
+            .max(3)
+            .refine(freeOfAbilityOnlyKinds)
+            .optional(),
     }),
     z.object({
         kind: z.literal('attack'),

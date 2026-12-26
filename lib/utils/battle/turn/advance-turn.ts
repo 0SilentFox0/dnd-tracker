@@ -244,6 +244,7 @@ function takeExtraTurn(
                               keepLegendary: true,
                           }),
                           extraTurnActive: true,
+                          extraTurnRound: scene.round,
                           pendingExtraActions: actionsPerTurnPool(p, order),
                       },
                   }

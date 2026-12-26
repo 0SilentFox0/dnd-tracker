@@ -27,6 +27,7 @@ import {
 } from '@/lib/utils/abilities/schema/effects';
 import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
 import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import { freeOfAbilityOnlyKinds } from '@/lib/utils/spells/model/ability-only';
 import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
 import {
     type SpellMagic,
@@ -227,12 +228,14 @@ export const SPELL_ONLY_EFFECT_KINDS = SPELL_ONLY_EFFECTS.map(
 );
 
 // system kinds (e.g. a cast-time Fortune gain) are read by the rule system's cast; the static type stays the base union
-export const SpellEffectSchema = z.discriminatedUnion('kind', [
-    ...RUNTIME_EFFECTS,
-    RandomOfSchema,
-    WhenSchema,
-    ...SPELL_ONLY_EFFECTS,
-]);
+export const SpellEffectSchema = z
+    .discriminatedUnion('kind', [
+        ...RUNTIME_EFFECTS,
+        RandomOfSchema,
+        WhenSchema,
+        ...SPELL_ONLY_EFFECTS,
+    ])
+    .refine(freeOfAbilityOnlyKinds);
 
 export type SpellEffect = z.infer<typeof SpellEffectSchema>;
 
