@@ -89,6 +89,16 @@ const spend: Record<
     bonusAction: applyBonusActionUsed,
 };
 
+/** Spends after the effects, keeping what they gave the user */
+const spentAfter = (
+    order: BattleParticipant[],
+    user: BattleParticipant,
+    cost: (p: BattleParticipant) => BattleParticipant
+): BattleParticipant[] =>
+    updateParticipant(order, user.basicInfo.id, (p) =>
+        spendKeepingNew(p, cost, user.battleData.activeEffects)
+    );
+
 export const abilityRunContext = (
     ctx: BattleMutationContext
 ): AbilityRunContext => ({
@@ -244,13 +254,10 @@ export async function runAbilityUse(
         deps,
     });
 
-    const before = participant.battleData.activeEffects;
-
-    const participants = usage.spendFirst || free
-        ? summoned.order
-        : updateParticipant(summoned.order, id, (p) =>
-              spendKeepingNew(p, spend[trigger], before)
-          );
+    const participants =
+        usage.spendFirst || free
+            ? summoned.order
+            : spentAfter(summoned.order, participant, spend[trigger]);
 
     const text = run.fired.length
         ? lineText([...run.messages, ...summoned.messages], ' | ')

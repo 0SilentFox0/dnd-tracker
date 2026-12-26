@@ -294,7 +294,7 @@ describe('durations that name the caster turn', () => {
 
     const withStatus = (
         t: ReturnType<typeof table>,
-        status: CombatStatus,
+        status: (typeof CombatStatus)[keyof typeof CombatStatus],
         id = 'c'
     ) =>
         t.set(
