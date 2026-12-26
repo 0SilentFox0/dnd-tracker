@@ -12,6 +12,7 @@ const castMock = vi.fn();
 
 const destinations = vi.hoisted(() => ({
     data: undefined as unknown,
+    isPending: false,
 }));
 
 const targets = vi.hoisted(() => ({
@@ -29,10 +30,14 @@ const targets = vi.hoisted(() => ({
 vi.mock('@/lib/hooks/characters', () => ({
     useUtilityCast: () => ({ cast: castMock, isPending: false }),
     useCastTargets: () => targets.value,
-    useTravelDestinations: () => ({ data: destinations.data }),
+    useTravelDestinations: () => ({
+        data: destinations.data,
+        isPending: destinations.isPending,
+    }),
 }));
-vi.mock('@/components/ui/select-field', () =>
-    import('@/components/ui/__tests__/select-field-mock')
+vi.mock(
+    '@/components/ui/select-field',
+    () => import('@/components/ui/__tests__/select-field-mock')
 );
 
 const spell = (over: Partial<BookSpell> = {}): BookSpell => ({
@@ -230,5 +235,21 @@ describe('UtilityCastButton', () => {
 
             expect(screen.queryByRole('button')).toBeNull();
         });
+    });
+});
+
+describe('UtilityCastButton travel destinations', () => {
+    it('does not say there are none while they load', () => {
+        targets.value = { ...targets.value, travels: true };
+        destinations.isPending = true;
+        renderButton(spell());
+
+        expect(
+            screen.queryByText(
+                'characterProfile.spellBook.travelNoDestinations'
+            )
+        ).toBeNull();
+        destinations.isPending = false;
+        targets.value = { ...targets.value, travels: false };
     });
 });

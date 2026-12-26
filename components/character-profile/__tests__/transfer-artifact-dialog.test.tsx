@@ -11,7 +11,12 @@ import type { RosterHero } from '@/types/character-roster';
 import type { SheetArtifact } from '@/types/character-sheet';
 
 const mocks = vi.hoisted(() => ({
-    roster: { data: [] as RosterHero[], isLoading: false },
+    roster: {
+        data: [] as RosterHero[] | undefined,
+        isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
+    },
     mutateAsync: vi.fn(),
 }));
 
@@ -101,6 +106,17 @@ describe('TransferArtifactDialog', () => {
                 toCharacterId: 'b',
             })
         );
+    });
+
+    it('a failed load of heroes is not shown as having none', () => {
+        Object.assign(mocks.roster, { data: undefined, isError: true });
+        renderIt();
+
+        expect(screen.getByRole('alert')).toBeTruthy();
+        expect(
+            screen.queryByText('characterProfile.transfer.noHeroes')
+        ).toBeNull();
+        mocks.roster.isError = false;
     });
 
     it('без інших героїв — порожній стан', () => {

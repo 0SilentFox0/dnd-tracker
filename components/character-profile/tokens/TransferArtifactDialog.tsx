@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '../ProfileContext';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
@@ -68,6 +72,11 @@ export function TransferArtifactDialog({
         >
             {roster.isLoading ? (
                 <LoadingState count={3} label={t('loading')} />
+            ) : roster.isError ? (
+                <ErrorState
+                    error={roster.error}
+                    onRetry={() => void roster.refetch()}
+                />
             ) : recipients.length === 0 ? (
                 <EmptyState title={t('noHeroes')} />
             ) : (

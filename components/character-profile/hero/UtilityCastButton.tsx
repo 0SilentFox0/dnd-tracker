@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 
+import { ErrorState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -59,7 +60,10 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
         }))
     );
 
-    if (!castableOutOfCombat(spell) || !(sheet.viewer.isOwner || sheet.viewer.isDM))
+    if (
+        !castableOutOfCombat(spell) ||
+        !(sheet.viewer.isOwner || sheet.viewer.isDM)
+    )
         return null;
 
     const asked = question.trim();
@@ -86,7 +90,15 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     {t('castRitual')}
                 </Label>
             )}
+            {targets.travels && destinations.isError && (
+                <ErrorState
+                    error={destinations.error}
+                    onRetry={() => void destinations.refetch()}
+                />
+            )}
             {targets.travels &&
+                !destinations.isError &&
+                !destinations.isPending &&
                 (places.length ? (
                     <SelectField
                         aria-label={t('travelTo')}
