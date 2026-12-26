@@ -36,6 +36,7 @@ import {
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
 import { applyTargetGrants } from '@/lib/utils/battle/spell/cast/target-grants';
 import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
+import { clockByCaster } from '@/lib/utils/battle/turn/caster-clock';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -303,6 +304,13 @@ export function resolveEffects(input: ResolveEffectsInput): void {
             tag,
             state.ability.key
         );
+
+    state.flow.ps = clockByCaster(psBeforeEffects, state.flow.ps, {
+        effects: input.source.definition.effects,
+        abilityKey: state.ability.key,
+        casterId: state.caster.basicInfo.id,
+        optionIndex: input.params.optionIndex,
+    });
 
     registerFollowUps(input);
 }

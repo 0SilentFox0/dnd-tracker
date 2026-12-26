@@ -219,6 +219,7 @@ export const EFFECT_FIELDS = publicFields<ActiveEffect>({
     turnUse: 'public',
     expireAtTurnEnd: 'public',
     countdownAtTurnStart: 'public',
+    clock: 'public',
     armed: 'public',
     charmOrigin: 'public',
     abilityKey: 'public',

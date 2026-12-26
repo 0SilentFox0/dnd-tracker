@@ -115,6 +115,8 @@ export interface ActiveEffect {
     turnUse?: true;
     countdownAtTurnStart?: boolean;
     armed?: boolean;
+    /** Counted by this creature's turns, not the bearer's */
+    clock?: { id: string; at: 'turnStart' | 'turnEnd' };
     charmOrigin?: { side: ParticipantSide; controlledBy: string };
     abilityKey?: string;
     /** Stripped server-side from non-DM views of participants whose stats the viewer cannot see (e.g. a concealed miscast condition) */

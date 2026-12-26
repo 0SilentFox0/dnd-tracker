@@ -1,3 +1,4 @@
+import { tickCasterClocks } from './caster-clock';
 import { tickSourceDots } from './dot-tick';
 import { rollSourceSaveEnds } from './source-saves';
 import { processStartOfTurn, type StartOfTurnResult } from './turn-start';
@@ -49,9 +50,12 @@ export function processTurnStart(
         rules,
     });
 
+    const clocks = tickCasterClocks(saved.participants, id, 'turnStart');
+
     return {
         ...fresh,
-        participants: saved.participants,
+        participants: clocks.participants,
+        expiredEffects: [...turn.expiredEffects, ...clocks.messages],
         abilityMessages: [
             ...turn.abilityMessages,
             ...sourced.messages,

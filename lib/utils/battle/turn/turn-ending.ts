@@ -1,3 +1,4 @@
+import { tickCasterClocks } from './caster-clock';
 import { tickDots } from './dot-tick';
 import { finishTurnEffects } from './end-turn-cleanup';
 
@@ -119,7 +120,11 @@ export function endTurnOf(
             }),
         ]);
 
-    return { participants: settled.participants, map: zoned.map, actions };
+    const clocks = tickCasterClocks(settled.participants, id, 'turnEnd');
+
+    log(clocks.messages);
+
+    return { participants: clocks.participants, map: zoned.map, actions };
 }
 
 /** Events of the end-of-turn saves and the dots a failed one ticks; one group of lines per step. */

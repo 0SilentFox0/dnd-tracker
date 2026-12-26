@@ -29,7 +29,11 @@ export const RoundsSchema = z.union([
     FormulaSchema,
 ]);
 
-export const DurationSchema = z.object({ rounds: RoundsSchema });
+export const DurationSchema = z.object({
+    rounds: RoundsSchema,
+    /** A spell effect on another creature whose end is named by the caster's turn */
+    ends: z.enum(['casterTurnStart', 'casterTurnEnd']).optional(),
+});
 
 export const ScaleSchema = z.object({
     scale: z.string().regex(CLASS_COLUMN_KEY_RE).max(40),
