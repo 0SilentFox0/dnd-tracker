@@ -78,6 +78,12 @@ export const LOG_SECRETS: ReadonlyMap<string, LogSecret> = new Map(
     [...CORE_SECRETS, ...moduleVocab('logSecrets')].map((s) => [s.id, s])
 );
 
+/** Lines that are only about the number of a scale: without a `veil` nobody but the DM reads it */
+const SCALE_LINES: ReadonlySet<string> = new Set([
+    'battleLog.dm.scaleChanged',
+    'abilityText.log.changeScale',
+]);
+
 interface Reader {
     /** Whether the reader knows the exact stats of the one so named; undefined for a name nobody has */
     knows(name: TextArg | undefined): boolean | undefined;
@@ -144,6 +150,22 @@ function isHidden(
     );
 }
 
+/** `veil`: the visibility of the scale the numbers come from */
+function isVeiled(
+    secret: LogSecret,
+    params: Params,
+    reader: Reader
+): boolean {
+    const { veil } = params;
+
+    if (veil === 'all') return false;
+
+    if (veil === 'dm' || (veil !== 'allies' && SCALE_LINES.has(secret.id)))
+        return true;
+
+    return isHidden(secret, params, reader);
+}
+
 function masked(params: Params, hide: readonly string[]): Params {
     const out = { ...params };
 
@@ -200,11 +222,7 @@ function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
 
     const secret = LOG_SECRETS.get(currentLogKey(line.message));
 
-    // `veil`: the visibility of the scale the numbers come from
-    const hidden =
-        !!secret &&
-        scope.veil !== 'all' &&
-        (scope.veil === 'dm' || isHidden(secret, scope, reader));
+    const hidden = !!secret && isVeiled(secret, scope, reader);
 
     const open = hidden ? masked(given, secret.hide) : given;
 

@@ -371,8 +371,9 @@ describe('hidden numbers', () => {
     it.each([
         ['dm', ParticipantSide.ALLY, false],
         ['all', ParticipantSide.ENEMY, true],
-        [undefined, ParticipantSide.ENEMY, false],
-        [undefined, ParticipantSide.ALLY, true],
+        ['allies', ParticipantSide.ENEMY, false],
+        ['allies', ParticipantSide.ALLY, true],
+        [undefined, ParticipantSide.ALLY, false],
     ])('log line with veil %s about an %s', (veil, side, told) => {
         const target = participant(side, 'x');
 
