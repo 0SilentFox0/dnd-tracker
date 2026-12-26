@@ -43,6 +43,7 @@ import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import {
     type Composition,
     composition,
+    moduleMetaOf,
 } from '@/lib/utils/rules/systems/catalog';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
@@ -63,7 +64,10 @@ export function useAbilityComposition(campaignId: string) {
 
         const slots = !system || hasSpellSlots({ system });
 
+        const freeStrikes = !c || !!moduleMetaOf(c.base)?.freeStrikes;
+
         const offers = (word: string) =>
+            (freeStrikes || word !== 'opportunity') &&
             (saves || !needsSaves(word)) &&
             (slots || !needsSlots(word)) &&
             (!mechanic || offeredInMechanic(word));

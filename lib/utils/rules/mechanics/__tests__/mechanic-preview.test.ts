@@ -76,6 +76,9 @@ const TRIGGERS: Ability['trigger'][] = [
     { event: 'checkResolved', scale: 'courage', result: 'any', whose: 'self' },
     { event: 'reaction', on: 'hitAgainst' },
     { event: 'reaction', on: 'damageTaken', whose: 'ally' },
+    { event: 'opportunity', on: 'leaveReach' },
+    { event: 'opportunity', on: 'critical' },
+    { event: 'opportunity', on: 'any' },
     { event: 'bonusAction' },
     { event: 'action' },
 ] as Ability['trigger'][];

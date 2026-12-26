@@ -68,6 +68,7 @@ export const D20_META = {
     module: 'd20',
     kind: 'base',
     previewSandbox: true,
+    freeStrikes: true,
     offers: ['counterBlow'],
     keys: ['d20'],
     tokens: ['dnd5e'],

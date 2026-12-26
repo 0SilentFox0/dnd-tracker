@@ -31,7 +31,13 @@ export interface AbilityRunContext {
     inCheckBranch?: true;
     /** Only an attack that can be answered passes it: without it an ability that strikes back stays silent */
     onStrikeBack?: (request: StrikeBackRequest) => void;
+    /** Only the sites that raise `opportunity` pass it: the free strike is theirs to make */
+    onFreeStrike?: (request: FreeStrikeRequest) => void;
 }
+
+export type FreeStrikeRequest = Omit<StrikeBackRequest, 'ability'> & {
+    ability: Pick<ResolvedAbility, 'key' | 'limits'>;
+};
 
 export interface StrikeBackRequest {
     ownerId: string;

@@ -228,6 +228,8 @@ export interface SystemMeta {
         /** Ready mechanics a campaign of the preset starts with */
         mechanics?: readonly ReadyMechanicId[];
     };
+    /** The base has `actions.meleeStrike`, so abilities here may trigger on `opportunity` */
+    freeStrikes?: true;
     /** Ready mechanics a campaign on this base can switch on */
     offers?: readonly ReadyMechanicId[];
     requires?: readonly string[];

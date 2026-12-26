@@ -16,6 +16,7 @@ import {
     applyForcedAction,
     describeForcedAction,
 } from './forced';
+import { applyFreeStrike, describeFreeStrike } from './free-strike';
 import { applyManeuver, describeManeuver } from './maneuver';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
 import { isEffectInSystem } from './ownership';
@@ -285,6 +286,13 @@ const BASE_EFFECT_REGISTRY: {
         fields: [{ name: 'usesReaction', input: 'toggle' }],
         describe: describeStrikeBack,
         apply: applyStrikeBack,
+    },
+    freeStrike: {
+        kind: 'freeStrike',
+        static: false,
+        fields: [{ name: 'usesReaction', input: 'toggle' }],
+        describe: describeFreeStrike,
+        apply: applyFreeStrike,
     },
     randomOf: {
         kind: 'randomOf',

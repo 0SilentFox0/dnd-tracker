@@ -110,6 +110,12 @@ function triggeredEffectIssues(
     if ((effect as AnyEffect).kind === 'strikeBack' && !allowsStrikeBack(trigger))
         issues.push({ message: 'abilities.validation.strikeBackTrigger' });
 
+    if (
+        (effect as AnyEffect).kind === 'freeStrike' &&
+        trigger.event !== 'opportunity'
+    )
+        issues.push({ message: 'abilities.validation.freeStrikeTrigger' });
+
     if (effect.kind === 'forcedAction' && trigger.event !== 'turnStart')
         issues.push({ message: 'abilities.validation.forcedActionTurnStart' });
 

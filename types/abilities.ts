@@ -132,6 +132,13 @@ export type AbilityEvent =
     | { type: 'lethalDamage'; actorId: string | null; targetId: string }
     | { type: 'effectExpired'; actorId: string; effectId: string }
     | {
+          type: 'opportunity';
+          on: 'leaveReach' | 'critical';
+          /** Who gets the opportunity */
+          actorId: string;
+          targetId: string;
+      }
+    | {
           type: 'spellCast';
           phase: 'before' | 'after';
           actorId: string;

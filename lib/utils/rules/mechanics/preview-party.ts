@@ -238,6 +238,13 @@ export function previewEvent(
             };
         case 'lethalDamage':
             return { type: 'lethalDamage', actorId: foe, targetId: owner };
+        case 'opportunity':
+            return {
+                type: 'opportunity',
+                on: trigger.on === 'critical' ? 'critical' : 'leaveReach',
+                actorId: owner,
+                targetId: foe,
+            };
         case 'effectExpired':
             return {
                 type: 'effectExpired',

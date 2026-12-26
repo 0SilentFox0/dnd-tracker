@@ -67,12 +67,24 @@ describe('editor helpers', () => {
         ]);
         expect(allowedEffectKinds({ event: 'turnStart' })).toEqual(
             KINDS.filter(
-                (k) => k !== 'summon' && k !== 'maneuver' && k !== 'strikeBack'
+                (k) =>
+                    k !== 'summon' &&
+                    k !== 'maneuver' &&
+                    k !== 'strikeBack' &&
+                    k !== 'freeStrike'
             )
         );
         expect(allowedEffectKinds({ event: 'action' })).toEqual(
-            KINDS.filter((k) => k !== 'forcedAction' && k !== 'strikeBack')
+            KINDS.filter(
+                (k) =>
+                    k !== 'forcedAction' &&
+                    k !== 'strikeBack' &&
+                    k !== 'freeStrike'
+            )
         );
+        expect(
+            allowedEffectKinds({ event: 'opportunity', on: 'any' })
+        ).toContain('freeStrike');
     });
 
     it('changeEffectKind зберігає сумісну ціль', () => {

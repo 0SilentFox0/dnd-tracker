@@ -5,6 +5,7 @@ import {
     coreActionTargets,
 } from './availability';
 import { releaseInvalidGrapples } from './grapple';
+import { meleeStrike } from './melee-strike';
 import { resolveMovement } from './movement';
 import { CORE_ACTION_REGISTRY } from './registry';
 import { runCoreAction } from './run';
@@ -20,5 +21,6 @@ export const D20_ACTIONS: RuleSystemActions = {
     canStandUp,
     run: runCoreAction,
     move: resolveMovement,
+    meleeStrike,
     releaseInvalidGrapples,
 };

@@ -259,6 +259,12 @@
         "usesReaction": "Uses the reaction"
       }
     },
+    "freeStrike": {
+      "label": "Free strike",
+      "fields": {
+        "usesReaction": "Uses the reaction when a foe leaves the reach"
+      }
+    },
     "changeScale": {
       "label": "Change a scale",
       "fields": {
@@ -435,6 +441,20 @@
         }
       },
       "hint": "Fires as a reaction to an event: a hit against you or an ally, or damage taken. Example: Shield, Parry."
+    },
+    "opportunity": {
+      "label": "Opportunity to strike",
+      "fields": {
+        "on": "When"
+      },
+      "options": {
+        "on": {
+          "leaveReach": "a foe leaves the reach",
+          "critical": "a critical effect gives the opening",
+          "any": "both cases"
+        }
+      },
+      "hint": "Fires when the creature gets an opening to strike outside its turn: a foe leaves its melee reach, or a critical effect provokes a strike. Example: an attack of opportunity."
     },
     "checkResolved": {
       "label": "Scale check",
@@ -1043,6 +1063,7 @@
       "check": "check {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; success: {success}} other {}}{hasFailure, select, yes {; failure: {failure}} other {}}",
       "extraTurn": "extra turn",
       "strikeBack": "strikes back{usesReaction, select, yes { (reaction)} other {}}",
+      "freeStrike": "free strike{usesReaction, select, yes { (reaction)} other {}}",
       "changeScale": "scale {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
       "spendReaction": "takes the reaction",
       "changeMana": "mana: {op, select, add {+} other {−}}{amount}"

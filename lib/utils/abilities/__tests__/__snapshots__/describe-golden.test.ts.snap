@@ -156,8 +156,9 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-204-check": "Основна дія (кнопка) · перевірка 1d20 + 2 ≥ 15; успіх: додатковий хід; провал: лікування 1",
   "effect-205-extraTurn": "Основна дія (кнопка) · додатковий хід",
   "effect-206-strikeBack": "Влучання · удар у відповідь (реакція)",
-  "effect-207-changeScale": "Основна дія (кнопка) · шкала fatigue: +1",
-  "effect-208-changeMana": "Основна дія (кнопка) · мана: +3",
+  "effect-207-freeStrike": "Нагода для удару · вільний удар (реакція)",
+  "effect-208-changeScale": "Основна дія (кнопка) · шкала fatigue: +1",
+  "effect-209-changeMana": "Основна дія (кнопка) · мана: +3",
   "effect-21-summon": "Основна дія (кнопка) · прикликати 2× юніта «Haven», Tier 2",
   "effect-22-raiseDead": "Основна дія (кнопка) · підняти мертвих юнітів на 30% HP",
   "effect-23-cleanse": "Основна дія (кнопка) · зняття дебафів",
@@ -280,16 +281,17 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "trigger-2-roundStart": "Початок раунду · x",
   "trigger-20-action": "Основна дія (кнопка) · x",
   "trigger-21-reaction": "Реакція · x",
-  "trigger-22-attack": "Атака · x",
-  "trigger-23-hit": "Влучання · іншого союзника · x",
-  "trigger-24-hit": "Влучання · x",
-  "trigger-25-kill": "Смерть · x",
+  "trigger-22-opportunity": "Нагода для удару · x",
+  "trigger-23-attack": "Атака · x",
+  "trigger-24-hit": "Влучання · іншого союзника · x",
+  "trigger-25-hit": "Влучання · x",
   "trigger-26-kill": "Смерть · x",
-  "trigger-27-spellCast": "Заклинання · закляття: 3 · школа fire · рівні 1, 3 · x",
-  "trigger-28-spellCast": "Заклинання · x",
-  "trigger-29-hit": "Влучання · x",
+  "trigger-27-kill": "Смерть · x",
+  "trigger-28-spellCast": "Заклинання · закляття: 3 · школа fire · рівні 1, 3 · x",
+  "trigger-29-spellCast": "Заклинання · x",
   "trigger-3-roundEnd": "Кінець раунду · x",
-  "trigger-30-damageTaken": "Отримана шкода · типи шкоди: fire, cold · шкода ≥ 5 · x",
+  "trigger-30-hit": "Влучання · x",
+  "trigger-31-damageTaken": "Отримана шкода · типи шкоди: fire, cold · шкода ≥ 5 · x",
   "trigger-4-turnStart": "Початок мого ходу · x",
   "trigger-5-turnEnd": "Кінець мого ходу · x",
   "trigger-6-attack": "Атака · x",
@@ -1186,6 +1188,10 @@ exports[`describe golden (uk) > describeEffect 1`] = `
     "удар у відповідь (реакція)",
   ],
   [
+    "freeStrike",
+    "вільний удар (реакція)",
+  ],
+  [
     "changeScale",
     "шкала fatigue: +1",
   ],
@@ -1332,28 +1338,28 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-22-attack",
+    "trigger-22-opportunity",
     [
-      "Атака",
+      "Нагода для удару",
     ],
   ],
   [
-    "trigger-23-hit",
+    "trigger-23-attack",
     [
-      "Влучання",
-      "іншого союзника",
+      "Атака",
     ],
   ],
   [
     "trigger-24-hit",
     [
       "Влучання",
+      "іншого союзника",
     ],
   ],
   [
-    "trigger-25-kill",
+    "trigger-25-hit",
     [
-      "Смерть",
+      "Влучання",
     ],
   ],
   [
@@ -1363,7 +1369,13 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-27-spellCast",
+    "trigger-27-kill",
+    [
+      "Смерть",
+    ],
+  ],
+  [
+    "trigger-28-spellCast",
     [
       "Заклинання",
       "закляття: 3",
@@ -1372,19 +1384,19 @@ exports[`describe golden (uk) > describeTrigger 1`] = `
     ],
   ],
   [
-    "trigger-28-spellCast",
+    "trigger-29-spellCast",
     [
       "Заклинання",
     ],
   ],
   [
-    "trigger-29-hit",
+    "trigger-30-hit",
     [
       "Влучання",
     ],
   ],
   [
-    "trigger-30-damageTaken",
+    "trigger-31-damageTaken",
     [
       "Отримана шкода",
       "типи шкоди: fire, cold",

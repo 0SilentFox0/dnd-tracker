@@ -17,6 +17,7 @@ export function eventTargetIds(e: AbilityEvent): string[] {
         case 'saveResolved':
         case 'moved':
         case 'reaction':
+        case 'opportunity':
             return [e.targetId];
         case 'spellCast':
             return e.targetIds;

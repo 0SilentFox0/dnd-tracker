@@ -1,4 +1,5 @@
 import { runAfterAttack } from './after-attack';
+import { answerProvocation } from './free-strike';
 import type { PhaseCtx, PhaseState } from './phase-types';
 import {
     answerStrikeBacks,
@@ -68,10 +69,15 @@ export function afterStrike(
 
     if (after) applyAfter(ctx, st, after);
 
+    const provoked = provokedOf(ctx, st, defenderId, attackResult, strike);
+
+    if (provoked) applyAfter(ctx, st, provoked);
+
     const context = {
         first: struck.first,
         blocked:
             !!after?.handled ||
+            !!provoked ||
             !!critFail ||
             attackResult.criticalEffectApplied?.effect.type ===
                 'ignore_reactions',
@@ -102,6 +108,29 @@ export function afterStrike(
     st.order = markStrikeChecks(struck.orderBefore, st.order, defenderId, {
         ...context,
         blocked: context.blocked || (!!answered && isAnswered(answered)),
+    });
+}
+
+function provokedOf(
+    ctx: PhaseCtx,
+    st: PhaseState,
+    defenderId: string,
+    attackResult: ProcessAttackResult,
+    strike: AfterAttackCtx['counterStrike']
+) {
+    const { input, request, rng } = ctx;
+
+    return answerProvocation({
+        participants: st.order,
+        attackerId: request.attacker.basicInfo.id,
+        defenderId,
+        criticalEffect: attackResult.criticalEffectApplied,
+        round: input.battle.currentRound,
+        rules: input.rules,
+        sceneState: st.sceneState,
+        rng,
+        map: input.map,
+        strike,
     });
 }
 

@@ -111,6 +111,7 @@ export {
     type LabeledEffectInput,
     upsertLabeled,
 } from '@/lib/utils/battle/actions/effects';
+export { resolveLeaveReach } from '@/lib/utils/battle/actions/leave-reach';
 export { actionReason } from '@/lib/utils/battle/actions/reasons';
 export type {
     CoreActionAvailability,

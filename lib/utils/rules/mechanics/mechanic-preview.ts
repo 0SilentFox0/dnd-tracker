@@ -98,6 +98,7 @@ export function previewMechanic(
         rules,
         rollCheck: (check) => rollDiceList(check.dice, rng),
         onStrikeBack: (request) => strikers.push(request.ownerId),
+        onFreeStrike: (request) => strikers.push(request.ownerId),
     });
 
     const strikeLines = party

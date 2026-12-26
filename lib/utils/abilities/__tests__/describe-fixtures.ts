@@ -33,6 +33,7 @@ const BASE_EFFECTS: Record<
         | 'check'
         | 'extraTurn'
         | 'strikeBack'
+        | 'freeStrike'
         | 'changeScale'
         | 'changeMana'
     >,
@@ -458,6 +459,7 @@ export const EFFECT_FIXTURES: Effect[] = [
         },
         { kind: 'extraTurn' },
         { kind: 'strikeBack', usesReaction: true },
+        { kind: 'freeStrike', usesReaction: true },
         { kind: 'changeScale', scale: 'fatigue', op: 'add', amount: 1 },
         { kind: 'changeMana', op: 'add', amount: 3 },
     ] as unknown as Effect[]),
@@ -473,7 +475,9 @@ const effectAbility = (e: Effect, i: number): Ability => ({
             ? { event: 'passive' }
             : e.kind === 'forcedAction'
               ? { event: 'turnStart' }
-              : hasStrikeBack([e])
+              : (e.kind as string) === 'freeStrike'
+                ? { event: 'opportunity', on: 'leaveReach' }
+                : hasStrikeBack([e])
                 ? { event: 'hit', role: 'target' }
                 : { event: 'action' },
     effects: [e],
@@ -507,6 +511,7 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     rest: { event: 'rest', kind: 'any' },
     action: { event: 'action' },
     reaction: { event: 'reaction', on: 'hitAgainst' },
+    opportunity: { event: 'opportunity', on: 'any' },
 };
 
 const TRIGGER_VARIANTS: Trigger[] = [

@@ -10,7 +10,7 @@ import type {
 } from '@/lib/utils/battle/actions/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
-import type { BattleParticipant } from '@/types/battle';
+import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
@@ -44,6 +44,10 @@ export interface RuleSystemActions {
     move(input: MovementInput): MovementResult;
     /** Hooks run on every move with a path, base first, then modules; the first that stops the mover ends the chain. The base's own `move` must run them (only d20 does) */
     onMove?: readonly MoveHook[];
+    /** The weapon and reach a free strike uses; without it nobody leaves a reach. The base's `move` must call `resolveLeaveReach` */
+    meleeStrike?(
+        p: BattleParticipant
+    ): { attack: BattleAttack; reachCells: number } | null;
     /** Drops holds whose grappler fell or is no longer adjacent; same array when there are none */
     releaseInvalidGrapples(
         ps: BattleParticipant[],

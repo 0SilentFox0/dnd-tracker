@@ -259,6 +259,12 @@
         "usesReaction": "Витрачає реакцію"
       }
     },
+    "freeStrike": {
+      "label": "Вільний удар",
+      "fields": {
+        "usesReaction": "Витрачає реакцію, коли ворог виходить із досяжності"
+      }
+    },
     "changeScale": {
       "label": "Змінити шкалу",
       "fields": {
@@ -435,6 +441,20 @@
         }
       },
       "hint": "Спрацьовує як реакція на подію: влучання по вас чи союзнику, або отримана шкода. Приклад: Щит, Парирування."
+    },
+    "opportunity": {
+      "label": "Нагода для удару",
+      "fields": {
+        "on": "Коли"
+      },
+      "options": {
+        "on": {
+          "leaveReach": "ворог виходить із досяжності",
+          "critical": "критичний ефект дає нагоду",
+          "any": "обидва випадки"
+        }
+      },
+      "hint": "Спрацьовує, коли істота отримує нагоду вдарити поза своїм ходом: ворог виходить із досяжності ближнього удару або критичний ефект провокує удар. Приклад: атака можливості."
     },
     "checkResolved": {
       "label": "Перевірка шкали",
@@ -1043,6 +1063,7 @@
       "check": "перевірка {dice}{hasBonus, select, yes { + {bonus}} other {}} ≥ {atLeast}{hasSuccess, select, yes {; успіх: {success}} other {}}{hasFailure, select, yes {; провал: {failure}} other {}}",
       "extraTurn": "додатковий хід",
       "strikeBack": "удар у відповідь{usesReaction, select, yes { (реакція)} other {}}",
+      "freeStrike": "вільний удар{usesReaction, select, yes { (реакція)} other {}}",
       "changeScale": "шкала {scale}: {op, select, add {+} subtract {−} other {=}}{amount}",
       "spendReaction": "забирає реакцію",
       "changeMana": "мана: {op, select, add {+} other {−}}{amount}"

@@ -9,6 +9,7 @@ import {
     type MovementInput,
     type MovementResult,
     replaceParticipant,
+    resolveLeaveReach,
     ruleErrorOf,
     textRef,
 } from '@/lib/utils/battle/kit';
@@ -26,7 +27,7 @@ function runMoveHooks(input: MovementInput): MoveHookResult | null {
 
     let out: MoveHookResult | null = null;
 
-    for (const hook of actionsOf(rules).onMove ?? []) {
+    for (const hook of [resolveLeaveReach, ...(actionsOf(rules).onMove ?? [])]) {
         const participants = out?.participants ?? input.participants;
 
         const next = hook({

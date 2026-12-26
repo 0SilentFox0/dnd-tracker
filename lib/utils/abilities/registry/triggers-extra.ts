@@ -39,6 +39,25 @@ export const EXTRA_TRIGGER_ROWS = {
                 : []),
         ],
     },
+    opportunity: {
+        event: 'opportunity',
+        group: 'incoming',
+        fields: [
+            {
+                name: 'on',
+                input: 'select',
+                options: [
+                    { value: 'leaveReach' },
+                    { value: 'critical' },
+                    { value: 'any' },
+                ],
+            },
+        ],
+        matches: (t, e, o) =>
+            e.type === 'opportunity' &&
+            e.actorId === id(o) &&
+            (t.on === 'any' || t.on === e.on),
+    },
     action: {
         event: 'action',
         group: 'myTurn',

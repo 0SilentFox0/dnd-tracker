@@ -79,6 +79,10 @@ export const TriggerSchema = z.discriminatedUnion('event', [
     }),
     z.object({ event: z.literal('effectExpired') }),
     z.object({
+        event: z.literal('opportunity'),
+        on: z.enum(['leaveReach', 'critical', 'any']),
+    }),
+    z.object({
         event: z.literal('spellCast'),
         phase,
         role: z.enum(['caster', 'target']),

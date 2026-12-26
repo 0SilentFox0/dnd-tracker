@@ -49,6 +49,7 @@ const TRIGGERS: Trigger[] = [
     { event: 'bonusAction' },
     { event: 'rest', kind: 'long' },
     { event: 'reaction', on: 'hitAgainst', whose: 'ally', rangeFt: 30 },
+    { event: 'opportunity', on: 'leaveReach' },
 ];
 
 const CONDITIONS: Condition[] = [

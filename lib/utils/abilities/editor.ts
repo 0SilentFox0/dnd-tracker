@@ -78,7 +78,8 @@ export function allowedEffectKinds(trigger: Trigger): EffectKind[] {
         (k) =>
             (k !== 'forcedAction' || trigger.event === 'turnStart') &&
             (k !== 'check' || allowsCheck(trigger)) &&
-            (k !== 'strikeBack' || allowsStrikeBack(trigger))
+            (k !== 'strikeBack' || allowsStrikeBack(trigger)) &&
+            (k !== 'freeStrike' || trigger.event === 'opportunity')
     );
 
     return trigger.event === 'bonusAction' || trigger.event === 'action'
@@ -178,6 +179,7 @@ const BASE_DEFAULTS: {
     },
     extraTurn: {},
     strikeBack: { usesReaction: true },
+    freeStrike: { usesReaction: true },
     forcedAction: { action: 'flee' },
     breakConcentration: {},
     changeScale: { scale: 'fatigue', op: 'add', amount: 1 },
@@ -297,6 +299,8 @@ export function newTrigger(event: TriggerEvent): Trigger {
             return { event, phase: 'after', role: 'caster' };
         case 'reaction':
             return { event, on: 'hitAgainst' };
+        case 'opportunity':
+            return { event, on: 'any' };
         default:
             return { event, ...triggerDefinition(event)?.defaults } as Trigger;
     }
