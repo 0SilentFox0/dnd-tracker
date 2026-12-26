@@ -77,6 +77,27 @@ describe('planChoices', () => {
         expect(r).toMatchObject({ ok: true, subrace: 'Wood Elf', scores: {} });
     });
 
+    it('a lineage not picked names no subrace, a removed one takes its name back', () => {
+        const senses = { 'keen-senses': [{ id: 'perception' }] };
+
+        const unpicked = planChoices(
+            input({}, { raceChoices: senses }, { classMode: false, level: 1 })
+        );
+
+        expect(unpicked).toMatchObject({ ok: true });
+        expect(unpicked.ok && unpicked.subrace).toBeUndefined();
+
+        const removed = planChoices(
+            input(
+                { raceChoices: { 'elven-lineage': [{ id: 'wood-elf' }] } },
+                { raceChoices: {} },
+                { classMode: false, level: 1 }
+            )
+        );
+
+        expect(removed).toMatchObject({ ok: true, subrace: null });
+    });
+
     it('ASI: add writes the delta, swap moves it, removal reverts', () => {
         expect(
             planChoices(

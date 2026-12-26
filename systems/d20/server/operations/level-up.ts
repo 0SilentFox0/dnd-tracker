@@ -36,6 +36,7 @@ import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
+import { subclassColumn } from '@/systems/d20/server/hero/subclass-column';
 import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
 
 type Gate = Exclude<
@@ -126,7 +127,7 @@ async function applyClassLevelUp(
             classes: fresh.classes,
             level: fresh.level,
             class: fresh.class,
-            subclass: fresh.subclass,
+            ...subclassColumn(fresh.subclass, before.classes, fresh.classes),
             spellSlots: fresh.spellSlots as Prisma.InputJsonValue,
             ...(fresh.spellcastingAbility && {
                 spellcastingAbility: fresh.spellcastingAbility,

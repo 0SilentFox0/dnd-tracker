@@ -186,6 +186,19 @@ describe('hero write: create', () => {
         });
     });
 
+    it('a subclass not picked from the class keeps the name written by hand', async () => {
+        const { columns } = await D20_HERO_SERVER.onCreate({
+            campaign,
+            isDM: true,
+            data: createBody({
+                subclass: 'Champion of the North',
+                classes: [{ classId: 'cls-fighter', level: 1 }],
+            }),
+        });
+
+        expect(columns.subclass).toBe('Champion of the North');
+    });
+
     it('a class outside the library is refused', async () => {
         await expect(
             D20_HERO_SERVER.onCreate({
@@ -269,6 +282,24 @@ describe('hero write: patch', () => {
         expect(columns).toMatchObject({ level: 4, class: 'Fighter 4' });
         expect(findMany).toHaveBeenCalledTimes(1);
         expect(mocks.cachedClasses).not.toHaveBeenCalled();
+    });
+
+    it('a level change erases no subclass written by hand', async () => {
+        const columns = await patch(
+            { ...asFighter, subclass: 'Champion of the North' },
+            { classes: [{ classId: 'cls-fighter', level: 4 }] }
+        );
+
+        expect(columns).not.toHaveProperty('subclass');
+    });
+
+    it('a replaced class takes the old subclass name with it', async () => {
+        const columns = await patch(
+            { ...asFighter, subclass: 'Champion of the North' },
+            { classes: [{ classId: 'cls-warlock', level: 1 }] }
+        );
+
+        expect(columns.subclass).toBeNull();
     });
 
     it('leaving the classes brings back the slot table of the race', async () => {

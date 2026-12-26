@@ -15,6 +15,7 @@ import { pickedKit } from '@/systems/d20/rules/choices/kit';
 import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
 import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
+import { subclassColumn } from '@/systems/d20/server/hero/subclass-column';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
 async function assertClassSkills(
@@ -119,7 +120,12 @@ export const createHero: SystemHeroServer['onCreate'] = async (input) => {
                 ? {
                       level: fromClasses.level,
                       class: fromClasses.class,
-                      subclass: fromClasses.subclass,
+                      ...subclassColumn(
+                          fromClasses.subclass,
+                          [],
+                          entries,
+                          data.subclass
+                      ),
                       spellSlots: toInputJson(fromClasses.spellSlots),
                   }
                 : {

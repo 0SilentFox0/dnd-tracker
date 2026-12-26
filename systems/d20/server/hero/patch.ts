@@ -2,6 +2,7 @@ import { applyClasses } from './apply-classes';
 import { levelColumns, tableSlots } from './level-columns';
 import { loadRaceProgression, raceProgression } from './race-slots';
 import { resolveCharacterChoices } from './resolve-choices';
+import { subclassColumn } from './subclass-column';
 
 import 'server-only';
 import {
@@ -53,12 +54,22 @@ async function classesOf(
 
 const classColumns = (
     applied: ClassesApplied,
-    storedSlots: unknown
+    { data, current }: HeroPatchInput
 ): HeroColumns => ({
     level: applied.level,
     class: applied.class,
-    subclass: applied.subclass,
-    spellSlots: toInputJson(keepSpentSlots(applied.spellSlots, storedSlots)),
+    ...subclassColumn(
+        applied.subclass,
+        choicesStateOf(current).classes,
+        applied.classes,
+        data.subclass
+    ),
+    spellSlots: toInputJson(
+        keepSpentSlots(
+            applied.spellSlots,
+            data.spellSlots ?? current.spellSlots
+        )
+    ),
     ...(applied.spellcastingAbility && {
         spellcastingAbility: applied.spellcastingAbility,
     }),
@@ -176,7 +187,7 @@ export const patchHero: SystemHeroServer['onPatch'] = async (input) => {
         current.classes.length > 0;
 
     const changed = applied
-        ? classColumns(applied, data.spellSlots ?? current.spellSlots)
+        ? classColumns(applied, input)
         : await flatColumns(input, leavesClasses);
 
     return {

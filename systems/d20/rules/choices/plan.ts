@@ -143,6 +143,13 @@ function backgroundIssues(
     ];
 }
 
+/** A lineage never picked erases no subrace written by hand; one removed takes its name along. */
+function subraceOf(race: ChoiceRefs['race'], before: Picks, after: Picks) {
+    const named = lineageName(race, after);
+
+    return named === null && !lineageName(race, before) ? undefined : named;
+}
+
 export function planChoices(input: PlanInput): PlanResult {
     const { before, after, refs, classMode, level } = input;
 
@@ -304,7 +311,7 @@ export function planChoices(input: PlanInput): PlanResult {
     return {
         ok: true,
         state: after,
-        subrace: lineageName(refs.race, after.raceChoices),
+        subrace: subraceOf(refs.race, before.raceChoices, after.raceChoices),
         scores: applyDelta(input.scores, delta),
     };
 }
