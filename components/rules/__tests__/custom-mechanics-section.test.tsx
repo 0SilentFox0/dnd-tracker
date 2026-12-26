@@ -76,7 +76,12 @@ vi.mock('@/lib/utils/rules/mechanics/mechanic-preview', () => ({
         lines: ['line-1'],
         outcome: { extraTurn: true, skipsTurn: false },
     }),
-    previewOdds: () => ({ fired: 1, extraTurn: 0.3, skipsTurn: 0 }),
+    previewOdds: () => ({
+        fired: 1,
+        extraTurn: 0.3,
+        skipsTurn: 0,
+        strikesBack: 0,
+    }),
 }));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: undefined }),

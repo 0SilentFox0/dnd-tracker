@@ -297,7 +297,9 @@
       "extraTurn": "Додатковий хід: {percent}%",
       "skipsTurn": "Пропуск ходу: {percent}%",
       "runs": "За {runs} прогонів",
-      "notInDifficulty": "Підказка складності бою цю механіку ще не враховує"
+      "notInDifficulty": "Підказка складності бою цю механіку ще не враховує",
+      "strikesBack": "Удар у відповідь: {percent}%",
+      "strikeLine": "{name} б’є у відповідь"
     },
     "conflicts": {
       "extraTurnTwice": "Додатковий хід для тих самих учасників дають кілька механік",
