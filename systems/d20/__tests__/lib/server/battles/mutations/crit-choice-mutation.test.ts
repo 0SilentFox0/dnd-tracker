@@ -241,6 +241,38 @@ describe('crit-choice mutation', () => {
         );
     });
 
+    it('the replay of a server-rolled spell keeps server dice', async () => {
+        const replaySpell = vi.fn(async () => ({ participants: [], events: [] }));
+
+        const mutation = dmOnly(
+            createCritChoiceMutation({
+                attack,
+                spell: replaySpell as never,
+            })
+        );
+
+        const { ctx, pending } = await pendingCtx();
+
+        const stored = critPendingOf(pending)!;
+
+        const spellPending = {
+            shown: { ...stored.shown, action: 'spell' },
+            hidden: { ...stored.hidden, serverRolls: true },
+        } as unknown as PendingChoice;
+
+        await mutation(
+            { ...ctx, scene: { ...ctx.scene, pendingChoice: spellPending } },
+            { choices: { [KEY]: effect.id } }
+        );
+
+        expect(replaySpell).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.anything(),
+            expect.anything(),
+            { serverRolls: true }
+        );
+    });
+
     it('атака з endTurn завершує хід після вибору', async () => {
         const { ctx } = await pendingCtx({ endTurn: true });
 

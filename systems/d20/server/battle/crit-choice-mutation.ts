@@ -119,6 +119,8 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
             ? deps.attack(requester, hidden.request as AttackBody, resume, {
                   serverRolls: hidden.serverRolls,
               })
-            : deps.spell(requester, hidden.request as SpellRequestData, resume);
+            : deps.spell(requester, hidden.request as SpellRequestData, resume, {
+                  serverRolls: hidden.serverRolls,
+              });
     };
 }
