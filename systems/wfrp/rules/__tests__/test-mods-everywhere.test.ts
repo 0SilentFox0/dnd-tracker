@@ -8,6 +8,7 @@ import {
     ctxOf,
     unit,
 } from '../combat/resolve-attack/__tests__/fixtures';
+import { talentStatsOf } from '../characteristics/talent-stats';
 import { resolvePercentileTest } from '../percentile';
 import { selfTest } from '../percentile/psych-test';
 import { combatTestEdge } from '../percentile/test-bonus';
@@ -200,5 +201,28 @@ describe('a test modifier reaches the side tests', () => {
                 rng: () => 0,
             }).sl
         ).toBe(9);
+    });
+});
+
+describe('the talent cache', () => {
+    it('leaves a conditional talent out', () => {
+        const feat = (extra: object) => ({
+            abilities: [
+                {
+                    trigger: { event: 'passive' },
+                    effects: [
+                        { kind: 'modifyStat', stat: 'wfrpWs', flat: 5 },
+                        { kind: 'wfrpFortuneMax', add: 1 },
+                    ],
+                    ...extra,
+                },
+            ],
+        });
+
+        const stats = (extra: object) =>
+            talentStatsOf({ t: 1 }, new Map([['t', feat(extra)]]));
+
+        expect(stats({})).toEqual({ charMods: { ws: 5 }, fortune: 1 });
+        expect(stats({ condition: { kind: 'any' } })).toBeUndefined();
     });
 });
