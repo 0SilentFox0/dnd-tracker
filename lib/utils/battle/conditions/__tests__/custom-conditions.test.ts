@@ -80,12 +80,13 @@ describe('правила: custom-стани', () => {
                 },
             }).conditions
         ).toEqual({ ...DEFAULT_RULES.conditions, enabled: true });
+        // an unreadable marker costs itself only: the next save of the list would drop the condition
         expect(
             parseRules({
                 ...SYS,
                 conditions: { custom: [{ ...PACIFIED, markers: ['unknown'] }] },
             }).conditions.custom
-        ).toBeUndefined();
+        ).toEqual([{ ...PACIFIED, markers: [] }]);
     });
 
     it('патч зливає custom за key, не замінює', () => {

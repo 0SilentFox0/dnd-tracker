@@ -109,7 +109,19 @@ const deckForm: StoredForm = {
                 { id: 'slide-002', kind: 'text', text: 'Old' },
             ],
         },
+        'one value of a gone release': {
+            ...deck,
+            slides: [{ ...slide, kenBurns: 'spin' }],
+        },
     },
+    readAs: (row) => ({
+        ...row,
+        slides: (row.slides as Row[]).map(({ kenBurns, ...s }) =>
+            kenBurns === 'spin' || kenBurns === undefined
+                ? s
+                : { ...s, kenBurns }
+        ),
+    }),
     save: saveDeckDraft,
     store: (row, body) =>
         served(row, () =>
@@ -361,7 +373,19 @@ const goalsForm: StoredForm = {
             controlledBy: 'dm',
             goals: [goals[1]],
         },
+        'one value of a gone release': {
+            id: 'h1',
+            campaignId: 'c1',
+            controlledBy: 'dm',
+            goals: [{ ...goals[0], kind: 'gone' }, goals[1]],
+        },
     },
+    readAs: (row) => ({
+        ...row,
+        goals: (row.goals as Row[]).map(({ kind, ...g }) =>
+            kind === 'gone' ? g : { ...g, ...(kind !== undefined && { kind }) }
+        ),
+    }),
     save: saveGoals,
     store: (row, body) =>
         served(row, () =>

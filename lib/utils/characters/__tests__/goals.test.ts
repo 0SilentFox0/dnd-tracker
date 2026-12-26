@@ -27,6 +27,24 @@ const mine: CharacterGoal = {
 };
 
 describe('goals', () => {
+    it('parseGoals drops only what it cannot read', () => {
+        expect(
+            parseGoals([
+                { ...dm, kind: 'gone' },
+                { id: 'x', text: 'Old debt' },
+                { id: 'broken' },
+            ])
+        ).toEqual([
+            { ...dm, kind: undefined },
+            {
+                id: 'x',
+                text: 'Old debt',
+                status: 'active',
+                author: 'player',
+            },
+        ]);
+    });
+
     it('parseGoals: невалідний JSON → []', () => {
         expect(parseGoals(null)).toEqual([]);
         expect(parseGoals([{ id: 'x' }])).toEqual([]);

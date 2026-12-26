@@ -210,16 +210,36 @@ export const deckSceneSchema = z.object({
     scenarioPageId: z.string().min(1).max(64).nullable(),
 });
 
+/** Field by field: an unreadable optional one is left out, not the slide with it */
+function readSlideBase(raw: Record<string, unknown>) {
+    const parsed = slideBaseSchema.safeParse(raw);
+
+    if (parsed.success) return parsed.data;
+
+    const rest = { ...raw };
+
+    for (const [key, value] of Object.entries(raw)) {
+        const field = (slideObject.shape as Record<string, z.ZodType>)[key];
+
+        if (field && key !== 'id' && !field.safeParse(value).success)
+            delete rest[key];
+    }
+
+    if (!rest.puzzle && rest.kind === 'puzzle') delete rest.kind;
+
+    return slideBaseSchema.safeParse(rest).data ?? null;
+}
+
 function readSlide(raw: unknown): Slide[] {
     if (!isRecord(raw)) return [];
 
     const { layers, ...rest } = raw;
 
-    const base = slideBaseSchema.safeParse(rest);
+    const base = readSlideBase(rest);
 
-    if (!base.success) return [];
+    if (!base) return [];
 
-    if (!Array.isArray(layers) || !isImageSlide(base.data)) return [base.data];
+    if (!Array.isArray(layers) || !isImageSlide(base)) return [base];
 
     const kept: SlideLayer[] = [];
 
@@ -235,15 +255,12 @@ function readSlide(raw: unknown): Slide[] {
             );
     }
 
-    return [kept.length ? { ...base.data, layers: kept } : base.data];
+    return [kept.length ? { ...base, layers: kept } : base];
 }
 
+/** No check of the list as a whole: a deck read as empty is saved over; the save refuses what is wrong */
 export function readSlides(json: unknown): Slide[] {
-    if (!Array.isArray(json)) return [];
-
-    const parsed = slidesSchema.safeParse(json.flatMap(readSlide));
-
-    return parsed.success ? parsed.data : [];
+    return Array.isArray(json) ? json.flatMap(readSlide) : [];
 }
 
 const storedSlideSchema = z.custom<Slide>(isRecord, 'show.validation.slide');

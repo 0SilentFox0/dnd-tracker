@@ -90,6 +90,18 @@ describe('battle plan schemas', () => {
         expect(battlePlanSchema.safeParse(plan([t])).success).toBe(false);
     });
 
+    it('parsePlan leaves out only the trigger it cannot read', () => {
+        const stored = {
+            triggers: [trigger({ id: 'a' }), { id: 'b', when: 'gone' }],
+            state: { fired: { a: 2 } },
+        };
+
+        const read = parsePlan(stored);
+
+        expect(read?.triggers.map((t) => t.id)).toEqual(['a']);
+        expect(read?.state.fired).toEqual({ a: 2 });
+    });
+
     it('parsePlan returns null on garbage', () => {
         expect(parsePlan({ garbage: true })).toBeNull();
         expect(parsePlan(null)).toBeNull();

@@ -16,7 +16,7 @@ export const CRITICALS_ORDER_MESSAGE = 'rules.validation.criticalsOrder';
 
 export const UNKNOWN_SYSTEM_MESSAGE = 'rules.validation.unknownSystem';
 
-const CustomConditionSchema = z.object({
+export const CustomConditionSchema = z.object({
     key: z.string().regex(CUSTOM_CONDITION_KEY_RE),
     name: z.string().min(1).max(60),
     description: z.string().max(2000),

@@ -133,6 +133,20 @@ describe('show schemas', () => {
         );
     });
 
+    it('readSlides drops only the field it cannot read', () => {
+        const [read] = readSlides([
+            slide('slide-0001', { title: 'Gate', kenBurns: 'spin' }),
+        ]);
+
+        expect(read).toEqual(slide('slide-0001', { title: 'Gate' }));
+    });
+
+    it('readSlides keeps the deck when the list as a whole is refused', () => {
+        const twice = [slide('slide-0001'), slide('slide-0001')];
+
+        expect(readSlides(twice)).toHaveLength(2);
+    });
+
     it('readSlides: битий JSON з БД — порожній масив', () => {
         expect(readSlides([slide('slide-0001')])).toHaveLength(1);
         expect(readSlides({ nope: true })).toEqual([]);

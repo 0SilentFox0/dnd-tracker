@@ -11,6 +11,7 @@ import { mapTerrainSchema } from '@/lib/schemas/battles';
 import { editBaseSchema } from '@/lib/schemas/edit-base';
 import { cellKeySchema } from '@/lib/schemas/grid-keys';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { isRecord } from '@/lib/utils/common/is-record';
 import type { BattlePlan } from '@/types/battle-plan';
 
 const STORED_URL = /^(https:\/\/\S+|\/battle-maps\/[\w.-]+\.(webp|jpg|png))$/;
@@ -184,12 +185,33 @@ export function parsePlan(raw: unknown): BattlePlan | null {
 
     const res = battlePlanSchema.safeParse(raw);
 
-    if (!res.success)
-        console.warn('[battle-plan] stored plan failed validation', {
-            issues: res.error.issues.slice(0, 5).map((i) => i.path.join('.')),
-        });
+    if (res.success) return res.data;
 
-    return res.success ? res.data : null;
+    console.warn('[battle-plan] stored plan failed validation', {
+        issues: res.error.issues.slice(0, 5).map((i) => i.path.join('.')),
+    });
+
+    return salvagePlan(raw);
+}
+
+/** Trigger by trigger: a plan read as none is written over by the next save */
+function salvagePlan(raw: unknown): BattlePlan | null {
+    if (!isRecord(raw) || !Array.isArray(raw.triggers)) return null;
+
+    const triggers = raw.triggers.flatMap((t) => {
+        const parsed = planTriggerSchema.safeParse(t);
+
+        return parsed.success ? [parsed.data] : [];
+    });
+
+    if (triggers.length === 0) return null;
+
+    const state = planStateSchema.safeParse(raw.state ?? {});
+
+    return {
+        triggers,
+        state: state.success ? state.data : { fired: {}, pending: [] },
+    };
 }
 
 export type PlanUpdateBody = z.infer<typeof planUpdateBodySchema>;

@@ -37,8 +37,24 @@ export const putGoalsSchema = z.object({
     seen: z.array(z.string().max(40)).max(200).optional(),
 });
 
-export function parseGoals(raw: unknown): CharacterGoal[] {
-    const parsed = characterGoalsSchema.safeParse(raw);
+const { shape } = goalInputSchema;
 
-    return parsed.success ? parsed.data : [];
+/** A stored goal needs an id and a text; any other unreadable field costs itself only */
+const storedGoalSchema = z.object({
+    id: z.string().min(1),
+    text: z.string().min(1),
+    title: shape.title.catch(undefined),
+    kind: shape.kind.catch(undefined),
+    status: shape.status.catch(GoalStatus.ACTIVE),
+    author: z.nativeEnum(GoalAuthor).catch(GoalAuthor.PLAYER),
+});
+
+export function parseGoals(raw: unknown): CharacterGoal[] {
+    if (!Array.isArray(raw)) return [];
+
+    return raw.flatMap((item) => {
+        const parsed = storedGoalSchema.safeParse(item);
+
+        return parsed.success ? [parsed.data] : [];
+    });
 }
