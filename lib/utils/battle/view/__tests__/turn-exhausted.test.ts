@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { createMockParticipant } from '../../__tests__/fixtures/mock-participant';
 import { turnExhausted } from '../turn-exhausted';
 
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
+import type { BattleParticipant } from '@/types/battle';
 
 const used = () => {
     const p = createMockParticipant();
@@ -179,4 +181,44 @@ describe('turnExhausted · режим керує рухом', () => {
             turnExhausted(spent(), [], DEFAULT_RULES, { movementLeft: 2 })
         ).toBe(false);
     });
+});
+
+describe('turnExhausted · a free ability', () => {
+    const withSurge = (event: 'action' | 'bonusAction', spent: number) => {
+        const surge = resolved({
+            trigger: { event },
+            effects: [
+                {
+                    kind: 'grantAction',
+                    extraActions: 1,
+                    free: true,
+                    target: 'self',
+                },
+            ],
+            limits: { perBattle: 1 },
+        });
+
+        const p = used();
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [surge],
+                abilityUsage: { [surge.key]: { battle: spent } },
+            },
+        } as BattleParticipant;
+    };
+
+    it.each(['action', 'bonusAction'] as const)(
+        'a free %s ability left keeps the turn, a used up one does not',
+        (event) => {
+            expect(
+                turnExhausted(withSurge(event, 0), [], DEFAULT_RULES)
+            ).toBe(false);
+            expect(
+                turnExhausted(withSurge(event, 1), [], DEFAULT_RULES)
+            ).toBe(true);
+        }
+    );
 });

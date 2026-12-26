@@ -16,6 +16,9 @@ export interface ActionGridModel {
         bonus: boolean;
         bonusTile?: boolean;
         ability?: boolean;
+        /** a free ability can still be used, whatever is spent */
+        freeAbility?: boolean;
+        freeBonus?: boolean;
         core?: boolean;
         gear?: boolean;
         endTurn?: boolean;
@@ -88,7 +91,7 @@ export function actionTiles(
             icon: 'ability',
             label: t('ability'),
             shown: !!available.ability,
-            used: status.actionUsed || blocked,
+            used: (status.actionUsed && !available.freeAbility) || blocked,
             run: actions.ability,
         },
         {
@@ -111,7 +114,10 @@ export function actionTiles(
             icon: 'bonus',
             label: t('bonus'),
             shown: available.bonusTile !== false,
-            used: !status.bonusAvailable || !available.bonus || blocked,
+            used:
+                (!(status.bonusAvailable && available.bonus) &&
+                    !available.freeBonus) ||
+                blocked,
             run: actions.bonus,
         },
         {

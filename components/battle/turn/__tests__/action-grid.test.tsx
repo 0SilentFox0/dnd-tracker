@@ -147,4 +147,45 @@ describe('ActionGrid', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Повернутися' }));
         expect(run).toHaveBeenCalled();
     });
+
+    it('a free ability keeps its tile after the action, without one it is off', () => {
+        const spent = {
+            ...(turn(false) as object),
+            status: {
+                actionUsed: true,
+                bonusAvailable: false,
+                skipped: false,
+            },
+        } as never;
+
+        const off = (free: boolean, name: RegExp) => {
+            render(
+                <ActionGrid
+                    turn={spent}
+                    pending={false}
+                    available={{
+                        magic: false,
+                        bonus: true,
+                        ability: true,
+                        freeAbility: free,
+                        freeBonus: free,
+                    }}
+                    actions={{ ...props.actions, ability: vi.fn() }}
+                />
+            );
+
+            const disabled = (
+                screen.getByRole('button', { name }) as HTMLButtonElement
+            ).disabled;
+
+            cleanup();
+
+            return disabled;
+        };
+
+        for (const name of [/Вміння/, /Бонус/]) {
+            expect(off(true, name)).toBe(false);
+            expect(off(false, name)).toBe(true);
+        }
+    });
 });

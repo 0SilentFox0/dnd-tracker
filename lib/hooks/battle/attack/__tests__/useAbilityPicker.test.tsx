@@ -48,3 +48,54 @@ it('a DM monster in a normal battle targets heroes with harmful abilities and mo
     expect(candidatesFor(strike)).toEqual(['me', 'ally']);
     expect(candidatesFor(heal)).toEqual(['gob']);
 });
+
+it('with the action spent only a free ability can be picked', () => {
+    const surge = resolved({
+        id: 'surge',
+        trigger: { event: 'action' },
+        effects: [
+            {
+                kind: 'grantAction',
+                extraActions: 1,
+                free: true,
+                target: 'self',
+            },
+        ],
+    });
+
+    const smash = resolved({
+        id: 'smash',
+        trigger: { event: 'action' },
+        effects: [
+            {
+                kind: 'heal',
+                target: 'self',
+                amount: { formula: '3' },
+            },
+        ],
+    });
+
+    const { wrapper, me } = fakeScene();
+
+    const spent = {
+        ...me,
+        actionFlags: { ...me.actionFlags, hasUsedAction: true },
+        battleData: { ...me.battleData, resolvedAbilities: [surge, smash] },
+    };
+
+    const { result } = renderHook(
+        () =>
+            useAbilityPicker(spent, 'action', {
+                onOpenChange: () => undefined,
+                onDone: () => undefined,
+            }),
+        { wrapper }
+    );
+
+    expect(
+        result.current.abilities.map((o) => [o.ability.key, o.blocked])
+    ).toEqual([
+        [surge.key, false],
+        [smash.key, true],
+    ]);
+});

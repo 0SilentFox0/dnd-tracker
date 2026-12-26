@@ -46,7 +46,7 @@ interface AbilityTileProps {
 }
 
 export function AbilityTile({
-    option: { ability, cooldownLeft, pool },
+    option: { ability, cooldownLeft, pool, blocked },
     isPending,
     onPick,
 }: AbilityTileProps) {
@@ -64,7 +64,7 @@ export function AbilityTile({
         <HudButton
             type="button"
             data-ux-tile
-            disabled={cooldownLeft > 0 || isPending}
+            disabled={blocked || isPending}
             onClick={onPick}
             className="flex min-h-12 w-full items-center gap-3 border border-white/15 px-3 py-2.5 text-left disabled:opacity-50"
         >

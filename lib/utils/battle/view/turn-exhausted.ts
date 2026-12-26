@@ -1,4 +1,3 @@
-import { usableAbilities } from './ability-options';
 import { canCastBonusSpell } from './hero';
 
 import { actionsOf } from '@/lib/utils/battle/actions/access';
@@ -6,6 +5,7 @@ import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { remainingMovement } from '@/lib/utils/battle/grid/movement-budget';
 import { MOVE_EPS } from '@/lib/utils/battle/grid/path-square';
+import { readyAbilities } from '@/lib/utils/battle/participant/ability-block';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -30,13 +30,12 @@ export function turnExhausted(
     } = {}
 ): boolean {
     const bonusLeft =
-        bonusAction &&
-        !p.actionFlags.hasUsedBonusAction &&
-        usableAbilities(p, 'bonusAction', round).length > 0;
+        bonusAction && readyAbilities(p, 'bonusAction', round).length > 0;
 
     return (
         p.actionFlags.hasUsedAction &&
         !canAttackFromPool(p) &&
+        !readyAbilities(p, 'action', round).length &&
         !bonusLeft &&
         !(bonusAction && canSecondaryAttack(p, rules)) &&
         !(bonusAction && canCastBonusSpell(p, bonusSpells, rules)) &&

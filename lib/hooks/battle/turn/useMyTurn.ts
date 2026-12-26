@@ -18,6 +18,7 @@ import { useMyTurnIntents } from '@/lib/hooks/battle/turn/useMyTurnIntents';
 import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { turnAllowsAttack } from '@/lib/utils/battle/flows';
+import { hasFreeReady } from '@/lib/utils/battle/participant/ability-block';
 import { movableZonesOf } from '@/lib/utils/battle/spell/movable-zones';
 import { canCastAnySpell, usableAbilities } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -45,6 +46,8 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
     const bonusAbilities = usableAbilities(hero, 'bonusAction', round);
 
     const actionAbilities = usableAbilities(hero, 'action', round);
+
+    const freeBonus = hasFreeReady(hero, bonusAbilities, round);
 
     const hasGear =
         actionEconomy.bonusAction &&
@@ -120,8 +123,11 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         hasMagic,
         hasGear,
         dockBonusAvailable:
-            turn.status.bonusAvailable &&
-            (bonusAvailable || hasGear || turn.status.bonusSpellReady),
+            freeBonus ||
+            (turn.status.bonusAvailable &&
+                (bonusAvailable || hasGear || turn.status.bonusSpellReady)),
+        freeAbility: hasFreeReady(hero, actionAbilities, round),
+        freeBonus,
         bonusAvailable,
         abilityAvailable:
             actionAbilities.length > 0 ||

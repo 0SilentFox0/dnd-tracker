@@ -9,6 +9,7 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
+import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
 import {
     abilityMaxTargets,
     toggleAbilityTarget,
@@ -131,7 +132,23 @@ export function useAbilityPicker(
     };
 
     return {
-        abilities: abilityOptions(participant, trigger, battle.currentRound),
+        /** the turn's cost this dialog spends is gone: only a free ability is left */
+        spent:
+            trigger === 'action'
+                ? participant.actionFlags.hasUsedAction
+                : participant.actionFlags.hasUsedBonusAction,
+        abilities: abilityOptions(
+            participant,
+            trigger,
+            battle.currentRound
+        ).map((option) => ({
+            ...option,
+            blocked: !!abilityBlock(
+                participant,
+                option.ability,
+                battle.currentRound
+            ),
+        })),
         isPending:
             pending.has('bonusAction') || pending.has('abilityAction'),
         aiming,
