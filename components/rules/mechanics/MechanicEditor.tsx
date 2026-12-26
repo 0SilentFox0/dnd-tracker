@@ -33,14 +33,22 @@ export function MechanicEditor({
 
     const issueText = useIssueText();
 
+    const tReady = useTranslations('rules.readyMechanics');
+
     const nameId = `mechanic-${mechanic.id}-name`;
+
+    const { ready, ability } = mechanic;
+
+    // the editor shows the ability's name, the raw id while a ready mechanic is unnamed
+    const shownName =
+        mechanic.name || (ready ? tReady(`${ready}.name`) : ability.name);
 
     // the ability carries the same name into the battle log
     const rename = (name: string) =>
         actions.update({
             ...mechanic,
             name,
-            ability: { ...mechanic.ability, name },
+            ability: { ...ability, name: name || (ready ?? name) },
         });
 
     const remove = async () => {
@@ -59,14 +67,21 @@ export function MechanicEditor({
                     {issueText(issues)}
                 </p>
             )}
+            {ready && (
+                <p className="text-sm text-hud-muted">
+                    {tReady(`${ready}.description`)}
+                </p>
+            )}
             <div className="space-y-1">
                 <Label htmlFor={nameId}>{t('name')}</Label>
                 <Input
                     id={nameId}
                     maxLength={60}
                     value={mechanic.name}
-                    placeholder={t('namePlaceholder')}
-                    aria-invalid={!mechanic.name.trim() || undefined}
+                    placeholder={ready ? shownName : t('namePlaceholder')}
+                    aria-invalid={
+                        (!ready && !mechanic.name.trim()) || undefined
+                    }
                     onChange={(e) => rename(e.target.value)}
                 />
             </div>
@@ -88,21 +103,27 @@ export function MechanicEditor({
             <AbilityListEditor
                 display={{ single: true, unnamed: true, mechanic: true }}
                 campaignId={campaignId}
-                value={[mechanic.ability]}
-                onChange={([ability]) =>
-                    ability && actions.update({ ...mechanic, ability })
+                value={[{ ...ability, name: shownName }]}
+                onChange={([next]) =>
+                    next &&
+                    actions.update({
+                        ...mechanic,
+                        ability: { ...next, name: ability.name },
+                    })
                 }
             />
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-hud-danger"
-                onClick={() => void remove()}
-            >
-                <Trash2 aria-hidden />
-                {t('delete')}
-            </Button>
+            {!ready && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-hud-danger"
+                    onClick={() => void remove()}
+                >
+                    <Trash2 aria-hidden />
+                    {t('delete')}
+                </Button>
+            )}
         </div>
     );
 }

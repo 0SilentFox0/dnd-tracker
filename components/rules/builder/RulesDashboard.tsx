@@ -17,14 +17,26 @@ import { RulesUnsavedStrip } from './RulesSaveBar';
 
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
+import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 import {
     buildRulesIndex,
     searchRules,
 } from '@/lib/utils/rules/builder/search-index';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
+import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
+
+/** Groups drawn as a slim card without art */
+const isWide = (group: RulesGroup) =>
+    group === 'modules' || group === 'mechanics' || group === 'advanced';
 
 export function RulesDashboard() {
     const t = useTranslations('rulesBuilder');
+
+    const tReady = useTranslations('rules.readyMechanics');
+
+    const tTerms = useTranslator('gameTerms');
 
     const { active, views, labelOf, descriptionOf, hrefOf } = useRulesBuilder();
 
@@ -38,7 +50,18 @@ export function RulesDashboard() {
                       view.subgroups.flatMap((sub) => sub.sectionKeys)
                   ),
                   (key, part) =>
-                      part === 'label' ? labelOf(key) : descriptionOf(key)
+                      part === 'label' ? labelOf(key) : descriptionOf(key),
+                  // ready mechanics are found by their names and by the module they replace
+                  (key) =>
+                      key === 'customMechanics'
+                          ? READY_MECHANIC_IDS.flatMap((id) => [
+                                tReady(`${id}.name`),
+                                tReady(`${id}.description`),
+                                tTerms(
+                                    `module.${READY_MECHANICS[id].replaces}.name`
+                                ),
+                            ]).join(' ')
+                          : undefined
               ),
               query
           )
@@ -108,10 +131,22 @@ export function RulesDashboard() {
                 <div className="space-y-4" data-slot="rules-groups">
                     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {views
-                            .filter(({ group }) => group !== 'advanced')
+                            .filter(({ group }) => !isWide(group))
                             .map((view) => (
                                 <li key={view.group}>
                                     <GroupCard view={view} />
+                                </li>
+                            ))}
+                    </ul>
+                    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {views
+                            .filter(
+                                ({ group }) =>
+                                    isWide(group) && group !== 'advanced'
+                            )
+                            .map((view) => (
+                                <li key={view.group}>
+                                    <GroupCard view={view} wide />
                                 </li>
                             ))}
                     </ul>

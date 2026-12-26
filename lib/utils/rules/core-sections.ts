@@ -62,8 +62,7 @@ export const CORE_SECTIONS: SectionsContribution = {
         },
         customMechanics: {
             owner: 'core',
-            group: 'combat',
-            last: true,
+            group: 'mechanics',
             mechanic: true,
             items: mechanicsItems(),
         },

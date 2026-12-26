@@ -6,14 +6,22 @@ import { TriangleAlert } from 'lucide-react';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicConflict } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 
+/** The texts that name the module doing the same */
+const MODULE_KEYS: Partial<Record<MechanicConflict['code'], string>> = {
+    extraTurnTwice: 'extraTurnModule',
+    strikeBackTwice: 'strikeBackModule',
+};
+
 export function useConflictText(): (conflict: MechanicConflict) => string {
     const t = useTranslations('rules.customMechanics.conflicts');
 
     const tTerms = useTranslator('gameTerms');
 
     return ({ code, module }) =>
-        code === 'extraTurnTwice' && module
-            ? t('extraTurnModule', { module: tTerms(`module.${module}.name`) })
+        module
+            ? t(MODULE_KEYS[code] ?? code, {
+                  module: tTerms(`module.${module}.name`),
+              })
             : t(code);
 }
 

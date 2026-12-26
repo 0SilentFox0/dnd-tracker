@@ -1,7 +1,10 @@
 import { useTranslations } from 'next-intl';
 import { Lock } from 'lucide-react';
 
-import { ModuleWizard } from '../system/ModuleWizard';
+import {
+    ModuleWizard,
+    moduleWizardKey,
+} from '../system/ModuleWizard';
 
 import { HudSection } from '@/components/hud/form';
 import { SelectField } from '@/components/ui/select-field';
@@ -21,7 +24,8 @@ export function SystemSection({
 }: {
     form: RulesFormState;
     locked: boolean;
-    modules: ReturnType<typeof useCampaignModules>;
+    /** Without it the module switches live elsewhere (the builder's "Modules" card) */
+    modules?: ReturnType<typeof useCampaignModules>;
     dirty: boolean;
 }) {
     const t = useTranslations('rules');
@@ -62,13 +66,15 @@ export function SystemSection({
                     {t('system.lockedHint')}
                 </p>
             )}
-            {modules.toggles.length > 0 && (
-                <ModuleWizard
-                    key={`${system.key}:${(system.modules ?? []).join(',')}`}
-                    system={system}
-                    modules={modules}
-                    isDirty={dirty}
-                />
+            {modules && modules.toggles.length > 0 && (
+                <div className="mt-6">
+                    <ModuleWizard
+                        key={moduleWizardKey(system)}
+                        system={system}
+                        modules={modules}
+                        isDirty={dirty}
+                    />
+                </div>
             )}
         </HudSection>
     );

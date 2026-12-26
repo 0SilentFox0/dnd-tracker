@@ -25,7 +25,11 @@
     "magicHint": "Spells, components and abilities.",
     "heroesHint": "Levels, classes, items and progression.",
     "worldHint": "Rest, encounters and life between battles.",
-    "advancedHint": "Rule system, default attacks and other settings."
+    "advancedHint": "Rule system, default attacks and other settings.",
+    "modules": "Modules",
+    "mechanics": "Mechanics",
+    "modulesHint": "Ready-made parts of the game. You can switch them on or off.",
+    "mechanicsHint": "Rules of your table: when something happens, the game does what you set."
   },
   "builder": {
     "noResults": "No rules found",

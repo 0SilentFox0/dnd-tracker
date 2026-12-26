@@ -9,13 +9,15 @@ export interface RulesSearchEntry {
     subgroup: string;
     label: string;
     description: string;
+    keywords?: string;
 }
 
 /** Texts come from the caller: translation happens at the UI boundary */
 export function buildRulesIndex(
     sections: SectionMap,
     keys: readonly string[],
-    text: (key: string, part: 'label' | 'description') => string
+    text: (key: string, part: 'label' | 'description') => string,
+    keywordsOf?: (key: string) => string | undefined
 ): RulesSearchEntry[] {
     return keys.map((key) => ({
         key,
@@ -23,6 +25,7 @@ export function buildRulesIndex(
         subgroup: subgroupOf(key, sections[key]),
         label: text(key, 'label'),
         description: text(key, 'description'),
+        keywords: keywordsOf?.(key),
     }));
 }
 
@@ -37,7 +40,9 @@ export function searchRules(
     if (words.length === 0) return [...index];
 
     return index.filter((entry) => {
-        const haystack = norm(`${entry.label} ${entry.description}`);
+        const haystack = norm(
+            `${entry.label} ${entry.description} ${entry.keywords ?? ''}`
+        );
 
         return words.every((word) => haystack.includes(word));
     });

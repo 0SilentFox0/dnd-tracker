@@ -15,9 +15,16 @@ import { type RulesFormState, useRulesForm } from '@/lib/hooks/rules-form';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicKey } from '@/lib/utils/rules';
 import { buildGroupViews } from '@/lib/utils/rules/builder/group-view';
+import {
+    MODULES_KEY,
+    MODULES_SECTION,
+} from '@/lib/utils/rules/builder/modules-entry';
 import { sectionsOfComposition } from '@/lib/utils/rules/section-registry';
 import { rulePaths } from '@/lib/utils/rules/sections';
-import { composition } from '@/lib/utils/rules/systems/catalog';
+import {
+    composition,
+    moduleToggles,
+} from '@/lib/utils/rules/systems/catalog';
 
 /** One draft for the dashboard and every group page: it lives in the layout, so navigating keeps unsaved changes */
 export function RulesBuilderProvider({
@@ -69,7 +76,13 @@ function Loaded({
 
     const ui = systemUiOf(system.key, system.modules);
 
-    const active = sectionsOfComposition(composition(system));
+    const sections = sectionsOfComposition(composition(system));
+
+    const hasModules = moduleToggles(system).length > 0;
+
+    const active = hasModules
+        ? { ...sections, [MODULES_KEY]: MODULES_SECTION }
+        : sections;
 
     const editors: RulesBuilder['editors'] = {
         ...CORE_EDITORS,
@@ -79,15 +92,26 @@ function Loaded({
     const views = buildGroupViews(
         [
             'system',
-            ...(Object.keys(active) as MechanicKey[]).filter(
-                (key) => active[key].mechanic && editors[key]
+            ...(Object.keys(sections) as MechanicKey[]).filter(
+                (key) => sections[key].mechanic && editors[key]
             ),
+            ...(hasModules ? [MODULES_KEY] : []),
         ],
         active
     );
 
-    const labelOf = (key: string) =>
-        key === 'system' ? t('system.label') : text(key, 'label');
+    const ownText = (key: string, part: 'label' | 'description') => {
+        if (key === 'system') return t(`system.${part}`);
+
+        if (key === MODULES_KEY)
+            return part === 'label'
+                ? t('system.modules.title')
+                : t('system.modules.description');
+
+        return text(key, part);
+    };
+
+    const labelOf = (key: string) => ownText(key, 'label');
 
     const value: RulesBuilder = {
         campaignId,
@@ -98,10 +122,7 @@ function Loaded({
         views,
         dirty: new Set<string>(rules.dirtyKeys),
         labelOf,
-        descriptionOf: (key) =>
-            key === 'system'
-                ? t('system.description')
-                : text(key, 'description'),
+        descriptionOf: (key) => ownText(key, 'description'),
         hrefOf: (group, subgroup) =>
             `/campaigns/${campaignId}/dm/rules/${group}${
                 subgroup ? `?section=${encodeURIComponent(subgroup)}` : ''
