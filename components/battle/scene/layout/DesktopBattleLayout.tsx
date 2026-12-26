@@ -1,10 +1,12 @@
 'use client';
 
-import { memo, type Ref, useState } from 'react';
+import { memo, type Ref, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 import { DialogBoundary, MapBoundary } from '../BattleBoundaries';
+import { HudSlotTargetsContext } from './grid/hud-slot-context';
+import { HudGrid } from './grid/HudGrid';
 import { BattleCallBlock } from './BattleCallBlock';
 import { BattleTopBar } from './BattleTopBar';
 import { HudBlock, HudRestoreButton } from './HudBlock';
@@ -32,10 +34,12 @@ import {
     useBattleSceneIntents,
     useBattleViewMode,
     useDesktopHud,
+    useHudGrid,
     useHudHotkey,
     useSceneChrome,
     useTrackReorder,
 } from '@/lib/hooks/battle';
+import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
 
 const ActionResultCard = dynamic(
     () =>
@@ -91,6 +95,23 @@ function BattleColumns() {
     );
 }
 
+function useSlotTargets() {
+    const [tools, setTools] = useState<HTMLDivElement | null>(null);
+
+    const [palette, setPalette] = useState<HTMLDivElement | null>(null);
+
+    const [dm, setDm] = useState<HTMLDivElement | null>(null);
+
+    const [check, setCheck] = useState<HTMLDivElement | null>(null);
+
+    const targets = useMemo(
+        () => ({ tools, palette, dm, check }),
+        [tools, palette, dm, check]
+    );
+
+    return { targets, setTools, setPalette, setDm, setCheck };
+}
+
 function DesktopActionColumn({
     bindColumn,
     setResultSlot,
@@ -140,6 +161,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
     const {
         battle,
         battleId,
+        campaignId,
         select,
         roster: { hero, reserve },
         viewer: { isDM, readOnly },
@@ -174,22 +196,115 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
     const { rootRef, bindColumn, drawers, sideOpen, sideWidth, dmWidth } =
         useDesktopHud(log, reserve.length, dmActive);
 
+    useUiLayoutSync(campaignId, battleId);
+
+    const onMap = !!battle.map && viewMode === 'map';
+
+    const { rootRef: stageRef, grid } = useHudGrid(
+        campaignId,
+        dmActive ? 'dm' : 'player',
+        onMap
+    );
+
+    const { targets, setTools, setPalette, setDm, setCheck } = useSlotTargets();
+
+    const tBlocks = useTranslations('battleInterface.blocks');
+
+    const gridBlocks = grid && {
+        topbar: <BattleTopBar className="pointer-events-auto" />,
+        menu: (
+            <SceneTopButtons
+                ref={topButtonsRef}
+                className="pointer-events-auto flex gap-1.5"
+                settings={{ view: { mode: viewMode, set: setViewMode } }}
+                drawers={drawers}
+            />
+        ),
+        initiative: (
+            <HudBlock
+                block="initiative"
+                edge="top"
+                align="center"
+                name={tBlocks('initiative')}
+                className="pointer-events-none max-h-full max-w-full"
+            >
+                <div className="pointer-events-auto mx-auto max-h-full w-fit max-w-full">
+                    <InitiativeTrack onReorder={onReorder} />
+                </div>
+            </HudBlock>
+        ),
+        hero: hero && (
+            <HudBlock
+                block="hero"
+                edge="bottom"
+                align="end"
+                className="pointer-events-none relative"
+                detachedButton="top-0 left-[150px] aria-[expanded=false]:-top-3 aria-[expanded=false]:left-[84px]"
+            >
+                <HeroCluster hero={hero} />
+            </HudBlock>
+        ),
+        dock: (
+            <div className="pointer-events-none flex w-full flex-col items-end gap-2">
+                <div
+                    ref={setResultSlot}
+                    className="pointer-events-auto w-[min(370px,100%)] empty:hidden"
+                />
+                <HudBlock
+                    block="dock"
+                    edge="bottom"
+                    align="end"
+                    ignoreAll
+                    className="relative"
+                    detachedButton="top-0 right-1 -translate-y-full"
+                >
+                    <div
+                        ref={bindDock}
+                        className="pointer-events-none flex flex-col items-end gap-2 *:pointer-events-auto"
+                    />
+                </HudBlock>
+            </div>
+        ),
+        audio: !dmActive && (
+            <div className="pointer-events-auto flex justify-end empty:hidden">
+                <AudioDock placement="corner" />
+            </div>
+        ),
+        tools: (
+            <div ref={setTools} className="pointer-events-none size-full" />
+        ),
+        palette: (
+            <div ref={setPalette} className="pointer-events-none size-full" />
+        ),
+        dm: dmActive && (
+            <div ref={setDm} className="pointer-events-none size-full" />
+        ),
+        call: <BattleCallBlock />,
+    };
+
     return (
         <SceneProviders slots={slots} resultSlot={resultSlot}>
+            <HudSlotTargetsContext value={grid ? targets : null}>
             <div
                 ref={rootRef}
                 style={
                     {
                         '--hud-side-w': `${sideWidth}px`,
-                        '--hud-dm-w': `${dmWidth}px`,
+                        '--hud-dm-w': `${grid ? 0 : dmWidth}px`,
                         // The DM drawer stops above the action column instead of pushing it aside.
                         '--hud-dock-side-w': sideOpen ? '340px' : '0px',
+                        ...(grid?.sheet.top !== undefined && {
+                            '--hud-sheet-top': `${grid.sheet.top}px`,
+                        }),
+                        ...(grid?.sheet.bottom !== undefined && {
+                            '--hud-sheet-bottom': `${grid.sheet.bottom}px`,
+                        }),
                     } as React.CSSProperties
                 }
                 className="scene-full relative flex flex-col overflow-hidden"
             >
-                <div className="relative min-h-0 flex-1">
-                    {battle.map && viewMode === 'map' ? (
+                <div ref={stageRef} className="relative min-h-0 flex-1">
+                    {onMap ? (
                         <main className="absolute inset-0">
                             <MapPreviewSlotContext.Provider value={previewSlot}>
                                 <MapBoundary
@@ -206,17 +321,19 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                             <BattleColumns />
                         </main>
                     )}
-                    <BattleTopBar />
-                    <HudBlock
-                        block="initiative"
-                        edge="top"
-                        align="center"
-                        className={`pointer-events-none absolute top-2 left-1/2 z-20 ${INITIATIVE_WIDTH_CLASS} -translate-x-1/2`}
-                    >
-                        <div className="pointer-events-auto mx-auto w-fit max-w-full">
-                            <InitiativeTrack onReorder={onReorder} />
-                        </div>
-                    </HudBlock>
+                    {!grid && <BattleTopBar />}
+                    {!grid && (
+                        <HudBlock
+                            block="initiative"
+                            edge="top"
+                            align="center"
+                            className={`pointer-events-none absolute top-2 left-1/2 z-20 ${INITIATIVE_WIDTH_CLASS} -translate-x-1/2`}
+                        >
+                            <div className="pointer-events-auto mx-auto w-fit max-w-full">
+                                <InitiativeTrack onReorder={onReorder} />
+                            </div>
+                        </HudBlock>
+                    )}
                     <SceneNotices />
                     <DialogBoundary
                         open={selectedId}
@@ -224,7 +341,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                     >
                         <TokenBubble mapBusy={mapBusy} />
                     </DialogBoundary>
-                    {hero && (
+                    {!grid && hero && (
                         <HudBlock
                             block="hero"
                             edge="bottom"
@@ -237,33 +354,45 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                     )}
                     <TurnDock />
                     <HudRestoreButton />
-                    <SceneTopButtons
-                        ref={topButtonsRef}
-                        className="pointer-events-none absolute top-2 right-3 z-50 flex gap-1.5"
-                        settings={{
-                            view: { mode: viewMode, set: setViewMode },
-                        }}
-                        drawers={drawers}
-                        covered={sideOpen}
-                    />
-                    <BattleCallBlock />
-                    <DesktopActionColumn
-                        bindColumn={bindColumn}
-                        setResultSlot={setResultSlot}
-                        bindDock={bindDock}
-                        showAudio={!dmActive}
-                    />
+                    {!grid && (
+                        <SceneTopButtons
+                            ref={topButtonsRef}
+                            className="pointer-events-none absolute top-2 right-3 z-50 flex gap-1.5"
+                            settings={{
+                                view: { mode: viewMode, set: setViewMode },
+                            }}
+                            drawers={drawers}
+                            covered={sideOpen}
+                        />
+                    )}
+                    {!grid && <BattleCallBlock />}
+                    {!grid && (
+                        <DesktopActionColumn
+                            bindColumn={bindColumn}
+                            setResultSlot={setResultSlot}
+                            bindDock={bindDock}
+                            showAudio={!dmActive}
+                        />
+                    )}
+                    {grid && gridBlocks && (
+                        <HudGrid
+                            grid={grid}
+                            blocks={gridBlocks}
+                            bindCheck={setCheck}
+                        />
+                    )}
                 </div>
                 <ActionResultCard />
                 {dmActive && (
                     <DmPanel
-                        covered={sideOpen}
+                        covered={!grid && sideOpen}
                         onComplete={onComplete}
                         previewHost={setPreviewSlot}
                     />
                 )}
                 <SceneDrawers drawers={drawers} />
             </div>
+            </HudSlotTargetsContext>
         </SceneProviders>
     );
 });

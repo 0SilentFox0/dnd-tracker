@@ -1,10 +1,17 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { DockWaiting } from './DockWaiting';
 import { HeroExtras } from './HeroExtras';
 
 import { CheckRollDialog } from '@/components/battle/overlays/CheckRollDialog';
 import { PromptBoundary } from '@/components/battle/scene/BattleBoundaries';
+import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
+import {
+    SceneSlotsContext,
+    useSceneSlot,
+} from '@/components/battle/scene/layout/SceneSlots';
 import { MyTurnControls } from '@/components/battle/turn/MyTurnControls';
 import { BattleStatus } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
@@ -18,10 +25,22 @@ export function TurnDock() {
         viewer: { readOnly },
     } = useBattleSceneData();
 
+    const dockSlot = useSceneSlot('dock');
+
+    const targets = useHudSlotTargets();
+
+    // in the grid the folded roll has a host of its own, out of reach of H and the layout
+    const rollSlots = useMemo(
+        () => ({ dock: targets ? (targets.check ?? null) : dockSlot }),
+        [targets, dockSlot]
+    );
+
     return (
         <>
             <PromptBoundary>
-                <CheckRollDialog />
+                <SceneSlotsContext value={rollSlots}>
+                    <CheckRollDialog />
+                </SceneSlotsContext>
             </PromptBoundary>
             {hero &&
                 showDock(hero, readOnly) &&

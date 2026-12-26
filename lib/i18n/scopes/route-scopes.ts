@@ -186,6 +186,7 @@ export const ROUTE_SCOPES = {
         'characterSheet',
         'rules',
         'mapStamps',
+        'battleInterface',
     ],
     '[id]/journal': ['story'],
     '[id]/world': ['story', 'worldLocation', 'richPage'],

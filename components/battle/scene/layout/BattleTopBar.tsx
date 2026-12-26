@@ -101,10 +101,12 @@ export function RoundBadge({ className }: { className?: string }) {
     );
 }
 
-export function BattleTopBar() {
+export function BattleTopBar({
+    className = 'pointer-events-none absolute top-3 left-3 z-20 max-md:top-1.5 max-md:left-1.5',
+}: {
+    className?: string;
+}) {
     useTurnTimer();
 
-    return (
-        <RoundBadge className="pointer-events-none absolute top-3 left-3 z-20 max-md:top-1.5 max-md:left-1.5" />
-    );
+    return <RoundBadge className={className} />;
 }

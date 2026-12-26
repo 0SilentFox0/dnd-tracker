@@ -19,6 +19,15 @@ import {
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 
+type NamedBlock =
+    | 'hero'
+    | 'dock'
+    | 'initiative'
+    | 'tools'
+    | 'palette'
+    | 'dm'
+    | 'call';
+
 export function HudBlock({
     block,
     edge,
@@ -26,6 +35,7 @@ export function HudBlock({
     className,
     detachedButton,
     ignoreAll,
+    name: label,
     children,
 }: {
     block: HudBlockKey;
@@ -35,6 +45,8 @@ export function HudBlock({
     /** round fold handle placed by these classes; children stay rendered when collapsed (they draw their own compact state) */
     detachedButton?: string;
     ignoreAll?: boolean;
+    /** for blocks that battle.hudBlocks has no name for */
+    name?: string;
     children: ReactNode;
 }) {
     const t = useTranslations('battle.hudBlocks');
@@ -44,7 +56,7 @@ export function HudBlock({
         ignoreAll
     );
 
-    const name = t(`names.${block}`);
+    const name = label ?? t(`names.${block as NamedBlock}`);
 
     const row = edge === 'left' || edge === 'right';
 

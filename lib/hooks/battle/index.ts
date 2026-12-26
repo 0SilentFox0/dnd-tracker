@@ -87,6 +87,7 @@ export { usePaletteFlyout } from './map-tools/usePaletteFlyout';
 export * from './modes';
 export { type AuraZoneStep, useAuraZones } from './scene/useAuraZones';
 export { useBattleRules } from './scene/useBattleRules';
+export { useHudGrid } from './scene/useHudGrid';
 export {
     type ParticipantClickInput,
     useParticipantClick,

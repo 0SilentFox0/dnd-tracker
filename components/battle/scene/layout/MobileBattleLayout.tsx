@@ -32,6 +32,7 @@ import {
     useSceneDrawers,
     useTrackReorder,
 } from '@/lib/hooks/battle';
+import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
 import { useCallDockSlot } from '@/lib/hooks/call';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
@@ -58,6 +59,8 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
 }) {
     const {
         battle,
+        battleId,
+        campaignId,
         select,
         viewer: { isDM, readOnly },
         turn: { isMyTurn },
@@ -69,6 +72,8 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
     const { log, selectedId } = useBattleSceneChrome();
 
     const onReorder = useTrackReorder();
+
+    useUiLayoutSync(campaignId, battleId);
 
     const hasMap = !!battle.map;
 
