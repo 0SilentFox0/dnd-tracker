@@ -75,7 +75,12 @@ const deltaOf = (extra: object): ClientBattleDelta => ({
 });
 
 const STRANGER = {
-    sight: { visible: null, mode: 'off' as const },
+    sight: {
+        visible: null,
+        mode: 'off' as const,
+        hiddenIds: new Set<string>(),
+        seesInDark: null,
+    },
     participants: [],
     dmUserIds: null,
     userId: null,
