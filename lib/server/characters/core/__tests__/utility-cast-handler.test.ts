@@ -327,6 +327,40 @@ describe('castUtilityFor', () => {
         ).resolves.toBeDefined();
     });
 
+    it('refuses a caster in armour without proficiency, as a battle does', async () => {
+        const unarmoured = caster();
+
+        built.mockReturnValue({
+            ...unarmoured,
+            abilities: {
+                ...unarmoured.abilities,
+                proficiencies: { armor: [], weapons: [] },
+            },
+            battleData: {
+                ...unarmoured.battleData,
+                equippedArtifacts: [
+                    {
+                        id: 'plate',
+                        name: 'Plate',
+                        slot: 'armor',
+                        modifiers: [
+                            { type: 'armorCategory', value: 'heavy' },
+                            { type: 'armorBase', value: '18' },
+                        ],
+                    },
+                ],
+            },
+        });
+
+        await expect(
+            castUtilityFor(gate(), { spellId: 's1' })
+        ).rejects.toMatchObject({
+            status: 422,
+            message: API_ERRORS.BATTLE_CASTER_ARMOR_NOT_PROFICIENT,
+        });
+        expect(writeCharacterLog).not.toHaveBeenCalled();
+    });
+
     it('upcast with no slot of that level is 409 and changes nothing', async () => {
         await expect(
             castUtilityFor(gate(), { spellId: 's1', castLevel: 3 })
