@@ -67,6 +67,25 @@ describe('planGrant', () => {
         expect(run(withState(1), 5).summary.test).toBeUndefined();
     });
 
+    it('a sheet effect on Endurance reaches the mutation test', () => {
+        const test = (effects: object[]) =>
+            planGrant({
+                characteristics: withState(6),
+                rules: { tables: {} },
+                points: 1,
+                reason: 'why',
+                rng,
+                id: 'g1',
+                at: '2026-02-02T00:00:00.000Z',
+                presets: { test: 25 },
+                effects: [{ abilityEffects: effects }] as never,
+            }).summary.test!.sl;
+
+        const mod = { kind: 'wfrpTestMod', test: 'endurance', sl: 2 };
+
+        expect(test([mod])).toBe(test([]) + 2);
+    });
+
     it('a passed test adds no mutation', () => {
         const { state, summary } = run(withState(6), 1, { test: 25 });
 

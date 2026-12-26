@@ -7,6 +7,7 @@ import {
     PHYSICAL_MAX_ROLL,
     POINTS_MAX,
 } from './constants';
+import { sheetTestSl } from './exposure';
 import { isMutationEffect } from './modifiers';
 import { corruptionThreshold } from './threshold';
 import {
@@ -48,7 +49,8 @@ export type GrantInput = {
     species?: CorruptionSpecies;
     exposure?: GrantSummary['exposure'];
     /** The hero's talent abilities: Untainted Soul doubles the threshold */
-    abilities?: Parameters<typeof corruptionThreshold>[1];
+    abilities?: Parameters<typeof sheetTestSl>[2];
+    effects?: Parameters<typeof sheetTestSl>[1];
 };
 
 function rollMutation({
@@ -135,6 +137,7 @@ export function planGrant({
     species = 'human',
     exposure,
     abilities,
+    effects,
 }: GrantInput): { state: CorruptionState; summary: GrantSummary } {
     const prev = characteristics.corruption ?? EMPTY_CORRUPTION;
 
@@ -166,7 +169,13 @@ export function planGrant({
 
         const r = resolvePercentileTest({
             target,
-            slModifier: DIFFICULTY_SL[CORRUPTION_TEST_DIFFICULTY],
+            slModifier:
+                DIFFICULTY_SL[CORRUPTION_TEST_DIFFICULTY] +
+                sheetTestSl(
+                    { skill: CORRUPTION_TEST_SKILL, characteristic: 't' },
+                    effects,
+                    abilities
+                ),
             slModel: editionOf(rules).slModel,
             doubles: false,
             mode: 'normal',

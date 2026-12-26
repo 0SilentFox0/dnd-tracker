@@ -130,6 +130,8 @@ export async function grantCorruptionIn(
 
     const at = new Date().toISOString();
 
+    const effects = await sheetEffectsOf(tx, campaignId, locked);
+
     const plan =
         'exposure' in input
             ? planExposureTest({
@@ -137,7 +139,8 @@ export async function grantCorruptionIn(
                   rules: access.campaign.rules,
                   ...input.exposure,
                   rng: Math.random,
-                  effects: await sheetEffectsOf(tx, campaignId, locked),
+                  effects,
+                  abilities,
               })
             : undefined;
 
@@ -186,6 +189,7 @@ export async function grantCorruptionIn(
         rules: access.campaign.rules,
         points,
         abilities,
+        effects,
         reason: input.reason,
         exposure,
         rng: Math.random,

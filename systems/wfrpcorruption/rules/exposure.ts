@@ -18,7 +18,9 @@ import {
     value,
     WFRP_TEST_GROUPS,
     type WfrpRulesRef,
+    type WfrpTestRef,
 } from '@/systems/wfrp/rules/public';
+import type { Ability } from '@/types/abilities';
 import type { ActiveEffect } from '@/types/battle';
 
 export type ExposureInput = {
@@ -30,34 +32,37 @@ export type ExposureInput = {
     presetRoll?: number;
     /** sheet effects of the character: `corruption`-group test mods add SL */
     effects?: readonly ActiveEffect[];
+    /** The hero's talent abilities: their test mods add SL too */
+    abilities?: readonly TalentAbility[];
 };
 
 export type ExposurePlan = { points: number; test: TestOutcome };
 
 const FALLBACK = { endurance: 't', cool: 'wp' } as const;
 
-function corruptionSl(
-    effects: readonly ActiveEffect[],
-    skill: ExposureSkill
-): number {
-    const ref = {
-        skill,
-        characteristic: FALLBACK[skill],
-        groups: [WFRP_TEST_GROUPS.corruption],
-    };
+type TalentAbility = Pick<Ability, 'trigger' | 'effects' | 'condition'>;
 
-    return effects
-        .flatMap((a) => a.abilityEffects ?? [])
-        .reduce(
-            (sum, e) =>
-                e.kind === 'wfrpTestMod' &&
-                (!('target' in e) || !e.target || e.target === 'self') &&
-                typeof e.sl === 'number' &&
-                testKeyMatches(String(e.test), ref)
-                    ? sum + e.sl
-                    : sum,
-            0
-        );
+/** SL the hero's sheet effects and passive talents give a test made outside battle */
+export function sheetTestSl(
+    ref: WfrpTestRef,
+    effects: readonly ActiveEffect[] = [],
+    abilities: readonly TalentAbility[] = []
+): number {
+    return [
+        ...effects.flatMap((a) => a.abilityEffects ?? []),
+        ...abilities.flatMap((a) =>
+            a.trigger.event === 'passive' && !a.condition ? a.effects : []
+        ),
+    ].reduce(
+        (sum, e) =>
+            e.kind === 'wfrpTestMod' &&
+            (!('target' in e) || !e.target || e.target === 'self') &&
+            typeof e.sl === 'number' &&
+            testKeyMatches(String(e.test), ref)
+                ? sum + e.sl
+                : sum,
+        0
+    );
 }
 
 export function planExposureTest({
@@ -67,7 +72,8 @@ export function planExposureTest({
     skill,
     rng,
     presetRoll,
-    effects = [],
+    effects,
+    abilities,
 }: ExposureInput): ExposurePlan {
     const c = foldCharacteristics(characteristics, rules);
 
@@ -77,7 +83,15 @@ export function planExposureTest({
         target,
         slModifier:
             DIFFICULTY_SL[CORRUPTION_TEST_DIFFICULTY] +
-            corruptionSl(effects, skill),
+            sheetTestSl(
+                {
+                    skill,
+                    characteristic: FALLBACK[skill],
+                    groups: [WFRP_TEST_GROUPS.corruption],
+                },
+                effects,
+                abilities
+            ),
         slModel: editionOf(rules).slModel,
         doubles: false,
         mode: 'normal',
