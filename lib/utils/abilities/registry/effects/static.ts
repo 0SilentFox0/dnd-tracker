@@ -32,6 +32,7 @@ import {
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { durationRef } from '@/lib/utils/duration/format';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { LogLine } from '@/types/text';
 

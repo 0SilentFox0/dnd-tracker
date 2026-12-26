@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CombatStatus } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
-import type { AnyEffect } from '@/lib/utils/abilities/schema';
+import { CheckSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { processTurnStart } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
@@ -24,14 +24,14 @@ const courage = resolved(
         },
         rolls: 'player',
         effects: [
-            {
+            CheckSchema.parse({
                 kind: 'check',
                 scale: 'courage',
                 dice: '1d10',
                 bonus: { formula: 'scale_courage' },
                 atLeast: 11,
                 success: [{ kind: 'extraTurn' }],
-            } as AnyEffect,
+            }),
         ],
     },
     { type: 'mechanic', id: 'courage' }
