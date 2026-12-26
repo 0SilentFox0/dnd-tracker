@@ -65,7 +65,8 @@ export function ArtifactItemFields({
                 checked={stats.unique === false}
                 onCheckedChange={(v) => set({ unique: v ? false : undefined })}
             />
-            {PROPERTY_SLOTS.has(slot) && (
+            {/* a property the new slot refuses must still be removable */}
+            {(PROPERTY_SLOTS.has(slot) || stats.property) && (
                 <SwitchField
                     id="item-property"
                     label={t('property')}

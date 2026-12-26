@@ -46,6 +46,27 @@ vi.mock('@/components/ui/select-field', () =>
 afterEach(cleanup);
 
 describe('ArtifactItemFields', () => {
+    it('can turn off a property left behind by a change to a slot without properties', () => {
+        const onChange = vi.fn();
+
+        render(
+            <ArtifactItemFields
+                campaignId="c"
+                name="Flame Tongue"
+                slot="ring"
+                value={{ property: { appliesTo: { kinds: ['weapon'] } } }}
+                onChange={onChange}
+                itemsEnabled={false}
+            />
+        );
+
+        fireEvent.click(
+            screen.getByRole('switch', { name: 'artifacts.item.property' })
+        );
+
+        expect(onChange).toHaveBeenLastCalledWith(null);
+    });
+
     it('gear and property toggles', () => {
         const onChange = vi.fn();
 
