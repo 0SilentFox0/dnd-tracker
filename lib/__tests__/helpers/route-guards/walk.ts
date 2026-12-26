@@ -3,8 +3,8 @@ import ts from 'typescript';
 import { type FunctionNode, unwrap } from './ast';
 import { Interest } from './interest';
 import {
-    GUARDS,
     BATTLE_GUARD,
+    GUARDS,
     LIMITS_OF,
     mutationOf,
     OWNER_CHECKS,
