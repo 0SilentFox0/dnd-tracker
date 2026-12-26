@@ -7,14 +7,14 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 export function applyStrikeBack(
     i: EffectApplyInput<StrikeBackEffect>
 ): EffectApplyResult {
-    const { key, name, limits, rolls, effects } = i.ability;
+    const { key, name, label, limits, rolls, effects } = i.ability;
 
     // `Effect` is spell-compatible, so it does not list this kind
     const kinds: string[] = effects.map((e) => e.kind);
 
     i.ctx.onStrikeBack?.({
         ownerId: i.ownerId,
-        ability: { key, name, limits, rolls },
+        ability: { key, name, label, limits, rolls },
         usesReaction: i.effect.usesReaction,
         refundable: kinds.length === 1 && kinds[0] === i.effect.kind,
     });

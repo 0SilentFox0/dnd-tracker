@@ -87,9 +87,11 @@ export function useHudGrid(
     viewer: HudViewer,
     active: boolean
 ) {
-    const { ref: rootRef, size } = useElementSize<HTMLDivElement>();
-
     const blocks = useUiLayout(campaignId).layout?.battle?.blocks;
+
+    const { ref: rootRef, size } = useElementSize<HTMLDivElement>({
+        enabled: active && !!blocks,
+    });
 
     const grid = useMemo(
         () =>

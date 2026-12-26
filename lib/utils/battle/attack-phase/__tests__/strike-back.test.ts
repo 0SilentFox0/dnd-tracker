@@ -6,6 +6,7 @@ import {
     ParticipantSide,
 } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import type { Ability, AnyEffect } from '@/lib/utils/abilities/schema';
 import { SWORD,swordUnit } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
@@ -19,6 +20,7 @@ import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redaction/redact-participants';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { PendingStrike } from '@/types/battle/checks';
 
@@ -365,6 +367,53 @@ describe('strikeBack waiting for a person', () => {
         expect(openChecksOf(r.d)).toHaveLength(1);
         expect(entryOf(r.d)).toMatchObject({ kind: 'strike', targetId: 'a' });
         expect(r.d.actionFlags.hasUsedReaction).toBe(true);
+    });
+
+    it('names an unrenamed ready mechanic by its translation key', () => {
+        const mechanic = READY_MECHANICS.counterBlow.build(BARE);
+
+        const abilities = mechanicAbilities(
+            {
+                customMechanics: {
+                    ...BARE.customMechanics,
+                    list: [
+                        {
+                            ...mechanic,
+                            ability: { ...mechanic.ability, rolls: 'player' },
+                        },
+                    ],
+                },
+            },
+            'units'
+        );
+
+        const r = swing([attacker(), defender(abilities)]);
+
+        expect(entryOf(r.d).ability.label).toMatchObject({
+            message: 'rules.readyMechanics.counterBlow.name',
+        });
+    });
+
+    it('keeps a reaction spent on something else when it is taken back', () => {
+        const extra = flag('extraRetaliations', { count: 1 });
+
+        const r = swing([
+            attacker(),
+            defender([blow({ rolls: 'player', effects: [REACT] }), extra]),
+        ]);
+
+        const spent = {
+            ...r.d,
+            actionFlags: { ...r.d.actionFlags, hasUsedReaction: true },
+        };
+
+        const [, d] = dropLostStrikes(
+            [withHp(r.a, 0), spent],
+            [entryOf(r.d)]
+        );
+
+        expect(d.actionFlags.hasUsedReaction).toBe(true);
+        expect(d.battleData.strikeBacks).toBe(0);
     });
 
     it('takes it back when a side has fallen by the end of the attack', () => {

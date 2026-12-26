@@ -61,7 +61,10 @@ function enteredOf(
 
     const { manualRoll, roll, damageRolls } = given.strike;
 
-    const sides = ruleSystemOf(ctx.rules).combat.dice;
+    const { dice: sides, judge } = ruleSystemOf(ctx.rules).combat;
+
+    // a base that judges rolls its own strike dice
+    if (judge === 'server') throw invalidDice();
 
     if (
         [manualRoll, roll?.advantage, roll?.disadvantage].some(

@@ -26,6 +26,8 @@ export interface StrikeContext {
     first: boolean;
     /** Somebody answered already, or nobody may */
     blocked: boolean;
+    /** Shared by the checks one strike opened, so only one of them answers it */
+    id?: string;
 }
 
 /** A strike back waiting for its roll: the limit and the reaction are already spent */
@@ -44,6 +46,8 @@ export interface PendingStrike {
     refundable: boolean;
     /** The answer was counted against the reaction */
     counted?: true;
+    /** Answers one reaction paid for when this one was counted */
+    allowed?: number;
 }
 
 /** An entry of the queue a battle waits on */

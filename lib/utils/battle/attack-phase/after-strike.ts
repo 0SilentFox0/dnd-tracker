@@ -1,6 +1,10 @@
 import { runAfterAttack } from './after-attack';
 import type { PhaseCtx, PhaseState } from './phase-types';
-import { answerStrikeBacks, markStrikeChecks } from './strike-back';
+import {
+    answerStrikeBacks,
+    isAnswered,
+    markStrikeChecks,
+} from './strike-back';
 
 import {
     findParticipant,
@@ -73,32 +77,32 @@ export function afterStrike(
                 'ignore_reactions',
     };
 
-    st.order = markStrikeChecks(
-        struck.orderBefore,
-        st.order,
-        defenderId,
-        context
-    );
+    const answered = struck.requests.length
+        ? answerStrikeBacks({
+              participants: st.order,
+              attackerId,
+              defenderId,
+              attackKind: attackKindOf(request.attack.type),
+              criticalEffect: attackResult.criticalEffectApplied,
+              round: input.battle.currentRound,
+              rules: input.rules,
+              map: input.map,
+              sceneState: st.sceneState,
+              requests: struck.requests,
+              context,
+              strike,
+          })
+        : null;
 
-    if (!struck.requests.length) return;
+    if (answered) {
+        applyAfter(ctx, st, answered);
+        st.strikes.push(...answered.queued);
+    }
 
-    const answered = answerStrikeBacks({
-        participants: st.order,
-        attackerId,
-        defenderId,
-        attackKind: attackKindOf(request.attack.type),
-        criticalEffect: attackResult.criticalEffectApplied,
-        round: input.battle.currentRound,
-        rules: input.rules,
-        map: input.map,
-        sceneState: st.sceneState,
-        requests: struck.requests,
-        context,
-        strike,
+    st.order = markStrikeChecks(struck.orderBefore, st.order, defenderId, {
+        ...context,
+        blocked: context.blocked || (!!answered && isAnswered(answered)),
     });
-
-    applyAfter(ctx, st, answered);
-    st.strikes.push(...answered.queued);
 }
 
 function counterStrikeOf(

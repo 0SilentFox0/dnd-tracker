@@ -1,6 +1,10 @@
 import type { StrikeBackRequest } from '@/lib/utils/abilities/engine/core/types';
 import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
-import { answerStrikeBacks } from '@/lib/utils/battle/attack-phase/strike-back';
+import {
+    answerStrikeBacks,
+    blockStrikeChecks,
+    isAnswered,
+} from '@/lib/utils/battle/attack-phase/strike-back';
 import type {
     StrikeResolution,
     StrikeRunContext,
@@ -34,7 +38,7 @@ export function answerCheckStrikes(
 
     const attack = { type: event.attackKind };
 
-    return answerStrikeBacks({
+    const answered = answerStrikeBacks({
         ...ctx,
         participants,
         attackerId,
@@ -61,4 +65,14 @@ export function answerCheckStrikes(
             );
         },
     });
+
+    return check.strike?.id && isAnswered(answered)
+        ? {
+              ...answered,
+              participants: blockStrikeChecks(
+                  answered.participants,
+                  check.strike.id
+              ),
+          }
+        : answered;
 }

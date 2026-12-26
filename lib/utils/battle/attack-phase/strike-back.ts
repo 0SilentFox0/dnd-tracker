@@ -44,11 +44,17 @@ export type StrikeBackResult = AfterAttackResult & {
     queued: PendingStrike[];
 };
 
+interface Paid {
+    participants: BattleParticipant[];
+    /** Set when the answer was counted: how many one reaction pays for */
+    allowed?: number;
+}
+
 /** Null when the reaction pays for no more answers this turn */
 function payByReaction(
     ps: BattleParticipant[],
     owner: BattleParticipant
-): { participants: BattleParticipant[]; counted?: true } | null {
+): Paid | null {
     const flags = findFlagsMany(withSelf(ps, owner), owner.basicInfo.id, [
         'unlimitedRetaliation',
         'extraRetaliations',
@@ -64,7 +70,7 @@ function payByReaction(
     if (owner.actionFlags.hasUsedReaction || used >= allowed) return null;
 
     return {
-        counted: true,
+        allowed,
         participants: replaceParticipant(ps, {
             ...owner,
             battleData: { ...owner.battleData, strikeBacks: used + 1 },
@@ -79,7 +85,7 @@ function payByReaction(
 function queueStrike(
     input: StrikeBackInput,
     request: StrikeBackRequest,
-    paid: { participants: BattleParticipant[]; counted?: true }
+    paid: Paid
 ): StrikeBackResult | null {
     const { ownerId, ability, usesReaction, refundable } = request;
 
@@ -106,7 +112,7 @@ function queueStrike(
         usesReaction,
         refundable,
         round: input.round,
-        ...(paid.counted && { counted: true }),
+        ...(paid.allowed && { counted: true, allowed: paid.allowed }),
     };
 
     return {
@@ -197,6 +203,9 @@ const entryIds = (ps: readonly BattleParticipant[]) =>
         ps.flatMap((p) => p.battleData.pendingChecks?.map((c) => c.id) ?? [])
     );
 
+export const isAnswered = (result: StrikeBackResult) =>
+    !!result.actions.length || !!result.queued.length;
+
 /** Tells the checks this strike opened what their strike back must respect */
 export function markStrikeChecks(
     before: readonly BattleParticipant[],
@@ -205,6 +214,8 @@ export function markStrikeChecks(
     context: StrikeContext
 ): BattleParticipant[] {
     const known = entryIds(before);
+
+    const strike = { ...context, id: newCheckId() };
 
     return after.map((p) => {
         const queue = p.battleData.pendingChecks;
@@ -219,7 +230,34 @@ export function markStrikeChecks(
             battleData: {
                 ...p.battleData,
                 pendingChecks: queue.map((c) =>
-                    opened(c) ? { ...c, strike: context } : c
+                    opened(c) ? { ...c, strike } : c
+                ),
+            },
+        };
+    });
+}
+
+/** The other checks of an answered strike may not answer it again */
+export function blockStrikeChecks(
+    ps: BattleParticipant[],
+    strikeId: string
+): BattleParticipant[] {
+    return ps.map((p) => {
+        const queue = p.battleData.pendingChecks;
+
+        const sibling = (c: NonNullable<typeof queue>[number]) =>
+            c.kind !== 'strike' && c.strike?.id === strikeId;
+
+        if (!queue?.some(sibling)) return p;
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                pendingChecks: queue.map((c) =>
+                    c.kind !== 'strike' && c.strike?.id === strikeId
+                        ? { ...c, strike: { ...c.strike, blocked: true } }
+                        : c
                 ),
             },
         };

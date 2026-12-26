@@ -19,15 +19,23 @@ export function refundStrike(
         ? refundUse(owner, strike.abilityKey, strike.ability.limits?.pool)
         : owner;
 
-    if (strike.counted)
+    if (strike.counted) {
+        const used = next.battleData.strikeBacks ?? 0;
+
+        // the counter set the reaction flag only if it had reached the allowed number
+        const spentByCounter = used >= (strike.allowed ?? 1);
+
         next = {
             ...next,
             battleData: {
                 ...next.battleData,
-                strikeBacks: Math.max(0, (next.battleData.strikeBacks ?? 0) - 1),
+                strikeBacks: Math.max(0, used - 1),
             },
-            actionFlags: { ...next.actionFlags, hasUsedReaction: false },
+            ...(spentByCounter && {
+                actionFlags: { ...next.actionFlags, hasUsedReaction: false },
+            }),
         };
+    }
 
     return replaceParticipant(ps, next);
 }

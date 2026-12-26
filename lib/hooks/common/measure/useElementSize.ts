@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 
 const ZERO = { width: 0, height: 0 };
 
-/** `contentBox`: after the first measure, take the observer's content rect (no padding/border) instead of the bounding rect. */
+/** `contentBox`: after the first measure, take the observer's content rect (no padding/border) instead of the bounding rect. `enabled: false` measures nothing. */
 export function useElementSize<T extends HTMLElement>({
     contentBox = false,
-}: { contentBox?: boolean } = {}) {
+    enabled = true,
+}: { contentBox?: boolean; enabled?: boolean } = {}) {
     const ref = useRef<T>(null);
 
     const [size, setSize] = useState(ZERO);
@@ -15,7 +16,7 @@ export function useElementSize<T extends HTMLElement>({
     useEffect(() => {
         const el = ref.current;
 
-        if (!el) return;
+        if (!el || !enabled) return;
 
         const apply = ({ width, height }: { width: number; height: number }) =>
             setSize((s) =>
@@ -33,7 +34,7 @@ export function useElementSize<T extends HTMLElement>({
         observer.observe(el);
 
         return () => observer.disconnect();
-    }, [contentBox]);
+    }, [contentBox, enabled]);
 
     return { ref, size };
 }

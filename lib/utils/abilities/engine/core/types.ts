@@ -35,7 +35,7 @@ export interface AbilityRunContext {
 
 export interface StrikeBackRequest {
     ownerId: string;
-    ability: Pick<ResolvedAbility, 'key' | 'name' | 'limits' | 'rolls'>;
+    ability: Pick<ResolvedAbility, 'key' | 'name' | 'label' | 'limits' | 'rolls'>;
     usesReaction: boolean;
     /** Striking back is all the ability does, so an unused one costs nothing */
     refundable: boolean;
