@@ -180,4 +180,31 @@ describe('planRestore', () => {
         expect(result.blocked).toBeNull();
         expect(result.next).toEqual(target);
     });
+
+    it('names the mechanics whose module the result does not play', () => {
+        const target = {
+            system: { key: 'dnd5e', modules: ['gone'] },
+            customMechanics: {
+                list: [
+                    {
+                        id: 'm',
+                        name: 'Rally',
+                        enabled: true,
+                        appliesTo: 'all',
+                        ability: {
+                            id: 'a',
+                            name: 'Rally',
+                            trigger: { event: 'turnStart' },
+                            effects: [{ kind: 'changeMorale', delta: 1 }],
+                        },
+                    },
+                ],
+            },
+        };
+
+        expect(plan({ system }, target).warnings).toEqual([
+            { code: 'modulesKept' },
+            { code: 'mechanicsOff', names: ['Rally'] },
+        ]);
+    });
 });

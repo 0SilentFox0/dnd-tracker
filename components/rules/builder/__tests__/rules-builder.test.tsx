@@ -42,6 +42,13 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignModules', () => ({
         isPending: false,
     }),
 }));
+vi.mock('@/lib/hooks/campaigns/rules/useRulesHistory', () => ({
+    useRulesHistory: () => ({
+        list: { versions: [], isLoading: false, error: null },
+        preview: { isLoading: false, error: null },
+        restore: { isPending: false, isStale: false },
+    }),
+}));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
     useUpdateCampaignRules: () => ({ mutateAsync: save, isPending: false }),

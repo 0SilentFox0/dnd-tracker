@@ -177,7 +177,6 @@
   "invalidRules": "Некоректні правила кампанії",
   "rulesCustomConditionInUse": "Стан «{name}» використовується — спершу приберіть його з боїв і заклинань",
   "rulesCustomConditionNotFound": "Власний стан не знайдено",
-  "rulesChanged": "Правила щойно змінили. Перевірте ще раз",
   "rulesConditionsLimit": "Разом із власними станами, що лишаються, виходить понад 50 — спершу приберіть зайві",
   "rulesVersionNotFound": "Версію правил не знайдено",
   "rulesVersionUnreadable": "Цю версію правил уже не можна повернути",

@@ -1,5 +1,6 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import { safeParseRules } from '@/lib/utils/rules/schema';
+import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
+import { type Ruleset, safeParseRules } from '@/lib/utils/rules/schema';
 import { systemIssues } from '@/lib/utils/rules/section-registry';
 import { sectionSchemas } from '@/lib/utils/rules/section-shapes';
 import { missingFixed, moduleChange } from '@/lib/utils/rules/systems/catalog';
@@ -34,6 +35,16 @@ export function vanishingConditions(
     return (now.rules.conditions.custom ?? [])
         .filter((c) => !stays.has(c.key))
         .map(({ key, name }) => ({ key, name }));
+}
+
+function mechanicsOff(rules: Ruleset): string[] {
+    const ids = mechanicConflicts(rules).find(
+        (c) => c.code === 'effectOff'
+    )?.mechanicIds;
+
+    return rules.customMechanics.list
+        .filter((m) => ids?.includes(m.id))
+        .map((m) => m.name);
 }
 
 const UNREADABLE: RestorePlan = {
@@ -123,6 +134,10 @@ export function planRestore({
 
     if (change.setup.length > 0 && facts.hasCharacters)
         warnings.push({ code: 'heroesRecalculated', modules: change.setup });
+
+    const off = mechanicsOff(after.rules);
+
+    if (off.length > 0) warnings.push({ code: 'mechanicsOff', names: off });
 
     if (facts.systemLocked && after.rules.system.key !== now.rules.system.key)
         blocked = 'systemLocked';

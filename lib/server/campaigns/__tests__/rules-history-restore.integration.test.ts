@@ -11,6 +11,8 @@ import {
 import { restoreRulesVersion } from '@/lib/server/campaigns/rules-history/restore';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
+import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
 import { parseRules, type RulesetPatch } from '@/lib/utils/rules/schema';
 import { withModule } from '@/lib/utils/rules/systems/catalog';
 import { diffRules } from '@/lib/utils/rules-history/diff';
@@ -224,6 +226,82 @@ describe.skipIf(!isLocalDevDatabaseEnv())('rules rollback', () => {
                 select: { rules: true },
             })
         ).toEqual({ rules: { system: { key: 'dnd5e' } } });
+    });
+
+    it('keeps a mechanic of a module that is off without blocking later saves', async () => {
+        const mechanics = {
+            list: [
+                {
+                    id: 'm',
+                    name: 'Rally',
+                    enabled: true,
+                    appliesTo: 'all',
+                    ability: {
+                        id: 'a',
+                        name: 'Rally',
+                        trigger: { event: 'turnStart' },
+                        effects: [{ kind: 'changeMorale', delta: 1 }],
+                    },
+                },
+            ],
+        };
+
+        const old = {
+            system: { key: 'dnd5e', modules: ['gone'] },
+            customMechanics: mechanics,
+        };
+
+        await prisma.campaignRulesVersion.create({
+            data: {
+                campaignId,
+                number: 1,
+                rules: old,
+                rulesHash: 'old',
+                size: 1,
+                source: 'initial',
+            },
+        });
+
+        const preview = await readRulesVersion(actor(), '1');
+
+        expect(preview.restore.warnings).toContainEqual({
+            code: 'mechanicsOff',
+            names: ['Rally'],
+        });
+
+        await restore(1);
+
+        const view = await edit({ criticals: { critOn: 19 } });
+
+        expect(view.customMechanics.list.map((m) => m.id)).toEqual(['m']);
+        expect(view.criticals.critOn).toBe(19);
+    });
+
+    it('a draft opened before the rollback conflicts instead of overwriting', async () => {
+        await edit({ criticals: { critOn: 19 } });
+
+        const draft = editViewOf(parseRules(await stored()));
+
+        await restore(1);
+
+        await expect(
+            edit({
+                criticals: { critOn: 18 },
+                _base: { criticals: fieldFingerprint(draft.criticals) },
+            })
+        ).rejects.toMatchObject({
+            message: API_ERRORS.CONTENT_CHANGED,
+            status: 409,
+        });
+        expect(await stored()).toEqual(START);
+    });
+
+    it('tells a version equal to the current rules', async () => {
+        await edit({ criticals: { critOn: 19 } });
+        await restore(1);
+
+        expect((await readRulesVersion(actor(), '1')).same).toBe(true);
+        expect((await readRulesVersion(actor(), '2')).same).toBe(false);
     });
 
     it.each(['0', 'abc', '99', '99999999999'])(

@@ -121,7 +121,7 @@ export const API_ERRORS = {
     CHARACTERISTICS_REQUIRED: 'errors.characteristicsRequired',
     RULES_CUSTOM_CONDITION_IN_USE: 'errors.rulesCustomConditionInUse',
     RULES_CUSTOM_CONDITION_NOT_FOUND: 'errors.rulesCustomConditionNotFound',
-    RULES_CHANGED: 'errors.rulesChanged',
+    RULES_CHANGED: 'validation.rulesChanged',
     RULES_CONDITIONS_LIMIT: 'errors.rulesConditionsLimit',
     RULES_VERSION_NOT_FOUND: 'errors.rulesVersionNotFound',
     RULES_VERSION_UNREADABLE: 'errors.rulesVersionUnreadable',

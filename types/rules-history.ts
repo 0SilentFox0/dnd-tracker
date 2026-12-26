@@ -12,7 +12,9 @@ export type RestoreWarning =
     | { code: 'conditionsKept'; names: string[] }
     /** The modules of the old version are no longer a valid set */
     | { code: 'modulesKept' }
-    | { code: 'heroesRecalculated'; modules: string[] };
+    | { code: 'heroesRecalculated'; modules: string[] }
+    /** Custom mechanics with an effect of a module the result does not play; kept, inert */
+    | { code: 'mechanicsOff'; names: string[] };
 
 export type RestoreBlock =
     | 'unreadable'
@@ -44,6 +46,8 @@ export interface RulesVersionPreview {
     /** Against the previous version; `null` when that one is already removed */
     made: RuleChange[] | null;
     restore: Omit<RestorePlan, 'next'>;
+    /** The rollback would not change the stored rules */
+    same: boolean;
     /** Hash of the rules the DM is shown, sent back with the rollback */
     expected: string;
 }

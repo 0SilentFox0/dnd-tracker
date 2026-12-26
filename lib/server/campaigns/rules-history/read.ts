@@ -185,7 +185,7 @@ export async function readRulesVersion(
 
     const current = await loadCurrentRaw(prisma, campaignId);
 
-    const [made, { next: _, ...restore }] = await Promise.all([
+    const [made, { next, ...restore }] = await Promise.all([
         madeBy(campaignId, version),
         planFor(prisma, campaignId, current, version.rules),
     ]);
@@ -194,6 +194,7 @@ export async function readRulesVersion(
         number: version.number,
         made,
         restore,
+        same: !!next && hashJson(next) === hashJson(current),
         expected: hashJson(current),
     };
 }

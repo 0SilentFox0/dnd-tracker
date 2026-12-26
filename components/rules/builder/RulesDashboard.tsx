@@ -16,6 +16,7 @@ import { GroupCard } from './GroupCard';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 
 import { HudPage } from '@/components/hud/page';
+import { RulesHistoryDialog } from '@/components/rules/history/RulesHistoryDialog';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
@@ -26,7 +27,15 @@ import {
 export function RulesDashboard() {
     const t = useTranslations('rulesBuilder');
 
-    const { active, views, labelOf, descriptionOf, hrefOf } = useRulesBuilder();
+    const {
+        campaignId,
+        rules,
+        active,
+        views,
+        labelOf,
+        descriptionOf,
+        hrefOf,
+    } = useRulesBuilder();
 
     const [query, setQuery] = useState('');
 
@@ -57,6 +66,12 @@ export function RulesDashboard() {
                 </div>
                 <div className="flex items-center gap-3">
                     <RulesTocFilter value={query} onChange={setQuery} />
+                    <RulesHistoryDialog
+                        campaignId={campaignId}
+                        isDirty={rules.isDirty}
+                        labelOf={labelOf}
+                        onRestored={rules.reset}
+                    />
                     <Button type="button" variant="outline" disabled>
                         {t('builder.presets')}
                         <ChevronDown aria-hidden />

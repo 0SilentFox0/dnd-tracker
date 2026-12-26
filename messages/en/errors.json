@@ -177,7 +177,6 @@
   "invalidRules": "Invalid campaign rules",
   "rulesCustomConditionInUse": "The condition “{name}” is in use — remove it from battles and spells first",
   "rulesCustomConditionNotFound": "Custom condition not found",
-  "rulesChanged": "The rules have just been changed. Check again",
   "rulesConditionsLimit": "Together with the custom conditions that stay there would be more than 50 — remove some first",
   "rulesVersionNotFound": "Rules version not found",
   "rulesVersionUnreadable": "This version of the rules can no longer be restored",
