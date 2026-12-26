@@ -65,13 +65,13 @@ export const stubReserve = (
 
 /** The zones only serve the placement at the start of the battle; kept aside for a reset */
 export function withoutStartZones<
-    T extends { startZones?: unknown } | null | undefined,
->(map: T): T {
+    T extends Pick<Partial<BattleMapConfig>, 'startZones'> | null | undefined,
+>(map: T) {
     if (!map || !map.startZones) return map;
 
     const { startZones, ...rest } = map;
 
-    return { ...rest, drawnStartZones: startZones } as unknown as T;
+    return { ...rest, drawnStartZones: startZones };
 }
 
 export function withDrawnStartZones(map: BattleMapConfig): BattleMapConfig {

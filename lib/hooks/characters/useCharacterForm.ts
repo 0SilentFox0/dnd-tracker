@@ -52,9 +52,7 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
 
     const suggestScores = heroForm?.suggestScores;
 
-    const requireRace = options.requireRace ?? true;
-
-    const requireClass = options.requireClass ?? true;
+    const { requireRace = true, requireClass = true } = options;
 
     const setWithRecommendation = useCallback<typeof setFormData>(
         (update) =>

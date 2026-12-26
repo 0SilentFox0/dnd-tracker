@@ -1,4 +1,8 @@
 {
+  "errorFields": {
+    "mainSkillData": "Branch",
+    "isEnableInSkillTree": "Shown in the skill tree"
+  },
   "tiers": {
     "basic": "Basics",
     "advanced": "Advanced",

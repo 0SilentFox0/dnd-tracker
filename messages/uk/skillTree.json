@@ -1,4 +1,8 @@
 {
+  "errorFields": {
+    "mainSkillData": "Гілка",
+    "isEnableInSkillTree": "Показ у дереві умінь"
+  },
   "tiers": {
     "basic": "Основи",
     "advanced": "Просунутий",

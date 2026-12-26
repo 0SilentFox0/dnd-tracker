@@ -16,6 +16,7 @@ const known = new Set([
     'validation.minLength',
     'errors.fields.name',
     'errors.fields.items',
+    'skillTree.errorFields.mainSkillData',
 ]);
 
 const makeT = () => {
@@ -70,6 +71,19 @@ describe('translateErrorBody', () => {
                 pathLabel: 'errors.fields.name',
             },
             { message: 'errors.limited {"max":5,"who":"x"}' },
+        ]);
+    });
+
+    it('takes the label of a module field from the namespaces of the module', () => {
+        const { issues } = translateErrorBody(makeT(), {
+            error: 'x',
+            issues: [{ message: 'm', path: ['mainSkillData'] }],
+        });
+
+        expect(issues).toEqual([
+            expect.objectContaining({
+                pathLabel: 'skillTree.errorFields.mainSkillData',
+            }),
         ]);
     });
 

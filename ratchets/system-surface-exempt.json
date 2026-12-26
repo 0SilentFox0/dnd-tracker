@@ -37,7 +37,7 @@
     "lib/constants/api-errors.ts": 26,
     "lib/constants/campaign-dashboard.ts": 2,
     "lib/constants/campaigns.ts": 2,
-    "lib/constants/import-aliases/index.ts": 3,
+    "lib/constants/import-aliases/index.ts": 1,
     "lib/constants/import-aliases/kinds/index.ts": 8,
     "lib/constants/import-aliases/kinds/main-skills.ts": 3,
     "lib/constants/import-aliases/kinds/skills.ts": 1,

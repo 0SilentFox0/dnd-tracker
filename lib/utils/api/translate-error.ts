@@ -13,6 +13,7 @@ import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { getRequestLocale } from '@/lib/i18n/request-locale';
 import { translateIssue } from '@/lib/i18n/translate-issue';
 import { getTranslator, type Translator } from '@/lib/i18n/translator';
+import { systemNamespaces } from '@/lib/utils/rules/systems/meta';
 
 export type ApiErrorSource = {
     error: string;
@@ -41,9 +42,15 @@ function pathLabel(t: Translator, path: unknown): string | undefined {
         .map((segment) => {
             if (typeof segment === 'number') return `#${segment + 1}`;
 
-            const key = `errors.fields.${String(segment)}`;
+            const key = [
+                `errors.fields.${String(segment)}`,
+                // a module labels the fields of its own content
+                ...systemNamespaces().map(
+                    (ns) => `${ns}.errorFields.${String(segment)}`
+                ),
+            ].find((k) => t.has(k));
 
-            return t.has(key) ? t(key) : String(segment);
+            return key ? t(key) : String(segment);
         })
         .join(' › ');
 }
