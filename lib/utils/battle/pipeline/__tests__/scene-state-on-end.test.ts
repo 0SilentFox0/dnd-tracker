@@ -48,4 +48,15 @@ describe('withoutSceneStateOnEnd', () => {
             withoutSceneStateOnEnd(scene({ sceneState: undefined }), over)
         ).toBe(over);
     });
+
+    it('closes a choice left open, like a manual completion', () => {
+        const pendingChoice = {} as BattleSceneState['pendingChoice'];
+
+        const out = withoutSceneStateOnEnd(
+            scene({ sceneState: undefined, pendingChoice }),
+            result(ended)
+        );
+
+        expect(out.scene).toEqual({ ...ended, pendingChoice: null });
+    });
 });

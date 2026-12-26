@@ -133,19 +133,29 @@ export function withoutTimedTerrainOnEnd(
         : result;
 }
 
-/** A battle that ends by itself holds no scene state either, like one the DM ends */
+/** A battle that ends by itself holds no scene state and no open choice, like one the DM ends */
 export function withoutSceneStateOnEnd(
     before: BattleSceneState,
     result: MutationResult
 ): MutationResult {
     if (
         result.scene?.status !== BattleStatus.COMPLETED ||
-        before.status === BattleStatus.COMPLETED ||
-        !applyScenePatch(before, result.scene).sceneState
+        before.status === BattleStatus.COMPLETED
     )
         return result;
 
-    return { ...result, scene: { ...result.scene, sceneState: null } };
+    const { sceneState, pendingChoice } = applyScenePatch(before, result.scene);
+
+    if (!sceneState && !pendingChoice) return result;
+
+    return {
+        ...result,
+        scene: {
+            ...result.scene,
+            ...(sceneState && { sceneState: null }),
+            ...(pendingChoice && { pendingChoice: null }),
+        },
+    };
 }
 
 const withLines = (
