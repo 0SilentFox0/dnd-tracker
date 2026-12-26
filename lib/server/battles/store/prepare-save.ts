@@ -1,6 +1,6 @@
 import { BATTLE_LOG_TEXT_FALLBACK } from '@/lib/constants/battle';
 import { encodeLog } from '@/lib/utils/battle/log/codec';
-import { applyScenePatch } from '@/lib/utils/battle/scene-state';
+import { applyScenePatch, sceneStatePatch } from '@/lib/utils/battle/scene-state';
 import {
     diffParticipants,
     type ParticipantsDiff,
@@ -17,6 +17,7 @@ import type {
     StoredBattleEvent,
     StoredParticipant,
 } from '@/lib/utils/battle/store/types';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -37,6 +38,9 @@ function toStored(
 export interface PreparedSave {
     beforeStored: StoredParticipant[];
     diff: ParticipantsDiff;
+    /** What the rows and the scene state need: `diff` plus what only an upgrade on load changed */
+    writes: ParticipantsDiff;
+    sceneState: SystemSlot | null | undefined;
     events: StoredBattleEvent[];
     clearHistory: boolean;
     delta: BattleDelta;
@@ -52,10 +56,16 @@ export function prepareSave(
 
     const beforeStored = toStored(before.participants, before.pending);
 
-    const diff = diffParticipants(
-        beforeStored,
-        toStored(outcome.participants, outcome.pending)
-    );
+    const after = toStored(outcome.participants, outcome.pending);
+
+    const diff = diffParticipants(beforeStored, after);
+
+    const writes = before.stored
+        ? diffParticipants(
+              toStored(before.stored.participants, before.stored.pending),
+              after
+          )
+        : diff;
 
     const clearHistory = Boolean(outcome.history && 'clear' in outcome.history);
 
@@ -122,9 +132,18 @@ export function prepareSave(
         events,
     };
 
+    const sceneState = before.stored
+        ? sceneStatePatch(
+              before.stored.sceneState,
+              nextScene.sceneState ?? null
+          ).sceneState
+        : outcome.scene?.sceneState;
+
     return {
         beforeStored,
         diff,
+        writes,
+        sceneState,
         events: stored,
         clearHistory,
         delta,

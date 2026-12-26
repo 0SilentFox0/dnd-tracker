@@ -290,19 +290,21 @@ export async function loadBattle(
     let upgradedScene = scene;
 
     const all = withSnap.map((p) => {
-        const scaled = upgradeBattleScales(
-            rowToParticipant(p),
-            upgradedScene,
-            docs.rules
-        );
+        const read = rowToParticipant(p);
+
+        const scaled = upgradeBattleScales(read, upgradedScene, docs.rules);
 
         upgradedScene = scaled.scene;
 
         return {
             isPending: p.isPending,
+            read,
             participant: upgradeReadyMechanics(scaled.participant, docs.rules),
         };
     });
+
+    const upgraded =
+        upgradedScene !== scene || all.some((p) => p.participant !== p.read);
 
     return {
         scene: upgradedScene,
@@ -327,6 +329,13 @@ export async function loadBattle(
         },
         participants: all.filter((p) => !p.isPending).map((p) => p.participant),
         pending: all.filter((p) => p.isPending).map((p) => p.participant),
+        ...(upgraded && {
+            stored: {
+                participants: all.filter((p) => !p.isPending).map((p) => p.read),
+                pending: all.filter((p) => p.isPending).map((p) => p.read),
+                ...(storedSceneState && { sceneState: storedSceneState }),
+            },
+        }),
         isDM: membership?.role === CampaignRole.DM,
         isMember: Boolean(membership),
     };

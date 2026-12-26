@@ -79,6 +79,7 @@ export function splitParticipant(
         system,
         strikeBacks,
         lastCheck,
+        scales,
         ...battleDataWithScoped
     } = p.battleData;
 
@@ -124,6 +125,7 @@ export function splitParticipant(
         ...(system !== undefined && { system }),
         ...(strikeBacks !== undefined && { strikeBacks }),
         ...(lastCheck !== undefined && { lastCheck }),
+        ...(scales !== undefined && { scales }),
         spellSlotsCurrent: slots.current,
     };
 
@@ -249,6 +251,8 @@ export function joinParticipant(
             ...(state.lastCheck !== undefined && {
                 lastCheck: state.lastCheck,
             }),
+            // an older row kept them in the snapshot, which the spread above already reads
+            ...(state.scales !== undefined && { scales: state.scales }),
             ...(system !== undefined && { system }),
         },
         actionFlags: {

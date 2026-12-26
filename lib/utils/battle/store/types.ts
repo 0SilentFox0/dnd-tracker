@@ -98,6 +98,7 @@ export interface ParticipantState {
     /** Changes with the module counter it replaces, so both live in the state */
     strikeBacks?: number;
     lastCheck?: LastCheck;
+    scales?: BattleParticipant['battleData']['scales'];
     spellSlotsCurrent: Record<string, number>;
 }
 
@@ -153,6 +154,12 @@ export interface LoadedBattle {
     participants: BattleParticipant[];
     pending: BattleParticipant[];
     isDM: boolean;
+    /** What the database holds, set when an upgrade on load changed something: a save compares with it, not with the upgraded view */
+    stored?: {
+        participants: BattleParticipant[];
+        pending: BattleParticipant[];
+        sceneState?: SystemSlot;
+    };
 }
 
 export type ScenePatch = Partial<

@@ -41,6 +41,7 @@ const CORE_PATCHABLE_FIELDS = {
         'pendingChecks',
         'strikeBacks',
         'lastCheck',
+        'scales',
         'turnResume',
         'turnPausedAt',
         'extraTurnRound',

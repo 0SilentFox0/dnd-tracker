@@ -67,7 +67,13 @@ type SaveScope = {
     write: BattleWrite;
 } & Pick<
     ReturnType<typeof prepareSave>,
-    'beforeStored' | 'diff' | 'events' | 'clearHistory' | 'turnStartedAt'
+    | 'beforeStored'
+    | 'diff'
+    | 'writes'
+    | 'sceneState'
+    | 'events'
+    | 'clearHistory'
+    | 'turnStartedAt'
 >;
 
 async function assertPinnedMap(
@@ -112,9 +118,9 @@ async function updateScene(tx: Prisma.TransactionClient, s: SaveScope) {
             ...(patch.pendingChoice !== undefined && {
                 pendingCritChoice: jsonOrNull(patch.pendingChoice),
             }),
-            ...(patch.sceneState !== undefined && {
-                systemState: patch.sceneState
-                    ? toInputJson(patch.sceneState)
+            ...(s.sceneState !== undefined && {
+                systemState: s.sceneState
+                    ? toInputJson(s.sceneState)
                     : Prisma.DbNull,
             }),
             ...(patch.startedAt !== undefined && {
@@ -151,7 +157,7 @@ async function updateScene(tx: Prisma.TransactionClient, s: SaveScope) {
 
 async function writeParticipants(
     tx: Prisma.TransactionClient,
-    { before, outcome, diff }: SaveScope
+    { before, outcome, writes }: SaveScope
 ) {
     const { scene } = before;
 
@@ -166,9 +172,9 @@ async function writeParticipants(
     )
         await writeMapState(tx, scene.id, patch.mapState);
 
-    if (diff.created.length > 0) {
+    if (writes.created.length > 0) {
         await tx.battleParticipant.createMany({
-            data: diff.created.map((p) => ({
+            data: writes.created.map((p) => ({
                 ...p.columns,
                 battleId: scene.id,
                 snapshot: toInputJson(p.snapshot),
@@ -178,17 +184,17 @@ async function writeParticipants(
         });
     }
 
-    if (diff.removed.length > 0) {
+    if (writes.removed.length > 0) {
         await tx.battleParticipant.deleteMany({
             where: {
                 battleId: scene.id,
-                id: { in: diff.removed.map((p) => p.columns.id) },
+                id: { in: writes.removed.map((p) => p.columns.id) },
             },
         });
     }
 
-    if (diff.updated.length > 0)
-        await tx.$executeRaw(updateParticipantsSql(scene.id, diff.updated));
+    if (writes.updated.length > 0)
+        await tx.$executeRaw(updateParticipantsSql(scene.id, writes.updated));
 }
 
 async function writeHistory(
