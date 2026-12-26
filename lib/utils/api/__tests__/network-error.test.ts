@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, request } from '../client';
 import { asNetworkError, readableMessage, setNetworkNotice } from '../network-error';
+
+import { ApiError, request } from '@/lib/api/client';
 
 describe('a request that never reached the server', () => {
     afterEach(() => {

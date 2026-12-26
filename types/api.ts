@@ -274,3 +274,16 @@ export type CampaignRouteContext = { params: Promise<{ id: string }> };
 export type CharacterRouteContext = {
     params: Promise<{ id: string; characterId: string }>;
 };
+
+/** The answer of a battle PATCH: only the fields it gave a new value, `null` removes one */
+export interface BattleRecordPatch {
+    id: string;
+    version: number;
+    changed: {
+        [K in
+            | 'name'
+            | 'description'
+            | 'participants'
+            | 'turnTimerSeconds']?: NonNullable<BattleScene[K]> | null;
+    } & { startZones?: BattleMapConfig['startZones'] | null };
+}

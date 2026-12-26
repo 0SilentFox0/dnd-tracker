@@ -1,14 +1,10 @@
 import { z } from 'zod';
 
-import { type MediaReportState } from '../media/queue';
 import type { PlanContext, PlannedWrite, SavedWrite } from '../plan';
 import {
     type AdaptedEntry,
-    type AdaptOptions,
     type CompendiumServer,
-    type ImportIssue,
     TARGET_KINDS,
-    type TargetKind,
 } from '../types';
 
 import type { Actor } from '@/lib/utils/api/actor';
@@ -18,27 +14,19 @@ import {
     type JsonRecord,
 } from '@/lib/utils/compendium-import/parse';
 import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
+import type {
+    CompendiumReport,
+    ImportInput,
+} from '@/types/compendium-import';
+export type {
+    CompendiumReport,
+    DependencyChoice,
+    ImportInput,
+} from '@/types/compendium-import';
 
 const CLASSES_SECTION = 'classes';
 
 export const CLASSES_RULE_PATH = `rules.${CLASSES_SECTION}`;
-
-export interface DependencyChoice {
-    refKey: string;
-    templateId: string;
-    kind: TargetKind;
-    localId: string;
-    edition: 'classic' | 'one' | 'unknown';
-}
-export interface ImportInput extends AdaptOptions {
-    json: string;
-    bindings?: Record<string, { kind: TargetKind; id: string }>;
-    overwriteKeys?: string[];
-    excludedKeys?: string[];
-    dependencies?: DependencyChoice[];
-    allowMixedEdition?: boolean;
-    rulesPatch?: JsonRecord;
-}
 
 const targetKind = z.enum(TARGET_KINDS);
 
@@ -87,37 +75,6 @@ export function validatedInput(input: ImportInput): ImportInput {
     return parsed.data;
 }
 
-export interface CompendiumReport {
-    adapterVersion: string;
-    runId?: string;
-    counts: {
-        created: number;
-        updated: number;
-        unchanged: number;
-        errors: number;
-    };
-    rows: Array<{
-        canonicalKey: string;
-        kind: TargetKind;
-        targetId: string;
-        status: string;
-        coverage: 'native' | 'partial' | 'manual';
-        issues: ImportIssue[];
-    }>;
-    nextActions: ImportIssue[];
-    recommendedRulesPatch?: JsonRecord;
-    readyToImport: boolean;
-    readyToPlay: boolean;
-    sources: JsonRecord[];
-    editionSummary: Record<string, number>;
-    countsByCategory: Record<
-        string,
-        { present: number; mapped: number; partial: number; skipped: number }
-    >;
-    issueCounts: Record<string, number>;
-    omittedIssues: number;
-    media?: MediaReportState;
-}
 export interface RepositoryContext extends PlanContext {
     extraEntries?: AdaptedEntry[];
     hasCharacters?: boolean;

@@ -73,8 +73,8 @@ vi.mock('@/components/onboarding/DemoTourMenu', () => ({
 vi.mock('@/components/onboarding/OnboardingChecklist', () => ({
     OnboardingChecklist: part('checklist'),
 }));
-vi.mock('@/components/quests/ActiveQuests', () => ({
-    ActiveQuests: part('quests'),
+vi.mock('../active-quests-panel', () => ({
+    ActiveQuestsPanel: part('quests'),
 }));
 
 const campaign = {

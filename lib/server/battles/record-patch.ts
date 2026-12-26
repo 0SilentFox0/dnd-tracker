@@ -3,28 +3,19 @@ import type { BattleScene as BattleRow, Prisma } from '@prisma/client';
 import { BattleStatus } from '@/lib/constants/battle';
 import { fromJson } from '@/lib/utils/common/json';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { BattleScene } from '@/types/api';
+import type { BattleRecordPatch } from '@/types/api';
 import type { BattleMapConfig } from '@/types/battle-grid';
-
-type StartZones = BattleMapConfig['startZones'];
 
 const PLAIN_FIELDS = [
     'name',
     'description',
     'participants',
     'turnTimerSeconds',
-] as const;
+] as const satisfies readonly (keyof BattleRecordPatch['changed'])[];
 
 type PlainField = (typeof PLAIN_FIELDS)[number];
 
-/** The answer of a battle PATCH: only the fields it gave a new value, `null` removes one */
-export interface BattleRecordPatch {
-    id: string;
-    version: number;
-    changed: {
-        [K in PlainField]?: NonNullable<BattleScene[K]> | null;
-    } & { startZones?: StartZones | null };
-}
+export type { BattleRecordPatch };
 
 const splitZones = (map: unknown) => {
     const { startZones, ...rest } = fromJson<Partial<BattleMapConfig>>(

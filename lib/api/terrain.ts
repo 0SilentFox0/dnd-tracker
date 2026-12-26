@@ -1,9 +1,9 @@
 import { uploadBattleMapBackground } from './battle-map-background';
 import { campaignGet, campaignPost, campaignPut } from './client';
-import { rethrowNetworkError } from './network-error';
 import { uploadTerrainMaskImage, uploadWorldMapImage } from './world';
 
 import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import { rethrowNetworkError } from '@/lib/utils/api/network-error';
 import type {
     TerrainArtRecord,
     TerrainOwnerRef,

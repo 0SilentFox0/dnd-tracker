@@ -1,12 +1,12 @@
 import { campaignPost } from './client';
 
-import { asNetworkError } from '@/lib/api/network-error';
 import {
     BATTLE_MAP_BACKGROUND_TYPES,
     MAP_LIMITS,
 } from '@/lib/constants/map-limits';
 import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
 import { createClient } from '@/lib/supabase/client';
+import { asNetworkError } from '@/lib/utils/api/network-error';
 import type { SlideUploadTicket } from '@/types/show';
 
 export async function uploadBattleMapBackground(

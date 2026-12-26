@@ -6,9 +6,9 @@ import {
     campaignPut,
 } from './client';
 
-import { readableMessage } from '@/lib/api/network-error';
 import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
 import { createClient } from '@/lib/supabase/client';
+import { readableMessage } from '@/lib/utils/api/network-error';
 import type {
     CopySlidesData,
     CreateDeckData,

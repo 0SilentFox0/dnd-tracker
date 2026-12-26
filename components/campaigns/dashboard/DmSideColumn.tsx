@@ -1,20 +1,23 @@
+import type { ReactNode } from 'react';
+
 import { CampaignRecentSession } from './CampaignRecentSession';
 import { DmPrepPanel } from './DmPrepPanel';
 
-import { ActiveQuests } from '@/components/quests/ActiveQuests';
 import type { DmDashboardData } from '@/types/campaigns';
 
 export function DmSideColumn({
     campaignId,
     data,
+    quests,
 }: {
     campaignId: string;
     data: DmDashboardData;
+    quests: ReactNode;
 }) {
     return (
         <aside className="min-w-0 lg:col-span-4">
             <div className="flex h-full flex-col gap-4 [&>*:first-child]:flex-1">
-                <ActiveQuests campaignId={campaignId} isDM />
+                {quests}
                 <DmPrepPanel campaignId={campaignId} data={data} />
                 <CampaignRecentSession
                     campaignId={campaignId}

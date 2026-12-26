@@ -32,3 +32,15 @@ export interface QuestView {
 export interface QuestList {
     items: QuestView[];
 }
+
+/** The dashboard card: the first few active quests and how many there are */
+export interface ActiveQuestSummary {
+    count: number;
+    items: Array<{
+        id: string;
+        title: string;
+        description: string | null;
+        done: number;
+        total: number;
+    }>;
+}

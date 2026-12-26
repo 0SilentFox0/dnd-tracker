@@ -1,8 +1,8 @@
 import { request } from './client';
 
-import { asNetworkError } from '@/lib/api/network-error';
 import type { FeedbackStatus } from '@/lib/constants/feedback';
 import { createClient } from '@/lib/supabase/client';
+import { asNetworkError } from '@/lib/utils/api/network-error';
 import type {
     FeedbackDetails,
     FeedbackPage,

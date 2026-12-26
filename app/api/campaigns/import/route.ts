@@ -3,12 +3,12 @@ import { NextResponse } from 'next/server';
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
-    importCampaignSchema,
     MAX_BUNDLE_BYTES,
 } from '@/lib/schemas/templates';
 import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
+import { importCampaignSchema } from '@/lib/server/templates/import-schema';
 import { unpackImportRequest } from '@/lib/server/templates/unpack-import';
 import { ensureDbUser } from '@/lib/server/users/db-user';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';

@@ -1,4 +1,3 @@
-import { ApiError } from '@/lib/api/client';
 import {
     byteLength,
     COMPENDIUM_ERROR_KEYS,
@@ -10,6 +9,7 @@ import {
     oversizedRecordKind,
 } from '@/lib/constants/compendium-import';
 import type { Translator } from '@/lib/i18n/translator';
+import { ApiError } from '@/lib/utils/api/api-error';
 import type {
     CompendiumGraphRow,
     CompendiumOptions,

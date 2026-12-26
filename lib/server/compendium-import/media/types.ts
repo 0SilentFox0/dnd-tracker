@@ -1,27 +1,16 @@
 import { createHash } from 'node:crypto';
 
-import type { TargetKind } from '../types';
+import type {
+    MediaItem,
+    MediaReason,
+} from '@/types/compendium-import';
+export type {
+    MediaItem,
+    MediaReason,
+    MediaTarget,
+} from '@/types/compendium-import';
 
 export type MediaRole = 'avatar' | 'icon' | 'inline';
-
-export type MediaReason =
-    | 'MEDIA_INVALID_URL'
-    | 'MEDIA_HTTPS_ONLY'
-    | 'MEDIA_INTERNAL_PATH'
-    | 'MEDIA_LIMIT'
-    | 'MEDIA_EXTRA'
-    | 'MEDIA_NESTED'
-    | 'MEDIA_PRIVATE_HOST'
-    | 'MEDIA_DNS'
-    | 'MEDIA_TIMEOUT'
-    | 'MEDIA_TOO_LARGE'
-    | 'MEDIA_REDIRECTS'
-    | 'MEDIA_HTTP_STATUS'
-    | 'MEDIA_BAD_FORMAT'
-    | 'MEDIA_FETCH_FAILED'
-    | 'MEDIA_STORAGE_FAILED'
-    | 'MEDIA_TARGET_CUSTOMIZED'
-    | 'MEDIA_TARGET_GONE';
 
 export interface MediaRef {
     url: string;
@@ -30,28 +19,6 @@ export interface MediaRef {
     mediaId?: string;
     alt?: string;
     skip?: MediaReason;
-}
-
-export interface MediaTarget {
-    kind: TargetKind;
-    localId: string;
-    field?: 'avatar' | 'icon';
-    mediaId?: string;
-    status?: 'saved' | 'skipped';
-    reason?: MediaReason;
-}
-
-export interface MediaItem {
-    id: string;
-    url: string;
-    targets: MediaTarget[];
-    status: 'pending' | 'saved' | 'failed';
-    reason?: MediaReason;
-    params?: { status?: number };
-    retryable?: boolean;
-    storedUrl?: string;
-    leaseUntil?: number;
-    attempts: number;
 }
 
 export interface MediaQueueState {

@@ -1,4 +1,4 @@
-import { rethrowNetworkError } from '@/lib/api/network-error';
+import { rethrowNetworkError } from '@/lib/utils/api/network-error';
 import type { MapCatalogEntry } from '@/types/map-catalog';
 
 const MAX_UVTT_BYTES = 96 * 1024 * 1024;

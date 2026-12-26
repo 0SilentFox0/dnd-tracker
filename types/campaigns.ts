@@ -4,6 +4,7 @@ import type { SYNC_SCOPES, SYNC_STATUSES } from '@/lib/constants/source-sync';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
+import type { CampaignOnboardingResponse } from '@/types/onboarding';
 import type { SessionHeadline } from '@/types/sessions';
 import type { LogLine } from '@/types/text';
 import type { RevealShape } from '@/types/world';
@@ -272,3 +273,22 @@ export interface DmRequest {
     answeredAt: string | null;
     createdAt: string;
 }
+
+/** What the campaign page hands the dashboard grid */
+export interface DashboardPageData {
+    campaign: {
+        members: Array<CampaignMembership & { user: PublicUser }>;
+        dmUserId: string;
+        inviteCode: string | null;
+        acquaintancesEnabled: boolean;
+    };
+    user: { id: string };
+    isDM: boolean;
+    isTemplate: boolean;
+    hasMembership: boolean;
+    showDmBlocks: boolean;
+    dm: DmDashboardData | null;
+    player: PlayerDashboardData | null;
+    onboarding: CampaignOnboardingResponse | null;
+}
+

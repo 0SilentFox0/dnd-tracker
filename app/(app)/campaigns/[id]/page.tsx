@@ -1,5 +1,7 @@
 import { Suspense } from 'react';
 
+import { ActiveQuestsPanel } from './active-quests-panel';
+
 import '@/components/campaigns/dashboard/dashboard.css';
 import '@/lib/server/systems/registry';
 import { CampaignNotice } from '@/components/campaigns/CampaignNotice';
@@ -94,6 +96,7 @@ export default async function CampaignDetailPage({
                 demoCopy={demoCopy}
                 context={context}
                 system={rules.system}
+                quests={<ActiveQuestsPanel campaignId={id} isDM={isDM} />}
                 t={t}
             />
         </HudPage>

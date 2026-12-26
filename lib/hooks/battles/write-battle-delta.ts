@@ -1,12 +1,7 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
-import type { BattleRecordPatch } from '@/lib/server/battles/record-patch';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
-import type {
-    BattleRefetchSignal,
-    BattleScene,
-    ClientBattleDelta,
-} from '@/types/api';
+import type { BattleRecordPatch,BattleRefetchSignal, BattleScene, ClientBattleDelta } from '@/types/api';
 
 export const mergeBattleDelta = (
     cached: BattleScene | undefined,

@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import { setGlobalApiErrorHandler } from '@/lib/api/client';
-import { setNetworkNotice } from '@/lib/api/network-error';
 import { handleApiError } from '@/lib/providers/api-error-handler';
+import { setNetworkNotice } from '@/lib/utils/api/network-error';
 
 export const REFERENCE_STALE_MS = 5 * 60 * 1000;
 

@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react';
 
-import { asNetworkError } from '@/lib/api/network-error';
 import { profileApi } from '@/lib/api/profile';
 import {
     AVATAR_SOURCE_TYPES,
@@ -13,6 +12,7 @@ import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
 import { useNotify } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import { createClient } from '@/lib/supabase/client';
+import { asNetworkError } from '@/lib/utils/api/network-error';
 import {
     cropSquareToBlob,
     ImageResizeError,

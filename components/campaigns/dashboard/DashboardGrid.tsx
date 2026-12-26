@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { CampaignWorldPreview } from './CampaignWorldPreview';
 import { DashboardGroups } from './DashboardGroups';
 import { DashboardMembersPanel } from './DashboardMembersPanel';
@@ -15,8 +17,8 @@ import {
 import { onboardingKeys } from '@/lib/hooks/onboarding';
 import type { Translator } from '@/lib/i18n/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import type { loadCampaignPage } from '@/lib/server/campaigns/load-campaign-page';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
+import type { DashboardPageData } from '@/types/campaigns';
 
 export function DashboardGrid({
     campaignId,
@@ -24,13 +26,15 @@ export function DashboardGrid({
     demoCopy,
     context,
     system,
+    quests,
     t,
 }: {
     campaignId: string;
-    data: Awaited<ReturnType<typeof loadCampaignPage>>;
+    data: DashboardPageData;
     demoCopy: boolean;
     context: DashboardContext;
     system: SystemSelection;
+    quests: ReactNode;
     t: Translator;
 }) {
     const { campaign, isDM, isTemplate, hasMembership, player } = data;
@@ -71,12 +75,19 @@ export function DashboardGrid({
                 )}
             </div>
 
-            {dm && <DmSideColumn campaignId={campaignId} data={dm} />}
+            {dm && (
+                <DmSideColumn
+                    campaignId={campaignId}
+                    data={dm}
+                    quests={quests}
+                />
+            )}
 
             {player && !isTemplate && (
                 <PlayerSideColumn
                     campaignId={campaignId}
                     worldMap={player.worldMap}
+                    quests={quests}
                 />
             )}
 
