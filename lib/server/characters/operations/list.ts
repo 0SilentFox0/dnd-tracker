@@ -7,7 +7,7 @@ import {
     defineCharacterOperation,
     memberScope,
 } from '../operation-runner';
-import { bakedStatsFor } from './list-baked-stats';
+import { type BakedStats, bakedStatsFor } from './list-baked-stats';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -129,6 +129,14 @@ async function fetchRows({
     };
 }
 
+function listedStats(stats: BakedStats | undefined) {
+    if (!stats) return null;
+
+    const { speed: _speed, ...listed } = stats;
+
+    return listed;
+}
+
 export const listOperation = defineCharacterOperation({
     name: 'list',
     action: 'list characters',
@@ -211,7 +219,7 @@ export const listOperation = defineCharacterOperation({
 
         return shown.map(flattenStoredColumns).map((row) => ({
             ...row,
-            ...(baked?.has(row.id) && baked.get(row.id)),
+            ...listedStats(baked?.get(row.id)),
             ...(roles.has(row.id) && { role: roles.get(row.id) }),
         }));
     },

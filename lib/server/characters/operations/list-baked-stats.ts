@@ -10,9 +10,12 @@ import type { CharacterListItem } from '@/types/characters';
 
 type FullRow = Prisma.CharacterGetPayload<{ include: { inventory: true } }>;
 
-type BakedStats = Required<
-    Pick<CharacterListItem, 'maxHp' | 'armorClass' | 'speed' | 'sheetInitiative'>
->;
+export type BakedStats = Required<
+    Pick<CharacterListItem, 'maxHp' | 'armorClass' | 'sheetInitiative'>
+> & {
+    /** For the dashboard card; the list does not send it */
+    speed?: number;
+};
 
 /** Max HP, AC, speed and initiative as the battle/sheet show them (race, class and item abilities included); a hero that fails to build is left out. */
 export async function bakedStatsFor(
