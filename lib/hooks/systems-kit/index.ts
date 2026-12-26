@@ -71,4 +71,7 @@ export {
     ENTITY_STALE_MS,
     REFERENCE_STALE_MS,
 } from '@/lib/providers/query-provider';
-export { editPatch } from '@/lib/utils/content/edit-patch';
+export {
+    editPatch,
+    fieldFingerprint,
+} from '@/lib/utils/content/edit-patch';

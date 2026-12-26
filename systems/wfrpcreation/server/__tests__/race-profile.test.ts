@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
+import { parseProfile } from '@/systems/wfrp/rules/public';
 import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import {
@@ -88,6 +90,33 @@ describe('saveRaceProfile', () => {
             saveRaceProfile('camp', 'r1', profile())
         ).rejects.toMatchObject({ status: 400, message: 'errors.foreignFeat' });
         expect(prisma.race.update).not.toHaveBeenCalled();
+    });
+});
+
+describe('saveRaceProfile over the profile the editor saw', () => {
+    const stored = (move: number) =>
+        vi.mocked(prisma.race.findFirst).mockResolvedValue({
+            id: 'r1',
+            profile: profile({ move }),
+        } as never);
+
+    const base = { profile: fieldFingerprint(parseProfile(profile())) };
+
+    it('refuses a profile changed elsewhere since', async () => {
+        stored(6);
+
+        await expect(
+            saveRaceProfile('camp', 'r1', profile({ fate: 3 }), base)
+        ).rejects.toMatchObject({ status: 409 });
+        expect(prisma.race.update).not.toHaveBeenCalled();
+    });
+
+    it('writes over the profile it was made from', async () => {
+        stored(4);
+
+        await saveRaceProfile('camp', 'r1', profile({ fate: 3 }), base);
+
+        expect(prisma.race.update).toHaveBeenCalledOnce();
     });
 });
 

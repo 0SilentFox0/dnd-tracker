@@ -144,7 +144,8 @@ describe('race-profile (system route)', () => {
         expect(saveRaceProfile).toHaveBeenCalledWith(
             'camp',
             'r1',
-            expect.objectContaining({ careerTable: valid.careerTable })
+            expect.objectContaining({ careerTable: valid.careerTable }),
+            undefined
         );
     });
 });

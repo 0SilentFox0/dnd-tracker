@@ -17,7 +17,7 @@ export const getRaceProfiles = async (campaignId: string) =>
 export const saveRaceProfile = (
     campaignId: string,
     raceId: string,
-    profile: SpeciesProfile
+    profile: SpeciesProfile & { _base?: Record<string, string> }
 ) =>
     campaignPut<RaceProfileItem>(
         campaignId,

@@ -1,14 +1,18 @@
 // @vitest-environment happy-dom
 import {
+    act,
     cleanup,
     fireEvent,
     render,
     screen,
     within,
 } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SpeciesProfileEditor } from '../SpeciesProfileEditor';
+
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 
 import '@/lib/test/install-systems';
 
@@ -89,16 +93,26 @@ vi.mock('@/systems/wfrpcreation/hooks', async (orig) => ({
                       },
                   ],
               },
-    useSaveRaceProfile: () => ({ mutate, isPending: false, error: null }),
+    useSaveRaceProfile: () => ({
+        mutateAsync: mutate,
+        isPending: false,
+        error: null,
+    }),
 }));
 
 const mount = () =>
-    render(<SpeciesProfileEditor campaignId="c1" raceId="r1" />);
+    render(<SpeciesProfileEditor campaignId="c1" raceId="r1" />, {
+        wrapper: ConfirmProvider,
+    });
 
 const save = () =>
     screen.getByRole('button', {
         name: 'wfrpCreation.editor.save',
     }) as HTMLButtonElement;
+
+beforeEach(() => {
+    mutate.mockResolvedValue({ raceId: 'r1', profile: {} });
+});
 
 afterEach(() => {
     cleanup();
@@ -136,9 +150,9 @@ describe('SpeciesProfileEditor', () => {
                         { max: 50, careerId: 'ca' },
                         { max: 100, careerId: 'cb' },
                     ],
+                    _base: { profile: expect.any(String) },
                 }),
-            }),
-            expect.anything()
+            })
         );
     });
 
@@ -220,9 +234,50 @@ describe('SpeciesProfileEditor', () => {
                         hair: ['blue'],
                     },
                 }),
-            }),
-            expect.anything()
+            })
         );
+    });
+});
+
+describe('SpeciesProfileEditor while its save runs', () => {
+    it('keeps the later edit, stays unsaved and stands on what was stored', async () => {
+        let land = () => {};
+
+        let first: Record<string, unknown> = {};
+
+        mutate.mockImplementationOnce(({ profile }) => {
+            const { _base, ...stored } = profile;
+
+            first = stored;
+
+            return new Promise((resolve) => {
+                land = () => resolve({ raceId: 'r1', profile: stored });
+            });
+        });
+
+        mount();
+
+        const type = (value: string) => {
+            const move = screen.getByLabelText('wfrpCreation.editor.move');
+
+            fireEvent.change(move, { target: { value } });
+            fireEvent.blur(move);
+        };
+
+        type('5');
+        fireEvent.click(save());
+        type('6');
+        await act(async () => land());
+
+        expect(screen.queryByText('wfrpCreation.editor.saved')).toBeNull();
+        expect(guard).toHaveBeenLastCalledWith(true);
+
+        await act(async () => void fireEvent.click(save()));
+
+        expect(mutate.mock.calls[1]![0].profile._base).toEqual({
+            profile: fieldFingerprint(first),
+        });
+        expect(screen.getByText('wfrpCreation.editor.saved')).toBeTruthy();
     });
 });
 
@@ -234,7 +289,7 @@ describe('SpeciesProfileEditor without the stored profile', () => {
 
     it('cannot save the defaults over it', () => {
         failed.on = true;
-        render(<SpeciesProfileEditor campaignId="c1" raceId="r1" />);
+        mount();
 
         expect(screen.getByText('offline')).toBeTruthy();
         expect(

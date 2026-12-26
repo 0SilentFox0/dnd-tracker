@@ -1,4 +1,5 @@
 // Core kit for systems, server campaign content.
+export { editBaseSchema } from '@/lib/schemas/edit-base';
 export { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 export {
     persistIcon,

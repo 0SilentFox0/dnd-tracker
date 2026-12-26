@@ -28,7 +28,7 @@ export function useSaveRaceProfile(campaignId: string) {
             profile,
         }: {
             raceId: string;
-            profile: SpeciesProfile;
+            profile: SpeciesProfile & { _base?: Record<string, string> };
         }) => saveRaceProfile(campaignId, raceId, profile),
         invalidateKeys: [raceProfileKeys.list(campaignId)],
     });
