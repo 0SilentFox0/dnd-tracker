@@ -6,6 +6,11 @@ const m = vi.hoisted(() => ({
     createAdminClient: vi.fn(),
     revokeTokens: vi.fn(),
     findToken: vi.fn(),
+    terminate: vi.fn(),
+}));
+
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: m.terminate,
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -51,6 +56,14 @@ describe('auth-admin', () => {
             ban_duration: '168h',
         });
         expect(m.executeRaw).toHaveBeenCalledTimes(1);
+    });
+
+    it('ban closes the live connections of the user', async () => {
+        await banUser('u1', 24, { client: client().client });
+
+        expect(m.terminate).toHaveBeenCalledExactlyOnceWith('u1', {
+            action: 'ban',
+        });
     });
 
     it('ban survives a failed sign-out and reports it', async () => {

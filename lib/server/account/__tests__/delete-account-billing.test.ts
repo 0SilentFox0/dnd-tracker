@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
     transaction: vi.fn(),
     findBlocking: vi.fn(),
+    terminate: vi.fn(),
+}));
+
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: h.terminate,
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: { $transaction: h.transaction } }));
@@ -113,6 +118,9 @@ describe('deleteAccount billing', () => {
         );
 
         expect(order).toEqual(['scan personal', 'auth', 'scan c1']);
+        expect(h.terminate).toHaveBeenCalledWith('u1', {
+            action: 'delete account',
+        });
     });
 
     it('still cleans campaign files when the sign-in cannot be removed, then fails', async () => {

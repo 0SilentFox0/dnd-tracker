@@ -5,6 +5,7 @@ import { readAuthParams } from './read-auth-params';
 import { getSessionUserId } from '@/lib/auth';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { pusherServer } from '@/lib/pusher/server';
+import { isUserBanned } from '@/lib/server/auth/banned';
 import { isChannelAllowedForUser } from '@/lib/server/pusher/channel-access';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { handleApiError } from '@/lib/utils/api/error-handler';
@@ -15,6 +16,9 @@ export async function POST(request: Request) {
         const userId = await getSessionUserId();
 
         if (!userId) return errorResponse(API_ERRORS.UNAUTHORIZED, 401);
+
+        if (await isUserBanned(userId))
+            return errorResponse(API_ERRORS.FORBIDDEN, 403);
 
         const params = await readAuthParams(request);
 

@@ -8,6 +8,9 @@ const { authorizeChannel, getSessionUserId, isChannelAllowedForUser } =
     }));
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
+vi.mock('@/lib/server/auth/banned', () => ({
+    isUserBanned: async () => false,
+}));
 vi.mock('@/lib/auth', () => ({ getSessionUserId }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { authorizeChannel } }));
 vi.mock('@/lib/server/pusher/channel-access', () => ({
