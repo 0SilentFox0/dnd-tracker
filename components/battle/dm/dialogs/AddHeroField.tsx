@@ -23,9 +23,8 @@ export function AddHeroField({
                     triggerClassName="w-full"
                     value={value}
                     onValueChange={onChange}
-                    placeholder={
-                        characters.length > 0 ? t('pickHero') : t('noHeroLeft')
-                    }
+                    placeholder={t('pickHero')}
+                    disabled={characters.length === 0}
                     options={characters.map((c) => ({
                         value: c.id,
                         label: c.name,
