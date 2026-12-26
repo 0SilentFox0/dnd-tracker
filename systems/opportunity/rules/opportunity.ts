@@ -64,6 +64,12 @@ const canProvoke = (
     isOnMap(e) &&
     !conditionSourceIds(e, 'charmed', ps).includes(moverId);
 
+const mayStrike = (
+    { map, inTow }: OpportunityInput,
+    mover: BattleParticipant,
+    p: BattleParticipant
+) => isHostile(map, mover, p) && isOnMap(p) && !inTow?.includes(p.basicInfo.id);
+
 type MeleeEntry = { attack: ReturnType<typeof pickMeleeAttack>; range: number };
 
 const meleeCache = () => {
@@ -128,12 +134,7 @@ export function resolveOpportunityAttacks(
     const size = footprintSizeOf(mover0, grid);
 
     const enemies = flow.ps
-        .filter(
-            (p) =>
-                isHostile(input.map, mover0, p) &&
-                isOnMap(p) &&
-                !input.inTow?.includes(p.basicInfo.id)
-        )
+.filter((p) => mayStrike(input, mover0, p))
         .map((p) => ({ id: p.basicInfo.id, reach: cellsOf(p, grid) }));
 
     const melee = meleeCache();

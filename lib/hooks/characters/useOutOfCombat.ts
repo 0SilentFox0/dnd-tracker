@@ -189,6 +189,9 @@ export function useSlotToggle(campaignId: string, characterId: string) {
     };
 }
 
+const isPool = (v: unknown): v is { max: number; current: number } =>
+    typeof v === 'object' && !!v && 'max' in v && 'current' in v;
+
 function withSlotsSpent(
     sheet: CharacterSheet,
     spent: Record<string, number>
@@ -197,15 +200,11 @@ function withSlotsSpent(
         key in spent ? Math.max(0, max - spent[key]) : now;
 
     // a named pool is a sheet field of the same name as its slot key
-    const named = Object.keys(spent).flatMap((key) => {
-        const pool = (sheet as unknown as Record<string, unknown>)[key] as
-            | { max: number; current: number }
-            | undefined;
-
-        return pool
+    const named = Object.entries(sheet).flatMap(([key, pool]) =>
+        key in spent && isPool(pool)
             ? [[key, { ...pool, current: current(pool.max, key, pool.current) }]]
-            : [];
-    });
+            : []
+    );
 
     return {
         ...sheet,
