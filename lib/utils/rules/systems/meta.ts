@@ -178,7 +178,8 @@ export interface VocabShapes {
         legacyPublic?: readonly string[];
     };
     /** Module-owned keys of `battleData`; without `hidden` players see them on every participant */
-    battleDataFields: { id: string; hidden?: true };
+    /** `worn`: built from the gear of the hero, so it follows an equipment change */
+    battleDataFields: { id: string; hidden?: true; worn?: true };
     logFields: { id: string; code: string; prefix?: string };
     /** A text of the log with exact numbers (`hide`) a player may not know; `lib/utils/battle/view/redaction/log-secrets.ts` */
     logSecrets: {

@@ -1,6 +1,7 @@
 import { syncGrantedAttacks } from '@/lib/utils/battle/participant/sources/granted-attacks';
 import { clamp } from '@/lib/utils/common/clamp';
 import { spellPoolKey } from '@/lib/utils/items/pools';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type {
     BattleParticipant,
     BattleParticipantSpellcasting,
@@ -75,6 +76,16 @@ const wornKey = (p: BattleParticipant) =>
         .sort()
         .join();
 
+const wornModuleFields = ({ battleData }: BattleParticipant) => {
+    const worn = new Set<string>(
+        moduleVocab('battleDataFields').flatMap((f) => (f.worn ? [f.id] : []))
+    );
+
+    return Object.fromEntries(
+        Object.entries(battleData).filter(([key]) => worn.has(key))
+    );
+};
+
 /** Armour class follows only a changed worn list; a shaped hero gets it back on the revert. */
 function reequipped(
     live: BattleParticipant,
@@ -95,7 +106,7 @@ function reequipped(
         battleData: {
             ...live.battleData,
             equippedArtifacts: fresh.battleData.equippedArtifacts,
-            artifactSets: fresh.battleData.artifactSets,
+            ...wornModuleFields(fresh),
             ...(transform && {
                 transform: {
                     ...transform,

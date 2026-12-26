@@ -1,14 +1,10 @@
-import { parseInline } from '@/lib/utils/systems-kit/text';
+import { stripMarks } from '@/lib/utils/systems-kit/text';
 
 const SUMMARY_MAX = 120;
 
 export const summarize = (text?: string): string => {
-    const plain = parseInline(text ?? '')
-        .map((part) => part.text)
-        .join('');
-
     const line =
-        plain
+        stripMarks(text ?? '')
             .split('\n')
             .map((l) => l.trim())
             .find(Boolean) ?? '';
