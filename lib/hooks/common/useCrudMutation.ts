@@ -11,6 +11,8 @@ import {
 import { isContentConflict } from './useContentSave';
 import { useOptionalNotify } from './useNotify';
 
+import { refusalOr } from '@/lib/utils/common/error-message';
+
 type Options<TData, TError, TVariables, TContext> = UseMutationOptions<
     TData,
     TError,
@@ -29,7 +31,7 @@ export function useCrudMutation<
     invalidateKeys?:
         | QueryKey[]
         | ((data: TData, variables: TVariables) => QueryKey[]);
-    /** shown in a notice when the mutation fails */
+    /** shown in a notice when the mutation fails; a 409 shows the server's reason instead */
     errorText?: string;
     /** mutateAsync resolves only after the invalidated queries refetched */
     awaitInvalidation?: boolean;
@@ -81,7 +83,8 @@ export function useCrudMutation<
             onError?.(error, variables, onMutateResult, context);
 
             // a conflict has its own question, see useContentSave
-            if (errorText && !isContentConflict(error)) notify(errorText);
+            if (errorText && !isContentConflict(error))
+                notify(refusalOr(error, errorText));
         },
         onSettled,
     });
