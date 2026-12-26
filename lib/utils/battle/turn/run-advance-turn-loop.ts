@@ -11,6 +11,7 @@ import {
     takesTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
+import { fireSettledChecks } from '@/lib/utils/battle/checks/settled';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
 import { skippedTurnAt } from '@/lib/utils/battle/turn/end/skipped-turn';
@@ -329,8 +330,33 @@ function holdForChecks(st: LoopState): boolean {
     return true;
 }
 
+/** For turns that end inside the loop; `advanceTurn` does it for the one it was called on */
+function reportChecks(st: LoopState, env: LoopEnv): void {
+    const fired = fireSettledChecks(st.order, {
+        round: st.round,
+        rules: env.rules,
+        rng: env.rng,
+        map: st.map,
+    });
+
+    st.order = fired.participants;
+
+    if (fired.messages.length)
+        st.log.push(
+            systemEntry(
+                st,
+                env,
+                st.round,
+                lineText(fired.messages, '; '),
+                'checks'
+            )
+        );
+}
+
 /** Ends the turn at `st.index` and moves to the next one; true when a round has passed. */
 function leaveTurn(st: LoopState, env: LoopEnv): boolean {
+    reportChecks(st, env);
+
     const left = processEndOfTurn(st.index, st.order, st.round, {
         rules: env.rules,
         rng: env.rng,
