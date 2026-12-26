@@ -1,5 +1,7 @@
 import type { RichDoc, RichNode } from '@/types/scenario';
 
+export { stripSecrets } from '@/lib/utils/world/strip-secrets';
+
 export const EMPTY_DOC: RichDoc = { type: 'doc', content: [] };
 
 const LINE_BLOCKS = new Set([
@@ -45,28 +47,4 @@ export function isDocEmpty(doc: RichDoc): boolean {
         (n.content ?? []).some(hasAtom);
 
     return docText(doc) === '' && !doc.content.some(hasAtom);
-}
-
-function strip(node: RichNode): RichNode | null {
-    if (isSecret(node)) return null;
-
-    if (!node.content) return node;
-
-    const content = node.content
-        .map(strip)
-        .filter((n): n is RichNode => n !== null);
-
-    // a block that had text and lost all of it was wholly secret — drop it rather than leave an empty shell
-    if (node.content.length > 0 && content.length === 0) return null;
-
-    return { ...node, content };
-}
-
-export function stripSecrets(doc: RichDoc): RichDoc {
-    return {
-        type: 'doc',
-        content: doc.content
-            .map(strip)
-            .filter((n): n is RichNode => n !== null),
-    };
 }
