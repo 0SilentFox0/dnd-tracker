@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -46,7 +46,7 @@ enableRealIntl();
 afterEach(cleanup);
 
 describe('DmPanel battle plan', () => {
-    it('addToReserve closes the editor and opens the add dialog on reserve', () => {
+    it('addToReserve closes the editor and opens the add dialog on reserve', async () => {
         const scene = fakeScene({ isDM: true });
 
         render(<DmPanel />, { wrapper: scene.wrapper });
@@ -54,7 +54,9 @@ describe('DmPanel battle plan', () => {
         fireEvent.click(screen.getByText('open-plan'));
         fireEvent.click(screen.getByText('to-reserve'));
 
-        expect(screen.queryByText('to-reserve')).toBeNull();
+        await waitFor(() =>
+            expect(screen.queryByText('to-reserve')).toBeNull()
+        );
         expect(screen.getByTestId('add').textContent).toBe('reserved');
     });
 });

@@ -7,6 +7,7 @@ import { writeCharacter } from './writer';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import { systemServerOf } from '@/lib/server/systems/lookup';
@@ -18,6 +19,7 @@ import {
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
+    flattenStoredColumns,
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 
@@ -88,6 +90,28 @@ async function ledgerCharacteristics(
         : reconciled;
 }
 
+/** Compared with the row as the hero is read, under the lock */
+async function assertHeroUnchanged(
+    tx: Prisma.TransactionClient,
+    id: string,
+    { _base, ...data }: Parsed
+) {
+    const row = await tx.character.findUnique({ where: { id } });
+
+    if (!row) throw notFound();
+
+    assertUnchanged(
+        _base,
+        Object.fromEntries(
+            Object.entries(data).filter(([, value]) => value !== undefined)
+        ),
+        {
+            ...flattenStoredColumns(row),
+            knownSpells: Array.isArray(row.knownSpells) ? row.knownSpells : [],
+        }
+    );
+}
+
 async function applyPatch(tx: Prisma.TransactionClient, input: PatchInput) {
     const { gate, data, avatar } = input;
 
@@ -103,6 +127,8 @@ async function applyPatch(tx: Prisma.TransactionClient, input: PatchInput) {
         guardsLedger ||
             COMPARED_FIELDS.some((field) => data[field] !== undefined)
     );
+
+    if (data._base) await assertHeroUnchanged(tx, gate.character.id, data);
 
     const hero = await systemServerOf(campaign.rules).hero?.onPatch({
         campaign,

@@ -39,9 +39,13 @@ export interface PlanDraft {
         remove: (id: string) => void;
         move: (id: string, dir: -1 | 1) => void;
     };
+    /** the stored triggers the draft was made over */
+    over: PlanTrigger[];
     dirty: boolean;
     serverChanged: boolean;
     reset: () => void;
+    /** Gives the draft up for the stored plan, whichever arrived last */
+    drop: () => void;
     submit: () => void;
     unsubmit: () => void;
 }
@@ -49,6 +53,7 @@ export interface PlanDraft {
 export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
     const [state, setState] = useState({
         triggers: initial,
+        over: initial,
         seen: JSON.stringify(initial),
         stale: false,
         submitted: null as string | null,
@@ -76,6 +81,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
 
         setState({
             triggers: adopt ? initial : state.triggers,
+            over: adopt ? initial : state.over,
             seen: baseline,
             stale: !adopt && draftJson !== baseline,
             submitted: null,
@@ -122,10 +128,27 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
             setState((s) => ({
                 ...s,
                 triggers: initial,
+                over: initial,
                 stale: false,
                 submitted: null,
             })),
         [initial]
+    );
+
+    const drop = useCallback(
+        () =>
+            setState((s) => {
+                const stored = JSON.parse(s.seen) as PlanTrigger[];
+
+                return {
+                    ...s,
+                    triggers: stored,
+                    over: stored,
+                    stale: false,
+                    submitted: null,
+                };
+            }),
+        []
     );
 
     const submit = useCallback(
@@ -147,9 +170,11 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
     return {
         triggers,
         set: { add, update, remove, move },
+        over: state.over,
         dirty,
         serverChanged: state.stale && dirty,
         reset,
+        drop,
         submit,
         unsubmit,
     };

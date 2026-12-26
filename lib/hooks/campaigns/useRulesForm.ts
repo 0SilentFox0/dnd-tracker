@@ -5,9 +5,15 @@ import { useTranslations } from 'next-intl';
 import { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
 
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { useNotify } from '@/lib/hooks/common';
+import {
+    useContentSave,
+    useNotify,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { type EditBase, fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
+import { editViewOf } from '@/lib/utils/rules/edit-view';
 import type { CampaignRulesView } from '@/types/campaigns';
 
 export const HERO_LEVELS = Array.from(
@@ -49,7 +55,13 @@ async function rulesPatch(
 
 export function useRulesForm(
     campaignId: string,
-    opts?: { initial?: CampaignRulesView }
+    opts?: {
+        initial?: CampaignRulesView;
+        /** True for a page that keeps this draft */
+        keeps?: (url: URL) => boolean;
+        /** Names a section in the conflict question */
+        labelOf?: (key: string) => string;
+    }
 ) {
     const query = useCampaignRules(campaignId, opts);
 
@@ -59,7 +71,12 @@ export function useRulesForm(
 
     const t = useTranslations('rules');
 
+    const contentSave = useContentSave();
+
     const [changes, setChanges] = useState<Partial<Ruleset>>({});
+
+    // the section as it was when its edit began: a refetch does not move it
+    const [bases, setBases] = useState<EditBase>({});
 
     const server = query.data;
 
@@ -79,12 +96,20 @@ export function useRulesForm(
           )
         : [];
 
+    useUnsavedChangesGuard(dirtyKeys.length > 0, undefined, opts?.keeps);
+
     const form: RulesFormState | null =
         server && data
             ? {
                   campaignId,
                   data,
-                  set: (key, value) =>
+                  set: (key, value) => {
+                      if (!(key in changes))
+                          setBases((prev) => ({
+                              ...prev,
+                              [key]: fieldFingerprint(editViewOf(server)[key]),
+                          }));
+
                       setChanges((prev) => ({
                           ...prev,
                           [key]:
@@ -94,7 +119,8 @@ export function useRulesForm(
                               !(value as Ruleset['system']).modules
                                   ? server.system
                                   : value,
-                      })),
+                      }));
+                  },
               }
             : null;
 
@@ -106,7 +132,24 @@ export function useRulesForm(
         const sent = changes;
 
         try {
-            await update.mutateAsync(patch);
+            const result = await contentSave(
+                {
+                    ...patch,
+                    _base: Object.fromEntries(
+                        dirtyKeys.map((key) => [key, bases[key]])
+                    ),
+                },
+                async ({ _base, ...rest }) =>
+                    Object.keys(rest).length > 0
+                        ? update.mutateAsync({ ...rest, _base })
+                        : // every section was given up: theirs is read anew
+                          query.refetch(),
+                undefined,
+                opts?.labelOf
+            );
+
+            if (!result) return false;
+
             // what was edited while the request was on its way stays unsaved
             setChanges((prev) =>
                 Object.fromEntries(

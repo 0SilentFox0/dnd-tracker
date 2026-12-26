@@ -70,6 +70,7 @@ export async function writeCharacter(
         backgroundId: _background,
         backgroundChoices: _choices,
         backgroundFeatPicks: _picks,
+        _base,
         ...body
     } = data;
 

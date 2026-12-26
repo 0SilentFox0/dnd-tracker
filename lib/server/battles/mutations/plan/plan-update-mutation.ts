@@ -4,6 +4,7 @@ import {
     type PlanUpdateBody,
 } from '@/lib/schemas/battle-plan';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { ContentError } from '@/lib/server/content/errors';
 import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
 import {
@@ -33,6 +34,12 @@ export function createPlanUpdateMutation(campaignId: string) {
         body: PlanUpdateBody
     ): Promise<MutationResult> {
         const triggers = body.triggers;
+
+        assertUnchanged(
+            body._base,
+            { triggers },
+            { triggers: ctx.meta.plan?.triggers ?? [] }
+        );
 
         const issues = planRefIssues(
             triggers,

@@ -6,6 +6,7 @@ import { invalidateReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { assertCan } from '@/lib/server/content/access';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import type {
     AnyContentResource,
     FindPurpose,
@@ -21,7 +22,6 @@ import { NEED } from '@/lib/utils/api/need';
 import {
     EDIT_BASE_KEY,
     type EditBase,
-    staleFields,
 } from '@/lib/utils/content/edit-patch';
 
 const write = <T>(
@@ -111,34 +111,6 @@ function splitBase(raw: unknown) {
     return { base: base as EditBase | null, body };
 }
 
-/** A field changed elsewhere since the editor was seeded is a conflict, not overwritten */
-function assertUnchanged(
-    r: AnyContentResource,
-    existing: unknown,
-    { base, body }: ReturnType<typeof splitBase>
-) {
-    if (!base || typeof base !== 'object') return;
-
-    const current = (r.editView ? r.editView(existing) : item(r, existing)) as
-        | Record<string, unknown>
-        | undefined;
-
-    const stale = Object.entries(
-        staleFields(base, body as Record<string, unknown>, current ?? {})
-    );
-
-    if (stale.length > 0)
-        throw new ContentError(
-            API_ERRORS.CONTENT_CHANGED,
-            409,
-            stale.map(([field, now]) => ({
-                path: [field],
-                message: API_ERRORS.CONTENT_CHANGED,
-                current: now,
-            }))
-        );
-}
-
 export async function updateContent(
     r: AnyContentResource,
     actor: Actor,
@@ -166,7 +138,15 @@ export async function updateContent(
     const updated = await write(r, actor, async () => {
         const existing = await found(r, actor, id, 'write');
 
-        assertUnchanged(r, existing, sent);
+        if (sent.base)
+            assertUnchanged(
+                sent.base,
+                sent.body as object,
+                (r.editView
+                    ? r.editView(existing)
+                    : item(r, existing)) as object
+            );
+
 
         return r.update(actor, existing, parseInput(r.schemas.update, raw));
     });

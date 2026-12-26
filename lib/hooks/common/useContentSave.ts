@@ -45,7 +45,8 @@ export function useContentSave() {
         async <P extends EditPatch, R>(
             patch: P,
             send: (body: P) => Promise<R>,
-            groups?: FieldGroups
+            groups?: FieldGroups,
+            labelOf?: (field: string) => string
         ): Promise<{ saved: R } | null> => {
             let body = patch;
 
@@ -62,7 +63,7 @@ export function useContentSave() {
                     );
 
                     const fields = issues
-                        .map((i) => i.pathLabel ?? i.path[0])
+                        .map((i) => labelOf?.(i.path[0]) ?? i.pathLabel ?? i.path[0])
                         .join(', ');
 
                     // the server words the question: it knows what was changed

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { InitiativeOrderDialog } from './dialogs/InitiativeOrderDialog';
@@ -31,6 +31,7 @@ import {
     useModeDmPlace,
     useSpellBook,
 } from '@/lib/hooks/battle';
+import type { LeaveRef } from '@/lib/hooks/battles';
 
 type DmPanelProps = Pick<
     DmToolsDrawerProps,
@@ -55,6 +56,15 @@ export function DmPanel(drawerProps: DmPanelProps) {
     const [pickCaster, setPickCaster] = useState(false);
 
     const [planOpen, setPlanOpen] = useState(false);
+
+    const planLeave: LeaveRef = useRef(null);
+
+    const closePlan = async (then?: () => void) => {
+        if (!((await planLeave.current?.()) ?? true)) return;
+
+        setPlanOpen(false);
+        then?.();
+    };
 
     const { caster, select } = useDmCaster();
 
@@ -133,7 +143,9 @@ export function DmPanel(drawerProps: DmPanelProps) {
             <DialogBoundary open={planOpen} onClose={() => setPlanOpen(false)}>
                 <ResponsiveDialog
                     open={planOpen}
-                    onOpenChange={setPlanOpen}
+                    onOpenChange={(open) =>
+                        open ? setPlanOpen(true) : void closePlan()
+                    }
                     hud
                     size="lg"
                     title={t('panel.plan')}
@@ -141,10 +153,10 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     <BattlePlanEditor
                         campaignId={campaignId}
                         battleId={battle.id}
-                        addToReserve={() => {
-                            setPlanOpen(false);
-                            dialogs.addParticipant.showReserved();
-                        }}
+                        leaveRef={planLeave}
+                        addToReserve={() =>
+                            void closePlan(dialogs.addParticipant.showReserved)
+                        }
                     />
                 </ResponsiveDialog>
             </DialogBoundary>

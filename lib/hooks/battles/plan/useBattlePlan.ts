@@ -25,13 +25,11 @@ export function useBattlePlan(campaignId: string, battleId: string) {
         pending,
         save: {
             // TerrainDamage.dice is optional in the client type; the server schema validates it
-            mutate: (triggers: PlanTrigger[], opts?: { onError?: () => void }) =>
-                save.mutate(
-                    {
-                        triggers: triggers as PlanUpdateBody['triggers'],
-                    },
-                    opts
-                ),
+            send: (triggers: PlanTrigger[], base?: Record<string, string>) =>
+                save.mutateAsync({
+                    triggers: triggers as PlanUpdateBody['triggers'],
+                    _base: base,
+                }),
             isPending: save.isPending,
             error: save.error,
             issues:

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 
@@ -89,6 +90,36 @@ describe('character patch keeps stored ext columns', () => {
         vi.mocked(prisma.character.update).mockImplementation((async (args: {
             data: object;
         }) => ({ id: 'ch', ...args.data })) as never);
+    });
+
+    it('refuses a field edited over a value that changed meanwhile', async () => {
+        const edit = (over: string) =>
+            patch({
+                name: 'Mine',
+                _base: { name: fieldFingerprint(over) },
+            });
+
+        vi.mocked(prisma.character.findUnique).mockResolvedValue({
+            id: 'ch',
+            campaignId: 'camp',
+            controlledBy: 'owner',
+            level: 1,
+            race: 'Human',
+            type: 'player',
+            avatar: null,
+            name: 'Theirs',
+            characteristics: DEFAULT_CHARACTERISTICS,
+        } as never);
+
+        const refused = await edit('Old');
+
+        expect(refused.status).toBe(409);
+        expect((await refused.json()).issues).toMatchObject([
+            { path: ['name'], current: fieldFingerprint('Theirs') },
+        ]);
+        expect(prisma.character.update).not.toHaveBeenCalled();
+
+        expect((await edit('Theirs')).status).toBe(200);
     });
 
     it('a characteristics update without ext keeps the stored morale and inspiration', async () => {

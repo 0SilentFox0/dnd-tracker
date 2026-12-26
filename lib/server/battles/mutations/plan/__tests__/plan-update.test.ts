@@ -12,6 +12,7 @@ import {
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createPlanUpdateMutation } from '@/lib/server/battles/mutations/plan/plan-update-mutation';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 
 const resolve = vi.hoisted(() => vi.fn());
 
@@ -52,6 +53,27 @@ beforeEach(() => {
 });
 
 describe('plan-update', () => {
+    it('refuses a plan edited over triggers that changed meanwhile', async () => {
+        const ctx = context({ participants: [], isDM: true });
+
+        ctx.meta.plan = {
+            triggers: [trig('theirs')] as never,
+            state: { fired: {}, pending: [] },
+        };
+
+        const edit = (over: unknown[]) =>
+            update(ctx, {
+                ...body([trig('mine')]),
+                _base: { triggers: fieldFingerprint(over) },
+            });
+
+        await expect(edit([])).rejects.toMatchObject({
+            status: 409,
+            issues: [{ path: ['triggers'] }],
+        });
+        await expect(edit([trig('theirs')])).resolves.toBeTruthy();
+    });
+
     it('accepts slot refs in a prepared battle', async () => {
         const ctx = context({
             participants: [],

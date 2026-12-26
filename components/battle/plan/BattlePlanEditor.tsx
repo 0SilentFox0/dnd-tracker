@@ -13,9 +13,11 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SaveButton } from '@/components/ui/save-button';
 import { PLAN_LIMITS } from '@/lib/constants/battle-plan';
 import {
+    type LeaveRef,
     useBattlePlan,
     usePlanDraft,
     usePlanRoster,
+    usePlanSaving,
 } from '@/lib/hooks/battles';
 import { usePendingSaveStatus } from '@/lib/hooks/common';
 import { mapTriggerRefs } from '@/lib/utils/battle/plan/bind';
@@ -27,6 +29,8 @@ export interface BattlePlanEditorProps {
     campaignId: string;
     battleId: string;
     addToReserve?: () => void;
+    /** For a host that can close the editor: it asks through this first */
+    leaveRef?: LeaveRef;
 }
 
 const issuesOf = (all: string[], index: number) =>
@@ -38,6 +42,7 @@ function PlanEditorBody({
     campaignId,
     battleId,
     addToReserve,
+    leaveRef,
 }: BattlePlanEditorProps) {
     const t = useTranslations('battlePlan');
 
@@ -51,6 +56,8 @@ function PlanEditorBody({
     const roster = usePlanRoster(campaignId, battleId);
 
     const draft = usePlanDraft(plan?.triggers ?? NO_TRIGGERS);
+
+    const submit = usePlanSaving(draft, save.send, leaveRef);
 
     const storedRefs = useMemo(() => {
         const refs = new Set<string>();
@@ -144,10 +151,7 @@ function PlanEditorBody({
                         status={saveStatus}
                         label={t('editor.save')}
                         dirty={draft.dirty}
-                        onClick={() => {
-                            draft.submit();
-                            save.mutate(triggers, { onError: draft.unsubmit });
-                        }}
+                        onClick={() => void submit()}
                     />
                 </div>
             </div>

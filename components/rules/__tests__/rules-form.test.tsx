@@ -67,6 +67,7 @@ describe('RulesForm', () => {
         await vi.waitFor(() =>
             expect(mutateAsync).toHaveBeenCalledWith({
                 morale: { enabled: false, cap: 3 },
+                _base: { morale: expect.any(String) },
             })
         );
     });

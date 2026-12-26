@@ -1,6 +1,7 @@
 export { battleKeys, battleQueryKey } from './keys';
 export type { BattleOpMutation } from './makeBattleHook';
 export {
+    type LeaveRef,
     newPlanEvent,
     type PlanDraft,
     type PlanRoster,
@@ -10,6 +11,7 @@ export {
     usePlanDraft,
     usePlanPendingQueue,
     usePlanRoster,
+    usePlanSaving,
     usePostponedPlanItems,
 } from './plan';
 export { type BalanceSuggestions } from './setup/useBalanceSuggestions';

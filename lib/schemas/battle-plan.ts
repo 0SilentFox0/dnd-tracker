@@ -8,6 +8,7 @@ import {
     weatherKindSchema,
 } from '@/lib/schemas/battle-map-config';
 import { mapTerrainSchema } from '@/lib/schemas/battles';
+import { editBaseSchema } from '@/lib/schemas/edit-base';
 import { cellKeySchema } from '@/lib/schemas/grid-keys';
 import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import type { BattlePlan } from '@/types/battle-plan';
@@ -166,6 +167,7 @@ export const planUpdateBodySchema = z.object({
             (list) => new Set(list.map((t) => t.id)).size === list.length,
             'duplicate trigger id'
         ),
+    _base: editBaseSchema,
 });
 
 export const planResolveBodySchema = z.object({

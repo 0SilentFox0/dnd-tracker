@@ -9,6 +9,7 @@ import {
     assertValidSystem,
 } from '@/lib/server/campaigns/modules';
 import { assertCan } from '@/lib/server/content/access';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
@@ -18,6 +19,7 @@ import {
 } from '@/lib/utils/abilities/schema/kinds';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isConditionUsed } from '@/lib/utils/rules/condition-usage';
+import { editViewOf } from '@/lib/utils/rules/edit-view';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
@@ -117,7 +119,9 @@ export async function updateCampaignRules(
         )
             throw new ContentError(API_ERRORS.SYSTEM_LOCKED, 409);
 
-        const { confirm, ...rest } = patch;
+        const { confirm, _base, ...rest } = patch;
+
+        assertUnchanged(_base, rest, editViewOf(current));
 
         const keyChanged =
             !!patch.system?.key && patch.system.key !== current.system.key;

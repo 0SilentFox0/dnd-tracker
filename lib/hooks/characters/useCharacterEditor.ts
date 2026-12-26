@@ -10,14 +10,17 @@ import {
     useCampaignMembers,
     useCampaignSystemSelection,
 } from '@/lib/hooks/campaigns';
+import { useContentSave } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {
     changedCharacterFields,
+    characterBodyGroups,
     characterToFormData,
     mergeLevelUpIntoForm,
 } from '@/lib/utils/characters/character-form';
 import { rebaseFormData } from '@/lib/utils/characters/form/rebase';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { editBaseOf } from '@/lib/utils/content/edit-patch';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { Character, CharacterFormData } from '@/types/characters';
@@ -57,10 +60,14 @@ export function useCharacterEditor({
 
     const system = selection && ruleSystemOf({ system: selection });
 
+    // `row`: the stored hero `data` was made from, what an edit is compared with
     const [seed, setSeed] = useState<{
         id: string;
         data: CharacterFormData;
+        row: object;
     } | null>(null);
+
+    const contentSave = useContentSave();
 
     const heroForm = system?.heroBuild?.form;
 
@@ -76,26 +83,42 @@ export function useCharacterEditor({
         requireRace: system && !!system.lineage,
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {
-            const saved = await update
-                .mutateAsync(
-                    seed ? changedCharacterFields(seed.data, data) : data
-                )
-                .catch(async (e: unknown) => {
-                    if (e instanceof ApiError && e.status === 409)
-                        await rebaseOnFresh();
+            const saved = await send(data).catch(async (e: unknown) => {
+                if (e instanceof ApiError && e.status === 409)
+                    await rebaseOnFresh();
 
-                    throw e;
-                });
+                throw e;
+            });
+
+            // the conflict question was closed: the form stays as typed
+            if (!saved) return;
 
             onSaved();
 
             const next = toFormData(saved);
 
-            setSeed({ id: characterId, data: next });
+            setSeed({ id: characterId, data: next, row: saved });
 
             return next;
         },
     });
+
+    const send = async (data: CharacterFormData) => {
+        if (!seed) return update.mutateAsync(data);
+
+        const body = changedCharacterFields(seed.data, data);
+
+        // the server merges the ledger of paid advances itself
+        const { characteristics: _c, systemBaseline: _b, ...compared } = body;
+
+        const result = await contentSave(
+            { ...body, _base: editBaseOf(seed.row, compared) },
+            (patch) => update.mutateAsync(patch),
+            characterBodyGroups(data)
+        );
+
+        return result?.saved;
+    };
 
     const { setFormData } = form.actions;
 
@@ -107,7 +130,7 @@ export function useCharacterEditor({
         const fresh = toFormData(data);
 
         setFormData((prev) => rebaseFormData(seed.data, prev, fresh));
-        setSeed({ id: characterId, data: fresh });
+        setSeed({ id: characterId, data: fresh, row: data });
     };
 
     const mergeLevelUp = (updated: Character) => {
@@ -115,7 +138,14 @@ export function useCharacterEditor({
             mergeLevelUpIntoForm(prev, updated, { slots: heroForm?.slots });
 
         setFormData(merge);
-        setSeed((prev) => prev && { ...prev, data: merge(prev.data) });
+        setSeed(
+            (prev) =>
+                prev && {
+                    ...prev,
+                    data: merge(prev.data),
+                    row: { ...prev.row, ...updated },
+                }
+        );
     };
 
     // Seed once from data fetched on this mount: a cached snapshot may predate saves made elsewhere,
@@ -127,7 +157,7 @@ export function useCharacterEditor({
 
         setFormData(data);
         setEquipped((freshData.inventory?.equipped as EquippedItems) ?? {});
-        setSeed({ id: characterId, data });
+        setSeed({ id: characterId, data, row: freshData });
     }
 
     const ready = seed?.id === characterId;

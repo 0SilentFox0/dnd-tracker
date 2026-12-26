@@ -13,7 +13,9 @@ import {
     type SectionMap,
 } from './sections';
 
+import { editBaseSchema } from '@/lib/schemas/edit-base';
 import { isRecord } from '@/lib/utils/common/is-record';
+import type { EditBase } from '@/lib/utils/content/edit-patch';
 import {
     listableModules,
     MODULE_ID_RE,
@@ -180,6 +182,8 @@ export type RulesetPatch = Omit<
     system?: { key?: string; modules?: string[] };
     removeCustomConditions?: string[];
     confirm?: true;
+    /** sent by the editor: what each section was when the edit began */
+    _base?: EditBase;
 };
 
 const patchOfSection = (section: RulesSection) => {
@@ -227,6 +231,7 @@ export function rulesetPatchSchemaFor(
             .optional();
 
     shape.confirm = z.literal(true).optional();
+    shape._base = editBaseSchema;
 
     for (const section of Object.values(sections))
         Object.assign(shape, section.patchExtras);

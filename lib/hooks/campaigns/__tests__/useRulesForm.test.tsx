@@ -9,6 +9,10 @@ import { getCampaignRules, updateCampaignRules } from '@/lib/api/rules';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/campaigns';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn() }),
+}));
+
 vi.mock('@/lib/api/rules', () => ({
     getCampaignRules: vi.fn(),
     updateCampaignRules: vi.fn(),
@@ -24,7 +28,7 @@ describe('useRulesForm', () => {
         );
     });
 
-    const setup = async () => {
+    const setup = async (opts?: Parameters<typeof useRulesForm>[1]) => {
         const client = new QueryClient({
             defaultOptions: { queries: { retry: false } },
         });
@@ -35,7 +39,7 @@ describe('useRulesForm', () => {
             </QueryClientProvider>
         );
 
-        const view = renderHook(() => useRulesForm('c1'), { wrapper });
+        const view = renderHook(() => useRulesForm('c1', opts), { wrapper });
 
         await waitFor(() => expect(view.result.current.isLoading).toBe(false));
 
@@ -49,6 +53,35 @@ describe('useRulesForm', () => {
 
         return { ...view, result };
     };
+
+    it('asks before leaving an edited rule, but not for another page of the builder', async () => {
+        const keeps = (url: URL) => url.pathname.startsWith('/rules');
+
+        const { result } = await setup({ keeps });
+
+        const link = (href: string) => {
+            const anchor = document.body.appendChild(
+                Object.assign(document.createElement('a'), { href })
+            );
+
+            const click = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+            });
+
+            act(() => void anchor.dispatchEvent(click));
+            anchor.remove();
+
+            return click.defaultPrevented;
+        };
+
+        expect(link('/elsewhere')).toBe(false);
+
+        act(() => result.current.form.set('morale', { enabled: false, cap: 3 } as never));
+
+        expect(link('/rules/combat')).toBe(false);
+        expect(link('/elsewhere')).toBe(true);
+    });
 
     it('starts from the server rules and is clean', async () => {
         const { result } = await setup();
@@ -88,6 +121,7 @@ describe('useRulesForm', () => {
 
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
             morale: { enabled: false, cap: 3 },
+            _base: { morale: expect.any(String) },
         });
         expect(result.current.isDirty).toBe(false);
     });
@@ -156,6 +190,7 @@ describe('useRulesForm', () => {
                 enabled: true,
                 exhaustion: DEFAULT_RULES.conditions.exhaustion,
             },
+            _base: { conditions: expect.any(String) },
         });
     });
 

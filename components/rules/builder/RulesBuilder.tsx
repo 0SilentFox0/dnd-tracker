@@ -27,7 +27,16 @@ export function RulesBuilderProvider({
     campaignId: string;
     children: ReactNode;
 }) {
-    const rules = useRulesForm(campaignId);
+    const text = useMechanicText();
+
+    const t = useTranslator('rules');
+
+    const rules = useRulesForm(campaignId, {
+        keeps: (url) =>
+            url.pathname.startsWith(`/campaigns/${campaignId}/dm/rules`),
+        labelOf: (key) =>
+            key === 'system' ? t('system.label') : text(key, 'label'),
+    });
 
     if (rules.loadError)
         return <ErrorState error={rules.loadError} onRetry={rules.reload} />;

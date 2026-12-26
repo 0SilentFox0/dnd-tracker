@@ -11,6 +11,7 @@ import { HERO_KINDS } from '@/lib/constants/hero-kinds';
 import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
 import { BackgroundSelectionFields } from '@/lib/schemas/choices';
 import { SystemDataSchema } from '@/lib/schemas/common';
+import { editBaseSchema } from '@/lib/schemas/edit-base';
 import { skillLevelsInput } from '@/lib/utils/characters/skills/input';
 
 export const updateCharacterSchema = z.object({
@@ -69,6 +70,7 @@ export const updateCharacterSchema = z.object({
     archetype: z.enum(HERO_KINDS).nullable().optional(),
     characteristics: SystemDataSchema.optional(),
     systemBaseline: z.unknown().optional(),
+    _base: editBaseSchema,
 });
 
 export type UpdateCharacterInput = z.infer<typeof updateCharacterSchema>;

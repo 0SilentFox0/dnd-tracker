@@ -41,7 +41,9 @@ import { readCustomConditionUsage, updateCampaignRules } from '../rules';
 
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/actor';
-import { RulesetPatchSchema } from '@/lib/utils/rules/schema';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
+import { editViewOf } from '@/lib/utils/rules/edit-view';
+import { parseRules, RulesetPatchSchema } from '@/lib/utils/rules/schema';
 
 const dm: Actor = {
     campaignId: 'c1',
@@ -148,5 +150,29 @@ describe('readCustomConditionUsage', () => {
         expect(await readCustomConditionUsage(dm, 'a')).toMatchObject({
             units: [{ id: 'u1' }],
         });
+    });
+});
+
+describe('a rules edit made over a section', () => {
+    const save = (over: object) =>
+        status(
+            updateCampaignRules(
+                dm,
+                RulesetPatchSchema.parse({
+                    conditions: { enabled: false },
+                    _base: { conditions: fieldFingerprint(over) },
+                })
+            )
+        );
+
+    it('is refused when the section changed meanwhile, and custom conditions do not count', async () => {
+        const stored = editViewOf(parseRules(h.rules)).conditions;
+
+        await expect(save({ ...stored, exhaustion: '2024' })).resolves.toBe(
+            409
+        );
+        expect(h.update).not.toHaveBeenCalled();
+
+        await expect(save(stored)).resolves.toBe(200);
     });
 });

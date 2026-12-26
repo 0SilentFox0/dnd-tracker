@@ -35,6 +35,7 @@ vi.mock('@/lib/api/campaigns', () => ({
 vi.mock('@/lib/api/races', () => ({ getRaces: vi.fn(async () => []) }));
 
 import '@/lib/test/install-systems';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { getCharacter, updateCharacter } from '@/lib/api/characters';
 import { ApiError } from '@/lib/api/client';
 import { campaignKeys } from '@/lib/hooks/campaigns';
@@ -45,7 +46,7 @@ const client = new QueryClient({
 });
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    <QueryClientProvider client={client}><ConfirmProvider>{children}</ConfirmProvider></QueryClientProvider>
 );
 
 afterEach(cleanup);
@@ -112,7 +113,7 @@ describe('useCharacterEditor fresh seed', () => {
             {
                 wrapper: ({ children }: { children: ReactNode }) => (
                     <QueryClientProvider client={fresh}>
-                        {children}
+                        <ConfirmProvider>{children}</ConfirmProvider>
                     </QueryClientProvider>
                 ),
             }
@@ -158,7 +159,7 @@ describe('useCharacterEditor після збереження', () => {
             {
                 wrapper: ({ children }: { children: ReactNode }) => (
                     <QueryClientProvider client={qc}>
-                        {children}
+                        <ConfirmProvider>{children}</ConfirmProvider>
                     </QueryClientProvider>
                 ),
             }
@@ -218,7 +219,7 @@ describe('useCharacterEditor 409', () => {
             {
                 wrapper: ({ children }: { children: ReactNode }) => (
                     <QueryClientProvider client={qc}>
-                        {children}
+                        <ConfirmProvider>{children}</ConfirmProvider>
                     </QueryClientProvider>
                 ),
             }
@@ -281,7 +282,7 @@ describe('useCharacterEditor save', () => {
             {
                 wrapper: ({ children }: { children: ReactNode }) => (
                     <QueryClientProvider client={qc}>
-                        {children}
+                        <ConfirmProvider>{children}</ConfirmProvider>
                     </QueryClientProvider>
                 ),
             }
@@ -299,6 +300,7 @@ describe('useCharacterEditor save', () => {
 
         expect(updateCharacter).toHaveBeenCalledWith('c1', 'ch5', {
             name: 'New',
+            _base: expect.any(Object),
         });
     });
 
@@ -339,6 +341,7 @@ describe('useCharacterEditor save', () => {
             level: 4,
             class: 'Wizard',
             subclass: 'Evocation',
+            _base: expect.any(Object),
         });
     });
 });
@@ -371,7 +374,7 @@ describe('useCharacterEditor without a race', () => {
             {
                 wrapper: ({ children }: { children: ReactNode }) => (
                     <QueryClientProvider client={qc}>
-                        {children}
+                        <ConfirmProvider>{children}</ConfirmProvider>
                     </QueryClientProvider>
                 ),
             }
@@ -390,6 +393,7 @@ describe('useCharacterEditor without a race', () => {
         expect(result.current.form.status.error).toBeNull();
         expect(updateCharacter).toHaveBeenCalledWith('c1', 'ch7', {
             name: 'New',
+            _base: expect.any(Object),
         });
     });
 });

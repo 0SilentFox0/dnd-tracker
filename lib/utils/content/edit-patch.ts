@@ -49,6 +49,17 @@ interface EditSource<T> {
     groups?: FieldGroups;
 }
 
+/** The base of the sent fields that `stored` carries: the others have nothing to be compared with */
+export const editBaseOf = (stored: object, body: object): EditBase =>
+    Object.fromEntries(
+        Object.keys(body)
+            .filter((k) => k in stored)
+            .map((k) => [
+                k,
+                fieldFingerprint((stored as Record<string, unknown>)[k]),
+            ])
+    );
+
 export function editPatch<T extends object>({
     before,
     after,

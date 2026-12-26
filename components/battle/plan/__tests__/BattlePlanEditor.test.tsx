@@ -8,6 +8,10 @@ vi.mock('@/components/ui/select-field', () =>
     import('@/components/ui/__tests__/select-field-mock')
 );
 
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn() }),
+}));
+
 const hooks = vi.hoisted(() => ({
     plan: null as unknown,
     issues: [] as string[],
@@ -17,14 +21,17 @@ const hooks = vi.hoisted(() => ({
 vi.mock('@/lib/hooks/battles', async () => {
     const draft = await import('@/lib/hooks/battles/plan/usePlanDraft');
 
+    const saving = await import('@/lib/hooks/battles/plan/usePlanSaving');
+
     return {
         usePlanDraft: draft.usePlanDraft,
+        usePlanSaving: saving.usePlanSaving,
         newPlanEvent: draft.newPlanEvent,
         useBattlePlan: () => ({
             plan: hooks.plan,
             pending: [],
             save: {
-                mutate: hooks.mutate,
+                send: hooks.mutate,
                 isPending: false,
                 error: null,
                 issues: hooks.issues,
@@ -43,6 +50,7 @@ vi.mock('@/lib/hooks/battles', async () => {
 
 import { BattlePlanEditor } from '../BattlePlanEditor';
 
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { newPlanTrigger } from '@/lib/hooks/battles/plan/usePlanDraft';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -54,7 +62,9 @@ const planWith = (...triggers: ReturnType<typeof newPlanTrigger>[]) => ({
 });
 
 const mount = () =>
-    render(<BattlePlanEditor campaignId="c1" battleId="b1" />);
+    render(<BattlePlanEditor campaignId="c1" battleId="b1" />, {
+        wrapper: ConfirmProvider,
+    });
 
 beforeEach(() => {
     hooks.plan = planWith();
@@ -93,6 +103,24 @@ describe('BattlePlanEditor', () => {
 
         expect(hooks.mutate).toHaveBeenCalledTimes(1);
         expect(hooks.mutate.mock.calls[0][0][0].mode).toBe('auto');
+    });
+
+    it('asks before the page is left with an unsaved trigger', () => {
+        mount();
+
+        const leave = () => {
+            const event = new Event('beforeunload', { cancelable: true });
+
+            window.dispatchEvent(event);
+
+            return event.defaultPrevented;
+        };
+
+        expect(leave()).toBe(false);
+
+        fireEvent.click(screen.getByRole('button', { name: /Додати тригер/ }));
+
+        expect(leave()).toBe(true);
     });
 
     it('keeps save disabled until something changes', () => {

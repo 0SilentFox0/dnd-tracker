@@ -219,6 +219,14 @@ const BODY_GROUPS: readonly (readonly string[])[] = [
     ],
 ];
 
+/** Fields of an edit of `next` that are written or given up together */
+export const characterBodyGroups = (
+    next: CharacterFormData
+): readonly (readonly string[])[] => [
+    Object.keys(classFields(next.basicInfo)),
+    ...BODY_GROUPS,
+];
+
 /** The body of an edit: untouched fields stay out, so a stale form cannot undo writes made meanwhile */
 export function changedCharacterFields(
     seed: CharacterFormData,
@@ -230,9 +238,7 @@ export function changedCharacterFields(
 
     const changed = new Set(Object.keys(changedFields(before, after)));
 
-    const classGroup = Object.keys(classFields(next.basicInfo));
-
-    for (const group of [classGroup, ...BODY_GROUPS])
+    for (const group of characterBodyGroups(next))
         if (group.some((k) => changed.has(k)))
             for (const k of group) if (k in after) changed.add(k);
 
