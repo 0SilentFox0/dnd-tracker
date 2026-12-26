@@ -192,7 +192,6 @@ export function SectionPanel({
             {page.kind === 'hero' && (
                 <div className="sd-field">
                     <RevealSettings
-                        key={JSON.stringify(s.reveal ?? null)}
                         campaignId={campaignId}
                         rule={s.reveal}
                         revealed={!!s.revealedAt}

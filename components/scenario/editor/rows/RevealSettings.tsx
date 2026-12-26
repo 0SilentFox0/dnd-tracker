@@ -37,6 +37,16 @@ export function RevealSettings({
         pageId: rule?.mode === 'afterSection' ? rule.pageId : '',
     });
 
+    // follows a rule changed elsewhere; a reset to manual keeps the scene being picked
+    const [seen, setSeen] = useState(rule);
+
+    if (seen !== rule) {
+        setSeen(rule);
+
+        if (rule?.mode === 'afterSection')
+            setLocal({ mode: 'afterSection', pageId: rule.pageId });
+    }
+
     const scenes = pages.filter((p) => p.kind === 'scene');
 
     const pageId = local.pageId || scenes[0]?.id || '';
