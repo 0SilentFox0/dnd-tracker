@@ -1195,6 +1195,34 @@
         "wfrpPsychology.log.intimidateLose": [
             "sl",
             "foeSl"
+        ],
+        "battleLog.magic.paidMana": [
+            "pool"
+        ],
+        "battleLog.magic.paidCopy": [
+            "level"
+        ],
+        "battleLog.magic.paidHealth": [
+            "cost"
+        ],
+        "battleLog.magic.paidScale": [
+            "scale"
+        ],
+        "battleLog.magic.paidScaleHidden": [
+            "scale"
+        ],
+        "battleLog.magic.regen": [
+            "amount",
+            "pool"
+        ],
+        "abilityText.log.changeMana": [
+            "pool"
+        ],
+        "abilityText.log.copyRestored": [
+            "level"
+        ],
+        "abilityText.log.copyDrained": [
+            "level"
         ]
     }
 }

@@ -38,6 +38,17 @@ const CORE_SECRETS: readonly LogSecret[] = [
         ...own('abilityText.log.changeScale', 'target', 'from', 'to'),
         as: 'abilityText.log.changeScaleHidden',
     },
+    own('battleLog.magic.paidMana', 'name', 'cost', 'current', 'max'),
+    own('battleLog.magic.paidCopy', 'name', 'left'),
+    own('battleLog.magic.paidCharge', 'name', 'left', 'uses'),
+    {
+        ...own('battleLog.magic.paidScale', 'name', 'from', 'to'),
+        as: 'battleLog.magic.paidScaleHidden',
+    },
+    own('battleLog.magic.regen', 'name', 'current', 'max'),
+    own('battleLog.magic.rollPassed', 'name', 'total'),
+    own('battleLog.magic.rollFailed', 'name', 'total'),
+    own('abilityText.log.changeMana', 'target', 'from', 'to'),
     own('battleLog.dm.revived', 'name', 'hp'),
     own('battleLog.summon.banish', 'name', 'hp', 'max'),
     own('battleLog.turn.hotTemp', 'name', 'heal'),
@@ -82,6 +93,7 @@ export const LOG_SECRETS: ReadonlyMap<string, LogSecret> = new Map(
 const SCALE_LINES: ReadonlySet<string> = new Set([
     'battleLog.dm.scaleChanged',
     'abilityText.log.changeScale',
+    'battleLog.magic.paidScale',
 ]);
 
 interface Reader {

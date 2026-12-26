@@ -209,10 +209,19 @@ export const everyParticipant = (slots: {
         slotSpells: ['s1'],
         grants: [{ spellId: 's2' }],
         abilityBySpell: { s1: 'wisdom' },
+        layer: {
+            pay: 'mana',
+            prices: [2, 3, 5, 6, 7, 9, 10, 11, 13],
+            healthPrices: [2, 3, 5, 6, 7, 9, 10, 11, 13],
+            shortfall: 'health',
+            top: 3,
+            raise: true,
+        },
     },
     battleData: {
         ingredientStock: { items: [], purseCp: 10, usedCp: 1 },
         ammo: { atk: 4 },
+        regenRound: 2,
         system: slots.battle,
         reload: { atk: 1 },
         pendingCast: {
