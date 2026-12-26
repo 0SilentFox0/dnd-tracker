@@ -33,7 +33,11 @@ export function GearDialog({
             onOpenChange={onOpenChange}
             title={t('title')}
             description={t('hint')}
-            className={cn(HUD_SURFACE, 'border-white/25 bg-hud-surface')}
+            size="lg"
+            className={cn(
+                HUD_SURFACE,
+                'max-w-[min(64rem,calc(100vw-2rem))] border-white/25 bg-hud-surface'
+            )}
             footer={
                 <Button
                     disabled={gear.isPending || !gear.canApply}
