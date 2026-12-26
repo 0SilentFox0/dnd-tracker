@@ -11,6 +11,7 @@ import {
     getCombinedResistancePercent,
 } from '@/lib/utils/battle/resistance';
 import { ignoresResistance } from '@/lib/utils/battle/resistance/match';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const target = (effects: StaticEffect[]) =>
     grantPassive(
@@ -47,9 +48,15 @@ describe('ignoreResistance', () => {
 
         const a = attacker(['physical']);
 
-        expect(applyResistance(t, 10, 'slashing').finalDamage).toBe(5);
+        expect(
+            applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(5);
 
-        const r = applyResistance(t, 10, 'slashing', { attacker: a });
+        const r = applyResistance(t, 10, 'slashing', {
+            rules: DEFAULT_RULES,
+            attacker: a,
+        });
 
         expect(r.finalDamage).toBe(10);
         expect(r.resistanceApplied).toBe(false);
@@ -61,11 +68,13 @@ describe('ignoreResistance', () => {
 
         expect(
             applyResistance(target([res('slashing', 100)]), 10, 'slashing', {
+                rules: DEFAULT_RULES,
                 attacker: a,
             }).finalDamage
         ).toBe(0);
         expect(
             applyResistance(target([res('slashing', -50)]), 10, 'slashing', {
+                rules: DEFAULT_RULES,
                 attacker: a,
             }).finalDamage
         ).toBe(15);
@@ -76,6 +85,7 @@ describe('ignoreResistance', () => {
 
         expect(
             applyResistance(t, 10, 'fire', {
+                rules: DEFAULT_RULES,
                 attacker: attacker(['physical']),
             }).finalDamage
         ).toBe(5);
@@ -84,9 +94,13 @@ describe('ignoreResistance', () => {
     it('behaves as before without an attacker or without the flag', () => {
         const t = target([res('slashing', 50)]);
 
-        expect(applyResistance(t, 10, 'slashing', {}).finalDamage).toBe(5);
+        expect(
+            applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(5);
         expect(
             applyResistance(t, 10, 'slashing', {
+                rules: DEFAULT_RULES,
                 attacker: createMockParticipant(),
             }).finalDamage
         ).toBe(5);
@@ -98,9 +112,13 @@ describe('ignoreResistance', () => {
     it('keeps the damage preview equal to the applied result', () => {
         const t = target([res('slashing', 50)]);
 
-        const opts = { attacker: attacker() };
+        const opts = { rules: DEFAULT_RULES, attacker: attacker() };
 
         expect(getCombinedResistancePercent(t, 'slashing', opts)).toBe(0);
-        expect(getCombinedResistancePercent(t, 'slashing')).toBe(50);
+        expect(
+            getCombinedResistancePercent(t, 'slashing', {
+                rules: DEFAULT_RULES,
+            })
+        ).toBe(50);
     });
 });

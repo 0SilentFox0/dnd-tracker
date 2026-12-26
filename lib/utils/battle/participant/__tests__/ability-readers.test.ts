@@ -205,10 +205,19 @@ describe('readers', () => {
             ],
         });
 
-        expect(applyResistance(p, 10, 'slashing').finalDamage).toBe(5);
-        expect(applyResistance(p, 10, 'fire').immunityApplied).toBe(true);
         expect(
-            applyResistance(p, 10, 'cold', { fromSpell: true }).finalDamage
+            applyResistance(p, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(5);
+        expect(
+            applyResistance(p, 10, 'fire', { rules: DEFAULT_RULES })
+                .immunityApplied
+        ).toBe(true);
+        expect(
+            applyResistance(p, 10, 'cold', {
+                rules: DEFAULT_RULES,
+                fromSpell: true,
+            }).finalDamage
         ).toBe(8);
     });
 
@@ -260,9 +269,14 @@ describe('readers', () => {
             abilities: immunityAbilities(['вогню'], { type: 'unit', id: 'u' }),
         });
 
-        expect(applyResistance(p, 10, 'fire').finalDamage).toBe(0);
         expect(
-            applyResistance(p, 10, 'fire', { fromSpell: true }).finalDamage
+            applyResistance(p, 10, 'fire', { rules: DEFAULT_RULES }).finalDamage
+        ).toBe(0);
+        expect(
+            applyResistance(p, 10, 'fire', {
+                rules: DEFAULT_RULES,
+                fromSpell: true,
+            }).finalDamage
         ).toBe(0);
     });
 });

@@ -31,7 +31,7 @@ async function packUnit(key: string) {
         DEFAULT_RULES
     );
 
-    const resist = unitResistances(participant);
+    const resist = unitResistances(participant, DEFAULT_RULES);
 
     return {
         participant,
@@ -85,9 +85,7 @@ describe('опори в чесному балансі', () => {
     });
 
     it('імунітет до магії з поля immunities доходить до опору `spell`', async () => {
-        const { participant } = await packUnit(
-            'necromancers-skeleton-warrior'
-        );
+        const { participant } = await packUnit('necromancers-skeleton-warrior');
 
         const immune = {
             ...participant,
@@ -100,6 +98,8 @@ describe('опори в чесному балансі', () => {
             },
         };
 
-        expect(unitResistances(immune)).toMatchObject({ spell: 100 });
+        expect(unitResistances(immune, DEFAULT_RULES)).toMatchObject({
+            spell: 100,
+        });
     });
 });

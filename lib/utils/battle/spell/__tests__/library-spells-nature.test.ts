@@ -449,7 +449,7 @@ describe('Дух лісу (forest-spirit)', () => {
                 byId(r.allParticipantsUpdated, 'a1'),
                 10,
                 'poison',
-                { participants: r.allParticipantsUpdated }
+                { rules: DEFAULT_RULES, participants: r.allParticipantsUpdated }
             ).finalDamage
         ).toBe(5);
     });

@@ -138,22 +138,27 @@ export async function racePassivesCheck(
         if (race.slug === 'demons')
             check(
                 'Демони: опір вогню 50 %',
-                applyResistance(p, 20, 'fire').finalDamage === 10
+                applyResistance(p, 20, 'fire', { rules: DEFAULT_RULES })
+                    .finalDamage === 10
             );
 
         if (race.slug === 'necromancers')
             check(
                 'Некроманти: мораль завжди 0, імунітет до отрути',
                 hasImmunity(p, 'poison') &&
-                    effectiveMorale(withColumnValue(p, START_CHECK_COLUMN, -2), [p])
-                        .value === 0
+                    effectiveMorale(
+                        withColumnValue(p, START_CHECK_COLUMN, -2),
+                        [p]
+                    ).value === 0
             );
 
         if (race.slug === 'mages')
             check(
                 'Маги: опір шкоді заклять 15 %',
-                applyResistance(p, 20, 'magic', { fromSpell: true })
-                    .finalDamage === 17
+                applyResistance(p, 20, 'magic', {
+                    rules: DEFAULT_RULES,
+                    fromSpell: true,
+                }).finalDamage === 17
             );
 
         if (race.slug === 'elves')

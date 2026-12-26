@@ -90,6 +90,7 @@ describe('кроки шкоди', () => {
 
     it('ціль: опір із назвою джерела; імунітет — один крок до 0', () => {
         const r = applyResistance(target, 11, 'slashing', {
+            rules: DEFAULT_RULES,
             participants: [attacker, target],
         });
 
@@ -116,7 +117,10 @@ describe('кроки шкоди', () => {
             ] as ResolvedAbility['effects']),
         ]);
 
-        expect(applyResistance(immune, 11, 'slashing').steps).toEqual([
+        expect(
+            applyResistance(immune, 11, 'slashing', { rules: DEFAULT_RULES })
+                .steps
+        ).toEqual([
             {
                 label: "Кам'яна шкіра",
                 side: 'target',

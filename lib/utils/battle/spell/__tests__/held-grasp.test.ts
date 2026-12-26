@@ -240,8 +240,14 @@ describe('damageThreshold', () => {
     );
 
     it('14 becomes 0, 15 goes through', () => {
-        expect(applyResistance(tough, 14, 'slashing').finalDamage).toBe(0);
-        expect(applyResistance(tough, 15, 'slashing').finalDamage).toBe(15);
+        expect(
+            applyResistance(tough, 14, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(0);
+        expect(
+            applyResistance(tough, 15, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(15);
     });
 
     it('applies after resistance', () => {
@@ -258,13 +264,21 @@ describe('damageThreshold', () => {
             'Опір'
         );
 
-        expect(applyResistance(resistant, 28, 'fire').finalDamage).toBe(0);
-        expect(applyResistance(resistant, 30, 'fire').finalDamage).toBe(15);
+        expect(
+            applyResistance(resistant, 28, 'fire', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(0);
+        expect(
+            applyResistance(resistant, 30, 'fire', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(15);
     });
 
     it('no threshold means no change', () => {
         expect(
-            applyResistance(createMockParticipant(), 1, 'fire').finalDamage
+            applyResistance(createMockParticipant(), 1, 'fire', {
+                rules: DEFAULT_RULES,
+            }).finalDamage
         ).toBe(1);
     });
 });

@@ -331,6 +331,7 @@ describe('Темрява — бібліотечні заклинання', () =>
 
         expect(
             applyResistance(resistant, 6, 'poison', {
+                rules: DEFAULT_RULES,
                 participants: [resistant],
             }).finalDamage
         ).toBe(3);

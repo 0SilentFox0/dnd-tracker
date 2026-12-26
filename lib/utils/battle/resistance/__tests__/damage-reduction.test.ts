@@ -20,9 +20,12 @@ const reduced = (effect: Partial<StaticEffect> & Record<string, unknown>) =>
     ] as StaticEffect[]);
 
 const hit = (target: BattleParticipant, amount: number, type = 'slashing') => {
-    const { finalDamage, perTurnSpent } = applyResistance(target, amount, type, {
-        rng: () => 0.99,
-    });
+    const { finalDamage, perTurnSpent } = applyResistance(
+        target,
+        amount,
+        type,
+        { rules: DEFAULT_RULES, rng: () => 0.99 }
+    );
 
     const after = {
         ...target,
@@ -45,7 +48,9 @@ const hit = (target: BattleParticipant, amount: number, type = 'slashing') => {
     return {
         finalDamage,
         perTurnSpent,
-        participant: perTurnSpent ? markPerTurnSpent(out.participant) : out.participant,
+        participant: perTurnSpent
+            ? markPerTurnSpent(out.participant)
+            : out.participant,
     };
 };
 
@@ -53,49 +58,84 @@ describe('damageReduction', () => {
     it('subtracts a flat amount from every hit without perTurn', () => {
         const t = reduced({ amount: 3 });
 
-        expect(applyResistance(t, 10, 'slashing').finalDamage).toBe(7);
-        expect(applyResistance(t, 10, 'slashing').finalDamage).toBe(7);
+        expect(
+            applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(7);
+        expect(
+            applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(7);
     });
 
     it('applies only to matching damage types', () => {
         const t = reduced({ amount: 3, damageTypes: ['fire'] });
 
-        expect(applyResistance(t, 10, 'slashing').finalDamage).toBe(10);
-        expect(applyResistance(t, 10, 'fire').finalDamage).toBe(7);
+        expect(
+            applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(10);
+        expect(
+            applyResistance(t, 10, 'fire', { rules: DEFAULT_RULES }).finalDamage
+        ).toBe(7);
     });
 
     it('works after percent resistance and before the damage threshold', () => {
         const t = grantPassive(reduced({ amount: 3 }), [
-            { kind: 'flag', flag: 'resistance', damageType: 'all', percent: 50 },
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'all',
+                percent: 50,
+            },
         ]);
 
-        const r = applyResistance(t, 10, 'slashing');
+        const r = applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES });
 
         expect(r.finalDamage).toBe(2);
-        expect(r.steps.at(-1)).toMatchObject({ kind: 'flat', value: -3, after: 2 });
+        expect(r.steps.at(-1)).toMatchObject({
+            kind: 'flat',
+            value: -3,
+            after: 2,
+        });
 
         const gated = grantPassive(t, [
             { kind: 'flag', flag: 'damageThreshold', value: 3 },
         ]);
 
-        expect(applyResistance(gated, 10, 'slashing').finalDamage).toBe(0);
+        expect(
+            applyResistance(gated, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(0);
     });
 
     it('never goes below zero', () => {
-        expect(applyResistance(reduced({ amount: 50 }), 4, 'slashing').finalDamage).toBe(0);
+        expect(
+            applyResistance(reduced({ amount: 50 }), 4, 'slashing', {
+                rules: DEFAULT_RULES,
+            }).finalDamage
+        ).toBe(0);
     });
 
     it('uses the dice average without rng and a roll with rng', () => {
         const t = reduced({ amount: '1d4' });
 
-        expect(applyResistance(t, 10, 'slashing').finalDamage).toBe(8);
-        expect(applyResistance(t, 10, 'slashing', { rng: () => 0.99 }).finalDamage).toBe(6);
+        expect(
+            applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(8);
+        expect(
+            applyResistance(t, 10, 'slashing', {
+                rules: DEFAULT_RULES,
+                rng: () => 0.99,
+            }).finalDamage
+        ).toBe(6);
     });
 
     it('leaves a target without the flag untouched', () => {
         const t = createMockParticipant();
 
-        const r = applyResistance(t, 10, 'slashing');
+        const r = applyResistance(t, 10, 'slashing', { rules: DEFAULT_RULES });
 
         expect(r.finalDamage).toBe(10);
         expect(r.steps).toEqual([]);
@@ -109,7 +149,11 @@ describe('damageReduction', () => {
 
             expect(first.finalDamage).toBe(6);
             expect(first.participant.battleData.damageReductionUsed).toBe(true);
-            expect(applyResistance(first.participant, 10, 'slashing').finalDamage).toBe(10);
+            expect(
+                applyResistance(first.participant, 10, 'slashing', {
+                    rules: DEFAULT_RULES,
+                }).finalDamage
+            ).toBe(10);
 
             const a = makeParticipant({ id: 'a', side: ParticipantSide.ALLY });
 
@@ -136,7 +180,12 @@ describe('damageReduction', () => {
             ) as BattleParticipant;
 
             expect(back.battleData.damageReductionUsed).toBeUndefined();
-            expect(applyResistance(back, 10, 'slashing', { rng: () => 0.99 }).finalDamage).toBe(6);
+            expect(
+                applyResistance(back, 10, 'slashing', {
+                    rules: DEFAULT_RULES,
+                    rng: () => 0.99,
+                }).finalDamage
+            ).toBe(6);
         });
 
         it('reports the spent reduction for a hit reduced to zero', () => {
@@ -158,20 +207,32 @@ describe('damageReduction', () => {
 
         it('does not spend when percent immunity already zeroed the hit', () => {
             const t = grantPassive(reduced({ amount: 3, perTurn: 1 }), [
-                { kind: 'flag', flag: 'resistance', damageType: 'fire', percent: 100 },
+                {
+                    kind: 'flag',
+                    flag: 'resistance',
+                    damageType: 'fire',
+                    percent: 100,
+                },
             ]);
 
             const r = hit(t, 10, 'fire');
 
             expect(r.finalDamage).toBe(0);
             expect(r.perTurnSpent).toBeUndefined();
-            expect(r.participant.battleData.damageReductionUsed).toBeUndefined();
+            expect(
+                r.participant.battleData.damageReductionUsed
+            ).toBeUndefined();
         });
 
         it('skips a reduction already spent earlier in the same event', () => {
             const t = reduced({ amount: 3, perTurn: 1 });
 
-            expect(applyResistance(t, 10, 'fire', { perTurnSpent: true }).finalDamage).toBe(10);
+            expect(
+                applyResistance(t, 10, 'fire', {
+                    rules: DEFAULT_RULES,
+                    perTurnSpent: true,
+                }).finalDamage
+            ).toBe(10);
         });
     });
 });

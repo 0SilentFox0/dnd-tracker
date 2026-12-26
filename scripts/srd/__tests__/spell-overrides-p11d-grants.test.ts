@@ -90,12 +90,18 @@ describe('p11d grant-cast data', () => {
     });
 
     it('flame-blade at slot 4 grants a 5d6 attack, 3d6 at the base slot', () => {
-        expect(grantsOf(cast('flame-blade', 2, { castLevel: 4 }), 'c')[0].inline?.dice).toBe(5);
+        expect(
+            grantsOf(cast('flame-blade', 2, { castLevel: 4 }), 'c')[0].inline
+                ?.dice
+        ).toBe(5);
         expect(grantsOf(cast('flame-blade', 2), 'c')[0].inline?.dice).toBe(3);
     });
 
     it('conjure-fey grants a spirit attack that grows by 1d12 per slot level', () => {
-        expect(grantsOf(cast('conjure-fey', 6, { castLevel: 7 }), 'c')[0].inline?.dice).toBe(4);
+        expect(
+            grantsOf(cast('conjure-fey', 6, { castLevel: 7 }), 'c')[0].inline
+                ?.dice
+        ).toBe(4);
     });
 
     it('produce-flame: the cast itself deals no damage and the hurl scales with hero level', () => {
@@ -112,7 +118,13 @@ describe('p11d grant-cast data', () => {
         expect(g.inline?.dieSides).toBe(8);
         expect(
             withInlineDefinition(
-                { id: 'p', name: 'p', level: 0, groupId: null, definition: {} as never },
+                {
+                    id: 'p',
+                    name: 'p',
+                    level: 0,
+                    groupId: null,
+                    definition: {} as never,
+                },
                 g
             ).definition.dice
         ).toBe(3);
@@ -151,11 +163,19 @@ describe('p11d grant-cast data', () => {
 
         const ps = cast('resistance', 0, { option: fireIdx });
 
-        const ally = ps.find((p) => p.basicInfo.id === 'a') as BattleParticipant;
+        const ally = ps.find(
+            (p) => p.basicInfo.id === 'a'
+        ) as BattleParticipant;
 
         const rng = () => 0.5;
 
-        expect(applyResistance(ally, 10, 'fire', { rng }).finalDamage).toBe(7);
-        expect(applyResistance(ally, 10, 'cold', { rng }).finalDamage).toBe(10);
+        expect(
+            applyResistance(ally, 10, 'fire', { rules: DEFAULT_RULES, rng })
+                .finalDamage
+        ).toBe(7);
+        expect(
+            applyResistance(ally, 10, 'cold', { rules: DEFAULT_RULES, rng })
+                .finalDamage
+        ).toBe(10);
     });
 });

@@ -34,7 +34,9 @@ const withHp = (p: BattleParticipant, effects: ActiveEffect[] = []) => ({
 });
 
 const caster = () =>
-    withHp(placed('caster', { at: { x: 0, y: 0 }, side: ParticipantSide.ALLY }));
+    withHp(
+        placed('caster', { at: { x: 0, y: 0 }, side: ParticipantSide.ALLY })
+    );
 
 const victim = (effects: ActiveEffect[] = [phantasm()]) =>
     withHp(
@@ -49,12 +51,26 @@ describe('dot.tick sourceTurnStart', () => {
     it('hurts the holder when the source starts its turn, not when the holder does', () => {
         const ps = [caster(), victim()];
 
-        const atSource = processTurnStart(ps[0], 1, ps, () => 0, null, DEFAULT_RULES);
+        const atSource = processTurnStart(
+            ps[0],
+            1,
+            ps,
+            () => 0,
+            null,
+            DEFAULT_RULES
+        );
 
         expect(hpOf(atSource.participants, 'victim')).toBe(31);
         expect(atSource.abilityMessages.length).toBeGreaterThan(0);
 
-        const atHolder = processTurnStart(ps[1], 1, ps, () => 0, null, DEFAULT_RULES);
+        const atHolder = processTurnStart(
+            ps[1],
+            1,
+            ps,
+            () => 0,
+            null,
+            DEFAULT_RULES
+        );
 
         expect(hpOf(atHolder.participants, 'victim')).toBe(40);
     });
@@ -62,7 +78,10 @@ describe('dot.tick sourceTurnStart', () => {
     it('is ignored by the plain start-of-turn pass', () => {
         const v = victim();
 
-        expect(applyDOTEffects(v, [v]).damage).toBe(0);
+        expect(
+            applyDOTEffects(v, { rules: DEFAULT_RULES, participants: [v] })
+                .damage
+        ).toBe(0);
     });
 
     it('another source leaves the effect alone', () => {
@@ -72,7 +91,14 @@ describe('dot.tick sourceTurnStart', () => {
 
         const ps = [caster(), other, victim()];
 
-        const turn = processTurnStart(other, 1, ps, () => 0, null, DEFAULT_RULES);
+        const turn = processTurnStart(
+            other,
+            1,
+            ps,
+            () => 0,
+            null,
+            DEFAULT_RULES
+        );
 
         expect(hpOf(turn.participants, 'victim')).toBe(40);
     });
@@ -88,7 +114,14 @@ describe('dot.tick sourceTurnStart', () => {
 
         const ps = [caster(), victim([plain])];
 
-        const turn = processTurnStart(ps[0], 1, ps, () => 0, null, DEFAULT_RULES);
+        const turn = processTurnStart(
+            ps[0],
+            1,
+            ps,
+            () => 0,
+            null,
+            DEFAULT_RULES
+        );
 
         expect(hpOf(turn.participants, 'victim')).toBe(40);
     });
@@ -120,7 +153,13 @@ describe('Study on an effect on yourself', () => {
         const clean = victim([]);
 
         expect(
-            validateCoreAction('study', clean, [clean], testMap(8, 3), DEFAULT_RULES)
+            validateCoreAction(
+                'study',
+                clean,
+                [clean],
+                testMap(8, 3),
+                DEFAULT_RULES
+            )
         ).not.toBeNull();
     });
 

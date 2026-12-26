@@ -53,12 +53,19 @@ const hpAfter = (effects: ActiveEffect[], rng: () => number) =>
     }).participants.find((p) => p.basicInfo.id === 'hero')!.combatStats
         .currentHp;
 
-const dot = (tick?: 'turnEnd' | 'failedSave', over: Partial<ActiveEffect> = {}) =>
+const dot = (
+    tick?: 'turnEnd' | 'failedSave',
+    over: Partial<ActiveEffect> = {}
+) =>
     makeEffect('dot', {
         type: 'debuff',
         armed: true,
         duration: 3,
-        dotDamage: { damagePerRound: 7, damageType: 'acid', ...(tick && { tick }) },
+        dotDamage: {
+            damagePerRound: 7,
+            damageType: 'acid',
+            ...(tick && { tick }),
+        },
         ...over,
     });
 
@@ -93,7 +100,12 @@ describe('dot tick timing', () => {
     it('the start-of-turn pass leaves tick dots alone', () => {
         const [hero] = withEffects([dot('turnEnd'), dot('failedSave'), dot()]);
 
-        expect(applyDOTEffects(hero, [hero]).damage).toBe(7);
+        expect(
+            applyDOTEffects(hero, {
+                rules: DEFAULT_RULES,
+                participants: [hero],
+            }).damage
+        ).toBe(7);
     });
 });
 
@@ -110,8 +122,7 @@ describe('weakened dice ticks', () => {
                     },
                 }),
             ])[0],
-            [],
-            () => 0.99
+            { rules: DEFAULT_RULES, participants: [], rng: () => 0.99 }
         ).damage;
 
     it('a rerolled tick is cut by the stored percent', () => {

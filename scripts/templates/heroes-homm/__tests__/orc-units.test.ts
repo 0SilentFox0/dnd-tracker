@@ -34,7 +34,10 @@ import { countDownRoundEffects } from '@/lib/utils/battle/turn/effects';
 import { bonusTargetCandidates } from '@/lib/utils/battle/view';
 import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import {
+    HEROES,
+    packAbilities,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { coreActionCost } from '@/systems/d20/rules/actions/availability';
 import { saveRollMode } from '@/systems/d20/rules/saves/roll-save';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
@@ -1253,6 +1256,7 @@ describe('Fortitude (executioner)', () => {
         const target = get(ps, 'k');
 
         const first = applyResistance(target, 20, 'slashing', {
+            rules: DEFAULT_RULES,
             participants: ps,
         });
 
@@ -1260,14 +1264,17 @@ describe('Fortitude (executioner)', () => {
         expect(first.perTurnSpent).toBe(true);
 
         const second = applyResistance(target, 20, 'slashing', {
+            rules: DEFAULT_RULES,
             participants: ps,
             perTurnSpent: true,
         });
 
         expect(second.finalDamage).toBe(20);
         expect(
-            applyResistance(target, 4, 'slashing', { participants: ps })
-                .finalDamage
+            applyResistance(target, 4, 'slashing', {
+                rules: DEFAULT_RULES,
+                participants: ps,
+            }).finalDamage
         ).toBe(0);
     });
 });
@@ -1457,12 +1464,15 @@ describe('Poison immunity and Venomous Bite (foul wyvern)', () => {
 
         expect(
             applyResistance(get(foul, 'w'), 30, 'poison', {
+                rules: DEFAULT_RULES,
                 participants: foul,
             }).finalDamage
         ).toBe(0);
         expect(
-            applyResistance(get(foul, 'w'), 30, 'fire', { participants: foul })
-                .finalDamage
+            applyResistance(get(foul, 'w'), 30, 'fire', {
+                rules: DEFAULT_RULES,
+                participants: foul,
+            }).finalDamage
         ).toBe(30);
 
         const bitten = run(foul, hit('snake', 'w')).participants;
@@ -1778,13 +1788,16 @@ describe('Spell Spoiling (goblin witch doctor)', () => {
 
         expect(
             applyResistance(target, 100, 'fire', {
+                rules: DEFAULT_RULES,
                 participants: ps,
                 fromSpell: true,
             }).finalDamage
         ).toBe(70);
         expect(
-            applyResistance(target, 100, 'fire', { participants: ps })
-                .finalDamage
+            applyResistance(target, 100, 'fire', {
+                rules: DEFAULT_RULES,
+                participants: ps,
+            }).finalDamage
         ).toBe(100);
     });
 });

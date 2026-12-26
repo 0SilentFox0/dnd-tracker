@@ -28,8 +28,12 @@ describe('resistance combination', () => {
     it('sums percentages without a system hook', () => {
         const t = stacked(50, 50);
 
-        expect(getCombinedResistancePercent(t, 'fire')).toBe(100);
-        expect(applyResistance(t, 10, 'fire').finalDamage).toBe(0);
+        expect(
+            getCombinedResistancePercent(t, 'fire', { rules: DEFAULT_RULES })
+        ).toBe(100);
+        expect(
+            applyResistance(t, 10, 'fire', { rules: DEFAULT_RULES }).finalDamage
+        ).toBe(0);
     });
 
     it('collapses duplicates for a d20 ruleset', () => {
