@@ -9,9 +9,13 @@ import { SaveButton } from '@/components/ui/save-button';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { useKeptDraft, useSaveStatus } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import { useCharacterChoices, useChoiceRefs } from '@/systems/d20/hooks/hero';
+import {
+    choicesPatch,
+    hasChanges,
+    useCharacterChoices,
+    useChoiceRefs,
+} from '@/systems/d20/hooks/hero';
 import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
-import { choicesBodyOf } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import type { Character } from '@/types/characters';
 import type { ChoicesState } from '@/types/choices';
@@ -68,9 +72,9 @@ export function CharacterChoicesPanel({
 
     const submit = () =>
         void saveStatus.track(async () => {
-            const saved = await choices.save(
-                choicesBodyOf(prunePicks(data, refs).state)
-            );
+            const patch = choicesPatch(initial, prunePicks(data, refs).state);
+
+            const saved = !hasChanges(patch) || !!(await choices.save(patch));
 
             if (saved) setDraft(() => null);
 

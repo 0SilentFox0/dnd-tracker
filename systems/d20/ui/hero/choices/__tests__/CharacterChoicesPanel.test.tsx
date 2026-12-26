@@ -20,12 +20,13 @@ import {
 import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
 import type { ChoicesState } from '@/types/choices';
 
-const save = vi.fn().mockResolvedValue(true);
+const save = vi.fn().mockResolvedValue({ id: 'h1' });
 
 const clear = vi.fn();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/systems/d20/hooks/hero', () => ({
+vi.mock('@/systems/d20/hooks/hero', async () => ({
+    ...(await import('@/systems/d20/hooks/hero/choices-patch')),
     useChoiceRefs: () => ({
         ...refs,
         ready: true,
@@ -77,8 +78,7 @@ describe('CharacterChoicesPanel', () => {
         await waitFor(() =>
             expect(save).toHaveBeenCalledWith({
                 raceChoices: { 'elven-lineage': [{ id: 'drow' }] },
-                feats: [],
-                classChoices: {},
+                _base: { raceChoices: expect.any(String) },
             })
         );
     });
@@ -172,13 +172,10 @@ describe('CharacterChoicesPanel', () => {
             screen.getByRole('button', { name: 'choices.editor.save' })
         );
 
-        expect(save).toHaveBeenCalledWith(
-            expect.objectContaining({
-                raceChoices: { 'elven-lineage': [{ id: 'drow' }] },
-                classChoices: expect.objectContaining({
-                    wizard: expect.anything(),
-                }),
-            })
-        );
+        // the picks of the level-up are not sent, so the server keeps them
+        expect(Object.keys(save.mock.calls[0]![0]).sort()).toEqual([
+            '_base',
+            'raceChoices',
+        ]);
     });
 });

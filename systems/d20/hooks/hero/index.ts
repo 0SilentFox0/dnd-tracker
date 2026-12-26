@@ -1,3 +1,4 @@
+export { choicesPatch, hasChanges } from './choices-patch';
 export { useCharacterChoices } from './useCharacterChoices';
 export { type ChoiceRefsView, useChoiceRefs } from './useChoiceRefs';
 export { useChoiceWizard } from './useChoiceWizard';

@@ -14,11 +14,17 @@ import {
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import { withAnOption } from '@/systems/d20/__tests__/rules/choices/stored-hero';
 import type { ChoicesState } from '@/types/choices';
 
 const api = vi.hoisted(() => ({ putCharacterChoices: vi.fn() }));
 
+const ask = vi.hoisted(() => vi.fn());
+
 vi.mock('@/lib/api/characters', () => api);
+vi.mock('@/lib/hooks/common/useConflictChoice', () => ({
+    useConflictChoice: () => ask,
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
 const wrefs = {
@@ -44,6 +50,26 @@ const wrapper = ({ children }: { children: ReactNode }) => (
     </QueryClientProvider>
 );
 
+/** the hero as the server answers with: the stored state with the sent fields over it */
+const answer = (raceChoices: Record<string, unknown> = {}) => ({
+    id: 'h',
+    feats: [],
+    raceChoices,
+    classes: [{ classId: sorcerer.id, level: 3 }],
+});
+
+const conflict = new ApiError('changed', 409, '/x', {
+    error: 'changed',
+    issues: [{ path: ['raceChoices'], current: 'other', message: 'changed' }],
+});
+
+const pickOwn = (result: { current: ReturnType<typeof useChoiceWizard> }) =>
+    act(() => {
+        const { data, set } = result.current.state;
+
+        set(withAnOption(data, result.current.steps));
+    });
+
 const setup = () =>
     renderHook(
         () =>
@@ -59,29 +85,69 @@ const setup = () =>
 
 describe('useChoiceWizard next with the real save pipeline', () => {
     beforeEach(() => {
-        api.putCharacterChoices.mockReset().mockResolvedValue({ id: 'h' });
+        api.putCharacterChoices.mockReset().mockResolvedValue(answer());
+        ask.mockReset();
     });
 
     afterEach(cleanup);
 
-    it('sends one PUT with the choices body and only then advances', async () => {
+    it('sends only the changed picks over their base and only then advances', async () => {
         const { result } = setup();
 
         expect(result.current.steps.length).toBeGreaterThan(1);
 
+        await pickOwn(result);
         await act(() => result.current.next());
 
         expect(api.putCharacterChoices).toHaveBeenCalledTimes(1);
-        expect(api.putCharacterChoices).toHaveBeenCalledWith(
-            'c',
-            'h',
-            expect.objectContaining({
-                raceChoices: {},
-                feats: [],
-                classChoices: { [sorcerer.id]: {} },
-            })
-        );
+
+        const body = api.putCharacterChoices.mock.calls[0][2];
+
+        expect(Object.keys(body).sort()).toEqual(['_base', 'raceChoices']);
+        expect(Object.keys(body._base)).toEqual(['raceChoices']);
         expect(result.current.index).toBe(1);
+    });
+
+    it('a step with nothing changed writes nothing', async () => {
+        const { result } = setup();
+
+        await act(() => result.current.next());
+
+        expect(api.putCharacterChoices).not.toHaveBeenCalled();
+        expect(result.current.index).toBe(1);
+    });
+
+    it('keeping theirs after a conflict shows the stored picks', async () => {
+        api.putCharacterChoices
+            .mockRejectedValueOnce(conflict)
+            .mockResolvedValue(answer({ x: [{ id: 'theirs' }] }));
+        ask.mockResolvedValue('theirs');
+
+        const { result } = setup();
+
+        await pickOwn(result);
+        await act(() => result.current.next());
+
+        expect(api.putCharacterChoices.mock.calls[1][2]).toEqual({ _base: {} });
+        expect(result.current.state.data.raceChoices).toEqual({
+            x: [{ id: 'theirs' }],
+        });
+    });
+
+    it('a conflict left unanswered keeps the step and the pick', async () => {
+        api.putCharacterChoices.mockRejectedValue(conflict);
+        ask.mockResolvedValue('stay');
+
+        const { result } = setup();
+
+        await pickOwn(result);
+
+        const picked = result.current.state.data;
+
+        await act(() => result.current.next());
+
+        expect(result.current.index).toBe(0);
+        expect(result.current.state.data).toEqual(picked);
     });
 
     it('a failed PUT keeps the step and surfaces the error', async () => {
@@ -91,6 +157,7 @@ describe('useChoiceWizard next with the real save pipeline', () => {
 
         const { result } = setup();
 
+        await pickOwn(result);
         await act(() => result.current.next());
 
         expect(api.putCharacterChoices).toHaveBeenCalledTimes(1);

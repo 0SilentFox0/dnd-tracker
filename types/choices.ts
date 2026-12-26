@@ -170,6 +170,8 @@ export interface ChoicesBody {
     feats?: CharacterFeat[];
     classChoices?: Record<string, Picks>;
     classSubclasses?: Record<string, string>;
+    /** see `EditPatch` */
+    _base?: Record<string, string>;
 }
 
 export interface SheetBackground {

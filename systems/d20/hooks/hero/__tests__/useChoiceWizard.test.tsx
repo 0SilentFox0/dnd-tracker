@@ -12,6 +12,10 @@ import {
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import {
+    storedHero,
+    withAnOption,
+} from '@/systems/d20/__tests__/rules/choices/stored-hero';
 import type { ChoicesState } from '@/types/choices';
 
 const mocks = vi.hoisted(() => ({
@@ -69,6 +73,14 @@ const initial: ChoicesState = {
     classes: [{ classId: sorcerer.id, level: 3 }],
 };
 
+/** a change for Next to write */
+const pick = (result: { current: ReturnType<typeof useChoiceWizard> }) =>
+    act(() => {
+        const { data, set } = result.current.state;
+
+        set(withAnOption(data, result.current.steps));
+    });
+
 const setup = (
     over: {
         initial?: ChoicesState;
@@ -91,7 +103,7 @@ const setup = (
 
 describe('useChoiceWizard', () => {
     beforeEach(() => {
-        mocks.save.mockReset().mockResolvedValue(true);
+        mocks.save.mockReset().mockImplementation(storedHero(initial));
         mocks.error = null;
     });
 
@@ -206,6 +218,7 @@ describe('useChoiceWizard', () => {
     it('next saves once and moves on', async () => {
         const { result } = setup();
 
+        await pick(result);
         await act(() => result.current.next());
 
         expect(mocks.save).toHaveBeenCalledTimes(1);
@@ -213,13 +226,14 @@ describe('useChoiceWizard', () => {
     });
 
     it('failed save stays on the step and keeps the pick', async () => {
-        mocks.save.mockResolvedValue(false);
+        mocks.save.mockResolvedValue(null);
         mocks.error = 'boom';
 
         const { result } = setup();
 
         const step = result.current.step!;
 
+        await pick(result);
         await act(() => result.current.next());
 
         expect(result.current.index).toBe(0);
@@ -258,6 +272,7 @@ describe('useChoiceWizard', () => {
     it('back does not save', async () => {
         const { result } = setup();
 
+        await pick(result);
         await act(() => result.current.next());
         act(() => result.current.back());
 

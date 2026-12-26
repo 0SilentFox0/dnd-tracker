@@ -14,7 +14,6 @@ import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
 import {
     assertNotInActiveBattle,
-    assertUnchanged,
     type CharacterGate,
     ContentError,
     lockCharacters,
@@ -22,6 +21,7 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
+import { assertUnchanged } from '@/lib/server/systems/kit/content';
 import { type ChoiceRefs } from '@/lib/utils/characters/choices';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
