@@ -20,37 +20,40 @@ import { resolveCoverForPersistence } from '@/lib/supabase/campaign-cover-storag
 import type { Actor } from '@/lib/utils/api/actor';
 import { isPlatformAdmin } from '@/lib/utils/api/platform-admin';
 
+async function assertMayPublish(actor: Actor) {
+    const row = await prisma.campaign.findUnique({
+        where: { id: actor.campaignId },
+        select: { kind: true },
+    });
+
+    if (
+        actor.via !== 'session' ||
+        row?.kind !== CampaignKind.TEMPLATE ||
+        !isPlatformAdmin(actor.userId)
+    )
+        throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+}
+
 export async function updateCampaignSettings(actor: Actor, raw: unknown) {
     assertCan(actor, need());
 
     const data = parseInput(updateCampaignSchema, raw);
 
+    if (data.visibility !== undefined) await assertMayPublish(actor);
+
+    // outside the write: a slow source must not hold the campaign row, and every content write behind it
+    if (data.coverImage !== undefined) {
+        const cover = await resolveCoverForPersistence(
+            data.coverImage,
+            actor.campaignId
+        );
+
+        if (!cover.ok) throw new ContentError(cover.message, 400);
+
+        data.coverImage = cover.value;
+    }
+
     return withCampaignContentWrite(actor.campaignId, async () => {
-        if (data.visibility !== undefined) {
-            const row = await prisma.campaign.findUnique({
-                where: { id: actor.campaignId },
-                select: { kind: true },
-            });
-
-            if (
-                actor.via !== 'session' ||
-                row?.kind !== CampaignKind.TEMPLATE ||
-                !isPlatformAdmin(actor.userId)
-            )
-                throw new ContentError(API_ERRORS.FORBIDDEN, 403);
-        }
-
-        if (data.coverImage !== undefined) {
-            const cover = await resolveCoverForPersistence(
-                data.coverImage,
-                actor.campaignId
-            );
-
-            if (!cover.ok) throw new ContentError(cover.message, 400);
-
-            data.coverImage = cover.value;
-        }
-
         const updated = await prisma.campaign.update({
             where: { id: actor.campaignId },
             data: {

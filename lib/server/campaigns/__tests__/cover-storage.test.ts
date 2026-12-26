@@ -3,13 +3,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
     update: vi.fn(async () => ({ members: [] })),
     resolve: vi.fn(),
+    locked: { now: false },
 }));
 
 vi.mock('@/lib/db', () => ({
     prisma: { campaign: { update: mocks.update } },
 }));
 vi.mock('@/lib/server/content/write', () => ({
-    withCampaignContentWrite: (_id: string, run: () => unknown) => run(),
+    withCampaignContentWrite: async (_id: string, run: () => unknown) => {
+        mocks.locked.now = true;
+
+        try {
+            return await run();
+        } finally {
+            mocks.locked.now = false;
+        }
+    },
     withCampaignRuntimeWrite: (_id: string, run: () => unknown) => run(),
 }));
 vi.mock('@/lib/server/content/write-context', () => ({
@@ -78,5 +87,19 @@ describe('the cover of a campaign', () => {
 
         expect(mocks.resolve).not.toHaveBeenCalled();
         expect(stored()).toBeUndefined();
+    });
+
+    it('the picture is stored before the campaign row is locked', async () => {
+        let held: boolean | undefined;
+
+        mocks.resolve.mockImplementation(async () => {
+            held = mocks.locked.now;
+
+            return { ok: true, value: 'https://s/c.webp' };
+        });
+
+        await updateCampaignSettings(actor, { coverImage: dataUrl });
+
+        expect(held).toBe(false);
     });
 });
