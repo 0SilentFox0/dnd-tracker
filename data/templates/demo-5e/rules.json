@@ -189,5 +189,8 @@
     "modules": [
       "artifactsets"
     ]
+  },
+  "customMechanics": {
+    "list": []
   }
 }

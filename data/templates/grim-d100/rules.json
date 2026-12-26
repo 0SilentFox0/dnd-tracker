@@ -1988,5 +1988,8 @@
   },
   "edition": {
     "preset": "canon5e"
+  },
+  "customMechanics": {
+    "list": []
   }
 }

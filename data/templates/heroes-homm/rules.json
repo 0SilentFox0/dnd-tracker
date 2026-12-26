@@ -171,5 +171,8 @@
   },
   "edition": {
     "preset": "legacy"
+  },
+  "customMechanics": {
+    "list": []
   }
 }
