@@ -78,6 +78,8 @@ export function useAdminFeedback() {
             id: selectedId,
             select: setSelectedId,
             details: details.data ?? null,
+            failed: details.isError,
+            retry: () => void details.refetch(),
         },
         status: {
             change: (status: FeedbackStatus) => changeStatus.mutate(status),

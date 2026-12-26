@@ -12,6 +12,8 @@ import { useAdminFeedback } from '@/lib/hooks/feedback';
 export function FeedbackBoard() {
     const t = useTranslations('admin.feedback');
 
+    const tActions = useTranslations('common.actions');
+
     const dateLocale = useLocale();
 
     const board = useAdminFeedback();
@@ -192,6 +194,20 @@ export function FeedbackBoard() {
                             ))}
                         </div>
                     </>
+                ) : selection.failed ? (
+                    <div className="space-y-3">
+                        <p role="alert" className="text-sm text-hud-crimson-fg">
+                            {t('error')}
+                        </p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={selection.retry}
+                        >
+                            {tActions('retry')}
+                        </Button>
+                    </div>
                 ) : (
                     <p className="text-sm text-hud-muted">{t('loading')}</p>
                 )}
