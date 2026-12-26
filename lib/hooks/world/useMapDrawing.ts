@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useEscape, useSuppressSingleKeys } from '@/lib/hooks/common';
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { closePolygon } from '@/lib/utils/world/geometry';
-import { isTyping } from '@/lib/utils/world/is-typing';
 import type { MapPoint, Polygon } from '@/types/campaign/world';
 
 export type WorldTool =

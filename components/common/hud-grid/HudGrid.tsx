@@ -10,6 +10,7 @@ import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import { useEscape } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { Rect, ResolvedHudOf } from '@/lib/utils/common/hud-layout';
+import { isTyping } from '@/lib/utils/common/is-typing';
 
 export function HudGrid<Id extends string>({
     ids,
@@ -65,7 +66,10 @@ export function HudGrid<Id extends string>({
         setPicked(null);
     };
 
-    useEscape(!!open, close);
+    // closing a demanded panel unmounts it, with whatever was being typed there
+    useEscape(!!open, (e) => {
+        if (open !== demanded || !isTyping(e.target)) close();
+    });
 
     const context = useMemo(
         () => ({

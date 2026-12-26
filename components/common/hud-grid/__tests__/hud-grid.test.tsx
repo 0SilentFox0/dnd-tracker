@@ -47,7 +47,7 @@ describe('a demanded block', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'close' }));
 
-        fireEvent.keyDown(window, { key: 'Escape' });
+        fireEvent.keyDown(document.body, { key: 'Escape' });
 
         expect(close).toHaveBeenCalledTimes(2);
     });
@@ -60,5 +60,23 @@ describe('a demanded block', () => {
         expect(
             view.container.querySelector('[data-overlay]')
         ).toBeNull();
+    });
+});
+
+describe('Esc from a text field', () => {
+    it('keeps a demanded panel, with what is typed there', () => {
+        const close = vi.fn();
+
+        mount(false, close);
+
+        const input = document.body.appendChild(
+            document.createElement('input')
+        );
+
+        fireEvent.keyDown(input, { key: 'Escape' });
+
+        expect(close).not.toHaveBeenCalled();
+
+        input.remove();
     });
 });

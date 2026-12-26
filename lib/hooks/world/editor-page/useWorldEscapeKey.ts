@@ -1,8 +1,8 @@
 'use client';
 
 import { useEscape } from '@/lib/hooks/common';
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { escapeStep } from '@/lib/utils/world/escape-step';
-import { isTyping } from '@/lib/utils/world/is-typing';
 
 interface Options {
     state: {

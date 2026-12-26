@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { useConfirm } from '@/lib/hooks/common';
 import type { useWorldEditor } from '@/lib/hooks/world/useWorldEditor';
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
-import { isTyping } from '@/lib/utils/world/is-typing';
 import type { WorldMarker } from '@/types/campaign/world';
 
 interface Options {

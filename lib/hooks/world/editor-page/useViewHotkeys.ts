@@ -3,8 +3,8 @@
 import { useEffect, useRef } from 'react';
 
 import type { WorldMode } from '@/lib/hooks/world/useMapDrawing';
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
-import { isTyping } from '@/lib/utils/world/is-typing';
 
 export const VIEW_HOTKEYS = {
     tree: 'T',

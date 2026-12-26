@@ -3,9 +3,9 @@
 import { useCallback, useEffect } from 'react';
 
 import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
-import { isTyping } from '@/lib/utils/world/is-typing';
 import type { HudBlockId } from '@/types/battle/interface';
 
 export type HudBlockKey = HudBlockId;

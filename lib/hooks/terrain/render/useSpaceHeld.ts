@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
-import { isTyping } from '@/lib/utils/world/is-typing';
+import { isTyping } from '@/lib/utils/common/is-typing';
 
 /** Space as a modifier: `ref` is for pointer handlers, `held` for the render. While `blocked`, a press is ignored. */
 export function useSpaceHeld(blocked: RefObject<() => boolean>) {

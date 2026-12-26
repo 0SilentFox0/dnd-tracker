@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { markTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
-import { isTyping } from '@/lib/utils/world/is-typing';
 
 interface Args {
     rootRef: RefObject<HTMLElement | null>;

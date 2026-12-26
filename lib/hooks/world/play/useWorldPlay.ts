@@ -10,9 +10,9 @@ import { useWorldView } from './useWorldView';
 import { useEscape } from '@/lib/hooks/common';
 import { useLayerVisibility } from '@/lib/hooks/world/layers/useLayerVisibility';
 import { useOpenMarkerDetails } from '@/lib/hooks/world/markers/useOpenMarkerDetails';
+import { isTyping } from '@/lib/utils/common/is-typing';
 import { escapeStep } from '@/lib/utils/world/escape-step';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import { isTyping } from '@/lib/utils/world/is-typing';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
 import type {
     MapFocus,
