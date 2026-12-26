@@ -5,6 +5,7 @@ import { err, hasError, NameIndex, Plan } from './shared';
 import 'server-only';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { coerceRecord, nameKey } from '@/lib/utils/content/import';
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import { isSlug } from '@/lib/utils/templates/slug';
 import type {
     ImportKind,
@@ -136,7 +137,10 @@ export function planRow(
 
     if (hasError(issues)) return { row, name, status: 'error', issues };
 
-    const body = ctx.spec.toBody ? ctx.spec.toBody(record, op) : record;
+    // cells are parsed to objects only here, so the names of a replaced module are translated here too
+    const body = upgradeLegacyScales(
+        ctx.spec.toBody ? ctx.spec.toBody(record, op) : record
+    );
 
     const parsed = (
         op === 'create'
