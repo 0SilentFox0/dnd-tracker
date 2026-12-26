@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { creature, DM, get, mutate, type State } from './helpers/secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { mazeOf } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { zoneIdOf } from '@/lib/utils/battle/spell/zone-hazard';
 import { UNSEEN_CASTER } from '@/lib/utils/battle/view/player-zones';
 import type { ClientBattleDelta } from '@/types/api';
@@ -55,7 +56,12 @@ const cell = (damaging: boolean): TerrainCell => ({
         : { difficult: true }),
 });
 
-type Light = 'vision' | 'darkness' | 'reveal' | 'none';
+type Light = 'vision' | 'darkness' | 'reveal' | 'none' | 'maze' | 'dark maze';
+
+/** A wall from top to bottom between the fifth column and the sixth */
+const WALL = Array.from({ length: 5 }, (_, y) => `4:${y}:e`);
+
+const HIDING = ['vision', 'darkness', 'reveal', 'maze', 'dark maze'] as const;
 
 const stateOf = (
     light: Light,
@@ -72,7 +78,12 @@ const stateOf = (
         opacity: 1,
         terrain: Object.fromEntries(at.map((k) => [k, cell(damaging)])),
         spellZones: { z },
-        ...(light === 'darkness' && { ambientLight: 'darkness' as const }),
+        ...((light === 'darkness' || light === 'dark maze') && {
+            ambientLight: 'darkness' as const,
+        }),
+        ...((light === 'maze' || light === 'dark maze') && {
+            maze: mazeOf({ walls: WALL, dark: light === 'dark maze' }),
+        }),
     },
     mapState: {
         removedEdges: [],
@@ -116,6 +127,10 @@ describe('the zone of a caster nobody sees', () => {
         ['darkness without fog, damaging', 'darkness', true],
         ['darkness without fog, difficult ground', 'darkness', false],
         ['reveal', 'reveal', true],
+        ['maze, damaging', 'maze', true],
+        ['maze, difficult ground', 'maze', false],
+        ['dark maze, damaging', 'dark maze', true],
+        ['dark maze, difficult ground', 'dark maze', false],
     ] as const)('GET (%s): no author, centre or DC', (_, light, damaging) => {
         const shown = get(stateOf(light, damaging), ME);
 
@@ -139,7 +154,7 @@ describe('the zone of a caster nobody sees', () => {
     ] as const)(
         'nothing of a zone with no cell in sight is sent (%s)',
         (_, damaging, extra) => {
-            for (const light of ['vision', 'darkness', 'reveal'] as const) {
+            for (const light of HIDING) {
                 const state = stateOf(
                     light,
                     damaging,
@@ -192,6 +207,49 @@ describe('the zone of a caster nobody sees', () => {
             triggers: {},
         });
     });
+
+    it.each(['maze', 'dark maze'] as const)(
+        'of a zone half in sight only the seen cells are sent (%s)',
+        (light) => {
+            const state = stateOf(light, true, [hero, lich], zone('lich'), [
+                '2:2',
+                ...cells,
+            ]);
+
+            expect(Object.keys(get(state, ME).map?.terrain ?? {})).toEqual([
+                '2:2',
+            ]);
+        }
+    );
+
+    it.each(HIDING)(
+        'what a player keeps after the party walks away is what a new read says (%s)',
+        (light) => {
+            const near = creature('mira', 'u-me', 16);
+
+            const before = stateOf(light, false, [near, lich]);
+
+            const after = stateOf(light, false, [hero, lich]);
+
+            const sent = mutate(before, {
+                ...after,
+                map: before.map,
+                mapState: before.mapState,
+            });
+
+            const cached = sent.merged(ME, sent.answer('u-me'));
+
+            if (cached === 'refetch') return;
+
+            expect(cached.map?.terrain ?? {}).toEqual(
+                sent.fresh(ME).map?.terrain ?? {}
+            );
+            expect(cached.map?.spellZones ?? {}).toEqual(
+                sent.fresh(ME).map?.spellZones ?? {}
+            );
+            expect(cached.map?.terrain ?? {}).toEqual({});
+        }
+    );
 
     it('a cell of a zone without a record is cut and names nobody', () => {
         const state = stateOf('vision', false);

@@ -915,15 +915,8 @@ exports[`what a player gets from fully filled objects > the fields of the delta 
         "license": "CC-BY-SA-4.0",
         "url": "u",
       },
-      "spellZones": {},
-      "terrain": {
-        "2,2": {
-          "kind": "hazard",
-        },
-      },
       "terrainAnimUrl": "/anim.webm",
       "terrainBaked": true,
-      "wallSegments": {},
       "walls": [
         "1,1|1,2",
       ],
@@ -1023,15 +1016,8 @@ exports[`what a player gets from fully filled objects > the fields of the scene 
       "license": "CC-BY-SA-4.0",
       "url": "u",
     },
-    "spellZones": {},
-    "terrain": {
-      "2,2": {
-        "kind": "hazard",
-      },
-    },
     "terrainAnimUrl": "/anim.webm",
     "terrainBaked": true,
-    "wallSegments": {},
     "walls": [
       "1,1|1,2",
     ],

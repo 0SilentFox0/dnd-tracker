@@ -70,6 +70,26 @@ export function modeUnseenIds(
     );
 }
 
+/** Null for a map no mode hides cells of */
+export function modeSeesCells(
+    map: MapArg,
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[],
+    cellFeet: number
+): ((cell: string) => boolean) | null {
+    const active = activeModeWithConfig(map);
+
+    return (
+        active?.mode.engine.seesCells?.({
+            config: active.config,
+            map: active.map,
+            participants,
+            userIds,
+            cellFeet,
+        }) ?? null
+    );
+}
+
 export function modeMapForPlayer(
     map: BattleMapConfig,
     participants: BattleParticipant[],

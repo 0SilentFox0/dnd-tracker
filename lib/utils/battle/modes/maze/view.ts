@@ -19,14 +19,14 @@ import {
     isActive,
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { cellKey, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
 import { renamesOf } from '@/lib/utils/battle/view/rename';
 import { canSee, type CanSeeScene } from '@/lib/utils/battle/vision/can-see';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, IllusionPair } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, IllusionPair } from '@/types/battle-grid';
 
 export type MazeRole = 'dm' | 'player' | 'spectator';
 
@@ -96,6 +96,25 @@ export function disguiseSeenBy(
                   .find(Boolean);
 }
 
+/** Whether one of the heroes `own`, who see `cells` together, sees the place `at`: by eye or torch, and lit */
+const seesPlace = (
+    own: BattleParticipant[],
+    cells: ReadonlySet<string>,
+    grid: MazeGrid,
+    scene: CanSeeScene,
+    at: GridPoint
+) =>
+    own.some((o) => {
+        const v = viewpointOf(o);
+
+        return (
+            !!v &&
+            (seesParticipant(grid, cells, v.position, at) ||
+                torchSees(grid, o, at)) &&
+            canSee(o, at, scene)
+        );
+    });
+
 /** What a player with the heroes `own` sees */
 function sightOf(
     own: BattleParticipant[],
@@ -116,18 +135,7 @@ function sightOf(
             ? { ...litScene, staticLit: () => true }
             : litScene;
 
-        if (
-            own.some((o) => {
-                const v = viewpointOf(o);
-
-                return (
-                    !!v &&
-                    (seesParticipant(grid, cells, v.position, at) ||
-                        torchSees(grid, o, at)) &&
-                    canSee(o, at, scene)
-                );
-            })
-        )
+        if (at && seesPlace(own, cells, grid, scene, at))
             visibleIds.add(idOf(p));
     }
 
@@ -206,6 +214,33 @@ const withUnplaced = (
             )
             .map(idOf),
     ]);
+
+/** The cells the players `userIds` see, by the rule that shows them the creatures */
+export function mazeSeesCells(
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    userIds: readonly (string | null)[],
+    cellFeet: number
+): (cell: string) => boolean {
+    const grid = mazeGridOf(map);
+
+    if (!grid) return () => true;
+
+    const litScene = mazeLitScene(map, grid, participants, cellFeet);
+
+    const parties = partiesOf(participants, userIds).map((own) => ({
+        own,
+        cells: unionVision(grid, viewersOf(own)),
+    }));
+
+    return (key) => {
+        const at = parseCellKey(key);
+
+        return parties.some(({ own, cells }) =>
+            seesPlace(own, cells, grid, litScene, at)
+        );
+    };
+}
 
 /** Whom none of the players `userIds` sees */
 export function mazeUnseenIds(

@@ -25,7 +25,7 @@ function shapeOf(cell: TerrainCell): TerrainCell | null {
 /** The map without the damaging cells outside `visible`; `keepZones` stay wherever they are */
 export function withoutUnseenHazards(
     map: BattleMapConfig,
-    visible: ReadonlySet<string>,
+    visible: Pick<ReadonlySet<string>, 'has'>,
     keepZones?: ReadonlySet<string>
 ): BattleMapConfig {
     const unseen = [...hazardCells(map)].filter(
@@ -70,7 +70,7 @@ export function zonesOfPlayers(
 /** The hazards the players know of: the seen ones and the zones of their own spells */
 export function hazardsForPlayers(
     map: BattleMapConfig,
-    visible: ReadonlySet<string> | null,
+    visible: Pick<ReadonlySet<string>, 'has'> | null,
     participants: readonly BattleParticipant[],
     dmUserIds: DmIds
 ): BattleMapConfig {

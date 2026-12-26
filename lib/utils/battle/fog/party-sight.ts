@@ -11,7 +11,7 @@ import {
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { modeUnseenIds } from '@/lib/utils/battle/modes/engine';
+import { modeSeesCells, modeUnseenIds } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import { canSee } from '@/lib/utils/battle/vision/can-see';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
@@ -38,8 +38,8 @@ import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
 export interface PartySight extends FogSight {
     /** Those the players see in the light of a carrier among `hiddenIds` alone */
     litUnseenIds: ReadonlySet<string>;
-    /** Without a fog on a dimmed map: whether somebody of the party sees the cell; null when nothing is judged by it */
-    seesInDark: ((cell: string) => boolean) | null;
+    /** Without a fog, under a map mode or on a dimmed map: whether somebody of the party sees the cell; null when nothing is judged by it */
+    seesWithoutFog: ((cell: string) => boolean) | null;
 }
 
 const NOBODY: ReadonlySet<string> = new Set();
@@ -49,8 +49,8 @@ function darkSight(
     participants: BattleParticipant[],
     userIds: readonly string[],
     cellFeet: number
-): PartySight['seesInDark'] {
-    if (!isDimmed(map) || hasMapMode(map)) return null;
+): PartySight['seesWithoutFog'] {
+    if (!isDimmed(map)) return null;
 
     const sides = sidesOf(participants, userIds);
 
@@ -79,6 +79,23 @@ function darkSight(
                 staticLit: () => false,
             })
         );
+    };
+}
+
+/** A zone asks of the same cell more than once, and an answer costs a line of sight per eye */
+function remembered(
+    sees: PartySight['seesWithoutFog']
+): PartySight['seesWithoutFog'] {
+    if (!sees) return null;
+
+    const known = new Map<string, boolean>();
+
+    return (key) => {
+        const answer = known.get(key) ?? sees(key);
+
+        known.set(key, answer);
+
+        return answer;
     };
 }
 
@@ -139,7 +156,7 @@ export function partySightOf(
         return {
             hiddenIds,
             litUnseenIds: NOBODY,
-            seesInDark: null,
+            seesWithoutFog: null,
             visible,
             mode,
         };
@@ -183,9 +200,12 @@ export function partySightOf(
     return {
         hiddenIds,
         litUnseenIds: litByUnseen(map, participants, hiddenIds, cellFeet),
-        seesInDark: visible
+        seesWithoutFog: visible
             ? null
-            : darkSight(map, participants, userIds, cellFeet),
+            : remembered(
+                  modeSeesCells(map, participants, userIds, cellFeet) ??
+                      darkSight(map, participants, userIds, cellFeet)
+              ),
         visible,
         mode,
     };

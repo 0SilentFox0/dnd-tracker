@@ -19,7 +19,7 @@ import {
 } from './sight';
 import { startMaze } from './start';
 import { MAZE_TEXTS } from './texts';
-import { mazeUnseenIds } from './view';
+import { mazeSeesCells, mazeUnseenIds } from './view';
 import { mazeFxVisible, mazeLogVisible } from './view-mask';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -98,6 +98,8 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             seesTargetLit(map, viewer, target, cellFeet, participants),
         unseenIds: ({ map, participants, userIds, cellFeet }) =>
             mazeUnseenIds(map, participants, userIds, cellFeet),
+        seesCells: ({ map, participants, userIds, cellFeet }) =>
+            mazeSeesCells(map, participants, userIds, cellFeet),
         forPlayer: ({ config, map, participants, userIds }) =>
             mazeForPlayer(map, config, participants, userIds),
         guise: ({ config, participants, userId }) =>

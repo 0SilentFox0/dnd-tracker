@@ -79,7 +79,7 @@ const STRANGER = {
         visible: null,
         mode: 'off' as const,
         hiddenIds: new Set<string>(),
-        seesInDark: null,
+        seesWithoutFog: null,
     },
     participants: [],
     dmUserIds: null,
