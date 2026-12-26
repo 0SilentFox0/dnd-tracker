@@ -121,6 +121,11 @@ Wizards (attack, spellbook, player turn) are reducers in `lib/utils/battle/flows
 - The DM window in the mode does not host battle music (`isDM` is false there); the working DM window keeps hosting it.
 - Demo tours reset the mode on start (`resetPlayerViews`).
 
+## СК і охоронець
+
+- Гравцеві СК ефектів не віддаються, але на своїх і союзних учасниках лишаються як `0` (`redact-participants.ts`): клієнт пропонує «Вирватися» й «Розпізнати» за наявністю поля.
+- Охоронця, якого частка шкоди поклала поза ударом, рятує чи вбиває сам `applyDamageConsequences` (`guard.killed`, `ActionFlow.killed` не дає вбити вдруге). Рушій віддає туди `resolveDowned` через `damage/downed-resolver.ts`, бо статичний імпорт був би циклом.
+
 ## Видимість у бою без режиму карти (`litSees`)
 
 Диспетчери `modes/engine.ts` (`modeSees`, `modeTargetHiddenText`) без активного режиму викликають `litSees(map, viewer, target, participants?)` (`lib/utils/battle/vision/lit-sees.ts`), а не безумовне «видно». Бої без карти або з `ambientLight` `bright`/без нього не змінились. Лише `dim`/`darkness` вмикають перевірку: `canSee` (геометрія — `visibleFrom` по стінах/дверях, статичне світло — `staticLitCells` від `lightsOf`, світло учасників, `darkvision`/`blindsight`/`truesight` через `senseRangeOf`), сусідня клітинка видима завжди, ціль судиться за всім футпринтом (`cellsOf(...).some`: достатньо однієї видимої клітини), учасник без позиції (або глядач без позиції) — видимий. Відмова — `LIGHT_TEXTS.targetOutOfSight` лише для одноцільових цілей ворожої сторони; області (`aimHiddenText`) не перевіряються. Деталі й обмеження приховування токенів — [map-modes.md](map-modes.md#вигляд-і-світло-для-будь-якого-бою).

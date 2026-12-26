@@ -111,6 +111,7 @@ export function resolvePendingHits(
             round: ctx.round,
             map: ctx.map,
             crit: undefined,
+            actorId: casterId,
         });
 
         next = c.participants;

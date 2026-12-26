@@ -30,6 +30,7 @@ import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { installDownedResolver } from '@/lib/utils/battle/damage/downed-resolver';
 import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
 import { trackSwallowDamage } from '@/lib/utils/battle/participant/swallow';
 import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
@@ -477,6 +478,8 @@ export function resolveDowned(
         summons: [...summons, ...kill.summons],
     };
 }
+
+installDownedResolver(resolveDowned);
 
 function lightContext(
     condition: unknown,

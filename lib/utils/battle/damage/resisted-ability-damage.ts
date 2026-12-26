@@ -88,6 +88,7 @@ export function dealResistedDamage(
         round: opts.round,
         map: opts.map,
         crit: undefined,
+        actorId: opts.actorId,
     });
 
     return {

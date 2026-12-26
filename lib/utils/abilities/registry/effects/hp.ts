@@ -207,6 +207,7 @@ export function applyDealDamage(
             participants: ps,
             round: ctx.round,
             map: ctx.map,
+            actorId: input.ownerId,
         });
 
         const updated = c.participant;

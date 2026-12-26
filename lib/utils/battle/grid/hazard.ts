@@ -218,6 +218,7 @@ export function hazardHit(
         round,
         map,
         crit: undefined,
+        actorId: hazard.casterId,
     });
 
     return {

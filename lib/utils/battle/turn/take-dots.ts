@@ -75,6 +75,7 @@ export function takeDots(
         round,
         map,
         crit: undefined,
+        actorId: dot.sourceId,
     });
 
     return {
