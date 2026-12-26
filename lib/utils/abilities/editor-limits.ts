@@ -31,6 +31,8 @@ export function setLimit(
         [name]: v,
     } as Partial<Limits>);
 
+    if (name === 'perTurn' && v === undefined) delete next.untilOwnTurn;
+
     if (v) {
         const flags = moduleVocab('abilityLimitFlags');
 
