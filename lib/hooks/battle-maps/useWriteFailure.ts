@@ -44,8 +44,6 @@ export function useWriteFailure(campaignId: string) {
         const choice = await choose({
             title: t('workspaceTitle'),
             description: t('conflict'),
-            confirmLabel: t('conflictMine'),
-            cancelLabel: t('conflictTheirs'),
         });
 
         if (choice === 'theirs') overwrite.writes.reload();

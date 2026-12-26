@@ -144,8 +144,6 @@
   },
   "conflict": {
     "title": "The deck was changed elsewhere. Save your changes on top?",
-    "confirm": "Save on top",
-    "cancel": "Discard my changes",
     "discarded": "Your changes were discarded — the version from elsewhere is open"
   },
   "errors": {

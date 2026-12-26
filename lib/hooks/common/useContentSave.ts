@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback } from 'react';
-import { useTranslations } from 'next-intl';
 
 import { useConflictChoice } from './useConflictChoice';
 
@@ -42,8 +41,6 @@ export const isContentConflict = (error: unknown) => !!conflictOf(error);
 export function useContentSave() {
     const choose = useConflictChoice();
 
-    const t = useTranslations('common.confirm');
-
     return useCallback(
         async <P extends EditPatch, R>(
             patch: P,
@@ -68,13 +65,11 @@ export function useContentSave() {
                         .map((i) => i.pathLabel ?? i.path[0])
                         .join(', ');
 
-                    // the server words the question: client catalogs carry the two answers only
+                    // the server words the question: it knows what was changed
                     const choice = await choose({
                         title: ((error as ApiError).body as { error: string })
                             .error,
                         description: fields,
-                        confirmLabel: t('mine'),
-                        cancelLabel: t('theirs'),
                     });
 
                     if (choice === 'stay') return null;
@@ -86,6 +81,6 @@ export function useContentSave() {
                 }
             }
         },
-        [choose, t]
+        [choose]
     );
 }

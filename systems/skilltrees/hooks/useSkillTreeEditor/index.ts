@@ -13,7 +13,7 @@ import { useSkillTreeSave } from './useSkillTreeSave';
 import { useTreeDraft } from './useTreeDraft';
 import { useTreeModel } from './useTreeModel';
 
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/systems-kit';
 
 export function useSkillTreeEditor(campaignId: string) {
@@ -41,6 +41,8 @@ export function useSkillTreeEditor(campaignId: string) {
     });
 
     const { activeRace, current, dirty } = d;
+
+    useUnsavedChangesGuard(dirty);
 
     const saveDraft = useSkillTreeSave({ saveTree, trees, settle: d.settle, discard: d.reset });
 

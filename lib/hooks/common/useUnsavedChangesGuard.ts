@@ -26,7 +26,9 @@ const guards = new Set<() => void>();
 /** Returns the same question for a way out that is not a link: resolves to true when it is fine to leave. */
 export function useUnsavedChangesGuard(
     active: boolean,
-    onLeave?: () => void
+    onLeave?: () => void,
+    /** True for a link the draft survives: a page of the same editor */
+    keeps?: (url: URL) => boolean
 ): () => Promise<boolean> {
     const t = useTranslations('common');
 
@@ -34,10 +36,10 @@ export function useUnsavedChangesGuard(
 
     const confirm = useConfirm();
 
-    const latest = useRef({ router, confirm, t, onLeave });
+    const latest = useRef({ router, confirm, t, onLeave, keeps });
 
     useEffect(() => {
-        latest.current = { router, confirm, t, onLeave };
+        latest.current = { router, confirm, t, onLeave, keeps };
     });
 
     useEffect(() => {
@@ -66,7 +68,8 @@ export function useUnsavedChangesGuard(
             if (
                 url.origin !== window.location.origin ||
                 (url.pathname === window.location.pathname &&
-                    url.search === window.location.search)
+                    url.search === window.location.search) ||
+                latest.current.keeps?.(url)
             )
                 return;
 

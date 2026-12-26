@@ -33,8 +33,6 @@
     "name": "Map name",
     "saved": "Map saved",
     "conflict": "The map was changed elsewhere, your edits are not saved.",
-    "conflictMine": "Keep mine",
-    "conflictTheirs": "Take theirs",
     "saveFailed": "Failed to save the map",
     "loadFailed": "Failed to load the map",
     "desktopOnly": "The map editor is desktop-only — open this page on a computer",

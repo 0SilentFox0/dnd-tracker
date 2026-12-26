@@ -43,6 +43,7 @@ export { useCrudMutation } from './useCrudMutation';
 export { useCssVarHeight, useCssVarWidth } from './useCssVarHeight';
 export { useDebouncedCommit } from './useDebouncedCommit';
 export { useDebouncedValue } from './useDebouncedValue';
+export { type DocumentSave, useDocumentSave } from './useDocumentSave';
 export { useDraftMachine } from './useDraftMachine';
 export { type DraftState, useDraftState } from './useDraftState';
 export { useElementSize } from './useElementSize';

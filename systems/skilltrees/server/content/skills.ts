@@ -11,6 +11,7 @@ import {
     ReferenceKind,
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
+import { persistInlineImage } from '@/lib/server/systems/kit/content';
 import { abilitiesJson } from '@/lib/utils/battle/kit';
 import { skillEditView } from '@/systems/skilltrees/rules/form/edit-view';
 import {
@@ -42,6 +43,29 @@ async function assertRefs(
         spellGroup: data.spellData?.spellGroupId,
         mainSkill: data.mainSkillData?.mainSkillId,
     });
+}
+
+/** Keys the body does not carry stay absent: an update writes only what was sent */
+async function persistImages<
+    T extends {
+        basicInfo?: { icon?: string | null };
+        image?: string | null;
+    },
+>(campaignId: string, data: T): Promise<T> {
+    const { basicInfo, image } = data;
+
+    return {
+        ...data,
+        ...(basicInfo?.icon && {
+            basicInfo: {
+                ...basicInfo,
+                icon: await persistInlineImage(campaignId, basicInfo.icon),
+            },
+        }),
+        ...(image && {
+            image: await persistInlineImage(campaignId, image),
+        }),
+    };
 }
 
 export const skillsResource = defineResource<
@@ -92,6 +116,9 @@ export const skillsResource = defineResource<
         }),
     toItem: (row) => formatSkillResponse(row),
     editView: (row) => skillEditView(formatSkillResponse(row)),
+    prepareCreate: (actor, data) => persistImages(actor.campaignId, data),
+    prepareUpdate: (actor, _existing, data) =>
+        persistImages(actor.campaignId, data),
     async create(actor, data) {
         await assertRefs(actor.campaignId, data);
         await assertCampaignEffects(actor, data.abilities);

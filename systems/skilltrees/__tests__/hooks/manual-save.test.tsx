@@ -50,6 +50,7 @@ const mainSkills = [{ id: 'attack', name: 'Attack', color: 'red' }];
 
 const skills = ['stored', 'first', 'second'].map((id) => ({ id, name: id, mainSkillId: 'attack' }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/races', () => ({ useRaces: () => ({ data: races }) }));
 vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({ data: mainSkills }),
