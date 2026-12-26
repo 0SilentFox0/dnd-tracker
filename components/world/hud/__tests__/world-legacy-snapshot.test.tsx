@@ -117,6 +117,12 @@ vi.mock('@/lib/hooks/world/travel/useHeroEyes', () => ({
         asHeroId: eyes.heroId,
         setAsHeroId: vi.fn(),
         view: { data: view, isPending: false, isError: false },
+        layers: {
+            items: [layer],
+            hidden: new Set<string>(),
+            toggle: vi.fn(),
+            showUnlayered: false,
+        },
     }),
 }));
 vi.mock('@/lib/hooks/world/travel/useWorldEnemies', () => ({
