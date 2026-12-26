@@ -94,3 +94,75 @@ describe('mechanicConflicts', () => {
         expect(mechanicConflicts(rules(list, 'homm'))).toEqual([]);
     });
 });
+
+const counter = MECHANIC_TEMPLATES[1].build('Counter', dnd);
+
+const strike = (
+    id: string,
+    over: Partial<CustomMechanic> = {},
+    usesReaction = true
+): CustomMechanic => ({
+    ...counter,
+    id,
+    ...over,
+    ability: {
+        ...counter.ability,
+        effects: [{ kind: 'strikeBack', usesReaction }],
+    } as unknown as CustomMechanic['ability'],
+});
+
+describe('mechanicConflicts: strike back', () => {
+    it('two counter blows for the same participants', () => {
+        expect(
+            mechanicConflicts(rules([strike('a'), strike('b')]))
+        ).toEqual([{ code: 'strikeBackTwice', mechanicIds: ['a', 'b'] }]);
+    });
+
+    it('heroes and units do not answer twice', () => {
+        expect(
+            mechanicConflicts(
+                rules([
+                    strike('a', { appliesTo: 'heroes' }),
+                    strike('b', { appliesTo: 'units' }),
+                ])
+            )
+        ).toEqual([]);
+    });
+
+    it('names the module that already strikes back', () => {
+        expect(mechanicConflicts(rules([strike('a')], 'homm'))).toEqual([
+            {
+                code: 'strikeBackTwice',
+                mechanicIds: ['a'],
+                module: 'retaliation',
+            },
+        ]);
+    });
+
+    it('is silent when the module is switched off', () => {
+        const off = rules([strike('a')], 'homm');
+
+        off.actions = { ...off.actions, retaliation: false };
+
+        expect(mechanicConflicts(off)).toEqual([]);
+    });
+
+    it('warns about a strike back with neither reaction nor limit', () => {
+        expect(mechanicConflicts(rules([strike('a', {}, false)]))).toEqual([
+            { code: 'strikeBackUnlimited', mechanicIds: ['a'] },
+        ]);
+    });
+
+    it.each([
+        { perRound: 1 },
+        { perTurn: 1 },
+        { perBattle: 2 },
+        { cooldownRounds: 1 },
+    ])('a limit is enough: %o', (limits) => {
+        const free = strike('a', {}, false);
+
+        const limited = { ...free, ability: { ...free.ability, limits } };
+
+        expect(mechanicConflicts(rules([limited]))).toEqual([]);
+    });
+});

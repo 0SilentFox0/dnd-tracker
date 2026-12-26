@@ -6,6 +6,7 @@ export const RETALIATION_META = {
     keys: [],
     requires: ['d20'],
     after: ['opportunity'],
+    provides: ['strikeBack'],
     i18n: {
         log: ['retaliationLog'],
         legacyKeys: {
