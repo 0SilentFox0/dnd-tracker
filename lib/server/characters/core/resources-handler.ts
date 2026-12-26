@@ -20,6 +20,10 @@ import {
     assertPoolBody,
     poolsOf,
 } from '@/lib/utils/characters/resources/pools';
+import {
+    hideScales,
+    keptScales,
+} from '@/lib/utils/characters/resources/scales';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -81,7 +85,12 @@ export async function editResourcesFor(
     )
         throw new ContentError(API_ERRORS.TEMP_HP_UNSUPPORTED, 400);
 
-    if (!rules.outOfCombat.persistResources)
+    // a scale has its own switch: the campaign need not keep the other resources
+    const onlyScales = Object.entries(body).every(
+        ([key, value]) => key === 'scales' || value === undefined
+    );
+
+    if (!rules.outOfCombat.persistResources && !onlyScales)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
     const built =
@@ -117,6 +126,7 @@ export async function editResourcesFor(
                 characteristics: character.characteristics,
                 tempHp,
                 slotMax: slotMaxOf(built),
+                scales: keptScales(rules),
             }
         );
 
@@ -137,5 +147,9 @@ export async function editResourcesFor(
         return edited;
     });
 
-    return { resources: after };
+    return {
+        resources: access.isDM
+            ? after
+            : hideScales({ resources: after }, rules).resources,
+    };
 }

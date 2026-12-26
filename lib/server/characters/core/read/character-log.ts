@@ -62,7 +62,9 @@ export async function readCharacterLog(
         return {
             id: r.id,
             kind: r.kind as CharacterLogEntry['kind'],
-            data: isDM ? data : logDataForPlayer(data, seesPlace),
+            data: isDM
+                ? data
+                : logDataForPlayer(data, seesPlace, gate.access.campaign.rules),
             createdAt: r.createdAt.toISOString(),
             actor: r.actorUserId
                 ? {

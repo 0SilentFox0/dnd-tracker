@@ -37,7 +37,7 @@ describe('applyWorldRest', () => {
             applyWorldRest(accessWith(false), 'long', ['a'])
         ).resolves.toEqual({ applied: false });
         expect(restParty).not.toHaveBeenCalled();
-        expect(tickGameClock).toHaveBeenCalledWith('c1', 480);
+        expect(tickGameClock).toHaveBeenCalledWith('c1', 480, expect.anything());
     });
 
     it('a system without short and long rests only moves the clock', async () => {
@@ -45,7 +45,7 @@ describe('applyWorldRest', () => {
             applyWorldRest(accessWith(true, WFRP_RULES), 'long', ['a'])
         ).resolves.toEqual({ applied: false });
         expect(restParty).not.toHaveBeenCalled();
-        expect(tickGameClock).toHaveBeenCalledWith('c1', 480);
+        expect(tickGameClock).toHaveBeenCalledWith('c1', 480, expect.anything());
     });
 
     it('не відпочиває при none', async () => {

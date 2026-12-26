@@ -20,6 +20,7 @@ import { prisma } from '@/lib/db';
 import { loadHeroRoles } from '@/lib/server/characters/core/read/hero-roles';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/access/actor';
+import { hideScales } from '@/lib/utils/characters/resources/scales';
 import {
     type RuleSystemDefinition,
     ruleSystemOf,
@@ -193,8 +194,12 @@ export const listOperation = defineCharacterOperation({
             campaignId,
         });
 
+        const visible = access.isDM
+            ? rows
+            : rows.map((row) => hideScales(row, access.campaign.rules));
+
         const shown = redactListedLedgers(
-            rows.map((row) => ({
+            visible.map((row) => ({
                 ...row,
                 ...(token && {
                     inspiration:

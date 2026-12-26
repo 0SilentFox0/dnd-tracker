@@ -1,3 +1,7 @@
+import { hideScales } from './scales';
+
+import type { Ruleset } from '@/lib/utils/rules/schema';
+
 type LogData = Record<string, unknown>;
 
 export interface LoggedPlace {
@@ -16,11 +20,28 @@ export function unmarkedPlace(data: LogData): LoggedPlace | null {
         : null;
 }
 
+/** The resources before and after an edit, without the DM's scales */
+function hiddenEdit(data: LogData, rules: Ruleset): LogData {
+    const cut = (value: unknown) =>
+        hideScales({ resources: value }, rules).resources;
+
+    const before = cut(data.before);
+
+    const after = cut(data.after);
+
+    return before === data.before && after === data.after
+        ? data
+        : { ...data, before, after };
+}
+
 /** `secret`: the DM sent the hero to a place on a layer their player does not see. */
 export function logDataForPlayer(
     data: LogData,
-    seesPlace: (place: LoggedPlace) => boolean
+    seesPlace: (place: LoggedPlace) => boolean,
+    rules?: Ruleset
 ): LogData {
+    if (rules && data.before !== undefined) return hiddenEdit(data, rules);
+
     const travel = travelOf(data);
 
     if (!travel) return data;

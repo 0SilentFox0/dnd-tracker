@@ -64,7 +64,12 @@ async function payForJourney(
 ) {
     await applyWorldRest(access, cost.rest, cost.characterIds);
 
-    if (cost.minutes) await tickGameClock(access.campaign.id, cost.minutes);
+    if (cost.minutes)
+        await tickGameClock(
+            access.campaign.id,
+            cost.minutes,
+            access.campaign.rules
+        );
 }
 
 function arrived(

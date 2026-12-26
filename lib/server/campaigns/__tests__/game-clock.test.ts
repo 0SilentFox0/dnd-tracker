@@ -39,6 +39,8 @@ import { GAME_CLOCK_EVENT, notifyChannelName } from '@/lib/pusher/channels';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 
+const NO_SCALES = { scales: { list: [] } };
+
 describe('game clock', () => {
     beforeEach(() => vi.clearAllMocks());
 
@@ -103,11 +105,11 @@ describe('game clock', () => {
 
         m.findUniqueOrThrow.mockResolvedValue({ gameMinutes: 7 });
 
-        await expect(tickGameClock('c1', 0)).resolves.toBe(7);
+        await expect(tickGameClock('c1', 0, NO_SCALES)).resolves.toBe(7);
         expect(m.update).not.toHaveBeenCalled();
         expect(m.safePusherTrigger).not.toHaveBeenCalled();
 
-        await expect(tickGameClock('c1', 60)).resolves.toBe(60);
+        await expect(tickGameClock('c1', 60, NO_SCALES)).resolves.toBe(60);
         expect(m.update).toHaveBeenCalledTimes(1);
         expect(m.safePusherTrigger).toHaveBeenCalledTimes(1);
     });
@@ -121,7 +123,7 @@ describe('game clock', () => {
 
         it('publishes once, after the commit', async () => {
             await withCampaignRuntimeWrite('c1', async () => {
-                await tickGameClock('c1', 60);
+                await tickGameClock('c1', 60, NO_SCALES);
 
                 expect(m.safePusherTrigger).not.toHaveBeenCalled();
             });
@@ -132,7 +134,7 @@ describe('game clock', () => {
         it('publishes nothing when the write rolls back', async () => {
             await expect(
                 withCampaignRuntimeWrite('c1', async () => {
-                    await tickGameClock('c1', 60);
+                    await tickGameClock('c1', 60, NO_SCALES);
 
                     throw new Error('rolled back');
                 })

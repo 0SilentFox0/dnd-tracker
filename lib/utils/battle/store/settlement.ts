@@ -9,6 +9,8 @@ export interface SettledCharacter {
     items?: TakenItem[];
     coins?: Purse;
     xp?: number;
+    /** The numbers of scales the completion replaced; `before: null` was not stored */
+    scales?: Record<string, { before: number | null; after: number }>;
     /** Records of the rule system's additive writes, by part key; the only entry that outlives a rollback */
     system?: Record<string, unknown>;
 }
@@ -42,6 +44,13 @@ const settledCharacterSchema = z.object({
         .catch(undefined),
     coins: z.object({ gp: coin, sp: coin, cp: coin }).optional().catch(undefined),
     xp: z.number().int().positive().optional().catch(undefined),
+    scales: z
+        .record(
+            z.string(),
+            z.object({ before: coin.nullable(), after: coin })
+        )
+        .optional()
+        .catch(undefined),
     system: z.record(z.string(), z.unknown()).optional().catch(undefined),
 });
 

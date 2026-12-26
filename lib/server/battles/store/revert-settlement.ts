@@ -19,6 +19,7 @@ import {
 import {
     type BattleSettlement,
     readSettlement,
+    type SettledCharacter,
 } from '@/lib/utils/battle/store/settlement';
 import {
     hasAdditions,
@@ -31,6 +32,7 @@ import { returnCoins, walletToPurse } from '@/lib/utils/inventory/money';
 import { returnConsumables } from '@/lib/utils/items/consumables';
 import type { Ruleset } from '@/lib/utils/rules';
 import { currencyValueOf } from '@/lib/utils/rules/systems';
+import type { CharacterResources } from '@/types/characters/state';
 
 type SettledBattle = {
     campaignId: string;
@@ -85,7 +87,24 @@ export async function undoneSettlement(
     );
 }
 
-async function takeBackAdditions(
+/** A number somebody set after the completion stays */
+function restoreScales(
+    r: CharacterResources,
+    changes: NonNullable<SettledCharacter['scales']>
+): CharacterResources {
+    const scales = { ...r.scales };
+
+    for (const [id, { before, after }] of Object.entries(changes)) {
+        if (scales[id] !== after) continue;
+
+        if (before === null) delete scales[id];
+        else scales[id] = before;
+    }
+
+    return compactResources({ ...r, scales });
+}
+
+async function takeBackResources(
     tx: Prisma.TransactionClient,
     battle: SettledBattle,
     settlement: BattleSettlement,
@@ -93,15 +112,21 @@ async function takeBackAdditions(
 ): Promise<BattleSettlement> {
     const left: BattleSettlement = {};
 
-    for (const [id, { system }] of Object.entries(settlement)) {
+    for (const [id, { system, scales }] of Object.entries(settlement)) {
         const row = locked.get(id);
 
-        if (!system || !row) continue;
+        if (!(system || scales) || !row) continue;
 
-        const { resources, records } = takeBackGains(
-            { resources: row.resources, records: system },
-            battle.rules
-        );
+        const taken = system
+            ? takeBackGains(
+                  { resources: row.resources, records: system },
+                  battle.rules
+              )
+            : { resources: row.resources, records: undefined };
+
+        const resources = scales
+            ? restoreScales(taken.resources, scales)
+            : taken.resources;
 
         if (!isDeepStrictEqual(resources, compactResources(row.resources)))
             await tx.character.update({
@@ -110,7 +135,7 @@ async function takeBackAdditions(
                 select: { id: true },
             });
 
-        if (records) left[id] = { system: records };
+        if (taken.records) left[id] = { system: taken.records };
     }
 
     return left;
@@ -256,12 +281,12 @@ export async function revertSettlement(
         const locked = await lockCharacters(
             tx,
             Object.entries(settlement).flatMap(([id, s]) =>
-                s.xp || s.system ? [id] : []
+                s.xp || s.system || s.scales ? [id] : []
             ),
             battle.campaignId
         );
 
-        left = await takeBackAdditions(tx, battle, settlement, locked);
+        left = await takeBackResources(tx, battle, settlement, locked);
         await takeBackXp(tx, battle, settlement, note, locked);
         await returnSpending(tx, battle, settlement, note);
     }

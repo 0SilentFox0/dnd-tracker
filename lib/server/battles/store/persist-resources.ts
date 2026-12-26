@@ -8,7 +8,10 @@ import {
     type CharacterLogInput,
     writeCharacterLog,
 } from '@/lib/server/characters/log';
-import type { BattleSettlement } from '@/lib/utils/battle/store/settlement';
+import type {
+    BattleSettlement,
+    SettledCharacter,
+} from '@/lib/utils/battle/store/settlement';
 import {
     addBattleGains,
     hasAdditions,
@@ -18,6 +21,10 @@ import {
     battleResultOutcome,
 } from '@/lib/utils/characters/resources/battle';
 import { compactResources } from '@/lib/utils/characters/resources/hp';
+import {
+    keptScales,
+    scalesAfterBattle,
+} from '@/lib/utils/characters/resources/scales';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
@@ -26,6 +33,7 @@ import {
     storedColumnUpdate,
 } from '@/lib/utils/rules/systems/columns/stored-columns';
 import type { BattleParticipant } from '@/types/battle';
+import type { CharacterResources } from '@/types/characters/state';
 
 export function persistedHeroes(
     participants: BattleParticipant[]
@@ -76,6 +84,22 @@ async function withoutRepeated(
         .map((l) => l.entry);
 }
 
+/** What the completion wrote of the scales, so that a rollback can put the old numbers back */
+function scaleChanges(
+    before: CharacterResources,
+    after: CharacterResources
+): SettledCharacter['scales'] {
+    const changes = Object.entries(after.scales ?? {}).flatMap(([id, value]) => {
+        const old = before.scales?.[id] ?? null;
+
+        return old === value
+            ? []
+            : [[id, { before: old, after: value }] as const];
+    });
+
+    return changes.length ? Object.fromEntries(changes) : undefined;
+}
+
 /** `undone` is the settlement a rollback left: gains that are on the sheets already */
 export async function persistCharacterResources(
     tx: Pick<
@@ -92,7 +116,17 @@ export async function persistCharacterResources(
 
     const adds = hasAdditions(battle.rules);
 
-    if (!persistResources && !(system?.persist ?? []).length && !adds)
+    const scales = keptScales(battle.rules);
+
+    const keepsScale = (p: BattleParticipant) =>
+        scales.some((s) => p.battleData.scales?.[s.id]);
+
+    if (
+        !persistResources &&
+        !(system?.persist ?? []).length &&
+        !adds &&
+        !scales.length
+    )
         return undone;
 
     // the sheet is read only for heroes that have something to write back
@@ -100,6 +134,7 @@ export async function persistCharacterResources(
         (h) =>
             persistResources ||
             adds ||
+            keepsScale(h) ||
             battleResultOutcome({}, h, battle.rules).clearInspiration
     );
 
@@ -124,7 +159,7 @@ export async function persistCharacterResources(
 
         const outcome = battleResultOutcome(before, hero, battle.rules);
 
-        const { resources, records } = addBattleGains(
+        const gained = addBattleGains(
             {
                 resources: persistResources ? outcome.resources : before,
                 records: undone[row.id]?.system,
@@ -132,6 +167,17 @@ export async function persistCharacterResources(
             hero,
             battle.rules
         );
+
+        const { records } = gained;
+
+        const resources = scalesAfterBattle(
+            gained.resources,
+            hero,
+            battle.rules,
+            row.characteristics
+        );
+
+        const changedScales = scaleChanges(before, resources);
 
         if (
             persistResources ||
@@ -142,7 +188,11 @@ export async function persistCharacterResources(
                 data: { resources: resources as Prisma.InputJsonValue },
             });
 
-        if (records) settled[row.id] = { system: records };
+        if (records || changedScales)
+            settled[row.id] = {
+                ...(records && { system: records }),
+                ...(changedScales && { scales: changedScales }),
+            };
         else delete settled[row.id];
 
         const token = ruleSystemOf(battle.rules).combat.rerollToken;

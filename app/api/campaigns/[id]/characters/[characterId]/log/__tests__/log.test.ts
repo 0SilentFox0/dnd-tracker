@@ -37,7 +37,11 @@ describe('GET character log', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.mocked(access.requireCharacterRow).mockResolvedValue({
-            access: { userId: 'owner', isDM: false },
+            access: {
+                userId: 'owner',
+                isDM: false,
+                campaign: { rules: { scales: { list: [] } } },
+            },
             character: { id: 'ch', campaignId: 'camp' },
         } as never);
     });

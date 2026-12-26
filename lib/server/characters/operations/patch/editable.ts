@@ -7,6 +7,7 @@ import {
     normalizeCharacterInput,
 } from '@/lib/server/characters/core/input/system-fields';
 import { systemServerOf } from '@/lib/server/systems/lookup';
+import { keepOwnScales } from '@/lib/utils/characters/resources/scales';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 /** The body as this actor may write it: foreign columns dropped, fields a player does not own kept as stored */
@@ -47,11 +48,14 @@ export async function editableData({ access, character }: Gate, input: Parsed) {
         });
 
     if (!isDM && data.characteristics)
-        data.characteristics = (system.characteristics.reconcile?.(
-            character.characteristics,
-            data.characteristics,
-            { isDM: false }
-        ) ?? data.characteristics) as typeof data.characteristics;
+        data.characteristics = keepOwnScales(
+            (system.characteristics.reconcile?.(
+                character.characteristics,
+                data.characteristics,
+                { isDM: false }
+            ) ?? data.characteristics) as typeof data.characteristics,
+            character.characteristics
+        );
 
     if (isDM && data.controlledBy !== undefined) {
         const owner = await resolveCharacterOwner(

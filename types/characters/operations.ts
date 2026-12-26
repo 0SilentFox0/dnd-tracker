@@ -36,6 +36,8 @@ export type ResourcesEditBody = {
     reset?: true;
     charges?: Record<string, number>;
     slotsSpent?: Record<string, number>;
+    /** Scales kept between battles; only the DM sets them */
+    scales?: Record<string, number>;
 };
 
 export interface CharacterLogEntry {

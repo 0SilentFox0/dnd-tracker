@@ -28,7 +28,11 @@ const row = (controlledBy: string) => ({
 const read = (isDM: boolean) =>
     getOperation.run(
         {
-            access: { userId: 'u', isDM } as CampaignAccessResult,
+            access: {
+                userId: 'u',
+                isDM,
+                campaign: { rules: { scales: { list: [] } } },
+            } as unknown as CampaignAccessResult,
             campaignId: 'camp',
             characterId: 'ch1',
         },

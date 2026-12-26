@@ -24,13 +24,18 @@ export function editResources(
         characteristics?: unknown;
         tempHp?: boolean;
         slotMax?: Record<string, number>;
+        scales?: readonly { id: string; min: number; max: number }[];
     } = {}
 ): ResourcesStored {
     const specs = opts.pools ?? [];
 
     const row = { characteristics: opts.characteristics, resources: r };
 
-    if (patch.reset) return compactResources(resetPools(r, specs, row));
+    if (patch.reset)
+        return compactResources({
+            ...resetPools(r, specs, row),
+            ...(r.scales && { scales: r.scales }),
+        });
 
     let next: ResourcesStored = { ...r };
 
@@ -89,6 +94,16 @@ export function editResources(
         }
 
         next = { ...next, slotsSpent };
+    }
+
+    for (const [id, value] of Object.entries(patch.scales ?? {})) {
+        const scale = opts.scales?.find((s) => s.id === id);
+
+        if (scale)
+            next.scales = {
+                ...next.scales,
+                [id]: clamp(value, scale.min, scale.max),
+            };
     }
 
     if (patch.charges) {

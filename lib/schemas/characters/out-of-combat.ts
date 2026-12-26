@@ -3,8 +3,10 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
+import { SCALE_LIMIT } from '@/lib/utils/rules/scales/schema';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
@@ -111,6 +113,11 @@ export const resourcesEditSchema = z
             z.number().int().min(0).max(99),
             10,
             z.string().regex(/^([1-9]|pact)$/)
+        ).optional(),
+        scales: boundedRecord(
+            z.number().int().min(-SCALE_LIMIT).max(SCALE_LIMIT),
+            LIST_LIMITS.parts,
+            z.string().regex(SCALE_ID_RE)
         ).optional(),
     })
     .refine(

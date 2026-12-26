@@ -12,6 +12,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
+import { hideScales } from '@/lib/utils/characters/resources/scales';
 import {
     levelNotificationEvents,
     spellNotificationEvents,
@@ -212,5 +213,8 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
         ],
     });
 
-    return columnViewDto(updated, system);
+    return columnViewDto(
+        access.isDM ? updated : hideScales(updated, access.campaign.rules),
+        system
+    );
 }

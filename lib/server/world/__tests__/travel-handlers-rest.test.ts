@@ -177,7 +177,7 @@ describe('travelHandler rest', () => {
             'c1'
         );
 
-        expect(m.tickGameClock).toHaveBeenCalledWith('c1', 120);
+        expect(m.tickGameClock).toHaveBeenCalledWith('c1', 120, undefined);
         expect(m.applyWorldRest.mock.invocationCallOrder[0]).toBeLessThan(
             m.tickGameClock.mock.invocationCallOrder[0]
         );

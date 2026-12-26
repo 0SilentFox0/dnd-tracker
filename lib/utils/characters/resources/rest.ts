@@ -54,15 +54,18 @@ export function applyRest(
 
     const period = action === 'short' ? shortRestCharges : longRestCharges;
 
+    const rested = opts.rest.apply(
+        action,
+        { ...r, charges: period(r.charges) },
+        {
+            classes: opts.classes,
+            kept: restPools(r, opts.pools ?? []),
+            rules: opts.rules,
+        }
+    );
+
+    // a system builds its own answer; the scales are the core's
     return compactResources(
-        opts.rest.apply(
-            action,
-            { ...r, charges: period(r.charges) },
-            {
-                classes: opts.classes,
-                kept: restPools(r, opts.pools ?? []),
-                rules: opts.rules,
-            }
-        )
+        r.scales ? { ...rested, scales: r.scales } : rested
     );
 }

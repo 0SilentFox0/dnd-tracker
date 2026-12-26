@@ -15,13 +15,17 @@ export function getClockHandler(campaignId: string) {
 }
 
 export function advanceClockHandler(req: Request, campaignId: string) {
-    return withDM(campaignId, 'game clock advance', async () => {
+    return withDM(campaignId, 'game clock advance', async (access) => {
         const body = await parseBody(gameClockStepSchema, req);
 
         if (body instanceof NextResponse) return body;
 
         return NextResponse.json({
-            gameMinutes: await tickGameClock(campaignId, body.minutes),
+            gameMinutes: await tickGameClock(
+                campaignId,
+                body.minutes,
+                access.campaign.rules
+            ),
         });
     });
 }

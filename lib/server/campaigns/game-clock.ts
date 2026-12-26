@@ -4,8 +4,14 @@ import 'server-only';
 import { REST_MINUTES } from '@/lib/constants/campaign/game-clock';
 import { prisma } from '@/lib/db';
 import { GAME_CLOCK_EVENT } from '@/lib/pusher/channels';
+import {
+    hasDayScale,
+    recoverScaleDays,
+} from '@/lib/server/characters/core/scale-day';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { publishToUsers } from '@/lib/server/notifications/publish-to-users';
+import { daysCrossed } from '@/lib/utils/campaigns/game-clock';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { GameClockEvent } from '@/types/campaign/campaigns';
 
 export async function advanceGameClock(
@@ -53,13 +59,28 @@ export async function publishGameClock(
     );
 }
 
+/** `rules` let a scale that recovers by days do so in the same transaction */
 export async function tickGameClock(
     campaignId: string,
-    minutes: number
+    minutes: number,
+    rules: Pick<Ruleset, 'scales'>
 ): Promise<number> {
     if (minutes <= 0) return readGameClock(campaignId);
 
-    const gameMinutes = await advanceGameClock(prisma, campaignId, minutes);
+    const gameMinutes = hasDayScale(rules)
+        ? await prisma.$transaction(async (tx) => {
+              const now = await advanceGameClock(tx, campaignId, minutes);
+
+              await recoverScaleDays(
+                  tx,
+                  campaignId,
+                  rules,
+                  daysCrossed(now - minutes, now)
+              );
+
+              return now;
+          })
+        : await advanceGameClock(prisma, campaignId, minutes);
 
     await publishGameClock(campaignId, gameMinutes);
 
