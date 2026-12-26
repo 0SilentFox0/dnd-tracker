@@ -19,7 +19,7 @@ export default async function AdminLayout({
     await assertAdmin();
 
     return (
-        <LocaleScope namespaces={['common', 'admin', 'ops']}>
+        <LocaleScope namespaces={['common', 'admin', 'ops', 'billing']}>
             <AdminShell>{children}</AdminShell>
         </LocaleScope>
     );
