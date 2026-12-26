@@ -1,4 +1,8 @@
 {
+  "2026-12-26-campaign-scales": {
+    "title": "Campaign scales",
+    "body": "Create your own number for heroes and creatures: fatigue, sanity, disease. Events change it, and penalties and checks depend on it."
+  },
   "2026-12-26-battle-interface": {
     "title": "Your own battle interface",
     "body": "The DM arranges the blocks of the battle screen on a grid, turns them on and off and sets the order of actions. Players get the change at once."

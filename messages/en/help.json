@@ -173,6 +173,35 @@
       }
     }
   },
+  "dm-scales": {
+    "title": "Scales",
+    "summary": "Your campaign's own numbers: what changes them and what they affect.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "A scale is a number of a hero or creature that your campaign keeps: fatigue, sanity, disease, fighting spirit. It lives in \"Rules\", section \"Mechanics\", tab \"Scales\"."
+      },
+      "s1": {
+        "heading": "Setting up",
+        "b0": "Give it a name, bounds, a starting value and say whom it belongs to. Then decide:",
+        "b1": {
+          "i0": "Whether the number is kept between battles or starts anew each time.",
+          "i1": "Who sees it: everyone, its own side or only the DM.",
+          "i2": "When it recovers: a rest, a new session, a new day, the end of a battle.",
+          "i3": "Thresholds: from which value and what penalties or bonuses apply."
+        }
+      },
+      "s2": {
+        "heading": "What changes a scale",
+        "b0": "Abilities, spells, items and mechanics can change it for good or for a while, including as an aura.",
+        "b1": "A check on a scale is rolled at the start of a turn. A number that changes mid-turn counts from the next one."
+      },
+      "s3": {
+        "heading": "In battle and on the sheet",
+        "b0": "The number shows on the hero sheet and next to the battle participant. The player sees it, the DM changes it: in the hero's resources or in the battle tools."
+      }
+    }
+  },
   "dm-game-session": {
     "title": "Game session",
     "summary": "Start and end a session and read the automatic summary.",
