@@ -93,6 +93,10 @@ export const D20_META = {
         'ability score improvement',
         'fighting style',
         'weapon mastery',
+        'cunning',
+        'sneak attack',
+        'finesse',
+        'evasion',
     ],
     distance: { unit: 'ft', perCell: 5 },
     i18n: {
