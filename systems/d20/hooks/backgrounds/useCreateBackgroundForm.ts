@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useCreateBackground } from './useBackgrounds';
 
-import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundData, BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 const EMPTY: BackgroundFormData = {
     name: '',

@@ -8,11 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useDialogSession } from '@/lib/hooks/common';
 import { useCreateBackgroundForm } from '@/systems/d20/hooks/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import {
     SkillsField,
     ToolsField,
 } from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
-import type { BackgroundData } from '@/types/backgrounds';
 
 interface CustomBackgroundDialogProps {
     open: boolean;

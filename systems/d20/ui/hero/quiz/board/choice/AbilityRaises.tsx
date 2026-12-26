@@ -16,7 +16,8 @@ import {
     pointSplits,
     withoutLastPick,
 } from '@/systems/d20/rules/choices/pick-rows';
-import type { Choice, ChoicePick } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { ChoicePick } from '@/types/picks';
 
 const modifier = (score: number) => signed(getAbilityModifier(score));
 

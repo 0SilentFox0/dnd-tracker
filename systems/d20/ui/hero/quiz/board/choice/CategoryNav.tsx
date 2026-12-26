@@ -17,7 +17,7 @@ import { CompassStarIcon } from '@/components/quiz/QuizIcons';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import type { QuizBoardView } from '@/systems/d20/hooks/hero';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
-import type { ChoiceKind } from '@/types/choices';
+import type { ChoiceKind } from '@/systems/d20/types/choices';
 
 const KIND_ICON: Record<ChoiceKind, ComponentType<GameIconProps>> = {
     option: CompassStarIcon,

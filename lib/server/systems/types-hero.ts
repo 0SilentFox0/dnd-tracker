@@ -13,7 +13,7 @@ import type {
     HeroBuildRefs,
     HeroRaceRow,
 } from '@/lib/utils/rules/systems/types-hero';
-import type { Picks, StartingKit } from '@/types/choices';
+import type { Picks, StartingKit } from '@/types/picks';
 
 /** Scalar columns of the hero row the build decides; the core writes them over the fields of the body */
 export type HeroColumns = {

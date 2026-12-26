@@ -18,9 +18,9 @@ import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { updateBackground } from '@/systems/d20/api/backgrounds';
 import { backgroundKeys } from '@/systems/d20/hooks/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { Choice } from '@/systems/d20/types/choices';
 import { BackgroundForm } from '@/systems/d20/ui/content/backgrounds/BackgroundForm';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { Choice } from '@/types/choices';
 
 const push = vi.fn();
 

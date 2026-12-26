@@ -9,10 +9,10 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import type { SpellGrantPolicy } from '@/types/choices';
+import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
+import type { SpellGrantPolicy } from '@/types/hero-picks';
 
 export function SpellGrantEditor({
     value,

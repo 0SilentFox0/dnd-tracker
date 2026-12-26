@@ -13,9 +13,10 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
-import { choiceSpellIds } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
 import { columnRefIssues } from '@/lib/utils/systems-kit/abilities';
+import { choiceSpellIds } from '@/systems/d20/rules/choices/read';
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import {
     toGameClassData,
     toGameClassEditData,
@@ -36,7 +37,7 @@ const spellRefs = (
     subclasses: readonly Subclass[]
 ) =>
     [...features, ...subclasses.flatMap((s) => s.features)].flatMap(
-        (f) => choiceSpellIds(f.choices) ?? []
+        (f) => choiceSpellIds(featureChoices(f)) ?? []
     );
 
 const featureAbilities = (
@@ -187,7 +188,7 @@ export const classesResource = defineResource<
             ...subclasses.flatMap((s) => s.features),
         ].flatMap((f) => [
             ...columnRefIssues(f.abilities, columns),
-            ...choiceColumnIssues(f.choices, columns),
+            ...choiceColumnIssues(featureChoices(f), columns),
         ]);
 
         if (issues.length > 0)

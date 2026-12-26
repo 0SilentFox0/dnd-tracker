@@ -1,6 +1,6 @@
 import { applyClassScale } from '../classes/scale';
 
-import type { ChoiceGroup } from '@/types/choices';
+import type { AbilityGroup } from '@/types/abilities';
 import type { ClassFeature, ResolvedClassEntry } from '@/types/classes';
 
 const upTo = (features: readonly ClassFeature[], level: number) =>
@@ -9,13 +9,13 @@ const upTo = (features: readonly ClassFeature[], level: number) =>
 /** Features of the taken levels, class first, then its subclass */
 export const classAbilityGroups = (
     classes: readonly ResolvedClassEntry[]
-): ChoiceGroup[] =>
+): AbilityGroup[] =>
     classes.flatMap(({ class: cls, subclass, level }) => {
         if (!cls) return [];
 
         const scale = { classId: cls.id, level, columns: cls.columns ?? [] };
 
-        const groups: ChoiceGroup[] = [
+        const groups: AbilityGroup[] = [
             {
                 source: {
                     type: 'class',

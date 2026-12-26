@@ -3,9 +3,9 @@ import type { ComponentType, Dispatch, SetStateAction } from 'react';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { FeatFormData } from '@/types/choices';
 import type { CharacterClassEntry, HeroClassMode } from '@/types/classes';
-import type { RaceFormData } from '@/types/races';
+import type { Race, RaceFormData } from '@/types/races';
+import type { FeatEntryForm, FeatEntryPrerequisite } from '@/types/feats';
 
 export interface LevelUpCharacter {
     campaignId: string;
@@ -54,8 +54,8 @@ export interface ClassPathFieldProps {
 
 export interface LineageVariantFieldProps {
     basicInfo: CharacterFormBindings['basicInfo'];
-    /** Variants the picked origin offers */
-    names: string[];
+    /** The picked origin; the base reads the variants it offers */
+    race: Race | undefined;
 }
 
 export interface HeroSkillsSectionProps {
@@ -84,11 +84,17 @@ export interface RaceFormChoicesProps extends RaceFormPartProps {
     onValidityChange(ok: boolean, errorCount: number): void;
 }
 
+/** The keys of a talent's prerequisite that only its base knows */
+export interface FeatPrerequisiteFieldsProps {
+    value: FeatEntryPrerequisite;
+    onChange(next: FeatEntryPrerequisite): void;
+}
+
 export interface FeatFormChoicesProps {
     campaignId: string;
     form: {
-        data: FeatFormData;
-        set: Dispatch<SetStateAction<FeatFormData>>;
+        data: FeatEntryForm;
+        set: Dispatch<SetStateAction<FeatEntryForm>>;
     };
     onValidityChange(ok: boolean, errorCount: number): void;
 }
@@ -121,6 +127,8 @@ export interface SystemHeroUi {
         Choices?: ComponentType<RaceFormChoicesProps>;
     };
     FeatFormTabs?: {
+        /** Fields of the base in the prerequisite section; absent = only the text */
+        Prerequisite?: ComponentType<FeatPrerequisiteFieldsProps>;
         /** Content of the choices tab; absent = no tab */
         Choices?: ComponentType<FeatFormChoicesProps>;
     };

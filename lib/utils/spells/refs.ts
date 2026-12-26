@@ -1,5 +1,5 @@
-import { readSpellLists } from '@/lib/utils/characters/choices';
-import type { SpellRef } from '@/types/choices';
+import { readSpellLists } from '@/lib/utils/spells/lists';
+import type { SpellRef } from '@/types/spells';
 import type { Spell, SpellGroupRef } from '@/types/spells';
 
 /** Row of `GET …/spells/refs`: what pickers show and group by */

@@ -24,12 +24,12 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
-import { hasPicks } from '@/lib/utils/characters/choices';
 import {
     columnViewDto,
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { hasPicks } from '@/lib/utils/systems-kit/hero';
 import { seenLevelOnLevelChange } from '@/lib/utils/systems-kit/hero';
 import { levelNotificationEvents } from '@/lib/utils/systems-kit/items';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';

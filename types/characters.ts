@@ -13,9 +13,9 @@ import type { HeroKind } from '@/lib/constants/hero-kinds';
 import type { SkillLevel } from '@/lib/utils/characters/skills';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
-import type { BackgroundSelection } from '@/types/backgrounds';
 import type { HeroRole } from '@/types/character-roster';
-import type { CharacterFeat, Picks } from '@/types/choices';
+import type { BackgroundSelection } from '@/types/picks';
+import type { CharacterFeat, Picks } from '@/types/picks';
 
 export type { AbilityKey };
 

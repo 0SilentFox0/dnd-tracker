@@ -1,7 +1,7 @@
 import type { AbilityCore } from '../lib/abilities';
 
 import type { Condition } from '@/lib/utils/abilities/schema';
-import type { Choice } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 
 export interface FeatMechanics {
     abilities?: Array<{ id: string; name: string; core: AbilityCore }>;

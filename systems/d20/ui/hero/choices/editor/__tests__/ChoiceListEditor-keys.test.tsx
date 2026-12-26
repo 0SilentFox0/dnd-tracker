@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { battleConditionsSchema } from '@/lib/server/battles/mutations/conditions/conditions-mutation';
+import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
-import type { Choice } from '@/types/choices';
 
 vi.mock('@/components/abilities', () => ({
     AbilityListEditor: ({

@@ -14,9 +14,9 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
-const strikeTalent: FeatData = {
+const strikeTalent: FeatEntry = {
     id: 'f-strike',
     name: 'Strike Mighty Blow',
     icon: null,
@@ -75,7 +75,7 @@ const base = {
 const build = (
     character: object,
     rules: typeof WFRP_RULES,
-    featsById?: Record<string, FeatData>
+    featsById?: Record<string, FeatEntry>
 ) =>
     createBattleParticipantFromCharacter(
         { ...base, ...character } as never,

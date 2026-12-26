@@ -1,3 +1,5 @@
+import { D20_META } from '@/systems/d20/meta';
+
 export const CHOICE_KINDS = [
     'option',
     'feat',
@@ -7,12 +9,7 @@ export const CHOICE_KINDS = [
     'spell',
 ] as const;
 
-export const FEAT_TYPES = [
-    'origin',
-    'general',
-    'fightingStyle',
-    'epicBoon',
-] as const;
+export const FEAT_TYPES = D20_META.vocab.featTypes.map((t) => t.id);
 
 export const CHOICE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 

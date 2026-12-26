@@ -7,7 +7,7 @@ import { Plus } from 'lucide-react';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { HudButton } from '@/components/hud';
 import type { QuizItemArt } from '@/systems/d20/hooks/hero';
-import type { ChoiceOption } from '@/types/choices';
+import type { ChoiceOption } from '@/systems/d20/types/choices';
 
 type ArtOf = (slug: string) => QuizItemArt | undefined;
 

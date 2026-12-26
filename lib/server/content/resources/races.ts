@@ -24,9 +24,9 @@ import { raceNameTaken } from '@/lib/server/races/race-name';
 import { updateRaceCascade } from '@/lib/server/races/update-race';
 import { readAbilities } from '@/lib/utils/abilities/read';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
-import { choiceSpellIds, readChoices } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
 import { toRace } from '@/lib/utils/races/to-race';
+import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
 
 async function assertNameFree(
     campaignId: string,
@@ -71,7 +71,7 @@ export const racesResource = defineResource<
         await assertCampaignRefs(actor.campaignId, {
             mainSkill: data.availableSkills,
             skill: data.disabledSkills,
-            spell: choiceSpellIds(data.choices),
+            spell: columns.choiceSpellIds(data.choices),
         });
 
         const color =
@@ -119,8 +119,8 @@ export const racesResource = defineResource<
             mainSkill: addedIds(data.availableSkills, existing.availableSkills),
             skill: addedIds(data.disabledSkills, existing.disabledSkills),
             spell: addedIds(
-                choiceSpellIds(data.choices),
-                choiceSpellIds(readChoices(existing.choices)) ?? []
+                columns.choiceSpellIds(data.choices),
+                columns.choiceSpellIds(columns.choices(existing.choices)) ?? []
             ),
         });
 

@@ -2,31 +2,28 @@ import type { Prisma } from '@prisma/client';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
-import type {
-    ChoiceOwnerVisit,
-    ChoiceRefs,
-    WalkRefs,
-} from '@/lib/utils/characters/choices';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { AbilityGroup } from '@/types/abilities';
 import type {
     AbilityPool,
     BattleParticipant,
     SpellGrant,
 } from '@/types/battle';
 import type { CharacterFormData } from '@/types/characters';
-import type {
-    ChoiceGroup,
-    ChoiceSelections,
-    FeatData,
-    Picks,
-    TextRef,
-} from '@/types/choices';
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import type { ChoiceSelections } from '@/types/hero-picks';
+import type { Picks } from '@/types/picks';
 import type { PreviewScore } from '@/types/quiz';
 import type { SpellSlotProgression } from '@/types/races';
+import type { FeatEntry } from '@/types/feats';
+import type { TextRef } from '@/types/text';
 
-/** The race comes as its library row: the system reads its own columns of it */
-export type HeroBuildRefs = Omit<WalkRefs, 'race'>;
+/** Library rows the picks of a hero point at; a system reads its own shapes of them */
+export interface HeroBuildRefs {
+    classesById: Readonly<Record<string, GameClassData>>;
+    featsById: Readonly<Record<string, FeatEntry>>;
+    backgroundsById?: Readonly<Record<string, unknown>>;
+}
 
 export type HeroRaceRow = Prisma.RaceGetPayload<object>;
 
@@ -44,15 +41,15 @@ export interface HeroBuild {
     classes: readonly ResolvedClassEntry[];
     /** What the picks give to the sheet and the spellbook; null when nothing offers a choice */
     selections: ChoiceSelections | null;
-    /** Who offers picks to this hero, in walking order: the sheet counts the open ones */
-    owners: readonly ChoiceOwnerVisit[];
+    /** Who offers picks to this hero, in walking order; only the system reads it, for `pendingChoices` */
+    owners: readonly unknown[];
     saves: readonly AbilityKey[];
     spellcastingAbility: string | null;
     slots: Record<string, { max: number; current: number; level?: number }>;
     /** Pools of the build and of `spellGrants`; pools of items stay with the core */
     pools: Record<string, AbilityPool>;
     /** In collection order: right after the race, before gear */
-    abilityGroups: readonly ChoiceGroup[];
+    abilityGroups: readonly AbilityGroup[];
     spellGrants: readonly SpellGrant[];
     /** Runs after the passives are baked and before limit formulas */
     finalize?(p: BattleParticipant): BattleParticipant;
@@ -101,10 +98,10 @@ export interface RuleSystemHeroBuild {
     /** Picks the hero still has to make, all of them and those of the background */
     pendingChoices(
         owners: HeroBuild['owners'],
-        refs: Pick<ChoiceRefs, 'featsById'>
+        refs: Pick<HeroBuildRefs, 'featsById'>
     ): PendingChoices;
     /** What the picks of one feat gave, for the sheet */
-    describePicks(feat: Pick<FeatData, 'choices'>, picks: Picks): TextRef[];
+    describePicks(feat: Pick<FeatEntry, 'choices'>, picks: Picks): TextRef[];
     /** The build of this hero reads the feat library */
     readsFeats(row: HeroPicksRow): boolean;
 }

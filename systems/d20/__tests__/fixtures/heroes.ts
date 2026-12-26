@@ -8,8 +8,8 @@ import {
     note,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { FeatData } from '@/types/choices';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { FeatData } from '@/systems/d20/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 const byId = <T extends { id: string }>(rows: T[]) =>

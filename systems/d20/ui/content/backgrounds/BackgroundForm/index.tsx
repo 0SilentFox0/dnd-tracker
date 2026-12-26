@@ -9,9 +9,9 @@ import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useBackgroundForm } from '@/systems/d20/hooks/backgrounds/useBackgroundForm';
 import { useBackgroundFormView } from '@/systems/d20/hooks/backgrounds/useBackgroundFormView';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import { BackgroundPreviewCard } from '@/systems/d20/ui/content/backgrounds/BackgroundPreviewCard';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
-import type { BackgroundData } from '@/types/backgrounds';
 
 const FORM_ID = 'background-form';
 

@@ -18,12 +18,12 @@ import {
 } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
 import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 interface Props {
     index: number;
     tier: CareerTierDef;
-    feats: FeatData[];
+    feats: FeatEntry[];
     onChange: (patch: Partial<CareerTierDef>) => void;
 }
 

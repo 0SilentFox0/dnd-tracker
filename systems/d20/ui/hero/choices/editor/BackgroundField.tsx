@@ -6,8 +6,8 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { BackgroundData } from '@/types/backgrounds';
 
 interface BackgroundFieldProps {
     state: { data: ChoicesState; set: (next: ChoicesState) => void };

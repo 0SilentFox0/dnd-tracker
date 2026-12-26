@@ -5,11 +5,14 @@ import { useTranslations } from 'next-intl';
 import { OptionButton } from '@/components/hud/OptionButton';
 import type { LineageVariantFieldProps } from '@/components/systems/types';
 import { Input } from '@/components/ui/input';
+import { subraceOptions } from '@/systems/d20/rules/choices/subrace-options';
 
 export function QuizSubraceField({
-    names,
+    race,
     basicInfo: { data, set },
 }: LineageVariantFieldProps) {
+    const names = subraceOptions(race);
+
     const t = useTranslations('characters.form.basic');
 
     const value = data.subrace || '';

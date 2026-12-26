@@ -4,17 +4,11 @@ import { grantKey } from './grant-key';
 
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
+import type { Choice, ChoiceOption, ChoiceOwner, FeatData } from '@/systems/d20/types/choices';
 import type { Ability, AbilitySource } from '@/types/abilities';
-import type {
-    Choice,
-    ChoiceOption,
-    ChoiceOwner,
-    ChoicePick,
-    ChoiceSelections,
-    FeatData,
-    Picks,
-    TextRef,
-} from '@/types/choices';
+import type { ChoiceSelections } from '@/types/hero-picks';
+import type { ChoicePick, Picks } from '@/types/picks';
+import type { TextRef } from '@/types/text';
 import type { LogLine } from '@/types/text';
 
 type BoundAbility = ReturnType<typeof boundAbilityOf>;

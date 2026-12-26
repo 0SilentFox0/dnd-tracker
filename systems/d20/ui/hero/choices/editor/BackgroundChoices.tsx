@@ -9,8 +9,8 @@ import { HudButton } from '@/components/hud';
 import { HudSection } from '@/components/hud/form';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import { issueFor } from '@/systems/d20/ui/hero/choices/picker/picker-context';
-import type { BackgroundData } from '@/types/backgrounds';
 
 function BackgroundDetails({
     background,

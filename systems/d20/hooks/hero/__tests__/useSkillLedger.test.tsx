@@ -14,7 +14,7 @@ import type { ChoiceRefsView } from '../useChoiceRefs';
 import { useSkillLedger } from '../useSkillLedger';
 
 import { CREATION_SKILL_LEVELS, type SkillLevel } from '@/lib/utils/characters/skills';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 const refs = {
     ready: true,

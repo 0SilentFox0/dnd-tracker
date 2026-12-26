@@ -1,6 +1,6 @@
 import type { Ability, ConversionIssue } from '@/lib/utils/abilities/schema';
-import { readChoices } from '@/lib/utils/characters/choices';
 import { fromJson } from '@/lib/utils/common/json';
+import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
 import type { Race, RaceRow } from '@/types/races';
 
 export function toRace(
@@ -30,7 +30,7 @@ export function toRace(
             ? fromJson<Race['spellSlotProgression']>(row.spellSlotProgression)
             : undefined,
         ...(Array.isArray(row.choices) &&
-            row.choices.length > 0 && { choices: readChoices(row.choices) }),
+            row.choices.length > 0 && { choices: columns.choices(row.choices) }),
         createdAt: row.createdAt,
         updatedAt: row.updatedAt,
     };

@@ -16,7 +16,7 @@ import {
 import { planUndo } from '@/systems/wfrpcareers/rules/advancement/undo';
 import { availableXp } from '@/systems/wfrpcareers/rules/advancement/xp';
 import { TRAINING_DISCOUNT } from '@/systems/wfrpdowntime/rules/training';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 const base = (extra: Partial<Characteristics> = {}): Characteristics => ({
     ...DEFAULT_CHARACTERISTICS,
@@ -454,7 +454,7 @@ describe('talentGroups', () => {
         abilities: [
             { id: 'a', name: 'A', trigger: { event: 'passive' }, effects: [] },
         ],
-    } as unknown as FeatData;
+    } as unknown as FeatEntry;
 
     it('repeats the group per rank with unique ids and skips unknown feats', () => {
         const groups = talentGroups({ t1: 3, gone: 2 }, { t1: feat });

@@ -59,7 +59,6 @@ export {
     abilitiesJson,
     OwnerKind,
     readAbilities,
-    readChoiceList,
     skillAbilities,
     withAbilityIssues,
 } from '@/lib/utils/abilities/read';
@@ -301,7 +300,6 @@ export {
     hasLightData,
     hasSenseOf,
 } from '@/lib/utils/battle/vision/sight';
-export { readSpellLists } from '@/lib/utils/characters/choices';
 export type {
     CharacterFormBindings,
     SectionBinding,
@@ -330,6 +328,7 @@ export {
 export { spellGrantFields, spellPoolKey } from '@/lib/utils/items/pools';
 export { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 export type { SectionsContribution } from '@/lib/utils/rules/sections';
+export { readSpellLists } from '@/lib/utils/spells/lists';
 export { attributesOf } from '@/lib/utils/spells/model/attributes';
 export {
     type AttributeEntry,

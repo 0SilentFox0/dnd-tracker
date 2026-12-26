@@ -1,5 +1,12 @@
-import type { CharacterFeat, Picks } from '@/types/choices';
+import type { AbilityKey } from '@/lib/constants/abilities';
+import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import type { CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';
+import type { Ability } from '@/types/abilities';
 import type { CharacterClassEntry } from '@/types/classes';
+import type { SpellGrantPolicy } from '@/types/hero-picks';
+import type { StartingKit } from '@/types/picks';
+import type { CharacterFeat, Picks } from '@/types/picks';
+import type { FeatEntry } from '@/types/feats';
 
 export interface ChoicesState {
     backgroundId?: string | null;
@@ -47,4 +54,68 @@ export interface ChoiceIssue {
     code: ChoiceErrorCode;
     message: string;
     params?: { detail: string };
+}
+
+export type ChoiceKind = (typeof CHOICE_KINDS)[number];
+
+export type FeatType = (typeof FEAT_TYPES)[number];
+
+export type ChoiceOwner = 'race' | 'class' | 'feat' | 'background';
+
+export interface ChoiceOption {
+    id: string;
+    name: string;
+    description?: string;
+    minLevel?: number;
+    requires?: string[];
+    abilities: Ability[];
+    spells?: { level: number; spellId: string; grant?: SpellGrantPolicy }[];
+    kit?: StartingKit;
+    /** what this option of a `feat` choice asks next, as a picked feat does; filled by the system, never stored */
+    choices?: Choice[];
+}
+
+export interface Choice {
+    id: string;
+    label: string;
+    description?: string;
+    level: number;
+    count: number | { scale: string };
+    lineage?: true;
+    atCreation?: true;
+    kind: ChoiceKind;
+    options?: ChoiceOption[];
+    featTypes?: FeatType[];
+    skills?: SkillKey[];
+    abilities?: AbilityKey[];
+    points?: number;
+    max?: number;
+    maxPerAbility?: number;
+    spells?: { lists: string[]; minLevel: number; maxLevel: number | 'slots' };
+    grant?: SpellGrantPolicy;
+    bindsAbility?: true;
+    castWithBound?: true;
+}
+
+export type FeatPrerequisite = {
+    manualText?: string[];
+    level?: number;
+    scores?: { abilities: AbilityKey[]; min: number };
+    text?: string;
+};
+
+/** A feat as the 5e base reads it */
+export interface FeatData
+    extends Omit<FeatEntry, 'type' | 'prerequisite' | 'choices'> {
+    type: FeatType;
+    prerequisite: FeatPrerequisite;
+    choices: Choice[];
+}
+
+export type FeatFormData = Omit<FeatData, 'id'>;
+
+export interface ChoiceRace {
+    id: string;
+    name: string;
+    choices: Choice[];
 }

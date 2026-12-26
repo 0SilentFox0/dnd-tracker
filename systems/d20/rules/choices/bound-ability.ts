@@ -1,6 +1,7 @@
 import { type AbilityKey, isAbilityKey } from '@/lib/constants/abilities';
+import type { Choice } from '@/systems/d20/types/choices';
 import type { Ability } from '@/types/abilities';
-import type { Choice, Picks } from '@/types/choices';
+import type { Picks } from '@/types/picks';
 
 const CHOSEN_MOD_RE = /\bchosen_mod\b/g;
 

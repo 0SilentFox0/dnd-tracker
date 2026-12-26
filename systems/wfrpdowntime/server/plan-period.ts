@@ -20,7 +20,7 @@ import type { HeroRow, Locked, Tx } from '@/systems/wfrpdowntime/server/repo';
 import * as repo from '@/systems/wfrpdowntime/server/repo';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
 import type { CharacterResources } from '@/types/character-state';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 type Campaign = CampaignAccessResult['campaign'];
 
@@ -62,7 +62,7 @@ type HeroRefs = {
     careerOf: ReturnType<typeof careerLookup>;
     /** Maximum of the sheet; a hero that failed to build is absent. */
     stats: ReadonlyMap<string, { maxHp: number }>;
-    featsById: Record<string, FeatData>;
+    featsById: Record<string, FeatEntry>;
 };
 
 function periodHeroes(

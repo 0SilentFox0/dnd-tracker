@@ -135,6 +135,8 @@ const FORM_UNREAD = [
     'contentCopy',
 ] as const satisfies readonly Namespace[];
 
+const SPELL_UNREAD: readonly Namespace[] = [...FORM_UNREAD, 'choices'];
+
 const SPELL_FORM = [
     'contentLibrary',
     'abilityDisplay',
@@ -340,8 +342,8 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
         'battleTerms',
     ],
     '[id]/dm/units/[unitId]': UNIT_VIEW_DROP,
-    '[id]/dm/spells/[spellId]/edit': FORM_UNREAD,
-    '[id]/dm/spells/new': FORM_UNREAD,
+    '[id]/dm/spells/[spellId]/edit': SPELL_UNREAD,
+    '[id]/dm/spells/new': SPELL_UNREAD,
     '[id]/dm/races': ['classes', 'skills'],
     '[id]/dm/races/[raceId]': CLASSES_DROP,
     '[id]/dm/feats': CLASSES_DROP,

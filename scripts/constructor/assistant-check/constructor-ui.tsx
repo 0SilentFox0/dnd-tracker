@@ -30,10 +30,9 @@ import {
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AttackData, BattleScene } from '@/types/api';
-import type { BackgroundData } from '@/types/backgrounds';
 import type { GameClassData } from '@/types/classes';
 
-export const browserBackground: BackgroundData = {
+export const browserBackground = {
     id: 'background',
     name: 'Browser Scholar',
     icon: null,

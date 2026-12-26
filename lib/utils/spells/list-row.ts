@@ -1,5 +1,5 @@
-import { readSpellLists } from '@/lib/utils/characters/choices';
 import { type SpellCardModel, spellCardModel } from '@/lib/utils/spells/card-model';
+import { readSpellLists } from '@/lib/utils/spells/lists';
 import type { Spell, SpellGroupRef } from '@/types/spells';
 
 /** Row of `GET …/spells?rows=1`: the card of the DM library and what it filters and groups by */

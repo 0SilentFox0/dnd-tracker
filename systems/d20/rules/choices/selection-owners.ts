@@ -7,9 +7,11 @@ import {
 import type { HeroOwnerVisit } from './walk';
 
 import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { ChoiceRace, Picks, TextRef } from '@/types/choices';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { ChoiceRace } from '@/systems/d20/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type { Picks } from '@/types/picks';
+import type { TextRef } from '@/types/text';
 
 const fromKey = (id: string, params?: TextRef['params']): TextRef => ({
     message: `characterProfile.sheet.from.${id}`,

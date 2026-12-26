@@ -1,4 +1,5 @@
 import type { RaceFormChoicesProps } from '@/components/systems/types';
+import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 
 export function RaceChoices({
@@ -10,7 +11,7 @@ export function RaceChoices({
         <ChoiceListEditor
             campaignId={campaignId}
             owner="race"
-            value={data.choices ?? []}
+            value={(data.choices ?? []) as Choice[]}
             onChange={(choices) => set((prev) => ({ ...prev, choices }))}
             onValidityChange={onValidityChange}
         />

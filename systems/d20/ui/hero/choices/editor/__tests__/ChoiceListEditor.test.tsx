@@ -7,8 +7,8 @@ import {
     listOptions,
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
+import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
-import type { Choice, ChoiceOwner } from '@/types/choices';
 
 vi.mock('@/components/abilities', () => ({
     AbilityListEditor: ({ value }: { value: unknown[] }) => (

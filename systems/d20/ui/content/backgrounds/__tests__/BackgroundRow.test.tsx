@@ -10,8 +10,8 @@ vi.mock('@/lib/hooks/common', async (importActual) => ({
 }));
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import { BackgroundRow } from '@/systems/d20/ui/content/backgrounds/BackgroundRow';
-import type { BackgroundData } from '@/types/backgrounds';
 
 const background = (over: Partial<BackgroundData> = {}): BackgroundData => ({
     id: 'b1',

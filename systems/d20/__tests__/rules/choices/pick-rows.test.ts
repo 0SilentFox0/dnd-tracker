@@ -11,7 +11,7 @@ import {
     togglePick,
     withoutLastPick,
 } from '@/systems/d20/rules/choices/pick-rows';
-import type { Choice } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 
 const choice = (extra: Partial<Choice>): Choice => ({
     id: 'c',

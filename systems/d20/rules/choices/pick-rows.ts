@@ -7,14 +7,10 @@ import {
 } from '@/lib/constants/abilities';
 import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { isUnmet, type Requirement, requirementsOf } from '@/systems/d20/rules/choices/requirements';
-import type {
-    Choice,
-    ChoiceOption,
-    ChoicePick,
-    FeatData,
-    SpellRef,
-} from '@/types/choices';
+import type { Choice, ChoiceOption, FeatData } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/types/classes';
+import type { ChoicePick } from '@/types/picks';
+import type { SpellRef } from '@/types/spells';
 
 /** What the pickers of a choice know about the hero and the campaign */
 export interface PickerContext {

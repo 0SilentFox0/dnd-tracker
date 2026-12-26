@@ -12,7 +12,7 @@ import {
 } from '@/lib/hooks/common';
 import { editPatch } from '@/lib/hooks/systems-kit';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundData, BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 export function useBackgroundForm(
     campaignId: string,

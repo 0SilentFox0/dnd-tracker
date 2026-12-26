@@ -1,7 +1,8 @@
 import { CLASS_NAMES_UK } from '@/lib/constants/import-aliases/class-names-uk';
 import { capitalize } from '@/lib/utils/common/text';
 import { isSkillKey,SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Choice, ChoiceOption } from '@/types/choices';
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
+import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
 import type { GameClassData, Subclass } from '@/types/classes';
 
 export const MULTICLASS_SKILLS_ID = 'multiclass-skills';
@@ -72,7 +73,7 @@ export const classChoiceDefs = (
 ): Choice[] => [
     ...(multiclass ? multiclassSkillDefs(cls) : []),
     ...[...cls.features, ...(subclass?.features ?? [])]
-        .flatMap((f) => f.choices ?? [])
+        .flatMap(featureChoices)
         .map(withStyleChoices),
 ];
 

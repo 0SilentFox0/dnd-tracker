@@ -1,12 +1,6 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS, isAbilityKey } from '@/lib/constants/abilities';
-import {
-    CHOICE_ID_RE,
-    CHOICE_KINDS,
-    CHOICE_LIMITS,
-    FEAT_TYPES,
-} from '@/lib/constants/choices';
 import { CLASS_COLUMN_KEY_RE, MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
 import {
@@ -17,7 +11,8 @@ import {
 import { SpellListsSchema } from '@/lib/utils/common/spell-lists-schema';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { AbilitiesSchema } from '@/lib/utils/systems-kit/hero-fields';
-import type { Choice, ChoiceOwner } from '@/types/choices';
+import { CHOICE_ID_RE, CHOICE_KINDS, CHOICE_LIMITS, FEAT_TYPES } from '@/systems/d20/constants/choices';
+import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
 
 const choiceId = z.string().regex(CHOICE_ID_RE, 'choices.validation.idFormat');
 

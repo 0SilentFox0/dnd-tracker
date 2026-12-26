@@ -34,7 +34,7 @@ import type {
     CharacterListItem,
     DraftInput,
 } from '@/types/characters';
-import type { StartingKitResult } from '@/types/choices';
+import type { StartingKitResult } from '@/types/picks';
 import type {
     SheetRollBody,
     SheetRollResult,

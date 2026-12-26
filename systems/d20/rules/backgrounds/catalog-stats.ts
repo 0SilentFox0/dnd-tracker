@@ -1,4 +1,4 @@
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 export interface BackgroundCatalogStats {
     backgrounds: number;

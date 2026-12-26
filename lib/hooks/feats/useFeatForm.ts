@@ -16,12 +16,12 @@ import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { editPatch } from '@/lib/utils/content/edit-patch';
 import { buildFeatPayload } from '@/lib/utils/feats/form';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { FeatFormData } from '@/types/choices';
+import type { FeatEntryForm } from '@/types/feats';
 
 export function useFeatForm(
     campaignId: string,
     featId: string,
-    initial: FeatFormData
+    initial: FeatEntryForm
 ) {
     const router = useRouter();
 
@@ -29,7 +29,7 @@ export function useFeatForm(
 
     const update = useUpdateFeat(campaignId);
 
-    const [data, set] = useState<FeatFormData>(initial);
+    const [data, set] = useState<FeatEntryForm>(initial);
 
     const abilities = useAbilityValidity();
 

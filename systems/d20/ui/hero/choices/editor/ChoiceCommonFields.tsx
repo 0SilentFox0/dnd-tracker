@@ -9,9 +9,9 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import { hasMarkdownTable } from '@/lib/utils/systems-kit/text';
-import type { Choice, ChoiceOwner } from '@/types/choices';
+import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
+import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/types/classes';
 
 interface ChoiceFieldProps {

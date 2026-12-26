@@ -1,6 +1,6 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { TextRef } from '@/types/choices';
+import type { TextRef } from '@/types/text';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 export interface HpBreakdownLine {

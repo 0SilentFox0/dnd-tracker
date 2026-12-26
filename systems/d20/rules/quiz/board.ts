@@ -1,4 +1,3 @@
-import { type ChoiceRefs, type WalkRefs } from '@/lib/utils/characters/choices';
 import {
     abilityPicksOf,
     abilityScoreDelta,
@@ -27,7 +26,9 @@ import {
     type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
-import type { Choice, ChoicePick, FeatData } from '@/types/choices';
+import type { Choice, FeatData } from '@/systems/d20/types/choices';
+import type { ChoiceRefs, WalkRefs } from '@/systems/d20/types/owners';
+import type { ChoicePick } from '@/types/picks';
 
 export type BoardKind = 'kit' | 'style' | 'mastery' | 'choice';
 

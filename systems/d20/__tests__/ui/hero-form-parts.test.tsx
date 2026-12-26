@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { Choice, FeatFormData } from '@/systems/d20/types/choices';
 import { FeatChoices } from '@/systems/d20/ui/hero/feat/FeatChoices';
 import { RaceChoices } from '@/systems/d20/ui/hero/race/RaceChoices';
 import { RaceSpellSlots } from '@/systems/d20/ui/hero/race/RaceSpellSlots';
-import type { Choice, FeatFormData } from '@/types/choices';
 import type { RaceFormData } from '@/types/races';
 
 vi.mock('@/systems/d20/ui/hero/choices/editor/ChoiceListEditor', () => ({

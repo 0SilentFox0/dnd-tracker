@@ -1,4 +1,4 @@
-import type { FeatData } from '@/types/choices';
+import type { FeatData } from '@/systems/d20/types/choices';
 
 /** The single spell list a feat variant draws from (e.g. Magic Initiate by class), or null for a feat open to several lists. */
 export function featSpellList(feat: Pick<FeatData, 'choices'>): string | null {

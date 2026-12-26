@@ -2,13 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/character-log';
-import {
-    CHOICE_ID_RE,
-    CHOICE_KINDS,
-    FEAT_TYPES,
-} from '@/lib/constants/choices';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { CHOICE_ID_RE, CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';
 
 const D20_RULES = RulesetSchema.parse({ system: { key: 'd20' } });
 

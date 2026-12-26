@@ -1,10 +1,10 @@
 import { createCampaignCrudApi } from '@/lib/api/client';
-import type { FeatData, FeatFormData } from '@/types/choices';
+import type { FeatEntry, FeatEntryForm } from '@/types/feats';
 
 const featsApi = createCampaignCrudApi<
-    FeatData,
-    FeatFormData,
-    Partial<FeatFormData>,
+    FeatEntry,
+    FeatEntryForm,
+    Partial<FeatEntryForm>,
     { ok: true }
 >('/feats');
 

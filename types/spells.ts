@@ -25,6 +25,15 @@ export type {
     SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
 
+/** A spell as pickers and grants refer to it */
+export interface SpellRef {
+    id: string;
+    name: string;
+    level: number;
+    lists: string[];
+    icon?: string | null;
+}
+
 export type SpellGroupRef = IdName & {
     color?: string | null;
     icon?: string | null;

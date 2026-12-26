@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SkillsField } from '../BackgroundFields';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 const EMPTY: BackgroundFormData = {
     name: '',

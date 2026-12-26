@@ -9,7 +9,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { translateIssue } from '@/lib/utils/battle/kit';
 import { useBackgroundFacts } from '@/systems/d20/ui/hero/choices/picker/useBackgroundFacts';
-import type { SheetBackground } from '@/types/choices';
+import type { SheetBackground } from '@/types/hero-picks';
 
 interface BackgroundSectionProps {
     background?: SheetBackground;

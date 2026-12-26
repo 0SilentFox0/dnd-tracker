@@ -5,8 +5,10 @@ import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/co
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
 import type { ChoiceErrorCode, ChoiceIssue } from '@/systems/d20/types/choices';
-import type { Choice, ChoiceOwner, ChoicePick, FeatData, Picks, SpellRef } from '@/types/choices';
+import type { Choice, ChoiceOwner, FeatData } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/types/classes';
+import type { ChoicePick, Picks } from '@/types/picks';
+import type { SpellRef } from '@/types/spells';
 
 export interface PickContext {
     owner: ChoiceOwner;

@@ -1,6 +1,6 @@
-import type { FeatFormData } from '@/types/choices';
+import type { FeatEntryForm } from '@/types/feats';
 
-export const buildFeatPayload = (form: FeatFormData): FeatFormData => ({
+export const buildFeatPayload = (form: FeatEntryForm): FeatEntryForm => ({
     ...form,
     name: form.name.trim(),
     icon: form.icon?.trim() || null,

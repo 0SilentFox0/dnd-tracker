@@ -7,3 +7,5 @@ export interface TextRef {
 }
 
 export type LogLine = string | TextRef;
+
+export type TextParams = Record<string, string | number>;

@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChoiceWizard } from '../useChoiceWizard';
 
 import { ApiError } from '@/lib/api/client';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import {
     featsById,
     refs,
@@ -16,6 +15,7 @@ import {
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { withAnOption } from '@/systems/d20/__tests__/rules/choices/stored-hero';
 import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 
 const api = vi.hoisted(() => ({ putCharacterChoices: vi.fn() }));
 

@@ -1,4 +1,4 @@
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 export interface FeatCatalogStats {
     feats: number;
@@ -7,7 +7,7 @@ export interface FeatCatalogStats {
 }
 
 export function featCatalogStats(
-    feats: Pick<FeatData, 'type' | 'repeatable'>[]
+    feats: Pick<FeatEntry, 'type' | 'repeatable'>[]
 ): FeatCatalogStats {
     return {
         feats: feats.length,

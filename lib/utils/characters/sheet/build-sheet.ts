@@ -27,15 +27,13 @@ import type {
     SheetEffectEntry,
 } from '@/types/character-sheet';
 import type { TokenColor } from '@/types/character-tokens';
-import type {
-    ChoiceSelections,
-    FeatData,
-    Picks,
-    TextRef,
-} from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
+import type { ChoiceSelections } from '@/types/hero-picks';
+import type { Picks } from '@/types/picks';
 import type { StoryChapter } from '@/types/scenario';
 import type { BookSpell } from '@/types/spells';
+import type { FeatEntry } from '@/types/feats';
+import type { TextRef } from '@/types/text';
 
 export interface SheetInput {
     participant: BattleParticipant;
@@ -101,7 +99,7 @@ const strings = (raw: unknown) => (Array.isArray(raw) ? raw.map(String) : []);
 
 const pickLines = (
     system: RuleSystemDefinition,
-    feat: Pick<FeatData, 'choices'>,
+    feat: Pick<FeatEntry, 'choices'>,
     picks: Picks
 ): TextRef[] => system.heroBuild?.describePicks(feat, picks) ?? [];
 

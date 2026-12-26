@@ -16,7 +16,7 @@ import {
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { capitalize } from '@/lib/utils/common/text';
 import { choiceSlug } from '@/systems/d20/rules/choices/slug';
-import type { Choice, ChoiceOption } from '@/types/choices';
+import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
 
 interface Parsed {
     name: string;

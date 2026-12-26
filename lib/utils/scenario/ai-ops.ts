@@ -8,7 +8,7 @@ import { wrapMentions } from './wrap-mentions';
 
 import type { Translator } from '@/lib/i18n/translator';
 import type { ScenarioAiOp, ScenarioAiOpInput } from '@/types/ai';
-import type { TextParams } from '@/types/choices';
+import type { TextParams } from '@/types/text';
 import type {
     ScenarioContent,
     ScenarioRow,

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    classFeatureAbilities,
-    readChoiceList,
-} from '@/lib/utils/abilities/read';
-import { hasPicks, readCharacterFeats, readChoices, readPicks, readSpellLists } from '@/lib/utils/characters/choices';
+import { hasPicks, readCharacterFeats, readPicks } from '@/lib/utils/characters/picks';
+import { readSpellLists } from '@/lib/utils/spells/lists';
+import { classFeatureAbilities, readChoiceList } from '@/systems/d20/rules/choices/read';
+import { readChoices } from '@/systems/d20/rules/choices/read';
 
 const note = {
     id: 'n',

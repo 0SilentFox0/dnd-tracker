@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { ChoiceOption } from '@/systems/d20/types/choices';
 import { ChoiceOptionsEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceOptionsEditor';
-import type { ChoiceOption } from '@/types/choices';
 
 vi.mock('@/components/abilities', () => ({ AbilityListEditor: () => null }));
 vi.mock('@/lib/hooks/spells', () => ({ useSpellRefs: () => ({ data: [] }) }));

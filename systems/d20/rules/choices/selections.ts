@@ -3,16 +3,12 @@ import { forEachChoiceOwner } from './walk';
 
 import { textRef } from '@/lib/utils/battle/kit';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
 import type { AbilitySource, DerivedAbility } from '@/types/abilities';
-import type { BackgroundData } from '@/types/backgrounds';
-import type {
-    CharacterFeat,
-    ChoiceRace,
-    ChoiceSelections,
-    FeatData,
-    Picks,
-} from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
+import type { ChoiceSelections } from '@/types/hero-picks';
+import type { CharacterFeat, Picks } from '@/types/picks';
 
 export interface SelectionInput {
     background?: BackgroundData | null;

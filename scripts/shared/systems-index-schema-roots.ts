@@ -25,6 +25,22 @@ export const SCHEMA_ROOT_SPECS: readonly RootSpec[] = [
         ],
     },
     {
+        file: 'lib/utils/rules/systems/content-columns.ts',
+        blocks: [
+            {
+                layer: (id) => `systems/${id}/rules/content-columns.ts`,
+                line: imp(
+                    (id) => `${upper(id)}_CONTENT_COLUMNS`,
+                    (id) => `@/systems/${id}/rules/content-columns`
+                ),
+            },
+            {
+                layer: (id) => `systems/${id}/rules/content-columns.ts`,
+                line: (id) => `...${upper(id)}_CONTENT_COLUMNS,`,
+            },
+        ],
+    },
+    {
         file: 'lib/utils/abilities/schema/system-effects.ts',
         blocks: [
             {

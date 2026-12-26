@@ -14,8 +14,9 @@ import {
     type PickerContext,
     togglePick,
 } from '@/systems/d20/rules/choices/pick-rows';
+import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceSummary } from '@/systems/d20/ui/hero/choices/picker/ChoicePickerParts';
-import type { Choice, ChoicePick } from '@/types/choices';
+import type { ChoicePick } from '@/types/picks';
 
 const aboutKey = ({ kind, spells, grant }: Choice) => {
     if (kind === 'skill' || kind === 'expertise') return kind;

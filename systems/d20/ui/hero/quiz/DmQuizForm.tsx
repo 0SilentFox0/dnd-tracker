@@ -15,7 +15,6 @@ import type { CharacterTypeValue } from '@/lib/constants/characters';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
     skillCards,
-    subraceOptions,
 } from '@/lib/utils/systems-kit/hero';
 import { useHeroQuiz } from '@/systems/d20/hooks/hero';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
@@ -65,7 +64,7 @@ export function DmQuizForm(props: DmQuizFormProps) {
         subrace: () => (
             <QuizSubraceField
                 basicInfo={basicInfo}
-                names={subraceOptions(dm.race)}
+                race={dm.race}
             />
         ),
         background: () => (

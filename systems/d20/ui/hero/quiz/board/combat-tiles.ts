@@ -5,7 +5,7 @@ import { slugTail } from '@/lib/utils/systems-kit/items';
 import type { QuizBoardView } from '@/systems/d20/hooks/hero';
 import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
 import type { BoardItem } from '@/systems/d20/rules/quiz/board';
-import type { ChoiceOption, FeatData } from '@/types/choices';
+import type { ChoiceOption, FeatData } from '@/systems/d20/types/choices';
 
 const MIN_COLUMNS = 4;
 

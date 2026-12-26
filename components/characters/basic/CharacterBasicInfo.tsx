@@ -18,7 +18,6 @@ import type { HeroKind } from '@/lib/constants/hero-kinds';
 import { useArchetypeOptions } from '@/lib/hooks/characters';
 import { memberOptions } from '@/lib/utils/campaigns/member-options';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
-import { subraceOptions } from '@/lib/utils/races/subrace-options';
 import { CampaignMember } from '@/types/campaigns';
 import type { Race } from '@/types/races';
 
@@ -172,9 +171,7 @@ function OriginPanel({
                 {VariantField && (
                     <VariantField
                         basicInfo={basicInfo}
-                        names={subraceOptions(
-                            races.find((r) => r.name === race)
-                        )}
+                        race={races.find((r) => r.name === race)}
                     />
                 )}
                 {!hide.alignment && (

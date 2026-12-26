@@ -13,8 +13,8 @@ import { heroChoiceOwners, prunePicks } from '@/systems/d20/rules/choices/walk';
 import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
 import { boardDone, boardItems } from '@/systems/d20/rules/quiz/board';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { ChoicePick } from '@/types/choices';
 import type { ClassFeature, GameClassData } from '@/types/classes';
+import type { ChoicePick } from '@/types/picks';
 
 const STYLE = 'fighting-style-2';
 

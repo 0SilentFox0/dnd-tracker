@@ -1,4 +1,4 @@
-import type { ChoiceKind } from '@/types/choices';
+import type { ChoiceKind } from '@/systems/d20/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 export type ClassFormData = Omit<GameClassData, 'id'>;

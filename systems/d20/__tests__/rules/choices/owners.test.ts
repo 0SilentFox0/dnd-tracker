@@ -6,7 +6,8 @@ import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pendingCount, pendingIssues } from '@/systems/d20/rules/choices/pending';
 import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { Choice, ChoiceRace, Picks } from '@/types/choices';
+import type { Choice, ChoiceRace } from '@/systems/d20/types/choices';
+import type { Picks } from '@/types/picks';
 
 const option = (id: string, level = 1): Choice => ({
     id,

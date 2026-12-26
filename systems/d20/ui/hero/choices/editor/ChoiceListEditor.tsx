@@ -8,10 +8,10 @@ import { ChoiceRow } from './ChoiceRow';
 
 import { Button } from '@/components/ui/button';
 import { ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
-import { CHOICE_KINDS } from '@/lib/constants/choices';
 import { useErrorTotals, useRowKeys } from '@/lib/hooks/common';
+import { CHOICE_KINDS } from '@/systems/d20/constants/choices';
 import { choiceSlug } from '@/systems/d20/rules/choices/slug';
-import type { Choice, ChoiceKind, ChoiceOwner } from '@/types/choices';
+import type { Choice, ChoiceKind, ChoiceOwner } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/types/classes';
 
 interface ChoiceListEditorProps {

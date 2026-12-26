@@ -1,6 +1,8 @@
 import { type AbilityKey, isAbilityKey } from '@/lib/constants/abilities';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { FeatData, Picks, TextRef } from '@/types/choices';
+import type { FeatData } from '@/systems/d20/types/choices';
+import type { Picks } from '@/types/picks';
+import type { TextRef } from '@/types/text';
 
 export function describeFeatPicks(
     feat: Pick<FeatData, 'choices'>,

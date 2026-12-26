@@ -1,7 +1,6 @@
 import { grantedSkills, visitPicks } from './walk';
 
 import { readSkillLevels, type SkillLevel } from '@/lib/constants/skill-levels';
-import { type WalkRefs } from '@/lib/utils/characters/choices';
 import {
     isSkillKey,
     SKILL_KEYS,
@@ -9,8 +8,9 @@ import {
 } from '@/lib/utils/rules/systems/skill-keys';
 import { choiceIssue } from '@/systems/d20/rules/choices/validate';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
-import type { Picks } from '@/types/choices';
+import type { WalkRefs } from '@/systems/d20/types/owners';
 import type { GameClassData } from '@/types/classes';
+import type { Picks } from '@/types/picks';
 
 type SkillGrant = Pick<GameClassData, 'skillChoices'>;
 

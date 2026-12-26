@@ -1,8 +1,8 @@
 import type { Background } from '@prisma/client';
 
-import { readChoices } from '@/lib/utils/characters/choices';
 import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { BackgroundData } from '@/types/backgrounds';
+import { readChoices } from '@/systems/d20/rules/choices/read';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 export function toBackgroundData(row: Background): BackgroundData {
     return {

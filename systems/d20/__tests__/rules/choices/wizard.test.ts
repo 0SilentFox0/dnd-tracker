@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { alert, featsById, refs, rogue, sorcerer } from './fixtures';
 
-import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import {
     backgroundConflict,
     picksAtStep,
@@ -12,8 +11,9 @@ import {
     type WizardStep,
     wizardSteps,
 } from '@/systems/d20/rules/choices/wizard';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 
 const draconic = {
     id: 'sub-dr',

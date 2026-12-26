@@ -9,8 +9,7 @@ import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { FEAT_TYPES } from '@/lib/constants/choices';
-import type { FeatType } from '@/types/choices';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const numberOrNull = (text: string) => (text === '' ? null : Number(text));
 
@@ -47,13 +46,13 @@ export function FeatIdentitySection({
                             id="feat-type"
                             triggerClassName={HUD_SELECT_TRIGGER_CLASS}
                             value={data.type}
-                            onValueChange={(v) =>
-                                patch({ type: v as FeatType })
-                            }
-                            options={FEAT_TYPES.map((type) => ({
-                                value: type,
-                                label: t(`types.${type}`),
-                            }))}
+                            onValueChange={(type) => patch({ type })}
+                            options={moduleVocab('featTypes').map(
+                                ({ id }) => ({
+                                    value: id,
+                                    label: t(`types.${id}`),
+                                })
+                            )}
                         />
                     </div>
                 )}

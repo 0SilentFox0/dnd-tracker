@@ -29,12 +29,13 @@ import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
+import type { AbilityGroup } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { PoolValues, ResourcesStored } from '@/types/character-operations';
 import type { CharacterResources } from '@/types/character-state';
-import type { ChoiceGroup, FeatData } from '@/types/choices';
 import type { ResolvedClassEntry } from '@/types/classes';
 import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
+import type { FeatEntry } from '@/types/feats';
 import type { LogLine, TextRef } from '@/types/text';
 
 export interface CharacterHpInput {
@@ -310,8 +311,8 @@ export interface RuleSystemAdvancement {
     talentsOf(row: { characteristics?: unknown }): Record<string, number>;
     talentGroups(
         talents: Record<string, number>,
-        featsById: Record<string, FeatData>
-    ): ChoiceGroup[];
+        featsById: Record<string, FeatEntry>
+    ): AbilityGroup[];
 }
 
 export type ApplyDamageConsequences =

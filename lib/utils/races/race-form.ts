@@ -1,6 +1,5 @@
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { normalizePassiveAbility } from '@/lib/utils/races/race-summary';
-import type { Choice } from '@/types/choices';
 import type { RaceFormData, SpellSlotProgression } from '@/types/races';
 
 export function getInitialRaceFormData(race: {
@@ -12,7 +11,7 @@ export function getInitialRaceFormData(race: {
     passiveAbility?: unknown;
     spellSlotProgression?: unknown;
     abilities?: Ability[];
-    choices?: Choice[];
+    choices?: unknown[];
 }): RaceFormData {
     const passive = normalizePassiveAbility(race);
 

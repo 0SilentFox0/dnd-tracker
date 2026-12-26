@@ -10,7 +10,7 @@ import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
 import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { SKILL_KEYS, skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 interface FieldProps {
     data: BackgroundFormData;

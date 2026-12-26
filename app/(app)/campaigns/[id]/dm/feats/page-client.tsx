@@ -20,7 +20,7 @@ import { FeatRow } from '@/components/feats/FeatRow';
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useFeatsList } from '@/lib/hooks/feats';
-import type { FeatType } from '@/types/choices';
+import { useTranslator } from '@/lib/i18n/use-translator';
 
 const featsBanner = (
     stats: ReturnType<typeof useFeatsList>['stats'],
@@ -51,6 +51,8 @@ const featsBanner = (
 
 export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('feats');
+
+    const tr = useTranslator();
 
     const list = useFeatsList(campaignId);
 
@@ -102,7 +104,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                               <GroupRail
                                   items={groups.map((g) => ({
                                       key: g.name,
-                                      label: t(`types.${g.name as FeatType}`),
+                                      label: tr(`feats.types.${g.name}`),
                                       count: g.items.length,
                                   }))}
                                   selected={rail.selected}

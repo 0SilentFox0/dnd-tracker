@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useChoiceWizard } from '../useChoiceWizard';
 
-import type { ChoiceRefs } from '@/lib/utils/characters/choices';
 import {
     featsById,
     refs,
@@ -17,6 +16,7 @@ import {
     withAnOption,
 } from '@/systems/d20/__tests__/rules/choices/stored-hero';
 import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 
 const mocks = vi.hoisted(() => ({
     save: vi.fn(),

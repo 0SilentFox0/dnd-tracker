@@ -6,7 +6,7 @@ import { Backpack, Coins } from 'lucide-react';
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { kitItemLabel } from '@/lib/utils/systems-kit/items';
 import type { QuizItemArt } from '@/systems/d20/hooks/hero';
-import type { ChoiceOption } from '@/types/choices';
+import type { ChoiceOption } from '@/systems/d20/types/choices';
 
 type ArtOf = (slug: string) => QuizItemArt | undefined;
 

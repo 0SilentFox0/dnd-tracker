@@ -8,13 +8,13 @@ import {
     parseSkillAdvanceKey,
 } from '@/systems/wfrp/rules/public';
 import { skillLabel } from '@/systems/wfrp/ui/public';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 const LEDGER_SHOWN = 20;
 
 interface Props {
     ledger: LedgerEntry[];
-    featsById: Map<string, FeatData>;
+    featsById: Map<string, FeatEntry>;
     spellNames?: ReadonlyMap<string, string>;
     isDM: boolean;
     pending: boolean;

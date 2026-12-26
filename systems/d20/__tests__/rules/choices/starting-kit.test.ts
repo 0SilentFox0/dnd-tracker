@@ -8,7 +8,7 @@ import { pendingCount } from '@/systems/d20/rules/choices/pending';
 import { validatePicks } from '@/systems/d20/rules/choices/validate';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
-import type { Choice } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 import type { GameClassData } from '@/types/classes';
 
 const kitChoice: Choice = {

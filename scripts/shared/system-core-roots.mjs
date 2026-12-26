@@ -14,9 +14,6 @@ const ALLOWED_ROOTS = [
     '@/messages',
 ];
 
-/** The index is the public path of the choice engine, a deeper path still counts */
-const ALLOWED_EXACT = ['@/lib/utils/characters/choices'];
-
 /** What `ui-layers/zone` gives to system UI: the kits and the domain-free bottom of core */
 const UI_ALLOWED_ROOTS = [
     '@/components/ui',
@@ -46,7 +43,6 @@ const under = (roots, spec) =>
 export const isAllowedCorePath = (spec, layer = 'rules') =>
     spec.startsWith('@/systems/') ||
     under(ALLOWED_ROOTS, spec) ||
-    ALLOWED_EXACT.includes(spec) ||
     (!CLIENT_LAYERS.includes(layer) && under([SERVER_KIT], spec)) ||
     (API_LAYERS.includes(layer) && spec === API_KIT) ||
     (UI_LAYERS.includes(layer) &&

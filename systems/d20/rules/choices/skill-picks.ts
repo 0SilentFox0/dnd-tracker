@@ -1,5 +1,5 @@
-import type { PickVisit } from '@/lib/utils/characters/choices';
 import { isSkillKey,type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import type { PickVisit } from '@/systems/d20/types/owners';
 
 export interface SkillPicks {
     race: SkillKey[];

@@ -1,4 +1,4 @@
-import type { Picks } from '@/types/choices';
+import type { Picks } from '@/types/picks';
 
 export interface ClassLevelUpPick {
     classId?: string;

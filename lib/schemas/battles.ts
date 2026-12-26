@@ -95,6 +95,7 @@ export const auraZoneSchema = z.object({
 export const zoneMoveSchema = z.object({
     zoneId: z.string().min(1),
     to: mapCellSchema,
+    free: z.boolean().optional(),
 });
 
 export const nextTurnSchema = z.object({ auto: z.literal(true).optional() });

@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { Ability } from '@/types/abilities';
-import type { Choice, Picks } from '@/types/choices';
+import type { Picks } from '@/types/picks';
 
 export type ClassCaster = 'none' | 'full' | 'half' | 'third' | 'pact';
 
@@ -10,7 +10,7 @@ export interface ClassFeature {
     level: number;
     description?: string;
     abilities: Ability[];
-    choices?: Choice[];
+    choices?: unknown[];
 }
 
 export interface Subclass {

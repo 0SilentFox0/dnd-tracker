@@ -15,8 +15,8 @@ import {
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import type { ProgressionRow } from '@/systems/d20/rules/classes/types';
 import type { Character } from '@/types/characters';
-import type { Picks } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type { Picks } from '@/types/picks';
 
 interface UseClassLevelUpFormArgs {
     open: boolean;

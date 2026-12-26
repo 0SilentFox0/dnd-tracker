@@ -12,7 +12,7 @@ import { render } from '@/lib/i18n/test/render-uk';
 import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { useBackgroundsList } from '@/systems/d20/hooks/backgrounds/useBackgroundsList';
 import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 enableRealIntl();
 vi.mock('@/systems/d20/hooks/classes/useClassesList', () => ({ useClassesList: vi.fn() }));

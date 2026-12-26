@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BackgroundBasicsTab } from '../BackgroundBasicsTab';
 
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 import {
     SkillsField,
     ToolsField,
 } from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
-import type { BackgroundFormData } from '@/types/backgrounds';
 
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: ({

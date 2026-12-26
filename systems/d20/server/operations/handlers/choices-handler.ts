@@ -22,7 +22,6 @@ import {
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
 import { assertUnchanged } from '@/lib/server/systems/kit/content';
-import { type ChoiceRefs } from '@/lib/utils/characters/choices';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
@@ -38,6 +37,7 @@ import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
 import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
 import type { ChoicesBody } from '@/systems/d20/types/choices';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { CharacterClassEntry } from '@/types/classes';
 
 /** Class entries with the picks and new subclasses of the body; `label` is set only when a subclass was added */

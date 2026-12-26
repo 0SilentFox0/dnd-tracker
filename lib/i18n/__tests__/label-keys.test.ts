@@ -10,8 +10,8 @@ import {
     ITEM_REST_VALUES,
 } from '@/lib/constants/artifacts';
 import { DM_SECTIONS } from '@/lib/constants/campaigns';
-import { CHOICE_KINDS, FEAT_TYPES } from '@/lib/constants/choices';
 import type { Namespace } from '@/lib/i18n/config';
+import { CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import { MAIN_SKILL_ROLES } from '@/systems/skilltrees/constants/main-skills';
 

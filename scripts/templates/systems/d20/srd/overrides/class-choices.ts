@@ -1,7 +1,7 @@
 import type { AbilityCore } from '../lib/abilities';
 
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Choice, FeatType } from '@/types/choices';
+import type { Choice, FeatType } from '@/systems/d20/types/choices';
 
 export const FEAT_FEATURES: Record<
     string,

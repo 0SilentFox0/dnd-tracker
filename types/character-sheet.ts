@@ -10,7 +10,8 @@ import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/sche
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type { HeroRole } from '@/types/character-roster';
-import type { SheetChoices, TextRef } from '@/types/choices';
+import type { SheetChoices } from '@/types/hero-picks';
+import type { TextRef } from '@/types/text';
 
 export type ShownInitiative = Pick<
     CharacterSheet,

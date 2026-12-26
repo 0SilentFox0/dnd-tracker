@@ -1,6 +1,6 @@
-import { backgroundFields } from '@/lib/utils/characters/choices';
-import { hasPicks, readCharacterFeats, readPicks } from '@/lib/utils/characters/choices';
 import { isRecord } from '@/lib/utils/common/is-record';
+import { backgroundFields } from '@/lib/utils/systems-kit/hero';
+import { hasPicks, readCharacterFeats, readPicks } from '@/lib/utils/systems-kit/hero';
 import type { ChoicesBody, ChoicesState } from '@/systems/d20/types/choices';
 import type { CharacterFormData, DraftInput } from '@/types/characters';
 import type { CharacterClassEntry } from '@/types/classes';

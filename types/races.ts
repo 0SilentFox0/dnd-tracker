@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
 import type { Ability, ConversionIssue } from '@/lib/utils/abilities/schema';
-import type { Choice } from '@/types/choices';
 
 export interface StatModifier {
     bonus?: boolean;
@@ -31,7 +30,7 @@ export interface Race {
     icon?: string | null;
     color?: string | null;
     abilityIssues?: ConversionIssue[];
-    choices?: Choice[];
+    choices?: unknown[];
     id: string;
     campaignId: string;
     name: string;
@@ -52,7 +51,7 @@ export interface RaceFormData {
     passiveAbility?: RacePassiveAbility;
     spellSlotProgression?: SpellSlotProgression[];
     abilities: Ability[];
-    choices?: Choice[];
+    choices?: unknown[];
 }
 
 export type RaceRow = Prisma.RaceGetPayload<object>;

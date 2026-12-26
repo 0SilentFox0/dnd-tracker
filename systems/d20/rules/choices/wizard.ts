@@ -3,13 +3,14 @@ import {
     forEachChoiceOwner,
 } from './walk';
 
-import { type WalkRefs } from '@/lib/utils/characters/choices';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pendingCount, resolvedPickCount } from '@/systems/d20/rules/choices/pending';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { Choice, ChoicePick, Picks } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { WalkRefs } from '@/systems/d20/types/owners';
+import type { ChoicePick, Picks } from '@/types/picks';
 
 export type StepSource = {
     owner: 'race' | 'background' | 'backgroundFeat' | 'class' | 'feat';

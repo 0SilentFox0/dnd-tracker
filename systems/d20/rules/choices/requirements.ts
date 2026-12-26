@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { ChoiceOption, FeatData } from '@/types/choices';
+import type { ChoiceOption, FeatData } from '@/systems/d20/types/choices';
 
 export type Requirement = { met: boolean } & (
     | { kind: 'level'; need: number; have: number }

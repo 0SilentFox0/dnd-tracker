@@ -184,6 +184,12 @@ export const D20_META = {
             { id: '1/2', value: 0.5 },
             ...WHOLE_CHALLENGE_RATINGS,
         ],
+        featTypes: [
+            { id: 'origin' },
+            { id: 'general' },
+            { id: 'fightingStyle' },
+            { id: 'epicBoon' },
+        ],
         compendiumKinds: [
             { id: 'condition', group: 'rules' },
             { id: 'spell', group: 'spells', ref: 'spells' },

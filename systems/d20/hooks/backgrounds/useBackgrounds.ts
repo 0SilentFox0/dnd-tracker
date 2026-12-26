@@ -12,7 +12,7 @@ import {
     getBackgrounds,
     updateBackground,
 } from '@/systems/d20/api/backgrounds';
-import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundData, BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 const backgroundDependentKeys = (campaignId: string) => [
     backgroundKeys.list(campaignId),

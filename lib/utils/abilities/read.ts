@@ -7,14 +7,11 @@ import {
     type ConversionIssue,
     parseAbilities,
 } from '@/lib/utils/abilities/schema';
-import { readChoices } from '@/lib/utils/characters/choices';
 import { fromJson, toInputJson } from '@/lib/utils/common/json';
 import {
     moduleVocab,
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
-import type { Choice } from '@/types/choices';
-import type { ClassFeature } from '@/types/classes';
 
 const CORE_OWNER_KINDS = {
     SKILL: 'skill',
@@ -138,70 +135,8 @@ export function withAbilityIssues<R extends OwnerRow, B extends object = R>(
     return { ...base, abilities, abilityIssues };
 }
 
-const optionAbilities = (id: string, abilities: unknown, keep: boolean) =>
+/** `keepBroken`: as `readChoiceList` of a base takes it */
+export const keptAbilities = (id: string, abilities: unknown, keep: boolean) =>
     keep
         ? readAbilities(OwnerKind.FEAT, { id, abilities }).abilities
         : read({ id, abilities });
-
-/** `keepBroken` is for an editor: an ability it is not given is dropped by its save */
-export function readChoiceList(
-    raw: unknown,
-    { keepBroken = false }: { keepBroken?: boolean } = {}
-): Choice[] {
-    return readChoices(raw).map((c) =>
-        c.options
-            ? {
-                  ...c,
-                  options: c.options.map((o) => ({
-                      ...o,
-                      abilities: optionAbilities(
-                          `choice-option@${c.id}.${o.id}`,
-                          o.abilities,
-                          keepBroken
-                      ),
-                  })),
-              }
-            : c
-    );
-}
-
-export function classFeatureAbilities(
-    features: unknown,
-    { keepBroken = false }: { keepBroken?: boolean } = {}
-): ClassFeature[] {
-    if (!Array.isArray(features)) return [];
-
-    return features.flatMap((f): ClassFeature[] => {
-        if (!f || typeof f !== 'object') return [];
-
-        const { level, abilities, choices, description } = f as {
-            level?: unknown;
-            abilities?: unknown;
-            choices?: unknown;
-            description?: unknown;
-        };
-
-        if (
-            typeof level !== 'number' ||
-            !Number.isInteger(level) ||
-            level < 1 ||
-            level > 20
-        )
-            return [];
-
-        const list = readChoiceList(choices, { keepBroken });
-
-        return [
-            {
-                level,
-                ...(typeof description === 'string' && { description }),
-                abilities: optionAbilities(
-                    `class-feature@${level}`,
-                    abilities,
-                    keepBroken
-                ),
-                ...(list.length > 0 && { choices: list }),
-            },
-        ];
-    });
-}

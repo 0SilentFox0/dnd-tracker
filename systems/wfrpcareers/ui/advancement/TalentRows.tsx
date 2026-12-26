@@ -10,14 +10,14 @@ import {
     type AdvancementRules,
     talentCost,
 } from '@/systems/wfrpcareers/rules/advancement';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 interface Props {
-    feats: FeatData[];
+    feats: FeatEntry[];
     talents: Record<string, number>;
     pricing: { rules: AdvancementRules; flat?: boolean };
     available: number;
-    price: (feat: FeatData, base: number) => AdvancePrice;
+    price: (feat: FeatEntry, base: number) => AdvancePrice;
     buy: { pending: boolean; onBuy: (featId: string) => void };
     view: AdvanceView;
 }

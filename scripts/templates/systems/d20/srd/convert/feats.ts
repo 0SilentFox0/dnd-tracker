@@ -11,7 +11,7 @@ import { FEAT_MECHANICS } from '../overrides/feats';
 
 import { type AbilityKey, isAbilityKey } from '@/lib/constants/abilities';
 import { groupBy } from '@/lib/utils/common/collections';
-import type { FeatPrerequisite, FeatType } from '@/types/choices';
+import type { FeatPrerequisite, FeatType } from '@/systems/d20/types/choices';
 
 const FEAT_TYPE: Record<string, FeatType> = {
     Origin: 'origin',

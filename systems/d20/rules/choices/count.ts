@@ -1,5 +1,5 @@
 import { columnValueAt } from '@/systems/d20/rules/classes/column-value';
-import type { Choice, ChoiceOwner } from '@/types/choices';
+import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/types/classes';
 
 export function resolveChoiceCount(

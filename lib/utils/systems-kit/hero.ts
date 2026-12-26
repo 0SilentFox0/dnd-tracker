@@ -3,6 +3,12 @@ export { classSummaryText, toClassForReference } from '@/lib/utils/campaigns/inf
 export { memberOptions } from '@/lib/utils/campaigns/member-options';
 export { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 export { draftIdentity } from '@/lib/utils/characters/draft-identity';
+export {
+    backgroundFields,
+    hasPicks,
+    readCharacterFeats,
+    readPicks,
+} from '@/lib/utils/characters/picks';
 export type { FeatureSources } from '@/lib/utils/characters/quiz/features';
 export { alternate, heroFeatures } from '@/lib/utils/characters/quiz/features';
 export { heroPortrait } from '@/lib/utils/characters/quiz/preview';
@@ -18,5 +24,4 @@ export type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
 export { skillBudget, skillLedger } from '@/lib/utils/characters/skills/ledger';
 export { readSkillLevels } from '@/lib/utils/characters/skills/level';
 export { summarizeChoices } from '@/lib/utils/choices/summary';
-export { subraceOptions } from '@/lib/utils/races/subrace-options';
 export { monsterSaveDc } from '@/lib/utils/units/monster';

@@ -19,7 +19,7 @@ import { SPELLCASTING_ABILITY } from '../overrides/classes';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { capitalize } from '@/lib/utils/common/text';
 import { choiceSlug } from '@/systems/d20/rules/choices/slug';
-import type { Choice, ChoiceOption, StartingKit } from '@/types/choices';
+import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
 
 const tailOf = (abilityId: string) => abilityId.replace(/-\d+$/, '');
 
@@ -426,8 +426,8 @@ export function gearSlugsByKey(
     );
 }
 
-function kitOf(body: string, gear: ReadonlyMap<string, string>): StartingKit {
-    const items: StartingKit['items'] = [];
+function kitOf(body: string, gear: ReadonlyMap<string, string>) {
+    const items: NonNullable<ChoiceOption['kit']>['items'] = [];
 
     let gp = 0;
 

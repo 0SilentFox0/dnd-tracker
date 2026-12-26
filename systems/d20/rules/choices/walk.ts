@@ -1,30 +1,25 @@
 import { classChoiceDefs } from './class-choices';
 
 import {
-    backgroundFields,
-    type ChoiceOwnerVisit,
-    type ChoiceRefs,
-    type ChoiceWalkState,
-    type PickVisit,
-    type WalkRefs,
-} from '@/lib/utils/characters/choices';
-import {
     isSkillKey,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
+import { backgroundFields } from '@/lib/utils/systems-kit/hero';
 import { proficientSkills } from '@/lib/utils/systems-kit/hero';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { CharacterFeat, ChoiceRace, FeatData, Picks } from '@/types/choices';
+import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
+import type { ChoiceOwnerVisit, ChoiceRefs, ChoiceWalkState, PickVisit, WalkRefs } from '@/systems/d20/types/owners';
 import type {
     CharacterClassEntry,
     GameClassData,
     ResolvedClassEntry,
     Subclass,
 } from '@/types/classes';
+import type { CharacterFeat, Picks } from '@/types/picks';
 
 export type ChoiceOwnerRef =
     | { kind: 'race'; race: ChoiceRace }

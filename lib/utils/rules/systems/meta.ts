@@ -199,6 +199,8 @@ export interface VocabShapes {
     unitImportFields: { id: string; type: 'int' };
     /** A word of the compendium files of a base: with `group` it is a category of the file, listed under it; with `ref` a reference to it binds to that content kind */
     compendiumKinds: { id: string; group?: string; ref?: string };
+    /** Kinds of a feat or talent; the editor offers them, `feats.types.<id>` names them */
+    featTypes: { id: string };
 }
 
 export type VocabKind = keyof VocabShapes;

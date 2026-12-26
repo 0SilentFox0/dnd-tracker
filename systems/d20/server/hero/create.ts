@@ -4,8 +4,8 @@ import type {
     HeroCreateInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { backgroundFields, hasPicks } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
+import { backgroundFields, hasPicks } from '@/lib/utils/systems-kit/hero';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import {
     classSkillIssues,

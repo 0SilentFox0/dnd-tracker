@@ -15,7 +15,7 @@ import {
     withBoardPicks,
 } from '@/systems/d20/rules/quiz/board';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
-import type { ChoicePick } from '@/types/choices';
+import type { ChoicePick } from '@/types/picks';
 
 interface UseQuizBoardInput {
     refs: ChoiceRefsView;

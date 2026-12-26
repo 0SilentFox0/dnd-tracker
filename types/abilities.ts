@@ -173,3 +173,8 @@ export interface AbilitySourceRef {
     id: string;
     name: string;
 }
+
+export interface AbilityGroup {
+    source: AbilitySource;
+    abilities: DerivedAbility[];
+}

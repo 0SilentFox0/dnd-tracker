@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { NameOnlyCreateDialog } from '@/components/common/dialogs/NameOnlyCreateDialog';
-import type { BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 const emptyBackground = (name: string): BackgroundFormData => ({
     name,

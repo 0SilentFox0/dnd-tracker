@@ -11,7 +11,7 @@ import type { DraftData } from './draft-schema';
 
 import { errorResponse } from '@/lib/server/systems/kit';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { backgroundFields } from '@/lib/utils/characters/choices';
+import { backgroundFields } from '@/lib/utils/systems-kit/hero';
 import {
     classSkillChoice,
     pickedSkillIssues,

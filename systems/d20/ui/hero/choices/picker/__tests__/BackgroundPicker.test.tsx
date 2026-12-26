@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import { BackgroundPicker } from '@/systems/d20/ui/hero/choices/picker/BackgroundPicker';
-import type { BackgroundData } from '@/types/backgrounds';
 
 vi.mock('../CustomBackgroundDialog', () => ({
     CustomBackgroundDialog: ({

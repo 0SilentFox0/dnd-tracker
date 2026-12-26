@@ -24,8 +24,9 @@ import {
     togglePick,
 } from '@/systems/d20/rules/choices/pick-rows';
 import { summarize } from '@/systems/d20/rules/classes/summary';
+import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceCard } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
-import type { Choice, ChoicePick, Picks } from '@/types/choices';
+import type { ChoicePick, Picks } from '@/types/picks';
 
 interface ChoicePickerProps {
     choice: Choice;

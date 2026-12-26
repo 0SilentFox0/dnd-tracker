@@ -3,18 +3,21 @@
 import { useMemo } from 'react';
 
 import { useFeats, useRaces, useSpellRefs } from '@/lib/hooks/systems-kit';
-import { type ChoiceRefs, hasSpellChoice, readChoices } from '@/lib/utils/characters/choices';
 import { useBackgrounds } from '@/systems/d20/hooks/backgrounds';
 import { useClasses } from '@/systems/d20/hooks/classes';
+import { hasSpellChoice, readChoices } from '@/systems/d20/rules/choices/read';
+import { d20Feats, featureChoices } from '@/systems/d20/rules/choices/rows';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
-import type { Choice, FeatData, SpellRef } from '@/types/choices';
+import type { Choice, FeatData } from '@/systems/d20/types/choices';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { GameClassData } from '@/types/classes';
+import type { SpellRef } from '@/types/spells';
 
 const NO_SPELLS: SpellRef[] = [];
 
 const classChoices = (cls: GameClassData): Choice[] =>
     [...cls.features, ...cls.subclasses.flatMap((s) => s.features)].flatMap(
-        (f) => f.choices ?? []
+        featureChoices
     );
 
 export type ChoiceRefsView = ChoiceRefs & {
@@ -38,6 +41,8 @@ export function useChoiceRefs(
 
     const feats = useFeats(campaignId, { enabled });
 
+    const featRows = useMemo(() => d20Feats(feats.data ?? []), [feats.data]);
+
     const raceRow = races.data?.find((r) => r.name === raceName);
 
     const raceChoices = useMemo(
@@ -53,10 +58,10 @@ export function useChoiceRefs(
             hasSpellChoice([
                 raceChoices,
                 ...(backgrounds.data ?? []).map((b) => b.choices),
-                ...(feats.data ?? []).map((f) => f.choices),
+                ...featRows.map((f) => f.choices),
                 ...(classes.data ?? []).map(classChoices),
             ]),
-        [raceChoices, backgrounds.data, feats.data, classes.data]
+        [raceChoices, backgrounds.data, featRows, classes.data]
     );
 
     const libsReady =
@@ -84,16 +89,16 @@ export function useChoiceRefs(
                     : null,
             classesById: classesById(classes.data ?? []),
             featsById: Object.fromEntries(
-                (feats.data ?? []).map((f) => [f.id, f])
+                featRows.map((f) => [f.id, f])
             ),
             spellsById: Object.fromEntries(spellRefs.map((s) => [s.id, s])),
-            feats: feats.data ?? [],
+            feats: [...featRows],
             spells: spellRefs,
         };
     }, [
         backgrounds.data,
         classes.data,
-        feats.data,
+        featRows,
         spells.data,
         libsReady,
         needsSpells,

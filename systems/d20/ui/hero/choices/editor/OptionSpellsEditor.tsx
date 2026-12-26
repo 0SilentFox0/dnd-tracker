@@ -11,7 +11,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useSpellRefs } from '@/lib/hooks/systems-kit';
-import type { ChoiceOption } from '@/types/choices';
+import type { ChoiceOption } from '@/systems/d20/types/choices';
 
 type Spells = NonNullable<ChoiceOption['spells']>;
 

@@ -9,7 +9,7 @@ import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advanceme
 import { AdvanceLedger } from '@/systems/wfrpcareers/ui/advancement/AdvanceLedger';
 import { AdvanceRow } from '@/systems/wfrpcareers/ui/advancement/AdvanceRow';
 import { TalentRows } from '@/systems/wfrpcareers/ui/advancement/TalentRows';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 enableRealIntl();
 
@@ -24,7 +24,7 @@ const entry = (over: Partial<LedgerEntry> = {}): LedgerEntry => ({
     ...over,
 });
 
-const feat = (over: Partial<FeatData> = {}): FeatData => ({
+const feat = (over: Partial<FeatEntry> = {}): FeatEntry => ({
     id: 'f1',
     name: 'Hardy',
     icon: null,

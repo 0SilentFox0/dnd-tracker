@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { FEAT_TYPES } from '@/lib/constants/choices';
 import { PicksSchema } from '@/lib/utils/common/picks-schema';
+import { FEAT_TYPES } from '@/systems/d20/constants/choices';
 import {
     BackgroundSelectionFields,
     CharacterFeatsSchema,

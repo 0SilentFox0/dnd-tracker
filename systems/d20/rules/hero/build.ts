@@ -8,7 +8,6 @@ import { heroSlots } from './slots';
 import { pickedSpellGrants } from './spell-grants';
 import { fullSpellSlots } from './spell-slots';
 
-import { readChoiceList } from '@/lib/utils/battle/kit';
 import type {
     HeroBuild,
     HeroBuildInput,
@@ -21,6 +20,8 @@ import {
     backgroundOpenCount,
     pendingCount,
 } from '@/systems/d20/rules/choices/pending';
+import { readChoiceList } from '@/systems/d20/rules/choices/read';
+import { d20BuildRefs } from '@/systems/d20/rules/choices/rows';
 import {
     choicesStateOf,
     selectionNeedsFeats,
@@ -30,6 +31,7 @@ import { applyClassArmor } from '@/systems/d20/rules/classes/armor-class';
 import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
 import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
+import type { ChoiceOwnerVisit } from '@/systems/d20/types/owners';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 function picksOf(
@@ -45,6 +47,8 @@ function picksOf(
 
     const state = choicesStateOf(character);
 
+    const rows = d20BuildRefs(refs);
+
     const { level } = character;
 
     const choiceRace =
@@ -55,18 +59,18 @@ function picksOf(
     return {
         owners: heroChoiceOwners(
             { ...state, classes },
-            { ...refs, race: choiceRace },
+            { ...rows, race: choiceRace },
             { level, classMode }
         ),
         selections: choiceSelections({
             ...state,
             race: choiceRace,
             background: classMode
-                ? (refs.backgroundsById?.[state.backgroundId ?? ''] ?? null)
+                ? (rows.backgroundsById?.[state.backgroundId ?? ''] ?? null)
                 : null,
             classes,
             feats: classMode ? state.feats : [],
-            featsById: refs.featsById,
+            featsById: rows.featsById,
             level,
         }),
     };
@@ -74,11 +78,13 @@ function picksOf(
 
 export const D20_HERO_BUILD: RuleSystemHeroBuild = {
     pendingChoices(owners, refs) {
-        const visits = walkOwners(owners, refs);
+        const rows = d20BuildRefs({ classesById: {}, ...refs });
+
+        const visits = walkOwners(owners as readonly ChoiceOwnerVisit[], rows);
 
         return {
-            pending: pendingCount(visits, refs),
-            backgroundOpen: backgroundOpenCount(visits, refs),
+            pending: pendingCount(visits, rows),
+            backgroundOpen: backgroundOpenCount(visits, rows),
         };
     },
     describePicks: describeFeatPicks,

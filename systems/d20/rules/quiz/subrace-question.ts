@@ -1,4 +1,4 @@
-import { subraceOptions } from '@/lib/utils/systems-kit/hero';
+import { subraceOptions } from '@/systems/d20/rules/choices/subrace-options';
 import type { CharacterFormData } from '@/types/characters';
 import type { QuizQuestion } from '@/types/quiz';
 import type { Race } from '@/types/races';

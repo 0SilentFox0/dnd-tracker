@@ -20,21 +20,39 @@ import { useErrorTotals } from '@/lib/hooks/common';
 import { useFeatForm } from '@/lib/hooks/feats';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/feats';
 
 const FORM_ID = 'feat-form';
 
 type FeatFormTabId = 'basics' | 'abilities' | 'choices';
 
-const choicesSlotOf = (system: SystemSelection | undefined) =>
-    system && systemUiOf(system.key, system.modules).hero?.FeatFormTabs?.Choices;
+const featSlotsOf = (system: SystemSelection | undefined) =>
+    system && systemUiOf(system.key, system.modules).hero?.FeatFormTabs;
+
+function FeatBasics({
+    campaignId,
+    editor: { form, status },
+}: {
+    campaignId: string;
+    editor: ReturnType<typeof useFeatForm>;
+}) {
+    const slots = featSlotsOf(useCampaignSystemSelection(campaignId));
+
+    return (
+        <FeatBasicsTab
+            Fields={slots?.Prerequisite}
+            form={form}
+            advancement={status.advancement}
+        />
+    );
+}
 
 function FeatFormSide({
     campaignId,
     preview,
 }: {
     campaignId: string;
-    preview: FeatData;
+    preview: FeatEntry;
 }) {
     const tc = useTranslations('common');
 
@@ -57,7 +75,7 @@ export function FeatForm({
     feat,
 }: {
     campaignId: string;
-    feat: FeatData;
+    feat: FeatEntry;
 }) {
     const t = useTranslations('feats');
 
@@ -69,10 +87,12 @@ export function FeatForm({
 
     const { data, set } = editor.form;
 
-    const Choices = choicesSlotOf(useCampaignSystemSelection(campaignId));
+    const Choices = featSlotsOf(
+        useCampaignSystemSelection(campaignId)
+    )?.Choices;
 
     const preview = useDeferredValue(
-        useMemo<FeatData>(() => ({ id, ...data }), [id, data])
+        useMemo<FeatEntry>(() => ({ id, ...data }), [id, data])
     );
 
     const [invalid, setInvalid] = useState({
@@ -93,12 +113,7 @@ export function FeatForm({
         {
             id: 'basics',
             label: tc('tabs.basic'),
-            content: (
-                <FeatBasicsTab
-                    form={editor.form}
-                    advancement={editor.status.advancement}
-                />
-            ),
+            content: <FeatBasics campaignId={campaignId} editor={editor} />,
         },
         {
             id: 'abilities',
@@ -165,7 +180,10 @@ export function FeatForm({
                 tabStyles={{ variant: 'rail', content: 'hud-form-panel' }}
                 error={
                     editor.status.error
-                        ? errorMessage(editor.status.error, tc('form.saveFailed'))
+                        ? errorMessage(
+                              editor.status.error,
+                              tc('form.saveFailed')
+                          )
                         : null
                 }
             />

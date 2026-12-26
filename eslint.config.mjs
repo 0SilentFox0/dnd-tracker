@@ -145,6 +145,7 @@ const SYSTEM_ROOTS = [
     'components/systems/install.ts',
     'lib/server/systems/registry.ts',
     'lib/schemas/systems-hero.ts',
+    'lib/utils/rules/systems/content-columns.ts',
     'lib/utils/abilities/schema/system-effects.ts',
     'lib/utils/abilities/registry/effects/system-rows.ts',
     'lib/utils/abilities/schema/system-flags.ts',

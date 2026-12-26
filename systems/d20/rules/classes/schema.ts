@@ -16,7 +16,7 @@ import {
     MAX_CLASS_COLUMNS,
 } from '@/systems/d20/constants/classes';
 import { ClassChoicesSchema } from '@/systems/d20/rules/choices/definitions-schema';
-import type { Choice } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/types/classes';
 
 export function choiceColumnIssues(

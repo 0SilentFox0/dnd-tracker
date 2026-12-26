@@ -4,7 +4,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { StartingKit } from '@/types/choices';
+import type { StartingKit } from '@/types/picks';
 
 /** Columns of a pending draft its edit form starts from */
 export type DraftEditRow = Pick<

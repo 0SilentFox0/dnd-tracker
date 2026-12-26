@@ -1,5 +1,5 @@
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { Choice, Picks } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 
 export interface BackgroundData {
     id: string;
@@ -11,12 +11,6 @@ export interface BackgroundData {
     toolProficiencies: string[];
     originFeatId: string | null;
     equipmentText: string | null;
-}
-
-export interface BackgroundSelection {
-    backgroundId: string | null;
-    backgroundChoices: Picks;
-    backgroundFeatPicks: Picks;
 }
 
 export type BackgroundFormData = Omit<BackgroundData, 'id'>;

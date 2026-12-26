@@ -1,19 +1,17 @@
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type {
-    CharacterFeat,
     Choice,
     ChoiceOwner,
-    ChoicePick,
     ChoiceRace,
     FeatData,
-    Picks,
-    SpellRef,
-} from '@/types/choices';
+} from '@/systems/d20/types/choices';
 import type {
     CharacterClassEntry,
     ClassColumn,
     GameClassData,
 } from '@/types/classes';
+import type { CharacterFeat, ChoicePick, Picks } from '@/types/picks';
+import type { SpellRef } from '@/types/spells';
 
 /** Library rows the picks of a hero point at */
 export interface ChoiceRefs {
@@ -38,7 +36,7 @@ export interface ChoiceWalkState {
     feats: readonly CharacterFeat[];
 }
 
-/** One source of choices with what the hero picked from it; the system of the campaign lists them */
+/** One source of choices with what the hero picked from it */
 export interface ChoiceOwnerVisit {
     choiceOwner: ChoiceOwner;
     defs: readonly Choice[];

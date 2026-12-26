@@ -16,7 +16,7 @@ import {
 } from '@/lib/utils/inventory/stash-result';
 import { planGrant } from '@/lib/utils/items/grant';
 import { kitItemLabel } from '@/lib/utils/items/kit-label';
-import type { StartingKit } from '@/types/choices';
+import type { StartingKit } from '@/types/picks';
 
 const EQUIP_SLOTS = ['weapon', 'range_weapon', 'armor', 'shield'] as const;
 
