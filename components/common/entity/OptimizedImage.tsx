@@ -8,6 +8,8 @@ import {
     normalizeImageUrl,
 } from '@/lib/utils/common/image-url';
 
+const BUNDLED_RASTER = /^\/(?:battle-maps|example-demo)\/[\w./-]+\.(?:jpe?g|png|webp)$/;
+
 interface OptimizedImageProps {
     src: string;
     alt: string;
@@ -33,6 +35,11 @@ export function OptimizedImage({
 
     const hasError = failedSrc === normalizedSrc;
 
+    // a resized picture would report its own size, not that of the file
+    const optimized =
+        isSupabaseStorageUrl(normalizedSrc) ||
+        (!onNaturalSize && BUNDLED_RASTER.test(normalizedSrc));
+
     if (hasError && fallback !== undefined) {
         return <>{fallback}</>;
     }
@@ -45,7 +52,7 @@ export function OptimizedImage({
             height={height}
             className={className}
             referrerPolicy="no-referrer"
-            unoptimized={!isSupabaseStorageUrl(normalizedSrc)}
+            unoptimized={!optimized}
             onLoad={(e) =>
                 onNaturalSize?.({
                     width: e.currentTarget.naturalWidth,

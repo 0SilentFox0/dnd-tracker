@@ -25,6 +25,30 @@ describe('OptimizedImage', () => {
         );
     });
 
+    it('a map shipped in /public is resized too, unless its own size is asked for', () => {
+        const src = '/battle-maps/demo-briarwood.jpg';
+
+        const { rerender } = render(
+            <OptimizedImage src={src} alt="map" width={96} height={96} />
+        );
+
+        expect(screen.getByAltText('map').getAttribute('src')).toContain(
+            '/_next/image'
+        );
+
+        rerender(
+            <OptimizedImage
+                src={src}
+                alt="map"
+                width={96}
+                height={96}
+                onNaturalSize={() => {}}
+            />
+        );
+
+        expect(screen.getByAltText('map').getAttribute('src')).toBe(src);
+    });
+
     it('зовнішню картинку віддає напряму, без оптимізатора', () => {
         const src = 'https://example.com/a.png';
 
