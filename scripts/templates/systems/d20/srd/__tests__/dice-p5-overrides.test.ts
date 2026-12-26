@@ -124,11 +124,13 @@ describe('part 5 dice data', () => {
         });
     });
 
-    it('ray of enfeeblement cuts strength damage by 1d8', () => {
+    it('ray of enfeeblement cuts every damage roll by 1d8 until saved against', () => {
         expect(effectsOf('ray-of-enfeeblement')[0]).toMatchObject({
-            kind: 'damageBonus',
-            filter: { kind: 'all', ability: 'strength' },
-            roll: '-1d8',
+            kind: 'grantAbility',
+            saveEnds: { ability: 'constitution' },
+            modifiers: expect.arrayContaining([
+                { kind: 'damageBonus', filter: { kind: 'all' }, roll: '-1d8' },
+            ]),
         });
     });
 

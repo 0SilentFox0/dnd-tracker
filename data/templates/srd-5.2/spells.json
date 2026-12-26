@@ -4226,7 +4226,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "strength"
           },
@@ -14515,7 +14515,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "dexterity"
           },
@@ -14995,7 +14995,7 @@
           "feet": 60,
           "by": "bonusAction"
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "strength"
           },
@@ -16997,7 +16997,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "save": {
             "ability": "constitution"
           },
@@ -22267,14 +22267,49 @@
     },
     "spellEffects": [
       {
-        "kind": "damageBonus",
-        "filter": {
-          "kind": "all",
-          "ability": "strength"
-        },
-        "roll": "-1d8",
+        "kind": "grantAbility",
+        "target": "targets",
         "duration": {
           "rounds": 10
+        },
+        "saveEnds": {
+          "ability": "constitution"
+        },
+        "modifiers": [
+          {
+            "kind": "damageBonus",
+            "filter": {
+              "kind": "all"
+            },
+            "roll": "-1d8"
+          },
+          {
+            "kind": "flag",
+            "flag": "saveDisadvantage",
+            "abilities": [
+              "strength"
+            ]
+          },
+          {
+            "kind": "flag",
+            "flag": "checkDisadvantage",
+            "skills": [
+              "athletics"
+            ]
+          }
+        ],
+        "ability": {
+          "id": "ray-of-enfeeblement",
+          "name": "Ray of Enfeeblement",
+          "trigger": {
+            "event": "passive"
+          },
+          "effects": [
+            {
+              "kind": "note",
+              "text": "Enfeebled: Disadvantage on Strength-based tests, damage rolls lose 1d8."
+            }
+          ]
         }
       }
     ],
@@ -28303,7 +28338,7 @@
             }
           ]
         },
-        "onTurnStart": {
+        "onTurnEnd": {
           "effects": [
             {
               "kind": "dealDamage",

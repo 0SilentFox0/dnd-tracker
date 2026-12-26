@@ -1134,10 +1134,38 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         },
         spellEffects: [
             {
-                kind: 'damageBonus',
-                filter: { kind: 'all', ability: 'strength' },
-                roll: '-1d8',
-                duration: rounds(10),
+                kind: 'grantAbility',
+                target: 'targets',
+                duration: rounds(MINUTE),
+                saveEnds: { ability: 'constitution' },
+                modifiers: [
+                    {
+                        kind: 'damageBonus',
+                        filter: { kind: 'all' },
+                        roll: '-1d8',
+                    },
+                    {
+                        kind: 'flag',
+                        flag: 'saveDisadvantage',
+                        abilities: ['strength'],
+                    },
+                    {
+                        kind: 'flag',
+                        flag: 'checkDisadvantage',
+                        skills: ['athletics'],
+                    },
+                ],
+                ability: {
+                    id: 'ray-of-enfeeblement',
+                    name: 'Ray of Enfeeblement',
+                    trigger: { event: 'passive' },
+                    effects: [
+                        {
+                            kind: 'note',
+                            text: 'Enfeebled: Disadvantage on Strength-based tests, damage rolls lose 1d8.',
+                        },
+                    ],
+                },
             },
         ],
     },
@@ -1704,7 +1732,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             rounds: SPELL_DURATION,
             side: 'all',
             move: { feet: 60, by: 'bonusAction' },
-            onTurnStart: {
+            onTurnEnd: {
                 save: { ability: 'strength' },
                 effects: [{ kind: 'push', feet: 15, from: 'caster' }],
             },
@@ -1856,7 +1884,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             terrain: ['difficult'],
             side: 'all',
             onEnter: areaSave('constitution', 'piercing'),
-            onTurnStart: areaSave('constitution', 'piercing'),
+            onTurnEnd: areaSave('constitution', 'piercing'),
         }),
     },
     'srd-2024_incendiary-cloud': {
@@ -1870,7 +1898,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             onTurnEnd: areaSave('dexterity', 'fire'),
         }),
     },
-    // after the opening save the wall burns whoever enters or starts a turn in it; the one-sided 10-ft heat is not modelled
+    // after the opening save the wall burns whoever enters or ends a turn in it; the one-sided 10-ft heat is not modelled
     'srd-2024_wall-of-fire': {
         targeting: {
             kind: 'template',
@@ -1883,7 +1911,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 rounds: MINUTE,
                 side: 'all',
                 onEnter: { effects: [strike('fire')] },
-                onTurnStart: { effects: [strike('fire')] },
+                onTurnEnd: { effects: [strike('fire')] },
             },
         },
     },
@@ -2037,7 +2065,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             terrain: ['difficult'],
             side: 'all',
             onEnter: pronePerSave,
-            onTurnStart: pronePerSave,
+            onTurnEnd: pronePerSave,
         }),
         spellEffects: [timed('prone')],
     },
@@ -2047,7 +2075,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             terrain: ['difficult'],
             side: 'all',
             onEnter: strengthGrab,
-            onTurnStart: strengthGrab,
+            onTurnEnd: strengthGrab,
         }),
         spellEffects: [strike('bludgeoning'), restrain],
     },
