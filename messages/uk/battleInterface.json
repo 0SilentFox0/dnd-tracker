@@ -72,6 +72,7 @@
     "busy": "Зайнято",
     "blockList": "Блоки",
     "actionOrder": "Порядок дій",
+    "channel": "Дія системи",
     "moveUp": "Вище: {name}",
     "moveDown": "Нижче: {name}",
     "desktopOnly": "Розкладку блоків можна змінити на комп’ютері"

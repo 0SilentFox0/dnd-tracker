@@ -4,9 +4,9 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_BATTLE_MAP, MAZE_MARK_SYMBOLS } from '@/lib/constants/battle';
-import { buildMockParticipants } from '@/lib/hooks/battle/dev/mock-participants';
 import { useBattleMapPlayground } from '@/lib/hooks/battle/dev/useBattleMapPlayground';
 import { occupiedBy, placeParticipants } from '@/lib/utils/battle/grid';
+import { buildMockParticipants } from '@/lib/utils/battle/preview/mock-participants';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
 type Hook = { current: ReturnType<typeof useBattleMapPlayground> };

@@ -71,7 +71,7 @@
     "lib/hooks/battle/attack/actions/useAttackActions.ts": 16,
     "lib/hooks/battle/attack/useAttackSubmit.ts": 3,
     "lib/hooks/battle/attack/useAttackWizard.ts": 5,
-    "lib/hooks/battle/dev/mock-participants.ts": 1,
+    "lib/utils/battle/preview/mock-participants.ts": 1,
     "lib/hooks/battle/spells/useCastChoices.ts": 6,
     "lib/hooks/characters/editor/useProfileEditor.ts": 2,
     "lib/hooks/rules-form/useRulesForm.ts": 2,

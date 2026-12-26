@@ -72,6 +72,7 @@
     "busy": "Taken",
     "blockList": "Blocks",
     "actionOrder": "Action order",
+    "channel": "System action",
     "moveUp": "Move up: {name}",
     "moveDown": "Move down: {name}",
     "desktopOnly": "Block layout can be changed on a computer"

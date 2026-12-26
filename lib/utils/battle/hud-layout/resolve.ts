@@ -16,7 +16,7 @@ import type {
     HudZone,
 } from '@/types/battle/interface';
 
-const PADDING_PX = 12;
+export const HUD_PADDING_PX = 12;
 
 const GAP_PX = 4;
 
@@ -115,8 +115,8 @@ export function resolveHud(
     box: HudSize
 ): ResolvedHud | null {
     const cell = {
-        w: (box.w - 2 * PADDING_PX) / HUD_COLS,
-        h: (box.h - 2 * PADDING_PX) / HUD_ROWS,
+        w: (box.w - 2 * HUD_PADDING_PX) / HUD_COLS,
+        h: (box.h - 2 * HUD_PADDING_PX) / HUD_ROWS,
     };
 
     if (cell.w <= 0 || cell.h <= 0) return null;
@@ -159,8 +159,8 @@ export function resolveHud(
             zone,
             cells,
             px: {
-                x: PADDING_PX + cells.x * cell.w + GAP_PX / 2,
-                y: PADDING_PX + cells.y * cell.h + GAP_PX / 2,
+                x: HUD_PADDING_PX + cells.x * cell.w + GAP_PX / 2,
+                y: HUD_PADDING_PX + cells.y * cell.h + GAP_PX / 2,
                 w: cells.w * cell.w - GAP_PX,
                 h: cells.h * cell.h - GAP_PX,
             },
