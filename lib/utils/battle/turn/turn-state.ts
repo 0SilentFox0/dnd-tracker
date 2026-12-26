@@ -9,7 +9,12 @@ export function resetSystemState(
 ): BattleParticipant {
     const hooks = ruleSystemOf(rules).combat.turn?.resetState ?? [];
 
-    return hooks.reduce((acc, hook) => hook(acc, scope), p);
+    // a restored reaction restores the strike backs it pays for
+    const restored = p.battleData.strikeBacks
+        ? { ...p, battleData: { ...p.battleData, strikeBacks: 0 } }
+        : p;
+
+    return hooks.reduce((acc, hook) => hook(acc, scope), restored);
 }
 
 export function resetTurnState(
@@ -21,7 +26,6 @@ export function resetTurnState(
         battleData: {
             ...p.battleData,
             ...(p.battleData.movementUsed && { movementUsed: 0 }),
-            ...(p.battleData.strikeBacks && { strikeBacks: 0 }),
             turnStartPosition: p.battleData.position,
             returnedThisTurn: undefined,
             extraMovement: undefined,
