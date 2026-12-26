@@ -46,8 +46,8 @@ export function useSystemDice(fx?: SystemFx): SystemDice[] {
 
     return [
         ...fromSystems,
-        ...checks.map((c) =>
-            checkThrow(c.participant.basicInfo.id, c.check)
+        ...checks.flatMap(
+            (c) => checkThrow(c.participant.basicInfo.id, c.check) ?? []
         ),
     ];
 }

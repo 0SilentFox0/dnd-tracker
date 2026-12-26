@@ -11,7 +11,7 @@ import {
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import { TURN_SKIP_MS } from '@/lib/utils/battle/flows';
-import { checkDiceLanded } from '@/lib/utils/battle/fx/check-dice';
+import { checkDiceLanded, hasThrow } from '@/lib/utils/battle/fx/check-dice';
 import { signed } from '@/lib/utils/common/format/format';
 
 /** Full result of a check that gave an extra turn or took the turn away */
@@ -30,12 +30,14 @@ export function CheckResultCard() {
 
     const nextId = next?.check.id;
 
+    const thrown = enabled && !!next && hasThrow(next.check);
+
     useEffect(() => {
         if (!nextId) return;
 
         const wait = new AbortController();
 
-        const landed = enabled
+        const landed = thrown
             ? checkDiceLanded(nextId, wait.signal)
             : Promise.resolve();
 
@@ -44,7 +46,7 @@ export function CheckResultCard() {
         });
 
         return () => wait.abort();
-    }, [nextId, enabled]);
+    }, [nextId, thrown]);
 
     const halted = shown?.check.outcome === 'halt';
 

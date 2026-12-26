@@ -26,7 +26,10 @@ export interface SheetDie {
 
 const DIE_SIDES: number[] = [4, 6, 8, 10, 12, 20];
 
-const isStageDie = (die: { sides: number; value: number }): die is SheetDie =>
+export const isStageDie = (die: {
+    sides: number;
+    value: number;
+}): die is SheetDie =>
     DIE_SIDES.includes(die.sides);
 
 export function sheetRollBody(

@@ -89,8 +89,8 @@ export function ScalePreview({
                     min={scale.min}
                     max={scale.max}
                     step={1}
-                    value={[value]}
-                    onValueChange={([next]) => setPicked(next)}
+                    value={value}
+                    onValueChange={setPicked}
                 />
             )}
             <p aria-live="polite" className="text-hud-muted">
