@@ -4,37 +4,68 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useAbilityValidity } from '@/lib/hooks/abilities';
-import { useNavigateFresh } from '@/lib/hooks/common';
+import {
+    useContentSave,
+    useNavigateFresh,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import { useUpdateRace } from '@/lib/hooks/races/useRaces';
-import { buildRacePayload } from '@/lib/utils/races/race-form';
-import type { RaceFormData } from '@/types/races';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { editPatch } from '@/lib/utils/content/edit-patch';
+import {
+    buildRacePayload,
+    getInitialRaceFormData,
+} from '@/lib/utils/races/race-form';
+import type { Race, RaceFormData } from '@/types/races';
 
-export function useRaceForm(
-    campaignId: string,
-    raceId: string,
-    initial: RaceFormData
-) {
+export function useRaceForm(campaignId: string, race: Race) {
+    const raceId = race.id;
+
+    const [seed] = useState(() => ({
+        form: getInitialRaceFormData(race),
+        stored: race,
+    }));
+
     const router = useRouter();
 
     const navigateFresh = useNavigateFresh();
 
     const update = useUpdateRace(campaignId);
 
-    const [formData, setFormData] = useState<RaceFormData>(initial);
+    const [formData, setFormData] = useState<RaceFormData>(seed.form);
 
     const abilities = useAbilityValidity();
 
+    const before = buildRacePayload(seed.form);
+
+    const payload = buildRacePayload(formData);
+
+    useUnsavedChangesGuard(!jsonEqual(before, payload) && !update.isSuccess);
+
+    const saveContent = useContentSave();
+
     const listHref = `/campaigns/${campaignId}/dm/races`;
 
-    const submit = (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!abilities.valid) return;
 
-        update.mutate(
-            { raceId, data: buildRacePayload(formData) },
-            { onSuccess: () => navigateFresh(listHref) }
-        );
+        const patch = editPatch({
+            before,
+            after: payload,
+            stored: seed.stored,
+        });
+
+        try {
+            const written = await saveContent(patch, (body) =>
+                update.mutateAsync({ raceId, data: body })
+            );
+
+            if (written) navigateFresh(listHref);
+        } catch {
+            // the mutation holds the error
+        }
     };
 
     return {

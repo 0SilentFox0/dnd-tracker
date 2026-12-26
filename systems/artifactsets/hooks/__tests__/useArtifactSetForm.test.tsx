@@ -85,17 +85,11 @@ describe('useArtifactSetForm', () => {
             } as React.FormEvent)
         );
 
-        expect(updateArtifactSet).toHaveBeenCalledWith(
-            'c1',
-            's1',
-            expect.objectContaining({
-                name: 'Дракон',
-                description: null,
-                artifactIds: ['a3', 'a1'],
-                setBonus: { name: 'Кров', description: undefined },
-                icon: null,
-            })
-        );
+        // untouched fields stay out of the body
+        expect(updateArtifactSet).toHaveBeenCalledWith('c1', 's1', {
+            artifactIds: ['a1', 'a3'],
+            _base: { artifactIds: expect.any(String) },
+        });
         expect(nav).toEqual([
             'push /campaigns/c1/dm/system/artifact-sets',
             'refresh',

@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import type { z } from 'zod';
 
 import 'server-only';
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     ArmorModifierType,
@@ -35,6 +36,7 @@ import {
     type ArmorStats,
     armorStatsColumns,
 } from '@/lib/utils/artifacts/armor-stats';
+import { toArtifactData } from '@/lib/utils/artifacts/to-artifact-data';
 import {
     type WeaponStats,
     weaponStatsColumns,
@@ -138,6 +140,7 @@ export const artifactsResource = defineResource<
             .findFirst({ where: { id, campaignId: actor.campaignId } })
             .then((row) => (row && purpose === 'read' ? withEmbeds(row) : row)),
     toItem: (row) => withAbilityIssues('artifact', row),
+    editView: toArtifactData,
     checkImport: async (actor, data) => {
         await systemStatsColumn(actor.campaignId, data.systemStats);
     },

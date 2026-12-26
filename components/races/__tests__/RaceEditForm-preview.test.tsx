@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RaceEditForm } from '@/components/races/RaceEditForm';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { getInitialRaceFormData } from '@/lib/utils/races/race-form';
 import type { Race } from '@/types/races';
 
 vi.mock('next/navigation', () => ({
@@ -48,8 +49,8 @@ vi.mock('@/components/races/useRaceFormTabs', () => ({
 }));
 
 vi.mock('@/lib/hooks/races/form', () => ({
-    useRaceForm: (_c: string, _id: string, initial: unknown) => {
-        const [data, set] = React.useState(initial);
+    useRaceForm: (_c: string, race: Race) => {
+        const [data, set] = React.useState(() => getInitialRaceFormData(race));
 
         return {
             form: { data, set },

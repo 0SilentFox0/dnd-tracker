@@ -16,7 +16,7 @@ const nav = vi.hoisted(() => ({
     calls: [] as string[],
     form: null as null | {
         actions: {
-            onSubmit: (payload: unknown) => Promise<void>;
+            onSubmit: (payload: unknown, untouched?: unknown) => Promise<void>;
             onDelete?: () => Promise<void>;
         };
     },
@@ -110,7 +110,9 @@ describe('навігація артефактів', () => {
             { wrapper }
         );
 
-        await act(() => form().actions.onSubmit({ name: 'Кільце' }));
+        await act(() =>
+            form().actions.onSubmit({ name: 'Каблучка' }, { name: 'Кільце' })
+        );
         expect(nav.calls).toEqual([
             'push /campaigns/c1/dm/artifacts',
             'refresh',

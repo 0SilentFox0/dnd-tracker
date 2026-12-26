@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/lib/hooks/spells/useSpells', () => ({
-    useUpdateSpellGroup: () => ({ mutate, isPending: false }),
+    useUpdateSpellGroup: () => ({ mutateAsync: mutate, isPending: false }),
 }));
 
 describe('SpellGroupForm', () => {
@@ -42,9 +42,12 @@ describe('SpellGroupForm', () => {
             screen.getByRole('button', { name: 'common.actions.save' })
         );
 
-        expect(mutate).toHaveBeenCalledWith(
-            { groupId: 'g1', name: 'Тінь', color: '#123456', icon: 'moon' },
-            expect.any(Object)
-        );
+        expect(mutate).toHaveBeenCalledWith({
+            groupId: 'g1',
+            name: 'Тінь',
+            color: '#123456',
+            icon: 'moon',
+            _base: expect.any(Object),
+        });
     });
 });

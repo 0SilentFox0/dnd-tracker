@@ -5,6 +5,7 @@ import type { ErrorParams } from '@/lib/constants/api-errors';
 import { issueParams } from '@/lib/i18n/translate-issue';
 import { createSpellSchema } from '@/lib/schemas/spells';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
+import { editPatch } from '@/lib/utils/content/edit-patch';
 import type { Spell, SpellFormData } from '@/types/spells';
 
 export function defaultSpellForm(): SpellFormData {
@@ -194,6 +195,37 @@ function payloadInput(form: SpellFormData) {
 
 export function formToPayload(form: SpellFormData) {
     return createSpellSchema.parse(payloadInput(form));
+}
+
+/** fields the server checks together */
+export const SPELL_GROUPS = [
+    ['ingredients', 'componentFlags'],
+    ['executionMode', 'spellEffects'],
+    ['cost', 'casting', 'resolution'],
+    ['stackable', 'maxStacks'],
+];
+
+/** The body of an edit: what the user changed, in the values the schema would store */
+export function spellEditPatch(
+    seed: SpellFormData,
+    next: SpellFormData,
+    stored: Spell
+) {
+    const patch = editPatch({
+        before: payloadInput(seed),
+        after: payloadInput(next),
+        stored,
+        groups: SPELL_GROUPS,
+    });
+
+    const parsed: Record<string, unknown> = formToPayload(next);
+
+    return Object.fromEntries(
+        Object.entries(patch).map(([key, value]) => [
+            key,
+            key in parsed ? parsed[key] : value,
+        ])
+    ) as typeof patch;
 }
 
 export interface SpellFormIssue {

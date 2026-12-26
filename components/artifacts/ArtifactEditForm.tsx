@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -7,8 +8,10 @@ import { ArtifactForm } from './ArtifactForm';
 
 import { SourceNotes } from '@/components/content-import/shared/SourceNotes';
 import { useDeleteArtifact, useUpdateArtifact } from '@/lib/hooks/artifacts';
+import { useContentSave } from '@/lib/hooks/common';
 import { useHasSourceNotes } from '@/lib/hooks/compendium-import';
 import { artifactFormValues } from '@/lib/utils/artifacts/artifact-form';
+import { editPatch } from '@/lib/utils/content/edit-patch';
 import type { ArtifactData, ArtifactSetOption } from '@/types/artifacts';
 
 interface ArtifactEditFormProps {
@@ -27,6 +30,13 @@ export function ArtifactEditForm({
     const tc = useTranslations('common.actions');
 
     const router = useRouter();
+
+    const [stored] = useState(artifact);
+
+    const saveContent = useContentSave();
+
+    // the server checks the stats against the slot
+    const groups = [['slot', 'weapon', 'armor', 'item']];
 
     const update = useUpdateArtifact(campaignId);
 
@@ -61,11 +71,24 @@ export function ArtifactEditForm({
             }}
             actions={{
                 cancelHref: `/campaigns/${campaignId}/dm/artifacts`,
-                onSubmit: async (payload) => {
-                    await update.mutateAsync({
-                        artifactId: artifact.id,
-                        data: payload,
-                    });
+                onSubmit: async (payload, untouched) => {
+                    const written = await saveContent(
+                        editPatch({
+                            before: untouched,
+                            after: payload,
+                            stored,
+                            groups,
+                        }),
+                        (data) =>
+                            update.mutateAsync({
+                                artifactId: artifact.id,
+                                data,
+                            }),
+                        groups
+                    );
+
+                    if (!written) return false;
+
                     router.push(`/campaigns/${campaignId}/dm/artifacts`);
                     router.refresh();
                 },

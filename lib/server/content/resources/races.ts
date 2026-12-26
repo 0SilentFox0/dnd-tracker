@@ -21,9 +21,11 @@ import {
 } from '@/lib/server/content/traits-guard';
 import { raceNameTaken } from '@/lib/server/races/race-name';
 import { updateRaceCascade } from '@/lib/server/races/update-race';
+import { readAbilities } from '@/lib/utils/abilities/read';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
 import { choiceSpellIds, readChoices } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
+import { toRace } from '@/lib/utils/races/to-race';
 
 async function assertNameFree(
     campaignId: string,
@@ -57,6 +59,11 @@ export const racesResource = defineResource<
     find: (actor, id) =>
         prisma.race.findFirst({ where: { id, campaignId: actor.campaignId } }),
     toItem: (row) => withAbilityIssues('race', row),
+    editView: (row) => {
+        const { abilities, issues } = readAbilities('race', row);
+
+        return toRace(row, { abilities, abilityIssues: issues });
+    },
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
         await assertNameFree(actor.campaignId, data.name);

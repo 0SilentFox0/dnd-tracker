@@ -5,8 +5,16 @@ import { useRouter } from 'next/navigation';
 
 import { useUpdateClass } from './index';
 
-import { useNavigateFresh } from '@/lib/hooks/common';
-import { useAbilityValidity } from '@/lib/hooks/systems-kit';
+import {
+    useContentSave,
+    useNavigateFresh,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
+import {
+    editPatch,
+    useAbilityValidity,
+} from '@/lib/hooks/systems-kit';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
 import type { ClassFormData } from '@/types/classes';
 
@@ -29,6 +37,13 @@ export function buildClassBody(data: ClassFormData): ClassFormData {
     };
 }
 
+/** the server checks each of these together */
+const CLASS_GROUPS = [
+    ['caster', 'spellcastingAbility', 'spellList'],
+    ['subclassLevel', 'subclasses'],
+    ['columns', 'features', 'subclasses'],
+];
+
 export function useClassForm(
     campaignId: string,
     classId: string,
@@ -44,17 +59,44 @@ export function useClassForm(
 
     const abilities = useAbilityValidity();
 
+    const [seed] = useState(() => ({
+        payload: buildClassBody(initial),
+        stored: initial,
+    }));
+
+    const payload = buildClassBody(formData);
+
+    useUnsavedChangesGuard(
+        !jsonEqual(seed.payload, payload) && !update.isSuccess
+    );
+
+    const saveContent = useContentSave();
+
     const listHref = `/campaigns/${campaignId}/dm/classes`;
 
-    const submit = (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         if (!abilities.valid) return;
 
-        update.mutate(
-            { classId, data: buildClassBody(formData) },
-            { onSuccess: () => navigateFresh(listHref) }
-        );
+        const patch = editPatch({
+            before: seed.payload,
+            after: payload,
+            stored: seed.stored,
+            groups: CLASS_GROUPS,
+        });
+
+        try {
+            const written = await saveContent(
+                patch,
+                (body) => update.mutateAsync({ classId, data: body }),
+                CLASS_GROUPS
+            );
+
+            if (written) navigateFresh(listHref);
+        } catch {
+            // the mutation holds the error
+        }
     };
 
     return {

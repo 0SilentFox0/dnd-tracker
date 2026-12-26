@@ -6,8 +6,13 @@ import { useTranslations } from 'next-intl';
 
 import { useUnitFormFields } from './useUnitFormFields';
 
-import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import {
+    useConfirm,
+    useContentSave,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import { useDeleteUnit, useUnit, useUpdateUnit } from '@/lib/hooks/units/useUnits';
+import { editPatch } from '@/lib/utils/content/edit-patch';
 import {
     buildUnitFormData,
     buildUnitUpdatePayload,
@@ -46,19 +51,38 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
         fields.form.dirty && !update.isSuccess && !del.isSuccess
     );
 
+    const saveContent = useContentSave();
+
     const list = `/campaigns/${campaignId}/dm/units`;
 
     const hrefs = { view: `${list}/${unitId}`, list };
 
-    const submit = (e: React.FormEvent) => {
+    const submit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!fields.abilities.valid) return;
+        if (!fields.abilities.valid || !syncedUnit) return;
 
-        update.mutate(
-            { unitId, data: buildUnitUpdatePayload(fields.form.data, unit) },
-            { onSuccess: () => router.push(hrefs.view) }
-        );
+        const patch = editPatch({
+            before: buildUnitUpdatePayload(
+                buildUnitFormData(syncedUnit),
+                syncedUnit
+            ),
+            after: buildUnitUpdatePayload(fields.form.data, syncedUnit),
+            stored: syncedUnit,
+            groups: [['minTargets', 'maxTargets']],
+        });
+
+        try {
+            const written = await saveContent(
+                patch,
+                (data) => update.mutateAsync({ unitId, data }),
+                [['minTargets', 'maxTargets']]
+            );
+
+            if (written) router.push(hrefs.view);
+        } catch {
+            // the mutation holds the error
+        }
     };
 
     const remove = async () => {

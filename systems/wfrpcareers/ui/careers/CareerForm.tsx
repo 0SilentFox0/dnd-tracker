@@ -55,8 +55,7 @@ export function CareerForm({
         setError(null);
 
         try {
-            await save();
-            onDone();
+            if (await save()) onDone();
         } catch (err) {
             setError(errorMessage(err, t('saveFailed')));
         }

@@ -30,5 +30,13 @@ export function useSpellFormState(spell?: Spell) {
         set(fit);
     };
 
-    return { data, set, dirty, normalise };
+    return {
+        data,
+        set,
+        dirty,
+        normalise,
+        /** the form as it was seeded, and the stored spell it came from */
+        seed,
+        stored: synced,
+    };
 }

@@ -40,6 +40,7 @@ export const API_ERRORS = {
     UNAUTHORIZED: 'errors.unauthorized',
     FORBIDDEN: 'errors.forbidden',
     NOT_FOUND: 'errors.notFound',
+    CONTENT_CHANGED: 'errors.contentChanged',
     CAMPAIGN_NOT_FOUND: 'errors.campaignNotFound',
     TEMPLATE_CONTENT_LOCALE: 'errors.templateContentLocale',
     SRD_CANONICAL_UNAVAILABLE: 'errors.srdCanonicalUnavailable',

@@ -1,13 +1,21 @@
 'use client';
 
-import { type FormEvent } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useUpdateSpellGroup } from './useSpells';
 
 import { SPELL_GROUP_FALLBACK_COLOR } from '@/lib/constants/spell-groups';
-import { useDraftState, useNavigateFresh, useNotify } from '@/lib/hooks/common';
+import {
+    useContentSave,
+    useDraftState,
+    useNavigateFresh,
+    useNotify,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { editPatch } from '@/lib/utils/content/edit-patch';
 import type { SpellGroup } from '@/types/spells';
 
 export function useSpellGroupForm(
@@ -23,30 +31,45 @@ export function useSpellGroupForm(
 
     const update = useUpdateSpellGroup(campaignId);
 
-    const { draft, set } = useDraftState({
-        name: group.name,
-        color: group.color ?? SPELL_GROUP_FALLBACK_COLOR,
-        icon: group.icon ?? null,
-    });
+    const [seed] = useState(() => ({
+        form: {
+            name: group.name,
+            color: group.color ?? SPELL_GROUP_FALLBACK_COLOR,
+            icon: group.icon ?? null,
+        },
+        stored: group,
+    }));
+
+    const { draft, set } = useDraftState(seed.form);
+
+    const payload = { ...draft, name: draft.name.trim() };
+
+    useUnsavedChangesGuard(
+        !jsonEqual(seed.form, payload) && !update.isSuccess
+    );
+
+    const saveContent = useContentSave();
 
     const listHref = `/campaigns/${campaignId}/dm/spell-groups`;
 
-    const submit = (e: FormEvent) => {
+    const submit = async (e: FormEvent) => {
         e.preventDefault();
 
-        update.mutate(
-            {
-                groupId: group.id,
-                name: draft.name.trim(),
-                color: draft.color,
-                icon: draft.icon,
-            },
-            {
-                onSuccess: () => navigateFresh(listHref),
-                onError: (error) =>
-                    void notify(errorMessage(error, saveFailed)),
-            }
-        );
+        const patch = editPatch({
+            before: seed.form,
+            after: payload,
+            stored: seed.stored,
+        });
+
+        try {
+            const written = await saveContent(patch, (body) =>
+                update.mutateAsync({ groupId: group.id, ...body })
+            );
+
+            if (written) navigateFresh(listHref);
+        } catch (error) {
+            void notify(errorMessage(error, saveFailed));
+        }
     };
 
     return {

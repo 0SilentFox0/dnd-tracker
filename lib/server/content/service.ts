@@ -18,6 +18,11 @@ import {
 import { unreferencedGuard } from '@/lib/server/content/referenced';
 import type { Actor } from '@/lib/utils/api/actor';
 import { NEED } from '@/lib/utils/api/need';
+import {
+    EDIT_BASE_KEY,
+    type EditBase,
+    staleFields,
+} from '@/lib/utils/content/edit-patch';
 
 const write = <T>(
     _r: AnyContentResource,
@@ -96,6 +101,44 @@ export async function createContent(
     return item(r, created);
 }
 
+/** The base an editor sends beside its fields; API callers send none */
+function splitBase(raw: unknown) {
+    if (!raw || typeof raw !== 'object' || !(EDIT_BASE_KEY in raw))
+        return { body: raw };
+
+    const { [EDIT_BASE_KEY]: base, ...body } = raw as Record<string, unknown>;
+
+    return { base: base as EditBase | null, body };
+}
+
+/** A field changed elsewhere since the editor was seeded is a conflict, not overwritten */
+function assertUnchanged(
+    r: AnyContentResource,
+    existing: unknown,
+    { base, body }: ReturnType<typeof splitBase>
+) {
+    if (!base || typeof base !== 'object') return;
+
+    const current = (r.editView ? r.editView(existing) : item(r, existing)) as
+        | Record<string, unknown>
+        | undefined;
+
+    const stale = Object.entries(
+        staleFields(base, body as Record<string, unknown>, current ?? {})
+    );
+
+    if (stale.length > 0)
+        throw new ContentError(
+            API_ERRORS.CONTENT_CHANGED,
+            409,
+            stale.map(([field, now]) => ({
+                path: [field],
+                message: API_ERRORS.CONTENT_CHANGED,
+                current: now,
+            }))
+        );
+}
+
 export async function updateContent(
     r: AnyContentResource,
     actor: Actor,
@@ -105,6 +148,10 @@ export async function updateContent(
     assertCan(actor, NEED.write);
 
     await assertKindActive(r.kind, actor);
+
+    const sent = splitBase(raw);
+
+    raw = sent.body;
 
     if (r.prepareUpdate) {
         const existing = await found(r, actor, id, 'write');
@@ -118,6 +165,8 @@ export async function updateContent(
 
     const updated = await write(r, actor, async () => {
         const existing = await found(r, actor, id, 'write');
+
+        assertUnchanged(r, existing, sent);
 
         return r.update(actor, existing, parseInput(r.schemas.update, raw));
     });

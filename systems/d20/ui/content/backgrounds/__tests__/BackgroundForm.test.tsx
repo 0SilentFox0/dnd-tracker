@@ -169,13 +169,12 @@ it('blocks invalid choices, then saves one normalized domain body and navigates 
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
     expect(updateBackground).toHaveBeenCalledExactlyOnceWith('c', 'b', {
         name: 'Scholar',
-        icon: null,
         description: '  Lore  ',
         choices,
-        skillProficiencies: [],
         toolProficiencies: ['Flute', 'Dice'],
         originFeatId: 'origin',
         equipmentText: '  Coins  ',
+        _base: expect.any(Object),
     });
     expect(push).toHaveBeenCalledExactlyOnceWith('/campaigns/c/dm/backgrounds');
     expect(push.mock.invocationCallOrder[0]).toBeLessThan(

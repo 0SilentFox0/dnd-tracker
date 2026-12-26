@@ -7,12 +7,19 @@ import { useTranslations } from 'next-intl';
 import { useMainSkills } from './useMainSkills';
 import { useCreateSkill, useDeleteSkill, useUpdateSkill } from './useSkills';
 
-import { useNavigateFresh } from '@/lib/hooks/common';
+import {
+    useContentSave,
+    useNavigateFresh,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import {
     abilitySaveError,
+    editPatch,
     useAbilityValidity,
     useTranslator,
 } from '@/lib/hooks/systems-kit';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { skillEditView } from '@/systems/skilltrees/rules/form/edit-view';
 import { initialSkillFormValues } from '@/systems/skilltrees/rules/form/normalize';
 import { buildSkillFormPayload } from '@/systems/skilltrees/rules/form/payload';
 import type {
@@ -57,6 +64,20 @@ export function useSkillForm(
 
     const validity = useAbilityValidity();
 
+    const [seed] = useState(() => ({
+        payload: buildSkillFormPayload(initialSkillFormValues(initialData)),
+        stored: initialData && skillEditView(initialData),
+    }));
+
+    useUnsavedChangesGuard(
+        !jsonEqual(seed.payload, buildSkillFormPayload(values)) &&
+            !create.isSuccess &&
+            !update.isSuccess &&
+            !del.isSuccess
+    );
+
+    const saveContent = useContentSave();
+
     const set = useCallback<SkillFormBinding['set']>(
         (key, value) => setValues((prev) => ({ ...prev, [key]: value })),
         []
@@ -80,12 +101,19 @@ export function useSkillForm(
         try {
             const payload = buildSkillFormPayload(values);
 
-            if (initialData)
-                await update.mutateAsync({
-                    skillId: initialData.id,
-                    data: payload,
+            if (initialData && seed.stored) {
+                const patch = editPatch({
+                    before: seed.payload,
+                    after: payload,
+                    stored: seed.stored,
                 });
-            else await create.mutateAsync(payload);
+
+                const written = await saveContent(patch, (data) =>
+                    update.mutateAsync({ skillId: initialData.id, data })
+                );
+
+                if (!written) return;
+            } else await create.mutateAsync(payload);
 
             navigateFresh(listHref);
         } catch (err) {

@@ -14,7 +14,6 @@ import { systemUiOf } from '@/components/systems';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useRaceForm } from '@/lib/hooks/races/form';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import { getInitialRaceFormData } from '@/lib/utils/races/race-form';
 import { toRacePreview } from '@/lib/utils/races/reference-preview';
 import type { Race } from '@/types/races';
 
@@ -35,11 +34,7 @@ export function RaceEditForm({ campaignId, race }: RaceEditFormProps) {
     const ProfileEditor =
         system && systemUiOf(system.key, system.modules).RaceProfileEditor;
 
-    const editor = useRaceForm(
-        campaignId,
-        race.id,
-        getInitialRaceFormData(race)
-    );
+    const editor = useRaceForm(campaignId, race);
 
     const preview = useDeferredValue(
         useMemo(

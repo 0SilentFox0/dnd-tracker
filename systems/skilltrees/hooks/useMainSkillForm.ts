@@ -6,9 +6,17 @@ import { useTranslations } from 'next-intl';
 
 import { useDeleteMainSkill, useUpdateMainSkill } from './useMainSkills';
 
-import { useNavigateFresh } from '@/lib/hooks/common';
-import { useSpellGroups } from '@/lib/hooks/systems-kit';
+import {
+    useContentSave,
+    useNavigateFresh,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
+import {
+    editPatch,
+    useSpellGroups,
+} from '@/lib/hooks/systems-kit';
 import { errorMessage } from '@/lib/utils/common/error-message';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import {
     buildMainSkillPayload,
     mainSkillFormValues,
@@ -34,6 +42,19 @@ export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
 
     const [error, setError] = useState<string | null>(null);
 
+    const [seed] = useState(() => ({
+        payload: buildMainSkillPayload(mainSkillFormValues(mainSkill)),
+        stored: mainSkill,
+    }));
+
+    const payload = buildMainSkillPayload(formData);
+
+    useUnsavedChangesGuard(
+        !jsonEqual(seed.payload, payload) && !update.isSuccess && !del.isSuccess
+    );
+
+    const saveContent = useContentSave();
+
     const listHref = `/campaigns/${campaignId}/dm/system/main-skills`;
 
     const submit = async (e: React.FormEvent) => {
@@ -48,11 +69,17 @@ export function useMainSkillForm(campaignId: string, mainSkill: MainSkill) {
         setError(null);
 
         try {
-            await update.mutateAsync({
-                mainSkillId: mainSkill.id,
-                data: buildMainSkillPayload(formData),
+            const patch = editPatch({
+                before: seed.payload,
+                after: payload,
+                stored: seed.stored,
             });
-            navigateFresh(listHref);
+
+            const written = await saveContent(patch, (data) =>
+                update.mutateAsync({ mainSkillId: mainSkill.id, data })
+            );
+
+            if (written) navigateFresh(listHref);
         } catch (err) {
             setError(
                 errorMessage(err, t('skills.mainSkills.list.updateFailed'))

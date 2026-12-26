@@ -23,7 +23,11 @@ interface UseArtifactFormOptions {
         item?: ItemStats | null;
     };
     mode: 'create' | 'edit';
-    onSubmit: (payload: ArtifactFormSubmitPayload) => Promise<void>;
+    /** `untouched` is the payload of the form as seeded; resolving false keeps the form open */
+    onSubmit: (
+        payload: ArtifactFormSubmitPayload,
+        untouched: ArtifactFormSubmitPayload
+    ) => Promise<void | false>;
     onDelete?: () => Promise<void>;
 }
 
@@ -79,9 +83,14 @@ export function useArtifactForm({
         setError(null);
 
         try {
-            await onSubmit(buildArtifactPayload(fields, mode, seed));
+            const written = await onSubmit(
+                buildArtifactPayload(fields, mode, seed),
+                buildArtifactPayload(seed, mode, seed)
+            );
+
+            if (written === false) setIsSaving(false);
             // stays busy until the list opens: a second click would create a copy
-            setLeft(true);
+            else setLeft(true);
         } catch (err) {
             setIsSaving(false);
             setError(

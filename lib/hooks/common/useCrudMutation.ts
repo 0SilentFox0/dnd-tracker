@@ -8,6 +8,7 @@ import {
     useQueryClient,
 } from '@tanstack/react-query';
 
+import { isContentConflict } from './useContentSave';
 import { useOptionalNotify } from './useNotify';
 
 type Options<TData, TError, TVariables, TContext> = UseMutationOptions<
@@ -79,7 +80,8 @@ export function useCrudMutation<
         onError: (error, variables, onMutateResult, context) => {
             onError?.(error, variables, onMutateResult, context);
 
-            if (errorText) notify(errorText);
+            // a conflict has its own question, see useContentSave
+            if (errorText && !isContentConflict(error)) notify(errorText);
         },
         onSettled,
     });

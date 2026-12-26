@@ -9,7 +9,11 @@ import { HudFormDeleteButton, HudFormPage } from '@/components/hud/form';
 import { SpellFormBody } from '@/components/spells/form/forms/SpellFormBody';
 import { SpellFormPreview } from '@/components/spells/form/preview/SpellFormPreview';
 import { Button } from '@/components/ui/button';
-import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import {
+    useContentSave,
+    useNotify,
+    useUnsavedChangesGuard,
+} from '@/lib/hooks/common';
 import {
     useDeleteSpell,
     useSpell,
@@ -18,7 +22,11 @@ import {
     useUpdateSpell,
 } from '@/lib/hooks/spells';
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
-import { formToPayload, spellFormIssue } from '@/lib/utils/spells/model/form';
+import {
+    SPELL_GROUPS,
+    spellEditPatch,
+    spellFormIssue,
+} from '@/lib/utils/spells/model/form';
 
 const FORM_ID = 'spell-form';
 
@@ -74,6 +82,8 @@ export function SpellEditForm({
             !deleteSpellMutation.isSuccess
     );
 
+    const saveContent = useContentSave();
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -87,10 +97,19 @@ export function SpellEditForm({
             return;
         }
 
-        updateSpellMutation.mutate(formToPayload(form.data), {
-            onSuccess: () => router.push(viewHref),
-            onError: (error) => console.error('Error updating spell:', error),
-        });
+        if (!form.stored) return;
+
+        try {
+            const written = await saveContent(
+                spellEditPatch(form.seed, form.data, form.stored),
+                (body) => updateSpellMutation.mutateAsync(body),
+                SPELL_GROUPS
+            );
+
+            if (written) router.push(viewHref);
+        } catch (error) {
+            console.error('Error updating spell:', error);
+        }
     };
 
     const handleDelete = () => {

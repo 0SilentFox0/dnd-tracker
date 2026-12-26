@@ -12,6 +12,7 @@ import {
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
 import { abilitiesJson } from '@/lib/utils/battle/kit';
+import { skillEditView } from '@/systems/skilltrees/rules/form/edit-view';
 import {
     type CreateSkillInput,
     createSkillSchema,
@@ -90,6 +91,7 @@ export const skillsResource = defineResource<
             ...(purpose === 'read' && { include: withRefs }),
         }),
     toItem: (row) => formatSkillResponse(row),
+    editView: (row) => skillEditView(formatSkillResponse(row)),
     async create(actor, data) {
         await assertRefs(actor.campaignId, data);
         await assertCampaignEffects(actor, data.abilities);

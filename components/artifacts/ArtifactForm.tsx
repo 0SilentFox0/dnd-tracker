@@ -79,7 +79,7 @@ export interface ArtifactFormProps {
         iconHint: React.ReactNode;
     };
     actions: {
-        onSubmit: (payload: ArtifactFormSubmitPayload) => Promise<void>;
+        onSubmit: Parameters<typeof useArtifactForm>[0]['onSubmit'];
         onDelete?: () => Promise<void>;
         cancelHref: string;
     };

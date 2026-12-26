@@ -3,9 +3,11 @@
     "name": "CritNest"
   },
   "confirm": {
+    "mine": "Мої",
+    "theirs": "Їхні",
     "confirm": "Підтвердити",
     "failed": "Не вдалося виконати дію",
-    "unsavedTitle": "Є незбережені зміни. Вийти без збереження?",
+    "unsavedTitle": "Вийти без збереження змін?",
     "leave": "Вийти"
   },
   "notify": {
