@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BubbleDmActions } from './BubbleDmActions';
@@ -72,14 +72,13 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
 
     const anchor = useTokenAnchor(open && desktop ? selectedId : null);
 
-    const anchored = useRef<string | null>(null);
+    const [watched, setWatched] = useState<string | null>(null);
+
+    if (!selectedId && watched) setWatched(null);
+    else if (anchor && watched !== selectedId) setWatched(selectedId);
 
     // a token the player has watched and no longer has left their sight
-    const lost = !isDM && !!selectedId && anchor === null && anchored.current === selectedId;
-
-    useEffect(() => {
-        if (anchor) anchored.current = selectedId;
-    }, [anchor, selectedId]);
+    const lost = !isDM && !!selectedId && anchor === null && watched === selectedId;
 
     useEffect(() => {
         if (selectedId && (fallen || blocked || lost)) select(null);
