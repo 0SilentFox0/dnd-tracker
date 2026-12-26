@@ -424,7 +424,7 @@ describe('MapEditorScreen', () => {
                 version: 1,
                 updatedAt: '',
                 map: { cols: 30, rows: 8, background: null, opacity: 0.35 },
-                walls: ['7:1|8:1'],
+                walls: ['7:1:e'],
                 bars: [],
             },
         };
@@ -450,7 +450,7 @@ describe('MapEditorScreen', () => {
 
         fireEvent.blur(cols);
         expect(battleMapCapture.current?.map.cols).toBe(40);
-        expect(battleMapCapture.current?.map.walls).toEqual(['7:1|8:1']);
+        expect(battleMapCapture.current?.map.walls).toEqual(['7:1:e']);
     });
 
     it('hides the whole tile UI on a hex map', () => {
