@@ -30,7 +30,7 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/maps/[mapId]': 97,
     '[id]/dm/music': 23.85,
     '[id]/dm/print': 81.45,
-    '[id]/dm/races': 78.6,
+    '[id]/dm/races': 78.65,
     '[id]/dm/races/[raceId]': 80.3,
     '[id]/dm/rules': 44.5,
     // screen-reader texts of section drag and drop (scenarioDesk.sections.sort)

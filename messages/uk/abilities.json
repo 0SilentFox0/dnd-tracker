@@ -106,7 +106,7 @@
     "perBattle": "Разів за бій",
     "perRound": "Разів за раунд",
     "perTurn": "Разів за хід",
-    "untilOwnTurn": "на початку ходу",
+    "untilOwnTurn": "Лише з вашим ходом",
     "cooldownRounds": "Перезарядка (раунди)",
     "chance": "Шанс, %",
     "rest": "Відпочинок",
