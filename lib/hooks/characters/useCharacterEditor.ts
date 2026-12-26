@@ -124,7 +124,12 @@ export function useCharacterEditor({
         characterId,
         seed: { value: seed, set: setSeed },
         query,
-        form: { toFormData, set: form.actions.setFormData, setEquipped },
+        form: {
+            toFormData,
+            set: form.actions.setFormData,
+            adopt: (row) =>
+                setEquipped((row.inventory?.equipped as EquippedItems) ?? {}),
+        },
         slots: heroForm?.slots,
     });
 

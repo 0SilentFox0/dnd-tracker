@@ -8,7 +8,6 @@ import {
 } from '@/lib/utils/characters/character-form';
 import { rebaseFormData } from '@/lib/utils/characters/form/rebase';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { EquippedItems } from '@/types/inventory';
 
 /** `row`: the stored hero `data` was made from, what an edit is compared with */
 export interface HeroSeed {
@@ -37,7 +36,8 @@ interface HeroSeedSyncInput {
                 | CharacterFormData
                 | ((prev: CharacterFormData) => CharacterFormData)
         ): void;
-        setEquipped(equipped: EquippedItems): void;
+        /** Takes what the form holds beside its data */
+        adopt(row: Character): void;
     };
     slots?: Slots;
 }
@@ -47,7 +47,7 @@ export function useHeroSeedSync({
     characterId,
     seed: { value: seed, set: setSeed },
     query,
-    form: { toFormData, set: setFormData, setEquipped },
+    form: { toFormData, set: setFormData, adopt },
     slots,
 }: HeroSeedSyncInput) {
     const rebaseOnFresh = async () => {
@@ -84,7 +84,7 @@ export function useHeroSeedSync({
         const data = toFormData(freshData);
 
         setFormData(data);
-        setEquipped((freshData.inventory?.equipped as EquippedItems) ?? {});
+        adopt(freshData);
         setSeed({ id: characterId, data, row: freshData });
     }
 
