@@ -1,5 +1,6 @@
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
+import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {
     buildPartyPower,
@@ -9,14 +10,18 @@ import {
     type Power,
     unitMember,
 } from '@/lib/utils/battle/balance';
-import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
+import type {
+    CampaignSpellContext,
+    CharacterFromPrisma,
+} from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules';
+import { withoutMechanics } from '@/lib/utils/rules/without-mechanics';
 import type { BattleParticipant } from '@/types/battle';
 
 export type StartSlot =
     | {
           type: typeof ParticipantSourceType.CHARACTER;
-          character: { race: string };
+          character: CharacterFromPrisma;
           side: ParticipantSide;
       }
     | {
@@ -24,6 +29,31 @@ export type StartSlot =
           unit: { id: string };
           side: ParticipantSide;
       };
+
+/** The heroes as the difficulty counts them: without campaign mechanics, which stay on those who fight */
+async function heroesForPower(
+    slots: StartSlot[],
+    built: BattleParticipant[],
+    campaignContext: CampaignSpellContext | undefined,
+    rules: Ruleset
+): Promise<BattleParticipant[]> {
+    return Promise.all(
+        built.map((p, i) => {
+            const slot = slots[i];
+
+            return slot.type === ParticipantSourceType.CHARACTER
+                ? createBattleParticipantFromCharacter(
+                      slot.character,
+                      p.basicInfo.battleId,
+                      slot.side,
+                      undefined,
+                      campaignContext,
+                      { rules }
+                  )
+                : p;
+        })
+    );
+}
 
 /** Enemy units get HP and damage multipliers from the final roster; heroes and later summons stay as built. */
 export async function scaleEnemiesForFairBattle(
@@ -48,11 +78,31 @@ export async function scaleEnemiesForFairBattle(
 
     const byId = new Map(library.map((u) => [u.unitId, u]));
 
+    const plain = withoutMechanics(rules);
+
+    const heroContext = campaignContext && {
+        ...campaignContext,
+        rules: plain,
+    };
+
+    const counted =
+        rules.customMechanics.list.length === 0
+            ? built
+            : await heroesForPower(slots, built, heroContext, plain);
+
     const members: Parameters<typeof buildPartyPower>[0] = [];
 
     const fixed: Power = { hp: 0, dpr: 0 };
 
     const roster = new Map<string, number>();
+
+    const heroStats = (i: number, character: CharacterFromPrisma) =>
+        balance.heroPower({
+            built: counted[i],
+            rules: plain,
+            character: { race: character.race, row: character },
+            campaignContext: heroContext,
+        }).stats;
 
     slots.forEach((slot, i) => {
         if (isEnemyUnit(slot) && slot.type === ParticipantSourceType.UNIT) {
@@ -63,15 +113,7 @@ export async function scaleEnemiesForFairBattle(
 
         if (slot.side !== ParticipantSide.ALLY) {
             if (slot.type === ParticipantSourceType.CHARACTER) {
-                const { dpr, hp } = balance.heroPower({
-                    built: built[i],
-                    rules,
-                    character: {
-                        race: slot.character.race,
-                        row: slot.character,
-                    },
-                    campaignContext,
-                }).stats;
+                const { dpr, hp } = heroStats(i, slot.character);
 
                 fixed.dpr += dpr;
                 fixed.hp += hp;
@@ -82,17 +124,7 @@ export async function scaleEnemiesForFairBattle(
 
         if (slot.type === ParticipantSourceType.CHARACTER) {
             members.push({
-                stats: heroMember(
-                    balance.heroPower({
-                        built: built[i],
-                        rules,
-                        character: {
-                            race: slot.character.race,
-                            row: slot.character,
-                        },
-                        campaignContext,
-                    }).stats
-                ),
+                stats: heroMember(heroStats(i, slot.character)),
                 hero: true,
             });
 

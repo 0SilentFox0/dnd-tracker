@@ -9,7 +9,9 @@ import { mechanicConflicts } from '@/lib/utils/rules/mechanic-conflicts';
 import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanic-templates';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-const courage = MECHANIC_TEMPLATES[0].build('Courage');
+const dnd = parseRules({ system: { key: 'dnd5e' } });
+
+const courage = MECHANIC_TEMPLATES[0].build('Courage', dnd);
 
 const named = (id: string, over: Partial<CustomMechanic> = {}) => ({
     ...courage,
@@ -24,8 +26,23 @@ const rules = (list: CustomMechanic[], key = 'dnd5e') => ({
 
 describe('MECHANIC_TEMPLATES', () => {
     it.each(MECHANIC_TEMPLATES)('$id passes the mechanic schema', (t) => {
-        expect(CustomMechanicSchema.safeParse(t.build('Name')).success).toBe(
-            true
+        expect(
+            CustomMechanicSchema.safeParse(t.build('Name', dnd)).success
+        ).toBe(true);
+    });
+
+    it.each([
+        ['dnd5e', { formula: 'wis_mod' }],
+        ['wfrp', undefined],
+    ])('the courage bonus in %s', (key, bonus) => {
+        const built = MECHANIC_TEMPLATES[0].build(
+            'Courage',
+            parseRules({ system: { key } })
+        );
+
+        expect(built.ability.effects[0]).toHaveProperty('kind', 'check');
+        expect((built.ability.effects[0] as { bonus?: unknown }).bonus).toEqual(
+            bonus
         );
     });
 });

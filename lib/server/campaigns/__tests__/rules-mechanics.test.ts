@@ -15,6 +15,7 @@ vi.mock('@/lib/server/content/write', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { createContentOperationActions } from '@/lib/server/assistant/actions/content-operations';
 import { updateCampaignRules } from '@/lib/server/campaigns/rules';
 import type { Actor } from '@/lib/utils/api/actor';
 import type { RulesetPatch } from '@/lib/utils/rules/schema';
@@ -91,5 +92,32 @@ describe('updateCampaignRules: effects of mechanics', () => {
         await updateCampaignRules(dm, patch(morale));
 
         expect(db.campaign.update).toHaveBeenCalled();
+    });
+});
+
+describe('rules.update from the assistant', () => {
+    const update = () =>
+        createContentOperationActions().find((a) => a.id === 'rules.update')!;
+
+    it('rejects a patch of the mechanics out loud', () => {
+        const parsed = update().input.safeParse({ body: patch(morale) });
+
+        expect(parsed.error?.issues[0].code).toBe('unrecognized_keys');
+        expect(
+            update().input.safeParse({ body: { items: { enabled: false } } })
+                .success
+        ).toBe(true);
+    });
+
+    it('leaves the stored mechanics as they were', async () => {
+        rules = { system: { key: 'dnd5e' }, ...patch(morale) };
+
+        const before = (rules as { customMechanics: unknown }).customMechanics;
+
+        await updateCampaignRules(dm, { items: { enabled: false } });
+
+        expect(
+            db.campaign.update.mock.calls[0][0].data.rules.customMechanics
+        ).toEqual(before);
     });
 });

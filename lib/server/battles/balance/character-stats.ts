@@ -7,6 +7,7 @@ import { systemServerOf } from '@/lib/server/systems/lookup';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withoutMechanics } from '@/lib/utils/rules/without-mechanics';
 
 /** Same participants as at battle start, from one context load (no per-character queries). */
 export async function loadCharacterBalanceStats(
@@ -33,11 +34,16 @@ export async function loadCharacterBalanceStats(
 
     if (characters.length === 0) return [];
 
-    const { campaignContext } = await buildCampaignContextForStart(
+    const { campaignContext: context } = await buildCampaignContextForStart(
         campaignId,
         characters,
         []
     );
+
+    const campaignContext = {
+        ...context,
+        rules: withoutMechanics(context.rules ?? rules),
+    };
 
     return Promise.all(
         characters.map(async (character) => {

@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { AssistantActionDef, ConfirmationRule } from '../types';
 import { withContentEffects } from './content-effects';
 import { type Deps, type Ports, resolvePorts } from './content-operation-ports';
@@ -14,7 +16,17 @@ import {
 import { contentOperationSchema } from '@/lib/server/content/operation-service';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
 import { pageSourceDiff } from '@/lib/server/templates/sync/page-diff';
+import { rulesetPatchSchemaFor } from '@/lib/utils/rules/schema';
+import { ALL_SECTIONS } from '@/lib/utils/rules/section-registry';
 import type { SourceDiff } from '@/types/campaigns';
+
+// until stage 6: campaign mechanics more than double the schema a model reads
+const { customMechanics: _off, ...AI_RULE_SECTIONS } = ALL_SECTIONS;
+
+const inputOf = (id: string) =>
+    id === 'rules.update'
+        ? z.object({ body: rulesetPatchSchemaFor(AI_RULE_SECTIONS) })
+        : contentOperationSchema(id);
 
 type ActionBase = Pick<
     AssistantActionDef,
@@ -163,7 +175,7 @@ export function createContentOperationActions(
                 id: operation.id,
                 title: operation.summary,
                 description: operation.description,
-                input: contentOperationSchema(operation.id),
+                input: inputOf(operation.id),
                 need: operation.need,
             };
 

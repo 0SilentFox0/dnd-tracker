@@ -17,6 +17,7 @@ import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withoutMechanics } from '@/lib/utils/rules/without-mechanics';
 import { unitXp } from '@/lib/utils/units/monster';
 import type { BattleParticipant } from '@/types/battle';
 import type { RaceRow } from '@/types/races';
@@ -80,8 +81,7 @@ async function builtUnitsById(
         races.map((r) => [r.id, r as RaceRow])
     );
 
-    // the difficulty hint says it does not count campaign mechanics
-    const plain = { ...rules, customMechanics: { list: [] } };
+    const plain = withoutMechanics(rules);
 
     const built = await Promise.all(
         units.map((u) =>

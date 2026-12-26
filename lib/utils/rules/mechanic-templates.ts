@@ -1,9 +1,12 @@
+import { variableNamesOf } from '@/lib/utils/abilities/engine/core/variables';
 import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { composition } from '@/lib/utils/rules/systems/catalog';
 
 export interface MechanicTemplate {
     id: 'courageCheck' | 'blank';
     /** `name` is the translated name of the new mechanic */
-    build(name: string): CustomMechanic;
+    build(name: string, rules: Ruleset): CustomMechanic;
 }
 
 const turnStartMechanic = (
@@ -21,14 +24,16 @@ const turnStartMechanic = (
 export const MECHANIC_TEMPLATES: readonly MechanicTemplate[] = [
     {
         id: 'courageCheck',
-        build: (name) =>
+        build: (name, rules) =>
             turnStartMechanic('courage', name, {
                 rolls: 'player',
                 effects: [
                     {
                         kind: 'check',
                         dice: '1d20',
-                        bonus: { formula: 'wis_mod' },
+                        ...(variableNamesOf(composition(rules.system)).includes(
+                            'wis_mod'
+                        ) && { bonus: { formula: 'wis_mod' } }),
                         atLeast: 15,
                         success: [{ kind: 'extraTurn' }],
                     },
