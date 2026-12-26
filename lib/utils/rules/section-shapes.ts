@@ -103,12 +103,16 @@ export const sectionSchemas = {
         // on the item, so a stored list with a repeated id is salvaged instead of dropped
         list: z
             .array(CustomMechanicSchema)
+            .max(MAX_MECHANICS + READY_MECHANIC_IDS.length)
             .refine((list) => ownMechanics(list).length <= MAX_MECHANICS, {
                 message: MECHANIC_LIMIT_MESSAGE,
             })
             .refine(hasUniqueMarks, { message: MECHANIC_IDS_MESSAGE }),
         /** Ready mechanics the campaign already got: a deleted one does not come back */
-        seeded: z.array(z.enum(READY_MECHANIC_IDS)).optional(),
+        seeded: z
+            .array(z.enum(READY_MECHANIC_IDS))
+            .max(READY_MECHANIC_IDS.length)
+            .optional(),
     }),
     spellIngredients: z.strictObject({
         enabled: z.boolean(),

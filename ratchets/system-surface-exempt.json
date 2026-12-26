@@ -121,6 +121,7 @@
     "lib/utils/content/import/fields/races.ts": 1,
     "lib/utils/content/import/kinds.ts": 2,
     "lib/utils/content/row-hash.ts": 2,
+    "lib/utils/rules/mechanics/ready/catalog.ts": 1,
     "lib/utils/rules/registry.ts": 3,
     "lib/utils/rules/reroll-token-on.ts": 3,
     "lib/utils/rules/systems/types.ts": 1,

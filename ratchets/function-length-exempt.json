@@ -55,7 +55,7 @@
     "components/battle/participants/InitiativeTrack.tsx#InitiativeTrack": 160,
     "components/battle/plan/BattlePlanEditor.tsx#PlanEditorBody": 167,
     "components/battle/plan/PlanConditionsField.tsx#PlanConditionsField": 126,
-    "components/battle/scene/layout/DesktopBattleLayout.tsx#DesktopBattleLayout": 133,
+    "components/battle/scene/layout/DesktopBattleLayout.tsx#DesktopBattleLayout": 124,
     "components/battle/scene/layout/MobileBattleLayout.tsx#MobileBattleLayout": 143,
     "components/battle/scene/top/BattleSettingsButton.tsx#BattleSettingsButton": 165,
     "components/battle/setup/form/BattleSetupForm.tsx#BattleSetupLayout": 183,

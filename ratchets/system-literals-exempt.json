@@ -2,6 +2,7 @@
   "app/(app)/dev/fx-spells/page.tsx": 2,
   "lib/server/campaigns/campaign-refs.ts": 1,
   "lib/utils/battle/action-types.ts": 1,
+  "lib/utils/rules/mechanics/ready/catalog.ts": 1,
   "scripts/archive/db/backfill-morale-ext.ts": 1,
   "scripts/archive/db/lib/backfill-morale-ext-plan.ts": 1,
   "scripts/constructor/backfill-content-fields.ts": 1,
