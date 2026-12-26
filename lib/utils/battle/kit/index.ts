@@ -151,6 +151,10 @@ export {
     forcedRollMode,
     rollModeReasonsOf,
 } from '@/lib/utils/battle/attack/bonus-math';
+export {
+    activeEffectIds,
+    consumeAttackEffects,
+} from '@/lib/utils/battle/attack/consume-effects';
 export { critThresholdOf } from '@/lib/utils/battle/attack/crit-threshold';
 export { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 export { attackSourceOf } from '@/lib/utils/battle/attack/source';

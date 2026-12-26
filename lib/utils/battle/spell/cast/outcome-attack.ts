@@ -8,6 +8,11 @@ import {
 } from './spell-attack-roll';
 
 import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    activeEffectIds,
+    consumeAttackEffects,
+} from '@/lib/utils/battle/attack/consume-effects';
 import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
 import {
     critCatalogOf,
@@ -20,6 +25,7 @@ import {
 } from '@/lib/utils/battle/attack/critical';
 import { fire } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import {
     SKIPPED,
     UNAFFECTED,
@@ -226,6 +232,13 @@ export function resolveSpellAttack(
         pseudoAttack: buildPseudoAttack(state),
     };
 
+    const existedBefore = activeEffectIds(flow.ps);
+
+    const weakened = findEffectMarker(
+        findParticipant(flow.ps, state.caster.basicInfo.id) ?? state.caster,
+        'weakened_next_hit'
+    );
+
     const pre = rollSpellAttack(ctx);
 
     const rolled = adjustRolled(ctx, pre, attackRoll);
@@ -253,12 +266,22 @@ export function resolveSpellAttack(
 
     logAttackResult(ctx, { pre, rolled, judged, doubled, effect });
 
+    flow.ps = consumeAttackEffects(flow.ps, {
+        attackerId: state.caster.basicInfo.id,
+        targetId: target.basicInfo.id,
+        hit,
+        existedBefore,
+    });
+
     if (!hit) return missOutcome(ctx, raceMultiplier);
 
     return {
         skip: false,
         factor: 1,
-        raceMultiplier: raceMultiplier * (type === 'double_damage' ? 2 : 1),
+        raceMultiplier:
+            raceMultiplier *
+            (type === 'double_damage' ? 2 : 1) *
+            (weakened?.value ?? 1),
         ...(critExtra > 0 && { critExtra }),
         ...(critDie > 0 && { critDie }),
         ...(type === 'max_damage' && { maxDice: true }),

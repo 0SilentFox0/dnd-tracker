@@ -81,7 +81,13 @@ function table(...ps: BattleParticipant[]) {
         of,
         all: () => list,
         set: (p: BattleParticipant[]) => (list = p),
-        cast(slug: string, targets: string[], save = 1, casterId = 'c') {
+        cast(
+            slug: string,
+            targets: string[],
+            save = 1,
+            casterId = 'c',
+            attackRoll = 18
+        ) {
             const spell = get(slug);
 
             list = list.map((p) =>
@@ -97,7 +103,7 @@ function table(...ps: BattleParticipant[]) {
                     : p
             );
 
-            list = castSpell({
+            const result = castSpell({
                 rules,
                 caster: of(casterId),
                 spell,
@@ -107,15 +113,18 @@ function table(...ps: BattleParticipant[]) {
                 battleId: 'b',
                 diceRolls: [3, 3, 3, 3, 3, 3, 3, 3],
                 dice: { count: 3, sides: 8 },
-                attackRolls: [{ participantId: targets[0], roll: 18 }],
+                attackRolls: [{ participantId: targets[0], roll: attackRoll }],
                 saveRolls: targets.map((participantId) => ({
                     participantId,
                     roll: save,
                 })),
                 grant: { spellId: spell.id, dc: 15, via: 'slotOrGrant' },
                 rng: seq(0.5),
-            } as unknown as Parameters<typeof castSpell>[0])
-                .allParticipantsUpdated;
+            } as unknown as Parameters<typeof castSpell>[0]);
+
+            list = result.allParticipantsUpdated;
+
+            return result;
         },
         next(rng: () => number = seq(0.05), map: unknown = null) {
             const out = advanceTurn({
@@ -462,5 +471,64 @@ describe('Mage Armor', () => {
             .toBe(false);
         expect(matchesTargetFilter(target, filter, { spellLevel: 1 }, rules))
             .toBe(true);
+    });
+});
+
+describe('a spell attack spends what lasts one attack', () => {
+    const lit = (p: BattleParticipant) =>
+        flags(p).includes('advantageForAttackers');
+
+    const withAdvantage = (r: { battleAction: unknown }) =>
+        JSON.stringify(r.battleAction).split('"mode":"advantage"').length - 1;
+
+    it.each([
+        ['hit', 18],
+        ['miss', 1],
+    ])('Fire Bolt spends the light of Guiding Bolt, %s', (_, roll) => {
+        const t = table(mk('c'), mk('a'), enemy('e'));
+
+        t.cast('guiding-bolt', ['e']);
+        expect(lit(t.of('e'))).toBe(true);
+        t.cast('fire-bolt', ['e'], 1, 'a', roll);
+
+        expect(lit(t.of('e'))).toBe(false);
+    });
+
+    it.each([
+        ['scorching-ray', ['e', 'e', 'e']],
+        ['eldritch-blast', ['e', 'e']],
+    ])('%s has the advantage on its first ray only', (slug, targets) => {
+        const t = table(mk('c'), mk('a'), enemy('e'));
+
+        const plain = withAdvantage(t.cast(slug, targets, 1, 'a'));
+
+        t.cast('guiding-bolt', ['e']);
+        const out = t.cast(slug, targets, 1, 'a');
+
+        expect([plain, withAdvantage(out)]).toEqual([0, 1]);
+        expect(lit(t.of('e'))).toBe(false);
+    });
+
+    it('Vicious Mockery hinders one spell attack', () => {
+        const t = table(mk('c'), enemy('e'));
+        const mocked = () => t.of('e').battleData.activeEffects.length;
+
+        t.cast('vicious-mockery', ['e']);
+        expect(mocked()).toBe(1);
+        t.cast('fire-bolt', ['c'], 1, 'e');
+
+        expect(mocked()).toBe(0);
+    });
+
+    it('Vicious Mockery hinders the first ray only', () => {
+        const t = table(mk('c'), enemy('e'));
+
+        t.cast('vicious-mockery', ['e']);
+        const out = t.cast('scorching-ray', ['c', 'c', 'c'], 1, 'e');
+
+        expect(
+            JSON.stringify(out.battleAction).split('"mode":"disadvantage"')
+                .length - 1
+        ).toBe(1);
     });
 });
