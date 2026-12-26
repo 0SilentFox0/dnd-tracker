@@ -14,6 +14,7 @@ import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
+import { changedFields } from '@/lib/utils/common/changed-fields';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ResourcesEditBody } from '@/types/character-operations';
@@ -40,13 +41,7 @@ export function ResourcesDialog({
 
     const confirm = useConfirm();
 
-    const [hp, setHp] = useState(String(rest.hp?.current ?? ''));
-
     const Ui = systemUiOf(sheet.system);
-
-    const [extra, setExtra] = useState(
-        () => Ui.resourceDefaults?.(sheet) ?? {}
-    );
 
     const itemCharges = rest.charges.filter(
         (c) =>
@@ -54,17 +49,25 @@ export function ResourcesDialog({
             c.key.startsWith(GRANT_POOL_PREFIX)
     );
 
-    const [spent, setSpent] = useState<Record<string, string>>(() =>
-        Object.fromEntries(itemCharges.map((c) => [c.key, String(c.used)]))
-    );
+    // only what differs from the opening values is sent: play goes on behind the dialog
+    const [opened] = useState(() => ({
+        hp: String(rest.hp?.current ?? ''),
+        extra: Ui.resourceDefaults?.(sheet) ?? {},
+        spent: Object.fromEntries(
+            itemCharges.map((c) => [c.key, String(c.used)])
+        ),
+    }));
+
+    const [hp, setHp] = useState(opened.hp);
+
+    const [extra, setExtra] = useState(opened.extra);
+
+    const [spent, setSpent] = useState<Record<string, string>>(opened.spent);
 
     const changedCharges = Object.fromEntries(
-        itemCharges.flatMap((c) =>
-            spent[c.key] !== undefined &&
-            spent[c.key].trim() !== '' &&
-            Number(spent[c.key]) !== c.used
-                ? [[c.key, Number(spent[c.key])]]
-                : []
+        Object.entries(changedFields(opened.spent, spent)).flatMap(
+            ([key, value]) =>
+                value?.trim() ? [[key, Number(value)]] : []
         )
     );
 
@@ -75,23 +78,33 @@ export function ResourcesDialog({
 
     const poolKeys = new Set(Ui.resourcePoolKeys);
 
+    const changed = changedFields(opened.extra, extra);
+
     const extraBy = (isPool: boolean) =>
         Object.fromEntries(
-            Object.entries(extra)
+            Object.entries(changed)
                 .filter(([key]) => poolKeys.has(key) === isPool)
                 .map(([key, value]) => [key, Number(value)])
         );
 
-    const save = () =>
-        filled &&
-        send({
-            hp: Number(hp),
+    const save = () => {
+        if (!filled) return;
+
+        const pools = extraBy(true);
+
+        const body: ResourcesEditBody = {
+            ...(hp !== opened.hp && { hp: Number(hp) }),
             ...extraBy(false),
-            ...(poolKeys.size > 0 && { pools: extraBy(true) }),
+            ...(Object.keys(pools).length > 0 && { pools }),
             ...(Object.keys(changedCharges).length > 0 && {
                 charges: changedCharges,
             }),
-        });
+        };
+
+        if (Object.keys(body).length === 0) return onOpenChange(false);
+
+        send(body);
+    };
 
     const toggleDead = async () => {
         if (
@@ -114,7 +127,7 @@ export function ResourcesDialog({
                 pending: edit.isPending,
             }}
             form={{ id: FORM_ID, className: 'grid grid-cols-3 gap-3' }}
-            onSubmit={() => void save()}
+            onSubmit={save}
             slots={{
                 footer: (
                     <>
