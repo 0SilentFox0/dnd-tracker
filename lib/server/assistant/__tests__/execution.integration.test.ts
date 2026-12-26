@@ -53,7 +53,8 @@ vi.mock('@/lib/cache/tags', () => ({
 
 const routeAuth = vi.hoisted(() => ({ userId: '' }));
 
-vi.mock('@/lib/utils/api/api-auth', () => ({
+vi.mock('@/lib/utils/api/api-auth', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@/lib/utils/api/api-auth')>()),
     requireDM: async () => ({ userId: routeAuth.userId }),
     requireAuth: async () => ({ userId: routeAuth.userId }),
 }));
