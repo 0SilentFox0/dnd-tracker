@@ -24,9 +24,25 @@ import {
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
+import type { AttackFlowState } from '@/lib/utils/battle/flows/attack-flow-types';
 import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
+
+/** A crit that doubles the dice asks for every damage die twice */
+function withCritDice<S extends AttackFlowState>(
+    state: S,
+    rules: Parameters<typeof critDoublesDice>[0]
+): S {
+    const doubled =
+        state.step === 'damage' &&
+        state.strikes[state.index]?.outcome === 'crit' &&
+        critDoublesDice(rules, true);
+
+    return doubled
+        ? { ...state, diceSlots: [...state.diceSlots, ...state.diceSlots] }
+        : state;
+}
 
 export function useAttackWizard(
     attacker: BattleParticipant | null,
@@ -180,18 +196,11 @@ export function useAttackWizard(
         dice,
     });
 
-    const doubled =
-        state.step === 'damage' &&
-        currentStrike?.outcome === 'crit' &&
-        critDoublesDice(scene.battle.rules, true);
-
     const segments = useSegmentTargets(attacker, attack, onDone);
 
     return {
         segments,
-        state: doubled
-            ? { ...state, diceSlots: [...state.diceSlots, ...state.diceSlots] }
-            : state,
+        state: withCritDice(state, scene.battle.rules),
         view,
         actions,
     };
