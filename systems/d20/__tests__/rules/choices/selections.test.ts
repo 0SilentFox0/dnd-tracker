@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { elf, featsById, rogue, sorcerer } from './fixtures';
 
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import {
     choiceSelections,
     type SelectionInput,
@@ -111,7 +112,7 @@ describe('choiceSelections', () => {
         const cls = structuredClone(sorcerer);
 
         cls.features
-            .flatMap((f) => f.choices ?? [])
+            .flatMap(featureChoices)
             .find((c) => c.id === 'metamagic')!.options![0].abilities = [
             scaled,
         ];

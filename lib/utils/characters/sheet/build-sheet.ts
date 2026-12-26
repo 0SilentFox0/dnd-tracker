@@ -28,11 +28,11 @@ import type {
 } from '@/types/character-sheet';
 import type { TokenColor } from '@/types/character-tokens';
 import type { ResolvedClassEntry } from '@/types/classes';
-import type { ChoiceSelections } from '@/types/hero-picks';
+import type { FeatEntry } from '@/types/feats';
+import type { HeroSelections } from '@/types/hero-picks';
 import type { Picks } from '@/types/picks';
 import type { StoryChapter } from '@/types/scenario';
 import type { BookSpell } from '@/types/spells';
-import type { FeatEntry } from '@/types/feats';
 import type { TextRef } from '@/types/text';
 
 export interface SheetInput {
@@ -44,7 +44,7 @@ export interface SheetInput {
     chapters?: StoryChapter[];
     attunement?: { used: number; limit: number } | null;
     choices?: {
-        selections: ChoiceSelections;
+        selections: HeroSelections;
         pending: number;
         canEdit?: boolean;
         backgroundOpen?: { count: number; key: string | null };

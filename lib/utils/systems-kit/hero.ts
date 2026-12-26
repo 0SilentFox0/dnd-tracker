@@ -1,4 +1,5 @@
 // Core kit for systems, hero sheet, creation and choices.
+export { classSummaryText, toClassForReference } from '@/lib/utils/campaigns/info-reference';
 export { memberOptions } from '@/lib/utils/campaigns/member-options';
 export { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 export { draftIdentity } from '@/lib/utils/characters/draft-identity';

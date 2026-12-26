@@ -15,6 +15,7 @@ import {
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { ChoicePick } from '@/types/picks';
 
@@ -62,7 +63,7 @@ const json = () =>
     JSON.parse(screen.getByTestId('json').textContent ?? '[]') as ChoicePick[];
 
 const choiceById = (id: string) =>
-    sorcerer.features.flatMap((f) => f.choices ?? []).find((c) => c.id === id)!;
+    sorcerer.features.flatMap(featureChoices).find((c) => c.id === id)!;
 
 describe('ChoicePicker', () => {
     afterEach(cleanup);

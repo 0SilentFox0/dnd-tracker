@@ -129,7 +129,7 @@ beforeEach(() => {
     db.$transaction.mockImplementation(((fn: (tx: unknown) => unknown) =>
         fn(db)) as never);
     vi.mocked(ruleSystemOf).mockReturnValue({
-        downtime: {},
+        ext: { downtime: {} },
         currency: { value: { gp: 240, sp: 12, cp: 1 } },
     } as unknown as ReturnType<typeof ruleSystemOf>);
 });

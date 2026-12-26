@@ -15,6 +15,7 @@
     "components/battle/wizards/attack/WeaponStep.tsx": 1,
     "components/battle/wizards/BonusPickerTiles.tsx": 1,
     "components/battle/wizards/TargetButton.tsx": 2,
+    "components/campaigns/info/rows/ReferenceRowShell.tsx": 1,
     "components/character-profile/combat/CombatRow.tsx": 1,
     "components/character-profile/inventory/InventoryCell.tsx": 1,
     "components/character-profile/sheet/LevelUpBadge.tsx": 1,

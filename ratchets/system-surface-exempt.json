@@ -7,7 +7,7 @@
     "components/artifacts/ArtifactCard.tsx": 2,
     "components/artifacts/ArtifactCreateForm.tsx": 6,
     "components/artifacts/ArtifactEditForm.tsx": 6,
-    "components/artifacts/ArtifactForm.tsx": 9,
+    "components/artifacts/ArtifactForm.tsx": 8,
     "components/battle/log/LogEntryCard.tsx": 2,
     "components/battle/overlays/ActionResultCard.tsx": 5,
     "components/battle/turn/MyTurnDialogs.tsx": 2,

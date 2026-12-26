@@ -1,27 +1,8 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { AbilityGroup } from '@/types/abilities';
-import type { Picks } from '@/types/picks';
 import type { FeatEntry } from '@/types/feats';
-import type { LogLine, TextRef } from '@/types/text';
-
-/** What `heroBuild` gives of a hero's picks: the core puts it on the sheet and into the spellbook */
-
-export interface SpellGrantPolicy {
-    sharedPool?: string;
-    uses: number | 'proficiency';
-    rest: 'short' | 'long';
-    castLevel?: number;
-    via?: 'grant' | 'slotOrGrant';
-    dcAbility?: AbilityKey;
-}
-
-export interface SelectedSpellGrant {
-    spellId: string;
-    label: LogLine;
-    sourceKey: string;
-    grantPolicy: SpellGrantPolicy;
-}
+import type { Picks } from '@/types/picks';
+import type { TextRef } from '@/types/text';
 
 export interface SheetBackground {
     id: string;
@@ -56,14 +37,13 @@ export interface SheetChoices {
     expertise: SkillKey[];
 }
 
-export interface ChoiceSelections {
+/** What the core reads of a hero's picks for the sheet and the spellbook; a base may carry more */
+export interface HeroSelections {
     tools?: string[];
     background?: Omit<SheetBackground, 'open' | 'openKey'>;
-    groups: AbilityGroup[];
     skills: SkillKey[];
     expertise: SkillKey[];
-    spells: Array<{ spellId: string; label: LogLine; source: TextRef }>;
-    spellGrants: SelectedSpellGrant[];
+    spells: Array<{ spellId: string; source: TextRef }>;
     slotSpells: string[];
     spellAbility: Record<string, AbilityKey>;
     feats: Array<{ key: string; feat: FeatEntry; picks: Picks; from: TextRef }>;

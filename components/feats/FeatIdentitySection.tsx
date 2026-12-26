@@ -9,6 +9,7 @@ import { HUD_SELECT_TRIGGER_CLASS, HudSection } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
+import { useTranslator } from '@/lib/i18n/use-translator';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const numberOrNull = (text: string) => (text === '' ? null : Number(text));
@@ -19,6 +20,8 @@ export function FeatIdentitySection({
     advancement,
 }: FeatSectionProps) {
     const t = useTranslations('feats');
+
+    const tr = useTranslator();
 
     return (
         <HudSection title={t('form.sections.identity')}>
@@ -50,7 +53,7 @@ export function FeatIdentitySection({
                             options={moduleVocab('featTypes').map(
                                 ({ id }) => ({
                                     value: id,
-                                    label: t(`types.${id}`),
+                                    label: tr(`feats.types.${id}`),
                                 })
                             )}
                         />

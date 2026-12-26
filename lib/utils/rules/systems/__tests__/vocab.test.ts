@@ -18,6 +18,7 @@ const ROOT = path.resolve(__dirname, '../../../../..');
 
 const FROZEN: Record<VocabKind, string[]> = {
     abilitySources: ['artifactSet'],
+    featTypes: ['origin', 'general', 'fightingStyle', 'epicBoon'],
     abilityStats: [
         'morale',
         ...['Ws', 'Bs', 'S', 'T', 'I', 'Ag', 'Dex', 'Int', 'Wp', 'Fel'].map(

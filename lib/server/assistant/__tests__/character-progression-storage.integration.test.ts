@@ -374,8 +374,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     });
 
                     expect(
-                        context.backgroundsById?.[background.id].originFeatId
-                    ).toBe(feat.id);
+                        context.backgroundsById?.[background.id]
+                    ).toMatchObject({ originFeatId: feat.id });
 
                     return createBattleParticipantFromCharacter(
                         row,

@@ -11,11 +11,11 @@ import type {
 } from '@/types/battle';
 import type { CharacterFormData } from '@/types/characters';
 import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
-import type { ChoiceSelections } from '@/types/hero-picks';
+import type { FeatEntry } from '@/types/feats';
+import type { HeroSelections } from '@/types/hero-picks';
 import type { Picks } from '@/types/picks';
 import type { PreviewScore } from '@/types/quiz';
 import type { SpellSlotProgression } from '@/types/races';
-import type { FeatEntry } from '@/types/feats';
 import type { TextRef } from '@/types/text';
 
 /** Library rows the picks of a hero point at; a system reads its own shapes of them */
@@ -40,7 +40,7 @@ export interface HeroBuild {
     /** Empty = the hero lives by the flat columns of the sheet */
     classes: readonly ResolvedClassEntry[];
     /** What the picks give to the sheet and the spellbook; null when nothing offers a choice */
-    selections: ChoiceSelections | null;
+    selections: HeroSelections | null;
     /** Who offers picks to this hero, in walking order; only the system reads it, for `pendingChoices` */
     owners: readonly unknown[];
     saves: readonly AbilityKey[];

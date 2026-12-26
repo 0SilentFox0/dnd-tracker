@@ -12,7 +12,7 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
-import type { SpellGrantPolicy } from '@/types/hero-picks';
+import type { SpellGrantPolicy } from '@/systems/d20/types/selections';
 
 export function SpellGrantEditor({
     value,

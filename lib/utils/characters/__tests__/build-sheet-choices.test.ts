@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/characters/sheet';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { asi } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import type { ChoiceSelections } from '@/types/hero-picks';
+import type { HeroSelections } from '@/types/hero-picks';
 
 function input(
     over: Partial<SheetInput> = {},
@@ -66,22 +66,19 @@ function input(
     };
 }
 
-const selections: ChoiceSelections = {
-    groups: [],
+const selections: HeroSelections = {
     spellAbility: {},
     skills: ['perception'],
     expertise: ['stealth'],
     spells: [
         {
             spellId: 'sp1',
-            label: 'Лінія: Wood Elf',
             source: {
                 message: 'characterProfile.sheet.spellOrigin.lineage',
                 params: { name: 'Wood Elf' },
             },
         },
     ],
-    spellGrants: [],
     slotSpells: [],
     feats: [
         {

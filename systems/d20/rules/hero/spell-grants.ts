@@ -1,7 +1,7 @@
 import { spellGrantFields } from '@/lib/utils/battle/kit';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 import { grantPoolKey } from '@/lib/utils/systems-kit/items';
-import type { ChoiceSelections, SelectedSpellGrant } from '@/types/hero-picks';
+import type { ChoiceSelections, SelectedSpellGrant } from '@/systems/d20/types/selections';
 import type { LogLine } from '@/types/text';
 
 // Pools are keyed and compared by label, so an origin ref collapses to its content name.

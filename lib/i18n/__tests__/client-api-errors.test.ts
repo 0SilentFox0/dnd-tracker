@@ -35,6 +35,7 @@ const SERVER_ONLY_TEXT = new Set([
     'lib/utils/battle/validation/ability-targets.ts',
     'lib/utils/battle/store/errors.ts',
     'lib/utils/battle/actions/none.ts',
+    'lib/utils/battle/participant/ability-block.ts',
     'lib/utils/battle/spell/slot.ts',
     'systems/d20/rules/legendary/strike.ts',
     'lib/utils/campaigns/join-error.ts',

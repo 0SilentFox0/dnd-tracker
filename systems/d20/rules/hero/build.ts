@@ -32,12 +32,13 @@ import { classSpellcastingAbility } from '@/systems/d20/rules/classes/derive';
 import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
 import type { ChoiceOwnerVisit } from '@/systems/d20/types/owners';
+import type { ChoiceSelections } from '@/systems/d20/types/selections';
 import type { ResolvedClassEntry } from '@/types/classes';
 
 function picksOf(
     { character, race, refs }: HeroBuildInput,
     classes: ResolvedClassEntry[]
-): Pick<HeroBuild, 'owners' | 'selections'> {
+): Pick<HeroBuild, 'owners'> & { selections: ChoiceSelections | null } {
     const raceChoices = race ? readChoiceList(race.choices) : [];
 
     const classMode = classes.length > 0;

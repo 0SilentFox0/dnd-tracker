@@ -105,8 +105,8 @@ describe('class skills of a player draft', () => {
                     system: { key: 'dnd5e' },
                     classes: { enabled: true },
                 }),
-                members: [{ userId: 'u1', role: 'player' }],
             },
+            role: 'player',
         } as never);
     });
 

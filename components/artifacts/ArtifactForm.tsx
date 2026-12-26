@@ -213,7 +213,7 @@ export function ArtifactForm({
 
     const [tab, setTab] = useState<ArtifactFormTabId>(ARTIFACT_FORM_TAB.basic);
 
-    const preview = useArtifactPreview(data, artifactSets);
+    const preview = useArtifactPreview(data, artifactSets, data.setId);
 
     const rules = useCampaignRules(campaignId).data;
 
