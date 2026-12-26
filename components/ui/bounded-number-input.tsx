@@ -30,12 +30,15 @@ export function BoundedNumberInput({
 }: BoundedNumberInputProps) {
     const [draft, setDraft] = useState<string | null>(null);
 
+    const parse = (text: string) =>
+        Number(decimal ? text.replace(',', '.') : text);
+
     const commit = () => {
         if (draft === null) return;
 
         setDraft(null);
 
-        const n = Number(draft);
+        const n = parse(draft);
 
         if (draft.trim() === '' || !Number.isFinite(n)) return;
 
@@ -53,7 +56,7 @@ export function BoundedNumberInput({
             onChange={(e) => {
                 setDraft(e.target.value);
 
-                const n = Number(e.target.value);
+                const n = parse(e.target.value);
 
                 if (
                     onValueChange &&
