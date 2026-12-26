@@ -8,20 +8,27 @@ import type { BattlePreparationParticipant } from '@/types/battle';
 
 const sent = vi.hoisted(() => vi.fn());
 
+const late = vi.hoisted(() => ({
+    hold: false,
+    answer: () => undefined as void,
+}));
+
 vi.mock('../../useBattleSetupQueries', () => ({
     useBattleBalance: () => ({
         isPending: false,
-        mutate: (
-            vars: unknown,
-            opts: { onSuccess: (d: unknown) => void }
-        ) => {
+        mutate: (vars: unknown, opts: { onSuccess: (d: unknown) => void }) => {
             sent(vars);
-            opts.onSuccess({
-                suggestedEnemies: [
-                    { unitId: 'wolf', quantity: 3 },
-                    { unitId: 'bat', quantity: 1 },
-                ],
-            });
+
+            const answer = () =>
+                opts.onSuccess({
+                    suggestedEnemies: [
+                        { unitId: 'wolf', quantity: 3 },
+                        { unitId: 'bat', quantity: 1 },
+                    ],
+                });
+
+            if (late.hold) late.answer = answer;
+            else answer();
         },
     }),
 }));
@@ -107,7 +114,10 @@ describe('useBalanceSuggestions', () => {
             useBalanceSuggestions({
                 campaignId: 'c',
                 participants,
-                allies: { value: { characterIds: ['h1'], units: [] }, exists: true },
+                allies: {
+                    value: { characterIds: ['h1'], units: [] },
+                    exists: true,
+                },
                 setParticipants,
                 budget: undefined,
             })
@@ -122,6 +132,38 @@ describe('useBalanceSuggestions', () => {
             { x: 0, y: 0 },
             { x: 1, y: 0 },
         ]);
+    });
+
+    it('drops an answer that is late for a changed roster', () => {
+        late.hold = true;
+
+        const hook = renderHook(
+            (characterIds: string[]) =>
+                useBalanceSuggestions({
+                    campaignId: 'c',
+                    participants: [],
+                    allies: {
+                        value: { characterIds, units: [] },
+                        exists: true,
+                    },
+                    setParticipants: vi.fn(),
+                    budget: undefined,
+                }),
+            { initialProps: ['h1'] }
+        );
+
+        act(() => hook.result.current.actions.suggest());
+        hook.rerender(['h1', 'h2']);
+        act(() => late.answer());
+
+        expect(hook.result.current.suggested).toEqual([]);
+        expect(hook.result.current.done).toBe(false);
+
+        late.hold = false;
+        act(() => hook.result.current.actions.suggest());
+
+        expect(hook.result.current.suggested).toHaveLength(2);
+        expect(hook.result.current.done).toBe(true);
     });
 
     it('offers the difficulties of the budget and sends the picked one', () => {

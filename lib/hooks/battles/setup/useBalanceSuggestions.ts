@@ -6,9 +6,7 @@ import { useBattleBalance } from '../useBattleSetupQueries';
 import type { AllyParticipants } from './useBattleParticipants';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import {
-    resolveDifficulty,
-} from '@/lib/utils/battle/balance/xp-budget';
+import { resolveDifficulty } from '@/lib/utils/battle/balance/xp-budget';
 import { trimStarts } from '@/lib/utils/battle/placement';
 import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
 import type { BattlePreparationParticipant } from '@/types/battle';
@@ -24,6 +22,8 @@ interface UseBalanceSuggestionsParams {
     budget: EncounterBudget | undefined;
 }
 
+const NONE: SuggestedEnemy[] = [];
+
 export function useBalanceSuggestions({
     participants,
     campaignId,
@@ -35,11 +35,16 @@ export function useBalanceSuggestions({
 
     const { mutate: requestBalance } = balance;
 
-    const [suggestedEnemies, setSuggestedEnemies] = useState<SuggestedEnemy[]>(
-        []
-    );
+    const [answer, setAnswer] = useState<{
+        roster: string;
+        enemies: SuggestedEnemy[];
+    } | null>(null);
 
-    const [suggestDone, setSuggestDone] = useState(false);
+    const roster = JSON.stringify(allies.value);
+
+    const current = answer?.roster === roster ? answer : null;
+
+    const suggestedEnemies = current?.enemies ?? NONE;
 
     const [balanceRace, setBalanceRace] = useState('');
 
@@ -50,8 +55,7 @@ export function useBalanceSuggestions({
     const suggestEnemies = useCallback(() => {
         if (!allies.exists) return;
 
-        setSuggestedEnemies([]);
-        setSuggestDone(false);
+        setAnswer(null);
         requestBalance(
             {
                 allyParticipants: allies.value,
@@ -60,15 +64,15 @@ export function useBalanceSuggestions({
                 ...(difficulty && { xpDifficulty: difficulty }),
             },
             {
-                onSuccess: (data) => {
-                    setSuggestedEnemies(
-                        (data.suggestedEnemies ?? []) as SuggestedEnemy[]
-                    );
-                    setSuggestDone(true);
-                },
+                onSuccess: (data) =>
+                    setAnswer({
+                        roster,
+                        enemies: (data.suggestedEnemies ??
+                            []) as SuggestedEnemy[],
+                    }),
             }
         );
-    }, [requestBalance, allies, balanceRace, difficulty]);
+    }, [requestBalance, allies, roster, balanceRace, difficulty]);
 
     const applySuggestedEnemies = useCallback(() => {
         const allies = participants.filter(
@@ -77,8 +81,7 @@ export function useBalanceSuggestions({
 
         const newEnemies = suggestedEnemies.map((s) => {
             const prev = participants.find(
-                (p) =>
-                    p.side === ParticipantSide.ENEMY && p.id === s.unitId
+                (p) => p.side === ParticipantSide.ENEMY && p.id === s.unitId
             );
 
             const reserved = Math.min(prev?.reserved ?? 0, s.quantity);
@@ -94,13 +97,13 @@ export function useBalanceSuggestions({
         });
 
         setParticipants([...allies, ...newEnemies]);
-        setSuggestedEnemies([]);
+        setAnswer((a) => a && { ...a, enemies: [] });
     }, [participants, suggestedEnemies, setParticipants]);
 
     return {
         isLoading: balance.isPending,
         suggested: suggestedEnemies,
-        done: suggestDone,
+        done: !!current,
         race: balanceRace,
         xp:
             budget && difficulty
