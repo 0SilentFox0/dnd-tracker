@@ -13,12 +13,16 @@ import {
 } from './compare';
 
 import '@/lib/test/install-systems';
+import '@/lib/server/systems/registry';
 import {
     AttackType,
     BattleStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import { attackBodySchema, checkRollSchema } from '@/lib/schemas/battle/battles';
+import {
+    attackBodySchema,
+    checkRollSchema,
+} from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
@@ -26,8 +30,14 @@ import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-
 import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyBakedAuras, bakePassives } from '@/lib/utils/abilities/build/bake';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    applyBakedAuras,
+    bakePassives,
+} from '@/lib/utils/abilities/build/bake';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { scaleAbilities, withScales } from '@/lib/utils/abilities/build/scales';
@@ -59,10 +69,7 @@ import {
 } from '@/lib/utils/rules/scales/ready/takeover';
 import { upgradeScaleNames } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
-import {
-    composition,
-    storedModules,
-} from '@/lib/utils/rules/systems/catalog';
+import { composition, storedModules } from '@/lib/utils/rules/systems/catalog';
 import { moralePart } from '@/systems/morale/rules/cap';
 import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
@@ -162,11 +169,16 @@ export class Battle {
     private turnStart = new Map<string, number>();
 
     private readonly attack = createAttackMutation(
-        { loadPool: async () => [], loadSpells: async () => [] } as never,
+        {
+            loadPool: async () => ({ units: [], races: [] }),
+            loadSpells: async () => [],
+        } as never,
         { serverRolls: true }
     );
 
-    private readonly pool = { loadPool: async () => ({ units: [], races: [] }) };
+    private readonly pool = {
+        loadPool: async () => ({ units: [], races: [] }),
+    };
 
     constructor(
         readonly side: Side,
@@ -334,7 +346,11 @@ export class Battle {
             ...ctx,
             participants: out.participants,
             pending: out.pending,
-            scene: applyScenePatch(ctx.scene, out.scene ?? {}),
+            // nobody picks a crit effect here, and an open choice holds a lost turn
+            scene: {
+                ...applyScenePatch(ctx.scene, out.scene ?? {}),
+                pendingChoice: null,
+            },
             meta: map === undefined ? ctx.meta : { ...ctx.meta, map },
         };
     }
@@ -371,6 +387,14 @@ export class Battle {
             ...this.ctx,
             participants: change(this.ctx.participants),
         };
+    }
+
+    settle(): Promise<void> {
+        return this.apply((ctx) => ({
+            participants: ctx.participants,
+            pending: ctx.pending,
+            events: [],
+        }));
     }
 
     emit(event: AbilityEvent): Promise<void> {
@@ -504,7 +528,8 @@ export class Battle {
               : 'none';
 
         // the scale passes a lost turn on by itself, inside the same call
-        if (outcome === 'skip') await this.apply((ctx) => nextTurnMutation(ctx));
+        if (outcome === 'skip')
+            await this.apply((ctx) => nextTurnMutation(ctx));
 
         this.record(id, round, die, outcome, value);
 
@@ -571,12 +596,7 @@ export class Battle {
 
         const { participants, scene } = this.ctx;
 
-        if (
-            !awaitsMoraleCheck(
-                { participants, scene },
-                actor.basicInfo.id
-            )
-        )
+        if (!awaitsMoraleCheck({ participants, scene }, actor.basicInfo.id))
             return;
 
         const late: LateCheck = {

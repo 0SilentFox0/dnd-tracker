@@ -136,18 +136,20 @@ export function compare(
         module: 'asked',
         scale: 'not asked',
         cause:
-            l.startValue === 0 && l.value !== 0 ? ALLOWED : 'unexpected late check',
+            l.startValue === 0 && l.value !== 0
+                ? ALLOWED
+                : 'unexpected late check',
     }));
 
     let first: string | undefined;
 
     const add = (raw: Raw) => {
-        first ??= raw.field;
         diffs.push({
             seed,
             ...raw,
-            cause: raw.field === first ? first : `after ${first}`,
+            cause: first ? `after ${first}` : raw.field,
         });
+        first ??= raw.field;
     };
 
     const length = Math.min(byModule.events.length, byScale.events.length);

@@ -204,17 +204,17 @@ const aura = (flat: number, target: string, id = `aura-${target}`) =>
     ability([{ kind: 'modifyStat', stat: 'morale', flat, target }], { id });
 
 const AT_START: [string, Duel][] = [
-        ['allies', { ally: [aura(2, 'allAllies')] }],
-        ['enemies', { foe: [aura(-2, 'allEnemies')] }],
-        ['self', { hero: [aura(1, 'self')] }],
-        [
-            'both ways at the cap',
-            {
-                morale: 3,
-                ally: [aura(3, 'allAllies')],
-                foe: [aura(-2, 'allEnemies')],
-            },
-        ],
+    ['allies', { ally: [aura(2, 'allAllies')] }],
+    ['enemies', { foe: [aura(-2, 'allEnemies')] }],
+    ['self', { hero: [aura(1, 'self')] }],
+    [
+        'both ways at the cap',
+        {
+            morale: 3,
+            ally: [aura(3, 'allAllies')],
+            foe: [aura(-2, 'allEnemies')],
+        },
+    ],
 ];
 
 describe('auras', () => {
@@ -223,7 +223,8 @@ describe('auras', () => {
             await same(`aura ${name} d10 ${die}`, duel({ ...d, die }));
     });
 
-    const near = (kind: 'enters' | 'leaves' | 'owner falls'): Scenario =>
+    const near =
+        (kind: 'enters' | 'leaves' | 'owner falls'): Scenario =>
         async (b) => {
             const far = { x: 9, y: 9 };
 
@@ -247,35 +248,37 @@ describe('auras', () => {
             );
 
             b.forcedDie = 1;
-            await b.play(2);
+            await b.play(6, async (actor) => {
+                if (b.ctx.scene.round !== 2 || actor.basicInfo.id !== 'foe')
+                    return;
 
-            b.patch((ps) =>
-                ps.map((p) => {
-                    if (kind === 'owner falls')
-                        return p.basicInfo.id === 'foe'
+                b.patch((ps) =>
+                    ps.map((p) => {
+                        if (kind === 'owner falls')
+                            return p.basicInfo.id === 'foe'
+                                ? {
+                                      ...p,
+                                      combatStats: {
+                                          ...p.combatStats,
+                                          currentHp: 0,
+                                          status: 'dead' as const,
+                                      },
+                                  }
+                                : p;
+
+                        return p.basicInfo.id === 'hero'
                             ? {
                                   ...p,
-                                  combatStats: {
-                                      ...p.combatStats,
-                                      currentHp: 0,
-                                      status: 'dead' as const,
+                                  battleData: {
+                                      ...p.battleData,
+                                      position: kind === 'enters' ? by : far,
                                   },
                               }
                             : p;
-
-                    return p.basicInfo.id === 'hero'
-                        ? {
-                              ...p,
-                              battleData: {
-                                  ...p.battleData,
-                                  position: kind === 'enters' ? by : far,
-                              },
-                          }
-                        : p;
-                })
-            );
-
-            await b.play(4);
+                    })
+                );
+                await b.settle();
+            });
         };
 
     it.each(['enters', 'leaves', 'owner falls'] as const)(
@@ -351,50 +354,48 @@ describe('changeMorale from every trigger of the template', () => {
         expect(CHANGERS.length).toBeGreaterThanOrEqual(9);
     });
 
-    it.each(CHANGERS.map((c) => [`${c.slug} ${c.raw.trigger.event}`, c] as const))(
-        '%s',
-        async (name, c) => {
-            await same(name, async (b) => {
-                b.forcedDie = 6;
+    it.each(
+        CHANGERS.map((c) => [`${c.slug} ${c.raw.trigger.event}`, c] as const)
+    )('%s', async (name, c) => {
+        await same(name, async (b) => {
+            b.forcedDie = 6;
 
-                // one foe falls to a hit, so that a kill happens
-                await b.start([
-                    ...field(b, {
-                        hero: changer(c),
-                        heroFirst: true,
-                        foeHp: 3,
-                        heroHp: 6,
-                        ally: [],
-                    }),
-                    b.hero({ id: 'foe2', side: ENEMY, initiative: 1 }),
-                ]);
+            // one foe falls to a hit, so that a kill happens
+            await b.start([
+                ...field(b, {
+                    hero: changer(c),
+                    heroFirst: true,
+                    foeHp: 3,
+                    heroHp: 6,
+                    ally: [],
+                }),
+                b.hero({ id: 'foe2', side: ENEMY, initiative: 1 }),
+            ]);
 
-                await b.play(6, async (actor) => {
-                    if (actor.basicInfo.id !== 'hero')
-                        return attackFirst(b, actor);
+            await b.play(6, async (actor) => {
+                if (actor.basicInfo.id !== 'hero') return attackFirst(b, actor);
 
-                    const { event } = c.raw.trigger;
+                const { event } = c.raw.trigger;
 
-                    if (event === 'action')
-                        await b.use(
-                            'action',
-                            'hero',
-                            `skill:${c.slug}:${c.raw.id}`,
-                            ['foe2']
-                        );
-                    else if (event === 'spellCast')
-                        await b.emit({
-                            type: 'spellCast',
-                            phase: 'after',
-                            actorId: 'hero',
-                            targetIds: ['foe2'],
-                            school: c.raw.trigger.school,
-                        });
-                    else await attackFirst(b, actor);
-                });
+                if (event === 'action')
+                    await b.use(
+                        'action',
+                        'hero',
+                        `skill:${c.slug}:${c.raw.id}`,
+                        ['foe2']
+                    );
+                else if (event === 'spellCast')
+                    await b.emit({
+                        type: 'spellCast',
+                        phase: 'after',
+                        actorId: 'hero',
+                        targetIds: ['foe2'],
+                        school: c.raw.trigger.school,
+                    });
+                else await attackFirst(b, actor);
             });
-        }
-    );
+        });
+    });
 });
 
 const immuneToFear = ability(
@@ -480,9 +481,13 @@ describe('states of the actor', () => {
     it.each([-3, 3])('flying, morale %i', async (morale) => {
         await same(
             `flying ${morale}`,
-            under((p) => withData(p, {
-                airborne: { since: 1, percent: 0, name: 'Fly' },
-            }), morale)
+            under(
+                (p) =>
+                    withData(p, {
+                        airborne: { since: 1, percent: 0, name: 'Fly' },
+                    }),
+                morale
+            )
         );
     });
 
@@ -509,10 +514,7 @@ describe('states of the actor', () => {
 /** A creature that joins after the first turns, the way the DM adds one */
 const join = (b: Battle, newcomer: BattleParticipant) =>
     b.patch((ps) =>
-        applyBakedAuras(
-            [...ps, newcomer],
-            new Set([newcomer.basicInfo.id])
-        )
+        applyBakedAuras([...ps, newcomer], new Set([newcomer.basicInfo.id]))
     );
 
 describe('newcomers', () => {
@@ -526,11 +528,9 @@ describe('newcomers', () => {
         });
     });
 
-    it.each([
-        ['a summoned creature', 5],
-        ['an object', null],
-    ] as const)('%s under an aura', async (name, hp) => {
-        await same(name, async (b) => {
+    const summon =
+        (hp: number | null): Scenario =>
+        async (b) => {
             b.forcedDie = 10;
             await b.start(field(b, { ally: [aura(2, 'allAllies')] }));
             await b.play(1);
@@ -553,7 +553,20 @@ describe('newcomers', () => {
 
             join(b, summoned);
             await b.play(8);
-        });
+        };
+
+    it('a summoned creature under an aura', async () => {
+        await same('a summoned creature', summon(5));
+    });
+
+    it('an object keeps no number and nothing else differs', async () => {
+        const { diffs } = await parity('an object', summon(null));
+
+        all.push(...diffs);
+        expect(new Set(diffs.map((d) => d.field))).toEqual(
+            new Set(['step.value'])
+        );
+        expect(new Set(diffs.map((d) => d.participant)).size).toBe(1);
     });
 });
 

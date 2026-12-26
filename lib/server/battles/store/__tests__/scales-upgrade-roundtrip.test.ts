@@ -40,6 +40,7 @@ function oldBattle(sceneState: unknown = null) {
 
     const row = {
         ...HERO.columns,
+        morale: 3,
         battleId: 'b1',
         state: {
             ...HERO.state,
