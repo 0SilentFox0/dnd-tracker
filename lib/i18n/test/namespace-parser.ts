@@ -152,27 +152,9 @@ export const REEXPORTS = new Map<
     { target: string; star: boolean; map: string[] }[]
 >();
 
-export function parse(file: string): Info {
+/** The modules a file imports and, for a barrel, what it re-exports */
+function parseImports(file: string, stripped: string) {
     const reexports: { target: string; star: boolean; map: string[] }[] = [];
-
-    const hit = cache.get(file);
-
-    if (hit) return hit;
-
-    const text = read(file);
-
-    const stripped = text
-        .replace(TYPE_IMPORT, '')
-        .replace(ALL_TYPE_INLINE, (m, inner: string) => {
-            const items = inner
-                .split(',')
-                .map((s) => s.trim())
-                .filter(Boolean);
-
-            return items.length && items.every((s) => s.startsWith('type '))
-                ? ''
-                : m;
-        });
 
     const imports: string[] = [];
 
@@ -277,6 +259,11 @@ export function parse(file: string): Info {
 
     const barrel = reexports.length > 0 && rest === '';
 
+    return { imports, edges, reexports, barrel };
+}
+
+/** Where a file takes translations from: hooks, server calls and literal keys */
+function parseUses(text: string) {
     const uses: Use[] = [];
 
     const dynamic: Info['dynamic'] = [];
@@ -364,6 +351,10 @@ export function parse(file: string): Info {
         uses.push({ ns, sub: rest, how: tmpl ? 'template' : 'literal' });
     }
 
+    return { uses, dynamic, rootCalls };
+}
+
+function parseScope(text: string): Info['scope'] {
     const scope = {
         lit: [] as string[],
         battle: false,
@@ -386,6 +377,35 @@ export function parse(file: string): Info {
         scope.rulesForm = /rulesFormScope\(/.test(text);
         scope.log = /logScope\(/.test(text);
     }
+
+    return scope;
+}
+
+export function parse(file: string): Info {
+    const hit = cache.get(file);
+
+    if (hit) return hit;
+
+    const text = read(file);
+
+    const stripped = text
+        .replace(TYPE_IMPORT, '')
+        .replace(ALL_TYPE_INLINE, (m, inner: string) => {
+            const items = inner
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+            return items.length && items.every((s) => s.startsWith('type '))
+                ? ''
+                : m;
+        });
+
+    const { imports, edges, reexports, barrel } = parseImports(file, stripped);
+
+    const { uses, dynamic, rootCalls } = parseUses(text);
+
+    const scope = parseScope(text);
 
     const info: Info = {
         text,
