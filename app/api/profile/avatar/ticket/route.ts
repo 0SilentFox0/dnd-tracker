@@ -2,21 +2,16 @@ import { NextResponse } from 'next/server';
 
 import { avatarTicketSchema } from '@/lib/schemas/profile';
 import { createUserAvatarTicket } from '@/lib/server/users/avatar';
-import { requireAuth } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+import { withUser } from '@/lib/utils/api/with-user';
 
-export async function POST(req: Request) {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
+export function POST(req: Request) {
+    return withUser('create avatar ticket', async (userId) => {
         const blocked = await limitUploadTicket(
-            auth.userId,
+            userId,
             'user-avatar-upload'
         );
 
@@ -27,7 +22,7 @@ export async function POST(req: Request) {
         if (body instanceof NextResponse) return body;
 
         const ticket = await createUserAvatarTicket(
-            auth.userId,
+            userId,
             body.contentType
         );
 
@@ -36,7 +31,5 @@ export async function POST(req: Request) {
         return NextResponse.json(ticket.value, {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'create avatar ticket' });
-    }
+    });
 }

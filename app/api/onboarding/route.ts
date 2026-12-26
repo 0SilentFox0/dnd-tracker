@@ -1,20 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { readOnboardingFlags } from '@/lib/server/onboarding/flags';
-import { requireAuth } from '@/lib/utils/api/api-auth';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withUser } from '@/lib/utils/api/with-user';
 
-export async function GET() {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
-        return NextResponse.json(await readOnboardingFlags(auth.userId), {
+export function GET() {
+    return withUser('read onboarding flags', async (userId) => {
+        return NextResponse.json(await readOnboardingFlags(userId), {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'read onboarding flags' });
-    }
+    });
 }

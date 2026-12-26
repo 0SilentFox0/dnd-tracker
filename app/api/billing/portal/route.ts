@@ -2,21 +2,14 @@ import { NextResponse } from 'next/server';
 
 import { billingOrigin } from '@/lib/server/billing/origin';
 import { createPortalSession } from '@/lib/server/billing/portal';
-import { requireAuth } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withUser } from '@/lib/utils/api/with-user';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
+export function POST(req: Request) {
+    return withUser('billing portal', async (userId) => {
         return NextResponse.json(
-            await createPortalSession(auth.userId, billingOrigin(req))
+            await createPortalSession(userId, billingOrigin(req))
         );
-    } catch (error) {
-        return handleApiError(error, { action: 'billing portal' });
-    }
+    });
 }

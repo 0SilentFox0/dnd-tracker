@@ -6,23 +6,13 @@ import {
     commitUserDiceImage,
     removeUserDiceImages,
 } from '@/lib/server/users/dice-style';
-import { requireAuth } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withBody,withUser } from '@/lib/utils/api/with-user';
 
-export async function PUT(req: Request) {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
-        const body = await parseBody(diceImageCommitSchema, req);
-
-        if (body instanceof NextResponse) return body;
-
-        const r = await commitUserDiceImage(auth.userId, body.url);
+export function PUT(req: Request) {
+    return withBody('commit dice image', req, diceImageCommitSchema, async (userId, body) => {
+        const r = await commitUserDiceImage(userId, body.url);
 
         if (!r.ok)
             return errorResponse(
@@ -31,24 +21,16 @@ export async function PUT(req: Request) {
             );
 
         return NextResponse.json(r.value, { headers: PRIVATE_NO_STORE_HEADERS });
-    } catch (error) {
-        return handleApiError(error, { action: 'commit dice image' });
-    }
+    });
 }
 
-export async function DELETE() {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
-        await removeUserDiceImages(auth.userId);
+export function DELETE() {
+    return withUser('remove dice image', async (userId) => {
+        await removeUserDiceImages(userId);
 
         return NextResponse.json(
             { ok: true },
             { headers: PRIVATE_NO_STORE_HEADERS }
         );
-    } catch (error) {
-        return handleApiError(error, { action: 'remove dice image' });
-    }
+    });
 }

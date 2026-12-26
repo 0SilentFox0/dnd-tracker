@@ -11,12 +11,13 @@ import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
 import { listUserCampaigns } from '@/lib/server/campaigns/read-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
 import { ensureDbUser } from '@/lib/server/users/db-user';
-import { requireAuth, requireAuthUser } from '@/lib/utils/api/api-auth';
+import { requireAuthUser } from '@/lib/utils/api/api-auth';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
 import { handleApiError } from '@/lib/utils/api/error-handler';
 import { parseBody } from '@/lib/utils/api/parse-body';
 import { checkDailyLimit } from '@/lib/utils/api/rate-limit';
+import { withUser } from '@/lib/utils/api/with-user';
 
 export async function POST(request: Request) {
     try {
@@ -64,16 +65,8 @@ export async function POST(request: Request) {
     }
 }
 
-export async function GET() {
-    try {
-        const authResult = await requireAuth();
-
-        if (authResult instanceof NextResponse) {
-            return authResult;
-        }
-
-        const { userId } = authResult;
-
+export function GET() {
+    return withUser('list campaigns', async (userId) => {
         const cacheKey = campaignListKey(userId);
 
         const cached = await kvGet<unknown[]>(cacheKey);
@@ -91,7 +84,5 @@ export async function GET() {
         return NextResponse.json(campaigns, {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'list campaigns' });
-    }
+    });
 }
