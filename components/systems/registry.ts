@@ -11,7 +11,6 @@ import { INSPIRATION_MODULE_UI } from '@/systems/inspiration/ui';
 import { LAIR_MODULE_UI } from '@/systems/lair/ui';
 import { MORALE_MODULE_UI } from '@/systems/morale/ui';
 import { OPPORTUNITY_MODULE_UI } from '@/systems/opportunity/ui';
-import { RETALIATION_MODULE_UI } from '@/systems/retaliation/ui';
 import { SKILLTREES_MODULE_UI } from '@/systems/skilltrees/ui';
 import { WFRP_MODULE_UI } from '@/systems/wfrp/ui';
 import { WFRPCAREERS_MODULE_UI } from '@/systems/wfrpcareers/ui';
@@ -32,7 +31,6 @@ export const MODULE_UI: Record<string, ModuleEntry<SystemUi>> = {
     lair: LAIR_MODULE_UI,
     morale: MORALE_MODULE_UI,
     opportunity: OPPORTUNITY_MODULE_UI,
-    retaliation: RETALIATION_MODULE_UI,
     skilltrees: SKILLTREES_MODULE_UI,
     wfrp: WFRP_MODULE_UI,
     wfrpcareers: WFRPCAREERS_MODULE_UI,

@@ -1,7 +1,6 @@
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import type { Ruleset } from '@/lib/utils/rules';
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
-import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import { extOf, withExtEntry } from '@/lib/utils/rules/systems/module-ext';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -10,7 +9,10 @@ type BattleData = BattleParticipant['battleData'];
 /** Moves the state of the replaced module to the fields the mechanic reads; the module entry goes, so it moves once */
 function takeOverState(
     data: BattleData,
-    { replaces, takeOver }: (typeof READY_MECHANICS)[keyof typeof READY_MECHANICS]
+    {
+        replaces,
+        takeOver,
+    }: (typeof READY_MECHANICS)[keyof typeof READY_MECHANICS]
 ): BattleData {
     const slot = data.system;
 
@@ -33,23 +35,20 @@ function takeOverState(
 
 /**
  * A battle started while a module did what a ready mechanic does now: its participants get the mechanic and keep
- * what the module counted. Runs on read; `stored` is the raw JSON of the pinned rules when at hand.
+ * what the module counted. Runs on read; `rules` are the pinned ones as `parseRules` read them.
  */
 export function upgradeReadyMechanics(
     p: BattleParticipant,
-    rules: Ruleset,
-    stored: unknown = rules
+    rules: Ruleset
 ): BattleParticipant {
     // an object is not a creature
     if (p.battleData.object) return p;
 
     const who = p.basicInfo.sourceType === 'character' ? 'heroes' : 'units';
 
-    const { list } = seedReadyMechanics(stored, rules).customMechanics;
-
     let data = p.battleData;
 
-    for (const mechanic of list) {
+    for (const mechanic of rules.customMechanics.list) {
         if (!mechanic.ready) continue;
 
         const abilities = mechanicAbilities(

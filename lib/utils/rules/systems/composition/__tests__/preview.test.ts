@@ -62,10 +62,10 @@ describe('previewComposition', () => {
     it('lists added and removed modules against the current selection', () => {
         const preview = previewComposition(
             { key: 'dnd5e', modules: ['morale'] },
-            { key: 'dnd5e', modules: ['retaliation'] }
+            { key: 'dnd5e', modules: ['lair'] }
         );
 
-        expect(preview.added).toEqual(['retaliation']);
+        expect(preview.added).toEqual(['lair']);
         expect(preview.removed).toEqual(['morale']);
     });
 });

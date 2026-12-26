@@ -29,6 +29,9 @@ import {
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
+import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
+import { isModified } from '@/lib/utils/rules/mechanics/ready/seed';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { SourceSyncStatus } from '@/types/campaign/campaigns';
 
@@ -235,7 +238,11 @@ export function classifyProfiles(
                     key: src.id,
                     name: rowName(unit.row),
                     status,
-                    changedFields: changed(src as Record<string, unknown>, inSource, PROFILE_FIELDS),
+                    changedFields: changed(
+                        src as Record<string, unknown>,
+                        inSource,
+                        PROFILE_FIELDS
+                    ),
                     sourceHash: s,
                     requires: [...collectKeysAndStrings(src)]
                         .filter(
@@ -255,6 +262,39 @@ export function classifyProfiles(
     });
 }
 
+const hashesWithOldSwitches = (section: unknown): string[] =>
+    READY_MECHANIC_IDS.flatMap((id) =>
+        [true, false].map((on) =>
+            hashJson({
+                ...(section as object),
+                [READY_MECHANICS[id].replaces]: on,
+            })
+        )
+    );
+
+/** Differences that only come from a module turning into a ready mechanic, not from the source's author */
+function sameSourceAsBefore(
+    key: string,
+    base: string | undefined,
+    ctx: SyncContext
+): boolean {
+    const rules = parseRules(ctx.sourceBundle.rules);
+
+    // a baseline taken before the section existed: nothing in it but the standard ready mechanics
+    if (!base)
+        return (
+            key === 'customMechanics' &&
+            rules.customMechanics.list.every(
+                (m) => m.ready && m.enabled && !isModified(m, rules)
+            )
+        );
+
+    // taken while the section still had a replaced module's switch
+    return hashesWithOldSwitches(
+        (rules as Record<string, unknown>)[key]
+    ).includes(base);
+}
+
 function classifyRules(
     ctx: SyncContext,
     ruleLabel: (key: string) => string
@@ -270,7 +310,11 @@ function classifyRules(
 
         const l = hashJson(loc[key]);
 
-        const status = pairStatus(s, ctx.baseline.rules[key] ?? l, l);
+        const base = ctx.baseline.rules[key];
+
+        const unchanged = sameSourceAsBefore(key, base, ctx);
+
+        const status = pairStatus(s, unchanged ? s : (base ?? l), l);
 
         if (!status) return [];
 

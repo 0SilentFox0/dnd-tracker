@@ -121,9 +121,9 @@ const strike = (
 
 describe('mechanicConflicts: strike back', () => {
     it('two counter blows for the same participants', () => {
-        expect(
-            mechanicConflicts(rules([strike('a'), strike('b')]))
-        ).toEqual([{ code: 'strikeBackTwice', mechanicIds: ['a', 'b'] }]);
+        expect(mechanicConflicts(rules([strike('a'), strike('b')]))).toEqual([
+            { code: 'strikeBackTwice', mechanicIds: ['a', 'b'] },
+        ]);
     });
 
     it('heroes and units do not answer twice', () => {
@@ -135,24 +135,6 @@ describe('mechanicConflicts: strike back', () => {
                 ])
             )
         ).toEqual([]);
-    });
-
-    it('names the module that already strikes back', () => {
-        expect(mechanicConflicts(rules([strike('a')], 'homm'))).toEqual([
-            {
-                code: 'strikeBackTwice',
-                mechanicIds: ['a'],
-                module: 'retaliation',
-            },
-        ]);
-    });
-
-    it('is silent when the module is switched off', () => {
-        const off = rules([strike('a')], 'homm');
-
-        off.actions = { ...off.actions, retaliation: false };
-
-        expect(mechanicConflicts(off)).toEqual([]);
     });
 
     it('warns about a strike back with neither reaction nor limit', () => {

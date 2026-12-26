@@ -10,6 +10,7 @@ import {
     applyBakedAuras,
     bakePassives,
 } from '@/lib/utils/abilities/build/bake';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import {
     collectModifiers,
     findFlags,
@@ -22,7 +23,11 @@ import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
+import {
+    HEROES,
+    packAbilities,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { AbilityEvent } from '@/types/abilities';
@@ -54,6 +59,13 @@ const withFlags = (
 ): BattleParticipant => ({ ...p, actionFlags: { ...p.actionFlags, ...flags } });
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
+
+const SEEDED_RULES = seedReadyMechanics(
+    { system: { key: 'homm' } },
+    DEFAULT_RULES
+);
+
+const COUNTER_BLOW = mechanicAbilities(SEEDED_RULES, 'units');
 
 describe('Мрія лучника', () => {
     const { pieces, set } = abilitiesOf('set-archers-dream');
@@ -892,12 +904,12 @@ describe('Кігті Ігг-Шайла', () => {
                 battleData: {
                     ...t.battleData,
                     attacks: [sword],
-                    resolvedAbilities: [counter],
+                    resolvedAbilities: [counter, ...COUNTER_BLOW],
                 },
             };
 
             return runAttackPhase({
-                rules: DEFAULT_RULES,
+                rules: SEEDED_RULES,
                 battle: {
                     initiativeOrder: [attacker, target],
                     currentRound: 1,

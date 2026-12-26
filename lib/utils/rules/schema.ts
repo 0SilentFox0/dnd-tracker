@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+import { READY_MECHANICS } from './mechanics/ready/catalog';
+import { READY_MECHANIC_IDS } from './mechanics/ready/ids';
+import {
+    seedReadyMechanics,
+    withPresetMechanics,
+} from './mechanics/ready/seed';
 import { ALL_SECTIONS, systemIssues } from './section-registry';
 import {
     type Ruleset,
@@ -42,6 +48,23 @@ const objectOfSection = (section: RulesSection) =>
         )
         .prefault({});
 
+/** Stored rules still carry the switches of the modules ready mechanics replaced; seeding reads them from the raw JSON */
+const withoutReplacedSwitches = (raw: unknown): unknown => {
+    if (!isRecord(raw)) return raw;
+
+    const rest = { ...raw };
+
+    for (const id of READY_MECHANIC_IDS)
+        delete rest[READY_MECHANICS[id].replaces];
+
+    return rest;
+};
+
+const storedSection = (name: string, section: RulesSection) =>
+    name === 'actions'
+        ? z.preprocess(withoutReplacedSwitches, objectOfSection(section))
+        : objectOfSection(section);
+
 const sectionEntries = Object.entries(ALL_SECTIONS).filter(
     ([name]) => name !== 'system'
 );
@@ -51,7 +74,7 @@ const rulesetSchema = z
         ...Object.fromEntries(
             sectionEntries.map(([name, section]) => [
                 name,
-                objectOfSection(section),
+                storedSection(name, section),
             ])
         ),
         system: sectionSchemas.system,
@@ -123,12 +146,19 @@ export function parseRules(raw: unknown): Ruleset {
     ) as Omit<Ruleset, 'system'>;
 
     if (validateComposition(system.data).length === 0)
-        return { ...rules, system: system.data };
+        return seedReadyMechanics(raw, { ...rules, system: system.data });
 
     warnDroppedModules(system.data);
 
-    return { ...rules, system: { key: system.data.key } };
+    return seedReadyMechanics(raw, {
+        ...rules,
+        system: { key: system.data.key },
+    });
 }
+
+/** `RulesetSchema.parse` for rules a writer stores: invalid input throws, ready mechanics are seeded */
+export const parseStrictRules = (raw: unknown): Ruleset =>
+    seedReadyMechanics(raw, RulesetSchema.parse(raw));
 
 export type SafeParsedRules =
     | { ok: true; rules: Ruleset }
@@ -301,6 +331,17 @@ function writeOverRaw(
     return stored;
 }
 
+function hasUnstoredSeeding(current: Ruleset, raw: unknown): boolean {
+    const section = isRecord(raw) ? raw.customMechanics : undefined;
+
+    const stored =
+        isRecord(section) && Array.isArray(section.seeded)
+            ? section.seeded
+            : [];
+
+    return !!current.customMechanics.seeded?.some((id) => !stored.includes(id));
+}
+
 /** `raw` is the stored JSON: with it the result also carries `stored`, the raw JSON with the patch written over it (unknown and inactive sections stay) */
 export function mergeRules(
     current: Ruleset,
@@ -351,11 +392,21 @@ export function mergeRules(
         ? (sections.system.modules as string[])
         : undefined;
 
-    if (keyChanged)
+    if (keyChanged) {
         next.system = {
             key: newKey,
             ...(patchModules && { modules: patchModules }),
         };
+        next.customMechanics = withPresetMechanics({
+            ...current,
+            customMechanics: next.customMechanics as Ruleset['customMechanics'],
+            system: { key: newKey },
+        });
+    }
+
+    // what reading added must reach the stored JSON before a save drops the retired module ids
+    if (hasUnstoredSeeding(current, raw) || keyChanged)
+        touched.customMechanics = ['list', 'seeded'];
 
     const parsed = RulesetSchema.safeParse(next);
 

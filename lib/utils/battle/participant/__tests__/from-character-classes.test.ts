@@ -113,6 +113,8 @@ const build = (
 const enabled = parseRules({
     system: { key: 'homm' },
     classes: { enabled: true },
+    // the fixture compared with has no ready mechanic
+    customMechanics: { list: [], seeded: ['counterBlow'] },
 });
 
 describe('учасник від класів', () => {

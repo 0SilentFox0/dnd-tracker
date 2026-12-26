@@ -76,7 +76,36 @@
     "activeEffects": [],
     "equippedArtifacts": [],
     "artifactSets": [],
-    "resolvedAbilities": [],
+    "resolvedAbilities": [
+      {
+        "id": "counterBlow",
+        "name": "counterBlow",
+        "trigger": {
+          "event": "attack",
+          "phase": "after",
+          "role": "target"
+        },
+        "effects": [
+          {
+            "kind": "strikeBack",
+            "usesReaction": true
+          }
+        ],
+        "rolls": "auto",
+        "label": {
+          "message": "rules.readyMechanics.counterBlow.name"
+        },
+        "source": {
+          "type": "mechanic",
+          "id": "counter-blow",
+          "name": "counterBlow",
+          "label": {
+            "message": "rules.readyMechanics.counterBlow.name"
+          }
+        },
+        "key": "mechanic:counter-blow:counterBlow"
+      }
+    ],
     "schoolMastery": {},
     "abilityUsage": {},
     "pendingExtraActions": 0,

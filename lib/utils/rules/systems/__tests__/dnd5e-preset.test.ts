@@ -35,7 +35,6 @@ describe('dnd5e preset over the bare d20 base', () => {
                 'artifactsets',
                 'heroscaling',
                 'morale',
-                'retaliation',
                 'skilltrees',
                 ...NEW,
             ].sort()

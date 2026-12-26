@@ -26,6 +26,7 @@ import type {
     LoadedBattle,
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
+import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -287,7 +288,7 @@ export async function loadBattle(
 
     const all = withSnap.map((p) => ({
         isPending: p.isPending,
-        participant: rowToParticipant(p),
+        participant: upgradeReadyMechanics(rowToParticipant(p), docs.rules),
     }));
 
     return {

@@ -11,9 +11,9 @@ import {
 } from '@/lib/utils/battle/store/split-participant';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import type { StoredParticipant } from '@/lib/utils/battle/store/types';
+import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { retaliationsUsedOf } from '@/systems/retaliation/rules/state';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 // two rows of a completed HOMM5 battle (hero + unit) with the counter moved into the d20 slot
@@ -54,15 +54,17 @@ function lifted(row: StoredParticipant): StoredParticipant {
 
 const [HERO_ROW, UNIT_ROW] = ROWS.map(lifted);
 
+const rules = parseRules({ system: { key: 'homm' } });
+
 const join = (row: StoredParticipant): BattleParticipant => {
-    const p = joinParticipant(row, 'b1');
+    const p = upgradeReadyMechanics(joinParticipant(row, 'b1'), rules);
 
     return { ...p, battleData: { ...p.battleData, dormant: undefined } };
 };
 
 function play(hero: BattleParticipant, unit: BattleParticipant) {
     const input = {
-        rules: DEFAULT_RULES,
+        rules,
         participants: [unit, hero],
         attackerId: unit.basicInfo.id,
         defenderId: hero.basicInfo.id,
@@ -83,7 +85,7 @@ function play(hero: BattleParticipant, unit: BattleParticipant) {
         ...p,
         battleData: {
             ...p.battleData,
-            ...resetTurnState(p, { rules: DEFAULT_RULES }),
+            ...resetTurnState(p, { rules }),
         },
     }));
 
@@ -121,8 +123,9 @@ describe('HOMM5 participants in the d20 slot form', () => {
 
         expect(stored.state.system).toEqual({
             key: 'd20',
-            data: { ext: { morale: { value: 1 }, retaliation: { used: 1 } } },
+            data: { ext: { morale: { value: 1 } } },
         });
+        expect(stored.state.strikeBacks).toBe(1);
         expect(stored.snapshotHash).toBe(hashJson(stored.snapshot));
     });
 
@@ -133,6 +136,6 @@ describe('HOMM5 participants in the d20 slot form', () => {
             (p) => p.basicInfo.id === HERO_ID
         ) as BattleParticipant;
 
-        expect(retaliationsUsedOf(hero)).toBe(0);
+        expect(hero.battleData.strikeBacks).toBe(0);
     });
 });

@@ -1,0 +1,137 @@
+{
+    "actionType": "retaliation",
+    "actionDetails": {
+        "weaponName": "Звичайний удар",
+        "attackKind": "melee",
+        "attackRoll": 18,
+        "attackBonus": 7,
+        "totalAttackValue": 25,
+        "targetAC": 16,
+        "isHit": true,
+        "isCritical": false,
+        "isCriticalFail": false,
+        "damageRolls": [
+            {
+                "dice": "",
+                "results": [
+                    6
+                ],
+                "total": 6,
+                "damageType": "physical"
+            }
+        ],
+        "totalDamage": 13,
+        "damageRows": [
+            {
+                "label": {
+                    "message": "battleLog.damage.rows.dice"
+                },
+                "value": "6",
+                "tone": "step"
+            },
+            {
+                "label": {
+                    "message": "gameTerms.abilities.strength.label"
+                },
+                "value": "+4",
+                "tone": "step"
+            },
+            {
+                "label": {
+                    "message": "battleLog.damage.rows.base"
+                },
+                "value": "10",
+                "tone": "total"
+            },
+            {
+                "label": "Базовий напад",
+                "value": "+10%",
+                "tone": "step",
+                "source": {
+                    "message": "battleLog.damage.sources.skill"
+                }
+            },
+            {
+                "label": "Стиль бою",
+                "value": "+10%",
+                "tone": "step",
+                "source": {
+                    "message": "battleLog.damage.sources.race"
+                }
+            },
+            {
+                "label": "Сурми світанку",
+                "value": "+10%",
+                "tone": "step",
+                "source": {
+                    "message": "battleLog.damage.sources.effect"
+                }
+            },
+            {
+                "label": "",
+                "tone": "rule"
+            },
+            {
+                "label": {
+                    "message": "battleLog.damage.rows.sum"
+                },
+                "value": "13",
+                "tone": "total"
+            }
+        ],
+        "damageSteps": {
+            "cmuzvro31007deyw1mkc71kcb-1-1794154184635": [
+                {
+                    "label": {
+                        "message": "battleLog.damage.steps.dice"
+                    },
+                    "side": "attacker",
+                    "kind": "dice",
+                    "value": 6,
+                    "after": 6
+                },
+                {
+                    "label": {
+                        "message": "gameTerms.abilities.strength.label"
+                    },
+                    "side": "attacker",
+                    "kind": "flat",
+                    "value": 4,
+                    "after": 10
+                },
+                {
+                    "label": "Базовий напад",
+                    "side": "attacker",
+                    "kind": "percent",
+                    "value": 10,
+                    "after": 11,
+                    "icon": "https://mpvcaxsukbwzgrbvzmjj.supabase.co/storage/v1/object/public/main-skill-icons/attack-basic.webp"
+                },
+                {
+                    "label": "Стиль бою",
+                    "side": "attacker",
+                    "kind": "percent",
+                    "value": 10,
+                    "after": 12
+                },
+                {
+                    "label": "Сурми світанку",
+                    "side": "attacker",
+                    "kind": "percent",
+                    "value": 10,
+                    "after": 13,
+                    "icon": null
+                }
+            ]
+        }
+    },
+    "hpChanges": [
+        {
+            "participantId": "cmuzvro31007deyw1mkc71kcb-1-1794154184635",
+            "participantName": "Скелет-воїн #1",
+            "oldHp": 20,
+            "newHp": 7,
+            "change": 13
+        }
+    ]
+}

@@ -24,10 +24,6 @@ import { LAIR, lairStateOf } from '@/systems/lair/rules/state';
 import { moraleCapOf } from '@/systems/morale/rules/cap';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
-import {
-    RETALIATION,
-    retaliationsUsedOf,
-} from '@/systems/retaliation/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const HOMM = parseRules({ system: { key: 'homm' } });
@@ -80,7 +76,6 @@ const storedMixed = (): StoredParticipant => {
                     inspiration: true,
                     attackedWithLight: true,
                     ext: {
-                        retaliation: { used: 1 },
                         lair: LAIR_STATE,
                         morale: { cap: 2 },
                         initiativeSwap: { used: true },
@@ -95,7 +90,6 @@ const read = (p: BattleParticipant) => ({
     saves: deathSavesOf(p),
     inspiration: INSPIRATION.of(p)?.available,
     light: OFFHAND.of(p)?.attackedWithLight,
-    retaliations: retaliationsUsedOf(p),
     lair: lairStateOf(p),
     cap: moraleCapOf(p),
     swap: swapUsed(p),
@@ -105,7 +99,6 @@ const STARTED = {
     saves: SAVES,
     inspiration: true,
     light: true,
-    retaliations: 1,
     lair: LAIR_STATE,
     cap: 2,
     swap: true,
@@ -131,7 +124,6 @@ describe('a stored battle with flat fields beside ext', () => {
         expect(read(joinParticipant(next, 'b1'))).toEqual({
             ...STARTED,
             light: undefined,
-            retaliations: 0,
         });
 
         const { participants } = buildSnapshotState(
@@ -164,7 +156,6 @@ describe('module writes', () => {
         ],
         ['lair', (p) => LAIR.with(p, LAIR_STATE), LAIR_STATE],
         ['morale', (p) => MORALE.with(p, { cap: 2 }), { cap: 2 }],
-        ['retaliation', (p) => RETALIATION.with(p, { used: 1 }), { used: 1 }],
         ['initiativeSwap', markSwapUsed, { used: true }],
     ];
 

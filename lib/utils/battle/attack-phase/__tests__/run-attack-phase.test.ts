@@ -7,10 +7,12 @@ import { runAttackPhase } from '../run-attack-phase';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 function meleeAttack(over: Partial<BattleAttack> = {}): BattleAttack {
@@ -80,7 +82,7 @@ function makeInput(over: Partial<AttackPhaseInput> = {}): AttackPhaseInput {
         battleId: 'b1',
         userId: 'user-1',
         isDM: false,
-        rules: DEFAULT_RULES,
+        rules: seedReadyMechanics(DEFAULT_RULES, DEFAULT_RULES),
         ...over,
     };
 }
@@ -453,8 +455,23 @@ function armed(
         ...over,
     });
 
-    return { ...p, battleData: { ...p.battleData, attacks } };
+    return {
+        ...p,
+        battleData: {
+            ...p.battleData,
+            attacks,
+            resolvedAbilities: [
+                ...p.battleData.resolvedAbilities,
+                ...COUNTER_BLOW,
+            ],
+        },
+    };
 }
+
+const COUNTER_BLOW = mechanicAbilities(
+    seedReadyMechanics(DEFAULT_RULES, DEFAULT_RULES),
+    'units'
+);
 
 const bowAttack = meleeAttack({
     type: AttackType.RANGED,
@@ -547,7 +564,7 @@ describe('runAttackPhase — відсіч', () => {
         };
 
         const r = runAttackPhase({
-            rules: DEFAULT_RULES,
+            rules: seedReadyMechanics(DEFAULT_RULES, DEFAULT_RULES),
             battle: {
                 initiativeOrder: [
                     attacker,
@@ -597,7 +614,7 @@ describe('runAttackPhase — відсіч', () => {
         const t2 = armed('t2', [bowAttack]);
 
         const r = runAttackPhase({
-            rules: DEFAULT_RULES,
+            rules: seedReadyMechanics(DEFAULT_RULES, DEFAULT_RULES),
             battle: {
                 initiativeOrder: [attacker, t1, t2],
                 currentRound: 1,
@@ -639,7 +656,7 @@ describe('runAttackPhase — відсіч', () => {
         };
 
         const r = runAttackPhase({
-            rules: DEFAULT_RULES,
+            rules: seedReadyMechanics(DEFAULT_RULES, DEFAULT_RULES),
             battle: {
                 initiativeOrder: [
                     attacker,

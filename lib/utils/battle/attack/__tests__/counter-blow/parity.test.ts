@@ -1,10 +1,10 @@
-/** The gate of stage 1b: the module can go only while the ready counter blow plays every fight the same */
+/** The ready counter blow plays every fight as the retaliation module did: `recorded.json` was written by it */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
     type Base,
+    digestOf,
     Fight,
-    MODES,
     passiveFlag,
     rally,
     rulesFor,
@@ -12,7 +12,8 @@ import {
     type UnitSpec,
     withWolf,
     WOLF_ID,
-} from './parity/kit';
+} from './kit';
+import RECORDED from './recorded.json';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
@@ -20,15 +21,22 @@ import { AttackType } from '@/lib/constants/battle';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     CRITICAL_FAIL_EFFECTS,
     CRITICAL_SUCCESS_EFFECTS,
 } from '@/systems/d20/rules/crit/attack-table';
 import { coreActionMutation } from '@/systems/d20/server/battle/core-action-mutation';
 import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
-import { retaliationAfterAttack } from '@/systems/retaliation/rules/after-attack';
 import type { BattleParticipant } from '@/types/battle';
+
+type Recorded = Record<
+    Base,
+    {
+        cases: Record<string, string>;
+        crit: Record<string, string[]>;
+        random: string[];
+    }
+>;
 
 beforeAll(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -38,25 +46,22 @@ beforeAll(() => {
 interface Case {
     name: string;
     seed?: number;
-    setup: (rules: Ruleset) => BattleParticipant[] | Promise<BattleParticipant[]>;
+    setup: (
+        rules: Ruleset
+    ) => BattleParticipant[] | Promise<BattleParticipant[]>;
     play: (f: Fight) => Promise<unknown>;
     /** Strikes each listed participant answered with */
     answers?: Record<string, number>;
 }
 
-async function both(base: Base, c: Case, seed = c.seed): Promise<Fight[]> {
-    const fights: Fight[] = [];
+async function fight(base: Base, c: Case, seed = c.seed): Promise<Fight> {
+    const rules = rulesFor(base);
 
-    for (const mode of MODES) {
-        const rules = rulesFor(base, mode);
+    const f = new Fight(rules, await c.setup(rules), seed);
 
-        const f = new Fight(mode, rules, await c.setup(rules), seed);
+    await c.play(f);
 
-        await c.play(f);
-        fights.push(f);
-    }
-
-    return fights;
+    return f;
 }
 
 const units =
@@ -284,7 +289,10 @@ const CASES: Case[] = [
     {
         name: 'NO_REACTION does not stop the answer',
         setup: (rules) =>
-            units(hero(), foe())(rules).map((p, i) =>
+            units(
+                hero(),
+                foe()
+            )(rules).map((p, i) =>
                 i === 0
                     ? p
                     : {
@@ -308,7 +316,11 @@ const CASES: Case[] = [
     {
         name: 'a readied attack is not answered',
         setup: (rules) =>
-            units(hero({ id: 'x' }), hero(), foe())(rules).map((p) =>
+            units(
+                hero({ id: 'x' }),
+                hero(),
+                foe()
+            )(rules).map((p) =>
                 p.basicInfo.id === 'a'
                     ? {
                           ...p,
@@ -333,7 +345,10 @@ const CASES: Case[] = [
     {
         name: 'a legendary attack is not answered',
         setup: (rules) =>
-            units(hero(), foe({ id: 'dragon' }))(rules).map((p, i) =>
+            units(
+                hero(),
+                foe({ id: 'dragon' })
+            )(rules).map((p, i) =>
                 i === 0
                     ? p
                     : {
@@ -399,31 +414,15 @@ const CASES: Case[] = [
 ];
 
 describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
-    it('the two sides are answered by different code', () => {
-        const [withModule, withMechanic] = MODES.map((mode) =>
-            rulesFor(base, mode)
-        );
-
-        const hooks = (rules: Ruleset) =>
-            ruleSystemOf(rules).combat.afterAttack ?? [];
-
-        expect(hooks(withModule)).toContain(retaliationAfterAttack);
-        expect(hooks(withMechanic)).not.toContain(retaliationAfterAttack);
-        expect(withModule.customMechanics.list).toEqual([]);
-        expect(
-            unit(withMechanic, hero()).battleData.resolvedAbilities
-        ).toHaveLength(1);
-    });
+    const expected = (RECORDED as unknown as Recorded)[base];
 
     it.each(CASES)('$name', async (c) => {
-        const [withModule, withMechanic] = await both(base, c);
+        const f = await fight(base, c);
 
-        expect(withMechanic.steps).toEqual(withModule.steps);
+        for (const [id, count] of Object.entries(c.answers ?? {}))
+            expect(f.answeredBy(id), id).toBe(count);
 
-        for (const [id, count] of Object.entries(c.answers ?? {})) {
-            expect(withModule.answeredBy(id), `module ${id}`).toBe(count);
-            expect(withMechanic.answeredBy(id), `mechanic ${id}`).toBe(count);
-        }
+        expect(digestOf(f.steps)).toBe(expected.cases[c.name]);
     });
 
     /** Outcomes that depend on the critical tables are searched for over seeds */
@@ -438,19 +437,19 @@ describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
     ] as const)('%s, over the whole table', async (_, d20, table, needed) => {
         const effects = new Set<number>();
 
+        const digests: string[] = [];
+
         for (let seed = 1; seed <= 60; seed++) {
-            const [withModule, withMechanic] = await both(base, {
+            const f = await fight(base, {
                 name: '',
                 seed,
                 setup: pair(),
                 play: hit('a', ['d'], 'sword', d20),
             });
 
-            expect(withMechanic.steps, `seed ${seed}`).toEqual(
-                withModule.steps
-            );
+            digests.push(digestOf(f.steps));
 
-            const [first] = withModule.steps[0].events;
+            const [first] = f.steps[0].events;
 
             const effect = (
                 first.details?.actionDetails as {
@@ -461,6 +460,8 @@ describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
             if (effect) effects.add(effect.id);
         }
 
+        expect(digests).toEqual(expected.crit[d20]);
+
         const rolled = table
             .filter((e) => effects.has(e.id))
             .map((e) => e.effect.type);
@@ -468,15 +469,15 @@ describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
         expect(rolled).toContain(needed);
     });
 
-    /**
-     * A known difference, for the owner: a dormant maze creature has no abilities running
-     * (core rule `inPlay`), while the module asked only whether it still stands.
-     */
-    it('a dormant creature answers under the module only', async () => {
-        const [withModule, withMechanic] = await both(base, {
+    /** The owner accepted this difference: a dormant maze creature has no abilities running */
+    it('a dormant creature does not answer', async () => {
+        const f = await fight(base, {
             name: '',
             setup: (rules) =>
-                units(hero(), foe())(rules).map((p, i) =>
+                units(
+                    hero(),
+                    foe()
+                )(rules).map((p, i) =>
                     i === 0
                         ? p
                         : {
@@ -487,9 +488,6 @@ describe.each(['homm', 'dnd5e'] as Base[])('counter blow in %s', (base) => {
             play: hit('a'),
         });
 
-        expect([
-            withModule.answeredBy('d'),
-            withMechanic.answeredBy('d'),
-        ]).toEqual([1, 0]);
+        expect(f.answeredBy('d')).toBe(0);
     });
 });

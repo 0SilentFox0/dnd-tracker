@@ -12,7 +12,6 @@ export {
     collectModifiers,
     collectStatDeltas,
     findFlags,
-    findFlagsMany,
     type ModifierResult,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';

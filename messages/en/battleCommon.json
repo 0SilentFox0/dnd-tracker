@@ -88,6 +88,7 @@
     "ranged": "Ranged"
   },
   "actionKinds": {
+    "retaliation": "retaliation",
     "attack": "attack",
     "spell": "spell",
     "bonus_action": "bonus action",

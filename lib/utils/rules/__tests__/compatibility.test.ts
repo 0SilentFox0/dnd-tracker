@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import {
     mergeRules,
     parseRules,
@@ -11,6 +12,9 @@ import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
 
 const SYS = { system: { key: 'homm' } };
+
+/** A homm campaign stored without the section reads with the ready mechanic of its preset */
+const SEEDED = seedReadyMechanics(SYS, DEFAULT_RULES);
 
 describe('rules: сумісність збережених даних і patch', () => {
     it.each([null, undefined, [], 'invalid'])(
@@ -35,7 +39,7 @@ describe('rules: сумісність збережених даних і patch',
         });
 
         expect(rules).toEqual({
-            ...DEFAULT_RULES,
+            ...SEEDED,
             items: { enabled: true, attunementLimit: 5 },
         });
         expect(
@@ -55,7 +59,6 @@ describe('rules: сумісність збережених даних і patch',
                 actions: {
                     enabled: false,
                     opportunityAttacks: false,
-                    retaliation: true,
                     variant: edition,
                 },
                 concentration: { enabled: false, dcCap: 30 },

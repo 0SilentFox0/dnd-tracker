@@ -12,7 +12,6 @@ import {
     getRule,
     mergeContributions,
     parseSection,
-    rulePaths,
     type RulesItem,
     type RulesSection,
     setRule,
@@ -43,17 +42,6 @@ describe('sectionsOf', () => {
         ).toBeUndefined();
     });
 
-    it('retaliation extends actions owned by d20', () => {
-        const paths = rulePaths(
-            sectionsOfSystem({ key: 'dnd5e', modules: ['retaliation'] })
-        );
-
-        expect(paths).toContain('actions.retaliation');
-        expect(
-            rulePaths(sectionsOfSystem({ key: 'dnd5e', modules: [] }))
-        ).not.toContain('actions.retaliation');
-    });
-
     it('wfrp has tables and advancement but no d20 sections', () => {
         const names = Object.keys(sectionsOfSystem({ key: 'wfrp' }));
 
@@ -68,13 +56,12 @@ describe('sectionsOf', () => {
         expect(names).not.toContain('criticals');
     });
 
-    it('homm preset gets morale, heroScaling and retaliation', () => {
+    it('homm preset gets morale and heroScaling', () => {
         const sections = sectionsOfSystem({ key: 'homm' });
 
         expect(Object.keys(sections)).toEqual(
             expect.arrayContaining(['morale', 'heroScaling'])
         );
-        expect(rulePaths(sections)).toContain('actions.retaliation');
     });
 
     it('allSections covers every legacy section', () => {
@@ -284,7 +271,6 @@ describe('defaultRulesFor', () => {
             actions: {
                 ...DEFAULT_RULES.actions,
                 opportunityAttacks: true,
-                retaliation: true,
             },
             advancement: DEFAULT_ADVANCEMENT_RULES,
             edition: { preset: 'legacy' },

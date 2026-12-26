@@ -139,11 +139,11 @@ describe('RulesDashboard', () => {
         expect(card.className).not.toContain('aspect-');
     });
 
-    it('finds the ready mechanic by the word of the module it replaces', () => {
+    it('finds the ready mechanic by its name', () => {
         renderBuilder(<RulesDashboard />);
 
         fireEvent.change(screen.getByRole('searchbox'), {
-            target: { value: 'module.retaliation' },
+            target: { value: 'counterBlow.name' },
         });
 
         const results = document.querySelector<HTMLElement>(
@@ -154,9 +154,7 @@ describe('RulesDashboard', () => {
             within(results as HTMLElement)
                 .getAllByRole('link')
                 .map((link) => link.getAttribute('href'))
-        ).toContain(
-            '/campaigns/c1/dm/rules/mechanics?section=customMechanics'
-        );
+        ).toContain('/campaigns/c1/dm/rules/mechanics?section=customMechanics');
     });
 
     it('says so when nothing matches', () => {

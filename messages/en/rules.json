@@ -78,7 +78,6 @@
     "actions": {
       "enabled": "5e actions enabled",
       "opportunityAttacks": "Opportunity attacks",
-      "retaliation": "Retaliation (HOMM)",
       "variant": "2024 rules (otherwise 2014)"
     },
     "classes": {
@@ -139,7 +138,7 @@
     },
     "actions": {
       "label": "5e actions",
-      "description": "Dash, Disengage, Dodge, Help, Hide, Ready, Stand up, Grapple, Shove; opportunity attacks; HOMM \"retaliation\" (the target's automatic reply, off in 5e). The 2014/2024 variant sets the Grapple and Shove formula."
+      "description": "Dash, Disengage, Dodge, Help, Hide, Ready, Stand up, Grapple, Shove; opportunity attacks. The 2014/2024 variant sets the Grapple and Shove formula."
     },
     "classes": {
       "label": "Classes",

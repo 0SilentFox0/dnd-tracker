@@ -68,6 +68,7 @@ export const D20_META = {
     module: 'd20',
     kind: 'base',
     previewSandbox: true,
+    offers: ['counterBlow'],
     keys: ['d20'],
     tokens: ['dnd5e'],
     vocabTokens: [
@@ -113,6 +114,12 @@ export const D20_META = {
     i18n: {
         packs: { battle: ['battleD20'] },
         legacyKeys: {
+            // written while the retaliation module existed
+            'retaliationLog.title': 'battleLog.offTurn.titles.retaliation',
+            'retaliationLog.noun': 'battleLog.offTurn.nouns.retaliation',
+            'retaliationLog.result': 'battleLog.offTurn.counterResult',
+            'retaliationLog.actionKind': 'battleCommon.actionKinds.retaliation',
+            'battle.result.retaliation': 'battleLog.offTurn.counterResult',
             'battleD20.attack.thorns': 'battleLog.attack.thorns',
             'battleD20.turn.hotTemp': 'battleLog.turn.hotTemp',
             'battleD20.reject.cannotCast': 'battleLog.reject.cannotCast',

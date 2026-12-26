@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { parseRules } from '@/lib/utils/rules/schema';
 import {
     composition,
     kindOf,
@@ -32,12 +33,20 @@ export function initialRules(
 
     const rules: Record<string, unknown> = {};
 
-    for (const id of [base, ...modules]) mergeSections(rules, RULES_PRESETS[id]);
+    for (const id of [base, ...modules])
+        mergeSections(rules, RULES_PRESETS[id]);
 
     if (meta && kindOf(meta) === 'preset')
         mergeSections(rules, RULES_PRESETS[meta.module]);
 
     mergeSections(rules, extra);
+
+    // parsed without a module list, so the preset gives its mechanics; the explicit list alone reads as "removed by the DM"
+    if (meta?.preset?.mechanics)
+        rules.customMechanics = parseRules({
+            ...rules,
+            system: { key: system.key },
+        }).customMechanics;
 
     return {
         ...rules,

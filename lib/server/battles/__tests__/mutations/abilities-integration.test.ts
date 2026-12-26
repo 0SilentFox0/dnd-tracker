@@ -9,8 +9,11 @@ import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mut
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
@@ -87,6 +90,11 @@ const find = (ps: BattleParticipant[], id: string) => {
     return p;
 };
 
+const COUNTER_BLOW = mechanicAbilities(
+    seedReadyMechanics({ system: { key: 'homm' } }, DEFAULT_RULES),
+    'units'
+);
+
 describe('abilities through mutations', () => {
     it('DOT на влучання тікає на початку ходу цілі', async () => {
         const bleed = resolved({
@@ -132,7 +140,11 @@ describe('abilities through mutations', () => {
 
         const gob = {
             ...base,
-            battleData: { ...base.battleData, attacks: [sword] },
+            battleData: {
+                ...base.battleData,
+                attacks: [sword],
+                resolvedAbilities: COUNTER_BLOW,
+            },
         };
 
         const first = await attack(

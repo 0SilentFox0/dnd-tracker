@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+
+import '@/lib/test/install-systems';
+import heroesHomm from '@/data/templates/heroes-homm/rules.json';
+import { initialRules } from '@/lib/utils/rules/initial-rules';
+import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
+
+const BLOW = { ready: 'counterBlow', enabled: true };
+
+const switched = (from: object, system: object) => {
+    const result = mergeRules(
+        parseRules(from),
+        { system: system as never },
+        from
+    );
+
+    if (!result.ok) throw new Error('rejected');
+
+    return parseRules(result.stored);
+};
+
+describe('a campaign that takes the homm preset now', () => {
+    it('is created with the ready mechanic, not as one whose DM removed it', () => {
+        const stored = initialRules({ key: 'homm' });
+
+        expect(parseRules(stored).customMechanics).toMatchObject({
+            list: [BLOW],
+            seeded: ['counterBlow'],
+        });
+    });
+
+    it.each([
+        ['without a module list', { key: 'homm' }],
+        ['with one', { key: 'homm', modules: ['morale'] }],
+    ])('gets it on a system change %s', (_, system) => {
+        const rules = switched({ system: { key: 'dnd5e' } }, system);
+
+        expect(rules.customMechanics.list).toMatchObject([BLOW]);
+    });
+
+    it('leaves a new dnd5e campaign without it', () => {
+        expect(initialRules({ key: 'dnd5e' })).not.toHaveProperty(
+            'customMechanics'
+        );
+    });
+
+    it('reads the published pack that still lists the old switch', () => {
+        expect(parseRules(heroesHomm).customMechanics.list).toMatchObject([
+            BLOW,
+        ]);
+    });
+});

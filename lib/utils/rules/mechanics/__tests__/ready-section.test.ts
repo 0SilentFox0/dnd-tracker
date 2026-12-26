@@ -17,7 +17,8 @@ const withList = (list: CustomMechanic[]) => ({
     customMechanics: { list },
 });
 
-const [standard] = readyEntries(homm);
+// a base that offers it and has not been given it
+const [standard] = readyEntries(parseRules({ system: { key: 'dnd5e' } }));
 
 describe('readyEntries', () => {
     it('shows an unused ready mechanic switched off', () => {
@@ -48,9 +49,9 @@ describe('readyEntries', () => {
     });
 
     it('is not offered to a base its module cannot join', () => {
-        expect(
-            readyEntries(parseRules({ system: { key: 'wfrp' } }))
-        ).toEqual([]);
+        expect(readyEntries(parseRules({ system: { key: 'wfrp' } }))).toEqual(
+            []
+        );
     });
 });
 

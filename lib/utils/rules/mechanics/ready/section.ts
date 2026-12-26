@@ -7,7 +7,7 @@ import {
     withFreshId,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { moduleMetaOf, moduleToggles } from '@/lib/utils/rules/systems/catalog';
+import { composition, moduleMetaOf } from '@/lib/utils/rules/systems/catalog';
 
 export interface ReadyEntry {
     /** The stored copy, or the catalog one switched off */
@@ -19,10 +19,8 @@ export interface ReadyEntry {
 const idsOf = (list: readonly CustomMechanic[]) =>
     new Set(list.map((m) => m.id));
 
-/** A base can use a ready mechanic when it can take the module the mechanic replaces */
-const fitsBase = (module: string, rules: Ruleset) =>
-    !moduleMetaOf(module) ||
-    moduleToggles(rules.system).some((t) => t.id === module);
+const offeredTo = (rules: Ruleset): readonly string[] =>
+    moduleMetaOf(composition(rules.system).base)?.offers ?? [];
 
 export function readyEntries(rules: Ruleset): ReadyEntry[] {
     const { list } = rules.customMechanics;
@@ -39,12 +37,10 @@ export function readyEntries(rules: Ruleset): ReadyEntry[] {
                 },
             ];
 
-        const { build, replaces } = READY_MECHANICS[id];
-
-        if (!fitsBase(replaces, rules)) return [];
+        if (!offeredTo(rules).includes(id)) return [];
 
         const unused = withFreshId(
-            { ...build(rules), enabled: false },
+            { ...READY_MECHANICS[id].build(rules), enabled: false },
             idsOf(list)
         );
 

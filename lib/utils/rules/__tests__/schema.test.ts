@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseRulesCached } from '../schema';
 
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import {
     mergeRules,
     parseRules,
@@ -16,6 +17,9 @@ import { DEFAULT_ADVANCEMENT_RULES } from '@/systems/wfrpcareers/rules/advanceme
 const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
 
 const SYS = { system: { key: 'homm' } };
+
+/** A homm campaign stored without the section reads with the ready mechanic of its preset */
+const SEEDED = seedReadyMechanics(SYS, DEFAULT_RULES);
 
 describe('parseRules', () => {
     it('DEFAULT_RULES збігається з RulesetSchema.parse({ system })', () => {
@@ -43,10 +47,10 @@ describe('parseRules', () => {
     });
 
     it("system only → defaults equal to today's constants", () => {
-        expect(parseRules(SYS)).toEqual(DEFAULT_RULES);
+        expect(parseRules(SYS)).toEqual(SEEDED);
         expect(safeParseRules(SYS)).toEqual({
             ok: true,
-            rules: DEFAULT_RULES,
+            rules: SEEDED,
         });
 
         expect(DEFAULT_RULES).toEqual({
@@ -84,7 +88,6 @@ describe('parseRules', () => {
             actions: {
                 enabled: false,
                 opportunityAttacks: true,
-                retaliation: true,
                 variant: '2014',
             },
             classes: { enabled: false },
@@ -116,9 +119,7 @@ describe('parseRules', () => {
     });
 
     it('drops unknown top-level keys', () => {
-        expect(parseRules({ ...SYS, luck: { enabled: true } })).toEqual(
-            DEFAULT_RULES
-        );
+        expect(parseRules({ ...SYS, luck: { enabled: true } })).toEqual(SEEDED);
     });
 
     it('initiative mode defaults to static and accepts roll', () => {

@@ -64,9 +64,24 @@ describe('mergeRules over the raw JSON (D4)', () => {
         expect(stored?.morale).toEqual({ enabled: true, cap: 5 });
     });
 
+    it('stores what reading seeded, so a later module list cannot lose it', () => {
+        const { stored } = merge(
+            { system: { key: 'homm' }, actions: { retaliation: false } },
+            { system: { modules: ['morale'] } }
+        );
+
+        expect(stored?.customMechanics).toMatchObject({
+            list: [{ ready: 'counterBlow', enabled: false }],
+            seeded: ['counterBlow'],
+        });
+        expect(parseRules(stored).customMechanics).toEqual(
+            stored?.customMechanics
+        );
+    });
+
     it('does not materialise defaults of sections it was not asked to change', () => {
         const { stored } = merge(
-            { system: { key: 'homm' } },
+            { system: { key: 'dnd5e' } },
             { saves: { proficiency: true } }
         );
 

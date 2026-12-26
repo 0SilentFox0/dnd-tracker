@@ -14,7 +14,6 @@ import { LAIR_META } from '@/systems/lair/meta';
 import { MORALE_META } from '@/systems/morale/meta';
 import { OFFHAND_META } from '@/systems/offhand/meta';
 import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
-import { RETALIATION_META } from '@/systems/retaliation/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
 import { WFRPCAREERS_META } from '@/systems/wfrpcareers/meta';
@@ -229,6 +228,8 @@ export interface SystemMeta {
         /** Ready mechanics a campaign of the preset starts with */
         mechanics?: readonly ReadyMechanicId[];
     };
+    /** Ready mechanics a campaign on this base can switch on */
+    offers?: readonly ReadyMechanicId[];
     requires?: readonly string[];
     conflicts?: readonly string[];
     claims?: readonly string[];
@@ -297,7 +298,6 @@ export const SYSTEM_META = [
     MORALE_META,
     OFFHAND_META,
     OPPORTUNITY_META,
-    RETALIATION_META,
     SKILLTREES_META,
     WFRP_META,
     WFRPCAREERS_META,

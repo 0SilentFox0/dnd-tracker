@@ -88,6 +88,7 @@
     "ranged": "Дальня"
   },
   "actionKinds": {
+    "retaliation": "відсіч",
     "attack": "атака",
     "spell": "заклинання",
     "bonus_action": "бонусна дія",

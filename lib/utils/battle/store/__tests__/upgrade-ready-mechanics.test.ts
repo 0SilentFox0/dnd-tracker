@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/utils/rules/systems/registry';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveRetaliation } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { restoreParticipantsAt } from '@/lib/utils/battle/store/history';
 import {
@@ -18,7 +17,7 @@ import type {
 } from '@/lib/utils/battle/store/types';
 import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
 import type { Ruleset } from '@/lib/utils/rules';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 const ROWS = JSON.parse(
@@ -54,23 +53,19 @@ const join = (row: StoredParticipant): BattleParticipant => {
 
 const place = { orderIndex: 0, isPending: false };
 
-const rulesOf = (modules: string[], over: object = {}): Ruleset => ({
-    ...DEFAULT_RULES,
-    system: { key: 'homm', modules },
-    ...over,
-});
+const rulesOf = (modules: string[], over: object = {}): Ruleset =>
+    parseRules({ system: { key: 'homm', modules }, ...over });
 
 /** The pinned rules of a battle started with the module */
 const PINNED = rulesOf(['retaliation']);
 
-/** The same battle once the module is gone */
-const AFTER: Ruleset = {
-    ...rulesOf([]),
-    customMechanics: {
-        list: [],
-        seeded: ['counterBlow'],
-    },
-};
+/** What the module answered in this battle, recorded before it was removed */
+const MODULE_ANSWER = JSON.parse(
+    readFileSync(
+        joinPath(__dirname, 'fixtures/e2-legacy/homm5-module-answer.json'),
+        'utf8'
+    )
+);
 
 const upgrade = (p: BattleParticipant, rules = PINNED) =>
     upgradeReadyMechanics(p, rules);
@@ -81,7 +76,7 @@ const hasBlow = (p: BattleParticipant) =>
     ).length;
 
 /** The unit attacks the hero; returns the answering actions */
-function swing(hero: BattleParticipant, rules: Ruleset = AFTER) {
+function swing(hero: BattleParticipant, rules: Ruleset = PINNED) {
     const unit = join(stored(UNIT, 0));
 
     return runAttackPhase({
@@ -106,33 +101,14 @@ function swing(hero: BattleParticipant, rules: Ruleset = AFTER) {
 }
 
 const answers = (hero: BattleParticipant) =>
-    swing(hero).allBattleActions.filter(
-        (a) => a.actorId === hero.basicInfo.id
-    );
+    swing(hero).allBattleActions.filter((a) => a.actorId === hero.basicInfo.id);
 
 describe('a battle started with the module', () => {
     it('gives the answer the module gave', () => {
-        const unit = join(stored(UNIT, 0));
-
-        const hero = join(stored(HERO, 0));
-
-        const old = resolveRetaliation({
-            rules: PINNED,
-            participants: [unit, hero],
-            attackerId: unit.basicInfo.id,
-            defenderId: hero.basicInfo.id,
-            attack: unit.battleData.attacks[0],
-            round: 1,
-            battleId: 'b1',
-            rng: seq(0.85),
-        });
-
-        const [answer, ...rest] = answers(upgrade(hero));
+        const [answer, ...rest] = answers(upgrade(join(stored(HERO, 0))));
 
         expect(rest).toEqual([]);
-        expect(answer.actionType).toBe(old?.battleAction.actionType);
-        expect(answer.actionDetails).toEqual(old?.battleAction.actionDetails);
-        expect(answer.hpChanges).toEqual(old?.battleAction.hpChanges);
+        expect(answer).toMatchObject(MODULE_ANSWER);
     });
 
     it('does not give a reaction spent before the update again', () => {
@@ -175,48 +151,43 @@ describe('a battle started with the module', () => {
     it.each([
         ['unused', 0, 1],
         ['spent', 1, 0],
-    ])(
-        'rolls back past the update to a reaction %s then',
-        (_, used, given) => {
-            const then = stored(HERO, used);
+    ])('rolls back past the update to a reaction %s then', (_, used, given) => {
+        const then = stored(HERO, used);
 
-            // the current battle: updated, and the reaction is spent
-            const now = upgrade(join(stored(HERO, 1)));
+        // the current battle: updated, and the reaction is spent
+        const now = upgrade(join(stored(HERO, 1)));
 
-            const { participants } = restoreParticipantsAt(
-                [
-                    {
-                        seq: 1,
-                        state: {
-                            scene: {
-                                round: 1,
-                                turnIndex: 0,
-                                status: 'active',
-                            },
-                            participants: [
-                                { columns: then.columns, state: then.state },
-                            ],
-                        },
-                    },
-                ],
+        const { participants } = restoreParticipantsAt(
+            [
                 {
-                    scene: { id: 'b1' },
-                    participants: [now],
-                    pending: [],
-                } as unknown as LoadedBattle
-            );
+                    seq: 1,
+                    state: {
+                        scene: {
+                            round: 1,
+                            turnIndex: 0,
+                            status: 'active',
+                        },
+                        participants: [
+                            { columns: then.columns, state: then.state },
+                        ],
+                    },
+                },
+            ],
+            {
+                scene: { id: 'b1' },
+                participants: [now],
+                pending: [],
+            } as unknown as LoadedBattle
+        );
 
-            expect(answers(upgrade(participants[0]))).toHaveLength(given);
-        }
-    );
+        expect(answers(upgrade(participants[0]))).toHaveLength(given);
+    });
 
     it.each([
         ['without the module', rulesOf([])],
         [
             'with the module switched off',
-            rulesOf(['retaliation'], {
-                actions: { ...DEFAULT_RULES.actions, retaliation: false },
-            }),
+            rulesOf(['retaliation'], { actions: { retaliation: false } }),
         ],
         [
             'whose DM removed the given mechanic',

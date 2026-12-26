@@ -6,13 +6,11 @@ import { useTranslations } from 'next-intl';
 import { useRulesBuilder } from './builder-context';
 import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
-import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import {
     buildRulesIndex,
     searchRules,
 } from '@/lib/utils/rules/builder/search-index';
-import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
 
 export function RulesSearchResults({ query }: { query: string }) {
@@ -20,17 +18,14 @@ export function RulesSearchResults({ query }: { query: string }) {
 
     const tReady = useTranslations('rules.readyMechanics');
 
-    const tTerms = useTranslator('gameTerms');
-
     const { active, views, labelOf, descriptionOf, hrefOf } = useRulesBuilder();
 
-    // ready mechanics are found by their names and by the module they replace
+    // ready mechanics are found by their names, not only by the section's label
     const keywordsOf = (key: string) =>
         key === 'customMechanics'
             ? READY_MECHANIC_IDS.flatMap((id) => [
                   tReady(`${id}.name`),
                   tReady(`${id}.description`),
-                  tTerms(`module.${READY_MECHANICS[id].replaces}.name`),
               ]).join(' ')
             : undefined;
 

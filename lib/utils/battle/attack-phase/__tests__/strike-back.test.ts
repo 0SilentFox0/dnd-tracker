@@ -8,7 +8,7 @@ import {
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import type { Ability, AnyEffect } from '@/lib/utils/abilities/schema';
-import { SWORD,swordUnit } from '@/lib/utils/battle/attack/__tests__/helpers';
+import { SWORD, swordUnit } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import {
@@ -201,15 +201,6 @@ describe('strikeBack in an attack', () => {
         expect(r.d.battleData.abilityUsage?.[second.key]?.round).toBe(0);
     });
 
-    it('stays out when a module hook answered the strike', () => {
-        const r = swing([attacker(), defender()], {
-            rules: rulesOf({ key: 'dnd5e', modules: ['retaliation'] }),
-        });
-
-        expect(r.answered).toBe(1);
-        expect(usedOf(r.d)?.round).toBe(0);
-    });
-
     it('stays out after a critical miss', () => {
         const r = swing([attacker(), defender()], { d20: 1 });
 
@@ -258,9 +249,7 @@ describe('strikeBack paid by the reaction', () => {
         expect([first.answered, second.answered]).toEqual([1, 0]);
         expect(first.d.battleData.strikeBacks).toBe(1);
         expect(first.d.actionFlags.hasUsedReaction).toBe(true);
-        expect(
-            resetTurnState(first.d, { rules: BARE }).strikeBacks
-        ).toBe(0);
+        expect(resetTurnState(first.d, { rules: BARE }).strikeBacks).toBe(0);
     });
 
     it('spends the reaction on the last of the extra answers', () => {
@@ -407,10 +396,7 @@ describe('strikeBack waiting for a person', () => {
             actionFlags: { ...r.d.actionFlags, hasUsedReaction: true },
         };
 
-        const [, d] = dropLostStrikes(
-            [withHp(r.a, 0), spent],
-            [entryOf(r.d)]
-        );
+        const [, d] = dropLostStrikes([withHp(r.a, 0), spent], [entryOf(r.d)]);
 
         expect(d.actionFlags.hasUsedReaction).toBe(true);
         expect(d.battleData.strikeBacks).toBe(0);
@@ -471,7 +457,6 @@ describe('entered dice of a strike back', () => {
 
     it.each([
         { key: 'dnd5e' },
-        { key: 'dnd5e', modules: ['retaliation'] },
         { key: 'homm' },
         { key: 'wfrp' },
     ] as Ruleset['system'][])('shows the thrown numbers in %j', (system) => {

@@ -114,44 +114,51 @@ describe('hero build golden', () => {
         ).toMatchFileSnapshot('../fixtures/hero-build.json');
     });
 
-    it.each(keys)('%s: the build gives what the participant has', async (key) => {
-        const { character, rules, context, race } = setup(key);
+    it.each(keys)(
+        '%s: the build gives what the participant has',
+        async (key) => {
+            const { character, rules, context, race } = setup(key);
 
-        const p = await participantOf(key);
+            const p = await participantOf(key);
 
-        const build = await buildOf(key);
+            const build = await buildOf(key);
 
-        expect(build.saves).toEqual(p.abilities.saveProficiencies ?? []);
-        expect(build.slots).toEqual(p.spellcasting.spellSlots);
-        expect(build.spellcastingAbility).toEqual(
-            p.spellcasting.spellcastingAbility
-        );
-        expect(build.spellGrants).toEqual(p.spellcasting.grants ?? []);
-        expect(build.pools).toEqual(p.battleData.pools ?? {});
-        expect(
-            characterBaseHp(character, { entries: [...build.classes], rules })
-                .total
-        ).toBe(p.combatStats.maxHp);
+            expect(build.saves).toEqual(p.abilities.saveProficiencies ?? []);
+            expect(build.slots).toEqual(p.spellcasting.spellSlots);
+            expect(build.spellcastingAbility).toEqual(
+                p.spellcasting.spellcastingAbility
+            );
+            expect(build.spellGrants).toEqual(p.spellcasting.grants ?? []);
+            expect(build.pools).toEqual(p.battleData.pools ?? {});
+            expect(
+                characterBaseHp(character, {
+                    entries: [...build.classes],
+                    rules,
+                }).total
+            ).toBe(p.combatStats.maxHp);
 
-        const worn = p.battleData.equippedArtifacts?.length
-            ? Object.values(context.artifactsById ?? {})
-            : [];
+            const worn = p.battleData.equippedArtifacts?.length
+                ? Object.values(context.artifactsById ?? {})
+                : [];
 
-        expect(
-            collectCharacterAbilities(
-                {
-                    skills: [],
-                    race,
-                    artifacts: worn,
-                    completedSets: [],
-                    choiceGroups: build.abilityGroups,
-                },
-                composition(rules.system)
-            )
-        ).toEqual(
-            p.battleData.resolvedAbilities.filter((a) => a.key !== PENALTY)
-        );
-    });
+            expect(
+                collectCharacterAbilities(
+                    {
+                        skills: [],
+                        race,
+                        artifacts: worn,
+                        completedSets: [],
+                        choiceGroups: build.abilityGroups,
+                    },
+                    composition(rules.system)
+                )
+            ).toEqual(
+                p.battleData.resolvedAbilities.filter(
+                    (a) => a.key !== PENALTY && a.source.type !== 'mechanic'
+                )
+            );
+        }
+    );
 
     it('only a hero with classes takes its armour class from the armour', async () => {
         for (const key of keys) {

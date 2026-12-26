@@ -19,7 +19,6 @@ import { MORALE_MODULE } from '@/systems/morale';
 import { MORALE_ABILITY_MODULE } from '@/systems/morale/rules/ability-install';
 import { OFFHAND_MODULE } from '@/systems/offhand';
 import { OPPORTUNITY_MODULE } from '@/systems/opportunity';
-import { RETALIATION_MODULE } from '@/systems/retaliation';
 import { SKILLTREES_MODULE } from '@/systems/skilltrees';
 import { WFRP_MODULE } from '@/systems/wfrp';
 import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
@@ -42,7 +41,6 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     morale: MORALE_MODULE,
     offhand: OFFHAND_MODULE,
     opportunity: OPPORTUNITY_MODULE,
-    retaliation: RETALIATION_MODULE,
     skilltrees: SKILLTREES_MODULE,
     wfrp: WFRP_MODULE,
     wfrpcareers: WFRPCAREERS_MODULE,

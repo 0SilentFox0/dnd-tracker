@@ -79,7 +79,36 @@
      "rest": null
     }
    },
-   "resolvedAbilities": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "strikeBack",
+       "usesReaction": true
+      }
+     ],
+     "id": "counterBlow",
+     "key": "mechanic:counter-blow:counterBlow",
+     "label": {
+      "message": "rules.readyMechanics.counterBlow.name"
+     },
+     "name": "counterBlow",
+     "rolls": "auto",
+     "source": {
+      "id": "counter-blow",
+      "label": {
+       "message": "rules.readyMechanics.counterBlow.name"
+      },
+      "name": "counterBlow",
+      "type": "mechanic"
+     },
+     "trigger": {
+      "event": "attack",
+      "phase": "after",
+      "role": "target"
+     }
+    }
+   ],
    "system": {
     "data": {
      "ext": {
@@ -183,7 +212,36 @@
    ],
    "equippedArtifacts": [],
    "pendingExtraActions": 0,
-   "resolvedAbilities": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "strikeBack",
+       "usesReaction": true
+      }
+     ],
+     "id": "counterBlow",
+     "key": "mechanic:counter-blow:counterBlow",
+     "label": {
+      "message": "rules.readyMechanics.counterBlow.name"
+     },
+     "name": "counterBlow",
+     "rolls": "auto",
+     "source": {
+      "id": "counter-blow",
+      "label": {
+       "message": "rules.readyMechanics.counterBlow.name"
+      },
+      "name": "counterBlow",
+      "type": "mechanic"
+     },
+     "trigger": {
+      "event": "attack",
+      "phase": "after",
+      "role": "target"
+     }
+    }
+   ],
    "system": {
     "data": {
      "ext": {
@@ -265,7 +323,36 @@
    "attacks": [],
    "equippedArtifacts": [],
    "pendingExtraActions": 0,
-   "resolvedAbilities": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "strikeBack",
+       "usesReaction": true
+      }
+     ],
+     "id": "counterBlow",
+     "key": "mechanic:counter-blow:counterBlow",
+     "label": {
+      "message": "rules.readyMechanics.counterBlow.name"
+     },
+     "name": "counterBlow",
+     "rolls": "auto",
+     "source": {
+      "id": "counter-blow",
+      "label": {
+       "message": "rules.readyMechanics.counterBlow.name"
+      },
+      "name": "counterBlow",
+      "type": "mechanic"
+     },
+     "trigger": {
+      "event": "attack",
+      "phase": "after",
+      "role": "target"
+     }
+    }
+   ],
    "summonLife": {
     "spellId": ""
    },

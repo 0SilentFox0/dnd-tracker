@@ -5,10 +5,14 @@ import { GET, PATCH } from '@/app/api/campaigns/[id]/rules/route';
 import { prisma } from '@/lib/db';
 import { fakeModule } from '@/lib/test/fake-modules';
 import * as apiAuth from '@/lib/utils/api/api-auth';
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 
-const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
+const DEFAULT_RULES = seedReadyMechanics(
+    { system: { key: 'homm' } },
+    defaultRulesFor({ key: 'homm' })
+);
 
 fakeModule('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
@@ -122,6 +126,8 @@ describe('campaign rules API', () => {
                 rules: {
                     morale: { enabled: false },
                     system: DEFAULT_RULES.system,
+                    // what reading added is stored with the first save
+                    customMechanics: DEFAULT_RULES.customMechanics,
                 },
             },
         });

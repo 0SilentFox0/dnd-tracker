@@ -591,7 +591,7 @@
       },
       "s9": {
         "heading": "Rule modules",
-        "b0": "A system is a base plus modules. D&D 5e is the d20 base with five modules: death saves, inspiration, off-hand attack, lair actions and opportunity attacks. HoMM adds morale, retaliation, hero scaling, skill trees and artifact sets to them. In Grim d100 (5e) you can switch downtime, corruption and psychology separately, while careers, magic and hero creation are always on. You pick modules in the campaign rules, the System section: switches only edit a draft, and nothing is saved until you review the summary and press Apply. The switches stay disabled while the form has unsaved changes.",
+        "b0": "A system is a base plus modules. D&D 5e is the d20 base with five modules: death saves, inspiration, off-hand attack, lair actions and opportunity attacks. HoMM adds morale, hero scaling, skill trees and artifact sets to them, and its retaliation is a ready mechanic. In Grim d100 (5e) you can switch downtime, corruption and psychology separately, while careers, magic and hero creation are always on. You pick modules in the campaign rules, the System section: switches only edit a draft, and nothing is saved until you review the summary and press Apply. The switches stay disabled while the form has unsaved changes.",
         "b1": "Modules cannot be changed during an active battle. If the campaign already has heroes, Hero scaling and Skill trees ask for confirmation first because they change how heroes are calculated. Nothing is deleted: settings and learned skills stay, and everything returns when you turn the module back on."
       },
       "s10": {

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
+import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 
 const readCharacterSheet = vi.hoisted(() => vi.fn());
@@ -24,7 +25,10 @@ vi.mock('@/components/character-profile', () => ({
 
 import CharacterPage from '../page';
 
-const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
+const DEFAULT_RULES = seedReadyMechanics(
+    { system: { key: 'homm' } },
+    defaultRulesFor({ key: 'homm' })
+);
 
 type Rendered = ReactElement<{
     queryKey: unknown;

@@ -81,7 +81,9 @@ describe('useCampaignModules', () => {
 
         const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-        await act(() => result.current.apply({ key: 'dnd5e', modules: ['morale'] }));
+        await act(() =>
+            result.current.apply({ key: 'dnd5e', modules: ['morale'] })
+        );
 
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
             system: { modules: ['morale'] },
@@ -170,7 +172,9 @@ describe('useCampaignModules', () => {
 
         const { result } = setup(view({ key: 'dnd5e' }));
 
-        await act(() => result.current.apply({ key: 'dnd5e', modules: ['morale'] }));
+        await act(() =>
+            result.current.apply({ key: 'dnd5e', modules: ['morale'] })
+        );
 
         expect(notify).toHaveBeenCalledWith('boom');
         expect(refresh).not.toHaveBeenCalled();
@@ -178,7 +182,7 @@ describe('useCampaignModules', () => {
 
     it('apply sends the draft as one PATCH with the full explicit set', async () => {
         vi.mocked(updateCampaignRules).mockResolvedValue(
-            view({ key: 'dnd5e', modules: ['morale', 'retaliation'] })
+            view({ key: 'dnd5e', modules: ['lair', 'morale'] })
         );
 
         const { result } = setup(view({ key: 'dnd5e' }));
@@ -186,13 +190,13 @@ describe('useCampaignModules', () => {
         await act(() =>
             result.current.apply({
                 key: 'dnd5e',
-                modules: ['retaliation', 'morale'],
+                modules: ['lair', 'morale'],
             })
         );
 
         expect(updateCampaignRules).toHaveBeenCalledTimes(1);
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
-            system: { modules: ['morale', 'retaliation'] },
+            system: { modules: ['lair', 'morale'] },
         });
         expect(confirm).not.toHaveBeenCalled();
     });

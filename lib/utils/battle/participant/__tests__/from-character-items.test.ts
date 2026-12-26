@@ -532,6 +532,7 @@ describe('battle participant: item refs', () => {
                         classes: { enabled: true },
                         items: { enabled: true },
                         outOfCombat: { persistResources: true },
+                        customMechanics: { list: [], seeded: ['counterBlow'] },
                     }),
                     classesById,
                     featsById: {},

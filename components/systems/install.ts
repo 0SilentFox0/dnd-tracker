@@ -90,14 +90,6 @@ export const LOADERS: Record<string, Loader> = {
                 (m) => m.OPPORTUNITY_MODULE_UI
             ),
     },
-    retaliation: {
-        rules: () =>
-            import('@/systems/retaliation').then((m) => m.RETALIATION_MODULE),
-        ui: () =>
-            import('@/systems/retaliation/ui').then(
-                (m) => m.RETALIATION_MODULE_UI
-            ),
-    },
     skilltrees: {
         rules: () =>
             import('@/systems/skilltrees').then((m) => m.SKILLTREES_MODULE),

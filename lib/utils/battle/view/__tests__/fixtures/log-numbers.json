@@ -774,9 +774,6 @@
         "battleMorale.unchanged": [
             "d10"
         ],
-        "retaliationLog.result": [
-            "outcome"
-        ],
         "battleWfrp.log.armourWear": [
             "amount"
         ],

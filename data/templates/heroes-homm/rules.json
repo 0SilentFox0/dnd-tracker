@@ -50,7 +50,6 @@
   "actions": {
     "enabled": false,
     "opportunityAttacks": true,
-    "retaliation": true,
     "variant": "2014"
   },
   "classes": {

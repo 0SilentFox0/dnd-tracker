@@ -67,7 +67,6 @@ describe('initialRules', () => {
                 'morale',
                 'offhand',
                 'opportunity',
-                'retaliation',
                 'skilltrees',
             ],
         });

@@ -1,11 +1,10 @@
-/** 200 seeded fights of five rounds per base, the module against the ready mechanic */
+/** 200 seeded fights of five rounds per base, as the retaliation module played them */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
     type Base,
+    digestOf,
     Fight,
-    type Mode,
-    MODES,
     mulberry32,
     passiveFlag,
     rally,
@@ -14,7 +13,8 @@ import {
     type UnitSpec,
     withWolf,
     WOLF_ID,
-} from './parity/kit';
+} from './kit';
+import RECORDED from './recorded.json';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
@@ -82,7 +82,11 @@ const pick = <T>(random: () => number, list: readonly T[]): T =>
 
 const standing = (p: BattleParticipant) => p.combatStats.status === 'active';
 
-async function strike(f: Fight, actor: BattleParticipant, random: () => number) {
+async function strike(
+    f: Fight,
+    actor: BattleParticipant,
+    random: () => number
+) {
     const foes = f.ctx.participants.filter(
         (p) => p.basicInfo.side !== actor.basicInfo.side && standing(p)
     );
@@ -110,7 +114,7 @@ async function strike(f: Fight, actor: BattleParticipant, random: () => number) 
 
 type Strike = NonNullable<Awaited<ReturnType<typeof strike>>>;
 
-async function play(mode: Mode, rules: Ruleset, seed: number) {
+async function play(rules: Ruleset, seed: number) {
     const random = mulberry32(seed * 7919);
 
     const table = seats(random);
@@ -120,11 +124,9 @@ async function play(mode: Mode, rules: Ruleset, seed: number) {
     const order = table.map((s) => unit(rules, s.spec));
 
     const f = new Fight(
-        mode,
         rules,
         summoned ? [...order, await withWolf(rules, order, 'd')] : order,
-        seed,
-        seed % 10 === 0
+        seed
     );
 
     const strikes: (Strike & { from: number; to: number })[] = [];
@@ -183,7 +185,10 @@ const PROVOKES = CRITICAL_FAIL_EFFECTS.filter(
 ).map((e) => e.id);
 
 /** Critical misses of this attack that provoked the free strike of the opportunity module */
-const provokedIn = ({ steps }: Fight, { from, to }: { from: number; to: number }) =>
+const provokedIn = (
+    { steps }: Fight,
+    { from, to }: { from: number; to: number }
+) =>
     steps
         .slice(from, to)
         .flatMap((step) => step.events)
@@ -202,10 +207,10 @@ const provokedIn = ({ steps }: Fight, { from, to }: { from: number; to: number }
         }).length;
 
 describe.each(['homm', 'dnd5e'] as Base[])('random fights in %s', (base) => {
-    it(`play ${FIGHTS} fights the same`, async () => {
-        const [withModule, withMechanic] = MODES.map((mode) =>
-            rulesFor(base, mode)
-        );
+    it(`play ${FIGHTS} fights as recorded`, async () => {
+        const rules = rulesFor(base);
+
+        const digests: string[] = [];
 
         const seen = {
             strikes: 0,
@@ -225,13 +230,9 @@ describe.each(['homm', 'dnd5e'] as Base[])('random fights in %s', (base) => {
         };
 
         for (let seed = 1; seed <= FIGHTS; seed++) {
-            const a = await play('module', withModule, seed);
+            const a = await play(rules, seed);
 
-            const b = await play('mechanic', withMechanic, seed);
-
-            // the deep matcher is slow on 400 fights: it runs only when the text differs
-            if (JSON.stringify(b.f.steps) !== JSON.stringify(a.f.steps))
-                expect(b.f.steps, `seed ${seed}`).toEqual(a.f.steps);
+            digests.push(digestOf(a.f.steps));
 
             seen.restored += restoredOutOfTurn(a.f);
             seen.steps += a.f.steps.length;
@@ -270,6 +271,12 @@ describe.each(['homm', 'dnd5e'] as Base[])('random fights in %s', (base) => {
             }
         }
 
+        const differ = digests.flatMap((d, i) =>
+            d === RECORDED[base].random[i] ? [] : [i + 1]
+        );
+
+        expect(differ, 'seeds that play differently').toEqual([]);
+
         // the comparison must not pass for want of anything to compare
         const floor: typeof seen = {
             strikes: 3000,
@@ -290,8 +297,6 @@ describe.each(['homm', 'dnd5e'] as Base[])('random fights in %s', (base) => {
             thorns: 80,
             rally: 80,
         };
-
-        if (process.env.PARITY_STATS) console.info(base, seen);
 
         for (const key of Object.keys(floor) as (keyof typeof seen)[])
             expect(seen[key], key).toBeGreaterThanOrEqual(floor[key]);

@@ -48,8 +48,7 @@ const own = (n: number) => ({
     },
 });
 
-const counterBlow = () =>
-    READY_MECHANICS.counterBlow.build(parseRules(homm()));
+const counterBlow = () => READY_MECHANICS.counterBlow.build(parseRules(homm()));
 
 describe('counterBlow', () => {
     it('answers an attack on the owner with its reaction, without a pause', () => {
@@ -92,7 +91,9 @@ describe('counterBlow', () => {
     });
 
     it('is the only kind of mechanic that may have no name', () => {
-        expect(CustomMechanicSchema.safeParse(counterBlow()).success).toBe(true);
+        expect(CustomMechanicSchema.safeParse(counterBlow()).success).toBe(
+            true
+        );
         expect(
             CustomMechanicSchema.safeParse({ ...own(1), name: '' }).success
         ).toBe(false);
@@ -126,7 +127,9 @@ describe('seedReadyMechanics', () => {
     it('adds it where the stored module list has the module', () => {
         const stored = { system: { key: 'dnd5e', modules: ['retaliation'] } };
 
-        expect(seed(stored, metaOf('dnd5e') as SystemMeta).list).toHaveLength(1);
+        expect(seed(stored, metaOf('dnd5e') as SystemMeta).list).toHaveLength(
+            1
+        );
     });
 
     it('adds nothing where the DM had removed the module of the preset', () => {
@@ -156,17 +159,36 @@ describe('seedReadyMechanics', () => {
         expect(seed(stored).list).toEqual([]);
     });
 
-    it('only marks a mechanic the DM had switched on already', () => {
+    it('switches on a stored copy left off while the module answered', () => {
         const stored = homm({
             customMechanics: {
-                list: [{ ...counterBlow(), enabled: false }],
+                list: [
+                    { ...counterBlow(), enabled: false, appliesTo: 'heroes' },
+                ],
             },
         });
 
         const { list, seeded } = seed(stored);
 
-        expect(list).toMatchObject([{ enabled: false }]);
+        expect(list).toMatchObject([{ enabled: true, appliesTo: 'heroes' }]);
         expect(seeded).toEqual(['counterBlow']);
+    });
+
+    it('leaves a stored copy as it is when the old switch was off', () => {
+        for (const enabled of [true, false]) {
+            const stored = homm({
+                actions: { retaliation: false },
+                customMechanics: { list: [{ ...counterBlow(), enabled }] },
+            });
+
+            expect(seed(stored).list).toMatchObject([{ enabled }]);
+        }
+    });
+
+    it('marks, without adding, where the DM had removed the module', () => {
+        const stored = homm({ system: { key: 'homm', modules: [] } });
+
+        expect(seed(stored)).toEqual({ list: [], seeded: ['counterBlow'] });
     });
 
     it('leaves the id of an own mechanic alone', () => {
@@ -183,9 +205,10 @@ describe('seedReadyMechanics', () => {
 
 describe('stored section', () => {
     it('reads a list without the new fields as before', () => {
-        const section = parseRules(
-            homm({ customMechanics: { list: [own(1)] } })
-        ).customMechanics;
+        const section = parseRules({
+            system: { key: 'dnd5e' },
+            customMechanics: { list: [own(1)] },
+        }).customMechanics;
 
         expect(section).toEqual({ list: [own(1)] });
     });
@@ -260,6 +283,8 @@ describe('isModified', () => {
     });
 
     it('is false for an own mechanic', () => {
-        expect(isModified(CustomMechanicSchema.parse(own(1)), rules)).toBe(false);
+        expect(isModified(CustomMechanicSchema.parse(own(1)), rules)).toBe(
+            false
+        );
     });
 });

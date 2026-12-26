@@ -17,12 +17,6 @@ describe('module log texts have translations', () => {
         'noSkip',
         'notFound',
     ]);
-    expectLabelKeys('retaliationLog', '', [
-        'title',
-        'noun',
-        'result',
-        'actionKind',
-    ]);
     expectLabelKeys('lairLog', '', [
         'dmIn',
         'dmOut',

@@ -65,7 +65,6 @@
   "actions": {
     "enabled": true,
     "opportunityAttacks": true,
-    "retaliation": false,
     "variant": "2024"
   },
   "classes": {

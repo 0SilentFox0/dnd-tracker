@@ -1,16 +1,19 @@
-/** One fight driven through the real entry points, either with the module or with the ready mechanic */
+/** One fight driven through the real entry points */
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
-import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { buildInlineSummon } from '@/lib/utils/battle/summon/inline-summon';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
@@ -18,26 +21,18 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import { DND5E_META } from '@/systems/dnd5e/meta';
 import { HOMM_META } from '@/systems/homm/meta';
-import { RETALIATION } from '@/systems/retaliation/rules/state';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
-export type Mode = 'module' | 'mechanic';
 export type Base = 'homm' | 'dnd5e';
-
-export const MODES: readonly Mode[] = ['module', 'mechanic'];
 
 const PRESET_MODULES: Record<Base, readonly string[]> = {
     homm: HOMM_META.preset.modules,
     dnd5e: DND5E_META.preset.modules,
 };
 
-export function rulesFor(base: Base, mode: Mode): Ruleset {
-    const own = PRESET_MODULES[base].filter((m) => m !== 'retaliation');
-
-    const modules = mode === 'module' ? [...own, 'retaliation'] : own;
-
-    const system = { key: base, modules };
+export function rulesFor(base: Base): Ruleset {
+    const system = { key: base, modules: PRESET_MODULES[base] };
 
     const sections: Record<string, unknown> = { ...defaultRulesFor(system) };
 
@@ -47,7 +42,6 @@ export function rulesFor(base: Base, mode: Mode): Ruleset {
         actions: {
             ...(sections.actions as object),
             enabled: true,
-            retaliation: true,
             opportunityAttacks: true,
         },
         tables: {},
@@ -55,15 +49,17 @@ export function rulesFor(base: Base, mode: Mode): Ruleset {
         customMechanics: { list: [] },
     } as unknown as Ruleset;
 
-    return mode === 'module'
-        ? rules
-        : {
-              ...rules,
-              customMechanics: {
-                  list: [READY_MECHANICS.counterBlow.build(rules)],
-              },
-          };
+    return {
+        ...rules,
+        customMechanics: {
+            list: [READY_MECHANICS.counterBlow.build(rules)],
+        },
+    };
 }
+
+/** Short hash of everything a fight produced, compared with what the removed retaliation module produced */
+export const digestOf = (steps: readonly unknown[]): string =>
+    hashJson(JSON.parse(JSON.stringify(steps))).slice(0, 16);
 
 export const SWORD: BattleAttack = {
     id: 'sword',
@@ -93,7 +89,10 @@ export const BOW: BattleAttack = {
     maxTargets: 3,
 };
 
-export const passiveFlag = (name: string, extra: object = {}): ResolvedAbility =>
+export const passiveFlag = (
+    name: string,
+    extra: object = {}
+): ResolvedAbility =>
     resolved(
         {
             id: name,
@@ -164,41 +163,17 @@ export function unit(rules: Ruleset, spec: UnitSpec): BattleParticipant {
     };
 }
 
-/** Storage that differs by design, and nothing else */
-function normalise(p: BattleParticipant, mode: Mode) {
-    const {
-        resolvedAbilities,
-        abilityUsage,
-        strikeBacks,
-        system,
-        ...battleData
-    } = p.battleData;
-
-    const moduleCount = RETALIATION.of(p)?.used;
-
-    if (mode === 'module' ? strikeBacks : moduleCount)
-        throw new Error(`${mode} fight wrote the other side's counter`);
-
-    const stripped = RETALIATION.patch(p, undefined).system ?? system;
-
-    const uses = Object.entries(abilityUsage ?? {}).filter(
-        ([key]) => !key.startsWith('mechanic:')
-    );
-
+/** What the players could tell apart: hit points, reactions, spent counters, effects */
+function normalise(p: BattleParticipant) {
     return {
-        ...p,
-        answers: (mode === 'module' ? moduleCount : strikeBacks) ?? 0,
-        battleData: {
-            ...battleData,
-            resolvedAbilities: resolvedAbilities?.filter(
-                (a) => a.source.type !== 'mechanic'
-            ),
-            abilityUsage: uses.length ? Object.fromEntries(uses) : undefined,
-            system:
-                stripped && Object.keys(stripped.data as object).length
-                    ? stripped
-                    : undefined,
-        },
+        id: p.basicInfo.id,
+        hp: p.combatStats.currentHp,
+        tempHp: p.combatStats.tempHp,
+        status: p.combatStats.status,
+        flags: p.actionFlags,
+        attacksLeft: p.battleData.attacksLeft,
+        answers: p.battleData.strikeBacks ?? 0,
+        effects: p.battleData.activeEffects,
     };
 }
 
@@ -206,7 +181,6 @@ export interface Step {
     rngCalls: number;
     participants: ReturnType<typeof normalise>[];
     events: MutationResult['events'];
-    texts: string[];
     scene: BattleMutationContext['scene'];
 }
 
@@ -284,14 +258,7 @@ export class Fight {
 
     private readonly rng: () => number;
 
-    constructor(
-        readonly mode: Mode,
-        rules: Ruleset,
-        participants: BattleParticipant[],
-        seed = 7,
-        /** Rendered text is a pure function of the event, and rendering 40k of them is slow */
-        private readonly rendered = true
-    ) {
+    constructor(rules: Ruleset, participants: BattleParticipant[], seed = 7) {
         const next = mulberry32(seed);
 
         this.rng = () => {
@@ -344,7 +311,9 @@ export class Fight {
 
     /** Applies one mutation and records everything the players could tell apart */
     async run(
-        mutate: (ctx: BattleMutationContext) => MutationResult | Promise<MutationResult>
+        mutate: (
+            ctx: BattleMutationContext
+        ) => MutationResult | Promise<MutationResult>
     ): Promise<Step> {
         const before = this.calls;
 
@@ -363,16 +332,8 @@ export class Fight {
 
         const step: Step = {
             rngCalls: this.calls - before,
-            participants: this.ctx.participants.map((p) =>
-                normalise(p, this.mode)
-            ),
+            participants: this.ctx.participants.map((p) => normalise(p)),
             events,
-            texts: this.rendered
-                ? events.flatMap((e) => [
-                      eventTextOf(e, 'uk'),
-                      eventTextOf(e, 'en'),
-                  ])
-                : [],
             scene: this.ctx.scene,
         };
 
@@ -381,7 +342,12 @@ export class Fight {
         return step;
     }
 
-    attack({ d20Roll, damageRolls = [4], attackId = 'sword', ...op }: AttackOp) {
+    attack({
+        d20Roll,
+        damageRolls = [4],
+        attackId = 'sword',
+        ...op
+    }: AttackOp) {
         return this.run((ctx) =>
             manual(ctx, {
                 ...op,

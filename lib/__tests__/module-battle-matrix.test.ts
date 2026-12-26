@@ -32,14 +32,7 @@ const CASES: ReadonlyArray<{ name: string; rules: Ruleset }> = [
         name: 'd20 alone',
         rules: { ...DEFAULT_RULES, system: { key: 'dnd5e' } },
     },
-    ...(
-        [
-            'morale',
-            'retaliation',
-            'heroscaling',
-            'artifactsets',
-        ] as const
-    ).map((id) => ({
+    ...(['morale', 'heroscaling', 'artifactsets'] as const).map((id) => ({
         name: `d20 + ${id}`,
         rules: {
             ...DEFAULT_RULES,
@@ -56,9 +49,6 @@ const hasModule = (rules: Ruleset, id: string) =>
 
 const hasMorale = (rules: Ruleset) =>
     hasModule(rules, 'morale') || rules.system.key === 'homm';
-
-const hasRetaliation = (rules: Ruleset) =>
-    hasModule(rules, 'retaliation') || rules.system.key === 'homm';
 
 function fighters(heroMorale = 0): BattleParticipant[] {
     const hero = participant('hero', { controlledBy: 'user-1', name: 'Hero' });
@@ -122,12 +112,6 @@ describe.each(CASES)('module matrix: $name', ({ rules }) => {
 
         expect(out.events.map((e) => e.type)[0]).toBe('attack');
         expect(next.scene).toBeDefined();
-    });
-
-    it('answers the blow only with the retaliation module (homm bundles it)', async () => {
-        const types = (await strike(ctxOf(rules))).events.map((e) => e.type);
-
-        expect(types.includes('retaliation')).toBe(hasRetaliation(rules));
     });
 
     it('gates acting on an unresolved morale check only with the morale module (homm bundles it)', async () => {

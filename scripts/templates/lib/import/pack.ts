@@ -48,7 +48,7 @@ import { rowHash } from '@/lib/server/templates/sync/hash';
 import { importUnitProfiles } from '@/lib/server/templates/unit-profiles';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { isImportKind, nameKey } from '@/lib/utils/content/import';
-import { RulesetSchema } from '@/lib/utils/rules/schema';
+import { parseStrictRules } from '@/lib/utils/rules/schema';
 import type { PackKind } from '@/lib/utils/templates/manifest';
 import type { ImportKind, ImportReport } from '@/types/content/import';
 
@@ -471,7 +471,7 @@ export async function importPack(
             ? { id: existing.id, dmUserId: existing.dmUserId, created: false }
             : await ensureTemplate(store, {
                   owner: opts.owner,
-                  rules: RulesetSchema.parse(pack.rules),
+                  rules: parseStrictRules(pack.rules),
                   credits: manifest.credits ?? '',
               });
 
@@ -533,12 +533,14 @@ export async function importPack(
         const resolved = rows.map(
             ({ extra: _extra, ...row }) =>
                 Object.fromEntries(
-                    Object.entries(withOmittedDefaults(kind, row)).map(([column, value]) => [
-                        column,
-                        value && typeof value === 'object'
-                            ? mapJsonRefs(value, swap)
-                            : value,
-                    ])
+                    Object.entries(withOmittedDefaults(kind, row)).map(
+                        ([column, value]) => [
+                            column,
+                            value && typeof value === 'object'
+                                ? mapJsonRefs(value, swap)
+                                : value,
+                        ]
+                    )
                 ) as PackRow
         );
 
@@ -647,7 +649,9 @@ export async function importPack(
 
             for (const kind of ['unitProfiles', 'spellProfiles'] as const) {
                 const list =
-                    kind === 'unitProfiles' ? pack.profiles : pack.spellProfiles;
+                    kind === 'unitProfiles'
+                        ? pack.profiles
+                        : pack.spellProfiles;
 
                 if (!dryRun && !failed && list?.length)
                     await importProfiles(

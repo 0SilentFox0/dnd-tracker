@@ -47,7 +47,9 @@ let systemServerOf: typeof import('@/lib/server/systems/registry').systemServerO
 
 beforeAll(async () => {
     ({ systemServerOf } = await import('@/lib/server/systems/registry'));
-    ({ updateCampaignRules } = await import('@/lib/server/campaigns/rules/rules'));
+    ({ updateCampaignRules } = await import(
+        '@/lib/server/campaigns/rules/rules'
+    ));
 }, 30_000);
 
 const dm = {
@@ -155,6 +157,7 @@ describe('module toggle through updateCampaignRules', () => {
                 system: { key: 'homm' },
                 morale: { enabled: true, cap: 6 },
                 heroScaling: { hpBaseLevels: 5 },
+                customMechanics: { list: [], seeded: ['counterBlow'] },
             };
 
             setup(structuredClone(initial), { characters: 1 });
@@ -327,10 +330,7 @@ describe('a list with a retired module through updateCampaignRules', () => {
 describe('builtin modules through updateCampaignRules', () => {
     const metas = SYSTEM_META as unknown as SystemMeta[];
 
-    const cut = (
-        module: string,
-        toggle: SystemMeta['toggle']
-    ): SystemMeta => ({
+    const cut = (module: string, toggle: SystemMeta['toggle']): SystemMeta => ({
         module,
         kind: 'addon',
         keys: [],
