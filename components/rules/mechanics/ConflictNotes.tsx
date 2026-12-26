@@ -7,7 +7,9 @@ import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicConflict } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 
 /** The texts that name the module doing the same */
-const MODULE_KEYS: Partial<Record<MechanicConflict['code'], string>> = {
+const MODULE_KEYS: Partial<
+    Record<MechanicConflict['code'], 'extraTurnModule' | 'strikeBackModule'>
+> = {
     extraTurnTwice: 'extraTurnModule',
     strikeBackTwice: 'strikeBackModule',
 };

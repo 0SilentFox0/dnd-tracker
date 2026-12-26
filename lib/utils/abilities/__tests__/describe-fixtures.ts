@@ -18,6 +18,7 @@ import type { SystemEffect } from '../schema/system-effects';
 import type { Locale } from '@/lib/i18n/config';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { FLAG_REGISTRY } from '@/lib/utils/abilities/registry/effects/flags/flags';
+import { hasStrikeBack } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import { CONDITION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 
@@ -416,7 +417,7 @@ const effectAbility = (e: Effect, i: number): Ability => ({
             ? { event: 'passive' }
             : e.kind === 'forcedAction'
               ? { event: 'turnStart' }
-              : e.kind === 'strikeBack'
+              : hasStrikeBack([e])
                 ? { event: 'hit', role: 'target' }
                 : { event: 'action' },
     effects: [e],

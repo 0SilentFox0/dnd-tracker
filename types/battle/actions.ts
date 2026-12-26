@@ -4,6 +4,7 @@ import {
     ParticipantSide,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
+import type { ModuleActionType } from '@/lib/utils/battle/action-types';
 import type { SpellFx } from '@/lib/utils/battle/fx';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
@@ -65,7 +66,7 @@ export interface BattleAction {
         | 'ability'
         | 'end_turn'
         | 'skip_turn'
-        | ModuleVocabId<'actionTypes'>;
+        | ModuleActionType;
     targets: Array<{
         participantId: string;
         participantName: string;

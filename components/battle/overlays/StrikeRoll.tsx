@@ -5,7 +5,8 @@ import { DamageDice, DiceGrid } from '@/components/battle/hud/DiceInput';
 import { Button } from '@/components/ui/button';
 import type { RollableCheck, RolledDice } from '@/lib/hooks/battle';
 
-type Entered = Extract<RolledDice, { strike: unknown }>['strike'];
+// not `Extract<..., { strike }>`: the 'auto' string has a `strike` method
+type Entered = Exclude<RolledDice, string | number[]>['strike'];
 
 /** Attack die (two with advantage or disadvantage) and damage of a strike back; no `dice` = auto-roll only */
 export function StrikeRoll({

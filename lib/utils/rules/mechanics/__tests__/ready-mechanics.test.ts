@@ -37,6 +37,7 @@ const homm = (over: Record<string, unknown> = {}) => ({
 const own = (n: number) => ({
     id: `own-${n}`,
     name: `Own ${n}`,
+    ready: undefined,
     enabled: true,
     appliesTo: 'all',
     ability: {
