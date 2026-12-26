@@ -47,7 +47,9 @@ function DamageShareFields({ attack, index, onChange }: UnitAttackFieldsProps) {
     );
 }
 
-export function UnitAttackNumbers(props: UnitAttackFieldsProps) {
+export function UnitAttackNumbers(
+    props: UnitAttackFieldsProps & { bonus: boolean }
+) {
     const { attack, index, onChange } = props;
 
     const t = useTranslations('units.attacks');
@@ -57,15 +59,17 @@ export function UnitAttackNumbers(props: UnitAttackFieldsProps) {
     return (
         <>
             <div className="ds-fields ds-fields--num items-end">
-                <LabeledNumberInput
-                    id={`attack-bonus-${index}`}
-                    label={t('bonus')}
-                    labelClassName={LABEL_CLASS}
-                    inputMode="text"
-                    emptyValue={0}
-                    value={attack.attackBonus}
-                    onChange={(attackBonus) => onChange({ ...attack, attackBonus })}
-                />
+                {props.bonus && (
+                    <LabeledNumberInput
+                        id={`attack-bonus-${index}`}
+                        label={t('bonus')}
+                        labelClassName={LABEL_CLASS}
+                        inputMode="text"
+                        emptyValue={0}
+                        value={attack.attackBonus}
+                        onChange={(attackBonus) => onChange({ ...attack, attackBonus })}
+                    />
+                )}
                 <LabeledNumberInput
                     id={`attack-guaranteed-${index}`}
                     label={t('guaranteed')}

@@ -91,7 +91,8 @@ function IdentitySection({
     sets,
 }: {
     form: ArtifactFields;
-    sets: IdName[];
+    /** Undefined: the composition has no item sets */
+    sets?: IdName[];
 }) {
     const t = useTranslations('artifacts');
 
@@ -132,21 +133,25 @@ function IdentitySection({
                         }))}
                     />
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="artifact-set">{t('form.set')}</Label>
-                    <SelectField
-                        id="artifact-set"
-                        value={data.setId || ''}
-                        onValueChange={(value) => set('setId', value || null)}
-                        placeholder={t('form.noSet')}
-                        options={sets.map(({ id, name }) => ({
-                            value: id,
-                            label: name,
-                        }))}
-                        allowNone
-                        noneLabel={t('form.noSet')}
-                    />
-                </div>
+                {sets && (
+                    <div className="space-y-2">
+                        <Label htmlFor="artifact-set">{t('form.set')}</Label>
+                        <SelectField
+                            id="artifact-set"
+                            value={data.setId || ''}
+                            onValueChange={(value) =>
+                                set('setId', value || null)
+                            }
+                            placeholder={t('form.noSet')}
+                            options={sets.map(({ id, name }) => ({
+                                value: id,
+                                label: name,
+                            }))}
+                            allowNone
+                            noneLabel={t('form.noSet')}
+                        />
+                    </div>
+                )}
             </div>
         </HudSection>
     );
@@ -205,8 +210,6 @@ export function ArtifactForm({
 
     const { data, set } = editor.form;
 
-    const hasWeapon = isWeaponSlot(data.slot);
-
     const [tab, setTab] = useState<ArtifactFormTabId>(ARTIFACT_FORM_TAB.basic);
 
     const preview = useDeferredValue(
@@ -223,9 +226,15 @@ export function ArtifactForm({
 
     const rules = useCampaignRules(campaignId).data;
 
-    const StatsEditor = rules
-        ? systemUiOf(rules.system.key).ArtifactStatsEditor
+    const ui = rules
+        ? systemUiOf(rules.system.key, rules.system.modules)
         : undefined;
+
+    const parts = ui?.formParts;
+
+    const StatsEditor = ui?.ArtifactStatsEditor;
+
+    const hasWeapon = !!parts?.artifactWeapon && isWeaponSlot(data.slot);
 
     const [statsValid, setStatsValid] = useState(true);
 
@@ -234,7 +243,18 @@ export function ArtifactForm({
     const itemsEnabled = !!rules?.items?.enabled;
 
     const hasArmor =
-        hasClasses && data.slot === ArtifactSlot.ARMOR && !data.item?.property;
+        !!parts?.artifactArmor &&
+        hasClasses &&
+        data.slot === ArtifactSlot.ARMOR &&
+        !data.item?.property;
+
+    // numbers of another system's editor stay stored, but no attack or armour comes of them
+    const UnreadGear = ui?.ArtifactUnreadGear;
+
+    const unreadGear =
+        !data.systemStats &&
+        ((!parts?.artifactWeapon && Object.keys(data.weapon).length > 0) ||
+            (!parts?.artifactArmor && !!data.armor));
 
     const tabMissing = (id: ArtifactFormTabId) =>
         (id === ARTIFACT_FORM_TAB.weapon && !hasWeapon) ||
@@ -250,7 +270,11 @@ export function ArtifactForm({
             label: t('common.tabs.basic'),
             content: (
                 <div className="space-y-5">
-                    <IdentitySection form={editor.form} sets={artifactSets} />
+                    {unreadGear && UnreadGear && <UnreadGear />}
+                    <IdentitySection
+                        form={editor.form}
+                        sets={ui?.itemGroups && artifactSets}
+                    />
                     <ArtifactStorySections
                         form={editor.form}
                         iconHint={labels.iconHint}
@@ -277,6 +301,7 @@ export function ArtifactForm({
                     value={data.item}
                     onChange={(item) => set('item', item)}
                     itemsEnabled={itemsEnabled}
+                    withProperty={!!parts?.artifactProperty}
                 />
             ),
         },

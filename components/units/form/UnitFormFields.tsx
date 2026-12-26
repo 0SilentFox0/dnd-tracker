@@ -1,6 +1,13 @@
 'use client';
 
-import { BookOpen, Scroll, ShieldPlus, Swords, WandSparkles, Zap } from 'lucide-react';
+import {
+    BookOpen,
+    Scroll,
+    ShieldPlus,
+    Swords,
+    WandSparkles,
+    Zap,
+} from 'lucide-react';
 
 import { UNIT_FORM_TAB, type UnitFormTabId } from './unit-form-tabs';
 import { UnitAttacks } from './UnitAttacks';
@@ -36,9 +43,9 @@ export function unitFormTabs({
 }: UnitFormFieldsProps): HudTab<UnitFormTabId>[] {
     const { data: formData, change } = editor.form;
 
-    const { spells, monsterStats, system } = editor.options;
+    const { spells, monsterStats, system, modules } = editor.options;
 
-    const Ui = system && systemUiOf(system);
+    const Ui = system ? systemUiOf(system, modules) : undefined;
 
     return [
         {
@@ -83,6 +90,7 @@ export function unitFormTabs({
                             part="combat"
                             formData={formData}
                             onChange={change}
+                            lair={!!Ui?.formParts?.unitLairResistances}
                         />
                     )}
                 </>
@@ -92,7 +100,13 @@ export function unitFormTabs({
             id: UNIT_FORM_TAB.actions,
             label: t('units.form.tabs.actions'),
             icon: <Zap />,
-            content: <UnitAttacks formData={formData} onChange={change} />,
+            content: (
+                <UnitAttacks
+                    formData={formData}
+                    onChange={change}
+                    modifiers={!!Ui?.formParts?.unitAttackModifiers}
+                />
+            ),
         },
         {
             id: UNIT_FORM_TAB.traits,

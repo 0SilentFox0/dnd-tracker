@@ -13,7 +13,10 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/components/systems', () => ({
-    systemUiOf: () => ({ hero: h.parts && { RaceFormTabs: h.parts } }),
+    systemUiOf: () => ({
+        formParts: { raceAbilityModifiers: true },
+        hero: h.parts && { RaceFormTabs: h.parts },
+    }),
 }));
 vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     ...(await orig<object>()),

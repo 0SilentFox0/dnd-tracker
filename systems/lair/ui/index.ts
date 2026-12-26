@@ -17,4 +17,5 @@ const lairTool: ParticipantTool = {
 
 export const LAIR_MODULE_UI = defineAddon<SystemUi>(() => ({
     battle: { participantTools: [lairTool] },
+    formParts: { unitLairResistances: true },
 }));

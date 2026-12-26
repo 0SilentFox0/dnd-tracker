@@ -58,6 +58,7 @@ describe('ArtifactItemFields', () => {
                 value={{ property: { appliesTo: { kinds: ['weapon'] } } }}
                 onChange={onChange}
                 itemsEnabled={false}
+                withProperty
             />
         );
 
@@ -79,6 +80,7 @@ describe('ArtifactItemFields', () => {
                 value={undefined}
                 onChange={onChange}
                 itemsEnabled={false}
+                withProperty
             />
         );
 
@@ -115,6 +117,7 @@ describe('ArtifactItemFields', () => {
                 }}
                 onChange={onChange}
                 itemsEnabled
+                withProperty
             />
         );
 
@@ -145,6 +148,7 @@ describe('ArtifactItemFields', () => {
                 value={{ unique: false }}
                 onChange={onChange}
                 itemsEnabled
+                withProperty
             />
         );
 
@@ -181,6 +185,7 @@ it('adds an item spell and a finite parameter through authoring controls', () =>
             value={{ charges: { max: 7, rest: 'long' } }}
             onChange={onChange}
             itemsEnabled
+                withProperty
         />
     );
     fireEvent.click(

@@ -44,8 +44,11 @@ export function useRaceFormTabs({
 
     const system = useCampaignSystemSelection(campaignId);
 
-    const parts =
-        system && systemUiOf(system.key, system.modules).hero?.RaceFormTabs;
+    const ui = system && systemUiOf(system.key, system.modules);
+
+    const parts = ui?.hero?.RaceFormTabs;
+
+    const modifiers = !!ui?.formParts?.raceAbilityModifiers;
 
     const [abilityErrors, setAbilityErrors] = useState(0);
 
@@ -145,31 +148,40 @@ export function useRaceFormTabs({
                 </>
             ),
         },
-        {
-            id: RACE_FORM_TAB.stats,
-            label: t('form.tabs.stats'),
-            content: (
-                <div className="space-y-4">
-                    <HudSection
-                        title={t('form.statModifiersTitle')}
-                        className="space-y-2"
-                        panel
-                    >
-                        <p className="text-xs text-muted-foreground">
-                            {t('form.statModifiersHint')}
-                        </p>
-                        <RaceEditFormStatModifiers
-                            formData={formData}
-                            setFormData={setFormData}
-                        />
-                    </HudSection>
+        ...(modifiers || parts?.Stats
+            ? [
+                  {
+                      id: RACE_FORM_TAB.stats,
+                      label: t('form.tabs.stats'),
+                      content: (
+                          <div className="space-y-4">
+                              {modifiers && (
+                                  <HudSection
+                                      title={t('form.statModifiersTitle')}
+                                      className="space-y-2"
+                                      panel
+                                  >
+                                      <p className="text-xs text-muted-foreground">
+                                          {t('form.statModifiersHint')}
+                                      </p>
+                                      <RaceEditFormStatModifiers
+                                          formData={formData}
+                                          setFormData={setFormData}
+                                      />
+                                  </HudSection>
+                              )}
 
-                    {parts?.Stats && (
-                        <parts.Stats campaignId={campaignId} form={form} />
-                    )}
-                </div>
-            ),
-        },
+                              {parts?.Stats && (
+                                  <parts.Stats
+                                      campaignId={campaignId}
+                                      form={form}
+                                  />
+                              )}
+                          </div>
+                      ),
+                  },
+              ]
+            : []),
         {
             id: RACE_FORM_TAB.abilities,
             label: tc('tabs.abilities'),

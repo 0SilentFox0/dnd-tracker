@@ -20,10 +20,12 @@ export function UnitStatblockFields({
     formData,
     onChange,
     part,
+    lair = false,
 }: {
     formData: Partial<Unit>;
     onChange: (data: Partial<Unit>) => void;
     part: 'identity' | 'combat';
+    lair?: boolean;
 }) {
     const t = useTranslations('units.statblock');
 
@@ -160,14 +162,15 @@ export function UnitStatblockFields({
                 />
                 {tMonster('hover')}
             </Label>
-            {number(
-                'lair-resistances',
-                t('lairResistances'),
-                block.lairResistances,
-                (lairResistances) => set({ lairResistances }),
-                0,
-                10
-            )}
+            {lair &&
+                number(
+                    'lair-resistances',
+                    t('lairResistances'),
+                    block.lairResistances,
+                    (lairResistances) => set({ lairResistances }),
+                    0,
+                    10
+                )}
                 </>
             )}
         </div>

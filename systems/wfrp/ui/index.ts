@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic';
 import { ActionResult } from './battle/ActionResult';
 import { D100RollBody } from './battle/D100RollBody';
 import { D100RollTitle } from './battle/D100RollTitle';
+import { UnreadGearNote } from './equipment/UnreadGearNote';
 import { HeroStats } from './HeroStats';
 import { WFRP_UI_ICONS } from './icons';
 import { ResourceFields } from './ResourceFields';
@@ -99,6 +100,7 @@ export const WFRP_MODULE_UI: SystemUi = {
     StatsFields,
     UnitStatsFields,
     ArtifactStatsEditor,
+    ArtifactUnreadGear: UnreadGearNote,
     EquippedSummary,
     RestBadges,
     ResourceFields,

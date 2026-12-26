@@ -10,6 +10,7 @@ import type { Unit, UnitAttack } from '@/types/units';
 interface UnitAttacksProps {
     formData: Partial<Unit>;
     onChange: (data: Partial<Unit>) => void;
+    modifiers: boolean;
 }
 
 const defaultAttack: UnitAttack = {
@@ -19,7 +20,11 @@ const defaultAttack: UnitAttack = {
     damageType: 'bludgeoning',
 };
 
-export function UnitAttacks({ formData, onChange }: UnitAttacksProps) {
+export function UnitAttacks({
+    formData,
+    onChange,
+    modifiers,
+}: UnitAttacksProps) {
     const t = useTranslations('units.attacks');
 
     const attacks: UnitAttack[] = Array.isArray(formData.attacks)
@@ -69,6 +74,7 @@ export function UnitAttacks({ formData, onChange }: UnitAttacksProps) {
                         <UnitAttackEditor
                             key={index}
                             attack={attack}
+                            modifiers={modifiers}
                             index={index}
                             onChange={(updated) => handleChange(index, updated)}
                             onRemove={() => handleRemove(index)}

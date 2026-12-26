@@ -126,6 +126,13 @@ const LegendaryPanel = dynamic(
 );
 
 export const D20_MODULE_UI: SystemUi = {
+    formParts: {
+        artifactWeapon: true,
+        artifactArmor: true,
+        artifactProperty: true,
+        unitAttackModifiers: true,
+        raceAbilityModifiers: true,
+    },
     battle: {
         HeroStats: BattleHeroStats,
         defense: d20Defense,

@@ -9,6 +9,8 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/components/systems/registry';
+import '@/lib/test/install-systems';
 import { ArtifactForm } from '@/components/artifacts/ArtifactForm';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
@@ -16,6 +18,18 @@ import { ArtifactSlot } from '@/lib/constants/artifacts';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+// the weapon editor is the one of the campaign's system
+vi.mock('@/lib/hooks/campaigns', async (orig) => ({
+    ...(await orig<object>()),
+    useCampaignRules: () => ({
+        data: {
+            system: { key: 'dnd5e' },
+            classes: { enabled: true },
+            items: { enabled: false },
+        },
+    }),
 }));
 
 describe('ArtifactForm', () => {

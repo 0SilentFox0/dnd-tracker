@@ -44,7 +44,15 @@ export function useUnitFormFields(
 
     return {
         form: { data: formData, set: setFormData, change, dirty },
-        options: { races, race, spells, monsterStats, system, systemDef },
+        options: {
+            races,
+            race,
+            spells,
+            monsterStats,
+            system,
+            modules: rules?.system.modules,
+            systemDef,
+        },
         abilities,
     };
 }

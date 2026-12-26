@@ -25,6 +25,7 @@ interface ArtifactItemFieldsProps {
     value: ItemStats | null | undefined;
     onChange: (next: ItemStats | null) => void;
     itemsEnabled: boolean;
+    withProperty: boolean;
 }
 
 export function ArtifactItemFields({
@@ -34,6 +35,7 @@ export function ArtifactItemFields({
     value,
     onChange,
     itemsEnabled,
+    withProperty,
 }: ArtifactItemFieldsProps) {
     const t = useTranslations('artifacts.item');
 
@@ -56,7 +58,7 @@ export function ArtifactItemFields({
                 onCheckedChange={(v) => set({ unique: v ? false : undefined })}
             />
             {/* a property the new slot refuses must still be removable */}
-            {(PROPERTY_SLOTS.has(slot) || stats.property) && (
+            {((withProperty && PROPERTY_SLOTS.has(slot)) || stats.property) && (
                 <SwitchField
                     id="item-property"
                     label={t('property')}

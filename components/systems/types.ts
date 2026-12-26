@@ -229,8 +229,21 @@ export type SystemUiIcon = ComponentType<{ className?: string }>;
 /** UI half of `SystemExtensions` */
 export interface SystemUiExtensions {}
 
+/** Fields of the core forms that only a composition which reads them shows */
+export interface SystemFormParts {
+    artifactWeapon?: true;
+    artifactArmor?: true;
+    /** An item property composes onto a weapon or armour of the two above */
+    artifactProperty?: true;
+    /** Attack bonus and weapon traits of a creature's attack */
+    unitAttackModifiers?: true;
+    unitLairResistances?: true;
+    raceAbilityModifiers?: true;
+}
+
 export interface SystemUi {
     ext?: SystemUiExtensions;
+    formParts?: SystemFormParts;
     battle: SystemBattleUi;
     fx?: SystemFx;
     /** Glyphs a module draws itself; an effect points at one with `icon: "ui:<key>"` */
@@ -252,6 +265,8 @@ export interface SystemUi {
     DraftForm?: ComponentType<DraftFormProps>;
     RaceProfileEditor?: ComponentType<RaceProfileEditorProps>;
     ArtifactStatsEditor?: ComponentType<ArtifactStatsEditorProps>;
+    /** Said on the artifact form for an item holding gear numbers of another system and none of this one */
+    ArtifactUnreadGear?: ComponentType;
     /** Link and panel of the DM artifacts page for item sets */
     itemGroups?: {
         Link: ComponentType<ItemGroupsLinkProps>;

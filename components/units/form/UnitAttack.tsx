@@ -15,9 +15,14 @@ import { Label } from '@/components/ui/label';
 
 interface UnitAttackProps extends UnitAttackFieldsProps {
     onRemove: () => void;
+    modifiers: boolean;
 }
 
-export function UnitAttack({ onRemove, ...fields }: UnitAttackProps) {
+export function UnitAttack({
+    onRemove,
+    modifiers,
+    ...fields
+}: UnitAttackProps) {
     const { attack, index, onChange } = fields;
 
     const t = useTranslations('units.attacks');
@@ -41,12 +46,14 @@ export function UnitAttack({ onRemove, ...fields }: UnitAttackProps) {
                     </Button>
                 </div>
                 <UnitAttackProfileFields {...fields} />
-                <WeaponTraitsField
-                    idPrefix={`attack-${index}`}
-                    value={attack}
-                    onChange={onChange}
-                />
-                <UnitAttackNumbers {...fields} />
+                {modifiers && (
+                    <WeaponTraitsField
+                        idPrefix={`attack-${index}`}
+                        value={attack}
+                        onChange={onChange}
+                    />
+                )}
+                <UnitAttackNumbers {...fields} bonus={modifiers} />
             </div>
         </HudPanel>
     );
