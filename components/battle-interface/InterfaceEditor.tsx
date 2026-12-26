@@ -10,6 +10,7 @@ import { HudStage } from './HudStage';
 
 import { HudIconButton, HudSegmented } from '@/components/hud';
 import { HudPage, HudPageHeader, HudSplit } from '@/components/hud/page';
+import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { SaveButton } from '@/components/ui/save-button';
 import { HUD_PRESETS } from '@/lib/constants/battle/hud';
 import {
@@ -160,6 +161,7 @@ export function InterfaceEditor({
                 }
                 actions={actions}
             />
+            <OnboardingHint id="dm.battle-interface" className="mb-3" />
             {compact ? (
                 <ActionOrder editor={editor} />
             ) : (

@@ -15,6 +15,11 @@ const list: OnboardingHintDef[] = [
     { id: 'dm.maps', audience: 'dm', helpSlug: 'dm-battle' },
     { id: 'dm.map-generator', audience: 'dm', helpSlug: 'dm-battle' },
     { id: 'dm.battle-scene', audience: 'dm', helpSlug: 'dm-battle' },
+    {
+        id: 'dm.battle-interface',
+        audience: 'dm',
+        helpSlug: 'dm-battle-interface',
+    },
     { id: 'dm.scenario', audience: 'dm', helpSlug: 'dm-scenario-show' },
     { id: 'dm.graph', audience: 'dm', helpSlug: 'dm-scenario-show' },
     { id: 'dm.summaries', audience: 'dm', helpSlug: 'dm-scenario-show' },

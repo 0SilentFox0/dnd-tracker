@@ -1,4 +1,8 @@
 {
+  "2026-12-26-battle-interface": {
+    "title": "Your own battle interface",
+    "body": "The DM arranges the blocks of the battle screen on a grid, turns them on and off and sets the order of actions. Players get the change at once."
+  },
   "2026-12-26-campaign-mechanics": {
     "title": "Custom campaign mechanics",
     "body": "Build your own combat mechanic in \"Rules\": a roll check, its outcome and a limit, with a preview and a morale template."

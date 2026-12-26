@@ -149,6 +149,30 @@
       }
     }
   },
+  "dm-battle-interface": {
+    "title": "Battle interface",
+    "summary": "Your own layout of the battle screen: the blocks, their places and the order of actions.",
+    "sections": {
+      "s0": {
+        "heading": "What it is",
+        "b0": "There is one layout per campaign: the DM chooses which blocks the battle screen has, where they stand and how big they are. It opens from \"Rules\" or from the settings menu in a battle."
+      },
+      "s1": {
+        "heading": "The editor",
+        "b0": "Pick a block on the screen or in the list, then a zone and a size. The size can be dragged by the corner.",
+        "b1": {
+          "i0": "Ready layouts: \"Standard\", \"More map\", \"With video\".",
+          "i1": "Preview as the DM or a player at three screen sizes.",
+          "i2": "The order of actions also sets the order of the digit hotkeys."
+        }
+      },
+      "s2": {
+        "heading": "In the battle",
+        "b0": "A saved layout reaches open battles without a reload. Blocks that do not fit or are switched off open from the menu. A phone keeps its own screen and takes only the order of actions.",
+        "b1": "\"Standard\" brings back the current screen."
+      }
+    }
+  },
   "dm-game-session": {
     "title": "Game session",
     "summary": "Start and end a session and read the automatic summary.",

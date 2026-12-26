@@ -50,7 +50,10 @@ export function BattleSettingsButton({
     const {
         battle,
         roster: { reserve },
+        viewer: { isDM, readOnly },
     } = useBattleSceneData();
+
+    const tInterface = useTranslations('battleInterface');
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
 
@@ -131,6 +134,15 @@ export function BattleSettingsButton({
                     >
                         {t('toCampaign')}
                     </Link>
+                    {isDM && !readOnly && (
+                        <Link
+                            href={`/campaigns/${battle.campaignId}/dm/interface`}
+                            target="_blank"
+                            className={LINK}
+                        >
+                            {tInterface('title')}
+                        </Link>
+                    )}
                     <Link
                         href="/help/player-battle"
                         target="_blank"

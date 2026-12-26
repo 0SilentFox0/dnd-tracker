@@ -39,6 +39,7 @@
     "presets": "Пресети",
     "ruleSystem": "Система правил",
     "change": "Змінити",
-    "effects": "Ефекти"
+    "effects": "Ефекти",
+    "battleInterface": "Інтерфейс бою"
   }
 }

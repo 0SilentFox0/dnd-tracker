@@ -39,6 +39,7 @@
     "presets": "Presets",
     "ruleSystem": "Rule system",
     "change": "Change",
-    "effects": "Effects"
+    "effects": "Effects",
+    "battleInterface": "Battle interface"
   }
 }
