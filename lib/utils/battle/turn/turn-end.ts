@@ -4,6 +4,11 @@ import {
     isActive,
     sitsOutTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    getsTurns,
+    passCasterTurn,
+    tickCasterClocks,
+} from '@/lib/utils/battle/turn/caster-clock';
 import { skippedTurnAt } from '@/lib/utils/battle/turn/skipped-turn';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -22,9 +27,14 @@ export function processEndOfTurn(
     messages?: LogLine[];
     sitOuts: BattleParticipant[];
 } {
-    let order = initiativeOrder;
+    const current = initiativeOrder[currentTurnIndex]?.basicInfo.id ?? '';
 
-    const messages: LogLine[] = [];
+    // a turn skipped or lost to 0 hit points ends here; a turn already ended has nothing left armed
+    const ended = tickCasterClocks(initiativeOrder, current, 'turnEnd');
+
+    let order = ended.participants;
+
+    const messages: LogLine[] = [...ended.messages];
 
     let nextTurnIndex = currentTurnIndex;
 
@@ -73,6 +83,13 @@ export function processEndOfTurn(
         if (nextParticipant && isActive(nextParticipant))
             sitOuts.push(nextParticipant);
 
+        if (nextParticipant && getsTurns(nextParticipant)) {
+            const passed = passCasterTurn(order, nextParticipant.basicInfo.id);
+
+            order = passed.participants;
+            messages.push(...passed.messages);
+        }
+
         if (attempts >= maxAttempts) {
             if (initiativeOrder.some(isActive))
                 nextTurnIndex = idleTurnIndex(initiativeOrder);
@@ -85,6 +102,9 @@ export function processEndOfTurn(
         nextTurnIndex,
         nextRound,
         sitOuts,
-        ...(messages.length > 0 && { participants: order, messages }),
+        ...(order.some((p, i) => p !== initiativeOrder[i]) && {
+            participants: order,
+            messages,
+        }),
     };
 }

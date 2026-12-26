@@ -302,18 +302,18 @@ function leaveTurn(st: LoopState, env: LoopEnv): boolean {
         rng: env.rng,
     });
 
-    if (left.participants) {
-        st.order = left.participants;
+    if (left.participants) st.order = left.participants;
+
+    if (left.messages?.length)
         st.log.push(
             systemEntry(
                 st,
                 env,
                 st.round,
-                lineText(left.messages ?? [], '; '),
+                lineText(left.messages, '; '),
                 'death-saves'
             )
         );
-    }
 
     left.sitOuts.forEach((p) => pushSitOut(st, env, p));
 

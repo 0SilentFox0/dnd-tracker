@@ -3,7 +3,11 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { BattleStatus,ParticipantSide } from '@/lib/constants/battle';
+import {
+    BattleStatus,
+    CombatStatus,
+    ParticipantSide,
+} from '@/lib/constants/battle';
 import {
     makeParticipant,
     seq,
@@ -287,6 +291,73 @@ describe('durations that name the caster turn', () => {
         t.next();
         expect(on()).toBe(false);
     });
+
+    const withStatus = (
+        t: ReturnType<typeof table>,
+        status: CombatStatus,
+        id = 'c'
+    ) =>
+        t.set(
+            t.all().map((p) =>
+                p.basicInfo.id === id
+                    ? {
+                          ...p,
+                          combatStats: {
+                              ...p.combatStats,
+                              status,
+                              currentHp: 0,
+                          },
+                      }
+                    : p
+            )
+        );
+
+    it.each(['guiding-bolt', 'ray-of-frost'])(
+        '%s of a caster at 0 hit points lasts until their turn is passed',
+        (slug) => {
+            const t = table(mk('c'), mk('a1'), enemy('e'), mk('a2'));
+
+            const on = () => t.of('e').battleData.activeEffects.length > 0;
+
+            t.cast(slug, ['e']);
+            withStatus(t, CombatStatus.UNCONSCIOUS);
+
+            for (let i = 0; i < 3; i++) {
+                t.next();
+                expect([t.turn(), on()]).toEqual([t.turn(), true]);
+            }
+
+            t.next();
+            expect([t.turn(), on()]).toEqual(['a1', false]);
+        }
+    );
+
+    it('a caster downed during their next turn holds the light to its end only', () => {
+        const t = table(mk('c'), mk('a1'), enemy('e'), mk('a2'));
+
+        t.cast('guiding-bolt', ['e']);
+        for (let i = 0; i < 4; i++) t.next();
+        withStatus(t, CombatStatus.UNCONSCIOUS);
+        t.next();
+
+        expect(flags(t.of('e'))).not.toContain('advantageForAttackers');
+    });
+
+    it.each(['dead', 'removed'])(
+        'a %s caster holds nothing past the next turn end',
+        (how) => {
+            const t = table(mk('a'), enemy('e'), mk('c'));
+
+            t.cast('guiding-bolt', ['e']);
+
+            if (how === 'dead') withStatus(t, CombatStatus.DEAD);
+            else t.set(t.all().filter((p) => p.basicInfo.id !== 'c'));
+
+            t.next();
+
+            expect(flags(t.of('e'))).not.toContain('advantageForAttackers');
+        }
+    );
 });
 
 describe('auras that catch who ends a turn inside', () => {

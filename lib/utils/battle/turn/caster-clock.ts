@@ -1,5 +1,6 @@
+import { CombatStatus } from '@/lib/constants/battle';
 import { joinLines, textRef } from '@/lib/i18n/text-ref';
-import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
@@ -85,9 +86,28 @@ export function clockByCaster(
     });
 }
 
+/** At 0 hit points a turn still comes (death saves), only nothing is done in it */
+export const getsTurns = (p: BattleParticipant): boolean =>
+    p.combatStats.status !== CombatStatus.DEAD && !isEscaped(p);
+
+/** Both boundaries of a turn the initiative walks past */
+export function passCasterTurn(
+    participants: BattleParticipant[],
+    actorId: string
+): { participants: BattleParticipant[]; messages: LogLine[] } {
+    const start = tickCasterClocks(participants, actorId, 'turnStart');
+
+    const end = tickCasterClocks(start.participants, actorId, 'turnEnd');
+
+    return {
+        participants: end.participants,
+        messages: [...start.messages, ...end.messages],
+    };
+}
+
 /**
  * One turn boundary of `actorId`. An end-of-turn clock is armed by the start of that turn, so the turn of the cast does not count;
- * a caster who takes no turns any more holds nothing past the next turn end.
+ * a caster who gets no turn at all (dead, fled, removed) holds nothing past the next turn end.
  */
 export function tickCasterClocks(
     participants: BattleParticipant[],
@@ -96,13 +116,13 @@ export function tickCasterClocks(
 ): { participants: BattleParticipant[]; messages: LogLine[] } {
     const expired: LogLine[] = [];
 
-    const gone = new Set(
-        participants.filter((p) => !isActive(p)).map((p) => p.basicInfo.id)
+    const turnHolders = new Set(
+        participants.filter(getsTurns).map((p) => p.basicInfo.id)
     );
 
     const due = (e: ActiveEffect) =>
         !!e.clock &&
-        ((at === 'turnEnd' && gone.has(e.clock.id)) ||
+        ((at === 'turnEnd' && !turnHolders.has(e.clock.id)) ||
             (e.clock.id === actorId &&
                 e.clock.at === at &&
                 e.duration <= 1 &&
