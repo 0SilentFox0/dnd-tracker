@@ -20,14 +20,11 @@ function withFreshId(m: CustomMechanic, taken: ReadonlySet<string>) {
     return id === m.id ? m : { ...m, id, ability: { ...m.ability, id } };
 }
 
-/** Why the rules will not save the mechanic, as message keys; fields show their own errors, so only keys count */
-const issuesOf = (m: CustomMechanic): string[] => [
-    ...new Set(
-        CustomMechanicSchema.safeParse(m)
-            .error?.issues.map((i) => i.message)
-            .filter((message) => /^\w+(\.\w+)+$/.test(message))
-    ),
-];
+/** Why the rules will not save the mechanic; fields show their own errors, so only issues with message keys count */
+const issuesOf = (m: CustomMechanic) =>
+    CustomMechanicSchema.safeParse(m).error?.issues.filter((i) =>
+        /^\w+(\.\w+)+$/.test(i.message)
+    ) ?? [];
 
 export function useCustomMechanics(form: RulesFormState) {
     const t = useTranslations('rules.customMechanics');

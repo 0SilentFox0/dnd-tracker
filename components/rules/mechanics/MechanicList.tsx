@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { Plus, TriangleAlert } from 'lucide-react';
 
 import { useConflictText } from './ConflictNotes';
+import { useIssueText } from './use-issue-text';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
-import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 
 export function MechanicList({
@@ -26,7 +26,7 @@ export function MechanicList({
 
     const conflictText = useConflictText();
 
-    const text = useText();
+    const issueText = useIssueText();
 
     const warningOf = (id: string) =>
         conflicts
@@ -67,9 +67,7 @@ export function MechanicList({
                                 {issuesOf(m).length > 0 && (
                                     <TriangleAlert
                                         role="img"
-                                        aria-label={issuesOf(m)
-                                            .map(text)
-                                            .join('. ')}
+                                        aria-label={issueText(issuesOf(m))}
                                         className="size-4 shrink-0 text-hud-danger"
                                     />
                                 )}

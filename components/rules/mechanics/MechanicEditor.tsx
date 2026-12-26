@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
 
+import { useIssueText } from './use-issue-text';
+
 import { AbilityListEditor } from '@/components/abilities';
 import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
@@ -10,7 +12,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useConfirm } from '@/lib/hooks/common';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
-import { useText } from '@/lib/i18n/use-text';
 import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
 
 const AUDIENCES = ['all', 'heroes', 'units'] as const;
@@ -23,14 +24,14 @@ export function MechanicEditor({
 }: {
     campaignId: string;
     mechanic: CustomMechanic;
-    issues: readonly string[];
+    issues: ReturnType<ReturnType<typeof useCustomMechanics>['issuesOf']>;
     actions: ReturnType<typeof useCustomMechanics>['actions'];
 }) {
     const t = useTranslations('rules.customMechanics');
 
     const confirm = useConfirm();
 
-    const text = useText();
+    const issueText = useIssueText();
 
     const nameId = `mechanic-${mechanic.id}-name`;
 
@@ -55,7 +56,7 @@ export function MechanicEditor({
         <div className="space-y-3">
             {issues.length > 0 && (
                 <p role="alert" className="text-sm text-hud-danger">
-                    {issues.map(text).join('. ')}
+                    {issueText(issues)}
                 </p>
             )}
             <div className="space-y-1">
