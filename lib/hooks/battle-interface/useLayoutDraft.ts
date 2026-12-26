@@ -6,57 +6,74 @@ import { useUiLayout } from './useUiLayout';
 
 import { useUndoStack } from '@/lib/hooks/common/forms/useUndoStack';
 import {
-    draftOf,
-    type LayoutDraft,
-    layoutOf,
-} from '@/lib/utils/battle/hud-layout';
+    draftOfPart,
+    partOfDraft,
+    type ScreenDraft,
+    type ScreenPart,
+} from '@/lib/utils/common/hud-layout/screen-draft';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
-import type { UiLayout, UiLayoutView } from '@/types/battle/interface';
+import type { UiLayoutView, UiScreen } from '@/types/battle/interface';
 
 const UNDO_LIMIT = 50;
 
-/** The unsaved edits over the stored layout, with their history */
-export function useLayoutDraft(campaignId: string) {
+/** The unsaved edits of one screen over its stored layout, with their history */
+export function useLayoutDraft<Id extends string>(
+    campaignId: string,
+    screen: { key: UiScreen; actions?: readonly string[] }
+) {
     const stored = useUiLayout(campaignId);
+
+    const orderable = screen.actions ?? [];
+
+    const saved = draftOfPart(
+        stored.layout?.[screen.key] as unknown as ScreenPart<Id> | undefined,
+        orderable
+    );
 
     // `base` is the version the edits started from: a save over a newer one is a conflict
     const [edited, setEdited] = useState<
-        (LayoutDraft & { base: number }) | null
+        (ScreenDraft<Id> & { base: number }) | null
     >(null);
 
-    const history = useUndoStack<LayoutDraft>({ limit: UNDO_LIMIT });
+    const history = useUndoStack<ScreenDraft<Id>>({ limit: UNDO_LIMIT });
 
-    const { blocks, actions } = edited ?? draftOf(stored.layout);
+    const { blocks, actions } = edited ?? saved;
 
-    const current: LayoutDraft = { blocks, actions };
+    const current: ScreenDraft<Id> = { blocks, actions };
 
-    const show = (next: LayoutDraft) =>
+    const show = (next: ScreenDraft<Id>) =>
         setEdited({ ...next, base: edited?.base ?? stored.version });
 
-    const step = (take: (now: LayoutDraft) => LayoutDraft | undefined) => {
+    const step = (
+        take: (now: ScreenDraft<Id>) => ScreenDraft<Id> | undefined
+    ) => {
         const next = take(current);
 
         if (next) show(next);
     };
 
+    const part = edited && partOfDraft(edited, orderable);
+
     return {
         current,
         /** what a save would send, null when nothing differs from the stored layout */
         unsaved:
-            edited &&
-            !jsonEqual(layoutOf(edited), layoutOf(draftOf(stored.layout)))
-                ? { layout: layoutOf(edited), base: edited.base }
+            edited && !jsonEqual(part, partOfDraft(saved, orderable))
+                ? { layout: part, base: edited.base }
                 : null,
-        apply(next: LayoutDraft) {
+        standard(): ScreenDraft<Id> {
+            return draftOfPart<Id>(null, orderable);
+        },
+        apply(next: ScreenDraft<Id>) {
             if (jsonEqual(next, current)) return;
 
             history.push(current);
             show(next);
         },
         /** edits made while the save was on its way stay, now on top of it */
-        saved(view: UiLayoutView, sent: UiLayout['battle'] | null) {
+        saved(view: UiLayoutView, sent: ScreenPart<Id> | null) {
             setEdited((draft) =>
-                draft && !jsonEqual(layoutOf(draft), sent)
+                draft && !jsonEqual(partOfDraft(draft, orderable), sent)
                     ? { ...draft, base: view.version }
                     : null
             );

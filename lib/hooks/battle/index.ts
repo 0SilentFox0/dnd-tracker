@@ -98,6 +98,7 @@ export {
     useParticipantFace,
     useParticipantFacesValue,
 } from './scene/useParticipantFace';
+export { usePreviewScene } from './scene/usePreviewScene';
 export { useUnseenPlace } from './scene/useUnseenPlace';
 export { useZoneMoveAim } from './scene/useZoneMove';
 export { castBlocked, preparingCast } from './spells/spellBookView';

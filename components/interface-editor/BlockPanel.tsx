@@ -4,13 +4,18 @@ import { useTranslations } from 'next-intl';
 import { Minus, Plus } from 'lucide-react';
 
 import { HudIconButton } from '@/components/hud';
-import type { LayoutEditor } from '@/lib/hooks/battle-interface';
-import { resizeBlock } from '@/lib/utils/battle/hud-layout';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 
-export function BlockPanel({ editor }: { editor: LayoutEditor }) {
+export function BlockPanel<Id extends string>({
+    editor,
+    nameOf,
+}: {
+    editor: LayoutEditorOf<Id>;
+    nameOf(id: Id): string;
+}) {
     const t = useTranslations('battleInterface');
 
-    const { draft, selected, edit } = editor;
+    const { draft, selected, edit, def } = editor;
 
     const id = selected.id;
 
@@ -24,8 +29,8 @@ export function BlockPanel({ editor }: { editor: LayoutEditor }) {
     ] as const;
 
     return (
-        <section aria-label={t(`blocks.${id}`)} className="ds-inset space-y-2 p-3">
-            <h2 className="hud-label">{t(`blocks.${id}`)}</h2>
+        <section aria-label={nameOf(id)} className="ds-inset space-y-2 p-3">
+            <h2 className="hud-label">{nameOf(id)}</h2>
             <p className="text-sm text-hud-muted">
                 {t('editor.zone')}: {t(`zones.${place.z}`)}
             </p>
@@ -40,7 +45,7 @@ export function BlockPanel({ editor }: { editor: LayoutEditor }) {
                         };
 
                         const stuck =
-                            resizeBlock(draft.blocks, id, size)[id]?.[side] ===
+                            def.hud.resizeBlock(draft.blocks, id, size)[id]?.[side] ===
                             place[side];
 
                         return (

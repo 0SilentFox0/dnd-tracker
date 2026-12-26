@@ -3,41 +3,31 @@
 import { useState } from 'react';
 
 import { cellOf, nearestZone } from './stage-math';
-import { StageBlocks } from './StageBlocks';
+import { type BlockPreviewOf, StageBlocks } from './StageBlocks';
 import { StageResize } from './StageResize';
 import { ZoneMarkers } from './ZoneMarkers';
 
-import { BattleSceneProvider } from '@/components/battle/scene/BattleSceneProvider';
-import { HudSlotTargetsContext } from '@/components/battle/scene/layout/grid/hud-slot-context';
-import {
-    type LayoutEditor,
-    usePreviewScene,
-} from '@/lib/hooks/battle-interface';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { useElementSize } from '@/lib/hooks/common';
 import {
     HUD_PADDING_PX,
-    resizeBlock,
+    type HudSize,
+    type HudZone,
     zoneRect,
-} from '@/lib/utils/battle/hud-layout';
-import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { HudSize, HudZone } from '@/types/battle/interface';
+} from '@/lib/utils/common/hud-layout';
 
-export function HudStage({
+export function HudStage<Id extends string>({
     editor,
-    scene,
+    nameOf,
+    preview,
 }: {
-    editor: LayoutEditor;
-    scene: { campaignId: string; rules: Ruleset };
+    editor: LayoutEditorOf<Id>;
+    nameOf(id: Id): string;
+    preview: BlockPreviewOf<Id>;
 }) {
-    const { view, selected, edit, draft } = editor;
+    const { view, selected, edit, draft, def } = editor;
 
-    const { screen, resolved } = view;
-
-    const preview = usePreviewScene(
-        scene.campaignId,
-        scene.rules,
-        view.viewer
-    );
+    const { box: screen, resolved } = view;
 
     const { ref, size } = useElementSize<HTMLDivElement>({ contentBox: true });
 
@@ -52,8 +42,9 @@ export function HudStage({
     const ghost =
         sizing && selected.id && place
             ? zoneRect(
-                  resizeBlock(draft.blocks, selected.id, sizing)[selected.id] ??
-                      place
+                  def.hud.resizeBlock(draft.blocks, selected.id, sizing)[
+                      selected.id
+                  ] ?? place
               )
             : null;
 
@@ -88,19 +79,14 @@ export function HudStage({
                     transform: `scale(${scale})`,
                 }}
             >
-                <BattleSceneProvider value={preview}>
-                    {/* as in battle, a timer block takes the timer off the hero */}
-                    <HudSlotTargetsContext
-                        value={{ timer: !!resolved?.placed.timer }}
-                    >
-                        <StageBlocks
-                            placed={resolved?.placed ?? {}}
-                            selected={selected.id}
-                            onSelect={selected.select}
-                            onDrop={drop}
-                        />
-                    </HudSlotTargetsContext>
-                </BattleSceneProvider>
+                <StageBlocks
+                    placed={resolved?.placed ?? {}}
+                    selected={selected.id}
+                    onSelect={selected.select}
+                    onDrop={drop}
+                    nameOf={nameOf}
+                    preview={preview}
+                />
                 {ghost && (
                     <div
                         className="pointer-events-none absolute rounded-xl border-4 border-dashed border-hud-accent"
@@ -119,7 +105,7 @@ export function HudStage({
                 cell={cell}
                 onPreview={setSizing}
             />
-            <ZoneMarkers editor={editor} scale={scale} />
+            <ZoneMarkers editor={editor} scale={scale} nameOf={nameOf} />
         </div>
     );
 }

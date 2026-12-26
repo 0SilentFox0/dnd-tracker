@@ -4,9 +4,10 @@ import { useTranslations } from 'next-intl';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 
 import { HudIconButton } from '@/components/hud';
-import type { LayoutEditor } from '@/lib/hooks/battle-interface';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import type { HudBlockId } from '@/types/battle/interface';
 
-export function ActionOrder({ editor }: { editor: LayoutEditor }) {
+export function ActionOrder({ editor }: { editor: LayoutEditorOf<HudBlockId> }) {
     const t = useTranslations('battleInterface.editor');
 
     const actions = useTranslations('battle.actions');

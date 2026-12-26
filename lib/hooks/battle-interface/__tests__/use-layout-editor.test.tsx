@@ -26,6 +26,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { uiLayoutKeys, useLayoutEditor } from '../index';
 
+import { BATTLE_SCREEN } from '@/components/battle-interface/screen';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { ApiError } from '@/lib/api/client';
 import {
@@ -42,7 +43,7 @@ function setup(seed: UiLayoutView = { version: 3, layout: null }) {
 
     client.setQueryData(uiLayoutKeys.view('c1'), seed);
 
-    const hook = renderHook(() => useLayoutEditor('c1'), {
+    const hook = renderHook(() => useLayoutEditor('c1', BATTLE_SCREEN), {
         wrapper: ({ children }: { children: ReactNode }) => (
             <QueryClientProvider client={client}>
                 <ConfirmProvider>{children}</ConfirmProvider>

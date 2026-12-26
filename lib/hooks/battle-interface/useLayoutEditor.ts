@@ -1,57 +1,69 @@
 'use client';
 
 import { useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 
 import { useLayoutDraft } from './useLayoutDraft';
 import { useLayoutSave } from './useLayoutSave';
 
-import { HUD_DEFAULT_BLOCKS, HUD_PRESETS } from '@/lib/constants/battle/hud';
 import { useUnsavedChangesGuard } from '@/lib/hooks/common/confirm/useUnsavedChangesGuard';
-import {
-    draftOf,
-    orderedActions,
-    planMove,
-    resizeBlock,
-    resolveHud,
-    toggleBlock,
-    zoneStates,
-} from '@/lib/utils/battle/hud-layout';
-import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type {
-    HudBlockId,
-    HudBlocks,
-    HudPresetKey,
+    createHudLayout,
+    HudBlocksOf,
     HudSize,
     HudViewer,
     HudZone,
-} from '@/types/battle/interface';
+} from '@/lib/utils/common/hud-layout';
+import { orderedIds } from '@/lib/utils/common/hud-layout/screen-draft';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { UiScreen } from '@/types/battle/interface';
 
 const DEFAULT_SCREEN: HudSize = { w: 1920, h: 1080 };
 
-export function useLayoutEditor(campaignId: string) {
-    const draft = useLayoutDraft(campaignId);
+export interface LayoutScreen<Id extends string> {
+    key: UiScreen;
+    hud: ReturnType<typeof createHudLayout<Id>>;
+    presets: Record<string, HudBlocksOf<Id>>;
+    icons: Record<Id, LucideIcon>;
+    /** px the page takes from the window */
+    frame: HudSize;
+    /** action ids whose order is part of the layout */
+    actions?: readonly string[];
+}
 
-    const save = useLayoutSave(campaignId, draft);
+export function useLayoutEditor<Id extends string>(
+    campaignId: string,
+    def: LayoutScreen<Id>
+) {
+    const { hud } = def;
+
+    const draft = useLayoutDraft<Id>(campaignId, def);
+
+    const save = useLayoutSave<Id>(campaignId, def.key, draft);
 
     const [viewer, setViewer] = useState<HudViewer>('dm');
 
     const [screen, setScreen] = useState<HudSize>(DEFAULT_SCREEN);
 
-    const [selectedId, select] = useState<HudBlockId | null>(null);
+    const [selectedId, select] = useState<Id | null>(null);
 
     const { current, unsaved } = draft;
 
-    const blocks = current.blocks ?? HUD_DEFAULT_BLOCKS;
+    const blocks = current.blocks ?? hud.defaults;
+
+    /** what the blocks are laid over */
+    const box = { w: screen.w - def.frame.w, h: screen.h - def.frame.h };
 
     useUnsavedChangesGuard(!!unsaved);
 
     // a change that changes nothing must not switch the grid on
-    const applyBlocks = (next: HudBlocks) => {
+    const applyBlocks = (next: HudBlocksOf<Id>) => {
         if (!jsonEqual(next, blocks))
             draft.apply({ ...current, blocks: next });
     };
 
     return {
+        def,
         draft: {
             blocks,
             actions: current.actions,
@@ -62,34 +74,40 @@ export function useLayoutEditor(campaignId: string) {
             setViewer,
             screen,
             setScreen,
-            resolved: resolveHud(blocks, viewer, screen),
-            ...zoneStates(blocks, selectedId),
+            box,
+            resolved: hud.resolveHud(blocks, viewer, box),
+            ...hud.zoneStates(blocks, selectedId),
         },
         selected: { id: selectedId, select },
         edit: {
             move(z: HudZone) {
-                const plan = selectedId && planMove(blocks, selectedId, z);
+                const plan =
+                    selectedId && hud.planMove(blocks, selectedId, z);
 
                 if (plan) applyBlocks(plan.blocks);
             },
             resize(size: HudSize) {
                 if (selectedId)
-                    applyBlocks(resizeBlock(blocks, selectedId, size));
+                    applyBlocks(hud.resizeBlock(blocks, selectedId, size));
             },
-            toggle(id: HudBlockId, on: boolean) {
-                const next = toggleBlock(blocks, id, on);
+            toggle(id: Id, on: boolean) {
+                const next = hud.toggleBlock(blocks, id, on);
 
                 if (next) applyBlocks(next);
             },
-            preset(preset: HudPresetKey) {
+            /** a key outside `presets` is «standard» */
+            preset(preset: string) {
                 draft.apply(
-                    preset === 'standard'
-                        ? draftOf(null)
-                        : { ...current, blocks: HUD_PRESETS[preset] }
+                    Object.hasOwn(def.presets, preset)
+                        ? { ...current, blocks: def.presets[preset] }
+                        : draft.standard()
                 );
             },
             order(ids: string[]) {
-                draft.apply({ ...current, actions: orderedActions(ids) });
+                draft.apply({
+                    ...current,
+                    actions: orderedIds(def.actions ?? [], ids),
+                });
             },
             undo: draft.undo,
             redo: draft.redo,
@@ -106,4 +124,6 @@ export function useLayoutEditor(campaignId: string) {
     };
 }
 
-export type LayoutEditor = ReturnType<typeof useLayoutEditor>;
+export type LayoutEditorOf<Id extends string> = ReturnType<
+    typeof useLayoutEditor<Id>
+>;

@@ -11,16 +11,20 @@ import { useNotify } from '@/lib/hooks/common/confirm/useNotify';
 import { useDocumentSave } from '@/lib/hooks/common/save/useDocumentSave';
 import { useSingleFlight } from '@/lib/hooks/common/useSingleFlight';
 import { errorMessage } from '@/lib/utils/common/error-message';
+import type { ScreenPart } from '@/lib/utils/common/hud-layout/screen-draft';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
-import type { UiLayout, UiLayoutView } from '@/types/battle/interface';
+import type {
+    UiLayoutSave,
+    UiLayoutView,
+    UiScreen,
+} from '@/types/battle/interface';
 
-type BattlePart = NonNullable<UiLayout['battle']> | null;
-
-/** Writes the battle layout over the version the edits started from */
-export function useLayoutSave(
+/** Writes one screen's layout over the version the edits started from */
+export function useLayoutSave<Id extends string>(
     campaignId: string,
+    screen: UiScreen,
     on: {
-        saved(view: UiLayoutView, sent: BattlePart): void;
+        saved(view: UiLayoutView, sent: ScreenPart<Id> | null): void;
         /** the user took the stored version over their own */
         dropped(): void;
     }
@@ -36,17 +40,17 @@ export function useLayoutSave(
     const accept = (view: UiLayoutView) =>
         queryClient.setQueryData(uiLayoutKeys.view(campaignId), view);
 
-    const write = useDocumentSave<BattlePart, UiLayoutView>({
+    const write = useDocumentSave<ScreenPart<Id> | null, UiLayoutView>({
         send: (layout, expected) =>
             saveUiLayout(campaignId, {
-                screen: 'battle',
+                screen,
                 baseVersion: Number(expected),
                 layout,
-            }),
+            } as unknown as UiLayoutSave),
         read: () => getUiLayout(campaignId),
         versionOf: (view) => String(view?.version ?? 0),
         holds: (view, sent) =>
-            jsonEqual(view.layout?.battle ?? null, sent),
+            jsonEqual(view.layout?.[screen] ?? null, sent),
         accept: (view, sent) => {
             accept(view);
             on.saved(view, sent);
@@ -66,7 +70,7 @@ export function useLayoutSave(
 
     const once = useSingleFlight();
 
-    const run = async (layout: BattlePart, base: number) => {
+    const run = async (layout: ScreenPart<Id> | null, base: number) => {
         await once(async () => {
             setPending(true);
 

@@ -2,21 +2,20 @@
 
 import { grownBy } from './stage-math';
 
-import { HUD_ZONES } from '@/lib/constants/battle/hud';
-import type { LayoutEditor } from '@/lib/hooks/battle-interface';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { usePointerDrag } from '@/lib/hooks/common';
-import type { HudSize } from '@/types/battle/interface';
+import { HUD_ZONES, type HudSize } from '@/lib/utils/common/hud-layout';
 
 const HANDLE_PX = 16;
 
 /** The corner of the selected block away from its anchor; the keyboard way is in `BlockPanel` */
-export function StageResize({
+export function StageResize<Id extends string>({
     editor,
     scale,
     cell,
     onPreview,
 }: {
-    editor: LayoutEditor;
+    editor: LayoutEditorOf<Id>;
     scale: number;
     cell: HudSize;
     onPreview(size: HudSize | null): void;

@@ -5,18 +5,19 @@ import { useTranslations } from 'next-intl';
 import { anchorOf } from './stage-math';
 
 import { HudIconButton } from '@/components/hud';
-import { HUD_ZONES } from '@/lib/constants/battle/hud';
-import type { LayoutEditor } from '@/lib/hooks/battle-interface';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
-import type { HudZone } from '@/types/battle/interface';
+import { HUD_ZONES, type HudZone } from '@/lib/utils/common/hud-layout';
 
 /** Where the selected block can go; drawn over the scaled stage in screen pixels */
-export function ZoneMarkers({
+export function ZoneMarkers<Id extends string>({
     editor,
     scale,
+    nameOf,
 }: {
-    editor: LayoutEditor;
+    editor: LayoutEditorOf<Id>;
     scale: number;
+    nameOf(id: Id): string;
 }) {
     const t = useTranslations('battleInterface');
 
@@ -29,7 +30,7 @@ export function ZoneMarkers({
         .map((zone) => {
             const { ax, ay } = HUD_ZONES[zone];
 
-            const at = anchorOf(zone, view.screen);
+            const at = anchorOf(zone, view.box);
 
             const swap = view.swaps[zone];
 
@@ -37,7 +38,7 @@ export function ZoneMarkers({
 
             const note = busy
                 ? t('editor.busy')
-                : swap && t('editor.swap', { name: t(`blocks.${swap}`) });
+                : swap && t('editor.swap', { name: nameOf(swap) });
 
             const name = t(`zones.${zone}`);
 

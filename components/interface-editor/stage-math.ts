@@ -1,6 +1,11 @@
-import { HUD_COLS, HUD_ROWS, HUD_ZONES } from '@/lib/constants/battle/hud';
-import { HUD_PADDING_PX } from '@/lib/utils/battle/hud-layout';
-import type { HudSize, HudZone } from '@/types/battle/interface';
+import {
+    HUD_COLS,
+    HUD_PADDING_PX,
+    HUD_ROWS,
+    HUD_ZONES,
+    type HudSize,
+    type HudZone,
+} from '@/lib/utils/common/hud-layout';
 
 export const cellOf = (screen: HudSize): HudSize => ({
     w: (screen.w - 2 * HUD_PADDING_PX) / HUD_COLS,

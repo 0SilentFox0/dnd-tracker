@@ -3,22 +3,28 @@
 import { useTranslations } from 'next-intl';
 import { Lock } from 'lucide-react';
 
-import { BLOCK_ICONS } from './block-icons';
-
 import { HudButton } from '@/components/hud';
 import { Switch } from '@/components/ui/switch';
-import { HUD_BLOCKS, HUD_PRIORITY } from '@/lib/constants/battle/hud';
-import type { LayoutEditor } from '@/lib/hooks/battle-interface';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
-import { toggleBlock } from '@/lib/utils/battle/hud-layout';
 
-export function BlockList({ editor }: { editor: LayoutEditor }) {
+export function BlockList<Id extends string>({
+    editor,
+    nameOf,
+    warnOffText,
+}: {
+    editor: LayoutEditorOf<Id>;
+    nameOf(id: Id): string;
+    warnOffText: string;
+}) {
     const t = useTranslations('battleInterface');
 
-    const { draft, view, selected, edit } = editor;
+    const { draft, view, selected, edit, def } = editor;
 
-    const ids = HUD_PRIORITY.filter((id) => {
-        const { audience } = HUD_BLOCKS[id];
+    const { registry, toggleBlock } = def.hud;
+
+    const ids = registry.priority.filter((id) => {
+        const { audience } = registry.blocks[id];
 
         return audience === 'all' || audience === view.viewer;
     });
@@ -28,13 +34,13 @@ export function BlockList({ editor }: { editor: LayoutEditor }) {
             <h2 className="hud-label">{t('editor.blockList')}</h2>
             <ul className="space-y-1">
                 {ids.map((id) => {
-                    const Icon = BLOCK_ICONS[id];
+                    const Icon = def.icons[id];
 
-                    const { required, warnOff } = HUD_BLOCKS[id];
+                    const { required, warnOff } = registry.blocks[id];
 
                     const on = !!draft.blocks[id];
 
-                    const name = t(`blocks.${id}`);
+                    const name = nameOf(id);
 
                     return (
                         <li key={id} data-testid={`row-${id}`}>
@@ -80,7 +86,7 @@ export function BlockList({ editor }: { editor: LayoutEditor }) {
                             </div>
                             {!on && warnOff && (
                                 <p className="px-2 text-xs text-hud-muted">
-                                    {t('editor.warnOff')}
+                                    {warnOffText}
                                 </p>
                             )}
                         </li>

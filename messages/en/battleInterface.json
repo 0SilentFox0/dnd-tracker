@@ -82,5 +82,10 @@
     "message": "It was saved in another window. Which version should stay?",
     "mine": "Mine",
     "theirs": "Saved one"
+  },
+  "tabs": {
+    "label": "Screen",
+    "battle": "Battle",
+    "world": "World map"
   }
 }
