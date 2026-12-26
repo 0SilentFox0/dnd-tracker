@@ -4,7 +4,6 @@ import { SYSTEM_UI_KIT } from './ui-layers.mjs';
 const ALLOWED_ROOTS = [
     '@/lib/utils/battle/kit',
     '@/lib/utils/systems-kit',
-    '@/lib/server/systems/kit',
     '@/lib/utils/common',
     '@/lib/utils/rules/systems',
     '@/lib/server/systems/types',
@@ -32,6 +31,11 @@ const UI_ALLOWED_EXACT = ['@/lib/utils', ...SYSTEM_UI_KIT];
 
 const UI_LAYERS = ['ui', 'hooks'];
 
+/** Server code: never from a layer whose files reach the client */
+const SERVER_KIT = '@/lib/server/systems/kit';
+
+const CLIENT_LAYERS = ['rules', 'ui', 'hooks', 'api'];
+
 const API_KIT = '@/lib/api/systems-kit';
 
 const API_LAYERS = ['api', 'hooks'];
@@ -43,6 +47,7 @@ export const isAllowedCorePath = (spec, layer = 'rules') =>
     spec.startsWith('@/systems/') ||
     under(ALLOWED_ROOTS, spec) ||
     ALLOWED_EXACT.includes(spec) ||
+    (!CLIENT_LAYERS.includes(layer) && under([SERVER_KIT], spec)) ||
     (API_LAYERS.includes(layer) && spec === API_KIT) ||
     (UI_LAYERS.includes(layer) &&
         (under(UI_ALLOWED_ROOTS, spec) || UI_ALLOWED_EXACT.includes(spec)));

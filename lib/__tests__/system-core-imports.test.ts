@@ -63,7 +63,7 @@ describe('system core-imports ratchet', () => {
     it('allows kit, shared roots and system-internal paths', () =>
         expect(
             coreImportsOf(
-                'systems/fake/rules/new.ts',
+                'systems/fake/server/new.ts',
                 [
                     "import a from '@/lib/utils/battle/kit';",
                     "import b from '@/lib/server/systems/kit';",
@@ -139,6 +139,21 @@ describe('system core-imports ratchet', () => {
         expect(left('ui')).toEqual(['@/lib/api/systems-kit']);
         expect(left('api')).toEqual(['@/lib/hooks/systems-kit']);
         expect(left('rules')).toHaveLength(2);
+    });
+
+    it('the server kit is refused where code reaches the client', () => {
+        const source = [
+            "import { a } from '@/lib/server/systems/kit';",
+            "import { b } from '@/lib/server/systems/kit/deeper';",
+        ].join('\n');
+
+        for (const layer of ['rules', 'ui', 'hooks', 'api'])
+            expect(
+                coreImportsOf(`systems/fake/${layer}/x.ts`, source),
+                layer
+            ).toHaveLength(2);
+
+        expect(coreImportsOf('systems/fake/server/x.ts', source)).toEqual([]);
     });
 
     it('the UI kits are free for ui and hooks only', () => {
