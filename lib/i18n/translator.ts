@@ -18,7 +18,8 @@ export async function getTranslator(
         locale,
         namespace
             ? ([namespace, ...mergedInto(namespace)] as Namespace[])
-            : NAMESPACES
+            : NAMESPACES,
+        { addOnly: true }
     );
 
     return runtimeTranslator({ locale, messages, namespace });

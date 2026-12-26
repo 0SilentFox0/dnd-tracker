@@ -86,7 +86,7 @@ function applyConditionToTargets(
                 effect.saveEnds && saveDc !== undefined
                     ? {
                           ability: effect.saveEnds.ability,
-                          vsSpell: isSpellAbility(ability),
+                          ...(isSpellAbility(ability) && { vsSpell: true }),
                           dc: saveDc,
                           ...(effect.saveEnds.tally && {
                               tally: effect.saveEnds.tally,

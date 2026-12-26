@@ -30,9 +30,11 @@ async function loadMessagesRaw(
     return Object.fromEntries(entries);
 }
 
+/** `addOnly` is for a caller with no campaign: a module adds its keys, the core words stay */
 export async function loadMessages(
     locale: Locale,
-    namespaces: readonly Namespace[]
+    namespaces: readonly Namespace[],
+    { addOnly = false }: { addOnly?: boolean } = {}
 ): Promise<Messages> {
     const loaded = await loadMessagesRaw(locale, namespaces);
 
@@ -43,9 +45,9 @@ export async function loadMessages(
 
         delete loaded[source];
 
-        const base = loaded[target];
+        const base = isPlainObject(loaded[target]) ? loaded[target] : {};
 
-        loaded[target] = deepMerge(isPlainObject(base) ? base : {}, own);
+        loaded[target] = addOnly ? deepMerge(own, base) : deepMerge(base, own);
     }
 
     return loaded;
