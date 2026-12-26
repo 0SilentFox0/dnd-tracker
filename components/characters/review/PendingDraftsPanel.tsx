@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { HeroPortrait } from '@/components/character-profile/hero/HeroPortrait';
+import { ErrorState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { HudCard, HudPanel, HudPill } from '@/components/hud/page';
 import { useCharacters } from '@/lib/hooks/characters';
@@ -14,7 +15,12 @@ export function PendingDraftsPanel({ campaignId }: { campaignId: string }) {
 
     const tCard = useTranslations('characters.card');
 
-    const { data } = useCharacters(campaignId, { status: 'pending' });
+    const { data, isError, error, refetch } = useCharacters(campaignId, {
+        status: 'pending',
+    });
+
+    if (isError && !data)
+        return <ErrorState error={error} onRetry={() => void refetch()} />;
 
     if (!data?.length) return null;
 

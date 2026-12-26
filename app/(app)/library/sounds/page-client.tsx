@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { LoadingState } from '@/components/common/states';
+import { ErrorState, LoadingState } from '@/components/common/states';
 import { HudFormPage, HudSection } from '@/components/hud/form';
 import { AddSoundMenu } from '@/components/soundboard/library/AddSoundMenu';
 import { PresetEditor } from '@/components/soundboard/library/PresetEditor';
@@ -16,7 +16,7 @@ import type { LibrarySound } from '@/types/soundboard';
 export function SoundLibraryPageClient() {
     const t = useTranslations('soundboard');
 
-    const { sounds, presets, isLoading } = useSoundLibrary();
+    const { sounds, presets, isLoading, loadError, retry } = useSoundLibrary();
 
     const preview = useSoundPreview();
 
@@ -30,6 +30,8 @@ export function SoundLibraryPageClient() {
         <HudFormPage header={{ title: t('library.title'), aside: t('library.subtitle') }}>
             {isLoading ? (
                 <LoadingState />
+            ) : loadError ? (
+                <ErrorState error={loadError} onRetry={retry} />
             ) : (
                 <>
                     <HudSection

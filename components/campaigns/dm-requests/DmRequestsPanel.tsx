@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { ErrorState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { HudCard, HudPanel, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
@@ -95,7 +96,10 @@ export function DmRequestsPanel({ campaignId }: { campaignId: string }) {
 
     const focus = useSearchParams().get('request');
 
-    const { data } = useDmRequests(campaignId);
+    const { data, isError, error, refetch } = useDmRequests(campaignId);
+
+    if (isError && !data)
+        return <ErrorState error={error} onRetry={() => void refetch()} />;
 
     if (!data?.length) return null;
 

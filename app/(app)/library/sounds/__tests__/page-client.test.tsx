@@ -49,6 +49,7 @@ const mocks = vi.hoisted(() => {
         createPreset: vi.fn().mockResolvedValue({ id: 'new' }),
         removeSound: vi.fn().mockResolvedValue(true),
         confirm: vi.fn().mockResolvedValue(true),
+        loadError: null as Error | null,
     };
 });
 
@@ -58,6 +59,8 @@ vi.mock('@/lib/hooks/soundboard', () => ({
         byId: new Map(mocks.sounds.map((s) => [s.id, s])),
         presets: mocks.presets,
         isLoading: false,
+        loadError: mocks.loadError,
+        retry: vi.fn(),
     }),
     useSoundPreview: () => vi.fn(),
     isRecorderSupported: () => false,
@@ -132,5 +135,13 @@ describe('SoundLibraryPageClient', () => {
 
         expect(screen.getByText('Built-in')).toBeTruthy();
         expect(screen.queryByRole('button', { name: 'Edit Bell' })).toBeNull();
+    });
+
+    it('a failed load is said, not shown as an empty library', async () => {
+        mocks.loadError = new Error('boom');
+        await mount();
+        mocks.loadError = null;
+
+        expect(screen.getByRole('alert')).toBeTruthy();
     });
 });

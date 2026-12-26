@@ -18,8 +18,11 @@ export function useSoundLibrary(
     byId: Map<string, LibrarySound>;
     presets: SoundPreset[];
     isLoading: boolean;
+    /** Set only while there is nothing of the user's to show */
+    loadError: Error | null;
+    retry: () => void;
 } {
-    const { data, isLoading } = useQuery({
+    const { data, isLoading, error, refetch } = useQuery({
         queryKey: soundKeys.library(),
         queryFn: getSoundLibrary,
         enabled: options.enabled ?? true,
@@ -46,6 +49,8 @@ export function useSoundLibrary(
             byId: new Map(sounds.map((s) => [s.id, s])),
             presets: data?.presets ?? NO_PRESETS,
             isLoading,
+            loadError: data ? null : error,
+            retry: () => void refetch(),
         };
-    }, [data, isLoading]);
+    }, [data, isLoading, error, refetch]);
 }
