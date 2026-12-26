@@ -42,6 +42,7 @@ export interface OpportunityInput {
     rules: Ruleset;
     rng: () => number;
     sceneState?: SystemSlot;
+    inTow?: readonly string[];
 }
 
 export interface OpportunityResult {
@@ -127,7 +128,12 @@ export function resolveOpportunityAttacks(
     const size = footprintSizeOf(mover0, grid);
 
     const enemies = flow.ps
-        .filter((p) => isHostile(input.map, mover0, p) && isOnMap(p))
+        .filter(
+            (p) =>
+                isHostile(input.map, mover0, p) &&
+                isOnMap(p) &&
+                !input.inTow?.includes(p.basicInfo.id)
+        )
         .map((p) => ({ id: p.basicInfo.id, reach: cellsOf(p, grid) }));
 
     const melee = meleeCache();

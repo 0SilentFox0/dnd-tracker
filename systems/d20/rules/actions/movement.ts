@@ -70,7 +70,12 @@ export function resolveMovement(input: MovementInput): MovementResult {
 
     let spent = cost;
 
-    const opportunity = runMoveHooks(input);
+    const towed = planDrag({ map, participants, mover, to, path });
+
+    const opportunity = runMoveHooks({
+        ...input,
+        inTow: towed?.targets.map((t) => t.id),
+    });
 
     if (opportunity) {
         base = opportunity.participants;
@@ -84,9 +89,7 @@ export function resolveMovement(input: MovementInput): MovementResult {
         }
     }
 
-    const plan = opportunity?.stopAt
-        ? null
-        : planDrag({ map, participants, mover, to, path });
+    const plan = opportunity?.stopAt ? null : towed;
 
     for (const id of plan?.blocked ?? []) {
         const out = releaseGrapples(

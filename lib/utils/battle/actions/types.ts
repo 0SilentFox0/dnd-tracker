@@ -66,6 +66,8 @@ export interface MovementInput {
     rules: Ruleset;
     rng: () => number;
     sceneState?: SystemSlot;
+    /** Creatures the mover takes along: the move never takes it out of their reach */
+    inTow?: readonly string[];
 }
 
 export interface MovementResult {
