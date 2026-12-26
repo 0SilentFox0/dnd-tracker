@@ -68,6 +68,18 @@ function arrivalHit(
     );
 }
 
+const noMap = (
+    participants: EffectApplyResult['participants'],
+    ability: EffectApplyInput['ability']
+): EffectApplyResult => ({
+    participants,
+    messages: [
+        textRef('abilityText.log.pushNoMap', {
+            ability: abilityLabel(ability),
+        }),
+    ],
+});
+
 export function applyPush(
     input: EffectApplyInput<PushEffect>
 ): EffectApplyResult {
@@ -83,13 +95,7 @@ export function applyPush(
 
     const origin = owner?.battleData.position;
 
-    if (!map || !origin)
-        return {
-            participants: ps,
-            messages: [
-                textRef('abilityText.log.pushNoMap', { ability: abilityLabel(ability) }),
-            ],
-        };
+    if (!map || !origin) return noMap(ps, ability);
 
     const eventCell =
         'targetCell' in input.event ? input.event.targetCell : undefined;

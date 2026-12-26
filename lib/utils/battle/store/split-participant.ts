@@ -21,6 +21,26 @@ function omit<T extends object, K extends keyof T>(
     ) as Omit<T, K>;
 }
 
+function splitSlots(
+    stored: BattleParticipant['spellcasting']['spellSlots'] | undefined
+) {
+    const spellSlotsCurrent: Record<string, number> = {};
+
+    const spellSlotsMax: Record<string, { max: number; level?: number }> = {};
+
+    for (const [level, slot] of Object.entries(
+        stored ?? {}
+    )) {
+        spellSlotsCurrent[level] = slot.current;
+        spellSlotsMax[level] = {
+            max: slot.max,
+            ...(slot.level !== undefined && { level: slot.level }),
+        };
+    }
+
+    return { current: spellSlotsCurrent, max: spellSlotsMax };
+}
+
 export function splitParticipant(
     p: BattleParticipant,
     place: { orderIndex: number; isPending: boolean }
@@ -68,25 +88,13 @@ export function splitParticipant(
         ['pendingScopedArtifactBonuses']
     );
 
-    const spellSlotsCurrent: Record<string, number> = {};
-
-    const spellSlotsMax: Record<string, { max: number; level?: number }> = {};
-
-    for (const [level, slot] of Object.entries(
-        p.spellcasting.spellSlots ?? {}
-    )) {
-        spellSlotsCurrent[level] = slot.current;
-        spellSlotsMax[level] = {
-            max: slot.max,
-            ...(slot.level !== undefined && { level: slot.level }),
-        };
-    }
+    const slots = splitSlots(p.spellcasting.spellSlots);
 
     const snapshot: ParticipantSnapshot = {
         basicInfo: basicRest,
         abilities: abilitiesRest,
         combatStats: combatRest,
-        spellcasting: { ...p.spellcasting, spellSlots: spellSlotsMax },
+        spellcasting: { ...p.spellcasting, spellSlots: slots.max },
         battleData: battleDataRest,
     };
 
@@ -114,7 +122,7 @@ export function splitParticipant(
         ...(reload !== undefined && { reload }),
         ...(system !== undefined && { system }),
         ...(strikeBacks !== undefined && { strikeBacks }),
-        spellSlotsCurrent,
+        spellSlotsCurrent: slots.current,
     };
 
     return {
