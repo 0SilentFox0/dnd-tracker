@@ -323,10 +323,10 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
         it.each([
             ['the root map under its own marker', parent(W.root, FREE), 409, API_ERRORS.WORLD_ROOT_IMMOVABLE],
             ['a map under a marker inside itself', parent(W.cave, IN_CAVE), 409, API_ERRORS.WORLD_MOVE_CYCLE],
-            ['a map under a marker of another campaign', parent(W.cave, FOREIGN_MARKER), 403, API_ERRORS.FORBIDDEN],
+            ['a map under a marker of another campaign', parent(W.cave, FOREIGN_MARKER), 404, API_ERRORS.WORLD_MARKER_NOT_FOUND],
             ['a map under an unknown marker', parent(W.cave, 'none'), 404, API_ERRORS.WORLD_MARKER_NOT_FOUND],
             ['a new map under a taken marker', nested(W.gate), 409, API_ERRORS.WORLD_NESTED_EXISTS],
-            ['a new map under a marker of another campaign', nested(FOREIGN_MARKER), 403, API_ERRORS.FORBIDDEN],
+            ['a new map under a marker of another campaign', nested(FOREIGN_MARKER), 404, API_ERRORS.WORLD_MARKER_NOT_FOUND],
             ['a second root map', nested(), 409, API_ERRORS.WORLD_ROOT_EXISTS],
             ['a new zone on a layer of another map', made({ ...zone, layerId: CAVE_LAYER }), 404, API_ERRORS.WORLD_LAYER_NOT_FOUND],
             ['a new point on a layer of another campaign', made({ ...point, layerId: FOREIGN_LAYER }), 404, API_ERRORS.WORLD_LAYER_NOT_FOUND],
