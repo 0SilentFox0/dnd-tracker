@@ -1,10 +1,8 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { capitalize } from '@/lib/utils/common/text';
 import type { DamageRow } from '@/types/battle-actions';
 
 export type DamageBreakdownRow = DamageRow;
-
-const capitalize = (s: string) =>
-    s.charAt(0).toLocaleUpperCase('uk') + s.slice(1);
 
 const DICE = textRef('battleLog.damage.rows.dice');
 

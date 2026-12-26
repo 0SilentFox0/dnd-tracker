@@ -1,6 +1,12 @@
 import type { SystemServer } from '@/lib/server/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 
+/** The request carries no dice: the mutation rolls them itself */
+const SERVER_ROLLS_ALL = {
+    placeholder: { serverRoll: true },
+    roll: () => ({ serverRoll: true }),
+};
+
 export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     'condition-test': {
         settings: {
@@ -83,10 +89,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { momentumMutation, momentumSchema } = await import(
                 '@/systems/wfrp/server/battle/momentum-mutation'
@@ -102,10 +105,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { disengageMutation, disengageSchema } = await import(
                 '@/systems/wfrp/server/battle/disengage-mutation'
@@ -166,10 +166,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { grappleMutation, grappleSchema } = await import(
                 '@/systems/wfrp/server/battle/grapple-mutation'
@@ -199,10 +196,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { movementMutation, movementSchema } = await import(
                 '@/systems/wfrp/server/battle/movement-mutation'
@@ -218,10 +212,7 @@ export const WFRP_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.MOMENTUM_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { talentActionMutation, talentActionSchema } = await import(
                 '@/systems/wfrp/server/battle/talent-action-mutation'

@@ -7,11 +7,10 @@ import type {
     CampaignSpellContext,
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
+import { unique } from '@/lib/utils/common/collections';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipantSpellcasting, MasteryTier } from '@/types/battle';
-
-const unique = (ids: string[]) => [...new Set(ids)];
 
 const storedSpells = (raw: unknown): string[] =>
     Array.isArray(raw) ? raw.map((id) => String(id)).filter(Boolean) : [];
