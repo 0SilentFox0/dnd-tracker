@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, screen } from '@testing-library/react';
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldMarkerPanel } from '../editor/panels/WorldMarkerPanel';
@@ -70,16 +71,18 @@ describe('world en', () => {
 
     it('WorldMarkerPanel and WorldToolHint render English labels without raw keys', async () => {
         await renderWithIntl(
-            <ConfirmProvider>
-                <QueryClientProvider client={new QueryClient()}>
-                    <WorldEditorContext.Provider value={ctx}>
-                        <TerrainEntryHostProvider>
-                            <WorldMarkerPanel />
-                        </TerrainEntryHostProvider>
-                        <WorldToolHint tool="zone" vertices={3} />
-                    </WorldEditorContext.Provider>
-                </QueryClientProvider>
-            </ConfirmProvider>,
+            <AppRouterContext.Provider value={{ push: vi.fn() } as never}>
+                <ConfirmProvider>
+                    <QueryClientProvider client={new QueryClient()}>
+                        <WorldEditorContext.Provider value={ctx}>
+                            <TerrainEntryHostProvider>
+                                <WorldMarkerPanel />
+                            </TerrainEntryHostProvider>
+                            <WorldToolHint tool="zone" vertices={3} />
+                        </WorldEditorContext.Provider>
+                    </QueryClientProvider>
+                </ConfirmProvider>
+            </AppRouterContext.Provider>,
             { locale: 'en', namespaces: ['common', 'validation', 'world'] }
         );
 
