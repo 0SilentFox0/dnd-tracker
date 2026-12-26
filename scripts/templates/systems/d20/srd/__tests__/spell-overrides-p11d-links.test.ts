@@ -47,7 +47,12 @@ const cast = (
         },
     };
 
-    const target = makeParticipant({ id: 'e', side: ParticipantSide.ENEMY, hp: 100, maxHp: 100 });
+    const target = makeParticipant({
+        id: 'e',
+        side: ParticipantSide.ENEMY,
+        hp: 100,
+        maxHp: 100,
+    });
 
     const spell: CastableSpell = {
         id: slug,
@@ -97,14 +102,21 @@ describe('p11d link/tick data', () => {
     it('vitriolic-sphere: the dot lands on a failed save only and ticks at turn end', () => {
         const failed = cast('vitriolic-sphere', 4, 1);
 
-        expect(fx(failed).find((e) => e.dotDamage)?.dotDamage?.tick).toBe('turnEnd');
-        expect(fx(cast('vitriolic-sphere', 4, 20)).some((e) => e.dotDamage)).toBe(false);
+        expect(fx(failed).find((e) => e.dotDamage)?.dotDamage?.tick).toBe(
+            'turnEnd'
+        );
+        expect(
+            fx(cast('vitriolic-sphere', 4, 20)).some((e) => e.dotDamage)
+        ).toBe(false);
     });
 
     it('weird: the dot is linked to frightened and ticks on a failed save', () => {
         const dot = effectsOf('weird').find((e) => e.kind === 'dot');
 
-        expect(dot).toMatchObject({ linkedToCondition: 'frightened', tick: 'failedSave' });
+        expect(dot).toMatchObject({
+            linkedToCondition: 'frightened',
+            tick: 'failedSave',
+        });
 
         const hit = cast('weird', 9, 1);
 
@@ -131,7 +143,9 @@ describe('p11d link/tick data', () => {
             }
 
         expect(
-            fx(cast('suggestion', 2, 1, 1, 'applyCondition')).some((e) => e.granted)
+            fx(cast('suggestion', 2, 1, 1, 'applyCondition')).some(
+                (e) => e.granted
+            )
         ).toBe(false);
     });
 
@@ -163,7 +177,8 @@ describe('p11d link/tick data', () => {
         expect(lock).toMatchObject({ flag: 'maxHpLock' });
         expect(zone.kind).toBe('anchoredZone');
 
-        const turn = zone.kind === 'anchoredZone' ? zone.onTurnStart?.effects : [];
+        const turn =
+            zone.kind === 'anchoredZone' ? zone.onTurnStart?.effects : [];
 
         expect(turn?.map((e) => e.kind)).toEqual(['flag', 'flag', 'when']);
     });

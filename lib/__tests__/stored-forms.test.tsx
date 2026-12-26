@@ -187,7 +187,11 @@ const CASES = FORMS.flatMap((form) =>
 );
 
 /** Every body the save sends goes through the server, one after another */
-async function after(form: StoredForm, row: StoredForm['rows'][string], edit?: boolean) {
+async function after(
+    form: StoredForm,
+    row: StoredForm['rows'][string],
+    edit?: boolean
+) {
     let stored = structuredClone(row);
 
     for (const body of await form.save(structuredClone(row), edit))

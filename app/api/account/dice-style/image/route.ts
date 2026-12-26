@@ -8,20 +8,27 @@ import {
 } from '@/lib/server/users/dice-style';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { withBody,withUser } from '@/lib/utils/api/with-user';
+import { withBody, withUser } from '@/lib/utils/api/with-user';
 
 export function PUT(req: Request) {
-    return withBody('commit dice image', req, diceImageCommitSchema, async (userId, body) => {
-        const r = await commitUserDiceImage(userId, body.url);
+    return withBody(
+        'commit dice image',
+        req,
+        diceImageCommitSchema,
+        async (userId, body) => {
+            const r = await commitUserDiceImage(userId, body.url);
 
-        if (!r.ok)
-            return errorResponse(
-                r.message,
-                r.message === API_ERRORS.INTERNAL ? 500 : 400
-            );
+            if (!r.ok)
+                return errorResponse(
+                    r.message,
+                    r.message === API_ERRORS.INTERNAL ? 500 : 400
+                );
 
-        return NextResponse.json(r.value, { headers: PRIVATE_NO_STORE_HEADERS });
-    });
+            return NextResponse.json(r.value, {
+                headers: PRIVATE_NO_STORE_HEADERS,
+            });
+        }
+    );
 }
 
 export function DELETE() {

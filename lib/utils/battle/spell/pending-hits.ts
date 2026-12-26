@@ -39,7 +39,8 @@ export function resolvePendingHits(
 
     const hits = caster?.battleData.pendingHits;
 
-    if (!caster || !hits?.length) return { participants: ps, messages: [], events };
+    if (!caster || !hits?.length)
+        return { participants: ps, messages: [], events };
 
     const due = hits.filter((h) => h.atRound <= ctx.round);
 

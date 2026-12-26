@@ -233,7 +233,13 @@ describe('dispel-evil-and-good functions', () => {
 
         expect(flag).toMatchObject({
             flag: 'disadvantageForAttackers',
-            vsCreatureTypes: ['celestial', 'elemental', 'fey', 'fiend', 'undead'],
+            vsCreatureTypes: [
+                'celestial',
+                'elemental',
+                'fey',
+                'fiend',
+                'undead',
+            ],
         });
         expect(grantOf('Break Enchantment')).toBeDefined();
         expect(grantOf('Dismissal')).toBeDefined();
@@ -267,9 +273,9 @@ describe('dispel-evil-and-good functions', () => {
             grant,
         });
 
-        expect(
-            find(r, 'a').battleData.activeEffects.map((e) => e.id)
-        ).toEqual(['stun']);
+        expect(find(r, 'a').battleData.activeEffects.map((e) => e.id)).toEqual([
+            'stun',
+        ]);
         expect(
             find(r, 'c').battleData.activeEffects.some(
                 (e) => e.concentration || e.concentrationOf
@@ -283,7 +289,13 @@ describe('dispel-evil-and-good functions', () => {
         expect(grant.inline?.targeting).toMatchObject({
             kind: 'enemy',
             filter: {
-                creatureTypes: ['celestial', 'elemental', 'fey', 'fiend', 'undead'],
+                creatureTypes: [
+                    'celestial',
+                    'elemental',
+                    'fey',
+                    'fiend',
+                    'undead',
+                ],
             },
         });
         expect(grant.inline?.resolution).toMatchObject({

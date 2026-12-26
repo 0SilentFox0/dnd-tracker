@@ -9,7 +9,10 @@ import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { placeParticipants } from '@/lib/utils/battle/grid/placement';
 import { placeRevived } from '@/lib/utils/battle/grid/revive-placement';
 import { lineText } from '@/lib/utils/battle/log/lines';
-import { clearFallenEffects, dropAbsentHelp } from '@/lib/utils/battle/participant/fallen';
+import {
+    clearFallenEffects,
+    dropAbsentHelp,
+} from '@/lib/utils/battle/participant/fallen';
 import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import {
@@ -27,10 +30,7 @@ import {
     type NewBattleEvent,
     systemEvent,
 } from '@/lib/utils/battle/store';
-import {
-    currentMapOf,
-    playMapOf,
-} from '@/lib/utils/battle/store/current-map';
+import { currentMapOf, playMapOf } from '@/lib/utils/battle/store/current-map';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { revertExpiredTransforms } from '@/lib/utils/battle/transform/revert';
 import {
@@ -40,10 +40,7 @@ import {
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type {
-    BattleMapConfig,
-    BattleMapState,
-} from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
 import type { BattlePlan } from '@/types/battle-plan';
 import type { LogLine } from '@/types/text';
 
@@ -302,11 +299,7 @@ export function withPlacement(
     const placed = place
         ? placeParticipants(
               settledMap,
-              placeRevived(
-                  settledMap,
-                  scene.participants,
-                  result.participants
-              )
+              placeRevived(settledMap, scene.participants, result.participants)
           )
         : result.participants;
 

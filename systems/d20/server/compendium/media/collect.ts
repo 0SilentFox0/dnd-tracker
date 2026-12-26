@@ -1,8 +1,14 @@
 import { normalizeMediaUrl } from './url';
 
 import { type TargetKind } from '@/lib/server/systems/kit/compendium';
-import { MEDIA_LIMITS, type MediaRef } from '@/lib/server/systems/kit/compendium';
-import { type Compendium, type JsonRecord } from '@/lib/server/systems/kit/compendium';
+import {
+    MEDIA_LIMITS,
+    type MediaRef,
+} from '@/lib/server/systems/kit/compendium';
+import {
+    type Compendium,
+    type JsonRecord,
+} from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
 
 const FIELD_OF: Partial<Record<TargetKind, 'avatar' | 'icon'>> = {

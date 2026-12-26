@@ -147,11 +147,13 @@ describe('character patch keeps stored ext columns', () => {
     });
 
     it('a characteristics update without ext keeps the stored morale and inspiration', async () => {
-        expect((await patch({
-                characteristics: { ...DEFAULT_CHARACTERISTICS, fate: 2 },
-            })).status).toBe(
-            200
-        );
+        expect(
+            (
+                await patch({
+                    characteristics: { ...DEFAULT_CHARACTERISTICS, fate: 2 },
+                })
+            ).status
+        ).toBe(200);
 
         const { data } = vi.mocked(prisma.character.update).mock.calls[0][0];
 

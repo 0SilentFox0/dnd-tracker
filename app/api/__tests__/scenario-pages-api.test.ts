@@ -254,9 +254,9 @@ describe('scenario pages API', () => {
         const calls = vi
             .mocked(prisma.$executeRaw)
             .mock.calls.filter(([strings]) =>
-                (strings as unknown as string[]).join('').includes(
-                    'scenario_page_index'
-                )
+                (strings as unknown as string[])
+                    .join('')
+                    .includes('scenario_page_index')
             );
 
         expect(calls).toHaveLength(1);

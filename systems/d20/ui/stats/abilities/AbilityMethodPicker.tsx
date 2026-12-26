@@ -8,7 +8,12 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useEscape } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { AbilityMethodModel } from '@/systems/d20/hooks/hero/useAbilityMethod';
-import { type AbilityMethod, type AbilityScores, POINT_BUY_BUDGET, STANDARD_ARRAY } from '@/systems/d20/rules/hero/ability-methods';
+import {
+    type AbilityMethod,
+    type AbilityScores,
+    POINT_BUY_BUDGET,
+    STANDARD_ARRAY,
+} from '@/systems/d20/rules/hero/ability-methods';
 
 interface RevealView {
     rolling: boolean;
@@ -98,9 +103,11 @@ export function AbilityMethodPicker({
     useEscape(reveal.rolling && !!reveal.skip, () => reveal.skip?.());
 
     const rolledOptions = [
-        ...new Set(rolls
-            ? rolls.map((r) => r.total)
-            : ABILITY_KEYS.map((k) => scores[k])),
+        ...new Set(
+            rolls
+                ? rolls.map((r) => r.total)
+                : ABILITY_KEYS.map((k) => scores[k])
+        ),
     ].sort((a, b) => b - a);
 
     const options =

@@ -1,4 +1,8 @@
-import { applyAnsweredDamage, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import {
+    applyAnsweredDamage,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
@@ -9,7 +13,13 @@ import type { BattleParticipant } from '@/types/battle';
 export function applyWfrpBackfire(
     ps: BattleParticipant[],
     effects: readonly { kind: string }[],
-    ctx: { casterId?: string; sl: number; round: number; rules?: Ruleset; rng?: Rng }
+    ctx: {
+        casterId?: string;
+        sl: number;
+        round: number;
+        rules?: Ruleset;
+        rng?: Rng;
+    }
 ): SystemConditionResult {
     let participants = ps;
 
@@ -18,7 +28,9 @@ export function applyWfrpBackfire(
     for (const e of effects) {
         const parsed = WfrpBackfireSchema.safeParse(e);
 
-        const caster = participants.find((p) => p.basicInfo.id === ctx.casterId);
+        const caster = participants.find(
+            (p) => p.basicInfo.id === ctx.casterId
+        );
 
         if (!parsed.success || !caster || !ctx.rules || !ctx.rng) continue;
 

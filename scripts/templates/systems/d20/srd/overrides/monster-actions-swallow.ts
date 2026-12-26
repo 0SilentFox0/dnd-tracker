@@ -46,13 +46,20 @@ interface Swallow {
 }
 
 const swallow = ({ dots, ...rest }: Swallow): Override =>
-    withFilter({ ...grappledBy, ...sizedTo('large') }, {
-        spellEffects: dots.map((dot, i) =>
-            i === 0
-                ? engulfed(dot, { ...rest, conditions: BOTH, hostTick: true })
-                : engulfed(dot, { hostTick: true, maxHeld: rest.maxHeld })
-        ),
-    });
+    withFilter(
+        { ...grappledBy, ...sizedTo('large') },
+        {
+            spellEffects: dots.map((dot, i) =>
+                i === 0
+                    ? engulfed(dot, {
+                          ...rest,
+                          conditions: BOTH,
+                          hostTick: true,
+                      })
+                    : engulfed(dot, { hostTick: true, maxHeld: rest.maxHeld })
+            ),
+        }
+    );
 
 export const SWALLOW_OVERRIDES: Record<string, Override> = {
     'srd-2024_behir_swallow': swallow({

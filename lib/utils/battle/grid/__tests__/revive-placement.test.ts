@@ -14,8 +14,8 @@ import {
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { clearFallenEffects } from '@/lib/utils/battle/participant/fallen';
 import { displayEffects } from '@/lib/utils/battle/view/personal-effects';
-import type { BattleParticipant } from '@/types/battle';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { BattleParticipant } from '@/types/battle';
 
 const fall = (
     p: BattleParticipant,

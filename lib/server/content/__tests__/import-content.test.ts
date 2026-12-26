@@ -13,7 +13,13 @@ import type { ZodType } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { exampleOf } from '@/lib/constants/import-aliases';
-import { createArtifactSchema, createFeatSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema } from '@/lib/schemas';
+import {
+    createArtifactSchema,
+    createFeatSchema,
+    createRaceSchema,
+    createSpellGroupSchema,
+    createSpellSchema,
+} from '@/lib/schemas';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
 import {
     type AnyContentResource,

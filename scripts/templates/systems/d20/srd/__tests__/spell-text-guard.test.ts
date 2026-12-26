@@ -47,15 +47,19 @@ const NO_CONDITION: Record<string, string> = {
     'find-steed: Incapacitated': 'speaks of the caster in the saddle',
     'freezing-sphere: Restrained': 'only for swimmers in frozen water',
     'hallow: Frightened': 'the extra effect is left to the DM',
-    'harpy_luring-song: Incapacitated': 'as markers: no action, bonus action or reaction',
+    'harpy_luring-song: Incapacitated':
+        'as markers: no action, bonus action or reaction',
     'imprisonment: Restrained, Unconscious': 'the target is off the map',
     'meld-into-stone: Prone': 'cast outside of battle',
-    'power-word-heal: Charmed, Frightened, Paralyzed, Poisoned, Stunned, Prone': 'ends the conditions',
-    'prismatic-wall: Blinded, Restrained, Petrified': 'only the first layer is modelled',
+    'power-word-heal: Charmed, Frightened, Paralyzed, Poisoned, Stunned, Prone':
+        'ends the conditions',
+    'prismatic-wall: Blinded, Restrained, Petrified':
+        'only the first layer is modelled',
     'purple-worm_swallow: Prone': 'the engine drops the released prone',
     'remorhaz_swallow: Prone': 'the engine drops the released prone',
     'shambling-mound_engulf: Grappled': 'held inside instead of grappled',
-    'symbol: Frightened, Incapacitated, Unconscious, Stunned': 'only the death symbol is modelled',
+    'symbol: Frightened, Incapacitated, Unconscious, Stunned':
+        'only the death symbol is modelled',
     'tarrasque_swallow: Prone': 'the engine drops the released prone',
     'water-elemental_whelm: Grappled': 'held inside instead of grappled',
     'wind-walk: Stunned': 'the slow return to the body is left to the DM',
@@ -70,7 +74,9 @@ const OTHER_TIME: Record<string, string> = {
 const slugOf = (s: SpellRow) => s.slug.replace('srd-2024_', '');
 
 const textOf = (s: SpellRow) =>
-    s.description.split(/Using a Higher-Level Spell Slot\.|Cantrip Upgrade\./)[0];
+    s.description.split(
+        /Using a Higher-Level Spell Slot\.|Cantrip Upgrade\./
+    )[0];
 
 const mechanicsOf = ({ spellEffects, targeting }: SpellRow) => {
     const { filter: _who, ...aim } = targeting as { filter?: unknown };
@@ -196,12 +202,15 @@ describe('a spell of the pack does what its text says', () => {
     it('who regains Hit Points by the text is healed', () => {
         const heals = (s: SpellRow) =>
             /"kind":"(?:heal|hot|summon)"|"heal":|percentDamageAsHealing/.test(
-                JSON.stringify(s.spellEffects.concat(mechanicsOf(s)[1] as never))
+                JSON.stringify(
+                    s.spellEffects.concat(mechanicsOf(s)[1] as never)
+                )
             );
 
         const lost = (s: SpellRow) =>
-            /regains? (?:all |a number of |\d)?[^.]*Hit Points/i.test(textOf(s)) &&
-            !heals(s)
+            /regains? (?:all |a number of |\d)?[^.]*Hit Points/i.test(
+                textOf(s)
+            ) && !heals(s)
                 ? ['healing']
                 : [];
 

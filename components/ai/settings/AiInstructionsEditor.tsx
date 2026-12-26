@@ -63,7 +63,9 @@ export function AiInstructionsEditor({
                 <span
                     data-testid="ai-instructions-counter"
                     className={
-                        over ? 'text-sm text-hud-danger' : 'text-sm text-hud-muted'
+                        over
+                            ? 'text-sm text-hud-danger'
+                            : 'text-sm text-hud-muted'
                     }
                 >
                     {draft.length} / {AI_LIMITS.instructionsChars}

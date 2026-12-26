@@ -77,7 +77,12 @@ describe('the artifact and set catalogue is the DM’s: unissued treasure is not
         vi.clearAllMocks();
         getClaims.mockResolvedValue({ data: { claims: { sub: 'u1' } } });
 
-        const row = { id: 'a1', campaignId: 'c1', name: 'Secret', artifacts: [] };
+        const row = {
+            id: 'a1',
+            campaignId: 'c1',
+            name: 'Secret',
+            artifacts: [],
+        };
 
         h.readList.mockResolvedValue([row]);
         h.readRows.mockResolvedValue([row]);
@@ -87,14 +92,19 @@ describe('the artifact and set catalogue is the DM’s: unissued treasure is not
         h.embedRows.mockResolvedValue([row]);
     });
 
-    it.each(cases)('%s: a player gets 403 and nothing is read', async (_n, get, url) => {
-        asRole(CampaignRole.PLAYER);
+    it.each(cases)(
+        '%s: a player gets 403 and nothing is read',
+        async (_n, get, url) => {
+            asRole(CampaignRole.PLAYER);
 
-        const res = await get(new Request(url), ctx as never);
+            const res = await get(new Request(url), ctx as never);
 
-        expect(res.status).toBe(403);
-        expect(reads().filter((read) => read.mock.calls.length)).toEqual([]);
-    });
+            expect(res.status).toBe(403);
+            expect(reads().filter((read) => read.mock.calls.length)).toEqual(
+                []
+            );
+        }
+    );
 
     it.each(cases)('%s: the DM reads it', async (_n, get, url) => {
         asRole(CampaignRole.DM);

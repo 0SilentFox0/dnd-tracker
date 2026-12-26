@@ -4,31 +4,53 @@ import { resolveSpellDuration } from '../overrides/durations';
 import { SPELL_OVERRIDES } from '../overrides/spells';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { makeEffect, makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeEffect,
+    makeParticipant,
+    seq,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
-import { grantMoveBlock, spendGrantMove } from '@/lib/utils/battle/spell/grant-move';
+import {
+    grantMoveBlock,
+    spendGrantMove,
+} from '@/lib/utils/battle/spell/grant-move';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { type SpellEffect, SpellEffectSchema } from '@/lib/utils/spells/model/schema';
+import {
+    type SpellEffect,
+    SpellEffectSchema,
+} from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 
-const get = (slug: string) => resolveSpellDuration(SPELL_OVERRIDES[`srd-2024_${slug}`], 10);
+const get = (slug: string) =>
+    resolveSpellDuration(SPELL_OVERRIDES[`srd-2024_${slug}`], 10);
 
-const effectsOf = (slug: string) => (get(slug)?.spellEffects ?? []) as SpellEffect[];
+const effectsOf = (slug: string) =>
+    (get(slug)?.spellEffects ?? []) as SpellEffect[];
 
 const caster = (): BattleParticipant => {
     const base = makeParticipant({ id: 'c' });
 
     return {
         ...base,
-        spellcasting: { ...base.spellcasting, spellSlots: Object.fromEntries([1, 2, 5].map((l) => [l, { max: 1, current: 1 }])) },
+        spellcasting: {
+            ...base.spellcasting,
+            spellSlots: Object.fromEntries(
+                [1, 2, 5].map((l) => [l, { max: 1, current: 1 }])
+            ),
+        },
     };
 };
 
-const cast = (slug: string, level: number, option: number, target: BattleParticipant) => {
+const cast = (
+    slug: string,
+    level: number,
+    option: number,
+    target: BattleParticipant
+) => {
     const c = caster();
 
     const spell: CastableSpell = {
@@ -62,36 +84,61 @@ const cast = (slug: string, level: number, option: number, target: BattlePartici
         optionIndex: option,
     } as never);
 
-    return r.allParticipantsUpdated.find((p) => p.basicInfo.id === target.basicInfo.id)!;
+    return r.allParticipantsUpdated.find(
+        (p) => p.basicInfo.id === target.basicInfo.id
+    )!;
 };
 
 describe('p11d2 calm-emotions', () => {
     it('rows satisfy the schema', () => {
-        for (const slug of ['calm-emotions', 'feather-fall', 'tree-stride', 'animate-objects', 'reverse-gravity'])
-            for (const e of effectsOf(slug)) expect(SpellEffectSchema.safeParse(e).success, slug).toBe(true);
+        for (const slug of [
+            'calm-emotions',
+            'feather-fall',
+            'tree-stride',
+            'animate-objects',
+            'reverse-gravity',
+        ])
+            for (const e of effectsOf(slug))
+                expect(SpellEffectSchema.safeParse(e).success, slug).toBe(true);
     });
 
     it('option 1 suppresses charmed/frightened and grants immunity', () => {
-        const charmed = withCharm(makeParticipant({ id: 't', side: ParticipantSide.ENEMY }));
+        const charmed = withCharm(
+            makeParticipant({ id: 't', side: ParticipantSide.ENEMY })
+        );
 
         const out = cast('calm-emotions', 2, 0, charmed);
 
-        const suppressed = out.battleData.activeEffects.find((e) => e.effects.some((m) => m.type === 'charmed'));
+        const suppressed = out.battleData.activeEffects.find((e) =>
+            e.effects.some((m) => m.type === 'charmed')
+        );
 
         expect(suppressed?.suppressedUntil).toBeDefined();
-        expect(findFlags([out], 't', 'conditionImmunity').some((f) => (f.conditions as string[]).includes('charmed'))).toBe(true);
+        expect(
+            findFlags([out], 't', 'conditionImmunity').some((f) =>
+                (f.conditions as string[]).includes('charmed')
+            )
+        ).toBe(true);
     });
 
     it('option 2 makes the target indifferent, ends on damage, and does not suppress', () => {
-        const charmed = withCharm(makeParticipant({ id: 't', side: ParticipantSide.ENEMY }));
+        const charmed = withCharm(
+            makeParticipant({ id: 't', side: ParticipantSide.ENEMY })
+        );
 
         const out = cast('calm-emotions', 2, 1, charmed);
 
-        const calm = out.battleData.activeEffects.find((e) => e.effects.some((m) => m.type === 'indifferent'));
+        const calm = out.battleData.activeEffects.find((e) =>
+            e.effects.some((m) => m.type === 'indifferent')
+        );
 
         expect(calm?.breakOnDamage).toBe(true);
         expect(calm?.source?.participantId).toBe('c');
-        expect(out.battleData.activeEffects.find((e) => e.effects.some((m) => m.type === 'charmed'))?.suppressedUntil).toBeUndefined();
+        expect(
+            out.battleData.activeEffects.find((e) =>
+                e.effects.some((m) => m.type === 'charmed')
+            )?.suppressedUntil
+        ).toBeUndefined();
     });
 });
 
@@ -100,7 +147,12 @@ function withCharm(p: BattleParticipant): BattleParticipant {
         ...p,
         battleData: {
             ...p.battleData,
-            activeEffects: [makeEffect('charm', { type: 'condition', effects: [{ type: 'charmed', value: 1 }] })],
+            activeEffects: [
+                makeEffect('charm', {
+                    type: 'condition',
+                    effects: [{ type: 'charmed', value: 1 }],
+                }),
+            ],
         },
     };
 }
@@ -117,7 +169,11 @@ describe('p11d2 feather-fall and fall damage', () => {
 
         expect(fallDamageNegated([warded], 'a', { fall: true })).toBe(true);
         expect(fallDamageNegated([warded], 'a', {})).toBe(false);
-        expect(fallDamageNegated([makeParticipant({ id: 'b' })], 'b', { fall: true })).toBe(false);
+        expect(
+            fallDamageNegated([makeParticipant({ id: 'b' })], 'b', {
+                fall: true,
+            })
+        ).toBe(false);
     });
 
     it('reverse-gravity tags both the ceiling hit and the return fall', () => {
@@ -137,9 +193,16 @@ describe('p11d2 tree-stride (movement-cost grant)', () => {
     };
 
     it('is a movement grant with a teleporting subcast', () => {
-        const g = effectsOf('tree-stride')[0] as Extract<SpellEffect, { kind: 'grantCast' }>;
+        const g = effectsOf('tree-stride')[0] as Extract<
+            SpellEffect,
+            { kind: 'grantCast' }
+        >;
 
-        expect(g).toMatchObject({ kind: 'grantCast', cost: 'movement', moveFeet: 10 });
+        expect(g).toMatchObject({
+            kind: 'grantCast',
+            cost: 'movement',
+            moveFeet: 10,
+        });
         expect(g.cast.teleportSelf).toBe(true);
     });
 
@@ -151,16 +214,30 @@ describe('p11d2 tree-stride (movement-cost grant)', () => {
         const after = spendGrantMove(p, grant, 1, DEFAULT_RULES);
 
         expect(after.battleData.movementUsed).toBe(2);
-        expect(grantMoveBlock(after, grant, 1, DEFAULT_RULES)).toBe('errors.grantMoveSpent');
+        expect(grantMoveBlock(after, grant, 1, DEFAULT_RULES)).toBe(
+            'errors.grantMoveSpent'
+        );
         expect(grantMoveBlock(after, grant, 2, DEFAULT_RULES)).toBeNull();
 
-        const tired = { ...p, battleData: { ...p.battleData, movementUsed: 99 } };
+        const tired = {
+            ...p,
+            battleData: { ...p.battleData, movementUsed: 99 },
+        };
 
-        expect(grantMoveBlock(tired, grant, 1, DEFAULT_RULES)).toBe('errors.grantMoveShort');
+        expect(grantMoveBlock(tired, grant, 1, DEFAULT_RULES)).toBe(
+            'errors.grantMoveShort'
+        );
     });
 
     it('a grant without moveFeet is never blocked', () => {
-        expect(grantMoveBlock(makeParticipant({ id: 'p' }), { spellId: 's' }, 1, DEFAULT_RULES)).toBeNull();
+        expect(
+            grantMoveBlock(
+                makeParticipant({ id: 'p' }),
+                { spellId: 's' },
+                1,
+                DEFAULT_RULES
+            )
+        ).toBeNull();
     });
 });
 
@@ -171,7 +248,9 @@ describe('p11d2 animate-objects (ability-based count)', () => {
         c.abilities.modifiers.intelligence = mod;
         c.spellcasting.spellcastingAbility = 'intelligence';
 
-        const options = (effectsOf('animate-objects')[0] as { options: SpellEffect[] }).options;
+        const options = (
+            effectsOf('animate-objects')[0] as { options: SpellEffect[] }
+        ).options;
 
         return inlineSummonRequests({
             effects: [options[form]],

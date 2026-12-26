@@ -1,13 +1,22 @@
 'use client';
 
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import {
+    type RefObject,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useRendererLife } from './useRendererLife';
 import { useStrokeStamps } from './useStrokeStamps';
 
 import { useFogQuality } from '@/lib/hooks/common';
-import { createTerrainAssetCache, loadTerrainAssets } from '@/lib/utils/canvas/terrain/assets';
+import {
+    createTerrainAssetCache,
+    loadTerrainAssets,
+} from '@/lib/utils/canvas/terrain/assets';
 import type { TerrainRenderer } from '@/lib/utils/canvas/terrain/renderer';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
@@ -17,7 +26,10 @@ import type { TerrainScene } from '@/types/terrain';
  * The picture of the editor: coalesced draws, the world animation loop, asset loading, the WebGL fallback flag
  * and a refill after the context is lost (scene and masks live in memory, so edits survive it).
  */
-export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>, masks: MaskSet) {
+export function useTerrainRender(
+    canvasRef: RefObject<HTMLCanvasElement | null>,
+    masks: MaskSet
+) {
     const assets = useRef(createTerrainAssetCache());
 
     // a weak device or a modest phone gets the still picture
@@ -30,10 +42,23 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
     /** The renderer that already holds the scene, its textures and the masks. */
     const [filled, setFilled] = useState<TerrainRenderer | null>(null);
 
-    const { renderer, usable, context, noWebgl, setNoWebgl, frames: { scheduleDraw, drawView, animate } } = useRendererLife(canvasRef, assets);
+    const {
+        renderer,
+        usable,
+        context,
+        noWebgl,
+        setNoWebgl,
+        frames: { scheduleDraw, drawView, animate },
+    } = useRendererLife(canvasRef, assets);
 
     const redraw = useCallback(
-        (scene: TerrainScene, dirty?: DirtyRect | null, full = true, settle = false, touched?: readonly number[]) => {
+        (
+            scene: TerrainScene,
+            dirty?: DirtyRect | null,
+            full = true,
+            settle = false,
+            touched?: readonly number[]
+        ) => {
             const current = usable();
 
             if (!current) return;
@@ -69,7 +94,11 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         });
     }, [scheduleDraw, usable]);
 
-    const { latestRef, showStamps } = useStrokeStamps(usable, assets, scheduleDraw);
+    const { latestRef, showStamps } = useStrokeStamps(
+        usable,
+        assets,
+        scheduleDraw
+    );
 
     useEffect(() => {
         if (animated && moving && renderer) return animate();
@@ -95,7 +124,11 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                     if (!done) return;
 
                     // a stroke may have gone further while the images were loading
-                    if (latestRef.current && latestRef.current !== scene) renderer.setStamps(latestRef.current.stamps, assets.current.stamps);
+                    if (latestRef.current && latestRef.current !== scene)
+                        renderer.setStamps(
+                            latestRef.current.stamps,
+                            assets.current.stamps
+                        );
 
                     // loadTerrainAssets already ran setScene; masks are uploaded once, later edits arrive through redraw
                     if (!renderer.hasMasks(masks)) renderer.uploadMasks(masks);
@@ -112,7 +145,8 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
                 .catch((error: unknown) => {
                     console.error('[terrain] asset load failed', error);
 
-                    if (!cancelled && !renderer.lost && context.builtFor === 0) setNoWebgl(true);
+                    if (!cancelled && !renderer.lost && context.builtFor === 0)
+                        setNoWebgl(true);
                 });
 
             return () => {
@@ -122,7 +156,9 @@ export function useTerrainRender(canvasRef: RefObject<HTMLCanvasElement | null>,
         [renderer, context.builtFor, masks, scheduleDraw, latestRef, setNoWebgl]
     );
 
-    const restoring = context.replaced || (context.generation > 0 && (!renderer || filled !== renderer));
+    const restoring =
+        context.replaced ||
+        (context.generation > 0 && (!renderer || filled !== renderer));
 
     return {
         /** Null while the context is lost or the new renderer is still being filled. */

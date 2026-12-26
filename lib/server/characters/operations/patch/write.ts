@@ -72,12 +72,14 @@ async function ledgerCharacteristics(
 ) {
     const { isDM, campaign } = gate.access;
 
-    const reconciled = ruleSystemOf(
-        campaign.rules
-    ).characteristics.reconcile?.(stored, data.characteristics, {
-        isDM,
-        baseline: data.systemBaseline,
-    });
+    const reconciled = ruleSystemOf(campaign.rules).characteristics.reconcile?.(
+        stored,
+        data.characteristics,
+        {
+            isDM,
+            baseline: data.systemBaseline,
+        }
+    );
 
     const beforeWrite = systemServerOf(campaign.rules).characteristics
         ?.beforeWrite;

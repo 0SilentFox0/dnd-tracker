@@ -9,7 +9,10 @@ import { characterKeys, choiceIssuesOf } from '@/lib/hooks/systems-kit';
 import { type ChoiceRefs } from '@/lib/utils/characters/choices';
 import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import { pendingIssues } from '@/systems/d20/rules/choices/pending';
-import { draftChoicesState, stateDraftChoices } from '@/systems/d20/rules/choices/state';
+import {
+    draftChoicesState,
+    stateDraftChoices,
+} from '@/systems/d20/rules/choices/state';
 import {
     countFeats,
     prunePicks,

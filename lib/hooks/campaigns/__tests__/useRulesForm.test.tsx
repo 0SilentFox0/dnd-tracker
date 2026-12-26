@@ -77,7 +77,12 @@ describe('useRulesForm', () => {
 
         expect(link('/elsewhere')).toBe(false);
 
-        act(() => result.current.form.set('morale', { enabled: false, cap: 3 } as never));
+        act(() =>
+            result.current.form.set('morale', {
+                enabled: false,
+                cap: 3,
+            } as never)
+        );
 
         expect(link('/rules/combat')).toBe(false);
         expect(link('/elsewhere')).toBe(true);

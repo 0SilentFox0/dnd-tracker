@@ -63,7 +63,10 @@ export function useContentSave() {
                     );
 
                     const fields = issues
-                        .map((i) => labelOf?.(i.path[0]) ?? i.pathLabel ?? i.path[0])
+                        .map(
+                            (i) =>
+                                labelOf?.(i.path[0]) ?? i.pathLabel ?? i.path[0]
+                        )
                         .join(', ');
 
                     // the server words the question: it knows what was changed

@@ -1,5 +1,10 @@
-
-import { bonusSlOf, FEAR_REF, resolveModeSources, type TestMode, wfrpTestBonus } from '@/systems/wfrp/rules/public';
+import {
+    bonusSlOf,
+    FEAR_REF,
+    resolveModeSources,
+    type TestMode,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Talent modifiers of a fear or terror roll; SL counts only under the extended model */

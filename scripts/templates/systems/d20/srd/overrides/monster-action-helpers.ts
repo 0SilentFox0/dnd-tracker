@@ -59,24 +59,23 @@ export const cond = (
     ...(more.breakOnDamage && { breakOnDamage: true }),
 });
 
-export const withFilter = (filter: SpellTargetFilter, o: Override): Override => ({
+export const withFilter = (
+    filter: SpellTargetFilter,
+    o: Override
+): Override => ({
     ...o,
     filter: { ...o.filter, ...filter },
 });
 
-export const sizedTo = (
-    max: NonNullable<SpellTargetFilter['sizes']>['max']
-) => ({ sizes: { max } }) satisfies SpellTargetFilter;
+export const sizedTo = (max: NonNullable<SpellTargetFilter['sizes']>['max']) =>
+    ({ sizes: { max } }) satisfies SpellTargetFilter;
 
 export const grappledBy: SpellTargetFilter = {
     conditions: ['grappledByCaster'],
 };
 
 export const ifSize = (
-    max: Exclude<
-        NonNullable<SpellTargetFilter['sizes']>['max'],
-        'belowCaster'
-    >,
+    max: Exclude<NonNullable<SpellTargetFilter['sizes']>['max'], 'belowCaster'>,
     then: SpellEffect[]
 ): SpellEffect => ({
     kind: 'when',

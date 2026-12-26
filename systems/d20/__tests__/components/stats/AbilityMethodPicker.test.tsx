@@ -56,9 +56,7 @@ describe('AbilityMethodPicker', () => {
     it('unlocked rolled shows the roll button', () => {
         render(<AbilityMethodPicker scores={draftValues} model={model()} />);
 
-        expect(
-            screen.getByText('characters.draft.scores.roll')
-        ).toBeTruthy();
+        expect(screen.getByText('characters.draft.scores.roll')).toBeTruthy();
     });
 
     const aria = (key: string, ability: string) =>
@@ -74,8 +72,12 @@ describe('AbilityMethodPicker', () => {
             <AbilityMethodPicker scores={draftValues} model={buy} />
         );
 
-        expect(screen.getByLabelText(aria('lessAria', 'charisma'))).toBeDisabled();
-        expect(screen.getByLabelText(aria('moreAria', 'strength'))).toBeDisabled();
+        expect(
+            screen.getByLabelText(aria('lessAria', 'charisma'))
+        ).toBeDisabled();
+        expect(
+            screen.getByLabelText(aria('moreAria', 'strength'))
+        ).toBeDisabled();
 
         fireEvent.click(screen.getByLabelText(aria('moreAria', 'dexterity')));
         fireEvent.click(screen.getByLabelText(aria('lessAria', 'wisdom')));
@@ -107,12 +109,18 @@ describe('AbilityMethodPicker', () => {
         ];
 
         const mods = cards.map(
-            (card) => card.querySelector('[data-slot="ability-mod"]')?.textContent
+            (card) =>
+                card.querySelector('[data-slot="ability-mod"]')?.textContent
         );
 
-        expect(cards.map((card) => card.getAttribute('data-rolling'))).toEqual(
-            ['false', 'true', 'false', 'false', 'false', 'false']
-        );
+        expect(cards.map((card) => card.getAttribute('data-rolling'))).toEqual([
+            'false',
+            'true',
+            'false',
+            'false',
+            'false',
+            'false',
+        ]);
         expect(cards[0]).toHaveAttribute('data-settled', 'true');
         expect(cards[1].querySelector('.hud-roll-display')).toHaveTextContent(
             '17'

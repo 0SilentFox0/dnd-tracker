@@ -149,10 +149,7 @@ export function endeavourMods(
 
     const chosen = endeavourRef(e, c, earningSkill, first);
 
-    if (
-        !chosen ||
-        (chosen.skill === ref.skill && chosen.spec === ref.spec)
-    )
+    if (!chosen || (chosen.skill === ref.skill && chosen.spec === ref.spec))
         return first;
 
     return {

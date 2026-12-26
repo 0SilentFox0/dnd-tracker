@@ -1,5 +1,11 @@
 import { CANON_ENDEAVOURS_MAX, MAX_DAYS } from './constants';
-import { type Ailment, type DowntimeState, type Endeavour, type PeriodSnapshot, type TrainingCredit } from './types';
+import {
+    type Ailment,
+    type DowntimeState,
+    type Endeavour,
+    type PeriodSnapshot,
+    type TrainingCredit,
+} from './types';
 
 import { COINS } from '@/lib/constants/inventory';
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -28,7 +34,8 @@ function readEndeavour(raw: unknown): Endeavour | undefined {
 
     switch (raw.kind) {
         case 'earn':
-            if (p.criminal !== undefined && p.criminal !== true) return undefined;
+            if (p.criminal !== undefined && p.criminal !== true)
+                return undefined;
 
             if (p.skill === 'charm' && keys(p, ['skill', 'criminal']))
                 return {

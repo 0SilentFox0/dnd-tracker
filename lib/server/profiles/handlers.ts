@@ -96,8 +96,7 @@ export function profileHandlers<P extends ProfileValues>({
 
                 if (
                     submitted.some(
-                        (url) =>
-                            !known.has(url) && !ownedPath(campaignId, url)
+                        (url) => !known.has(url) && !ownedPath(campaignId, url)
                     )
                 )
                     return errorResponse(API_ERRORS.WORLD_IMAGE_FOREIGN, 400);

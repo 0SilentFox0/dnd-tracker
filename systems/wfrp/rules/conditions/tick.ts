@@ -21,7 +21,14 @@ import { reduceWfrpCondition } from './reduce';
 import { selfSlMod } from './test-mod';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { dynamicTextRef, findParticipant, isActive, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    findParticipant,
+    isActive,
+    replaceParticipant,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type {
@@ -116,7 +123,8 @@ export function wfrpConditionsTurnStart(
         if (
             isActive(now) &&
             (canon
-                ? now.combatStats.currentHp <= 0 && !endurancePasses(participants, now, ctx)
+                ? now.combatStats.currentHp <= 0 &&
+                  !endurancePasses(participants, now, ctx)
                 : ctx.rng() < BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL * bleeding)
         ) {
             const faint = applyWfrpConditionTo(now, {

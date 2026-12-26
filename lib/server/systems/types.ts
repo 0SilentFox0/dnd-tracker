@@ -378,7 +378,10 @@ export interface SystemServer {
         sl: number;
         resources: Record<string, unknown>;
         rules: Ruleset;
-        targets?: { participant: BattleParticipant; resources: Record<string, unknown> }[];
+        targets?: {
+            participant: BattleParticipant;
+            resources: Record<string, unknown>;
+        }[];
         mishap?: boolean;
     }) => Record<string, unknown> | undefined;
     demoSeeds?: readonly DemoSeedHook[];

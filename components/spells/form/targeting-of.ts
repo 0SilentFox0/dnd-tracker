@@ -15,9 +15,7 @@ export function targetingOf(
             : {};
 
     const filter =
-        FILTERED_KINDS.includes(kind) &&
-        'filter' in previous &&
-        previous.filter
+        FILTERED_KINDS.includes(kind) && 'filter' in previous && previous.filter
             ? { filter: previous.filter }
             : {};
 

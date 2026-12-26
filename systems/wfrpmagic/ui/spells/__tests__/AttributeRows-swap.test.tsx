@@ -4,9 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-import {
-    pickOption,
-} from '@/components/ui/__tests__/radix-select';
+import { pickOption } from '@/components/ui/__tests__/radix-select';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import { AttributeRows } from '@/systems/wfrpmagic/ui/spells/AttributeRows';
 
@@ -46,8 +44,6 @@ describe('AttributeRows', () => {
         render(<Harness />);
 
         const select = document.getElementById('magic-attribute-0')!;
-
-
 
         await pickOption(select, 'condition.stunned');
 

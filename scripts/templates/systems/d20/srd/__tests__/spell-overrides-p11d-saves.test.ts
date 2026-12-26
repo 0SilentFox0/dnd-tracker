@@ -89,10 +89,21 @@ const cast = (
     )!;
 };
 
-const hostile = (id: string, over: Partial<BattleParticipant['abilities']> = {}) => {
-    const p = makeParticipant({ id, side: ParticipantSide.ENEMY, hp: 100, maxHp: 100 });
+const hostile = (
+    id: string,
+    over: Partial<BattleParticipant['abilities']> = {}
+) => {
+    const p = makeParticipant({
+        id,
+        side: ParticipantSide.ENEMY,
+        hp: 100,
+        maxHp: 100,
+    });
 
-    return { ...p, abilities: { ...p.abilities, ...over } } as BattleParticipant;
+    return {
+        ...p,
+        abilities: { ...p.abilities, ...over },
+    } as BattleParticipant;
 };
 
 const effectNames = (p: BattleParticipant) =>
@@ -100,9 +111,18 @@ const effectNames = (p: BattleParticipant) =>
 
 describe('p11d save-ext data', () => {
     it('rows satisfy the schema', () => {
-        for (const slug of ['contact-other-plane', 'blight', 'levitate', 'protection-from-poison']) {
+        for (const slug of [
+            'contact-other-plane',
+            'blight',
+            'levitate',
+            'protection-from-poison',
+        ]) {
             if (get(slug).resolution)
-                expect(SpellResolutionSchema.safeParse(get(slug).resolution).success, slug).toBe(true);
+                expect(
+                    SpellResolutionSchema.safeParse(get(slug).resolution)
+                        .success,
+                    slug
+                ).toBe(true);
 
             for (const e of effectsOf(slug))
                 expect(SpellEffectSchema.safeParse(e).success, slug).toBe(true);
@@ -127,18 +147,32 @@ describe('p11d save-ext data', () => {
     });
 
     it('blight: a Plant fails without a roll, a humanoid still saves', () => {
-        const plant = cast('blight', 4, hostile('e', { creatureType: 'plant' }), 20);
+        const plant = cast(
+            'blight',
+            4,
+            hostile('e', { creatureType: 'plant' }),
+            20
+        );
 
-        const man = cast('blight', 4, hostile('e', { creatureType: 'humanoid' }), 20);
+        const man = cast(
+            'blight',
+            4,
+            hostile('e', { creatureType: 'humanoid' }),
+            20
+        );
 
-        expect(plant.combatStats.currentHp).toBeLessThan(man.combatStats.currentHp);
+        expect(plant.combatStats.currentHp).toBeLessThan(
+            man.combatStats.currentHp
+        );
     });
 
     it('levitate: no save for an ally, a Con save for an enemy, which also roots it', () => {
         const ally = makeParticipant({ id: 'a' });
 
         const levitating = (p: BattleParticipant) =>
-            p.battleData.activeEffects.some((e) => e.abilityKey?.includes('levitate'));
+            p.battleData.activeEffects.some((e) =>
+                e.abilityKey?.includes('levitate')
+            );
 
         expect(levitating(cast('levitate', 2, ally, 20))).toBe(true);
 
@@ -155,7 +189,10 @@ describe('p11d save-ext data', () => {
     it('protection-from-poison cleanses poisoned and gives advantage only against poisoning', () => {
         const fx = effectsOf('protection-from-poison');
 
-        expect(fx[0]).toMatchObject({ kind: 'cleanse', conditions: ['poisoned'] });
+        expect(fx[0]).toMatchObject({
+            kind: 'cleanse',
+            conditions: ['poisoned'],
+        });
         expect(fx).toContainEqual(
             expect.objectContaining({
                 kind: 'flag',
@@ -164,7 +201,10 @@ describe('p11d save-ext data', () => {
             })
         );
         expect(fx).toContainEqual(
-            expect.objectContaining({ flag: 'resistance', damageType: 'poison' })
+            expect.objectContaining({
+                flag: 'resistance',
+                damageType: 'poison',
+            })
         );
     });
 });

@@ -66,14 +66,23 @@ export async function getCachedRaces(campaignId: string) {
                     where: { campaignId },
                     orderBy: { createdAt: 'desc' },
                 }),
-                prisma.race.findMany({ where: { campaignId }, select: { id: true, abilities: true } }),
+                prisma.race.findMany({
+                    where: { campaignId },
+                    select: { id: true, abilities: true },
+                }),
             ]);
 
             const counts = new Map(
-                traits.map(({ id, abilities }) => [id, Array.isArray(abilities) ? abilities.length : 0])
+                traits.map(({ id, abilities }) => [
+                    id,
+                    Array.isArray(abilities) ? abilities.length : 0,
+                ])
             );
 
-            return races.map((race) => ({ ...race, abilityCount: counts.get(race.id) ?? 0 }));
+            return races.map((race) => ({
+                ...race,
+                abilityCount: counts.get(race.id) ?? 0,
+            }));
         },
         ['races-v2', cacheTags.races(campaignId)],
         {

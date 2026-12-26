@@ -3,7 +3,14 @@ import type { ZodType } from 'zod';
 
 import { exampleOf } from '@/lib/constants/import-aliases';
 import type { Locale } from '@/lib/i18n/config';
-import { createArtifactSchema, createFeatSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema, createUnitSchema } from '@/lib/schemas';
+import {
+    createArtifactSchema,
+    createFeatSchema,
+    createRaceSchema,
+    createSpellGroupSchema,
+    createSpellSchema,
+    createUnitSchema,
+} from '@/lib/schemas';
 import {
     autoMap,
     IMPORT_KINDS,

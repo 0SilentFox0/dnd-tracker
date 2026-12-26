@@ -230,7 +230,9 @@ function withOverride(spell: SpellRow): SpellRow {
                 filter,
             } as SpellRow['targeting'],
         }),
-        ...(autoResolve && { resolution: { kind: 'auto' } as SpellRow['resolution'] }),
+        ...(autoResolve && {
+            resolution: { kind: 'auto' } as SpellRow['resolution'],
+        }),
         ...(resolution && {
             resolution: {
                 ...spell.resolution,

@@ -81,9 +81,7 @@ describe('CharacterClassesField', () => {
     });
 
     it('lets a subclass kept from a higher level be removed', () => {
-        renderField([
-            { classId: 'fighter', level: 2, subclassId: 'champion' },
-        ]);
+        renderField([{ classId: 'fighter', level: 2, subclassId: 'champion' }]);
 
         expect(
             (

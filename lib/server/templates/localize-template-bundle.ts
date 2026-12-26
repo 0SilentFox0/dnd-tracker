@@ -105,9 +105,7 @@ export function localizeRules(rules: unknown, tr: TranslationsV2): unknown {
                 : text
     );
 
-    return jsonEqual(tables, rules.tables)
-        ? rules
-        : { ...rules, tables };
+    return jsonEqual(tables, rules.tables) ? rules : { ...rules, tables };
 }
 
 type ProfileRow = ProfileText & Record<string, unknown>;

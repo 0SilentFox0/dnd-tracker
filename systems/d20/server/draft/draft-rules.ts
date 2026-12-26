@@ -1,6 +1,10 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CampaignRole } from '@/lib/constants/campaigns';
-import { type AbilityMethod, type AbilityScores, validateAbilityScores } from '@/systems/d20/rules/hero/ability-methods';
+import {
+    type AbilityMethod,
+    type AbilityScores,
+    validateAbilityScores,
+} from '@/systems/d20/rules/hero/ability-methods';
 
 export function draftRejection({
     role,

@@ -73,9 +73,10 @@ describe('auth-admin', () => {
 
         const c = client();
 
-        await expect(
-            banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: false, tokensRevoked: true });
+        await expect(banUser('u1', 24, { client: c.client })).resolves.toEqual({
+            signedOut: false,
+            tokensRevoked: true,
+        });
         warn.mockRestore();
     });
 
@@ -86,9 +87,10 @@ describe('auth-admin', () => {
 
         const c = client();
 
-        await expect(
-            banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: true, tokensRevoked: false });
+        await expect(banUser('u1', 24, { client: c.client })).resolves.toEqual({
+            signedOut: true,
+            tokensRevoked: false,
+        });
         expect(c.updateUserById).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledTimes(1);
         warn.mockRestore();
@@ -121,9 +123,10 @@ describe('auth-admin', () => {
             tokenId: 't1',
         });
 
-        await expect(
-            banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: true, tokensRevoked: true });
+        await expect(banUser('u1', 24, { client: c.client })).resolves.toEqual({
+            signedOut: true,
+            tokensRevoked: true,
+        });
         expect(m.revokeTokens).toHaveBeenLastCalledWith({
             where: { userId: 'u1', revokedAt: null },
             data: { revokedAt: expect.any(Date) },

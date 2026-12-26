@@ -8,13 +8,13 @@ import { referencePaths } from './helpers/reference-paths';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {
     BattleMapConfig,
     GridKind,
     SpellZoneRuntime,
     TerrainCell,
 } from '@/types/battle-grid';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const SIDES = {
     square: ['e', 's'],

@@ -8,7 +8,6 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
-import { isSpellUsageKey } from '@/lib/utils/battle/spell/limits';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { logFields } from '@/lib/utils/battle/log/lines';
@@ -21,6 +20,7 @@ import {
     resetSceneState,
     sceneResetPatch,
 } from '@/lib/utils/battle/scene-state';
+import { isSpellUsageKey } from '@/lib/utils/battle/spell/limits';
 import type { BattleSceneState, ScenePatch } from '@/lib/utils/battle/store';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';

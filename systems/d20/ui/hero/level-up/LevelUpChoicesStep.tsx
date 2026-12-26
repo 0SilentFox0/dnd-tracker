@@ -57,7 +57,10 @@ export function LevelUpChoicesStep({
                             Object.fromEntries(
                                 Object.entries(picks).filter(
                                     ([id, list]) =>
-                                        !jsonEqual(list, entry.choices?.[id] ?? [])
+                                        !jsonEqual(
+                                            list,
+                                            entry.choices?.[id] ?? []
+                                        )
                                 )
                             )
                         );

@@ -65,8 +65,9 @@ const Callout = Node.create({
             tag: 'div.mark',
             // the tag label is an attribute, not a part of the text
             contentElement: (el: globalThis.Node) =>
-                (el as HTMLElement).querySelector<HTMLElement>(':scope > div') ??
-                (el as HTMLElement),
+                (el as HTMLElement).querySelector<HTMLElement>(
+                    ':scope > div'
+                ) ?? (el as HTMLElement),
         },
     ],
     renderHTML: ({ node }) => [

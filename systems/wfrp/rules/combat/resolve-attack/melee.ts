@@ -251,7 +251,10 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
                 s,
                 withReactionStrike(
                     s,
-                    offerTrade(s, negateByFate(ctx, settleTrap(s, result), edition))
+                    offerTrade(
+                        s,
+                        negateByFate(ctx, settleTrap(s, result), edition)
+                    )
                 ),
                 free
             ),

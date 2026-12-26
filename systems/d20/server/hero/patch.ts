@@ -15,7 +15,10 @@ import type {
 } from '@/lib/server/systems/types';
 import { toInputJson } from '@/lib/utils/common/json';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
-import { choicesStateOf, keepStoredPicks } from '@/systems/d20/rules/choices/state';
+import {
+    choicesStateOf,
+    keepStoredPicks,
+} from '@/systems/d20/rules/choices/state';
 import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
 import { keepSpentSlots } from '@/systems/d20/rules/hero/class-slots';
 import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
@@ -112,8 +115,14 @@ async function backgroundColumns(
 
     const before = choicesStateOf(current);
 
-    const { strength, dexterity, constitution, intelligence, wisdom, charisma } =
-        { ...current, ...changed };
+    const {
+        strength,
+        dexterity,
+        constitution,
+        intelligence,
+        wisdom,
+        charisma,
+    } = { ...current, ...changed };
 
     const choices = await resolveCharacterChoices({
         db,

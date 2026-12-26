@@ -122,7 +122,9 @@ describe('reset mutation', () => {
             ],
             state: {
                 fired: { t: 1 },
-                pending: [{ id: 'p', triggerId: 't', firedAt: { round: 1, seq: 1 } }],
+                pending: [
+                    { id: 'p', triggerId: 't', firedAt: { round: 1, seq: 1 } },
+                ],
             },
         } as never;
 

@@ -84,7 +84,9 @@ function description(f: O5Spell): string {
         ? `${f.level === 0 ? 'Cantrip Upgrade.' : 'Using a Higher-Level Spell Slot.'} ${f.higher_level}`
         : null;
 
-    return [head, splitGluedList(f.desc.trim()), higher].filter(Boolean).join('\n\n');
+    return [head, splitGluedList(f.desc.trim()), higher]
+        .filter(Boolean)
+        .join('\n\n');
 }
 
 export function convertSpell(

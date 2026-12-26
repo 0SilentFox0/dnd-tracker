@@ -124,10 +124,9 @@ describe('p11d group C data', () => {
         const options = choice.kind === 'chooseOne' ? choice.options : [];
 
         expect(options).toHaveLength(2);
-        expect(options.map((o) => ('damageType' in o ? o.damageType : undefined))).toEqual([
-            'force',
-            undefined,
-        ]);
+        expect(
+            options.map((o) => ('damageType' in o ? o.damageType : undefined))
+        ).toEqual(['force', undefined]);
     });
 
     it('conjure-minor-elementals is the 2024 aura, not a summon', () => {
@@ -152,7 +151,10 @@ describe('p11d group C data', () => {
             .filter((e) => e.kind === 'grantAbility')
             .map((e) => e.ability.trigger);
 
-        expect(triggers).toContainEqual({ event: 'damageTaken', role: 'source' });
+        expect(triggers).toContainEqual({
+            event: 'damageTaken',
+            role: 'source',
+        });
     });
 
     it('enlargereduce offers two size options', () => {
@@ -177,7 +179,11 @@ describe('finger-of-death zombie', () => {
             damageBonus: 30,
             cost: 'action',
             targeting: { kind: 'enemy' },
-            resolution: { kind: 'save', ability: 'constitution', onSuccess: 'half' },
+            resolution: {
+                kind: 'save',
+                ability: 'constitution',
+                onSuccess: 'half',
+            },
             effects: effectsOf('finger-of-death') as never,
             raceModifiers: [],
         },

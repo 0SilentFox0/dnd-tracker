@@ -32,11 +32,15 @@ describe('p13 animate-objects (5.2 stat block)', () => {
         expect(large.attacks?.[0].damageDice).toBe('2d6+3');
         expect(large.scaling?.damage).toContain('spell_mod');
         expect(huge.attacks?.[0].damageDice).toBe('2d12+3');
-        expect(forms().every((f) => !f.multiattack && !f.scaling?.attacks)).toBe(true);
+        expect(
+            forms().every((f) => !f.multiattack && !f.scaling?.attacks)
+        ).toBe(true);
     });
 
     it('count weights are 1 / 2 / 3', () => {
-        expect(forms().map((f) => (f.count as { per?: number }).per)).toEqual([1, 2, 3]);
+        expect(forms().map((f) => (f.count as { per?: number }).per)).toEqual([
+            1, 2, 3,
+        ]);
     });
 
     it('options satisfy the schema', () => {
@@ -61,16 +65,24 @@ describe('p13 animate-objects (5.2 stat block)', () => {
 });
 
 describe('p13 reverse-gravity (fall height input)', () => {
-    const fx = () => SPELL_OVERRIDES['srd-2024_reverse-gravity']?.spellEffects ?? [];
+    const fx = () =>
+        SPELL_OVERRIDES['srd-2024_reverse-gravity']?.spellEffects ?? [];
 
     it('offers a ceiling hit or open sky, and the return fall uses the cast roll', () => {
-        const choose = fx().find((e: SpellEffect) => e.kind === 'chooseOne') as {
+        const choose = fx().find(
+            (e: SpellEffect) => e.kind === 'chooseOne'
+        ) as {
             options: Array<{ kind: string }>;
         };
 
-        expect(choose.options.map((o) => o.kind)).toEqual(['dealDamage', 'note']);
+        expect(choose.options.map((o) => o.kind)).toEqual([
+            'dealDamage',
+            'note',
+        ]);
 
-        const grant = fx().find((e: SpellEffect) => e.kind === 'grantAbility') as {
+        const grant = fx().find(
+            (e: SpellEffect) => e.kind === 'grantAbility'
+        ) as {
             ability: { effects: Array<{ amount: unknown }> };
         };
 
@@ -78,6 +90,7 @@ describe('p13 reverse-gravity (fall height input)', () => {
     });
 
     it('rows satisfy the schema', () => {
-        for (const e of fx()) expect(SpellEffectSchema.safeParse(e).success).toBe(true);
+        for (const e of fx())
+            expect(SpellEffectSchema.safeParse(e).success).toBe(true);
     });
 });

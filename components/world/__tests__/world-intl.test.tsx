@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
+import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, screen } from '@testing-library/react';
-import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WorldMarkerPanel } from '../editor/panels/WorldMarkerPanel';
@@ -9,9 +9,9 @@ import { WorldEditorContext } from '../editor/WorldEditorContext';
 import { WorldToolHint } from '../editor/WorldToolbar';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import type { WorldMarker } from '@/types/world';
 

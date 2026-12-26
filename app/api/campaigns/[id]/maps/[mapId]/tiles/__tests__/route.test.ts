@@ -73,7 +73,9 @@ describe('tile chunk API', () => {
         const response = await GET(request('GET'), ctx);
 
         expect(await response.json()).toEqual({ version: 2, chunks: {} });
-        expect(playerTiles.getPlayerTiles).toHaveBeenCalledWith('m1', 2, ['b1']);
+        expect(playerTiles.getPlayerTiles).toHaveBeenCalledWith('m1', 2, [
+            'b1',
+        ]);
         expect(service.getTileChunks).not.toHaveBeenCalled();
     });
 

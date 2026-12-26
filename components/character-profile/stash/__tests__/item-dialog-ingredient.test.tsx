@@ -114,7 +114,12 @@ describe('ItemDialog ingredient fields', () => {
     });
 
     it('sends an edited quantity as the difference', async () => {
-        await render({ id: 'i', name: 'Potion', quantity: 3, consumable: true });
+        await render({
+            id: 'i',
+            name: 'Potion',
+            quantity: 3,
+            consumable: true,
+        });
         fireEvent.change(screen.getByLabelText('Quantity'), {
             target: { value: '5' },
         });

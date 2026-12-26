@@ -109,16 +109,24 @@ describe('p11d2 sight/action/reveal rows', () => {
 
             const res = get(slug).resolution;
 
-            if (res) expect(SpellResolutionSchema.safeParse(res).success, slug).toBe(true);
+            if (res)
+                expect(SpellResolutionSchema.safeParse(res).success, slug).toBe(
+                    true
+                );
         }
     });
 
     it('fear: frightened saves only out of sight, flee grant is linked', () => {
         const p = cast('fear', 3, 1);
 
-        const f = fx(p).find((e) => e.effects.some((m) => m.type === 'frightened'));
+        const f = fx(p).find((e) =>
+            e.effects.some((m) => m.type === 'frightened')
+        );
 
-        expect(f?.saveEnds).toMatchObject({ ability: 'wisdom', when: 'noSightOfSource' });
+        expect(f?.saveEnds).toMatchObject({
+            ability: 'wisdom',
+            when: 'noSightOfSource',
+        });
 
         const flee = fx(p).find((e) => e.granted);
 
@@ -129,32 +137,48 @@ describe('p11d2 sight/action/reveal rows', () => {
     it('eyebite: Panicked ends out of sight at 60 ft and links the flee grant; Asleep wakes to an ally', () => {
         const panicked = cast('eyebite', 6, 1, 1);
 
-        const f = fx(panicked).find((e) => e.effects.some((m) => m.type === 'frightened'));
+        const f = fx(panicked).find((e) =>
+            e.effects.some((m) => m.type === 'frightened')
+        );
 
         expect(f).toMatchObject({ endsOn: ['outOfSight'], endsMinFeet: 60 });
         expect(fx(panicked).find((e) => e.granted)?.linkedTo).toBe(f?.id);
 
         const asleep = cast('eyebite', 6, 1, 0);
 
-        expect(fx(asleep).find((e) => e.effects.some((m) => m.type === 'unconscious'))?.endsOn).toContain('allyHelp');
+        expect(
+            fx(asleep).find((e) =>
+                e.effects.some((m) => m.type === 'unconscious')
+            )?.endsOn
+        ).toContain('allyHelp');
         expect(fx(asleep).some((e) => e.granted)).toBe(false);
     });
 
     it('eyebite: three retarget casts and an immunity after a passed save', () => {
-        expect(effectsOf('eyebite').filter((e) => e.kind === 'grantCast')).toHaveLength(3);
+        expect(
+            effectsOf('eyebite').filter((e) => e.kind === 'grantCast')
+        ).toHaveLength(3);
 
         const saved = cast('eyebite', 6, 20, 0);
 
-        expect(fx(saved).some((e) => e.abilityKey?.startsWith('core:save-immunity:'))).toBe(true);
+        expect(
+            fx(saved).some((e) =>
+                e.abilityKey?.startsWith('core:save-immunity:')
+            )
+        ).toBe(true);
     });
 
     it('irresistible-dance: failure is action-bound with linked modifiers, success slows until turn end', () => {
         const failed = cast('irresistible-dance', 6, 1);
 
-        const charm = fx(failed).find((e) => e.effects.some((m) => m.type === 'charmed'));
+        const charm = fx(failed).find((e) =>
+            e.effects.some((m) => m.type === 'charmed')
+        );
 
         expect(charm?.saveEnds?.by).toBe('action');
-        expect(fx(failed).filter((e) => e.linkedTo === charm?.id).length).toBeGreaterThanOrEqual(4);
+        expect(
+            fx(failed).filter((e) => e.linkedTo === charm?.id).length
+        ).toBeGreaterThanOrEqual(4);
 
         const ok = cast('irresistible-dance', 6, 20);
 
@@ -173,7 +197,11 @@ describe('p11d2 sight/action/reveal rows', () => {
 
         expect(dot).toMatchObject({ linkedTo: grant?.id });
         expect(dot?.dotDamage?.tick).toBe('failedSave');
-        expect(fx(failed).some((e) => e.effects.some((m) => m.type === 'frightened'))).toBe(false);
+        expect(
+            fx(failed).some((e) =>
+                e.effects.some((m) => m.type === 'frightened')
+            )
+        ).toBe(false);
 
         const ok = cast('phantasmal-killer', 4, 20);
 
@@ -186,7 +214,10 @@ describe('p11d2 sight/action/reveal rows', () => {
         expect(
             fx(failed).some((e) =>
                 e.abilityEffects?.some(
-                    (a) => a.kind === 'flag' && a.flag === 'revealed' && a.to === 'grantSource'
+                    (a) =>
+                        a.kind === 'flag' &&
+                        a.flag === 'revealed' &&
+                        a.to === 'grantSource'
                 )
             )
         ).toBe(true);
@@ -194,24 +225,35 @@ describe('p11d2 sight/action/reveal rows', () => {
     });
 
     it('arcanists-magic-aura: Mask carries creatureTypeAs, False Aura is the last option', () => {
-        const options = (effectsOf('arcanists-magic-aura')[0] as { options: SpellEffect[] }).options;
+        const options = (
+            effectsOf('arcanists-magic-aura')[0] as { options: SpellEffect[] }
+        ).options;
 
         expect(options.length).toBeLessThanOrEqual(12);
         expect(options.at(-1)).toMatchObject({ kind: 'note' });
 
-        const fey = options.findIndex((o) => o.kind === 'flag' && (o as { type?: string }).type === 'fey');
+        const fey = options.findIndex(
+            (o) => o.kind === 'flag' && (o as { type?: string }).type === 'fey'
+        );
 
         const p = cast('arcanists-magic-aura', 2, 1, fey);
 
         expect(
             fx(p).some((e) =>
-                e.abilityEffects?.some((a) => a.kind === 'flag' && a.flag === 'creatureTypeAs' && a.type === 'fey')
+                e.abilityEffects?.some(
+                    (a) =>
+                        a.kind === 'flag' &&
+                        a.flag === 'creatureTypeAs' &&
+                        a.type === 'fey'
+                )
             )
         ).toBe(true);
     });
 
     it('glibness: a self grant with a Charisma check floor of 15', () => {
-        const grant = effectsOf('glibness').find((e) => e.kind === 'grantAbility') as {
+        const grant = effectsOf('glibness').find(
+            (e) => e.kind === 'grantAbility'
+        ) as {
             ability: { effects: unknown[] };
         };
 

@@ -1,7 +1,11 @@
 import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { CellRef } from '@/systems/skilltrees/rules/progression';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
-import type { normalizeTree, RawTree, validateTree } from '@/systems/skilltrees/rules/tree';
+import type {
+    normalizeTree,
+    RawTree,
+    validateTree,
+} from '@/systems/skilltrees/rules/tree';
 import { RACIAL_BRANCH_ID } from '@/systems/skilltrees/rules/tree';
 import type { MainSkill, Skill } from '@/systems/skilltrees/types';
 

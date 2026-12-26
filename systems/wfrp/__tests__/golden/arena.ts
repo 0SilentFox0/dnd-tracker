@@ -131,11 +131,13 @@ export class Arena {
     }
 
     act(name: string, participantId: string, body: object = {}) {
-        return this.step(`${name} ${participantId} ${JSON.stringify(body)}`, () =>
-            mutateSystemOperation(name, 'unsupported')(this.ctx, {
-                participantId,
-                ...body,
-            })
+        return this.step(
+            `${name} ${participantId} ${JSON.stringify(body)}`,
+            () =>
+                mutateSystemOperation(name, 'unsupported')(this.ctx, {
+                    participantId,
+                    ...body,
+                })
         );
     }
 

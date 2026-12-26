@@ -127,9 +127,7 @@ describe('track playlist routes', () => {
     it('answers 404 for an unknown playlist and 404 for another campaign', async () => {
         mocks.playlist.findUnique.mockResolvedValueOnce(null);
 
-        expect(
-            (await deletePlaylistHandler('c1', 'missing')).status
-        ).toBe(404);
+        expect((await deletePlaylistHandler('c1', 'missing')).status).toBe(404);
 
         mocks.playlist.findUnique.mockResolvedValueOnce({
             id: 'p1',
@@ -137,9 +135,8 @@ describe('track playlist routes', () => {
         });
 
         expect(
-            (
-                await renamePlaylistHandler(request({ name: 'x' }), 'c1', 'p1')
-            ).status
+            (await renamePlaylistHandler(request({ name: 'x' }), 'c1', 'p1'))
+                .status
         ).toBe(404);
         expect(mocks.playlist.update).not.toHaveBeenCalled();
         expect(mocks.playlist.delete).not.toHaveBeenCalled();

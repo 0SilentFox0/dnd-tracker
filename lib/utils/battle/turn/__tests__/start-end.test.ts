@@ -23,10 +23,7 @@ import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { psychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type {
-    CriticalEffect,
-    CriticalEffectType,
-} from '@/types/battle-crits';
+import type { CriticalEffect, CriticalEffectType } from '@/types/battle-crits';
 import type { BattleMapConfig } from '@/types/battle-grid';
 
 const debuff = (type: string, duration: number): ActiveEffect =>

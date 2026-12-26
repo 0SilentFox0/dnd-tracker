@@ -370,7 +370,9 @@ describe.each([
 
         await act(async () => first.resolve({ version: 2 }));
 
-        expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 2 }]);
+        expect(server.write.mock.lastCall).toEqual([
+            { text: 'ab', version: 2 },
+        ]);
         expect(result.current).toMatchObject({ text: 'ab', state: 'saved' });
     });
 
@@ -400,7 +402,9 @@ describe.each([
         first.resolve({ version: 2 });
         await wait(0);
 
-        expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 2 }]);
+        expect(server.write.mock.lastCall).toEqual([
+            { text: 'ab', version: 2 },
+        ]);
     });
 
     it('a second flush answers only when the write of the first one ends', async () => {
@@ -504,7 +508,9 @@ describe.each([
 
         act(() => result.current.edit('ab'));
         await wait();
-        expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 1 }]);
+        expect(server.write.mock.lastCall).toEqual([
+            { text: 'ab', version: 1 },
+        ]);
         expect(result.current).toMatchObject({ state: 'saved', error: null });
     });
 
@@ -615,20 +621,23 @@ describe.each([
     it.each([
         ['no answer', () => new TypeError('Failed to fetch')],
         ['a refusal', () => new ApiError('x', 500, '/x')],
-    ])('leaving without saving after %s writes nothing', async (_n, failure) => {
-        server.write.mockRejectedValueOnce(failure());
+    ])(
+        'leaving without saving after %s writes nothing',
+        async (_n, failure) => {
+            server.write.mockRejectedValueOnce(failure());
 
-        const { result, unmount } = mount(useRig);
+            const { result, unmount } = mount(useRig);
 
-        act(() => result.current.edit('unwanted'));
-        await wait();
-        await leaveByLink();
+            act(() => result.current.edit('unwanted'));
+            await wait();
+            await leaveByLink();
 
-        unmount();
-        await wait(DRAFT_RETRY_MS * 2);
+            unmount();
+            await wait(DRAFT_RETRY_MS * 2);
 
-        expect(server.write).toHaveBeenCalledOnce();
-    });
+            expect(server.write).toHaveBeenCalledOnce();
+        }
+    );
 
     it('a repeat that fails after the choice to leave is the last one', async () => {
         const late = deferred<never>();
@@ -676,18 +685,21 @@ describe.each([
         expect(result.current).toMatchObject({ text: 'ab', state: 'saved' });
     });
 
-    it.each([400, 500])('an answered failure (%i) is not repeated', async (status) => {
-        server.write.mockRejectedValueOnce(new ApiError('x', status, '/x'));
+    it.each([400, 500])(
+        'an answered failure (%i) is not repeated',
+        async (status) => {
+            server.write.mockRejectedValueOnce(new ApiError('x', status, '/x'));
 
-        const { result } = mount(useRig);
+            const { result } = mount(useRig);
 
-        act(() => result.current.edit('a'));
-        await wait();
-        await wait(DRAFT_RETRY_MS * 2);
+            act(() => result.current.edit('a'));
+            await wait();
+            await wait(DRAFT_RETRY_MS * 2);
 
-        expect(server.write).toHaveBeenCalledOnce();
-        expect(result.current.state).toBe('error');
-    });
+            expect(server.write).toHaveBeenCalledOnce();
+            expect(result.current.state).toBe('error');
+        }
+    );
 
     describe('a write whose answer got lost', () => {
         let stored: Doc;

@@ -62,7 +62,8 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
     }, [seedKey, activeRace, serverRow, races, mainSkills]);
 
     // edits live in a draft of their race: a tree that appears or changes elsewhere must not drop them
-    const current = draft && seedKey && draft.key === activeRace ? draft : seeded;
+    const current =
+        draft && seedKey && draft.key === activeRace ? draft : seeded;
 
     const dirty =
         !!current &&
@@ -80,7 +81,11 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
             if (current) setDraft({ ...current, raw: fn(current.raw) });
         },
         /** The stored row after a save of `sent`; what was edited during the save stays, unsaved. */
-        settle: (race: string, sent: RawTree, row: { id: string; skills: unknown }) => {
+        settle: (
+            race: string,
+            sent: RawTree,
+            row: { id: string; skills: unknown }
+        ) => {
             const stored = edit.readTreeJson(row.skills);
 
             setDraft((now) => {

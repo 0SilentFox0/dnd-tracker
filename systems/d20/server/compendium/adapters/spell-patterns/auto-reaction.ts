@@ -1,9 +1,15 @@
 import { SAVE_HALF } from '../shared';
 import type { SpellRecognizer } from './index';
 
-import { type InlineCast, type SpellEffect } from '@/lib/server/systems/kit/compendium';
+import {
+    type InlineCast,
+    type SpellEffect,
+} from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
-import { durationRounds, spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
+import {
+    durationRounds,
+    spellRange,
+} from '@/systems/d20/server/compendium/derive/mechanics';
 
 const ATTACKED =
     /\bwhen a creature (?:within (\d+) feet of the target )?makes an? (?:attack|attack roll) against the target,\s*you can use your reaction to\b/i;

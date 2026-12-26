@@ -75,7 +75,9 @@ function setup() {
 
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={qc}>
-            <ConfirmContext.Provider value={confirm}>{children}</ConfirmContext.Provider>
+            <ConfirmContext.Provider value={confirm}>
+                {children}
+            </ConfirmContext.Provider>
         </QueryClientProvider>
     );
 

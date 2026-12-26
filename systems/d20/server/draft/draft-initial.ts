@@ -12,7 +12,10 @@ import {
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
 import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
-import { choicesStateOf, storedDraftChoices } from '@/systems/d20/rules/choices/state';
+import {
+    choicesStateOf,
+    storedDraftChoices,
+} from '@/systems/d20/rules/choices/state';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { validateAbilityScores } from '@/systems/d20/rules/hero/ability-methods';
 import type { DraftInput } from '@/types/characters';

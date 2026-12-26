@@ -11,7 +11,13 @@ import { emptyScene } from '@/lib/utils/terrain/scene';
 
 vi.mock('@/lib/constants/terrain/stamps', () => ({
     STAMP_CATALOG: {
-        color: { tree: { variants: ['a.webp', 'b.webp'], baseScale: 1, footprint: 0.004 } },
+        color: {
+            tree: {
+                variants: ['a.webp', 'b.webp'],
+                baseScale: 1,
+                footprint: 0.004,
+            },
+        },
         ink: {},
     },
     stampVariants: (style: string, type: string) =>
@@ -32,13 +38,30 @@ const setup = (extraTools?: TerrainToolDef[]) => {
     const hook = renderHook(() => {
         renders++;
 
-        return useTerrainEditor({ scene, masks, mode: 'world', extraTools, onMasksChanged, onStampsChanged });
+        return useTerrainEditor({
+            scene,
+            masks,
+            mode: 'world',
+            extraTools,
+            onMasksChanged,
+            onStampsChanged,
+        });
     });
 
-    return { hook, masks, onMasksChanged, onStampsChanged, renders: () => renders };
+    return {
+        hook,
+        masks,
+        onMasksChanged,
+        onStampsChanged,
+        renders: () => renders,
+    };
 };
 
-const stroke = (hook: ReturnType<typeof setup>['hook'], from: number, to: number) => {
+const stroke = (
+    hook: ReturnType<typeof setup>['hook'],
+    from: number,
+    to: number
+) => {
     act(() => hook.result.current.pointer.down({ x: from, y: 50 }));
     act(() => hook.result.current.pointer.move({ x: to, y: 50 }));
     act(() => hook.result.current.pointer.up({ x: to, y: 50 }));
@@ -154,7 +177,12 @@ describe('useTerrainEditor', () => {
             const { hook } = setup();
 
             stroke(hook, 20, 60);
-            act(() => hook.result.current.api.updateScene({ seed: 99 }, { undoable: false }));
+            act(() =>
+                hook.result.current.api.updateScene(
+                    { seed: 99 },
+                    { undoable: false }
+                )
+            );
             act(() => hook.result.current.undo());
 
             expect(hook.result.current.dirty).toBe(true);
@@ -195,7 +223,9 @@ describe('useTerrainEditor', () => {
             onMasksChanged.mockClear();
             act(() => hook.result.current[step]());
 
-            expect(onMasksChanged.mock.calls).toEqual([[{ x0: 0, y0: 0, x1: 64, y1: 64 }, [0]]]);
+            expect(onMasksChanged.mock.calls).toEqual([
+                [{ x0: 0, y0: 0, x1: 64, y1: 64 }, [0]],
+            ]);
         }
     });
 
@@ -215,20 +245,33 @@ describe('useTerrainEditor', () => {
     });
 
     it('a spray stops at the number of objects a scene may be saved with', () => {
-        const full = Array.from({ length: MAX_TERRAIN_STAMPS - 2 }, () => ({ t: 'tree', v: 0, x: 1, y: 1, s: 1, r: 0 }));
+        const full = Array.from({ length: MAX_TERRAIN_STAMPS - 2 }, () => ({
+            t: 'tree',
+            v: 0,
+            x: 1,
+            y: 1,
+            s: 1,
+            r: 0,
+        }));
 
         const { hook } = setup();
 
-        act(() => hook.result.current.api.updateScene({ stamps: full as never }));
+        act(() =>
+            hook.result.current.api.updateScene({ stamps: full as never })
+        );
         act(() => hook.result.current.setTool('stamp'));
         act(() => hook.result.current.setBrush({ size: 40, density: 1 }));
         stroke(hook, 50, 60);
 
-        expect(hook.result.current.sceneDraft.stamps).toHaveLength(MAX_TERRAIN_STAMPS);
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(
+            MAX_TERRAIN_STAMPS
+        );
 
         stroke(hook, 70, 80);
 
-        expect(hook.result.current.sceneDraft.stamps).toHaveLength(MAX_TERRAIN_STAMPS);
+        expect(hook.result.current.sceneDraft.stamps).toHaveLength(
+            MAX_TERRAIN_STAMPS
+        );
     });
 
     it('a spray is drawn while the pointer moves and rendered once, on release', () => {
@@ -241,7 +284,8 @@ describe('useTerrainEditor', () => {
 
         act(() => hook.result.current.pointer.down({ x: 5, y: 50 }));
 
-        for (let x = 10; x < 95; x += 5) act(() => hook.result.current.pointer.move({ x, y: 50 }));
+        for (let x = 10; x < 95; x += 5)
+            act(() => hook.result.current.pointer.move({ x, y: 50 }));
 
         const drawn = onStampsChanged.mock.lastCall?.[0];
 
@@ -266,7 +310,11 @@ describe('useTerrainEditor', () => {
         const eraser: TerrainToolDef = {
             id: 'sweep',
             onPointer: (phase, _p, api) => {
-                if (phase === 'move') api.updateScene({ stamps: api.scene.stamps.slice(1) }, { undoable: false });
+                if (phase === 'move')
+                    api.updateScene(
+                        { stamps: api.scene.stamps.slice(1) },
+                        { undoable: false }
+                    );
             },
         } as TerrainToolDef;
 
@@ -295,7 +343,12 @@ describe('useTerrainEditor', () => {
         expect(hook.result.current.sceneDraft.stamps).toHaveLength(count - 2);
 
         // outside a stroke the change is rendered at once
-        act(() => hook.result.current.api.updateScene({ stamps: [] }, { undoable: false }));
+        act(() =>
+            hook.result.current.api.updateScene(
+                { stamps: [] },
+                { undoable: false }
+            )
+        );
 
         expect(hook.result.current.sceneDraft.stamps).toHaveLength(0);
         expect(onStampsChanged).toHaveBeenCalledTimes(2);
@@ -316,7 +369,9 @@ describe('useTerrainEditor', () => {
         const { hook, masks } = setup();
 
         stroke(hook, 20, 60);
-        act(() => hook.result.current.pointer.down({ x: 40, y: 50, alt: true }));
+        act(() =>
+            hook.result.current.pointer.down({ x: 40, y: 50, alt: true })
+        );
         act(() => hook.result.current.pointer.up({ x: 40, y: 50, alt: true }));
 
         expect(at(masks, 40, 50)).toBe(0);
@@ -331,7 +386,13 @@ describe('useTerrainEditor', () => {
     it('routes pointer events to an extra tool', () => {
         const onPointer = vi.fn();
 
-        const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 7, 'grass');
+        const scene = emptyScene(
+            'world',
+            { w: 100, h: 100 },
+            'color',
+            7,
+            'grass'
+        );
 
         const hook = renderHook(() =>
             useTerrainEditor({
@@ -339,7 +400,14 @@ describe('useTerrainEditor', () => {
                 masks: createMaskSet(100, 100, 1),
                 mode: 'world',
                 extraTools: [
-                    { id: 'path', icon: () => null, hotkey: 'P', labelKey: 'x', group: 'objects', onPointer },
+                    {
+                        id: 'path',
+                        icon: () => null,
+                        hotkey: 'P',
+                        labelKey: 'x',
+                        group: 'objects',
+                        onPointer,
+                    },
                 ],
             })
         );
@@ -358,13 +426,24 @@ describe('useTerrainEditor', () => {
     it('updateScene records a scene undo step unless undoable is false', () => {
         const hook = renderHook(() =>
             useTerrainEditor({
-                scene: emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass'),
+                scene: emptyScene(
+                    'world',
+                    { w: 100, h: 100 },
+                    'color',
+                    1,
+                    'grass'
+                ),
                 masks: createMaskSet(100, 100, 1),
                 mode: 'world',
             })
         );
 
-        act(() => hook.result.current.api.updateScene({ paths: [] }, { undoable: false }));
+        act(() =>
+            hook.result.current.api.updateScene(
+                { paths: [] },
+                { undoable: false }
+            )
+        );
 
         expect(hook.result.current.canUndo).toBe(false);
 
@@ -380,15 +459,36 @@ describe('useTerrainEditor', () => {
     it('updateScene({ before }) makes a multi-commit stroke undo as one step', () => {
         const hook = renderHook(() =>
             useTerrainEditor({
-                scene: emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass'),
+                scene: emptyScene(
+                    'world',
+                    { w: 100, h: 100 },
+                    'color',
+                    1,
+                    'grass'
+                ),
                 masks: createMaskSet(100, 100, 1),
                 mode: 'world',
             })
         );
 
-        act(() => hook.result.current.api.updateScene({ seed: 5 }, { undoable: false }));
-        act(() => hook.result.current.api.updateScene({ seed: 9 }, { undoable: false }));
-        act(() => hook.result.current.api.updateScene({ seed: 9 }, { before: { seed: 1 } }));
+        act(() =>
+            hook.result.current.api.updateScene(
+                { seed: 5 },
+                { undoable: false }
+            )
+        );
+        act(() =>
+            hook.result.current.api.updateScene(
+                { seed: 9 },
+                { undoable: false }
+            )
+        );
+        act(() =>
+            hook.result.current.api.updateScene(
+                { seed: 9 },
+                { before: { seed: 1 } }
+            )
+        );
 
         act(() => hook.result.current.undo());
 
@@ -457,9 +557,13 @@ describe('useTerrainEditor', () => {
         act(() => {
             const edit = hook.result.current.api.beginMaskEdit();
 
-            edit.write({ x0: 0, y0: 0, x1: 4, y1: 4 }, (set) => {
-                set.data[3][0] = 9;
-            }, [3]);
+            edit.write(
+                { x0: 0, y0: 0, x1: 4, y1: 4 },
+                (set) => {
+                    set.data[3][0] = 9;
+                },
+                [3]
+            );
             edit.commit();
         });
 
@@ -472,11 +576,18 @@ describe('useTerrainEditor', () => {
         const scene = {
             ...emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass'),
             materials: Array.from({ length: 13 }, (_, i) => `m${i}`),
-            fx: [{ kind: 'blizzard' as const, mask: 3, channel: 3 }, { kind: 'fog' as const, mask: 3, channel: 1 }],
+            fx: [
+                { kind: 'blizzard' as const, mask: 3, channel: 3 },
+                { kind: 'fog' as const, mask: 3, channel: 1 },
+            ],
         };
 
         const hook = renderHook(() =>
-            useTerrainEditor({ scene, masks: createMaskSet(100, 100, 4), mode: 'world' })
+            useTerrainEditor({
+                scene,
+                masks: createMaskSet(100, 100, 4),
+                mode: 'world',
+            })
         );
 
         expect(hook.result.current.api.ensureMaterial('m13')).toBe(-1);
@@ -486,7 +597,13 @@ describe('useTerrainEditor', () => {
 
     describe('hover', () => {
         const withTool = (onHover: () => void, onPointer = vi.fn()) => {
-            const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 7, 'grass');
+            const scene = emptyScene(
+                'world',
+                { w: 100, h: 100 },
+                'color',
+                7,
+                'grass'
+            );
 
             const masks = createMaskSet(100, 100, 1);
 
@@ -495,7 +612,17 @@ describe('useTerrainEditor', () => {
                     scene,
                     masks,
                     mode: 'world',
-                    extraTools: [{ id: 'x', icon: () => null, hotkey: 'X', labelKey: 'x', group: 'objects', onPointer, onHover }],
+                    extraTools: [
+                        {
+                            id: 'x',
+                            icon: () => null,
+                            hotkey: 'X',
+                            labelKey: 'x',
+                            group: 'objects',
+                            onPointer,
+                            onHover,
+                        },
+                    ],
                 })
             );
 
@@ -510,7 +637,10 @@ describe('useTerrainEditor', () => {
             act(() => hook.result.current.setTool('x'));
             act(() => hook.result.current.pointer.hover({ x: 5, y: 6 }));
 
-            expect(onHover).toHaveBeenCalledWith({ x: 5, y: 6 }, expect.anything());
+            expect(onHover).toHaveBeenCalledWith(
+                { x: 5, y: 6 },
+                expect.anything()
+            );
             expect(onPointer).not.toHaveBeenCalled();
 
             act(() => hook.result.current.pointer.hover(null));

@@ -1,8 +1,10 @@
-import { type ComponentFlags, type SpellIngredient } from '@/lib/server/systems/kit/compendium';
+import {
+    type ComponentFlags,
+    type SpellIngredient,
+} from '@/lib/server/systems/kit/compendium';
 import { array, num, object, str } from '@/lib/utils/common/json-read';
 import { type SpellFacts } from '@/systems/d20/server/compendium/derive/mechanics';
 import { parseMaterial } from '@/systems/d20/server/compendium/derive/parse-material';
-
 
 export interface SpellCast {
     castingKey: string;

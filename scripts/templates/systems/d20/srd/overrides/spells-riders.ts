@@ -162,10 +162,7 @@ const searing = (
     kind: 'when',
     if: {
         type: 'all',
-        conditions: [
-            { type: 'actorIsEnemy' },
-            { type: 'saveResult', result },
-        ],
+        conditions: [{ type: 'actorIsEnemy' }, { type: 'saveResult', result }],
     },
     then: [{ kind: 'dealDamage', amount, damageType: 'radiant' }],
 });
@@ -506,7 +503,12 @@ export const SPELL_RIDER_OVERRIDES: Record<string, SpellOverride> = {
                         saveAbility: 'dexterity',
                         flat: -2,
                     },
-                    { kind: 'flag', flag: 'spellFailure', percent: 25, somaticOnly: true },
+                    {
+                        kind: 'flag',
+                        flag: 'spellFailure',
+                        percent: 25,
+                        somaticOnly: true,
+                    },
                 ],
                 ability: {
                     id: 'slow-effect',

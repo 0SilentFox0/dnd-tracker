@@ -1,12 +1,12 @@
 import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import {
+    bonusSlOf,
     editionOf,
     resolveModeSources,
     resolvePercentileTest,
     selfSlMod,
     WFRP_TEST_GROUPS,
-    bonusSlOf,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
 import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel';

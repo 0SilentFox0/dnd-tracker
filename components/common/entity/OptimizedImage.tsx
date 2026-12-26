@@ -8,7 +8,8 @@ import {
     normalizeImageUrl,
 } from '@/lib/utils/common/image-url';
 
-const BUNDLED_RASTER = /^\/(?:battle-maps|example-demo)\/[\w./-]+\.(?:jpe?g|png|webp)$/;
+const BUNDLED_RASTER =
+    /^\/(?:battle-maps|example-demo)\/[\w./-]+\.(?:jpe?g|png|webp)$/;
 
 interface OptimizedImageProps {
     src: string;

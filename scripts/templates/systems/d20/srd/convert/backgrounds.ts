@@ -4,7 +4,10 @@ import type { BackgroundRow, FeatRow } from '../lib/types';
 import { EXTRA_MAGIC_INITIATE_LISTS } from '../overrides/feats';
 
 import { isAbilityKey } from '@/lib/constants/abilities';
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 
 const skillByName = new Map(SKILL_KEYS.map((key) => [key.toLowerCase(), key]));
 
@@ -31,7 +34,9 @@ const gamingSetChoice = (): BackgroundRow['choices'][number] => ({
                 id: 'tool-proficiency',
                 name: `Proficiency: ${name}`,
                 trigger: { event: 'passive' as const },
-                effects: [{ kind: 'note' as const, text: `Proficiency: ${name}` }],
+                effects: [
+                    { kind: 'note' as const, text: `Proficiency: ${name}` },
+                ],
             },
         ],
     })),

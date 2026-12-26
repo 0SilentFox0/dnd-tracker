@@ -4,7 +4,10 @@ import { useTranslations } from 'next-intl';
 
 import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { Disclosure } from '@/components/ui/disclosure';
-import type { ProgressionItem, ProgressionRow } from '@/systems/d20/rules/classes/types';
+import type {
+    ProgressionItem,
+    ProgressionRow,
+} from '@/systems/d20/rules/classes/types';
 
 export interface ProgressionActions {
     onOpenLevel?: (level: number, column: 'base' | 'subclass' | 'pick') => void;

@@ -137,7 +137,9 @@ describe('spell profile handlers', () => {
 
     it('accepts a url already stored in the profile (copied)', async () => {
         m.ownedPath.mockReturnValue(false);
-        m.findProfile.mockResolvedValue(row({ gallery: ['https://s/old.jpg'] }));
+        m.findProfile.mockResolvedValue(
+            row({ gallery: ['https://s/old.jpg'] })
+        );
         m.update.mockResolvedValue(row({ version: 2 }));
 
         const res = await call({
@@ -183,7 +185,9 @@ describe('spell profile handlers', () => {
             (e) => e
         );
 
-        expect(res instanceof Error || (res as Response).status >= 500).toBe(true);
+        expect(res instanceof Error || (res as Response).status >= 500).toBe(
+            true
+        );
     });
 
     it('returns 400 profileTooLarge for an oversized lore', async () => {

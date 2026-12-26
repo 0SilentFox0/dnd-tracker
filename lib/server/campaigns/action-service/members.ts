@@ -13,7 +13,10 @@ import { removeParticipant } from '@/lib/server/call/livekit';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
-import { afterContentCommit, outsideWriteScope } from '@/lib/server/content/write-context';
+import {
+    afterContentCommit,
+    outsideWriteScope,
+} from '@/lib/server/content/write-context';
 import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
 import type { Actor } from '@/lib/utils/api/actor';
 import { logger } from '@/lib/utils/common/logger';
@@ -66,7 +69,9 @@ function removeMember(actor: Actor, memberId: string) {
         );
 
         afterContentCommit(() =>
-            outsideWriteScope(() => kickFromCall(actor.campaignId, member.userId))
+            outsideWriteScope(() =>
+                kickFromCall(actor.campaignId, member.userId)
+            )
         );
 
         afterContentCommit(() =>

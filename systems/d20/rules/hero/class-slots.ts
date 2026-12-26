@@ -82,9 +82,7 @@ export function keepSpentSlots(
         })
     );
 
-    return before.universal
-        ? { ...slots, universal: before.universal }
-        : slots;
+    return before.universal ? { ...slots, universal: before.universal } : slots;
 }
 
 export function maxSlotLevelFor(entry: ResolvedClassEntry): number {

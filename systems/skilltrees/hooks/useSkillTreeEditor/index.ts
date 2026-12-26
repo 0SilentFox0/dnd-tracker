@@ -44,13 +44,21 @@ export function useSkillTreeEditor(campaignId: string) {
 
     useUnsavedChangesGuard(dirty);
 
-    const saveDraft = useSkillTreeSave({ saveTree, trees, settle: d.settle, discard: d.reset });
+    const saveDraft = useSkillTreeSave({
+        saveTree,
+        trees,
+        settle: d.settle,
+        discard: d.reset,
+    });
 
     const raw = current?.raw ?? null;
 
     const treeId = current?.treeId ?? null;
 
-    const mainSkillIds = useMemo(() => mainSkills.map((m) => m.id), [mainSkills]);
+    const mainSkillIds = useMemo(
+        () => mainSkills.map((m) => m.id),
+        [mainSkills]
+    );
 
     const skillIds = useMemo(() => skills.map((x) => x.id), [skills]);
 

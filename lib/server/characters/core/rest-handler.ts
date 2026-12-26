@@ -36,7 +36,10 @@ import {
     restAbilityOutcome,
 } from '@/lib/utils/characters/resources/rest-abilities';
 import { readResources } from '@/lib/utils/characters/resources/schema';
-import { mayDenyRest, restDenial } from '@/lib/utils/characters/sheet-effects/rest-denial';
+import {
+    mayDenyRest,
+    restDenial,
+} from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { CharacterResources } from '@/types/character-state';
@@ -218,7 +221,8 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 rules: campaign.rules,
             });
 
-            for (const u of rested) u.resources = out.resources.get(u.id) ?? u.resources;
+            for (const u of rested)
+                u.resources = out.resources.get(u.id) ?? u.resources;
 
             for (const g of out.gains)
                 gains.set(g.targetId, [...(gains.get(g.targetId) ?? []), g]);

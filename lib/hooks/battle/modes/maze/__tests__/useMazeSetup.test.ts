@@ -37,7 +37,11 @@ describe('useMazeSetup', () => {
                 walls: [],
                 shape: 'circle',
                 difficulty: 'hard',
-                teleports: [[{}, {}], [{}, {}], [{}, {}]],
+                teleports: [
+                    [{}, {}],
+                    [{}, {}],
+                    [{}, {}],
+                ],
                 look: { lights: [{}, {}] },
             },
         } as unknown as BattleMapConfig;

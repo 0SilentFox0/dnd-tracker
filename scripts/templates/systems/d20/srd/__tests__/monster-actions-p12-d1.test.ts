@@ -72,7 +72,9 @@ const cast = (key: string, roll: number): BattleParticipant => {
         slotKey: '0',
     } as never);
 
-    return r.allParticipantsUpdated.find((p) => p.basicInfo.id === 'e') as BattleParticipant;
+    return r.allParticipantsUpdated.find(
+        (p) => p.basicInfo.id === 'e'
+    ) as BattleParticipant;
 };
 
 const fx = (p: BattleParticipant) => p.battleData.activeEffects;
@@ -109,7 +111,9 @@ describe('p12 D1 monster rows', () => {
     });
 
     it('dretch: poisoned plus a linked action-or-bonus, no-reaction grant', () => {
-        const grant = effects(ROWS.dretch).find((e) => e.kind === 'grantAbility');
+        const grant = effects(ROWS.dretch).find(
+            (e) => e.kind === 'grantAbility'
+        );
 
         expect(grant).toMatchObject({
             linkedToCondition: 'poisoned',

@@ -12,9 +12,7 @@ import type {
     AbilityRunResult,
     SummonRequest,
 } from '@/lib/utils/abilities/engine/core/types';
-import {
-    emitAndSettle,
-} from '@/lib/utils/battle/common/emit-events';
+import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';

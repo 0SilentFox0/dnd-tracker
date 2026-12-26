@@ -112,7 +112,10 @@ export const backgroundsResource = defineResource<
 
         if (
             data.choices !== undefined &&
-            !jsonEqual(backgroundAsiRules(existing.choices), backgroundAsiRules(data.choices)) &&
+            !jsonEqual(
+                backgroundAsiRules(existing.choices),
+                backgroundAsiRules(data.choices)
+            ) &&
             (await backgroundInUse(actor.campaignId, existing.id))
         )
             throw new ContentError(API_ERRORS.BACKGROUND_ASI_IN_USE, 409);

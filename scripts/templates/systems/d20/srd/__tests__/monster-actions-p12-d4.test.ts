@@ -9,7 +9,12 @@ type Cond = {
     condition?: string;
     escapeDc?: number;
     endsOn?: string[];
-    breakable?: { ac: number; hp: number; vulnerable?: string[]; immune?: string[] };
+    breakable?: {
+        ac: number;
+        hp: number;
+        vulnerable?: string[];
+        immune?: string[];
+    };
 };
 
 const restraint = (slug: string): Cond =>
@@ -54,7 +59,9 @@ describe('destructible restraints', () => {
 
 describe('wound and fling rows', () => {
     const effects = (slug: string) =>
-        (MONSTER_ACTION_OVERRIDES[slug].spellEffects ?? []) as Array<Record<string, unknown>>;
+        (MONSTER_ACTION_OVERRIDES[slug].spellEffects ?? []) as Array<
+            Record<string, unknown>
+        >;
 
     it('infernal tail: DC 17 Medicine stanch and a closes-on-heal grant', () => {
         const list = effects('srd-2024_horned-devil_infernal-tail');
@@ -84,9 +91,9 @@ describe('wound and fling rows', () => {
     });
 
     it('harpy repeats the save only for damage from other sources', () => {
-        expect(
-            JSON.stringify(effects('srd-2024_harpy_luring-song'))
-        ).toContain('"actorIsGrantSource"');
+        expect(JSON.stringify(effects('srd-2024_harpy_luring-song'))).toContain(
+            '"actorIsGrantSource"'
+        );
     });
 
     it('every effect parses', () => {

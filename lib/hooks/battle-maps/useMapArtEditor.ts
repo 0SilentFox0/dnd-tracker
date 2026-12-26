@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { dropUnknownStamps, unknownStampsNotice } from './map-art-editor/scene-helpers';
+import {
+    dropUnknownStamps,
+    unknownStampsNotice,
+} from './map-art-editor/scene-helpers';
 import type { MapInput } from './map-art-editor/types';
 import { useArtHistory } from './map-art-editor/useArtHistory';
 import { useArtLights } from './map-art-editor/useArtLights';
@@ -33,7 +36,9 @@ export function useMapArtEditor({
     );
 
     const [lastNotice, setLastNotice] = useState<LogLine | null>(() =>
-        cleanedInitial?.dropped ? unknownStampsNotice(cleanedInitial.dropped) : null
+        cleanedInitial?.dropped
+            ? unknownStampsNotice(cleanedInitial.dropped)
+            : null
     );
 
     const mapRef = useRef(map);
@@ -77,7 +82,11 @@ export function useMapArtEditor({
             // every tick of a slider drag arrives here: one undo step for them all
             const key = 'darkness' in patch ? 'ambient:darkness' : null;
 
-            if (base) commit({ ...base, ambient: { ...base.ambient, ...patch } }, key);
+            if (base)
+                commit(
+                    { ...base, ambient: { ...base.ambient, ...patch } },
+                    key
+                );
         },
         [commit, rawRef]
     );

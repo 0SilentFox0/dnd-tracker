@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -26,7 +32,9 @@ vi.mock('@/components/battle/dm/dialogs/AddParticipantDialog', () => ({
         defaultReserved: boolean;
     }) =>
         open ? (
-            <div data-testid="add">{defaultReserved ? 'reserved' : 'field'}</div>
+            <div data-testid="add">
+                {defaultReserved ? 'reserved' : 'field'}
+            </div>
         ) : null,
 }));
 vi.mock('@/components/battle/dm/dialogs/AwaitingDmDialog', () => ({

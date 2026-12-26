@@ -7,7 +7,10 @@ import { deriveSpell } from '../spell-derive';
 import { type Adapter, issue } from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
 import { schoolByCode } from '@/systems/d20/constants/spell-schools';
-import { castingFields, spellHead } from '@/systems/d20/server/compendium/derive/mechanics';
+import {
+    castingFields,
+    spellHead,
+} from '@/systems/d20/server/compendium/derive/mechanics';
 
 const SPELL_CONSUMED = [
     'level',

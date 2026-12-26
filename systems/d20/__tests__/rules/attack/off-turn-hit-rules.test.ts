@@ -72,7 +72,10 @@ describe('attacks outside the own turn follow the hit rules of any attack', () =
     it('a missile wall stops a shot made outside the own turn', () => {
         const attacker = makeParticipant({ id: 'a' });
 
-        const target = makeParticipant({ id: 't', side: ParticipantSide.ENEMY });
+        const target = makeParticipant({
+            id: 't',
+            side: ParticipantSide.ENEMY,
+        });
 
         attacker.battleData.position = { x: 2, y: 0 };
         target.battleData.position = { x: 20, y: 0 };

@@ -8,7 +8,11 @@ import {
 import { CastingBuilder } from '../monster-casting';
 import { legendaryResistances } from '../monster-traits';
 
-import { type Ability, type AdapterContext, issue } from '@/lib/server/systems/kit/compendium';
+import {
+    type Ability,
+    type AdapterContext,
+    issue,
+} from '@/lib/server/systems/kit/compendium';
 import { array, object, str } from '@/lib/utils/common/json-read';
 import { coreTrait } from '@/systems/d20/server/compendium/derive/monster-core-traits';
 

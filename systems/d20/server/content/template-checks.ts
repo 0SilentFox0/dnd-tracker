@@ -55,7 +55,10 @@ const heroPicksError: ResultCheck = async (
             if (!updated) return API_ERRORS.FEAT_IN_USE;
 
             if (
-                !jsonEqual(backgroundAsiRules(previous.row.choices), backgroundAsiRules(updated.row.choices))
+                !jsonEqual(
+                    backgroundAsiRules(previous.row.choices),
+                    backgroundAsiRules(updated.row.choices)
+                )
             )
                 return API_ERRORS.BACKGROUND_ASI_IN_USE;
         }

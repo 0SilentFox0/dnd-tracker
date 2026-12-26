@@ -82,7 +82,12 @@ export function FxBoundary({ children }: { children: ReactNode }) {
 
 // a closed dialog is not on screen: rendering it again on every battle change is waste
 const KeptWhileClosed = memo(
-    function KeptWhileClosed({ children }: { open: boolean; children: ReactNode }) {
+    function KeptWhileClosed({
+        children,
+    }: {
+        open: boolean;
+        children: ReactNode;
+    }) {
         return children;
     },
     (prev, next) => !prev.open && !next.open

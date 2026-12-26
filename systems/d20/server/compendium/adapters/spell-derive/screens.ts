@@ -22,7 +22,13 @@ import {
 import { SpellDerivation } from './types';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
-import { durationRounds, type SpellFacts, spellRange, spellTargeting, spellUpcast } from '@/systems/d20/server/compendium/derive/mechanics';
+import {
+    durationRounds,
+    type SpellFacts,
+    spellRange,
+    spellTargeting,
+    spellUpcast,
+} from '@/systems/d20/server/compendium/derive/mechanics';
 import { numberWord } from '@/systems/d20/server/compendium/derive/text';
 
 export const narrative = (

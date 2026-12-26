@@ -107,8 +107,7 @@ export function SpellFormBody({
 
     const utility = isUtilitySpell(formData);
 
-    const setFx = (fx: SpellFormData['fx']) =>
-        setFormData({ ...formData, fx });
+    const setFx = (fx: SpellFormData['fx']) => setFormData({ ...formData, fx });
 
     const fxFields = (only: ComponentProps<typeof SpellFxFields>['only']) => (
         <SpellFxFields only={only} value={formData.fx} onChange={setFx} />
@@ -122,7 +121,9 @@ export function SpellFormBody({
             content: (
                 <div className="space-y-5">
                     {formData.executionMode === 'manual' && (
-                        <p role="status">{t('spellEditor.body.manualNotice')}</p>
+                        <p role="status">
+                            {t('spellEditor.body.manualNotice')}
+                        </p>
                     )}
                     <SpellExecutionField
                         formData={formData}
@@ -226,10 +227,7 @@ export function SpellFormBody({
             label: t('spellEditor.tabs.extra'),
             icon: <Ellipsis />,
             content: (
-                <SpellIconField
-                    formData={formData}
-                    setFormData={setFormData}
-                />
+                <SpellIconField formData={formData} setFormData={setFormData} />
             ),
         },
         {

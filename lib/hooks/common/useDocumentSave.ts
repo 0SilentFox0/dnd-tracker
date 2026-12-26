@@ -25,7 +25,9 @@ export interface DocumentSave<TSent, TStored> {
 }
 
 /** Manual saving of a whole document with a version, and the conflict question for it. */
-export function useDocumentSave<TSent, TStored>(doc: DocumentSave<TSent, TStored>) {
+export function useDocumentSave<TSent, TStored>(
+    doc: DocumentSave<TSent, TStored>
+) {
     const writes = useManualSave({});
 
     const choose = useConflictChoice();
@@ -48,7 +50,9 @@ export function useDocumentSave<TSent, TStored>(doc: DocumentSave<TSent, TStored
             landed: async () => {
                 seen.current = await doc.read(sent);
 
-                return seen.current && doc.holds(seen.current, sent) ? seen.current : null;
+                return seen.current && doc.holds(seen.current, sent)
+                    ? seen.current
+                    : null;
             },
             accept: (stored) => {
                 base.current = doc.versionOf(stored);
@@ -96,7 +100,9 @@ export function useDocumentSave<TSent, TStored>(doc: DocumentSave<TSent, TStored
 
             return true;
         } catch (error) {
-            return (doc.refused ?? isConflict)(error) ? resolve(sent, error).catch(fail) : fail(error);
+            return (doc.refused ?? isConflict)(error)
+                ? resolve(sent, error).catch(fail)
+                : fail(error);
         }
     };
 }

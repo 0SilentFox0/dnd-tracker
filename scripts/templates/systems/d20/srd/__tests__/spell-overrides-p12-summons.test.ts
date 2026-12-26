@@ -33,7 +33,10 @@ describe('p12 inline summon rows', () => {
         for (const f of forms) {
             expect(f.upcastEvery).toBe(1);
             expect(f.upcastCount).toBe(2);
-            expect(SpellEffectSchema.safeParse(resolveSpellDuration(f, 100)).success).toBe(true);
+            expect(
+                SpellEffectSchema.safeParse(resolveSpellDuration(f, 100))
+                    .success
+            ).toBe(true);
         }
     });
 

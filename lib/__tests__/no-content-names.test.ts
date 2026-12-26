@@ -13,7 +13,8 @@ const ALLOWED_FILES: Record<string, string> = {
     'components/fx/labels.ts':
         'UI labels of built-in FX archetypes/elements/auras, keyed by FX kind (names coincide with library content)',
     'components/battle/dev/': 'dev-only playground',
-    'lib/hooks/battle/dev/': 'dev-only mock participants for the FX/map playground',
+    'lib/hooks/battle/dev/':
+        'dev-only mock participants for the FX/map playground',
     'lib/constants/import-aliases/':
         'CSV import header aliases and example cells (user-facing sample data, not engine rules)',
     'lib/server/demo/seed/ranger.ts':

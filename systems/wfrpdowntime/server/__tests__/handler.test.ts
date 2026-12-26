@@ -238,9 +238,7 @@ describe('setDowntime', () => {
 
         db.$transaction.mockImplementation(((fn: (t: unknown) => unknown) =>
             fn(tx)) as never);
-        lockWith(
-            locked('c1', { characteristics: { talents: { hardy: 1 } } })
-        );
+        lockWith(locked('c1', { characteristics: { talents: { hardy: 1 } } }));
 
         await expect(
             setDowntime(makeGate(), {

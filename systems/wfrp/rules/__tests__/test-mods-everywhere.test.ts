@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { trapBladeResult } from '../combat/trap-blade';
+import { talentStatsOf } from '../characteristics/talent-stats';
 import { resolveWfrpAttack } from '../combat/resolve-attack';
 import {
     attackWith,
@@ -8,7 +8,7 @@ import {
     ctxOf,
     unit,
 } from '../combat/resolve-attack/__tests__/fixtures';
-import { talentStatsOf } from '../characteristics/talent-stats';
+import { trapBladeResult } from '../combat/trap-blade';
 import { resolvePercentileTest } from '../percentile';
 import { selfTest } from '../percentile/psych-test';
 import { combatTestEdge } from '../percentile/test-bonus';
@@ -16,9 +16,9 @@ import { combatTestEdge } from '../percentile/test-bonus';
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
 import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
+import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -26,9 +26,7 @@ const edition = editionOf(canonRules);
 
 const mod = (test: string, extra: object): BattleParticipant['battleData'] =>
     ({
-        resolvedAbilities: [
-            trait([{ kind: 'wfrpTestMod', test, ...extra }]),
-        ],
+        resolvedAbilities: [trait([{ kind: 'wfrpTestMod', test, ...extra }])],
     }) as never;
 
 const bearing = (
@@ -91,8 +89,9 @@ describe('a test modifier reaches the attack itself', () => {
 
         const base = details(shot(foe)).defender!;
 
-        const hexed = details(shot(bearing(foe, 'melee', { sl: -2 })))
-            .defender!;
+        const hexed = details(
+            shot(bearing(foe, 'melee', { sl: -2 }))
+        ).defender!;
 
         expect(base.kind).toBe('parry');
         expect(hexed.sl).toBe(base.sl - 2);

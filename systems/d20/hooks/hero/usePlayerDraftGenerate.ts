@@ -19,8 +19,16 @@ import { useDraftPortraitRoll } from './useDraftPortraitRoll';
 
 import type { RollStep } from '@/lib/hooks/systems-kit';
 import type { Locale } from '@/lib/utils/battle/kit';
-import { generateBackstory as generateLocalBackstory, generateName } from '@/lib/utils/systems-kit/hero-generate';
-import { ARCHETYPE_PRIMARY, assignByPriority, assignStandardArray, classPrimaryAbilities } from '@/systems/d20/rules/hero/ability-methods';
+import {
+    generateBackstory as generateLocalBackstory,
+    generateName,
+} from '@/lib/utils/systems-kit/hero-generate';
+import {
+    ARCHETYPE_PRIMARY,
+    assignByPriority,
+    assignStandardArray,
+    classPrimaryAbilities,
+} from '@/systems/d20/rules/hero/ability-methods';
 import { generateCharacter } from '@/systems/d20/rules/hero/generate-character';
 import type { DraftInput } from '@/types/characters';
 import type { GameClassData } from '@/types/classes';

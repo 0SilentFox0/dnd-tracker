@@ -20,12 +20,15 @@ describe('splitGluedList', () => {
 
     it('two bullets on one line of a list are parted', () => {
         expect(
-            splitGluedList('- *Web* in one room (it stays) - Gust of Wind\n- *Fog*')
+            splitGluedList(
+                '- *Web* in one room (it stays) - Gust of Wind\n- *Fog*'
+            )
         ).toBe('- *Web* in one room (it stays)\n- Gust of Wind\n- *Fog*');
     });
 
     it('a dash inside a sentence stays', () => {
-        const text = 'The wall is 10 feet high - Medium creatures fit.\n- One - two';
+        const text =
+            'The wall is 10 feet high - Medium creatures fit.\n- One - two';
 
         expect(splitGluedList(text)).toBe(text);
     });

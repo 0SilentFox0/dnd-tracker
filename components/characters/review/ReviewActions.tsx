@@ -9,11 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useReviewCharacter } from '@/lib/hooks/characters';
-import {
-    useConfirm,
-    useGuardedClose,
-    useNotify,
-} from '@/lib/hooks/common';
+import { useConfirm, useGuardedClose, useNotify } from '@/lib/hooks/common';
 
 const FORM_ID = 'review-return-form';
 
@@ -65,10 +61,7 @@ function ReturnDialog({
             title={t('returnWithNote')}
             footer={
                 <>
-                    <Button
-                        variant="outline"
-                        onClick={() => void close()}
-                    >
+                    <Button variant="outline" onClick={() => void close()}>
                         {tc('cancel')}
                     </Button>
                     <Button

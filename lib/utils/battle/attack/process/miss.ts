@@ -77,11 +77,14 @@ export function handleMiss(
 
         actualGuaranteedDamage = resisted.finalDamage;
 
-        put(flow, applyDamageToTarget(
-            resisted.perTurnSpent ? markPerTurnSpent(target) : target,
-            actualGuaranteedDamage,
-            flow.ctx.rules
-        ));
+        put(
+            flow,
+            applyDamageToTarget(
+                resisted.perTurnSpent ? markPerTurnSpent(target) : target,
+                actualGuaranteedDamage,
+                flow.ctx.rules
+            )
+        );
         applyFlowDamage(
             flow,
             target,

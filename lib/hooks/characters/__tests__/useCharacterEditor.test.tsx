@@ -46,7 +46,9 @@ const client = new QueryClient({
 });
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={client}><ConfirmProvider>{children}</ConfirmProvider></QueryClientProvider>
+    <QueryClientProvider client={client}>
+        <ConfirmProvider>{children}</ConfirmProvider>
+    </QueryClientProvider>
 );
 
 afterEach(cleanup);

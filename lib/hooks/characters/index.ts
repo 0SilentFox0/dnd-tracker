@@ -34,7 +34,11 @@ export { type DmQuiz, type SendHero, useDmQuiz } from './useDmQuiz';
 export { draftPortraitsQuery, useDraftPortraits } from './useDraftPortraits';
 export { useEquipArtifact } from './useEquipArtifact';
 export { useFirstOption } from './useFirstOption';
-export { type GoalDraft, type GoalEditor, useGoalEditor } from './useGoalEditor';
+export {
+    type GoalDraft,
+    type GoalEditor,
+    useGoalEditor,
+} from './useGoalEditor';
 export {
     clampGrantQuantity,
     useGrantArtifactForm,

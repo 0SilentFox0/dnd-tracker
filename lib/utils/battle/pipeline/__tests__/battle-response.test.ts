@@ -1268,20 +1268,36 @@ describe('початкові позиції: видимість', () => {
     const planned = {
         ...meta,
         setup: [
-            { id: 'u1', type: 'unit' as const, side: ParticipantSide.ALLY, quantity: 1, starts },
+            {
+                id: 'u1',
+                type: 'unit' as const,
+                side: ParticipantSide.ALLY,
+                quantity: 1,
+                starts,
+            },
         ],
-        map: { cols: 4, rows: 4, background: null, opacity: 1, startZones: zones },
+        map: {
+            cols: 4,
+            rows: 4,
+            background: null,
+            opacity: 1,
+            startZones: zones,
+        },
     };
 
     it('GET/SSR: гравець не бачить startZones активного бою', () => {
-        const b = toBattleResponse({ meta: planned }, scene, [], [], log, { isDM: false });
+        const b = toBattleResponse({ meta: planned }, scene, [], [], log, {
+            isDM: false,
+        });
 
         expect(b.map).toMatchObject({ cols: 4 });
         expect(b.map).not.toHaveProperty('startZones');
     });
 
     it('GET/SSR: DM бачить starts і startZones', () => {
-        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, { isDM: true });
+        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, {
+            isDM: true,
+        });
 
         expect(b.participants[0]).toHaveProperty('starts', starts);
         expect(b.map).toHaveProperty('startZones', zones);
@@ -1299,13 +1315,11 @@ describe('початкові позиції: видимість', () => {
     it('дельта для гравця (Pusher і відповідь мутації): без startZones', () => {
         const ctx = { map: planned.map, dmUserIds: null, cellFeet: 5 };
 
-        const out = redactDeltaForPlayers(
-            delta,
-            [],
-            DEFAULT_RULES,
-            undefined,
-            { before: ctx, after: ctx, beforeParticipants: [] }
-        );
+        const out = redactDeltaForPlayers(delta, [], DEFAULT_RULES, undefined, {
+            before: ctx,
+            after: ctx,
+            beforeParticipants: [],
+        });
 
         expect(out.changed).toBe(true);
         expect(out.delta.scene?.map).toHaveProperty('cols');

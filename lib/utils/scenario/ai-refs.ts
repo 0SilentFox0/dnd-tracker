@@ -198,9 +198,7 @@ export function addedMentionCount(
     before: RichDoc,
     after: RichDoc
 ): number | null {
-    if (
-        !jsonEqual(flatten(before.content), flatten(after.content))
-    )
+    if (!jsonEqual(flatten(before.content), flatten(after.content)))
         return null;
 
     const added = countMentions(after.content) - countMentions(before.content);

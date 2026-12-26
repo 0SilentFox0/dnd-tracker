@@ -7,10 +7,26 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
+import {
+    applyWfrpCondition,
+    conditionLevel,
+    editionOf,
+    groupLabel,
+    isPsychImmune,
+    norm,
+    psychologyOf,
+    selfTest,
+    willTarget,
+} from '@/systems/wfrp/rules/public';
 import { isFrenzied, nearestFoes } from '@/systems/wfrppsychology/rules/frenzy';
-import { compelTargets, passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
+import {
+    compelTargets,
+    passionsOf,
+} from '@/systems/wfrppsychology/rules/passions/table';
+import {
+    psychologyState,
+    withPsychologyState,
+} from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -37,7 +53,9 @@ function endFrenzy(
     ctx: { round: number; rules?: Ruleset; rng?: Rng }
 ): SystemConditionResult {
     const cleared = ps.map((p) =>
-        p.basicInfo.id === id ? withPsychologyState(p, { frenzy: undefined }) : p
+        p.basicInfo.id === id
+            ? withPsychologyState(p, { frenzy: undefined })
+            : p
     );
 
     const name = cleared.find((p) => p.basicInfo.id === id)?.basicInfo.name;
@@ -145,7 +163,9 @@ export function tryEnterFrenzy(
     if (!passed)
         return {
             participants: ps.map((p) =>
-                p === me ? withPsychologyState(p, { frenzyTried: ctx.round }) : p
+                p === me
+                    ? withPsychologyState(p, { frenzyTried: ctx.round })
+                    : p
             ),
             messages: [textRef('wfrpPsychology.log.frenzyFail', args)],
         };
@@ -378,7 +398,9 @@ export function wfrpPassionsRoundStart(
                         : 'wfrpPsychology.log.passionRage',
                     {
                         name: p.basicInfo.name,
-                        passion: dynamicTextRef('wfrpPsychology.passion.hatred'),
+                        passion: dynamicTextRef(
+                            'wfrpPsychology.passion.hatred'
+                        ),
                         group: groupLabel(entry.group),
                         roll: t.roll,
                         target,

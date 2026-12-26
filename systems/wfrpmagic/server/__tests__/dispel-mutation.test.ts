@@ -12,7 +12,10 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
-import { dispelMutation, dispelSchema } from '@/systems/wfrpmagic/server/dispel-mutation';
+import {
+    dispelMutation,
+    dispelSchema,
+} from '@/systems/wfrpmagic/server/dispel-mutation';
 import { malignantMutation } from '@/systems/wfrpmagic/server/malignant-mutation';
 import type { BattleParticipant } from '@/types/battle';
 

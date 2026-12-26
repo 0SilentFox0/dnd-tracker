@@ -5,10 +5,16 @@ import {
     applyDelta,
 } from '@/systems/d20/rules/choices/ability';
 import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
-import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import {
+    isChoiceOpen,
+    resolveChoiceCount,
+} from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
-import { pendingIssues, resolvedPickCount } from '@/systems/d20/rules/choices/pending';
+import {
+    pendingIssues,
+    resolvedPickCount,
+} from '@/systems/d20/rules/choices/pending';
 import {
     countFeats,
     forEachChoiceOwner,
@@ -20,7 +26,13 @@ import {
     withStepPicks,
     type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
-import type { Choice, ChoiceIssue, ChoicePick, ChoicesState, FeatData } from '@/types/choices';
+import type {
+    Choice,
+    ChoiceIssue,
+    ChoicePick,
+    ChoicesState,
+    FeatData,
+} from '@/types/choices';
 
 export type BoardKind = 'kit' | 'style' | 'mastery' | 'choice';
 
@@ -45,7 +57,8 @@ const ORDER: BoardKind[] = ['kit', 'style', 'mastery', 'choice'];
 export const boardKindOf = (choice: Choice): BoardKind => {
     if (choice.atCreation) return 'kit';
 
-    if (choice.kind === 'option' && MASTERY_ID.test(choice.id)) return 'mastery';
+    if (choice.kind === 'option' && MASTERY_ID.test(choice.id))
+        return 'mastery';
 
     return choice.kind === 'feat' && choice.featTypes?.includes('fightingStyle')
         ? 'style'

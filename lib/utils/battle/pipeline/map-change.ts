@@ -29,8 +29,7 @@ function optionalChange<T>(before: T | undefined, after: T | undefined) {
 const records =
     (key: 'spellZones' | 'sensors' | 'wallSegments' | 'doors'): Change =>
     (before, after) => ({
-        [key]:
-            diffRecord<unknown>(before[key], after[key]) ?? undefined,
+        [key]: diffRecord<unknown>(before[key], after[key]) ?? undefined,
     });
 
 const edges =

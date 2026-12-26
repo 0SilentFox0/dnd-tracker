@@ -293,9 +293,7 @@ export async function readDmDashboard(
             : null,
         latestSession: playedScene,
         lastGameSession,
-        party: party.map((row) =>
-            withFigures(row, rules, built.get(row.id))
-        ),
+        party: party.map((row) => withFigures(row, rules, built.get(row.id))),
         worldMap,
     };
 }

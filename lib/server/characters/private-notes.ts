@@ -67,7 +67,10 @@ export async function saveOwnNotes(
         });
         await tx.character.updateMany({
             where: { id: heroId, ...(!text && own) },
-            data: { notes: text || null, notesAuthorId: text ? writerId : null },
+            data: {
+                notes: text || null,
+                notesAuthorId: text ? writerId : null,
+            },
         });
     });
 

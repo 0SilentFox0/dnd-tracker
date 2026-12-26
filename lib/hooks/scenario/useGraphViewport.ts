@@ -93,7 +93,8 @@ export function useGraphViewport(
     );
 
     const panBy = useCallback(
-        (dx: number, dy: number) => setBox((b) => panBox(b, dx, dy, frameOf(b).frame)),
+        (dx: number, dy: number) =>
+            setBox((b) => panBox(b, dx, dy, frameOf(b).frame)),
         [frameOf]
     );
 
@@ -107,8 +108,7 @@ export function useGraphViewport(
         onPinch: ({ factor, mx, my, dmx, dmy }, rect) => {
             panBy(dmx, dmy);
 
-            if (factor > 0)
-                zoomAt(1 / factor, rect.left + mx, rect.top + my);
+            if (factor > 0) zoomAt(1 / factor, rect.left + mx, rect.top + my);
         },
         onWheel: (e) => {
             e.preventDefault();
@@ -116,7 +116,12 @@ export function useGraphViewport(
             const swipe = wheelSwipe(e);
 
             if (swipe) panBy(swipe.x, swipe.y);
-            else zoomAt(Math.exp(wheelDeltaPx(e) * WHEEL_K), e.clientX, e.clientY);
+            else
+                zoomAt(
+                    Math.exp(wheelDeltaPx(e) * WHEEL_K),
+                    e.clientX,
+                    e.clientY
+                );
         },
     });
 

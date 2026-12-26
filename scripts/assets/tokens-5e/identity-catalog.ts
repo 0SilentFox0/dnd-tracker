@@ -1,4 +1,7 @@
-import type { ClassFeatureGroup, SrdData } from '../../templates/systems/d20/srd/lib/types';
+import type {
+    ClassFeatureGroup,
+    SrdData,
+} from '../../templates/systems/d20/srd/lib/types';
 
 import { parseTable } from '@/lib/utils/content/import/table';
 

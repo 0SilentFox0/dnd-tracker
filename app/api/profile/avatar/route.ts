@@ -5,20 +5,27 @@ import { avatarCommitSchema } from '@/lib/schemas/profile';
 import { commitUserAvatar, removeUserAvatar } from '@/lib/server/users/avatar';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { withBody,withUser } from '@/lib/utils/api/with-user';
+import { withBody, withUser } from '@/lib/utils/api/with-user';
 
 export function PUT(req: Request) {
-    return withBody('commit avatar', req, avatarCommitSchema, async (userId, body) => {
-        const r = await commitUserAvatar(userId, body.url);
+    return withBody(
+        'commit avatar',
+        req,
+        avatarCommitSchema,
+        async (userId, body) => {
+            const r = await commitUserAvatar(userId, body.url);
 
-        if (!r.ok)
-            return errorResponse(
-                r.message,
-                r.message === API_ERRORS.INTERNAL ? 500 : 400
-            );
+            if (!r.ok)
+                return errorResponse(
+                    r.message,
+                    r.message === API_ERRORS.INTERNAL ? 500 : 400
+                );
 
-        return NextResponse.json(r.value, { headers: PRIVATE_NO_STORE_HEADERS });
-    });
+            return NextResponse.json(r.value, {
+                headers: PRIVATE_NO_STORE_HEADERS,
+            });
+        }
+    );
 }
 
 export function DELETE() {
@@ -27,6 +34,8 @@ export function DELETE() {
 
         if (!r.ok) return errorResponse(r.message, 500);
 
-        return NextResponse.json(r.value, { headers: PRIVATE_NO_STORE_HEADERS });
+        return NextResponse.json(r.value, {
+            headers: PRIVATE_NO_STORE_HEADERS,
+        });
     });
 }

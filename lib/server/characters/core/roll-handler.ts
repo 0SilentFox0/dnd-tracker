@@ -132,8 +132,7 @@ export async function rollForSheet(
     const before = readResources(character.resources);
 
     const logged = await prisma.$transaction(async (tx) => {
-        if (spends.length > 0 || inspired)
-            await lockOutOfBattle(tx, character);
+        if (spends.length > 0 || inspired) await lockOutOfBattle(tx, character);
 
         if (resourcesAfter) {
             const row = (await lockCharacters(tx, [character.id])).get(

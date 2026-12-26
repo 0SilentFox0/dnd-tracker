@@ -143,9 +143,9 @@ export {
     type TestOutcome,
 } from '@/systems/wfrp/rules/percentile/resolve';
 export {
-    COOL_REF,
     bonusSlOf,
     combatTestEdge,
+    COOL_REF,
     difficultyStepSl,
     FEAR_REF,
     testKeyMatches,
@@ -202,7 +202,10 @@ export { PSYCHOLOGY_PASS_SL } from '@/systems/wfrp/rules/traits/constants';
 export { isUndead, targetHasTag } from '@/systems/wfrp/rules/traits/creature';
 export { groupLabel, norm } from '@/systems/wfrp/rules/traits/creature-group';
 export { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
-export { isGroupMember, isOwnKind } from '@/systems/wfrp/rules/traits/group-member';
+export {
+    isGroupMember,
+    isOwnKind,
+} from '@/systems/wfrp/rules/traits/group-member';
 export {
     isPsychImmune,
     psychBlocked,

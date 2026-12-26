@@ -93,7 +93,13 @@ export function revealReserve(
     }
 
     if (revealed.length === 0)
-        return { participants: order, pending, events: [], revealed: [], missing };
+        return {
+            participants: order,
+            pending,
+            events: [],
+            revealed: [],
+            missing,
+        };
 
     const idSet = new Set(revealed.map((p) => p.basicInfo.id));
 

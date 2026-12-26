@@ -40,10 +40,7 @@ export type FogViewOptions = FogOptions & {
     shareAllies?: boolean;
 };
 
-export const fogModeOf = ({
-    map,
-    fog,
-}: Pick<FogContext, 'map' | 'fog'>) =>
+export const fogModeOf = ({ map, fog }: Pick<FogContext, 'map' | 'fog'>) =>
     hasMapMode(map) ? 'off' : (fog?.mode ?? 'off');
 
 /** Under a fog the DM opens by hand the server composes the map of a player and leaves out what is hidden: no edges of the library, no cells of the tiles are added to it */

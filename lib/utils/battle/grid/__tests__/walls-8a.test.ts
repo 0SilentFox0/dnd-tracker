@@ -10,8 +10,8 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
-import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
 
 const spell = { id: 'w', name: 'W' } as unknown as CastableSpell;
 

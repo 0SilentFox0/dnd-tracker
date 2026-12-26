@@ -34,9 +34,9 @@ describe('the hero in focus', () => {
 
         const hero = await load('wfrp');
 
-        expect(db.character.findFirst.mock.calls[0][0].select).not.toHaveProperty(
-            'armorClass'
-        );
+        expect(
+            db.character.findFirst.mock.calls[0][0].select
+        ).not.toHaveProperty('armorClass');
         expect(hero).toHaveProperty('woundsMax');
         expect(hero).not.toHaveProperty('armorClass');
         expect(hero).not.toHaveProperty('class');

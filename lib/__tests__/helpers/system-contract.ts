@@ -54,6 +54,7 @@ export function assertSystemContract(
     }
 
     expect([true, undefined]).toContain(definition.progression.levels);
+
     const { logLines = {}, ...hpLabel } = definition.progression.hpLabel;
 
     for (const [from, to] of Object.entries(logLines))

@@ -97,10 +97,11 @@ describe('planExposureTest sheet effects', () => {
     it('ignores other groups', () => {
         const mod = { kind: 'wfrpTestMod', test: 'resistMagic', sl: 2 };
 
-        expect(at([mod], rollForSl(0)).test.sl).toBe(at([], rollForSl(0)).test.sl);
+        expect(at([mod], rollForSl(0)).test.sl).toBe(
+            at([], rollForSl(0)).test.sl
+        );
     });
 });
-
 
 describe('talent test mods', () => {
     const talent = (effect: object, extra: object = {}) => ({

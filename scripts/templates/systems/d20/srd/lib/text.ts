@@ -1,7 +1,10 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 
 export { clamp } from '@/lib/utils/common/clamp';
-export { numberWord, parseDiceExpr } from '@/systems/d20/server/compendium/derive/text';
+export {
+    numberWord,
+    parseDiceExpr,
+} from '@/systems/d20/server/compendium/derive/text';
 
 export const ABILITY_BY_SHORT: Record<string, AbilityKey> = {
     str: 'strength',
@@ -32,7 +35,9 @@ export const splitGluedList = (text: string) =>
     text
         .split('\n')
         .map((line) => {
-            const at = line.startsWith('- ') ? 0 : line.search(/: - [*\p{Lu}]/u);
+            const at = line.startsWith('- ')
+                ? 0
+                : line.search(/: - [*\p{Lu}]/u);
 
             if (at < 0) return line;
 

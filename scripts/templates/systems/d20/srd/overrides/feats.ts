@@ -216,7 +216,10 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                     condition: { type: 'weaponTrait', traits: ['unarmed'] },
                     limits: { perTurn: 1 },
                     effects: [
-                        sysEffect({ kind: 'd20Grapple', target: 'eventTarget' }),
+                        sysEffect({
+                            kind: 'd20Grapple',
+                            target: 'eventTarget',
+                        }),
                     ],
                 },
             },
@@ -224,7 +227,11 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                 id: 'attack-advantage',
                 name: 'Attack Advantage',
                 core: {
-                    trigger: { event: 'attack', phase: 'before', role: 'attacker' },
+                    trigger: {
+                        event: 'attack',
+                        phase: 'before',
+                        role: 'attacker',
+                    },
                     condition: {
                         type: 'targetHasCondition',
                         condition: 'grappled',
@@ -430,7 +437,11 @@ export const FEAT_MECHANICS: Record<string, FeatMechanics> = {
                         {
                             kind: 'flag',
                             flag: 'ignoreResistance',
-                            damageTypes: ['bludgeoning', 'piercing', 'slashing'],
+                            damageTypes: [
+                                'bludgeoning',
+                                'piercing',
+                                'slashing',
+                            ],
                         },
                     ],
                 },

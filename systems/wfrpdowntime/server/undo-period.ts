@@ -68,8 +68,10 @@ export function checkUndoable(locked: Locked, ids: string[], periodId: string) {
 
         if (!hero || !d || !snapshot || snapshot.id !== periodId) throw stale();
 
-        const sameIds =
-            jsonEqual([...d.ailments.map((a) => a.id)].sort(), [...snapshot.after.ailmentIds].sort());
+        const sameIds = jsonEqual(
+            [...d.ailments.map((a) => a.id)].sort(),
+            [...snapshot.after.ailmentIds].sort()
+        );
 
         if (
             hero.resources.hp !== snapshot.after.hp ||

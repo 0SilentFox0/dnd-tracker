@@ -1,5 +1,8 @@
 import { INGREDIENT_NAME_MAX } from '@/lib/constants/spell-ingredients';
-import { defaultFocus, type SpellIngredient } from '@/lib/server/systems/kit/compendium';
+import {
+    defaultFocus,
+    type SpellIngredient,
+} from '@/lib/server/systems/kit/compendium';
 
 const COST =
     /worth\s+(?:at\s+least\s+)?([\d,]+(?:\.\d+)?)\s*\+?\s*(?:gp|gold)/gi;

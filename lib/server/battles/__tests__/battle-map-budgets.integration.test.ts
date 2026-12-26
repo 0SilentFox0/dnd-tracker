@@ -114,14 +114,19 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             ['attack', attack],
             ['next turn', () => run('next-turn')],
             ['scene', () => get()],
-        ])('%s does not carry the map from the database again', async (_name, action) => {
-            await link();
-            await get();
+        ])(
+            '%s does not carry the map from the database again',
+            async (_name, action) => {
+                await link();
+                await get();
 
-            const { bytes, queries } = await countQueries(action);
+                const { bytes, queries } = await countQueries(action);
 
-            expect(queries.length, 'no statements counted').toBeGreaterThan(0);
-            expect(bytes / 1024).toBeLessThan(48);
-        });
+                expect(queries.length, 'no statements counted').toBeGreaterThan(
+                    0
+                );
+                expect(bytes / 1024).toBeLessThan(48);
+            }
+        );
     }
 );

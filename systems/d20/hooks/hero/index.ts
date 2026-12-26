@@ -7,7 +7,10 @@ export { NEW_CLASS, useClassLevelUpForm } from './useClassLevelUpForm';
 export { useHeroQuiz } from './useHeroQuiz';
 export { usePlayerDraftForm } from './usePlayerDraftForm';
 export { type PlayerQuizView, usePlayerQuiz } from './usePlayerQuiz';
-export { type QuizBackgroundView, useQuizBackground } from './useQuizBackground';
+export {
+    type QuizBackgroundView,
+    useQuizBackground,
+} from './useQuizBackground';
 export { type QuizBoardView, useQuizBoard } from './useQuizBoard';
 export { type QuizItemArt, useQuizItemArt } from './useQuizItemArt';
 export { useSkillLedger } from './useSkillLedger';

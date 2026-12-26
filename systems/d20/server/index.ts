@@ -156,7 +156,9 @@ export const D20_MODULE_SERVER: SystemServer = {
                 missing: API_ERRORS.CRIT_CHOICE_NONE,
             },
             load: async (deps) => {
-                const { critChoiceSchema } = await import('@/lib/utils/systems-kit/schemas');
+                const { critChoiceSchema } = await import(
+                    '@/lib/utils/systems-kit/schemas'
+                );
 
                 const { createCritChoiceMutation } = await import(
                     './battle/crit-choice-mutation'

@@ -77,7 +77,11 @@ describe('useCharacterForm', () => {
 
         const suggestScores = vi.fn((_prev, next) => next);
 
-        const heroForm = { saves: () => [], slots: () => ({}), scores: () => [] };
+        const heroForm = {
+            saves: () => [],
+            slots: () => ({}),
+            scores: () => [],
+        };
 
         for (const form of [heroForm, { ...heroForm, suggestScores }]) {
             const { result } = renderHook(() =>
@@ -88,9 +92,7 @@ describe('useCharacterForm', () => {
                 })
             );
 
-            act(() =>
-                result.current.basicInfo.set('archetype', 'warrior')
-            );
+            act(() => result.current.basicInfo.set('archetype', 'warrior'));
         }
 
         expect(suggestScores).toHaveBeenCalledTimes(1);

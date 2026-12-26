@@ -418,7 +418,9 @@ describe.each([
 
         // an old version changes nothing in the cached scene
         const end = await profile.measure(async () => {
-            await act(async () => respond({ delta: { ...hpDelta, version: 5 } }));
+            await act(async () =>
+                respond({ delta: { ...hpDelta, version: 5 } })
+            );
             await settle();
         });
 

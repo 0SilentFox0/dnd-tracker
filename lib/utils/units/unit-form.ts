@@ -99,10 +99,7 @@ export function buildUnitUpdatePayload(
         knownSpells: form.knownSpells ?? unit?.knownSpells ?? [],
     };
 
-    if (
-        unit &&
-        jsonEqual(payload.characteristics, unit.characteristics)
-    )
+    if (unit && jsonEqual(payload.characteristics, unit.characteristics))
         delete payload.characteristics;
 
     if (avatar === undefined || cleanAvatar(avatar) === (unit?.avatar ?? null))

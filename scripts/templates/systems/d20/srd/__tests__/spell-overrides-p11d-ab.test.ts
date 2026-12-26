@@ -170,9 +170,7 @@ describe('p11d group A data', () => {
             })
         );
         expect(get('modify-memory').resolution).toMatchObject({
-            saveModeIf: [
-                { if: { type: 'actorIsEnemy' }, mode: 'advantage' },
-            ],
+            saveModeIf: [{ if: { type: 'actorIsEnemy' }, mode: 'advantage' }],
         });
     });
 
@@ -214,13 +212,16 @@ describe('p11d group A data', () => {
         }
     );
 
-    it.each(['arcanists-magic-aura', 'magic-jar'])('%s is not mark+note only', (slug) => {
-        const k = kinds(slug);
+    it.each(['arcanists-magic-aura', 'magic-jar'])(
+        '%s is not mark+note only',
+        (slug) => {
+            const k = kinds(slug);
 
-        expect(k.length === 0 || k.some((x) => x !== 'mark' && x !== 'note')).toBe(
-            true
-        );
-    });
+            expect(
+                k.length === 0 || k.some((x) => x !== 'mark' && x !== 'note')
+            ).toBe(true);
+        }
+    );
 
     it.each([
         ['minor-illusion', 5, 30],
@@ -252,7 +253,9 @@ describe('p11d group A data', () => {
         expect(get('programmed-illusion').targeting).toMatchObject({
             zone: {
                 hidden: true,
-                onEnter: { effects: [expect.objectContaining({ kind: 'note' })] },
+                onEnter: {
+                    effects: [expect.objectContaining({ kind: 'note' })],
+                },
             },
         });
     });
@@ -519,7 +522,8 @@ describe('p11d group B data', () => {
     it('forbiddance burns six creature types on entry and turn end', () => {
         const targeting = get('forbiddance').targeting;
 
-        const zone = targeting && 'zone' in targeting ? targeting.zone : undefined;
+        const zone =
+            targeting && 'zone' in targeting ? targeting.zone : undefined;
 
         expect(zone?.onEnter?.who?.tags).toHaveLength(6);
         expect(zone?.onTurnEnd?.who?.tags).toEqual(zone?.onEnter?.who?.tags);

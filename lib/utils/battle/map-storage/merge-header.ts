@@ -72,7 +72,9 @@ function mergeKeyed<T>(
 
 const pictureOf = (map: BattleMapConfig): Partial<BattleMapConfig> =>
     Object.fromEntries(
-        PICTURE_KEYS.flatMap((key) => (map[key] === undefined ? [] : [[key, map[key]]]))
+        PICTURE_KEYS.flatMap((key) =>
+            map[key] === undefined ? [] : [[key, map[key]]]
+        )
     );
 
 /** A picture is taken whole, with its scale and what is baked into it. */

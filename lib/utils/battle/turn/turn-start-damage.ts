@@ -9,9 +9,7 @@ import {
     sitsOutTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import {
-    healedEvent,
-} from '@/lib/utils/battle/common/emit-events';
+import { healedEvent } from '@/lib/utils/battle/common/emit-events';
 import { applyAnsweredDamage } from '@/lib/utils/battle/damage/answered-damage';
 import {
     hazardHit,

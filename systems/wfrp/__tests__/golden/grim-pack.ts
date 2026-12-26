@@ -7,7 +7,10 @@ import '@/lib/test/install-systems';
 import '@/lib/server/systems/registry';
 import { toFeatData } from '@/lib/utils/feats/row';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
-import { CAREER_TIER_PARTS, careerTierKey } from '@/systems/wfrpcareers/rules/public';
+import {
+    CAREER_TIER_PARTS,
+    careerTierKey,
+} from '@/systems/wfrpcareers/rules/public';
 
 export const CAMPAIGN = 'camp';
 
@@ -32,7 +35,10 @@ const careerOf = (row: PackRow) =>
         class: row.class,
         tiers: [1, 2, 3, 4].map((n) =>
             Object.fromEntries(
-                CAREER_TIER_PARTS.map((part) => [part, row[careerTierKey(n, part)]])
+                CAREER_TIER_PARTS.map((part) => [
+                    part,
+                    row[careerTierKey(n, part)],
+                ])
             )
         ),
     });

@@ -28,7 +28,10 @@ import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/consta
 import { ARMOUR_KINDS, QUALITY_REGISTRY } from '@/systems/wfrp/rules/equipment';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { TRAIT_RECIPES } from '@/systems/wfrp/rules/traits/recipes';
-import { CAREER_TIER_COUNT, careerTierKey } from '@/systems/wfrpcareers/rules/import/tiers';
+import {
+    CAREER_TIER_COUNT,
+    careerTierKey,
+} from '@/systems/wfrpcareers/rules/import/tiers';
 import { parseStatus } from '@/systems/wfrpcareers/rules/status';
 
 // Canon-only gear qualities the fixed Grim roster does not carry; the roster is locked by the grim-d100 plan

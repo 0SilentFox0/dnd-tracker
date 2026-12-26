@@ -9,8 +9,9 @@ const {
     plugins: _plugins,
     tailwindStylesheet: _tailwind,
     ...options
-} = createRequire(path.join(ROOT, 'package.json'))('./.prettierrc.cjs') as Options &
-    Record<string, unknown>;
+} = createRequire(path.join(ROOT, 'package.json'))(
+    './.prettierrc.cjs'
+) as Options & Record<string, unknown>;
 
 /** A formatted line is never this short on average, so a smaller file cannot pass the limit */
 const CHARS_PER_LINE = 16;

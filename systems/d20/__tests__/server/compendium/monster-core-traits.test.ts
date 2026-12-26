@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleSpeed, coreTrait } from '../../../server/compendium/derive/monster-core-traits';
+import {
+    battleSpeed,
+    coreTrait,
+} from '../../../server/compendium/derive/monster-core-traits';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';

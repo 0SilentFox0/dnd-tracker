@@ -39,7 +39,7 @@ describe('attackDiceRolls', () => {
         const [atk] = attackDiceRolls({
             attackerId: 'a',
             targetId: 't',
-                sides: 20,
+            sides: 20,
             d20: 7,
             second: { value: 7, serverRolled: true },
             chosenD20: 7,
@@ -57,7 +57,7 @@ describe('attackDiceRolls', () => {
         const [atk] = attackDiceRolls({
             attackerId: 'a',
             targetId: 't',
-                sides: 20,
+            sides: 20,
             d20: 4,
             second: { value: 18, serverRolled: false },
             chosenD20: 18,
@@ -113,7 +113,7 @@ describe('attackDiceRolls: server flags and bounds', () => {
         const [atk, dmg] = attackDiceRolls({
             attackerId: 'a',
             targetId: 't',
-                sides: 20,
+            sides: 20,
             d20: 9,
             d20Server: true,
             damage: [2, 5],

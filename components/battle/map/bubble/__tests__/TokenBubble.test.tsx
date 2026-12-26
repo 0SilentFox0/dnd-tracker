@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 
 import { type ReactNode, useEffect, useState } from 'react';
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -146,7 +152,9 @@ describe('TokenBubble', () => {
 
         render(<TokenBubble />, { wrapper: Wrapper });
 
-        await waitFor(() => expect(document.querySelector('[data-token-bubble]')).toBeTruthy());
+        await waitFor(() =>
+            expect(document.querySelector('[data-token-bubble]')).toBeTruthy()
+        );
 
         token.remove();
 
@@ -169,7 +177,10 @@ describe('TokenBubble', () => {
             const [selectedId, setSelectedId] = useState<string | null>('orc');
 
             useEffect(() => {
-                Object.assign(selection, { id: selectedId, pick: setSelectedId });
+                Object.assign(selection, {
+                    id: selectedId,
+                    pick: setSelectedId,
+                });
             }, [selectedId]);
 
             return (

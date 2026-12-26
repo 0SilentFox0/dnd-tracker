@@ -7,8 +7,8 @@ import {
     applyResistance,
     getCombinedResistancePercent,
 } from '@/lib/utils/battle/resistance';
-import type { BattleParticipant } from '@/types/battle';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { BattleParticipant } from '@/types/battle';
 
 function createParticipant(
     overrides?: Partial<BattleParticipant>

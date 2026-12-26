@@ -123,36 +123,40 @@ describe('p12 D2 aboleth dominate mind', () => {
 });
 
 describe('p12 D2 dominate spells', () => {
-    it.each(DOMINATES)('%s repeats the save only on damage and restores the side', (slug) => {
-        const list = effectsOf(SPELL_OVERRIDES[slug]);
+    it.each(DOMINATES)(
+        '%s repeats the save only on damage and restores the side',
+        (slug) => {
+            const list = effectsOf(SPELL_OVERRIDES[slug]);
 
-        for (const e of list)
-            expect(
-                SpellEffectSchema.safeParse(resolveSpellDuration(e, 100)).success
-            ).toBe(true);
+            for (const e of list)
+                expect(
+                    SpellEffectSchema.safeParse(resolveSpellDuration(e, 100))
+                        .success
+                ).toBe(true);
 
-        expect(list).toContainEqual(
-            expect.objectContaining({
-                kind: 'applyCondition',
-                condition: 'charmed',
-                saveEnds: { ability: 'wisdom', when: 'trigger' },
-            })
-        );
-        expect(list).toContainEqual(
-            expect.objectContaining({
-                kind: 'charm',
-                linkedToCondition: 'charmed',
-            })
-        );
-        expect(list).toContainEqual(
-            expect.objectContaining({
-                kind: 'grantAbility',
-                ability: expect.objectContaining({
-                    id: 'repeat-save-on-damage',
-                }),
-            })
-        );
-    });
+            expect(list).toContainEqual(
+                expect.objectContaining({
+                    kind: 'applyCondition',
+                    condition: 'charmed',
+                    saveEnds: { ability: 'wisdom', when: 'trigger' },
+                })
+            );
+            expect(list).toContainEqual(
+                expect.objectContaining({
+                    kind: 'charm',
+                    linkedToCondition: 'charmed',
+                })
+            );
+            expect(list).toContainEqual(
+                expect.objectContaining({
+                    kind: 'grantAbility',
+                    ability: expect.objectContaining({
+                        id: 'repeat-save-on-damage',
+                    }),
+                })
+            );
+        }
+    );
 });
 
 describe('p12 D3 verbal-only casting block data', () => {

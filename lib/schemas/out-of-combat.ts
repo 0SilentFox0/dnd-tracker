@@ -89,7 +89,12 @@ export const resourcesEditSchema = z
                 amount: z.number().int().min(1).max(9999),
             })
             .optional(),
-        exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
+        exhaustion: z
+            .number()
+            .int()
+            .min(0)
+            .max(CONDITION_LIMITS.levels)
+            .optional(),
         dead: z.boolean().optional(),
         pools: boundedRecord(
             z.number().int().min(0).max(99),

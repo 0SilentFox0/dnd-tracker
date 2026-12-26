@@ -43,7 +43,9 @@ const access = (userId: string, role: 'dm' | 'player') =>
     }) as never;
 
 beforeAll(async () => {
-    await import('@/app/api/campaigns/[id]/characters/[characterId]/stash/route');
+    await import(
+        '@/app/api/campaigns/[id]/characters/[characterId]/stash/route'
+    );
 }, 120_000);
 
 const params = { params: Promise.resolve({ id: 'camp', characterId: 'a' }) };

@@ -136,10 +136,7 @@ export function FeedbackBoard() {
                 size="lg"
                 className="max-w-3xl"
             >
-                <FeedbackDetail
-                    selection={selection}
-                    status={statusActions}
-                />
+                <FeedbackDetail selection={selection} status={statusActions} />
             </ResponsiveDialog>
         </section>
     );

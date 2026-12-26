@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseMaterial, parseMaterialText } from '@/systems/d20/server/compendium/derive/parse-material';
+import {
+    parseMaterial,
+    parseMaterialText,
+} from '@/systems/d20/server/compendium/derive/parse-material';
 
 describe('parseMaterialText', () => {
     it('worth 50+ GP gives minGp', () => {

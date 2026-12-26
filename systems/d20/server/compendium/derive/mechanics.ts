@@ -8,7 +8,12 @@ import {
     ROUNDS_PER_MINUTE,
 } from '@/lib/constants/duration';
 import { type Effect } from '@/lib/server/systems/kit/compendium';
-import { type SpellCastingTime, type SpellCost, type SpellResolution, type SpellTargeting } from '@/lib/server/systems/kit/compendium';
+import {
+    type SpellCastingTime,
+    type SpellCost,
+    type SpellResolution,
+    type SpellTargeting,
+} from '@/lib/server/systems/kit/compendium';
 import { clamp } from '@/lib/utils/common/clamp';
 
 export type SpellSide = 'ally' | 'enemy';

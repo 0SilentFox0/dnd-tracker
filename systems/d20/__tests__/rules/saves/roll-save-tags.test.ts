@@ -34,9 +34,7 @@ const wearer = (): BattleParticipant => {
     };
 };
 
-const modeVs = (
-    source?: Partial<Parameters<typeof rollSave>[0]['source']>
-) => {
+const modeVs = (source?: Partial<Parameters<typeof rollSave>[0]['source']>) => {
     const t = wearer();
 
     return rollSave({

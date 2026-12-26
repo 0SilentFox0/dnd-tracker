@@ -12,9 +12,7 @@ import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
 import { useConfirm, useGuardedClose } from '@/lib/hooks/common';
 import { useQuestActions } from '@/lib/hooks/quests';
 import { changedFields } from '@/lib/utils/common/changed-fields';
-import {
-    questInputOf,
-} from '@/lib/utils/quests/quest-input';
+import { questInputOf } from '@/lib/utils/quests/quest-input';
 import type { QuestInput, QuestView } from '@/types/quests';
 
 function QuestDeleteButton({

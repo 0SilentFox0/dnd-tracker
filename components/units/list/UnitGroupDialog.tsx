@@ -7,7 +7,7 @@ import { EntityIcon } from '@/components/common/entity/EntityIcon';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
 import { useUpdateCampaignRules } from '@/lib/hooks/campaigns';
-import { useDialogSession,useDraftState } from '@/lib/hooks/common';
+import { useDialogSession, useDraftState } from '@/lib/hooks/common';
 import { useGroupLabel } from '@/lib/hooks/units';
 import { isHttpUrl } from '@/lib/utils/common/image-url';
 import type { UnitRaceGroup } from '@/lib/utils/units/group-units';

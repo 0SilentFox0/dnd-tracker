@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/components/ui/select-field', () =>
-    import('@/components/ui/__tests__/select-field-mock')
+vi.mock(
+    '@/components/ui/select-field',
+    () => import('@/components/ui/__tests__/select-field-mock')
 );
 
 vi.mock('next/navigation', () => ({
@@ -79,7 +80,9 @@ describe('BattlePlanEditor', () => {
         mount();
 
         expect(screen.getByText(/Тригерів ще немає/)).toBeTruthy();
-        expect(screen.getByRole('button', { name: /Додати тригер/ })).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /Додати тригер/ })
+        ).toBeTruthy();
     });
 
     it('adds a trigger and shows its summary card', () => {
@@ -129,8 +132,11 @@ describe('BattlePlanEditor', () => {
         mount();
 
         expect(
-            (screen.getByRole('button', { name: 'Зберегти' }) as HTMLButtonElement)
-                .disabled
+            (
+                screen.getByRole('button', {
+                    name: 'Зберегти',
+                }) as HTMLButtonElement
+            ).disabled
         ).toBe(true);
     });
 
@@ -153,7 +159,9 @@ describe('BattlePlanEditor', () => {
         mount();
 
         expect(screen.queryByText(/Посилання на учасника/)).toBeNull();
-        expect(screen.getAllByText('Виправте підсвічені поля').length).toBeGreaterThan(0);
+        expect(
+            screen.getAllByText('Виправте підсвічені поля').length
+        ).toBeGreaterThan(0);
     });
 
     it('keeps unsaved edits and offers a reload when the server triggers change', () => {
@@ -171,7 +179,9 @@ describe('BattlePlanEditor', () => {
 
         expect(screen.getByText(/План змінився на сервері/)).toBeTruthy();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Перезавантажити' }));
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Перезавантажити' })
+        );
 
         expect(screen.queryByText(/План змінився на сервері/)).toBeNull();
     });

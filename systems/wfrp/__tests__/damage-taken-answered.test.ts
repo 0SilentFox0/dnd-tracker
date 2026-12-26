@@ -34,18 +34,12 @@ describe('damage from Corrosive Blood', () => {
 
         const foe = holding(unit('a'), [lashBack]);
 
-        const r = dealResistedDamage(
-            [bearer, foe],
-            't',
-            5,
-            'physical',
-            {
-                rules: legacyRules,
-                round: 1,
-                map: { cols: 10, rows: 10, background: null, opacity: 0.3 },
-                rng: () => 0.9,
-            }
-        );
+        const r = dealResistedDamage([bearer, foe], 't', 5, 'physical', {
+            rules: legacyRules,
+            round: 1,
+            map: { cols: 10, rows: 10, background: null, opacity: 0.3 },
+            rng: () => 0.9,
+        });
 
         const usage = r!.participants.find((p) => p.basicInfo.id === 'a')!
             .battleData.abilityUsage?.[lashBack.key]?.battle;

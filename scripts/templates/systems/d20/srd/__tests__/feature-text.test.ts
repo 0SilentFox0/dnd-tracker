@@ -17,10 +17,7 @@ function abilities(node: unknown, id: string): Record<string, unknown>[] {
             ? [node as Record<string, unknown>]
             : [];
 
-    return [
-        ...own,
-        ...Object.values(node).flatMap((v) => abilities(v, id)),
-    ];
+    return [...own, ...Object.values(node).flatMap((v) => abilities(v, id))];
 }
 
 const first = (id: string) => abilities(classes, id)[0]!;

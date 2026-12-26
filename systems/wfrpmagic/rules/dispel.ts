@@ -1,4 +1,8 @@
-import { type AppMessageKey, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import {
+    type AppMessageKey,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import {
     type CritBonus,
@@ -15,7 +19,10 @@ import {
 } from '@/systems/wfrp/rules/public';
 import { wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
 import { castTargetOf } from '@/systems/wfrpmagic/rules/cast-test';
-import { CAST_SKILL, DISPEL_PERSISTENT_SL_OWN } from '@/systems/wfrpmagic/rules/constants';
+import {
+    CAST_SKILL,
+    DISPEL_PERSISTENT_SL_OWN,
+} from '@/systems/wfrpmagic/rules/constants';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

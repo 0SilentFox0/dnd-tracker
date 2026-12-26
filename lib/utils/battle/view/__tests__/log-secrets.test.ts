@@ -15,8 +15,8 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { PLAYER_VIEWER, sanitizeLogEntry } from '@/lib/utils/battle/view';
 import { LOG_SECRETS } from '@/lib/utils/battle/view/log-secrets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems/lookup';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { LogLine, TextArg } from '@/types/text';

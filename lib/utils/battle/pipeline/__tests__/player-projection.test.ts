@@ -207,7 +207,10 @@ describe('what a player gets from fully filled objects', () => {
             ...delta
         } = playerDelta('dnd5e', {
             before: ctx,
-            after: { ...ctx, doors: everyDeltaSceneField.mapState?.doors as never },
+            after: {
+                ...ctx,
+                doors: everyDeltaSceneField.mapState?.doors as never,
+            },
             beforeParticipants: [hero, foeOf('dnd5e')],
         });
 

@@ -16,7 +16,12 @@ import {
     rowItems,
     subclassPreview,
 } from '@/systems/d20/rules/classes/path';
-import type { ClassProgression, ProgressionItem, ProgressionPick, ProgressionRow } from '@/systems/d20/rules/classes/types';
+import type {
+    ClassProgression,
+    ProgressionItem,
+    ProgressionPick,
+    ProgressionRow,
+} from '@/systems/d20/rules/classes/types';
 
 interface PathRowCardProps {
     row: ProgressionRow;
@@ -153,10 +158,7 @@ function PickLine({
         const chosen = (pick.chosen ?? [])
             .map(
                 (id) =>
-                    names?.[id] ??
-                    (isSkillKey(id)
-                        ? tg(`dndSkills.${id}`)
-                        : id)
+                    names?.[id] ?? (isSkillKey(id) ? tg(`dndSkills.${id}`) : id)
             )
             .join(', ');
 

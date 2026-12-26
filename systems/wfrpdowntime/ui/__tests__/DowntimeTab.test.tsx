@@ -273,9 +273,9 @@ describe('DowntimeTab', () => {
             ailments: [{ ...ailment, label: 'Гарячка' }],
         });
         expect(screen.getByText(/1 з 3/)).toBeTruthy();
-        expect(screen.getAllByRole('button', { name: 'Зберегти' })).toHaveLength(
-            1
-        );
+        expect(
+            screen.getAllByRole('button', { name: 'Зберегти' })
+        ).toHaveLength(1);
     });
 
     it('clearing the endeavour keeps an ailment that is not saved yet', async () => {

@@ -34,7 +34,8 @@ const RULES = {
 const get = (slug: string) =>
     resolveSpellDuration(SPELL_OVERRIDES[`srd-2024_${slug}`], 600);
 
-const effectsOf = (slug: string) => (get(slug)?.spellEffects ?? []) as SpellEffect[];
+const effectsOf = (slug: string) =>
+    (get(slug)?.spellEffects ?? []) as SpellEffect[];
 
 const sword: BattleAttack = {
     id: 'sw',
@@ -45,7 +46,9 @@ const sword: BattleAttack = {
     damageType: 'slashing',
 };
 
-const foe = (over: { creatureType?: string; size?: 'medium' | 'large' } = {}) => {
+const foe = (
+    over: { creatureType?: string; size?: 'medium' | 'large' } = {}
+) => {
     const f = makeParticipant({
         id: 'f',
         side: ParticipantSide.ENEMY,
@@ -63,7 +66,12 @@ const foe = (over: { creatureType?: string; size?: 'medium' | 'large' } = {}) =>
     } as BattleParticipant;
 };
 
-const armed = (slug: string, slot: number, target: BattleParticipant, dc = 30) => {
+const armed = (
+    slug: string,
+    slot: number,
+    target: BattleParticipant,
+    dc = 30
+) => {
     const base = makeParticipant({ id: 'c' });
 
     const c: BattleParticipant = {
@@ -180,14 +188,22 @@ describe('p11d rider data', () => {
         );
 
         expect(flags).toEqual(
-            expect.arrayContaining(['advantageForAttackers', 'revealed', 'emitLight'])
+            expect.arrayContaining([
+                'advantageForAttackers',
+                'revealed',
+                'emitLight',
+            ])
         );
     });
 
     it('divine-smite adds 1d8 only against fiends and undead', () => {
-        const fiend = hit(armed('divine-smite', 1, foe({ creatureType: 'fiend' })));
+        const fiend = hit(
+            armed('divine-smite', 1, foe({ creatureType: 'fiend' }))
+        );
 
-        const human = hit(armed('divine-smite', 1, foe({ creatureType: 'humanoid' })));
+        const human = hit(
+            armed('divine-smite', 1, foe({ creatureType: 'humanoid' }))
+        );
 
         expect(eventTextOf(fiend.battleAction)).toContain('+1d8 =');
         expect(eventTextOf(human.battleAction)).not.toContain('1d8');
@@ -202,8 +218,8 @@ describe('p11d rider data', () => {
             return hit(
                 armed('ensnaring-strike', 1, foe({ size }), 11),
                 () => seq[Math.min(i++, seq.length - 1)]
-            ).allParticipantsUpdated
-                ?.find((p) => p.basicInfo.id === 'f')
+            )
+                .allParticipantsUpdated?.find((p) => p.basicInfo.id === 'f')
                 ?.battleData.activeEffects.some((e) => e.type === 'condition');
         };
 

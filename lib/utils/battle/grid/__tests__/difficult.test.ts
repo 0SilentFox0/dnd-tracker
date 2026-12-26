@@ -6,8 +6,8 @@ import { diffTerrain } from '../terrain';
 
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import type { TerrainCell } from '@/types/battle-grid';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { TerrainCell } from '@/types/battle-grid';
 
 const mover = placed('m', { at: { x: 0, y: 0 } });
 

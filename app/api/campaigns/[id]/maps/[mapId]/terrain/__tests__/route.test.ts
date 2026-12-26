@@ -87,11 +87,19 @@ describe('battle terrain routes', () => {
     it('is closed without the map library, like the art route', async () => {
         limits.campaignMapMaxSide.mockResolvedValue(MAP_LIMITS.tileMaxSide - 1);
 
-        const bake = { sceneVersion: 1, bakedUrl: 'https://cdn/b.webp', width: 320, height: 320 };
+        const bake = {
+            sceneVersion: 1,
+            bakedUrl: 'https://cdn/b.webp',
+            width: 320,
+            height: 320,
+        };
 
         const answers = [
             await GET(req('GET'), ctx),
-            await PUT(req('PUT', { scene, expectedSceneVersion: 0, save }), ctx),
+            await PUT(
+                req('PUT', { scene, expectedSceneVersion: 0, save }),
+                ctx
+            ),
             await POST(req('POST', bake), ctx),
         ];
 
@@ -107,7 +115,9 @@ describe('battle terrain routes', () => {
     });
 
     it('400s malformed JSON', async () => {
-        expect((await PUT(req('PUT', undefined, '{nope'), ctx)).status).toBe(400);
+        expect((await PUT(req('PUT', undefined, '{nope'), ctx)).status).toBe(
+            400
+        );
         expect(svc.saveBattleTerrain).not.toHaveBeenCalled();
     });
 
@@ -131,9 +141,23 @@ describe('battle terrain routes', () => {
         ]);
 
         const body = {
-            scene: emptyScene('battle', { w: 1600, h: 1600 }, 'color', 1, 'stone'),
+            scene: emptyScene(
+                'battle',
+                { w: 1600, h: 1600 },
+                'color',
+                1,
+                'stone'
+            ),
             expectedSceneVersion: 0,
-            save: { ...save, map: { ...save.map, cols: 100, rows: 100, terrain: Object.fromEntries(water) } },
+            save: {
+                ...save,
+                map: {
+                    ...save.map,
+                    cols: 100,
+                    rows: 100,
+                    terrain: Object.fromEntries(water),
+                },
+            },
         };
 
         expect((await PUT(req('PUT', body), ctx)).status).toBe(200);

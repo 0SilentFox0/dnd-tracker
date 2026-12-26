@@ -4,6 +4,7 @@ const resolveImageForPersistence = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
+
 const removeSlideFiles = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/supabase/scene-slide-storage', () => ({

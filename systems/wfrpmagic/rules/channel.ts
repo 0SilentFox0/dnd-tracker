@@ -3,6 +3,7 @@ import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import {
     bonus,
+    bonusSlOf,
     editionOf,
     participantChars,
     resolveModeSources,
@@ -12,10 +13,13 @@ import {
     skillTarget,
     value,
     WFRP_TEST_GROUPS,
-    bonusSlOf,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
-import { CHANNEL_LOSS_DIE, CHANNEL_MAX_SL, WORST_ROLL } from '@/systems/wfrpmagic/rules/constants';
+import {
+    CHANNEL_LOSS_DIE,
+    CHANNEL_MAX_SL,
+    WORST_ROLL,
+} from '@/systems/wfrpmagic/rules/constants';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -51,7 +55,10 @@ export function wfrpChannel(
 
     const test = resolvePercentileTest({
         target,
-        slModifier: selfSlMod(p, editionOf(ctx.rules)) + bonusSlOf(bonus) + modeOf.slMod,
+        slModifier:
+            selfSlMod(p, editionOf(ctx.rules)) +
+            bonusSlOf(bonus) +
+            modeOf.slMod,
         unitsSl: bonus.unitsSl,
         mode: modeOf.mode,
         slModel: editionOf(ctx.rules).slModel,

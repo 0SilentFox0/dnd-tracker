@@ -1,6 +1,6 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { statSync } from 'node:fs';
 import path from 'node:path';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { CampaignCover } from '@/components/campaigns/CampaignCover';

@@ -41,7 +41,10 @@ vi.mock('@/components/ui/select-field', () => ({
 import { ZoneExtrasEditor } from '../ZoneExtrasEditor';
 
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
-import { type SpellZone, SpellZoneSchema } from '@/lib/utils/spells/model/schema';
+import {
+    type SpellZone,
+    SpellZoneSchema,
+} from '@/lib/utils/spells/model/schema';
 
 function Harness({ onValue }: { onValue: (z: SpellZone) => void }) {
     const [zone, setZone] = useState<SpellZone>({ rounds: 3 });
@@ -82,7 +85,10 @@ describe('ZoneExtrasEditor', () => {
 
         fireEvent.click(screen.getByLabelText(z('barrier')));
         expect(last().move).toBeUndefined();
-        expect(last().barrier).toMatchObject({ blocks: 'enter', who: 'enemies' });
+        expect(last().barrier).toMatchObject({
+            blocks: 'enter',
+            who: 'enemies',
+        });
 
         fireEvent.click(screen.getByLabelText(z('hidden')));
         fireEvent.click(screen.getByLabelText(z('consumeOnFire')));

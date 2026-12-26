@@ -208,7 +208,9 @@ describe('ArtifactStatsEditor', () => {
             price: 1,
         });
 
-        fireEvent.change(input('wfrp-weapon-kind'), { target: { value: 'melee' } });
+        fireEvent.change(input('wfrp-weapon-kind'), {
+            target: { value: 'melee' },
+        });
 
         expect(onValidityChange).toHaveBeenLastCalledWith(true);
         expect(onChange.mock.lastCall?.[0]).not.toHaveProperty('rangeSb');
@@ -224,7 +226,9 @@ describe('ArtifactStatsEditor', () => {
         fireEvent.change(damage, { target: { value: '-3' } });
         fireEvent.blur(damage);
 
-        expect(onChange.mock.lastCall?.[0]).toMatchObject({ damage: { flat: -3 } });
+        expect(onChange.mock.lastCall?.[0]).toMatchObject({
+            damage: { flat: -3 },
+        });
     });
 
     it('clears stats when the slot no longer matches the stored kind', () => {

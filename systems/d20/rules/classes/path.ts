@@ -1,4 +1,9 @@
-import type { ClassProgression, ProgressionItem, ProgressionPick, ProgressionRow } from '@/systems/d20/rules/classes/types';
+import type {
+    ClassProgression,
+    ProgressionItem,
+    ProgressionPick,
+    ProgressionRow,
+} from '@/systems/d20/rules/classes/types';
 
 export interface PathRows {
     reached: ProgressionRow[];

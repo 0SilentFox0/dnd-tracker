@@ -111,7 +111,8 @@ const selectedRefs = (
     body === 'safe'
         ? applyAll(
               [...all.values()].filter(
-                  (i) => i.visible && !i.ignored && SYNC_DEFAULT_ON.has(i.status)
+                  (i) =>
+                      i.visible && !i.ignored && SYNC_DEFAULT_ON.has(i.status)
               )
           )
         : withoutProfileScopes(body);

@@ -52,7 +52,8 @@ function resolveOffTurn(ctx: ResolveAttackCtx, noun: TextRef): ResolvedAttack {
 
     const targetAC = getEffectiveArmorClass(target, participants);
 
-    if (d20MissileBlocked(ctx)) return missileStopped(ctx, roll, targetAC, lines);
+    if (d20MissileBlocked(ctx))
+        return missileStopped(ctx, roll, targetAC, lines);
 
     const guaranteedHit =
         findFlags(participants, attacker.basicInfo.id, 'guaranteedHit').length >

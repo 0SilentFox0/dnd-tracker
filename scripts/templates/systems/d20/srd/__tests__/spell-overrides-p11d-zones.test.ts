@@ -25,10 +25,8 @@ const zoneOf = (slug: string) => {
 
 const ctx = { round: 1, rng: () => 0.01, rules: DEFAULT_RULES };
 
-const hpOf = (
-    ps: ReturnType<typeof makeParticipant>[],
-    id: string
-): number => ps.find((p) => p.basicInfo.id === id)!.combatStats.currentHp;
+const hpOf = (ps: ReturnType<typeof makeParticipant>[], id: string): number =>
+    ps.find((p) => p.basicInfo.id === id)!.combatStats.currentHp;
 
 const fire = (trigger: ZoneTrigger, victim: 'foe' | 'friend') => {
     const caster = makeParticipant({ id: 'c' });

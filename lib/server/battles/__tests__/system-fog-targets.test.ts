@@ -151,10 +151,7 @@ const CASES: [string, Case][] = [
 describe.each(CASES)('%s and an enemy in the fog', (_name, sample) => {
     const enemy = sample.foe ?? beside;
 
-    const party = [
-        (sample.actor ?? ((p) => p))(hero(sample.rules)),
-        enemy,
-    ];
+    const party = [(sample.actor ?? ((p) => p))(hero(sample.rules)), enemy];
 
     const act = (targetId: string, over: Over) =>
         run(

@@ -1,7 +1,13 @@
 import type { SpellRecognizer } from './index';
 
-import { type NonRandomEffect, type SpellEffect } from '@/lib/server/systems/kit/compendium';
-import { durationRounds, spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
+import {
+    type NonRandomEffect,
+    type SpellEffect,
+} from '@/lib/server/systems/kit/compendium';
+import {
+    durationRounds,
+    spellRange,
+} from '@/systems/d20/server/compendium/derive/mechanics';
 import { numberWord } from '@/systems/d20/server/compendium/derive/text';
 
 const NEXT_HITS =

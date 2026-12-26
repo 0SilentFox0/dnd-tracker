@@ -1,6 +1,6 @@
 import {
-    type WizardStep,
     withStepPicks,
+    type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
 import type { ChoicesBody, ChoicesState } from '@/types/choices';
 

@@ -257,7 +257,9 @@ describe('MapEditorScreen', () => {
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.edges' })
         );
-        expect(screen.getByText('battleSetup.map.tools.edge-wall')).toBeTruthy();
+        expect(
+            screen.getByText('battleSetup.map.tools.edge-wall')
+        ).toBeTruthy();
 
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
@@ -446,7 +448,8 @@ describe('MapEditorScreen', () => {
 
         const cols = document.getElementById('map-cols') as HTMLInputElement;
 
-        for (const value of ['4', '40']) fireEvent.change(cols, { target: { value } });
+        for (const value of ['4', '40'])
+            fireEvent.change(cols, { target: { value } });
 
         fireEvent.blur(cols);
         expect(battleMapCapture.current?.map.cols).toBe(40);

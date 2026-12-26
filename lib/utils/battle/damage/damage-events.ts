@@ -21,7 +21,10 @@ export function damageEvents(
     const lost = hpPool(before) - hpPool(after);
 
     const hurt = [
-        { targetId: before.basicInfo.id, amount: Math.min(lost, taken ?? lost) },
+        {
+            targetId: before.basicInfo.id,
+            amount: Math.min(lost, taken ?? lost),
+        },
         ...(guard ? [{ targetId: guard.id, amount: guard.lost }] : []),
     ];
 

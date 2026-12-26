@@ -63,7 +63,9 @@ function ignoredNote(
 
     if (
         !sources.length ||
-        !allResistances(target, damageType, opts).some((m) => isPartial(m.percent))
+        !allResistances(target, damageType, opts).some((m) =>
+            isPartial(m.percent)
+        )
     )
         return result;
 
@@ -73,7 +75,10 @@ function ignoredNote(
         ...result,
         breakdown: [
             ...result.breakdown,
-            textRef('battleLog.resistance.ignored', { label, type: damageType }),
+            textRef('battleLog.resistance.ignored', {
+                label,
+                type: damageType,
+            }),
         ],
         steps: [
             { label, side: 'attacker', kind: 'flat', value: 0, after: damage },

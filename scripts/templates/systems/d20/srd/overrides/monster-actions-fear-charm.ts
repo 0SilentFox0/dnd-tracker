@@ -46,7 +46,10 @@ export const FEAR_CHARM_OVERRIDES: Record<string, Override> = {
         resolution: fearImmunity,
         spellEffects: [
             strike('psychic'),
-            cond('frightened', 10, { breakOnDamage: true, endsOn: 'outOfSight' }),
+            cond('frightened', 10, {
+                breakOnDamage: true,
+                endsOn: 'outOfSight',
+            }),
         ],
     },
     'srd-2024_cloaker_moan': {

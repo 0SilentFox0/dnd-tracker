@@ -1,6 +1,9 @@
 import { buildCampaignContextForStart } from './start-build-context';
 import { scaleEnemiesForFairBattle } from './start-fair-scaling';
-import { applyStartPositions, type StartPlacementSlot } from './start-positions';
+import {
+    applyStartPositions,
+    type StartPlacementSlot,
+} from './start-positions';
 import { isReservedSlot, partitionReserve } from './start-reserve';
 
 import {
@@ -205,16 +208,15 @@ export async function buildStartOrder(
         )
     );
 
-    const built =
-        encounterBudgetOf(rules)
-            ? builtRaw
-            : await scaleEnemiesForFairBattle(
-                  campaignId,
-                  slots,
-                  builtRaw,
-                  campaignContext,
-                  rules
-              );
+    const built = encounterBudgetOf(rules)
+        ? builtRaw
+        : await scaleEnemiesForFairBattle(
+              campaignId,
+              slots,
+              builtRaw,
+              campaignContext,
+              rules
+          );
 
     const placed = applyStartPositions(
         map,

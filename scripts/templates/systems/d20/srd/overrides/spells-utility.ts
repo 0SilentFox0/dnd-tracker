@@ -156,7 +156,11 @@ const cubeZone = (
     zone,
 });
 
-const moveDouble = (label: string, range: number, feet: number): SpellEffect => ({
+const moveDouble = (
+    label: string,
+    range: number,
+    feet: number
+): SpellEffect => ({
     kind: 'grantCast',
     label,
     cost: 'action',
@@ -166,7 +170,11 @@ const moveDouble = (label: string, range: number, feet: number): SpellEffect => 
         resolution: AUTO,
         dice: 0,
         moveSummonFeet: feet as 60,
-        effects: [note('The illusion moves; the caster can gesture and speak through it.')],
+        effects: [
+            note(
+                'The illusion moves; the caster can gesture and speak through it.'
+            ),
+        ],
     },
 });
 
@@ -394,8 +402,18 @@ const OBJECT_IMMUNITIES: NonNullable<SummonInlineEffect['abilities']> = [
         name: 'Immunities',
         trigger: { event: 'passive' },
         effects: [
-            { kind: 'flag', flag: 'resistance', damageType: 'poison', percent: 100 },
-            { kind: 'flag', flag: 'resistance', damageType: 'psychic', percent: 100 },
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'poison',
+                percent: 100,
+            },
+            {
+                kind: 'flag',
+                flag: 'resistance',
+                damageType: 'psychic',
+                percent: 100,
+            },
             {
                 kind: 'flag',
                 flag: 'conditionImmunity',
@@ -707,7 +725,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             'spare-the-dying': effects(touch(15), [{ kind: 'stabilize' }]),
             'mass-heal': effects({ kind: 'allAllies' }, [
                 { kind: 'heal', amount: 700, pool: true },
-                { kind: 'cleanse', conditions: ['blinded', 'deafened', 'poisoned'] },
+                {
+                    kind: 'cleanse',
+                    conditions: ['blinded', 'deafened', 'poisoned'],
+                },
             ]),
 
             // reactions and dispelling
@@ -746,7 +767,10 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         resolution: AUTO,
                         dice: 0,
                         effects: [
-                            { kind: 'cleanse', conditions: ['charmed', 'frightened'] },
+                            {
+                                kind: 'cleanse',
+                                conditions: ['charmed', 'frightened'],
+                            },
                             { kind: 'breakConcentration', target: 'self' },
                         ],
                     },
@@ -778,15 +802,16 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             'globe-of-invulnerability': effects(
                 { kind: 'area', side: 'ally', maxTargets: 20, range: 10 },
                 [
-                {
-                    kind: 'flag',
-                    flag: 'spellImmunity',
-                    maxLevel: 5,
-                    upcastLevel: true,
-                    duration: rounds(MINUTE),
-                },
-                marker('globe-of-invulnerability', MINUTE),
-            ]),
+                    {
+                        kind: 'flag',
+                        flag: 'spellImmunity',
+                        maxLevel: 5,
+                        upcastLevel: true,
+                        duration: rounds(MINUTE),
+                    },
+                    marker('globe-of-invulnerability', MINUTE),
+                ]
+            ),
             'antilife-shell': effects(
                 {
                     kind: 'template',
@@ -885,7 +910,13 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                         blocksTeleport: {
                             dir: 'both',
                             who: {
-                                tags: ['celestial', 'elemental', 'fey', 'fiend', 'undead'],
+                                tags: [
+                                    'celestial',
+                                    'elemental',
+                                    'fey',
+                                    'fiend',
+                                    'undead',
+                                ],
                             },
                         },
                         barrier: {
@@ -910,7 +941,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ]),
 
             // summons: stat blocks follow the SRD creature the spell conjures (count capped at 4)
-            'find-familiar': effects(SELF, [unit('Familiar', 'tiny', 12, 1, { speed: 30 })]),
+            'find-familiar': effects(SELF, [
+                unit('Familiar', 'tiny', 12, 1, { speed: 30 }),
+            ]),
             'find-steed': effects(SELF, [
                 unit('Otherworldly Steed', 'large', 12, 25, {
                     speed: 60,
@@ -1048,12 +1081,20 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     excludeBearer: true,
                     onEnter: {
                         effects: [
-                            { kind: 'mark', markId: 'cme', duration: rounds(1) },
+                            {
+                                kind: 'mark',
+                                markId: 'cme',
+                                duration: rounds(1),
+                            },
                         ],
                     },
                     onTurnStart: {
                         effects: [
-                            { kind: 'mark', markId: 'cme', duration: rounds(1) },
+                            {
+                                kind: 'mark',
+                                markId: 'cme',
+                                duration: rounds(1),
+                            },
                         ],
                     },
                     duration: rounds(LONG),
@@ -1133,7 +1174,12 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     kind: 'enemy',
                     range: 60,
                     filter: {
-                        creatureTypes: ['celestial', 'elemental', 'fey', 'fiend'],
+                        creatureTypes: [
+                            'celestial',
+                            'elemental',
+                            'fey',
+                            'fiend',
+                        ],
                     },
                 },
                 [{ kind: 'charm', duration: rounds(14400) }],
@@ -1891,10 +1937,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                 },
             ]),
             'magic-mouth': utility(),
-            'magnificent-mansion': utility(SELF, [
-                sheet(24, 'hour'),
-                askDm(),
-            ]),
+            'magnificent-mansion': utility(SELF, [sheet(24, 'hour'), askDm()]),
             'major-image': effects(
                 cubeZone(20, 120, {
                     rounds: TEN_MINUTES,
@@ -1929,10 +1972,7 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
             ),
             mending: utility(),
             message: utility(),
-            'mirage-arcane': utility(SELF, [
-                sheet(10, 'day'),
-                askDm(),
-            ]),
+            'mirage-arcane': utility(SELF, [sheet(10, 'day'), askDm()]),
             mislead: effects(SELF, [
                 {
                     kind: 'applyCondition',
@@ -1978,7 +2018,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                     illusion: STUDY_ILLUSION,
                     side: 'all',
                     onEnter: {
-                        effects: [note('The programmed illusion springs into being.')],
+                        effects: [
+                            note('The programmed illusion springs into being.'),
+                        ],
                     },
                 }),
                 []
@@ -2025,7 +2067,9 @@ export const UTILITY_SPELL_OVERRIDES: Record<string, Override> =
                             skills: ['intimidation'],
                             duration: rounds(MINUTE),
                         },
-                        note('Minor wonder: eyes, flames, door, sound or tremors.'),
+                        note(
+                            'Minor wonder: eyes, flames, door, sound or tremors.'
+                        ),
                     ],
                 },
             ]),

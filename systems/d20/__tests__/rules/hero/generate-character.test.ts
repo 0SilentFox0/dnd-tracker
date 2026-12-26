@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    createRng,
-    generateName,
-} from '@/lib/utils/characters/generate';
+import { createRng, generateName } from '@/lib/utils/characters/generate';
 import { BACKSTORY_EN } from '@/lib/utils/characters/generate/backstory.en';
 import { BACKSTORY_UK } from '@/lib/utils/characters/generate/backstory.uk';
 import { NAME_TABLES_EN } from '@/lib/utils/characters/generate/names.en';

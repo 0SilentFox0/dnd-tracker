@@ -21,9 +21,8 @@ export function useUnitProfileDraft({
         () => ({
             key: unitKeys.profile(campaignId, unitId),
             read: () => getUnitProfile(campaignId, unitId),
-            write: (
-                patch: Parameters<typeof saveUnitProfile>[2]
-            ) => saveUnitProfile(campaignId, unitId, patch),
+            write: (patch: Parameters<typeof saveUnitProfile>[2]) =>
+                saveUnitProfile(campaignId, unitId, patch),
         }),
         [campaignId, unitId]
     );

@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CreateMainSkillDialog } from '../CreateMainSkillDialog';
@@ -58,7 +64,9 @@ describe('CreateMainSkillDialog', () => {
     it('leaves a reopened dialog open when the earlier create answers', async () => {
         let done: () => void = () => undefined;
 
-        create.mockReturnValue(new Promise<void>((resolve) => (done = resolve)));
+        create.mockReturnValue(
+            new Promise<void>((resolve) => (done = resolve))
+        );
 
         const onOpenChange = vi.fn();
 

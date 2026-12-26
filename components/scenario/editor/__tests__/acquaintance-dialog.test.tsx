@@ -317,18 +317,18 @@ describe('AcquaintanceDialog edit opened before the list arrived', () => {
         hooks.items = [view()];
         rerender(
             <ConfirmProvider>
-            <AcquaintanceDialog
-                campaignId="c1"
-                target={{
-                    mode: 'edit',
-                    id: 'a1',
-                    pageId: 'p1',
-                    sectionId: 's1',
-                }}
-                sections={sections}
-                onInsert={onInsert}
-                onClose={onClose}
-            />
+                <AcquaintanceDialog
+                    campaignId="c1"
+                    target={{
+                        mode: 'edit',
+                        id: 'a1',
+                        pageId: 'p1',
+                        sectionId: 's1',
+                    }}
+                    sections={sections}
+                    onInsert={onInsert}
+                    onClose={onClose}
+                />
             </ConfirmProvider>
         );
 

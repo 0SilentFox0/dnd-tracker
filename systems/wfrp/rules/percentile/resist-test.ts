@@ -8,7 +8,10 @@ import {
     type CharacteristicKey,
     SKILL_ADVANCE_KEY_RE,
 } from '@/systems/wfrp/rules/characteristics/constants';
-import { skillTarget, value } from '@/systems/wfrp/rules/characteristics/derive';
+import {
+    skillTarget,
+    value,
+} from '@/systems/wfrp/rules/characteristics/derive';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
 import {
     selfModes,
@@ -23,8 +26,8 @@ import {
 } from '@/systems/wfrp/rules/percentile/difficulty';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile/resolve';
 import {
-    WFRP_TEST_GROUPS,
     bonusSlOf,
+    WFRP_TEST_GROUPS,
     wfrpTestBonus,
     type WfrpTestRef,
 } from '@/systems/wfrp/rules/percentile/test-bonus';

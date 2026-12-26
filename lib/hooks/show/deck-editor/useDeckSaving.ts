@@ -38,7 +38,8 @@ export function useDeckSaving(
     });
 
     const write = useDocumentSave<DeckDraft, SlideDeck>({
-        send: (sent, expectedUpdatedAt) => mutateAsync({ sent, expectedUpdatedAt }),
+        send: (sent, expectedUpdatedAt) =>
+            mutateAsync({ sent, expectedUpdatedAt }),
         read: () =>
             queryClient.fetchQuery({
                 queryKey: showKeys.deck(campaignId, deckId),

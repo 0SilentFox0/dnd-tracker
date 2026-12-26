@@ -1,13 +1,28 @@
 // @vitest-environment happy-dom
 import { useEffect } from 'react';
-import { act, cleanup, createEvent, fireEvent, render } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    createEvent,
+    fireEvent,
+    render,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useGraphViewport } from '../useGraphViewport';
 
-import type { PositionedGraph, PositionedNode } from '@/lib/utils/scenario/graph/layout';
+import type {
+    PositionedGraph,
+    PositionedNode,
+} from '@/lib/utils/scenario/graph/layout';
 
-const graph: PositionedGraph = { nodes: [], edges: [], sequence: [], relations: [], bounds: { minX: 0, minY: 0, w: 1100, h: 400 } };
+const graph: PositionedGraph = {
+    nodes: [],
+    edges: [],
+    sequence: [],
+    relations: [],
+    bounds: { minX: 0, minY: 0, w: 1100, h: 400 },
+};
 
 let view: ReturnType<typeof useGraphViewport>;
 
@@ -26,9 +41,17 @@ function Graph({ focus }: { focus: { id: string; n: number } | null }) {
 }
 
 const rectOf = (width: number, height: number) =>
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ left: 20, top: 10, width, height } as DOMRect);
+    vi
+        .spyOn(Element.prototype, 'getBoundingClientRect')
+        .mockReturnValue({ left: 20, top: 10, width, height } as DOMRect);
 
-const finger = (pointerId: number, x: number, y: number) => ({ pointerId, pointerType: 'touch', buttons: 1, clientX: x, clientY: y });
+const finger = (pointerId: number, x: number, y: number) => ({
+    pointerId,
+    pointerType: 'touch',
+    buttons: 1,
+    clientX: x,
+    clientY: y,
+});
 
 afterEach(() => {
     cleanup();
@@ -58,7 +81,9 @@ describe('useGraphViewport: the numbers of every gesture', () => {
 
             const { x, y, w, h } = view.box;
 
-            seen.push(`${name}: ${[x, y, w, h].map((v) => Math.round(v * 1e6) / 1e6).join(' ')}`);
+            seen.push(
+                `${name}: ${[x, y, w, h].map((v) => Math.round(v * 1e6) / 1e6).join(' ')}`
+            );
         };
 
         const wheel = (deltaY: number, x: number, y: number, deltaMode = 0) => {

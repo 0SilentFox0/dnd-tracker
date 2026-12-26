@@ -65,7 +65,11 @@ describe('p11d attack and cast data', () => {
     it('globe blocks level 5 and lower, rising with the slot, for allies in 10 ft', () => {
         const o = SPELL_OVERRIDES['srd-2024_globe-of-invulnerability'];
 
-        expect(o.targeting).toMatchObject({ kind: 'area', side: 'ally', range: 10 });
+        expect(o.targeting).toMatchObject({
+            kind: 'area',
+            side: 'ally',
+            range: 10,
+        });
         expect(effectsOf('globe-of-invulnerability')).toContainEqual(
             expect.objectContaining({
                 kind: 'flag',
@@ -79,13 +83,21 @@ describe('p11d attack and cast data', () => {
     it('prismatic-spray rolls one of seven rays per target on a Dex save', () => {
         const o = SPELL_OVERRIDES['srd-2024_prismatic-spray'];
 
-        expect(o.resolution).toMatchObject({ kind: 'save', ability: 'dexterity', onSuccess: 'half' });
+        expect(o.resolution).toMatchObject({
+            kind: 'save',
+            ability: 'dexterity',
+            onSuccess: 'half',
+        });
         expect(o).toMatchObject({ dice: 12, dieSides: 6 });
 
         const [e] = effectsOf('prismatic-spray') as Array<{
             kind: string;
             perTarget: boolean;
-            options: Array<{ kind: string; damageType?: string; condition?: string }>;
+            options: Array<{
+                kind: string;
+                damageType?: string;
+                condition?: string;
+            }>;
         }>;
 
         expect(e).toMatchObject({ kind: 'randomOf', perTarget: true });
@@ -93,7 +105,11 @@ describe('p11d attack and cast data', () => {
             condition: 'blinded',
             saveEnds: {
                 ability: 'wisdom',
-                tally: { successes: 1, failures: 1, onFail: [{ leaveMap: 'banish' }] },
+                tally: {
+                    successes: 1,
+                    failures: 1,
+                    onFail: [{ leaveMap: 'banish' }],
+                },
             },
         });
         expect(e.options.map((x) => x.damageType ?? x.condition)).toEqual([
@@ -110,7 +126,10 @@ describe('p11d attack and cast data', () => {
     it('prayer-of-healing is a utility cast: short rest benefits, 2d8 without a modifier', () => {
         const o = SPELL_OVERRIDES['srd-2024_prayer-of-healing'];
 
-        expect(o).toMatchObject({ executionMode: 'utility', addAbilityMod: false });
+        expect(o).toMatchObject({
+            executionMode: 'utility',
+            addAbilityMod: false,
+        });
         expect(effectsOf('prayer-of-healing')).toEqual([
             {
                 kind: 'sheetEffect',

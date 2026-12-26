@@ -11,7 +11,10 @@ import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { useBattleMapEditor } from '@/lib/hooks/battles/setup/useBattleMapEditor';
 import { isRefused, useSingleFlight } from '@/lib/hooks/common';
 import type { BattleMapInput } from '@/lib/schemas/battle-maps';
-import { withArtPatch, withoutArt } from '@/lib/utils/battle/map-art/draft-patch';
+import {
+    withArtPatch,
+    withoutArt,
+} from '@/lib/utils/battle/map-art/draft-patch';
 import { normalizeUvttBackground } from '@/lib/utils/battle/uvtt/normalize-background';
 import { stableStringify } from '@/lib/utils/common/stable-stringify';
 import type { BattleMapConfig } from '@/types/battle-grid';
@@ -63,10 +66,23 @@ function useSavedDraft(current: MapDraft) {
     };
 }
 
-function mapPut(campaignId: string, mapId: string, { name, map }: MapDraft, background: string | null | undefined) {
+function mapPut(
+    campaignId: string,
+    mapId: string,
+    { name, map }: MapDraft,
+    background: string | null | undefined
+) {
     const { walls = [], bars = [], ...rest } = map;
 
-    return ({ version, name: expectedName, saveId }: { version: number; name: string; saveId: string }) =>
+    return ({
+        version,
+        name: expectedName,
+        saveId,
+    }: {
+        version: number;
+        name: string;
+        saveId: string;
+    }) =>
         updateBattleMap(campaignId, mapId, {
             name,
             // runtime-only zones never exist on a library map
@@ -125,7 +141,10 @@ export function useMapEditorDraft(
         setJustSaved(true);
     };
 
-    const run = async (sent: MapDraft, askOnConflict = true): Promise<boolean> => {
+    const run = async (
+        sent: MapDraft,
+        askOnConflict = true
+    ): Promise<boolean> => {
         const { map: rest } = sent;
 
         setIsSaving(true);
@@ -136,7 +155,10 @@ export function useMapEditorDraft(
             await writes.write({
                 send: mapPut(campaignId, source.id, sent, background),
                 accept: (brief) => {
-                    if (background !== rest.background && backgroundRef.current === rest.background)
+                    if (
+                        background !== rest.background &&
+                        backgroundRef.current === rest.background
+                    )
                         editor.actions.replaceBackground(background);
 
                     uploaded.current = null;
@@ -168,7 +190,9 @@ export function useMapEditorDraft(
     };
 
     const save = async () =>
-        value && current.name ? ((await singleFlight(() => run(current))) ?? false) : false;
+        value && current.name
+            ? ((await singleFlight(() => run(current))) ?? false)
+            : false;
 
     return {
         editor,
@@ -191,7 +215,10 @@ export function useMapEditorDraft(
         },
         acceptDetach: () => {
             editor.actions.dropArt();
-            setSaved({ ...latest.current, map: withoutArt(latest.current.map) });
+            setSaved({
+                ...latest.current,
+                map: withoutArt(latest.current.map),
+            });
         },
         canSave: isDirty && current.name !== '' && !isSaving,
         save,

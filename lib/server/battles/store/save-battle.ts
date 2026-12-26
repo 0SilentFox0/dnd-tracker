@@ -281,12 +281,14 @@ export async function saveBattle(
     await db.$transaction(async (tx) => {
         await assertPinnedMap(tx, scope);
         await updateScene(tx, scope);
+
         if (outcome.heroesReadAt)
             await assertHeroesUnchanged(
                 tx,
                 outcome.heroesReadAt,
                 scope.diff.created
             );
+
         await writeParticipants(tx, scope);
         await writeHistory(tx, scope);
         await settleStatusChange(tx, scope);

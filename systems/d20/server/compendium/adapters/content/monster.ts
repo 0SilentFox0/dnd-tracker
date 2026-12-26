@@ -10,7 +10,11 @@ import { ABILITIES, description, unsupported } from '../shared';
 import { collectActions, MONSTER_FIELDS } from './monster-actions';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { type Adapter, type AdapterContext, issue } from '@/lib/server/systems/kit/compendium';
+import {
+    type Adapter,
+    type AdapterContext,
+    issue,
+} from '@/lib/server/systems/kit/compendium';
 import { array, num, object, str } from '@/lib/utils/common/json-read';
 import { battleSpeed } from '@/systems/d20/server/compendium/derive/monster-core-traits';
 

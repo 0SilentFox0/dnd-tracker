@@ -358,7 +358,9 @@ it('characterCorePreviewTracksContentChanges', async () => {
         { id: 'race', choices: [{ id: 'changed' }] },
     ] as never);
     expect(
-        requestDigest(await characterState(actor, 'patch', { characterId: 'hero' }))
+        requestDigest(
+            await characterState(actor, 'patch', { characterId: 'hero' })
+        )
     ).not.toBe(before);
 });
 

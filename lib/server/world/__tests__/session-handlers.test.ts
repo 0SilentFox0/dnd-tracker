@@ -101,9 +101,7 @@ describe('sessions', () => {
 
     it('lists entry counts per session with a single groupBy', async () => {
         m.findMany.mockResolvedValue([row(), row({ id: 's2' })]);
-        m.groupBy.mockResolvedValue([
-            { sessionId: 's1', _count: { _all: 7 } },
-        ]);
+        m.groupBy.mockResolvedValue([{ sessionId: 's1', _count: { _all: 7 } }]);
 
         const body = await (await sessionsListHandler('c1')).json();
 
@@ -175,17 +173,21 @@ describe('sessions', () => {
             })
         );
 
-        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject({
-            code: API_ERRORS.WORLD_SESSION_CONFLICT,
-        });
+        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject(
+            {
+                code: API_ERRORS.WORLD_SESSION_CONFLICT,
+            }
+        );
     });
 
     it('store refuses to start past the limit', async () => {
         m.count.mockResolvedValue(MAX_WORLD_SESSIONS);
 
-        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject({
-            code: API_ERRORS.WORLD_SESSION_LIMIT,
-        });
+        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject(
+            {
+                code: API_ERRORS.WORLD_SESSION_LIMIT,
+            }
+        );
         expect(m.create).not.toHaveBeenCalled();
     });
 

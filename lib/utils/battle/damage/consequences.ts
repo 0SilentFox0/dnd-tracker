@@ -1,11 +1,11 @@
 import { textRef } from '@/lib/i18n/text-ref';
+import { hpPool } from '@/lib/utils/abilities/engine/core/event-builders';
 import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { hpPool } from '@/lib/utils/abilities/engine/core/event-builders';
-import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
 import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/damage';
+import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import { revertOnZero } from '@/lib/utils/battle/transform/revert';

@@ -10,7 +10,10 @@ import type {
 import { unique } from '@/lib/utils/common/collections';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { BattleParticipantSpellcasting, MasteryTier } from '@/types/battle';
+import type {
+    BattleParticipantSpellcasting,
+    MasteryTier,
+} from '@/types/battle';
 
 const storedSpells = (raw: unknown): string[] =>
     Array.isArray(raw) ? raw.map((id) => String(id)).filter(Boolean) : [];

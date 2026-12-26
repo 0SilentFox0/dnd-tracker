@@ -107,10 +107,7 @@ export const scanLiterals = (): Record<string, number> => {
     for (const file of sourceFiles()) {
         if (isLiteralAllowed(file, tokens)) continue;
 
-        const count = countLiterals(
-            readSource(file),
-            tokens
-        );
+        const count = countLiterals(readSource(file), tokens);
 
         if (count > 0) out[file] = count;
     }
@@ -167,10 +164,7 @@ export const scanModuleQueries = (): Record<string, number> => {
     for (const file of sourceFiles()) {
         if (isLiteralAllowed(file, tokens)) continue;
 
-        const count = countModuleQueries(
-            readSource(file),
-            ids
-        );
+        const count = countModuleQueries(readSource(file), ids);
 
         if (count > 0) out[file] = count;
     }

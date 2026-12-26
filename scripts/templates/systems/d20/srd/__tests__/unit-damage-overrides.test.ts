@@ -4,12 +4,12 @@ import { UNIT_DAMAGE_OVERRIDES } from '../overrides/units';
 
 describe('UNIT_DAMAGE_OVERRIDES', () => {
     it('carries the canon weaknesses', () => {
-        expect(UNIT_DAMAGE_OVERRIDES['srd-2024_skeleton'].vulnerabilities).toEqual(
-            ['bludgeoning']
+        expect(
+            UNIT_DAMAGE_OVERRIDES['srd-2024_skeleton'].vulnerabilities
+        ).toEqual(['bludgeoning']);
+        expect(UNIT_DAMAGE_OVERRIDES['srd-2024_mummy'].vulnerabilities).toEqual(
+            ['fire']
         );
-        expect(UNIT_DAMAGE_OVERRIDES['srd-2024_mummy'].vulnerabilities).toEqual([
-            'fire',
-        ]);
         expect(UNIT_DAMAGE_OVERRIDES['srd-2024_treant']).toEqual({
             vulnerabilities: ['fire'],
             resistances: ['bludgeoning', 'piercing'],

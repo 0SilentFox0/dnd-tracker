@@ -10,10 +10,7 @@ import { withUser } from '@/lib/utils/api/with-user';
 
 export function POST(req: Request) {
     return withUser('create avatar ticket', async (userId) => {
-        const blocked = await limitUploadTicket(
-            userId,
-            'user-avatar-upload'
-        );
+        const blocked = await limitUploadTicket(userId, 'user-avatar-upload');
 
         if (blocked) return blocked;
 
@@ -21,10 +18,7 @@ export function POST(req: Request) {
 
         if (body instanceof NextResponse) return body;
 
-        const ticket = await createUserAvatarTicket(
-            userId,
-            body.contentType
-        );
+        const ticket = await createUserAvatarTicket(userId, body.contentType);
 
         if (!ticket.ok) return errorResponse(ticket.message, 500);
 

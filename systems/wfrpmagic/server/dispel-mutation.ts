@@ -67,7 +67,8 @@ export function dispelMutation(
         inactive: { code: 'action_rejected', message: API_ERRORS.ACTION_USED },
     });
 
-    if (!canDispel(dispeller)) throw reject(WFRP_ERRORS.TALENT_ACTION_SKILL_MISSING);
+    if (!canDispel(dispeller))
+        throw reject(WFRP_ERRORS.TALENT_ACTION_SKILL_MISSING);
 
     const target = findParticipant(ctx.participants, body.targetId);
 

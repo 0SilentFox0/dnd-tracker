@@ -38,9 +38,7 @@ import {
     FORTUNE_INPUT,
     spentFor,
 } from '@/systems/wfrp/rules/percentile/fortune';
-import {
-    withoutFreeReroll,
-} from '@/systems/wfrp/rules/percentile/free-reroll';
+import { withoutFreeReroll } from '@/systems/wfrp/rules/percentile/free-reroll';
 import {
     bonusSlOf,
     type WfrpTestBonus,

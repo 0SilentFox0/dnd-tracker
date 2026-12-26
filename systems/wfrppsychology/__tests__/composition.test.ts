@@ -101,14 +101,20 @@ describe('wfrppsychology module composition', () => {
         expect(join(OFF).joinTests).toEqual({ lines: [], targets: [] });
     });
 
-    it.each(ROUTES)('%s is refused in a battle without the module', async (key) => {
-        const def = await getBattleOperation(key, { id: 'c', battleId: 'b' });
+    it.each(ROUTES)(
+        '%s is refused in a battle without the module',
+        async (key) => {
+            const def = await getBattleOperation(key, {
+                id: 'c',
+                battleId: 'b',
+            });
 
-        for (const rules of [rulesOf(OFF), DEFAULT_RULES])
-            await expect(
-                def.mutate({ meta: { rules } } as never, {} as never)
-            ).rejects.toThrow('wfrpErrors.psychologyUnsupported');
-    });
+            for (const rules of [rulesOf(OFF), DEFAULT_RULES])
+                await expect(
+                    def.mutate({ meta: { rules } } as never, {} as never)
+                ).rejects.toThrow('wfrpErrors.psychologyUnsupported');
+        }
+    );
 
     it('is a free switch of wfrp only', () => {
         const ids = (key: string) => moduleToggles({ key }).map((t) => t.id);

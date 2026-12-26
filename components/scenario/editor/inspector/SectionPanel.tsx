@@ -38,7 +38,12 @@ type FieldProps = {
     onAdd?: () => void;
 };
 
-function BattleField({ campaignId, section: s, setContent, onAdd }: FieldProps) {
+function BattleField({
+    campaignId,
+    section: s,
+    setContent,
+    onAdd,
+}: FieldProps) {
     const t = useTranslations('scenario.bindings');
 
     return (
@@ -60,7 +65,11 @@ function BattleField({ campaignId, section: s, setContent, onAdd }: FieldProps) 
                     )
             )}
             {onAdd && (
-                <AddLine icon={Swords} label={t('bindBattle')} onClick={onAdd} />
+                <AddLine
+                    icon={Swords}
+                    label={t('bindBattle')}
+                    onClick={onAdd}
+                />
             )}
         </div>
     );
@@ -97,7 +106,11 @@ function PlaceField({ campaignId, section: s, setContent, onAdd }: FieldProps) {
                     )
             )}
             {onAdd && (
-                <AddLine icon={MapPin} label={t('bindMarker')} onClick={onAdd} />
+                <AddLine
+                    icon={MapPin}
+                    label={t('bindMarker')}
+                    onClick={onAdd}
+                />
             )}
         </div>
     );

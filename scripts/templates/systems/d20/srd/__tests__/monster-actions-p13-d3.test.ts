@@ -53,17 +53,21 @@ describe('P13 D3 monster rows', () => {
 
         expect(row.targeting).toMatchObject({ shape: 'line', size: 50 });
         expect(row.filter).toEqual({ sizes: { max: 'medium' } });
-        expect(effects('srd-2024_centaur-trooper_trampling-charge-recharge-5-6')).toContainEqual({
+        expect(
+            effects('srd-2024_centaur-trooper_trampling-charge-recharge-5-6')
+        ).toContainEqual({
             kind: 'moveSelf',
             to: 'aimEnd',
         });
     });
 
     it('djinni whirlwind carries its captives', () => {
-        const row = MONSTER_ACTION_OVERRIDES['srd-2024_djinni_create-whirlwind'];
+        const row =
+            MONSTER_ACTION_OVERRIDES['srd-2024_djinni_create-whirlwind'];
 
         expect(
-            (row.targeting as { zone?: { move?: { carry?: boolean } } }).zone?.move?.carry
+            (row.targeting as { zone?: { move?: { carry?: boolean } } }).zone
+                ?.move?.carry
         ).toBe(true);
     });
 });

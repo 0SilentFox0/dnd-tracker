@@ -35,7 +35,9 @@ describe('deleteAccount billing', () => {
         await expect(
             deleteAccount('u1', {
                 loadBinding: vi.fn().mockResolvedValue(binding),
-                cancelSubscriptions: vi.fn().mockRejectedValue(new Error('boom')),
+                cancelSubscriptions: vi
+                    .fn()
+                    .mockRejectedValue(new Error('boom')),
                 removeAuthUser,
             })
         ).rejects.toThrow('boom');

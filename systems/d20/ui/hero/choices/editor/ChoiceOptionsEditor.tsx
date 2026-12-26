@@ -93,8 +93,7 @@ export function ChoiceOptionsEditor({
                                     )
                                 );
                             },
-                            onAbilityErrors: (n) =>
-                                errors.report(optionKey, n),
+                            onAbilityErrors: (n) => errors.report(optionKey, n),
                         }}
                     />
                 );

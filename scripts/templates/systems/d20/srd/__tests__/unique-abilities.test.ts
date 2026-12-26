@@ -12,7 +12,8 @@ describe('UNIQUE_ABILITIES', () => {
     });
 
     it('Periapt of Proof against Poison grants poison immunity and poisoned immunity', () => {
-        const [a] = UNIQUE_ABILITIES['srd-2024_periapt-of-proof-against-poison'];
+        const [a] =
+            UNIQUE_ABILITIES['srd-2024_periapt-of-proof-against-poison'];
 
         expect(a.effects).toContainEqual({
             kind: 'flag',

@@ -5,7 +5,7 @@ import { paletteSchema } from '@/lib/schemas/theme';
 import { getUserPalette, saveUserPalette } from '@/lib/server/users/palette';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { withBody,withUser } from '@/lib/utils/api/with-user';
+import { withBody, withUser } from '@/lib/utils/api/with-user';
 
 export function GET() {
     return withUser('read palette', async (userId) => {
@@ -17,13 +17,18 @@ export function GET() {
 }
 
 export function PUT(req: Request) {
-    return withBody('save palette', req, paletteSchema, async (userId, body) => {
-        if (!(await saveUserPalette(userId, body.palette)))
-            return errorResponse(API_ERRORS.NOT_FOUND, 404);
+    return withBody(
+        'save palette',
+        req,
+        paletteSchema,
+        async (userId, body) => {
+            if (!(await saveUserPalette(userId, body.palette)))
+                return errorResponse(API_ERRORS.NOT_FOUND, 404);
 
-        return NextResponse.json(
-            { userId, palette: body.palette },
-            { headers: PRIVATE_NO_STORE_HEADERS }
-        );
-    });
+            return NextResponse.json(
+                { userId, palette: body.palette },
+                { headers: PRIVATE_NO_STORE_HEADERS }
+            );
+        }
+    );
 }

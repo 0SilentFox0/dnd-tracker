@@ -1,6 +1,10 @@
 import { createHash } from 'crypto';
 
-import { SRD_KINDS, type SrdData, type SrdKind } from '../templates/systems/d20/srd/lib/types';
+import {
+    SRD_KINDS,
+    type SrdData,
+    type SrdKind,
+} from '../templates/systems/d20/srd/lib/types';
 
 import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
 import type { ICON_BUCKETS } from '@/lib/constants/storage';

@@ -2,7 +2,10 @@ import { SAVE_HALF } from '../shared';
 import type { SpellRecognizer } from './index';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { type SpellDefinition, type SpellEffect } from '@/lib/server/systems/kit/compendium';
+import {
+    type SpellDefinition,
+    type SpellEffect,
+} from '@/lib/server/systems/kit/compendium';
 import { array } from '@/lib/utils/common/json-read';
 import { spellRange } from '@/systems/d20/server/compendium/derive/mechanics';
 

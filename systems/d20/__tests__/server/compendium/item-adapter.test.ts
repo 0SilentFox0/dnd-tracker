@@ -264,10 +264,7 @@ describe('weapon and shield statistics', () => {
     });
 
     it('a shield gives its Armor Class', () => {
-        const entry = adapt(
-            { type: 'S', rarity: 'none', ac: 2 },
-            'baseitem'
-        );
+        const entry = adapt({ type: 'S', rarity: 'none', ac: 2 }, 'baseitem');
 
         expect(entry.body.abilities).toEqual([
             expect.objectContaining({

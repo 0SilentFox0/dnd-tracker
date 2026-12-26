@@ -44,7 +44,9 @@ describe('AnimatedWaterLayer', () => {
     it('removes the canvas when webgl2 is unavailable', async () => {
         mocks.create.mockReturnValue(null);
 
-        const { container } = render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
+        const { container } = render(
+            <AnimatedWaterLayer mask={mask} width={100} height={50} />
+        );
 
         await act(async () => {
             await Promise.resolve();
@@ -83,7 +85,9 @@ describe('AnimatedWaterLayer', () => {
 
         mocks.create.mockReturnValue(r);
 
-        const view = render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
+        const view = render(
+            <AnimatedWaterLayer mask={mask} width={100} height={50} />
+        );
 
         act(() => view.unmount());
 
@@ -93,13 +97,24 @@ describe('AnimatedWaterLayer', () => {
     it('hides itself while the WebGL context is lost and starts over when it is back', () => {
         const [first, second] = [renderer(), renderer()];
 
-        mocks.create.mockReset().mockReturnValueOnce(first).mockReturnValueOnce(second);
+        mocks.create
+            .mockReset()
+            .mockReturnValueOnce(first)
+            .mockReturnValueOnce(second);
 
-        const { container } = render(<AnimatedWaterLayer mask={mask} width={100} height={50} />);
+        const { container } = render(
+            <AnimatedWaterLayer mask={mask} width={100} height={50} />
+        );
 
         const canvas = container.querySelector('canvas') as HTMLCanvasElement;
 
-        const fire = (type: string) => act(() => void canvas.dispatchEvent(new Event(type, { cancelable: true })));
+        const fire = (type: string) =>
+            act(
+                () =>
+                    void canvas.dispatchEvent(
+                        new Event(type, { cancelable: true })
+                    )
+            );
 
         fire('webglcontextlost');
 

@@ -10,11 +10,11 @@ import {
     put,
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
+import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import {
     damageTakenEvent,
     hpPool,
 } from '@/lib/utils/battle/common/emit-events';
-import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -140,8 +140,7 @@ export function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
             )
         );
 
-    if (r.attackerUpdate)
-        putAnswered(flow, attackerId, r.attackerUpdate);
+    if (r.attackerUpdate) putAnswered(flow, attackerId, r.attackerUpdate);
 
     if (r.targetUpdate) put(flow, r.targetUpdate(getP(flow, run.targetId)));
 

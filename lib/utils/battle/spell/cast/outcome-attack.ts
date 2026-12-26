@@ -93,10 +93,7 @@ function critExtraDamage(
     };
 }
 
-function logAttackCrit(
-    { state, target }: AttackCtx,
-    effect: CriticalEffect
-) {
+function logAttackCrit({ state, target }: AttackCtx, effect: CriticalEffect) {
     const { flow, caster, spell } = state;
 
     const id = target.basicInfo.id;
@@ -247,7 +244,12 @@ export function resolveSpellAttack(
 
     const type = effect?.effect.type;
 
-    const { critExtra, critDie, doubled } = critExtraDamage(state, type, hit, crit);
+    const { critExtra, critDie, doubled } = critExtraDamage(
+        state,
+        type,
+        hit,
+        crit
+    );
 
     logAttackResult(ctx, { pre, rolled, judged, doubled, effect });
 

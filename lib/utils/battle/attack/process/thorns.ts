@@ -47,7 +47,10 @@ export function applyThorns(
 
         if (resisted.finalDamage <= 0) continue;
 
-        put(flow, applyRawDamage(getP(flow, a.attackerId), resisted.finalDamage));
+        put(
+            flow,
+            applyRawDamage(getP(flow, a.attackerId), resisted.finalDamage)
+        );
         applyFlowDamage(
             flow,
             attacker,

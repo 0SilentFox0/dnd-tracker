@@ -120,9 +120,9 @@ describe('a field without a rule never reaches a player', () => {
     });
 
     it('map and its state', () => {
-        expect(playerMap({ ...everyMapField, ...NEW }, STRANGER)).not.toHaveProperty(
-            'brandNew'
-        );
+        expect(
+            playerMap({ ...everyMapField, ...NEW }, STRANGER)
+        ).not.toHaveProperty('brandNew');
         expect(
             projectFields(
                 { removedEdges: [], doors: {}, ...NEW },

@@ -1,4 +1,10 @@
-import { applyAnsweredDamage, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import {
+    applyAnsweredDamage,
+    findParticipant,
+    replaceParticipant,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type {
@@ -47,8 +53,7 @@ const testOf = (
         target:
             (skillTarget(chars, skill)?.target ?? value(chars, fallback)) +
             selfTestMod(p, 'test', edition),
-        slModifier:
-            DIFFICULTY_SL[difficulty] + selfSlMod(p, edition) + edge.sl,
+        slModifier: DIFFICULTY_SL[difficulty] + selfSlMod(p, edition) + edge.sl,
         mode: edge.mode,
         unitsSl: edge.unitsSl,
         slModel: edition.slModel,

@@ -229,19 +229,35 @@ describe('chooseBase', () => {
 
     it('prefers the known remote sha', () => {
         expect(
-            chooseBase({ remoteSha: 'r1', remoteKnownLocally: true, mergeBase: 'm' })
+            chooseBase({
+                remoteSha: 'r1',
+                remoteKnownLocally: true,
+                mergeBase: 'm',
+            })
         ).toBe('r1');
     });
 
     it('falls back to the merge-base for a new or unknown remote', () => {
         expect(
-            chooseBase({ remoteSha: z, remoteKnownLocally: false, mergeBase: 'm' })
+            chooseBase({
+                remoteSha: z,
+                remoteKnownLocally: false,
+                mergeBase: 'm',
+            })
         ).toBe('m');
         expect(
-            chooseBase({ remoteSha: 'r1', remoteKnownLocally: false, mergeBase: 'm' })
+            chooseBase({
+                remoteSha: 'r1',
+                remoteKnownLocally: false,
+                mergeBase: 'm',
+            })
         ).toBe('m');
         expect(
-            chooseBase({ remoteSha: z, remoteKnownLocally: false, mergeBase: null })
+            chooseBase({
+                remoteSha: z,
+                remoteKnownLocally: false,
+                mergeBase: null,
+            })
         ).toBeNull();
     });
 });

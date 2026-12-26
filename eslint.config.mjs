@@ -249,10 +249,12 @@ const D20_PRESETS = [
 const SYSTEM_SELF_PATTERNS = (id) => [
     ...(D20_PRESETS.includes(id)
         ? []
-        : baseSurfaces(id, requiresOf, hasSurface).map(({ base, open, regex }) => ({
-              regex,
-              message: `Аддон бере з ${base} лише публічну поверхню: ${open.join(', ')}.`,
-          }))),
+        : baseSurfaces(id, requiresOf, hasSurface).map(
+              ({ base, open, regex }) => ({
+                  regex,
+                  message: `Аддон бере з ${base} лише публічну поверхню: ${open.join(', ')}.`,
+              })
+          )),
     ...(foreignSystemGroup(id, SYSTEM_IDS, requiresOf).length > 0
         ? [
               {

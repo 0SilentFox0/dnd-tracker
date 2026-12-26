@@ -6,14 +6,11 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { judge } from '@/lib/utils/battle/attack/process/judge';
 import { applyFireWave } from '@/lib/utils/battle/attack/process/fire-wave';
+import { judge } from '@/lib/utils/battle/attack/process/judge';
 import { applyFlowDamage } from '@/lib/utils/battle/common/action-flow';
 import { hazardHit } from '@/lib/utils/battle/grid/hazard';
-import {
-    maneuverResult,
-    strikeAll,
-} from '@/lib/utils/battle/maneuvers/strike';
+import { maneuverResult, strikeAll } from '@/lib/utils/battle/maneuvers/strike';
 import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
 import { takeDots } from '@/lib/utils/battle/turn/take-dots';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/turn-start';
@@ -42,7 +39,10 @@ const hurtCount = (ps: BattleParticipant[], id: string) =>
         ability.key
     ]?.battle ?? 0;
 
-const victim = (id = 't', over: Partial<BattleParticipant['battleData']> = {}) => {
+const victim = (
+    id = 't',
+    over: Partial<BattleParticipant['battleData']> = {}
+) => {
     const p = makeParticipant({ id, hp: 30, maxHp: 30, abilities: [ability] });
 
     return { ...p, battleData: { ...p.battleData, ...over } };
@@ -93,7 +93,10 @@ describe('damageTaken fires for every damage', () => {
             ps: [near(attacker, 0), enemy('first', 1), enemy('t', 2)],
             messages: [],
             summons: [],
-            ctx: { ...ctx, map: { cols: 10, rows: 10, background: null, opacity: 0.3 } },
+            ctx: {
+                ...ctx,
+                map: { cols: 10, rows: 10, background: null, opacity: 0.3 },
+            },
         };
 
         applyFireWave(flow, 'a', 'first', 5);
@@ -122,14 +125,16 @@ describe('damageTaken fires for every damage', () => {
         };
 
         flow.ps = [
-            { ...flow.ps[0], combatStats: { ...flow.ps[0].combatStats, currentHp: 20 } },
+            {
+                ...flow.ps[0],
+                combatStats: { ...flow.ps[0].combatStats, currentHp: 20 },
+            },
             flow.ps[1],
         ];
         applyFlowDamage(flow, guarded(), 10);
 
         expect(hurtCount(flow.ps, 't')).toBe(1);
         expect(hurtCount(flow.ps, 'g')).toBe(1);
-
     });
 
     it('is reported by damage over time for the guardian too', () => {
@@ -184,7 +189,16 @@ describe('damageTaken fires for every damage', () => {
         ] as BattleParticipant['battleData']['pendingHits'];
 
         const r = resolvePendingHits(
-            [caster, { ...victim(), basicInfo: { ...victim().basicInfo, side: ParticipantSide.ENEMY } }],
+            [
+                caster,
+                {
+                    ...victim(),
+                    basicInfo: {
+                        ...victim().basicInfo,
+                        side: ParticipantSide.ENEMY,
+                    },
+                },
+            ],
             'c',
             ctx
         );

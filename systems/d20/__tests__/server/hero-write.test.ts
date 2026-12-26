@@ -81,8 +81,14 @@ beforeEach(() => {
 
 describe('hero write: create', () => {
     it.each([
-        ['flat hero, slots of the race', { class: 'Knight', race: 'Knight', level: 3 }],
-        ['flat hero, own slots', { class: 'Mage', spellSlots: { '1': { max: 1, current: 1 } } }],
+        [
+            'flat hero, slots of the race',
+            { class: 'Knight', race: 'Knight', level: 3 },
+        ],
+        [
+            'flat hero, own slots',
+            { class: 'Mage', spellSlots: { '1': { max: 1, current: 1 } } },
+        ],
         [
             'classes and picks',
             {

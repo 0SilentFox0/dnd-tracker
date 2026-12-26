@@ -1,15 +1,18 @@
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import {
+    bonusSlOf,
     editionOf,
     FORTUNE_INPUT,
     resolveModeSources,
     selfSlMod,
     WFRP_TEST_GROUPS,
-    bonusSlOf,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
-import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
+import {
+    incomingCastSl,
+    wfrpCastModSl,
+} from '@/systems/wfrpmagic/rules/cast-mod';
 import {
     castCnOf,
     castTargetOf,

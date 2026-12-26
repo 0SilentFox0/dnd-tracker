@@ -3,7 +3,6 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useAttackSubmit } from '@/lib/hooks/battle/attack/useAttackSubmit';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';

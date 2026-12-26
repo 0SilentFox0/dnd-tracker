@@ -47,7 +47,10 @@ describe('the cover of a campaign', () => {
     });
 
     it('a new picture goes to storage, the row keeps its address', async () => {
-        mocks.resolve.mockResolvedValue({ ok: true, value: 'https://s/c.webp' });
+        mocks.resolve.mockResolvedValue({
+            ok: true,
+            value: 'https://s/c.webp',
+        });
 
         await updateCampaignSettings(actor, { coverImage: dataUrl });
 

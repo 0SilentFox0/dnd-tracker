@@ -109,10 +109,7 @@ const scorchingSands: Override = {
 };
 
 const constrict = (
-    max: Exclude<
-        NonNullable<SpellTargetFilter['sizes']>['max'],
-        'belowCaster'
-    >,
+    max: Exclude<NonNullable<SpellTargetFilter['sizes']>['max'], 'belowCaster'>,
     ...more: SpellEffect[]
 ): Override => ({
     filter: sizedTo(max),

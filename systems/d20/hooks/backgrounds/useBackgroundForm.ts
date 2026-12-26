@@ -37,7 +37,9 @@ export function useBackgroundForm(
 
     const payload = { ...data, name: data.name.trim() };
 
-    useUnsavedChangesGuard(!jsonEqual(seed.payload, payload) && !update.isSuccess);
+    useUnsavedChangesGuard(
+        !jsonEqual(seed.payload, payload) && !update.isSuccess
+    );
 
     const saveContent = useContentSave();
 

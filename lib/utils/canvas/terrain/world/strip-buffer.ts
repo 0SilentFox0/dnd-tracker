@@ -22,7 +22,14 @@ export function createStripBuffer(gl: WebGL2RenderingContext) {
             const loc = gl.getAttribLocation(next, name);
 
             gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIP_STRIDE * 4, offset * 4);
+            gl.vertexAttribPointer(
+                loc,
+                size,
+                gl.FLOAT,
+                false,
+                STRIP_STRIDE * 4,
+                offset * 4
+            );
             offset += size;
         }
 

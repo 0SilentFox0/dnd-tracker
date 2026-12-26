@@ -106,22 +106,28 @@ describe('CharacterChoicesPanel', () => {
 
     it('picks that are not saved outlive a change of tab', () => {
         const editor = (shown: boolean) => (
-            <ConfirmProvider><KeptDraftsProvider>
-                {shown && (
-                    <CharacterChoicesPanel
-                        campaignId="c1"
-                        characterId="h1"
-                        initial={{ raceChoices: {}, feats: [], classes: [] }}
-                        hero={{
-                            race: 'Elf',
-                            level: 1,
-                            scores,
-                            skills: {},
-                            classMode: false,
-                        }}
-                    />
-                )}
-            </KeptDraftsProvider></ConfirmProvider>
+            <ConfirmProvider>
+                <KeptDraftsProvider>
+                    {shown && (
+                        <CharacterChoicesPanel
+                            campaignId="c1"
+                            characterId="h1"
+                            initial={{
+                                raceChoices: {},
+                                feats: [],
+                                classes: [],
+                            }}
+                            hero={{
+                                race: 'Elf',
+                                level: 1,
+                                scores,
+                                skills: {},
+                                classMode: false,
+                            }}
+                        />
+                    )}
+                </KeptDraftsProvider>
+            </ConfirmProvider>
         );
 
         const { rerender } = render(editor(true));
@@ -151,7 +157,11 @@ describe('CharacterChoicesPanel', () => {
             </ConfirmProvider>
         );
 
-        const stored: ChoicesState = { raceChoices: {}, feats: [], classes: [] };
+        const stored: ChoicesState = {
+            raceChoices: {},
+            feats: [],
+            classes: [],
+        };
 
         const levelled: ChoicesState = {
             ...stored,

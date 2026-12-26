@@ -12,12 +12,12 @@ import {
 } from '@/lib/server/battle-maps/library-service/version-payload';
 import { ContentError } from '@/lib/server/content/errors';
 import { chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
-import { decodeTileLayers } from '@/lib/utils/battle/tiles/decode-layers';
 import {
     type ExistingTileChunk,
     planTileChunkWrites,
     tilePatchKeys,
 } from '@/lib/utils/battle/map-storage/tile-chunk-patch';
+import { decodeTileLayers } from '@/lib/utils/battle/tiles/decode-layers';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import { isTileLayer, type TileLayer } from '@/lib/utils/battle/tiles/types';
 
@@ -246,10 +246,17 @@ export async function patchTileChunks(
             )
         );
 
-        const payload = { ...versionContent(current), tileLayers: nextTiles } as Prisma.InputJsonObject;
+        const payload = {
+            ...versionContent(current),
+            tileLayers: nextTiles,
+        } as Prisma.InputJsonObject;
 
         await tx.battleMapVersion.create({
-            data: { mapId, version: expectedVersion + 1, payload: signed(payload, saveId) },
+            data: {
+                mapId,
+                version: expectedVersion + 1,
+                payload: signed(payload, saveId),
+            },
         });
 
         await pruneMapVersions(tx, mapId, expectedVersion + 1);

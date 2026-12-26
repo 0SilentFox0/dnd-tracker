@@ -99,7 +99,12 @@ function cleanseOne(
 
             if (!key) break;
 
-            next = reduceLogged(next, key, levels === 'all' ? 'all' : 1, messages);
+            next = reduceLogged(
+                next,
+                key,
+                levels === 'all' ? 'all' : 1,
+                messages
+            );
         }
 
         return next;
@@ -160,7 +165,9 @@ export function applyWfrpCleanse(
         effect.levels === 'all'
             ? 'all'
             : effect.levels +
-              (effect.perSl ? Math.floor(Math.max(0, ctx.sl) / effect.perSl) : 0);
+              (effect.perSl
+                  ? Math.floor(Math.max(0, ctx.sl) / effect.perSl)
+                  : 0);
 
     const messages: LogLine[] = [];
 
@@ -178,7 +185,8 @@ export function applyWfrpCleanse(
         if (next === target) continue;
 
         const clean =
-            effect.ifClean && WFRP_CONDITION_KEYS.every((k) => conditionLevel(next, k) === 0);
+            effect.ifClean &&
+            WFRP_CONDITION_KEYS.every((k) => conditionLevel(next, k) === 0);
 
         participants = replaceParticipant(
             participants,
@@ -189,20 +197,33 @@ export function applyWfrpCleanse(
 
         if (clean)
             messages.push(
-                textRef('battleWfrp.log.cleanBonus', { target: target.basicInfo.name })
+                textRef('battleWfrp.log.cleanBonus', {
+                    target: target.basicInfo.name,
+                })
             );
 
         const cut = WFRP_CONDITION_KEYS.reduce(
-            (n, k) => n + Math.max(0, conditionLevel(target, k) - conditionLevel(next, k)),
+            (n, k) =>
+                n +
+                Math.max(
+                    0,
+                    conditionLevel(target, k) - conditionLevel(next, k)
+                ),
             0
         );
 
         removed += cut;
 
-        const paid = applyCasterCost(participants, ctx.casterId, effect.casterCost, cut, {
-            ...ctx,
-            round: ctx.round ?? 0,
-        });
+        const paid = applyCasterCost(
+            participants,
+            ctx.casterId,
+            effect.casterCost,
+            cut,
+            {
+                ...ctx,
+                round: ctx.round ?? 0,
+            }
+        );
 
         participants = paid.participants;
         messages.push(...paid.messages);

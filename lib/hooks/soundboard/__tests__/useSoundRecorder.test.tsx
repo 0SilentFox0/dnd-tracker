@@ -149,7 +149,9 @@ describe('useSoundRecorder', () => {
             act(() => {
                 pending = result.current.start();
             });
-            act(() => (leave === 'unmount' ? unmount() : result.current.reset()));
+            act(() =>
+                leave === 'unmount' ? unmount() : result.current.reset()
+            );
             await act(async () => {
                 grant({ getTracks: () => [track] });
                 await pending;

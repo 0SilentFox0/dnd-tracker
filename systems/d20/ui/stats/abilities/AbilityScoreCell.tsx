@@ -40,7 +40,12 @@ export function AbilityScoreCell({
 
     const label = tg(`abilities.${ability}.label`);
 
-    const step = (sign: string, aria: string, disabled: boolean, to: number) => (
+    const step = (
+        sign: string,
+        aria: string,
+        disabled: boolean,
+        to: number
+    ) => (
         <Button
             type="button"
             size="icon"

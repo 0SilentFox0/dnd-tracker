@@ -155,7 +155,10 @@ describe('generateSummaryHandler', () => {
     });
 
     it.each([
-        ['homm', 'a D&D campaign set in the world of Heroes of Might and Magic V'],
+        [
+            'homm',
+            'a D&D campaign set in the world of Heroes of Might and Magic V',
+        ],
         ['dnd5e', 'a D&D 5e campaign in a classic heroic fantasy world'],
         [
             'wfrp',

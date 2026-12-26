@@ -22,7 +22,11 @@ export function CompendiumWizardLayout({
                         '@3xl:grid-cols-[minmax(0,1fr)_300px] @6xl:grid-cols-[240px_minmax(0,1fr)_340px]'
                 )}
             >
-                <div className={cn(!embedded && '@3xl:col-span-2 @6xl:col-span-1')}>
+                <div
+                    className={cn(
+                        !embedded && '@3xl:col-span-2 @6xl:col-span-1'
+                    )}
+                >
                     {rail}
                 </div>
                 <div className="@container min-w-0">{step}</div>

@@ -10,10 +10,7 @@ import {
     useNavigateFresh,
     useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
-import {
-    editPatch,
-    useAbilityValidity,
-} from '@/lib/hooks/systems-kit';
+import { editPatch, useAbilityValidity } from '@/lib/hooks/systems-kit';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
 import type { ClassFormData } from '@/systems/d20/rules/classes/types';

@@ -31,11 +31,13 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
 
         const riders = pending.shown.riders ?? [];
 
-        const holdersControlled = riders.length > 0 && riders.every(
-            (r) =>
-                ctx.participants.find((p) => p.basicInfo.id === r.holderId)
-                    ?.basicInfo.controlledBy === ctx.userId
-        );
+        const holdersControlled =
+            riders.length > 0 &&
+            riders.every(
+                (r) =>
+                    ctx.participants.find((p) => p.basicInfo.id === r.holderId)
+                        ?.basicInfo.controlledBy === ctx.userId
+            );
 
         if (
             !ctx.isDM &&
@@ -119,8 +121,13 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
             ? deps.attack(requester, hidden.request as AttackBody, resume, {
                   serverRolls: hidden.serverRolls,
               })
-            : deps.spell(requester, hidden.request as SpellRequestData, resume, {
-                  serverRolls: hidden.serverRolls,
-              });
+            : deps.spell(
+                  requester,
+                  hidden.request as SpellRequestData,
+                  resume,
+                  {
+                      serverRolls: hidden.serverRolls,
+                  }
+              );
     };
 }

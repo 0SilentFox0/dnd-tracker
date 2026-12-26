@@ -3,7 +3,10 @@
 import { useCallback } from 'react';
 
 import { AmbientCanvas } from '@/components/terrain/shared/AmbientCanvas';
-import { SETTLEMENT_TEXTURE_FILES, SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
+import {
+    SETTLEMENT_TEXTURE_FILES,
+    SETTLEMENT_TEXTURES,
+} from '@/lib/constants/terrain/settlement';
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
 import type { WorldAnimMask } from '@/lib/hooks/terrain';
 import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';

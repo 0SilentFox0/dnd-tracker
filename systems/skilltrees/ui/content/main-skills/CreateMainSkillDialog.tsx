@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { MainSkillFormFields } from './MainSkillFormFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { useDialogSession,useNotify } from '@/lib/hooks/common';
+import { useDialogSession, useNotify } from '@/lib/hooks/common';
 import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { useCreateMainSkill } from '@/systems/skilltrees/hooks';
 import { buildMainSkillPayload } from '@/systems/skilltrees/rules/form/payload';

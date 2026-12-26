@@ -194,5 +194,4 @@ const write = async () => {
     );
 };
 
-if (require.main === module && process.argv.includes('--write'))
-    void write();
+if (require.main === module && process.argv.includes('--write')) void write();

@@ -17,7 +17,10 @@ describe('p11d feats', () => {
         '%s abilities pass the ability schema',
         (slug) => {
             for (const a of abilities(slug))
-                expect({ id: a.id, issues: AbilitySchema.safeParse(a).error?.issues }).toEqual({ id: a.id, issues: undefined });
+                expect({
+                    id: a.id,
+                    issues: AbilitySchema.safeParse(a).error?.issues,
+                }).toEqual({ id: a.id, issues: undefined });
         }
     );
 
@@ -28,7 +31,9 @@ describe('p11d feats', () => {
 
         expect(flags).toHaveLength(11);
 
-        const types = flags.map((f) => (f as { damageType: string }).damageType);
+        const types = flags.map(
+            (f) => (f as { damageType: string }).damageType
+        );
 
         expect(types).not.toContain('psychic');
         expect(types).not.toContain('radiant');

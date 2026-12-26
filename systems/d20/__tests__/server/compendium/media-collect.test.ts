@@ -4,7 +4,10 @@ import { collectEntryMedia } from '../../../server/compendium/media/collect';
 import { normalizeMediaUrl } from '../../../server/compendium/media/url';
 
 import sample from '@/lib/server/compendium-import/__tests__/fixtures/media-sample.json';
-import { MEDIA_LIMITS, mediaIdOf } from '@/lib/server/compendium-import/media/types';
+import {
+    MEDIA_LIMITS,
+    mediaIdOf,
+} from '@/lib/server/compendium-import/media/types';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 
 const adapted = adaptCompendium(sample);

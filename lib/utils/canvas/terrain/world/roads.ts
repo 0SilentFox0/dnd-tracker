@@ -63,7 +63,10 @@ export interface Strip {
 }
 
 /** Triangle list of (x, y, across, along, seed) for strokes; shared joins so soft edges never double-blend. */
-export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; count: number } {
+export function buildStripMesh(strips: readonly Strip[]): {
+    data: Float32Array;
+    count: number;
+} {
     const out: number[] = [];
 
     for (const { line, widths, seed } of strips) {
@@ -72,7 +75,11 @@ export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; 
         let s = 0;
 
         for (let i = 0; i < line.length; i++) {
-            if (i > 0) s += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+            if (i > 0)
+                s += Math.hypot(
+                    line[i][0] - line[i - 1][0],
+                    line[i][1] - line[i - 1][1]
+                );
 
             const a = line[Math.max(0, i - 1)];
 
@@ -88,7 +95,16 @@ export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; 
 
             const half = (widths[i] / 2) * STRIP_REACH;
 
-            sides.push([px + nx * half, py + ny * half, -STRIP_REACH, s, seed, px - nx * half, py - ny * half, STRIP_REACH]);
+            sides.push([
+                px + nx * half,
+                py + ny * half,
+                -STRIP_REACH,
+                s,
+                seed,
+                px - nx * half,
+                py - ny * half,
+                STRIP_REACH,
+            ]);
         }
 
         for (let i = 1; i < sides.length; i++) {
@@ -97,9 +113,18 @@ export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; 
             const q = sides[i];
 
             const v = (m: number[], side: 0 | 1) =>
-                side === 0 ? [m[0], m[1], m[2], m[3], m[4]] : [m[5], m[6], m[7], m[3], m[4]];
+                side === 0
+                    ? [m[0], m[1], m[2], m[3], m[4]]
+                    : [m[5], m[6], m[7], m[3], m[4]];
 
-            out.push(...v(p, 0), ...v(p, 1), ...v(q, 0), ...v(q, 0), ...v(p, 1), ...v(q, 1));
+            out.push(
+                ...v(p, 0),
+                ...v(p, 1),
+                ...v(q, 0),
+                ...v(q, 0),
+                ...v(p, 1),
+                ...v(q, 1)
+            );
         }
     }
 
@@ -108,15 +133,28 @@ export function buildStripMesh(strips: readonly Strip[]): { data: Float32Array; 
     return { data, count: data.length / STRIP_STRIDE };
 }
 
-export function buildRoadMesh(paths: readonly TerrainPath[]): { data: Float32Array; count: number } {
+export function buildRoadMesh(paths: readonly TerrainPath[]): {
+    data: Float32Array;
+    count: number;
+} {
     const strips: Strip[] = [];
 
     paths.forEach((path, index) => {
-        if (path.kind !== 'road' || (path.style ?? 'tract') !== 'tract' || path.pts.length < 2 || !(path.w > 0)) return;
+        if (
+            path.kind !== 'road' ||
+            (path.style ?? 'tract') !== 'tract' ||
+            path.pts.length < 2 ||
+            !(path.w > 0)
+        )
+            return;
 
         const line = catmullRom(path.pts, SEGMENTS);
 
-        strips.push({ line, widths: line.map(() => path.w), seed: (index % 7) / 7 });
+        strips.push({
+            line,
+            widths: line.map(() => path.w),
+            seed: (index % 7) / 7,
+        });
     });
 
     return buildStripMesh(strips);

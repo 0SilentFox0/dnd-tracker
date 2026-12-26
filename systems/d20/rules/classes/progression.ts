@@ -4,8 +4,17 @@ import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { resolvedPickCount } from '@/systems/d20/rules/choices/pending';
-import type { ClassProgression, ProgressionItem, ProgressionPick, ProgressionRow } from '@/systems/d20/rules/classes/types';
-import type { CharacterClassEntry, ClassFeature, GameClassData } from '@/types/classes';
+import type {
+    ClassProgression,
+    ProgressionItem,
+    ProgressionPick,
+    ProgressionRow,
+} from '@/systems/d20/rules/classes/types';
+import type {
+    CharacterClassEntry,
+    ClassFeature,
+    GameClassData,
+} from '@/types/classes';
 
 const itemsOf = (feature: ClassFeature): ProgressionItem[] =>
     feature.abilities.map((a) => ({
@@ -51,8 +60,7 @@ export function buildClassProgression(
         }
     );
 
-    const rowAt = (level: number) =>
-        rows[clamp(level, 1, MAX_CLASS_LEVEL) - 1];
+    const rowAt = (level: number) => rows[clamp(level, 1, MAX_CLASS_LEVEL) - 1];
 
     const statusOf = (
         level: number,

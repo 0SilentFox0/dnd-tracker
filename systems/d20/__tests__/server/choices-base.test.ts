@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ChoicesBodySchema } from '@/systems/d20/rules/choices/schema';

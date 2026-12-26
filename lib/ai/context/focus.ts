@@ -23,9 +23,7 @@ async function systemHero(campaignId: string, id: string, rules: Ruleset) {
     return row
         ? {
               kind: 'character' as const,
-              character: ai.promptMember(
-                  await ai.hero(campaignId, row, rules)
-              ),
+              character: ai.promptMember(await ai.hero(campaignId, row, rules)),
           }
         : { kind: 'unavailable' as const };
 }

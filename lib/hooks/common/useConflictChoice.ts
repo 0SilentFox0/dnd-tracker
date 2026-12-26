@@ -10,7 +10,9 @@ export type ConflictChoice = 'mine' | 'theirs' | 'stay';
 type Question = Pick<ConfirmOptions, 'title' | 'description'>;
 
 /** The one question of a save refused because of a change made elsewhere: the subject says what, the answers are fixed. */
-export function useConflictChoice(): (question: Question) => Promise<ConflictChoice> {
+export function useConflictChoice(): (
+    question: Question
+) => Promise<ConflictChoice> {
     const confirm = useConfirm();
 
     const t = useTranslations('common.confirm');

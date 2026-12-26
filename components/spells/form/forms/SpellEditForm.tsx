@@ -133,7 +133,10 @@ export function SpellEditForm({
                 title: t('spellEditor.page.editTitleNamed', {
                     name: form.data.name ?? '',
                 }),
-                back: { href: viewHref, label: t('spellEditor.page.backToView') },
+                back: {
+                    href: viewHref,
+                    label: t('spellEditor.page.backToView'),
+                },
             }}
             actions={
                 <>
@@ -159,10 +162,7 @@ export function SpellEditForm({
             }
             side={
                 <>
-                    <SpellFormPreview
-                        data={form.data}
-                        groups={spellGroups}
-                    />
+                    <SpellFormPreview data={form.data} groups={spellGroups} />
                     <SourceNotes
                         campaignId={id}
                         kind="spells"

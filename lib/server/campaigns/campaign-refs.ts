@@ -26,31 +26,30 @@ export type RefKindSpec = { count: Counter; message: string };
 export type ExtraRefKinds = Record<string, RefKindSpec>;
 
 /** Refs to tables of the core; a module's content kind brings its own (`ContentKindServer.ref`) */
-const REF_KINDS: Record<string, RefKindSpec> =
-    {
-        spell: {
-            count: (campaignId, ids) =>
-                prisma.spell.count({ where: { campaignId, id: { in: ids } } }),
-            message: API_ERRORS.FOREIGN_SPELL,
-        },
-        spellGroup: {
-            count: (campaignId, ids) =>
-                prisma.spellGroup.count({
-                    where: { campaignId, id: { in: ids } },
-                }),
-            message: API_ERRORS.FOREIGN_SPELL_GROUP,
-        },
-        race: {
-            count: (campaignId, ids) =>
-                prisma.race.count({ where: { campaignId, id: { in: ids } } }),
-            message: API_ERRORS.FOREIGN_RACE,
-        },
-        feat: {
-            count: (campaignId, ids) =>
-                prisma.feat.count({ where: { campaignId, id: { in: ids } } }),
-            message: API_ERRORS.FOREIGN_FEAT,
-        },
-    };
+const REF_KINDS: Record<string, RefKindSpec> = {
+    spell: {
+        count: (campaignId, ids) =>
+            prisma.spell.count({ where: { campaignId, id: { in: ids } } }),
+        message: API_ERRORS.FOREIGN_SPELL,
+    },
+    spellGroup: {
+        count: (campaignId, ids) =>
+            prisma.spellGroup.count({
+                where: { campaignId, id: { in: ids } },
+            }),
+        message: API_ERRORS.FOREIGN_SPELL_GROUP,
+    },
+    race: {
+        count: (campaignId, ids) =>
+            prisma.race.count({ where: { campaignId, id: { in: ids } } }),
+        message: API_ERRORS.FOREIGN_RACE,
+    },
+    feat: {
+        count: (campaignId, ids) =>
+            prisma.feat.count({ where: { campaignId, id: { in: ids } } }),
+        message: API_ERRORS.FOREIGN_FEAT,
+    },
+};
 
 const moduleRefKinds = (): Record<string, RefKindSpec> =>
     Object.fromEntries(
@@ -72,7 +71,9 @@ export function addedIds(
 }
 
 /** First foreign ref's message, or null. FK guarantees a referenced row exists, not that it belongs to this campaign. */
-export async function foreignCampaignRef<E extends ExtraRefKinds = Record<never, never>>(
+export async function foreignCampaignRef<
+    E extends ExtraRefKinds = Record<never, never>,
+>(
     campaignId: string,
     refs: CampaignRefs & Partial<Record<keyof E, RefId | RefId[]>>,
     extra?: E
@@ -102,7 +103,9 @@ export async function foreignCampaignRef<E extends ExtraRefKinds = Record<never,
     return failed ? kinds[failed.kind].message : null;
 }
 
-export async function assertCampaignRefs<E extends ExtraRefKinds = Record<never, never>>(
+export async function assertCampaignRefs<
+    E extends ExtraRefKinds = Record<never, never>,
+>(
     campaignId: string,
     refs: CampaignRefs & Partial<Record<keyof E, RefId | RefId[]>>,
     extra?: E

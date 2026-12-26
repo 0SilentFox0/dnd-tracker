@@ -54,7 +54,7 @@ const fortuneBonus = (abilities: unknown): number =>
                   (isRecord(a) &&
                   isRecord(a.trigger) &&
                   a.trigger.event === 'passive' &&
-        !a.condition &&
+                  !a.condition &&
                   Array.isArray(a.effects)
                       ? a.effects.reduce(
                             (m: number, e) =>

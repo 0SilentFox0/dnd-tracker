@@ -23,7 +23,10 @@ vi.mock('@/lib/db', () => {
     };
 
     return {
-        prisma: { ...db, $transaction: (fn: (tx: typeof db) => unknown) => fn(db) },
+        prisma: {
+            ...db,
+            $transaction: (fn: (tx: typeof db) => unknown) => fn(db),
+        },
     };
 });
 

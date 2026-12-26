@@ -466,7 +466,10 @@ describe('world API', () => {
 
             await (
                 await upload()
-            ).POST(json('POST', { size: 10, contentType: 'image/webp' }), ctx());
+            ).POST(
+                json('POST', { size: 10, contentType: 'image/webp' }),
+                ctx()
+            );
 
             expect(storage.createWorldMapUploadTicket).toHaveBeenCalledWith(
                 'c1',

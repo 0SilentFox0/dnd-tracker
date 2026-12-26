@@ -15,7 +15,6 @@ import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { lockCampaignArtifacts } from '@/lib/server/artifacts/lock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
-import { lockCharacters } from '@/lib/server/characters/lock';
 import {
     buildStashView,
     STASH_ROW_SELECT,
@@ -25,6 +24,7 @@ import {
     loadStashState,
     purseColumns,
 } from '@/lib/server/characters/core/stash-state';
+import { lockCharacters } from '@/lib/server/characters/lock';
 import { ContentError } from '@/lib/server/content/errors';
 import { writeInventoryLog } from '@/lib/server/inventory/log';
 import type { Actor } from '@/lib/utils/api/actor';

@@ -22,7 +22,8 @@ const sources = (dir: string): string[] =>
     );
 
 // a comparison operator on either side of a JSON.stringify(...) call
-const COMPARED = /JSON\.stringify\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*[!=]==|[!=]==\s*JSON\.stringify\(/;
+const COMPARED =
+    /JSON\.stringify\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*[!=]==|[!=]==\s*JSON\.stringify\(/;
 
 describe('stored values are compared key order apart', () => {
     it('no comparison of raw JSON.stringify texts: use jsonEqual', () => {

@@ -25,7 +25,11 @@ describe('moveCampaignCovers', () => {
 
         const upload = vi.fn(uploaded);
 
-        const moves = await moveCampaignCovers(db as unknown as Db, upload, false);
+        const moves = await moveCampaignCovers(
+            db as unknown as Db,
+            upload,
+            false
+        );
 
         expect(moves).toEqual([
             { id: 'c1', characters: cover.length, outcome: 'found' },
@@ -37,7 +41,11 @@ describe('moveCampaignCovers', () => {
     it('apply writes the address only over the cover it uploaded', async () => {
         const db = fakeDb();
 
-        const [move] = await moveCampaignCovers(db as unknown as Db, uploaded, true);
+        const [move] = await moveCampaignCovers(
+            db as unknown as Db,
+            uploaded,
+            true
+        );
 
         expect(move.outcome).toBe('moved');
         expect(db.campaign.updateMany).toHaveBeenCalledWith({

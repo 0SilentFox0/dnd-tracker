@@ -136,13 +136,15 @@ describe('WorldMarkerPanel', () => {
             screen.getByRole('button', { name: 'Видалити' }),
         ];
 
-        order.slice(1).forEach((el, i) =>
-            expect(
-                order[i].compareDocumentPosition(el) &
-                    Node.DOCUMENT_POSITION_FOLLOWING,
-                `${el.textContent || el.getAttribute('aria-label')}`
-            ).toBeTruthy()
-        );
+        order
+            .slice(1)
+            .forEach((el, i) =>
+                expect(
+                    order[i].compareDocumentPosition(el) &
+                        Node.DOCUMENT_POSITION_FOLLOWING,
+                    `${el.textContent || el.getAttribute('aria-label')}`
+                ).toBeTruthy()
+            );
     });
 
     it('saves the name on blur', () => {

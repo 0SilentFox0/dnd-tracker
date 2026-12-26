@@ -63,9 +63,7 @@ function commonMarks(nodes: RichNode[]): Mark[] {
     const [first, ...rest] = nodes.map((n) => n.marks ?? []);
 
     return first.filter((m) =>
-        rest.every((r) =>
-            r.some((x) => jsonEqual(x, m))
-        )
+        rest.every((r) => r.some((x) => jsonEqual(x, m)))
     );
 }
 

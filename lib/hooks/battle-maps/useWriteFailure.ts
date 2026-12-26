@@ -4,7 +4,13 @@ import { useTranslations } from 'next-intl';
 
 import type { MapVersionKey, MapWrites } from './useMapWrites';
 
-import { isConflict, isRefused, useConflictChoice, useMounted, useNotify } from '@/lib/hooks/common';
+import {
+    isConflict,
+    isRefused,
+    useConflictChoice,
+    useMounted,
+    useNotify,
+} from '@/lib/hooks/common';
 import { discardUploads } from '@/lib/hooks/terrain/discard-uploads';
 import { errorMessage } from '@/lib/utils/common/error-message';
 
@@ -30,10 +36,18 @@ export function useWriteFailure(campaignId: string) {
     const open = useMounted();
 
     const say = (error: unknown) =>
-        void notify(isConflict(error) ? t('conflict') : errorMessage(error, t('saveFailed')));
+        void notify(
+            isConflict(error)
+                ? t('conflict')
+                : errorMessage(error, t('saveFailed'))
+        );
 
-    return async (error: unknown, { picture, overwrite }: Failure = {}): Promise<boolean> => {
-        if (picture && isRefused(error)) await discardUploads(campaignId, [picture]);
+    return async (
+        error: unknown,
+        { picture, overwrite }: Failure = {}
+    ): Promise<boolean> => {
+        if (picture && isRefused(error))
+            await discardUploads(campaignId, [picture]);
 
         if (!overwrite || !isConflict(error) || !open.current) {
             say(error);

@@ -32,7 +32,7 @@ export const ratchetSize = (json: unknown, name?: string): number => {
             (sum, el) =>
                 sum +
                 (el && typeof el === 'object'
-                    ? (el as { count?: number }).count ?? 1
+                    ? ((el as { count?: number }).count ?? 1)
                     : ratchetSize(el)),
             0
         );
@@ -93,7 +93,9 @@ const leakSectionGrowth = (
 
         const b = ratchetSize(before);
 
-        const c = ratchetSize((current as Record<string, unknown>)[section] ?? {});
+        const c = ratchetSize(
+            (current as Record<string, unknown>)[section] ?? {}
+        );
 
         if (c > b) return { name, what: section, base: b, current: c };
     }
@@ -191,7 +193,8 @@ export const parsePushRefs = (stdin: string): PushRef[] =>
             : [];
     });
 
-export const isDeletion = (ref: PushRef): boolean => ZERO_SHA.test(ref.localSha);
+export const isDeletion = (ref: PushRef): boolean =>
+    ZERO_SHA.test(ref.localSha);
 
 export type BaseInputs = {
     remoteSha: string;
@@ -251,10 +254,7 @@ export const logRange = (
     base: string,
     tip: string,
     onMain: boolean
-): string[] => [
-    `${base}..${tip}`,
-    ...(onMain ? [] : ['--not', 'origin/main']),
-];
+): string[] => [`${base}..${tip}`, ...(onMain ? [] : ['--not', 'origin/main'])];
 
 const checkOne = ({ base, local }: Check): Growth[] => {
     const tip = local ?? 'HEAD';

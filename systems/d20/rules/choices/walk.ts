@@ -1,6 +1,13 @@
 import { classChoiceDefs } from './class-choices';
 
-import { backgroundFields, type ChoiceOwnerVisit, type ChoiceRefs, type ChoiceWalkState, type PickVisit, type WalkRefs } from '@/lib/utils/characters/choices';
+import {
+    backgroundFields,
+    type ChoiceOwnerVisit,
+    type ChoiceRefs,
+    type ChoiceWalkState,
+    type PickVisit,
+    type WalkRefs,
+} from '@/lib/utils/characters/choices';
 import {
     isSkillKey,
     type SkillKey,
@@ -198,7 +205,8 @@ const backgroundSkills = (
     { backgroundId }: Pick<ChoicesState, 'backgroundId'>,
     refs: Pick<WalkRefs, 'backgroundsById'>
 ): readonly SkillKey[] =>
-    (backgroundId && refs.backgroundsById?.[backgroundId]?.skillProficiencies) ||
+    (backgroundId &&
+        refs.backgroundsById?.[backgroundId]?.skillProficiencies) ||
     [];
 
 /** Skills the background and the picks give, without the class list */

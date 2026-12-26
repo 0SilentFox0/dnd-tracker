@@ -17,14 +17,26 @@ import { readSrdData, readSrdManifest, toImportRows } from '../lib/data-files';
 import { OPEN5E_SHA } from '../lib/source';
 import { SRD_KINDS, type SrdKind } from '../lib/types';
 
-import { createArtifactSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema, patchArtifactSchema, updateRaceSchema, updateSpellGroupSchema, updateSpellSchema } from '@/lib/schemas';
+import {
+    createArtifactSchema,
+    createRaceSchema,
+    createSpellGroupSchema,
+    createSpellSchema,
+    patchArtifactSchema,
+    updateRaceSchema,
+    updateSpellGroupSchema,
+    updateSpellSchema,
+} from '@/lib/schemas';
 import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
 import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { importContent } from '@/lib/server/content/import/import-content';
 import type { Actor } from '@/lib/utils/api/actor';
 import { isSlug } from '@/lib/utils/templates/slug';
-import { createClassSchema, updateClassSchema } from '@/systems/d20/rules/classes/schema';
+import {
+    createClassSchema,
+    updateClassSchema,
+} from '@/systems/d20/rules/classes/schema';
 
 const SCHEMAS: Record<SrdKind, { create: ZodType; update: ZodType }> = {
     'spell-groups': {
@@ -79,13 +91,18 @@ describe('SRD 5.2 data files', () => {
         expect(manifest.credits).toContain('System Reference Document 5.2');
     });
 
-    it.each(SRD_KINDS)('%s: the English pack holds no Cyrillic text', (kind) => {
-        expect(
-            rowsOf(kind)
-                .filter((row) => /\p{Script=Cyrillic}/u.test(JSON.stringify(row)))
-                .map((row) => row.slug)
-        ).toEqual([]);
-    });
+    it.each(SRD_KINDS)(
+        '%s: the English pack holds no Cyrillic text',
+        (kind) => {
+            expect(
+                rowsOf(kind)
+                    .filter((row) =>
+                        /\p{Script=Cyrillic}/u.test(JSON.stringify(row))
+                    )
+                    .map((row) => row.slug)
+            ).toEqual([]);
+        }
+    );
 
     it('every row has a srd-2024 or extra slug, unique within its kind', () => {
         for (const kind of SRD_KINDS) {

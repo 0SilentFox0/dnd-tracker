@@ -206,7 +206,11 @@ function rollDisengage(
     const foeEdge = combatTestEdge(
         ctx.participants,
         best,
-        { skill: 'melee', characteristic: 'ws', opponentId: actor.basicInfo.id },
+        {
+            skill: 'melee',
+            characteristic: 'ws',
+            opponentId: actor.basicInfo.id,
+        },
         geo
     );
 

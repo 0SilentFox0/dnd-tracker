@@ -16,7 +16,11 @@ interface Effect {
     breakable?: { ac: number; hp: number };
     endsOn?: string[];
     saveEnds?: {
-        tally?: { successes: number; failures: number; onFail?: { condition: string }[] };
+        tally?: {
+            successes: number;
+            failures: number;
+            onFail?: { condition: string }[];
+        };
     };
 }
 interface SpellRow {
@@ -27,7 +31,11 @@ interface UnitRow {
     abilities?: {
         id: string;
         description?: string;
-        limits?: { perTurn?: number; perRound?: number; legendaryCost?: number };
+        limits?: {
+            perTurn?: number;
+            perRound?: number;
+            legendaryCost?: number;
+        };
     }[];
 }
 
@@ -89,7 +97,10 @@ describe('part 7a condition data', () => {
 
         const con = cond('srd-2024_contagion', 'poisoned');
 
-        expect(con?.saveEnds?.tally).toMatchObject({ successes: 3, failures: 3 });
+        expect(con?.saveEnds?.tally).toMatchObject({
+            successes: 3,
+            failures: 3,
+        });
     });
 
     it('fixed escape DCs come from the stat block text', () => {

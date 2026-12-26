@@ -33,16 +33,13 @@ const SWALLOWS: [string, number, number, number, number, number][] = [
 ];
 
 describe('swallow rows carry regurgitate, capacity and conditions', () => {
-    it.each(SWALLOWS)(
-        '%s',
-        (name, maxHeld, damage, dc, feet) => {
-            const [first] = leaves(`srd-2024_${name}_swallow`);
+    it.each(SWALLOWS)('%s', (name, maxHeld, damage, dc, feet) => {
+        const [first] = leaves(`srd-2024_${name}_swallow`);
 
-            expect(first.maxHeld).toBe(maxHeld);
-            expect(first.regurgitate).toEqual({ damage, dc, feet });
-            expect(first.conditions).toContain('restrained');
-        }
-    );
+        expect(first.maxHeld).toBe(maxHeld);
+        expect(first.regurgitate).toEqual({ damage, dc, feet });
+        expect(first.conditions).toContain('restrained');
+    });
 
     it('every spell effect still parses', () => {
         for (const [name] of SWALLOWS)
@@ -55,17 +52,16 @@ describe('swallow rows carry regurgitate, capacity and conditions', () => {
         expect(leaves('srd-2024_kraken_swallow')[0].conditions).toEqual([
             'restrained',
         ]);
-        expect(leaves('srd-2024_gelatinous-cube_engulf')[0].conditions).toEqual([
-            'restrained',
-        ]);
+        expect(leaves('srd-2024_gelatinous-cube_engulf')[0].conditions).toEqual(
+            ['restrained']
+        );
         expect(leaves('srd-2024_behir_swallow')[0].conditions).toEqual([
             'blinded',
             'restrained',
         ]);
-        expect(leaves('srd-2024_shambling-mound_engulf')[0].conditions).toEqual([
-            'blinded',
-            'restrained',
-        ]);
+        expect(leaves('srd-2024_shambling-mound_engulf')[0].conditions).toEqual(
+            ['blinded', 'restrained']
+        );
     });
 
     it('acid and fire tick on the host turn; the remorhaz capacity applies to both', () => {

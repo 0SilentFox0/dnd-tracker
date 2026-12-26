@@ -1,7 +1,15 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { parkTrees } from '@/lib/utils/terrain/generate/settlement/wards';
 import { cathedralShape } from '@/lib/utils/terrain/settlement/cathedral-shape';
-import { area, bbox, centroid, insetConvex, longestEdge, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
+import {
+    area,
+    bbox,
+    centroid,
+    insetConvex,
+    longestEdge,
+    pip,
+    rectCorners,
+} from '@/lib/utils/terrain/settlement/geometry';
 import type { Pt, RoofKind, SBuilding } from '@/types/terrain';
 
 const edgeAngle = (p: Pt[]): number => {
@@ -23,7 +31,12 @@ export function marketHall(g: GenCtx, p: Pt[]): void {
 
     const hh = g.isC ? 10 : 9;
 
-    const b = g.mkB(c[0], c[1], hw * 2, hh * 2, a, 'hall', 'terracotta', { hip: false, ht: 1.3, chim: false, tone: 1 });
+    const b = g.mkB(c[0], c[1], hw * 2, hh * 2, a, 'hall', 'terracotta', {
+        hip: false,
+        ht: 1.3,
+        chim: false,
+        tone: 1,
+    });
 
     b.pillars = true;
     g.M.houses.push(b);
@@ -52,7 +65,12 @@ export function specialCathedral(g: GenCtx, cell: Pt[]): void {
 
     const NH = 26 * sc;
 
-    const b = g.mkB(c[0], c[1], NL, NH, a, 'cathedral', rk, { hip: false, ht: 1.8, chim: false, tone: 1 });
+    const b = g.mkB(c[0], c[1], NL, NH, a, 'cathedral', rk, {
+        hip: false,
+        ht: 1.8,
+        chim: false,
+        tone: 1,
+    });
 
     Object.assign(b, cathedralShape(c[0], c[1], a, sc, rk));
 
@@ -112,9 +130,25 @@ export function specialCastle(g: GenCtx, cell: Pt[]): void {
 
     M.castle = { poly: p, c };
 
-    for (const q of p) M.towers.push({ id: g.id(), x: q[0], y: q[1], r: 9, roof: 'slate', castle: true, cone: true });
+    for (const q of p)
+        M.towers.push({
+            id: g.id(),
+            x: q[0],
+            y: q[1],
+            r: 9,
+            roof: 'slate',
+            castle: true,
+            cone: true,
+        });
 
-    M.houses.push(g.mkB(c[0], c[1], 54, 38, a, 'keep', 'slate', { hip: true, ht: 2.4, chim: false, tone: 0.95 }));
+    M.houses.push(
+        g.mkB(c[0], c[1], 54, 38, a, 'keep', 'slate', {
+            hip: true,
+            ht: 2.4,
+            chim: false,
+            tone: 0.95,
+        })
+    );
 
     const ip = insetConvex(p, 10) || p;
 
@@ -127,15 +161,29 @@ export function specialCastle(g: GenCtx, cell: Pt[]): void {
 
         const y = rr(y0, y1);
 
-        const b: SBuilding = g.mkB(x, y, rr(16, 24), rr(11, 15), a + (R() < 0.5 ? 0 : Math.PI / 2), 'house', pick(['slate', 'shingle'] as RoofKind[]), {
-            hip: false,
-        });
+        const b: SBuilding = g.mkB(
+            x,
+            y,
+            rr(16, 24),
+            rr(11, 15),
+            a + (R() < 0.5 ? 0 : Math.PI / 2),
+            'house',
+            pick(['slate', 'shingle'] as RoofKind[]),
+            {
+                hip: false,
+            }
+        );
 
         if (rectCorners(b, 2).some((q) => !pip(ip, q[0], q[1]))) continue;
 
         if (Math.hypot(x - c[0], y - c[1]) < 44) continue;
 
-        if (M.houses.some((h) => Math.hypot(h.x - x, h.y - y) < (h.w + b.w) * 0.5 + 3)) continue;
+        if (
+            M.houses.some(
+                (h) => Math.hypot(h.x - x, h.y - y) < (h.w + b.w) * 0.5 + 3
+            )
+        )
+            continue;
 
         M.houses.push(b);
         n++;

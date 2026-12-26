@@ -156,9 +156,7 @@ export function finishMove(
                 : []),
         ],
         pending: ctx.pending,
-        ...(zones.map
-            ? { scene: { ...scene.scene, map: zones.map } }
-            : scene),
+        ...(zones.map ? { scene: { ...scene.scene, map: zones.map } } : scene),
     };
 }
 

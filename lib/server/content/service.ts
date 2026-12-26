@@ -19,10 +19,7 @@ import {
 import { unreferencedGuard } from '@/lib/server/content/referenced';
 import type { Actor } from '@/lib/utils/api/actor';
 import { NEED } from '@/lib/utils/api/need';
-import {
-    EDIT_BASE_KEY,
-    type EditBase,
-} from '@/lib/utils/content/edit-patch';
+import { EDIT_BASE_KEY, type EditBase } from '@/lib/utils/content/edit-patch';
 
 const write = <T>(
     _r: AnyContentResource,

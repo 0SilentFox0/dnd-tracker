@@ -31,10 +31,7 @@ function parseInline(src: string): RichNode[] {
 
         const last = out[out.length - 1];
 
-        if (
-            last?.type === 'text' &&
-            jsonEqual(last.marks, m)
-        )
+        if (last?.type === 'text' && jsonEqual(last.marks, m))
             last.text += text;
         else out.push({ type: 'text', text, ...(m && { marks: m }) });
     };

@@ -7,8 +7,16 @@ import { useMapArtEditor } from '../useMapArtEditor';
 import { stampDef } from '@/lib/constants/map-art/stamps';
 import type { EdgeEditing } from '@/lib/hooks/battle/map-tools/useEdgeStroke';
 import { mapArtSceneSchema } from '@/lib/schemas/map-art';
-import { cellAtUnitPoint, cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
-import { decodeFloors, emptyScene, stampCells } from '@/lib/utils/battle/map-art';
+import {
+    cellAtUnitPoint,
+    cellCenter,
+    gridMetrics,
+} from '@/lib/utils/battle/grid/layout';
+import {
+    decodeFloors,
+    emptyScene,
+    stampCells,
+} from '@/lib/utils/battle/map-art';
 import type { MapArtScene } from '@/types/battle-map';
 
 const baseMap = {
@@ -55,7 +63,8 @@ describe('useMapArtEditor sliders', () => {
 
         const before = sceneOf(result.current).ambient.darkness;
 
-        for (let i = 1; i <= 60; i++) act(() => result.current.setAmbient({ darkness: i / 100 }));
+        for (let i = 1; i <= 60; i++)
+            act(() => result.current.setAmbient({ darkness: i / 100 }));
 
         act(() => result.current.undo());
 
@@ -72,7 +81,10 @@ describe('useMapArtEditor.replaceScene', () => {
 
         const before = sceneOf(result.current);
 
-        const next: MapArtScene = { ...before, ambient: { tint: '#112233', darkness: 0.5 } };
+        const next: MapArtScene = {
+            ...before,
+            ambient: { tint: '#112233', darkness: 0.5 },
+        };
 
         act(() => result.current.replaceScene(next));
 
@@ -81,7 +93,9 @@ describe('useMapArtEditor.replaceScene', () => {
 
         act(() => result.current.undo());
 
-        expect(sceneOf(result.current).ambient.darkness).toBe(before.ambient.darkness);
+        expect(sceneOf(result.current).ambient.darkness).toBe(
+            before.ambient.darkness
+        );
     });
 
     it('activates an editor that had no art yet', () => {
@@ -147,7 +161,12 @@ describe('useMapArtEditor', () => {
 
         act(() => result.current.start());
         act(() => result.current.setTool('room'));
-        act(() => result.current.onCellStroke([{ x: 2, y: 2 }, { x: 3, y: 3 }]));
+        act(() =>
+            result.current.onCellStroke([
+                { x: 2, y: 2 },
+                { x: 3, y: 3 },
+            ])
+        );
         expect(Object.keys(sceneOf(result.current).walls)).toHaveLength(8);
         expect(countFloor(sceneOf(result.current).floors)).toBe(4);
         expect(result.current.isDirty).toBe(true);
@@ -201,9 +220,19 @@ describe('useMapArtEditor', () => {
 
         act(() => result.current.start());
         act(() => result.current.setTool('blocked'));
-        act(() => result.current.onCellStroke([{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 1 }]));
+        act(() =>
+            result.current.onCellStroke([
+                { x: 1, y: 1 },
+                { x: 2, y: 1 },
+                { x: 3, y: 1 },
+            ])
+        );
 
-        expect(Object.keys(sceneOf(result.current).blocked).sort()).toEqual(['1:1', '2:1', '3:1']);
+        expect(Object.keys(sceneOf(result.current).blocked).sort()).toEqual([
+            '1:1',
+            '2:1',
+            '3:1',
+        ]);
     });
 
     it('floor erase also removes a scene-blocked cell', () => {
@@ -226,7 +255,10 @@ describe('useMapArtEditor', () => {
         act(() => result.current.setTool('blocked'));
         act(() => result.current.onCellStroke([{ x: 3, y: 4 }]));
         act(() => result.current.onCellStroke([{ x: 5, y: 4 }]));
-        expect(Object.keys(sceneOf(result.current).blocked).sort()).toEqual(['3:4', '5:4']);
+        expect(Object.keys(sceneOf(result.current).blocked).sort()).toEqual([
+            '3:4',
+            '5:4',
+        ]);
 
         act(() => result.current.brush.setSize(3));
         act(() => result.current.setTool('floor-erase'));
@@ -247,7 +279,10 @@ describe('useMapArtEditor', () => {
         act(() => result.current.lights.move(id, { x: 20, y: 20 }));
         act(() => result.current.lights.move(id, { x: 30, y: 30 }));
 
-        expect(sceneOf(result.current).lights[0]).toMatchObject({ x: 30, y: 30 });
+        expect(sceneOf(result.current).lights[0]).toMatchObject({
+            x: 30,
+            y: 30,
+        });
 
         act(() => result.current.undo());
 
@@ -260,11 +295,15 @@ describe('useMapArtEditor', () => {
         act(() => result.current.lights.update(id, { intensity: 0.5 }));
         act(() => result.current.lights.move(id, { x: 6, y: 6 }));
         act(() => result.current.undo());
-        expect(sceneOf(result.current).lights[0]).toMatchObject({ x: 5, intensity: 0.5 });
+        expect(sceneOf(result.current).lights[0]).toMatchObject({
+            x: 5,
+            intensity: 0.5,
+        });
     });
 
     describe('stamps', () => {
-        const stampsOf = (r: { scene: MapArtScene | null }) => sceneOf(r).stamps;
+        const stampsOf = (r: { scene: MapArtScene | null }) =>
+            sceneOf(r).stamps;
 
         const started = () => {
             const hook = setup();
@@ -290,8 +329,14 @@ describe('useMapArtEditor', () => {
 
             act(() => result.current.stamps.setSnap(false));
             act(() => result.current.stamps.place({ x: 130, y: 270 }));
-            expect(stampsOf(result.current)[1]).toMatchObject({ x: 130, y: 270, z: 1 });
-            expect(stampsOf(result.current)[1].id.length).toBeLessThanOrEqual(40);
+            expect(stampsOf(result.current)[1]).toMatchObject({
+                x: 130,
+                y: 270,
+                z: 1,
+            });
+            expect(stampsOf(result.current)[1].id.length).toBeLessThanOrEqual(
+                40
+            );
         });
 
         it('applies the ghost rotation and flip to new stamps', () => {
@@ -300,7 +345,10 @@ describe('useMapArtEditor', () => {
             act(() => result.current.stamps.rotateGhost(1));
             act(() => result.current.stamps.flipGhost());
             act(() => result.current.stamps.place({ x: 50, y: 50 }));
-            expect(stampsOf(result.current)[0]).toMatchObject({ rot: 15, flip: true });
+            expect(stampsOf(result.current)[0]).toMatchObject({
+                rot: 15,
+                flip: true,
+            });
         });
 
         it('normalises rotation, clamps scale and position', () => {
@@ -312,7 +360,12 @@ describe('useMapArtEditor', () => {
             const { id } = stampsOf(result.current)[0];
 
             act(() =>
-                result.current.stamps.update(id, { rot: 370, scale: 9, x: 5000, y: -4 })
+                result.current.stamps.update(id, {
+                    rot: 370,
+                    scale: 9,
+                    x: 5000,
+                    y: -4,
+                })
             );
             expect(stampsOf(result.current)[0]).toMatchObject({
                 rot: 10,
@@ -332,7 +385,10 @@ describe('useMapArtEditor', () => {
             const { id } = stampsOf(result.current)[0];
 
             act(() => result.current.stamps.update(id, { x: 230, y: 370 }));
-            expect(stampsOf(result.current)[0]).toMatchObject({ x: 250, y: 350 });
+            expect(stampsOf(result.current)[0]).toMatchObject({
+                x: 250,
+                y: 350,
+            });
         });
 
         it('coalesces moves with one key into a single undo step', () => {
@@ -365,7 +421,12 @@ describe('useMapArtEditor', () => {
             const copy = stampsOf(result.current)[1];
 
             expect(copy.id).not.toBe(src.id);
-            expect(copy).toMatchObject({ asset: 'altar', x: src.x + 50, y: src.y + 50, z: 1 });
+            expect(copy).toMatchObject({
+                asset: 'altar',
+                x: src.x + 50,
+                y: src.y + 50,
+                z: 1,
+            });
             expect(result.current.stamps.selectedId).toBe(copy.id);
 
             act(() => result.current.stamps.reorder(copy.id, -1));
@@ -388,12 +449,23 @@ describe('useMapArtEditor', () => {
 
             expect(placed).toMatchObject({ x: 300, y: 300 });
             expect(
-                [...stampCells([placed], { cols: 8, rows: 8, gridType: 'square' }).blocked].sort()
+                [
+                    ...stampCells([placed], {
+                        cols: 8,
+                        rows: 8,
+                        gridType: 'square',
+                    }).blocked,
+                ].sort()
             ).toEqual(['2:2', '2:3', '3:2', '3:3']);
         });
 
         it('snaps a 2x2 stamp on hex to a cell centre offset by half a step', () => {
-            const { result } = setup({ ...baseMap, gridType: 'hex', walls: [], doors: {} });
+            const { result } = setup({
+                ...baseMap,
+                gridType: 'hex',
+                walls: [],
+                doors: {},
+            });
 
             act(() => result.current.start());
             act(() => result.current.stamps.setAsset('tree-oak'));
@@ -401,7 +473,10 @@ describe('useMapArtEditor', () => {
 
             const { colStep, rowStep } = gridMetrics('hex');
 
-            const c = cellCenter(cellAtUnitPoint({ x: 200, y: 200 }, 'hex'), 'hex');
+            const c = cellCenter(
+                cellAtUnitPoint({ x: 200, y: 200 }, 'hex'),
+                'hex'
+            );
 
             expect(stampsOf(result.current)[0]).toMatchObject({
                 x: c.x + colStep / 2,
@@ -418,7 +493,8 @@ describe('useMapArtEditor', () => {
             const def = stampDef('bed');
 
             expect(def && def.cols !== def.rows).toBe(true);
-            for (let i = 0; i < 6; i++) act(() => result.current.stamps.rotateGhost(1));
+            for (let i = 0; i < 6; i++)
+                act(() => result.current.stamps.rotateGhost(1));
             act(() => result.current.stamps.place({ x: 330, y: 340 }));
 
             const p = stampsOf(result.current)[0];
@@ -481,10 +557,14 @@ describe('useMapArtEditor', () => {
             const zs = stampsOf(result.current).map((s) => s.z);
 
             expect(Math.max(...zs.map(Math.abs))).toBeLessThanOrEqual(1000);
-            expect(mapArtSceneSchema.safeParse(sceneOf(result.current)).success).toBe(true);
+            expect(
+                mapArtSceneSchema.safeParse(sceneOf(result.current)).success
+            ).toBe(true);
             expect(stampsOf(result.current).map((s) => s.id)).toContain('s2');
 
-            const byZ = [...stampsOf(result.current)].sort((a, b) => a.z - b.z).map((s) => s.id);
+            const byZ = [...stampsOf(result.current)]
+                .sort((a, b) => a.z - b.z)
+                .map((s) => s.id);
 
             expect(byZ.slice(0, 2)).toEqual(['s0', 's1']);
         });
@@ -501,7 +581,10 @@ describe('useMapArtEditor', () => {
                 z: 0,
             };
 
-            const ghosts = [known, { ...known, id: 'u', asset: 'removed-asset' }];
+            const ghosts = [
+                known,
+                { ...known, id: 'u', asset: 'removed-asset' },
+            ];
 
             const { result } = setup();
 
@@ -529,7 +612,9 @@ describe('useMapArtEditor', () => {
                 })
             );
 
-            expect(stampsOf(seeded.result.current).map((s) => s.id)).toEqual(['k']);
+            expect(stampsOf(seeded.result.current).map((s) => s.id)).toEqual([
+                'k',
+            ]);
             expect(seeded.result.current.notice).not.toBeNull();
         });
 
@@ -558,12 +643,16 @@ describe('useMapArtEditor', () => {
             );
             act(() => result.current.stamps.place({ x: 50, y: 50 }));
             expect(stampsOf(result.current)).toHaveLength(2000);
-            expect(result.current.notice).toMatchObject({ message: 'maps.editor.stamps.limit' });
+            expect(result.current.notice).toMatchObject({
+                message: 'maps.editor.stamps.limit',
+            });
 
             act(() => result.current.clearNotice());
             act(() => result.current.stamps.duplicate('s0'));
             expect(stampsOf(result.current)).toHaveLength(2000);
-            expect(result.current.notice).toMatchObject({ message: 'maps.editor.stamps.limit' });
+            expect(result.current.notice).toMatchObject({
+                message: 'maps.editor.stamps.limit',
+            });
         });
     });
 });

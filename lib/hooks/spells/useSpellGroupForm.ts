@@ -44,9 +44,7 @@ export function useSpellGroupForm(
 
     const payload = { ...draft, name: draft.name.trim() };
 
-    useUnsavedChangesGuard(
-        !jsonEqual(seed.form, payload) && !update.isSuccess
-    );
+    useUnsavedChangesGuard(!jsonEqual(seed.form, payload) && !update.isSuccess);
 
     const saveContent = useContentSave();
 

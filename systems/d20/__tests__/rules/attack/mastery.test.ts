@@ -7,7 +7,10 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { consumeAttackEffects, effectKey } from '@/lib/utils/battle/attack/consume-effects';
+import {
+    consumeAttackEffects,
+    effectKey,
+} from '@/lib/utils/battle/attack/consume-effects';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { D20_MASTERIES, nickFree } from '@/systems/d20/rules/attack/mastery';
@@ -91,7 +94,11 @@ function strike(
         ps: [a, opts.t ?? target()],
         messages: [] as LogLine[],
         summons: [],
-        ctx: { round: 1, rng: opts.rng ?? seq(opts.roll ?? 0.5), rules: DEFAULT_RULES },
+        ctx: {
+            round: 1,
+            rng: opts.rng ?? seq(opts.roll ?? 0.5),
+            rules: DEFAULT_RULES,
+        },
     };
 
     D20_MASTERIES.onStrike({
@@ -270,7 +277,9 @@ describe('Cleave and Nick use once per turn', () => {
         const first = nickFree(a, sword('Nick'), 1);
 
         expect(first).not.toBeNull();
-        expect(nickFree(first as BattleParticipant, sword('Nick'), 1)).toBeNull();
+        expect(
+            nickFree(first as BattleParticipant, sword('Nick'), 1)
+        ).toBeNull();
         expect(nickFree(a, sword('Sap'), 1)).toBeNull();
     });
 });

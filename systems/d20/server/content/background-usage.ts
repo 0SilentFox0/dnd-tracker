@@ -57,7 +57,10 @@ export async function featUpdateError(
 
     if (
         data.choices !== undefined &&
-        !jsonEqual(backgroundAsiRules(existing.choices), backgroundAsiRules(data.choices)) &&
+        !jsonEqual(
+            backgroundAsiRules(existing.choices),
+            backgroundAsiRules(data.choices)
+        ) &&
         (await featAsiUsedByBackground(campaignId, existing.id))
     )
         return API_ERRORS.BACKGROUND_ASI_IN_USE;

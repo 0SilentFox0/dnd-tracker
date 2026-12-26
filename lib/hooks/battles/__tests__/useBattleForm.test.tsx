@@ -34,12 +34,18 @@ function mount() {
         () =>
             useBattleForm({
                 campaignId: 'c1',
-                formData: { name: 'Bridge', description: '', turnTimerSeconds: null },
+                formData: {
+                    name: 'Bridge',
+                    description: '',
+                    turnTimerSeconds: null,
+                },
                 participants: [{ id: 'h1', type: 'character', side: 'ally' }],
             }),
         {
             wrapper: ({ children }: { children: ReactNode }) => (
-                <QueryClientProvider client={client}>{children}</QueryClientProvider>
+                <QueryClientProvider client={client}>
+                    {children}
+                </QueryClientProvider>
             ),
         }
     );
@@ -56,7 +62,9 @@ describe('useBattleForm, a new battle', () => {
 
         const { result } = mount();
 
-        await act(async () => result.current.actions.submit(submitEvent(), { start: true }));
+        await act(async () =>
+            result.current.actions.submit(submitEvent(), { start: true })
+        );
         await waitFor(() => expect(startBattle).toHaveBeenCalled());
         await act(async () => new Promise((r) => setTimeout(r, 5)));
 
@@ -81,7 +89,9 @@ describe('useBattleForm, a new battle', () => {
     });
 
     it('a failed create can be tried again', async () => {
-        createBattle.mockRejectedValueOnce(new Error('nope')).mockResolvedValue({ id: 'b1' });
+        createBattle
+            .mockRejectedValueOnce(new Error('nope'))
+            .mockResolvedValue({ id: 'b1' });
 
         const { result } = mount();
 

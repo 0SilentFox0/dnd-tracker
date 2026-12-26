@@ -1,5 +1,5 @@
-import type { Prisma } from '@prisma/client';
 import { NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/registry';
@@ -27,9 +27,7 @@ async function playerRefs(
     });
 
     return rows.flatMap(({ modifiers, ...ref }) =>
-        !isUniqueRow({ modifiers }) || offered.has(ref.slug ?? '')
-            ? [ref]
-            : []
+        !isUniqueRow({ modifiers }) || offered.has(ref.slug ?? '') ? [ref] : []
     );
 }
 

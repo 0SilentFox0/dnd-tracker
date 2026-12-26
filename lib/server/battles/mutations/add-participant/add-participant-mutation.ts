@@ -62,9 +62,8 @@ export interface AddParticipantDeps extends SourceLoaders {
 const defaultDeps: AddParticipantDeps = {
     ...defaultSourceLoaders,
     buildContext: async (campaignId, character) =>
-        (
-            await buildCampaignContextForStart(campaignId, [character], [])
-        ).campaignContext,
+        (await buildCampaignContextForStart(campaignId, [character], []))
+            .campaignContext,
 };
 
 /** A unit added mid-battle copies the multipliers of a same-source enemy on the field or in the reserve; none there means ×1. */

@@ -120,11 +120,7 @@ describe.each(['static', 'nonce'] as const)('the %s policy', (kind) => {
         ['img-src', 'a local preview', 'blob:https://critnest.com/1'],
         ['img-src', 'a canvas export', 'data:image/webp;base64,A'],
         ['worker-src', 'a bundled worker', 'blob:https://critnest.com/1'],
-        [
-            'frame-src',
-            'the YouTube player',
-            `${YOUTUBE_NOCOOKIE_HOST}/embed/x`,
-        ],
+        ['frame-src', 'the YouTube player', `${YOUTUBE_NOCOOKIE_HOST}/embed/x`],
         ['script-src', 'the YouTube API', YOUTUBE_IFRAME_API_SRC],
         [
             'script-src',

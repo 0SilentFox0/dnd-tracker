@@ -26,7 +26,14 @@ export function useDiceStyleDraft(initial: DiceStyle) {
                 custom((d) => ({ faces: { ...d.faces, [key]: hex } })),
             setAllFaces: (hex: string) =>
                 custom(() => ({
-                    faces: { '4': hex, '6': hex, '8': hex, '10': hex, '12': hex, '20': hex },
+                    faces: {
+                        '4': hex,
+                        '6': hex,
+                        '8': hex,
+                        '10': hex,
+                        '12': hex,
+                        '20': hex,
+                    },
                 })),
             setInk: (ink: string) => custom(() => ({ ink })),
             setMaterial: (material: DiceMaterial) =>
@@ -43,12 +50,11 @@ export function useDiceStyleDraft(initial: DiceStyle) {
         []
     );
 
-    const dirty = useMemo(
-        () => !jsonEqual(draft, base),
-        [draft, base]
-    );
+    const dirty = useMemo(() => !jsonEqual(draft, base), [draft, base]);
 
     return { draft, dirty, actions };
 }
 
-export type DiceStyleDraftActions = ReturnType<typeof useDiceStyleDraft>['actions'];
+export type DiceStyleDraftActions = ReturnType<
+    typeof useDiceStyleDraft
+>['actions'];

@@ -8,17 +8,22 @@ import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 import { withBody } from '@/lib/utils/api/with-user';
 
 export function PUT(request: Request) {
-    return withBody('set onboarding flag', request, setOnboardingFlagSchema, async (userId, body) => {
-        const campaignId = campaignIdFromChecklistKey(body.key);
+    return withBody(
+        'set onboarding flag',
+        request,
+        setOnboardingFlagSchema,
+        async (userId, body) => {
+            const campaignId = campaignIdFromChecklistKey(body.key);
 
-        if (campaignId) {
-            const access = await requireCampaignAccess(campaignId);
+            if (campaignId) {
+                const access = await requireCampaignAccess(campaignId);
 
-            if (access instanceof NextResponse) return access;
+                if (access instanceof NextResponse) return access;
+            }
+
+            await setOnboardingFlag(userId, body.key, body.value ?? null);
+
+            return NextResponse.json({ ok: true });
         }
-
-        await setOnboardingFlag(userId, body.key, body.value ?? null);
-
-        return NextResponse.json({ ok: true });
-    });
+    );
 }

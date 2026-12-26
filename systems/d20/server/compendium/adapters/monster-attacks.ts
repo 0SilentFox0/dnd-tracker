@@ -5,7 +5,11 @@ import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import { parseDice } from '@/lib/utils/common/dice';
 import { array, str } from '@/lib/utils/common/json-read';
 import { proficiencyForChallenge } from '@/systems/d20/constants/challenge';
-import { engineAttackMod, multiattackCount, withFlat } from '@/systems/d20/server/compendium/derive/monster-attacks';
+import {
+    engineAttackMod,
+    multiattackCount,
+    withFlat,
+} from '@/systems/d20/server/compendium/derive/monster-attacks';
 
 export interface MonsterStats {
     scores: Partial<Record<AbilityKey, number>> | null;

@@ -93,7 +93,9 @@ vi.mock('@/lib/db', () => {
         character: { findUnique: vi.fn(), update: vi.fn() },
         gameClass: {
             findMany: vi.fn(async () =>
-                (await import('@/lib/cache/reference-data')).getCachedClasses('camp')
+                (await import('@/lib/cache/reference-data')).getCachedClasses(
+                    'camp'
+                )
             ),
         },
     };

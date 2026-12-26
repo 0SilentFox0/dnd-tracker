@@ -51,13 +51,41 @@ describe('functionLengths', () => {
         ['declaration', `export function run() {\n${body(3)}\n}`, 'run'],
         ['arrow const', `export const run = () => {\n${body(3)}\n};`, 'run'],
         ['async arrow', `const run = async () => {\n${body(3)}\n};`, 'run'],
-        ['default export', `export default function () {\n${body(3)}\n}`, 'default'],
-        ['memo component', `export const Card = memo(function Card() {\n${body(3)}\n});`, 'Card'],
-        ['memo of an arrow', `export const Card = memo(() => {\n${body(3)}\n});`, 'Card'],
-        ['forwardRef', `const Card = forwardRef<A, B>((p, ref) => {\n${body(3)}\n});`, 'Card'],
-        ['class method', `class Store {\n  load() {\n${body(3)}\n  }\n}`, 'Store.load'],
-        ['constructor', `class Store {\n  constructor() {\n${body(3)}\n  }\n}`, 'Store.constructor'],
-        ['object method', `const api = {\n  load: () => {\n${body(3)}\n  },\n};`, 'api.load'],
+        [
+            'default export',
+            `export default function () {\n${body(3)}\n}`,
+            'default',
+        ],
+        [
+            'memo component',
+            `export const Card = memo(function Card() {\n${body(3)}\n});`,
+            'Card',
+        ],
+        [
+            'memo of an arrow',
+            `export const Card = memo(() => {\n${body(3)}\n});`,
+            'Card',
+        ],
+        [
+            'forwardRef',
+            `const Card = forwardRef<A, B>((p, ref) => {\n${body(3)}\n});`,
+            'Card',
+        ],
+        [
+            'class method',
+            `class Store {\n  load() {\n${body(3)}\n  }\n}`,
+            'Store.load',
+        ],
+        [
+            'constructor',
+            `class Store {\n  constructor() {\n${body(3)}\n  }\n}`,
+            'Store.constructor',
+        ],
+        [
+            'object method',
+            `const api = {\n  load: () => {\n${body(3)}\n  },\n};`,
+            'api.load',
+        ],
     ])('measures a %s', (_, code, name) =>
         expect(functionLengths(code)).toEqual({ [name]: 5 })
     );

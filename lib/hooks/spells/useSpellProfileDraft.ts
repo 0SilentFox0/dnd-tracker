@@ -21,9 +21,8 @@ export function useSpellProfileDraft({
         () => ({
             key: spellKeys.profile(campaignId, spellId),
             read: () => getSpellProfile(campaignId, spellId),
-            write: (
-                patch: Parameters<typeof saveSpellProfile>[2]
-            ) => saveSpellProfile(campaignId, spellId, patch),
+            write: (patch: Parameters<typeof saveSpellProfile>[2]) =>
+                saveSpellProfile(campaignId, spellId, patch),
         }),
         [campaignId, spellId]
     );
