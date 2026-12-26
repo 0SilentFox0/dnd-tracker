@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema, checkRollSchema } from '@/lib/schemas/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
@@ -146,7 +146,7 @@ function mechanicOf(rng: Rng, id: string, rolls: 'player' | 'auto') {
             enabled: true,
             appliesTo: pick(rng, ['all', 'heroes', 'units']),
             ability: {
-                id,
+                id: `${id}-${'long'.repeat(20)}`,
                 name: id,
                 rolls,
                 trigger: pick(rng, TRIGGERS),
@@ -326,7 +326,7 @@ async function play(rules: Ruleset, seed: number): Promise<Tally> {
                 ctx,
                 await checkRollMutation(
                     ctx,
-                    { rolls: [open[0]] },
+                    checkRollSchema.parse({ rolls: open }),
                     { loadPool: async () => ({ units: [], races: [] }) }
                 )
             );
@@ -395,7 +395,7 @@ function rulesFor(
 
     const list: CustomMechanic[] = Array.from(
         { length: randInt(rng, 5) },
-        (_, i) => mechanicOf(rng, `m${i}`, rolls)
+        (_, i) => mechanicOf(rng, `m${i}`.padEnd(40, '-'), rolls)
     );
 
     // the wfrp root identifies its preset by reference
