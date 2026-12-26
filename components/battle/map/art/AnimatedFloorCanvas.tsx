@@ -14,6 +14,7 @@ import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import type { AnimatedFloorGroup, FloorAnimationMode } from '@/lib/utils/canvas/map-art/animated-cells';
 import { drawFloorMask,FLOOR_MASK_PX } from '@/lib/utils/canvas/map-art/animated-mask';
 import type { ArtAssets } from '@/lib/utils/canvas/map-art/paint-scene';
+import { markPainted } from '@/lib/utils/canvas/paint-mark';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 
 const STATIC_T = 6;
@@ -120,6 +121,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
         renderer.resize(pxSizeRef.current.w, pxSizeRef.current.h);
         renderer.setLayers(layers);
         renderer.frame(STATIC_T, grid);
+        markPainted(canvas);
         onLive(layers.length === groups.length);
     }, [canvas, generation, groups, assets, map, onLive, grid]);
 
@@ -130,6 +132,7 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
 
         renderer.resize(pxW, pxH);
         renderer.frame(STATIC_T, grid);
+        markPainted(canvas);
     }, [canvas, generation, pxW, pxH, grid]);
 
     useEffect(() => {
@@ -138,7 +141,10 @@ export function AnimatedFloorCanvas({ map, groups, assets, mode, css, onLive }: 
         const t0 = (t0Ref.current ??= performance.now());
 
         return subscribe(
-            (now) => rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid),
+            (now) => {
+                rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, grid);
+                markPainted(canvas);
+            },
             { fps: FPS }
         );
     }, [canvas, generation, mode, grid]);

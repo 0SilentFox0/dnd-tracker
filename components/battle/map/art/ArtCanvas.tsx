@@ -20,6 +20,7 @@ import {
     loadArtAssets,
     paintScene,
 } from '@/lib/utils/canvas/map-art/paint-scene';
+import { markPainted } from '@/lib/utils/canvas/paint-mark';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { MapArtScene } from '@/types/battle-map';
 
@@ -162,6 +163,7 @@ export const ArtCanvas = memo(function ArtCanvas({
             }
 
             painted.current = { scene, map, mapId, px, assets, skip: skipAnimated };
+            markPainted(canvas);
         });
 
         return () => cancelAnimationFrame(frame);

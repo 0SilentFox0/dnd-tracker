@@ -19,6 +19,9 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 
 const STATIC_T = 8;
 
+// the pace of the other ambient canvases: seven layers of noise over the whole map are not free
+const FPS = 30;
+
 const PHONE_SCALE = 0.5;
 
 interface HazardFxCanvasProps {
@@ -132,7 +135,7 @@ export function HazardFxCanvas({
         return subscribe(
             (now) =>
                 rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, opts),
-            { fps: phone ? 30 : undefined }
+            { fps: FPS }
         );
     }, [
         canvas,
@@ -142,7 +145,6 @@ export function HazardFxCanvas({
         visible,
         isDM,
         dims,
-        phone,
         mask,
         pxW,
         pxH,

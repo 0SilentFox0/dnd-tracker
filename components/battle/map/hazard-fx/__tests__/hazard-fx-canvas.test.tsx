@@ -7,9 +7,13 @@ import { createHazardRenderer } from '../renderer';
 
 import type { BattleMapConfig } from '@/types/battle-grid';
 
+const fx = vi.hoisted(() => ({ enabled: false, subscribe: vi.fn(() => () => {}) }));
+
 vi.mock('@/lib/hooks/battle/fx/useFxEnabled', () => ({
-    useFxEnabled: () => ({ enabled: false }),
+    useFxEnabled: () => ({ enabled: fx.enabled }),
 }));
+
+vi.mock('@/lib/utils/canvas/ticker', () => ({ subscribe: fx.subscribe }));
 
 vi.mock('../renderer', () => ({ createHazardRenderer: vi.fn() }));
 
@@ -110,5 +114,24 @@ describe('HazardFxCanvas', () => {
         unmount();
 
         expect(r.dispose).toHaveBeenCalled();
+    });
+
+    it('draws at the pace of the other ambient canvases on any device', () => {
+        create.mockReturnValue(fake());
+        fx.enabled = true;
+
+        render(
+            <HazardFxCanvas
+                map={map(fire)}
+                isDM
+                phone={false}
+                onLive={vi.fn()}
+            />
+        );
+
+        expect(fx.subscribe).toHaveBeenLastCalledWith(expect.any(Function), {
+            fps: 30,
+        });
+        fx.enabled = false;
     });
 });
