@@ -32,15 +32,10 @@ const GROUP_KEYS = [
     'towers',
 ] as const;
 
-/** `r` is the effective erase radius in su (the tool passes its brush radius halved). */
-export function eraseAt(
-    s: Settlement,
-    p: { x: number; y: number },
-    r: number,
-    filters: EraseFilters,
-): { next: Settlement; hits: number } {
-    const { x, y } = p;
+type Point = { x: number; y: number };
 
+/** Grouped objects under the brush: what they are, which player groups they belong to, which houses among them. */
+function hitObjects(s: Settlement, { x, y }: Point, r: number) {
     const gs = new Set<number>();
 
     const hit = new Set<object>();
@@ -51,7 +46,7 @@ export function eraseAt(
         if (it.g && it.u) gs.add(it.g);
     };
 
-    const gh: Settlement['houses'] = [];
+    const houses: Settlement['houses'] = [];
 
     for (const b of s.houses) {
         const near =
@@ -61,7 +56,7 @@ export function eraseAt(
 
         if (near) {
             mark(b);
-            gh.push(b);
+            houses.push(b);
         }
     }
 
@@ -86,16 +81,21 @@ export function eraseAt(
 
     for (const b of s.boats) if (Math.hypot(b.x - x, b.y - y) <= r + b.len / 2) mark(b);
 
-    const treeHit = new Set<object>();
+    return { hit, gs, houses };
+}
 
-    if (filters.trees) for (const t of s.trees) if (Math.hypot(t.x - x, t.y - y) <= r + t.r * 0.5) treeHit.add(t);
+/** The layers the filters switch on: trees apart, roads and fields into `hit`. */
+function hitFiltered(s: Settlement, { x, y }: Point, r: number, filters: EraseFilters, hit: Set<object>) {
+    const trees = new Set<object>();
 
-    const roadHit: Settlement['roads'] = [];
+    if (filters.trees) for (const t of s.trees) if (Math.hypot(t.x - x, t.y - y) <= r + t.r * 0.5) trees.add(t);
+
+    const roads: Settlement['roads'] = [];
 
     if (filters.roads) {
         for (const rd of s.roads) {
             if (distPoly(rd.pts, x, y) <= r + rd.w / 2) {
-                roadHit.push(rd);
+                roads.push(rd);
                 hit.add(rd);
             }
         }
@@ -103,22 +103,36 @@ export function eraseAt(
 
     if (filters.fields) for (const f of s.fields) if (polyD(f.poly, x, y) <= r) hit.add(f);
 
-    if (!hit.size && !treeHit.size) return { next: s, hits: 0 };
+    return { trees, roads };
+}
 
+/** A generated house takes its yard and its path with it. */
+function withoutYards(s: Settlement, houses: Settlement['houses']): Settlement {
     let yards = s.yards;
 
     let paths = s.paths;
 
-    for (const b of gh) {
+    for (const b of houses) {
         if (b.u) continue;
 
         yards = yards.filter((yd) => !pip(rectCorners(yd), b.x, b.y));
         paths = paths.filter((pp) => !(pp.pts.length === 2 && Math.hypot(pp.pts[1][0] - b.x, pp.pts[1][1] - b.y) < 1));
     }
 
+    return { ...s, yards, paths };
+}
+
+/** `r` is the effective erase radius in su (the tool passes its brush radius halved). */
+export function eraseAt(s: Settlement, p: Point, r: number, filters: EraseFilters): { next: Settlement; hits: number } {
+    const { hit, gs, houses } = hitObjects(s, p, r);
+
+    const swept = hitFiltered(s, p, r, filters, hit);
+
+    if (!hit.size && !swept.trees.size) return { next: s, hits: 0 };
+
     const gone = (it: Tagged & object) => hit.has(it) || Boolean(it.g && it.u && gs.has(it.g));
 
-    const pre: Settlement = { ...s, yards, paths };
+    const pre = withoutYards(s, houses);
 
     const listOf = (k: (typeof GROUP_KEYS)[number]) => pre[k] as (Tagged & object)[];
 
@@ -126,17 +140,17 @@ export function eraseAt(
 
     const next: Settlement = { ...pre, ...kept };
 
-    if (treeHit.size || gs.size) {
-        const kept = s.trees.filter((t) => !treeHit.has(t) && !(t.g && t.u && gs.has(t.g)));
+    if (swept.trees.size || gs.size) {
+        const trees = s.trees.filter((t) => !swept.trees.has(t) && !(t.g && t.u && gs.has(t.g)));
 
-        if (kept.length !== s.trees.length) next.trees = kept;
+        if (trees.length !== s.trees.length) next.trees = trees;
     }
 
-    if (roadHit.length) {
-        next.bridges = next.bridges.filter((b) => !roadHit.some((rd) => distPoly(rd.pts, b.x, b.y) < rd.w / 2 + 8));
+    if (swept.roads.length) {
+        next.bridges = next.bridges.filter((b) => !swept.roads.some((rd) => distPoly(rd.pts, b.x, b.y) < rd.w / 2 + 8));
     }
 
-    return { next: dropOrphanGates(s, next), hits: hit.size + treeHit.size };
+    return { next: dropOrphanGates(s, next), hits: hit.size + swept.trees.size };
 }
 
 /** Point inside a picked object that `eraseAt` resolves to that object (generated walls and towers are not erasable). */
