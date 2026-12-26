@@ -1,0 +1,12 @@
+{
+    "beforeNewSections": {
+        "system": { "key": "dnd5e" },
+        "criticals": { "critOn": 19 },
+        "initiative": { "mode": "static" }
+    },
+    "invalidValue": {
+        "system": { "key": "dnd5e" },
+        "criticals": { "critOn": 99, "effects": false }
+    },
+    "bareKey": { "system": { "key": "dnd5e" } }
+}
