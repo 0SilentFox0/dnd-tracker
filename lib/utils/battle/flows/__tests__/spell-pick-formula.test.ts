@@ -51,7 +51,7 @@ describe('formula targeting: client and server agree', () => {
                 { kind: 'area', side: 'enemy', maxTargets: { formula: '1' } },
                 caster
             ),
-            ['e1', 'e2']
+            ['e1', 'e2'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(res.ok).toBe(false);

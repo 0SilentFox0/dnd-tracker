@@ -194,9 +194,9 @@ export function spreadProjectiles(
 export const upcastExtra = (
     caster: BattleParticipant,
     spell: SpellRef,
-    mapCtx?: SpellMapContext
+    mapCtx: SpellMapContext
 ): number =>
-    (mapCtx?.castLevel !== undefined &&
+    (mapCtx.castLevel !== undefined &&
     mapCtx.upcastTargets &&
     casterPicksSlot(caster, mapCtx.rules)
         ? mapCtx.upcastTargets *
@@ -204,4 +204,4 @@ export const upcastExtra = (
               spell.level,
               mapCtx.castLevel
           )
-        : 0) + (mapCtx?.extension?.extraTargets ?? 0);
+        : 0) + (mapCtx.extension?.extraTargets ?? 0);

@@ -124,7 +124,7 @@ function cast(
         caster,
         sp,
         resolveTargeting(sp.definition.targeting, null),
-        targets
+        targets, { map: null, rules: DEFAULT_RULES }
     );
 
     if (!res.ok) throw new Error(textOf(res.error));
@@ -329,7 +329,7 @@ describe('Хаос: заклинання', () => {
                 'e2',
                 'e3',
                 'e4',
-            ]).ok
+            ], { map: null, rules: DEFAULT_RULES }).ok
         ).toBe(false);
     });
 

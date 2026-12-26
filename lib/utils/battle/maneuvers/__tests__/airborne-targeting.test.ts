@@ -67,7 +67,7 @@ describe('у повітрі — поза досяжністю', () => {
             byId(ps, 'e'),
             { id: 'bolt', groupId: null, level: 1 },
             { kind: 'enemy' } as never,
-            ['g']
+            ['g'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(r).toMatchObject({

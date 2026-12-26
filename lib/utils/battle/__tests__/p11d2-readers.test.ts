@@ -6,6 +6,7 @@ import { EffectSchema } from '@/lib/utils/abilities/schema/effects';
 import { creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { isRevealed } from '@/lib/utils/battle/vision/sight';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 const withEffect = (p: BattleParticipant, e: ReturnType<typeof makeEffect>) => ({
@@ -82,8 +83,8 @@ describe('creature type mask (arcanist magic aura)', () => {
 
         const lvl = { spellLevel: 2 };
 
-        expect(matchesTargetFilter(masked, { creatureTypes: ['humanoid'] }, lvl)).toBe(false);
-        expect(matchesTargetFilter(masked, { creatureTypes: ['fey'] }, lvl)).toBe(true);
-        expect(matchesTargetFilter(humanoid, { creatureTypes: ['humanoid'] }, lvl)).toBe(true);
+        expect(matchesTargetFilter(masked, { creatureTypes: ['humanoid'] }, lvl, DEFAULT_RULES)).toBe(false);
+        expect(matchesTargetFilter(masked, { creatureTypes: ['fey'] }, lvl, DEFAULT_RULES)).toBe(true);
+        expect(matchesTargetFilter(humanoid, { creatureTypes: ['humanoid'] }, lvl, DEFAULT_RULES)).toBe(true);
     });
 });

@@ -12,6 +12,7 @@ import {
     spellWideningOf,
     validateSpellTargetCount,
 } from '@/lib/utils/battle/spell/spell-targeting';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 const spell = { id: 'bless', groupId: 'light', level: 2 };
@@ -154,10 +155,10 @@ describe('spell targeting', () => {
         const ps = [c, ally('a1'), ally('a2'), downedAlly('a3'), enemy('e1')];
 
         expect(
-            resolveSpellTargets(ps, c, spell, { kind: 'ally' }, ['a3'])
+            resolveSpellTargets(ps, c, spell, { kind: 'ally' }, ['a3'], { map: null, rules: DEFAULT_RULES })
         ).toEqual({ ok: true, targetIds: ['c', 'a1', 'a2'] });
         expect(
-            resolveSpellTargets(ps, c, spell, { kind: 'enemy' }, [])
+            resolveSpellTargets(ps, c, spell, { kind: 'enemy' }, [], { map: null, rules: DEFAULT_RULES })
         ).toEqual({ ok: true, targetIds: ['e1'] });
     });
 

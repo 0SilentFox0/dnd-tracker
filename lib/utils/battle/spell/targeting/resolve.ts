@@ -90,7 +90,7 @@ function resolveSkillWidened(
             { map: live.map, participants: ps, caster, rules: live.rules },
             { side: targeting.kind, maxTargets: skill.maxTargets },
             {
-                cell: mapCtx?.targetCell,
+                cell: mapCtx.targetCell,
                 range: targeting.range,
                 heals: spell.heals,
             }
@@ -107,7 +107,7 @@ function pickedOrError(
 
     // the other kinds take whoever they reach, the sent ids choose nobody
     const unseen = PICKED_KINDS.has(targeting.kind)
-        ? mapCtx?.unseen
+        ? mapCtx.unseen
         : undefined;
 
     const chosen = [...new Set(chosenIds)].map((id) =>
@@ -185,10 +185,10 @@ function resolveRaw(
     spell: SpellRef,
     targeting: SpellTargetingDef,
     chosenIds: string[],
-    mapCtx?: SpellMapContext
+    mapCtx: SpellMapContext
 ): SpellTargetResolution {
     const live =
-        mapCtx?.map && isMeasurable(caster)
+        mapCtx.map && isMeasurable(caster)
             ? { map: mapCtx.map, rules: mapCtx.rules }
             : null;
 
@@ -208,10 +208,10 @@ function resolveRaw(
                 ps,
                 caster,
                 map: live.map,
-                aim: mapCtx?.targetCell,
+                aim: mapCtx.targetCell,
                 level: {
                     spellLevel: spell.level,
-                    castLevel: mapCtx?.castLevel,
+                    castLevel: mapCtx.castLevel,
                 },
                 rules: live.rules,
                 heals: spell.heals,
@@ -273,11 +273,11 @@ export function resolveSpellTargets(
     spell: SpellRef,
     targeting: SpellTargetingDef,
     chosenIds: string[],
-    mapCtx?: SpellMapContext
+    mapCtx: SpellMapContext
 ): SpellTargetResolution {
     const extra = upcastExtra(caster, spell, mapCtx);
 
-    const reached = stretchTargeting(targeting, mapCtx?.extension);
+    const reached = stretchTargeting(targeting, mapCtx.extension);
 
     const widened =
         extra > 0 && (reached.kind === 'area' || reached.kind === 'template')
@@ -288,8 +288,8 @@ export function resolveSpellTargets(
         resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx),
         ps,
         caster,
-        Math.max(spell.level, mapCtx?.castLevel ?? 0),
-        mapCtx?.map
+        Math.max(spell.level, mapCtx.castLevel ?? 0),
+        mapCtx.map
     );
 
     const charmers = conditionSourceIds(caster, 'charmed', ps);

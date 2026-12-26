@@ -67,7 +67,7 @@ const fireball: SpellTargeting = {
 const resolve = (
     targeting: SpellTargeting,
     chosen: string[],
-    ctx?: SpellMapContext,
+    ctx: SpellMapContext = { map: null, rules: DEFAULT_RULES },
     list = ps,
     who = caster
 ) => resolveSpellTargets(list, who, spell, resolveTargeting(targeting, null), chosen, ctx);

@@ -131,10 +131,10 @@ describe('target filter movement fly', () => {
 
         const flying = withMode(base(), { kind: 'movementMode', mode: 'fly' });
 
-        expect(matchesTargetFilter(grounded, filter, { spellLevel: 1 })).toBe(
+        expect(matchesTargetFilter(grounded, filter, { spellLevel: 1 }, DEFAULT_RULES)).toBe(
             false
         );
-        expect(matchesTargetFilter(flying, filter, { spellLevel: 1 })).toBe(
+        expect(matchesTargetFilter(flying, filter, { spellLevel: 1 }, DEFAULT_RULES)).toBe(
             true
         );
     });

@@ -235,15 +235,15 @@ describe('зачарований', () => {
         expect(
             resolveSpellTargets(ps, caster, spell, { kind: 'enemy' } as never, [
                 'e',
-            ])
+            ], { map: null, rules: DEFAULT_RULES })
         ).toMatchObject({ ok: false });
         expect(
             resolveSpellTargets(ps, caster, spell, { kind: 'enemy' } as never, [
                 'other',
-            ])
+            ], { map: null, rules: DEFAULT_RULES })
         ).toMatchObject({ ok: true, targetIds: ['other'] });
         expect(
-            resolveSpellTargets(ps, caster, spell, { kind: 'allEnemies' }, [])
+            resolveSpellTargets(ps, caster, spell, { kind: 'allEnemies' }, [], { map: null, rules: DEFAULT_RULES })
         ).toMatchObject({ ok: true, targetIds: ['other'] });
     });
 });

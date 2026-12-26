@@ -24,7 +24,7 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 function sizeRange(
     sizes: NonNullable<SpellTargetFilter['sizes']>,
     caster: BattleParticipant | undefined,
-    rules: Pick<Ruleset, 'system'> | undefined
+    rules: Pick<Ruleset, 'system'>
 ): { min?: CreatureSize; max?: CreatureSize } | undefined {
     if (sizes.max !== 'belowCaster') return { min: sizes.min, max: sizes.max };
 
@@ -39,7 +39,7 @@ export function matchesTargetFilter(
     p: BattleParticipant,
     filter: SpellTargetFilter | undefined,
     level: { spellLevel: number; castLevel?: number },
-    rules?: Pick<Ruleset, 'system'>,
+    rules: Pick<Ruleset, 'system'>,
     scene?: { caster?: BattleParticipant; map?: BattleMapConfig | null }
 ): boolean {
     if (!filter) return true;
@@ -86,13 +86,12 @@ export function matchesTargetFilter(
     if (
         requiresLineOfSight &&
         scene?.caster &&
-        rules &&
         !wallsAllowSight(scene.map, scene.caster, p, cellFeetOf(rules))
     )
         return false;
 
     if (tags) {
-        const has = rules && ruleSystemOf(rules).magic.targetHasTag;
+        const has = ruleSystemOf(rules).magic.targetHasTag;
 
         if (!has || !tags.some((t) => has(p, t))) return false;
     }
@@ -101,7 +100,7 @@ export function matchesTargetFilter(
         const cr = p.abilities.cr;
 
         const steps =
-            level.castLevel === undefined || !rules
+            level.castLevel === undefined
                 ? 0
                 : ruleSystemOf(rules).magic.upcast.steps(
                       level.spellLevel,

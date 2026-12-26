@@ -151,7 +151,7 @@ describe('targeting kinds', () => {
             c,
             { id: 'sp', groupId: 'chaos', level: 1 },
             targeting,
-            chosen
+            chosen, { map: null, rules: DEFAULT_RULES }
         );
 
     it('self ігнорує вибір', () => {
@@ -206,7 +206,7 @@ describe('targeting kinds', () => {
                 c,
                 { id: 'sp', groupId: 'chaos', level: 1 },
                 { kind: 'allAlliesDead' },
-                []
+                [], { map: null, rules: DEFAULT_RULES }
             )
         ).toEqual({ ok: true, targetIds: ['d', 'd2'] });
         expect(
@@ -215,7 +215,7 @@ describe('targeting kinds', () => {
                 c,
                 { id: 'sp', groupId: 'chaos', level: 1 },
                 { kind: 'allAlliesDead' },
-                []
+                [], { map: null, rules: DEFAULT_RULES }
             ).ok
         ).toBe(false);
     });
@@ -278,7 +278,7 @@ describe('targeting kinds', () => {
             widened,
             { id: 'sp', groupId: 'light', level: 1 },
             { kind: 'ally' },
-            ['a']
+            ['a'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(r.ok && r.targetIds.sort()).toEqual(['a', 'c']);

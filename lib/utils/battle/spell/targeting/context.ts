@@ -11,7 +11,7 @@ export interface TargetingCtx {
     caster: BattleParticipant;
     spell: SpellRef;
     chosenIds: string[];
-    mapCtx?: SpellMapContext;
+    mapCtx: SpellMapContext;
     map: BattleMapConfig | null;
     live: { map: BattleMapConfig; rules: Ruleset } | null;
     picked: BattleParticipant[];

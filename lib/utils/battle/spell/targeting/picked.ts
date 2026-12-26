@@ -97,8 +97,8 @@ export function resolvePicked(
             !matchesTargetFilter(
                 p,
                 targeting.filter,
-                { spellLevel: spell.level, castLevel: mapCtx?.castLevel },
-                mapCtx?.rules,
+                { spellLevel: spell.level, castLevel: mapCtx.castLevel },
+                mapCtx.rules,
                 { caster, map }
             )
     );

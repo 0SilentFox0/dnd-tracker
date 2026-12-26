@@ -35,7 +35,7 @@ describe('charmed caster', () => {
 
         const res = resolveSpellTargets(ps, ps[0], SPELL, { kind: 'enemy' }, [
             'mage',
-        ]);
+        ], { map: null, rules: DEFAULT_RULES });
 
         expect(res.ok).toBe(false);
     });
@@ -48,7 +48,7 @@ describe('charmed caster', () => {
             ps[0],
             SPELL,
             { kind: 'area', side: 'enemy', maxTargets: 2 },
-            ['mage', 'e2']
+            ['mage', 'e2'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(res).toEqual({ ok: true, targetIds: ['e2'] });

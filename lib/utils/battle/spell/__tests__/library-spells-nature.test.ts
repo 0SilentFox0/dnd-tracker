@@ -103,7 +103,7 @@ function cast(
         caster,
         def,
         resolveTargeting(def.definition.targeting, null),
-        targetIds
+        targetIds, { map: null, rules: DEFAULT_RULES }
     );
 
     if (!resolved.ok) throw new Error(textOf(resolved.error));
