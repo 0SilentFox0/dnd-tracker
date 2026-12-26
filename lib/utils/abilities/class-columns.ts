@@ -1,6 +1,6 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import type { Ability, Effect } from '@/lib/utils/abilities/schema';
-import type { ClassColumn } from '@/types/classes';
+import type { OwnerColumn } from '@/types/hero-classes';
 
 type Path = (string | number)[];
 
@@ -74,7 +74,7 @@ export function abilityColumnRefs(a: Ability): ColumnRef[] {
 
 export function columnRefIssues(
     abilities: readonly Ability[],
-    columns: readonly ClassColumn[] | null
+    columns: readonly OwnerColumn[] | null
 ): { path: Path; message: string; params?: ErrorParams }[] {
     return abilities.flatMap((a, i) =>
         abilityColumnRefs(a).flatMap((ref) => {

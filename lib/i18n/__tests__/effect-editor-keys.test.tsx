@@ -134,7 +134,7 @@ const Summary = ({ ability }: { ability: Ability }) => (
 );
 
 const OF_CLASS = {
-    classColumns: [{ key: 'ki', label: 'Ki', values: [] }],
+    classColumns: [{ key: 'ki', label: 'Ki' }],
     grantContext: true,
 } satisfies Partial<AbilityEditorContextValue>;
 

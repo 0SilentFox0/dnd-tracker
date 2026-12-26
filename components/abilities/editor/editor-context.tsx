@@ -3,12 +3,12 @@
 import { createContext, useContext } from 'react';
 
 import type { AbilityError } from '@/lib/utils/abilities/editor-validation';
-import type { ClassColumn } from '@/types/classes';
+import type { OwnerColumn } from '@/types/hero-classes';
 
 export interface AbilityEditorContextValue {
     campaignId: string;
     errorsByPath: Record<string, AbilityError[]>;
-    classColumns?: readonly ClassColumn[];
+    classColumns?: readonly OwnerColumn[];
     itemCharges?: boolean;
     grantContext?: boolean;
     performChoices?: {

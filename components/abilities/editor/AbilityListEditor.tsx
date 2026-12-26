@@ -14,10 +14,10 @@ import { withFreshIds } from '@/lib/utils/abilities/editor';
 import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 import type { Ability } from '@/lib/utils/abilities/schema';
-import type { ClassColumn } from '@/types/classes';
+import type { OwnerColumn } from '@/types/hero-classes';
 
 interface AbilityListEditorProps {
-    classColumns?: readonly ClassColumn[];
+    classColumns?: readonly OwnerColumn[];
     itemCharges?: boolean;
     display?: { withIcon?: boolean; single?: boolean };
     performChoices?: {
