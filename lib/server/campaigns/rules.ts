@@ -9,9 +9,9 @@ import {
     assertValidSystem,
 } from '@/lib/server/campaigns/modules';
 import { assertCan } from '@/lib/server/content/access';
+import { assertEffectsInComposition } from '@/lib/server/content/effects-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
-import { assertEffectsInComposition } from '@/lib/server/content/traits-guard';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import {
     CUSTOM_CONDITION_KEY_RE,

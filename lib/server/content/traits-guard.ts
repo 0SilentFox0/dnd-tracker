@@ -1,46 +1,30 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    assertEffectsInComposition,
+    conditionKeysOf,
+    type EffectNode,
+    type EffectOwner,
+    flatten,
+    IMMUNITY_TRAIT_KEYS,
+    isForeignCondition,
+} from '@/lib/server/content/effects-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import { actorSystem } from '@/lib/server/content/kind-active';
 import { foreignLimits } from '@/lib/utils/abilities/limits-in-system';
-import {
-    effectKey,
-    type EffectOwnership,
-    isEffectInComposition,
-    needsTempHp,
-} from '@/lib/utils/abilities/registry/effects/ownership';
-import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
+import { needsTempHp } from '@/lib/utils/abilities/registry/effects/ownership';
 import {
     saveKeysOf,
     slotKeysOf,
 } from '@/lib/utils/abilities/saves-in-system';
-import {
-    isCustomConditionKey,
-    isMechanicalConditionKey,
-} from '@/lib/utils/abilities/schema/kinds';
-import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import type { Actor } from '@/lib/utils/api/actor';
 import { hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
-import {
-    composition,
-    type SystemSelection,
-} from '@/lib/utils/rules/systems/catalog';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
-interface EffectNode {
-    kind: string;
-    flag?: unknown;
-    condition?: unknown;
-    conditions?: unknown;
-    options?: readonly EffectNode[];
-}
-
-type EffectOwner = { effects: readonly EffectNode[]; limits?: object };
-
-const flatten = (effects: readonly EffectNode[]): EffectNode[] =>
-    effects.flatMap((e) => [e, ...flatten(nestedEffects(e) ?? [])]);
+export { assertEffectsInComposition };
 
 /** Rows saved before a module was dropped keep their effects: an update rejects only keys the stored row does not already carry. */
 export const storedEffectOwners = (json: unknown): EffectOwner[] =>
@@ -52,27 +36,6 @@ export const storedEffectOwners = (json: unknown): EffectOwner[] =>
                   Array.isArray((a as EffectOwner).effects)
           )
         : [];
-
-const IMMUNITY_TRAIT_KEYS = ['fear', 'berserk', 'charm'];
-
-const conditionKeysOf = (e: EffectNode): string[] => {
-    if (e.kind === 'applyCondition')
-        return typeof e.condition === 'string' ? [e.condition] : [];
-
-    return e.kind === 'flag' &&
-        e.flag === 'conditionImmunity' &&
-        Array.isArray(e.conditions)
-        ? e.conditions.filter(
-              (c): c is string =>
-                  typeof c === 'string' && !IMMUNITY_TRAIT_KEYS.includes(c)
-          )
-        : [];
-};
-
-const isForeignCondition = (key: string, standard: readonly string[]) =>
-    !isCustomConditionKey(key) &&
-    !isMechanicalConditionKey(key) &&
-    !standard.includes(key);
 
 /** 5etools sources are inherently 5e: conditions foreign to the campaign system are dropped (not failed) and counted */
 export function dropForeignConditions<T extends EffectOwner>(
@@ -134,50 +97,6 @@ export function dropForeignConditions<T extends EffectOwner>(
         })),
         dropped,
     };
-}
-
-export function assertEffectsInComposition(
-    system: SystemSelection,
-    abilities: readonly EffectOwner[] | undefined,
-    existing: readonly EffectOwner[] = [],
-    own: EffectOwnership = SYSTEM_EFFECT_OWNERSHIP
-): void {
-    if (!abilities?.length) return;
-
-    const c = composition(system);
-
-    const kept = new Set(
-        existing.flatMap((a) => flatten(a.effects).map(effectKey))
-    );
-
-    if (
-        abilities.some((a) =>
-            flatten(a.effects).some(
-                (e) =>
-                    !isEffectInComposition(e, c, own) && !kept.has(effectKey(e))
-            )
-        )
-    )
-        throw new ContentError(API_ERRORS.EFFECT_OUTSIDE_COMPOSITION, 422);
-
-    const standard = ruleSystemOf({ system }).conditionSet.keys;
-
-    const keptConditions = new Set(
-        existing.flatMap((a) => flatten(a.effects).flatMap(conditionKeysOf))
-    );
-
-    if (
-        abilities.some((a) =>
-            flatten(a.effects).some((e) =>
-                conditionKeysOf(e).some(
-                    (key) =>
-                        isForeignCondition(key, standard) &&
-                        !keptConditions.has(key)
-                )
-            )
-        )
-    )
-        throw new ContentError(API_ERRORS.CONDITION_UNKNOWN, 422);
 }
 
 const limitKeys = (owner: EffectOwner): string[] =>
