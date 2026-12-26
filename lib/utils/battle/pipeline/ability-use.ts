@@ -246,7 +246,7 @@ export async function runAbilityUse(
 
     const before = participant.battleData.activeEffects;
 
-    const participants = usage.spendFirst
+    const participants = usage.spendFirst || free
         ? summoned.order
         : updateParticipant(summoned.order, id, (p) =>
               spendKeepingNew(p, spend[trigger], before)
