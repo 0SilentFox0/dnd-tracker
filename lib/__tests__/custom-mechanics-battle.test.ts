@@ -196,7 +196,7 @@ function fighter(
         basicInfo: { ...p.basicInfo, battleId: 'b1', controlledBy: 'dm' },
         abilities: {
             ...p.abilities,
-            ...(rules === WFRP_RULES &&
+            ...(rules.system.key === 'wfrp' &&
                 wfrpAbilitiesOf(characteristics, {
                     ap: { head: 0, arm: 0, body: 0, leg: 0 },
                 })),
@@ -398,10 +398,7 @@ function rulesFor(
         (_, i) => mechanicOf(rng, `m${i}`.padEnd(40, '-'), rolls)
     );
 
-    // the wfrp root identifies its preset by reference
-    return Object.assign(base === WFRP_RULES ? base : { ...base }, {
-        customMechanics: { list },
-    });
+    return { ...base, customMechanics: { list } };
 }
 
 describe.each(Object.keys(SYSTEMS))('random mechanics on %s', (key) => {
