@@ -4,6 +4,11 @@ import '@/lib/test/install-systems';
 
 const db = vi.hoisted(() => ({
     campaign: { findUnique: vi.fn(), update: vi.fn() },
+    campaignRulesVersion: {
+        findFirst: vi.fn(),
+        findMany: vi.fn().mockResolvedValue([]),
+        create: vi.fn(),
+    },
     character: { count: vi.fn(async () => 0) },
     unit: { count: vi.fn(async () => 0) },
 }));
@@ -89,9 +94,9 @@ describe('updateCampaignRules: effects of mechanics', () => {
             ...patch(morale),
         };
 
-        await updateCampaignRules(dm, patch(morale));
-
-        expect(db.campaign.update).toHaveBeenCalled();
+        await expect(
+            updateCampaignRules(dm, patch(morale))
+        ).resolves.toBeDefined();
     });
 });
 

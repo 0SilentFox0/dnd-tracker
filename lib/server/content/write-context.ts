@@ -10,6 +10,7 @@ export interface ContentWriteContext {
     db: object;
     afterCommit: ContentEffect[];
     onTrackFileRemoved?: (url: string) => void;
+    origin?: 'assistant';
     dirty?: boolean;
 }
 

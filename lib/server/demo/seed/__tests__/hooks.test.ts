@@ -8,6 +8,7 @@ const h = vi.hoisted(() => {
 
     return {
         calls,
+        cleared: [] as string[],
         update: vi.fn(),
         demoSeeds: undefined as unknown,
         hook: {
@@ -28,7 +29,18 @@ vi.mock('@/lib/db', () => ({
     prisma: {
         campaign: { update: h.update },
         $transaction: (fn: (tx: object) => Promise<void>) =>
-            fn(new Proxy({}, { get: () => ({ deleteMany: vi.fn() }) })),
+            fn(
+                new Proxy(
+                    {},
+                    {
+                        get: (_, model: string) => ({
+                            deleteMany: vi.fn(
+                                async () => void h.cleared.push(model)
+                            ),
+                        }),
+                    }
+                )
+            ),
     },
 }));
 vi.mock('@/lib/server/demo/seed/libraries', () => ({
@@ -108,5 +120,17 @@ describe('demo seed module hooks', () => {
                 locale: 'en',
             }),
         });
+    });
+
+    it('clears the history of rules', async () => {
+        h.cleared.length = 0;
+
+        const { buildDemoCampaign } = await import(
+            '@/lib/server/demo/seed/build'
+        );
+
+        await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
+
+        expect(h.cleared).toContain('campaignRulesVersion');
     });
 });

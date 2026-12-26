@@ -47,6 +47,11 @@ export function createFakeSyncDb() {
     const hides: Row[] = [];
 
     const db: Record<string, unknown> = {
+        campaignRulesVersion: {
+            findFirst: async () => null,
+            findMany: async () => [],
+            create: async () => undefined,
+        },
         campaign: {
             findMany: async ({
                 where,

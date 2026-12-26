@@ -20,16 +20,26 @@ fakeModule('@/lib/db', () => {
         unit: { count: async () => 0 },
     };
 
+    const campaign = {
+        update: vi.fn(async () => ({ contentVersion: 1 })),
+        findUnique: vi.fn(),
+    };
+
     return {
         prisma: {
             ...counts,
+            campaign,
             $transaction: async (callback: (tx: object) => unknown) =>
                 callback({
                     ...counts,
                     $queryRaw: async () => [{ id: 'c1' }],
-                    campaign: { update: async () => ({ contentVersion: 1 }) },
+                    campaign,
+                    campaignRulesVersion: {
+                        findFirst: async () => null,
+                        findMany: async () => [],
+                        create: async () => undefined,
+                    },
                 }),
-            campaign: { update: vi.fn(async () => ({})), findUnique: vi.fn() },
         },
     };
 });

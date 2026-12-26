@@ -7,6 +7,7 @@ export const RATCHET_TESTS = [
     'components/content-import/__tests__/compendium-layering.test.ts',
     'components/ui/__tests__/eslint-guards.test.ts',
     'lib/__tests__/ai-route-guards.test.ts',
+    'lib/__tests__/campaign-rules-writer.test.ts',
     'lib/__tests__/campaign-rows.test.ts',
     'lib/__tests__/classes-enabled-guard.test.ts',
     'lib/__tests__/clamp-inline-baseline.test.ts',
