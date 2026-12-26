@@ -26,7 +26,7 @@ import {
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
-import { isThrownAtRange } from '@/lib/utils/battle/grid/reach-check';
+import { isThrownAtRange } from '@/lib/utils/battle/grid/attack-reach';
 import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -139,11 +139,7 @@ export function useAttackWizard(
         !!attacker &&
         !!attack &&
         !!aimed &&
-        isThrownAtRange(attacker, attack, aimed, {
-            map,
-            rules: scene.battle.rules,
-            reach: ruleSystemOf(scene.battle.rules).reach,
-        });
+        isThrownAtRange(attacker, attack, aimed, map, scene.battle.rules);
 
     const view = {
         rules: scene.battle.rules,

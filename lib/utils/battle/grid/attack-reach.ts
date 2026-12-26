@@ -24,6 +24,19 @@ export const meleeReachCells = (
     rules: Ruleset
 ): number => check.meleeReachCells(p, attack, reachOf(rules));
 
+export const isThrownAtRange = (
+    attacker: BattleParticipant,
+    attack: BattleAttack,
+    target: BattleParticipant,
+    map: BattleMapConfig | null | undefined,
+    rules: Ruleset
+): boolean =>
+    check.isThrownAtRange(attacker, attack, target, {
+        map,
+        rules,
+        reach: reachOf(rules),
+    });
+
 export const rangeDisadvantageReasons = (
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
