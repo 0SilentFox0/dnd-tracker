@@ -42,7 +42,7 @@ function courageMechanic(
             trigger: { event: 'turnStart' },
             condition: {
                 type: 'all',
-                conditions: [{ type: 'freeTurn' }, condition],
+                conditions: [{ type: 'freeTurn', unspent: true }, condition],
             },
             rolls: 'player',
             effects: [{ kind: 'check', dice: '1d10', ...check }],

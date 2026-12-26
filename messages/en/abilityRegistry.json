@@ -565,7 +565,10 @@
       }
     },
     "freeTurn": {
-      "label": "The turn is not lost and the participant acts on their own"
+      "label": "The turn is not lost and the participant acts on their own",
+      "fields": {
+        "unspent": "Only if neither the action nor the bonus action is lost yet"
+      }
     }
   },
   "stats": {

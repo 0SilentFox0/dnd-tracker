@@ -270,7 +270,15 @@ export function evaluateCondition(
                     ).value >= c.value
             );
         case 'freeTurn':
-            return !losesTurn(ctx.owner) && !actsOnItsOwn(ctx.owner);
+            return (
+                !losesTurn(ctx.owner) &&
+                !actsOnItsOwn(ctx.owner) &&
+                !(
+                    c.unspent &&
+                    (ctx.owner.actionFlags.hasUsedAction ||
+                        ctx.owner.actionFlags.hasUsedBonusAction)
+                )
+            );
         case 'critical':
             return ctx.event?.type === 'hit' && !!ctx.event.crit;
         case 'not':

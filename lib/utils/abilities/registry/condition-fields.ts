@@ -47,15 +47,28 @@ export const CONDITION_REGISTRY: Record<
         ],
     },
     targetCreatureType: {
-        fields: [{ name: 'types', input: 'strings' }, { ...WHO, optional: true }],
+        fields: [
+            { name: 'types', input: 'strings' },
+            { ...WHO, optional: true },
+        ],
     },
     targetRace: { fields: [{ name: 'races', input: 'strings' }] },
     weaponTrait: { fields: [{ name: 'traits', input: 'strings' }] },
     targetSize: {
         fields: [
             WHO,
-            { name: 'min', input: 'select', optional: true, options: SIZE_OPTIONS },
-            { name: 'max', input: 'select', optional: true, options: SIZE_OPTIONS },
+            {
+                name: 'min',
+                input: 'select',
+                optional: true,
+                options: SIZE_OPTIONS,
+            },
+            {
+                name: 'max',
+                input: 'select',
+                optional: true,
+                options: SIZE_OPTIONS,
+            },
         ],
     },
     targetHasTag: { fields: [WHO, { name: 'tags', input: 'strings' }] },
@@ -143,7 +156,9 @@ export const CONDITION_REGISTRY: Record<
             { name: 'value', input: 'number' },
         ],
     },
-    freeTurn: { fields: [] },
+    freeTurn: {
+        fields: [{ name: 'unspent', input: 'toggle', optional: true }],
+    },
     not: { fields: [{ name: 'condition', input: 'effects' }] },
     all: { fields: [{ name: 'conditions', input: 'effects' }] },
     any: { fields: [{ name: 'conditions', input: 'effects' }] },

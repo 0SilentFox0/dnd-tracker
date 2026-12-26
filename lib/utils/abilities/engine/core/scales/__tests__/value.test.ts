@@ -203,6 +203,19 @@ describe('scale conditions', () => {
                 })
             ).toBe(false);
     });
+
+    it('freeTurn unspent: false once an action is gone before the turn', () => {
+        const p = scaled(0);
+
+        const stunned = {
+            ...p,
+            actionFlags: { ...p.actionFlags, hasUsedAction: true },
+        };
+
+        expect(holds({ type: 'freeTurn', unspent: true }, p)).toBe(true);
+        expect(holds({ type: 'freeTurn', unspent: true }, stunned)).toBe(false);
+        expect(holds({ type: 'freeTurn' }, stunned)).toBe(true);
+    });
 });
 
 describe('scale formulas and thresholds', () => {

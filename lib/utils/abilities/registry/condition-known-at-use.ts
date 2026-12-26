@@ -58,7 +58,8 @@ export function selfHpConditionMet(
 }
 
 const isTypeLeaf = (c: Condition): boolean =>
-    c.type === 'targetCreatureType' && (c.who ?? 'eventTarget') === 'eventTarget';
+    c.type === 'targetCreatureType' &&
+    (c.who ?? 'eventTarget') === 'eventTarget';
 
 /** False when the chosen target fails the creature-type part of a button ability's condition (e.g. no blood: undead, constructs). */
 export function targetConditionMet(

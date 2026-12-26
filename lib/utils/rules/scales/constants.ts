@@ -18,6 +18,8 @@ export const SCALE_APPLIES_TO = ['all', 'heroes', 'units'] as const;
 
 export const SCALE_VISIBILITY = ['all', 'allies', 'dm'] as const;
 
+export type ScaleVisibility = (typeof SCALE_VISIBILITY)[number];
+
 export const SCALE_KEEP = ['battle', 'always'] as const;
 
 export const SCALE_RECOVERY_EVENTS = [

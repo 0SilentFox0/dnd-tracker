@@ -24,7 +24,7 @@ export function withoutHiddenThresholds(
     rules: Ruleset,
     ownSide: boolean
 ): ResolvedAbility[] {
-    if (!abilities.some((a) => a.source.type === 'scale')) return abilities;
+    if (!abilities.some((a) => a.source?.type === 'scale')) return abilities;
 
     const shown = shownScaleIds(rules, ownSide);
 

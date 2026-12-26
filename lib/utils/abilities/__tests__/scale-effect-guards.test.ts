@@ -32,7 +32,7 @@ const timedScale = {
     kind: 'modifyStat',
     stat: 'scale',
     scale: 'fatigue',
-    flat: { formula: 'level' },
+    flat: { formula: 'hero_level' },
     duration: { rounds: 2 },
 } as const;
 

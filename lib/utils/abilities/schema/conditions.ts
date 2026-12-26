@@ -67,7 +67,8 @@ export type Condition =
     | { type: 'withThisItem' }
     | { type: 'critical' }
     | { type: 'scaleAtLeast'; who: ConditionSubject; scale: string; value: number }
-    | { type: 'freeTurn' }
+    /** `unspent`: neither the action nor the bonus action is gone yet */
+    | { type: 'freeTurn'; unspent?: true }
     | { type: 'not'; condition: Condition }
     | { type: 'all'; conditions: Condition[] }
     | { type: 'any'; conditions: Condition[] };
@@ -176,7 +177,10 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
             scale: ScaleIdSchema,
             value: z.number().int().min(-100).max(100),
         }),
-        z.object({ type: z.literal('freeTurn') }),
+        z.object({
+            type: z.literal('freeTurn'),
+            unspent: z.literal(true).optional(),
+        }),
         z.object({ type: z.literal('not'), condition: ConditionSchema }),
         z.object({
             type: z.literal('all'),

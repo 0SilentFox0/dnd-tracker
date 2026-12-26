@@ -1,5 +1,5 @@
 import type { AttackType } from '@/lib/constants/battle';
-import type { ScaleVisibility } from '@/lib/utils/rules/scales/schema';
+import type { ScaleVisibility } from '@/lib/utils/rules/scales/constants';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 
 /** A check in a participant's queue; the numbers are already counted */
