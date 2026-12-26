@@ -26,6 +26,16 @@ export function useSectionProgress(campaignId: string, pageId: string) {
         }) => patchScenarioSection(campaignId, pageId, sectionId, patch),
         errorText: t('sectionUpdateFailed'),
         onSuccess: ({ version, section }) => {
+            void queryClient.invalidateQueries({
+                queryKey: scenarioKeys.list(campaignId),
+            });
+
+            const held = queryClient.getQueryData<ScenarioPage>(key);
+
+            // another writer came between: a newer version over old content would let the next save undo it
+            if (held && version !== held.version + 1)
+                return void queryClient.invalidateQueries({ queryKey: key });
+
             queryClient.setQueryData<ScenarioPage>(key, (old) => {
                 if (!old) return old;
 
@@ -43,9 +53,6 @@ export function useSectionProgress(campaignId: string, pageId: string) {
                     ...(completes && { status: 'played' as const }),
                     content: { ...old.content, sections },
                 };
-            });
-            void queryClient.invalidateQueries({
-                queryKey: scenarioKeys.list(campaignId),
             });
         },
         onError: () => void queryClient.invalidateQueries({ queryKey: key }),

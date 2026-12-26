@@ -55,4 +55,29 @@ describe('useSectionProgress', () => {
         expect(cached?.version).toBe(2);
         expect(cached?.content.sections[0].played).toBe(true);
     });
+
+    it('не видає стару сторінку за нову версію, коли писав ще хтось', async () => {
+        const client = new QueryClient();
+
+        const key = scenarioKeys.page('c', 'p1');
+
+        client.setQueryData(key, page);
+        vi.mocked(api.patchScenarioSection).mockResolvedValue({
+            version: 3,
+            section: { ...section, played: true },
+        });
+
+        const { result } = renderHook(() => useSectionProgress('c', 'p1'), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <QueryClientProvider client={client}>
+                    {children}
+                </QueryClientProvider>
+            ),
+        });
+
+        await act(async () => result.current.setPlayed('s1', true));
+
+        expect(client.getQueryData<ScenarioPage>(key)?.version).toBe(1);
+        expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    });
 });

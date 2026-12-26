@@ -160,3 +160,24 @@ describe('moving a scenario page', () => {
         expect(api.reorderScenarioPages).not.toHaveBeenCalled();
     });
 });
+
+describe('marking a scene played', () => {
+    it('refetches the page instead of giving old content a newer version', async () => {
+        vi.mocked(api.updateScenarioMeta).mockResolvedValue({
+            ...summary('a', 1),
+            status: 'played',
+            version: 3,
+        });
+
+        const { client, result } = setup();
+
+        const key = scenarioKeys.page('camp', 'a');
+
+        await act(async () => {
+            await result.current.updateMeta('a', { status: 'played' });
+        });
+
+        expect(client.getQueryData(key)).toMatchObject({ version: 1 });
+        expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+    });
+});

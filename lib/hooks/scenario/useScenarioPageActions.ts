@@ -34,34 +34,46 @@ export function useScenarioPageActions(campaignId: string) {
 
     const invalidateKeys = [listKey];
 
-    const mergeIntoPageCache = (summary: ScenarioPageSummary) =>
-        queryClient.setQueryData<ScenarioPage>(
-            scenarioKeys.page(campaignId, summary.id),
-            (old) => {
-                if (!old) return old;
+    const mergeIntoPageCache = (summary: ScenarioPageSummary) => {
+        const key = scenarioKeys.page(campaignId, summary.id);
 
-                // mirrors the server rule: a scene marked played has all its sections played
-                const completes =
-                    old.kind === 'scene' &&
-                    summary.status === 'played' &&
-                    old.status !== 'played';
+        // mirrors the server rule: a scene marked played has all its sections played
+        const completesScene = (old: ScenarioPage) =>
+            old.kind === 'scene' &&
+            summary.status === 'played' &&
+            old.status !== 'played';
 
-                return {
-                    ...old,
-                    ...summary,
-                    content: completes
-                        ? {
-                              ...old.content,
-                              sections: old.content.sections.map((s) => ({
-                                  ...s,
-                                  played: true,
-                              })),
-                          }
-                        : old.content,
-                    version: completes ? summary.version : old.version,
-                };
-            }
-        );
+        const held = queryClient.getQueryData<ScenarioPage>(key);
+
+        // another writer came between: a newer version over old content would let the next save undo it
+        if (
+            held &&
+            completesScene(held) &&
+            summary.version !== held.version + 1
+        )
+            return void queryClient.invalidateQueries({ queryKey: key });
+
+        queryClient.setQueryData<ScenarioPage>(key, (old) => {
+            if (!old) return old;
+
+            const completes = completesScene(old);
+
+            return {
+                ...old,
+                ...summary,
+                content: completes
+                    ? {
+                          ...old.content,
+                          sections: old.content.sections.map((s) => ({
+                              ...s,
+                              played: true,
+                          })),
+                      }
+                    : old.content,
+                version: completes ? summary.version : old.version,
+            };
+        });
+    };
 
     const create = useCrudMutation({
         mutationFn: (data: CreateScenarioPageData) =>
