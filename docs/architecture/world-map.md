@@ -204,4 +204,4 @@
 
 ## Орнаментні панелі (`components/world/OrnatePanel.tsx`)
 
-- Панелі «Куди далі» (`WorldJourneyHud`) і налаштувань карти (`EditorBody`) мають спільну рамку: `OrnatePanel` (золота рамка з кутами), `OrnateDivider` (роздільник із ромбом). Стилі — `world-atlas.css`. Нова панель такого вигляду бере ці компоненти, а не власну рамку.
+- Панелі «Куди далі» (`WorldJourneyHud`) і налаштувань карти (`EditorBody`) мають спільну рамку: `OrnatePanel` (золота рамка з кутами), `OrnateDivider` (роздільник із ромбом). Стилі — `world-atlas-panels.css` (атлас розрізаний на `world-atlas.css`, `-tools`, `-panels`; порядок імпорту у `WorldMapView` — це каскад). Нова панель такого вигляду бере ці компоненти, а не власну рамку.

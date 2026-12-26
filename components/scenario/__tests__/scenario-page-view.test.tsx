@@ -142,7 +142,7 @@ describe('ScenarioPageView', () => {
         expect(css('book/scenario-book.css')).toContain(
             '.scenario-book .sb-rows[data-collapsed] { display: none; }'
         );
-        expect(css('desk/scenario-desk.css')).toMatch(
+        expect(css('desk/scenario-desk-print.css')).toMatch(
             /@media print \{[\s\S]*\.sb-rows\[data-collapsed\] \{ display: block; \}/
         );
     });

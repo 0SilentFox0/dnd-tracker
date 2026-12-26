@@ -6,6 +6,10 @@ import { HUD_PRELOAD_FONTS } from '@/components/hud/fonts';
 
 const read = (file: string) => readFileSync(join(process.cwd(), file), 'utf8');
 
+const WORLD_ATLAS = ['', '-tools', '-panels'].map(
+    (part) => `components/world/world-atlas${part}.css`
+);
+
 const globals = read('app/globals.css');
 
 const fontsCss = read('app/fonts.css');
@@ -57,7 +61,7 @@ describe('typography', () => {
             'components/layout/root-document.tsx',
             'components/hud/fonts.ts',
             'components/landing/landing.css',
-            'components/world/world-atlas.css',
+            ...WORLD_ATLAS,
             'components/scenario/book/scenario-book.css',
         ]) {
             expect(read(file), file).not.toMatch(removed);
@@ -104,7 +108,7 @@ describe('typography', () => {
         expect(read('components/landing/landing.css')).not.toMatch(
             /--font-hud-(sc|sans):/
         );
-        expect(read('components/world/world-atlas.css')).toContain(
+        expect(WORLD_ATLAS.map(read).join('')).toContain(
             'font-family: "Cormorant SC"'
         );
     });

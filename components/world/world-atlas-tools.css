@@ -1,0 +1,457 @@
+/* Rows mirror the battle DM full tile (.hud-tile); the current place gets the lit frame */
+.world-journey-result {
+  display: flex;
+  min-width: 0;
+  flex: none;
+  align-items: center;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--color-hud-panel-2) 58%, transparent);
+  color: var(--color-hud-ink);
+  box-shadow: inset 0 1px 0 var(--hud-hi), inset 0 0 0 1px color-mix(in srgb, var(--hud-accent) 8%, transparent);
+}
+
+.world-journey-result:hover:not(.hud-frame-lit),
+.world-journey-result:focus-within:not(.hud-frame-lit) {
+  background: color-mix(in srgb, var(--hud-accent) 16%, transparent);
+}
+
+.world-journey-parent {
+  box-shadow: inset 0 1px 0 var(--hud-hi), inset 0 0 0 1px color-mix(in srgb, var(--hud-accent) 40%, transparent);
+}
+
+.world-journey-parent-badge {
+  display: block;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+}
+
+.world-journey-place {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .5rem;
+  border-radius: 9px;
+  padding: .25rem .45rem;
+  text-align: start;
+  font-size: .875rem;
+  line-height: 1.2;
+}
+
+.world-journey-place > :last-child {
+  display: grid;
+  gap: .1rem;
+}
+
+.world-journey-glyph,
+.world-journey-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--color-hud-muted);
+}
+
+.world-journey-glyph {
+  width: 1.65rem;
+  height: 1.65rem;
+  color: var(--color-hud-accent);
+}
+
+.world-journey-glyph svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55));
+}
+
+/* World map tool strips reuse the battle palette cell (.hud-tool-cell); compound selectors outrank .hud-tool-col */
+.hud-tool-col.world-tool-bar { --hud-cell: 48px; }
+
+@media (width < 64rem) {
+  .hud-tool-col.world-tool-bar { --hud-cell: 40px; padding: 5px; }
+}
+
+.hud-tool-cell.world-tool-wide {
+  width: auto;
+  max-width: 9rem;
+}
+
+.hud-tool-cell.world-tool-wide > svg:first-child {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.world-journey-sections {
+  --hud-cell: 34px;
+}
+
+.world-journey-sections .world-journey-icon {
+  width: var(--hud-cell);
+  min-height: var(--hud-cell);
+  border-radius: 6px;
+  color: var(--color-hud-ink);
+}
+
+.world-journey-sections .world-journey-icon > svg:first-child {
+  width: calc(var(--hud-cell) * .56);
+  height: calc(var(--hud-cell) * .56);
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55));
+}
+
+.world-journey-sections .world-journey-icon:hover,
+.world-journey-sections .world-journey-icon:focus-visible {
+  background: color-mix(in srgb, var(--color-hud-accent) 16%, transparent);
+  color: var(--color-hud-ink);
+}
+
+.world-journey-empty {
+  padding: .55rem;
+}
+
+.world-journey-search button {
+  min-height: 40px;
+}
+
+.world-scene-heading {
+  position: absolute;
+  z-index: 11;
+  top: .65rem;
+  inset-inline: .625rem calc(var(--world-location-w, 0px) + .625rem);
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: 10px;
+  padding: .38rem .7rem;
+  color: var(--color-hud-ink);
+}
+
+.world-scene-heading nav {
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
+  text-align: center;
+  white-space: normal;
+}
+
+/* The strips of tools take 29rem and 19rem of the first row, 10rem more with the button of the parent map */
+.world-game-editor-body .world-scene-heading { max-width: calc(100% - 58rem); }
+
+.world-game-editor-body .world-scene-heading:has(nav button) { max-width: calc(100% - 78rem); }
+
+@media (width < 80rem) {
+  .world-game-editor-body .world-scene-heading { top: 3.75rem; max-width: none; }
+}
+
+@media (width < 104rem) {
+  .world-game-editor-body .world-scene-heading:has(nav button) { top: 3.75rem; max-width: none; }
+
+  :root[style*="--world-location-w"] .world-game-editor-body .world-scene-heading { display: none; }
+}
+
+@media (width < 64rem) {
+  .world-game-editor-body:has(.world-game-travel:not([hidden])) .world-scene-heading { display: none; }
+}
+
+.world-scene-heading [aria-current="page"] {
+  color: var(--color-hud-ink);
+}
+
+.world-map-filter-sheet {
+  display: grid;
+  gap: .5rem;
+}
+
+.world-map-filter-sheet nav {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.world-map-filter-sheet nav button {
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding-block: .375rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.world-map-filter-sheet nav button [aria-hidden] {
+  flex-shrink: 0;
+}
+
+.atlas-map[data-world-game] [data-tour="world.bubble"] {
+  border-radius: 12px;
+  background: var(--color-hud-panel);
+  backdrop-filter: blur(14px);
+}
+
+.world-map-legend {
+  position: absolute;
+  z-index: 11;
+  inset-inline-end: 4.25rem;
+  bottom: calc(.75rem + var(--map-lift, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  border-radius: 10px;
+  padding: .4rem .65rem;
+  font-size: .75rem;
+  color: var(--color-hud-muted);
+}
+
+.world-map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.world-map-symbol {
+  display: inline-block;
+  flex: none;
+  width: .55rem;
+  height: .55rem;
+  transform: rotate(45deg);
+  border: 1px solid var(--color-hud-accent);
+  background: var(--color-hud-field);
+}
+
+.world-map-symbol-party {
+  background: var(--color-hud-accent);
+}
+
+.world-map-symbol-fog {
+  transform: none;
+  border: 1px dashed var(--color-hud-muted);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.atlas-map[data-world-game] .atlas-pin {
+  display: inline-flex;
+  gap: .45rem;
+  min-width: var(--pin-hit);
+  min-height: var(--pin-hit);
+  align-items: center;
+  justify-content: center;
+}
+
+.atlas-map[data-world-game] {
+  --pin-seal: 22px;
+  --pin-seal-minor: 16px;
+  --pin-icon: 14px;
+  --pin-icon-minor: 10px;
+  --pin-hit: 32px;
+  --pin-hero: 36px;
+  --pin-halo: 0 0 0 2px color-mix(in srgb, var(--color-hud-panel) 75%, transparent), 0 2px 8px rgb(0 0 0 / 45%);
+}
+
+.atlas-map[data-world-game] .atlas-seal {
+  width: var(--pin-seal);
+  height: var(--pin-seal);
+  transform: rotate(45deg);
+  border: 1.5px solid var(--color-hud-accent);
+  border-radius: 4px;
+  background: var(--color-hud-field);
+  box-shadow: var(--pin-halo);
+}
+
+.atlas-map[data-world-game] .atlas-pin[data-minor="true"] .atlas-seal {
+  width: var(--pin-seal-minor);
+  height: var(--pin-seal-minor);
+  border-width: 1px;
+  border-radius: 3px;
+}
+
+.atlas-map[data-world-game] .atlas-seal > svg {
+  transform: rotate(-45deg);
+  width: var(--pin-icon);
+  height: var(--pin-icon);
+  color: var(--color-hud-ink);
+}
+
+.atlas-map[data-world-game] .atlas-pin[data-minor="true"] .atlas-seal > svg {
+  width: var(--pin-icon-minor);
+  height: var(--pin-icon-minor);
+}
+
+.atlas-map[data-world-game] .atlas-enemy .atlas-seal {
+  box-shadow: 0 0 0 2px #7f1d1d, 0 0 10px 2px rgba(220, 38, 38, 0.6);
+}
+
+.atlas-map[data-world-game] .atlas-pin[data-selected="true"] .atlas-seal {
+  background: var(--color-hud-accent);
+  box-shadow: var(--pin-halo), 0 0 0 4px var(--color-hud-accent);
+}
+
+.atlas-map[data-world-game] .atlas-label,
+.atlas-party-label {
+  border: 1px solid var(--color-hud-rule);
+  border-radius: 8px;
+  background: var(--color-hud-panel);
+  color: var(--color-hud-ink);
+  padding: .25rem .45rem;
+  box-shadow: 0 3px 14px rgb(0 0 0 / 25%);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  -webkit-text-stroke: 0;
+}
+
+.atlas-map[data-world-game] .atlas-hero {
+  width: var(--pin-hero);
+  height: var(--pin-hero);
+  box-shadow: var(--pin-halo);
+}
+
+.atlas-map[data-world-game] .atlas-hero-own {
+  box-shadow: var(--pin-halo), 0 0 0 2px var(--color-hud-accent-fg), 0 0 0 4px var(--atlas-ink);
+}
+
+.atlas-map[data-world-game] .atlas-hero > :first-child {
+  max-width: var(--pin-hero);
+  max-height: var(--pin-hero);
+}
+
+.atlas-map[data-world-game] .atlas-hero[data-party] {
+  z-index: 2;
+  overflow: visible;
+  border: 2px solid var(--color-hud-accent);
+  background: var(--color-hud-panel);
+}
+
+.atlas-party-label {
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  transform: translateX(-50%);
+  border-color: var(--color-hud-accent);
+  white-space: nowrap;
+}
+
+@media (width < 64rem) {
+  .world-journey {
+    inset: auto .5rem calc(.5rem + var(--map-lift, 0px));
+    width: auto;
+    transform: none;
+    padding: 6px;
+  }
+
+  .world-journey-header {
+    padding: 0;
+  }
+
+  .world-journey-heading,
+  .world-journey-inline {
+    display: none;
+  }
+
+  .world-journey-sections {
+    width: 100%;
+  }
+
+  .world-journey-sections .world-journey-icon {
+    width: auto;
+    min-width: 0;
+    min-height: 48px;
+    flex: 1;
+    align-content: center;
+    gap: .2rem;
+    padding: .15rem;
+  }
+
+  .world-journey-sections .world-journey-icon::after {
+    content: attr(title);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .75rem;
+    line-height: 1.15;
+  }
+
+  .world-journey-sections .world-journey-mobile-places {
+    display: inline-grid;
+  }
+
+  .world-journey-sheet .world-journey-rows {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .world-journey-sheet .world-journey-enter {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .world-scene-heading button {
+    min-height: 44px;
+  }
+
+  .atlas-map[data-world-game] .atlas-pin {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .atlas-map[data-world-game] .atlas-hero {
+    width: 44px;
+    height: 44px;
+  }
+
+  .atlas-map[data-world-game] { --pin-hit: 44px; }
+
+  .world-map-legend {
+    bottom: calc(4.5rem + var(--map-lift, 0px));
+    inset-inline: auto .5rem;
+    max-width: calc(100% - 1rem);
+  }
+}
+
+html:has([data-shell-fit]) {
+  overflow: hidden;
+}
+
+body:has([data-shell-fit]) {
+  min-height: 100dvh;
+}
+
+.page-transition:has([data-shell-fit]) {
+  flex: none;
+  animation: none;
+}
+
+[data-shell-fit] {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--rail-bottom-active, 0px));
+  overflow: clip;
+}
+
+[data-shell-fit] > .game-shell-header {
+  flex: none;
+}
+
+.world-game-page {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+}
+
+.world-game-page > * {
+  margin-block: 0;
+}
+
+.world-game-play-grid,
+.world-game-editor-body,

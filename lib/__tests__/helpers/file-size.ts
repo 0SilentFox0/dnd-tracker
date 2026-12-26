@@ -13,14 +13,20 @@ export const countLines = (text: string): number =>
         ? 0
         : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 
+const listStylesheets = () =>
+    listSourceFiles(['lib', 'components', 'app', 'systems'], /\.css$/);
+
 export const collectOversize = async (): Promise<Record<string, number>> => {
     const found: Record<string, number> = {};
 
-    for (const file of listSourceFiles()) {
+    for (const file of [...listSourceFiles(), ...listStylesheets()]) {
         const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
 
+        // .prettierignore leaves stylesheets as written
         const n = countLines(
-            await formattedForLimit(code, file, FILE_SIZE_LIMIT)
+            file.endsWith('.css')
+                ? code
+                : await formattedForLimit(code, file, FILE_SIZE_LIMIT)
         );
 
         if (n > FILE_SIZE_LIMIT) found[file] = n;

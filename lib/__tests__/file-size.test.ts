@@ -37,6 +37,12 @@ describe('file-size', () => {
         'data/templates/manifests.ts',
     ])('scans %s', (file) => expect(listSourceFiles()).toContain(file));
 
+    it('holds stylesheets to the limit too', async () => {
+        const css = listSourceFiles(['app'], /\.css$/);
+
+        expect(css).toContain('app/globals.css');
+    });
+
     it('counts lines, ignoring a trailing newline', () => {
         expect(countLines('a\nb\n')).toBe(2);
         expect(countLines('a\nb')).toBe(2);
