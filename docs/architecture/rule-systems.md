@@ -473,7 +473,7 @@ W4 (`canon5e`; тести `systems/wfrp/__tests__/canon/{second-attack,disengage
 
 ## Механіки кампанії (`customMechanics`, етап 1a)
 
-- **Секція ядра** `customMechanics.list` (до 30): `id`, `name`, `description?`, `enabled`, `appliesTo` (`all`/`heroes`/`units`), `ability` (`rules/custom-mechanics.ts`). Остання підгрупа групи бою (`RulesSection.last`). Збережений список, який не парситься, читається по записах (`salvageMechanics`): лишаються правильні, перший на кожен `id`. Патч із повторним `id` чи забороненим полем відхиляється.
+- **Секція ядра** `customMechanics.list` (до 30): `id`, `name`, `enabled`, `appliesTo` (`all`/`heroes`/`units`), `ability` (`rules/custom-mechanics.ts`). Остання підгрупа групи бою (`RulesSection.last`). Збережений список, який не парситься, читається по записах (`salvageMechanics`): лишаються правильні, перший на кожен `id`. Патч із повторним `id` чи забороненим полем відхиляється.
 - **Ефекти в композиції.** Збереження перевіряє `assertEffectsInComposition`; ліміти, тимчасові HP, рятунки й комірки тут не перевіряються.
 - **`provides`** у `meta.ts` — що модуль уже робить сам (`MechanicTag`, поки `extraTurn`; його оголошує `morale`). За ним `mechanicConflicts` попереджає про два додаткові ходи, не називаючи модулів. Ще один конфлікт — `effectOff`: ефект вимкненого модуля. Конфлікти збереження не блокують.
 - **Шаблони** (`mechanic-templates.ts`): `courageCheck` і `blank` (ядро не називає мораль), `build(name, rules)`; бонус `wis_mod` лише там, де база має цю змінну.
