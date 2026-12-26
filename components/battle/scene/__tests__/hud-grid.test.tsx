@@ -228,4 +228,20 @@ describe('the battle screen with a layout', () => {
 
         expect(bottom()).toBe('');
     });
+
+    it('the side sheet keeps its foot clear of the folded roll that lies over it', async () => {
+        const view = mount(layoutOf(HUD_DEFAULT_BLOCKS));
+
+        const clear = () =>
+            view.root()?.style.getPropertyValue('--hud-sheet-clear');
+
+        expect(parseFloat(clear() ?? '')).toBeGreaterThan(100);
+
+        // here the roll folds to the left of the turn block, away from the sheet
+        await view.update(
+            layoutOf({ ...HUD_DEFAULT_BLOCKS, dock: { z: 'br', w: 9, h: 3 } })
+        );
+
+        expect(clear()).toBe('');
+    });
 });

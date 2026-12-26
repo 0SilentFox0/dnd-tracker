@@ -9,10 +9,18 @@ if (typeof document !== 'undefined') {
 
     const { cleanup } = await import('@testing-library/react');
 
-    // first evaluation in a worker sees happy-dom's own matchMedia; helpers like mockMatchMedia overwrite it
-    const pristine = globalThis as { happyMatchMedia?: typeof window.matchMedia };
+    // first evaluation in a worker sees happy-dom's own globals; mockMatchMedia overwrites one, and a stubGlobal made
+    // over fake timers puts the fake frame functions back after useRealTimers
+    const pristine = globalThis as {
+        happyMatchMedia?: typeof window.matchMedia;
+        happyFrames?: Pick<
+            typeof globalThis,
+            'requestAnimationFrame' | 'cancelAnimationFrame'
+        >;
+    };
 
     pristine.happyMatchMedia ??= window.matchMedia;
+    pristine.happyFrames ??= { requestAnimationFrame, cancelAnimationFrame };
 
     // shared (non-isolated) workers keep the DOM between files
     beforeAll(() => {
@@ -21,6 +29,7 @@ if (typeof document !== 'undefined') {
         for (const el of [document.documentElement, document.body])
             for (const { name } of [...el.attributes]) el.removeAttribute(name);
         window.matchMedia = pristine.happyMatchMedia!;
+        Object.assign(globalThis, pristine.happyFrames);
         localStorage.clear();
         sessionStorage.clear();
     });

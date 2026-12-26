@@ -87,7 +87,12 @@ export function GroupCard({ view, wide }: { view: GroupView; wide?: boolean }) {
                 >
                     {t(`groups.${group}`)}
                 </span>
-                <span className="line-clamp-2 text-base text-hud-muted min-[1800px]:text-lg">
+                <span
+                    className={cn(
+                        'text-base text-hud-muted min-[1800px]:text-lg',
+                        !wide && 'line-clamp-2'
+                    )}
+                >
                     {t(`groups.${group}Hint`)}
                 </span>
                 {!wide && (

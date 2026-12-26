@@ -70,9 +70,16 @@ describe('bars stuck to the bottom of a phone page', () => {
     });
 
     it('raise the prompts over the phone hero cluster and the waiting label', () => {
+        const bar = read(
+            'components/battle/scene/layout/MobileBottomBar.tsx'
+        );
+
+        expect(bar).toContain("data-float-bar={hero ? 'dock' : undefined}");
+        // the turn label is portalled into this node, inside the marked bar
+        expect(bar).toContain('ref={bindDock}');
         expect(
             read('components/battle/scene/layout/MobileBattleLayout.tsx')
-        ).toContain("data-float-bar={hero ? 'dock' : undefined}");
+        ).toContain('<MobileBottomBar bindDock={bindDock} />');
     });
 
     it('lack no mark', () => {

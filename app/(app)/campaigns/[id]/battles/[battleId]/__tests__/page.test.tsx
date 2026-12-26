@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement } from 'react';
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { uiLayoutKeys } from '@/lib/hooks/battle-interface/keys';
 import { battleQueryKey } from '@/lib/hooks/battles/keys';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 
@@ -12,7 +13,10 @@ const getSessionUserId = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/server/battles/read/battle', () => ({ readBattleScene }));
 vi.mock('@/lib/auth', () => ({ getSessionUserId }));
 
-const member = vi.hoisted(() => ({ isDM: false }));
+const member = vi.hoisted(() => ({
+    isDM: false,
+    campaign: { uiLayout: null, uiVersion: 3 },
+}));
 
 vi.mock('@/lib/server/campaigns/access', () => ({
     requireCampaignMember: vi.fn(async () => member),
@@ -69,11 +73,20 @@ describe('BattlePage (server)', () => {
 
         readBattleScene.mockResolvedValue(NextResponse.json(scene));
 
-        const el = (await BattlePage({ params })) as ReactElement<{
+        const layout = (await BattlePage({ params })) as ReactElement<{
             queryKey: unknown;
             data: unknown;
-            children: ReactElement<{ userId: string | null }>;
+            children: ReactElement<{
+                queryKey: unknown;
+                data: unknown;
+                children: ReactElement<{ userId: string | null }>;
+            }>;
         }>;
+
+        expect(layout.props.queryKey).toEqual(uiLayoutKeys.view('c1'));
+        expect(layout.props.data).toEqual({ version: 3, layout: null });
+
+        const el = layout.props.children;
 
         expect(readBattleScene).toHaveBeenCalledWith({
             id: 'c1',
@@ -100,9 +113,9 @@ describe('BattlePage (server)', () => {
         );
 
         const el = (await BattlePage({ params })) as ReactElement<{
-            data: unknown;
+            children: ReactElement<{ data: unknown }>;
         }>;
 
-        expect(el.props.data).toBeNull();
+        expect(el.props.children.props.data).toBeNull();
     });
 });

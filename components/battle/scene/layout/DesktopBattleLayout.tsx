@@ -48,7 +48,7 @@ const DmPanel = dynamic(
 );
 
 function stageVars(
-    sheet: { top?: number; bottom?: number } | undefined,
+    sheet: { top?: number; bottom?: number; clear?: number } | undefined,
     widths: { sideWidth: number; dmWidth: number; sideOpen: boolean }
 ) {
     return {
@@ -61,6 +61,9 @@ function stageVars(
         }),
         ...(sheet?.bottom !== undefined && {
             '--hud-sheet-bottom': `${sheet.bottom}px`,
+        }),
+        ...(sheet?.clear !== undefined && {
+            '--hud-sheet-clear': `${sheet.clear}px`,
         }),
     } as React.CSSProperties;
 }

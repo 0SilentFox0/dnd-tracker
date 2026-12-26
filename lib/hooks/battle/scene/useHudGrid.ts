@@ -21,6 +21,9 @@ const SHEET_W = 352;
 
 const EYE = 44;
 
+// the folded roll with the waiting banner; it grows upwards out of its host
+const CHECK_BAR_H = 128;
+
 function sheetInsets(
     rects: Rect[],
     box: { w: number; h: number }
@@ -39,6 +42,20 @@ function sheetInsets(
             ? box.h - Math.min(...lower.map((r) => r.y)) + 8
             : undefined,
     };
+}
+
+/** How much of the sheet's foot the check bar can cover */
+function sheetClear(
+    check: Rect,
+    bottom: number | undefined,
+    box: { w: number; h: number }
+): number | undefined {
+    if (check.x + check.w <= box.w - SHEET_W) return undefined;
+
+    const over =
+        box.h - (bottom ?? 12) - (check.y + check.h - CHECK_BAR_H);
+
+    return over > 0 ? over : undefined;
 }
 
 function gridFor(
@@ -70,14 +87,22 @@ function gridFor(
         return at ? [at.px] : [];
     });
 
+    const check = checkSpot(
+        hud.placed.dock?.px ?? eye,
+        [...rects, eye],
+        box
+    );
+
+    const sheet = sheetInsets(fixed, box);
+
     return {
         hud,
         panels: [...hud.folded, ...off],
         // music switched off still plays and asks for a tap when it must
         audioOff: viewer === 'player' && blocks.audio === null,
         overlay: { x: (box.w - w) / 2, y: (box.h - h) / 2, w, h },
-        check: checkSpot(hud.placed.dock?.px ?? eye, [...rects, eye], box),
-        sheet: sheetInsets(fixed, box),
+        check,
+        sheet: { ...sheet, clear: sheetClear(check, sheet.bottom, box) },
     };
 }
 

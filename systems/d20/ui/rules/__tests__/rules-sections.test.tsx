@@ -95,13 +95,14 @@ describe('d20 rules sections', () => {
         });
     });
 
-    it('ActionsSection reveals items and the 2024 variant only when enabled', () => {
+    it('ActionsSection keeps the items reachable, the 2024 variant only when enabled', () => {
         const off = makeForm({
             actions: { ...DEFAULT_RULES.actions, enabled: false },
         });
 
         render(<ActionsSection form={off.form} />);
-        expect(screen.queryByText('items:actions')).toBeNull();
+        // a module may work without the core actions
+        expect(screen.getByText('items:actions')).toBeInTheDocument();
         expect(screen.queryByRole('switch', { name: /2024/ })).toBeNull();
         cleanup();
 

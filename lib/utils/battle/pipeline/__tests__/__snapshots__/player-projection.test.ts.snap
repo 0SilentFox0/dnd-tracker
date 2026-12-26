@@ -271,6 +271,7 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
       "object": {
         "spellId": "s1",
       },
+      "pendingChecks": [],
       "pendingExtraActions": 1,
       "phantomOf": "hero",
       "position": {
