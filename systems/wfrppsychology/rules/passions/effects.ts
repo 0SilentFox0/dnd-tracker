@@ -5,7 +5,7 @@ import { isFrenzied } from '@/systems/wfrppsychology/rules/frenzy';
 import { compelTargets, groupsOf } from '@/systems/wfrppsychology/rules/passions/table';
 import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const isAnimosity = (e: { kind?: string }) => e.kind === 'animosity';
 

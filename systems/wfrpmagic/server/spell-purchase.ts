@@ -1,6 +1,6 @@
 import { readSpellLists } from '@/lib/utils/battle/kit';
 import type { Tx } from '@/systems/wfrp/server/public';
-import type { PurchaseKind } from '@/systems/wfrpcareers/server/purchase-kinds';
+import type { PurchaseKind } from '@/systems/wfrpcareers/server/public';
 import { spellPicksOf } from '@/systems/wfrpmagic/rules/spell-picks';
 import {
     boughtSpellsOf,

@@ -11,7 +11,7 @@ import {
 import type { WorldMapGeometry } from './useWorldMapGeometry';
 
 import type { WorldTool } from '@/lib/hooks/world/useMapDrawing';
-import type { MapPoint, Polygon } from '@/types/world';
+import type { MapPoint, Polygon } from '@/types/campaign/world';
 
 const KEY_PAN = {
     ArrowLeft: [56, 0],

@@ -183,16 +183,31 @@ export class Refusals {
         return value?.k === 'lit' && Number(value.v) >= 400;
     }
 
+    /** The side of a choice that hands on the refusal it was chosen for. */
+    handsOn(raw: ts.Expression): boolean {
+        const e = unwrap(raw);
+
+        return ts.isIdentifier(e) && this.answered(e);
+    }
+
     /** `if (x instanceof NextResponse) return x` hands on the refusal of a guard or of the body parser. */
     private answered(e: ts.Identifier): boolean {
         for (let p: ts.Node = e; p && !ts.isFunctionLike(p); p = p.parent)
+        {
+            const asked = ts.isIfStatement(p)
+                ? p.expression
+                : ts.isConditionalExpression(p)
+                  ? p.condition
+                  : null;
+
             if (
-                ts.isIfStatement(p) &&
+                asked &&
                 new RegExp(
                     `\\b${e.text} instanceof (Next)?Response|'error' in ${e.text}\\b`
-                ).test(p.expression.getText())
+                ).test(asked.getText())
             )
                 return true;
+        }
 
         return false;
     }

@@ -1,7 +1,5 @@
 import { isSuccess } from '../../../percentile/psych-test';
 import { hasTalent } from '../../../traits/talents';
-import { hitLocation } from '../../location';
-import { mitigateWfrpDamage } from '../../mitigate';
 import type { OpposedResult } from '../../opposed';
 import type { AttackSetup } from '../setup';
 
@@ -12,6 +10,8 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
+import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 /** Riposte: the defender won the opposed parry, so the attacker takes the parrying weapon's damage (no critical, no Fate) */
@@ -67,6 +67,7 @@ export function withRiposte(
             amount: hit.amount,
             rules,
             rng,
+            crit: undefined,
             participants: replaceParticipant(participants, hurt),
             location,
             round: at,

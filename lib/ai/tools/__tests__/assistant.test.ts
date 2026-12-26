@@ -8,11 +8,11 @@ const dispatch = vi.hoisted(() =>
 );
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     dispatchAction: dispatch,
     rejectIntent: vi.fn(),
 }));
-vi.mock('@/lib/server/assistant/authorize', () => ({
+vi.mock('@/lib/server/assistant/execution/authorize', () => ({
     authorizeAssistant: vi.fn(),
 }));
 import { z } from 'zod';

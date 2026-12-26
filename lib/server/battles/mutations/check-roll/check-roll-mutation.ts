@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { CheckRollInput } from '@/lib/schemas/battles';
+import type { CheckRollInput } from '@/lib/schemas/battle/battles';
 import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import { ContentError } from '@/lib/utils/api/content-error';

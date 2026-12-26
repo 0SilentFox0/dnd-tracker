@@ -1,7 +1,7 @@
 import { ROOFSETS } from '@/lib/constants/terrain/settlement';
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { centroid, insetConvex, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt, RoofKind, SField } from '@/types/terrain';
+import type { Pt, RoofKind, SField } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 

@@ -30,7 +30,8 @@ describe('inspiration module composition', () => {
 
         expect(combat.rerollToken).toBeDefined();
         expect(participant?.fromStored).toHaveLength(1);
-        expect(participant?.persist).toHaveLength(1);
+        // the base's own settlement part comes first
+        expect(participant?.persist).toHaveLength(2);
     });
 
     it('bare d20 has none of them', () => {
@@ -38,7 +39,7 @@ describe('inspiration module composition', () => {
 
         expect(combat.rerollToken).toBeUndefined();
         expect(participant?.fromStored ?? []).toHaveLength(0);
-        expect(participant?.persist ?? []).toHaveLength(0);
+        expect(participant?.persist ?? []).toHaveLength(1);
     });
 
     it('inspiration enters the battle only with the module', () => {

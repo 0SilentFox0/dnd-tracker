@@ -8,7 +8,7 @@ import { biomeOf, draftOf, footprintOf, params, rngFor } from './helpers';
 
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { stampDef } from '@/lib/constants/map-art/stamps';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 
 const COLS = 30;
 

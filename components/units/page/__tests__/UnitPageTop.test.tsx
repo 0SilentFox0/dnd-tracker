@@ -7,7 +7,7 @@ import { UnitPageTop } from '../UnitPageTop';
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
 
 enableRealIntl();
 

@@ -1,13 +1,15 @@
 import type { SpellRecognizer } from './index';
 
-import type { CreatureSize } from '@/lib/constants/monster';
+import type { CreatureSize } from '@/lib/constants/content/monster';
 import {
-    durationRounds,
-    numberWord,
     type SpellDefinition,
-    spellRange,
     type SpellTargetFilter,
 } from '@/lib/server/systems/kit/compendium';
+import {
+    durationRounds,
+    spellRange,
+} from '@/systems/d20/server/compendium/derive/mechanics';
+import { numberWord } from '@/systems/d20/server/compendium/derive/text';
 
 const BEAST_CR =
     /\bbeast\b[^.]*?\b(?:challenge rating|CR) (?:of )?(\d+(?:\/\d+)?) or lower/i;

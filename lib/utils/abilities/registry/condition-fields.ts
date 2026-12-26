@@ -1,8 +1,8 @@
 import type { FieldMeta } from './fields';
 
 import { AttackType } from '@/lib/constants/battle';
-import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
-import { MONSTER_SIZES } from '@/lib/constants/monster';
+import { LIGHT_LEVELS } from '@/lib/constants/battle/light';
+import { MONSTER_SIZES } from '@/lib/constants/content/monster';
 import type { Condition } from '@/lib/utils/abilities/schema';
 import { TERRAIN_CONDITION_KINDS } from '@/lib/utils/abilities/schema/kinds';
 

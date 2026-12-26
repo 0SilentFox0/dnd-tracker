@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import * as storage from '@/lib/supabase/world-map-storage';
+import * as storage from '@/lib/supabase/storage/world-map-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
@@ -18,7 +18,7 @@ vi.mock('@/lib/server/world/world-events', () => ({
 
 const TREE_CHANGE = vi.hoisted(() => ({ kind: 'tree' }));
 
-vi.mock('@/lib/server/world/scene', () => ({
+vi.mock('@/lib/server/world/map/scene', () => ({
     treeChange: async () => TREE_CHANGE,
 }));
 vi.mock('next/server', async (orig) => ({
@@ -29,7 +29,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(),
     requireCampaignAccess: vi.fn(),
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedWorldMapPath: vi.fn((campaignId: string, url: string) =>
         url.includes(`/world-maps/${campaignId}/`) ? url : null
     ),
@@ -216,14 +216,14 @@ describe('world API', () => {
         expect(results.map((r) => r.status)).toEqual(Array(8).fill(403));
     });
 
-    it('карта іншої кампанії — 403, неіснуюча — 404', async () => {
+    it('карта іншої кампанії — 404, неіснуюча — 404', async () => {
         const mi = await mapById();
 
         vi.mocked(prisma.worldMap.findUnique).mockResolvedValueOnce(
             mapRow({ campaignId: 'other', markers: [] }) as never
         );
         expect((await mi.GET(json('GET'), ctx({ mapId: 'm1' }))).status).toBe(
-            403
+            404
         );
 
         vi.mocked(prisma.worldMap.findUnique).mockResolvedValueOnce(null);
@@ -346,7 +346,7 @@ describe('world API', () => {
             ).toBe(409);
         });
 
-        it('вкладена до маркера чужої кампанії — 403', async () => {
+        it('вкладена до маркера чужої кампанії — 404', async () => {
             vi.mocked(prisma.worldMarker.findUnique).mockResolvedValue(
                 markerRow({ map: { campaignId: 'other' } }) as never
             );
@@ -357,7 +357,7 @@ describe('world API', () => {
                         await maps()
                     ).POST(json('POST', body({ parentMarkerId: 'k1' })), ctx())
                 ).status
-            ).toBe(403);
+            ).toBe(404);
         });
 
         it('вкладена: 201, гонка P2002 — 409', async () => {
@@ -466,7 +466,10 @@ describe('world API', () => {
 
             await (
                 await upload()
-            ).POST(json('POST', { size: 10, contentType: 'image/webp' }), ctx());
+            ).POST(
+                json('POST', { size: 10, contentType: 'image/webp' }),
+                ctx()
+            );
 
             expect(storage.createWorldMapUploadTicket).toHaveBeenCalledWith(
                 'c1',
@@ -693,7 +696,7 @@ describe('world API', () => {
             ).toBe(409);
         });
 
-        it('карта чужої кампанії — 403', async () => {
+        it('карта чужої кампанії — 404', async () => {
             vi.mocked(prisma.worldMap.findUnique).mockResolvedValue(
                 mapRow({ campaignId: 'other' }) as never
             );
@@ -713,7 +716,7 @@ describe('world API', () => {
                         ctx()
                     )
                 ).status
-            ).toBe(403);
+            ).toBe(404);
         });
     });
 
@@ -768,7 +771,7 @@ describe('world API', () => {
             expect(prisma.worldMarker.update).not.toHaveBeenCalled();
         });
 
-        it('маркер іншої кампанії — 403', async () => {
+        it('маркер іншої кампанії — 404', async () => {
             vi.mocked(prisma.worldMarker.findUnique).mockResolvedValue(
                 markerRow({ map: { campaignId: 'other' } }) as never
             );
@@ -782,7 +785,7 @@ describe('world API', () => {
                         ctx({ markerId: 'k1' })
                     )
                 ).status
-            ).toBe(403);
+            ).toBe(404);
         });
     });
 

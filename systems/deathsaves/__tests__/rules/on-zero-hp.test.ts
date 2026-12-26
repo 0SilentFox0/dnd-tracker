@@ -43,6 +43,9 @@ const hit = (before: BattleParticipant, amount: number) =>
         rules,
         rng: () => 0.5,
         participants: [before],
+        crit: undefined,
+        round: 1,
+        map: null,
     });
 
 describe('deathSavesOnZeroHp', () => {

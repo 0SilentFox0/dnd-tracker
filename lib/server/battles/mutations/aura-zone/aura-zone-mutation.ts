@@ -1,8 +1,8 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { auraZoneSchema } from '@/lib/schemas/battles';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { auraZoneSchema } from '@/lib/schemas/battle/battles';
 import { participantNames } from '@/lib/utils/abilities/engine/core/participants';
 import {
     applyAuraZone,

@@ -3,11 +3,11 @@ import type {
     DowntimeState,
     Endeavour,
 } from '@/systems/wfrpdowntime/rules/types';
-import type { CharacterResources } from '@/types/character-state';
-import type { Purse } from '@/types/inventory';
+import type { Purse } from '@/types/characters/inventory';
+import type { CharacterResources } from '@/types/characters/state';
 
 export type DowntimeSetBody = {
-    endeavour: Endeavour | null;
+    endeavour?: Endeavour | null;
     endeavours?: Endeavour[];
     ailments?: (Omit<Ailment, 'id'> & { id?: string })[];
 };

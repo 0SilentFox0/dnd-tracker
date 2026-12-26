@@ -62,7 +62,7 @@ import '@/lib/server/systems/registry';
 import {
     buildSheetFor,
     loadSheetCharacter,
-} from '@/lib/server/characters/core/sheet-handler';
+} from '@/lib/server/characters/core/read/sheet-handler';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
 import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 

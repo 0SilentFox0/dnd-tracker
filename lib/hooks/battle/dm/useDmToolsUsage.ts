@@ -2,8 +2,9 @@
 
 import { useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import {
+    type DmToolId,
     type ParticipantToolRef,
     participantToolsOf,
     toolsInUse,
@@ -19,7 +20,7 @@ export function useDmToolsUsage(
 
     const { map, mapState } = battle;
 
-    return useMemo(() => {
+    const inUse = useMemo(() => {
         const fielded = [...roster.allies, ...roster.enemies];
 
         return toolsInUse({
@@ -43,4 +44,12 @@ export function useDmToolsUsage(
             modeActive: !!activeModeWithConfig(map),
         });
     }, [map, mapState, roster, moduleTools, dmControl.id]);
+
+    // the roster changes with every delta, the set of tools in use seldom does
+    const key = [...inUse].join(' ');
+
+    return useMemo(
+        () => new Set(key ? key.split(' ') : []) as ReadonlySet<DmToolId>,
+        [key]
+    );
 }

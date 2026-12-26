@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { DmPartyCard } from '@/components/campaigns/dashboard/DmPartyCard';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 
 afterEach(cleanup);
 

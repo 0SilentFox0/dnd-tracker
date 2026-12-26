@@ -21,12 +21,12 @@ vi.mock('next/navigation', () => ({
     usePathname: () => '/rules',
     useSearchParams: () => new URLSearchParams(nav.search),
 }));
-vi.mock('@/lib/hooks/common/useIsMobile', () => ({
+vi.mock('@/lib/hooks/common/device/useIsMobile', () => ({
     DESKTOP_QUERY: '(min-width: 1024px)',
     useIsCompact: () => nav.mobile,
     useIsMobile: () => nav.mobile,
 }));
-vi.mock('@/lib/hooks/campaigns/useRemoveCustomCondition', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useRemoveCustomCondition', () => ({
     useRemoveCustomCondition: () => ({
         remove: vi.fn(),
         isPending: false,
@@ -34,14 +34,14 @@ vi.mock('@/lib/hooks/campaigns/useRemoveCustomCondition', () => ({
         closeUsage: vi.fn(),
     }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignModules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignModules', () => ({
     useCampaignModules: () => ({
         toggles: [],
         toggle: vi.fn(),
         isPending: false,
     }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
     useUpdateCampaignRules: () => ({
         mutateAsync: vi.fn(),

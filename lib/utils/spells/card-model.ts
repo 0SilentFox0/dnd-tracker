@@ -4,7 +4,7 @@ import {
 } from '@/lib/utils/spells/description-body';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 /** A library spell as well as the slimmer spell of a book */
 export type SpellCardSource = Pick<Spell, 'id' | 'name' | 'level'> &

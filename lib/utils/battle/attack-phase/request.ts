@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isAirborne,
@@ -27,7 +27,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface AttackRequest {
     attackerId: string;

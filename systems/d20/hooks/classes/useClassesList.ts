@@ -7,8 +7,9 @@ import { useClasses, useCreateClass, useDeleteClass } from './index';
 
 import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
-import { classCatalogStats } from '@/systems/d20/rules/classes/catalog-stats';
-import type { ClassFormData, GameClassData } from '@/types/classes';
+import { classCatalogStats } from '@/systems/d20/rules/classes/reference/catalog-stats';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const searchFields = (c: GameClassData) => [
     c.name,
@@ -57,6 +58,8 @@ export function useClassesList(campaignId: string) {
         rail,
         search,
         isLoading: list.isLoading,
+        loadError: list.loadError,
+        reload: list.reload,
         createDialog: list.createDialog,
         actions: {
             createClass: (data: ClassFormData) => list.create(data),

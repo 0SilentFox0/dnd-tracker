@@ -16,7 +16,7 @@ import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/ke
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

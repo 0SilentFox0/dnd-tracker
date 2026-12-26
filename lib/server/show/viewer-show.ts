@@ -1,12 +1,12 @@
 import 'server-only';
-import { activePlayerHeroes } from '@/lib/server/world/travel-store';
+import { activePlayerHeroes } from '@/lib/server/world/travel/store';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import {
     isRestricted,
     playerShowView,
     toClientShow,
 } from '@/lib/utils/show/player-view';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 /** The DM sees everything, a player only slides for their heroes; `trail` goes to nobody. */
 export async function showForViewer(

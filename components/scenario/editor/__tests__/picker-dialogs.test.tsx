@@ -25,7 +25,7 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
         <div>{children}</div>
     ),
 }));
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 vi.mock('@/lib/hooks/show', () => ({

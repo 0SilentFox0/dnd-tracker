@@ -4,15 +4,15 @@ import { bookExample, CANON } from './book-example';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
-import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/disarm';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import {
     asLocation,
     hitLocation,
     LOCATION_WEIGHTS,
     sideOf,
-} from '@/systems/wfrp/rules/combat/location';
+} from '@/systems/wfrp/rules/combat/damage/location';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import {
     hasMomentum,
     secondAttackBlocker,
@@ -54,12 +54,17 @@ const attack = (
 
 const disarmedBy = (side: 'left' | 'right' | undefined) => {
     const crit = {
-        ...rollCrit('arm', WFRP_RULES, () => 0, 1, 0, side),
+        ...rollCrit('arm', WFRP_RULES, () => 0, { preset: 1, side }),
         markers: ['disarmed'],
     };
 
-    return applyWfrpCrit(makeParticipant({ id: 't' }), crit, 1, CANON)
-        .participant;
+    return applyWfrpCrit(
+        makeParticipant({ id: 't' }),
+        crit,
+        1,
+        CANON,
+        undefined
+    ).participant;
 };
 
 describe('canon: left and right hit locations (p164)', () => {
@@ -102,11 +107,11 @@ describe('canon: left and right hit locations (p164)', () => {
     });
 
     it('the crit result remembers the side of an arm or leg only', () => {
-        expect(rollCrit('arm', WFRP_RULES, () => 0, 1, 0, 'left').side).toBe(
+        expect(rollCrit('arm', WFRP_RULES, () => 0, { preset: 1, side: 'left' }).side).toBe(
             'left'
         );
         expect(
-            rollCrit('body', WFRP_RULES, () => 0, 1, 0, 'left').side
+            rollCrit('body', WFRP_RULES, () => 0, { preset: 1, side: 'left' }).side
         ).toBeUndefined();
     });
 

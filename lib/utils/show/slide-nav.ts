@@ -1,4 +1,4 @@
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function stepIndex(slides: Slide[], at: number, dir: -1 | 1): number {
     for (let i = at + dir; i >= 0 && i < slides.length; i += dir)

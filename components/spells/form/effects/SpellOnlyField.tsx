@@ -1,7 +1,7 @@
 'use client';
 
 import { FieldRenderer } from '@/components/abilities/fields/FieldRenderer';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import type { FieldInput } from '@/lib/utils/abilities/registry/fields';
 import type {

@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
-import { READ_ONLY_API_TOKEN_SCOPES } from '@/lib/constants/ai';
+import { READ_ONLY_API_TOKEN_SCOPES } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 /** One-off: tokens that carry `ai` get every `*:read` scope, so the catalog read tools stop answering 403. Dry-run unless --apply. */
 async function main() {

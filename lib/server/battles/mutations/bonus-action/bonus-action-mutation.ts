@@ -2,7 +2,7 @@ import type { z } from 'zod';
 
 import { createAbilityUseMutation } from '../ability-use/ability-use-mutation';
 
-import { bonusActionSchema } from '@/lib/schemas/battles';
+import { bonusActionSchema } from '@/lib/schemas/battle/battles';
 import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
 
 export type BonusActionBody = z.infer<typeof bonusActionSchema>;

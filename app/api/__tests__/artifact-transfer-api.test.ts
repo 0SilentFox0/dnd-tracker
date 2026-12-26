@@ -254,10 +254,10 @@ describe('artifact transfer API', () => {
         expect(prisma.$transaction).not.toHaveBeenCalled();
     });
 
-    it('отримувач з іншої кампанії — 403, нічого не записано', async () => {
+    it('отримувач з іншої кампанії — 404, нічого не записано', async () => {
         expect(
             (await post({ slot: 'helmet', toCharacterId: 'x' })).status
-        ).toBe(403);
+        ).toBe(404);
         expect(tx.characterInventory.update).not.toHaveBeenCalled();
     });
 

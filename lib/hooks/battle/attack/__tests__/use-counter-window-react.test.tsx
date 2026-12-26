@@ -14,7 +14,7 @@ const offer: CounterOffer = {
     system: { label: 'wfrpMagic.dispel.react' },
 };
 
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     ...((fn) => ({
         useBattleSceneData: fn,
         useBattleSceneActions: fn,

@@ -41,7 +41,7 @@ vi.mock('@/components/common/entity/ActionsMenu', () => ({
     ),
 }));
 
-vi.mock('@/components/common/entity/ZoomableEntityIcon', () => ({
+vi.mock('@/components/common/entity/images/ZoomableEntityIcon', () => ({
     ZoomableEntityIcon: ({ src, name }: { src: string; name: string }) => (
         <span data-testid="icon" data-src={src}>
             {name}

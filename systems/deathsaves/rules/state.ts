@@ -1,5 +1,5 @@
 import { removeEffects } from '@/lib/utils/battle/kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     defineModuleExt,
     participantExt,

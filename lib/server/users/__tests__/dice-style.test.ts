@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import {
     clearUserDiceStyle,
     commitUserDiceImage,
@@ -38,7 +38,7 @@ vi.mock('@/lib/server/billing/entitlements', async (importOriginal) => ({
     getUserPlan: plans.getUserPlan,
     getUserPlans: plans.getUserPlans,
 }));
-vi.mock('@/lib/supabase/user-dice-image-storage', () => ({
+vi.mock('@/lib/supabase/storage/user-dice-image-storage', () => ({
     userDiceImages: images,
 }));
 

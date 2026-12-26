@@ -4,7 +4,7 @@ import { afterEach, expect, it } from 'vitest';
 
 import { BackgroundPreviewCard } from '../BackgroundPreviewCard';
 
-import type { BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 const data: BackgroundFormData = {
     name: 'Sage',

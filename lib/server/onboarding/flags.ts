@@ -3,7 +3,10 @@ import { prisma } from '@/lib/db';
 import { WHATS_NEW_KEY } from '@/lib/onboarding/flag-keys';
 import type { OnboardingFlags, OnboardingRole } from '@/lib/onboarding/types';
 import { WHATS_NEW } from '@/lib/onboarding/whats-new';
-import type { OnboardingFlagsResponse, ResetScope } from '@/types/onboarding';
+import type {
+    OnboardingFlagsResponse,
+    ResetScope,
+} from '@/types/platform/onboarding';
 
 async function readFlagMap(userId: string): Promise<OnboardingFlags> {
     const rows = await prisma.userOnboardingFlag.findMany({

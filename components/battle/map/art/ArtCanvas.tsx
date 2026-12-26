@@ -20,8 +20,9 @@ import {
     loadArtAssets,
     paintScene,
 } from '@/lib/utils/canvas/map-art/paint-scene';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import { markPainted } from '@/lib/utils/canvas/paint-mark';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const MAX_SIDE_PX = 4096;
 
@@ -94,9 +95,7 @@ export const ArtCanvas = memo(function ArtCanvas({
 
     const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
 
-    const size = mapSize(map, grid);
-
-    const side = Math.max(size.width, size.height) / UNIT;
+    const side = Math.max(...Object.values(mapSize(map, grid))) / UNIT;
 
     const px = Math.max(1, Math.min(cellPx * dpr, Math.floor(MAX_SIDE_PX / side)));
 
@@ -162,6 +161,7 @@ export const ArtCanvas = memo(function ArtCanvas({
             }
 
             painted.current = { scene, map, mapId, px, assets, skip: skipAnimated };
+            markPainted(canvas);
         });
 
         return () => cancelAnimationFrame(frame);

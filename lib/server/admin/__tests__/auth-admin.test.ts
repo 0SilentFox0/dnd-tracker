@@ -6,6 +6,11 @@ const m = vi.hoisted(() => ({
     createAdminClient: vi.fn(),
     revokeTokens: vi.fn(),
     findToken: vi.fn(),
+    terminate: vi.fn(),
+}));
+
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: m.terminate,
 }));
 
 vi.mock('@/lib/db', () => ({
@@ -27,7 +32,7 @@ import {
     signOutUser,
     unbanUser,
 } from '@/lib/server/admin/auth-admin';
-import { verifyBearer } from '@/lib/utils/api/actor';
+import { verifyBearer } from '@/lib/utils/api/access/actor';
 
 const client = (error: unknown = null) => {
     const updateUserById = vi.fn().mockResolvedValue({ error });
@@ -53,6 +58,14 @@ describe('auth-admin', () => {
         expect(m.executeRaw).toHaveBeenCalledTimes(1);
     });
 
+    it('ban closes the live connections of the user', async () => {
+        await banUser('u1', 24, { client: client().client });
+
+        expect(m.terminate).toHaveBeenCalledExactlyOnceWith('u1', {
+            action: 'ban',
+        });
+    });
+
     it('ban survives a failed sign-out and reports it', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
@@ -60,9 +73,10 @@ describe('auth-admin', () => {
 
         const c = client();
 
-        await expect(
-            banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: false, tokensRevoked: true });
+        await expect(banUser('u1', 24, { client: c.client })).resolves.toEqual({
+            signedOut: false,
+            tokensRevoked: true,
+        });
         warn.mockRestore();
     });
 
@@ -73,9 +87,10 @@ describe('auth-admin', () => {
 
         const c = client();
 
-        await expect(
-            banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: true, tokensRevoked: false });
+        await expect(banUser('u1', 24, { client: c.client })).resolves.toEqual({
+            signedOut: true,
+            tokensRevoked: false,
+        });
         expect(c.updateUserById).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledTimes(1);
         warn.mockRestore();
@@ -108,9 +123,10 @@ describe('auth-admin', () => {
             tokenId: 't1',
         });
 
-        await expect(
-            banUser('u1', 24, { client: c.client })
-        ).resolves.toEqual({ signedOut: true, tokensRevoked: true });
+        await expect(banUser('u1', 24, { client: c.client })).resolves.toEqual({
+            signedOut: true,
+            tokensRevoked: true,
+        });
         expect(m.revokeTokens).toHaveBeenLastCalledWith({
             where: { userId: 'u1', revokedAt: null },
             data: { revokedAt: expect.any(Date) },

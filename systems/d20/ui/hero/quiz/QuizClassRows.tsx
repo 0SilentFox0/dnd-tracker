@@ -7,19 +7,25 @@ import { QuizLevelField } from '@/components/characters/quiz/extras/QuizLevelFie
 import { HudButton } from '@/components/hud';
 import type { HeroClassFieldProps } from '@/components/systems/types';
 import { SelectField } from '@/components/ui/select-field';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useClassEntriesField } from '@/systems/d20/hooks/hero';
+import {
+    d20ClassMode,
+    d20StoredEntries,
+} from '@/systems/d20/rules/classes/entries';
 import { CharacterClassesField } from '@/systems/d20/ui/hero/class-field/CharacterClassesField';
 
 /** Level and subclass of the picked class; several classes get the rows of the character form */
-export function QuizClassRows({ basicInfo, classMode }: HeroClassFieldProps) {
+export function QuizClassRows({ basicInfo, ...props }: HeroClassFieldProps) {
+    const classMode = d20ClassMode(props.classMode);
+
     const t = useTranslations('characters.form.classes');
 
     const tq = useTranslations('characterQuiz.level');
 
     const setClasses = useClassEntriesField(basicInfo, classMode.byId);
 
-    const entries = basicInfo.data.classes ?? [];
+    const entries = d20StoredEntries(basicInfo.data.classes ?? []);
 
     if (entries.length > 1)
         return (

@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { HudPanel } from '@/components/hud/page';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { SheetTotal } from '@/types/character-sheet';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import type { SheetTotal } from '@/types/characters/sheet';
 
 interface CharacterHpPreviewProps {
     hp: SheetTotal;

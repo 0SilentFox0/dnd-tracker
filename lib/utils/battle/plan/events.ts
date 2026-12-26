@@ -2,10 +2,10 @@ import { countsForSide, whoMatches } from './subjects';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { isDown, isUp } from '@/lib/utils/battle/participant/state';
-import { originalSide } from '@/lib/utils/battle/turn/original-side';
+import { originalSide } from '@/lib/utils/battle/turn/victory/original-side';
 import { hpRatio } from '@/lib/utils/battle/view/health';
 import type { BattleParticipant } from '@/types/battle';
-import type { PlanEvent } from '@/types/battle-plan';
+import type { PlanEvent } from '@/types/battle/plan';
 
 export interface PlanFrame {
     participants: BattleParticipant[];

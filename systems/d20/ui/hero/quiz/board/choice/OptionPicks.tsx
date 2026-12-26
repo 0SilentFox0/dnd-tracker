@@ -12,12 +12,12 @@ import { HudButton } from '@/components/hud';
 import {
     featRows,
     optionRows,
-} from '@/systems/d20/rules/choices/pick-rows';
-import { isUnmet } from '@/systems/d20/rules/choices/requirements';
+} from '@/systems/d20/rules/choices/options/pick-rows';
+import { isUnmet } from '@/systems/d20/rules/choices/options/requirements';
 import {
     RequirementList,
     useRequirementText,
-} from '@/systems/d20/ui/hero/choices/editor/RequirementList';
+} from '@/systems/d20/ui/hero/choices/picker/RequirementList';
 
 function NextChoices({ items }: { items: NextChoice[] }) {
     const t = useTranslations('characterQuiz.board');

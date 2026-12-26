@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { UserAvatar } from '@/components/auth/UserAvatar';
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
-import { AVATAR_SOURCE_TYPES } from '@/lib/constants/profile';
+import { AVATAR_SOURCE_TYPES } from '@/lib/constants/platform/profile';
 import { useAvatar } from '@/lib/hooks/auth';
 import { useConfirm } from '@/lib/hooks/common';
 import type { SessionUser } from '@/lib/utils/auth/session-user';

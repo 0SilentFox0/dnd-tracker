@@ -10,7 +10,7 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'the battle engine returns log refs, rendered only in battle',
     },
     {
-        file: 'lib/utils/abilities/registry/effects/hp.ts',
+        file: 'lib/utils/abilities/registry/effects/hp/hp.ts',
         reason: 'ability effects return log refs, rendered only in battle',
     },
     {
@@ -27,15 +27,15 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'validation issue keys, translated where the form shows them',
     },
     {
-        file: 'lib/utils/spells/model/schema-targeting.ts',
+        file: 'lib/utils/spells/model/fields/targeting.ts',
         reason: 'validation issue keys, translated where the form shows them',
     },
     {
-        file: 'lib/utils/spells/model/schema-grants.ts',
+        file: 'lib/utils/spells/model/fields/grants.ts',
         reason: 'validation issue keys, translated where the form shows them',
     },
     {
-        file: 'lib/utils/spells/model/utility-effects.ts',
+        file: 'lib/utils/spells/model/fields/utility-effects.ts',
         reason: 'validation issue keys, translated where the form shows them',
     },
     {

@@ -7,21 +7,21 @@ import { resolveTargets } from './targets';
 import 'server-only';
 import { capacity } from '@/lib/config/capacity';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 import { prisma } from '@/lib/db';
 import { freeTrackSlots } from '@/lib/server/audio/track-store';
 import { assertCan } from '@/lib/server/content/access';
 import { BundleInvalidError } from '@/lib/server/templates/bundle';
-import { exportCampaign, exportNames } from '@/lib/server/templates/export-campaign';
-import { type Actor, sessionDmActor } from '@/lib/utils/api/actor';
+import { exportCampaign, exportNames } from '@/lib/server/templates/publish/export-campaign';
+import { type Actor, sessionDmActor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
 import { ContentError } from '@/lib/utils/api/content-error';
-import { NEED } from '@/lib/utils/api/need';
 import type {
     CopyItem,
     CopyResult,
     CopyTargetReport,
     CopyTargets,
-} from '@/types/content-copy';
+} from '@/types/content/copy';
 
 export async function copyContent(args: {
     actor: Actor;

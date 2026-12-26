@@ -1,4 +1,4 @@
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 export interface KindParams {
     protoType: 'village' | 'town' | 'city';

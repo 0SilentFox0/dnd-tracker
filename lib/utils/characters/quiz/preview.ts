@@ -1,6 +1,6 @@
 import { isImageSrc } from '@/lib/utils/common/image-url';
 import type { CharacterFormData } from '@/types/characters';
-import type { HeroPreview, PreviewScore } from '@/types/quiz';
+import type { HeroPreview, PreviewScore } from '@/types/characters/quiz';
 
 /** The hero's own photo, or the race art while there is none */
 export const heroPortrait = (

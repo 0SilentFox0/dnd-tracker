@@ -5,7 +5,7 @@ import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
 import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import {
@@ -17,7 +17,7 @@ import {
     overcastExtension,
     overcastValue,
     trimOvercast,
-} from '@/systems/wfrpmagic/rules/overcast';
+} from '@/systems/wfrpmagic/rules/overcast/overcast';
 
 const canon: Ruleset = RulesetSchema.parse({
     ...WFRP_RULES,

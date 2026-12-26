@@ -12,9 +12,9 @@ import {
     WORLD_ZONE_OPACITY_MIN,
     ZONE_FILL_DEFAULT,
     ZONE_LABEL_MODES,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 import type { useMarkerFields } from '@/lib/hooks/world';
-import type { WorldMarker, WorldViewLayer, ZoneLabelMode } from '@/types/world';
+import type { WorldMarker, WorldViewLayer, ZoneLabelMode } from '@/types/campaign/world';
 
 interface MarkerStyleFieldsProps {
     marker: WorldMarker;

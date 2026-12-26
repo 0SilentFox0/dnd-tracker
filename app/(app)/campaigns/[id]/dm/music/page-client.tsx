@@ -14,9 +14,9 @@ import { MusicToolbar } from '@/components/music/MusicToolbar';
 import { MusicTracks } from '@/components/music/MusicTracks';
 import type { PlaylistNameTarget } from '@/components/music/PlaylistNameDialog';
 import { useMusicBanner } from '@/components/music/useMusicBanner';
-import { MAX_TRACK_MB, TRACK_FORMATS_LABEL } from '@/lib/constants/music';
+import { MAX_TRACK_MB, TRACK_FORMATS_LABEL } from '@/lib/constants/media/music';
 import { useMusicPage } from '@/lib/hooks/music';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function DMMusicPageClient({
     campaignId,

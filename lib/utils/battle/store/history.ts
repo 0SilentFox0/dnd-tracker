@@ -11,10 +11,10 @@ import type {
 } from './types';
 
 import { BATTLE_LOG_RECENT_EVENTS } from '@/lib/constants/battle';
-import { KNOWLEDGE_EVENT_TYPES } from '@/lib/utils/battle/view/knowledge';
-import { fromJson } from '@/lib/utils/common/json';
+import { KNOWLEDGE_EVENT_TYPES } from '@/lib/utils/battle/view/redaction/knowledge';
+import { fromJson } from '@/lib/utils/common/records/json';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const EVENT_SELECT = {
     seq: true,
@@ -187,40 +187,99 @@ export function restoreParticipantsAt(
     };
 }
 
-type KnowledgeEventRow = Pick<
+type KnowledgeEvent = Pick<
     StoredBattleEvent,
     'seq' | 'round' | 'type' | 'actorId' | 'targets' | 'details'
 >;
 
+const KNOWLEDGE_CACHE_LIMIT = 16;
+
+/** Events never change once written (a rollback only cancels them), so each is read once by an instance */
+const knownEvents = new Map<string, Map<string, BattleAction>>();
+
+/**
+ * Only what the knowledge of a target is made of: attacks with a total that hit or missed on their own, and the
+ * damage steps the target's side added. Every live event is named, its content sent when it is new here.
+ */
 export async function loadKnowledgeEvents(
     db: BattleDb,
     battleId: string
 ): Promise<BattleAction[]> {
-    const rows = await db.$queryRaw<KnowledgeEventRow[]>(Prisma.sql`
-    SELECT seq, round, type, "actorId", targets,
-      jsonb_strip_nulls(jsonb_build_object(
-        'actorName', details->'actorName',
-        'actionDetails', jsonb_build_object(
-          'totalAttackValue', details->'actionDetails'->'totalAttackValue',
-          'isHit', details->'actionDetails'->'isHit',
-          'isCritical', details->'actionDetails'->'isCritical',
-          'isCriticalFail', details->'actionDetails'->'isCriticalFail',
-          'damageSteps', details->'actionDetails'->'damageSteps'
+    const known = knownEvents.get(battleId) ?? new Map<string, BattleAction>();
+
+    const rows = await db.$queryRaw<
+        { id: string; event: KnowledgeEvent | null }[]
+    >(Prisma.sql`
+    SELECT e.id,
+      CASE WHEN e.id = ANY(${[...known.keys()]}::text[]) THEN NULL ELSE jsonb_build_object(
+        'seq', e.seq,
+        'round', e.round,
+        'type', e.type,
+        'actorId', e."actorId",
+        'targets', (
+          SELECT COALESCE(jsonb_agg(jsonb_build_object('participantId', t -> 'participantId')), '[]'::jsonb)
+          FROM jsonb_array_elements(CASE WHEN jsonb_typeof(e.targets) = 'array' THEN e.targets ELSE '[]'::jsonb END) t
+        ),
+        'details', jsonb_strip_nulls(jsonb_build_object(
+          'actorName', e.details -> 'actorName',
+          'actionDetails', jsonb_build_object(
+            'totalAttackValue', e.details -> 'actionDetails' -> 'totalAttackValue',
+            'isHit', e.details -> 'actionDetails' -> 'isHit',
+            'isCritical', e.details -> 'actionDetails' -> 'isCritical',
+            'isCriticalFail', e.details -> 'actionDetails' -> 'isCriticalFail',
+            'damageSteps', traits.steps
+          )
+        ))
+      ) END AS event
+    FROM battle_events e
+    CROSS JOIN LATERAL (
+      SELECT jsonb_object_agg(of_target.key, of_target.steps) AS steps
+      FROM (
+        SELECT d.key, jsonb_agg(step.value ORDER BY step.n) AS steps
+        FROM jsonb_each(CASE WHEN jsonb_typeof(e.details -> 'actionDetails' -> 'damageSteps') = 'object'
+               THEN e.details -> 'actionDetails' -> 'damageSteps' ELSE '{}'::jsonb END) d,
+             jsonb_array_elements(CASE WHEN jsonb_typeof(d.value) = 'array' THEN d.value ELSE '[]'::jsonb END)
+               WITH ORDINALITY AS step(value, n)
+        WHERE step.value ->> 'side' = 'target'
+        GROUP BY d.key
+      ) of_target
+    ) traits
+    WHERE e."battleId" = ${battleId} AND e."cancelledAt" IS NULL
+      AND e.type IN (${Prisma.join(KNOWLEDGE_EVENT_TYPES)})
+      AND (
+        traits.steps IS NOT NULL
+        OR (
+          jsonb_typeof(e.details -> 'actionDetails' -> 'totalAttackValue') = 'number'
+          AND jsonb_typeof(e.details -> 'actionDetails' -> 'isHit') = 'boolean'
+          AND COALESCE(e.details -> 'actionDetails' ->> 'isCritical', 'false') <> 'true'
+          AND COALESCE(e.details -> 'actionDetails' ->> 'isCriticalFail', 'false') <> 'true'
         )
-      )) AS details
-    FROM battle_events
-    WHERE "battleId" = ${battleId} AND "cancelledAt" IS NULL AND type IN (${Prisma.join(KNOWLEDGE_EVENT_TYPES)})
-    ORDER BY seq ASC
+      )
+    ORDER BY e.seq ASC
   `);
 
-    return rows.map((r) =>
-        eventToBattleAction(
-            fromJson<StoredBattleEvent>({
-                ...r,
-                hpChanges: [],
-                resultText: '',
-            }),
-            battleId
-        )
+    const live = new Map(
+        rows.flatMap(({ id, event }) => {
+            const action = event
+                ? eventToBattleAction(
+                      fromJson<StoredBattleEvent>({
+                          ...event,
+                          hpChanges: [],
+                          resultText: '',
+                      }),
+                      battleId
+                  )
+                : known.get(id);
+
+            return action ? [[id, action] as const] : [];
+        })
     );
+
+    knownEvents.delete(battleId);
+    knownEvents.set(battleId, live);
+
+    if (knownEvents.size > KNOWLEDGE_CACHE_LIMIT)
+        knownEvents.delete(knownEvents.keys().next().value as string);
+
+    return [...live.values()];
 }

@@ -13,10 +13,13 @@ import {
     isDying,
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { isOffMap, offMapOf } from '@/lib/utils/battle/participant/off-map';
+import {
+    isOffMap,
+    offMapOf,
+} from '@/lib/utils/battle/participant/presence/off-map';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';
 
 export function sizeOf(p: BattleParticipant): number {
     return clamp(p.combatStats.gridSize ?? 1, 1, 4);

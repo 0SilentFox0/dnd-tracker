@@ -1,5 +1,5 @@
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
-import type { MaterialId } from '@/types/terrain';
+import type { MaterialId } from '@/types/maps/terrain';
 
 /** Whittaker-style table; elevation overrides the climate on peaks. */
 export function classifyLand(

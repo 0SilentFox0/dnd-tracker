@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 
 import { isDraftDirty, startingBranches } from './helpers';
 
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import * as treeEdit from '@/systems/skilltrees/rules/progression';
 import type { RawTree } from '@/systems/skilltrees/rules/tree';
 import * as edit from '@/systems/skilltrees/rules/tree';
 import { treeVersion } from '@/systems/skilltrees/rules/tree-version';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 interface Draft {
     key: string;
@@ -56,12 +57,13 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
             treeId: serverRow?.id ?? 'new',
             raw: stored ?? treeEdit.emptyTree(activeRace, starting),
             base: treeVersion(serverRow?.skills ?? null),
-            baseline: stored && JSON.stringify(stored),
+            baseline: stored && stableStringify(stored),
         };
     }, [seedKey, activeRace, serverRow, races, mainSkills]);
 
     // edits live in a draft of their race: a tree that appears or changes elsewhere must not drop them
-    const current = draft && seedKey && draft.key === activeRace ? draft : seeded;
+    const current =
+        draft && seedKey && draft.key === activeRace ? draft : seeded;
 
     const dirty =
         !!current &&
@@ -79,7 +81,11 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
             if (current) setDraft({ ...current, raw: fn(current.raw) });
         },
         /** The stored row after a save of `sent`; what was edited during the save stays, unsaved. */
-        settle: (race: string, sent: RawTree, row: { id: string; skills: unknown }) => {
+        settle: (
+            race: string,
+            sent: RawTree,
+            row: { id: string; skills: unknown }
+        ) => {
             const stored = edit.readTreeJson(row.skills);
 
             setDraft((now) => {
@@ -90,7 +96,7 @@ export function useTreeDraft({ races, mainSkills, trees, treesLoaded }: Args) {
                     treeId: row.id,
                     raw: now && now.raw !== sent ? now.raw : stored,
                     base: treeVersion(row.skills),
-                    baseline: JSON.stringify(stored),
+                    baseline: stableStringify(stored),
                 };
             });
         },

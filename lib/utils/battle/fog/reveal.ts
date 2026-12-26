@@ -1,15 +1,15 @@
 import { normalizeRevealedRuns } from '@/lib/utils/battle/fog/revealed-runs';
-import { edgeBlocks } from '@/lib/utils/battle/grid/edges';
 import {
     cellKey,
     inBounds,
     stepNeighbors,
 } from '@/lib/utils/battle/grid/geometry';
+import { edgeBlocks } from '@/lib/utils/battle/grid/obstacles/edges';
 import type {
     BattleMapConfig,
     GridPoint,
     RevealedRun,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 /** Step-neighbour flood fill bounded by map cells and movement-blocking edges. */
 export function floodRoom({

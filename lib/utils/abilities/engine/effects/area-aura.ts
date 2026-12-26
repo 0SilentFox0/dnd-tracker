@@ -6,8 +6,8 @@ import {
 } from './suppression';
 import { effectSource } from './timed-effects';
 
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
 import { auraKey } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
 import {
     findParticipant,
     inPlay,

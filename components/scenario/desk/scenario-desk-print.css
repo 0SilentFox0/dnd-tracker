@@ -1,0 +1,29 @@
+/* ---------- print: one column of text on paper, whatever the palette and book theme ---------- */
+@media print {
+  html:has(.sd-desk), html:has(.sd-desk) body { background: #fff !important; color: #1a1714 !important; color-scheme: light; }
+  html:has(.sd-desk) body::before, html:has(.sd-desk) body::after { display: none !important; }
+  html:has(.sd-desk) :is(body > header, .fixed, [data-demo-banner], [data-slot="side-sheet"], .sb-bar, .sd-zone, .sd-atmo-wrap, .sd-banner, .sd-meta, .sd-secnav, .sb-play, .sb-notes-toggle, .played, .sb-sec-collapsed, .sb-toolbar-wrap, .sb-row-foot, .sb-add, .sb-sec-edit button, .sb-empty) { display: none !important; }
+  html:has(.sd-desk) .scenario-book.scenario-book.scenario-book {
+    --page: #fff; --ink: #1a1714; --ink-soft: #453c34; --margin: #fff; --rule: #9d927f;
+    --blood: #7c2020; --verdigris: #2f6656; --rust: #8f3b24; --gold: #6b4f12; --night: #3b3f5c; --shade: #5b3a78;
+    --tint-blood: transparent; --tint-verd: transparent; --tint-gold: transparent; --tint-night: transparent; --tint-shade: transparent; --tint-rust: transparent;
+    --sd-gold-hi: #6b4f12; --sd-cap-ink: #6b4f12; --sd-label: #6b4f12; --sd-faint: #453c34; --sd-inset: transparent; --sd-glow: none;
+    background: #fff; color: var(--ink); min-height: 0;
+  }
+  .sd-desk, .sd-desk .sd-center, .sd-desk .sd-center section { container-type: normal; contain: none; overflow: visible; }
+  .sd-desk .sd-grid { display: block; max-width: none; padding: 0; }
+  .scenario-book .sd-desk .sd-center.sd-panel { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; }
+  .scenario-book .sd-desk .sd-head { margin-top: 0; padding: 0; }
+  .scenario-book .sd-desk .sd-title { text-shadow: none; }
+  .scenario-book .sd-desk .sd-center :is(header.title, main) { padding-left: 0; padding-right: 0; background: #fff; }
+  .scenario-book .sd-desk section.is-collapsed .sb-sec-head { display: block; }
+  .scenario-book .sd-desk .sb-rows[data-collapsed] { display: block; }
+  .scenario-book .sd-desk .row { display: block; break-inside: auto; box-shadow: none; }
+  .scenario-book:not(.hide-notes) .sd-desk .notes:not(:empty) { display: block !important; margin-top: 8px; }
+  .scenario-book:not(.hide-notes) .sd-desk .notes:has(> .sb-cell > .sb-empty:only-child) { display: none !important; }
+  .scenario-book .sd-desk :is(.mark, .sd-block) { break-inside: avoid; }
+  .scenario-book .sd-desk :is(.sd-block, .sd-cap, .sd-secret) { background: transparent; box-shadow: none; }
+  .scenario-book .sd-desk .sd-block { border-left-width: 4px; }
+  .scenario-book .sd-desk .sb-sec-head { break-after: avoid; }
+  .scenario-book .sd-desk .sb-cell { outline: none !important; }
+}

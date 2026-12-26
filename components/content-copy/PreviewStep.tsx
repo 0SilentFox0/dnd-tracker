@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ResultStep } from './ResultStep';
 
 import { LoadingState } from '@/components/common/states/LoadingState';
-import type { CopyResult } from '@/types/content-copy';
+import type { CopyResult } from '@/types/content/copy';
 
 export function PreviewStep({
     result,

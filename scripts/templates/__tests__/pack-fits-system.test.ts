@@ -4,7 +4,7 @@ import { listPackKeys, readPack } from '../lib/pack';
 
 import '@/lib/test/install-systems';
 import { assertAbilitiesFit } from '@/lib/server/content/traits-guard';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 const owners = (row: Record<string, unknown>) =>
     [

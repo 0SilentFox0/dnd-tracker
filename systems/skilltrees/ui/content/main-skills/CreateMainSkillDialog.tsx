@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { MainSkillFormFields } from './MainSkillFormFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { useNotify } from '@/lib/hooks/common';
+import { useDialogSession, useNotify } from '@/lib/hooks/common';
 import { useSpellGroups } from '@/lib/hooks/systems-kit';
 import { useCreateMainSkill } from '@/systems/skilltrees/hooks';
 import { buildMainSkillPayload } from '@/systems/skilltrees/rules/form/payload';
@@ -46,6 +46,8 @@ export function CreateMainSkillDialog({
 
     const [formData, setFormData] = useState<MainSkillFormData>(EMPTY);
 
+    const begin = useDialogSession(open);
+
     const handleSubmit = async () => {
         if (!formData.name.trim()) {
             void notify(t('common.form.nameRequired'));
@@ -53,13 +55,18 @@ export function CreateMainSkillDialog({
             return;
         }
 
+        const isCurrent = begin();
+
         try {
             await createMainSkillMutation.mutateAsync(
                 buildMainSkillPayload(formData)
             );
+            router.refresh();
+
+            if (!isCurrent()) return;
+
             setFormData(EMPTY);
             onOpenChange(false);
-            router.refresh();
         } catch (error) {
             console.error('Error creating main skill:', error);
             void notify(

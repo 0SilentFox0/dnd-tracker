@@ -1,4 +1,4 @@
-import { AFTER_SIGN_IN_PATH } from '@/lib/constants/auth';
+import { AFTER_SIGN_IN_PATH } from '@/lib/constants/platform/auth';
 
 const BASE = 'http://x';
 

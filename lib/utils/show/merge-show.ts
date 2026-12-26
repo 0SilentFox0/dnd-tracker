@@ -1,5 +1,5 @@
 import { applyLiveDelta } from '@/lib/utils/show/layers/live';
-import type { ShowEvent, ShowState } from '@/types/show';
+import type { ShowEvent, ShowState } from '@/types/media/show';
 
 export function mergeShow(
     cached: ShowState | null,

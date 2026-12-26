@@ -12,7 +12,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useCounterWindowOp } from '@/lib/hooks/battles';
 import { useNow } from '@/lib/hooks/common';
 import { asShownCounter } from '@/lib/utils/battle/counter/pending';

@@ -1,6 +1,6 @@
 import type { BattleWorld } from './battle-world';
 
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import {
     type NamedBattleMutationOptions,
     runBattleMutation,
@@ -163,3 +163,4 @@ export function battleCalls(world: BattleWorld) {
 
     return { send, run, attack, spell, misses, get, holdLock };
 }
+export type BattleCalls = ReturnType<typeof battleCalls>;

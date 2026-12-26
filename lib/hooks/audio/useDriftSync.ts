@@ -2,9 +2,9 @@
 
 import { useEffect, useEffectEvent } from 'react';
 
-import { AUDIO_DRIFT_CHECK_MS } from '@/lib/constants/music';
+import { AUDIO_DRIFT_CHECK_MS } from '@/lib/constants/media/music';
 import { audioPosition, planSync } from '@/lib/utils/audio/position';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 export interface MediaHandle {
     ready(): boolean;

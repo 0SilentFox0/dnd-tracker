@@ -15,8 +15,8 @@ vi.mock('@/lib/pusher/safe-trigger', () => ({
 
 import { publishShow, toShowState, writeShowState } from '../show-store';
 
-import type { PuzzleState, ShowState } from '@/types/show';
-import type { LiveStroke, SlideLayer } from '@/types/show-layers';
+import type { PuzzleState, ShowState } from '@/types/media/show';
+import type { LiveStroke, SlideLayer } from '@/types/media/show-layers';
 
 const stroke: LiveStroke = { id: 'stroke-001', color: 'gold', width: 'm', pts: [0.1, 0.1, 0.2, 0.2] };
 

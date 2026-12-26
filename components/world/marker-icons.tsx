@@ -11,7 +11,7 @@ import {
     Tent,
 } from 'lucide-react';
 
-import type { WORLD_MARKER_ICONS } from '@/lib/constants/world';
+import type { WORLD_MARKER_ICONS } from '@/lib/constants/campaign/world';
 
 export const MARKER_ICON: Record<keyof typeof WORLD_MARKER_ICONS, LucideIcon> =
     {

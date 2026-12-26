@@ -20,20 +20,20 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('@/lib/db', () => ({ prisma: mocks.prisma }));
-vi.mock('@/lib/server/campaigns/rules', async (orig) => ({
+vi.mock('@/lib/server/campaigns/rules/rules', async (orig) => ({
     ...(await orig<object>()),
     loadRules: mocks.loadRules,
 }));
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-type Ops = typeof import('@/lib/server/content/operation-service');
+type Ops = typeof import('@/lib/server/content/operations/service');
 
 let ops: Ops;
 
 beforeAll(async () => {
-    ops = await import('@/lib/server/content/operation-service');
+    ops = await import('@/lib/server/content/operations/service');
 }, 30_000);
 
 const actor = (): Actor => ({

@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
-import type { UnitCardModel } from '@/lib/utils/units/card-model';
+import { useCreatureTypeLabel } from '@/lib/i18n/react/use-creature-type';
+import type { UnitCardModel } from '@/lib/utils/units/view/card-model';
 
 export function UnitCardHeader({ model }: { model: UnitCardModel }) {
     const tc = useTranslations('units.card');

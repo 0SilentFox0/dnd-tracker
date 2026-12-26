@@ -3,18 +3,17 @@
 // tsx scripts/constructor/source-sync-check.ts --diff-only <campaignId>
 import type { Prisma } from '@prisma/client';
 
-import { assertLocalTarget } from '../shared/local-target';
-
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
 import { buildDiff } from '@/lib/server/templates/sync/diff';
-import type { SourceDiff } from '@/types/campaigns';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
+import type { SourceDiff } from '@/types/campaign/campaigns';
 
 function fail(message: string): never {
     throw new Error(`FAIL: ${message}`);

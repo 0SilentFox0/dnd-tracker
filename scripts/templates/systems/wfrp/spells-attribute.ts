@@ -1,5 +1,5 @@
 import '@/lib/utils/rules/systems/registry';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
 import { WFRP_TEST_KEYS } from '@/systems/wfrpmagic/rules/test-keys';

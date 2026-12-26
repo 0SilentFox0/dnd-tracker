@@ -10,7 +10,7 @@ import { revealedAcquaintanceIds } from '@/lib/utils/acquaintances/visibility';
 import { logger } from '@/lib/utils/common/logger';
 import { notificationHref } from '@/lib/utils/notifications/href';
 import { newlyPlayedSections, playedLookup } from '@/lib/utils/scenario/reveal';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export async function notifyAcquaintanceReveal(
     campaignId: string,

@@ -9,16 +9,16 @@ import {
     type IconStatItem,
     IconStatRow,
 } from '@/components/common/entity/IconStatRow';
-import { useCreatureTypeLabel } from '@/lib/i18n/use-creature-type';
-import { useText } from '@/lib/i18n/use-text';
+import { useCreatureTypeLabel } from '@/lib/i18n/react/use-creature-type';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import {
     type UnitCardModel,
     unitCardModel,
-} from '@/lib/utils/units/card-model';
-import type { Unit } from '@/types/units';
+} from '@/lib/utils/units/view/card-model';
+import type { Unit } from '@/types/content/units';
 
 function PreviewScores({ scores }: Pick<UnitCardModel, 'scores'>) {
     const text = useText();

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CALL_TOKEN_RATE_LIMIT } from '@/lib/constants/call';
-import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
+import { CampaignKind, isDemoCopy } from '@/lib/constants/campaign/campaigns';
+import { CALL_TOKEN_RATE_LIMIT } from '@/lib/constants/media/call';
 import { prisma } from '@/lib/db';
 import {
     assertFeature,
@@ -14,11 +14,14 @@ import {
     isCallConfigured,
 } from '@/lib/server/call/livekit';
 import { getActiveSession } from '@/lib/server/sessions/service';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess } from '@/lib/utils/api/as-dm';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { hasFeature } from '@/lib/utils/billing/plan';
-import type { CallToken } from '@/types/call';
+import type { CallToken } from '@/types/media/call';
 
 export function callTokenHandler(campaignId: string) {
     return withAccess(campaignId, 'issue call token', async (access) => {

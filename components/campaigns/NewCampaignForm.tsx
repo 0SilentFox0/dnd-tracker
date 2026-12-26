@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
@@ -16,18 +15,38 @@ import {
     useImportCampaign,
     useTemplateSelection,
 } from '@/lib/hooks/campaigns';
-import { useNotify } from '@/lib/hooks/common';
+import { useFormGuard, useNavigateFresh, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
+
+/** Opens the new campaign, or says why there is none */
+function useCreationOutcome() {
+    const t = useTranslations('campaigns');
+
+    const notify = useNotify();
+
+    const navigateFresh = useNavigateFresh();
+
+    return {
+        onSuccess: (campaign: { id: string; warnings?: string[] }) => {
+            navigateFresh(`/campaigns/${campaign.id}`);
+
+            if (campaign.warnings?.length)
+                void notify(
+                    t('form.warnings', { count: campaign.warnings.length })
+                );
+        },
+        onError: (e: unknown) =>
+            void notify(errorMessage(e, t('form.createFailed'))),
+    };
+}
 
 export function NewCampaignForm() {
     const t = useTranslations('campaigns');
 
     const tc = useTranslations('common');
 
-    const notify = useNotify();
-
-    const router = useRouter();
+    const outcome = useCreationOutcome();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -51,26 +70,18 @@ export function NewCampaignForm() {
 
     const loading = create.isPending || importCampaign.isPending;
 
+    useFormGuard(
+        !!(formData.name || formData.description || selection.file),
+        create.isSuccess || importCampaign.isSuccess
+    );
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-
-        const options = {
-            onSuccess: (campaign: { id: string; warnings?: string[] }) => {
-                router.push(`/campaigns/${campaign.id}`);
-
-                if (campaign.warnings?.length)
-                    void notify(
-                        t('form.warnings', { count: campaign.warnings.length })
-                    );
-            },
-            onError: (e: unknown) =>
-                void notify(errorMessage(e, t('form.createFailed'))),
-        };
 
         if (selection.file) {
             importCampaign.mutate(
                 { name: formData.name, bundle: selection.file.bundle },
-                options
+                outcome
             );
 
             return;
@@ -84,7 +95,7 @@ export function NewCampaignForm() {
                 ...(needsSystem &&
                     defaultSystem && { system: { key: defaultSystem } }),
             },
-            options
+            outcome
         );
     };
 

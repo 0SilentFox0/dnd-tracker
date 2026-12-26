@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
+import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/hit/guard';
 import type { BattleParticipant } from '@/types/battle';
 
 const guarded = (guardianId: string, percent = 50): BattleParticipant => {

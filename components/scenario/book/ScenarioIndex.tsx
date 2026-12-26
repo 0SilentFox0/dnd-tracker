@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { groupIndex } from '@/lib/utils/scenario/index-groups';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 type Move = (id: string, dir: -1 | 1, siblings: ScenarioPageSummary[]) => void;
 

@@ -1,4 +1,4 @@
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 export const spell = (over: Partial<Spell> = {}): Spell =>
     ({

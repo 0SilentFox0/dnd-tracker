@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { logTextOf, textOf } from '@/lib/i18n/test/text';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { splitLegacyTriggers } from '@/lib/utils/battle/log/legacy';
 import {
     actionLines,
@@ -12,7 +12,7 @@ import {
     withLines,
     withPrefix,
 } from '@/lib/utils/battle/log/lines';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const legacy = { resultText: "Гоблін б'є | гарантована шкода: 2" };
 

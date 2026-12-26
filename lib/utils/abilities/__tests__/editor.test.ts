@@ -21,7 +21,7 @@ import {
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
-import { allowsOnlyAutoCheck } from '@/lib/utils/abilities/schema/check-triggers';
+import { allowsOnlyAutoCheck } from '@/lib/utils/abilities/schema/effects/check-triggers';
 
 const EVENTS = Object.keys(TRIGGER_REGISTRY) as TriggerEvent[];
 

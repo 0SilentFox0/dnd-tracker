@@ -14,7 +14,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { SYSTEM_ROOTS } from '@/scripts/shared/system-ratchet';
 import type { BattleAttack } from '@/types/battle';
 
-let attackBodySchema: typeof import('@/lib/schemas/battles').attackBodySchema;
+let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySchema;
 
 let context: typeof import('@/lib/server/battles/__tests__/mutations/fixtures').context;
 
@@ -28,11 +28,13 @@ let castSpell: typeof import('@/lib/utils/battle/spell').castSpell;
 
 let placed: typeof import('@/lib/utils/battle/__tests__/fixtures/placed').placed;
 
+let rollOutcomeOf: typeof import('@/lib/utils/battle/flows/attack/roll-outcome').rollOutcomeOf;
+
 // the global setup already loaded the lookup modules; the mocks below only reach a fresh graph
 beforeAll(async () => {
     vi.resetModules();
 
-    ({ attackBodySchema } = await import('@/lib/schemas/battles'));
+    ({ attackBodySchema } = await import('@/lib/schemas/battle/battles'));
     ({ context } = await import(
         '@/lib/server/battles/__tests__/mutations/fixtures'
     ));
@@ -47,6 +49,9 @@ beforeAll(async () => {
     ));
     ({ castSpell } = await import('@/lib/utils/battle/spell'));
     ({ placed } = await import('@/lib/utils/battle/__tests__/fixtures/placed'));
+    ({ rollOutcomeOf } = await import(
+        '@/lib/utils/battle/flows/attack/roll-outcome'
+    ));
 });
 
 vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({
@@ -181,6 +186,39 @@ describe('start, attack and next-turn on a d6pool base', () => {
     });
 });
 
+describe('the client of a d6pool base', () => {
+    it.each([1, 2, 3, 4, 5, 6])(
+        'predicts for a roll of %i what the server judges',
+        (face) => {
+            const attacker = placed('a', { side: ParticipantSide.ALLY });
+
+            const target = placed('t', { side: ParticipantSide.ENEMY });
+
+            const order = [attacker, target];
+
+            const server = D6POOL_RESOLVED.combat.resolveAttack({
+                attacker,
+                target,
+                attack: SPEAR,
+                participants: order,
+                rules: DEFAULT_RULES,
+                rng: () => 0,
+                manualRoll: face,
+            });
+
+            expect(
+                rollOutcomeOf(
+                    attacker,
+                    target,
+                    SPEAR,
+                    { order, round: 1, rules: DEFAULT_RULES },
+                    { d20: face, mode: 'normal' }
+                )
+            ).toBe(server.isHit ? 'hit' : 'miss');
+        }
+    );
+});
+
 describe('core actions of a base without them', () => {
     it('has no catalog, so dash is neither listed nor runnable', () => {
         const actions = D6POOL_SYSTEM.combat.actions ?? noActions;
@@ -202,7 +240,7 @@ describe('core actions of a base without them', () => {
 describe('5e tables of a base without them', () => {
     it('has no random critical effect and no encounter budget', async () => {
         const { critCatalogOf } =
-            await import('@/lib/utils/battle/attack/crit-rules');
+            await import('@/lib/utils/battle/attack/crit/rules');
 
         const { encounterBudgetOf } =
             await import('@/lib/utils/battle/balance/xp-budget');

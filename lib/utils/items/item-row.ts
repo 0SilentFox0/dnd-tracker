@@ -3,9 +3,9 @@ import {
     ITEM_KINDS,
     ITEM_LIMITS,
     ItemModifierType,
-} from '@/lib/constants/artifacts';
-import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
-import { isRecord } from '@/lib/utils/common/is-record';
+} from '@/lib/constants/content/artifacts';
+import { WEAPON_TRAITS } from '@/lib/constants/content/weapon-traits';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 const KINDS: ReadonlySet<string> = new Set(ITEM_KINDS);
@@ -103,6 +103,108 @@ function readProperty(raw: unknown): ItemStats['property'] | null {
     return out;
 }
 
+function readParameter(raw: unknown): ItemStats['parameter'] | null {
+    if (
+        !isRecord(raw) ||
+        !(raw.kind === 'damageType' || raw.kind === 'creatureType') ||
+        !Array.isArray(raw.options) ||
+        raw.options.length < 1 ||
+        raw.options.length > ITEM_LIMITS.options
+    )
+        return null;
+
+    const keys = new Set<string>();
+
+    const options: NonNullable<ItemStats['parameter']>['options'] = [];
+
+    for (const option of raw.options) {
+        if (
+            !isRecord(option) ||
+            typeof option.key !== 'string' ||
+            !ITEM_LIMITS.keyPattern.test(option.key) ||
+            typeof option.label !== 'string' ||
+            !option.label.trim() ||
+            option.label.length > ITEM_LIMITS.label ||
+            keys.has(option.key)
+        )
+            return null;
+
+        keys.add(option.key);
+        options.push({ key: option.key, label: option.label });
+    }
+
+    return { kind: raw.kind, options };
+}
+
+function readSpells(raw: unknown): ItemStats['spells'] | null {
+    if (!Array.isArray(raw) || raw.length > ITEM_LIMITS.spells) return null;
+
+    const ids = new Set<string>();
+
+    const spells: NonNullable<ItemStats['spells']> = [];
+
+    for (const value of raw) {
+        if (
+            !isRecord(value) ||
+            typeof value.spellId !== 'string' ||
+            !value.spellId.trim() ||
+            !isInt(value.cost, ITEM_LIMITS.cost) ||
+            ids.has(value.spellId)
+        )
+            return null;
+
+        ids.add(value.spellId);
+
+        if (
+            value.castLevel !== undefined &&
+            !isInt(value.castLevel, ITEM_LIMITS.castLevel)
+        )
+            return null;
+
+        if (value.dc !== undefined && !isInt(value.dc, ITEM_LIMITS.dc))
+            return null;
+
+        if (
+            value.attackBonus !== undefined &&
+            !isInt(value.attackBonus, ITEM_LIMITS.attackBonus)
+        )
+            return null;
+
+        let upcast: { maxLevel: number; extraCost: number } | undefined;
+
+        if (value.upcast !== undefined) {
+            if (
+                !isRecord(value.upcast) ||
+                !isInt(value.upcast.maxLevel, ITEM_LIMITS.upcastMaxLevel) ||
+                !isInt(value.upcast.extraCost, ITEM_LIMITS.upcastExtraCost) ||
+                value.castLevel === undefined ||
+                value.upcast.maxLevel <= value.castLevel
+            )
+                return null;
+
+            upcast = {
+                maxLevel: value.upcast.maxLevel,
+                extraCost: value.upcast.extraCost,
+            };
+        }
+
+        spells.push({
+            spellId: value.spellId,
+            cost: value.cost,
+            ...(value.castLevel !== undefined && {
+                castLevel: value.castLevel,
+            }),
+            ...(value.dc !== undefined && { dc: value.dc }),
+            ...(value.attackBonus !== undefined && {
+                attackBonus: value.attackBonus,
+            }),
+            ...(upcast && { upcast }),
+        });
+    }
+
+    return spells;
+}
+
 function readStats(raw: unknown): ItemStats | null {
     if (!isRecord(raw)) return null;
 
@@ -136,112 +238,18 @@ function readStats(raw: unknown): ItemStats | null {
     if (typeof raw.consumable === 'boolean') out.consumable = raw.consumable;
 
     if (raw.parameter !== undefined) {
-        if (
-            !isRecord(raw.parameter) ||
-            !(
-                raw.parameter.kind === 'damageType' ||
-                raw.parameter.kind === 'creatureType'
-            ) ||
-            !Array.isArray(raw.parameter.options) ||
-            raw.parameter.options.length < 1 ||
-            raw.parameter.options.length > ITEM_LIMITS.options
-        )
-            return null;
+        const parameter = readParameter(raw.parameter);
 
-        const keys = new Set<string>();
+        if (!parameter) return null;
 
-        const options: NonNullable<ItemStats['parameter']>['options'] = [];
-
-        for (const option of raw.parameter.options) {
-            if (
-                !isRecord(option) ||
-                typeof option.key !== 'string' ||
-                !ITEM_LIMITS.keyPattern.test(option.key) ||
-                typeof option.label !== 'string' ||
-                !option.label.trim() ||
-                option.label.length > ITEM_LIMITS.label ||
-                keys.has(option.key)
-            )
-                return null;
-
-            keys.add(option.key);
-            options.push({ key: option.key, label: option.label });
-        }
-        out.parameter = { kind: raw.parameter.kind, options };
+        out.parameter = parameter;
     }
 
     if (raw.spells !== undefined) {
-        if (
-            !Array.isArray(raw.spells) ||
-            raw.spells.length > ITEM_LIMITS.spells
-        )
-            return null;
+        const spells = readSpells(raw.spells);
 
-        const ids = new Set<string>();
+        if (!spells) return null;
 
-        const spells: NonNullable<ItemStats['spells']> = [];
-
-        for (const value of raw.spells) {
-            if (
-                !isRecord(value) ||
-                typeof value.spellId !== 'string' ||
-                !value.spellId.trim() ||
-                !isInt(value.cost, ITEM_LIMITS.cost) ||
-                ids.has(value.spellId)
-            )
-                return null;
-
-            ids.add(value.spellId);
-
-            if (
-                value.castLevel !== undefined &&
-                !isInt(value.castLevel, ITEM_LIMITS.castLevel)
-            )
-                return null;
-
-            if (value.dc !== undefined && !isInt(value.dc, ITEM_LIMITS.dc))
-                return null;
-
-            if (
-                value.attackBonus !== undefined &&
-                !isInt(value.attackBonus, ITEM_LIMITS.attackBonus)
-            )
-                return null;
-
-            let upcast: { maxLevel: number; extraCost: number } | undefined;
-
-            if (value.upcast !== undefined) {
-                if (
-                    !isRecord(value.upcast) ||
-                    !isInt(value.upcast.maxLevel, ITEM_LIMITS.upcastMaxLevel) ||
-                    !isInt(
-                        value.upcast.extraCost,
-                        ITEM_LIMITS.upcastExtraCost
-                    ) ||
-                    value.castLevel === undefined ||
-                    value.upcast.maxLevel <= value.castLevel
-                )
-                    return null;
-
-                upcast = {
-                    maxLevel: value.upcast.maxLevel,
-                    extraCost: value.upcast.extraCost,
-                };
-            }
-
-            spells.push({
-                spellId: value.spellId,
-                cost: value.cost,
-                ...(value.castLevel !== undefined && {
-                    castLevel: value.castLevel,
-                }),
-                ...(value.dc !== undefined && { dc: value.dc }),
-                ...(value.attackBonus !== undefined && {
-                    attackBonus: value.attackBonus,
-                }),
-                ...(upcast && { upcast }),
-            });
-        }
         out.spells = spells;
     }
 

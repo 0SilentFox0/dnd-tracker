@@ -6,9 +6,9 @@ import {
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { mapDoorToggleMutation } from '@/lib/server/battles/mutations/map-door-toggle/map-door-toggle-mutation';
-import { canonicalEdge } from '@/lib/utils/battle/grid/edge-keys';
+import { canonicalEdge } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const door = canonicalEdge('hex', { x: 2, y: 2 }, 'ne');
 

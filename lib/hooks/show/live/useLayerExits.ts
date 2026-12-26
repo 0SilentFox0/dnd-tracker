@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { LAYER_EXIT_MS } from '@/lib/constants/show';
-import type { SlideLayer } from '@/types/show-layers';
+import { LAYER_EXIT_MS } from '@/lib/constants/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 interface Ghost {
     layer: SlideLayer;

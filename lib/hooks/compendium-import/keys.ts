@@ -4,7 +4,7 @@ import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { importInvalidateKeys } from '@/lib/hooks/content-import/keys';
 import { scenarioKeys, scenarioWriteKeys } from '@/lib/hooks/scenario/keys';
-import type { TargetKind } from '@/types/compendium-import';
+import type { TargetKind } from '@/types/content/compendium-import';
 
 export const compendiumKeys = {
     all: (campaignId: string) => ['compendium-import', campaignId] as const,

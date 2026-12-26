@@ -2,11 +2,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { useAssistantContext } from '../useAssistantContext';
-import { registerAssistantBeforeApply } from '../useAssistantEffects';
-
 import * as api from '@/lib/api/assistant';
-import { chatRequestSchema } from '@/lib/schemas/ai';
+import { useAssistantContext } from '@/lib/hooks/ai/assistant/useAssistantContext';
+import { registerAssistantBeforeApply } from '@/lib/hooks/ai/assistant/useAssistantEffects';
+import { chatRequestSchema } from '@/lib/schemas/ai/ai';
 import type { AiFocus, AssistantContextPreview } from '@/types/ai';
 vi.mock('@/lib/api/assistant', () => ({
     previewAssistantContext: vi.fn(async () => ({

@@ -1,10 +1,10 @@
-import type { LightLevel } from '@/lib/constants/battle-light';
+import type { LightLevel } from '@/lib/constants/battle/light';
 import {
     footprintDistance,
     gridOf,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export interface LightEmitter {
     cells: GridPoint[];
@@ -31,13 +31,13 @@ const brighter = (a: LightLevel, b: LightLevel): LightLevel =>
     RANK[a] >= RANK[b] ? a : b;
 
 export function lightAt(
-    map: Pick<
-        BattleMapConfig,
-        'terrain' | 'gridType' | 'ambientLight'
-    > | null | undefined,
+    map:
+        | Pick<BattleMapConfig, 'terrain' | 'gridType' | 'ambientLight'>
+        | null
+        | undefined,
     sources: readonly LightSource[],
     key: string,
-    cellFeet = 5
+    cellFeet: number
 ): LightReading {
     const zone = map?.terrain?.[key]?.light;
 
@@ -63,7 +63,8 @@ export function lightAt(
 
         const feet = footprintDistance(e.cells, [point], grid) * cellFeet;
 
-        if (e.bright > 0 && feet <= e.bright) return { level: 'bright', magical: false };
+        if (e.bright > 0 && feet <= e.bright)
+            return { level: 'bright', magical: false };
 
         if (feet <= e.bright + e.dim) level = brighter(level, 'dim');
     }

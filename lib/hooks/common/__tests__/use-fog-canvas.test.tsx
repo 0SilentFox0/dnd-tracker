@@ -3,8 +3,7 @@ import { useEffect, useRef } from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useFogCanvas } from '../useFogCanvas';
-
+import { useFogCanvas } from '@/lib/hooks/common/canvas/useFogCanvas';
 import type { FogPainter } from '@/lib/utils/canvas/fog/fog-canvas';
 
 const ticks: ((now: number) => void)[] = [];

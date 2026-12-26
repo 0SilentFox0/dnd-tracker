@@ -32,7 +32,7 @@ vi.mock('@/lib/db', () => {
 
     return { prisma };
 });
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: async () => ({ controlledBy: 'u1' }),
 }));
 
@@ -44,8 +44,8 @@ import {
 } from '../fixtures/heroes';
 
 import '@/lib/server/systems/registry';
-import { createCharacterSchema } from '@/lib/server/characters/core/create-character-schema';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { createCharacterSchema } from '@/lib/server/characters/core/input/create-character-schema';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { createOperation } from '@/lib/server/characters/operations/create';
 import { D20_HERO_SERVER } from '@/systems/d20/server/hero';
 
@@ -81,8 +81,14 @@ beforeEach(() => {
 
 describe('hero write: create', () => {
     it.each([
-        ['flat hero, slots of the race', { class: 'Knight', race: 'Knight', level: 3 }],
-        ['flat hero, own slots', { class: 'Mage', spellSlots: { '1': { max: 1, current: 1 } } }],
+        [
+            'flat hero, slots of the race',
+            { class: 'Knight', race: 'Knight', level: 3 },
+        ],
+        [
+            'flat hero, own slots',
+            { class: 'Mage', spellSlots: { '1': { max: 1, current: 1 } } },
+        ],
         [
             'classes and picks',
             {
@@ -180,6 +186,19 @@ describe('hero write: create', () => {
         });
     });
 
+    it('a subclass not picked from the class keeps the name written by hand', async () => {
+        const { columns } = await D20_HERO_SERVER.onCreate({
+            campaign,
+            isDM: true,
+            data: createBody({
+                subclass: 'Champion of the North',
+                classes: [{ classId: 'cls-fighter', level: 1 }],
+            }),
+        });
+
+        expect(columns.subclass).toBe('Champion of the North');
+    });
+
     it('a class outside the library is refused', async () => {
         await expect(
             D20_HERO_SERVER.onCreate({
@@ -228,6 +247,29 @@ describe('hero write: patch', () => {
         });
     });
 
+    it('a class change keeps what was spent and the universal slots', async () => {
+        const columns = await patch(
+            {
+                ...asFighter,
+                spellSlots: {
+                    pact: { level: 1, max: 1, current: 0 },
+                    universal: { max: 2, current: 1 },
+                },
+            },
+            {
+                classes: [
+                    { classId: 'cls-fighter', level: 3 },
+                    { classId: 'cls-warlock', level: 2 },
+                ],
+            }
+        );
+
+        expect(columns.spellSlots).toEqual({
+            pact: { level: 1, max: 2, current: 1 },
+            universal: { max: 2, current: 1 },
+        });
+    });
+
     it('inside a transaction the classes are read through it, no second connection', async () => {
         const findMany = vi.fn(async () => mocks.classes);
 
@@ -240,6 +282,24 @@ describe('hero write: patch', () => {
         expect(columns).toMatchObject({ level: 4, class: 'Fighter 4' });
         expect(findMany).toHaveBeenCalledTimes(1);
         expect(mocks.cachedClasses).not.toHaveBeenCalled();
+    });
+
+    it('a level change erases no subclass written by hand', async () => {
+        const columns = await patch(
+            { ...asFighter, subclass: 'Champion of the North' },
+            { classes: [{ classId: 'cls-fighter', level: 4 }] }
+        );
+
+        expect(columns).not.toHaveProperty('subclass');
+    });
+
+    it('a replaced class takes the old subclass name with it', async () => {
+        const columns = await patch(
+            { ...asFighter, subclass: 'Champion of the North' },
+            { classes: [{ classId: 'cls-warlock', level: 1 }] }
+        );
+
+        expect(columns.subclass).toBeNull();
     });
 
     it('leaving the classes brings back the slot table of the race', async () => {

@@ -2,17 +2,20 @@
 
 import { useMemo, useState } from 'react';
 
+import { choicesPatch, hasChanges } from './choices-patch';
 import { useCharacterChoices } from './useCharacterChoices';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
-import { choicesBodyOf } from '@/systems/d20/rules/choices/state';
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
+import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
+import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
     type WizardStep,
     wizardSteps,
 } from '@/systems/d20/rules/choices/wizard';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Character } from '@/types/characters';
-import type { ChoiceHero, ChoicesState } from '@/types/choices';
 
 interface ChoiceWizardOptions {
     campaignId: string;
@@ -97,10 +100,25 @@ export function useChoiceWizard({
     const next = async () => {
         const pruned = prunePicks(data, refs).state;
 
-        if (!(await choices.save(choicesBodyOf(pruned)))) return;
+        const patch = choicesPatch(saved, pruned);
 
-        setData(pruned);
-        setSaved(pruned);
+        let stored = pruned;
+
+        if (hasChanges(patch)) {
+            const updated = await choices.save(patch);
+
+            if (!updated) return;
+
+            stored = choicesStateOf(updated);
+        }
+
+        // what was picked while the step was saved stays
+        setData((now) =>
+            now === data
+                ? stored
+                : rebaseChoices({ from: data, data: now }, stored)
+        );
+        setSaved(stored);
         setSeen(steps.map((s) => s.key));
 
         if (index >= steps.length - 1) onFinish?.();

@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import type { CounterWindowBody } from '@/lib/schemas/battles';
+import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
 import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
 import {
     createSpellMutation,

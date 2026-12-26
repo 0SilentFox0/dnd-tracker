@@ -13,12 +13,14 @@ import {
     type SectionMap,
 } from './sections';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { editBaseSchema } from '@/lib/schemas/edit-base';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { EditBase } from '@/lib/utils/content/edit-patch';
 import {
     listableModules,
     MODULE_ID_RE,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 
 export type { Ruleset };
 
@@ -180,6 +182,8 @@ export type RulesetPatch = Omit<
     system?: { key?: string; modules?: string[] };
     removeCustomConditions?: string[];
     confirm?: true;
+    /** sent by the editor: what each section was when the edit began */
+    _base?: EditBase;
 };
 
 const patchOfSection = (section: RulesSection) => {
@@ -227,6 +231,7 @@ export function rulesetPatchSchemaFor(
             .optional();
 
     shape.confirm = z.literal(true).optional();
+    shape._base = editBaseSchema;
 
     for (const section of Object.values(sections))
         Object.assign(shape, section.patchExtras);

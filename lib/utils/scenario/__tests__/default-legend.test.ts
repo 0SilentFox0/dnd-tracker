@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEGEND_KINDS } from '@/lib/constants/scenario';
+import { LEGEND_KINDS } from '@/lib/constants/campaign/scenario';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { buildDefaultLegend } from '@/lib/utils/scenario/default-legend';
 

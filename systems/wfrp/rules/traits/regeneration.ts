@@ -1,7 +1,10 @@
-import { critWoundsOf, healCritWounds } from '../combat/critical';
 import { wfrpState, withWfrpState } from '../state';
 import { REGEN_CRIT_ROLL, REGEN_REVIVE_FROM } from './constants';
 
+import {
+    critWoundsOf,
+    healCritWounds,
+} from '@/systems/wfrp/rules/combat/crit/critical';
 import type { BattleParticipant } from '@/types/battle';
 
 export const withFireWounds = (

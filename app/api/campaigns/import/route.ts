@@ -2,19 +2,17 @@ import { NextResponse } from 'next/server';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    importCampaignSchema,
-    MAX_BUNDLE_BYTES,
-} from '@/lib/schemas/templates';
-import { assertCanCreateCampaign } from '@/lib/server/campaigns/campaign-limit';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { MAX_BUNDLE_BYTES } from '@/lib/schemas/content/templates';
+import { assertCanCreateCampaign } from '@/lib/server/campaigns/lifecycle/campaign-limit';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { bundleErrorResponse } from '@/lib/server/templates/bundle-error';
-import { unpackImportRequest } from '@/lib/server/templates/unpack-import';
+import { importCampaignSchema } from '@/lib/server/templates/import/schema';
+import { unpackImportRequest } from '@/lib/server/templates/import/unpack-import';
 import { ensureDbUser } from '@/lib/server/users/db-user';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function POST(request: Request) {
     try {

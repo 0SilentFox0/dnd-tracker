@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { AFTER_SIGN_IN_PATH } from '@/lib/constants/auth';
+import { AFTER_SIGN_IN_PATH } from '@/lib/constants/platform/auth';
 import { LOCALES } from '@/lib/i18n/config';
-import type { Translator } from '@/lib/i18n/translator';
-import { newPasswordSchema, signUpSchema } from '@/lib/schemas/auth';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { newPasswordSchema, signUpSchema } from '@/lib/schemas/account/auth';
 import { authErrorMessage, safeNextPath } from '@/lib/utils/auth';
 
 describe('safeNextPath', () => {
@@ -65,9 +65,9 @@ describe.each(LOCALES)('authErrorMessage (%s)', (locale) => {
 
     beforeAll(async () => {
         t = await (
-            await vi.importActual<typeof import('@/lib/i18n/translator')>(
-                '@/lib/i18n/translator'
-            )
+            await vi.importActual<
+                typeof import('@/lib/i18n/translate/translator')
+            >('@/lib/i18n/translate/translator')
         ).getTranslator(locale, 'auth');
     });
 

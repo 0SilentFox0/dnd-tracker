@@ -1,5 +1,4 @@
 import { buildMediaQueue, summarizeQueue } from '../media/queue';
-import type { ImportPlan } from '../plan';
 import {
     type CustomConditionRule,
     type ImportIssue,
@@ -13,8 +12,9 @@ import {
     RepositoryContext,
 } from './types';
 
-import { COMPENDIUM_INFO_ISSUE_CODES } from '@/lib/constants/compendium-import';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { COMPENDIUM_INFO_ISSUE_CODES } from '@/lib/constants/content/compendium-import';
+import type { ImportPlan } from '@/lib/server/compendium-import/plan/plan';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { type JsonRecord } from '@/lib/utils/compendium-import/parse';
 
 const CLASS_DEPENDENT_KINDS = new Set<TargetKind>([

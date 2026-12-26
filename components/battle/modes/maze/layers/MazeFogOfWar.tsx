@@ -11,7 +11,7 @@ import { parseCellKey, UNIT } from '@/lib/utils/battle/grid';
 import { MazeView } from '@/lib/utils/battle/modes/maze';
 import { cloudTextureUrl } from '@/lib/utils/canvas/fog/cloud-texture';
 import { readFogPalette } from '@/lib/utils/canvas/fog/fog-palette';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const DRIFT_SECONDS = 120;
 

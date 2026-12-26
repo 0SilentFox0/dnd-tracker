@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { wallRuns } from '../wall-runs';
 
-import { edgesOfCell } from '@/lib/utils/battle/grid/edge-keys';
 import { hexVertices } from '@/lib/utils/battle/grid/hex';
-import type { MapArtOpening } from '@/types/battle-map';
+import { edgesOfCell } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import type { MapArtOpening } from '@/types/maps/battle-map';
 
 const walls = (keys: string[], material = 'stone') =>
     Object.fromEntries(keys.map((k) => [k, material]));

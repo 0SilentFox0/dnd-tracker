@@ -1,4 +1,4 @@
-import { layerHeroesHandler } from '@/lib/server/world/layer-handlers';
+import { layerHeroesHandler } from '@/lib/server/world/map/layer-handlers';
 
 type Params = { params: Promise<{ id: string; layerId: string }> };
 

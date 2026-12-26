@@ -7,8 +7,8 @@ import {
     type MediaReason,
 } from './types';
 
-import type { storeCompendiumImage } from '@/lib/supabase/compendium-media-storage';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { storeCompendiumImage } from '@/lib/supabase/storage/compendium-media-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { CompendiumError } from '@/lib/utils/compendium-import/parse';
 
 export type MediaResult =

@@ -19,7 +19,7 @@ import {
 } from '@/lib/server/common/action-service';
 import { assertCan } from '@/lib/server/content/access';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const READ_OPERATIONS: readonly string[] = [
     'status',

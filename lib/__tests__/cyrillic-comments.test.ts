@@ -5,7 +5,7 @@ import {
     countCyrillicComments,
     readCommentsExempt,
     scanCyrillicComments,
-} from '@/scripts/shared/cyrillic-comments';
+} from '@/scripts/shared/ratchets/cyrillic-comments';
 
 vi.setConfig({ testTimeout: 30_000 });
 

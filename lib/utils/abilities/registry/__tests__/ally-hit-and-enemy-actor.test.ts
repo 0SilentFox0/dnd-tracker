@@ -6,7 +6,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import {

@@ -9,21 +9,6 @@ export function getProficiencyBonus(level: number): number {
     return Math.ceil(level / 4) + 1;
 }
 
-export function getSpellSaveDC(
-    proficiencyBonus: number,
-    abilityModifier: number,
-    base = 8
-): number {
-    return base + proficiencyBonus + abilityModifier;
-}
-
-export function getSpellAttackBonus(
-    proficiencyBonus: number,
-    abilityModifier: number
-): number {
-    return proficiencyBonus + abilityModifier;
-}
-
 export function isHit(attackRoll: number, targetAC: number): boolean {
     return attackRoll >= targetAC;
 }

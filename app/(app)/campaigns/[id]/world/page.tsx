@@ -5,13 +5,13 @@ import { WorldPageClient } from './page-client';
 import { CampaignGameShell } from '@/app/(app)/campaigns/[id]/campaign-game-shell';
 import { ErrorState } from '@/components/common/states';
 import { worldKeys } from '@/lib/hooks/world';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
-import { viewHandler } from '@/lib/server/world/view-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
 import { readOkJson } from '@/lib/utils/api/read-json';
-import type { WorldView } from '@/types/world';
+import type { WorldView } from '@/types/campaign/world';
 
 type ViewResult = { view: WorldView | null; failed: boolean };
 

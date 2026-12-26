@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import {
     COHORT_WEEKS_AFTER,
@@ -17,7 +17,12 @@ import {
     rollingDistinct,
     toDay,
 } from '@/lib/utils/admin/series';
-import type { AdminOverview, AdminRange, Row, Tile } from '@/types/admin';
+import type {
+    AdminOverview,
+    AdminRange,
+    Row,
+    Tile,
+} from '@/types/platform/admin';
 
 const RANGE_DAYS: Record<AdminRange, number> = {
     '7d': 7,

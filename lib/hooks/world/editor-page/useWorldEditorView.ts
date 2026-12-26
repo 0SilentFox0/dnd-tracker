@@ -8,9 +8,9 @@ import type { WorldEditorTools } from './useWorldEditorTools';
 import { useWorldEscapeKey } from './useWorldEscapeKey';
 import type { useWorldSelection } from './useWorldSelection';
 
+import { useMapFocus } from '@/lib/hooks/world/play/useMapFocus';
+import { useMapFullscreen } from '@/lib/hooks/world/play/useMapFullscreen';
 import { MODE_HOME_TOOL } from '@/lib/hooks/world/useMapDrawing';
-import { useMapFocus } from '@/lib/hooks/world/useMapFocus';
-import { useMapFullscreen } from '@/lib/hooks/world/useMapFullscreen';
 
 interface Options {
     mapId: string | null;

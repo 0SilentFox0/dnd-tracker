@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 
-import { CoreToolOptions } from './CoreToolOptions';
 import { EditorActions } from './EditorActions';
 import { EditorAlert } from './EditorAlert';
 import { MapEditorShell } from './MapEditorShell';
@@ -14,10 +13,11 @@ import { TerrainCanvas } from './TerrainCanvas';
 import { TerrainToolbar } from './TerrainToolbar';
 import { useToolList } from './useToolList';
 
+import { CoreToolOptions } from '@/components/terrain/editor/panel/CoreToolOptions';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { CORE_TOOLS, useMapEditorUi, useTerrainHotkeys, useTerrainWorkbench } from '@/lib/hooks/terrain';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/terrain';
+import type { TerrainMode, TerrainOwnerRef, TerrainScene } from '@/types/maps/terrain';
 
 export type { TerrainEditorMount } from './mount';
 

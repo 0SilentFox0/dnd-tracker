@@ -3,7 +3,7 @@ import { buildDraftPreview } from './draft-preview';
 import { type FeatureSources, heroFeatures } from '@/lib/utils/systems-kit/hero';
 import { heroPortrait } from '@/lib/utils/systems-kit/hero';
 import type { DraftInput } from '@/types/characters';
-import type { HeroFeature } from '@/types/quiz';
+import type { HeroFeature } from '@/types/characters/quiz';
 
 type PreviewRace = NonNullable<FeatureSources['race']> & {
     name: string;

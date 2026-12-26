@@ -11,18 +11,18 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
 import { OFFHAND_SL_PENALTY } from '@/systems/wfrp/rules/combat/constants';
-import { deniesAdvantage } from '@/systems/wfrp/rules/combat/deny-advantage';
+import { fumbleModelOf } from '@/systems/wfrp/rules/combat/crit/fumble';
+import { asLocation } from '@/systems/wfrp/rules/combat/damage/location';
 import { sumOf } from '@/systems/wfrp/rules/combat/extension-types';
-import { fumbleModelOf } from '@/systems/wfrp/rules/combat/fumble';
-import { asLocation } from '@/systems/wfrp/rules/combat/location';
+import { deniesAdvantage } from '@/systems/wfrp/rules/combat/maneuvers/deny-advantage';
+import { isDistracted } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import { refsOf } from '@/systems/wfrp/rules/combat/resolve-attack/result';
 import { attackTestRef } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
-import { isDistracted } from '@/systems/wfrp/rules/combat/trade-markers';
-import { ignoresDangerous } from '@/systems/wfrp/rules/combat/weapon-flaws';
+import { ignoresDangerous } from '@/systems/wfrp/rules/combat/weapons/flaws';
 import {
     canonWeaponUse,
     type WeaponUse,
-} from '@/systems/wfrp/rules/combat/weapon-use';
+} from '@/systems/wfrp/rules/combat/weapons/use';
 import { editionOf, type EditionProfile } from '@/systems/wfrp/rules/edition';
 import {
     qualityAttackSl,
@@ -37,11 +37,13 @@ import {
     forcedOf,
     FORTUNE_INPUT,
     spentFor,
-} from '@/systems/wfrp/rules/percentile/fortune';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import { withoutFreeReroll } from '@/systems/wfrp/rules/percentile/fortune/free-reroll';
 import {
-    withoutFreeReroll,
-} from '@/systems/wfrp/rules/percentile/free-reroll';
-import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
+    bonusSlOf,
+    type WfrpTestBonus,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { sizeHitMod } from '@/systems/wfrp/rules/traits/size';
@@ -64,6 +66,8 @@ export interface AttackSetup {
     canonMods: boolean;
     calledLocation?: string;
     slBonus: number;
+    /** What test modifiers give the attacker's own test beyond the SL in `slBonus` */
+    testBonus: WfrpTestBonus;
     advantageDenied: boolean;
     fortuneAdvantage: number;
     reverse: boolean;
@@ -109,7 +113,8 @@ function slBonusOf(
     ctx: ResolveAttackCtx,
     edition: EditionProfile,
     fortuneEdge: boolean,
-    attackSl: AttackSetup['attackSl']
+    attackSl: AttackSetup['attackSl'],
+    testBonus: WfrpTestBonus
 ) {
     const { attacker, target, attack, participants } = ctx;
 
@@ -128,17 +133,10 @@ function slBonusOf(
             ? OFFHAND_SL_PENALTY
             : 0;
 
-    const auraSl = wfrpTestBonus(
-        withSelf(participants, attacker),
-        attacker.basicInfo.id,
-        { ...attackTestRef(attack), opponentId: target.basicInfo.id },
-        { map: ctx.map, rules: ctx.rules }
-    ).sl;
-
     return (
         (fortuneEdge && !reverse ? 1 : 0) +
         talentSl +
-        auraSl +
+        bonusSlOf(testBonus) +
         sumOf(wfrpExt(ctx.rules).combat?.attackSl, ctx) -
         offHandPenalty +
         attackSl.penalty
@@ -181,6 +179,13 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
 
     const canonMods = edition.combatModsModel === 'canon';
 
+    const testBonus = wfrpTestBonus(
+        withSelf(ctx.participants, attacker),
+        attacker.basicInfo.id,
+        { ...attackTestRef(attack), opponentId: target.basicInfo.id },
+        { map: ctx.map, rules: ctx.rules }
+    );
+
     const attackMods = canonMods
         ? collectAttackMods({
               ctx,
@@ -207,7 +212,8 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
         split,
         canonMods,
         calledLocation,
-        slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl),
+        slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl, testBonus),
+        testBonus,
         advantageDenied:
             deniesAdvantage(ctx.target, ctx.attacker) ||
             isDistracted(ctx.attacker),

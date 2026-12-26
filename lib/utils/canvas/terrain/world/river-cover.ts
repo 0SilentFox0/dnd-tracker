@@ -2,7 +2,7 @@ import { SEGMENTS } from '@/lib/utils/canvas/terrain/world/roads';
 import { clamp } from '@/lib/utils/common/clamp';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';
-import type { TerrainPath } from '@/types/terrain';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 /** River coverage (1 in the water, soft banks) on a w x h grid over the scene, so the player anim mask can treat rivers as water. */
 export function riverCover(paths: readonly TerrainPath[], size: { w: number; h: number }, w: number, h: number): Float32Array {

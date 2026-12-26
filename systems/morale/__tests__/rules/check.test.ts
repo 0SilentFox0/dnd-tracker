@@ -7,7 +7,7 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { FlagEffect } from '@/lib/utils/abilities/schema';
-import { checkMorale } from '@/systems/morale/rules/check';
+import { checkMorale } from '@/systems/morale/rules/check/check';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 
 const p = (morale: number, flag?: FlagEffect) => {

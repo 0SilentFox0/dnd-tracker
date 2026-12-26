@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export interface TerrainBakeInput {
     sceneVersion: number;

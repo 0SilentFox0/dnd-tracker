@@ -6,7 +6,7 @@ import {
     BattleStatus,
 } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
-import { replaceTerrain } from '@/lib/utils/battle/grid/terrain';
+import { replaceTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { restoreModeSlices } from '@/lib/utils/battle/modes/server';
 import type {
     BattleMutationContext,
@@ -24,8 +24,8 @@ import {
     terrainAt,
 } from '@/lib/utils/battle/store/snapshot-state';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import { type BattlePlan, EMPTY_PLAN_STATE } from '@/types/battle-plan';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import { type BattlePlan, EMPTY_PLAN_STATE } from '@/types/battle/plan';
 
 export const rollbackSchema = z.object({
     actionIndex: z.number().int().min(1),

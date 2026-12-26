@@ -1,6 +1,6 @@
 import './show-stage.css';
 import { MarkdownLite } from '@/components/common/entity/MarkdownLite';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function TextSlideView({ slide }: { slide: Slide }) {
     return (

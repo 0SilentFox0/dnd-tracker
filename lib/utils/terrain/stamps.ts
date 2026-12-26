@@ -1,7 +1,7 @@
 import { STAMP_CATALOG, STAMP_REF_SIZE, stampVariants } from '@/lib/constants/terrain/stamps';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32, randInt } from '@/lib/utils/common/rng';
-import type { StampType, TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { StampType, TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 export interface ScatterInput {
     style: TerrainStyle;

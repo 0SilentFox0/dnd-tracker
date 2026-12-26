@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { GLSL_FX2 } from '../fx2-glsl';
 import { fxPxScale } from '../pass';
 
 import { refScale } from '@/lib/constants/terrain/world-channels';
+import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/glsl/fx2-glsl';
 
 const scene = (worldScale: number) => ({ size: { w: 1536, h: 1536 }, worldScale }) as never;
 

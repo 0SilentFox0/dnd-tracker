@@ -17,12 +17,12 @@ import {
 import { rngOf } from '@/lib/utils/common/rng';
 import {
     armourPenaltyFor,
+    combatTestEdge,
     COOL_REF,
     coolTarget,
     editionOf,
     isPsychImmune,
     participantChars,
-    resolveModeSources,
     resolvePercentileTest,
     selfModes,
     selfSlMod,
@@ -100,12 +100,22 @@ function rollIntimidate(
 
     const modes = selfModes(actor, 'test', edition);
 
-    const mode = resolveModeSources({
-        ...modes,
-        disadvantage:
-            (modes.disadvantage ?? 0) +
-            (animosityToward(actor, target) ? 1 : 0),
-    });
+    const edge = combatTestEdge(
+        ctx.participants,
+        actor,
+        {
+            skill: 'intimidate',
+            characteristic: skill.characteristic,
+            opponentId: target.basicInfo.id,
+        },
+        { map: ctx.meta.map, rules: ctx.meta.rules },
+        {
+            ...modes,
+            disadvantage:
+                (modes.disadvantage ?? 0) +
+                (animosityToward(actor, target) ? 1 : 0),
+        }
+    );
 
     const rng = rngOf(ctx);
 
@@ -114,9 +124,10 @@ function rollIntimidate(
         slModifier:
             selfSlMod(actor, edition) +
             armourPenaltyFor(actor, 'intimidate') +
-            mode.slMod,
+            edge.sl,
         slModel: edition.slModel,
-        mode: mode.mode,
+        mode: edge.mode,
+        unitsSl: edge.unitsSl,
         rng,
         presetRoll: body.serverRoll ? undefined : body.roll,
     });

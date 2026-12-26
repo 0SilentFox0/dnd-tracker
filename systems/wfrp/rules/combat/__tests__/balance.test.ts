@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { EDITION_PROFILES } from '../../edition';
-import { wfrpHitModel } from '../hit-model';
-import { momentumWinChance, winChance, winChanceFor } from '../win-chance';
 
 import {
     buildPartyPower,
@@ -12,6 +10,12 @@ import {
     type UnitStats,
 } from '@/lib/utils/battle/balance';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { wfrpHitModel } from '@/systems/wfrp/rules/combat/damage/hit-model';
+import {
+    momentumWinChance,
+    winChance,
+    winChanceFor,
+} from '@/systems/wfrp/rules/combat/damage/win-chance';
 import type { BattleParticipant } from '@/types/battle';
 
 describe('winChance', () => {

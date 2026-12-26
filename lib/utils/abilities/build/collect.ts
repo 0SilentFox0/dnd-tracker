@@ -16,7 +16,7 @@ import {
 } from '@/lib/utils/items/pools';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { ResolvedAbility } from '@/types/abilities';
-import type { ChoiceGroup } from '@/types/choices';
+import type { AbilityGroup } from '@/types/abilities';
 
 export type {
     ArtifactSetRowLike,
@@ -61,7 +61,7 @@ export function collectCharacterAbilities(
         artifacts: ArtifactRowLike[];
         completedSets: ArtifactSetRowLike[];
         consumables?: Array<{ itemId: string; row: ArtifactRowLike }>;
-        choiceGroups?: readonly ChoiceGroup[];
+        choiceGroups?: readonly AbilityGroup[];
     },
     c: Composition
 ): ResolvedAbility[] {

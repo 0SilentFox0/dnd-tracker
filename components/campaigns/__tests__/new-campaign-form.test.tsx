@@ -43,7 +43,9 @@ vi.mock('@/components/ui/select-field', () => ({
     ),
 }));
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock('@/lib/api/templates', async (original) => ({
     ...(await original<object>()),
     getTemplates: vi.fn(),

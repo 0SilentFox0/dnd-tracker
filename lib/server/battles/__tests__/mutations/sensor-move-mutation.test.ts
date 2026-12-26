@@ -5,7 +5,7 @@ import { context, goblin, hero } from './fixtures';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { sensorMoveMutation } from '@/lib/server/battles/mutations/sensor-move/sensor-move-mutation';
 import { BattleAccessError } from '@/lib/utils/battle/store';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 20,
@@ -118,5 +118,29 @@ describe('sensor-move mutation', () => {
             cell: to,
         });
         expect(out.participants[0].actionFlags.hasUsedBonusAction).toBe(false);
+    });
+
+    it('charges the DM on the own turn of the caster, unless a free move is asked for', () => {
+        const dm = { isDM: true, userId: 'dm' };
+
+        const spent = sensorMoveMutation(ctx(dm), {
+            sensorId: 'c#sensor0',
+            to,
+        }).participants;
+
+        expect(spent[0].actionFlags.hasUsedBonusAction).toBe(true);
+
+        const again = ctx({ ...dm, participants: spent });
+
+        expect(() =>
+            sensorMoveMutation(again, { sensorId: 'c#sensor0', to })
+        ).toThrow(expect.objectContaining({ code: 'action_used' }));
+        expect(
+            sensorMoveMutation(again, {
+                sensorId: 'c#sensor0',
+                to,
+                free: true,
+            }).participants
+        ).toEqual(spent);
     });
 });

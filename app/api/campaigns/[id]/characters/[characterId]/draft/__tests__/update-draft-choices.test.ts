@@ -10,7 +10,7 @@ import { draftChoiceFields } from '@/systems/d20/server/draft/draft-choices';
 import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,

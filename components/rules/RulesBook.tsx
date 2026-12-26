@@ -23,11 +23,11 @@ import {
     type RulesFormState,
 } from '@/lib/hooks/campaigns';
 import { useSearch } from '@/lib/hooks/common';
-import type { useRulesForm } from '@/lib/hooks/rules-form';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { type useRulesForm } from '@/lib/hooks/rules-form';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import type { MechanicKey } from '@/lib/utils/rules';
-import { groupSectionKeys } from '@/lib/utils/rules/section-groups';
+import { groupSectionKeys } from '@/lib/utils/rules/builder/section-groups';
 import { sectionsOfComposition } from '@/lib/utils/rules/section-registry';
 import { rulePaths } from '@/lib/utils/rules/sections';
 import { composition } from '@/lib/utils/rules/systems/catalog';

@@ -22,7 +22,7 @@ import {
 import { useMazeView } from '@/lib/hooks/battle/modes/maze';
 import { mazeBudgetLeft } from '@/lib/utils/battle/modes/maze';
 import type { BattleParticipant } from '@/types/battle';
-import type { MazeMarkSymbol } from '@/types/battle-grid';
+import type { MazeMarkSymbol } from '@/types/battle/grid';
 
 const SYMBOL_ICONS: Record<MazeMarkSymbol, typeof Star> = {
     'arrow-n': ArrowUp,

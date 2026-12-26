@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
     boundAbilityOf,
     withBoundAbility,
-} from '@/systems/d20/rules/choices/bound-ability';
-import { choiceSelections } from '@/systems/d20/rules/choices/selections';
+} from '@/systems/d20/rules/choices/selections/bound-ability';
+import { choiceSelections } from '@/systems/d20/rules/choices/selections/selections';
+import type { Choice, FeatData } from '@/systems/d20/types/choices';
 import type { Ability } from '@/types/abilities';
-import type { Choice, FeatData } from '@/types/choices';
 
 const formulaAbility = (formula: string): Ability => ({
     id: 'a',

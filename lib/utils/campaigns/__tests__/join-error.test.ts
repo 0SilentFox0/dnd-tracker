@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { joinErrorMessage } from '@/lib/utils/campaigns/join-error';
 
 const t = Object.assign((key: string) => `t:${key}`, {

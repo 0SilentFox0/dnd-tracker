@@ -6,9 +6,9 @@ import { generateBattleTerrain } from '@/lib/utils/terrain/generate/battle';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { generateWorldDetail, randomWorldParams } from '@/lib/utils/terrain/generate/world';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import { scatterCarpets } from '@/lib/utils/terrain/world/carpet-scatter';
-import type { SettlementKind } from '@/types/terrain';
+import { scatterAutoStamps } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import { scatterCarpets } from '@/lib/utils/terrain/world/stamps/carpet-scatter';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 /** 3 s alone, over the default 5 s when the full suite loads every core */
 const WORLD_TIMEOUT_MS = 20_000;
@@ -40,12 +40,12 @@ describe('terrain generators: the same seed gives the same result', () => {
             }).toMatchSnapshot();
 
             const carpets = (['inkarnate', 'bright'] as const).map((tone) => {
-                const made = scatterCarpets(masks, size, seed, style, scene.worldScale ?? 1, STAMP_CATALOG[style], tone);
+                const made = scatterCarpets(masks, size, seed, style, { worldScale: scene.worldScale ?? 1, catalog: STAMP_CATALOG[style], tone });
 
                 return [tone, made.length, digestOf(made)];
             });
 
-            const auto = scatterAutoStamps(masks, size, seed, style, scene.worldScale ?? 1, 'painted');
+            const auto = scatterAutoStamps(masks, size, seed, style, { worldScale: scene.worldScale ?? 1, look: 'painted' });
 
             expect({ carpets, auto: [auto.length, digestOf(auto)] }).toMatchSnapshot();
         }, WORLD_TIMEOUT_MS);

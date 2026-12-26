@@ -1,6 +1,6 @@
 import { type CategorizedTrack, trackLabelOf } from './playlist-groups';
 
-import type { TrackPlaylist } from '@/types/audio';
+import type { TrackPlaylist } from '@/types/media/audio';
 
 export type TrackScope =
     | { kind: 'all' }

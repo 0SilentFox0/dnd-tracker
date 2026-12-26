@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     applyBackground,
     applyMotion,
@@ -6,15 +6,15 @@ import {
     applyWeather,
     canonicalCells,
 } from '@/lib/utils/battle/map-ops/scene-ops';
-import { placeAtCells, revealReserve } from '@/lib/utils/battle/participant/reveal';
+import { placeAtCells, revealReserve } from '@/lib/utils/battle/participant/presence/reveal';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { dmEvent } from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
-import type { BattleAudioCommand } from '@/types/audio';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { PlanAction } from '@/types/battle-plan';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { PlanAction } from '@/types/battle/plan';
+import type { BattleAudioCommand } from '@/types/media/audio';
 import type { TextRef } from '@/types/text';
 
 export interface PlanCtx {

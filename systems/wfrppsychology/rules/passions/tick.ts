@@ -7,12 +7,28 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
-import { applyWfrpCondition, conditionLevel, editionOf, groupLabel, isPsychImmune, norm, psychologyOf, selfTest, willTarget } from '@/systems/wfrp/rules/public';
+import {
+    applyWfrpCondition,
+    conditionLevel,
+    editionOf,
+    groupLabel,
+    isPsychImmune,
+    norm,
+    psychologyOf,
+    selfTest,
+    willTarget,
+} from '@/systems/wfrp/rules/public';
 import { isFrenzied, nearestFoes } from '@/systems/wfrppsychology/rules/frenzy';
-import { compelTargets, passionsOf } from '@/systems/wfrppsychology/rules/passions/table';
-import { psychologyState, withPsychologyState } from '@/systems/wfrppsychology/rules/state';
+import {
+    compelTargets,
+    passionsOf,
+} from '@/systems/wfrppsychology/rules/passions/table';
+import {
+    psychologyState,
+    withPsychologyState,
+} from '@/systems/wfrppsychology/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 const extendedOf = (rules?: Ruleset) =>
@@ -37,7 +53,9 @@ function endFrenzy(
     ctx: { round: number; rules?: Ruleset; rng?: Rng }
 ): SystemConditionResult {
     const cleared = ps.map((p) =>
-        p.basicInfo.id === id ? withPsychologyState(p, { frenzy: undefined }) : p
+        p.basicInfo.id === id
+            ? withPsychologyState(p, { frenzy: undefined })
+            : p
     );
 
     const name = cleared.find((p) => p.basicInfo.id === id)?.basicInfo.name;
@@ -135,7 +153,9 @@ export function tryEnterFrenzy(
         editionOf(ctx.rules),
         ctx.rng,
         willTarget(me),
-        ctx.presetRoll
+        ctx.presetRoll,
+        { characteristic: 'wp' },
+        ps
     );
 
     const args = { name: me.basicInfo.name, roll: t.roll, target };
@@ -143,7 +163,9 @@ export function tryEnterFrenzy(
     if (!passed)
         return {
             participants: ps.map((p) =>
-                p === me ? withPsychologyState(p, { frenzyTried: ctx.round }) : p
+                p === me
+                    ? withPsychologyState(p, { frenzyTried: ctx.round })
+                    : p
             ),
             messages: [textRef('wfrpPsychology.log.frenzyFail', args)],
         };
@@ -257,7 +279,15 @@ export function wfrpPassionsJoin(
 
             if (!source) continue;
 
-            const { t, target, passed } = selfTest(current, edition, ctx.rng);
+            const { t, target, passed } = selfTest(
+                current,
+                edition,
+                ctx.rng,
+                undefined,
+                undefined,
+                undefined,
+                participants
+            );
 
             testerIds.push(id);
             result.messages.push(
@@ -349,7 +379,15 @@ export function wfrpPassionsRoundStart(
                 t,
                 target,
                 passed: calmed,
-            } = selfTest(current, edition, ctx.rng);
+            } = selfTest(
+                current,
+                edition,
+                ctx.rng,
+                undefined,
+                undefined,
+                undefined,
+                participants
+            );
 
             if (calmed) delete kept[key];
 
@@ -360,7 +398,9 @@ export function wfrpPassionsRoundStart(
                         : 'wfrpPsychology.log.passionRage',
                     {
                         name: p.basicInfo.name,
-                        passion: dynamicTextRef('wfrpPsychology.passion.hatred'),
+                        passion: dynamicTextRef(
+                            'wfrpPsychology.passion.hatred'
+                        ),
                         group: groupLabel(entry.group),
                         roll: t.roll,
                         target,

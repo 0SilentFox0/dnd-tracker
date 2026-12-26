@@ -7,7 +7,7 @@ import {
     emptyBundle,
 } from '../bundle';
 
-import { SYNC_TABLE_SCOPES } from '@/lib/constants/source-sync';
+import { SYNC_TABLE_SCOPES } from '@/lib/constants/content/source-sync';
 
 describe('bundle: feats table', () => {
     it('feats right after classes, in sync scopes', () => {

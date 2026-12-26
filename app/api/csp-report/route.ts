@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
+import { readLimitedBody } from '@/lib/utils/api/request/read-limited-body';
 
 // browsers send several reports in one body, each with the whole policy in it
 const MAX_BODY_BYTES = 32 * 1024;

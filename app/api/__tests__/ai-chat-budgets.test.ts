@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { POST } from '@/app/api/campaigns/[id]/ai/threads/[threadId]/chat/route';
 import { runChat } from '@/lib/ai/chat/run-chat';
-import { AI_RATE_LIMITS } from '@/lib/constants/ai';
+import { AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
 
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
@@ -10,7 +10,7 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: () => true }));
 vi.mock('@/lib/ai/chat/run-chat', () => ({
     runChat: vi.fn(async () => new Response('ok')),
 }));

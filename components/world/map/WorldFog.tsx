@@ -14,7 +14,7 @@ import {
 } from '@/lib/utils/canvas/fog/fog-canvas';
 import type { MaskPair } from '@/lib/utils/canvas/fog/reveal-mask';
 import { createWorldFogPainter } from '@/lib/utils/canvas/fog/world-fog-painter';
-import type { RevealShape } from '@/types/world';
+import type { RevealShape } from '@/types/campaign/world';
 
 const MAX_DPR = 2;
 

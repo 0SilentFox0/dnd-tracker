@@ -1,4 +1,4 @@
-import { NONCE_LRU } from '@/lib/constants/soundboard';
+import { NONCE_LRU } from '@/lib/constants/media/soundboard';
 
 export function createNonceGuard(size = NONCE_LRU): (nonce: string) => boolean {
     const seen = new Set<string>();

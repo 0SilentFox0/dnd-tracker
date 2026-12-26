@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import '@/lib/server/systems/registry';
+
 const db = vi.hoisted(() => ({
     mainSkill: {
         count: vi.fn(),
@@ -43,7 +45,7 @@ vi.mock('@/systems/skilltrees/server/content/queries', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { mainSkillsResource } from '@/systems/skilltrees/server/content/main-skills';
 import { skillsResource } from '@/systems/skilltrees/server/content/skills';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import { fitBattleScene } from '@/lib/utils/terrain/convert/fit-size';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';

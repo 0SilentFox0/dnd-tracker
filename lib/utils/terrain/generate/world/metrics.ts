@@ -1,7 +1,7 @@
 import { WORLD_CHANNELS, worldSlot } from '@/lib/constants/terrain/world-channels';
 import { WORLD_STAMP_TYPES } from '@/lib/utils/terrain/generate/world/stamps';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 // land, forest, mount and the six ground channels; effects and water are not generated
 const METRIC_CHANNELS = WORLD_CHANNELS.slice(0, 9);

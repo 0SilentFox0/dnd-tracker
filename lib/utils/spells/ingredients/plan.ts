@@ -1,8 +1,8 @@
 import { ingredientKey, trackedIngredients } from './key';
 
-import { type Coin, COIN_VALUE } from '@/lib/constants/inventory';
+import { type Coin, COIN_VALUE } from '@/lib/constants/characters/inventory';
 import type { SpellIngredient } from '@/lib/utils/spells/ingredients/types';
-import type { IngredientStock } from '@/types/battle-participant-state';
+import type { IngredientStock } from '@/types/battle/participant-state';
 
 export interface IngredientPlan {
     ok: boolean;

@@ -5,8 +5,8 @@ import type {
     ScenePatch,
 } from '@/lib/utils/battle/store/types';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface ModeView {
@@ -86,21 +86,33 @@ export interface ModeServerHooks<C> {
     patchableFields?: readonly string[];
 }
 
-export interface ModeEngineHooks<C> {
+interface ModeSightArgs<C> {
+    config: C;
+    map: BattleMapConfig;
+    participants: BattleParticipant[];
+    userIds: readonly (string | null)[];
+    cellFeet: number;
+}
+
+/** What a mode hides it hides twice, the creatures and the cells: one is never given without the other */
+type ModeSightHooks<C> =
+    | {
+          /** Whom the mode shows to none of the players `userIds`: the rule of its client view, the server sends no place of these. */
+          unseenIds(args: ModeSightArgs<C>): ReadonlySet<string>;
+          /** Whether any of them sees the cell, by the rule of `unseenIds`: what a zone or a hazard has painted out of it is not sent */
+          seesCells(args: ModeSightArgs<C>): (cell: string) => boolean;
+      }
+    | { unseenIds?: never; seesCells?: never };
+
+export type ModeEngineHooks<C> = ModeSightHooks<C> & {
     sees?(args: {
         config: C;
         map: BattleMapConfig;
         viewer: BattleParticipant;
         target: BattleParticipant;
+        cellFeet: number;
         participants?: BattleParticipant[];
     }): boolean;
-    /** Whom the mode shows to none of the players `userIds`: the rule of its client view, the server sends no place of these. */
-    unseenIds?(args: {
-        config: C;
-        map: BattleMapConfig;
-        participants: BattleParticipant[];
-        userIds: readonly (string | null)[];
-    }): ReadonlySet<string>;
     /** The config as the players `userIds` may know it; every key is always there, or a change of it sends the whole map */
     forPlayer?(args: {
         config: C;
@@ -130,6 +142,7 @@ export interface ModeEngineHooks<C> {
         map: BattleMapConfig;
         caster: BattleParticipant;
         targets: BattleParticipant[];
+        cellFeet: number;
         participants?: BattleParticipant[];
     }): LogLine | null;
     meleeBlockedText?(args: {
@@ -161,7 +174,7 @@ export interface ModeEngineHooks<C> {
     }): ModeMoveZone | null;
     /** Movement the mode still allows `mover` this turn, in the mode's own units; absent = the core speed budget applies. */
     movementLeft?(args: { config: C; mover: BattleParticipant }): number;
-}
+};
 
 export interface ModeClientHooks<C> {
     deltaOf?(

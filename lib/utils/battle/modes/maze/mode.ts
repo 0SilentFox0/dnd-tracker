@@ -1,35 +1,54 @@
 import type { MapModeDefinition } from '../types';
-import { withMazeAwareness } from './awareness';
 import { emptyMaze } from './constants';
 import { mazeChange } from './delta';
 import { mazeGridOf } from './grid';
-import { areIllusionFoes, illusionPairs, pruneIllusion } from './illusion';
-import { mazeLitCells } from './light';
-import { mazeMoveZone } from './move-zone';
-import { mazeBudgetLeft, placeMazeParticipants } from './movement';
-import { mazePlacementError, placeInMaze } from './placement';
-import { mazeForPlayer, mazeGuise } from './player';
-import { nearestMazeCell } from './revive';
+import { MAZE_TEXTS } from './texts';
+
+import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ParticipantSide } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
+import { mazeMoveZone } from '@/lib/utils/battle/modes/maze/movement/move-zone';
+import {
+    mazeBudgetLeft,
+    placeMazeParticipants,
+} from '@/lib/utils/battle/modes/maze/movement/movement';
+import {
+    mazePlacementError,
+    placeInMaze,
+} from '@/lib/utils/battle/modes/maze/movement/placement';
+import { nearestMazeCell } from '@/lib/utils/battle/modes/maze/movement/revive';
+import { startMaze } from '@/lib/utils/battle/modes/maze/movement/start';
+import { withMazeAwareness } from '@/lib/utils/battle/modes/maze/visibility/awareness';
+import {
+    areIllusionFoes,
+    illusionPairs,
+    pruneIllusion,
+} from '@/lib/utils/battle/modes/maze/visibility/illusion';
+import { mazeLitCells } from '@/lib/utils/battle/modes/maze/visibility/light';
+import {
+    mazeForPlayer,
+    mazeGuise,
+} from '@/lib/utils/battle/modes/maze/visibility/player';
 import {
     mazeAimHidden,
     mazeLineBlocked,
     mazeTargetHidden,
     meleeWallBetween,
     seesTargetLit,
-} from './sight';
-import { startMaze } from './start';
-import { MAZE_TEXTS } from './texts';
-import { mazeUnseenIds } from './view';
-import { mazeFxVisible, mazeLogVisible } from './view-mask';
-
-import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
+} from '@/lib/utils/battle/modes/maze/visibility/sight';
+import {
+    mazeSeesCells,
+    mazeUnseenIds,
+} from '@/lib/utils/battle/modes/maze/visibility/view';
+import {
+    mazeFxVisible,
+    mazeLogVisible,
+} from '@/lib/utils/battle/modes/maze/visibility/view-mask';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { BattleRuleError } from '@/lib/utils/battle/store/errors';
 import { LIGHT_TEXTS } from '@/lib/utils/battle/vision/texts';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const gridOf = (map: BattleMapConfig) => mazeGridOf(map)!;
 
@@ -49,7 +68,9 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
         placeAll: ({ map, config, participants }) => {
             const grid = mazeGridOf({ ...map, maze: config });
 
-            return grid ? placeMazeParticipants(grid, participants) : participants;
+            return grid
+                ? placeMazeParticipants(grid, participants)
+                : participants;
         },
         placeOne: ({ map, config, participants, mover, to }) => {
             const grid = { ...map, maze: config };
@@ -92,10 +113,12 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             )
                 ? true
                 : undefined,
-        sees: ({ map, viewer, target, participants }) =>
-            seesTargetLit(map, viewer, target, participants),
-        unseenIds: ({ map, participants, userIds }) =>
-            mazeUnseenIds(map, participants, userIds),
+        sees: ({ map, viewer, target, cellFeet, participants }) =>
+            seesTargetLit(map, viewer, target, cellFeet, participants),
+        unseenIds: ({ map, participants, userIds, cellFeet }) =>
+            mazeUnseenIds(map, participants, userIds, cellFeet),
+        seesCells: ({ map, participants, userIds, cellFeet }) =>
+            mazeSeesCells(map, participants, userIds, cellFeet),
         forPlayer: ({ config, map, participants, userIds }) =>
             mazeForPlayer(map, config, participants, userIds),
         guise: ({ config, participants, userId }) =>
@@ -104,8 +127,8 @@ export const mazeMode: MapModeDefinition<MazeConfig> = {
             mazeAimHidden(map, caster, cell)
                 ? textRef(MAZE_TEXTS.aimOutOfSight)
                 : null,
-        targetHiddenText: ({ map, caster, targets, participants }) =>
-            mazeTargetHidden(map, caster, targets, participants)
+        targetHiddenText: ({ map, caster, targets, cellFeet, participants }) =>
+            mazeTargetHidden(map, caster, targets, cellFeet, participants)
                 ? textRef(LIGHT_TEXTS.targetOutOfSight)
                 : null,
         meleeBlockedText: ({ map, attacker, target }) =>

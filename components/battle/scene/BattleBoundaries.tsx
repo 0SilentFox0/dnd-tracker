@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { InNoticeStack } from './layout/MapStrip';
@@ -80,6 +80,19 @@ export function FxBoundary({ children }: { children: ReactNode }) {
     );
 }
 
+// a closed dialog is not on screen: rendering it again on every battle change is waste
+const KeptWhileClosed = memo(
+    function KeptWhileClosed({
+        children,
+    }: {
+        open: boolean;
+        children: ReactNode;
+    }) {
+        return children;
+    },
+    (prev, next) => !prev.open && !next.open
+);
+
 /** `open` names what is open (an id or a flag): a crash closes it, the next opening starts afresh. */
 export function DialogBoundary({
     open,
@@ -108,7 +121,7 @@ export function DialogBoundary({
             resetKey={`${battle.version}:${open || ''}`}
             onError={onError}
         >
-            {children}
+            <KeptWhileClosed open={!!open}>{children}</KeptWhileClosed>
         </ErrorBoundary>
     );
 }

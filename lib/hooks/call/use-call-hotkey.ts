@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import { CALL_MUTE_KEY } from '@/lib/constants/call';
+import { CALL_MUTE_KEY } from '@/lib/constants/media/call';
 import { shortcutBlocked, singleKeysSuppressed } from '@/lib/hooks/common';
 
 export function useCallMuteHotkey(enabled: boolean, toggle: () => void): void {

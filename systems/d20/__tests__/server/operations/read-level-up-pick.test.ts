@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { readLevelUpPick } from '@/systems/d20/server/operations/class-level-up';
 
 const post = (body?: string) =>

@@ -3,15 +3,19 @@ import { lightAt, type LightSource } from './light';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
-import { cellKey, footprintDistance, gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellKey,
+    footprintDistance,
+    gridOf,
+} from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface SightEnv {
     map: BattleMapConfig | null | undefined;
     participants: BattleParticipant[];
-    cellFeet?: number;
+    cellFeet: number;
     emitters?: LightSource[];
 }
 
@@ -26,11 +30,16 @@ export function senseRangeOf(
     viewer: BattleParticipant,
     senses: readonly Sense[]
 ): number {
-    return collectModifiers(withSelf(env.participants, viewer), viewer.basicInfo.id, {
-        flag: 'sense',
-    }).flags.reduce(
+    return collectModifiers(
+        withSelf(env.participants, viewer),
+        viewer.basicInfo.id,
+        {
+            flag: 'sense',
+        }
+    ).flags.reduce(
         (best, f) =>
-            f.flag === 'sense' && (senses as readonly string[]).includes(f.sense)
+            f.flag === 'sense' &&
+            (senses as readonly string[]).includes(f.sense)
                 ? Math.max(best, f.range)
                 : best,
         0
@@ -49,7 +58,7 @@ export function hasSenseOf(
 
     const feet =
         footprintDistance(cellsOf(viewer, grid), cellsOf(other, grid), grid) *
-        (env.cellFeet ?? 5);
+        env.cellFeet;
 
     return senseRangeOf(env, viewer, senses) >= feet;
 }
@@ -91,7 +100,9 @@ export function sightBlocked(
 
     const atCells = cellsOf(at, grid);
 
-    const hollow = illusoryCellsFor(env.map, viewer, env.participants);
+    const hollow = illusoryCellsFor(env.map, viewer, env.participants, {
+        cellFeet: env.cellFeet,
+    });
 
     const obscured =
         !!terrain &&
@@ -132,11 +143,7 @@ export const seesInvisible = (
     viewer: BattleParticipant,
     other: BattleParticipant | undefined
 ) =>
-    hasSenseOf(env, viewer, other, [
-        'blindsight',
-        'truesight',
-        'seeInvisible',
-    ]);
+    hasSenseOf(env, viewer, other, ['blindsight', 'truesight', 'seeInvisible']);
 
 /** `viewer` unlocks the reveals bound to their own spell (`to: 'grantSource'`). */
 export function isRevealed(
@@ -146,9 +153,13 @@ export function isRevealed(
 ): boolean {
     if (!p) return false;
 
-    const { flags } = collectModifiers(withSelf(participants, p), p.basicInfo.id, {
-        flag: 'revealed',
-    });
+    const { flags } = collectModifiers(
+        withSelf(participants, p),
+        p.basicInfo.id,
+        {
+            flag: 'revealed',
+        }
+    );
 
     if (flags.some((f) => f.flag === 'revealed' && !f.to)) return true;
 

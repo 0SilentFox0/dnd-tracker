@@ -11,9 +11,9 @@ import { useStampInput, useStampSelection } from '@/lib/hooks/battle-maps';
 import { gridOf, mapSize, unitOf } from '@/lib/utils/battle/grid';
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { cellPolygon } from '@/lib/utils/battle/grid/layout';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtStamp } from '@/types/battle-map';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 interface Props {
     stamps: MapArtStamp[];

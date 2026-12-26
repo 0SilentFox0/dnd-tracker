@@ -73,7 +73,9 @@ describe('tile chunk API', () => {
         const response = await GET(request('GET'), ctx);
 
         expect(await response.json()).toEqual({ version: 2, chunks: {} });
-        expect(playerTiles.getPlayerTiles).toHaveBeenCalledWith('m1', 2, ['b1']);
+        expect(playerTiles.getPlayerTiles).toHaveBeenCalledWith('m1', 2, [
+            'b1',
+        ]);
         expect(service.getTileChunks).not.toHaveBeenCalled();
     });
 
@@ -103,10 +105,10 @@ describe('tile chunk API', () => {
         expect(playerTiles.getPlayerTiles).not.toHaveBeenCalled();
     });
 
-    it('tiles of another campaign map are 403', async () => {
+    it('tiles of another campaign map are 404', async () => {
         library.getMapMeta.mockResolvedValueOnce({ ...meta, campaignId: 'x' });
 
-        expect((await GET(request('GET'), ctx)).status).toBe(403);
+        expect((await GET(request('GET'), ctx)).status).toBe(404);
         expect(service.getTileChunks).not.toHaveBeenCalled();
     });
 

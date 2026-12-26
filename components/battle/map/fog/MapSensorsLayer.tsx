@@ -4,7 +4,7 @@ import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { cellCenter, unitOf } from '@/lib/utils/battle/grid';
-import type { GridKind, GridPoint } from '@/types/battle-grid';
+import type { GridKind, GridPoint } from '@/types/battle/grid';
 
 export interface SensorEye {
     id: string;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { docText, isDocEmpty, stripSecrets } from '@/lib/utils/scenario/doc';
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 const secret = [{ type: 'secret' as const }];
 
@@ -78,6 +78,39 @@ const doc: RichDoc = {
 };
 
 describe('stripSecrets', () => {
+    it('keeps the columns of a table whose cell was wholly secret', () => {
+        const cell = (marks?: { type: 'secret' }[]) => ({
+            type: 'tableCell' as const,
+            content: [
+                {
+                    type: 'paragraph' as const,
+                    content: [{ type: 'text' as const, text: 'x', marks }],
+                },
+            ],
+        });
+
+        const out = stripSecrets({
+            type: 'doc',
+            content: [
+                {
+                    type: 'table',
+                    content: [
+                        {
+                            type: 'tableRow',
+                            content: [cell([{ type: 'secret' }]), cell()],
+                        },
+                    ],
+                },
+            ],
+        });
+
+        expect(out.content[0].content?.[0].content).toHaveLength(2);
+        expect(out.content[0].content?.[0].content?.[0]).toEqual({
+            type: 'tableCell',
+            content: [{ type: 'paragraph' }],
+        });
+    });
+
     it('прибирає секретний текст, атоми й клітинки; порожні блоки зникають', () => {
         const text = docText(stripSecrets(doc));
 

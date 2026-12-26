@@ -5,7 +5,7 @@ export { nickFree } from '@/systems/d20/rules/attack/mastery';
 export { beginConcentration } from '@/systems/d20/rules/concentration/sustain';
 export { D20_CONDITION_SET } from '@/systems/d20/rules/conditions';
 export { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
-export { isFiveE } from '@/systems/d20/rules/damage-model';
+export { isFiveE } from '@/systems/d20/rules/damage/model';
 export { isStatblockUnit } from '@/systems/d20/rules/participant/unit-statblock';
 export {
     canReact,

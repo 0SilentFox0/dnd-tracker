@@ -13,6 +13,7 @@ const db = {
 
 fakeModule('@/lib/db', () => ({ prisma: db }));
 
+import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     addedIds,

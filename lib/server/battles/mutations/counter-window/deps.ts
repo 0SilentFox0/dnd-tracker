@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import type { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import type { CounterOffer } from '@/lib/utils/battle/counter/types';

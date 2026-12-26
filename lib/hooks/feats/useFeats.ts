@@ -12,7 +12,7 @@ import {
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { FeatData, FeatFormData } from '@/types/choices';
+import type { FeatEntry, FeatEntryForm } from '@/types/content/feats';
 
 const featDependentKeys = (campaignId: string) => [
     featKeys.list(campaignId),
@@ -20,7 +20,7 @@ const featDependentKeys = (campaignId: string) => [
 ];
 
 export function useFeats(campaignId: string, opts?: { enabled?: boolean }) {
-    return useQuery<FeatData[]>({
+    return useQuery<FeatEntry[]>({
         queryKey: featKeys.list(campaignId),
         staleTime: REFERENCE_STALE_MS,
         queryFn: () => getFeats(campaignId),
@@ -29,7 +29,7 @@ export function useFeats(campaignId: string, opts?: { enabled?: boolean }) {
 }
 
 export function useFeat(campaignId: string, featId: string) {
-    return useQuery<FeatData>({
+    return useQuery<FeatEntry>({
         queryKey: featKeys.detail(campaignId, featId),
         staleTime: REFERENCE_STALE_MS,
         queryFn: () => getFeat(campaignId, featId),
@@ -38,7 +38,7 @@ export function useFeat(campaignId: string, featId: string) {
 
 export function useCreateFeat(campaignId: string) {
     return useCrudMutation({
-        mutationFn: (data: FeatFormData) => createFeat(campaignId, data),
+        mutationFn: (data: FeatEntryForm) => createFeat(campaignId, data),
         invalidateKeys: [featKeys.list(campaignId)],
     });
 }
@@ -50,7 +50,7 @@ export function useUpdateFeat(campaignId: string) {
             data,
         }: {
             featId: string;
-            data: Partial<FeatFormData>;
+            data: Partial<FeatEntryForm>;
         }) => updateFeat(campaignId, featId, data),
         invalidateKeys: featDependentKeys(campaignId),
     });

@@ -9,7 +9,7 @@ import type {
     AdminUsersPage,
     AdminUsersQuery,
     PlanGrantBody,
-} from '@/types/admin';
+} from '@/types/platform/admin';
 
 export const getAdminMe = () => request<{ isAdmin: boolean }>('/api/admin/me');
 

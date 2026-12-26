@@ -5,7 +5,7 @@ import {
     spellFlow,
     spellPayload,
     type SpellPick,
-} from '../spell-flow';
+} from '@/lib/utils/battle/flows/spell/flow';
 
 const pick: SpellPick = {
     spellId: 's',

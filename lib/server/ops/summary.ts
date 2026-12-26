@@ -16,7 +16,7 @@ import {
     STALE_READING_MS,
     worstStatus,
 } from '@/lib/utils/ops/summary';
-import type { OpsSeriesPoint, OpsSummary } from '@/types/ops';
+import type { OpsSeriesPoint, OpsSummary } from '@/types/platform/ops';
 
 const LIMIT_GAUGES = [
     ...Object.entries(PROVIDER_METRIC_LIMITS).map(([metric, l]) => ({

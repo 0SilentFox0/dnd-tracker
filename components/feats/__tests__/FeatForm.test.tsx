@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { FeatForm } from '@/components/feats/FeatForm';
 import type { FeatFormChoicesProps } from '@/components/systems/types';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/content/feats';
 
 const mutate = vi.fn();
 
@@ -20,12 +20,17 @@ vi.mock(
 vi.mock('@/components/content-import/shared/SourceNotes', () => ({
     SourceNotes: () => null,
 }));
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
+    useConfirm: () => async () => true,
+}));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/common')>()),
     useNavigateFresh: () => vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
+    useNotify: () => vi.fn(),
+}));
 
 const rules = vi.hoisted(() => ({ system: 'dnd5e' }));
 
@@ -33,25 +38,32 @@ vi.mock('@/lib/hooks/campaigns', () => ({
     useCampaignRules: () => ({ data: { system: { key: rules.system } } }),
     useCampaignSystemSelection: () => ({ key: rules.system }),
 }));
-vi.mock('@/components/systems', () => ({
-    systemUiOf: (key: string) =>
-        key === 'dnd5e'
-            ? {
-                  hero: {
-                      FeatFormTabs: {
-                          Choices: ({ form }: FeatFormChoicesProps) => (
-                              <div data-testid="choice-editor">
-                                  {form.data.name}
-                              </div>
-                          ),
+vi.mock('@/components/systems', async () => {
+    const { FeatPrerequisiteFields } = await vi.importActual<
+        typeof import('@/systems/d20/ui/hero/feat/FeatPrerequisiteFields')
+    >('@/systems/d20/ui/hero/feat/FeatPrerequisiteFields');
+
+    return {
+        systemUiOf: (key: string) =>
+            key === 'dnd5e'
+                ? {
+                      hero: {
+                          FeatFormTabs: {
+                              Prerequisite: FeatPrerequisiteFields,
+                              Choices: ({ form }: FeatFormChoicesProps) => (
+                                  <div data-testid="choice-editor">
+                                      {form.data.name}
+                                  </div>
+                              ),
+                          },
                       },
-                  },
-              }
-            : {},
-}));
+                  }
+                : {},
+    };
+});
 vi.mock('@/lib/hooks/feats/useFeats', () => ({
     useUpdateFeat: () => ({
-        mutate,
+        mutateAsync: mutate,
         isPending: false,
         error: failed.error,
     }),
@@ -69,7 +81,7 @@ vi.mock('@/components/abilities', async () => ({
     withAbilityErrors: (label: string) => label,
 }));
 
-const feat: FeatData = {
+const feat: FeatEntry = {
     id: 'f1',
     name: 'Grappler',
     icon: null,

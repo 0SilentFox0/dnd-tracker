@@ -6,14 +6,14 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import {
     applyProposal,
     rejectProposal,
 } from '@/lib/server/assistant/proposals';
 import { linkLegacyProposal } from '@/lib/server/assistant/proposals/link';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 import type { ScenarioAiOpInput } from '@/types/ai';
 
 const h = vi.hoisted(() => ({
@@ -22,7 +22,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: h.prisma }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     removeSlideFiles: h.removeFiles,
 }));
 

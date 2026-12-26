@@ -21,7 +21,7 @@ import {
     buildHeroPreview,
     heroPortrait,
 } from '@/lib/utils/characters/quiz/preview';
-import type { HeroFeature, HeroPreview } from '@/types/quiz';
+import type { HeroFeature, HeroPreview } from '@/types/characters/quiz';
 
 type Fact = { kind: HeroFeature['source']; text: string };
 

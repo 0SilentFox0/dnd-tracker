@@ -6,7 +6,7 @@ import { context, goblin, participant } from './fixtures';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { castSpellSchema } from '@/lib/schemas/battles';
+import { castSpellSchema } from '@/lib/schemas/battle/battles';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import {
     D20,
@@ -16,7 +16,7 @@ import {
     wizard,
 } from '@/lib/utils/battle/reaction/__tests__/helpers';
 import { reactionOffers } from '@/lib/utils/battle/reaction/offers';
-import { spellUsageKey } from '@/lib/utils/battle/spell/limits';
+import { spellUsageKey } from '@/lib/utils/battle/spell/source/limits';
 import type { BattleParticipant } from '@/types/battle';
 
 const row = {

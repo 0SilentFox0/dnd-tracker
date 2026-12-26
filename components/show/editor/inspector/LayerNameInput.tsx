@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
-import { LAYER_NAME_MAX } from '@/lib/constants/show';
+import { LAYER_NAME_MAX } from '@/lib/constants/media/show';
 
 export function LayerNameInput({
     name,

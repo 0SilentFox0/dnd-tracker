@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { LOCALES } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
+import { localSource } from '@/lib/i18n/scopes/local-source';
 import {
     autoMap,
     IMPORT_MODES,
     IMPORT_SPECS,
     IMPORT_STATUSES,
 } from '@/lib/utils/content/import';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 const KINDS = Object.keys(IMPORT_SPECS) as ImportKind[];
 

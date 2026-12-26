@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import type { useBattleMapPlayground } from '@/lib/hooks/battle/dev/useBattleMapPlayground';
-import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
+import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview/rules';
 import { remainingMovement } from '@/lib/utils/battle/grid';
 import { clamp } from '@/lib/utils/common/clamp';
 

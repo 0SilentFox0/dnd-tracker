@@ -3,18 +3,18 @@ import type { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_PLAYLISTS_PER_CAMPAIGN } from '@/lib/constants/music';
+import { MAX_PLAYLISTS_PER_CAMPAIGN } from '@/lib/constants/media/music';
 import { prisma } from '@/lib/db';
 import {
     createTrackPlaylistSchema,
     renameTrackPlaylistSchema,
     setTrackPlaylistItemsSchema,
-} from '@/lib/schemas/music';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import type { TrackPlaylist } from '@/types/audio';
+} from '@/lib/schemas/campaign/music';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import type { TrackPlaylist } from '@/types/media/audio';
 
 const PLAYLIST_INCLUDE = {
     items: { select: { trackId: true }, orderBy: { sortOrder: 'asc' } },

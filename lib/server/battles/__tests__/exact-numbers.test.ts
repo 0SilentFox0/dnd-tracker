@@ -11,7 +11,7 @@ import {
 
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
 import { patchParticipantMutation } from '@/lib/server/battles/mutations/participants/patch-participant-mutation';
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 
 

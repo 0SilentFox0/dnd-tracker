@@ -21,6 +21,13 @@ export function controls(
     return actor.isDM || (!!p && p.basicInfo.controlledBy === actor.userId);
 }
 
+/** The one rule of a DM's move of a token, a zone or an eye: free only off that creature's turn or on request. */
+export const isCorrection = (
+    actor: BattleActor,
+    ownTurn: boolean,
+    free?: boolean
+): boolean => actor.isDM && (!ownTurn || free === true);
+
 export function canActNow(
     actor: BattleActor,
     p: BattleParticipant | undefined,

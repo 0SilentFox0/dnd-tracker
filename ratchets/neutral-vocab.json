@@ -15,5 +15,8 @@
     "constitution": "stored column of heroes and creatures",
     "intelligence": "stored column of heroes and creatures",
     "wisdom": "stored column of heroes and creatures",
-    "charisma": "stored column of heroes and creatures"
+    "charisma": "stored column of heroes and creatures",
+    "versatile": "a weapon held in one hand or two: stored key of the weapon figures of artifacts and unit attacks",
+    "multiattack": "several attacks in one action of a creature: stored unit column multiattack",
+    "alignment": "stored column of heroes; a map grid laid over a picture uses the same word"
 }

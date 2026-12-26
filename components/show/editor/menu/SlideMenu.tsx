@@ -7,8 +7,8 @@ import { type SlideMenuActions, slideMenuItems } from './slide-menu-items';
 
 import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HiddenFileInput } from '@/components/ui/file-button';
-import { SLIDE_FILE_ACCEPT } from '@/lib/constants/show';
-import type { Slide } from '@/types/show';
+import { SLIDE_FILE_ACCEPT } from '@/lib/constants/media/show';
+import type { Slide } from '@/types/media/show';
 
 export function SlideMenu({
     slide,

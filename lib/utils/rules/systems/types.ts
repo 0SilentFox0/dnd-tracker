@@ -1,14 +1,23 @@
 import type { SystemSkill } from './skill-keys';
 import type { SystemData, SystemSlot } from './slot';
-import type { RuleSystemCombat } from './types-combat';
+
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
+import type { Coin } from '@/lib/constants/characters/inventory';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import type { Recipe } from '@/lib/utils/abilities/templates/types';
+import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
+import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
+import type { Rng } from '@/lib/utils/common/rng';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types/combat';
 import type {
     RuleSystemConditions,
     RuleSystemConditionSet,
-} from './types-conditions';
-import type { RuleSystemHeroBuild } from './types-hero';
-import type { RuleSystemMagic } from './types-magic';
-import type { RuleSystemParticipant } from './types-participant';
-import type { RuleSystemRest } from './types-rest';
+} from '@/lib/utils/rules/systems/types/conditions';
+import type { RuleSystemHeroBuild } from '@/lib/utils/rules/systems/types/hero';
+import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types/magic';
+import type { RuleSystemParticipant } from '@/lib/utils/rules/systems/types/participant';
+import type { RuleSystemRest } from '@/lib/utils/rules/systems/types/rest';
 import type {
     AttackParts,
     LevelResetPart,
@@ -18,23 +27,21 @@ import type {
     StatColumnsPart,
     StatProfile,
     StatProfileRow,
-} from './types-sheet';
-
-import type { HeroKind } from '@/lib/constants/hero-kinds';
-import type { Coin } from '@/lib/constants/inventory';
-import type { Translator } from '@/lib/i18n/translator';
-import type { Recipe } from '@/lib/utils/abilities/templates/types';
-import type { ExtractedAttack } from '@/lib/utils/battle/types/participant';
-import type { HpBreakdownLine } from '@/lib/utils/characters/hero-hp';
-import type { Rng } from '@/lib/utils/common/rng';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+} from '@/lib/utils/rules/systems/types/sheet';
 import type { ResolvedAbility } from '@/types/abilities';
+import type { AbilityGroup } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { PoolValues, ResourcesStored } from '@/types/character-operations';
-import type { CharacterResources } from '@/types/character-state';
-import type { ChoiceGroup, FeatData } from '@/types/choices';
-import type { ResolvedClassEntry } from '@/types/classes';
-import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
+import type { HeroClassEntry } from '@/types/characters/hero-classes';
+import type {
+    PoolValues,
+    ResourcesStored,
+} from '@/types/characters/operations';
+import type {
+    SheetRollBody,
+    SheetRollResult,
+} from '@/types/characters/sheet-rolls';
+import type { CharacterResources } from '@/types/characters/state';
+import type { FeatEntry } from '@/types/content/feats';
 import type { LogLine, TextRef } from '@/types/text';
 
 export interface CharacterHpInput {
@@ -140,7 +147,7 @@ export interface RuleSystemDefinition {
         xpFor?(level: number): number | null;
         maxHp(input: {
             character: CharacterHpInput;
-            entries?: readonly ResolvedClassEntry[] | null;
+            entries?: readonly HeroClassEntry[] | null;
             characteristics: unknown;
             rules: Ruleset;
         }): { total: number; breakdown: HpBreakdownLine[] };
@@ -177,7 +184,7 @@ export interface RuleSystemDefinition {
         /** Skills a hero is trained in and rolls, in the order of the sheet; absent means the sheet has no skill section */
         skills?: readonly SystemSkill[];
         /** Whether the classes halve the proficiency bonus on unproficient checks */
-        halfProficiency?(classes: readonly ResolvedClassEntry[]): boolean;
+        halfProficiency?(classes: readonly HeroClassEntry[]): boolean;
         attackParts?: AttackParts;
     };
     characteristics: {
@@ -245,9 +252,6 @@ export interface RuleSystemDefinition {
             data: Record<string, unknown>
         ) => LogLine | null)[];
     };
-    /** Presence flags: the UI shows the tab; the handlers live in the system */
-    downtime?: true;
-    corruption?: true;
     /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it. `archetypes` are what the `archetype` column may hold; absent means a hero has none */
     identity?: {
         alignments?: true;
@@ -276,8 +280,6 @@ export interface BurdenLoad {
 export interface ArmourGear {
     ap: Record<string, number>;
     armourOnly?: Record<string, number>;
-    /** AP of metal armour per location */
-    metalAp?: Record<string, number>;
     flexible?: boolean;
     /** AP of the worn pieces that carry a system-defined mark, per mark and location */
     marks?: Record<string, Record<string, number>>;
@@ -315,8 +317,8 @@ export interface RuleSystemAdvancement {
     talentsOf(row: { characteristics?: unknown }): Record<string, number>;
     talentGroups(
         talents: Record<string, number>,
-        featsById: Record<string, FeatData>
-    ): ChoiceGroup[];
+        featsById: Record<string, FeatEntry>
+    ): AbilityGroup[];
 }
 
 export type ApplyDamageConsequences =
@@ -358,17 +360,17 @@ export interface RuleSystemEquipment {
     burdenLoad?(input: BurdenInput): BurdenLoad | undefined;
 }
 
-export type * from './types-actions';
-export type * from './types-attack-hooks';
-export type * from './types-attacks';
-export type * from './types-combat';
-export type * from './types-conditions';
-export type * from './types-hero';
-export type * from './types-hit';
-export type * from './types-magic';
-export type * from './types-participant';
-export type * from './types-sheet';
-export type * from './types-turn';
+export type * from '@/lib/utils/rules/systems/types/actions';
+export type * from '@/lib/utils/rules/systems/types/attack-hooks';
+export type * from '@/lib/utils/rules/systems/types/attacks';
+export type * from '@/lib/utils/rules/systems/types/combat';
+export type * from '@/lib/utils/rules/systems/types/conditions';
+export type * from '@/lib/utils/rules/systems/types/hero';
+export type * from '@/lib/utils/rules/systems/types/hit';
+export type * from '@/lib/utils/rules/systems/types/magic';
+export type * from '@/lib/utils/rules/systems/types/participant';
+export type * from '@/lib/utils/rules/systems/types/sheet';
+export type * from '@/lib/utils/rules/systems/types/turn';
 
 /** What the registry hands out: an absent slot is filled with its null object */
 export type ResolvedRuleSystem = RuleSystemDefinition & {

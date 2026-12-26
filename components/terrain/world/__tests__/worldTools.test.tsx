@@ -2,9 +2,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from '../WorldStampTools';
-import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from '../WorldTools';
-
+import { createWorldEraseTool, createWorldLandStampsTool, createWorldSeaStampsTool } from '@/components/terrain/world/tools/WorldStampTools';
+import { createWorldFxTool, createWorldGroundTool, createWorldShapeTool, createWorldWaterTool } from '@/components/terrain/world/tools/WorldTools';
 import { MAX_TERRAIN_STAMPS } from '@/lib/constants/terrain/limits';
 import { STAMP_CATALOG, stampVariants } from '@/lib/constants/terrain/stamps';
 import { worldSlot } from '@/lib/constants/terrain/world-channels';

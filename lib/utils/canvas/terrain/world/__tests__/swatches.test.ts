@@ -12,10 +12,10 @@ vi.mock('../../assets', () => ({
     loadTerrainAssets: mocks.load,
 }));
 
-import { releaseSwatches } from '../../swatch-press';
 import { renderWorldSwatches, resetWorldSwatchCache, worldSwatchMasks } from '../swatches';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
+import { releaseSwatches } from '@/lib/utils/canvas/terrain/preview/swatch-press';
 
 const fakeRenderer = () => ({
     readPixels: vi.fn(() => ({ width: 2, height: 2 })),
@@ -133,7 +133,7 @@ describe('effect swatches', () => {
     it('renders the storm tile inside a lightning flash', async () => {
         const { fxSwatchTime } = await import('../swatches');
 
-        const { stormFlash } = await import('../fx2-glsl');
+        const { stormFlash } = await import('@/lib/utils/canvas/terrain/world/glsl/fx2-glsl');
 
         expect(stormFlash(fxSwatchTime('storm'), { x: 0, y: 0 })).toBeGreaterThan(0);
         expect(fxSwatchTime('fog')).toBe(3);

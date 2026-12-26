@@ -26,8 +26,8 @@ import { reorderScenarioPages } from '../reorder';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 
 const userId = randomUUID();
 

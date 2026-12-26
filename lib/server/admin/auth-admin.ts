@@ -1,6 +1,7 @@
 import 'server-only';
-import { revokeUserApiTokens } from '@/lib/ai/api-tokens';
+import { revokeUserApiTokens } from '@/lib/ai/mcp/api-tokens';
 import { prisma } from '@/lib/db';
+import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export class AdminAuthUnavailableError extends Error {
@@ -69,6 +70,9 @@ export async function banUser(
     deps: Deps = {}
 ): Promise<{ signedOut: boolean; tokensRevoked: boolean }> {
     await setBanDuration(id, `${hours}h`, deps);
+
+    // they reconnect by themselves, and the pusher auth routes refuse them
+    terminateUserSockets(id, { action: 'ban' });
 
     return {
         signedOut: await succeeds('sign-out', () => signOutUser(id)),

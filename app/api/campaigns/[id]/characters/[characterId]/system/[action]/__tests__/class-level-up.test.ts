@@ -93,7 +93,9 @@ vi.mock('@/lib/db', () => {
         character: { findUnique: vi.fn(), update: vi.fn() },
         gameClass: {
             findMany: vi.fn(async () =>
-                (await import('@/lib/cache/reference-data')).getCachedClasses('camp')
+                (await import('@/lib/cache/reference-data')).getCachedClasses(
+                    'camp'
+                )
             ),
         },
     };
@@ -193,7 +195,12 @@ describe('POST level-up (classes)', () => {
     });
 
     it('мультиклас: новий клас додається', async () => {
-        withClasses([{ classId: 'c1', level: 2 }]);
+        vi.mocked(prisma.character.findUnique).mockResolvedValue({
+            ...base,
+            strength: 13,
+            intelligence: 13,
+            classes: [{ classId: 'c1', level: 2 }],
+        } as never);
 
         await post({ classId: 'c2' });
 

@@ -6,7 +6,7 @@ import {
     TARGET_FIELD,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { each, immuneTo } from '@/lib/utils/systems-kit/abilities';
 import {
     clampMorale,

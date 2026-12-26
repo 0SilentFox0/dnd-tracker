@@ -8,7 +8,10 @@ import {
     type CharacteristicKey,
     SKILL_ADVANCE_KEY_RE,
 } from '@/systems/wfrp/rules/characteristics/constants';
-import { skillTarget, value } from '@/systems/wfrp/rules/characteristics/derive';
+import {
+    skillTarget,
+    value,
+} from '@/systems/wfrp/rules/characteristics/derive';
 import { participantChars } from '@/systems/wfrp/rules/combat/participant';
 import {
     selfModes,
@@ -23,6 +26,7 @@ import {
 } from '@/systems/wfrp/rules/percentile/difficulty';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile/resolve';
 import {
+    bonusSlOf,
     WFRP_TEST_GROUPS,
     wfrpTestBonus,
     type WfrpTestRef,
@@ -115,7 +119,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
     const slModifier =
         DIFFICULTY_SL[difficulty as DifficultyKey] -
         slPenalty +
-        bonus.sl +
+        bonusSlOf(bonus, difficulty as DifficultyKey) +
         selfSlMod(target, edition) +
         modeOf.slMod;
 
@@ -125,6 +129,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
         doubles: false,
         slModel: edition.slModel,
         mode: modeOf.mode,
+        unitsSl: bonus.unitsSl,
         rng: ctx.rng,
         presetRoll: ctx.presetRoll,
     });

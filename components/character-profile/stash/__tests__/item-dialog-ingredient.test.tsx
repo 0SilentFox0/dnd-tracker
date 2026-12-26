@@ -20,6 +20,7 @@ vi.mock('@/lib/hooks/characters', () => ({
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useNotify: () => vi.fn(),
+    useGuardedClose: (_dirty: boolean, close: () => void) => close,
 }));
 
 afterEach(() => {
@@ -79,20 +80,56 @@ describe('ItemDialog ingredient fields', () => {
         );
     });
 
-    it('omits both fields for a plain legacy item', async () => {
+    it('closes an untouched item without a request', async () => {
         await render({ id: 'i', name: 'Key', quantity: 1, consumable: false });
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(mutateAsync).not.toHaveBeenCalled();
+    });
+
+    it('sends only what was changed: a potion used meanwhile stays used', async () => {
+        await render({
+            id: 'i',
+            name: 'Potion',
+            quantity: 3,
+            consumable: true,
+            worthGp: 5,
+        });
+        fireEvent.change(screen.getByLabelText('Name'), {
+            target: { value: 'Red potion' },
+        });
+        fireEvent.change(screen.getByLabelText('Worth, gp'), {
+            target: { value: '' },
+        });
         fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await waitFor(() =>
             expect(mutateAsync).toHaveBeenCalledWith({
                 action: 'editItem',
                 itemId: 'i',
-                name: 'Key',
-                description: undefined,
-                quantity: 1,
-                consumable: false,
-                worthGp: undefined,
-                ingredient: undefined,
+                name: 'Red potion',
+                worthGp: null,
+            })
+        );
+    });
+
+    it('sends an edited quantity as the difference', async () => {
+        await render({
+            id: 'i',
+            name: 'Potion',
+            quantity: 3,
+            consumable: true,
+        });
+        fireEvent.change(screen.getByLabelText('Quantity'), {
+            target: { value: '5' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() =>
+            expect(mutateAsync).toHaveBeenCalledWith({
+                action: 'editItem',
+                itemId: 'i',
+                quantityChange: 2,
             })
         );
     });

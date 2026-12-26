@@ -10,24 +10,24 @@ import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
 import { attackOf, slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
-import { rangedOpposition } from '@/systems/wfrp/rules/combat/range-band';
+import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
+import { rangedOpposition } from '@/systems/wfrp/rules/combat/weapons/range-band';
 import {
     RANGE_BAND_SL,
     rangeBandOf,
     sbRangeFt,
     weaponRangeYd,
-} from '@/systems/wfrp/rules/combat/range-band';
-import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
+} from '@/systems/wfrp/rules/combat/weapons/range-band';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import type { WfrpConditionKey } from '@/systems/wfrp/rules/conditions/catalog';
 import { againstSl } from '@/systems/wfrp/rules/conditions/test-mod';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { wfrpOnMoveEnd } from '@/systems/wfrp/rules/turn/move-end';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const canon = RulesetSchema.parse({
     ...WFRP_RULES,

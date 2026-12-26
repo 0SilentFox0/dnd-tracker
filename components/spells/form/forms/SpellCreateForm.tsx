@@ -1,13 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { HudFormPage } from '@/components/hud/form';
 import { SpellFormBody } from '@/components/spells/form/forms/SpellFormBody';
 import { SpellFormPreview } from '@/components/spells/form/preview/SpellFormPreview';
 import { Button } from '@/components/ui/button';
-import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useFormGuard, useNavigateFresh, useNotify } from '@/lib/hooks/common';
 import {
     useCreateSpell,
     useSpellGroups,
@@ -27,7 +26,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
 
     const issueText = useSpellIssueText();
 
-    const router = useRouter();
+    const navigateFresh = useNavigateFresh();
 
     const listHref = `/campaigns/${id}/dm/spells`;
 
@@ -41,7 +40,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
     const saving =
         createSpellMutation.isPending || createSpellMutation.isSuccess;
 
-    useUnsavedChangesGuard(form.dirty && !createSpellMutation.isSuccess);
+    useFormGuard(form.dirty, createSpellMutation.isSuccess);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -57,7 +56,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
         }
 
         createSpellMutation.mutate(formToPayload(form.data), {
-            onSuccess: () => router.push(listHref),
+            onSuccess: () => navigateFresh(listHref),
             onError: (error) => console.error('Error creating spell:', error),
         });
     };
@@ -72,23 +71,12 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
             }}
             actions={
                 <>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={saving}
-                    >
-                        {saving
-                            ? tc('actions.saving')
-                            : t('createSubmit')}
+                    <Button type="submit" form={FORM_ID} disabled={saving}>
+                        {saving ? tc('actions.saving') : t('createSubmit')}
                     </Button>
                 </>
             }
-            side={
-                <SpellFormPreview
-                        data={form.data}
-                        groups={spellGroups}
-                    />
-            }
+            side={<SpellFormPreview data={form.data} groups={spellGroups} />}
         >
             <SpellFormBody
                 campaignId={id}

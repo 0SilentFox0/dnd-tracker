@@ -5,7 +5,7 @@ import {
     demoBranchesProblems,
     readDemoBranchesExempt,
     scanDemoBranches,
-} from '@/scripts/shared/demo-branches';
+} from '@/scripts/shared/ratchets/demo-branches';
 
 describe('demo branches ratchet', () => {
     it('demo-visitor identifiers only fall', () =>

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { Button } from '@/components/ui/button';
 import { useArcaneRecovery } from '@/systems/d20/hooks/rest/useArcaneRecovery';
-import type { SheetRest } from '@/types/character-sheet';
+import type { SheetRest } from '@/types/characters/sheet';
 
 function Picker({
     offer,

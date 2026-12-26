@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function useTrackDuration(
     track: CampaignTrack,

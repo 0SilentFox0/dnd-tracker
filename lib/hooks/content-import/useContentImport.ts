@@ -7,8 +7,8 @@ import { useImportRuns } from './useImportRuns';
 
 import { contentExampleUrl } from '@/lib/api/content-import';
 import { useCompendiumAvailable } from '@/lib/hooks/systems';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { downloadText } from '@/lib/utils/common/download-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { downloadText } from '@/lib/utils/common/browser/download-text';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import {
     autoMap,
@@ -28,7 +28,7 @@ import type {
     ImportKind,
     ImportMapping,
     ParsedTable,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export type ImportStep = 'file' | 'columns' | 'preview' | 'result';
 

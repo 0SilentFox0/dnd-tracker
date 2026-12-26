@@ -5,17 +5,17 @@ import {
 } from '@/lib/constants/import-aliases';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
 import { normalizeDiceText } from '@/lib/utils/common/dice';
-import { isUnitRating } from '@/lib/utils/units/rating';
-import { specialAbilitiesToAbilities } from '@/lib/utils/units/special-abilities';
+import { specialAbilitiesToAbilities } from '@/lib/utils/units/import/special-abilities';
 import {
     parseAttacksDetailed,
     parseSpecialAbilities,
-} from '@/lib/utils/units/unit-parsing';
+} from '@/lib/utils/units/import/unit-parsing';
+import { isUnitRating } from '@/lib/utils/units/view/rating';
 import type {
     ImportField,
     ImportKind,
     ImportMessage,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export type ParsedValue = {
     value?: unknown;
@@ -159,8 +159,12 @@ export function splitList(s: string): string[] {
         .filter(Boolean);
 }
 
-export const joinList = (items: readonly string[]) =>
-    items.some((i) => i.includes(',')) ? items.join(' | ') : items.join(', ');
+export const joinList = (items: readonly string[]) => {
+    if (!items.some((i) => /[,;]/.test(i))) return items.join(', ');
+
+    // a lone item needs the separator too, or it is split by its own comma
+    return items.length === 1 ? `${items[0]} |` : items.join(' | ');
+};
 
 function parseList(field: ImportField, raw: unknown): ParsedValue {
     const items = Array.isArray(raw)
@@ -317,12 +321,17 @@ function namesInside(
     if (!value || typeof value !== 'object') return value;
 
     return Object.fromEntries(
-        Object.entries(value).map(([k, v]) => [
-            k,
-            k === nested.key && typeof v === 'string'
-                ? (nameOf(nested.kind, v) ?? v)
-                : namesInside(v, nested, nameOf),
-        ])
+        Object.entries(value).map(([k, v]) => {
+            const named = (x: unknown) =>
+                typeof x === 'string' ? (nameOf(nested.kind, x) ?? x) : x;
+
+            if (k === nested.key && typeof v === 'string') return [k, named(v)];
+
+            if (k === `${nested.key}s` && Array.isArray(v))
+                return [k, v.map(named)];
+
+            return [k, namesInside(v, nested, nameOf)];
+        })
     );
 }
 

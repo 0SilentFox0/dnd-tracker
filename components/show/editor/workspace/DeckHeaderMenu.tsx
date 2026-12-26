@@ -14,7 +14,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export function DeckHeaderMenu({
     campaignId,

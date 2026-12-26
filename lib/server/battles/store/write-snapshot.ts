@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 
 import type { SnapshotState } from '@/lib/utils/battle/store/snapshot-state';
-import type { TerrainCell } from '@/types/battle-grid';
+import type { TerrainCell } from '@/types/battle/grid';
 
 type RawTx = Pick<Prisma.TransactionClient, '$executeRaw'>;
 

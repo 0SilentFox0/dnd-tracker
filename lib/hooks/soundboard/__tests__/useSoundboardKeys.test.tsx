@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useSoundboardKeys } from '../useSoundboardKeys';
 
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 const pads = ['a', 'b', 'c'].map(
     (id, i) =>

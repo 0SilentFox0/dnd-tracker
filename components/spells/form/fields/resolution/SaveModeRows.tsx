@@ -9,7 +9,7 @@ import { DEFAULT_CONDITION } from '@/components/abilities/editor/ConditionEditor
 import { ConditionField } from '@/components/abilities/fields/ConditionField';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     type SaveResolution,
     setSaveExtra,

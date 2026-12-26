@@ -1,38 +1,29 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import {
     removeCampaignMember,
     setCampaignMemberRole,
 } from '@/lib/server/campaigns/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 
 export async function DELETE(
     request: Request,
     { params }: { params: Promise<{ id: string; memberId: string }> }
 ) {
-    try {
-        const { id, memberId } = await params;
+    const { id, memberId } = await params;
 
-        const accessResult = await requireDM(id);
-
-        if (accessResult instanceof NextResponse) {
-            return accessResult;
-        }
-
+    return withDM(id, 'remove member', async (accessResult) => {
         await removeCampaignMember(
             sessionDmActor(id, accessResult.userId),
             memberId
         );
 
         return NextResponse.json({ success: true });
-    } catch (error) {
-        return handleApiError(error, { action: 'remove member' });
-    }
+    });
 }
 
 const roleSchema = z.object({
@@ -43,15 +34,9 @@ export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string; memberId: string }> }
 ) {
-    try {
-        const { id, memberId } = await params;
+    const { id, memberId } = await params;
 
-        const accessResult = await requireDM(id);
-
-        if (accessResult instanceof NextResponse) {
-            return accessResult;
-        }
-
+    return withDM(id, 'set member role', async (accessResult) => {
         const body = await parseBody(roleSchema, request);
 
         if (body instanceof NextResponse) return body;
@@ -63,7 +48,5 @@ export async function PATCH(
         );
 
         return NextResponse.json({ success: true });
-    } catch (error) {
-        return handleApiError(error, { action: 'set member role' });
-    }
+    });
 }

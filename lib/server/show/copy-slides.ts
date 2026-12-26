@@ -1,7 +1,10 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { DECK_BYTES_MAX, MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
+import {
+    DECK_BYTES_MAX,
+    MAX_SLIDES_PER_DECK,
+} from '@/lib/constants/media/show';
 import { cloneSlide } from '@/lib/utils/show/deck-draft';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function appendCopies(
     target: Slide[],

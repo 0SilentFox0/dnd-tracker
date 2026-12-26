@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { forceMove, pushAway, towardStep } from '../push';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import {
+    forceMove,
+    pushAway,
+    towardStep,
+} from '@/lib/utils/battle/grid/movement/push';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const caster = placed('c', { side: ParticipantSide.ALLY, at: { x: 0, y: 3 } });
 
@@ -21,8 +25,11 @@ describe('forceMove', () => {
                 mode: 'away',
                 from: { x: 0, y: 3 },
                 cells: 3,
+                rules: DEFAULT_RULES,
             })
-        ).toEqual(pushAway(map, [caster, t], { x: 0, y: 3 }, t, 3));
+        ).toEqual(
+            pushAway(map, [caster, t], { x: 0, y: 3 }, t, 3, DEFAULT_RULES)
+        );
     });
 
     it('toward stops adjacent to the caster', () => {
@@ -32,6 +39,7 @@ describe('forceMove', () => {
             mode: 'toward',
             from: { x: 0, y: 3 },
             cells: 10,
+            rules: DEFAULT_RULES,
         });
 
         expect(r.position).toEqual({ x: 1, y: 3 });
@@ -46,6 +54,7 @@ describe('forceMove', () => {
             from: { x: 0, y: 3 },
             to: { x: 0, y: 3 },
             cells: 2,
+            rules: DEFAULT_RULES,
         });
 
         expect(r.position).toEqual({ x: 4, y: 3 });
@@ -62,6 +71,7 @@ describe('forceMove', () => {
             to: { x: 2, y: 3 },
             cells: 6,
             teleport: true,
+            rules: DEFAULT_RULES,
         });
 
         expect(r.position).toEqual({ x: 2, y: 3 });
@@ -76,6 +86,7 @@ describe('forceMove', () => {
             to: { x: 0, y: 3 },
             cells: 10,
             teleport: true,
+            rules: DEFAULT_RULES,
         });
 
         expect(r).toEqual({ position: { x: 6, y: 3 }, steps: 0 });
@@ -91,11 +102,14 @@ describe('forceMove', () => {
             cells: 10,
             teleport: true,
             nearest: true,
+            rules: DEFAULT_RULES,
         });
 
         expect(r.steps).toBeGreaterThan(0);
         expect(r.position).not.toEqual({ x: 0, y: 3 });
-        expect(Math.abs(r.position.x) + Math.abs(r.position.y - 3)).toBeLessThanOrEqual(2);
+        expect(
+            Math.abs(r.position.x) + Math.abs(r.position.y - 3)
+        ).toBeLessThanOrEqual(2);
     });
 
     it('a barrier blocking enter stops the push at the edge', () => {
@@ -122,6 +136,7 @@ describe('forceMove', () => {
                 mode: 'away',
                 from: { x: 0, y: 3 },
                 cells: 6,
+                rules: DEFAULT_RULES,
             }).position
         ).toEqual({ x: 3, y: 3 });
     });

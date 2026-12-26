@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { generateSettlementRaw } from '@/lib/utils/terrain/generate/settlement';
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 const gen = (seedKey: string, kind: SettlementKind, w = 1400, h = 1000, wall = true, river = true, coast = false) =>
     generateSettlementRaw({ seedKey, kind, w, h, wall, river, coast });

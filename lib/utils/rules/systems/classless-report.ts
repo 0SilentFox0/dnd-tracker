@@ -1,4 +1,4 @@
-import { CharacterClassesSchema } from '@/lib/schemas/character-classes';
+import { SYSTEM_HERO_SCHEMAS } from '@/lib/schemas/characters/systems-hero';
 import { safeParseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -37,7 +37,7 @@ const hasEngineClass = (
 ) => {
     if (!classesEnabled || !classIds) return false;
 
-    const parsed = CharacterClassesSchema.safeParse(classes);
+    const parsed = SYSTEM_HERO_SCHEMAS.classes.safeParse(classes);
 
     return parsed.success && parsed.data.some((e) => classIds.has(e.classId));
 };

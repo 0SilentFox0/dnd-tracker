@@ -6,15 +6,15 @@ import {
     campaignRequest,
     createCampaignCrudApi,
 } from '@/lib/api/client';
-import { SPELL_IDS_QUERY_MAX } from '@/lib/constants/spells';
+import { SPELL_IDS_QUERY_MAX } from '@/lib/constants/spells/spells';
 import type {
     CreateSpellInput,
     DeleteSpellsByLevelInput,
     UpdateSpellInput,
-} from '@/lib/schemas/spells';
+} from '@/lib/schemas/content/spells';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import type { SpellListRef } from '@/lib/utils/spells/refs';
-import type { BookSpell, Spell, SpellGroup } from '@/types/spells';
+import type { BookSpell, Spell, SpellGroup } from '@/types/content/spells';
 
 const spellsApi = createCampaignCrudApi<
     Spell,

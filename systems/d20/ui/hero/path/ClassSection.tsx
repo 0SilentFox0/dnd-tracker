@@ -3,14 +3,14 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
 import {
     chosenSubclassId,
     pathSummary,
 } from '@/systems/d20/rules/classes/path';
-import type { ClassProgression } from '@/types/classes';
+import type { ClassProgression } from '@/systems/d20/rules/classes/types';
 
 interface ClassSectionProps {
     progression: ClassProgression;

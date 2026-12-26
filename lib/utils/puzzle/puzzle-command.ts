@@ -1,7 +1,7 @@
 import { generatePuzzle, pieceSize } from './generate';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { PUZZLE_HOLD_MS, PUZZLE_SNAP } from '@/lib/constants/show';
+import { PUZZLE_HOLD_MS, PUZZLE_SNAP } from '@/lib/constants/media/show';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import type { Result } from '@/types/common';
@@ -11,7 +11,7 @@ import type {
     PuzzleSpec,
     PuzzleState,
     ShowState,
-} from '@/types/show';
+} from '@/types/media/show';
 
 interface Ctx {
     now: number;

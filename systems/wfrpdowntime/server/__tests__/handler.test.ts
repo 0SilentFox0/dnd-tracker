@@ -129,7 +129,7 @@ beforeEach(() => {
     db.$transaction.mockImplementation(((fn: (tx: unknown) => unknown) =>
         fn(db)) as never);
     vi.mocked(ruleSystemOf).mockReturnValue({
-        downtime: {},
+        ext: { downtime: {} },
         currency: { value: { gp: 240, sp: 12, cp: 1 } },
     } as unknown as ReturnType<typeof ruleSystemOf>);
 });
@@ -164,9 +164,33 @@ describe('setDowntime', () => {
         ).rejects.toMatchObject({ message: API_ERRORS.FORBIDDEN, status: 403 });
     });
 
+    it('keeps the stored endeavour when a save names only ailments', async () => {
+        lockWith(
+            locked('c1', {
+                characteristics: {
+                    downtime: { endeavour: rest, ailments: [] },
+                },
+            })
+        );
+
+        const result = await setDowntime(makeGate(), {
+            ailments: [{ kind: 'disease', label: 'Pox', daysLeft: 3 }],
+        });
+
+        expect(result.downtime.endeavour).toEqual(rest);
+        expect(result.downtime.ailments).toMatchObject([{ label: 'Pox' }]);
+    });
+
     it('propagates the active-battle guard with the downtime error', async () => {
         vi.mocked(assertNotInActiveBattle).mockRejectedValue(
             new ContentError(WFRP_ERRORS.DOWNTIME_IN_BATTLE, 409)
+        );
+
+        db.$transaction.mockImplementation((async (
+            run: (tx: unknown) => unknown
+        ) => run(db)) as never);
+        vi.mocked(lockCharacters).mockResolvedValue(
+            new Map([['c1', {}]]) as never
         );
 
         await expect(
@@ -175,8 +199,10 @@ describe('setDowntime', () => {
         expect(assertNotInActiveBattle).toHaveBeenCalledWith(
             'camp',
             ['c1'],
-            WFRP_ERRORS.DOWNTIME_IN_BATTLE
+            WFRP_ERRORS.DOWNTIME_IN_BATTLE,
+            db
         );
+        expect(db.character.update).not.toHaveBeenCalled();
     });
 
     it('400 when the tend patient is not an active character of the campaign', async () => {
@@ -212,9 +238,7 @@ describe('setDowntime', () => {
 
         db.$transaction.mockImplementation(((fn: (t: unknown) => unknown) =>
             fn(tx)) as never);
-        lockWith(
-            locked('c1', { characteristics: { talents: { hardy: 1 } } })
-        );
+        lockWith(locked('c1', { characteristics: { talents: { hardy: 1 } } }));
 
         await expect(
             setDowntime(makeGate(), {

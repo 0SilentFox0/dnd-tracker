@@ -1,4 +1,4 @@
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { DM_STEPS, PLAYER_STEPS } from '@/lib/onboarding/checklists';
 import {
     CHECKLIST_HIDDEN,

@@ -2,11 +2,11 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MaterialPalette } from '../MaterialPalette';
+import { MaterialPalette } from '@/components/terrain/editor/panel/MaterialPalette';
 
 const swatches = vi.hoisted(() => ({ map: new Map<string, string>() }));
 
-vi.mock('@/lib/hooks/terrain/useMaterialSwatches', () => ({ useMaterialSwatches: () => swatches.map }));
+vi.mock('@/lib/hooks/terrain/editor/useMaterialSwatches', () => ({ useMaterialSwatches: () => swatches.map }));
 
 describe('MaterialPalette swatches', () => {
     it('shows the rendered swatch instead of the raw texture when one is ready', () => {

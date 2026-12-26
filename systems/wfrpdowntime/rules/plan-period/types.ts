@@ -5,8 +5,8 @@ import {
     editionOf,
     type WfrpRulesRef,
 } from '@/systems/wfrp/rules/public';
-import { type CareerState } from '@/systems/wfrpcareers/rules/state';
-import { type CoinAmount } from '@/systems/wfrpcareers/rules/status';
+import { type CareerState } from '@/systems/wfrpcareers/rules/public';
+import { type CoinAmount } from '@/systems/wfrpcareers/rules/public';
 import { type PeriodCareer } from '@/systems/wfrpdowntime/rules/career-duty';
 import type { EndeavourOutcome } from '@/systems/wfrpdowntime/rules/endeavours';
 import type {
@@ -16,7 +16,7 @@ import type {
     PeriodSummary,
 } from '@/systems/wfrpdowntime/rules/types';
 import type { Ability } from '@/types/abilities';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 export type PeriodHero = {
     id: string;

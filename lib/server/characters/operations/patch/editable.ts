@@ -1,11 +1,11 @@
 import { errorStatusMessage } from '../../operation-runner';
 import type { Gate, Parsed } from './types';
 
-import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
+import { resolveCharacterOwner } from '@/lib/server/characters/core/input/resolve-character-owner';
 import {
     assertHeroInitiative,
     normalizeCharacterInput,
-} from '@/lib/server/characters/core/system-fields';
+} from '@/lib/server/characters/core/input/system-fields';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 

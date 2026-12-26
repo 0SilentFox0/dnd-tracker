@@ -13,8 +13,8 @@ import {
     withLightToggled,
     withWalls,
 } from '@/lib/utils/terrain/battle-edit';
-import type { GridKind } from '@/types/battle-grid';
-import type { TerrainBattle } from '@/types/terrain';
+import type { GridKind } from '@/types/battle/grid';
+import type { TerrainBattle } from '@/types/maps/terrain';
 
 export interface BattleToolContext {
     grid: GridKind;

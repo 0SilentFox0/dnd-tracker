@@ -10,9 +10,12 @@ export const KNOWN_5E_LEAKS: Record<string, Record<string, string>> = {
 };
 
 export const LEAK_SECTIONS: Record<
-    keyof typeof leaks,
+    'storage' | 'behaviour',
     Record<string, Record<string, string>>
 > = leaks;
+
+/** Why a behaviour group cannot be emptied yet, dated */
+export const LEAKS_WAITING: Record<string, string> = leaks.waiting;
 
 export const leaksOf = (
     group: keyof typeof leaks.storage | keyof typeof leaks.behaviour

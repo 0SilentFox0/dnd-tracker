@@ -2,7 +2,7 @@ import type { Spell } from '@prisma/client';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';

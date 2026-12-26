@@ -5,7 +5,7 @@ import { type AttackWizardModel, btn, primaryBtn } from './shared';
 import { HealthLabel } from '@/components/battle/hud';
 import { TargetButton } from '@/components/battle/wizards/TargetButton';
 import { HudButton } from '@/components/hud';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import type { LogLine } from '@/types/text';
 

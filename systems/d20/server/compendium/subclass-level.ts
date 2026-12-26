@@ -2,7 +2,7 @@ import type {
     AssembledRow,
     CompendiumServer,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object } from '@/lib/utils/common/json-read';
+import { array, object } from '@/lib/utils/common/records/json-read';
 
 const startLevel = (subclass: unknown) =>
     Math.min(...array(object(subclass).features).map((f) => Number(object(f).level)));

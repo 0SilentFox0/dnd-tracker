@@ -3,6 +3,8 @@
     "name": "CritNest"
   },
   "confirm": {
+    "mine": "Keep my changes",
+    "theirs": "Take theirs",
     "confirm": "Confirm",
     "failed": "Could not complete the action",
     "unsavedTitle": "You have unsaved changes. Leave without saving?",

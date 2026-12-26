@@ -5,7 +5,7 @@ import { type AttackWizardModel, btn, primaryBtn } from './shared';
 
 import { PendingChoiceNote } from '@/components/battle/wizards/PendingChoiceNote';
 import { HudButton } from '@/components/hud';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { formatDamageStep } from '@/lib/utils/battle/view';
 

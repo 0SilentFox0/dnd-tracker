@@ -9,7 +9,7 @@ import {
 } from '../ProficiencySections';
 import { SpellcastingFields } from '../SpellcastingFields';
 
-import type { ClassFormData } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 
 vi.mock('@/components/ui/select-field', () => ({
     SelectField: ({

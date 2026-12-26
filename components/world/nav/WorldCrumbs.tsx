@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { mapPath } from '@/lib/utils/world/tree';
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 interface WorldCrumbsProps {
     maps: WorldMapSummary[];

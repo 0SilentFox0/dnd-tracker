@@ -5,13 +5,13 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import {
     type CustomMechanic,
     CustomMechanicSchema,
-} from '@/lib/utils/rules/custom-mechanics';
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
 import {
     type MechanicOdds,
     type MechanicPreview,
     previewMechanic,
     previewOdds,
-} from '@/lib/utils/rules/mechanic-preview';
+} from '@/lib/utils/rules/mechanics/mechanic-preview';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const DEBOUNCE_MS = 300;

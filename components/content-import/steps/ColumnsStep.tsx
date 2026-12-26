@@ -6,7 +6,7 @@ import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import type { ContentImportState } from '@/lib/hooks/content-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { duplicateTargets } from '@/lib/utils/content/import';
 import { cellText } from '@/lib/utils/content/import/wizard';
 

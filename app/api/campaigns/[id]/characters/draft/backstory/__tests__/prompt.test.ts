@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/i18n/request-locale', () => ({ getRequestLocale: vi.fn() }));
+vi.mock('@/lib/i18n/locale/request-locale', () => ({ getRequestLocale: vi.fn() }));
 
 import { buildBackstoryPrompt } from '../generate-backstory';
 

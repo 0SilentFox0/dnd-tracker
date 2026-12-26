@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 import {
     SYSTEM_META,
     type SystemMeta,
@@ -18,6 +18,7 @@ const ROOT = path.resolve(__dirname, '../../../../..');
 
 const FROZEN: Record<VocabKind, string[]> = {
     abilitySources: ['artifactSet'],
+    featTypes: ['origin', 'general', 'fightingStyle', 'epicBoon'],
     abilityStats: [
         'morale',
         ...['Ws', 'Bs', 'S', 'T', 'I', 'Ag', 'Dex', 'Int', 'Wp', 'Fel'].map(
@@ -91,6 +92,13 @@ const FROZEN: Record<VocabKind, string[]> = {
         'corruption',
     ],
     unitImportFields: ['morale'],
+    compendiumKinds: [
+        ...['condition', 'spell', 'class', 'classFeature', 'subclass'],
+        ...['subclassFeature', 'optionalfeature', 'background', 'race'],
+        ...['subrace', 'feat', 'reward', 'skill', 'language', 'item'],
+        ...['baseitem', 'itemProperty', 'itemType', 'monster', 'table'],
+        ...['book', 'bookData', 'adventure', 'adventureData', 'spellSchool'],
+    ],
     skills: [
         'acrobatics',
         'animalHandling',

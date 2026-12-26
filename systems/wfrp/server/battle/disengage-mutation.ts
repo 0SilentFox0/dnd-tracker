@@ -2,12 +2,6 @@ import { z } from 'zod';
 
 import { skillTarget } from '../../rules/characteristics/derive';
 import {
-    engagedFoes,
-    engagementJournal,
-    isOutnumbered,
-    isSurrounded,
-} from '../../rules/combat/engagement';
-import {
     drilledCovers,
     hasMomentum,
     loseMomentum,
@@ -27,7 +21,7 @@ import {
 } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
-import { resolveModeSources } from '../../rules/percentile/advantage';
+import { combatTestEdge } from '../../rules/percentile/test-bonus';
 import { assertParticipantMomentum, requireOwnTurnActor } from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -49,6 +43,12 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import {
+    engagedFoes,
+    engagementJournal,
+    isOutnumbered,
+    isSurrounded,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 
 export const disengageSchema = z
     .object({
@@ -157,21 +157,31 @@ function rollDisengage(
 
     const modes = selfModes(actor, 'test', edition);
 
-    const mode = resolveModeSources({
-        ...modes,
-        disadvantage:
-            (modes.disadvantage ?? 0) +
-            (isOutnumbered(
-                actor,
-                foes,
-                ctx.participants,
-                map,
-                edition.sizeModel === 'canon',
-                journal
-            )
-                ? 1
-                : 0),
-    });
+    const geo = { map, rules: ctx.meta.rules };
+
+    const outnumbered = isOutnumbered(
+        actor,
+        foes,
+        ctx.participants,
+        map,
+        edition.sizeModel === 'canon',
+        journal
+    );
+
+    const edge = combatTestEdge(
+        ctx.participants,
+        actor,
+        {
+            skill: chosen.key,
+            ...(chosen.key === 'performance' && { spec: 'acrobatics' }),
+            characteristic: 'ag',
+        },
+        geo,
+        {
+            ...modes,
+            disadvantage: (modes.disadvantage ?? 0) + (outnumbered ? 1 : 0),
+        }
+    );
 
     const rng = rngOf(ctx);
 
@@ -181,9 +191,10 @@ function rollDisengage(
             selfSlMod(actor, edition) +
             movementSlMod(actor, edition) +
             armourPenaltyFor(actor, chosen.key) +
-            mode.slMod,
+            edge.sl,
         slModel: edition.slModel,
-        mode: mode.mode,
+        mode: edge.mode,
+        unitsSl: edge.unitsSl,
         rng,
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
@@ -192,12 +203,24 @@ function rollDisengage(
         parryTargetOf(b, edition) > parryTargetOf(a, edition) ? b : a
     );
 
+    const foeEdge = combatTestEdge(
+        ctx.participants,
+        best,
+        {
+            skill: 'melee',
+            characteristic: 'ws',
+            opponentId: actor.basicInfo.id,
+        },
+        geo
+    );
+
     const foe = resolvePercentileTest({
         target:
             parryTargetOf(best, edition) + selfTestMod(best, 'test', edition),
-        slModifier: selfSlMod(best, edition),
+        slModifier: selfSlMod(best, edition) + foeEdge.sl,
         slModel: edition.slModel,
-        mode: 'normal',
+        mode: foeEdge.mode,
+        unitsSl: foeEdge.unitsSl,
         rng,
     });
 

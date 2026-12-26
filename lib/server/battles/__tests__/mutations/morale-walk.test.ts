@@ -8,7 +8,7 @@ import { AttackType } from '@/lib/constants/battle';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const map = { cols: 10, rows: 5, background: null, opacity: 0.3 };
 

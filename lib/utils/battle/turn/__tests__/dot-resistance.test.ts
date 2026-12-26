@@ -6,7 +6,7 @@ import {
     createMockParticipant,
     grantPassive,
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { takeDots } from '@/lib/utils/battle/turn/take-dots';
+import { takeDots } from '@/lib/utils/battle/turn/start/take-dots';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -53,7 +53,7 @@ function burning(
 }
 
 const tick = (p: BattleParticipant, rules = FIVE_E) =>
-    takeDots(p, [p], { rng: () => 0, rules }).participant;
+    takeDots(p, [p], { rng: () => 0, rules, round: 1, map: null }).participant;
 
 const lost = (p: BattleParticipant, rules = FIVE_E) =>
     40 - tick(p, rules).combatStats.currentHp;

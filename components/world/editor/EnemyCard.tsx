@@ -7,7 +7,7 @@ import { EnemyNotesTab, EnemySettingsTab } from './EnemyPageTabs';
 
 import { LocationPagePanel } from '@/components/world/location/LocationPagePanel';
 import { MarkerBubble } from '@/components/world/nav/MarkerBubble';
-import type { UpdateEnemyData, WorldEnemyPin } from '@/types/world';
+import type { UpdateEnemyData, WorldEnemyPin } from '@/types/campaign/world';
 
 interface EnemyCardProps {
     enemy: WorldEnemyPin;

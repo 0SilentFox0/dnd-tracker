@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Label } from '@/components/ui/label';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { ChapterBlock } from '@/lib/utils/compendium-import/categories';
 import { NOTES_LIMIT_BYTES } from '@/lib/utils/compendium-import/categories';
 

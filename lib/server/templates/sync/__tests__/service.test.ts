@@ -12,7 +12,7 @@ import {
     applySource,
     getSourceDiff,
 } from '@/lib/server/templates/sync/service';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const tx = vi.hoisted(() => ({
     $queryRaw: vi.fn(),

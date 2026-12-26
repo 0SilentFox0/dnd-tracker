@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { HudToggleChip, HudToolbar } from '@/components/hud';
-import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
+import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
 import type { MapWeatherTool } from '@/lib/hooks/battle';
-import type { WeatherKind } from '@/types/battle-grid';
+import type { WeatherKind } from '@/types/battle/grid';
 
 const OPTIONS: readonly (WeatherKind | null)[] = [null, ...WEATHER_KINDS];
 

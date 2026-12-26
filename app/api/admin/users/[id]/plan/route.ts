@@ -1,4 +1,4 @@
-import { planGrantSchema } from '@/lib/schemas/admin';
+import { planGrantSchema } from '@/lib/schemas/account/admin';
 import { runUserAction } from '@/lib/server/admin/run-user-action';
 import { revokePlanGrant, setPlanGrant } from '@/lib/server/billing/grants';
 

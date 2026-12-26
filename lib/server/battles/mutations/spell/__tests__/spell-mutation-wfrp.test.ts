@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { castSpellSchema } from '@/lib/schemas/battles';
+import { castSpellSchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     goblin,

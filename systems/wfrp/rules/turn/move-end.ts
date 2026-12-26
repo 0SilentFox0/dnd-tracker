@@ -1,6 +1,4 @@
-import { engagedFoes, engagementJournal } from '../combat/engagement';
 import { withMomentum } from '../combat/momentum';
-import { yardsToFeet } from '../combat/movement';
 import { participantChars } from '../combat/participant';
 import { editionOf } from '../edition';
 import { wfrpExt } from '../extensions';
@@ -22,6 +20,8 @@ import type {
     TurnHookResult,
 } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { engagedFoes, engagementJournal } from '@/systems/wfrp/rules/combat/movement/engagement';
+import { yardsToFeet } from '@/systems/wfrp/rules/combat/movement/movement';
 
 /** Engaged fighters cannot leave melee without Disengage (p163), a Swarm excepted (p357); a Charge earns Momentum from the distance actually moved (p163) */
 function moveEndChecks(ctx: MoveEndCtx): TurnHookResult {

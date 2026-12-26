@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { UpdateSpellInput } from '@/lib/schemas';
-import { readStoredIngredients } from '@/lib/schemas/spell-ingredients';
+import { readStoredIngredients } from '@/lib/schemas/content/spell-ingredients';
 import { ContentError } from '@/lib/server/content/errors';
 import type { ComponentFlags } from '@/lib/utils/spells/ingredients/types';
 

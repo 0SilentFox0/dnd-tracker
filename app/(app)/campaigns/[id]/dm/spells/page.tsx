@@ -1,7 +1,7 @@
 import { DMSpellsPageClient } from './page-client';
 
 import { spellKeys } from '@/lib/hooks/spells';
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readSpellRows } from '@/lib/server/spells/read-spells';

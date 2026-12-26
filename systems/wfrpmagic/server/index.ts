@@ -1,5 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import { MAGIC_BATTLE_ROUTES } from '@/systems/wfrpmagic/server/battle-routes';
 import { guardWfrpKnownSpells } from '@/systems/wfrpmagic/server/known-spells-guard';
 import { wfrpLearnedSpells } from '@/systems/wfrpmagic/server/learned-spells';

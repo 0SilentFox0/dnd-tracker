@@ -3,20 +3,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '../route';
 
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { emptyBundle } from '@/lib/server/templates/bundle';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireAuthUser: vi.fn(async () => ({ userId: 'u', authUser: {} })),
 }));
 vi.mock('@/lib/server/users/db-user', () => ({ ensureDbUser: vi.fn() }));
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     assertCanCreateCampaign: vi.fn(),
 }));
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(),
 }));
-vi.mock('@/lib/server/campaigns/create-campaign', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/create-campaign', () => ({
     createCampaignFromBundle: vi.fn(async () => ({
         campaign: { id: 'c' },
         warnings: [],

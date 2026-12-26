@@ -6,7 +6,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 vi.mock('@/lib/cache/reference-data', () => ({ getCachedClasses: vi.fn() }));
 

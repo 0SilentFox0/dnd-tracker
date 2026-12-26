@@ -13,7 +13,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { retaliationAfterAttack } from '@/systems/retaliation/rules/after-attack';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export type RetaliationInput = CounterStrikeInput & {
     attackRoll?: { isCriticalFail: boolean };

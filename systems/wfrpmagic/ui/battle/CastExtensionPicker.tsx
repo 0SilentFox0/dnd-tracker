@@ -3,8 +3,8 @@ import { editionOf } from '@/systems/wfrp/rules/public';
 import { castChoices } from '@/systems/wfrp/ui/public';
 import { isPrayerKind } from '@/systems/wfrpmagic/rules/cast-test/targets';
 import { NO_OVERCAST_KINDS } from '@/systems/wfrpmagic/rules/constants';
-import { overcastDirections } from '@/systems/wfrpmagic/rules/overcast';
-import { prayerDirections } from '@/systems/wfrpmagic/rules/prayer-overcast';
+import { overcastDirections } from '@/systems/wfrpmagic/rules/overcast/overcast';
+import { prayerDirections } from '@/systems/wfrpmagic/rules/overcast/prayer-overcast';
 import { OvercastPicker } from '@/systems/wfrpmagic/ui/battle/OvercastPicker';
 import { PrayerOvercastPicker } from '@/systems/wfrpmagic/ui/battle/PrayerOvercastPicker';
 

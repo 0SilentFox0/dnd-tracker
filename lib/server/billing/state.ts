@@ -3,12 +3,12 @@ import {
     type BillingInterval,
     parsePriceCurrency,
     type SubscriptionStatus,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
 import { getUserPlanInfo } from '@/lib/server/billing/entitlements';
-import { countOwnedCampaigns } from '@/lib/server/campaigns/campaign-limit';
+import { countOwnedCampaigns } from '@/lib/server/campaigns/lifecycle/campaign-limit';
 import { resolvePlan } from '@/lib/utils/billing/plan';
-import type { BillingState } from '@/types/billing';
+import type { BillingState } from '@/types/platform/billing';
 
 export async function getBillingState(userId: string): Promise<BillingState> {
     const [{ plan, source, isAdmin, grant, access }, subscriptions, customer, campaigns] = await Promise.all([

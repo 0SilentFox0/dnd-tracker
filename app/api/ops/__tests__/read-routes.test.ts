@@ -7,7 +7,7 @@ const readSeries = vi.hoisted(() => vi.fn());
 
 const muteAlert = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: requireAdmin,
 }));
 vi.mock('@/lib/server/ops/summary', () => ({ buildSummary: vi.fn() }));

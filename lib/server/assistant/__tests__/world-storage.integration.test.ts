@@ -35,11 +35,11 @@ vi.mock('@/lib/supabase/admin', () => ({
 import { WORLD_ACTIONS } from '../actions/world';
 import { chatCaller } from '../caller';
 import { createActionCatalog } from '../catalog';
-import { createAssistantExecutor } from '../execute';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
     addMarker,
@@ -53,20 +53,20 @@ import {
     createWorldMapHandler,
     deleteWorldMapHandler,
     updateWorldMapHandler,
-} from '@/lib/server/world/map-handlers';
+} from '@/lib/server/world/map/handlers';
 import {
     createWorldMarkerHandler,
     updateWorldMarkerHandler,
-} from '@/lib/server/world/marker-handlers';
-import { updateNoteHandler } from '@/lib/server/world/note-handlers';
+} from '@/lib/server/world/map/marker-handlers';
+import { updateNoteHandler } from '@/lib/server/world/map/note-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
 import {
     enterHandler,
     exitHandler,
     travelHandler,
-} from '@/lib/server/world/travel-handlers';
-import { viewHandler } from '@/lib/server/world/view-handlers';
-import { fromJson } from '@/lib/utils/common/json';
-import type { WorldMarker, WorldView } from '@/types/world';
+} from '@/lib/server/world/travel/handlers';
+import { fromJson } from '@/lib/utils/common/records/json';
+import type { WorldMarker, WorldView } from '@/types/campaign/world';
 
 const C = W.campaign;
 
@@ -323,10 +323,10 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
         it.each([
             ['the root map under its own marker', parent(W.root, FREE), 409, API_ERRORS.WORLD_ROOT_IMMOVABLE],
             ['a map under a marker inside itself', parent(W.cave, IN_CAVE), 409, API_ERRORS.WORLD_MOVE_CYCLE],
-            ['a map under a marker of another campaign', parent(W.cave, FOREIGN_MARKER), 403, API_ERRORS.FORBIDDEN],
+            ['a map under a marker of another campaign', parent(W.cave, FOREIGN_MARKER), 404, API_ERRORS.WORLD_MARKER_NOT_FOUND],
             ['a map under an unknown marker', parent(W.cave, 'none'), 404, API_ERRORS.WORLD_MARKER_NOT_FOUND],
             ['a new map under a taken marker', nested(W.gate), 409, API_ERRORS.WORLD_NESTED_EXISTS],
-            ['a new map under a marker of another campaign', nested(FOREIGN_MARKER), 403, API_ERRORS.FORBIDDEN],
+            ['a new map under a marker of another campaign', nested(FOREIGN_MARKER), 404, API_ERRORS.WORLD_MARKER_NOT_FOUND],
             ['a second root map', nested(), 409, API_ERRORS.WORLD_ROOT_EXISTS],
             ['a new zone on a layer of another map', made({ ...zone, layerId: CAVE_LAYER }), 404, API_ERRORS.WORLD_LAYER_NOT_FOUND],
             ['a new point on a layer of another campaign', made({ ...point, layerId: FOREIGN_LAYER }), 404, API_ERRORS.WORLD_LAYER_NOT_FOUND],

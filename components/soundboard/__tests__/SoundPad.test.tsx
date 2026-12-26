@@ -6,7 +6,7 @@ import { SoundPad } from '../SoundPad';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 const sound: LibrarySound = {
     id: 's1',

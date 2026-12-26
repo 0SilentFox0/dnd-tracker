@@ -1,7 +1,7 @@
 import { traitEffects } from './read';
 
 import { resolvedAbilitiesOf } from '@/lib/utils/battle/kit';
-import type { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+import type { TALENT_KINDS } from '@/systems/wfrp/rules/traits/kinds';
 import type { Ability } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

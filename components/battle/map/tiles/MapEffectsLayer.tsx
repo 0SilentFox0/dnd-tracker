@@ -4,9 +4,9 @@ import { type CSSProperties, memo } from 'react';
 
 import { tileDefinition } from '@/lib/constants/tilesets/catalog';
 import type { MapSpellEffect } from '@/lib/constants/tilesets/types';
-import type { GridWindow } from '@/lib/utils/battle/grid';
+import { cellKey, type GridWindow } from '@/lib/utils/battle/grid';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const SIDE = 16;
 
@@ -15,11 +15,14 @@ export const MapEffectsLayer = memo(function MapEffectsLayer({
     window,
     map,
     cellPx,
+    seen = [],
 }: {
     chunks: TileLayerChunks;
     window: GridWindow | null;
     map: Pick<BattleMapConfig, 'cols' | 'rows'>;
     cellPx: number;
+    /** The layer lies over the fog, so it draws only where every set allows */
+    seen?: readonly (ReadonlySet<string> | null | undefined)[];
 }) {
     if (!window) return null;
 
@@ -58,7 +61,12 @@ export const MapEffectsLayer = memo(function MapEffectsLayer({
 
                     const kind = tileDefinition(id)?.effectKind;
 
-                    if (kind) effects.push({ id, kind, x, y });
+                    if (!kind) continue;
+
+                    const at = cellKey({ x, y });
+
+                    if (seen.every((set) => !set || set.has(at)))
+                        effects.push({ id, kind, x, y });
                 }
         }
     }

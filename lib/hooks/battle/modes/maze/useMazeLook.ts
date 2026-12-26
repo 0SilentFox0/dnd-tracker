@@ -14,7 +14,7 @@ import {
 import { NO_LIGHTS } from '@/lib/utils/battle/look/lights';
 import { OVERLAY_LOOK } from '@/lib/utils/battle/look/map-look';
 import type { MazeActionData } from '@/types/api';
-import type { MazeConfig } from '@/types/battle-grid';
+import type { MazeConfig } from '@/types/battle/grid';
 
 export interface MazeLookTools extends Omit<LookTools, 'stroke'> {
     stroke: ReturnType<typeof useMazeCellStroke>;

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { DrawingSvg } from '../DrawingSvg';
 
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 afterEach(cleanup);
 

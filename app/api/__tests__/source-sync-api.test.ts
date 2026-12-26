@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST as POST_SAFE } from '@/app/api/campaigns/[id]/source-sync/apply-safe/route';
 import { GET, POST } from '@/app/api/campaigns/[id]/source-sync/route';
-import { verifyApiToken } from '@/lib/ai/api-tokens';
+import { verifyApiToken } from '@/lib/ai/mcp/api-tokens';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     applySafeSource,
@@ -22,7 +22,7 @@ vi.mock('@/lib/utils/api/api-auth', () => {
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/ai/api-tokens', () => ({ verifyApiToken: vi.fn() }));
+vi.mock('@/lib/ai/mcp/api-tokens', () => ({ verifyApiToken: vi.fn() }));
 vi.mock('@/lib/server/templates/sync/service', () => ({
     getSourceDiff: vi.fn(),
     applySource: vi.fn(),

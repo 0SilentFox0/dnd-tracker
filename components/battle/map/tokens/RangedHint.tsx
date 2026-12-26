@@ -10,7 +10,7 @@ import {
     parseCellKey,
     unitOf,
 } from '@/lib/utils/battle/grid';
-import type { BattleMapView, GridKind } from '@/types/battle-grid';
+import type { BattleMapView, GridKind } from '@/types/battle/grid';
 
 interface RangedHintProps {
     from: { cx: number; cy: number };

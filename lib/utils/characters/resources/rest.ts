@@ -6,9 +6,9 @@ import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type {
     RestKind,
     RuleSystemRest,
-} from '@/lib/utils/rules/systems/types-rest';
-import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+} from '@/lib/utils/rules/systems/types/rest';
+import type { HeroClassEntry } from '@/types/characters/hero-classes';
+import type { CharacterResources } from '@/types/characters/state';
 
 export type RestAction = RestKind | 'close';
 
@@ -43,7 +43,7 @@ export function applyRest(
     opts: {
         rest: RuleSystemRest;
         rules: Ruleset;
-        classes: readonly ResolvedClassEntry[];
+        classes: readonly HeroClassEntry[];
         pools?: readonly ResourcePoolSpec[];
     }
 ): CharacterResources {

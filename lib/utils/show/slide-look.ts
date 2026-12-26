@@ -1,4 +1,4 @@
-import type { Slide, SlideKenBurns } from '@/types/show';
+import type { Slide, SlideKenBurns } from '@/types/media/show';
 
 export interface SlideLook {
     fit: 'contain' | 'cover';

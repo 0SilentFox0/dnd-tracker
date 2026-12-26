@@ -1,7 +1,7 @@
 import {
     INGREDIENT_PRESETS,
     type IngredientPresetId,
-} from '@/lib/constants/spell-ingredients';
+} from '@/lib/constants/spells/ingredients';
 import {
     defaultFocus,
     type SpellIngredient,

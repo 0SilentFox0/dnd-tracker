@@ -16,7 +16,7 @@ import type {
     LoadedBattle,
 } from '@/lib/utils/battle/store';
 import { eventToBattleAction } from '@/lib/utils/battle/store';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 
 async function sceneAfter(args: {
     loaded: LoadedBattle;

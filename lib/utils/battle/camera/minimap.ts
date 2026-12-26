@@ -1,7 +1,7 @@
 import type { Frame } from './camera';
 
-import { type Camera, ORIGIN, type Point, toContent } from '@/lib/utils/common/camera';
 import { clamp } from '@/lib/utils/common/clamp';
+import { type Camera, ORIGIN, type Point, toContent } from '@/lib/utils/common/geometry/camera';
 
 const unit = (v: number) => clamp(v, 0, 1);
 

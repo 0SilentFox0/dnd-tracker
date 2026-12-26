@@ -5,7 +5,7 @@ import { FileJson, Loader2, Upload } from 'lucide-react';
 import { HudButton } from '@/components/hud/HudButton';
 import { FileButton, HiddenFileInput } from '@/components/ui/file-button';
 import { cn } from '@/lib/utils';
-import { formatBytes } from '@/lib/utils/common/format';
+import { formatBytes } from '@/lib/utils/common/format/format';
 
 type DropFile = {
     name: string;

@@ -9,7 +9,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
 import { newPlanEvent } from '@/lib/hooks/battles';
-import type { PlanEvent } from '@/types/battle-plan';
+import type { PlanEvent } from '@/types/battle/plan';
 
 const GROUPS: {
     key: 'round' | 'turn' | 'health' | 'exit';

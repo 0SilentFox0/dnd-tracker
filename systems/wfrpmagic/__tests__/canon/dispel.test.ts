@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
@@ -12,8 +12,8 @@ import {
     inDispelRange,
     wfrpDispel,
     wfrpDispelPersistent,
-} from '@/systems/wfrpmagic/rules/dispel';
-import { prayerOvercast } from '@/systems/wfrpmagic/rules/prayer-overcast';
+} from '@/systems/wfrpmagic/rules/dispel/dispel';
+import { prayerOvercast } from '@/systems/wfrpmagic/rules/overcast/prayer-overcast';
 
 const rulesOf = (preset: 'legacy' | 'canon5e'): Ruleset =>
     RulesetSchema.parse({ ...WFRP_RULES, edition: { preset } });

@@ -13,9 +13,13 @@ import {
     SpellDetail,
 } from '@/components/spells/book/SpellBookPages';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { useSpellBook } from '@/lib/hooks/battle';
+import {
+    castBlocked,
+    preparingCast,
+    type useSpellBook,
+} from '@/lib/hooks/battle';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { canGoBack, type SpellTargetMode } from '@/lib/utils/battle/flows';
 import type { LogLine } from '@/types/text';
@@ -60,9 +64,7 @@ export function SpellBook({ book }: { book: Book }) {
             : undefined;
 
     const preparing =
-        !view.free &&
-        selected?.cost === 'long' &&
-        (pending?.remainingRounds ?? view.timing?.rounds ?? 0) > 1;
+        !!selected && preparingCast(view, selected, pending?.remainingRounds);
 
     const detailPage = selected && (
         <div className="relative flex h-full flex-1 flex-col px-5 pt-6 pb-5">
@@ -107,17 +109,7 @@ export function SpellBook({ book }: { book: Book }) {
                 )}
                 <HudButton
                     type="button"
-                    disabled={
-                        selected.executionMode === 'manual' ||
-                        (selected.level > 0 &&
-                            !view.grantLabel(selected) &&
-                            (view.noSlot(selected) ||
-                                (!view.slot.options.length &&
-                                    view.slotLeft(selected.level) === 0))) ||
-                        view.costUsed(selected) ||
-                        view.verbalBlocked(selected) ||
-                        !!limitLine
-                    }
+                    disabled={castBlocked(view, selected)}
                     onClick={
                         preparing
                             ? () => void actions.prepareCast()

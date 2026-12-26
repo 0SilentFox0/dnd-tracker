@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { bookExample, CANON, LEGACY } from './book-example';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';

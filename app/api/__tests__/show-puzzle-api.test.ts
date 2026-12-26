@@ -16,8 +16,8 @@ vi.mock('next/server', async (orig) => ({
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: vi.fn(async () => undefined) },
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: vi.fn(async () => ({
         allowed: true,
         count: 1,
@@ -29,6 +29,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/db', () => ({
     prisma: {
         campaignShow: { findUnique: vi.fn(), updateMany: vi.fn() },
+        character: { findMany: vi.fn(async () => [{ id: 'hero-1' }]) },
         user: { findUnique: vi.fn(async () => ({ displayName: 'Аліса' })) },
     },
 }));
@@ -226,5 +227,22 @@ describe('puzzle API', () => {
         expect((await post({ action: 'puzzleGrab', pieceId })).status).toBe(
             422
         );
+    });
+
+    it('a player outside the audience of the slide cannot move its pieces', async () => {
+        const base = row();
+
+        vi.mocked(prisma.campaignShow.findUnique).mockResolvedValue({
+            ...base,
+            slide: { ...base.slide, audience: ['hero-2'] },
+        } as never);
+        vi.mocked(apiAuth.requireCampaignAccess).mockResolvedValue(
+            access(false)
+        );
+
+        const res = await post({ action: 'puzzleGrab', pieceId });
+
+        expect(res.status).toBe(422);
+        expect(prisma.campaignShow.updateMany).not.toHaveBeenCalled();
     });
 });

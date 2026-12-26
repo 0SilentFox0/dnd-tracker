@@ -1,4 +1,5 @@
 import { reverseRoll, rollPercentile } from './roll';
+import { unitsSlOf } from './units-sl';
 
 import type { Rng } from '@/lib/utils/common/rng';
 
@@ -26,6 +27,8 @@ export interface PercentileTestInput {
     presetRoll?: number;
     /** Fate "I Will Not Fail" (p133): the result is chosen instead of rolled */
     forced?: ForcedResult;
+    /** A test modifier lets the unit die stand in for the SL */
+    unitsSl?: boolean;
 }
 
 export interface ForcedResult {
@@ -110,6 +113,7 @@ export function resolvePercentileTest({
     rng,
     presetRoll,
     forced,
+    unitsSl,
 }: PercentileTestInput): PercentileTestResult {
     if (forced) return forceResult(target, mode, forced, rng, presetRoll);
 
@@ -123,8 +127,26 @@ export function resolvePercentileTest({
         slModel
     );
 
+    const withUnits = (r: PercentileTestResult): PercentileTestResult =>
+        unitsSl
+            ? {
+                  ...r,
+                  sl: unitsSlOf(
+                      r.sl,
+                      r.roll,
+                      r.outcome === 'success' || r.outcome === 'critical'
+                  ),
+              }
+            : r;
+
     if (mode === 'normal')
-        return { ...straight, rawRoll, reversed: false, target, mode };
+        return withUnits({
+            ...straight,
+            rawRoll,
+            reversed: false,
+            target,
+            mode,
+        });
 
     const flipped = resolveSingle(
         reverseRoll(rawRoll),
@@ -139,13 +161,13 @@ export function resolvePercentileTest({
             ? score(flipped) > score(straight)
             : score(flipped) < score(straight);
 
-    return {
+    return withUnits({
         ...(flippedWins ? flipped : straight),
         rawRoll,
         reversed: flippedWins,
         target,
         mode,
-    };
+    });
 }
 
 function forceResult(

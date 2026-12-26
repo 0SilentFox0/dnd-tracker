@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudToggleChip, HudToolbar } from '@/components/hud';
 import { Button } from '@/components/ui/button';
-import { MOVE_COLORS } from '@/lib/constants/battle-move-color';
+import { MOVE_COLORS } from '@/lib/constants/battle/move-color';
 import type { MapMoveColorTool } from '@/lib/hooks/battle';
 
 export function MapMoveColorPanel({ tool }: { tool: MapMoveColorTool }) {

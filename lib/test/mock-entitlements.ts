@@ -5,7 +5,7 @@ import type {
     PlanFeature,
     PlanId,
     PlanLimitKey,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { hasFeature, limitsOf } from '@/lib/utils/billing/plan';
 

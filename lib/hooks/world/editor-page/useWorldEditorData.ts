@@ -2,14 +2,14 @@
 
 import { useWorldLayerState } from './useWorldLayerState';
 
-import { useHeroEyes } from '@/lib/hooks/world/useHeroEyes';
-import { useMoveTarget } from '@/lib/hooks/world/useMoveTarget';
+import { useHeroEyes } from '@/lib/hooks/world/travel/useHeroEyes';
+import { useMoveTarget } from '@/lib/hooks/world/travel/useMoveTarget';
+import { useWorldEnemies } from '@/lib/hooks/world/travel/useWorldEnemies';
+import { useWorldHeroes } from '@/lib/hooks/world/travel/useWorldHeroes';
 import { useWorldEditor } from '@/lib/hooks/world/useWorldEditor';
-import { useWorldEnemies } from '@/lib/hooks/world/useWorldEnemies';
-import { useWorldHeroes } from '@/lib/hooks/world/useWorldHeroes';
 import { useWorldMap } from '@/lib/hooks/world/useWorldMap';
 import { useWorldMaps } from '@/lib/hooks/world/useWorldMaps';
-import type { WorldLayer, WorldMarker } from '@/types/world';
+import type { WorldLayer, WorldMarker } from '@/types/campaign/world';
 
 const NO_MARKERS: WorldMarker[] = [];
 

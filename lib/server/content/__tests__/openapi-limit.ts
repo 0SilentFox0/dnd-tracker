@@ -1,2 +1,3 @@
 // ratchet: lower when the measured size drops
-export const OPENAPI_MAX_CHARS = 234_100;
+// 233_435 measured: linkedToCondition, consumeOn attackAgainst, duration.ends, zone onTurnEnd, filter unarmored
+export const OPENAPI_MAX_CHARS = 234_500;

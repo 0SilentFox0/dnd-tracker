@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { showKeys } from '../keys';
-import { useShowCommandMutation } from '../useShowControl';
 
 import { ApiError } from '@/lib/api/client';
 import { postShowEphemeral } from '@/lib/api/show';
-import type { ShowCommand } from '@/types/show';
-import type { LiveStroke, ShowEphemeral } from '@/types/show-layers';
+import { isConflict } from '@/lib/hooks/common';
+import { useShowCommandMutation } from '@/lib/hooks/show/playback/useShowControl';
+import type { ShowCommand } from '@/types/media/show';
+import type { LiveStroke, ShowEphemeral } from '@/types/media/show-layers';
 
 export interface ShowLiveActions {
     toggle(layerId: string, on: boolean): void;
@@ -56,8 +57,7 @@ export function useShowLive(
                 return mutateAsync(cmd).catch((error: unknown) => {
                     if (
                         retry &&
-                        error instanceof ApiError &&
-                        error.status === 409
+                        isConflict(error)
                     )
                         return attempt(false);
 

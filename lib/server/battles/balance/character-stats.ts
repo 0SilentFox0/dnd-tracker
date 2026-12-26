@@ -5,9 +5,9 @@ import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/sta
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { type Ruleset } from '@/lib/utils/rules';
+import { withoutMechanics } from '@/lib/utils/rules/mechanics/without-mechanics';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { withColumnView } from '@/lib/utils/rules/systems/column-view';
-import { withoutMechanics } from '@/lib/utils/rules/without-mechanics';
+import { withColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 
 /** Same participants as at battle start, from one context load (no per-character queries). */
 export async function loadCharacterBalanceStats(

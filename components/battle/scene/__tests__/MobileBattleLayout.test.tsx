@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
-vi.mock('@/lib/hooks/common/useMediaQuery', () => ({
+vi.mock('@/lib/hooks/common/device/useMediaQuery', () => ({
     useMediaQuery: () => false,
 }));
 

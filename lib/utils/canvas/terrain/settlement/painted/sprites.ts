@@ -1,7 +1,7 @@
 import { createHalves } from './halves';
 
 import type { StampCategory } from '@/lib/constants/terrain/types';
-import type { SBoat, SDecor, STree } from '@/types/terrain';
+import type { SBoat, SDecor, STree } from '@/types/maps/terrain';
 
 export const SPRITE_FOR: {
     tree: Record<STree['sp'], string>;

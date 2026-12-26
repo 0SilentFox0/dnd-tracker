@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { cleaveTargets } from '../attack/process/cleave';
-import { fireWaveVictims } from '../attack/process/fire-wave';
 import { piercingTargets } from '../attack/process/piercing';
-import { spellTargetInRange } from '../flows/spell-aim';
-import { adjacentFreeCell } from '../spell/cast/move-self';
 import { spellChain } from '../spell/spell-targeting';
 import { placed, testMap } from './fixtures/placed';
 
@@ -15,6 +12,8 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
+import { fireWaveVictims } from '@/lib/utils/battle/attack/process/hit/fire-wave';
+import { spellTargetInRange } from '@/lib/utils/battle/flows/spell/aim';
 import { cellDistance } from '@/lib/utils/battle/grid/geometry';
 import {
     fromCube,
@@ -22,9 +21,10 @@ import {
     hexRing,
     toCube,
 } from '@/lib/utils/battle/grid/hex';
+import { adjacentFreeCell } from '@/lib/utils/battle/spell/cast/movement/move-self';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const HEX = testMap(12, 12, { gridType: 'hex' });
 

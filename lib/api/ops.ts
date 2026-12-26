@@ -8,7 +8,7 @@ import type {
     OpsRange,
     OpsSeriesResponse,
     OpsSummary,
-} from '@/types/ops';
+} from '@/types/platform/ops';
 
 export const getOpsSummary = () => request<OpsSummary>('/api/ops/summary');
 

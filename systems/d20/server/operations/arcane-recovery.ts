@@ -5,7 +5,7 @@ import {
     gateOptions,
     requireCharacterAccess,
 } from '@/lib/server/systems/kit';
-import { arcaneRecoverySchema } from '@/lib/utils/systems-kit/schemas';
+import { arcaneRecoverySchema } from '@/systems/d20/server/operations/schemas';
 
 export const arcaneRecoveryOperation = defineCharacterOperation({
     name: 'arcane-recovery',

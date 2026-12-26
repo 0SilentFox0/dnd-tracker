@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema, checkRollSchema } from '@/lib/schemas/battles';
+import { attackBodySchema, checkRollSchema } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import type {
     BattleMutationContext,
@@ -18,13 +18,13 @@ import type {
 import { settleCheckPause } from '@/lib/utils/battle/pipeline/run-battle-mutation/check-pause';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { BattleRuleError } from '@/lib/utils/battle/store';
-import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/first-turn';
+import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
 import { mulberry32, pick, randInt, type Rng } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     type CustomMechanic,
     CustomMechanicSchema,
-} from '@/lib/utils/rules/custom-mechanics';
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';

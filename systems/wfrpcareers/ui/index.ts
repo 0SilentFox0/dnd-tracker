@@ -6,7 +6,7 @@ import { AdvancementTab } from './AdvancementTab';
 
 import { SlotLoading } from '@/components/common/states/SlotLoading';
 import type { SystemUi } from '@/components/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 
 // rules sections pull zod via the advancement schema; the player profile graph must stay zod-free
 const AdvancementSection = dynamic(

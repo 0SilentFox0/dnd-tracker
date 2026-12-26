@@ -8,7 +8,7 @@ import {
     AI_PROVIDER_LABELS,
     type AiImageAspect,
     type AiProvider,
-} from '@/lib/constants/ai';
+} from '@/lib/constants/platform/ai';
 import type { useSlideGeneration } from '@/lib/hooks/show';
 
 export function GenerateOptions({

@@ -4,7 +4,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudButton } from '@/components/hud';
 
 export interface Tile {

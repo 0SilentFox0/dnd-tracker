@@ -4,10 +4,10 @@ import { type CSSProperties, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { cn } from '@/lib/utils';
-import { revealMaskUrl } from '@/lib/utils/world/reveal-mask-svg';
-import type { WorldMapPreview } from '@/types/campaigns';
+import { revealMaskUrl } from '@/lib/utils/world/zones/reveal-mask-svg';
+import type { WorldMapPreview } from '@/types/campaign/campaigns';
 
 const IMAGE = 'absolute inset-0 size-full object-cover';
 

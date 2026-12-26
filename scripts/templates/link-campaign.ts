@@ -4,18 +4,16 @@
 //   rollback is only safe before any sync ran after linking (it restores the saved baseline)
 import { readFileSync } from 'node:fs';
 
-import { assertSeedTarget } from '../shared/seed-target';
-import {
-    applyLink,
-    blockers,
-    defaultBackupPath,
-    formatPlan,
-    planLink,
-    rollbackLink,
-} from './lib/link-campaign';
-
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
+import {
+    applyLink,
+    defaultBackupPath,
+    planLink,
+    rollbackLink,
+} from '@/scripts/templates/lib/link/campaign';
+import { blockers, formatPlan } from '@/scripts/templates/lib/link/report';
 
 function flag(argv: string[], name: string): string | undefined {
     const i = argv.indexOf(name);
@@ -79,7 +77,8 @@ async function main(argv: string[]) {
 
     const problems = blockers(plan, argv.includes('--accept-new-requires'));
 
-    if (problems.length) throw new Error(`refusing to apply: ${problems.join('; ')}`);
+    if (problems.length)
+        throw new Error(`refusing to apply: ${problems.join('; ')}`);
 
     const done = await applyLink(prisma, plan, {
         offerNew,

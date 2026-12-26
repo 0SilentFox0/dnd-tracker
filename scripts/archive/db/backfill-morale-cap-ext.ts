@@ -8,12 +8,12 @@
 import { Prisma } from '@prisma/client';
 
 import { planCapExt } from '@/scripts/archive/db/lib/backfill-cap-ext-plan';
-import type { RawDb } from '@/scripts/db/lib/battle-state-db';
+import type { RawDb } from '@/scripts/db/lib/battle-state/db';
 import {
     buildReport,
     summarizeReports,
-} from '@/scripts/db/lib/battle-state-plan';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+} from '@/scripts/db/lib/battle-state/plan';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const flags = new Set(process.argv.slice(2));
 
@@ -21,7 +21,7 @@ async function main() {
     assertSeedTarget(process.env.DATABASE_URL, flags.has('--allow-remote'));
 
     const { loadHistory, loadParticipants, loadScenes } = await import(
-        '@/scripts/db/lib/battle-state-db'
+        '@/scripts/db/lib/battle-state/db'
     );
 
     const { prisma } = await import('@/lib/db');

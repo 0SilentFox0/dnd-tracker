@@ -1,7 +1,6 @@
-import { withZone, zoneIdOf } from './zone-hazard';
-
-import { formulaContext } from '@/lib/utils/abilities/engine/core/flat';
+import { formulaContext } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { evaluateFormula } from '@/lib/utils/battle/common/formula-evaluator';
+import { ringCells } from '@/lib/utils/battle/grid/areas/ring';
 import {
     cellKey,
     cellLine,
@@ -10,14 +9,18 @@ import {
     inBounds,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
-import { cellsOf, isOnMap, occupiedBy } from '@/lib/utils/battle/grid/occupancy';
-import { ringCells } from '@/lib/utils/battle/grid/ring';
-import { applyTerrain } from '@/lib/utils/battle/grid/terrain';
+import { applyTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import {
     paintSegments,
     sliceSegments,
-} from '@/lib/utils/battle/grid/wall-segments';
-import { upcastTrigger } from '@/lib/utils/battle/spell/zone-upcast';
+} from '@/lib/utils/battle/grid/obstacles/wall-segments';
+import {
+    cellsOf,
+    isOnMap,
+    occupiedBy,
+} from '@/lib/utils/battle/grid/occupancy';
+import { withZone, zoneIdOf } from '@/lib/utils/battle/spell/zones/hazard';
+import { upcastTrigger } from '@/lib/utils/battle/spell/zones/upcast';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { expandDice } from '@/lib/utils/common/dice';
 import type { CreateTerrainEffect } from '@/lib/utils/spells/model/schema';
@@ -26,7 +29,7 @@ import type {
     BattleMapConfig,
     TerrainCell,
     TerrainDamage,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface TerrainEffectInput {
     map: BattleMapConfig | null | undefined;
@@ -39,7 +42,7 @@ interface TerrainEffectInput {
     round: number;
     concentrationOf?: TerrainDamage['concentrationOf'];
     dc?: number;
-    cellFeet?: number;
+    cellFeet: number;
     castLevel?: number;
 }
 
@@ -64,9 +67,7 @@ function createTerrainCells(
 
         if (!centre) return [];
 
-        const radius = Math.round(
-            (effect.radiusFeet ?? 0) / (input.cellFeet ?? 5)
-        );
+        const radius = Math.round((effect.radiusFeet ?? 0) / input.cellFeet);
 
         return ringCells(centre, radius, gridOf(map))
             .filter((c) => inBounds(map, c))
@@ -198,7 +199,7 @@ export function spellTerrainEffects(
                 next,
                 sliceSegments(
                     keys,
-                    Math.round(seg.feet / (input.cellFeet ?? 5)),
+                    Math.round(seg.feet / input.cellFeet),
                     {
                         ac: seg.ac,
                         hp,
@@ -211,7 +212,8 @@ export function spellTerrainEffects(
                             ...(seg.immune && { immune: seg.immune }),
                         },
                         ...(concentrationOf && { zoneId }),
-                        ...(concentrationOf && seg.remnant && { remnant: true as const }),
+                        ...(concentrationOf &&
+                            seg.remnant && { remnant: true as const }),
                         ...(cell.untilRound !== undefined && {
                             untilRound: cell.untilRound,
                         }),
@@ -227,7 +229,9 @@ export function spellTerrainEffects(
 
         const remnantTrigger = upcastTrigger(remnant, steps);
 
-        const remnantTriggers = remnantTrigger ? { onEnter: remnantTrigger } : {};
+        const remnantTriggers = remnantTrigger
+            ? { onEnter: remnantTrigger }
+            : {};
 
         if (concentrationOf)
             next = withZone(next, zoneId, {

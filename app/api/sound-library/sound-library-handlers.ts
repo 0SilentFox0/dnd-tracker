@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 
-import { SOUND_INTAKE_RATE_LIMIT } from '@/lib/constants/soundboard';
+import { SOUND_INTAKE_RATE_LIMIT } from '@/lib/constants/media/soundboard';
 import {
     createLibrarySoundSchema,
     discardSoundSchema,
     importLinkSchema,
     soundUploadRequestSchema,
     updateLibrarySoundSchema,
-} from '@/lib/schemas/soundboard';
+} from '@/lib/schemas/campaign/soundboard';
 import { importSoundFromLink } from '@/lib/server/soundboard/import-link';
 import {
     createLibrarySound,
@@ -17,12 +17,18 @@ import {
     libraryEtag,
     updateLibrarySound,
 } from '@/lib/server/soundboard/library-store';
-import { createSoundUploadTicket } from '@/lib/supabase/soundboard-storage';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
-import { withBody, withUser } from '@/lib/utils/api/with-user';
+import { createSoundUploadTicket } from '@/lib/supabase/storage/soundboard-storage';
+import { withBody, withUser } from '@/lib/utils/api/access/with-user';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { ifNoneMatch, weakEtag } from '@/lib/utils/api/response/etag';
 import { validateSoundFile } from '@/lib/utils/soundboard/validate-file';
 
 const REVALIDATE = 'private, max-age=0, must-revalidate';

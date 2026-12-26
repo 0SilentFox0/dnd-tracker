@@ -25,7 +25,7 @@ import type {
     CallPresence,
     CallStatus,
     CallToken,
-} from '@/types/call';
+} from '@/types/media/call';
 
 type RoomHandlers = { toggleMic(): void; toggleCamera(): void };
 

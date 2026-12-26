@@ -33,7 +33,7 @@ export const useDmRow = () =>
 export function usePublishDmRow(row: DmParticipantActions) {
     useEffect(() => {
         publish(row);
-    });
+    }, [row]);
 
     useEffect(() => () => publish(null), []);
 }

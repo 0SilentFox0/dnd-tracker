@@ -9,7 +9,7 @@ import { MazeViewProvider } from '@/components/battle/modes/maze/view/MazeViewPr
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { MazeConfig } from '@/types/battle-grid';
+import type { MazeConfig } from '@/types/battle/grid';
 
 enableRealIntl();
 

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import '@/lib/test/install-systems';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useCheckRoll } from '@/lib/hooks/battle/turn/useCheckRoll';
-import type { PendingCheck } from '@/types/battle-checks';
+import type { PendingCheck } from '@/types/battle/checks';
 
 const check: PendingCheck = {
     id: 'c1',

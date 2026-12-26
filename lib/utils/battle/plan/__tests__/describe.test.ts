@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { describeTrigger } from '../describe';
 
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 const trigger: PlanTrigger = {
     id: 't1',

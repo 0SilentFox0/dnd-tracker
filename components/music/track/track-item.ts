@@ -1,4 +1,4 @@
-import type { CampaignTrack, TrackPlaylist } from '@/types/audio';
+import type { CampaignTrack, TrackPlaylist } from '@/types/media/audio';
 
 export const TRACK_DRAG_TYPE = 'application/x-critnest-track';
 

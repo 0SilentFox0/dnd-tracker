@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import { NameOnlyCreateDialog } from '@/components/common/dialogs/NameOnlyCreateDialog';
-import type { FeatFormData } from '@/types/choices';
+import type { FeatEntryForm } from '@/types/content/feats';
 
-const emptyFeat = (name: string): FeatFormData => ({
+const emptyFeat = (name: string): FeatEntryForm => ({
     name,
     icon: null,
     type: 'general',
@@ -23,7 +23,7 @@ export function CreateFeatDialog({
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onCreateFeat: (data: FeatFormData) => void;
+    onCreateFeat: (data: FeatEntryForm) => void;
 }) {
     const t = useTranslations('feats.create');
 

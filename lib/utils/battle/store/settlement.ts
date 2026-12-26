@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import type { TakenItem } from '@/lib/utils/items/consumables';
-import type { Purse } from '@/types/inventory';
+import type { Purse } from '@/types/characters/inventory';
 
 /** What completing a battle really took from and gave to one character; a rollback returns exactly this. */
 export interface SettledCharacter {

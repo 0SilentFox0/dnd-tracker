@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { verifyApiToken } from '../api-tokens';
-
+import { verifyApiToken } from '@/lib/ai/mcp/api-tokens';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 const db = {

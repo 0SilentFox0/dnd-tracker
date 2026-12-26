@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyPush } from '../push';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
-import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { applyPush } from '@/lib/utils/abilities/registry/effects/movement/push';
+import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const caster = placed('c', { side: ParticipantSide.ALLY, at: { x: 0, y: 3 } });
 

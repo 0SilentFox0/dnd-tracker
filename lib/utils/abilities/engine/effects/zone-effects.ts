@@ -1,8 +1,8 @@
+import { numericStrength } from '@/lib/utils/abilities/engine/core/formula/strength-core';
 import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { numericStrength } from '@/lib/utils/abilities/engine/core/strength-core';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const effectStrength = (e: ActiveEffect) =>

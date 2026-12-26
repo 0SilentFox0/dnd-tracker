@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
-import { COINS } from '@/lib/constants/inventory';
-import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
+import { COINS } from '@/lib/constants/characters/inventory';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { INGREDIENT_SLUG_RE } from '@/lib/constants/spells/ingredients';
 import { ITEM_REF_RE } from '@/lib/utils/items/ref';
 
 const amount = z.number().int().min(1).max(1_000_000);
@@ -52,10 +52,15 @@ export const stashActionSchema = z.discriminatedUnion('action', [
     z.object({
         action: z.literal('editItem'),
         itemId: id,
-        ...item,
+        // a field left out stays as stored
         // a granted consumable copies the artifact's name and text, longer than a hand-made item may be
-        name: z.string().trim().min(1).max(200),
+        name: z.string().trim().min(1).max(200).optional(),
         description: z.string().trim().max(20000).optional(),
+        quantity: item.quantity.optional(),
+        quantityChange: z.number().int().min(-9999).max(9999).optional(),
+        consumable: item.consumable.optional(),
+        worthGp: item.worthGp.nullable(),
+        ingredient: item.ingredient.nullable(),
     }),
     z.object({ action: z.literal('useItem'), itemId: id }),
     z.object({ action: z.literal('removeItem'), itemId: id }),

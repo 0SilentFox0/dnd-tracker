@@ -1,11 +1,12 @@
 import { Prisma, type Race as RaceRow } from '@prisma/client';
 import type { z } from 'zod';
 
+import '@/lib/server/systems/registry';
 import 'server-only';
 import { getCachedRaces } from '@/lib/cache/reference-data';
 import { ReferenceKind } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { raceColorAt } from '@/lib/constants/race-colors';
+import { raceColorAt } from '@/lib/constants/content/race-colors';
 import { prisma } from '@/lib/db';
 import { createRaceSchema, updateRaceSchema } from '@/lib/schemas';
 import {
@@ -21,9 +22,11 @@ import {
 } from '@/lib/server/content/traits-guard';
 import { raceNameTaken } from '@/lib/server/races/race-name';
 import { updateRaceCascade } from '@/lib/server/races/update-race';
+import { readAbilities } from '@/lib/utils/abilities/read';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
-import { choiceSpellIds, readChoices } from '@/lib/utils/characters/choices';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import { toRace } from '@/lib/utils/races/to-race';
+import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
 
 async function assertNameFree(
     campaignId: string,
@@ -57,13 +60,18 @@ export const racesResource = defineResource<
     find: (actor, id) =>
         prisma.race.findFirst({ where: { id, campaignId: actor.campaignId } }),
     toItem: (row) => withAbilityIssues('race', row),
+    editView: (row) => {
+        const { abilities, issues } = readAbilities('race', row);
+
+        return toRace(row, { abilities, abilityIssues: issues });
+    },
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
         await assertNameFree(actor.campaignId, data.name);
         await assertCampaignRefs(actor.campaignId, {
             mainSkill: data.availableSkills,
             skill: data.disabledSkills,
-            spell: choiceSpellIds(data.choices),
+            spell: columns.choiceSpellIds(data.choices),
         });
 
         const color =
@@ -111,8 +119,8 @@ export const racesResource = defineResource<
             mainSkill: addedIds(data.availableSkills, existing.availableSkills),
             skill: addedIds(data.disabledSkills, existing.disabledSkills),
             spell: addedIds(
-                choiceSpellIds(data.choices),
-                choiceSpellIds(readChoices(existing.choices)) ?? []
+                columns.choiceSpellIds(data.choices),
+                columns.choiceSpellIds(columns.choices(existing.choices)) ?? []
             ),
         });
 

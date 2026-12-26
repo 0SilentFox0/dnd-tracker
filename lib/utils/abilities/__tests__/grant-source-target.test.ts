@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant, resolved } from './fixtures';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 
 const event = { type: 'roundStart' } as AbilityEvent;
@@ -22,6 +23,7 @@ describe('grantSource target', () => {
         expect(
             resolveTargetIds('grantSource', 'h', event, ps, {
                 ability: { ...ability, grantedBy },
+                rules: DEFAULT_RULES,
             })
         ).toEqual(['c']);
     });
@@ -35,15 +37,27 @@ describe('grantSource target', () => {
         };
 
         expect(
-            resolveTargetIds('grantSource', 'h', event, [makeParticipant({ id: 'h' }), dead], {
-                ability: { ...ability, grantedBy },
-            })
+            resolveTargetIds(
+                'grantSource',
+                'h',
+                event,
+                [makeParticipant({ id: 'h' }), dead],
+                {
+                    ability: { ...ability, grantedBy },
+                    rules: DEFAULT_RULES,
+                }
+            )
         ).toEqual([]);
     });
 
     it('is empty for an ability that was not granted', () => {
         const ps = [makeParticipant({ id: 'h' }), makeParticipant({ id: 'c' })];
 
-        expect(resolveTargetIds('grantSource', 'h', event, ps, { ability })).toEqual([]);
+        expect(
+            resolveTargetIds('grantSource', 'h', event, ps, {
+                ability,
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual([]);
     });
 });

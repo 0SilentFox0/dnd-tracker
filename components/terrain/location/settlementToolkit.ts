@@ -3,7 +3,7 @@ import type { SettlementTools } from '@/lib/hooks/terrain-location';
 import { paintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import type { PlaceReason } from '@/lib/utils/terrain/settlement/edit/validate';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export const PLACE_TOOL_ID = 'settlement-place';
 

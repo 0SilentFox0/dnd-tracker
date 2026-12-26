@@ -13,7 +13,7 @@ import { PuzzleStage } from '../PuzzleStage';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { generatePuzzle } from '@/lib/utils/puzzle/generate';
-import type { PuzzleSpec, PuzzleState } from '@/types/show';
+import type { PuzzleSpec, PuzzleState } from '@/types/media/show';
 
 const send = vi.fn();
 

@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { makeT } from '@/lib/i18n/test/mock-t';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
-import type { RichDoc, RichNode } from '@/types/scenario';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
+import type { RichDoc, RichNode } from '@/types/campaign/scenario';
 
 const tx = vi.hoisted(() => ({
     $queryRaw: vi.fn(async () => [{ id: 'camp' }]),

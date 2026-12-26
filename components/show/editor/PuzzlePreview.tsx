@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import { generatePuzzle } from '@/lib/utils/puzzle/generate';
-import type { PuzzleSpec } from '@/types/show';
+import type { PuzzleSpec } from '@/types/media/show';
 
 export function PuzzlePreview({
     spec,

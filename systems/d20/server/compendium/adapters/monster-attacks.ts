@@ -1,15 +1,15 @@
 import { renderEntries } from '../entries';
 
 import { type AbilityKey } from '@/lib/constants/abilities';
-import type { WeaponTrait } from '@/lib/constants/weapon-traits';
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
+import { parseDice } from '@/lib/utils/common/dice';
+import { array, str } from '@/lib/utils/common/records/json-read';
+import { proficiencyForChallenge } from '@/systems/d20/constants/challenge';
 import {
     engineAttackMod,
     multiattackCount,
     withFlat,
-} from '@/lib/server/systems/kit/compendium';
-import { parseDice } from '@/lib/utils/common/dice';
-import { array, str } from '@/lib/utils/common/json-read';
-import { proficiencyForChallenge } from '@/systems/d20/constants/challenge';
+} from '@/systems/d20/server/compendium/derive/monster-attacks';
 
 export interface MonsterStats {
     scores: Partial<Record<AbilityKey, number>> | null;
@@ -56,31 +56,9 @@ function rechargeNote(name: string): string | undefined {
     return m ? `Recharge ${m[1] ?? 6}-6` : undefined;
 }
 
-export function parseAttack(
-    action: { name: string; entries: unknown[] },
-    monster: MonsterStats
-): ParsedAttack | undefined {
-    const [first, ...more] = action.entries;
-
-    const text = typeof first === 'string' ? first.trim() : '';
-
-    const head = HEAD.exec(text);
-
-    if (!head) return;
-
-    const [matched, tag, hit, mid] = head;
-
-    const reachText = /reach (\d+)\s*ft/i.exec(mid)?.[1];
-
-    const reach = reachText === undefined ? undefined : Number(reachText);
-
-    const range = /range (\d+)(?:\/(\d+))?\s*ft/i.exec(mid);
-
-    const melee = tag ? /^m/i.test(tag) : reach !== undefined;
-
-    if (reach === undefined && !range) return;
-
-    let tail = text.slice(matched.length);
+/** The chain "N type damage plus N type damage" after the hit; undefined when none can be read */
+function readDamage(text: string) {
+    let tail = text;
 
     const groups: string[] = [];
 
@@ -116,7 +94,63 @@ export function parseAttack(
         tail = tail.slice(connector.length + m[0].length);
     }
 
-    if (types.length === 0) return;
+    return types.length > 0 ? { groups, flat, types, extras, tail } : undefined;
+}
+
+/** The printed bonus is Dexterity's, and Dexterity is the better of the two */
+const usesDexterity = (scores: MonsterStats['scores'], ownBonus: number) =>
+    scores !== null &&
+    engineAttackMod(scores, 'melee', true) >
+        engineAttackMod(scores, 'melee', false) &&
+    ownBonus === engineAttackMod(scores, 'melee', true);
+
+function propertiesOf(
+    name: string,
+    extras: string[],
+    reach: number | undefined,
+    riderText: string
+): string {
+    return [
+        rechargeNote(name),
+        extras.length > 0
+            ? `plus ${extras.join(' plus ')} (included in damage dice)`
+            : undefined,
+        reach && reach > 10 ? `reach ${reach} ft.` : undefined,
+        riderText || undefined,
+    ]
+        .filter(Boolean)
+        .join('; ');
+}
+
+export function parseAttack(
+    action: { name: string; entries: unknown[] },
+    monster: MonsterStats
+): ParsedAttack | undefined {
+    const [first, ...more] = action.entries;
+
+    const text = typeof first === 'string' ? first.trim() : '';
+
+    const head = HEAD.exec(text);
+
+    if (!head) return;
+
+    const [matched, tag, hit, mid] = head;
+
+    const reachText = /reach (\d+)\s*ft/i.exec(mid)?.[1];
+
+    const reach = reachText === undefined ? undefined : Number(reachText);
+
+    const range = /range (\d+)(?:\/(\d+))?\s*ft/i.exec(mid);
+
+    const melee = tag ? /^m/i.test(tag) : reach !== undefined;
+
+    if (reach === undefined && !range) return;
+
+    const damage = readDamage(text.slice(matched.length));
+
+    if (!damage) return;
+
+    const { groups, flat, types, extras, tail } = damage;
 
     const { scores, cr } = monster;
 
@@ -128,9 +162,7 @@ export function parseAttack(
         adjust &&
         melee &&
         !tag?.includes('s') &&
-        engineAttackMod(scores, 'melee', true) >
-            engineAttackMod(scores, 'melee', false) &&
-        ownBonus === engineAttackMod(scores, 'melee', true);
+        usesDexterity(scores, ownBonus);
 
     const kind = melee ? 'melee' : 'ranged';
 
@@ -156,16 +188,7 @@ export function parseAttack(
         ...more,
     ]).text.trim();
 
-    const properties = [
-        rechargeNote(action.name),
-        extras.length > 0
-            ? `plus ${extras.join(' plus ')} (included in damage dice)`
-            : undefined,
-        reach && reach > 10 ? `reach ${reach} ft.` : undefined,
-        riderText || undefined,
-    ]
-        .filter(Boolean)
-        .join('; ');
+    const properties = propertiesOf(action.name, extras, reach, riderText);
 
     const dice = groups.join('+');
 

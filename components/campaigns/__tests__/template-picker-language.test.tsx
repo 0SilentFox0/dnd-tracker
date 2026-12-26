@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
 import { makeT } from '@/lib/i18n/test/mock-t';
-import type { TemplateCard } from '@/types/campaigns';
+import type { TemplateCard } from '@/types/campaign/campaigns';
 
 const card = (id: string, locale: string | null): TemplateCard => ({
     id,

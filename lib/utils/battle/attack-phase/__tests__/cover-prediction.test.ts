@@ -5,7 +5,7 @@ import { runAttackPhase } from '../run-attack-phase';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { predictAttack } from '@/lib/utils/battle/attack/bonus';
-import { rollOutcomeOf } from '@/lib/utils/battle/flows/roll-outcome';
+import { rollOutcomeOf } from '@/lib/utils/battle/flows/attack/roll-outcome';
 import { shotObstacle } from '@/lib/utils/battle/grid';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules } from '@/lib/utils/rules/schema';

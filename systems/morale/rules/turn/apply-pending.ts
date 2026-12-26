@@ -13,11 +13,11 @@ import type {
     TurnAdvanceCtx,
     TurnHook,
 } from '@/lib/utils/rules/systems/types';
+import type { PendingMoraleCheckPayload } from '@/systems/morale/rules/check/threshold';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import { pendingMoraleOf } from '@/systems/morale/rules/state';
-import type { PendingMoraleCheckPayload } from '@/systems/morale/rules/threshold';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface ApplyPendingMoraleResult {
     updatedInitiativeOrder: BattleParticipant[];

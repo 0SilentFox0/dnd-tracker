@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { dmIdsOf } from '@/lib/server/battles/store/dm-ids';
 import { systemServerOf } from '@/lib/server/systems/lookup';

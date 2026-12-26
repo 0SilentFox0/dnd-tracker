@@ -6,7 +6,7 @@ import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import type { ChunkTileLayers } from '@/scripts/maps/lib/tiles-to-scene';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 export interface ObjectsConversion {
     stamps: MapArtStamp[];

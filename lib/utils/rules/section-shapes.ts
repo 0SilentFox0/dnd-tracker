@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { RULES_EDITIONS } from '@/lib/constants/rules';
-import { UnitGroupAppearancesSchema } from '@/lib/schemas/unit-groups';
-import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { UnitGroupAppearancesSchema } from '@/lib/schemas/content/unit-groups';
+import { StaticEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import {
     CONDITION_KEYS,
     CUSTOM_CONDITION_KEY_RE,
@@ -11,7 +11,7 @@ import {
 import {
     CustomMechanicSchema,
     MAX_MECHANICS,
-} from '@/lib/utils/rules/custom-mechanics';
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 
 export const INITIATIVE_ORDER_MESSAGE = 'rules.validation.initiativeOrder';
@@ -22,7 +22,7 @@ export const MECHANIC_IDS_MESSAGE = 'rules.validation.mechanicIds';
 
 export const UNKNOWN_SYSTEM_MESSAGE = 'rules.validation.unknownSystem';
 
-const CustomConditionSchema = z.object({
+export const CustomConditionSchema = z.object({
     key: z.string().regex(CUSTOM_CONDITION_KEY_RE),
     name: z.string().min(1).max(60),
     description: z.string().max(2000),

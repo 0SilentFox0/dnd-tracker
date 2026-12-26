@@ -6,7 +6,7 @@ import {
     type PoolRequest,
     type SummonPool,
 } from '@/lib/utils/battle/summon/ability-summons';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 
 const RACE_SELECT = {
     id: true,

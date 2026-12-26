@@ -10,7 +10,7 @@ import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const rules = RulesetSchema.parse({
     ...WFRP_RULES,

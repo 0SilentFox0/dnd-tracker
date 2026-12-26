@@ -20,11 +20,11 @@ import {
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { type Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import {
     createScenarioPageSchema,
     updateScenarioMetaSchema,
-} from '@/lib/schemas/scenario';
+} from '@/lib/schemas/campaign/scenario';
 import {
     discardSlideFiles,
     openSlideUrls,
@@ -32,10 +32,10 @@ import {
 import type { ActionResult } from '@/lib/server/assistant/types';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { buildDefaultLegend } from '@/lib/utils/scenario/default-legend';
 import { newSection } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export type ScenarioRun = {
     actor: Actor;

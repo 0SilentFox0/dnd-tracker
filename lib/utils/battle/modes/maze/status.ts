@@ -5,7 +5,7 @@ import {
     isEscaped,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const isHeroSide = (p: BattleParticipant): boolean =>
     p.basicInfo.side === ParticipantSide.ALLY;

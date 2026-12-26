@@ -24,9 +24,7 @@ const ref = (slug: string) => ({ slug, name: slug, icon: null });
 
 const row = (slug: string, item?: { unique: boolean }) => ({
     ...ref(slug),
-    modifiers: item
-        ? [{ type: 'itemStats', value: JSON.stringify(item) }]
-        : [],
+    modifiers: item ? [{ type: 'itemStats', value: JSON.stringify(item) }] : [],
 });
 
 const asViewer = (isDM: boolean) =>

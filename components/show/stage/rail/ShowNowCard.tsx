@@ -9,8 +9,8 @@ import { HudPill } from '@/components/hud/page';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { Disclosure } from '@/components/ui/disclosure';
 import { nextVisibleSlide } from '@/lib/utils/show/slide-nav';
-import type { ShowState, SlideDeck } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { ShowState, SlideDeck } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export function ShowNowCard({
     show,

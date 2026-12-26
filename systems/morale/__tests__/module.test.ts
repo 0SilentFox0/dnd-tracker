@@ -6,7 +6,7 @@ import {
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { systemServerOf } from '@/lib/server/systems/registry';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { resetSceneState } from '@/lib/utils/battle/scene-state';
 import { assertCanAct, assertCanEndTurn } from '@/lib/utils/battle/turn';
 import { beforeAdvanceHooks } from '@/lib/utils/battle/turn/hooks';

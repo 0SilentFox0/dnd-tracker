@@ -1,11 +1,13 @@
 import {
     byteLength,
-    COMPENDIUM_KINDS,
     COMPENDIUM_LIMITS,
     type JsonRecord,
+} from '@/lib/constants/content/compendium-import';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import {
+    COMPENDIUM_KINDS,
     oversizedRecordKind,
-} from '@/lib/constants/compendium-import';
-import { isRecord } from '@/lib/utils/common/is-record';
+} from '@/lib/utils/compendium-import/kinds';
 
 export { byteLength, COMPENDIUM_KINDS, COMPENDIUM_LIMITS, type JsonRecord };
 export type Compendium = Record<string, unknown>;
@@ -227,7 +229,7 @@ export function parseCompendium(
         }
 
         if (
-            (COMPENDIUM_KINDS as readonly string[]).includes(kind) &&
+            COMPENDIUM_KINDS.includes(kind) &&
             (!Array.isArray(rows) || !rows.every(isRecord))
         )
             throw new CompendiumError('CATEGORY_ARRAY', kind);

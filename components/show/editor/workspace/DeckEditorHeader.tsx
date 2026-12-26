@@ -10,11 +10,11 @@ import { DeckHeaderMenu } from './DeckHeaderMenu';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SaveButton } from '@/components/ui/save-button';
-import { DECK_TITLE_MAX } from '@/lib/constants/show';
+import { DECK_TITLE_MAX } from '@/lib/constants/media/show';
 import { usePendingSaveStatus } from '@/lib/hooks/common';
 import type { useDeckEditor } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export function DeckEditorHeader({
     campaignId,

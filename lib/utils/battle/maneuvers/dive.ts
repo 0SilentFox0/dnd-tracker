@@ -7,7 +7,7 @@ import {
 } from './strike';
 import type { ManeuverInput, ManeuverResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
@@ -22,8 +22,8 @@ import {
 } from '@/lib/utils/battle/grid';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { AirborneState } from '@/types/battle-participant-state';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { AirborneState } from '@/types/battle/participant-state';
 
 export function startDive(
     ps: BattleParticipant[],
@@ -86,7 +86,12 @@ function victimOf(
 export function landDive(
     ps: BattleParticipant[],
     actorId: string,
-    ctx: { map?: BattleMapConfig | null; rng: Rng; rules: Ruleset }
+    ctx: {
+        map: BattleMapConfig | null | undefined;
+        rng: Rng;
+        rules: Ruleset;
+        round: number;
+    }
 ): ManeuverResult {
     const actor = findParticipant(ps, actorId);
 
@@ -146,6 +151,8 @@ export function landDive(
             name: airborne.name,
             rules: ctx.rules,
             rng: ctx.rng,
+            round: ctx.round,
+            map: ctx.map,
         }
     );
 }

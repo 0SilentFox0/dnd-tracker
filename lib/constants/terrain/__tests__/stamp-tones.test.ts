@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { STAMP_TONES, STAMP_TONES_PRINT } from '@/lib/constants/terrain/stamp-tones';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { printOfStampPictures } from '@/scripts/terrain/record-stamp-tones';
-import type { TerrainStyle } from '@/types/terrain';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 describe('STAMP_TONES', () => {
     it('was recorded from the pictures as they are now (else: pnpm terrain:tones)', () => {

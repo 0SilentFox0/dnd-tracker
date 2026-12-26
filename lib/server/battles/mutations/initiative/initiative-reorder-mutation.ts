@@ -4,7 +4,7 @@ import { turnStartEvents } from './turn-start-events';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type {
     BattleMutationContext,
     MutationResult,

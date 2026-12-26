@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     useBattleSceneData,
     useBattleSceneIntents,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useEscape } from '@/lib/hooks/common';
 import {
     aimInRange,
@@ -16,7 +16,7 @@ import {
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export function useAbilityMapAim(
     participant: BattleParticipant,

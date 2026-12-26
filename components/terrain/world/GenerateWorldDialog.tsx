@@ -11,10 +11,10 @@ import {
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { DEFAULT_NEW_WORLD_SCALE, WORLD_SCALES, type WorldScale } from '@/lib/constants/terrain/world-channels';
-import { warmTerrainPreview } from '@/lib/utils/canvas/terrain/preview';
+import { warmTerrainPreview } from '@/lib/utils/canvas/terrain/preview/preview';
 import { renderWorldPreview } from '@/lib/utils/terrain/generate/world/preview';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
-import type { TerrainStyle } from '@/types/terrain';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 const EDGE = 768;
 

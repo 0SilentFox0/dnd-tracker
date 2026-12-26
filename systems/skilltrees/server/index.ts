@@ -6,6 +6,7 @@ import { skillTreeHeroProgress } from './participant/hero-progress';
 import { resolveLearnedSpellsAndMastery } from './participant/learned-spells';
 import { prepareSkillTreeContext } from './participant/prepare-context';
 import { loadSkillEntries } from './participant/skill-entries';
+import { MAIN_SKILL_REF, SKILL_REF } from './content-refs-by-name';
 import { mainSkillsDmPage, skillsDmPage } from './dm-pages';
 import { SKILLTREES_OPERATIONS } from './operations';
 import { resetProgress } from './progress-store';
@@ -13,7 +14,8 @@ import { renameTreeRace } from './rename-race';
 
 import { prisma } from '@/lib/server/systems/kit';
 import type { SystemServer } from '@/lib/server/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
+import { skillAbilities } from '@/lib/utils/systems-kit/ability-sources';
 
 export const SKILLTREES_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     operations: SKILLTREES_OPERATIONS,
@@ -23,9 +25,19 @@ export const SKILLTREES_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     content: SKILLTREES_CONTENT,
     dmPages: { skills: skillsDmPage, 'main-skills': mainSkillsDmPage },
     contentKinds: {
-        'main-skills': { resource: mainSkillsResource },
+        'main-skills': {
+            resource: mainSkillsResource,
+            ref: MAIN_SKILL_REF,
+            exportRows: (query) => prisma.mainSkill.findMany(query),
+        },
         skills: {
             resource: skillsResource,
+            ref: SKILL_REF,
+            exportRows: async (query) =>
+                (await prisma.skill.findMany(query)).map((r) => ({
+                    ...r,
+                    abilities: skillAbilities(r),
+                })),
             count: (campaignId) =>
                 prisma.skill.count({ where: { campaignId } }),
         },

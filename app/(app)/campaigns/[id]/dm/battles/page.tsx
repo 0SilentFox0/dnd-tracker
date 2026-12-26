@@ -2,9 +2,9 @@ import { BattleList } from '@/components/battle/list/BattleList';
 import { BattleListActions } from '@/components/battle/list/BattleListActions';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
-import { loadBattleListCards } from '@/lib/server/battles/list-cards';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { loadBattleListCards } from '@/lib/server/battles/read/list-cards';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
 
 export default async function DMBattlesPage({

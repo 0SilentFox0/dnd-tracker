@@ -30,10 +30,9 @@ import {
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AttackData, BattleScene } from '@/types/api';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
 
-export const browserBackground: BackgroundData = {
+export const browserBackground = {
     id: 'background',
     name: 'Browser Scholar',
     icon: null,
@@ -45,7 +44,7 @@ export const browserBackground: BackgroundData = {
     equipmentText: null,
 };
 
-export const browserClass: GameClassData = {
+const BROWSER_WIZARD = {
     id: 'class',
     name: 'Browser Wizard',
     icon: null,
@@ -60,6 +59,9 @@ export const browserClass: GameClassData = {
     subclassLevel: null,
     subclasses: [],
 };
+
+export const browserClass: HeroClassRow & typeof BROWSER_WIZARD =
+    BROWSER_WIZARD;
 
 const map = { cols: 8, rows: 8, background: null, opacity: 0.3 };
 

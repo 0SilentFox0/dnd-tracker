@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
@@ -27,8 +27,8 @@ import { pickOne } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { scaleSummon } from '@/lib/utils/units/level-scaling';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { RaceRow } from '@/types/races';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { RaceRow } from '@/types/content/races';
 import type { LogLine } from '@/types/text';
 
 export interface SummonPool {

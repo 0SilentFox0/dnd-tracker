@@ -11,7 +11,7 @@ import {
     useCallDockSlot,
 } from '@/lib/hooks/call';
 import { PLAN_UPSELL_EVENT } from '@/lib/utils/billing/upsell';
-import type { CallDockVariant } from '@/types/call';
+import type { CallDockVariant } from '@/types/media/call';
 
 const mocks = vi.hoisted(() => ({
     tiles: [] as {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isSecureRequest } from '../same-origin';
+import { isSecureRequest } from '@/lib/utils/api/access/same-origin';
 
 describe('isSecureRequest', () => {
     it.each([

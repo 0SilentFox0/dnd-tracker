@@ -7,7 +7,7 @@ import {
     UserRound,
 } from 'lucide-react';
 
-import type { NotificationType } from '@/lib/constants/notifications';
+import type { NotificationType } from '@/lib/constants/platform/notifications';
 
 export const NOTIFICATION_ICONS = {
     level: <TrendingUp className="size-5" />,

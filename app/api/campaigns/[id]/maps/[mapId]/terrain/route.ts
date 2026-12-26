@@ -3,9 +3,9 @@ import { z } from 'zod';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { terrainSaveSchema } from '@/lib/schemas/terrain';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
+import { terrainSaveSchema } from '@/lib/schemas/maps/terrain';
 import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/background-upload';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { withStoredBackground } from '@/lib/server/battle-maps/library-service';
@@ -14,9 +14,12 @@ import {
     saveBattleTerrain,
 } from '@/lib/server/terrain/art-service';
 import { terrainRecordResponse } from '@/lib/server/terrain/response';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { gridOf } from '@/lib/utils/battle/grid';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };

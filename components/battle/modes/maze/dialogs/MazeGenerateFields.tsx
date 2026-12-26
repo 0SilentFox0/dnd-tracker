@@ -8,7 +8,7 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { MAZE_DIFFICULTIES, MAZE_LIMITS, MAZE_SHAPES } from '@/lib/constants/battle';
-import type { MazeDifficulty, MazeShape } from '@/types/battle-grid';
+import type { MazeDifficulty, MazeShape } from '@/types/battle/grid';
 
 export interface MazeGenerateValues {
     difficulty: MazeDifficulty;

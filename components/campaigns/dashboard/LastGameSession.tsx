@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { useSessionWhen } from '@/lib/hooks/sessions';
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 type StatKey = 'battles' | 'victories' | 'downed' | 'levelUps' | 'quests';
 

@@ -12,7 +12,7 @@ import type {
     MapArtOpening,
     MapArtScene,
     MapArtStamp,
-} from '@/types/battle-map';
+} from '@/types/maps/battle-map';
 
 export interface GenDraft {
     cols: number;

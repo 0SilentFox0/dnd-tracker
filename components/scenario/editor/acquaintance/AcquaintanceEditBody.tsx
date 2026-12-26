@@ -1,26 +1,28 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
     canSubmit,
-    FORM_ID,
+    type Fields,
     payload,
     type Section,
     sectionTitle,
-    useFields,
 } from './acquaintance-fields';
 import type { AcquaintanceDialogTarget } from './acquaintance-target';
+import { AcquaintanceEditFooter } from './AcquaintanceEditFooter';
 import { AcquaintanceForm } from './AcquaintanceForm';
 import { AcquaintanceJournal } from './AcquaintanceJournal';
 
-import { Button } from '@/components/ui/button';
+import { LoadingState } from '@/components/common/states';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
     useAcquaintanceActions,
     useAcquaintances,
 } from '@/lib/hooks/acquaintances';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useGuardedClose } from '@/lib/hooks/common';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 
 interface Props {
     campaignId: string;
@@ -41,7 +43,7 @@ export function AcquaintanceEditBody({
 
     const tActions = useTranslations('common.actions');
 
-    const { data } = useAcquaintances(campaignId);
+    const { data, isPending } = useAcquaintances(campaignId);
 
     const { update, remove } = useAcquaintanceActions(campaignId);
 
@@ -49,14 +51,30 @@ export function AcquaintanceEditBody({
 
     const item = data?.items.find((a) => a.id === target.id);
 
-    const [fields, change] = useFields({
+    // only the edits are held: the rest follows the stored entry, also when it arrives after the dialog opened
+    const [edits, setEdits] = useState<Partial<Fields>>({});
+
+    const stored: Fields = {
         kind: item?.kind ?? 'micro',
         characterId: item?.characterId ?? '',
         name: item?.name ?? '',
         description: item?.description ?? '',
         avatarUrl: item?.avatarUrl ?? '',
         dmNote: item?.dmNote ?? '',
-    });
+    };
+
+    const fields = { ...stored, ...edits };
+
+    const [entry, setEntry] = useState('');
+
+    const close = useGuardedClose(
+        !!entry.trim() ||
+            (!!item && Object.keys(changedFields(stored, fields)).length > 0),
+        onClose
+    );
+
+    const change = (patch: Partial<Fields>) =>
+        setEdits((e) => ({ ...e, ...patch }));
 
     const save = async () => {
         const saved = await update
@@ -89,33 +107,19 @@ export function AcquaintanceEditBody({
         <ResponsiveDialog
             hud
             open={open}
-            onOpenChange={(o) => !o && onClose()}
+            onOpenChange={(o) => !o && void close()}
             title={t('title')}
             footer={
-                <>
-                    <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => void destroy()}
-                    >
-                        {t('delete')}
-                    </Button>
-                    <Button type="button" variant="outline" onClick={onClose}>
-                        {tActions('cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={
-                            !item || !canSubmit(fields) || update.isPending
-                        }
-                    >
-                        {tActions('save')}
-                    </Button>
-                </>
+                <AcquaintanceEditFooter
+                    onDelete={() => void destroy()}
+                    onCancel={onClose}
+                    canSave={!!item && canSubmit(fields) && !update.isPending}
+                />
             }
         >
-            {!item ? (
+            {isPending && !item ? (
+                <LoadingState variant="form" />
+            ) : !item ? (
                 <p className="text-sm text-hud-muted">{t('notFound')}</p>
             ) : (
                 <div className="space-y-4">
@@ -141,6 +145,7 @@ export function AcquaintanceEditBody({
                         item={item}
                         target={target}
                         sections={sections}
+                        draft={{ text: entry, setText: setEntry }}
                     />
                 </div>
             )}

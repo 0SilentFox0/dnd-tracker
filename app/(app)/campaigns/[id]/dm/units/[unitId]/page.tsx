@@ -1,6 +1,6 @@
 import { UnitPageClient } from './page-client';
 
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { parseRules } from '@/lib/utils/rules/schema';
 

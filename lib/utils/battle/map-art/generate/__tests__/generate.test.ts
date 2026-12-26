@@ -5,11 +5,11 @@ import { generateOpenMap } from '../generate';
 import type { GenBiome, GenDensity, GenSite, GenTimeOfDay } from '../types';
 import { footprintOf, params, sceneComponents } from './helpers';
 
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
 import { isFloorCode } from '@/lib/constants/map-art/materials';
 import { isStampId } from '@/lib/constants/map-art/stamps';
-import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { edgeCellsOf, edgeOnGrid } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { clipScene } from '@/lib/utils/battle/map-art/scene';
 

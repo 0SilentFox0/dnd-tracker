@@ -39,5 +39,6 @@ export function applyManeuver(
         participants: r.participants,
         messages: r.messages,
         downed: r.downed,
+        events: r.events,
     };
 }

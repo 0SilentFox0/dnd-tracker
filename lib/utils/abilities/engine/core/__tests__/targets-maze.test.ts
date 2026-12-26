@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 const facingEast = (p: BattleParticipant): BattleParticipant => ({
@@ -36,10 +37,16 @@ const event = { type: 'action' as const, actorId: 'me', abilityKey: 'k' };
 describe('resolveTargetIds у лабіринті', () => {
     it('«усі вороги» — лише вороги в полі зору власника', () => {
         expect(
-            resolveTargetIds('allEnemies', 'me', event, ps, { map: maze })
+            resolveTargetIds('allEnemies', 'me', event, ps, {
+                map: maze,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['seen']);
         expect(
-            resolveTargetIds('everyone', 'me', event, ps, { map: maze })
+            resolveTargetIds('everyone', 'me', event, ps, {
+                map: maze,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['me', 'seen']);
     });
 
@@ -47,18 +54,27 @@ describe('resolveTargetIds у лабіринті', () => {
         expect(
             resolveTargetIds('allEnemies', 'me', event, ps, {
                 map: testMap(12, 12),
+                rules: DEFAULT_RULES,
             })
         ).toEqual(['seen', 'hidden']);
-        expect(resolveTargetIds('allEnemies', 'me', event, ps)).toEqual([
-            'seen',
-            'hidden',
-        ]);
+        expect(
+            resolveTargetIds('allEnemies', 'me', event, ps, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['seen', 'hidden']);
     });
 
     it('герой, що вийшов з лабіринту, не отримує ефектів «усі союзники»', () => {
         expect(
-            resolveTargetIds('allAllies', 'me', event, ps, { map: maze })
+            resolveTargetIds('allAllies', 'me', event, ps, {
+                map: maze,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['me']);
-        expect(resolveTargetIds('allAllies', 'me', event, ps)).toEqual(['me']);
+        expect(
+            resolveTargetIds('allAllies', 'me', event, ps, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['me']);
     });
 });

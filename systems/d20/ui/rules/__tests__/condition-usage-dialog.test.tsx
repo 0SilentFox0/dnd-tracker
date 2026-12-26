@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConditionUsageDialog } from '../ConditionUsageDialog';
 
 import '@/components/ui/__tests__/match-media';
-import type { ConditionUsage } from '@/types/campaigns';
+import type { ConditionUsage } from '@/types/campaign/campaigns';
 
 const empty: ConditionUsage = {
     battles: [],

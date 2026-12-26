@@ -1,16 +1,20 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { zoneMoveSchema } from '@/lib/schemas/battles';
+import type { zoneMoveSchema } from '@/lib/schemas/battle/battles';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { controls, currentOf } from '@/lib/utils/battle/common/control';
+import {
+    controls,
+    currentOf,
+    isCorrection,
+} from '@/lib/utils/battle/common/control';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { moveZone } from '@/lib/utils/battle/spell/zone-move';
+import { moveZone } from '@/lib/utils/battle/spell/zones/move';
 import {
     BattleAccessError,
     BattleRuleError,
@@ -39,13 +43,17 @@ export function zoneMoveMutation(
         ? findParticipant(ctx.participants, zone?.casterId ?? '')
         : current;
 
-    if (!ctx.isDM && !controls(ctx, actor))
+    const onTurn = !!actor && current?.basicInfo.id === actor.basicInfo.id;
+
+    const correction = isCorrection(ctx, onTurn, data.free);
+
+    if (!controls(ctx, actor))
         throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
 
-    if (actor) assertCanAct(ctx, actor.basicInfo.id);
+    if (actor && !correction) assertCanAct(ctx, actor.basicInfo.id);
 
     const blocked =
-        actor && zone?.move?.by === 'action'
+        actor && !correction && zone?.move?.by === 'action'
             ? restrictedActionBlock(actor, 'spell')
             : null;
 
@@ -56,8 +64,8 @@ export function zoneMoveMutation(
         participants: ctx.participants,
         zoneId: data.zoneId,
         actorId: actor?.basicInfo.id ?? '',
-        isDM: ctx.isDM,
-        onTurn: !!actor && current?.basicInfo.id === actor.basicInfo.id,
+        correction,
+        onTurn,
         to: data.to,
         round: ctx.scene.round,
         rng: rngOf(ctx),

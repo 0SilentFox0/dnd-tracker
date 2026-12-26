@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { moveRoutes, type RoutePoint } from '@/lib/utils/battle/grid';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const NONE: ReadonlyMap<string, RoutePoint[]> = new Map();
 

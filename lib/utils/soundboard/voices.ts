@@ -1,4 +1,4 @@
-import { MAX_VOICES } from '@/lib/constants/soundboard';
+import { MAX_VOICES } from '@/lib/constants/media/soundboard';
 
 export function createVoicePool(max = MAX_VOICES) {
     const voices: Array<() => void> = [];

@@ -11,7 +11,7 @@ import {
     useSectionProgress,
 } from '@/lib/hooks/scenario';
 import { sceneOrderOf } from '@/lib/utils/scenario/numbering';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 /** Where the reader is in the story and on the page, and the moves from there. */
 export function useSceneReading(

@@ -1,0 +1,104 @@
+import { previewEvent, previewParty } from './preview-party';
+
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
+import { rollDiceList } from '@/lib/utils/common/dice';
+import { mulberry32 } from '@/lib/utils/common/rng';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { LogLine } from '@/types/text';
+
+export interface MechanicPreview {
+    fired: boolean;
+    lines: LogLine[];
+    outcome: { extraTurn: boolean; skipsTurn: boolean };
+}
+
+/** Shares of runs, 0..1 */
+export interface MechanicOdds {
+    fired: number;
+    extraTurn: number;
+    skipsTurn: number;
+}
+
+/** One run of the mechanic by the real engine on made-up participants */
+export function previewMechanic(
+    mechanic: CustomMechanic,
+    rules: Ruleset,
+    seed: number
+): MechanicPreview {
+    const who = mechanic.appliesTo === 'units' ? 'units' : 'heroes';
+
+    const abilities = mechanicAbilities(
+        { customMechanics: { list: [{ ...mechanic, enabled: true }] } },
+        who
+    );
+
+    const [ability] = abilities;
+
+    // a passive is a standing bonus: there is no moment to play
+    if (!ability || ability.trigger.event === 'passive')
+        return {
+            fired: false,
+            lines: [],
+            outcome: { extraTurn: false, skipsTurn: false },
+        };
+
+    const event = previewEvent(ability.trigger, ability);
+
+    const party = previewParty(who, abilities).map((p) =>
+        // the fallen one of a lethal blow is its owner
+        event.type === 'lethalDamage' && p.basicInfo.id === event.targetId
+            ? {
+                  ...p,
+                  combatStats: {
+                      ...p.combatStats,
+                      currentHp: 0,
+                      status: 'unconscious' as const,
+                  },
+              }
+            : p
+    );
+
+    const rng = mulberry32(seed);
+
+    const run = runAbilities(party, event, {
+        round: 1,
+        rng,
+        rules,
+        rollCheck: (check) => rollDiceList(check.dice, rng),
+    });
+
+    return {
+        fired: run.fired.length > 0,
+        lines: run.messages,
+        outcome: {
+            extraTurn: run.participants.some((p) => p.actionFlags.hasExtraTurn),
+            skipsTurn: run.participants.some(losesTurn),
+        },
+    };
+}
+
+/** How often the mechanic fires over `runs` seeded runs */
+export function previewOdds(
+    mechanic: CustomMechanic,
+    rules: Ruleset,
+    runs = 200
+): MechanicOdds {
+    const count = { fired: 0, extraTurn: 0, skipsTurn: 0 };
+
+    for (let seed = 1; seed <= runs; seed++) {
+        const { fired, outcome } = previewMechanic(mechanic, rules, seed);
+
+        count.fired += Number(fired);
+        count.extraTurn += Number(outcome.extraTurn);
+        count.skipsTurn += Number(outcome.skipsTurn);
+    }
+
+    return {
+        fired: count.fired / runs,
+        extraTurn: count.extraTurn / runs,
+        skipsTurn: count.skipsTurn / runs,
+    };
+}

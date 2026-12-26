@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { spellKeys } from '@/lib/hooks/spells';
 import { useSpellPage } from '@/lib/hooks/spells/useSpellPage';
 import { unitKeys } from '@/lib/hooks/units';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 afterEach(cleanup);
 

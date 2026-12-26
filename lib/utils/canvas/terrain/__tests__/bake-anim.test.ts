@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { bakeAnimMask } from '../bake';
-
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
+import { bakeAnimMask } from '@/lib/utils/canvas/terrain/bake/bake';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
@@ -10,7 +9,7 @@ import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
 
 const encoded = vi.hoisted(() => ({ pixels: null as Uint8ClampedArray | null }));
 
-vi.mock('@/lib/utils/canvas/terrain/png', () => ({
+vi.mock('@/lib/utils/canvas/terrain/bake/png', () => ({
     encodeMaskPng: vi.fn(async (data: Uint8ClampedArray) => {
         encoded.pixels = data;
 

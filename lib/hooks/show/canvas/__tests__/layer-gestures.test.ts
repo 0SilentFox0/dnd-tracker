@@ -12,8 +12,8 @@ import {
 import { selectionFrame } from '../selection-frame';
 
 import { layerBudget } from '@/lib/utils/show/layers/budget';
-import type { Slide } from '@/types/show';
-import type { DrawShape, SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { DrawShape, SlideLayer } from '@/types/media/show-layers';
 
 const style = { color: 'gold', width: 'm' } as const;
 

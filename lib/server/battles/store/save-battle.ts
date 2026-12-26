@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 
+import { assertHeroesUnchanged } from './assert-heroes-unchanged';
 import { prepareSave } from './prepare-save';
 import { settleStatusChange } from './settle-status-change';
 import { updateParticipantsSql } from './update-participants-sql';
@@ -10,7 +11,7 @@ import {
     battleSnapshotsKept,
 } from '@/lib/constants/battle';
 import { DEFAULT_LOCALE } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { lockMapRow } from '@/lib/server/battle-maps/library-service';
 import { formatBattleLog } from '@/lib/utils/battle/log/lines';
 import { persistedMap } from '@/lib/utils/battle/map-storage/persisted-map';
@@ -27,8 +28,8 @@ import type {
     BattleWrite,
     LoadedBattle,
 } from '@/lib/utils/battle/store/types';
-import { toInputJson } from '@/lib/utils/common/json';
-import type { BattleMapState } from '@/types/battle-grid';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import type { BattleMapState } from '@/types/battle/grid';
 
 function jsonOrNull(
     value: unknown
@@ -280,6 +281,14 @@ export async function saveBattle(
     await db.$transaction(async (tx) => {
         await assertPinnedMap(tx, scope);
         await updateScene(tx, scope);
+
+        if (outcome.heroesRead)
+            await assertHeroesUnchanged(
+                tx,
+                outcome.heroesRead,
+                scope.diff.created
+            );
+
         await writeParticipants(tx, scope);
         await writeHistory(tx, scope);
         await settleStatusChange(tx, scope);

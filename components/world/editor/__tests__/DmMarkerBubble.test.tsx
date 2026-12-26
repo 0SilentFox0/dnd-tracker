@@ -10,7 +10,7 @@ import { WorldEditorContext } from '../WorldEditorContext';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 

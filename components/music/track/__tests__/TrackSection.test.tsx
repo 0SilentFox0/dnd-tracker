@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TrackSection } from '../TrackSection';
 
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 afterEach(cleanup);
 

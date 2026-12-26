@@ -9,7 +9,7 @@ import { ProfileSectionHeader } from './ProfileSectionHeader';
 import type { ProfileEdit, ProfileLabels } from './types';
 
 import { HudPill } from '@/components/hud/page';
-import type { PageFacts } from '@/types/rich-page';
+import type { PageFacts } from '@/types/campaign/rich-page';
 
 export function ProfileFactsPanel({
     campaignId,

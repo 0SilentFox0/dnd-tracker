@@ -52,6 +52,8 @@ const wizard = (serverJudged: boolean) => {
         view: {
             targets: [],
             serverJudged,
+            dice: 20,
+            secondDie: true,
             cover: new Set<string>(),
             rollMode: 'normal',
             inspirationAvailable: false,
@@ -78,6 +80,19 @@ describe('RollStep', () => {
 
         expect(screen.getByText('Кидок атаки · d20')).toBeTruthy();
         expect(container).toMatchSnapshot();
+    });
+
+    it('a base with one six-sided die gets six faces and no roll mode', () => {
+        rules.systemKey = 'dnd5e';
+
+        const one = wizard(false);
+
+        Object.assign(one.view, { dice: 6, secondDie: false });
+        render(<RollStep wizard={one} target={target} />);
+
+        expect(screen.getByRole('button', { name: '6' })).toBeTruthy();
+        expect(screen.queryByRole('button', { name: '7' })).toBeNull();
+        expect(screen.queryByText('Перевага')).toBeNull();
     });
 
     it('wfrp renders the system roll body with the target and momentum line', () => {

@@ -3,13 +3,13 @@ import { systemPath } from './system';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type {
-    PlanResolveBody,
-    PlanUpdateBody,
-} from '@/lib/schemas/battle-plan';
-import type {
     CheckRollInput,
     CounterWindowBody,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle/battles';
+import type {
+    PlanResolveBody,
+    PlanUpdateBody,
+} from '@/lib/schemas/battle/plan';
 import type {
     CustomConditionKey,
     StandardConditionKey,
@@ -41,8 +41,8 @@ import type {
     SpellCastData,
     ZoneMoveData,
 } from '@/types/api';
-import type { BattleAction } from '@/types/battle-actions';
-import type { AddParticipantData } from '@/types/battle-setup';
+import type { BattleAction } from '@/types/battle/actions';
+import type { AddParticipantData } from '@/types/battle/setup';
 
 export type WithVersion<T> = T & { expectedVersion?: number };
 

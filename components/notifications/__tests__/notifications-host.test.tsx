@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
 import { useNotifications } from '@/lib/hooks/notifications';
-import type { PlayerNotification } from '@/types/notifications';
+import type { PlayerNotification } from '@/types/platform/notifications';
 
 const pathname = vi.hoisted(() => ({ value: '/campaigns/c1' }));
 

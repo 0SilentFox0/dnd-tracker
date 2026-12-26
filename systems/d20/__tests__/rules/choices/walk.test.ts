@@ -4,7 +4,7 @@ import { featsById, refs, sorcerer } from './fixtures';
 
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { heroChoiceOwners } from '@/systems/d20/rules/choices/walk';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 const sage: BackgroundData = {
     id: 'bg',

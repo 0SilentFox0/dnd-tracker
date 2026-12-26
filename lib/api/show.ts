@@ -6,8 +6,8 @@ import type {
     ShowCommand,
     ShowResponse,
     ShowSnapshot,
-} from '@/types/show';
-import type { ShowEphemeral, ShowMediaOption } from '@/types/show-layers';
+} from '@/types/media/show';
+import type { ShowEphemeral, ShowMediaOption } from '@/types/media/show-layers';
 
 export const getShow = (campaignId: string): Promise<ShowSnapshot> =>
     withClock((onResponse) =>

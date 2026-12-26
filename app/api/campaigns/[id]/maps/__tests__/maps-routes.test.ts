@@ -125,7 +125,7 @@ describe('maps routes', () => {
         expect((await POST(send('POST', valid), ctx)).status).toBe(409);
     });
 
-    it('GET one: 200 with ETag, 304 on match, 404, 403 for another campaign', async () => {
+    it('GET one: 200 with ETag, 304 on match, 404, 404 for another campaign', async () => {
         const ok = await GET(send('GET'), ctx);
 
         expect(ok.status).toBe(200);
@@ -144,7 +144,7 @@ describe('maps routes', () => {
         expect((await GET(send('GET'), ctx)).status).toBe(404);
 
         svc.getMapMeta.mockResolvedValue({ ...full, campaignId: 'other' });
-        expect((await GET(send('GET'), ctx)).status).toBe(403);
+        expect((await GET(send('GET'), ctx)).status).toBe(404);
     });
 
     it('GET ?version=N is immutable and skips 304', async () => {
@@ -217,20 +217,20 @@ describe('maps routes', () => {
         expect((await read()).status).toBe(200);
     });
 
-    it('GET ?version=N of another campaign is 403 before any geometry is loaded', async () => {
+    it('GET ?version=N of another campaign is 404 before any geometry is loaded', async () => {
         svc.getMapMeta.mockResolvedValue({ ...full, campaignId: 'other' });
 
         expect(
             (await GET(send('GET', undefined, undefined, '?version=1'), ctx))
                 .status
-        ).toBe(403);
+        ).toBe(404);
         expect(svc.getMap).not.toHaveBeenCalled();
     });
 
-    it('clone of another campaign is 403 before any geometry is loaded', async () => {
+    it('clone of another campaign is 404 before any geometry is loaded', async () => {
         svc.getMapMeta.mockResolvedValue({ ...full, campaignId: 'other' });
 
-        expect((await clone(send('POST', {}), ctx)).status).toBe(403);
+        expect((await clone(send('POST', {}), ctx)).status).toBe(404);
         expect(svc.getMap).not.toHaveBeenCalled();
     });
 

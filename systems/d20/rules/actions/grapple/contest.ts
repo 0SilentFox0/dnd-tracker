@@ -6,8 +6,8 @@ import {
     type Ruleset,
     textRef,
 } from '@/lib/utils/battle/kit';
-import { getSpellSaveDC } from '@/lib/utils/common/calculations';
 import { checkBonus, rollCheck } from '@/systems/d20/rules/checks/roll-check';
+import { getSpellSaveDC } from '@/systems/d20/rules/magic/formulas';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
 import { rollSave } from '@/systems/d20/rules/saves/roll-save';
 import type { BattleParticipant } from '@/types/battle';
@@ -66,6 +66,11 @@ export function contest(
             participants,
             rules,
             rng,
+            vsSpell: false,
+            source: {
+                creatureType: attacker.abilities.creatureType,
+                conditions: [],
+            },
         });
 
         const { result, participant, message } = resolveSave(target, rolled);

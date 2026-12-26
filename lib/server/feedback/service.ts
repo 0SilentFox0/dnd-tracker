@@ -2,7 +2,7 @@ import {
     FEEDBACK_PAGE_SIZE,
     FEEDBACK_STATUSES,
     type FeedbackStatus,
-} from '@/lib/constants/feedback';
+} from '@/lib/constants/platform/feedback';
 import { prisma } from '@/lib/db';
 
 const AUTHOR = { select: { id: true, email: true, displayName: true } };

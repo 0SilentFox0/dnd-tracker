@@ -1,9 +1,9 @@
 import 'server-only';
-import { CampaignKind, isDemoCopy } from '@/lib/constants/campaigns';
+import { CampaignKind, isDemoCopy } from '@/lib/constants/campaign/campaigns';
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { isCallConfigured } from '@/lib/server/call/livekit';
 import { hasFeature } from '@/lib/utils/billing/plan';
-import type { CallAvailability } from '@/types/call';
+import type { CallAvailability } from '@/types/media/call';
 
 const OFF: CallAvailability = { configured: false, voice: false, video: false };
 

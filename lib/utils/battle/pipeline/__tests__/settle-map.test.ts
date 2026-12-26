@@ -14,7 +14,7 @@ import { settlePhase } from '@/lib/utils/battle/pipeline/run-battle-mutation/set
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const EYE = { casterId: 'seer', castId: 'seer:eye@1#0' };
 

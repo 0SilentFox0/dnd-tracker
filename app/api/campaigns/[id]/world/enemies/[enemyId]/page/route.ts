@@ -1,7 +1,7 @@
 import {
     getEnemyPageHandler,
     putEnemyPageHandler,
-} from '@/lib/server/world/location-enemy-page-handlers';
+} from '@/lib/server/world/location/enemy-page-handlers';
 
 type Params = { params: Promise<{ id: string; enemyId: string }> };
 

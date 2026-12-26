@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildBackpackCells, dropAction, slotAccepts } from '../backpack';
 
-import type { SpecialItem, StashArtifact } from '@/types/inventory';
+import type { SpecialItem, StashArtifact } from '@/types/characters/inventory';
 
 const artifact = (id: string, slot = 'ring'): StashArtifact => ({
     id,

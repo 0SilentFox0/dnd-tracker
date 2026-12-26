@@ -154,6 +154,7 @@ function rollEndTest(
             soft(difficultyStepSl('average', bonus.difficultyStep)),
         slModel: edition.slModel,
         mode: modeOf.mode,
+        unitsSl: bonus.unitsSl,
         rng: ctx.rng,
         presetRoll: ctx.presetRoll,
         ...(forced && { forced }),

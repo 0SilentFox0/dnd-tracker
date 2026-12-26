@@ -2,25 +2,21 @@ import { compactResources, currentHp, withHp } from './hp';
 import { readResources } from './schema';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { shortRegainOf } from '@/lib/utils/abilities/engine/core/usage';
-import {
-    exhaustionLevel,
-    PERMANENT_ROUNDS,
-} from '@/lib/utils/battle/conditions';
+import { shortRegainOf } from '@/lib/utils/abilities/engine/core/run/usage';
 import { isCastPool, isConsumablePool } from '@/lib/utils/items/pools';
 import type { Ruleset } from '@/lib/utils/rules';
 import { storedInspiration } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { PersistOutcome } from '@/lib/utils/rules/systems/types';
+import type {
+    PersistOutcome,
+    StoredPart,
+} from '@/lib/utils/rules/systems/types';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     CharacterResources,
     StoredCharacterState,
-} from '@/types/character-state';
-
-export const REST_EXHAUSTION_KEY = 'rest:exhaustion';
+} from '@/types/characters/state';
 
 export function storedCharacterState(
     character: {
@@ -36,50 +32,6 @@ export function storedCharacterState(
             : null,
         inspiration: storedInspiration(rules, character),
     };
-}
-
-function withExhaustion(
-    p: BattleParticipant,
-    level: number,
-    rules: Ruleset
-): BattleParticipant {
-    if (level <= 0) return p;
-
-    const applied = ruleSystemOf(rules).conditionSet.apply(
-        [p],
-        p.basicInfo.id,
-        {
-            key: 'exhaustion',
-            rounds: PERMANENT_ROUNDS,
-            permanent: true,
-            levels: level,
-            source: undefined,
-            sourceName: textRef('abilityText.derived.exhaustion'),
-            timedKey: REST_EXHAUSTION_KEY,
-            round: 0,
-            rules,
-        }
-    );
-
-    return applied.participants[0] ?? p;
-}
-
-function withSpentSlots(
-    p: BattleParticipant,
-    spent: CharacterResources['slotsSpent']
-): BattleParticipant {
-    const slots = p.spellcasting.spellSlots;
-
-    if (!spent || !slots) return p;
-
-    const next = Object.fromEntries(
-        Object.entries(slots).map(([k, s]) => [
-            k,
-            { ...s, current: Math.max(0, s.max - (spent[k] ?? 0)) },
-        ])
-    );
-
-    return { ...p, spellcasting: { ...p.spellcasting, spellSlots: next } };
 }
 
 const isPersistedPool = (key: string) =>
@@ -157,6 +109,9 @@ function withHpState(
         rng: () => 0,
         participants: [after],
         manual: true,
+        crit: undefined,
+        round: 0,
+        map: undefined,
     }).participant;
 }
 
@@ -167,34 +122,23 @@ export function applyCharacterResources(
 ): BattleParticipant {
     const r = state.resources;
 
+    const system = ruleSystemOf(rules).participant;
+
+    const run = (parts: readonly StoredPart[], from: BattleParticipant) =>
+        parts.reduce(
+            (acc, part) => part(acc, { stored: state, rules }),
+            from
+        );
+
     const out = r
         ? withHpState(
-              withCharges(
-                  withSpentSlots(
-                      withExhaustion(p, r.exhaustion ?? 0, rules),
-                      r.slotsSpent
-                  ),
-                  r.charges
-              ),
+              withCharges(run(system?.restore ?? [], p), r.charges),
               r,
               rules
           )
         : p;
 
-    const parts = ruleSystemOf(rules).participant?.fromStored ?? [];
-
-    return parts.reduce(
-        (acc, part) => part(acc, { stored: state, rules }),
-        out
-    );
-}
-
-export function spentSlots(p: BattleParticipant): Record<string, number> {
-    return Object.fromEntries(
-        Object.entries(p.spellcasting.spellSlots ?? {}).flatMap(([k, s]) =>
-            s.max - s.current > 0 ? [[k, s.max - s.current]] : []
-        )
-    );
+    return run(system?.fromStored ?? [], out);
 }
 
 function battleCharges(
@@ -251,9 +195,7 @@ export function battleResultOutcome(
         ...r,
         tempHp: dead || !hasTempHp(rules) ? undefined : tempHp,
         dead: dead || undefined,
-        slotsSpent: spentSlots(p),
         charges: battleCharges(r.charges, p),
-        exhaustion: exhaustionLevel(p),
         shortRestOpen: undefined,
     };
 
@@ -279,6 +221,7 @@ export const applyBattleResult = (
 
 export function battleResultLogData(
     before: CharacterResources,
+    after: CharacterResources,
     p: BattleParticipant,
     battleId: string
 ): Record<string, unknown> {
@@ -290,6 +233,6 @@ export function battleResultLogData(
         hpAfter: Math.max(0, hp),
         maxHp,
         dead: status === CombatStatus.DEAD,
-        slotsSpent: spentSlots(p),
+        slotsSpent: after.slotsSpent ?? {},
     };
 }

@@ -1,8 +1,8 @@
 import { CharacterType } from '@/lib/constants/characters';
-import { classGroupIndex } from '@/lib/constants/class-icons';
-import { raceColorAt } from '@/lib/constants/race-colors';
-import type { CallTileAccent } from '@/types/call';
+import { classGroupIndex } from '@/lib/constants/content/class-icons';
+import { raceColorAt } from '@/lib/constants/content/race-colors';
 import type { CharacterListItem } from '@/types/characters';
+import type { CallTileAccent } from '@/types/media/call';
 
 export const DM_ACCENT: CallTileAccent = {
     source: 'dm',

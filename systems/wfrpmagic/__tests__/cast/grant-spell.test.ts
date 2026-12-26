@@ -8,7 +8,7 @@ import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 40,

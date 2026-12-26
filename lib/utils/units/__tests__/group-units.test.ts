@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
 import {
     creatureTypeOfGroup,
     groupUnitsByRace,
@@ -10,7 +10,7 @@ import {
     raceChips,
     raceIdOfGroup,
 } from '@/lib/utils/units/group-units';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 const races = [
     { id: 'r2', name: 'Орки', color: '#ef4444', icon: null },

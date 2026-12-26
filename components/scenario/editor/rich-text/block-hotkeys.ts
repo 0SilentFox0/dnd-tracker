@@ -8,7 +8,7 @@ import {
 } from './block-commands';
 
 import { EDITOR_HOTKEYS, SAY_HOTKEY_MAC } from '@/lib/constants/editor-hotkeys';
-import { isMacPlatform, matchesChord } from '@/lib/utils/common/hotkey';
+import { isMacPlatform, matchesChord } from '@/lib/utils/common/browser/hotkey';
 
 // not addKeyboardShortcuts: ProseMirror gives up the physical-key fallback for Ctrl+Alt on Windows
 export const BlockHotkeys = Extension.create({

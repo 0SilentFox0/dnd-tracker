@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { isDemoCopy } from '@/lib/constants/campaigns';
+import { isDemoCopy } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 

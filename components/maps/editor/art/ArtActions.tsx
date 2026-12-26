@@ -51,7 +51,11 @@ export function ArtActions({
                         <Button
                             type="button"
                             size="sm"
-                            disabled={!save.needsBake || save.isSaving || detaching.isPending}
+                            disabled={
+                                !save.needsBake ||
+                                save.isSaving ||
+                                detaching.isPending
+                            }
                             onClick={() => save.save({ bake: true })}
                         >
                             {t('bake')}

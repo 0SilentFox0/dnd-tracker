@@ -7,10 +7,12 @@ import {
     ParticipantSourceType,
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
-import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle-units';
+import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle/units';
 import { useCharacters } from '@/lib/hooks/characters';
 import { useUnitPicker } from '@/lib/hooks/units';
-import type { AddParticipantData } from '@/types/battle-actions';
+import { heroIdsIn } from '@/lib/utils/battle/participant/presence/heroes-in-battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { AddParticipantData } from '@/types/battle/actions';
 
 interface Options {
     campaignId: string;
@@ -20,6 +22,8 @@ interface Options {
     onPlace?: (data: AddParticipantData) => void;
     isError?: boolean;
     defaultReserved?: boolean;
+    /** field and reserve: their heroes are not offered again */
+    inBattle?: BattleParticipant[];
 }
 
 export function useAddParticipantForm({
@@ -30,6 +34,7 @@ export function useAddParticipantForm({
     onPlace,
     isError,
     defaultReserved,
+    inBattle = [],
 }: Options) {
     const [type, setType] = useState<ParticipantSourceTypeValue>(
         ParticipantSourceType.CHARACTER
@@ -47,6 +52,8 @@ export function useAddParticipantForm({
         compact: true,
         enabled: open,
     });
+
+    const taken = heroIdsIn(inBattle);
 
     const picker = useUnitPicker(campaignId, open);
 
@@ -118,7 +125,7 @@ export function useAddParticipantForm({
             quantity: setQuantity,
             reserved: setReserved,
         },
-        characters,
+        characters: characters.filter((c) => !taken.has(c.id)),
         picker,
         submit: { placing, canSubmit, handleSubmit },
     };

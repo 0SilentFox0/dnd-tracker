@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 
 vi.mock('@/lib/db', async () => {
     const { contentDatabaseDouble } = await import(
@@ -15,8 +15,8 @@ vi.mock('@/lib/db', async () => {
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/ai/api-tokens', async (orig) => ({
-    ...(await orig<typeof import('@/lib/ai/api-tokens')>()),
+vi.mock('@/lib/ai/mcp/api-tokens', async (orig) => ({
+    ...(await orig<typeof import('@/lib/ai/mcp/api-tokens')>()),
     verifyApiToken: vi.fn(),
 }));
 vi.mock('@/lib/cache/tags', async (importOriginal) => ({
@@ -28,7 +28,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
 
-import { verifyApiToken } from '@/lib/ai/api-tokens';
+import { verifyApiToken } from '@/lib/ai/mcp/api-tokens';
 import {
     collectionRoutes,
     itemRoutes,

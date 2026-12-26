@@ -8,7 +8,7 @@ import { coversMap } from '../stage/useSeenMap';
 import { BattleMap } from '@/components/battle/map';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.stubGlobal(
     'ResizeObserver',

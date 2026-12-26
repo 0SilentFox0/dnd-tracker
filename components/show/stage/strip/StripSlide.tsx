@@ -9,7 +9,7 @@ import { CoverToggle } from './ShowCover';
 import { HUD_FRAME_LIT, HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { cn } from '@/lib/utils';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function StripSlide({
     ref,

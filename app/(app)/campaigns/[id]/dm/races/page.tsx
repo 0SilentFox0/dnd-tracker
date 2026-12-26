@@ -6,7 +6,7 @@ import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readRaces } from '@/lib/server/races/read-races';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 export default async function DMRacesPage({
     params,

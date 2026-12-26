@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 
-import type { SoundPreset } from '@/types/soundboard';
+import type { SoundPreset } from '@/types/media/soundboard';
 
 const storageKey = (campaignId: string) => `soundboard.preset.${campaignId}`;
 

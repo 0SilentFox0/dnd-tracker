@@ -2,7 +2,7 @@ import { BACKSTORY_EN } from './backstory.en';
 import { BACKSTORY_UK } from './backstory.uk';
 
 import { GoalKind } from '@/lib/constants/characters';
-import type { HeroKind } from '@/lib/constants/hero-kinds';
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
 import { pick } from '@/lib/utils/common/rng';
 

@@ -6,7 +6,7 @@ import { ScrollText } from 'lucide-react';
 
 import { SourceUpdateTile } from '@/components/campaigns/dashboard/SourceUpdateTile';
 import { HudPanel, HudPill } from '@/components/hud/page';
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 const ROW =
     'flex min-h-10 min-w-0 items-center gap-2 rounded-lg bg-hud-page/45 px-3 py-2 text-sm text-hud-ink shadow-[inset_0_0_0_1px_var(--color-hud-edge-faint)] transition-colors hover:bg-hud-raised';

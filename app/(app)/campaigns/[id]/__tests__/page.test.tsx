@@ -20,16 +20,16 @@ function part(name: string) {
 }
 
 vi.mock('@/lib/server/systems/registry', () => ({}));
-vi.mock('@/lib/server/campaigns/load-campaign-page', () => ({
+vi.mock('@/lib/server/campaigns/pages/load-campaign-page', () => ({
     loadCampaignPage: async () => h.data,
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'en',
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: async () => (key: string) => key,
 }));
-vi.mock('@/lib/i18n/route-scope', () => ({ RouteScope: part('scope') }));
+vi.mock('@/lib/i18n/scopes/route-scope', () => ({ RouteScope: part('scope') }));
 vi.mock('@/lib/hooks/onboarding', () => ({
     onboardingKeys: { campaign: (id: string) => ['onboarding', id] },
 }));
@@ -73,8 +73,8 @@ vi.mock('@/components/onboarding/DemoTourMenu', () => ({
 vi.mock('@/components/onboarding/OnboardingChecklist', () => ({
     OnboardingChecklist: part('checklist'),
 }));
-vi.mock('@/components/quests/ActiveQuests', () => ({
-    ActiveQuests: part('quests'),
+vi.mock('../active-quests-panel', () => ({
+    ActiveQuestsPanel: part('quests'),
 }));
 
 const campaign = {

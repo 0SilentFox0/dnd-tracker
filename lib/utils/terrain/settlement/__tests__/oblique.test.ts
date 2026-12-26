@@ -5,7 +5,7 @@ import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { liftSu, pickStanding, settlementLookOf, silhouette, standingList, visibleWalls } from '@/lib/utils/terrain/settlement/oblique';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { SBuilding, Settlement } from '@/types/terrain';
+import type { SBuilding, Settlement } from '@/types/maps/terrain';
 
 const house = (id: number, over: Partial<SBuilding> = {}): SBuilding => ({
     id,

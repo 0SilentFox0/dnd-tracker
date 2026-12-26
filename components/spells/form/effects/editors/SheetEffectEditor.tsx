@@ -9,12 +9,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, Trigger } from '@/lib/utils/abilities/schema';
 import type { SheetModifier } from '@/lib/utils/characters/sheet-effects/modifier-schema';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
-import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/fields/utility-effects';
 
 const UNITS = ['round', 'minute', 'hour', 'day'] as const;
 

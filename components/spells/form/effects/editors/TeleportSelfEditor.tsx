@@ -5,7 +5,7 @@ import { SpellOnlyField } from '../SpellOnlyField';
 
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function TeleportSelfEditor({
     effect,

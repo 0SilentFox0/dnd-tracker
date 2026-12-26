@@ -6,7 +6,7 @@ import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import type { BattleConditionsBody } from '@/lib/hooks/battles';
 import type { ConditionKey } from '@/lib/utils/battle/conditions';
-import type { ConditionFormVocabulary } from '@/lib/utils/rules/systems/types-conditions';
+import type { ConditionFormVocabulary } from '@/lib/utils/rules/systems/types/conditions';
 import type { BattleParticipant } from '@/types/battle';
 
 export const AUTO_SOURCE = 'auto';

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';

@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { isAdjacentOnMap } from '../adjacency';
-import { isAdjacentAttack } from '../adjacent-attack';
-import { attackReachError } from '../attack-reach';
-
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { isAdjacentOnMap } from '@/lib/utils/battle/grid/reach/adjacency';
+import { isAdjacentAttack } from '@/lib/utils/battle/grid/reach/adjacent-attack';
+import { attackReachError } from '@/lib/utils/battle/grid/reach/attack-reach';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const unit = (id: string, at: GridPoint, side: ParticipantSide, size = 1) =>
     placed(id, { side, at, hp: 20, size });

@@ -7,6 +7,7 @@ import { listSourceFiles } from '../type-escapes';
 import {
     GUARDS,
     LIMITS_OF,
+    OWNER_CHECKS,
     PLAN_CHECKS,
     rankOf,
     SESSION_SOURCES,
@@ -15,7 +16,7 @@ import { ModuleRoutes } from './module-routes';
 import type { Module } from './modules';
 import { type Guarded, Walker } from './walk';
 
-import type { PlanLimitKey } from '@/lib/constants/plans';
+import type { PlanLimitKey } from '@/lib/constants/platform/plans';
 
 export type Table = Record<string, string>;
 
@@ -140,6 +141,7 @@ export class RouteGuards {
         return [
             ...Object.keys(GUARDS),
             ...Object.keys(PLAN_CHECKS),
+            ...OWNER_CHECKS,
             ...SESSION_SOURCES,
             LIMITS_OF,
         ].filter((key) => {

@@ -8,7 +8,7 @@ import { CanvasFrame } from '@/components/show/editor/canvas/CanvasFrame';
 import { SlideFace } from '@/components/show/face/SlideFace';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { isImageSlide } from '@/lib/utils/show/slide-look';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function SlideCanvas({
     slide,

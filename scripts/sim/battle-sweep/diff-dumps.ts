@@ -2,8 +2,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { isRecord } from '@/lib/utils/common/is-record';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 
 /** `ext.<module>.<field>` next to `<field>`; a name taken twice stays under `ext`, where the diff shows it */
 function flatData({ ext, ...base }: Record<string, unknown>) {

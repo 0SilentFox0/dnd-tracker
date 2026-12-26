@@ -15,8 +15,8 @@ import { BoardPanel } from '@/components/quiz/board/BoardPanel';
 import { BoardSection } from '@/components/quiz/board/BoardSection';
 import { CrestIcon } from '@/components/quiz/QuizIcons';
 import { useRovingIndex, useSearch } from '@/lib/hooks/common';
-import { readStatus } from '@/systems/wfrpcareers/rules/status';
-import type { CareerData } from '@/systems/wfrpcareers/rules/types';
+import type { CareerData } from '@/systems/wfrpcareers/rules/public';
+import { readStatus } from '@/systems/wfrpcareers/rules/public';
 import { CAREER_ROLLS } from '@/systems/wfrpcreation/rules';
 
 const MODES = ['rolled', 'choice', 'free'] as const;

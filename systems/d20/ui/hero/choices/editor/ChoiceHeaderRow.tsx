@@ -8,9 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import type { Choice, ChoiceKind, ChoiceOwner } from '@/types/choices';
+import type { Choice, ChoiceKind, ChoiceOwner } from '@/systems/d20/types/choices';
 
 interface ChoiceHeaderRowProps {
     index: number;

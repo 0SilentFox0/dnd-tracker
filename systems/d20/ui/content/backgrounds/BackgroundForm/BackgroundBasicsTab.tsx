@@ -8,11 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 import {
     SkillsField,
     ToolsField,
 } from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
-import type { BackgroundFormData } from '@/types/backgrounds';
 
 export function BackgroundBasicsTab({
     data,

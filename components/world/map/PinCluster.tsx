@@ -12,9 +12,12 @@ import {
 } from '@/components/ui/popover';
 import { sealStyle } from '@/components/world/map/seal-style';
 import { MARKER_ICON } from '@/components/world/marker-icons';
-import { clusterCenter, type PixelCluster } from '@/lib/utils/world/cluster';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import type { MapPoint, WorldMarker } from '@/types/world';
+import {
+    clusterCenter,
+    type PixelCluster,
+} from '@/lib/utils/world/pins/cluster';
+import type { MapPoint, WorldMarker } from '@/types/campaign/world';
 
 interface PinClusterProps {
     cluster: PixelCluster<WorldMarker>;

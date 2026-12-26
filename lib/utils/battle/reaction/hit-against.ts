@@ -1,5 +1,5 @@
 import type { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { type ActionFlow, getP } from '@/lib/utils/battle/common/action-flow';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { StaticEffect } from '@/types/abilities';

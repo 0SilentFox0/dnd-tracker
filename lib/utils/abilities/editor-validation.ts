@@ -1,16 +1,16 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import { issueParams } from '@/lib/i18n/translate-issue';
+import { issueParams } from '@/lib/i18n/translate/translate-issue';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { AbilitiesSchema, AbilitySchema } from '@/lib/utils/abilities/schema';
 import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
-import type { ClassColumn } from '@/types/classes';
+import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 export type AbilityError = string | { message: string; params?: ErrorParams };
 
 export function validateAbilities(
     list: unknown[],
     opts: {
-        classColumns?: readonly ClassColumn[];
+        classColumns?: readonly OwnerColumn[];
         itemCharges?: boolean;
         attacks?: readonly { name: string }[];
         spellIds?: readonly string[];

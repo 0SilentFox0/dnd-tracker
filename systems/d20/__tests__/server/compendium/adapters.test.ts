@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canonicalKey } from '@/lib/server/compendium-import/identity';
+import { canonicalKey } from '@/lib/server/compendium-import/plan/identity';
 import { adaptCompendium } from '@/systems/d20/server/compendium/adapt';
 import { renderEntries } from '@/systems/d20/server/compendium/entries';
 

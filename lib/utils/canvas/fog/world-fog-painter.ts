@@ -8,7 +8,7 @@ import {
     type RevealMask,
 } from './reveal-mask';
 
-import type { RevealShape } from '@/types/world';
+import type { RevealShape } from '@/types/campaign/world';
 
 interface View {
     zoom: number;

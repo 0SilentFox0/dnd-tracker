@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { generateSettlementRaw } from '@/lib/utils/terrain/generate/settlement';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 const gen = (seedKey: string, w = 1400, h = 1000, kind: SettlementKind = 'village', river = true, coast = false) =>
     generateSettlementRaw({ seedKey, kind, w, h, wall: false, river, coast });

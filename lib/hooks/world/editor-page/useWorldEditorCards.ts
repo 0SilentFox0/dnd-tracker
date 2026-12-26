@@ -8,7 +8,7 @@ import type { useWorldSelection } from './useWorldSelection';
 
 import { useConfirm } from '@/lib/hooks/common';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import type { UpdateEnemyData } from '@/types/world';
+import type { UpdateEnemyData } from '@/types/campaign/world';
 
 interface Options {
     data: WorldEditorData;

@@ -13,7 +13,7 @@ import { assertWriteScope } from '@/lib/server/battles/guards';
 import { withBattleWrite } from '@/lib/server/battles/write-lock';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 
 export async function runBattleAction(

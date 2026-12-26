@@ -1,5 +1,5 @@
 import './print.css';
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 
 export default async function PrintLayout({
     children,

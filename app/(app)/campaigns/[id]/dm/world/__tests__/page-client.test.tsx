@@ -38,22 +38,22 @@ vi.mock('@/lib/hooks/world/useWorldEditor', () => ({
         layers: { create: {}, update: {}, remove: {}, heroes: {} },
     }),
 }));
-vi.mock('@/lib/hooks/world/useWorldHeroes', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldHeroes', () => ({
     useWorldHeroes: () => ({ heroes: [] }),
 }));
-vi.mock('@/lib/hooks/world/useHeroEyes', () => ({
+vi.mock('@/lib/hooks/world/travel/useHeroEyes', () => ({
     useHeroEyes: () => ({ asHeroId: null, setAsHeroId: vi.fn(), view: {} }),
 }));
-vi.mock('@/lib/hooks/world/useWorldEnemies', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldEnemies', () => ({
     useWorldEnemies: () => ({ create: {}, update: {}, remove: {} }),
 }));
-vi.mock('@/lib/hooks/world/useWorldTrail', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldTrail', () => ({
     useWorldTrail: () => ({ data: undefined }),
 }));
-vi.mock('@/lib/hooks/world/useWorldSessions', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldSessions', () => ({
     useWorldSessions: () => ({ active: undefined }),
 }));
-vi.mock('@/lib/hooks/world/useWorldTravel', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldTravel', () => ({
     useWorldTravel: () => ({ travel: { mutateOk: vi.fn() } }),
 }));
 vi.mock('@/components/world/nav/TrailLegend', () => ({
@@ -72,7 +72,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<typeof import('@/lib/hooks/common')>()),
     useConfirm: () => vi.fn(),
 }));
-vi.mock('@/lib/hooks/world/useRemoveMarker', () => ({
+vi.mock('@/lib/hooks/world/markers/useRemoveMarker', () => ({
     useRemoveMarker: () => undefined,
 }));
 vi.mock('@/components/world/editor/WorldToolbar', () => ({

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AttackType } from '@/lib/constants/battle';
 import { useFxImpacts } from '@/lib/hooks/battle/fx/useFxImpacts';
 import { action } from '@/lib/utils/battle/fx/__tests__/action-fixture';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const h = vi.hoisted(() => ({
     log: [] as BattleAction[],
@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
     order: [] as unknown[],
 }));
 
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     useBattleSceneData: () => ({
         battle: {
             battleLog: h.log,

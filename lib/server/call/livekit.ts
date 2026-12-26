@@ -8,7 +8,7 @@ import 'server-only';
 import {
     CALL_ROOM_EMPTY_TIMEOUT_S,
     CALL_TOKEN_TTL,
-} from '@/lib/constants/call';
+} from '@/lib/constants/media/call';
 import { logger } from '@/lib/utils/common/logger';
 
 type Credentials = { url: string; key: string; secret: string };

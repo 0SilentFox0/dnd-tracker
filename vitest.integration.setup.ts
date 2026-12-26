@@ -9,6 +9,6 @@ if (process.env.CI && !isLocalDevDatabaseEnv())
     throw new Error('CI must run the integration tests on a local database');
 
 // the tests call handlers outside a Next request, where cookies() throws
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'uk',
 }));

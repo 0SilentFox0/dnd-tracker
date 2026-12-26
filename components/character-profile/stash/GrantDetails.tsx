@@ -1,17 +1,17 @@
 'use client';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { EmptyState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
 import type { useGrantArtifactForm } from '@/lib/hooks/characters';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { composedName } from '@/lib/utils/items/compose';
-import type { FreeArtifact } from '@/types/inventory';
+import type { FreeArtifact } from '@/types/characters/inventory';
 
 const [MIN_QTY, MAX_QTY] = ITEM_LIMITS.grantQuantity;
 

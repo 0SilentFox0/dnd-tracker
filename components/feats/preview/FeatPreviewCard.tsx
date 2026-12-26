@@ -6,11 +6,14 @@ import { BoldText } from '@/components/common/entity/BoldText';
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { HudPill } from '@/components/hud/page';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/content/feats';
 
-export function FeatPreviewCard({ feat }: { feat: FeatData }) {
+export function FeatPreviewCard({ feat }: { feat: FeatEntry }) {
     const t = useTranslations('feats');
+
+    const tr = useTranslator();
 
     const choices = summarizeChoices(feat.choices);
 
@@ -24,7 +27,7 @@ export function FeatPreviewCard({ feat }: { feat: FeatData }) {
             heading={{
                 name: feat.name ?? '',
                 title: feat.name || '…',
-                eyebrow: t(`types.${feat.type}`),
+                eyebrow: tr(`feats.types.${feat.type}`),
             }}
             portrait={{ src: feat.icon ?? null }}
         >

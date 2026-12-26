@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useSearch } from '@/lib/hooks/common';
 import { groupUnitsByRaceName } from '@/lib/utils/units/group-units';
-import type { SetupUnit } from '@/types/battle-setup';
+import type { SetupUnit } from '@/types/battle/setup';
 
 const fieldsOf = (unit: SetupUnit) => [unit.name, unit.raceName];
 

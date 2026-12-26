@@ -3,10 +3,7 @@
 import type { useDowntime } from './useDowntime';
 
 import { useKeptDraft } from '@/lib/hooks/common';
-import type {
-    Ailment,
-    Endeavour,
-} from '@/systems/wfrpdowntime/rules/types';
+import type { Ailment, Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 type Draft = {
     endeavour?: Endeavour;
@@ -21,7 +18,7 @@ export function useDowntimeDraft(save: ReturnType<typeof useDowntime>) {
 
     const send = (
         body: {
-            endeavour: Endeavour | null;
+            endeavour?: Endeavour | null;
             endeavours?: Endeavour[];
             ailments?: Draft['ailments'];
         },

@@ -12,7 +12,7 @@ import { useCompendiumMedia } from '../useCompendiumMedia';
 
 import { featKeys } from '@/lib/hooks/feats/keys';
 import { unitKeys } from '@/lib/hooks/units/keys';
-import type { MediaProgress } from '@/types/compendium-import';
+import type { MediaProgress } from '@/types/content/compendium-import';
 
 const progress = (pending: number, saved = 0): MediaProgress => ({
     runId: 'r',

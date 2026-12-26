@@ -12,8 +12,8 @@ import type {
     BattleMapConfig,
     BattleMapRef,
     RevealedRun,
-} from '@/types/battle-grid';
-import type { BattleMapTileChunks } from '@/types/battle-map';
+} from '@/types/battle/grid';
+import type { BattleMapTileChunks } from '@/types/maps/battle-map';
 
 /** What the DM has revealed in any of the battles; null = one of them hides nothing the server knows of. */
 async function revealedIn(battleIds: string[]): Promise<RevealedRun[] | null> {

@@ -2,7 +2,7 @@ import { type GenDraft, keyAt } from './draft';
 
 import { type StampDef, stampDef } from '@/lib/constants/map-art/stamps';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 export type StampRot = 0 | 90 | 180 | 270;
 

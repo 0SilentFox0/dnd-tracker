@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ShowLayerPanel } from '../ShowLayerPanel';
 
 import type { LayerPanelModel } from '@/lib/hooks/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 vi.mock('next-intl', () => ({
     useTranslations: () => (k: string, v?: { n?: number }) =>

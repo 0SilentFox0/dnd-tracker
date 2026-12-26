@@ -6,10 +6,10 @@ import { lookFloorGrid, paintCells } from '../paint';
 
 import { DEFAULT_ART } from '@/lib/constants/map-art/default-art';
 import { floorMaterial } from '@/lib/constants/map-art/materials';
-import { mapLookSchema } from '@/lib/schemas/look-parts';
+import { mapLookSchema } from '@/lib/schemas/maps/look-parts';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_SIDE } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { MapLook } from '@/types/battle-grid';
+import type { MapLook } from '@/types/battle/grid';
 
 const DIMS = { cols: 6, rows: 6 };
 

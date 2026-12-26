@@ -4,7 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, BattleStatus } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import { critChoiceSchema } from '@/lib/schemas';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     goblin as baseGoblin,
@@ -16,7 +16,7 @@ import { resetMutation } from '@/lib/server/battles/mutations/reset/reset-mutati
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
-import { critNameRef } from '@/lib/utils/battle/attack/critical';
+import { critNameRef } from '@/lib/utils/battle/attack/crit/critical';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type {
@@ -60,9 +60,10 @@ const deps = {
 
 const attack = createAttackMutation(deps);
 
-const dmOnly = (
-    mutation: ReturnType<typeof createCritChoiceMutation>
-): ReturnType<typeof createCritChoiceMutation> =>
+const dmOnly =
+    (
+        mutation: ReturnType<typeof createCritChoiceMutation>
+    ): ReturnType<typeof createCritChoiceMutation> =>
     (c, b) =>
         mutation({ ...c, isDM: true }, b);
 
@@ -237,6 +238,41 @@ describe('crit-choice mutation', () => {
             expect.objectContaining({
                 seed: critPendingOf(pending)?.hidden.seed,
             }),
+            { serverRolls: true }
+        );
+    });
+
+    it('the replay of a server-rolled spell keeps server dice', async () => {
+        const replaySpell = vi.fn(async () => ({
+            participants: [],
+            events: [],
+        }));
+
+        const mutation = dmOnly(
+            createCritChoiceMutation({
+                attack,
+                spell: replaySpell as never,
+            })
+        );
+
+        const { ctx, pending } = await pendingCtx();
+
+        const stored = critPendingOf(pending)!;
+
+        const spellPending = {
+            shown: { ...stored.shown, action: 'spell' },
+            hidden: { ...stored.hidden, serverRolls: true },
+        } as unknown as PendingChoice;
+
+        await mutation(
+            { ...ctx, scene: { ...ctx.scene, pendingChoice: spellPending } },
+            { choices: { [KEY]: effect.id } }
+        );
+
+        expect(replaySpell).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.anything(),
+            expect.anything(),
             { serverRolls: true }
         );
     });
@@ -425,16 +461,35 @@ describe('crit-choice access and rider offers', () => {
         return { ...c, ...over, scene: { ...c.scene, pendingChoice: pending } };
     };
 
-    const offer = { key: KEY2, holderId: 'hero', kind: 'attack', die: 6, total: 12 };
+    const offer = {
+        key: KEY2,
+        holderId: 'hero',
+        kind: 'attack',
+        die: 6,
+        total: 12,
+    };
 
     it('a player cannot resolve crit triggers', async () => {
         const { run } = mutation();
 
         await expect(
             run(
-                ctxWith(pendingOf({ triggers: [{ key: KEY, source: 'attack', kind: 'success', actorId: 'hero', targetId: 'gob' }] }), {
-                    isDM: false,
-                }),
+                ctxWith(
+                    pendingOf({
+                        triggers: [
+                            {
+                                key: KEY,
+                                source: 'attack',
+                                kind: 'success',
+                                actorId: 'hero',
+                                targetId: 'gob',
+                            },
+                        ],
+                    }),
+                    {
+                        isDM: false,
+                    }
+                ),
                 { choices: { [KEY]: 'random' } }
             )
         ).rejects.toMatchObject({ status: 403 });
@@ -447,7 +502,10 @@ describe('crit-choice access and rider offers', () => {
 
         const owned = base.participants.map((p) =>
             p.basicInfo.id === 'hero'
-                ? { ...p, basicInfo: { ...p.basicInfo, controlledBy: 'user-1' } }
+                ? {
+                      ...p,
+                      basicInfo: { ...p.basicInfo, controlledBy: 'user-1' },
+                  }
                 : p
         );
 
@@ -483,7 +541,9 @@ describe('crit-choice access and rider offers', () => {
 
         await expect(
             run(
-                ctxWith(pendingOf({ triggers: [], riders: [offer] }), { isDM: true }),
+                ctxWith(pendingOf({ triggers: [], riders: [offer] }), {
+                    isDM: true,
+                }),
                 { choices: {}, riders: { bogus: true } }
             )
         ).rejects.toThrow();

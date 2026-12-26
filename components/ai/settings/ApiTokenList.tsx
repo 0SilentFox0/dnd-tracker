@@ -7,7 +7,7 @@ import { ApiTokenCard } from './ApiTokenCard';
 import { ApiTokenDialog } from './ApiTokenDialog';
 
 import { Button } from '@/components/ui/button';
-import type { ApiTokenScope } from '@/lib/constants/ai';
+import type { ApiTokenScope } from '@/lib/constants/platform/ai';
 import { useConfirm } from '@/lib/hooks/common';
 import type {
     ApiTokenSummary,

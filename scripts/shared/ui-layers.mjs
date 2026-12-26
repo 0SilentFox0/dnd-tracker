@@ -14,7 +14,6 @@ export const SYSTEM_UI_KIT = [
     '@/components/battle/participants/Section',
     '@/components/spells/book/SpellBookPages',
     '@/components/characters/rest/CharacterPickList',
-    '@/components/characters/abilities/AbilityMethodPicker',
     '@/components/characters/basic/AlignmentGrid',
     '@/components/characters/skills/CharacterSkillsSection',
     '@/components/characters/quiz/CharacterQuizBody',
@@ -87,7 +86,7 @@ export const UI_LAYER_ZONES = [
         files: ['components/common/**/*.{ts,tsx}'],
         forbidden: [
             '^@/components/(?!ui/|hud(/|$)|common/)',
-            '^@/types/(?!theme$)',
+            '^@/types/(?!platform/theme$)',
             '^@/lib/utils/(?!common/|text/)',
             ...BOTTOM_COMMON,
         ],

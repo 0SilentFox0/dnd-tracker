@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
 
 const parse = (t: unknown) => SpellTargetingSchema.safeParse(t).success;

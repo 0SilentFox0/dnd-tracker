@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapCatalogDialog } from '../MapCatalogDialog';
 
-import { useMapCatalog } from '@/lib/hooks/battle-maps/useMapCatalog';
+import { useMapCatalog } from '@/lib/hooks/battle-maps/library/useMapCatalog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { MapCatalogEntry } from '@/types/map-catalog';
+import type { MapCatalogEntry } from '@/types/maps/map-catalog';
 
-vi.mock('@/lib/hooks/battle-maps/useMapCatalog', () => ({
+vi.mock('@/lib/hooks/battle-maps/library/useMapCatalog', () => ({
     useMapCatalog: vi.fn(),
 }));
 

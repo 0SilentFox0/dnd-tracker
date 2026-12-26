@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { sessionKeys } from './keys';
 
 import { getSessionDetail } from '@/lib/api/sessions';
-import type { SessionDetail } from '@/types/sessions';
+import type { SessionDetail } from '@/types/campaign/sessions';
 
 export function useSessionSummary(
     campaignId: string,

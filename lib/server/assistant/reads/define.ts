@@ -3,9 +3,9 @@ import type { z } from 'zod';
 import type { AssistantActionDef, AssistantCaller } from '../types';
 
 import 'server-only';
-import type { ActionScope } from '@/lib/constants/ai';
+import type { ActionScope } from '@/lib/constants/platform/ai';
 import type { Locale } from '@/lib/i18n/config';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export type ReadScope = {
     campaignId: string;

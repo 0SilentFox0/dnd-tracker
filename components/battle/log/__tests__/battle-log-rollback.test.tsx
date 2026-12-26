@@ -9,7 +9,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithConfirm } from '@/lib/i18n/test/render-uk';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene } from '@/types/api';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

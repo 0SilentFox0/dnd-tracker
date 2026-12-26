@@ -1,6 +1,6 @@
 import { portraitLayout } from '../constants';
 
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 export const tokenBoxStyle = (
     box: { cx: number; cy: number; size: number },

@@ -21,11 +21,11 @@ import '@/lib/test/install-systems';
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
 import { AttackType, CombatStatus } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
@@ -41,7 +41,7 @@ import {
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const FAR = { x: 13, y: 4 };
 
@@ -381,11 +381,16 @@ describe('an enemy in the light of a carrier nobody sees', () => {
         darkState([hero, mate, foeAt(FAR), bearer(at)]);
 
     const drawn = (scene: ReturnType<typeof get>) =>
-        lightHiddenIds(scene.map, scene.initiativeOrder, {
-            userIds: ['u1'],
-            shareAllies: true,
-            dmUserIds: null,
-        });
+        lightHiddenIds(
+            scene.map,
+            scene.initiativeOrder,
+            {
+                userIds: ['u1'],
+                shareAllies: true,
+                dmUserIds: null,
+            },
+            5
+        );
 
     it('is shown, and the carrier is not', () => {
         const scene = get(party(FARTHER));

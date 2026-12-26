@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
-import { createUnitSchema } from '@/lib/schemas/units';
+import { createUnitSchema } from '@/lib/schemas/content/units';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { attackDamageModifier } from '@/lib/utils/battle/attack/ability';
 import { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';

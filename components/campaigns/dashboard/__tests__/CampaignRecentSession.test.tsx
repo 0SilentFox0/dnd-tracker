@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { CampaignRecentSession } from '../CampaignRecentSession';
 
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 afterEach(cleanup);
 

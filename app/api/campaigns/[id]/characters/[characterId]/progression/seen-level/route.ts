@@ -1,5 +1,5 @@
 import { markLevelSeen } from '@/lib/server/characters/core/seen-level-handler';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function POST(
     _request: Request,

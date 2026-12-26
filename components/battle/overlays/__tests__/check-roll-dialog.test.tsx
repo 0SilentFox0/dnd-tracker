@@ -29,7 +29,7 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
 vi.mock('@/lib/hooks/battle', async () => ({
     ...(await vi.importActual('@/lib/hooks/battle/turn/useCheckRoll')),
 }));
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     useBattleSceneData: () => state.scene,
     useBattleSceneActions: () => ({
         actions: { checkRoll: { mutate: state.mutate } },

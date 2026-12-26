@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { centreOf, fitCamera, sceneLimits, viewOf } from '../viewport';
 
-import { panCamera, toContent, toScreen, zoomCamera } from '@/lib/utils/common/camera';
+import { panCamera, toContent, toScreen, zoomCamera } from '@/lib/utils/common/geometry/camera';
 
 const scene = { w: 1000, h: 1000 };
 

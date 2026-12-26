@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { assistantContextRoute } from '@/lib/ai/context/http';
 import { buildInstructions } from '@/lib/ai/context/prompt';
-import { assistantContextRoute } from '@/lib/ai/context-http';
 import { loadThread } from '@/lib/ai/threads';
 import { requireDM } from '@/lib/utils/api/api-auth';
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: vi.fn(async () => ({ allowed: true })),
     rateLimitResponse: vi.fn(),
 }));
@@ -34,7 +34,7 @@ vi.mock('@/lib/ai/threads', () => ({
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
-vi.mock('@/lib/server/assistant/actions/handoffs', () => ({
+vi.mock('@/lib/server/assistant/actions/handoff/handoffs', () => ({
     readCompendiumSummary: vi.fn(async () => ({
         data: { items: [], nextOffset: null },
     })),

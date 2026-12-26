@@ -7,7 +7,7 @@ import { sessionKeys } from './keys';
 
 import { ApiError } from '@/lib/api/client';
 import { endSession } from '@/lib/api/sessions';
-import { SESSION_IDLE_MINUTES } from '@/lib/constants/sessions';
+import { SESSION_IDLE_MINUTES } from '@/lib/constants/campaign/sessions';
 import { useSessionUser } from '@/lib/hooks/auth';
 import { usePusherChannel } from '@/lib/hooks/common';
 import { worldKeys } from '@/lib/hooks/world/keys';

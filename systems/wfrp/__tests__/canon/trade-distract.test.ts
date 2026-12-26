@@ -11,6 +11,12 @@ import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import {
+    isBeaten,
+    isDistracted,
+    isInFighting,
+    withTradeMarker,
+} from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
+import {
     hasMomentum,
     withMomentum,
 } from '@/systems/wfrp/rules/combat/momentum';
@@ -21,13 +27,7 @@ import {
 } from '@/systems/wfrp/rules/combat/resolve-attack/__tests__/fixtures';
 import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { offerTrade } from '@/systems/wfrp/rules/combat/resolve-attack/steps/trade-damage';
-import {
-    isBeaten,
-    isDistracted,
-    isInFighting,
-    withTradeMarker,
-} from '@/systems/wfrp/rules/combat/trade-markers';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';

@@ -1,4 +1,4 @@
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { Button } from '@/components/ui/button';
 
 export function EditorCell({

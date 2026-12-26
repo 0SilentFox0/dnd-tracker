@@ -30,8 +30,8 @@ vi.mock('@/lib/hooks/races', () => ({
 vi.mock('@/lib/hooks/common', async () => ({
     useLeavingIds: (
         await vi.importActual<
-            typeof import('@/lib/hooks/common/useLeavingIds')
-        >('@/lib/hooks/common/useLeavingIds')
+            typeof import('@/lib/hooks/common/motion/useLeavingIds')
+        >('@/lib/hooks/common/motion/useLeavingIds')
     ).useLeavingIds,
     SEARCH_DEBOUNCE_MS: 0,
     useDebouncedValue: (v: string) => v,
@@ -40,7 +40,7 @@ vi.mock('@/lib/hooks/common', async () => ({
 import { useUnitsList } from '@/lib/hooks/units/useUnitsList';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 const unit = (id: string, name: string) =>
     ({ id, name, raceId: null }) as unknown as Unit;

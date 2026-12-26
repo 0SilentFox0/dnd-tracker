@@ -3,13 +3,13 @@ import { z } from 'zod';
 
 import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 
-import { pickDmImageModel } from '@/lib/ai/dm-model';
-import { AiImageError, generateAvatarImage } from '@/lib/ai/images';
+import { AiImageError, generateAvatarImage } from '@/lib/ai/images/images';
+import { pickDmImageModel } from '@/lib/ai/provider/dm-model';
 import { aiSettingOf } from '@/lib/ai/setting';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const requestSchema = z.object({
     name: z.string().trim().min(1).max(100),

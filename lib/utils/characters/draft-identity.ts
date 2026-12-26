@@ -1,6 +1,6 @@
 import { GoalAuthor, GoalKind } from '@/lib/constants/characters';
-import type { CharacterGoal } from '@/types/character-state';
 import type { DraftInput } from '@/types/characters';
+import type { CharacterGoal } from '@/types/characters/state';
 
 /** What every system keeps of a draft whatever its rules are */
 export const draftIdentity = (row: {

@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { mapWeatherSchema } from '@/lib/schemas/battles';
+import { mapWeatherSchema } from '@/lib/schemas/battle/battles';
 import { applyWeather } from '@/lib/utils/battle/map-ops/scene-ops';
 import type {
     BattleMutationContext,

@@ -4,7 +4,7 @@ import { resolveOptionalProgression } from '../optional-progression';
 import { type AdaptState, addEntry, isEnabled } from './state';
 
 import { nestedId } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 
 export function attachSubclasses(state: AdaptState) {
     if (!isEnabled(state, 'subclass')) return;

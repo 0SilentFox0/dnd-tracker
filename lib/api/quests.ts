@@ -11,7 +11,7 @@ import type {
     QuestList,
     QuestSave,
     QuestView,
-} from '@/types/quests';
+} from '@/types/campaign/quests';
 
 export const getQuests = (id: string) => campaignGet<QuestList>(id, '/quests');
 export const saveQuest = (id: string, quest: QuestSave) =>

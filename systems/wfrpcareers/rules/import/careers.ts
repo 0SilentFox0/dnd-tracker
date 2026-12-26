@@ -1,17 +1,19 @@
 import {
-    CAREER_TIER_COUNT,
-    CAREER_TIER_PARTS,
-    careerTierKey,
-    type CareerTierPart,
-} from '@/lib/constants/import-aliases';
-import {
     defineSpec,
     type FieldDef,
     nameField,
     textField,
 } from '@/lib/utils/battle/kit';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/public';
-import type { ImportRecord } from '@/types/content-import';
+import words from '@/systems/wfrpcareers/rules/import/careers-words.json';
+import {
+    CAREER_TIER_COUNT,
+    CAREER_TIER_PARTS,
+    careerTierAliases,
+    careerTierKey,
+    type CareerTierPart,
+} from '@/systems/wfrpcareers/rules/import/tiers';
+import type { ImportRecord } from '@/types/content/import';
 
 const tiers = Array.from({ length: CAREER_TIER_COUNT }, (_, i) => i + 1);
 
@@ -31,6 +33,10 @@ const partField = (n: number, part: CareerTierPart): FieldDef => {
 
 export const CAREERS_IMPORT = defineSpec({
     kind: 'careers',
+    words: {
+        ...words,
+        fieldAliases: { ...words.fieldAliases, ...careerTierAliases() },
+    },
     fields: [
         nameField(),
         textField('icon'),

@@ -11,18 +11,15 @@ import { useHeroClassMode } from '@/components/systems/use-hero-class-mode';
 import { CharacterType } from '@/lib/constants/characters';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
-import { currentHp } from '@/lib/utils/characters/resources/hp';
+import { heroCardFigures } from '@/lib/utils/characters/card-figures';
 import { roleLabel } from '@/lib/utils/characters/role-label';
-import { levelUpAvailable } from '@/lib/utils/characters/xp';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { ShownInitiative } from '@/types/character-sheet';
 import type { CharacterListItem } from '@/types/characters';
+import type { ShownInitiative } from '@/types/characters/sheet';
 
 interface DmCharacterCardProps {
     character: CharacterListItem;
@@ -86,7 +83,7 @@ export function DmCharacterCard({
 
     const entries =
         classMode.enabled && character.classes?.length
-            ? resolveClassEntries(character.classes, classMode.byId)
+            ? classMode.entriesOf(character.classes)
             : null;
 
     const topClass = entries?.reduce<(typeof entries)[number] | null>(
@@ -96,30 +93,12 @@ export function DmCharacterCard({
 
     const ooc = rules?.outOfCombat;
 
-    const maxHp =
-        character.maxHp ??
-        (rules
-            ? characterBaseHp(character, {
-                  entries,
-                  rules,
-                  characteristics: character.characteristics,
-              }).total
-            : null);
-
-    const hp =
-        maxHp !== null && ooc?.persistResources && character.resources
-            ? currentHp(character.resources, maxHp)
-            : maxHp;
-
-    const levelReady =
-        levels &&
-        !!system &&
-        !!ooc?.xp &&
-        levelUpAvailable(
-            system.progression,
-            { level: character.level, experience: character.experience ?? 0 },
-            maxLevel
-        );
+    const { maxHp, hp, levelReady } = heroCardFigures(character, {
+        rules,
+        entries,
+        progression: levels ? system?.progression : undefined,
+        maxLevel,
+    });
 
     const isNpc = character.type === CharacterType.NPC_HERO;
 

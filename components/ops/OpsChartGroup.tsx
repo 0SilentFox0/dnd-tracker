@@ -6,7 +6,7 @@ import { OpsTimeSeriesChart } from './TimeSeriesChart';
 
 import { useOpsSeries } from '@/lib/hooks/ops';
 import type { ChartGroup } from '@/lib/ops/chart-groups';
-import type { OpsLimitRow, OpsRange } from '@/types/ops';
+import type { OpsLimitRow, OpsRange } from '@/types/platform/ops';
 
 export function OpsChartGroup({
     group,

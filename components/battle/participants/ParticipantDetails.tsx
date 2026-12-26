@@ -25,9 +25,9 @@ import {
     useFxImpacts,
     useHitFx,
 } from '@/lib/hooks/battle';
-import { lineKey } from '@/lib/i18n/text-ref';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { lineKey } from '@/lib/i18n/translate/text-ref';
 import { cn } from '@/lib/utils';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import {

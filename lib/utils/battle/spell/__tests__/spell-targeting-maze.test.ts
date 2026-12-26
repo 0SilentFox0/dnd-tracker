@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { spellTargetInRange } from '@/lib/utils/battle/flows';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
@@ -24,7 +24,7 @@ import type {
     Direction8,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const mapOf = (over: Partial<MazeConfig> = {}): BattleMapConfig =>
     mazeMap({ exit: { x: 11, y: 11 }, ...over }, 12);
@@ -86,7 +86,15 @@ const resolve = (
     ctx: SpellMapContext,
     list = ps,
     who = caster
-) => resolveSpellTargets(list, who, spell, resolveTargeting(targeting, null), chosen, ctx);
+) =>
+    resolveSpellTargets(
+        list,
+        who,
+        spell,
+        resolveTargeting(targeting, null),
+        chosen,
+        ctx
+    );
 
 describe('заклинання в лабіринті', () => {
     it('одиночна ціль: у полі зору — ок, позаду чи за стіною — відмова', () => {
@@ -264,7 +272,14 @@ const friendBehind = at('a2', { x: 3, y: 9 });
 const massPs = [caster, ahead, behind, friendBehind];
 
 const resolveMass = (targeting: SpellTargeting, ctx: SpellMapContext) =>
-    resolveSpellTargets(massPs, caster, spell, resolveTargeting(targeting, null), [], ctx);
+    resolveSpellTargets(
+        massPs,
+        caster,
+        spell,
+        resolveTargeting(targeting, null),
+        [],
+        ctx
+    );
 
 describe('масові заклинання в лабіринті — лише вороги в полі зору заклинателя', () => {
     it('«усі вороги»: ворог позаду не зачеплений; без лабіринту — усі', () => {
@@ -331,12 +346,15 @@ describe('масові вміння не зачіпають сплячих у л
             participantId: 'c',
         } as unknown as AbilityEvent;
 
-        expect(resolveTargetIds('allEnemies', 'c', event, list)).toEqual([
-            'e1',
-        ]);
-        expect(resolveTargetIds('everyone', 'c', event, list)).toEqual([
-            'c',
-            'e1',
-        ]);
+        expect(
+            resolveTargetIds('allEnemies', 'c', event, list, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['e1']);
+        expect(
+            resolveTargetIds('everyone', 'c', event, list, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['c', 'e1']);
     });
 });

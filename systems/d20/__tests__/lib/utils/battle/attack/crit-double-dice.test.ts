@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { critDamageRolls } from '@/lib/utils/battle/attack/crit-dice';
+import { critDamageRolls } from '@/lib/utils/battle/attack/crit/dice';
 import { processAttack } from '@/lib/utils/battle/attack/process';
 import { computeDamageBreakdown } from '@/lib/utils/battle/damage';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';

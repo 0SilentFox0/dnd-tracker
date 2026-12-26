@@ -7,7 +7,7 @@ const files = vi.hoisted(() => ({
     remove: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/copy-object', () => ({
+vi.mock('@/lib/supabase/storage/copy-object', () => ({
     copyStorageObject: files.copy,
 }));
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({

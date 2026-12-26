@@ -11,7 +11,7 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
-import { wornWeaponDamage } from '@/systems/wfrp/rules/combat/weapon-wear';
+import { wornWeaponDamage } from '@/systems/wfrp/rules/combat/weapons/wear';
 import { selfSlMod } from '@/systems/wfrp/rules/conditions/test-mod';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';

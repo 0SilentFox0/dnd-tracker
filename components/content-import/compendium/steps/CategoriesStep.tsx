@@ -7,7 +7,7 @@ import { HudSection } from '@/components/hud/form';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { Disclosure } from '@/components/ui/disclosure';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     allKinds,
     chapterBlocks,

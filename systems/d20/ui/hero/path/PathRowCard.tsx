@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Info, Lock } from 'lucide-react';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { Disclosure } from '@/components/ui/disclosure';
@@ -21,7 +21,7 @@ import type {
     ProgressionItem,
     ProgressionPick,
     ProgressionRow,
-} from '@/types/classes';
+} from '@/systems/d20/rules/classes/types';
 
 interface PathRowCardProps {
     row: ProgressionRow;
@@ -158,10 +158,7 @@ function PickLine({
         const chosen = (pick.chosen ?? [])
             .map(
                 (id) =>
-                    names?.[id] ??
-                    (isSkillKey(id)
-                        ? tg(`dndSkills.${id}`)
-                        : id)
+                    names?.[id] ?? (isSkillKey(id) ? tg(`dndSkills.${id}`) : id)
             )
             .join(', ');
 

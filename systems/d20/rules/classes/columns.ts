@@ -1,7 +1,13 @@
 import type { ErrorIssue } from '@/lib/constants/api-errors';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
-import { cellIndex, parseColumnValue } from '@/lib/utils/characters/choices';
-import type { ClassColumn, ResolvedClassEntry } from '@/types/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
+import {
+    cellIndex,
+    parseColumnValue,
+} from '@/systems/d20/rules/classes/column-value';
+import type {
+    ClassColumn,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 export function classColumnIssues(
     columns: readonly ClassColumn[]

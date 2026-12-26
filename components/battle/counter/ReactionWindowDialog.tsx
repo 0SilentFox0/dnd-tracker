@@ -131,7 +131,11 @@ function ReactionForm({ view }: { view: View }) {
             }
         >
             {offers.map((row) => (
-                <OfferRow key={row.offer.reactorId} row={row} view={view} />
+                <OfferRow
+                    key={`${window.windowId}:${row.offer.reactorId}`}
+                    row={row}
+                    view={view}
+                />
             ))}
         </WindowDialog>
     );

@@ -22,7 +22,7 @@ const state = vi.hoisted(() => ({
     skip: vi.fn(),
 }));
 
-vi.mock('@/systems/d20/hooks/hero/usePlayerDraftForm', () => ({
+vi.mock('@/systems/d20/hooks/hero/draft/usePlayerDraftForm', () => ({
     usePlayerDraftForm: () => ({
         form: {
             values: state.values,
@@ -64,10 +64,10 @@ vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
         spells: [],
     }),
 }));
-vi.mock('@/systems/d20/hooks/hero/useSkillLedger', () => ({
+vi.mock('@/systems/d20/hooks/hero/quiz/useSkillLedger', () => ({
     useSkillLedger: () => ({ view: null }),
 }));
-vi.mock('@/lib/hooks/characters/useArchetypeOptions', () => ({
+vi.mock('@/lib/hooks/characters/quiz/useArchetypeOptions', () => ({
     useArchetypeOptions: () => ({
         options: [{ value: 'warrior', label: 'Warrior' }],
     }),

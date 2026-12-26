@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { AttackType, CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
@@ -18,7 +18,7 @@ import { startDying } from '@/systems/deathsaves/rules/start';
 import { withDeathSaves } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: vi.fn(async () => 'uk'),
 }));
 

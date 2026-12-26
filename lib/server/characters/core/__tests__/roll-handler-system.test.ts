@@ -4,7 +4,7 @@ import { rollForSheet } from '../roll-handler';
 
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -20,10 +20,10 @@ const tx = { character: { updateMany: vi.fn(), update: vi.fn() } };
 vi.mock('@/lib/db', () => ({
     prisma: { $transaction: (fn: (t: unknown) => unknown) => fn(tx) },
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'en',
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: async () => makeT(),
 }));
 
@@ -177,7 +177,12 @@ describe('rollForSheet by rule system', () => {
         it('a Fortune or Fate spend is refused during a battle check', async () => {
             locked({});
             await spend({ fortune: 'advantage' });
-            expect(assertNotInActiveBattle).toHaveBeenCalledWith('camp', ['c']);
+            expect(assertNotInActiveBattle).toHaveBeenCalledWith(
+                'camp',
+                ['c'],
+                undefined,
+                expect.anything()
+            );
 
             assertNotInActiveBattle.mockClear();
             await spend({ fortune: 'notFail' });

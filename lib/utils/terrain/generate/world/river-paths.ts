@@ -3,7 +3,7 @@ import type { Grid } from '@/lib/utils/terrain/generate/world/heightmap';
 import { flowAccumulation, type Hydrology, type River, riverWidthsOf } from '@/lib/utils/terrain/generate/world/rivers';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { rasterizePath } from '@/lib/utils/terrain/paths/rasterize';
-import type { TerrainPath } from '@/types/terrain';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 interface RiverInput {
     rivers: River[];

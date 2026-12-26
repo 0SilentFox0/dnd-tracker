@@ -14,7 +14,7 @@ import {
 } from '@/components/world/nav/WorldJourneyHud';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
 import { parentMapOf } from '@/lib/utils/world/parent-map';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function EditorBuildHud({
     page,

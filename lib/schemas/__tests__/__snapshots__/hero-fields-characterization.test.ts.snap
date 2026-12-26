@@ -1,0 +1,748 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the fields the bases give the core schemas > create broken answers as before 1`] = `
+[
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "classes",
+      1,
+      "level",
+    ],
+  },
+  {
+    "code": "invalid_key",
+    "issues": [
+      {
+        "code": "invalid_format",
+        "format": "regex",
+        "message": "choices.validation.idFormat",
+        "origin": "string",
+        "path": [],
+        "pattern": "/^[a-z0-9][a-z0-9-]{0,63}$/",
+      },
+    ],
+    "message": "Invalid key in record",
+    "origin": "record",
+    "path": [
+      "classes",
+      1,
+      "choices",
+      "Bad Key",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected string to have >=1 characters",
+    "minimum": 1,
+    "origin": "string",
+    "path": [
+      "backgroundId",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected string to have >=1 characters",
+    "minimum": 1,
+    "origin": "string",
+    "path": [
+      "backgroundChoices",
+      "x",
+      0,
+      "id",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received number",
+    "path": [
+      "backgroundChoices",
+      "x",
+      0,
+      "picks",
+      "y",
+      0,
+      "id",
+    ],
+  },
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "origin"|"dm"",
+    "path": [
+      "feats",
+      0,
+      "source",
+    ],
+    "values": [
+      "origin",
+      "dm",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "feats",
+      1,
+      "id",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > create good answers as before 1`] = `
+{
+  "armorClass": 10,
+  "backgroundFeatPicks": {},
+  "backgroundId": "b",
+  "charisma": 10,
+  "classes": [
+    {
+      "classId": "c",
+      "level": 3,
+      "subclassId": null,
+    },
+  ],
+  "constitution": 10,
+  "controlledBy": "u",
+  "dexterity": 10,
+  "feats": [
+    {
+      "id": "f",
+      "picks": {},
+      "source": "origin",
+    },
+  ],
+  "immunities": [],
+  "intelligence": 10,
+  "knownSpells": [],
+  "languages": [],
+  "level": 1,
+  "morale": 0,
+  "name": "H",
+  "proficiencies": {},
+  "race": "",
+  "savingThrows": {},
+  "skills": {},
+  "speed": 30,
+  "spellSlots": {},
+  "strength": 10,
+  "type": "player",
+  "wisdom": 10,
+}
+`;
+
+exports[`the fields the bases give the core schemas > create repeated class answers as before 1`] = `
+[
+  {
+    "code": "custom",
+    "message": "classes.validation.classRepeated",
+    "path": [
+      "classes",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > demo hero answers as before 1`] = `
+[
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "id",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "name",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "race",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "background",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "class",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received undefined",
+    "path": [
+      "subclass",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "number",
+    "message": "Invalid input: expected number, received undefined",
+    "path": [
+      "level",
+    ],
+  },
+  {
+    "code": "invalid_union",
+    "errors": [
+      [
+        {
+          "code": "invalid_type",
+          "expected": "record",
+          "message": "Invalid input: expected record, received string",
+          "path": [],
+        },
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "message": "Invalid input: expected "ranger-20"",
+          "path": [],
+          "values": [
+            "ranger-20",
+          ],
+        },
+      ],
+    ],
+    "message": "Invalid input",
+    "path": [
+      "choices",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "record",
+    "message": "Invalid input: expected record, received undefined",
+    "path": [
+      "scores",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "number",
+    "message": "Invalid input: expected number, received undefined",
+    "path": [
+      "armorClass",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "number",
+    "message": "Invalid input: expected number, received undefined",
+    "path": [
+      "initiative",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "record",
+    "message": "Invalid input: expected record, received undefined",
+    "path": [
+      "savingThrows",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "record",
+    "message": "Invalid input: expected record, received undefined",
+    "path": [
+      "skills",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "array",
+    "message": "Invalid input: expected array, received undefined",
+    "path": [
+      "languages",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "record",
+    "message": "Invalid input: expected record, received number",
+    "path": [
+      "backgroundChoices",
+    ],
+  },
+  {
+    "code": "invalid_key",
+    "issues": [
+      {
+        "code": "invalid_format",
+        "format": "regex",
+        "message": "choices.validation.idFormat",
+        "origin": "string",
+        "path": [],
+        "pattern": "/^[a-z0-9][a-z0-9-]{0,63}$/",
+      },
+    ],
+    "message": "Invalid key in record",
+    "origin": "record",
+    "path": [
+      "raceChoices",
+      "A",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > feat create answers as before 1`] = `
+[
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "origin"|"general"|"fightingStyle"|"epicBoon"",
+    "path": [
+      "type",
+    ],
+    "values": [
+      "origin",
+      "general",
+      "fightingStyle",
+      "epicBoon",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected string to have >=1 characters",
+    "minimum": 1,
+    "origin": "string",
+    "path": [
+      "prerequisite",
+      "manualText",
+      0,
+    ],
+  },
+  {
+    "code": "too_big",
+    "inclusive": true,
+    "maximum": 20,
+    "message": "Too big: expected number to be <=20",
+    "origin": "number",
+    "path": [
+      "prerequisite",
+      "level",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected array to have >=1 items",
+    "minimum": 1,
+    "origin": "array",
+    "path": [
+      "prerequisite",
+      "scores",
+      "abilities",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "prerequisite",
+      "scores",
+      "min",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received number",
+    "path": [
+      "prerequisite",
+      "text",
+    ],
+  },
+  {
+    "code": "custom",
+    "message": "choices.validation.featTypesRequired",
+    "path": [
+      "choices",
+      0,
+      "featTypes",
+    ],
+  },
+  {
+    "code": "custom",
+    "message": "choices.validation.featInFeat",
+    "path": [
+      "choices",
+      0,
+      "kind",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > feat create empty answers as before 1`] = `
+{
+  "abilities": [],
+  "choices": [],
+  "name": "F",
+  "prerequisite": {},
+  "repeatable": false,
+  "type": "general",
+}
+`;
+
+exports[`the fields the bases give the core schemas > feat update answers as before 1`] = `
+[
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "origin"|"general"|"fightingStyle"|"epicBoon"",
+    "path": [
+      "type",
+    ],
+    "values": [
+      "origin",
+      "general",
+      "fightingStyle",
+      "epicBoon",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected string to have >=1 characters",
+    "minimum": 1,
+    "origin": "string",
+    "path": [
+      "prerequisite",
+      "manualText",
+      0,
+    ],
+  },
+  {
+    "code": "too_big",
+    "inclusive": true,
+    "maximum": 20,
+    "message": "Too big: expected number to be <=20",
+    "origin": "number",
+    "path": [
+      "prerequisite",
+      "level",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected array to have >=1 items",
+    "minimum": 1,
+    "origin": "array",
+    "path": [
+      "prerequisite",
+      "scores",
+      "abilities",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "prerequisite",
+      "scores",
+      "min",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received number",
+    "path": [
+      "prerequisite",
+      "text",
+    ],
+  },
+  {
+    "code": "custom",
+    "message": "choices.validation.featTypesRequired",
+    "path": [
+      "choices",
+      0,
+      "featTypes",
+    ],
+  },
+  {
+    "code": "custom",
+    "message": "choices.validation.featInFeat",
+    "path": [
+      "choices",
+      0,
+      "kind",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > race create answers as before 1`] = `
+[
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "choices",
+      0,
+      "grant",
+      "uses",
+    ],
+  },
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "short"|"long"",
+    "path": [
+      "choices",
+      0,
+      "grant",
+      "rest",
+    ],
+    "values": [
+      "short",
+      "long",
+    ],
+  },
+  {
+    "code": "invalid_format",
+    "format": "regex",
+    "message": "Invalid string: must match pattern /^[a-z0-9]+(?:-[a-z0-9]+)*$/",
+    "origin": "string",
+    "path": [
+      "choices",
+      1,
+      "count",
+      "scale",
+    ],
+    "pattern": "/^[a-z0-9]+(?:-[a-z0-9]+)*$/",
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "choices",
+      1,
+      "grant",
+      "uses",
+    ],
+  },
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "short"|"long"",
+    "path": [
+      "choices",
+      1,
+      "grant",
+      "rest",
+    ],
+    "values": [
+      "short",
+      "long",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > race update answers as before 1`] = `
+[
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "choices",
+      0,
+      "grant",
+      "uses",
+    ],
+  },
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "short"|"long"",
+    "path": [
+      "choices",
+      0,
+      "grant",
+      "rest",
+    ],
+    "values": [
+      "short",
+      "long",
+    ],
+  },
+  {
+    "code": "invalid_format",
+    "format": "regex",
+    "message": "Invalid string: must match pattern /^[a-z0-9]+(?:-[a-z0-9]+)*$/",
+    "origin": "string",
+    "path": [
+      "choices",
+      1,
+      "count",
+      "scale",
+    ],
+    "pattern": "/^[a-z0-9]+(?:-[a-z0-9]+)*$/",
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "choices",
+      1,
+      "grant",
+      "uses",
+    ],
+  },
+  {
+    "code": "invalid_value",
+    "message": "Invalid option: expected one of "short"|"long"",
+    "path": [
+      "choices",
+      1,
+      "grant",
+      "rest",
+    ],
+    "values": [
+      "short",
+      "long",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > the OpenAPI document reads the same 1`] = `"2c6891966d67cf1d0308730c31a9ec60e2d65e732a2d611f07e25d565db54eab"`;
+
+exports[`the fields the bases give the core schemas > update broken answers as before 1`] = `
+[
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected string to have >=1 characters",
+    "minimum": 1,
+    "origin": "string",
+    "path": [
+      "backgroundId",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected string to have >=1 characters",
+    "minimum": 1,
+    "origin": "string",
+    "path": [
+      "backgroundChoices",
+      "x",
+      0,
+      "id",
+    ],
+  },
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "message": "Invalid input: expected string, received number",
+    "path": [
+      "backgroundChoices",
+      "x",
+      0,
+      "picks",
+      "y",
+      0,
+      "id",
+    ],
+  },
+  {
+    "code": "too_small",
+    "inclusive": true,
+    "message": "Too small: expected number to be >=1",
+    "minimum": 1,
+    "origin": "number",
+    "path": [
+      "classes",
+      1,
+      "level",
+    ],
+  },
+  {
+    "code": "invalid_key",
+    "issues": [
+      {
+        "code": "invalid_format",
+        "format": "regex",
+        "message": "choices.validation.idFormat",
+        "origin": "string",
+        "path": [],
+        "pattern": "/^[a-z0-9][a-z0-9-]{0,63}$/",
+      },
+    ],
+    "message": "Invalid key in record",
+    "origin": "record",
+    "path": [
+      "classes",
+      1,
+      "choices",
+      "Bad Key",
+    ],
+  },
+]
+`;
+
+exports[`the fields the bases give the core schemas > update good answers as before 1`] = `
+{
+  "backgroundFeatPicks": {},
+  "backgroundId": "b",
+  "classes": [
+    {
+      "classId": "c",
+      "level": 3,
+      "subclassId": null,
+    },
+  ],
+  "controlledBy": "u",
+  "name": "H",
+}
+`;

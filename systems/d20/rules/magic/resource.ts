@@ -1,4 +1,3 @@
-import { isFiveE } from '../damage-model';
 import { hasAvailableSlot, slotKeyFor } from './slot-key';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -9,6 +8,7 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { resolveChosenSlot, spellNeedsSlot, spellSlotKey } from '@/lib/utils/systems-kit/battle';
 import { PACT_KEY } from '@/systems/d20/constants/slots';
+import { isFiveE } from '@/systems/d20/rules/damage/model';
 import type { BattleParticipant } from '@/types/battle';
 
 function canCastWithSlot(

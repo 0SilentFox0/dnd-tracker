@@ -14,7 +14,7 @@ import type {
     ImportMessage,
     ImportRecord,
     ImportSpec,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 type Converted = { value: ImportRecord; issues: ImportIssue[] };
 

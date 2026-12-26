@@ -5,7 +5,7 @@ import { createRollbackMutation } from '../rollback-mutation';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { SnapshotState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattlePlan, PlanTrigger } from '@/types/battle-plan';
+import type { BattlePlan, PlanTrigger } from '@/types/battle/plan';
 
 const trig = (id: string): PlanTrigger => ({
     id,

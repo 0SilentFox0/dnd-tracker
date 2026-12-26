@@ -29,7 +29,7 @@ vi.mock('@/lib/server/notifications/store', () => ({ markRead: m.markRead }));
 
 import { answerDmRequestHandler, listDmRequestsHandler } from '../dm-requests';
 
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const req = (body: unknown) =>
     new Request('http://x', {

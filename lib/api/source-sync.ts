@@ -3,7 +3,7 @@ import type {
     SourceApplyBody,
     SourceApplyResult,
     SourceDiff,
-} from '@/types/campaigns';
+} from '@/types/campaign/campaigns';
 
 export const getSourceDiff = (campaignId: string) =>
     campaignGet<SourceDiff>(campaignId, '/source-sync');

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { ArtifactEditForm } from '@/components/artifacts/ArtifactEditForm';
+import { ArtifactEditForm } from '@/components/artifacts/form/ArtifactEditForm';
 import {
     findArtifactRow,
     listArtifactSetOptions,

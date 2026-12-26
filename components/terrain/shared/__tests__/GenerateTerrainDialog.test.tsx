@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const renderPreview = vi.fn();
 
-vi.mock('@/lib/utils/canvas/terrain/preview', () => ({
+vi.mock('@/lib/utils/canvas/terrain/preview/preview', () => ({
     renderTerrainPreview: (...a: unknown[]) => renderPreview(...a),
     releaseTerrainPreview: () => undefined,
 }));
-vi.mock('@/lib/utils/common/idle', () => ({
+vi.mock('@/lib/utils/common/async/idle', () => ({
     whenIdle: (fn: () => void) => {
         queueMicrotask(fn);
 

@@ -1,6 +1,7 @@
 import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import type { Rng } from '@/lib/utils/common/rng';
 import {
+    bonusSlOf,
     editionOf,
     resolveModeSources,
     resolvePercentileTest,
@@ -8,9 +9,9 @@ import {
     WFRP_TEST_GROUPS,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
-import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel';
+import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel/channel';
 import type { BattleParticipant } from '@/types/battle';
-import type { SpellZoneRuntime } from '@/types/battle-grid';
+import type { SpellZoneRuntime } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 /** Channelling +0 that keeps a zone alive for one more round; it never touches the banked pool. */
@@ -31,7 +32,8 @@ export function wfrpSustainTest(
 
     const test = resolvePercentileTest({
         target: channelTargetOf(p, ctx.rules),
-        slModifier: selfSlMod(p, edition) + bonus.sl + modeOf.slMod,
+        slModifier: selfSlMod(p, edition) + bonusSlOf(bonus) + modeOf.slMod,
+        unitsSl: bonus.unitsSl,
         mode: modeOf.mode,
         slModel: edition.slModel,
         doubles: edition.magicModel === 'canon5e',

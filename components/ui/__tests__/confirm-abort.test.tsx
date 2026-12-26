@@ -7,7 +7,7 @@ import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import {
     ConfirmContext,
     type ConfirmFn,
-} from '@/lib/hooks/common/confirm-context';
+} from '@/lib/hooks/common/confirm/context';
 
 describe('ConfirmProvider', () => {
     it('скасування через signal закриває діалог і повертає false', async () => {

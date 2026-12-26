@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { affectedIds } from '../cast-test';
 import type { Outcome, SpellCastState } from '../state';
+
+import { affectedIds } from '@/lib/utils/battle/spell/cast/steps/cast-test';
 
 const outcome = (over: Partial<Outcome>): Outcome => ({
     skip: false,

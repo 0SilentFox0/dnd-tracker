@@ -18,14 +18,14 @@ import {
     type Trigger,
     type TriggerEvent,
 } from '@/lib/utils/abilities/schema';
-import { allowsCheck } from '@/lib/utils/abilities/schema/check-triggers';
+import { allowsCheck } from '@/lib/utils/abilities/schema/effects/check-triggers';
+import { hasCheck } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import {
     PASSIVE_TARGETS,
     STAT_KEYS,
     type StatKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ModuleEffectKind } from '@/lib/utils/abilities/schema/module-effects';
-import { hasCheck } from '@/lib/utils/abilities/schema/nested-effects';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';

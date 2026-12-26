@@ -3,7 +3,7 @@ import { LDIR, type PaintCtx, polyPath } from '@/lib/utils/canvas/terrain/settle
 import { clamp } from '@/lib/utils/common/clamp';
 import { area } from '@/lib/utils/terrain/settlement/geometry';
 import { visibleWalls } from '@/lib/utils/terrain/settlement/oblique';
-import type { Pt, SBuilding } from '@/types/terrain';
+import type { Pt, SBuilding } from '@/types/maps/terrain';
 
 export const wallLight = (nx: number, ny: number): number => clamp(0.9 + 0.22 * (nx * LDIR[0] + ny * LDIR[1]), 0.62, 1.12);
 

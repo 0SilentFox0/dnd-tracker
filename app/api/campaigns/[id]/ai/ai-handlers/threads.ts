@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { aiGuard } from './guard';
 
-import { compactToolOutputs } from '@/lib/ai/compact';
+import { compactToolOutputs } from '@/lib/ai/chat/compact';
 import { guarded } from '@/lib/ai/guarded';
 import {
     createThread,
@@ -13,12 +13,16 @@ import {
     patchThread,
     resolveDefaultModel,
 } from '@/lib/ai/threads';
-import { AI_BODY_LIMITS, AI_LIMITS, isKnownModel } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createThreadSchema, patchThreadSchema } from '@/lib/schemas/ai';
+import {
+    AI_BODY_LIMITS,
+    AI_LIMITS,
+    isKnownModel,
+} from '@/lib/constants/platform/ai';
+import { createThreadSchema, patchThreadSchema } from '@/lib/schemas/ai/ai';
 import { scenarioPageInCampaign } from '@/lib/server/scenario/loaders';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const listThreadsHandler = (req: Request, campaignId: string) =>
     guarded(

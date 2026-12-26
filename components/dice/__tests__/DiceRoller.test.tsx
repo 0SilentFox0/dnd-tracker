@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DiceRoller } from '../DiceRoller';
 
 import { SideSheet } from '@/components/ui/side-sheet';
-import { shortcutBlocked } from '@/lib/hooks/common/shortcut-guard';
+import { shortcutBlocked } from '@/lib/hooks/common/input/shortcut-guard';
 
 vi.mock('@/components/dice/DiceStage', () => ({ DiceStage: () => null }));
 vi.mock('@/lib/hooks/account', () => ({

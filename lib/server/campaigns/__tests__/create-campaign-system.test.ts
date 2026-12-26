@@ -11,7 +11,7 @@ vi.mock('@/lib/db', () => ({ prisma: m.db }));
 vi.mock('@/lib/cache/campaign-list', () => ({
     invalidateCampaignLists: vi.fn(async () => undefined),
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: vi.fn(async () => (key: string) => key),
 }));
 
@@ -19,7 +19,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     createCampaignForUser,
     createCampaignFromBundle,
-} from '@/lib/server/campaigns/create-campaign';
+} from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { emptyBundle } from '@/lib/server/templates/bundle';
 import { RulesSystemError } from '@/lib/utils/rules/schema';
 

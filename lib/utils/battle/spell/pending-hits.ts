@@ -1,39 +1,50 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 interface PendingCtx {
     round: number;
     rng: Rng;
     rules: Ruleset;
+    map: BattleMapConfig | null | undefined;
 }
 
 export function resolvePendingHits(
     ps: BattleParticipant[],
     casterId: string,
     ctx: PendingCtx
-): { participants: BattleParticipant[]; messages: LogLine[] } {
+): {
+    participants: BattleParticipant[];
+    messages: LogLine[];
+    events: AbilityEvent[];
+} {
+    const events: AbilityEvent[] = [];
+
     const caster = findParticipant(ps, casterId);
 
     const hits = caster?.battleData.pendingHits;
 
-    if (!caster || !hits?.length) return { participants: ps, messages: [] };
+    if (!caster || !hits?.length)
+        return { participants: ps, messages: [], events };
 
     const due = hits.filter((h) => h.atRound <= ctx.round);
 
-    if (due.length === 0) return { participants: ps, messages: [] };
+    if (due.length === 0) return { participants: ps, messages: [], events };
 
     const rest = hits.filter((h) => h.atRound > ctx.round);
 
@@ -87,17 +98,28 @@ export function resolvePendingHits(
             })
         );
 
+        const hurt = findParticipant(next, hit.targetId) ?? target;
+
         const c = applyDamageConsequences({
             before: target,
-            after: findParticipant(next, hit.targetId) ?? target,
+            after: hurt,
             amount: finalDamage,
             damageType: hit.damageType,
             rules: ctx.rules,
             rng: ctx.rng,
             participants: next,
+            round: ctx.round,
+            map: ctx.map,
+            crit: undefined,
         });
 
         next = c.participants;
+        events.push(
+            ...damageEvents({ before: target, after: hurt }, {
+                actorId: casterId,
+                damageType: hit.damageType,
+            })
+        );
         messages.push(...c.messages);
 
         const after = findParticipant(next, hit.targetId);
@@ -114,5 +136,5 @@ export function resolvePendingHits(
         }
     }
 
-    return { participants: next, messages };
+    return { participants: next, messages, events };
 }

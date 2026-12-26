@@ -8,7 +8,7 @@ import {
     engagedFoes,
     isOutnumbered,
     isSurrounded,
-} from '@/systems/wfrp/rules/combat/engagement';
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import type { BattleParticipant } from '@/types/battle';
 
 const at = (

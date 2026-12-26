@@ -2,12 +2,15 @@
 
 import { CallTile } from './CallTile';
 
-import { CALL_MAX_TILES, CALL_SPEAKER_FADE_MS } from '@/lib/constants/call';
+import {
+    CALL_MAX_TILES,
+    CALL_SPEAKER_FADE_MS,
+} from '@/lib/constants/media/call';
 import { useTileAccents } from '@/lib/hooks/call';
 import type { CallTileView } from '@/lib/hooks/call/room';
 import { useNow } from '@/lib/hooks/common';
 import { pickSpeaker } from '@/lib/utils/call/dock';
-import type { CallDockMode } from '@/types/call';
+import type { CallDockMode } from '@/types/media/call';
 
 export function CallTiles({
     mode,

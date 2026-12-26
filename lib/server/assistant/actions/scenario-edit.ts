@@ -1,8 +1,8 @@
 import type { AssistantWriteAction } from '../types';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getTranslator } from '@/lib/i18n/translator';
-import { proposeScenarioEditSchema } from '@/lib/schemas/ai';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { proposeScenarioEditSchema } from '@/lib/schemas/ai/ai';
 import { readAcquaintancesEnabled } from '@/lib/server/acquaintances/store';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
@@ -14,8 +14,8 @@ import {
 import { applyScenarioOps } from '@/lib/server/scenario/apply-ops';
 import { readContentStrict } from '@/lib/server/scenario/page-store';
 import { externalLinks } from '@/lib/utils/ai/external-links';
-import { jsonContent } from '@/lib/utils/common/json';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
+import { jsonContent } from '@/lib/utils/common/records/json';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 
 export const SCENARIO_EDIT_ACTION: AssistantWriteAction = {
     id: 'scenario.propose-edit',

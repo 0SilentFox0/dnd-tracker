@@ -4,7 +4,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/spell-failure';
+import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';

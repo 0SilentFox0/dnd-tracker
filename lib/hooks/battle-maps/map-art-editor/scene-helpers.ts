@@ -1,5 +1,5 @@
 import { isStampId } from '@/lib/constants/map-art/stamps';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 import type { LogLine } from '@/types/text';
 
 export const notice = (key: string): LogLine => ({

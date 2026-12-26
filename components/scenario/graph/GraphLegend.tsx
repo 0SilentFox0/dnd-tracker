@@ -5,8 +5,8 @@ import { Lock } from 'lucide-react';
 
 import { GRAPH_STATUS_COLOR } from './GraphNodeShape';
 
-import { MENTION_TYPES } from '@/lib/constants/scenario';
-import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import { GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 
 const item = 'flex items-center gap-1.5';
 

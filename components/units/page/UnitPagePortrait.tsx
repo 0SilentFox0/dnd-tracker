@@ -1,5 +1,5 @@
-import { EntityPortrait } from '@/components/common/entity/EntityPortrait';
-import type { UnitCardModel } from '@/lib/utils/units/card-model';
+import { EntityPortrait } from '@/components/common/entity/images/EntityPortrait';
+import type { UnitCardModel } from '@/lib/utils/units/view/card-model';
 
 export function UnitPagePortrait({ card }: { card: UnitCardModel }) {
     return (

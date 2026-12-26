@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { ErrorState } from '@/components/common/states';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,7 +13,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { SelectField } from '@/components/ui/select-field';
 import { useLastDefined, useNotify } from '@/lib/hooks/common';
 import { useCopySlides, useDecks } from '@/lib/hooks/show';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 interface CopySource {
     deckId: string;
@@ -39,7 +40,9 @@ function CopyForm({
 
     const notify = useNotify();
 
-    const { data: decks = [] } = useDecks(campaignId);
+    const query = useDecks(campaignId);
+
+    const decks = query.data ?? [];
 
     const { copy, pending } = useCopySlides(campaignId);
 
@@ -92,7 +95,13 @@ function CopyForm({
                             label: `${d.title} (${d.slideCount})`,
                         }))}
                 />
-                {decks.every((d) => d.id === source.deckId) && (
+                {query.isError && (
+                    <ErrorState
+                        error={query.error}
+                        onRetry={() => void query.refetch()}
+                    />
+                )}
+                {query.data?.every((d) => d.id === source.deckId) && (
                     <p className="text-sm text-hud-muted">
                         {te('copySlides.none')}
                     </p>

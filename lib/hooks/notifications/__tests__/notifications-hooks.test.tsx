@@ -14,7 +14,7 @@ import {
 import { markNotificationsRead } from '@/lib/api/notifications';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { usePusherChannel } from '@/lib/hooks/common/usePusherChannel';
-import type { PlayerNotification } from '@/types/notifications';
+import type { PlayerNotification } from '@/types/platform/notifications';
 
 vi.mock('@/lib/api/notifications', () => ({
     getNotifications: vi.fn(),

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { FileDropZone } from '@/components/common/fields/FileDropZone';
 import type { CompendiumImportController } from '@/lib/hooks/compendium-import';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { metaSummary } from '@/lib/utils/compendium-import/labels';
 
 export function FileStep({ wizard }: { wizard: CompendiumImportController }) {

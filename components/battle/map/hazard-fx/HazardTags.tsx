@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useFormatDuration } from '@/lib/i18n/use-duration';
+import { useFormatDuration } from '@/lib/i18n/react/use-duration';
 import {
     cellKey,
     gridMetrics,
@@ -13,7 +13,7 @@ import {
     parseCellKey,
     UNIT,
 } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+import type { BattleMapConfig, TerrainCell } from '@/types/battle/grid';
 
 interface HazardTagsProps {
     map: BattleMapConfig;

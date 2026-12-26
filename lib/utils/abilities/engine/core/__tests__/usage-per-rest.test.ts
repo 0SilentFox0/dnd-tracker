@@ -8,7 +8,7 @@ import {
     battleLimit,
     recordUse,
     withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 
 const ability = resolved({
     trigger: { event: 'action' },

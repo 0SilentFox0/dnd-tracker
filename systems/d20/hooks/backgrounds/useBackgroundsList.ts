@@ -11,7 +11,7 @@ import {
 
 import { useLibraryList, useSearch } from '@/lib/hooks/common';
 import { backgroundCatalogStats } from '@/systems/d20/rules/backgrounds/catalog-stats';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 const backgroundFields = (background: BackgroundData) => [background.name];
 

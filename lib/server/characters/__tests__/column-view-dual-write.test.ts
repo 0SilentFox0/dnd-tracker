@@ -9,7 +9,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     withColumnView,
     withStoredColumns,
-} from '@/lib/utils/rules/systems/column-view';
+} from '@/lib/utils/rules/systems/columns/column-view';
 
 const h = vi.hoisted(() => ({
     character: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },

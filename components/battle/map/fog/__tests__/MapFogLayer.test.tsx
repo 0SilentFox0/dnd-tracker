@@ -10,7 +10,7 @@ import {
     CLEAR_HIDDEN,
     CLEAR_VISIBLE,
 } from '@/lib/utils/canvas/fog/fog-mask';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/hooks/common')>()),

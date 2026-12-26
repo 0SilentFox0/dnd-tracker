@@ -5,7 +5,7 @@ import {
     gateOptions,
     requireCharacterAccess,
 } from '@/lib/server/systems/kit';
-import { hitDieSchema } from '@/lib/utils/systems-kit/schemas';
+import { hitDieSchema } from '@/systems/d20/server/operations/schemas';
 
 export const hitDiceOperation = defineCharacterOperation({
     name: 'hit-dice',

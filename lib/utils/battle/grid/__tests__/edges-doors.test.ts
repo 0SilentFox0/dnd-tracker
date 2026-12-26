@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { cellsConnected, closedDoorsOf, edgeBlocks, wallsOf } from '../edges';
-
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import {
+    cellsConnected,
+    closedDoorsOf,
+    edgeBlocks,
+    wallsOf,
+} from '@/lib/utils/battle/grid/obstacles/edges';
 
 const at = (x: number, y: number) => ({ x, y });
 

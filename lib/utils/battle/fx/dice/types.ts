@@ -1,5 +1,5 @@
-import type { DieSides } from '@/types/battle-actions';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DieSides } from '@/types/battle/actions';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export interface DieFx {
     sides: DieSides;

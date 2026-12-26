@@ -5,7 +5,8 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES, NAMESPACES } from '../config';
-import { localSource } from '../local-source';
+
+import { localSource } from '@/lib/i18n/scopes/local-source';
 
 type Tree = Record<string, unknown>;
 type Node = ReturnType<typeof parse>[number];

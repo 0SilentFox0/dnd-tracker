@@ -5,7 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 import { type DiceThrowSpec, THROW_MS } from '@/lib/utils/battle/fx/dice';
 import { clamp } from '@/lib/utils/common/clamp';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
-import type { DieSides } from '@/types/battle-actions';
+import type { DieSides } from '@/types/battle/actions';
 
 export const ROLLER_SIDES: readonly DieSides[] = [4, 6, 8, 10, 12, 20];
 

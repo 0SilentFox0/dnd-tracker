@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { useBattleMapFrame } from '../useBattleMapFrame';
 
 import { UNIT } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map = { cols: 24, rows: 14 } as BattleMapConfig;
 

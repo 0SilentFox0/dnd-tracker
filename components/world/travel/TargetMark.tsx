@@ -1,4 +1,4 @@
-import type { MapPoint } from '@/types/world';
+import type { MapPoint } from '@/types/campaign/world';
 
 export function TargetMark({ point }: { point: MapPoint }) {
     return (

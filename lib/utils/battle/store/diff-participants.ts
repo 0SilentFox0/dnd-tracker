@@ -1,6 +1,6 @@
 import type { ParticipantColumns, StoredParticipant } from './types';
 
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 
 export interface ParticipantUpdate {
     next: StoredParticipant;

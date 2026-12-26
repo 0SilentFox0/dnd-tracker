@@ -9,7 +9,7 @@ import { useCrudMutation } from '@/lib/hooks/common';
 import { moduleQueryKeys } from '@/lib/hooks/systems/module-queries';
 import { unitKeys } from '@/lib/hooks/units/keys';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { Race, RaceFormData } from '@/types/races';
+import type { Race, RaceFormData } from '@/types/content/races';
 
 const raceDependentKeys = (campaignId: string) => [
     raceKeys.list(campaignId),

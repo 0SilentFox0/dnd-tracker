@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiError } from '@/lib/api/client';
 import { BattleStatus } from '@/lib/constants/battle';
 import { useTurnTimer } from '@/lib/hooks/battle/turn/useTurnTimer';
 
@@ -33,7 +34,7 @@ const makeScene = (
     anyPending: false,
 });
 
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     ...((fn) => ({
         useBattleSceneData: fn,
         useBattleSceneActions: fn,
@@ -90,5 +91,37 @@ describe('useTurnTimer', () => {
         hook.rerender();
 
         expect(mutate).toHaveBeenCalledTimes(2);
+    });
+
+    it('tries again after a failure that is not a conflict, a few times', () => {
+        vi.useFakeTimers();
+        mutate.mockImplementation((_, opts) => opts.onError(new Error('net')));
+
+        const hook = renderHook(() => useTurnTimer());
+
+        expect(mutate).toHaveBeenCalledTimes(1);
+
+        act(() => vi.advanceTimersByTime(5_000));
+        expect(mutate).toHaveBeenCalledTimes(2);
+
+        for (let i = 0; i < 20; i++) act(() => vi.advanceTimersByTime(60_000));
+
+        expect(mutate).toHaveBeenCalledTimes(6);
+
+        hook.unmount();
+        vi.useRealTimers();
+    });
+
+    it('does not repeat a turn the server has already passed', () => {
+        vi.useFakeTimers();
+        mutate.mockImplementation((_, opts) =>
+            opts.onError(new ApiError('conflict', 409, '/turn'))
+        );
+
+        renderHook(() => useTurnTimer());
+        act(() => vi.advanceTimersByTime(60_000));
+
+        expect(mutate).toHaveBeenCalledTimes(1);
+        vi.useRealTimers();
     });
 });

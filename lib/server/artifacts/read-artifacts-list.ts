@@ -3,18 +3,18 @@ import {
     ArmorModifierType,
     ArtifactModifierType,
     ItemModifierType,
-} from '@/lib/constants/artifacts';
+} from '@/lib/constants/content/artifacts';
 import { prisma } from '@/lib/db';
 import { embedRows } from '@/lib/server/content/embeds';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { artifactListRow } from '@/lib/utils/artifacts/list-row';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import type {
     ArtifactListItem,
     ArtifactListRow,
     ArtifactModifierRecord,
-} from '@/types/artifacts';
+} from '@/types/content/artifacts';
 
 /** What `itemStatsFromRow`, `fitsSecondHand` and `matchesAppliesTo` read from a list row. */
 const LIST_MODIFIER_TYPES: ReadonlySet<unknown> = new Set([

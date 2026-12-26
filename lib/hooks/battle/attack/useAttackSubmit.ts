@@ -7,8 +7,9 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
-import { textRef } from '@/lib/i18n/text-ref';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type AttackFlowAction,
     type AttackFlowState,
@@ -32,6 +33,54 @@ interface AttackSubmitInput {
     onDone?: () => void;
 }
 
+function resultFx(
+    {
+        scene,
+        state,
+        attack,
+        order,
+    }: {
+        scene: ReturnType<typeof useBattleSceneData>;
+        state: AttackFlowState;
+        attack: BattleAttack | null;
+        order: BattleParticipant[];
+    },
+    {
+        results,
+        log,
+        seen,
+        attackerId,
+    }: {
+        results: ReturnType<typeof attackResultsOf>;
+        log: NonNullable<ReturnType<typeof scene.readBattle>>['battleLog'];
+        seen: Set<number>;
+        attackerId: string;
+    }
+) {
+    const current = scene.readBattle();
+
+    const strike = state.strikes[0];
+
+    return buildAttackResultFx({
+        results,
+        log: log ?? [],
+        seen,
+        attackerId,
+        d20: effectiveD20(strike, strikeMode(state, strike)),
+        weapon: attack?.name,
+        nameOf: (id) =>
+            order.find((p) => p.basicInfo.id === id)?.basicInfo.name ?? '',
+        exactOf: (id) => {
+            const target = (current?.initiativeOrder ?? order).find(
+                (p) => p.basicInfo.id === id
+            );
+
+            return !!target && canSeeExactStats(target, scene.viewer);
+        },
+        knowledge: current?.knowledge,
+    });
+}
+
 export function useAttackSubmit({
     attacker,
     attack,
@@ -46,7 +95,7 @@ export function useAttackSubmit({
 
     const order = scene.battle.initiativeOrder;
 
-    const finish = (attackerId: string, seen: Set<number>) => {
+    const finish = (attackerId: string, seen: Set<number>, live: boolean) => {
         const current = scene.readBattle();
 
         const log = current?.battleLog ?? [];
@@ -59,43 +108,31 @@ export function useAttackSubmit({
             state.strikes
         );
 
-        dispatch({ type: 'SUCCESS', results });
-
-        const strike = state.strikes[0];
+        if (live) dispatch({ type: 'SUCCESS', results });
 
         result.show(
-            buildAttackResultFx({
-                results,
-                log,
-                seen,
-                attackerId,
-                d20: effectiveD20(strike, strikeMode(state, strike)),
-                weapon: attack?.name,
-                nameOf: (id) =>
-                    order.find((p) => p.basicInfo.id === id)?.basicInfo.name ??
-                    '',
-                exactOf: (id) => {
-                    const target = (current?.initiativeOrder ?? order).find(
-                        (p) => p.basicInfo.id === id
-                    );
-
-                    return !!target && canSeeExactStats(target, scene.viewer);
-                },
-                knowledge: current?.knowledge,
-            })
+            resultFx(
+                { scene, state, attack, order },
+                { results, log, seen, attackerId }
+            )
         );
 
         onDone?.();
     };
 
-    const settle = (attackerId: string, seen: Set<number>) => {
+    const settle = (
+        attackerId: string,
+        seen: Set<number>,
+        live: boolean = true
+    ) => {
         try {
-            finish(attackerId, seen);
+            finish(attackerId, seen, live);
         } catch (e) {
-            dispatch({
-                type: 'FAIL',
-                error: e instanceof Error ? e.message : FAIL_TEXT,
-            });
+            if (live)
+                dispatch({
+                    type: 'FAIL',
+                    error: e instanceof Error ? e.message : FAIL_TEXT,
+                });
         }
     };
 
@@ -110,8 +147,12 @@ export function useAttackSubmit({
             }),
     });
 
+    const ticket = useSubmitTicket(state.step);
+
     const send = useEffectEvent(async () => {
         if (!attacker) return;
+
+        const current = ticket();
 
         const seen = new Set(
             (scene.battle.battleLog ?? []).map((e) => e.actionIndex)
@@ -124,22 +165,25 @@ export function useAttackSubmit({
                 attackPayload(state, attacker.basicInfo.id)
             );
         } catch (e) {
-            dispatch({
-                type: 'FAIL',
-                error: e instanceof Error ? e.message : FAIL_TEXT,
-            });
+            if (current())
+                dispatch({
+                    type: 'FAIL',
+                    error: e instanceof Error ? e.message : FAIL_TEXT,
+                });
 
             return;
         }
 
         if (res?.pendingChoice) {
+            if (!current()) return;
+
             pauseCrit(seen);
             dispatch({ type: 'WAIT_CRIT' });
 
             return;
         }
 
-        settle(attacker.basicInfo.id, seen);
+        settle(attacker.basicInfo.id, seen, current());
     });
 
     useEffect(() => {

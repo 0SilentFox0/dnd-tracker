@@ -5,7 +5,7 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { hpOf, placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import {
     flag,

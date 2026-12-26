@@ -14,14 +14,14 @@ import {
     updateTrack,
     uploadTrackFile,
 } from '@/lib/api/tracks';
-import { TRACK_TITLE_MAX } from '@/lib/constants/music';
+import { TRACK_TITLE_MAX } from '@/lib/constants/media/music';
 import { useConfirm, useCrudMutation, useNotify } from '@/lib/hooks/common';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { moveTrackInGroup } from '@/lib/utils/audio/order';
 import { readAudioDuration } from '@/lib/utils/audio/read-duration';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { CampaignTrack, UpdateTrackData } from '@/types/audio';
+import type { CampaignTrack, UpdateTrackData } from '@/types/media/audio';
 
 export interface MusicLibrary {
     tracks: CampaignTrack[];

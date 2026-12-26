@@ -9,8 +9,8 @@ import type {
 
 import { rollDie } from '@/lib/utils/common/dice';
 import { pick as pickRandom, type Rng } from '@/lib/utils/common/rng';
-import type { HeldDieRules } from '@/lib/utils/rules/systems/types-combat';
-import type { CritCatalog } from '@/types/battle-crits';
+import type { HeldDieRules } from '@/lib/utils/rules/systems/types/combat';
+import type { CritCatalog } from '@/types/battle/crits';
 
 export interface SpentRider {
     holderId: string;

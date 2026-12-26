@@ -1,4 +1,4 @@
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/amount';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
 import type { BattleParticipant } from '@/types/battle';
 
 const isFormula = (v: unknown): v is { formula: string } =>

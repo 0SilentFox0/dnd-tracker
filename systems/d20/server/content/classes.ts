@@ -13,17 +13,25 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
-import { choiceSpellIds } from '@/lib/utils/characters/choices';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { columnRefIssues } from '@/lib/utils/systems-kit/abilities';
-import { toGameClassData } from '@/systems/d20/rules/classes/row';
+import { choiceSpellIds } from '@/systems/d20/rules/choices/definitions/read';
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
+import {
+    toGameClassData,
+    toGameClassEditData,
+} from '@/systems/d20/rules/classes/row';
 import {
     choiceColumnIssues,
     createClassSchema,
     updateClassSchema,
 } from '@/systems/d20/rules/classes/schema';
 import { classNameTaken } from '@/systems/d20/server/content/class-name';
-import type { ClassFeature, GameClassData, Subclass } from '@/types/classes';
+import type {
+    ClassFeature,
+    GameClassData,
+    Subclass,
+} from '@/systems/d20/types/classes';
 
 type CreateInput = z.infer<typeof createClassSchema>;
 type UpdateInput = z.infer<typeof updateClassSchema>;
@@ -33,7 +41,7 @@ const spellRefs = (
     subclasses: readonly Subclass[]
 ) =>
     [...features, ...subclasses.flatMap((s) => s.features)].flatMap(
-        (f) => choiceSpellIds(f.choices) ?? []
+        (f) => choiceSpellIds(featureChoices(f)) ?? []
     );
 
 const featureAbilities = (
@@ -108,6 +116,7 @@ export const classesResource = defineResource<
     list: async (actor) =>
         (await getCachedClasses(actor.campaignId)).map(toGameClassData),
     toItem: toGameClassData,
+    editView: toGameClassEditData,
     find: (actor, id) =>
         prisma.gameClass.findFirst({
             where: { id, campaignId: actor.campaignId },
@@ -183,7 +192,7 @@ export const classesResource = defineResource<
             ...subclasses.flatMap((s) => s.features),
         ].flatMap((f) => [
             ...columnRefIssues(f.abilities, columns),
-            ...choiceColumnIssues(f.choices, columns),
+            ...choiceColumnIssues(featureChoices(f), columns),
         ]);
 
         if (issues.length > 0)

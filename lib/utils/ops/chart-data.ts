@@ -1,4 +1,4 @@
-import type { OpsSeriesPoint } from '@/types/ops';
+import type { OpsSeriesPoint } from '@/types/platform/ops';
 
 /** All series of a response share one time grid, so the first one defines it. */
 export function toChartData(series: OpsSeriesPoint[][]): {

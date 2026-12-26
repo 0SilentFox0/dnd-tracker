@@ -9,7 +9,7 @@ import {
     useSystemBattleUi,
 } from '@/components/battle/use-system-battle-ui';
 import { HudButton } from '@/components/hud';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import type { AttackMode } from '@/lib/utils/battle/flows';
 import type { BattleParticipant } from '@/types/battle';
@@ -34,7 +34,11 @@ export function RollStep({
     return (
         <>
             <div className="hud-sc text-xl font-bold">
-                {serverJudged && RollTitle ? <RollTitle /> : t('title')}
+                {serverJudged && RollTitle ? (
+                    <RollTitle />
+                ) : (
+                    t('title', { sides: view.dice })
+                )}
             </div>
             {state.strikes.length > 1 && (
                 <div className="mt-1 text-sm text-[var(--hud-muted)]">
@@ -89,12 +93,13 @@ function D20RollBody({
 
     return (
         <>
-            <div
-                className={cn(
-                    'mt-3 grid h-10 grid-cols-3 border border-white/20',
-                    view.forcedMode && 'opacity-60'
-                )}
-            >
+            {view.secondDie && (
+                <div
+                    className={cn(
+                        'mt-3 grid h-10 grid-cols-3 border border-white/20',
+                        view.forcedMode && 'opacity-60'
+                    )}
+                >
                 {MODES.map((m) => (
                     <HudButton
                         key={m}
@@ -111,7 +116,8 @@ function D20RollBody({
                         {t(`rollModes.${m}`)}
                     </HudButton>
                 ))}
-            </div>
+                </div>
+            )}
             {view.forcedMode && (
                 <div className="mt-1.5 text-xs text-hud-ink">
                     {text(view.forcedMode.reason)}
@@ -128,7 +134,7 @@ function D20RollBody({
                     {t('diceHint')}
                 </div>
             )}
-            <DiceGrid sides={20} value={first} onPick={pick} />
+            <DiceGrid sides={view.dice} value={first} onPick={pick} />
             <div className="mt-3 grid grid-cols-[1.25fr_1fr] gap-2">
                 <AiRollButton onClick={actions.aiRoll} />
                 <HudButton

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 
 import { useShotCover } from '@/lib/hooks/battle/attack/useShotCover';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import {
     isAirborne,

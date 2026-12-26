@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { newLight, toggleBlocked, unblock } from '../cell-strokes';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { emptyScene } from '@/lib/utils/battle/map-art';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const sceneWith = (over: Partial<MapArtScene>): MapArtScene => ({ ...emptyScene(), ...over });
 

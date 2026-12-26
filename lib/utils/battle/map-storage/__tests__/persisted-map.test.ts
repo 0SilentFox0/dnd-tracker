@@ -7,7 +7,7 @@ import {
 } from '../effective-map';
 import { clientMapOf, persistedMap } from '../persisted-map';
 
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const stored: BattleMapConfig = {
     cols: 8,

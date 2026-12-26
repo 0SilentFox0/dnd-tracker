@@ -120,11 +120,11 @@ vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
     }),
 }));
 
-vi.mock('@/systems/d20/hooks/hero/useOpenSpellPicks', () => ({
+vi.mock('@/systems/d20/hooks/hero/quiz/useOpenSpellPicks', () => ({
     useOpenSpellPicks: () => state.openSpells,
 }));
 
-vi.mock('@/systems/d20/hooks/hero/useSkillLedger', () => ({
+vi.mock('@/systems/d20/hooks/hero/quiz/useSkillLedger', () => ({
     useSkillLedger: () => ({ view: null }),
 }));
 

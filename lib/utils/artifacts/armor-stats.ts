@@ -4,7 +4,7 @@ import {
     ARMOR_CATEGORIES,
     ARMOR_LIMITS,
     ArmorModifierType,
-} from '@/lib/constants/artifacts';
+} from '@/lib/constants/content/artifacts';
 
 export { ARMOR_CATEGORIES };
 

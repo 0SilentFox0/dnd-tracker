@@ -6,7 +6,7 @@ import {
     readStoredColumn,
     setAtPath,
     storedColumnUpdate,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 
 describe('keepStoredColumns', () => {
     const prev = {

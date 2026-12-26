@@ -1,6 +1,6 @@
-import { joinLines, textRef } from '@/lib/i18n/text-ref';
+import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import { spellSlotCostLabel } from '@/lib/utils/battle/flows';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 import type { LogLine } from '@/types/text';
 
 export function slotCostLabelOf(

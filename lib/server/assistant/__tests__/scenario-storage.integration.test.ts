@@ -13,7 +13,7 @@ import {
 import { makeT } from '@/lib/i18n/test/mock-t';
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import {
     applyProposal,
     rejectProposal,
@@ -25,7 +25,7 @@ import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
-import { resolveAiOps } from '@/lib/utils/scenario/ai-ops';
+import { resolveAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 
 // Route helpers and the injected executor use the SAME one-connection client.
 const database = vi.hoisted(() => ({

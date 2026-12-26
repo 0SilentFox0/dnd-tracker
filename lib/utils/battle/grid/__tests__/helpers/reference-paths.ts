@@ -1,10 +1,4 @@
 import {
-    edgeBlocks,
-    ignoresDifficultTerrain,
-    passesWalls,
-    wallsOf,
-} from '../../edges';
-import {
     cellKey,
     difficultSet,
     footprint,
@@ -12,15 +6,21 @@ import {
     neighbors,
 } from '../../geometry';
 import { cellCenter } from '../../layout';
-import { canFly } from '../../movement-modes';
 import { fits, footprintSizeOf, occupiedBy } from '../../occupancy';
-import type { PathSearch } from '../../path';
-import { MOVE_EPS } from '../../path-square';
 
-import { barrierStepper } from '@/lib/utils/battle/spell/zone-barrier';
+import { canFly } from '@/lib/utils/battle/grid/movement/movement-modes';
+import type { PathSearch } from '@/lib/utils/battle/grid/movement/path';
+import { MOVE_EPS } from '@/lib/utils/battle/grid/movement/path-square';
+import {
+    edgeBlocks,
+    ignoresDifficultTerrain,
+    passesWalls,
+    wallsOf,
+} from '@/lib/utils/battle/grid/obstacles/edges';
+import { barrierStepper } from '@/lib/utils/battle/spell/zones/barrier';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 /** The search as it was before the queue and the typed arrays: the oracle of `path-parity.test.ts`. */
 

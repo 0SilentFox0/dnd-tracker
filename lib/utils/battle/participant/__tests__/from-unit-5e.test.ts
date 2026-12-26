@@ -9,7 +9,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { attackDamageModifier } from '@/lib/utils/battle/attack/ability';
 import { attacksPerAction } from '@/lib/utils/battle/attack/attacks-left';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import {
     joinParticipant,
     splitParticipant,
@@ -489,7 +489,7 @@ describe('creatureType in the unit snapshot', () => {
                     bloodless,
                     [owner, ally],
                     [ally.basicInfo.id],
-                    { owner }
+                    { owner, rules: DEFAULT_RULES }
                 )
             ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
         }
@@ -516,9 +516,15 @@ describe('creatureType in the unit snapshot', () => {
 
         expect(ally.abilities.creatureType).toBeUndefined();
         expect(
-            assertAbilityTargets(bloodless, [owner, ally], [ally.basicInfo.id], {
-                owner,
-            })
+            assertAbilityTargets(
+                bloodless,
+                [owner, ally],
+                [ally.basicInfo.id],
+                {
+                    owner,
+                    rules: DEFAULT_RULES,
+                }
+            )
         ).toEqual([ally.basicInfo.id]);
     });
 });

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+    act,
     cleanup,
     fireEvent,
     render,
@@ -17,15 +18,16 @@ import {
     scores,
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import { CharacterChoicesPanel } from '@/systems/d20/ui/hero/choices/CharacterChoicesPanel';
-import type { ChoicesState } from '@/types/choices';
 
-const save = vi.fn().mockResolvedValue(true);
+const save = vi.fn().mockResolvedValue({ id: 'h1' });
 
 const clear = vi.fn();
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/systems/d20/hooks/hero', () => ({
+vi.mock('@/systems/d20/hooks/hero', async () => ({
+    ...(await import('@/systems/d20/hooks/hero/choices-patch')),
     useChoiceRefs: () => ({
         ...refs,
         ready: true,
@@ -77,8 +79,7 @@ describe('CharacterChoicesPanel', () => {
         await waitFor(() =>
             expect(save).toHaveBeenCalledWith({
                 raceChoices: { 'elven-lineage': [{ id: 'drow' }] },
-                feats: [],
-                classChoices: {},
+                _base: { raceChoices: expect.any(String) },
             })
         );
     });
@@ -106,22 +107,28 @@ describe('CharacterChoicesPanel', () => {
 
     it('picks that are not saved outlive a change of tab', () => {
         const editor = (shown: boolean) => (
-            <ConfirmProvider><KeptDraftsProvider>
-                {shown && (
-                    <CharacterChoicesPanel
-                        campaignId="c1"
-                        characterId="h1"
-                        initial={{ raceChoices: {}, feats: [], classes: [] }}
-                        hero={{
-                            race: 'Elf',
-                            level: 1,
-                            scores,
-                            skills: {},
-                            classMode: false,
-                        }}
-                    />
-                )}
-            </KeptDraftsProvider></ConfirmProvider>
+            <ConfirmProvider>
+                <KeptDraftsProvider>
+                    {shown && (
+                        <CharacterChoicesPanel
+                            campaignId="c1"
+                            characterId="h1"
+                            initial={{
+                                raceChoices: {},
+                                feats: [],
+                                classes: [],
+                            }}
+                            hero={{
+                                race: 'Elf',
+                                level: 1,
+                                scores,
+                                skills: {},
+                                classMode: false,
+                            }}
+                        />
+                    )}
+                </KeptDraftsProvider>
+            </ConfirmProvider>
         );
 
         const { rerender } = render(editor(true));
@@ -151,7 +158,11 @@ describe('CharacterChoicesPanel', () => {
             </ConfirmProvider>
         );
 
-        const stored: ChoicesState = { raceChoices: {}, feats: [], classes: [] };
+        const stored: ChoicesState = {
+            raceChoices: {},
+            feats: [],
+            classes: [],
+        };
 
         const levelled: ChoicesState = {
             ...stored,
@@ -172,13 +183,57 @@ describe('CharacterChoicesPanel', () => {
             screen.getByRole('button', { name: 'choices.editor.save' })
         );
 
-        expect(save).toHaveBeenCalledWith(
-            expect.objectContaining({
+        // the picks of the level-up are not sent, so the server keeps them
+        expect(Object.keys(save.mock.calls[0]![0]).sort()).toEqual([
+            '_base',
+            'raceChoices',
+        ]);
+    });
+
+    it('a pick changed while its save runs is not dropped by the answer', async () => {
+        let answer = (_: unknown) => {};
+
+        save.mockImplementationOnce(
+            () => new Promise((resolve) => (answer = resolve))
+        );
+
+        const editor = (initial: ChoicesState) => (
+            <ConfirmProvider>
+                <CharacterChoicesPanel
+                    campaignId="c1"
+                    characterId="h1"
+                    initial={initial}
+                    hero={{
+                        race: 'Elf',
+                        level: 1,
+                        scores,
+                        skills: {},
+                        classMode: false,
+                    }}
+                />
+            </ConfirmProvider>
+        );
+
+        const empty = { raceChoices: {}, feats: [], classes: [] };
+
+        const drow = () => screen.getByRole('checkbox', { name: /Drow/ });
+
+        const { rerender } = render(editor(empty));
+
+        fireEvent.click(drow());
+        fireEvent.click(
+            screen.getByRole('button', { name: 'choices.editor.save' })
+        );
+        fireEvent.click(drow());
+
+        rerender(
+            editor({
+                ...empty,
                 raceChoices: { 'elven-lineage': [{ id: 'drow' }] },
-                classChoices: expect.objectContaining({
-                    wizard: expect.anything(),
-                }),
             })
         );
+        await act(async () => answer({ id: 'h1' }));
+
+        expect(drow()).not.toBeChecked();
     });
 });

@@ -10,7 +10,7 @@ import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext
 import { TerrainEntryHostProvider } from '@/lib/hooks/terrain-location';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 
@@ -95,6 +95,7 @@ afterEach(() => {
     vi.clearAllMocks();
 });
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/components/world/editor/MoveMapMenu', () => ({
     MoveMapMenu: ({ map }: { map: { id: string } }) => (
         <span>move-menu:{map.id}</span>
@@ -135,13 +136,15 @@ describe('WorldMarkerPanel', () => {
             screen.getByRole('button', { name: 'Видалити' }),
         ];
 
-        order.slice(1).forEach((el, i) =>
-            expect(
-                order[i].compareDocumentPosition(el) &
-                    Node.DOCUMENT_POSITION_FOLLOWING,
-                `${el.textContent || el.getAttribute('aria-label')}`
-            ).toBeTruthy()
-        );
+        order
+            .slice(1)
+            .forEach((el, i) =>
+                expect(
+                    order[i].compareDocumentPosition(el) &
+                        Node.DOCUMENT_POSITION_FOLLOWING,
+                    `${el.textContent || el.getAttribute('aria-label')}`
+                ).toBeTruthy()
+            );
     });
 
     it('saves the name on blur', () => {

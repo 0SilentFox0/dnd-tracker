@@ -10,7 +10,7 @@ import {
     useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { formatBattleLog, renameLog } from '@/lib/utils/battle/log/lines';
 import { lastAction } from '@/lib/utils/battle/view';
 

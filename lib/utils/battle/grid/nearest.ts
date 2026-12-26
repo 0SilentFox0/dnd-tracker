@@ -1,7 +1,7 @@
 import { cellsOf, isOnMap, participantDistance } from './occupancy';
 
 import type { BattleParticipant } from '@/types/battle';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 export function nearestTo(
     from: BattleParticipant,

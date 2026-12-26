@@ -5,7 +5,7 @@ import { useBattlePlan } from './useBattlePlan';
 import { usePlanRoster } from './usePlanRoster';
 
 import { describeTrigger } from '@/lib/utils/battle/plan/describe';
-import type { PendingPlanItem, PlanTrigger } from '@/types/battle-plan';
+import type { PendingPlanItem, PlanTrigger } from '@/types/battle/plan';
 import type { TextRef } from '@/types/text';
 
 export interface PlanPendingCurrent {

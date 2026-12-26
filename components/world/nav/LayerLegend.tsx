@@ -3,8 +3,11 @@
 import { useTranslations } from 'next-intl';
 
 import { HudChipTabs } from '@/components/hud/page';
-import { NO_LAYER_KEY, WORLD_NO_SESSION_COLOR } from '@/lib/constants/world';
-import type { WorldViewLayer } from '@/types/world';
+import {
+    NO_LAYER_KEY,
+    WORLD_NO_SESSION_COLOR,
+} from '@/lib/constants/campaign/world';
+import type { WorldViewLayer } from '@/types/campaign/world';
 
 interface LayerLegendProps {
     layers: Pick<WorldViewLayer, 'id' | 'name' | 'color'>[];

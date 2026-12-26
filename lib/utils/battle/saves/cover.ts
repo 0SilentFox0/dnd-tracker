@@ -1,10 +1,10 @@
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { coverAcBonus } from '@/lib/utils/battle/grid/line-of-fire';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { coverAcBonus } from '@/lib/utils/battle/grid/reach/line-of-fire';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export type CoverOrigin = BattleParticipant | GridPoint[];
 

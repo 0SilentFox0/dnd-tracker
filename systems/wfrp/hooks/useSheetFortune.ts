@@ -7,7 +7,7 @@ import { editionOf } from '@/systems/wfrp/rules/edition';
 import type {
     FortuneKind,
     SheetFortuneKind,
-} from '@/systems/wfrp/rules/percentile/fortune';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { wfrpExtraOf } from '@/systems/wfrp/rules/sheet-test/extra';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
 

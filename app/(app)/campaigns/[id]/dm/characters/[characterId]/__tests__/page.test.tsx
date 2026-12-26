@@ -14,10 +14,10 @@ vi.mock('@/lib/server/campaigns/access', () => ({
         userId: 'u1',
     })),
 }));
-vi.mock('@/lib/server/characters/core/read-sheet', () => ({
+vi.mock('@/lib/server/characters/core/read/sheet', () => ({
     readCharacterSheet,
 }));
-vi.mock('@/lib/server/campaigns/rules', () => ({
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({
     loadRules: vi.fn(async () => ({ morale: { enabled: false } })),
 }));
 vi.mock('@/components/character-profile', () => ({

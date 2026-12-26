@@ -34,10 +34,10 @@ vi.mock('@/lib/server/billing/entitlements', () => ({
     getCampaignPlan: vi.fn().mockResolvedValue('free'),
     assertLimit: h.assertLimit,
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     toWorldMap: (v: unknown) => v,
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedWorldMapPath: () => true,
 }));
 

@@ -1,17 +1,17 @@
 import { getMaterial, TERRAIN_MATERIALS } from '@/lib/constants/terrain';
 import { createCanvas as defaultCanvas } from '@/lib/utils/canvas/create-canvas';
-import { fillMaterial } from '@/lib/utils/canvas/terrain/material-fill';
-import { type Coverage, createCoverage } from '@/lib/utils/canvas/terrain/settlement/coverage';
-import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/frame';
+import { fillMaterial } from '@/lib/utils/canvas/terrain/preview/material-fill';
+import { type Coverage, createCoverage } from '@/lib/utils/canvas/terrain/settlement/render/coverage';
+import type { MakeCanvas } from '@/lib/utils/canvas/terrain/settlement/render/frame';
 import { type Box, patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
 import { asCanvas } from '@/lib/utils/canvas/terrain/settlement/textures';
-import type { PaintedWater } from '@/lib/utils/canvas/terrain/settlement/water-tex';
-import { smoothstep } from '@/lib/utils/common/easing';
+import type { PaintedWater } from '@/lib/utils/canvas/terrain/settlement/water/tex';
+import { smoothstep } from '@/lib/utils/common/geometry/easing';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { groundMaterial, isCutOut } from '@/lib/utils/terrain/settlement/ground-materials';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
-import type { TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 const TEXTURE_SU_PER_PX = 0.45;
 

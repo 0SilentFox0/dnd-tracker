@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import type { BattleSceneRun, BattleSceneValue } from '@/lib/hooks/battle/types';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function useMapEdgeSources({
     map,

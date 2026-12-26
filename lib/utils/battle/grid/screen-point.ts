@@ -1,11 +1,15 @@
-import { edgeCellsOf, edgeSegment, edgesOfCell } from './edge-keys';
 import { gridOf, inBounds } from './geometry';
 import { HEX_H, hexPointToCell } from './hex';
 import { cellCenter, UNIT } from './layout';
-import { formatEdgeKey } from './walls';
 
-import { distToSegment } from '@/lib/utils/common/segment';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import {
+    edgeCellsOf,
+    edgeSegment,
+    edgesOfCell,
+} from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import { formatEdgeKey } from '@/lib/utils/battle/grid/obstacles/walls';
+import { distToSegment } from '@/lib/utils/common/geometry/segment';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';
 
 export interface ScreenMatrix {
     a: number;

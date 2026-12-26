@@ -6,7 +6,7 @@ import {
     type TalentStats,
 } from './keys';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 export type TalentFeats = ReadonlyMap<string, { abilities?: unknown }>;
 
@@ -27,6 +27,7 @@ function flatMods(abilities: unknown): [CharacteristicKey, number][] {
         isRecord(a) &&
         isRecord(a.trigger) &&
         a.trigger.event === 'passive' &&
+        !a.condition &&
         Array.isArray(a.effects)
             ? a.effects.flatMap((e): [CharacteristicKey, number][] => {
                   const key =
@@ -53,6 +54,7 @@ const fortuneBonus = (abilities: unknown): number =>
                   (isRecord(a) &&
                   isRecord(a.trigger) &&
                   a.trigger.event === 'passive' &&
+                  !a.condition &&
                   Array.isArray(a.effects)
                       ? a.effects.reduce(
                             (m: number, e) =>

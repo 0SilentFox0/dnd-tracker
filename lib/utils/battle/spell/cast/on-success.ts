@@ -1,4 +1,4 @@
-import { applyWithOutcome } from '@/lib/utils/battle/spell/cast/effects';
+import { applyWithOutcome } from '@/lib/utils/battle/spell/cast/hit/effects';
 import type { Outcome, SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 
 const UNGATED: Outcome = { skip: false, factor: 1, raceMultiplier: 1 };

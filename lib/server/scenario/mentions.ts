@@ -1,8 +1,8 @@
 import 'server-only';
+import { SCENARIO_MENTION_LIMIT } from '@/lib/constants/campaign/scenario';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
-import { SCENARIO_MENTION_LIMIT } from '@/lib/constants/scenario';
 import { prisma } from '@/lib/db';
-import type { MentionOption, MentionType } from '@/types/scenario';
+import type { MentionOption, MentionType } from '@/types/campaign/scenario';
 type Group = [MentionType, { id: string; name: string }[]];
 
 const toOptions = (groups: Group[]): MentionOption[] =>

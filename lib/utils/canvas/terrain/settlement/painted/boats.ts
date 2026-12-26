@@ -3,7 +3,7 @@ import { hsl, type PaintCtx } from '@/lib/utils/canvas/terrain/settlement/style'
 import { drawDock } from '@/lib/utils/canvas/terrain/settlement/water-objects';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { visibleWalls } from '@/lib/utils/terrain/settlement/oblique';
-import type { Pt, SBoat, SDock } from '@/types/terrain';
+import type { Pt, SBoat, SDock } from '@/types/maps/terrain';
 
 const proj = (x: number, y: number, a: number, u: number, v: number, z: number): Pt => [
     x + Math.cos(a) * u - Math.sin(a) * v,

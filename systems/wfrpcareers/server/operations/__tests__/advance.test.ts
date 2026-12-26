@@ -392,7 +392,7 @@ describe('advance gates', () => {
         expect((res as NextResponse).status).toBe(403);
     });
 
-    it('character of another campaign is 403 (loadOwned)', async () => {
+    it('character of another campaign is 404 (loadOwned)', async () => {
         h.access.mockResolvedValue({
             userId: 'p1',
             isDM: false,
@@ -404,7 +404,7 @@ describe('advance gates', () => {
             characterId: 'hero',
         });
 
-        expect((res as NextResponse).status).toBe(403);
+        expect((res as NextResponse).status).toBe(404);
     });
 
     it('missing character is 404', async () => {

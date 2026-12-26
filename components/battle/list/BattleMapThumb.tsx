@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { Grid3x3, Swords } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { cn } from '@/lib/utils';
-import type { BattleListMap } from '@/types/battle-list';
+import type { BattleListMap } from '@/types/battle/list';
 
 const SIZE = {
     card: 'aspect-[16/9] w-full',

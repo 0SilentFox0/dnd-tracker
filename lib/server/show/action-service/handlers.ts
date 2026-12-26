@@ -1,7 +1,7 @@
 import { conflict, requiredDeck, state } from './shared';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { readSlides } from '@/lib/schemas/show';
+import { readSlides } from '@/lib/schemas/campaign/show';
 import type {
     ActionExecutionContext,
     ActionResult,
@@ -16,16 +16,19 @@ import {
     saveDeckRecord,
 } from '@/lib/server/show/deck-operations';
 import { listDecks, toSlideDeck } from '@/lib/server/show/deck-store';
-import type { Actor } from '@/lib/utils/api/actor';
-import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/rate-limit';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import {
+    BATTLE_RATE_LIMITS,
+    checkRateLimit,
+} from '@/lib/utils/api/request/rate-limit';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
-import { fromJson } from '@/lib/utils/common/json';
+import { fromJson } from '@/lib/utils/common/records/json';
 import { slideImageUrls } from '@/lib/utils/show/deck-files';
 import {
     applyShowCommand,
     refreshShowSlide,
 } from '@/lib/utils/show/show-command';
-import type { ShowCommand, ShowState, Slide } from '@/types/show';
+import type { ShowCommand, ShowState, Slide } from '@/types/media/show';
 
 export type ShowRun = {
     actor: Actor;

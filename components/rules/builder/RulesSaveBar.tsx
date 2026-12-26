@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
 import { useSaveStatus } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import { sectionLocation } from '@/lib/utils/rules/group-view';
+import { sectionLocation } from '@/lib/utils/rules/builder/group-view';
 
 function UnsavedStatus() {
     const t = useTranslations('rulesBuilder');

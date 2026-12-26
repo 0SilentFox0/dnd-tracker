@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from 'react';
 
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { applyPreset } from '@/lib/utils/dice-style';
 import type {
     DiceFaceKey,
     DiceMaterial,
     DicePresetId,
     DiceStyle,
-} from '@/types/dice-style';
+} from '@/types/media/dice-style';
 
 export function useDiceStyleDraft(initial: DiceStyle) {
     const [base, setBase] = useState(initial);
@@ -25,7 +26,14 @@ export function useDiceStyleDraft(initial: DiceStyle) {
                 custom((d) => ({ faces: { ...d.faces, [key]: hex } })),
             setAllFaces: (hex: string) =>
                 custom(() => ({
-                    faces: { '4': hex, '6': hex, '8': hex, '10': hex, '12': hex, '20': hex },
+                    faces: {
+                        '4': hex,
+                        '6': hex,
+                        '8': hex,
+                        '10': hex,
+                        '12': hex,
+                        '20': hex,
+                    },
                 })),
             setInk: (ink: string) => custom(() => ({ ink })),
             setMaterial: (material: DiceMaterial) =>
@@ -42,12 +50,11 @@ export function useDiceStyleDraft(initial: DiceStyle) {
         []
     );
 
-    const dirty = useMemo(
-        () => JSON.stringify(draft) !== JSON.stringify(base),
-        [draft, base]
-    );
+    const dirty = useMemo(() => !jsonEqual(draft, base), [draft, base]);
 
     return { draft, dirty, actions };
 }
 
-export type DiceStyleDraftActions = ReturnType<typeof useDiceStyleDraft>['actions'];
+export type DiceStyleDraftActions = ReturnType<
+    typeof useDiceStyleDraft
+>['actions'];

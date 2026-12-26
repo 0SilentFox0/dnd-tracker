@@ -111,6 +111,12 @@ const FeatChoices = dynamic(
     { loading: () => null }
 );
 
+const FeatPrerequisiteFields = dynamic(
+    () =>
+        import('./hero/feat/FeatPrerequisiteFields').then((m) => m.FeatPrerequisiteFields),
+    { loading: () => null }
+);
+
 const LegendaryActionDialog = dynamic(
     () =>
         import('./battle/legendary/LegendaryActionDialog').then(
@@ -126,6 +132,13 @@ const LegendaryPanel = dynamic(
 );
 
 export const D20_MODULE_UI: SystemUi = {
+    formParts: {
+        artifactWeapon: true,
+        artifactArmor: true,
+        artifactProperty: true,
+        unitAttackModifiers: true,
+        raceAbilityModifiers: true,
+    },
     battle: {
         HeroStats: BattleHeroStats,
         defense: d20Defense,
@@ -168,7 +181,10 @@ export const D20_MODULE_UI: SystemUi = {
         ClassPathField: SubclassField,
         SkillsSection: HeroSkillsSection,
         RaceFormTabs: { Stats: RaceSpellSlots, Choices: RaceChoices },
-        FeatFormTabs: { Choices: FeatChoices },
+        FeatFormTabs: {
+            Choices: FeatChoices,
+            Prerequisite: FeatPrerequisiteFields,
+        },
     },
     DraftForm: HeroDraftForm,
     HeroStats,

@@ -8,8 +8,8 @@ import {
     operationInComposition,
     systemServerOf,
 } from '@/lib/server/systems/lookup';
-import type { Actor } from '@/lib/utils/api/actor';
-import { needFailure } from '@/lib/utils/api/need';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { needFailure } from '@/lib/utils/api/access/need';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { contentKindsOf } from '@/lib/utils/rules/systems/catalog';
 

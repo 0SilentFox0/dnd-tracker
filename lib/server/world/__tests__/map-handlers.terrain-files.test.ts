@@ -23,25 +23,25 @@ vi.mock('@/lib/db', () => ({
 }));
 vi.mock('@/lib/server/billing/entitlements', () => ({}));
 vi.mock('@/lib/server/show/show-store', () => ({ clearShowWorld: m.clearShow }));
-vi.mock('@/lib/server/world/enemy-store', () => ({}));
-vi.mock('@/lib/server/world/layer-store', () => ({}));
-vi.mock('@/lib/server/world/note-store', () => ({}));
-vi.mock('@/lib/server/world/scene', () => ({ treeChange: async () => ({ kind: 'tree' }) }));
-vi.mock('@/lib/server/world/travel-store', () => ({}));
+vi.mock('@/lib/server/world/location/enemy-store', () => ({}));
+vi.mock('@/lib/server/world/map/layer-store', () => ({}));
+vi.mock('@/lib/server/world/map/note-store', () => ({}));
+vi.mock('@/lib/server/world/map/scene', () => ({ treeChange: async () => ({ kind: 'tree' }) }));
+vi.mock('@/lib/server/world/travel/store', () => ({}));
 vi.mock('@/lib/server/world/world-events', () => ({ publishWorldChanged: vi.fn() }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     orphanedImagesOfSubtree: m.images,
     terrainFilesOfSubtree: m.terrain,
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     removeWorldMapFiles: m.removeMaps,
     removeTerrainMaskFiles: m.removeTerrain,
 }));
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withDM: (_c: string, _action: string, run: () => Promise<NextResponse>) => run(),
 }));
 
-import { deleteWorldMapHandler } from '../map-handlers';
+import { deleteWorldMapHandler } from '@/lib/server/world/map/handlers';
 
 beforeEach(() => {
     vi.clearAllMocks();

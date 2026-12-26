@@ -1,6 +1,6 @@
 import { request } from './client';
 
-import type { PaletteId, PaletteSettings } from '@/types/theme';
+import type { PaletteId, PaletteSettings } from '@/types/platform/theme';
 
 export const themeApi = {
     get: () => request<PaletteSettings>('/api/theme', { cache: 'no-store' }),

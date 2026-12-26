@@ -12,12 +12,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationPagePanel } from '../LocationPagePanel';
 
 import { getLocationPage } from '@/lib/api/world';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
-import type { WorldMarker } from '@/types/world';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import type { WorldMarker } from '@/types/campaign/world';
 import type {
     LocationCollected,
     LocationPageResponse,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
 vi.mock('@/lib/api/world', () => ({
     getLocationPage: vi.fn(),

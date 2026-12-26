@@ -12,14 +12,14 @@ import { LayerHeroPicker } from './LayerHeroPicker';
 import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
 import { SelectField } from '@/components/ui/select-field';
-import { LAYER_ZONE_LABELS } from '@/lib/constants/world';
+import { LAYER_ZONE_LABELS } from '@/lib/constants/campaign/world';
 import type { useLayerForm } from '@/lib/hooks/world';
-import type { RosterHero } from '@/types/character-roster';
 import type {
     LayerVisibility,
     LayerZoneLabels,
     WorldLayer,
-} from '@/types/world';
+} from '@/types/campaign/world';
+import type { RosterHero } from '@/types/characters/roster';
 
 const VISIBILITIES: LayerVisibility[] = ['dm', 'all', 'heroes'];
 

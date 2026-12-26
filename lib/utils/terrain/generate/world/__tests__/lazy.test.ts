@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { takeScatter } from '@/lib/utils/canvas/terrain/world/ready-scatter';
-import { inSlices } from '@/lib/utils/common/in-slices';
+import { takeScatter } from '@/lib/utils/canvas/terrain/world/scatter/ready-scatter';
+import { inSlices } from '@/lib/utils/common/async/in-slices';
 import { generateWorld, worldSteps } from '@/lib/utils/terrain/generate/world';
 import { generateWorldLazy } from '@/lib/utils/terrain/generate/world/lazy';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';

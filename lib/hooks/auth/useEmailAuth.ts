@@ -6,13 +6,16 @@ import { useSearchParams } from 'next/navigation';
 import { useAccountSeed } from './useSessionUser';
 
 import { localeApi } from '@/lib/api/locale';
-import { AFTER_SIGN_IN_PATH, RESET_PASSWORD_PATH } from '@/lib/constants/auth';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import {
+    AFTER_SIGN_IN_PATH,
+    RESET_PASSWORD_PATH,
+} from '@/lib/constants/platform/auth';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type {
     NewPasswordValues,
     SignInValues,
     SignUpValues,
-} from '@/lib/schemas/auth';
+} from '@/lib/schemas/account/auth';
 import { createClient } from '@/lib/supabase/client';
 import { authErrorMessage, safeNextPath } from '@/lib/utils/auth';
 

@@ -11,14 +11,15 @@ import { WizardStepHead } from './WizardStepHead';
 
 import { Button } from '@/components/ui/button';
 import { type ChoiceRefsView, useChoiceWizard } from '@/systems/d20/hooks/hero';
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
 import {
     backgroundConflict,
     picksAtStep,
     withStepPicks,
     withStepSubclass,
 } from '@/systems/d20/rules/choices/wizard';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { Character } from '@/types/characters';
-import type { ChoiceHero, ChoicesState } from '@/types/choices';
 
 interface ChoiceWizardProps {
     campaignId: string;

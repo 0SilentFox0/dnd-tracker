@@ -12,8 +12,8 @@ import {
     zoneRelease,
 } from '../zone-gestures';
 
-import { POLY_POINTS_MAX } from '@/lib/constants/show';
-import type { Zone } from '@/types/show-layers';
+import { POLY_POINTS_MAX } from '@/lib/constants/media/show';
+import type { Zone } from '@/types/media/show-layers';
 
 const tri = [0.1, 0.1, 0.5, 0.1, 0.5, 0.5];
 

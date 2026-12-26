@@ -9,10 +9,10 @@ import { BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
 import {
     prepareCampaignSource,
     type PreparedCampaignSource,
-} from '@/lib/server/templates/prepare-source';
-import type { Actor } from '@/lib/utils/api/actor';
+} from '@/lib/server/templates/publish/prepare-source';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { asRecord } from '@/lib/utils/common/json';
+import { asRecord } from '@/lib/utils/common/records/json';
 import { MODULE_CONTENT_TABLES } from '@/lib/utils/rules/systems/content-tables';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
 

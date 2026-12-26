@@ -3,13 +3,13 @@ import { z } from 'zod';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { burnZones, disperseGas } from '@/lib/utils/battle/spell/zone-dissipate';
-import { moveZone } from '@/lib/utils/battle/spell/zone-move';
-import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zone-schedule';
+import { burnZones, disperseGas } from '@/lib/utils/battle/spell/zones/dissipate';
+import { moveZone } from '@/lib/utils/battle/spell/zones/move';
+import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zones/schedule';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { zoneSchema } from '@/lib/utils/spells/model/zone-schema-factory';
+import { zoneSchema } from '@/lib/utils/spells/model/zone/schema-factory';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle-grid';
+import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle/grid';
 
 const at = (id: string, x: number, y = 0, side = ParticipantSide.ALLY): BattleParticipant => {
     const p = makeParticipant({ id, side });
@@ -116,7 +116,7 @@ describe('ZONE-DRIFT-CHOICE', () => {
             participants: [caster],
             zoneId: 'cloud',
             actorId: 'c',
-            isDM: false,
+            correction: false,
             onTurn: true,
             to,
             round,

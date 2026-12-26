@@ -7,7 +7,7 @@ import { RaceRow } from '../RaceRow';
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 enableRealIntl();
 

@@ -2,7 +2,7 @@ import { drawDecorItem } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { FORE, INK } from '@/lib/utils/canvas/terrain/settlement/painted/oblique';
 import { drawWindmillStanding } from '@/lib/utils/canvas/terrain/settlement/painted/windmill';
 import { hash2, hsl, type PaintCtx, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
-import type { SDecor, STree } from '@/types/terrain';
+import type { SDecor, STree } from '@/types/maps/terrain';
 
 const circle = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
     c.beginPath();

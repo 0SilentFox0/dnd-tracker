@@ -16,7 +16,7 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/painted/boats', () => ({
     drawBoatStanding: () => order.push('boat'),
     drawDockStanding: () => order.push('dock'),
 }));
-vi.mock('@/lib/utils/canvas/terrain/settlement/ground-items', () => ({ drawGroundFlat: () => order.push('ground') }));
+vi.mock('@/lib/utils/canvas/terrain/settlement/ground/items', () => ({ drawGroundFlat: () => order.push('ground') }));
 vi.mock('@/lib/utils/canvas/terrain/settlement/paint-top', () => ({
     drawGateRoads: () => order.push('gate-roads'),
     clearRiverCrossings: () => order.push('river'),
@@ -29,7 +29,7 @@ import { paintCtx } from '@/lib/utils/canvas/terrain/settlement/painted/__tests_
 import { makeHouse } from '@/lib/utils/canvas/terrain/settlement/painted/__tests__/support';
 import { paintTopPainted } from '@/lib/utils/canvas/terrain/settlement/painted/paint-top';
 import { emptySettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 const village = (over: Partial<Settlement>): Settlement => ({ ...emptySettlement({ w: 400, h: 300 }, 'seed'), name: 'A', subtitle: 'B', ...over });
 

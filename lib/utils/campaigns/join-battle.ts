@@ -1,4 +1,4 @@
-import type { ActiveBattleRef } from '@/types/campaigns';
+import type { ActiveBattleRef } from '@/types/campaign/campaigns';
 
 export const battleHref = (b: ActiveBattleRef) =>
     `/campaigns/${b.campaignId}/battles/${b.id}`;

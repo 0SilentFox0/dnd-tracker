@@ -1,5 +1,4 @@
-import type { FlagDefinition } from './flag-kit';
-
+import type { FlagDefinition } from '@/lib/utils/abilities/registry/effects/flags/kit';
 import type { FlagKey } from '@/lib/utils/abilities/schema';
 
 export type SystemFlagRows<K extends FlagKey> = { [P in K]: FlagDefinition<P> };

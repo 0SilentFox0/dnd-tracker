@@ -26,16 +26,16 @@ vi.mock('@/lib/server/campaigns/access', () => ({
         members: [{ role: 'player' }],
     }),
 }));
-vi.mock('@/lib/server/campaigns/dashboard', () => ({
+vi.mock('@/lib/server/campaigns/pages/dashboard', () => ({
     readPlayerNavState: async () => ({ hasWorld: false }),
 }));
 vi.mock('@/lib/server/systems/campaign-system', () => ({
     systemOfCampaign: async () => ({ key: 'homm' }),
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'en',
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: async () => (key: string) => key,
 }));
 vi.mock('@/lib/providers/prefetched-query', () => ({

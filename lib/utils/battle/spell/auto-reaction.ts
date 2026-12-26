@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { markKey } from '@/lib/utils/abilities/engine/effects/marks';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
@@ -6,11 +6,11 @@ import { type ActionFlow, getP } from '@/lib/utils/battle/common/action-flow';
 import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import {
     isGrantLive,
     withInlineDefinition,
-} from '@/lib/utils/battle/spell/inline-grant';
+} from '@/lib/utils/battle/spell/source/inline-grant';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
@@ -19,7 +19,7 @@ import type {
 import { rollDiceList } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const anchoredOn = (
     target: BattleParticipant,

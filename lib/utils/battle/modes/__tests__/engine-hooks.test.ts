@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { attackReachError } from '@/lib/utils/battle/grid/attack-reach';
+import { attackReachError } from '@/lib/utils/battle/grid/reach/attack-reach';
 import type { MapModeDefinition } from '@/lib/utils/battle/modes';
 import { registerTestMode } from '@/lib/utils/battle/modes';
 import {
@@ -15,7 +15,7 @@ import { assertAbilityAim } from '@/lib/utils/battle/validation/ability-aim';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 type FakeConfig = { on: true };
 
@@ -90,10 +90,16 @@ describe('хуки рушія в ядрі', () => {
         const event = { type: 'turnStart' } as never;
 
         expect(
-            resolveTargetIds('allEnemies', 'h', event, ps, { map: withMode })
+            resolveTargetIds('allEnemies', 'h', event, ps, {
+                map: withMode,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['seen']);
         expect(
-            resolveTargetIds('allEnemies', 'h', event, ps, { map: plain })
+            resolveTargetIds('allEnemies', 'h', event, ps, {
+                map: plain,
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['seen', 'hidden']);
     });
 
@@ -154,12 +160,12 @@ describe('хуки рушія в ядрі', () => {
 
         const ids = ['h', 'seen', 'hidden', 'ghost'];
 
-        expect(modeSightedTargets(withMode, ps, hero, ids)).toEqual([
+        expect(modeSightedTargets(withMode, ps, hero, ids, 5)).toEqual([
             'h',
             'seen',
             'ghost',
         ]);
-        expect(modeSightedTargets(plain, ps, hero, ids)).toEqual(ids);
+        expect(modeSightedTargets(plain, ps, hero, ids, 5)).toEqual(ids);
     });
 
     it('modeWalls: ребра режиму; без режиму порожньо', () => {

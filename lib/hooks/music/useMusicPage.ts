@@ -11,7 +11,7 @@ import { usePlaylistView } from '@/lib/hooks/audio/usePlaylistView';
 import { moveTrackInGroup } from '@/lib/utils/audio/order';
 import { categoryDropPatch } from '@/lib/utils/audio/playlist-groups';
 import type { TrackScope } from '@/lib/utils/audio/track-view';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function useMusicPage(campaignId: string, initial: CampaignTrack[]) {
     const library = useMusicLibrary(campaignId, initial);

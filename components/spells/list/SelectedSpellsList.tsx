@@ -11,9 +11,9 @@ import {
     type SpellMechanicsSource,
     useSpellMechanics,
 } from '@/lib/hooks/spells/useSpellMechanics';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SpellGroupLook } from '@/lib/utils/spells/spell-icons';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 /** `rules` arrive after the row: the picker list carries no mechanics */
 export type SelectedSpell = Pick<Spell, 'id' | 'name' | 'level'> & {

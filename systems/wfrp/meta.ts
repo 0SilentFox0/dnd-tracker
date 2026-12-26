@@ -19,6 +19,8 @@ export const WFRP_META = {
         'talent',
         'psychology',
         'wound',
+        'advancement',
+        'downtime',
     ],
     distance: { unit: 'yd', perCell: 2 },
     vocab: {

@@ -1,9 +1,9 @@
 import {
     BATTLE_TITLE_KEYWORD,
     OTHER_TITLE_KEYWORD,
-} from '@/lib/constants/track-title-conventions';
-import { normalizeSearchText } from '@/lib/utils/common/text-search';
-import type { TrackKind } from '@/types/audio';
+} from '@/lib/constants/media/track-title-conventions';
+import { normalizeSearchText } from '@/lib/utils/common/format/text-search';
+import type { TrackKind } from '@/types/media/audio';
 
 export const TRACK_GROUP_SEPARATOR = ' - ';
 

@@ -3,8 +3,11 @@ import ts from 'typescript';
 import { type FunctionNode, unwrap } from './ast';
 import { Interest } from './interest';
 import {
+    BATTLE_GUARD,
     GUARDS,
     LIMITS_OF,
+    mutationOf,
+    OWNER_CHECKS,
     PLAN_CHECKS,
     SESSION_SOURCES,
     stronger,
@@ -52,6 +55,8 @@ export class Walker {
 
     private readonly interest: Interest;
 
+    private readonly owners: Interest;
+
     private seen: Guarded = {
         level: 'public',
         plan: new Set(),
@@ -69,7 +74,14 @@ export class Walker {
                 key in PLAN_CHECKS ||
                 key === LIMITS_OF ||
                 SESSION_SOURCES.has(key),
-            (node) => isDenial(node) || isLimitedCreate(node, limited) !== null
+            (node) =>
+                isDenial(node) || isLimitedCreate(node, limited) !== null
+        );
+
+        this.owners = new Interest(
+            this.modules,
+            (key) => OWNER_CHECKS.has(key),
+            () => false
         );
     }
 
@@ -88,20 +100,24 @@ export class Walker {
     }
 
     /** Whether the declaration around the node can reach something the walk looks for. */
-    private matters(at: ts.Node, mod: Module): boolean {
+    private matters(
+        at: ts.Node,
+        mod: Module,
+        interest = this.interest
+    ): boolean {
         let node = at;
 
         while (node.parent && !ts.isSourceFile(node.parent)) node = node.parent;
 
         if (ts.isFunctionDeclaration(node) && node.name)
-            return this.interest.has(mod, node.name.text);
+            return interest.has(mod, node.name.text);
 
         return (
             !ts.isVariableStatement(node) ||
             node.declarationList.declarations.some(
                 (d) =>
                     ts.isIdentifier(d.name) &&
-                    this.interest.has(mod, d.name.text)
+                    interest.has(mod, d.name.text)
             )
         );
     }
@@ -307,9 +323,22 @@ export class Walker {
                     this.expr(truth ? e.whenTrue : e.whenFalse, env)
                 );
 
+            const taken = this.expr(e.whenTrue, env);
+
+            const otherwise = this.expr(e.whenFalse, env);
+
+            // `x instanceof NextResponse ? x : run()` hands on a refusal: only the other side answers
+            const passed = this.reads.handsOn(e.whenTrue)
+                ? otherwise
+                : this.reads.handsOn(e.whenFalse)
+                  ? taken
+                  : null;
+
             return stronger(
                 before,
-                weaker(this.expr(e.whenTrue, env), this.expr(e.whenFalse, env))
+                passed === null
+                    ? weaker(taken, otherwise)
+                    : stronger(passed, this.reads.denied(e.condition, env))
             );
         }
 
@@ -378,11 +407,28 @@ export class Walker {
 
         if (key === LIMITS_OF) this.readsLimit(e);
 
+        if (key === BATTLE_GUARD) this.insideMutation(args);
+
         if (key in GUARDS) return stronger(level, GUARDS[key](args, this.ev));
 
         return this.follows(fn, args)
             ? stronger(level, this.run(fn, args))
             : level;
+    }
+
+    /** The level of a battle operation is its `access`; whether the mutation can reach a check of the actor is read off the references, a walk of the engine would not end */
+    private insideMutation(args: (() => Value)[]) {
+        const mutate = mutationOf(args, this.ev);
+
+        if (mutate && this.checksActor(mutate))
+            this.seen.plan.add('checks actor');
+    }
+
+    checksActor(mutate: Value): boolean {
+        return (
+            mutate.k === 'fn' &&
+            this.matters(mutate.node, mutate.env.mod, this.owners)
+        );
     }
 
     /** A function given to a library: a transaction or an async context runs it, `map` and the like may not. */

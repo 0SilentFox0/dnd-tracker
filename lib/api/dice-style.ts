@@ -1,7 +1,7 @@
 import { request } from '@/lib/api/client';
-import type { UserDiceImageContentType } from '@/lib/constants/dice-style';
-import type { CampaignDiceStyles, DiceStyle } from '@/types/dice-style';
-import type { SlideUploadTicket } from '@/types/show';
+import type { UserDiceImageContentType } from '@/lib/constants/media/dice-style';
+import type { CampaignDiceStyles, DiceStyle } from '@/types/media/dice-style';
+import type { SlideUploadTicket } from '@/types/media/show';
 
 export const diceStyleApi = {
     get: () =>

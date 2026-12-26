@@ -7,7 +7,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MapTree } from '@/components/world/nav/MapTree';
 import { PlayJournal } from '@/components/world/play/PlayJournal';
 import type { WorldPlayView } from '@/lib/hooks/world';
-import type { WorldView } from '@/types/world';
+import type { WorldView } from '@/types/campaign/world';
 
 interface PlayDialogsProps {
     campaignId: string;

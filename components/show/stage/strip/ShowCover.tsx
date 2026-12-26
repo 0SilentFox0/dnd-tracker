@@ -8,7 +8,7 @@ import { SHOW_TONE, ShowButton } from '../show-ui';
 import { HudButton } from '@/components/hud';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { cn } from '@/lib/utils';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 export function CoverChip({
     cover,

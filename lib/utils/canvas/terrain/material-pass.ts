@@ -3,7 +3,7 @@ import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
 import { BODY_FS, FULLSCREEN_VS } from '@/lib/utils/canvas/terrain/shaders';
 import { createTextureMap } from '@/lib/utils/canvas/terrain/texture-map';
 import { buildLayerUniforms, type LayerUniform, type LayerUniforms } from '@/lib/utils/canvas/terrain/uniforms';
-import type { MaterialId, TerrainScene } from '@/types/terrain';
+import type { MaterialId, TerrainScene } from '@/types/maps/terrain';
 
 const MASK_UNIT = 0;
 

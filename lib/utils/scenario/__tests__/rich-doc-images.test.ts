@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { richDocImageSrcs } from '../rich-doc-images';
 
-import type { RichDoc } from '@/types/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 describe('richDocImageSrcs', () => {
     it('collects nested image sources and skips non-images', () => {

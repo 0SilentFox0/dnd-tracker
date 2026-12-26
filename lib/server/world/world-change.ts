@@ -1,5 +1,8 @@
-import type { LayerInput, WorldViewInput } from '@/lib/utils/world/player-view';
 import type { HeroPos } from '@/lib/utils/world/travel';
+import type {
+    LayerInput,
+    WorldViewInput,
+} from '@/lib/utils/world/visibility/player-view';
 
 /** One map with everything any viewer's view of it is built from. Server only: it holds the hidden parts too. */
 export type WorldScene = Omit<

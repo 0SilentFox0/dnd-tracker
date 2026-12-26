@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import {
     makeParticipant,
     resolved,
@@ -15,8 +15,8 @@ import {
     isWeaponProficient,
     parseArmorProficiency,
 } from '@/systems/d20/rules/proficiency/trained';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import type { BattleParticipant } from '@/types/battle';
-import type { GameClassData } from '@/types/classes';
 
 const srd = (name: string) => {
     const c = classes.find((x) => x.name === name)!;

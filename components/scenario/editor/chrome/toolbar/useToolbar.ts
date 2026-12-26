@@ -4,8 +4,8 @@ import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 
 import { useIsMac } from '@/lib/hooks/common';
-import { hotkeyLabel } from '@/lib/utils/common/hotkey';
-import type { CalloutKind } from '@/types/scenario';
+import { hotkeyLabel } from '@/lib/utils/common/browser/hotkey';
+import type { CalloutKind } from '@/types/campaign/scenario';
 
 /** What the open cell has under the caret, and a way to act on it. */
 export function useToolbar(editor: Editor | null) {

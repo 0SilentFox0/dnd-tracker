@@ -16,8 +16,8 @@ import type {
     BattleMapState,
     FogState,
     TerrainCell,
-} from '@/types/battle-grid';
-import type { BattlePlan } from '@/types/battle-plan';
+} from '@/types/battle/grid';
+import type { BattlePlan } from '@/types/battle/plan';
 
 export const isEmptyMapState = (state: BattleMapState | null | undefined) =>
     !state ||

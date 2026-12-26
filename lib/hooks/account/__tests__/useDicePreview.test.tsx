@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DICE_PREVIEW_DEBOUNCE_MS, useDicePreview } from '../useDicePreview';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 
 describe('useDicePreview', () => {
     it('applies the style on mount and debounces restyles after draft changes', () => {

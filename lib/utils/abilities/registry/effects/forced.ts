@@ -1,6 +1,6 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     participantNames,
@@ -9,10 +9,10 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { ForcedActionKind } from '@/lib/utils/abilities/schema/kinds';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
-import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
+import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { pickOne, rollDie } from '@/lib/utils/common/dice';
 import type { BattleParticipant } from '@/types/battle';
-import type { Direction8 } from '@/types/battle-grid';
+import type { Direction8 } from '@/types/battle/grid';
 
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 

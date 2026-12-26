@@ -1,20 +1,17 @@
 import type { Prisma } from '@prisma/client';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type Ability,
     AbilitySchema,
     type ConversionIssue,
     parseAbilities,
 } from '@/lib/utils/abilities/schema';
-import { readChoices } from '@/lib/utils/characters/choices';
-import { fromJson, toInputJson } from '@/lib/utils/common/json';
+import { fromJson, toInputJson } from '@/lib/utils/common/records/json';
 import {
     moduleVocab,
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
-import type { Choice } from '@/types/choices';
-import type { ClassFeature } from '@/types/classes';
 
 const CORE_OWNER_KINDS = {
     SKILL: 'skill',
@@ -138,53 +135,8 @@ export function withAbilityIssues<R extends OwnerRow, B extends object = R>(
     return { ...base, abilities, abilityIssues };
 }
 
-export function readChoiceList(raw: unknown): Choice[] {
-    return readChoices(raw).map((c) =>
-        c.options
-            ? {
-                  ...c,
-                  options: c.options.map((o) => ({
-                      ...o,
-                      abilities: read({
-                          id: `choice-option@${c.id}.${o.id}`,
-                          abilities: o.abilities,
-                      }),
-                  })),
-              }
-            : c
-    );
-}
-
-export function classFeatureAbilities(features: unknown): ClassFeature[] {
-    if (!Array.isArray(features)) return [];
-
-    return features.flatMap((f): ClassFeature[] => {
-        if (!f || typeof f !== 'object') return [];
-
-        const { level, abilities, choices, description } = f as {
-            level?: unknown;
-            abilities?: unknown;
-            choices?: unknown;
-            description?: unknown;
-        };
-
-        if (
-            typeof level !== 'number' ||
-            !Number.isInteger(level) ||
-            level < 1 ||
-            level > 20
-        )
-            return [];
-
-        const list = readChoiceList(choices);
-
-        return [
-            {
-                level,
-                ...(typeof description === 'string' && { description }),
-                abilities: read({ id: `class-feature@${level}`, abilities }),
-                ...(list.length > 0 && { choices: list }),
-            },
-        ];
-    });
-}
+/** `keepBroken`: as `readChoiceList` of a base takes it */
+export const keptAbilities = (id: string, abilities: unknown, keep: boolean) =>
+    keep
+        ? readAbilities(OwnerKind.FEAT, { id, abilities }).abilities
+        : read({ id, abilities });

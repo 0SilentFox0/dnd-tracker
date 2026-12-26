@@ -5,7 +5,7 @@ import { lightsOf } from '../lights';
 import { MAZE_LIMITS } from '@/lib/constants/battle';
 import { EMISSIVE_FLOOR_CODES } from '@/lib/constants/map-art/emissive-floors';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
-import type { MapLight, MapLook } from '@/types/battle-grid';
+import type { MapLight, MapLook } from '@/types/battle/grid';
 
 const lamp = (x: number, y: number): MapLight => ({
     x,

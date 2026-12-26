@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { wfrpAttackFromProfile } from '../../combat/extract-attacks';
 import { wfrpParticipantFields } from '../../combat/participant';
 import { ATTACK_SLOT, PARTICIPANT_SLOT } from '../../slots';
 import { wfrpUnitBuild } from '../unit-build';
 import { trait } from './fixtures';
+
+import { wfrpAttackFromProfile } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 
 const row = { id: 'u1', characteristics: { base: { s: 40, t: 40 } } };
 

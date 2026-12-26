@@ -5,7 +5,7 @@ import { createOccupancy, type Occupancy } from '@/lib/utils/terrain/generate/se
 import { createReach } from '@/lib/utils/terrain/generate/settlement/river-reach';
 import { hashSeed, makeNoise, mulberry32, type ProtoNoise } from '@/lib/utils/terrain/settlement/rng';
 import { type CoastFns, emptySettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement, SettlementKind } from '@/types/terrain';
+import type { Settlement, SettlementKind } from '@/types/maps/terrain';
 
 export interface GenOpts {
     seedKey: string;

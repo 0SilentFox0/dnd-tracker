@@ -11,7 +11,7 @@ import {
     LoadingState,
 } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
-import type { AiThreadMode } from '@/lib/constants/ai';
+import type { AiThreadMode } from '@/lib/constants/platform/ai';
 import type { useAiCredentials } from '@/lib/hooks/ai';
 
 export function AiPanelGate({

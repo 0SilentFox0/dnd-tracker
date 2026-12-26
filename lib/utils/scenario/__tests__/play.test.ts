@@ -17,8 +17,8 @@ import type {
     ScenarioContent,
     ScenarioRow,
     ScenarioSection,
-} from '@/types/scenario';
-import type { ShowState, Slide } from '@/types/show';
+} from '@/types/campaign/scenario';
+import type { ShowState, Slide } from '@/types/media/show';
 
 const doc: RichDoc = { type: 'doc', content: [] };
 

@@ -14,7 +14,7 @@
  */
 import { Prisma } from '@prisma/client';
 
-import { mapArtSceneSchema } from '@/lib/schemas/map-art';
+import { mapArtSceneSchema } from '@/lib/schemas/maps/map-art';
 import {
     applyConversionTx,
     applyObjectsTx,
@@ -23,7 +23,7 @@ import {
     type ObjectsReport,
 } from '@/scripts/maps/lib/convert-map';
 import { countFloorCells } from '@/scripts/maps/lib/tiles-to-scene';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const objectsLine = (o: ObjectsReport) =>
     `objects ${o.total} → stamps ${o.stamps.length} · unknown ${o.unknown} · outside ${o.outside} · new blocked ${o.newBlocked}`;

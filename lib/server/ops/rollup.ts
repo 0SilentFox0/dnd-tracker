@@ -1,4 +1,4 @@
-import { DAY_MS, HOUR_MS } from '@/lib/constants/time';
+import { DAY_MS, HOUR_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 
 const MINUTE_RETENTION_HOURS = 48;

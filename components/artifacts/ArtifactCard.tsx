@@ -8,15 +8,15 @@ import { Pencil } from 'lucide-react';
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
 import { ArtifactDeleteButton } from '@/components/artifacts/ArtifactDeleteButton';
 import { ArtifactSlotSelect } from '@/components/artifacts/ArtifactSlotSelect';
-import { ZoomableEntityIcon } from '@/components/common/entity/ZoomableEntityIcon';
+import { ZoomableEntityIcon } from '@/components/common/entity/images/ZoomableEntityIcon';
 import { HudCard } from '@/components/hud/page';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import {
     ARTIFACT_RARITY_VALUES,
     type ArtifactRarity,
-} from '@/lib/constants/artifacts';
-import type { ArtifactCardData } from '@/types/artifacts';
+} from '@/lib/constants/content/artifacts';
+import type { ArtifactCardData } from '@/types/content/artifacts';
 
 interface ArtifactCardProps {
     campaignId: string;

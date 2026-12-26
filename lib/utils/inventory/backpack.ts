@@ -3,8 +3,12 @@ import type { StashAction } from './stash-result';
 import {
     ARTIFACT_GRID_9,
     type ArtifactGridSlotKey,
-} from '@/lib/constants/artifacts';
-import type { SpecialItem, StashArtifact, StashView } from '@/types/inventory';
+} from '@/lib/constants/content/artifacts';
+import type {
+    SpecialItem,
+    StashArtifact,
+    StashView,
+} from '@/types/characters/inventory';
 
 export type BackpackCell =
     | { kind: 'artifact'; key: string; artifact: StashArtifact }

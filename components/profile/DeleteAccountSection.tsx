@@ -8,7 +8,7 @@ import { Disclosure } from '@/components/ui/disclosure';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { LEGAL_CONTACT_EMAIL } from '@/lib/constants/site';
+import { LEGAL_CONTACT_EMAIL } from '@/lib/constants/platform/site';
 import { useDeleteAccount } from '@/lib/hooks/account';
 
 const sameEmail = (a: string, b: string) =>

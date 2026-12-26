@@ -9,11 +9,11 @@ import { revertExtSnapshot } from '@/scripts/db/lib/backfill-ext-db';
 import {
     applyParticipantColumns,
     BATTLE_STATE_STORE,
-} from '@/scripts/db/lib/backfill-participant-columns-db';
+} from '@/scripts/db/lib/battle-state/backfill-participant-columns-db';
 import {
     type ColumnsRow,
     planParticipantColumns,
-} from '@/scripts/db/lib/backfill-participant-columns-plan';
+} from '@/scripts/db/lib/battle-state/backfill-participant-columns-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
 
 const row = (id: string, morale: number, state: unknown): ColumnsRow => ({

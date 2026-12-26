@@ -11,7 +11,7 @@ import {
 } from '../use-token-cams';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import type { CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeeds } from '@/types/media/call';
 
 afterEach(() => {
     cleanup();

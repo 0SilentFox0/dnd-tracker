@@ -5,7 +5,7 @@ import { Check, Compass, Play } from 'lucide-react';
 import { useDemoTour } from '@/components/onboarding/DemoTourCoordinator';
 import { Button } from '@/components/ui/button';
 import { useOnboardingFlags } from '@/lib/hooks/onboarding';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { DEMO_TOURS } from '@/lib/onboarding/demo-tours';
 import { demoTourFlagKey } from '@/lib/onboarding/flag-keys';
 

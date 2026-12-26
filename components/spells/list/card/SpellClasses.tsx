@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { IconChip } from '@/components/common/entity/IconChip';
-import { classIcon } from '@/lib/constants/class-icons';
+import { classIcon } from '@/lib/constants/content/class-icons';
 
 export function SpellClasses({ classes }: { classes: string[] }) {
     const t = useTranslations('spells.card');

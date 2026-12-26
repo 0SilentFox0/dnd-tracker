@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import { rebaseForm } from '@/lib/utils/content/rebase-form';
 import { defaultSpellForm, spellToForm } from '@/lib/utils/spells/model/form';
-import type { Spell, SpellFormData } from '@/types/spells';
+import type { Spell, SpellFormData } from '@/types/content/spells';
 
 /** Form of a new spell, or of a stored one: it follows the server until the first edit */
 export function useSpellFormState(spell?: Spell) {
@@ -16,7 +17,10 @@ export function useSpellFormState(spell?: Spell) {
 
     const dirty = useMemo(() => !jsonEqual(seed, data), [seed, data]);
 
-    if (spell && spell !== synced && !dirty) {
+    // the query still holds it for a render or so after a save
+    const [outdated, setOutdated] = useState<Spell>();
+
+    if (spell && spell !== synced && spell !== outdated && !dirty) {
         const next = spellToForm(spell);
 
         setSynced(spell);
@@ -30,5 +34,28 @@ export function useSpellFormState(spell?: Spell) {
         set(fit);
     };
 
-    return { data, set, dirty, normalise };
+    /** After a written save the edit is counted from the written row; later typing stays */
+    const rebasing =
+        <B>(send: (body: B) => Promise<Spell>) =>
+        async (body: B) => {
+            const written = await send(body);
+
+            const next = spellToForm(written);
+
+            setOutdated(spell);
+            setSynced(written);
+            setSeed(next);
+            set((current) => rebaseForm(current, data, next));
+        };
+
+    return {
+        data,
+        set,
+        dirty,
+        normalise,
+        rebasing,
+        /** the form as it was seeded, and the stored spell it came from */
+        seed,
+        stored: synced,
+    };
 }

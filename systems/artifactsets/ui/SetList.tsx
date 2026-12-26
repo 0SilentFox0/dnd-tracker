@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { useAbilityText } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
-import type { SetProgress } from '@/types/character-sheet';
+import type { SetProgress } from '@/types/characters/sheet';
 
 export function SetList({ sets }: { sets: SetProgress[] }) {
     const t = useTranslations('characterProfile.sets');

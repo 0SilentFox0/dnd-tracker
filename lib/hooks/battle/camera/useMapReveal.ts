@@ -7,7 +7,7 @@ import { useRevealListener } from './useTokenAnchor';
 
 import { cellPointPx, followTarget } from '@/lib/utils/battle/camera';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 interface Params {
     outerRef: RefObject<HTMLElement | null>;

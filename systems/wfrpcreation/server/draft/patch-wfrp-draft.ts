@@ -3,8 +3,8 @@ import { NextResponse } from 'next/server';
 import { wfrpDraftIdentitySchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import {
     type CampaignAccessResult,
     errorResponse,

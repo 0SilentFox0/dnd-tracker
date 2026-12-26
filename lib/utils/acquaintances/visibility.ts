@@ -1,11 +1,11 @@
-import { byName } from '@/lib/utils/common/text';
+import { byName } from '@/lib/utils/common/format/text';
 import type { PlayedLookup } from '@/lib/utils/scenario/reveal';
 import type {
     AcquaintanceEntryView,
     AcquaintanceKind,
     AcquaintanceNoteView,
     AcquaintanceView,
-} from '@/types/acquaintances';
+} from '@/types/campaign/acquaintances';
 
 export interface AcquaintanceRecord {
     id: string;

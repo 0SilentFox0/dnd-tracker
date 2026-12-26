@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
 import { AttackType } from '@/lib/constants/battle';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { type SectionsContribution } from '@/lib/utils/battle/kit';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { itemsFromShape } from '@/lib/utils/systems-kit/rules';
 import { getHeroDamageDiceForLevel } from '@/systems/heroscaling/constants/level-dice';
 

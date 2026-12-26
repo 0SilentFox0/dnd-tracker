@@ -8,7 +8,7 @@ import type { TargetingValue } from './SpellTargetingFields';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import type { SpellResolution } from '@/types/spells';
+import type { SpellResolution } from '@/types/content/spells';
 
 const resolutionOf = (kind: string): SpellResolution => {
     if (kind === 'save')

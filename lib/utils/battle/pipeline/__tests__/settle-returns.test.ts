@@ -8,12 +8,12 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import {
     dropOrphanedEngulf,
     settleReturns,
-} from '@/lib/utils/battle/participant/settle-returns';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
+} from '@/lib/utils/battle/participant/presence/settle-returns';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
@@ -45,7 +45,8 @@ describe('settleReturns', () => {
         const { participants, messages } = settleReturns(
             [a],
             [cleared(a)],
-            map
+            map,
+            5
         );
 
         expect(byId(participants, 'a').battleData.position).toEqual({
@@ -65,7 +66,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [a, squatter],
             [cleared(a), squatter],
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 'a').battleData.position!;
@@ -89,7 +91,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [a, ...crowd],
             [cleared(a), ...crowd],
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 'a').battleData.position!;
@@ -147,7 +150,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [host, swallowed],
             after,
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 's').battleData.position!;
@@ -173,7 +177,8 @@ describe('settleReturns', () => {
         const { participants } = settleReturns(
             [host, swallowed],
             [dismissed, cleared(swallowed)],
-            map
+            map,
+            5
         );
 
         const pos = byId(participants, 's').battleData.position!;

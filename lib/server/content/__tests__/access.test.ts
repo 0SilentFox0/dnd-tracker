@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
-import { NEED } from '@/lib/utils/api/need';
+import { NEED } from '@/lib/utils/api/access/need';
 
 const base = {
     campaignId: 'c1',

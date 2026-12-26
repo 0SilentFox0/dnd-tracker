@@ -10,7 +10,7 @@ import {
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import type { BattlePreparationParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const hero = (id: string, side = ParticipantSide.ALLY) =>
     ({ id, type: ParticipantSourceType.CHARACTER, side }) as BattlePreparationParticipant;

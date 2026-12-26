@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { useCreateBackground } from './useBackgrounds';
 
-import type { BackgroundData, BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundData, BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 const EMPTY: BackgroundFormData = {
     name: '',
@@ -28,11 +28,13 @@ export function useCreateBackgroundForm(
     const patch = (next: Partial<BackgroundFormData>) =>
         set((prev) => ({ ...prev, ...next }));
 
-    const submit = () => {
+    const submit = (isCurrent: () => boolean = () => true) => {
         create.mutate(
             { ...data, name: data.name.trim() },
             {
                 onSuccess: (background) => {
+                    if (!isCurrent()) return;
+
                     set(EMPTY);
                     onCreated(background);
                 },

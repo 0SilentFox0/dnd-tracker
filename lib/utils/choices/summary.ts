@@ -1,4 +1,4 @@
-import type { Choice } from '@/types/choices';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 export interface ChoiceSummaryItem {
     id: string;
@@ -11,15 +11,18 @@ export interface ChoiceSummary {
     more: number;
 }
 
+/** `choices` is the opaque column of a system: only what a pill shows is read */
 export function summarizeChoices(
-    choices: Pick<Choice, 'id' | 'label' | 'count'>[],
+    choices: readonly unknown[],
     limit = 2
 ): ChoiceSummary {
-    const items = choices.slice(0, limit).map((c) => ({
-        id: c.id,
-        label: c.label,
+    const rows = choices.filter(isRecord);
+
+    const items = rows.slice(0, limit).map((c) => ({
+        id: String(c.id),
+        label: String(c.label),
         count: typeof c.count === 'number' ? c.count : 1,
     }));
 
-    return { items, more: Math.max(0, choices.length - limit) };
+    return { items, more: Math.max(0, rows.length - limit) };
 }

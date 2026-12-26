@@ -1,4 +1,4 @@
-import { moduleContentRoute } from '@/lib/server/content/module-dispatch';
+import { moduleContentRoute } from '@/lib/server/content/operations/module-dispatch';
 
 export const GET = moduleContentRoute('GET');
 

@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { getCachedClasses } from '@/lib/cache/reference-data';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
-import { confirmationFor } from '@/lib/server/assistant/policy';
+import { confirmationFor } from '@/lib/server/assistant/execution/policy';
 import {
     progressionState,
     runCharacterProgression,

@@ -17,7 +17,7 @@ import {
     type TrackScope,
     type TrackSort,
 } from '@/lib/utils/audio/track-view';
-import type { CampaignTrack, TrackPlaylist } from '@/types/audio';
+import type { CampaignTrack, TrackPlaylist } from '@/types/media/audio';
 
 export interface PlaylistView {
     filter: {

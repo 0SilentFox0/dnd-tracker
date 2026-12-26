@@ -4,7 +4,7 @@ import {
     groupTemplates,
     pickVariant,
 } from '@/lib/utils/campaigns/template-variants';
-import type { TemplateCard } from '@/types/campaigns';
+import type { TemplateCard } from '@/types/campaign/campaigns';
 
 const card = (
     id: string,

@@ -26,7 +26,11 @@ import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { DeckDraftAction, SlidePatch } from '@/lib/utils/show/deck-draft';
 import { isImageSlide, lookOf } from '@/lib/utils/show/slide-look';
-import type { Slide, SlideCaptionStyle, SlideKenBurns } from '@/types/show';
+import type {
+    Slide,
+    SlideCaptionStyle,
+    SlideKenBurns,
+} from '@/types/media/show';
 
 type Burns = SlideKenBurns | 'off';
 

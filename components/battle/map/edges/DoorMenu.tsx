@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import type { MapDoorsTool } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import { UNIT } from '@/lib/utils/battle/grid';
-import type { DoorState, GridKind } from '@/types/battle-grid';
+import type { DoorState, GridKind } from '@/types/battle/grid';
 
 const BUTTON =
     'h-8 border-hud-rule bg-black/80 px-2 text-xs text-hud-ink hover:bg-black';

@@ -1,15 +1,10 @@
 import { NextResponse } from 'next/server';
 
 import { searchScenarioPages } from '@/lib/server/scenario/search';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withDM } from '@/lib/utils/api/access/as-dm';
 
 export async function searchScenarioHandler(req: Request, campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'search scenario', async () => {
         const q = (new URL(req.url).searchParams.get('q') ?? '')
             .trim()
             .slice(0, 100);
@@ -19,7 +14,5 @@ export async function searchScenarioHandler(req: Request, campaignId: string) {
         const hits = await searchScenarioPages(campaignId, q);
 
         return NextResponse.json(hits);
-    } catch (error) {
-        return handleApiError(error, { action: 'search scenario' });
-    }
+    });
 }

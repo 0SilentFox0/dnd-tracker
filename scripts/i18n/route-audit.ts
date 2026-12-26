@@ -85,7 +85,7 @@ async function main() {
 
     const sysNs = new Set(Object.values(sysSlots).flatMap((s) => [...s]));
 
-    const { CAMPAIGN_NAMESPACES, BATTLE_NAMESPACES } = await import(join(ROOT, 'lib/i18n/core-namespaces.ts'));
+    const { CAMPAIGN_NAMESPACES, BATTLE_NAMESPACES } = await import(join(ROOT, 'lib/i18n/scopes/core-namespaces.ts'));
 
     const CAMPAIGN = new Set<string>(CAMPAIGN_NAMESPACES);
 

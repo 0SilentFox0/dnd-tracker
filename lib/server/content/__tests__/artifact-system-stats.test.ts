@@ -26,7 +26,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { importContent } from '@/lib/server/content/import/import-content';
 import { artifactsResource } from '@/lib/server/content/resources/artifacts';
 import { createContent, updateContent } from '@/lib/server/content/service';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const actor: Actor = {

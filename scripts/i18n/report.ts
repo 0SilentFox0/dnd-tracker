@@ -3,8 +3,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { catalogOf } from '../templates/lib/i18n-convert';
-import { readTranslations } from '../templates/lib/i18n-store';
 import { listPackKeys, packPath } from '../templates/lib/pack';
 import {
     compareKeys,
@@ -16,6 +14,8 @@ import {
 } from './report-core';
 
 import { statusOf } from '@/lib/utils/templates/i18n/keys';
+import { catalogOf } from '@/scripts/templates/lib/i18n/convert';
+import { readTranslations } from '@/scripts/templates/lib/i18n/store';
 
 const MESSAGES = path.join(process.cwd(), 'messages');
 

@@ -35,7 +35,7 @@ import {
     useScenarioPage,
 } from '@/lib/hooks/scenario';
 import { scenarioKeys } from '@/lib/hooks/scenario/keys';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 const page: ScenarioPage = {
     id: 'p1',

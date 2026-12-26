@@ -47,6 +47,16 @@ const UNLIMITED: Record<string, string> = {
         'a template is not a campaign of the plan; the feature is checked',
 };
 
+const OWN_COMPARISON =
+    'compares the owners of the pending entry itself, which the walk does not read';
+
+/** Member operations of modules with no call of a check of the actor to find */
+const UNCHECKED_ACTOR: Record<string, string> = {
+    'crit-choice (d20)': OWN_COMPARISON,
+    'fate-reaction (wfrp)': OWN_COMPARISON,
+    'legendary (d20)': 'its mutation refuses whoever is not the DM',
+};
+
 const DEMO_SEEDS = [
     'lib/server/demo/seed/extras.ts',
     'lib/server/demo/seed/scenario.ts',
@@ -75,6 +85,18 @@ describe('route guards', () => {
     it('nothing under a campaign answers somebody who is not in it', () => {
         // the campaign may be gone: the receipt of its deletion is looked up by the user
         expect(outsiders(guards.routes)).toEqual([RECEIPT]);
+    });
+
+    it('a member operation of a module checks whose creature acts, or says here why not', () => {
+        const unchecked = Object.entries(code)
+            .filter(
+                ([route, row]) =>
+                    / \/api\/.*\/battles\/.*\/system\/.* \(/.test(route) &&
+                    row === 'member'
+            )
+            .map(([route]) => route.replace(/.*\/system\//, ''));
+
+        expect(unchecked.sort()).toEqual(Object.keys(UNCHECKED_ACTOR).sort());
     });
 
     it('only these answer everybody', () => {
@@ -120,7 +142,9 @@ const POST = 'POST /api/campaigns/[id]/imagined';
 const IMPORTS = `
 import { NextResponse } from 'next/server';
 import { requireAuth, requireCampaignAccess, requireDM } from '@/lib/utils/api/api-auth';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { withBody, withUser } from '@/lib/utils/api/access/with-user';
+import { assertCampaignOwner } from '@/lib/server/campaigns/action-service/owner';
 import { prisma } from '@/lib/db';
 `;
 
@@ -189,6 +213,47 @@ describe('a route nobody wrote yet', () => {
         expect(asks(body)).toBe(level);
     });
 
+    const OWNER = 'await assertCampaignOwner({ campaignId: id } as never);';
+
+    const REFUSE =
+        'if (!access.isDM) return NextResponse.json({}, { status: 403 });';
+
+    it.each([
+        ['withDM', `withDM(id, 'x', async () => {`, 'campaign owner'],
+        ['withAccess', `withAccess(id, 'x', async () => {`, 'campaign owner'],
+        ['withUser', `withUser('x', async () => {`, 'campaign owner'],
+        [
+            'withBody',
+            `withBody('x', req, {} as never, async () => {`,
+            'campaign owner',
+        ],
+    ])('keeps a check made inside %s', (_, open, level) => {
+        expect(
+            asks(`return ${open} ${OWNER} return NextResponse.json({}); });`)
+        ).toBe(level);
+    });
+
+    it('keeps a refusal by a flag inside a wrapper, and a check before a body', () => {
+        expect(
+            asks(
+                `return withAccess(id, 'x', async (access) => { ${REFUSE} return NextResponse.json({}); });`
+            )
+        ).toBe('dm');
+        expect(
+            asks(
+                "return withBody('x', req, {} as never, async () => NextResponse.json({}));"
+            )
+        ).toBe('signed-in');
+    });
+
+    it('does not count a check on one side of a choice', () => {
+        expect(
+            asks(
+                `return withUser('x', async () => req.headers.has('x') ? NextResponse.json(await assertCampaignOwner({} as never)) : NextResponse.json({}));`
+            )
+        ).toBe('signed-in');
+    });
+
     it('does not take a function of the same name for the guard', () => {
         expect(
             asks(
@@ -204,7 +269,7 @@ describe('a route nobody wrote yet', () => {
             `
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { operationRoute } from '@/lib/server/content/content-routes';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 export { PUT } from '@/lib/server/characters/operations/notes';
 export { DELETE } from '@/lib/server/characters/operations/delete';
 export const GET = operationRoute(CONTENT_OPERATIONS['rules.get'], async () => new Response());
@@ -217,10 +282,18 @@ export const POST = async (req: Request, { params }: never) =>
         expect(Object.values(guards.table(routes)).sort()).toEqual([
             'dm',
             'dm',
-            'member',
+            'member; checks actor',
             'member|token content:read',
             'owner',
         ]);
+    });
+
+    it('names a battle operation that lost its check of the actor', () => {
+        const row = 'POST /api/campaigns/[id]/battles/[battleId]/attack';
+
+        expect(
+            guardProblems({ [row]: 'member' }, { [row]: table[row] })[0]
+        ).toContain('LOST checks actor');
     });
 
     it('is refused by the rules when it lets outsiders in or creates past the plan', () => {

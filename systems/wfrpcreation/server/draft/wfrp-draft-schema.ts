@@ -8,7 +8,7 @@ import {
     MAX_GOALS,
 } from '@/lib/constants/characters';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import {
     CHARACTERISTIC_KEYS,
     SKILL_ADVANCE_KEY_RE,

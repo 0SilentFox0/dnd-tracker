@@ -11,12 +11,12 @@ import { LazyRichPageEditor as RichPageEditor } from '@/components/rich-page/Laz
 import { RichPageBook } from '@/components/rich-page/RichPageBook';
 import { RichPageText } from '@/components/rich-page/RichPageText';
 import { type LocationDraftValues, useRichPageImage } from '@/lib/hooks/world';
-import { hasCollected, hasDoc } from '@/lib/utils/world/location-tabs';
-import type { RichDoc } from '@/types/scenario';
+import { hasCollected, hasDoc } from '@/lib/utils/world/location/tabs';
+import type { RichDoc } from '@/types/campaign/scenario';
 import type {
     LocationCollected,
     LocationMarkerRef,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
 export function LocationInsideTab({
     campaignId,

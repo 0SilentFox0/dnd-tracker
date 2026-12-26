@@ -8,8 +8,9 @@ import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
-import { textRef } from '@/lib/i18n/text-ref';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     type SpellFlowAction,
     type SpellFlowState,
@@ -21,7 +22,7 @@ import {
     wasCountered,
 } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 type HpChanges = Parameters<typeof buildSpellResultFx>[1];
 
@@ -48,8 +49,9 @@ export function useSpellCastSubmit({
 
     const t = useTranslations('battleWizards.spell');
 
-    const finish = (changes: HpChanges, seen: Set<number>) => {
-        dispatch({ type: 'SUCCESS' });
+    const finish = (changes: HpChanges, seen: Set<number>, live = true) => {
+        if (live) dispatch({ type: 'SUCCESS' });
+
         result.show(
             buildSpellResultFx(
                 selected?.name ?? t('fallbackName'),
@@ -97,8 +99,12 @@ export function useSpellCastSubmit({
             }),
     });
 
+    const ticket = useSubmitTicket(state.step);
+
     const send = useEffectEvent(async () => {
         if (!caster) return;
+
+        const current = ticket();
 
         const seen = new Set(
             (scene.battle.battleLog ?? []).map((e) => e.actionIndex)
@@ -119,14 +125,18 @@ export function useSpellCastSubmit({
             });
 
             if (res?.pendingChoice) {
+                if (!current()) return;
+
                 pauseCrit(seen);
                 dispatch({ type: 'WAIT_CRIT' });
 
                 return;
             }
 
-            finish(res?.hpChanges ?? [], seen);
+            finish(res?.hpChanges ?? [], seen, current());
         } catch (e) {
+            if (!current()) return;
+
             dispatch({
                 type: 'FAIL',
                 error:

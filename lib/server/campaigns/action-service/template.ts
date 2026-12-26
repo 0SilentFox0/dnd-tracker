@@ -1,12 +1,12 @@
-import { createCampaignFromBundle } from '../create-campaign';
 import { assertNotDemoCopy } from '../demo-guard';
 import { need } from './shared';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
-import { saveAsTemplateSchema } from '@/lib/schemas/templates';
+import { saveAsTemplateSchema } from '@/lib/schemas/content/templates';
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { assertCan } from '@/lib/server/content/access';
 import { parseInput } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
@@ -14,8 +14,8 @@ import { afterContentCommit } from '@/lib/server/content/write-context';
 import {
     prepareCampaignSource,
     type PreparedCampaignSource,
-} from '@/lib/server/templates/prepare-source';
-import type { Actor } from '@/lib/utils/api/actor';
+} from '@/lib/server/templates/publish/prepare-source';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 export async function saveCampaignAsTemplate(
     actor: Actor,

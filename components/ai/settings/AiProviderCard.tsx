@@ -12,7 +12,7 @@ import {
     AI_MODELS,
     AI_PROVIDER_LABELS,
     type AiProvider,
-} from '@/lib/constants/ai';
+} from '@/lib/constants/platform/ai';
 import type { AiCredentialSummary } from '@/types/ai';
 
 interface AiProviderCardActions {

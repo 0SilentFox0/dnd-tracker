@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
+import { localSource } from '@/lib/i18n/scopes/local-source';
 import { HELP_ARTICLES } from '@/lib/onboarding/help';
 
 type Tree = Record<string, unknown>;

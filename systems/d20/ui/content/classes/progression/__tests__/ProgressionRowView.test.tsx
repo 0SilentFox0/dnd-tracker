@@ -6,7 +6,10 @@ import { Items, Picks, STATE_CLASS } from '../ProgressionRowView';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { ProgressionItem, ProgressionRow } from '@/types/classes';
+import type {
+    ProgressionItem,
+    ProgressionRow,
+} from '@/systems/d20/rules/classes/types';
 
 enableRealIntl();
 

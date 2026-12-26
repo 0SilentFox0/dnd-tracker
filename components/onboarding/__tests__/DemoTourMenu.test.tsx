@@ -10,7 +10,7 @@ vi.mock('@/components/onboarding/DemoTourCoordinator', () => ({
 vi.mock('@/lib/hooks/onboarding', () => ({
     useOnboardingFlags: () => ({ flags: {} }),
 }));
-vi.mock('@/lib/i18n/use-translator', () => ({
+vi.mock('@/lib/i18n/react/use-translator', () => ({
     useTranslator: () => (key: string) => key,
 }));
 

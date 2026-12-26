@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { ColorSwatch } from '@/components/common/fields/ColorSwatch';
 import { LEGEND_SWATCH } from '@/components/scenario/book/ScenarioLegend';
-import type { LegendEntry, LegendKind } from '@/types/scenario';
+import type { LegendEntry, LegendKind } from '@/types/campaign/scenario';
 
 // hex twins of the dark book palette, the starting colour for entries saved before free colours
 const KIND_HEX: Record<LegendKind, string> = {

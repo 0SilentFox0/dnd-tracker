@@ -7,7 +7,7 @@ import {
     type GridWindow,
     unitOf,
 } from '@/lib/utils/battle/grid';
-import type { GridPoint, TerrainCell } from '@/types/battle-grid';
+import type { GridPoint, TerrainCell } from '@/types/battle/grid';
 
 export const HATCH_ID = 'battle-map-barrier-hatch';
 

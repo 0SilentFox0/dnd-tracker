@@ -18,7 +18,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/ai/api-tokens', () => ({
+vi.mock('@/lib/ai/mcp/api-tokens', () => ({
     verifyApiToken: vi.fn(async () => {
         h.order.push('auth');
 
@@ -33,7 +33,7 @@ vi.mock('@/lib/ai/api-tokens', () => ({
             : null;
     }),
 }));
-vi.mock('@/lib/ai/mcp-request', () => ({
+vi.mock('@/lib/ai/mcp/request', () => ({
     boundMcpRequest: async (req: Request) => req,
 }));
 vi.mock('mcp-handler', () => ({
@@ -46,7 +46,7 @@ vi.mock('mcp-handler', () => ({
         return h.handler;
     },
 }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: async ({ scope }: { scope: string }) => {
         h.order.push(scope);
 

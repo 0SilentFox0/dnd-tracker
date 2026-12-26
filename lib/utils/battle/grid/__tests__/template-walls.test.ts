@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { templateCells } from '../template';
-import { rayCells } from '../template-shapes';
-
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { templateCells } from '@/lib/utils/battle/grid/areas/template';
+import { rayCells } from '@/lib/utils/battle/grid/areas/template-shapes';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { GridPoint, SpellTemplate } from '@/types/battle-grid';
+import type { GridPoint, SpellTemplate } from '@/types/battle/grid';
 
 const column = (edge: 'walls' | 'bars') => ({
     [edge]: Array.from({ length: 12 }, (_, y) => `5:${y}:e`),

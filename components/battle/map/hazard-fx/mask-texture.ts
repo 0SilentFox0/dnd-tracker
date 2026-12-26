@@ -6,7 +6,7 @@ import {
     UNIT,
 } from '@/lib/utils/battle/grid';
 import { hexVertices } from '@/lib/utils/battle/grid/hex';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 export const MASK_PX_PER_CELL = 16;
 

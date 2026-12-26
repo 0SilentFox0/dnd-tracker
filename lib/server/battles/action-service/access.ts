@@ -7,8 +7,8 @@ import {
 import { requireDmMember } from '@/lib/server/battles/guards';
 import { defaultPipelineDeps } from '@/lib/server/battles/pipeline-deps';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
-import { needFailure } from '@/lib/utils/api/need';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { needFailure } from '@/lib/utils/api/access/need';
 
 export const isCommand = (op: string) =>
     (BATTLE_COMMANDS as readonly string[]).includes(op);

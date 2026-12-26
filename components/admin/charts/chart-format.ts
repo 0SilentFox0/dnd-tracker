@@ -1,7 +1,7 @@
 import type { LegendItem } from './ChartLegend';
 import type { ChartSeries, TimeSeriesChartProps } from './types';
 
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 
 export const SERIES_COLORS = [
     'var(--c1)',

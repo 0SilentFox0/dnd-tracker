@@ -10,7 +10,7 @@ import { Prisma } from '@prisma/client';
 
 import '@/lib/utils/rules/systems/registry';
 import { planD20ExtState } from '@/scripts/db/lib/backfill-d20-ext-state-plan';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const flags = new Set(process.argv.slice(2));
 

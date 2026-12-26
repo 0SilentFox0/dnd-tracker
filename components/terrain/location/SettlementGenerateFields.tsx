@@ -6,7 +6,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { DEFAULT_SETTLEMENT_SIZE, SETTLEMENT_SIZES, type SettlementSizeId } from '@/lib/constants/terrain/settlement';
 import type { LocationGenParams } from '@/lib/utils/terrain/generate/settlement/params';
-import type { SettlementKind } from '@/types/terrain';
+import type { SettlementKind } from '@/types/maps/terrain';
 
 const KINDS: SettlementKind[] = ['hamlet', 'village', 'town', 'city', 'capital'];
 

@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 
 import type { SystemUi } from '@/components/systems/types';
+import { AttackType } from '@/lib/constants/battle';
 import { CHARACTER_SYSTEM_COLUMNS } from '@/lib/constants/stat-columns';
 import type { SystemServer } from '@/lib/server/systems/types';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -11,8 +12,64 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import type { BattleAttack } from '@/types/battle';
 
 const FLAGS = ['attacks', 'items', 'inventory'] as const;
+
+const STRIKE: BattleAttack = {
+    id: 'strike',
+    name: 'Strike',
+    type: AttackType.MELEE,
+    attackBonus: 0,
+    damageDice: '1d4',
+    damageType: 'piercing',
+};
+
+/** A base judged on the client says itself what each face of its die does, and as the server says it */
+function assertPrediction({ combat }: RuleSystemDefinition) {
+    if (combat.judge !== 'client') return;
+
+    const { predictRoll } = combat;
+
+    expect(predictRoll, 'a client-judged base predicts its roll').toBeDefined();
+
+    const [attacker, target] = ['a', 't'].map((id) =>
+        createMockParticipant({
+            basicInfo: { ...createMockParticipant().basicInfo, id },
+        })
+    );
+
+    const attack = attacker.battleData.attacks[0] ?? STRIKE;
+
+    const order = [attacker, target];
+
+    for (let die = 1; die <= combat.dice; die++) {
+        const server = combat.resolveAttack({
+            attacker,
+            target,
+            attack,
+            participants: order,
+            rules: DEFAULT_RULES,
+            rng: () => 0.5,
+            manualRoll: die,
+        });
+
+        const predicted = predictRoll?.({
+            attacker,
+            target,
+            attack,
+            order,
+            round: 1,
+            rules: DEFAULT_RULES,
+            roll: { die, mode: 'normal' },
+        });
+
+        expect([die, predicted === 'hit' || predicted === 'crit']).toEqual([
+            die,
+            server.isHit,
+        ]);
+    }
+}
 
 /** The core cannot read a record, so each part has to survive a damaged one by itself */
 function assertAdditions({ participant }: RuleSystemDefinition) {
@@ -54,7 +111,12 @@ export function assertSystemContract(
     }
 
     expect([true, undefined]).toContain(definition.progression.levels);
-    expect(Object.keys(definition.progression.hpLabel).sort()).toEqual([
+
+    const { logLines = {}, ...hpLabel } = definition.progression.hpLabel;
+
+    for (const [from, to] of Object.entries(logLines))
+        expect(to, `hpLabel.logLines.${from}`).toMatch(/^\w+(\.\w+)+$/);
+    expect(Object.keys(hpLabel).sort()).toEqual([
         'buffHint',
         'chip',
         'debuffHint',
@@ -123,6 +185,8 @@ export function assertSystemContract(
     expect(typeof combat.resolveAttack).toBe('function');
     expect(typeof combat.abortedRoll).toBe('function');
 
+    assertPrediction(definition);
+
     for (const hook of [combat.initiative, combat.tieBreak, combat.damage])
         expect(typeof hook).toBe('function');
 
@@ -162,7 +226,7 @@ export function assertSystemContract(
     ])
         expect(typeof component).toBe('function');
 
-    if (definition.downtime) expect(ui.DowntimeTab).toBeDefined();
+    if (definition.ext?.downtime) expect(ui.DowntimeTab).toBeDefined();
 
     if (definition.creation || server.drafts)
         expect(ui.DraftForm).toBeDefined();

@@ -18,7 +18,7 @@ import type {
     CreateAcquaintanceEntryData,
     UpdateAcquaintanceData,
     UpdateAcquaintanceEntryData,
-} from '@/types/acquaintances';
+} from '@/types/campaign/acquaintances';
 
 export function useAcquaintanceActions(campaignId: string) {
     const t = useTranslations('acquaintances');

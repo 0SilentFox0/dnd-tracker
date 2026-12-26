@@ -1,7 +1,6 @@
 #!/usr/bin/env tsx
 import sharp from 'sharp';
 
-import { assertSeedTarget } from '../shared/seed-target';
 import {
     ASHAN_CITIES,
     ASHAN_IMAGE_URL,
@@ -16,20 +15,21 @@ import {
 } from './world-map-roots';
 
 import '@/lib/utils/rules/systems/registry';
-import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
+import { YEAR_CACHE_SECONDS } from '@/lib/constants/platform/storage';
 import { prisma } from '@/lib/db';
 import {
     listWorldMaps,
     orphanedImagesOfSubtree,
-} from '@/lib/server/world/map-store';
+} from '@/lib/server/world/map/store';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
     createWorldMapUploadTicket,
     removeWorldMapFiles,
-} from '@/lib/supabase/world-map-storage';
+} from '@/lib/supabase/storage/world-map-storage';
 import { polygonCentroid } from '@/lib/utils/world/geometry';
 import { subtreeMapIds } from '@/lib/utils/world/tree';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const ROOT_NAME = 'Ashan';
 

@@ -17,7 +17,7 @@ import {
     saveKeysOf,
     slotKeysOf,
 } from '@/lib/utils/abilities/saves-in-system';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';

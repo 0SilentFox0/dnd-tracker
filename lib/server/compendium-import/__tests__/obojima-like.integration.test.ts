@@ -31,13 +31,13 @@ import { prismaImportRepository } from '../repository';
 import { confirmImport, type ImportInput, previewImport } from '../service';
 import type { TargetKind } from '../types';
 
-import { COMPENDIUM_REF_KINDS } from '@/lib/constants/compendium-import';
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import {
     categoryInventory,
     projectInput,
 } from '@/lib/utils/compendium-import/flow';
+import { COMPENDIUM_REF_KINDS } from '@/lib/utils/compendium-import/kinds';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 
 const userId = randomUUID();

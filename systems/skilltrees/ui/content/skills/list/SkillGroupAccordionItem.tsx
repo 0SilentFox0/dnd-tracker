@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { Edit, X } from 'lucide-react';
 
-import { GroupAccordionItem } from '@/components/common/entity/GroupAccordionItem';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { GroupAccordionItem } from '@/components/common/entity/groups/GroupAccordionItem';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import type { Skill } from '@/systems/skilltrees/types';
 import type { SkillCardActions } from '@/systems/skilltrees/ui/content/skills/list/SkillCard';
 import { SkillRow } from '@/systems/skilltrees/ui/content/skills/list/SkillRow';

@@ -10,10 +10,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/artifacts';
+import { ARTIFACT_SLOT_VALUES } from '@/lib/constants/content/artifacts';
 import { useUpdateArtifact } from '@/lib/hooks/artifacts';
 import { useNotify } from '@/lib/hooks/common';
-import type { ArtifactCardData } from '@/types/artifacts';
+import type { ArtifactCardData } from '@/types/content/artifacts';
 
 export function ArtifactSlotSelect({
     campaignId,

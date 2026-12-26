@@ -11,7 +11,7 @@ import { AbilityEditorProvider } from '../editor/editor-context';
 import { LimitsSection } from '../sections/LimitsSection';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 afterEach(cleanup);
 
@@ -60,7 +60,10 @@ describe('LimitsSection: a number emptied to be typed again', () => {
     it('keeps the rest of a short-rest limit', () => {
         render(<Harness limits={{ perRest: { rest: 'short', uses: 2 } }} />);
 
-        retype(document.getElementById('0.limits.perRest.uses') as Element, '3');
+        retype(
+            document.getElementById('0.limits.perRest.uses') as Element,
+            '3'
+        );
 
         expect(stored()).toEqual({ perRest: { rest: 'short', uses: 3 } });
     });

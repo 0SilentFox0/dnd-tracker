@@ -2,20 +2,24 @@ import { NextResponse } from 'next/server';
 import { APICallError, generateObject, RetryError } from 'ai';
 
 import { aiGuard } from '@/app/api/campaigns/[id]/ai/ai-handlers/guard';
-import { pickDmSmartTextModel } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
 import { guarded } from '@/lib/ai/guarded';
+import { pickDmSmartTextModel } from '@/lib/ai/provider/dm-model';
 import { aiSettingOf } from '@/lib/ai/setting';
-import { AI_BODY_LIMITS, AI_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { languageName } from '@/lib/i18n/language-name';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
+import {
+    AI_BODY_LIMITS,
+    AI_LIMITS,
+    AI_RATE_LIMITS,
+} from '@/lib/constants/platform/ai';
+import { languageName } from '@/lib/i18n/locale/language-name';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import {
     clampSummary,
     generateSummaryBodySchema,
     lenientSummarySchema,
     SUMMARY_LIMITS,
-} from '@/lib/schemas/scenario-summary';
+} from '@/lib/schemas/campaign/scenario-summary';
 import { loadOwnedPage } from '@/lib/server/scenario/loaders';
 import {
     readContent,
@@ -25,9 +29,12 @@ import {
     loadSummaryRow,
     upsertSummary,
 } from '@/lib/server/scenario/summary-store';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { readLimitedBody } from '@/lib/utils/api/read-limited-body';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import { readLimitedBody } from '@/lib/utils/api/request/read-limited-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';
 import {
     buildSummaryInput,

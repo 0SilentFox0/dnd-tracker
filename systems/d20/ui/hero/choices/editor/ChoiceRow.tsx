@@ -17,7 +17,7 @@ import {
 import { TechnicalIdField } from './TechnicalIdField';
 
 import { Disclosure } from '@/components/ui/disclosure';
-import type { Choice } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 
 type OptionProps = ComponentProps<typeof OptionChoiceFields>;
 

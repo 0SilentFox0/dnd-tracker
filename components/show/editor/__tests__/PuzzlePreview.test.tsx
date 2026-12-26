@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PuzzlePreview } from '../PuzzlePreview';
 
-import type { PuzzleSpec } from '@/types/show';
+import type { PuzzleSpec } from '@/types/media/show';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 

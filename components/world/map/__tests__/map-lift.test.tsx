@@ -6,7 +6,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ZoomControls } from '../view/ZoomControls';
 
-const css = readFileSync(join(process.cwd(), 'components/world/world-atlas.css'), 'utf8');
+const css = ['', '-tools', '-panels']
+    .map((part) => readFileSync(join(process.cwd(), `components/world/world-atlas${part}.css`), 'utf8'))
+    .join('');
 
 /** Every `bottom` / `inset` a rule of this selector sets, in any media query. */
 const bottomsOf = (selector: string) =>

@@ -19,8 +19,8 @@ import {
     type ThrowPlan,
     type Vec3,
 } from '@/lib/utils/battle/fx/dice';
-import type { DieSides } from '@/types/battle-actions';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DieSides } from '@/types/battle/actions';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export interface DiceEngine {
     roll(spec: DiceThrowSpec): Promise<void>;

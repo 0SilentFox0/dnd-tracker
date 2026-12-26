@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { area, catmull, clipHalf, insetConvex, samples, satOverlap } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 const sq = (x: number, y: number, s: number): Pt[] => [
     [x, y],

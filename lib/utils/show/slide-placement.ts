@@ -1,9 +1,9 @@
 import { nextVisibleSlide } from './slide-nav';
 
-import { SHOW_TRAIL_MAX } from '@/lib/constants/show';
+import { SHOW_TRAIL_MAX } from '@/lib/constants/media/show';
 import { initPuzzle } from '@/lib/utils/puzzle/puzzle-command';
 import { samePuzzleSpec } from '@/lib/utils/show/same-slide';
-import type { ShowState, Slide, SlideTrailEntry } from '@/types/show';
+import type { ShowState, Slide, SlideTrailEntry } from '@/types/media/show';
 
 export const slideAt = (slides: Slide[], index: number) => {
     const next = nextVisibleSlide(slides, index);

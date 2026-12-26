@@ -3,7 +3,7 @@
 import { DraftInput } from '@/components/ui/draft-input';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 type Value = number | { formula: string };
 

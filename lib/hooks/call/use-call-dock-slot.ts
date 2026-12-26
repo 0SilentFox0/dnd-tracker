@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 import { createExternalStore, useStore } from '@/lib/hooks/common';
-import type { CallDockVariant } from '@/types/call';
+import type { CallDockVariant } from '@/types/media/call';
 
 type Slot = {
     id: number;

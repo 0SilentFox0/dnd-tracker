@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { GoalAuthor, GoalKind, GoalStatus } from '@/lib/constants/characters';
-import type { CharacterGoal } from '@/types/character-state';
+import type { CharacterGoal } from '@/types/characters/state';
 
 type DraftGoalsInput =
     | { text: string; kind: CharacterGoal['kind'] }[]

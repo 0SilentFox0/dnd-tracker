@@ -6,9 +6,9 @@ import { POST } from '@/app/api/campaigns/[id]/battles/[battleId]/map-look/route
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
-import { mapLookBodySchema } from '@/lib/schemas/look-parts';
+import { mapLookBodySchema } from '@/lib/schemas/maps/look-parts';
 import { mapLookMutation } from '@/lib/server/battles/mutations/map-look/map-look-mutation';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { paintCells } from '@/lib/utils/battle/look/paint';
 import {
     expectRejected,
@@ -16,7 +16,7 @@ import {
     withMap,
 } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { BattleAccess } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle/grid';
 
 const runBattleMutation = vi.hoisted(() => vi.fn());
 

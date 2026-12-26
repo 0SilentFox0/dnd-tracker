@@ -15,14 +15,17 @@ import {
     useFxEnabled,
     useSpellFxPlayback,
 } from '@/lib/hooks/battle';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import {
     PREVIEW_UNITS,
     type PreviewSpell,
     type PreviewUnit,
 } from '@/lib/utils/battle/fx';
-import { castableOf, previewCastFx } from '@/lib/utils/battle/fx/spell-preview';
+import {
+    castableOf,
+    previewCastFx,
+} from '@/lib/utils/battle/fx/preview/spell-preview';
 
 // a preview has no queue to hold up, so it waits for the signature however long its chunk takes
 const [CASTER] = PREVIEW_UNITS;

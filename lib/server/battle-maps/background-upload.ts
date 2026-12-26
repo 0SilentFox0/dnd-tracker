@@ -2,8 +2,8 @@ import {
     BATTLE_MAP_BACKGROUND_FORMATS,
     BATTLE_MAP_BACKGROUND_TYPES,
     MAP_LIMITS,
-} from '@/lib/constants/map-limits';
-import { imageBucketStorage } from '@/lib/supabase/image-bucket-storage';
+} from '@/lib/constants/battle/map-limits';
+import { imageBucketStorage } from '@/lib/supabase/storage/image-bucket-storage';
 import { sniffImageMime } from '@/lib/utils/api/safe-fetch';
 
 const storage = imageBucketStorage({

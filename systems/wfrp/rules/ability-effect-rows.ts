@@ -1,18 +1,24 @@
 import {
+    castLabel,
+    seg,
+    type Segment,
+    type SystemEffectRowInput,
+} from '@/lib/utils/battle/kit';
+import {
     apply,
     castNum,
     num,
     type Of,
     options,
     QUALITY_LIST_CODEC,
-} from './ability-effect-row-kit';
+} from '@/systems/wfrp/rules/abilities/row-kit';
 import {
     ailment,
     armourWear,
     corruption,
     crit,
     onCritTaken,
-} from './ability-effect-rows-body';
+} from '@/systems/wfrp/rules/abilities/rows-body';
 import {
     armour,
     attack,
@@ -22,13 +28,13 @@ import {
     regenerate,
     size,
     ward,
-} from './ability-effect-rows-creature';
+} from '@/systems/wfrp/rules/abilities/rows-creature';
 import {
     advantageDrain,
     ignoreConditionMods,
     noFortune,
     reroll,
-} from './ability-effect-rows-mods';
+} from '@/systems/wfrp/rules/abilities/rows-mods';
 import {
     attackGate,
     backfire,
@@ -42,17 +48,10 @@ import {
     slay,
     spellList,
     suffocate,
-} from './ability-effect-rows-spell';
-import { TALENT_ROWS } from './ability-effect-rows-talent';
-
-import {
-    castLabel,
-    seg,
-    type Segment,
-    type SystemEffectRowInput,
-} from '@/lib/utils/battle/kit';
+} from '@/systems/wfrp/rules/abilities/rows-spell';
+import { TALENT_ROWS } from '@/systems/wfrp/rules/abilities/rows-talent';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
-import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+import { TALENT_KINDS } from '@/systems/wfrp/rules/traits/kinds';
 
 const talent = {
     kind: 'wfrpTalent',

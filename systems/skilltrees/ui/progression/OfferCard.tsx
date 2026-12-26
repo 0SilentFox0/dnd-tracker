@@ -1,4 +1,4 @@
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { Button } from '@/components/ui/button';
 import { useAbilityText, useTranslator } from '@/lib/hooks/systems-kit';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';

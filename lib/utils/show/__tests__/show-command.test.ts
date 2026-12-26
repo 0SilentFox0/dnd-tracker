@@ -11,8 +11,8 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { AudioLibraryEntry } from '@/lib/utils/audio/audio-command';
-import type { BattleAudioState } from '@/types/audio';
-import type { ShowState, Slide } from '@/types/show';
+import type { BattleAudioState } from '@/types/media/audio';
+import type { ShowState, Slide } from '@/types/media/show';
 
 const img = (n: number) =>
     `https://s.supabase.co/storage/v1/object/public/scene-slides/c1/${n}.webp`;

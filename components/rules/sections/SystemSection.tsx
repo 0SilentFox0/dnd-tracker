@@ -6,8 +6,8 @@ import { ModuleWizard } from '../system/ModuleWizard';
 import { HudSection } from '@/components/hud/form';
 import { SelectField } from '@/components/ui/select-field';
 import type { RulesFormState, useCampaignModules } from '@/lib/hooks/campaigns';
-import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
 import { selectableKeysOf } from '@/lib/utils/rules/systems/catalog';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 

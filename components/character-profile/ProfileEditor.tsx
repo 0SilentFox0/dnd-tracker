@@ -8,12 +8,12 @@ import { ItemsEditTab } from './profile-editor/ItemsEditTab';
 import { MagicEditTab } from './profile-editor/MagicEditTab';
 import { PathEditTab } from './profile-editor/PathEditTab';
 import { StoryEditTab } from './profile-editor/StoryEditTab';
-import { SheetIdentityPanel } from './sheet/SheetIdentityPanel';
 import { BasicEditTab } from './tabs/BasicEditTab';
 import { type ProfileTabId, ProfileTabs } from './tabs/ProfileTabs';
 import { IdentityDraftProvider } from './IdentityDraft';
 import { useProfile } from './ProfileContext';
 
+import { SheetIdentityPanel } from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
 import { FormAlert, LoadingState } from '@/components/common/states';
 import { HudFormMenu } from '@/components/hud';
 import { systemUiOf } from '@/components/systems';

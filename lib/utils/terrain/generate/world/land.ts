@@ -1,13 +1,13 @@
 import type { WorldChannel, WorldScale } from '@/lib/constants/terrain/world-channels';
-import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothstep } from '@/lib/utils/common/easing';
+import { bilerp } from '@/lib/utils/common/geometry/bilerp';
+import { smoothstep } from '@/lib/utils/common/geometry/easing';
 import { classifyLand } from '@/lib/utils/terrain/generate/world/biomes';
 import type { ChannelMasks, ChannelPlane } from '@/lib/utils/terrain/generate/world/channel-masks';
 import { type Grid, SEA_LEVEL } from '@/lib/utils/terrain/generate/world/heightmap';
 import { columnNoise, columnsOf } from '@/lib/utils/terrain/generate/world/noise';
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
-import type { MaterialId } from '@/types/terrain';
+import type { MaterialId } from '@/types/maps/terrain';
 
 const FINE_AMPLITUDE = 0.012;
 

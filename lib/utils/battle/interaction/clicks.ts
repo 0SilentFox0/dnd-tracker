@@ -1,12 +1,12 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
+import { templateAimAllowed } from '@/lib/utils/battle/grid/areas/template';
 import { cellKey, gridOf, inBounds } from '@/lib/utils/battle/grid/geometry';
-import { centreCell } from '@/lib/utils/battle/grid/map-scene';
-import { isMoveMark } from '@/lib/utils/battle/grid/map-view';
+import { centreCell } from '@/lib/utils/battle/grid/map/scene';
+import { isMoveMark } from '@/lib/utils/battle/grid/map/view';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
-import { wallsAllowAim } from '@/lib/utils/battle/grid/sight';
-import { templateAimAllowed } from '@/lib/utils/battle/grid/template';
+import { pickAttack } from '@/lib/utils/battle/grid/reach/attack-reach';
+import { wallsAllowAim } from '@/lib/utils/battle/grid/reach/sight';
 import { aimView, enemyAt } from '@/lib/utils/battle/interaction/aim-view';
 import type {
     MapClick,
@@ -16,7 +16,7 @@ import type {
 import { isHostile, modeAimHiddenText } from '@/lib/utils/battle/modes/engine';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 function aimClick(s: SceneState, p: GridPoint): MapClick {
     const { aim, aimCaster, map, participants, rules } = s;

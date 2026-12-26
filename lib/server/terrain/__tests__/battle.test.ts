@@ -18,7 +18,7 @@ vi.mock('@/lib/server/battle-maps/background-upload', () => ({
 
 import { battleBinding } from '../battle';
 
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const header = {
     cols: 20,

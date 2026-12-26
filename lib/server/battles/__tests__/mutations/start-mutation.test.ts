@@ -179,7 +179,13 @@ describe('start mutation', () => {
     it('clears startZones from the scene map on start', async () => {
         const zones = { ally: [{ x: 0, y: 0, w: 1, h: 1 }], enemy: [] };
 
-        const map = { cols: 4, rows: 4, background: null, opacity: 1, startZones: zones };
+        const map = {
+            cols: 4,
+            rows: 4,
+            background: null,
+            opacity: 1,
+            startZones: zones,
+        };
 
         const build = vi.fn(async () => ({
             order: [createMockParticipant()],
@@ -192,7 +198,13 @@ describe('start mutation', () => {
             meta: { ...ctx.meta, map },
         } as never);
 
-        expect(out.scene?.map).toEqual({ cols: 4, rows: 4, background: null, opacity: 1 });
+        expect(out.scene?.map).toEqual({
+            cols: 4,
+            rows: 4,
+            background: null,
+            opacity: 1,
+            drawnStartZones: zones,
+        });
 
         const plain = await createStartMutation(build)(ctx);
 

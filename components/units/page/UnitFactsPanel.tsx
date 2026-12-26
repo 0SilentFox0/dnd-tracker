@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { UnitFact } from '@/components/systems/types';
-import { signed } from '@/lib/utils/common/format';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
+import { signed } from '@/lib/utils/common/format/format';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
 
 interface FactsPanelProps {
     facts: UnitPageModel['facts'];

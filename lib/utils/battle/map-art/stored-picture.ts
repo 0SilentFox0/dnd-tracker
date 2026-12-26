@@ -1,7 +1,7 @@
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
 import { coversMap } from '@/lib/utils/battle/map-art/bake-size';
 import { sameEdges, withoutBaked } from '@/lib/utils/battle/map-art/baked-flags';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface BakedOptions {
     /** True for a picture baked now, false for a scene that changed without one; otherwise the picture itself decides. */

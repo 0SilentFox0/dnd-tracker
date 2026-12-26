@@ -13,7 +13,7 @@ import {
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const curse = (event: 'action' | 'bonusAction') =>
     resolved({

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { StatsTab } from '@/systems/d20/ui/StatsTab';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const sheet = {
     abilities: [

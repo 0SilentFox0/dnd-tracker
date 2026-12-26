@@ -12,7 +12,7 @@ import {
 } from '../wizard';
 
 import { IMPORT_SPECS, parseTable } from '@/lib/utils/content/import';
-import type { ImportReport, ParsedTable } from '@/types/content-import';
+import type { ImportReport, ParsedTable } from '@/types/content/import';
 
 const report = (
     results: ImportReport['results'],

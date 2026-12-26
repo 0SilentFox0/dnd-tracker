@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { createMainSkill } from '@/systems/skilltrees/api/main-skills';
 import * as updateApi from '@/systems/skilltrees/api/skill-trees';
 import { useSkillTreeEditor } from '@/systems/skilltrees/hooks';
@@ -16,6 +16,7 @@ let races: Array<{ id: string; name: string; availableSkills: string[] }> = [
     { id: 'r1', name: 'Ельф', availableSkills: ['attack'] },
 ];
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/hooks/races', () => ({ useRaces: () => ({ data: races }) }));
 vi.mock('@/systems/skilltrees/hooks/useMainSkills', () => ({
     useMainSkills: () => ({
@@ -74,7 +75,9 @@ function setup() {
 
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={qc}>
-            <ConfirmContext.Provider value={confirm}>{children}</ConfirmContext.Provider>
+            <ConfirmContext.Provider value={confirm}>
+                {children}
+            </ConfirmContext.Provider>
         </QueryClientProvider>
     );
 
@@ -83,6 +86,34 @@ function setup() {
 
 describe('useSkillTreeEditor', () => {
     beforeEach(() => vi.clearAllMocks());
+
+    it('leaving the page asks once a cell is edited', async () => {
+        vi.mocked(updateApi.getSkillTrees).mockResolvedValue([
+            rowWith(['o1']),
+        ] as never);
+
+        const { result } = setup();
+
+        const leave = () => {
+            const event = new Event('beforeunload', { cancelable: true });
+
+            window.dispatchEvent(event);
+
+            return event.defaultPrevented;
+        };
+
+        await waitFor(() => expect(result.current.view.tree).toBeTruthy());
+        expect(leave()).toBe(false);
+
+        act(() =>
+            result.current.actions.setCell(
+                { kind: 'slot', branchId: 'attack', circle: 'outer', index: 1 },
+                'o2'
+            )
+        );
+
+        expect(leave()).toBe(true);
+    });
 
     it('рефетч зі зміненим деревом не перезаписує незбережені правки', async () => {
         vi.mocked(updateApi.getSkillTrees).mockResolvedValue([

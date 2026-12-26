@@ -11,7 +11,7 @@ import {
     Tent,
 } from 'lucide-react';
 
-import type { SectionIconKey } from '@/types/scenario';
+import type { SectionIconKey } from '@/types/campaign/scenario';
 
 export const SECTION_ICON_COMPONENTS: Record<SectionIconKey, LucideIcon> = {
     scene: ScrollText,

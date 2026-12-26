@@ -12,7 +12,7 @@ vi.mock('@/lib/db', () => ({
         scenarioPage: { findFirst: vi.fn(async () => null) },
     },
 }));
-vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules: vi.fn() }));
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({ loadRules: vi.fn() }));
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -20,7 +20,7 @@ import * as path from 'node:path';
 import { getBattleStateTool } from '@/lib/ai/tools/battle';
 import { getPartyTool, readCharacterTool } from '@/lib/ai/tools/party';
 import { partySummary } from '@/lib/server/assistant/reads/party';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

@@ -13,8 +13,8 @@ import {
     type State,
 } from '@/lib/utils/battle/pipeline/__tests__/helpers/secrets';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 
@@ -44,14 +44,24 @@ const facingWest = (p: BattleParticipant): BattleParticipant => ({
 const party = [mira];
 
 describe('the exit and the teleports of a maze', () => {
-    it.each([false, true])('GET: an exit nobody sees is not told, dark: %s', (dark) => {
-        const state: State = { map: mapOf({ exit: behind, dark }), ps: party };
+    it.each([false, true])(
+        'GET: an exit nobody sees is not told, dark: %s',
+        (dark) => {
+            const state: State = {
+                map: mapOf({ exit: behind, dark }),
+                ps: party,
+            };
 
-        const { map } = get(state, ME);
+            const { map } = get(state, ME);
 
-        expect(map?.maze).toMatchObject({ exit: null, exitUnseen: true, dark });
-        expect(get(state, asDm).map).toEqual(state.map);
-    });
+            expect(map?.maze).toMatchObject({
+                exit: null,
+                exitUnseen: true,
+                dark,
+            });
+            expect(get(state, asDm).map).toEqual(state.map);
+        }
+    );
 
     it('GET: an exit in sight of anybody of the party is told to all of them', () => {
         const map = mapOf({ exit: behind });
@@ -59,10 +69,12 @@ describe('the exit and the teleports of a maze', () => {
         const tom = facingWest(creature('tom', 'u-mate', 1));
 
         for (const view of [ME, MATE])
-            expect(get({ map, ps: [mira, tom] }, view).map?.maze).toMatchObject({
-                exit: behind,
-                exitUnseen: false,
-            });
+            expect(get({ map, ps: [mira, tom] }, view).map?.maze).toMatchObject(
+                {
+                    exit: behind,
+                    exitUnseen: false,
+                }
+            );
     });
 
     it('GET: a player whose hero is dead learns no more than the party', () => {
@@ -83,7 +95,9 @@ describe('the exit and the teleports of a maze', () => {
 
         expect(map?.maze).toMatchObject({ teleports: [], runes: [ahead] });
         expect(JSON.stringify(map?.maze)).not.toContain(JSON.stringify(behind));
-        expect(get(state, asDm).map?.maze?.teleports).toEqual([[ahead, behind]]);
+        expect(get(state, asDm).map?.maze?.teleports).toEqual([
+            [ahead, behind],
+        ]);
     });
 
     const before = {
@@ -92,11 +106,22 @@ describe('the exit and the teleports of a maze', () => {
     };
 
     it.each<[string, State, boolean]>([
-        ['a hero turns to the exit', { ...before, ps: [facingWest(mira)] }, true],
-        ['a hero walks on', { ...before, ps: [creature('mira', 'u-me', 4)] }, false],
+        [
+            'a hero turns to the exit',
+            { ...before, ps: [facingWest(mira)] },
+            true,
+        ],
+        [
+            'a hero walks on',
+            { ...before, ps: [creature('mira', 'u-me', 4)] },
+            false,
+        ],
         [
             'the DM moves the unseen exit',
-            { ...before, map: mapOf({ ...before.map.maze, exit: { x: 0, y: 7 } }) },
+            {
+                ...before,
+                map: mapOf({ ...before.map.maze, exit: { x: 0, y: 7 } }),
+            },
             false,
         ],
         [
@@ -150,18 +175,23 @@ describe('the exit and the teleports of a maze', () => {
             return modeMoveZone(map, {
                 seen: initiativeOrder,
                 mover: initiativeOrder[0],
-                view: map && deriveMazeView({
-                    map,
-                    participants: initiativeOrder,
-                    userId: 'u-me',
-                    isDM: false,
-                }),
+                view:
+                    map &&
+                    deriveMazeView({
+                        map,
+                        participants: initiativeOrder,
+                        userId: 'u-me',
+                        isDM: false,
+                        cellFeet: 5,
+                    }),
             });
         };
 
         expect(walk(before, ME)?.steps.size).toBeGreaterThan(1);
         expect(walk(before, ME)).toEqual(walk(before, asDm));
-        expect(walk({ ...before, map: mapOf({ exit: null }) }, ME)?.steps.size).toBe(0);
+        expect(
+            walk({ ...before, map: mapOf({ exit: null }) }, ME)?.steps.size
+        ).toBe(0);
     });
 
     it('an enemy that sees the exit does not tell the party', () => {
@@ -185,9 +215,10 @@ describe('an ally of the DM the party does not see in a maze', () => {
     const hidden: State = { map: mapOf({}), ps: [mira, petAt(behind)] };
 
     const placeOf = (scene: unknown) =>
-        (scene as { initiativeOrder: BattleParticipant[] }).initiativeOrder.find(
-            (p) => p.basicInfo.id === 'pet'
-        )?.battleData.position;
+        (
+            scene as { initiativeOrder: BattleParticipant[] }
+        ).initiativeOrder.find((p) => p.basicInfo.id === 'pet')?.battleData
+            .position;
 
     const cast = {
         id: 'e1',

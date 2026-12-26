@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import {
@@ -12,14 +12,14 @@ import {
     saveMapTx,
 } from '@/lib/server/battle-maps/library-service';
 import { ContentError } from '@/lib/server/content/errors';
-import { toInputJsonObject } from '@/lib/utils/common/json';
+import { toInputJsonObject } from '@/lib/utils/common/records/json';
 import type {
     ArtMapPatch,
     BattleMapFull,
     MapArtRecord,
     MapArtSaveResult,
     MapArtScene,
-} from '@/types/battle-map';
+} from '@/types/maps/battle-map';
 
 const EMPTY: MapArtRecord = {
     scene: null,

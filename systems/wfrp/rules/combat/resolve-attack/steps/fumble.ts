@@ -3,8 +3,8 @@ import type {
     ResolveAttackCtx,
     ResolvedAttack,
 } from '@/lib/utils/rules/systems/types';
-import { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
-import { fumbleOutcome } from '@/systems/wfrp/rules/combat/fumble';
+import { fumbleOutcome } from '@/systems/wfrp/rules/combat/crit/fumble';
+import { loseWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleParticipant } from '@/types/battle';
@@ -17,6 +17,8 @@ function woundAttacker(
     return loseWounds(ctx.participants, before, wounds, {
         rules: ctx.rules,
         rng: ctx.rng,
+        round: ctx.round ?? 0,
+        map: ctx.map,
     });
 }
 
@@ -49,6 +51,7 @@ export function withFumble(
                 attack: ctx.attack,
                 participants: ctx.participants,
                 map: ctx.map,
+                round: ctx.round,
             },
         });
 

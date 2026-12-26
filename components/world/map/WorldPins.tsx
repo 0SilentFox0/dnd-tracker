@@ -12,14 +12,14 @@ import {
     WORLD_LABEL_ZOOM,
     WORLD_LABEL_ZOOM_COMPACT,
     WORLD_MAX_ZOOM,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 import { type PinBind, usePinGesture } from '@/lib/hooks/world';
-import { clusterZoom } from '@/lib/utils/world/cluster';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import { groupPins } from '@/lib/utils/world/pin-groups';
-import { isMinorPin, pinHiddenAtZoom } from '@/lib/utils/world/pin-tier';
-import { shownZoneLabels, zoneLabelSize } from '@/lib/utils/world/zone-labels';
-import type { MapPoint, WorldMarker } from '@/types/world';
+import { clusterZoom } from '@/lib/utils/world/pins/cluster';
+import { groupPins } from '@/lib/utils/world/pins/pin-groups';
+import { isMinorPin, pinHiddenAtZoom } from '@/lib/utils/world/pins/pin-tier';
+import { shownZoneLabels, zoneLabelSize } from '@/lib/utils/world/zones/labels';
+import type { MapPoint, WorldMarker } from '@/types/campaign/world';
 
 const PIN_CLUSTER_PX_TOUCH = 44;
 

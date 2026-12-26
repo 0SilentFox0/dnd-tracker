@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const UK_DEFAULT_ATTACKS = {
     meleeName: 'Звичайний удар',

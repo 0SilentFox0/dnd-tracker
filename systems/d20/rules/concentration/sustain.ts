@@ -18,7 +18,7 @@ import type {
     SustainResult,
 } from '@/lib/utils/rules/systems/types';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export const concentrationOn = (p: BattleParticipant) =>

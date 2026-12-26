@@ -1,5 +1,5 @@
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
-import type { EquippedItems } from '@/types/inventory';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
+import type { EquippedItems } from '@/types/characters/inventory';
 
 export function buildEquipped(
     equipped: EquippedItems,

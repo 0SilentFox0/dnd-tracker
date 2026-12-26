@@ -1,5 +1,3 @@
-import { backgroundFields } from './choices/read';
-
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import {
     CharacterType,
@@ -7,11 +5,12 @@ import {
     clampHeroInitiative,
     HERO_INITIATIVE_BOUNDS,
 } from '@/lib/constants/characters';
+import { backgroundFields } from '@/lib/utils/characters/picks';
 import { type SkillLevel } from '@/lib/utils/characters/skills';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 interface SlotDefaults {
     raceProgression?: SpellSlotProgression[];
@@ -219,6 +218,14 @@ const BODY_GROUPS: readonly (readonly string[])[] = [
     ],
 ];
 
+/** Fields of an edit of `next` that are written or given up together */
+export const characterBodyGroups = (
+    next: CharacterFormData
+): readonly (readonly string[])[] => [
+    Object.keys(classFields(next.basicInfo)),
+    ...BODY_GROUPS,
+];
+
 /** The body of an edit: untouched fields stay out, so a stale form cannot undo writes made meanwhile */
 export function changedCharacterFields(
     seed: CharacterFormData,
@@ -230,9 +237,7 @@ export function changedCharacterFields(
 
     const changed = new Set(Object.keys(changedFields(before, after)));
 
-    const classGroup = Object.keys(classFields(next.basicInfo));
-
-    for (const group of [classGroup, ...BODY_GROUPS])
+    for (const group of characterBodyGroups(next))
         if (group.some((k) => changed.has(k)))
             for (const k of group) if (k in after) changed.add(k);
 

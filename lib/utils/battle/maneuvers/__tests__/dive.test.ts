@@ -12,13 +12,13 @@ import {
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { isTargetable } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { cellKey, cellsOf } from '@/lib/utils/battle/grid';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
-import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
+import { checkVictoryConditions as checkVictory } from '@/lib/utils/battle/turn/victory/victory';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -64,7 +64,8 @@ describe('Пікірування', () => {
                 'allEnemies',
                 'e',
                 { type: 'turnStart', actorId: 'e' },
-                ps
+                ps,
+                { rules: DEFAULT_RULES }
             )
         ).not.toContain('g');
         expect(() =>
@@ -81,7 +82,7 @@ describe('Пікірування', () => {
                 },
                 ps,
                 ['g'],
-                { owner: byId(ps, 'e') }
+                { owner: byId(ps, 'e'), rules: DEFAULT_RULES }
             )
         ).toThrow();
     });

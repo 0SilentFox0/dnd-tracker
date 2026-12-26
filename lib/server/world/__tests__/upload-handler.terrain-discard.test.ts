@@ -5,15 +5,15 @@ const m = vi.hoisted(() => ({
     remove: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withDM: async (_c: string, _a: string, run: () => Promise<Response>) => run(),
 }));
-vi.mock('@/lib/server/world/location-file-discard', () => ({}));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/location/file-discard', () => ({}));
+vi.mock('@/lib/server/world/map/store', () => ({
     terrainFileInUse: m.inUse,
     worldImageInUse: vi.fn(),
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedLocationPath: () => null,
     ownedSpellProfilePath: () => null,
     ownedUnitProfilePath: () => null,
@@ -21,7 +21,7 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
     removeTerrainMaskFiles: m.remove,
 }));
 
-import { discardWorldUploadHandler } from '../upload-handler';
+import { discardWorldUploadHandler } from '@/lib/server/world/location/upload-handler';
 
 const call = () =>
     discardWorldUploadHandler(

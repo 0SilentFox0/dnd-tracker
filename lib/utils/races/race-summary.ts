@@ -1,5 +1,5 @@
 import { ABILITY_SCORES } from '@/lib/constants/abilities';
-import type { RacePassiveAbility, StatModifier } from '@/types/races';
+import type { RacePassiveAbility, StatModifier } from '@/types/content/races';
 
 type PassiveText = Exclude<
     keyof RacePassiveAbility,

@@ -32,7 +32,7 @@ import {
     trackGroupLabel,
     trackLabelOf,
 } from '@/lib/utils/audio/playlist-groups';
-import type { CampaignTrack, TrackKind } from '@/types/audio';
+import type { CampaignTrack, TrackKind } from '@/types/media/audio';
 
 function TrackRow({
     track,

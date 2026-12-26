@@ -11,7 +11,7 @@ import {
     PASSION_KINDS,
     PSYCHOLOGY_KINDS,
     TRAIT_SIZES,
-} from '@/systems/wfrp/rules/trait-kinds';
+} from '@/systems/wfrp/rules/traits/kinds';
 
 interface KindReport {
     kind: string;

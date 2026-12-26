@@ -14,8 +14,8 @@ import {
 import { HudSection } from '@/components/hud/form';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { WORLD_DM_NOTE_MAX } from '@/lib/constants/world';
-import type { WorldMarker } from '@/types/world';
+import { WORLD_DM_NOTE_MAX } from '@/lib/constants/campaign/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 export function MarkerNotesTab({ marker }: { marker: WorldMarker }) {
     const { detail } = useWorldEditorContext();

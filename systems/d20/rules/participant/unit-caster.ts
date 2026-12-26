@@ -1,4 +1,4 @@
-import { UNIT_SPELL_SLOTS } from '@/lib/constants/battle-balance';
+import { UNIT_SPELL_SLOTS } from '@/lib/constants/battle/balance';
 import {
     bestMentalAbility,
     readSaveProficiencies,
@@ -12,7 +12,7 @@ import type {
 } from '@/lib/utils/rules/systems/types';
 import { isStatblockUnit } from '@/systems/d20/rules/participant/unit-statblock';
 import type { BattleParticipant } from '@/types/battle';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 /** A statblock casts by its own entries: a spell limited per battle draws on a pool of its own */
 function monsterSpellcasting(p: BattleParticipant, unit: UnitPartRow) {

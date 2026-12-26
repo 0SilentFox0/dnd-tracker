@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { usageCategories } from '@/systems/d20/ui/rules/condition-usage-categories';
-import type { ConditionUsage } from '@/types/campaigns';
+import type { ConditionUsage } from '@/types/campaign/campaigns';
 
 const usage = {
     battles: [],

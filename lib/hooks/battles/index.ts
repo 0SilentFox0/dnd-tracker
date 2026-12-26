@@ -1,6 +1,7 @@
 export { battleKeys, battleQueryKey } from './keys';
 export type { BattleOpMutation } from './makeBattleHook';
 export {
+    type LeaveRef,
     newPlanEvent,
     type PlanDraft,
     type PlanRoster,
@@ -10,26 +11,17 @@ export {
     usePlanDraft,
     usePlanPendingQueue,
     usePlanRoster,
+    usePlanSaving,
     usePostponedPlanItems,
 } from './plan';
-export { type BalanceSuggestions } from './setup/useBalanceSuggestions';
 export {
     type BattleLibraryMap,
     useBattleLibraryMap,
 } from './setup/useBattleLibraryMap';
 export {
-    type BattleMapEditor,
-    useBattleMapEditor,
-} from './setup/useBattleMapEditor';
-export {
-    type BattleMapSections,
-    useBattleMapSections,
-} from './setup/useBattleMapSections';
-export {
     type ParticipantActions,
     type ParticipantSelection,
 } from './setup/useBattleParticipants';
-export { useBattlePlacement } from './setup/useBattlePlacement';
 export {
     placementTabShown,
     type PlacementTiles,
@@ -44,20 +36,7 @@ export {
     type CatalogTab,
     useBattleSetupView,
 } from './setup/useBattleSetupView';
-export { useCalibrationView } from './setup/useCalibrationView';
-export {
-    type GridCalibrationController,
-    useGridCalibration,
-} from './setup/useGridCalibration';
-export { usePlacementInput } from './setup/usePlacementInput';
-export { usePlacementView } from './setup/usePlacementView';
-export {
-    usePlacementZones,
-    type ZoneKeyEvent,
-    type ZoneMode,
-} from './setup/usePlacementZones';
 export { useSetupUnitsFilter } from './setup/useSetupUnitsFilter';
-export { useStartZoneDraw } from './setup/useStartZoneDraw';
 export { type BattleActionOptions, useBattleAction } from './useBattleAction';
 export { useBattleBriefs } from './useBattleBriefs';
 export {
@@ -71,3 +50,26 @@ export { useResetBattleCard } from './useResetBattleCard';
 export { writeBattleDelta } from './write-battle-delta';
 export type { SystemConditionBody } from '@/lib/api/battle-ops';
 export type { BattleConditionsBody, CoreActionBody } from '@/lib/api/battles';
+export { type BalanceSuggestions } from '@/lib/hooks/battles/setup/balance/useBalanceSuggestions';
+export {
+    type BattleMapEditor,
+    useBattleMapEditor,
+} from '@/lib/hooks/battles/setup/map/useBattleMapEditor';
+export {
+    type BattleMapSections,
+    useBattleMapSections,
+} from '@/lib/hooks/battles/setup/map/useBattleMapSections';
+export { useCalibrationView } from '@/lib/hooks/battles/setup/map/useCalibrationView';
+export {
+    type GridCalibrationController,
+    useGridCalibration,
+} from '@/lib/hooks/battles/setup/map/useGridCalibration';
+export { useBattlePlacement } from '@/lib/hooks/battles/setup/placement/useBattlePlacement';
+export { usePlacementInput } from '@/lib/hooks/battles/setup/placement/usePlacementInput';
+export { usePlacementView } from '@/lib/hooks/battles/setup/placement/usePlacementView';
+export {
+    usePlacementZones,
+    type ZoneKeyEvent,
+    type ZoneMode,
+} from '@/lib/hooks/battles/setup/placement/usePlacementZones';
+export { useStartZoneDraw } from '@/lib/hooks/battles/setup/placement/useStartZoneDraw';

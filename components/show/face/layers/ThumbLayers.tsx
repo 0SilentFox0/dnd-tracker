@@ -7,8 +7,8 @@ import '../show-stage.css';
 import { useElementSize } from '@/lib/hooks/common';
 import { imageRect, type Size } from '@/lib/utils/show/layers/geometry';
 import { publicSlideFace } from '@/lib/utils/show/layers/visibility';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 const STATIC = { appear: false, fx: 'static', density: 0, editing: false } as const;
 

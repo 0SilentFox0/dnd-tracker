@@ -11,14 +11,14 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Button } from '@/components/ui/button';
 import { FormField, LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
-import { WORLD_NAME_MAX } from '@/lib/constants/world';
+import { WORLD_NAME_MAX } from '@/lib/constants/campaign/world';
 import { useNestedEntryMode, useTerrainEntryHost } from '@/lib/hooks/terrain-location';
 import {
     NEW_POINT,
     useCreateWorldMap,
     useNewMapAttach,
 } from '@/lib/hooks/world';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 interface Props {
     open: boolean;

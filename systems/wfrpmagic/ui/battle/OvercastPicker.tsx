@@ -7,7 +7,7 @@ import {
     participantChars,
     type WfrpOvercast,
 } from '@/systems/wfrp/rules/public';
-import { overcastTotal, overcastValue } from '@/systems/wfrpmagic/rules/overcast';
+import { overcastTotal, overcastValue } from '@/systems/wfrpmagic/rules/overcast/overcast';
 import type { BattleParticipant } from '@/types/battle';
 
 interface OvercastPickerProps {

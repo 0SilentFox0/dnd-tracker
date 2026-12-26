@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { diveOrigin } from '../dive';
 
-import type { WorldMap, WorldMarker } from '@/types/world';
+import type { WorldMap, WorldMarker } from '@/types/campaign/world';
 
 const map = (over: Partial<WorldMap>) =>
     ({

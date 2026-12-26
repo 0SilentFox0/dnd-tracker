@@ -5,9 +5,9 @@ import { buildInstructions } from '../prompt';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { aiFocusSchema,chatRequestSchema } from '@/lib/schemas/ai';
-import { readCompendiumSummary } from '@/lib/server/assistant/actions/compendium-reads';
-import { revalidateAssistantCaller } from '@/lib/server/assistant/authorize';
+import { aiFocusSchema,chatRequestSchema } from '@/lib/schemas/ai/ai';
+import { readCompendiumSummary } from '@/lib/server/assistant/actions/handoff/compendium-reads';
+import { revalidateAssistantCaller } from '@/lib/server/assistant/execution/authorize';
 import { partySummary } from '@/lib/server/assistant/reads/party';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { loadDigestItems } from '@/lib/server/scenario/summary-store';
@@ -21,7 +21,7 @@ vi.mock('@/lib/db', () => ({
         aiThread: { findFirst: vi.fn() },
     },
 }));
-vi.mock('@/lib/server/assistant/authorize', () => ({
+vi.mock('@/lib/server/assistant/execution/authorize', () => ({
     revalidateAssistantCaller: vi.fn(async (c: AssistantCaller) => c.actor),
 }));
 vi.mock('@/lib/server/assistant/catalog', () => ({
@@ -29,7 +29,7 @@ vi.mock('@/lib/server/assistant/catalog', () => ({
         listActions: () => [{ id: 'campaign.read', effect: 'read' }],
     },
 }));
-vi.mock('@/lib/server/assistant/actions/compendium-reads', () => ({
+vi.mock('@/lib/server/assistant/actions/handoff/compendium-reads', () => ({
     readCompendiumSummary: vi.fn(async () => ({
         data: { entries: [{ notes: 'Вибрані примітки' }] },
     })),

@@ -5,7 +5,7 @@ import { type Lookers, lookersOf, sidesOf, standsOnMap } from './lookers';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** The creatures `lookers` see through, and the sides whose place they know anyway */
 function eyesOf(participants: readonly BattleParticipant[], lookers: Lookers) {
@@ -30,13 +30,14 @@ function eyesOf(participants: readonly BattleParticipant[], lookers: Lookers) {
 export function lightHiddenIds(
     map: BattleMapConfig | null | undefined,
     participants: readonly BattleParticipant[],
-    lookers: Lookers | null
+    lookers: Lookers | null,
+    cellFeet: number
 ): Set<string> {
     if (!lookers || !map || !isDimmed(map) || hasMapMode(map)) return new Set();
 
     const { eyes, known } = eyesOf(participants, lookers);
 
-    const env = sightEnvOf(map, [...participants]);
+    const env = sightEnvOf(map, [...participants], cellFeet);
 
     return new Set(
         participants
@@ -45,7 +46,7 @@ export function lightHiddenIds(
                     p.battleData.position &&
                     !known.has(p.basicInfo.side) &&
                     !lookers.userIds.includes(p.basicInfo.controlledBy) &&
-                    !eyes.some((v) => litSees(map, v, p, env))
+                    !eyes.some((v) => litSees(map, v, p, cellFeet, env))
             )
             .map((p) => p.basicInfo.id)
     );

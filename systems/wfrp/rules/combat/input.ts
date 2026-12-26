@@ -1,12 +1,12 @@
-import { FORTUNE_INPUT } from '../percentile/fortune';
-import { cannotSpendFortune } from '../percentile/no-fortune';
 import { wfrpState } from '../state';
-import { fateLeftOf } from './fate';
 
 import { REJECT, ruleErrorOf } from '@/lib/utils/battle/kit';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SystemInputCtx } from '@/lib/utils/rules/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { fateLeftOf } from '@/systems/wfrp/rules/combat/crit/fate';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import { cannotSpendFortune } from '@/systems/wfrp/rules/percentile/fortune/no-fortune';
 
 export function assertWfrpInput(system: SystemSlot, ctx: SystemInputCtx): void {
     const input = FORTUNE_INPUT.read(system);

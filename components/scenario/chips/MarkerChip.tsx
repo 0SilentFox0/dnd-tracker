@@ -12,7 +12,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useWorldMap } from '@/lib/hooks/world';
-import type { ScenarioMarkerRef } from '@/types/scenario';
+import type { ScenarioMarkerRef } from '@/types/campaign/scenario';
 
 interface MarkerChipProps {
     campaignId: string;

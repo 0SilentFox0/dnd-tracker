@@ -14,10 +14,10 @@ import {
     collectModifiers,
     findFlags,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
+import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/hit/guard';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';

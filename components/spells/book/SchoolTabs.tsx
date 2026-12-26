@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import { spellSchoolColor } from '@/lib/constants/spells';
+import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import { ALL_SCHOOLS } from '@/lib/hooks/spells';
 import {
     contrastTextColor,

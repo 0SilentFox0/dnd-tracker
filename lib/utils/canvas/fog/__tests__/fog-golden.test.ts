@@ -5,7 +5,7 @@ import type { CloudMotion } from '../cloud-motion';
 import { createWorldFogPainter, type WorldFogPainterParams } from '../world-fog-painter';
 
 import { digestOf, traceCanvases } from '@/lib/utils/canvas/__tests__/trace';
-import type { RevealShape } from '@/types/world';
+import type { RevealShape } from '@/types/campaign/world';
 
 const canvasOf = (w: number, h: number) => {
     const canvas = document.createElement('canvas');

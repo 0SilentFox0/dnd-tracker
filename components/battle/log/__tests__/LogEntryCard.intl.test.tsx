@@ -5,11 +5,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LogEntryCard } from '@/components/battle/log/LogEntryCard';
 import { BattleTopBar } from '@/components/battle/scene/layout/BattleTopBar';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { BATTLE_NAMESPACES, CAMPAIGN_NAMESPACES } from '@/lib/i18n/scopes';
+import {
+    BATTLE_NAMESPACES,
+    CAMPAIGN_NAMESPACES,
+} from '@/lib/i18n/scopes/scopes';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import { textRef } from '@/lib/i18n/text-ref';
-import type { BattleAction } from '@/types/battle-actions';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import type { BattleAction } from '@/types/battle/actions';
 
 enableRealIntl();
 

@@ -8,15 +8,46 @@ import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useCareersList } from '@/systems/wfrpcareers/hooks';
 import { CareerEditPage } from '@/systems/wfrpcareers/ui/careers/CareerEditPage';
 import { CareerRow } from '@/systems/wfrpcareers/ui/dm/CareerRow';
+
+const careersBanner = (
+    stats: ReturnType<typeof useCareersList>['stats'],
+    t: ReturnType<typeof useTranslations<'wfrpCareers'>>
+) => ({
+    art: <CatalogArt name="careers" />,
+    stats: [
+        {
+            key: 'careers',
+            icon: <Briefcase className="size-5" />,
+            value: stats.careers,
+            label: t('page.stats.careers'),
+        },
+        {
+            key: 'tiers',
+            icon: <Layers className="size-5" />,
+            value: stats.tiers,
+            label: t('page.stats.tiers'),
+        },
+        {
+            key: 'classes',
+            icon: <Tag className="size-5" />,
+            value: stats.classes,
+            label: t('page.stats.classes'),
+        },
+    ],
+});
 
 export function CareersPage({ campaignId }: { campaignId: string }) {
     const t = useTranslations('wfrpCareers');
@@ -39,11 +70,18 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
     const editing = careers.find((c) => c.id === selected);
 
     if (writable && selected === 'new')
-        return <CareerEditPage campaignId={campaignId} listHref={listHref} />;
+        return (
+            <CareerEditPage
+                key="new"
+                campaignId={campaignId}
+                listHref={listHref}
+            />
+        );
 
     if (writable && editing)
         return (
             <CareerEditPage
+                key={editing.id}
                 campaignId={campaignId}
                 career={editing}
                 listHref={listHref}
@@ -81,33 +119,7 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                     </>
                 ),
             }}
-            banner={
-                hasCareers
-                    ? {
-                          art: <CatalogArt name="careers" />,
-                          stats: [
-                              {
-                                  key: 'careers',
-                                  icon: <Briefcase className="size-5" />,
-                                  value: stats.careers,
-                                  label: t('page.stats.careers'),
-                              },
-                              {
-                                  key: 'tiers',
-                                  icon: <Layers className="size-5" />,
-                                  value: stats.tiers,
-                                  label: t('page.stats.tiers'),
-                              },
-                              {
-                                  key: 'classes',
-                                  icon: <Tag className="size-5" />,
-                                  value: stats.classes,
-                                  label: t('page.stats.classes'),
-                              },
-                          ],
-                      }
-                    : undefined
-            }
+            banner={hasCareers ? careersBanner(stats, t) : undefined}
             toolbar={
                 hasCareers ? (
                     <SearchInput
@@ -134,7 +146,9 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.isLoading && !hasCareers ? (
+            {list.loadError ? (
+                <ErrorState error={list.loadError} onRetry={list.reload} />
+            ) : list.isLoading && !hasCareers ? (
                 <LoadingState count={6} label={t('page.loading')} />
             ) : !hasCareers ? (
                 <EmptyState

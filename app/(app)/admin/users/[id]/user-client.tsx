@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { ActivityStrip } from '@/components/admin/ActivityStrip';
-import { UserAccessTable } from '@/components/admin/UserAccessTable';
-import { UserActions } from '@/components/admin/UserActions';
-import { UserCampaigns } from '@/components/admin/UserCampaigns';
-import { UserHeader } from '@/components/admin/UserHeader';
-import { UserPlanGrant } from '@/components/admin/UserPlanGrant';
-import { formatDay } from '@/components/admin/UsersTable';
+import { ActivityStrip } from '@/components/admin/users/ActivityStrip';
+import { UserAccessTable } from '@/components/admin/users/UserAccessTable';
+import { UserActions } from '@/components/admin/users/UserActions';
+import { UserCampaigns } from '@/components/admin/users/UserCampaigns';
+import { UserHeader } from '@/components/admin/users/UserHeader';
+import { UserPlanGrant } from '@/components/admin/users/UserPlanGrant';
+import { formatDay } from '@/components/admin/users/UsersTable';
 import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud/HudButton';
 import { HudPanel, HudSectionTitle } from '@/components/hud/page';

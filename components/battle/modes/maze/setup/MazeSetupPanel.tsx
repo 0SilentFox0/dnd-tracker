@@ -17,9 +17,9 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { MAZE_LIGHT_PRESETS } from '@/lib/constants/battle';
 import { type MazeSetupForm, useMazeSetup } from '@/lib/hooks/battle/modes/maze';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const TARGETS = ['floor', 'wall'] as const;
 

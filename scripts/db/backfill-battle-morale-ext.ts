@@ -21,13 +21,13 @@ import {
     applyParticipantColumns,
     BATTLE_STATE_STORE,
     loadParticipantColumns,
-} from '@/scripts/db/lib/backfill-participant-columns-db';
+} from '@/scripts/db/lib/battle-state/backfill-participant-columns-db';
 import {
     type ColumnsChange,
     planParticipantColumns,
-} from '@/scripts/db/lib/backfill-participant-columns-plan';
+} from '@/scripts/db/lib/battle-state/backfill-participant-columns-plan';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const KIND = 'battle-morale-ext';
 

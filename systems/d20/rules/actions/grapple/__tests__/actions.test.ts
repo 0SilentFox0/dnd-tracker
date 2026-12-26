@@ -9,7 +9,7 @@ import {
 } from '@/systems/d20/rules/actions/grapple/actions';
 import type { GrappleActionInput } from '@/systems/d20/rules/actions/grapple/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

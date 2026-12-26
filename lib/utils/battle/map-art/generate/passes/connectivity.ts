@@ -1,9 +1,9 @@
 import { type GenDraft, inDraft, keyAt } from '../draft';
 import type { Pass } from './pass';
 
-import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { ORTHO_DIRS, parseCellKey } from '@/lib/utils/battle/grid/geometry';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { edgeKeyBetween } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 
 const MAX_ROUNDS = 24;
 

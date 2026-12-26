@@ -254,7 +254,7 @@ const storage = vi.hoisted(() => ({
     ),
 }));
 
-vi.mock('@/lib/supabase/battle-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-map-storage', () => ({
     BATTLE_MAPS_BUCKET: 'battle-maps',
     resolveMapBackgroundForPersistence: storage.resolve,
 }));
@@ -265,7 +265,7 @@ const files = vi.hoisted(() => ({
     removeUnreferenced: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/copy-object', () => ({ copyStorageObject: files.copy }));
+vi.mock('@/lib/supabase/storage/copy-object', () => ({ copyStorageObject: files.copy }));
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
     ownedBattleMapBackgroundPath: (campaignId: string, url: string) =>
         url.startsWith(`https://files.test/${campaignId}/`)
@@ -294,9 +294,9 @@ import {
     withStoredBackground,
 } from '../library-service';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const input = (over: Partial<BattleMapInput> = {}): BattleMapInput => ({
     name: 'Crypt',

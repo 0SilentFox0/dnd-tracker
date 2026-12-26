@@ -1,5 +1,4 @@
 export type { CampaignSpellContext } from '../types/participant';
-export { createBattleParticipantFromUnit } from './from-unit';
 export {
     actionsPerTurnPool,
     applyBonusActionUsed,
@@ -8,3 +7,4 @@ export {
     grantExtraActions,
     setExtraActionPool,
 } from './helpers';
+export { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';

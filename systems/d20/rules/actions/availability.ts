@@ -26,7 +26,7 @@ import {
 import type { CunningActionKey } from '@/lib/utils/systems-kit/ability-schema';
 import { restrictedActionBlock } from '@/lib/utils/systems-kit/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 const STAND_UP_COST_DIVISOR = 2;

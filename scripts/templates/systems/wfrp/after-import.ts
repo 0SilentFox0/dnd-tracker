@@ -6,7 +6,7 @@ import { wfrpDataOf } from './common';
 import '@/lib/utils/rules/systems/registry';
 import '@/lib/server/systems/registry';
 import { prisma } from '@/lib/db';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 import { nameKey } from '@/lib/utils/content/import';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import { saveRaceProfile } from '@/systems/wfrpcreation/server/race-profile';
@@ -81,6 +81,12 @@ export async function writeRaceProfiles({
         });
 
         if (!isDeepStrictEqual(jsonContent(resolved), stored.get(raceId)))
-            await saveRaceProfile(templateId, raceId, resolved, noop);
+            await saveRaceProfile(
+                templateId,
+                raceId,
+                resolved,
+                undefined,
+                noop
+            );
     }
 }

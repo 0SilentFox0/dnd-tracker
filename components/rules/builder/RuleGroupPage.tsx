@@ -19,11 +19,11 @@ import { SubgroupPanel } from './SubgroupPanel';
 
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
 import { cn } from '@/lib/utils';
-import type { SubgroupView } from '@/lib/utils/rules/group-view';
-import type { RulesGroup } from '@/lib/utils/rules/groups';
+import type { SubgroupView } from '@/lib/utils/rules/builder/group-view';
+import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 
 function SubgroupMenu({
     group,

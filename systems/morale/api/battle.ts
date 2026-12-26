@@ -1,5 +1,5 @@
 import type { SystemOpBody } from '@/lib/api/systems-kit';
-import type { MoraleCheckResult } from '@/systems/morale/rules/threshold';
+import type { MoraleCheckResult } from '@/systems/morale/rules/check/threshold';
 import type { MoraleCheckInput as MoraleCheckData } from '@/systems/morale/server/battle/schema';
 
 export interface MoraleCheckResponse {

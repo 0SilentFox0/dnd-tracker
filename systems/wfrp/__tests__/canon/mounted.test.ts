@@ -3,6 +3,7 @@ import { describe, expect } from 'vitest';
 import { bookExample, CANON } from './book-example';
 
 import '@/lib/server/systems/registry';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
     context,
@@ -15,7 +16,8 @@ import { collectAttackMods } from '@/systems/wfrp/rules/combat/attack-mods';
 import {
     chargeSb,
     mountedDodgeModes,
-} from '@/systems/wfrp/rules/combat/mounted';
+} from '@/systems/wfrp/rules/combat/movement/mounted';
+import { mountCandidates } from '@/systems/wfrp/rules/combat/movement/mounts';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
@@ -205,7 +207,12 @@ describe('canon: Mounted (p168)', () => {
 
             expect(() =>
                 mountedMutation(c, { participantId: 'rider', mountId: 'foe' })
-            ).toThrow();
+            ).toThrow(API_ERRORS.BATTLE_MOUNT_REFUSED);
+            expect(
+                mountCandidates(c.participants, c.participants[0]).map(
+                    (p) => p.basicInfo.id
+                )
+            ).toEqual(['horse']);
             expect(() =>
                 mountedMutation(c, { participantId: 'rider', mountId: 'rider' })
             ).toThrow();

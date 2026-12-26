@@ -10,12 +10,12 @@ import { BattleAccess, BattleOperationError } from './types';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
+import { safeParseInput } from '@/lib/utils/api/request/safe-parse-input';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { controls, currentOf } from '@/lib/utils/battle/common/control';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
 import { reactionPendingOf } from '@/lib/utils/battle/reaction/pending';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import {
@@ -27,7 +27,7 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import {
     checkVictoryConditions,
     planHolds,
-} from '@/lib/utils/battle/turn/victory';
+} from '@/lib/utils/battle/turn/victory/victory';
 
 export function assertAccess(
     access: BattleAccess,

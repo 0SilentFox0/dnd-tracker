@@ -1,12 +1,14 @@
 import type { SpellRecognizer } from './index';
 
 import {
-    durationRounds,
     type NonRandomEffect,
-    numberWord,
     type SpellEffect,
-    spellRange,
 } from '@/lib/server/systems/kit/compendium';
+import {
+    durationRounds,
+    spellRange,
+} from '@/systems/d20/server/compendium/derive/mechanics';
+import { numberWord } from '@/systems/d20/server/compendium/derive/text';
 
 const NEXT_HITS =
     /\bthe next (?:(\w+) times?|time) (?:that )?you (hit|make an?)\b[^.]{0,80}?\b(melee|ranged)\b[^.]{0,40}?\battacks?\b/i;

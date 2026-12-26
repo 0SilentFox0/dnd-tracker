@@ -62,7 +62,10 @@ describe('cyrillic ratchet', () => {
         expect(await cyrillicErrors('scripts/x.tsx', jsx)).toHaveLength(0);
         expect(await cyrillicErrors('data/x.ts', literal)).toHaveLength(0);
         expect(
-            await cyrillicErrors('lib/constants/import-aliases/index.ts', literal)
+            await cyrillicErrors(
+                'lib/constants/import-aliases/index.ts',
+                literal
+            )
         ).toHaveLength(0);
     });
 
@@ -75,7 +78,7 @@ describe('cyrillic ratchet', () => {
         ).toHaveLength(0);
         expect(
             await cyrillicErrors(
-                'lib/utils/characters/generate/generate-character.ts',
+                'lib/utils/characters/generate/backstory.ts',
                 literal
             )
         ).toHaveLength(1);
@@ -88,7 +91,9 @@ describe('cyrillic ratchet', () => {
     });
 
     it('covers app/(en)/page.tsx and the locale switcher', async () => {
-        expect(await cyrillicErrors('app/(en)/page.tsx', literal)).toHaveLength(1);
+        expect(await cyrillicErrors('app/(en)/page.tsx', literal)).toHaveLength(
+            1
+        );
         expect(
             await cyrillicErrors(
                 'components/common/LocaleSwitcher.tsx',

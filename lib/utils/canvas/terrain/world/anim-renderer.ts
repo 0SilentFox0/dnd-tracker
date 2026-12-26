@@ -3,11 +3,11 @@ import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { refScale } from '@/lib/constants/terrain/world-channels';
 import { bindUnit, createTexture } from '@/lib/utils/canvas/gl';
 import { openGlScreen } from '@/lib/utils/canvas/gl-screen';
-import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
-import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/motes-glsl';
-import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
-import { GLSL_WEATHER } from '@/lib/utils/canvas/terrain/world/weather-glsl';
-import type { TerrainStyle } from '@/types/terrain';
+import { GLSL_FX2 } from '@/lib/utils/canvas/terrain/world/glsl/fx2-glsl';
+import { GLSL_MOTES } from '@/lib/utils/canvas/terrain/world/glsl/motes-glsl';
+import { GLSL_FLAKES, GLSL_FX, GLSL_NOISE, GLSL_RING, GLSL_WAVES, WORLD_VS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
+import { GLSL_WEATHER } from '@/lib/utils/canvas/terrain/world/glsl/weather-glsl';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 // Mask: R = land blur, G = blizzard, B = hell. fxSample remaps it to the FX pass layout (r = blizzard, g = hell).
 // uMask2 (R = fog, G = storm, B = sandstorm, A = arcane) and uMask3 (R = deep or ice water, B = necrotic, A = 255 - glowmoss) are further sections of a taller mask; black (A = 255 for uMask3) for older masks.

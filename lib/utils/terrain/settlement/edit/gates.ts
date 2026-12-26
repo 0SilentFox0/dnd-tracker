@@ -1,4 +1,3 @@
-import { GATE_CLEAR, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { clamp } from '@/lib/utils/common/clamp';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { type Factory, tempIds } from '@/lib/utils/terrain/settlement/edit/factory-kit';
@@ -7,7 +6,8 @@ import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-s
 import { waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { closed, distPoly, segInt } from '@/lib/utils/terrain/settlement/geometry';
 import { shownGates } from '@/lib/utils/terrain/settlement/oblique';
-import type { Pt, Settlement } from '@/types/terrain';
+import { GATE_CLEAR, wallRuns } from '@/lib/utils/terrain/settlement/walls';
+import type { Pt, Settlement } from '@/types/maps/terrain';
 
 const FLANK = 17;
 

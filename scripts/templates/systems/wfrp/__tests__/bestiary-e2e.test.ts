@@ -20,7 +20,7 @@ import '@/lib/server/systems/registry';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { fakeModule } from '@/lib/test/fake-modules';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { runJoinTriggers } from '@/lib/utils/battle/turn/join-triggers';
+import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     slotChars,
@@ -132,7 +132,7 @@ describe('grim bestiary end to end', () => {
         });
 
         expect(
-            joined.psychology.targets.map((t) => t.participantId).sort()
+            joined.joinTests.targets.map((t) => t.participantId).sort()
         ).toEqual(party.map((h) => h.basicInfo.id).sort());
 
         for (const h of party) {

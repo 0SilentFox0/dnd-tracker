@@ -7,13 +7,13 @@ import {
     requireCampaignAccess,
     requireDM,
 } from '../api-auth';
-import { requireNonDemoDM } from '../require-non-demo-dm';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     CampaignRole,
     type CampaignRoleValue,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
 
 const getUser = vi.hoisted(() => vi.fn());
 
@@ -117,6 +117,7 @@ describe('api-auth', () => {
                     kind: true,
                     maxLevel: true,
                     rules: true,
+                    updatedAt: true,
                     allowPlayerEdit: true,
                     demoOwnerId: true,
                     members: {
@@ -182,14 +183,14 @@ describe('api-auth', () => {
         it('гравець — доступ і дані кампанії', async () => {
             findCampaign.mockResolvedValue(campaign(CampaignRole.PLAYER));
 
-            expect(await requireCampaignAccess('c1')).toMatchObject({
+            const access = await requireCampaignAccess('c1');
+
+            expect(access).toMatchObject({
                 userId: 'u1',
-                campaign: {
-                    id: 'c1',
-                    maxLevel: 20,
-                    members: [{ userId: 'u1', role: CampaignRole.PLAYER }],
-                },
+                role: CampaignRole.PLAYER,
+                campaign: { id: 'c1', maxLevel: 20 },
             });
+            expect(access).not.toHaveProperty('campaign.members');
         });
     });
 

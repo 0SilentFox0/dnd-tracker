@@ -4,7 +4,7 @@ import { CSS_OPACITY, type EffectLayer } from './effect-map';
 
 import { useFlashSchedule } from '@/components/fx/slide-fx/use-flash-schedule';
 import { layerZone, zoneClipPath } from '@/lib/utils/show/layers/zones';
-import type { EffectIntensity } from '@/types/show-layers';
+import type { EffectIntensity } from '@/types/media/show-layers';
 
 function clipOf(layer: EffectLayer) {
     const zone = layerZone(layer);

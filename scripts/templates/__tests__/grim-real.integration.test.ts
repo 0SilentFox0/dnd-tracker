@@ -26,13 +26,13 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
     invalidateAllReference: vi.fn(),
 }));
 
-import { importPack } from '../lib/import-pack';
 import { mapJsonRefs } from '../lib/json-refs';
 import { readPack } from '../lib/pack';
 import { grimData } from '../systems/wfrp/__tests__/pack-helpers';
 import type { Row } from '../systems/wfrp/common';
 
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { importPack } from '@/scripts/templates/lib/import/pack';
 import { listRaceProfiles } from '@/systems/wfrpcreation/server/race-profile';
 
 // whole packs are imported, which takes over 30 s on a busy machine

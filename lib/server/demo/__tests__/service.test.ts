@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEMO_PROVISIONING_STATUS } from '@/lib/constants/campaigns';
+import { DEMO_PROVISIONING_STATUS } from '@/lib/constants/campaign/campaigns';
 import { DemoCopyForbiddenError } from '@/lib/server/demo/errors';
 import {
     cleanupStaleDemoCopies,
@@ -26,13 +26,13 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
-vi.mock('@/lib/server/campaigns/create-campaign', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/create-campaign', () => ({
     createCampaignFromBundle: h.create,
 }));
 vi.mock('@/lib/server/demo/seed/build', () => ({
     buildDemoCampaign: h.build,
 }));
-vi.mock('@/lib/server/campaigns/delete-campaign-rows', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/delete-campaign-rows', () => ({
     deleteCampaignRows: h.deleteRows,
 }));
 vi.mock('@/lib/cache/campaign-list', () => ({

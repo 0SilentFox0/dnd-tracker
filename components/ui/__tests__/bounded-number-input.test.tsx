@@ -91,3 +91,25 @@ describe('BoundedNumberInput', () => {
         expect(onCommit).toHaveBeenCalledWith(24);
     });
 });
+
+describe('BoundedNumberInput with decimals', () => {
+    afterEach(cleanup);
+
+    it('takes the comma of a uk keyboard', () => {
+        const onCommit = vi.fn();
+
+        render(
+            <BoundedNumberInput
+                aria-label="n"
+                value={1}
+                min={0}
+                max={5}
+                decimal
+                onCommit={onCommit}
+            />
+        );
+        fireEvent.change(input(), { target: { value: '1,5' } });
+        fireEvent.blur(input());
+        expect(onCommit).toHaveBeenCalledWith(1.5);
+    });
+});

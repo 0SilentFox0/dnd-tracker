@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackpackGrid } from '@/components/character-profile/inventory/BackpackGrid';
 import { EquipmentGrid } from '@/components/character-profile/inventory/EquipmentGrid';
 import { PurseBar } from '@/components/character-profile/inventory/PurseBar';
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 import type { InventoryModel } from '@/lib/hooks/characters';
 import type { BackpackCell } from '@/lib/utils/inventory/backpack';
-import type { SheetArtifact } from '@/types/character-sheet';
+import type { SheetArtifact } from '@/types/characters/sheet';
 
 const armor = {
     id: 'a1',

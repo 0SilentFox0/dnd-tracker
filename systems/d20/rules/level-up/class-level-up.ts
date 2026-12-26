@@ -1,4 +1,4 @@
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 export function nextClassEntries(
     entries: CharacterClassEntry[],

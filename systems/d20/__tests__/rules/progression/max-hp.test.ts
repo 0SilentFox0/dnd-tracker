@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { d20MaxHp } from '@/systems/d20/rules/progression/max-hp';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 const entry = (withClass: boolean): ResolvedClassEntry => ({
     classId: 'c',

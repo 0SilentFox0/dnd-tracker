@@ -7,8 +7,8 @@ import {
     type TileEditTool,
 } from '@/lib/utils/battle/tiles/edit';
 import { decodeTileChunk, encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import type { GridPoint } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { GridPoint } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export type FloorChunks = Record<string, Uint16Array>;
 

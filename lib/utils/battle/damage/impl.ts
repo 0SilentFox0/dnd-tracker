@@ -3,7 +3,7 @@ import { ruleRow, stepRow, totalRow } from './rows';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType, BATTLE_CONSTANTS } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import {
     collectModifiers,
     type ModifierEntry,
@@ -16,14 +16,14 @@ import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { abilityRef } from '@/lib/utils/battle/common/terms';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type { Rng } from '@/lib/utils/common/rng';
 import {
     moduleVocab,
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { DamageRow, DamageStep } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
 
 const moduleSourcePrefixes = Object.fromEntries(
@@ -227,10 +227,14 @@ function damageSteps(
     bonuses: DamageBonuses,
     totalDamage: number
 ): DamageStep[] {
+    // a penalty may run a step below the minimum the totals are raised to
     const steps = [
         ...baseSteps(base),
         ...bonusSteps(base.withStat, bonuses),
-    ];
+    ].map((s) => ({
+        ...s,
+        after: Math.max(BATTLE_CONSTANTS.MIN_DAMAGE, s.after),
+    }));
 
     steps[steps.length - 1] = {
         ...steps[steps.length - 1],

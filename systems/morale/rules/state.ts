@@ -1,9 +1,8 @@
-import type { PendingMoraleCheckPayload } from './threshold';
-
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { SceneStateReset } from '@/lib/utils/rules/systems/types';
 import { D20_SCENE } from '@/systems/d20/rules/public';
+import type { PendingMoraleCheckPayload } from '@/systems/morale/rules/check/threshold';
 import type { LogLine } from '@/types/text';
 
 interface MoraleSceneState {

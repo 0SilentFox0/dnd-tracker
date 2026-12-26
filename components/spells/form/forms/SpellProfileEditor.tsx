@@ -5,7 +5,7 @@ import {
     SpellProfileLoader,
     useSpellProfileLabels,
 } from '@/components/spells/page/profile/SpellProfileLoader';
-import { SPELL_PROFILE_GALLERY_MAX } from '@/lib/constants/spell-profile';
+import { SPELL_PROFILE_GALLERY_MAX } from '@/lib/constants/spells/profile';
 import { useSpellProfile } from '@/lib/hooks/spells';
 
 export function SpellProfileEditor({

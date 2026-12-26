@@ -1,4 +1,4 @@
-import type { BattleSceneStatusSlice } from '@/lib/hooks/battle/scene/useBattleSceneSlices';
+import type { BattleSceneStatusSlice } from '@/lib/hooks/battle/scene/context/useBattleSceneSlices';
 
 export const isSystemActionPending = (
     status: Pick<BattleSceneStatusSlice, 'systemAction'>,

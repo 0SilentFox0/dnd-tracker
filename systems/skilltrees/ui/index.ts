@@ -6,7 +6,7 @@ import { LevelUpOverlay } from './progression/LevelUpOverlay';
 import { SkillTreePanel } from './SkillTreePanel';
 
 import type { SystemUi } from '@/components/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import { useRaceSkillCount } from '@/systems/skilltrees/hooks';
 
 export const SKILLTREES_MODULE_UI = defineAddon<SystemUi>(() => ({

@@ -13,8 +13,8 @@ vi.mock('@/lib/auth', () => ({
     getSessionUserId: vi.fn(async () => null),
     getAuthUser: vi.fn(async () => null),
 }));
-vi.mock('@/lib/ai/api-tokens', async (orig) => ({
-    ...(await orig<typeof import('@/lib/ai/api-tokens')>()),
+vi.mock('@/lib/ai/mcp/api-tokens', async (orig) => ({
+    ...(await orig<typeof import('@/lib/ai/mcp/api-tokens')>()),
     verifyApiToken: vi.fn(async () => ({
         campaignId: 'c1',
         userId: 'dm',
@@ -22,7 +22,7 @@ vi.mock('@/lib/ai/api-tokens', async (orig) => ({
     })),
 }));
 
-import { verifyApiToken } from '@/lib/ai/api-tokens';
+import { verifyApiToken } from '@/lib/ai/mcp/api-tokens';
 
 type Handler = (
     req: Request,

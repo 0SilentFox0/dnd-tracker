@@ -12,7 +12,6 @@ import {
     readPack,
     TEMPLATES_DIR,
 } from '../lib/pack';
-import { validatePack } from '../lib/validate';
 
 import { DICTIONARY_LOADERS } from '@/data/templates/dictionaries.server';
 import { MANIFESTS } from '@/data/templates/manifests';
@@ -20,6 +19,7 @@ import {
     LEGACY_KEY_BY_NAME,
     TEMPLATE_REGISTRY,
 } from '@/lib/utils/templates/registry';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 
 const keys = Object.keys(TEMPLATE_REGISTRY);
 

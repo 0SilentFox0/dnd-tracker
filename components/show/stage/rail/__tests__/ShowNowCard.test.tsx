@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowNowCard } from '../ShowNowCard';
 
-import type { ShowState, SlideDeck } from '@/types/show';
+import type { ShowState, SlideDeck } from '@/types/media/show';
 
 vi.mock('next-intl', () => ({
     useTranslations: () => (k: string) => k,

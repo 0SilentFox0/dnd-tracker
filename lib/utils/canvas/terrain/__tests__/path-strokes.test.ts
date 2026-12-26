@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildPathMesh, PATH_STRIDE, pathColors } from '@/lib/utils/canvas/terrain/path-strokes';
 import { buildRoadMesh } from '@/lib/utils/canvas/terrain/world/roads';
-import type { TerrainPath } from '@/types/terrain';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 const road: TerrainPath = { kind: 'road', pts: [[0, 0], [50, 10], [100, 0]], w: 8 };
 

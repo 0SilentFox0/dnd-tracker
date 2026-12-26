@@ -25,7 +25,7 @@ import {
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import * as backgroundRows from '@/systems/d20/rules/backgrounds/row';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 const base = {
     id: 'ch1',

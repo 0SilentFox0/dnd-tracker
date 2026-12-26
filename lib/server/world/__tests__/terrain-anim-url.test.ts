@@ -38,29 +38,29 @@ describe('getWorldMapHandler', () => {
     it('adds animUrl to the DM map detail', async () => {
         vi.resetModules();
         vi.doMock('@/lib/server/world/terrain-anim-url', () => ({ terrainAnimUrlFor: async () => 'https://x/anim.webp' }));
-        vi.doMock('@/lib/utils/api/as-dm', () => ({
+        vi.doMock('@/lib/utils/api/access/as-dm', () => ({
             withDM: (_c: string, _l: string, fn: (a: { userId: string }) => unknown) => fn({ userId: 'u' }),
         }));
-        vi.doMock('@/lib/utils/api/load-owned', () => ({
+        vi.doMock('@/lib/utils/api/access/load-owned', () => ({
             loadOwned: async (p: Promise<unknown>) => p,
         }));
-        vi.doMock('@/lib/server/world/map-store', () => ({
+        vi.doMock('@/lib/server/world/map/store', () => ({
             readWorldMapDetail: async () => ({ map: { id: 'm1', imageUrl: '/m.webp' }, markers: [] }),
         }));
-        vi.doMock('@/lib/server/world/travel-store', () => ({ listHeroesOnMap: async () => [] }));
-        vi.doMock('@/lib/server/world/note-store', () => ({ listPublicMapNotes: async () => [] }));
-        vi.doMock('@/lib/server/world/enemy-store', () => ({ listEnemies: async () => [] }));
-        vi.doMock('@/lib/server/world/layer-store', () => ({ listDmLayers: async () => [] }));
-        vi.doMock('@/lib/server/world/location-banners', () => ({
+        vi.doMock('@/lib/server/world/travel/store', () => ({ listHeroesOnMap: async () => [] }));
+        vi.doMock('@/lib/server/world/map/note-store', () => ({ listPublicMapNotes: async () => [] }));
+        vi.doMock('@/lib/server/world/location/enemy-store', () => ({ listEnemies: async () => [] }));
+        vi.doMock('@/lib/server/world/map/layer-store', () => ({ listDmLayers: async () => [] }));
+        vi.doMock('@/lib/server/world/location/banners', () => ({
             bannersOf: async () => new Map(),
             withBanners: (markers: unknown[]) => markers,
         }));
         vi.doMock('@/lib/server/billing/entitlements', () => ({}));
         vi.doMock('@/lib/server/show/show-store', () => ({}));
         vi.doMock('@/lib/server/world/world-events', () => ({}));
-        vi.doMock('@/lib/supabase/world-map-storage', () => ({}));
+        vi.doMock('@/lib/supabase/storage/world-map-storage', () => ({}));
 
-        const { getWorldMapHandler } = await import('../map-handlers');
+        const { getWorldMapHandler } = await import('@/lib/server/world/map/handlers');
 
         const res = (await getWorldMapHandler('c1', 'm1')) as Response;
 

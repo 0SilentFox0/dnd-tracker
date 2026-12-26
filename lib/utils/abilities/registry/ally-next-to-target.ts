@@ -1,13 +1,13 @@
-import { eventTargetIds } from '@/lib/utils/abilities/engine/core/events';
 import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { eventTargetIds } from '@/lib/utils/abilities/engine/core/run/events';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isAdjacent } from '@/lib/utils/battle/grid/occupancy';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function allyNextToTarget({
     owner,

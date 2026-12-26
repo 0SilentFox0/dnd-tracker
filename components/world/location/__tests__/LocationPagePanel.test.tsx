@@ -15,9 +15,9 @@ import { LocationPagePanel } from '../LocationPagePanel';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { getLocationPage } from '@/lib/api/world';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
-import type { WorldMarker } from '@/types/world';
-import type { LocationPageResponse } from '@/types/world-location';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import type { WorldMarker } from '@/types/campaign/world';
+import type { LocationPageResponse } from '@/types/campaign/world-location';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/world', () => ({

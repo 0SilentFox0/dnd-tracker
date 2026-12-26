@@ -1,7 +1,7 @@
 import { RING_RUNES, RUNE, SWIRL } from './maze-glyphs';
 
 import { cellCenter, cellKey, UNIT } from '@/lib/utils/battle/grid';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 /** `ringId`: the glow gradient in the layer's `defs`. */
 export function MazeTeleportRune({

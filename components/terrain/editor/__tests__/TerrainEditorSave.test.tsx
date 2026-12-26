@@ -18,9 +18,9 @@ import {
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import { bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake';
+import { bakeTerrainImage } from '@/lib/utils/canvas/terrain/bake/bake';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import type { TerrainOwnerRef } from '@/types/terrain';
+import type { TerrainOwnerRef } from '@/types/maps/terrain';
 
 enableRealIntl();
 
@@ -46,7 +46,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: () => stubRenderer }));
 
-vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
+vi.mock('@/lib/utils/canvas/terrain/bake/bake', () => ({
     bakeTerrainImage: vi.fn(async () => ({ blob: new Blob(['x']), w: 1, h: 1 })),
     bakeAnimMask: vi.fn(async () => null),
 }));
@@ -59,7 +59,7 @@ vi.mock('@/lib/api/terrain', () => ({
     uploadTerrainMask: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/common/image-decode', () => ({
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({
     loadImage: () => Promise.reject(new Error('no network')),
 }));
 

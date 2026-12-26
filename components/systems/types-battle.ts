@@ -10,10 +10,10 @@ import type {
 import type { SystemConditionBody } from '@/lib/hooks/battles';
 import type { DmToolId } from '@/lib/utils/battle/dm-tools';
 import type { TurnGateOutcome } from '@/lib/utils/battle/flows';
-import type { BattleKnowledge } from '@/lib/utils/battle/view/knowledge';
-import type { SlotView } from '@/lib/utils/battle/view/slots';
+import type { SlotView } from '@/lib/utils/battle/view/dock/slots';
+import type { BattleKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface SystemConditionsDialogProps {
     participant: BattleParticipant | null;

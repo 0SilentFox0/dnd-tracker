@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 const api = vi.hoisted(() => ({
     getUnits: vi.fn(),
@@ -32,8 +32,8 @@ import {
     useUnitRows,
     useUpdateUnit,
 } from '@/lib/hooks/units/useUnits';
-import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/compact';
-import { unitListRow } from '@/lib/utils/units/list-row';
+import { unitCompact, unitKnowsSpell } from '@/lib/utils/units/view/compact';
+import { unitListRow } from '@/lib/utils/units/view/list-row';
 
 const unit = (over: Partial<Unit>) =>
     ({

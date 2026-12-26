@@ -8,7 +8,7 @@ import type { HitLocation } from '@/systems/wfrp/rules/combat/constants';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { armourAp, WFRP_EQUIPMENT } from '@/systems/wfrp/rules/equipment';
 import { ARMOUR_SL_PER_AP } from '@/systems/wfrp/rules/equipment/constants';
-import type { SheetArtifact } from '@/types/character-sheet';
+import type { SheetArtifact } from '@/types/characters/sheet';
 
 export interface EquippedAp {
     ap: Record<HitLocation, number>;

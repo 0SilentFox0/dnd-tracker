@@ -9,7 +9,7 @@ import {
     canonicalCells,
 } from '@/lib/utils/battle/map-ops/scene-ops';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

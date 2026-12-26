@@ -4,8 +4,8 @@ import { useCallback } from 'react';
 
 import { IDLE_MAZE_TOOL, useMazeToolState } from './useMazeToolState';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
-import type { AddParticipantData } from '@/types/battle-actions';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
+import type { AddParticipantData } from '@/types/battle/actions';
 
 export function useMazePlaceUnit():
     | ((body: AddParticipantData) => void)

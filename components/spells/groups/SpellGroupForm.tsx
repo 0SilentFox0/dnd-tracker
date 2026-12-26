@@ -9,12 +9,12 @@ import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
-import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spell-groups';
-import { SPELL_NAME_MAX } from '@/lib/constants/spells';
+import { SPELL_GROUP_ICON_KEYS } from '@/lib/constants/spells/groups';
+import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
 import { useSpellGroupForm } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 const FORM_ID = 'spell-group-form';
 

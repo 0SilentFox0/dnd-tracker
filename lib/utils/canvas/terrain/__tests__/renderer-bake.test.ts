@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createTerrainRenderer } from '../renderer';
 
-import { buildStampBatch } from '@/lib/utils/canvas/terrain/stamp-batch';
+import { buildStampBatch } from '@/lib/utils/canvas/terrain/stamps/batch';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import { scatterAutoStamps } from '@/lib/utils/terrain/world/stamps/auto-stamps';
 import { FakeTerrainWorker, stubTerrainWorker } from '@/lib/workers/__tests__/fake-terrain-worker';
 import { createTerrainWorker, type TerrainWorker } from '@/lib/workers/terrain-client';
 
@@ -25,13 +25,13 @@ const pass = vi.hoisted(() => ({
 
 vi.mock('@/lib/utils/canvas/terrain/world/pass', () => ({ createWorldPass: () => pass }));
 
-vi.mock('@/lib/utils/canvas/terrain/world/sprites', async (original) => ({
-    ...(await original<typeof import('@/lib/utils/canvas/terrain/world/sprites')>()),
+vi.mock('@/lib/utils/canvas/terrain/world/scatter/sprites', async (original) => ({
+    ...(await original<typeof import('@/lib/utils/canvas/terrain/world/scatter/sprites')>()),
     makeWorldSprites: () => new Map(),
 }));
 
-vi.mock('@/lib/utils/canvas/terrain/stamp-batch', async (original) => ({
-    ...(await original<typeof import('@/lib/utils/canvas/terrain/stamp-batch')>()),
+vi.mock('@/lib/utils/canvas/terrain/stamps/batch', async (original) => ({
+    ...(await original<typeof import('@/lib/utils/canvas/terrain/stamps/batch')>()),
     buildStampBatch: vi.fn(() => ({ change: { added: [] }, data: new Float32Array(0), count: 0 })),
 }));
 
@@ -110,7 +110,7 @@ describe('terrain renderer: masks of a world', () => {
     };
 
     const expected = (masks: ReturnType<typeof createMaskSet>) =>
-        scatterAutoStamps(masks, scene.size, scene.seed, 'color', 1, 'schematic').filter((a) => a.kind !== 'mount').map(({ x, y }) => [x, y]);
+        scatterAutoStamps(masks, scene.size, scene.seed, 'color', { worldScale: 1, look: 'schematic' }).filter((a) => a.kind !== 'mount').map(({ x, y }) => [x, y]);
 
     it('a bake uploads the whole set and derives everything again, but takes the last scatter', async () => {
         const { renderer, masks, maskUploads } = setup();

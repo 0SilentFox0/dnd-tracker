@@ -3,11 +3,11 @@
 import { useCallback } from 'react';
 
 import { protoType } from '@/lib/constants/terrain/settlement';
-import type { Translator } from '@/lib/i18n/translator';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { generateLocationLazy } from '@/lib/utils/terrain/generate/settlement/lazy';
 import { DEFAULT_LOCATION_PARAMS, type LocationGenParams, NAME_PARTS, type SettlementNames } from '@/lib/utils/terrain/generate/settlement/params';
-import type { SettlementKind, TerrainGenerator } from '@/types/terrain';
+import type { SettlementKind, TerrainGenerator } from '@/types/maps/terrain';
 
 const list = (length: number, text: (i: number) => string) => Array.from({ length }, (_, i) => text(i));
 

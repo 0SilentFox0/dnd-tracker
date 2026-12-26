@@ -7,7 +7,7 @@ import * as apiAuth from '@/lib/utils/api/api-auth';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,
@@ -23,7 +23,10 @@ vi.mock('@/lib/db', () => {
     };
 
     return {
-        prisma: { ...db, $transaction: (fn: (tx: typeof db) => unknown) => fn(db) },
+        prisma: {
+            ...db,
+            $transaction: (fn: (tx: typeof db) => unknown) => fn(db),
+        },
     };
 });
 
@@ -100,12 +103,12 @@ describe('patchWfrpDraft', () => {
         expect(prisma.character.update).not.toHaveBeenCalled();
     });
 
-    it('403 for a hero of another campaign', async () => {
+    it('404 for a hero of another campaign', async () => {
         vi.mocked(prisma.character.findUnique).mockResolvedValue({
             ...stored,
             campaignId: 'other',
         } as never);
 
-        expect((await patch({ name: 'Lia' })).status).toBe(403);
+        expect((await patch({ name: 'Lia' })).status).toBe(404);
     });
 });

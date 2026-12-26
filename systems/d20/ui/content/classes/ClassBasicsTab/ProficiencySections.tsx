@@ -10,7 +10,7 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
-import type { ClassFormData } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 
 interface Props {
     data: ClassFormData;

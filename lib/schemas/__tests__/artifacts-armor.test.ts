@@ -4,7 +4,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     createArtifactSchema,
     patchArtifactSchema,
-} from '@/lib/schemas/artifacts';
+} from '@/lib/schemas/content/artifacts';
 
 const armor = {
     category: 'heavy',

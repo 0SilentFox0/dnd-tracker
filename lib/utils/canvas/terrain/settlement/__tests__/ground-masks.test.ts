@@ -7,7 +7,7 @@ import { paintDab } from '@/lib/utils/terrain/mask/brush';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { hashSeed, makeNoise, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import type { TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 const noise = makeNoise(mulberry32(hashSeed('t')));
 

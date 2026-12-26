@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { materialsFor } from '@/lib/constants/terrain';
 import { GROUND_CHANNELS, type GroundChannel, WATER_CHANNELS, type WaterChannel } from '@/lib/constants/terrain/world-channels';
 import { LAYER_FS } from '@/lib/utils/canvas/terrain/shaders';
-import { WORLD_FS } from '@/lib/utils/canvas/terrain/world/shaders';
+import { WORLD_FS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 import { worldSwatchColor } from '@/lib/utils/terrain/world/swatch-colors';
-import type { TerrainMode, TerrainStyle } from '@/types/terrain';
+import type { TerrainMode, TerrainStyle } from '@/types/maps/terrain';
 
 const between = (src: string, from: string, to: string) => {
     const at = src.indexOf(from);

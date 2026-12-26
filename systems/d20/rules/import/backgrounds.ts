@@ -4,9 +4,11 @@ import {
     nameField,
     textField,
 } from '@/lib/utils/battle/kit';
+import words from '@/systems/d20/rules/import/backgrounds-words.json';
 
 export const BACKGROUNDS_IMPORT = defineSpec({
     kind: 'backgrounds',
+    words,
     fields: [
         nameField(),
         textField('icon'),

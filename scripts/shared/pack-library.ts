@@ -21,12 +21,12 @@ import type {
     PackKind,
     TemplateContentLocale,
 } from '@/lib/utils/templates/manifest';
-import { readTranslations } from '@/scripts/templates/lib/i18n-store';
+import { readTranslations } from '@/scripts/templates/lib/i18n/store';
 import { iconColumnOf, withIcons } from '@/scripts/templates/lib/icons-file';
 import { type Pack, type PackRow, readPack } from '@/scripts/templates/lib/pack';
 import { withOmittedDefaults } from '@/scripts/templates/lib/row-columns';
 import { resolveSchoolRefs } from '@/scripts/templates/systems/d20/prepare';
-import type { ImportIssue, ImportKind } from '@/types/content-import';
+import type { ImportIssue, ImportKind } from '@/types/content/import';
 
 /** A pack row as the import would store it: its slug is its id, so every reference to it is the slug too. */
 export type PackLibraryRow = PackRow & { id: string };

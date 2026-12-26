@@ -281,6 +281,14 @@ describe('public surface of a base', () => {
             );
     });
 
+    it('a module with a public file is taken through it only', async () => {
+        const { bans } = await restricted('systems/wfrpdowntime/rules/x.ts');
+
+        expect(bans.map((b) => b.message)).toContain(
+            'Аддон бере з wfrpcareers лише публічну поверхню: @/systems/wfrpcareers/rules/public, @/systems/wfrpcareers/server/public, @/systems/wfrpcareers/ui/public, @/systems/wfrpcareers/hooks/public.'
+        );
+    });
+
     it('parses the kind of a system and not of its content rows', () => {
         expect(
             parseKind(

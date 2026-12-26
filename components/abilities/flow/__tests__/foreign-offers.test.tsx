@@ -12,7 +12,7 @@ vi.mock('@/lib/hooks/campaigns', () => ({
 
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { newEffect } from '@/lib/utils/abilities/editor';
-import { LEAVE_MAP_FIELDS } from '@/lib/utils/abilities/registry/effects/leave-map-fields';
+import { LEAVE_MAP_FIELDS } from '@/lib/utils/abilities/registry/effects/movement/leave-map-fields';
 import type { Trigger } from '@/lib/utils/abilities/schema';
 import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
 

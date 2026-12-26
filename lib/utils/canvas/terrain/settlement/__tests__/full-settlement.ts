@@ -10,7 +10,7 @@ import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { makeBundle, type PlaceOptions, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { PALETTE, type PaletteId, ROAD_IDS, SHAPE_IDS } from '@/lib/utils/terrain/settlement/edit/palette';
-import type { Pt, SBoat, SDecor, Settlement, STree } from '@/types/terrain';
+import type { Pt, SBoat, SDecor, Settlement, STree } from '@/types/maps/terrain';
 
 export const SPRITE_FILES = Object.entries(STAMP_CATALOG.color)
     .filter(([cat]) => cat.startsWith(SPRITE_CATEGORY_PREFIX))

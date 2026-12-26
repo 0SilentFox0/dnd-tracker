@@ -9,11 +9,11 @@ import { parryVsBiggerSl } from '../traits/size';
 import { hasTalent } from '../traits/talents';
 import { defensiveSl } from './defensive';
 import { participantChars, participantStats } from './participant';
-import { weaponRefsOf } from './weapon-refs';
-import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf } from '@/lib/utils/battle/kit';
+import { weaponRefsOf } from '@/systems/wfrp/rules/combat/weapons/refs';
+import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const OFF_HAND_SL = -2;

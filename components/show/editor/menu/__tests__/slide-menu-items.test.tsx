@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { slideMenuItems } from '../slide-menu-items';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const t = ((k: string) => k) as never;
 

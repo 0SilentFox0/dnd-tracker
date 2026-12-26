@@ -14,7 +14,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: vi.fn(
         async (_c: string, _u: string, o: object) => o
     ),

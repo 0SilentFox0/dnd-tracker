@@ -6,13 +6,15 @@ import {
     prisma,
 } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
-import { readChoiceList } from '@/lib/utils/battle/kit';
-import { type ChoiceRefs, readSpellLists } from '@/lib/utils/characters/choices';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { readSpellLists } from '@/lib/utils/battle/kit';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { toFeatData } from '@/lib/utils/systems-kit/items';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
+import { readChoiceList } from '@/systems/d20/rules/choices/definitions/read';
+import { d20Feats } from '@/systems/d20/rules/choices/rows';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 
 /** Every id named in the picks: a superset of the classes and spells they point at */
 function pickedIds(value: unknown): string[] {
@@ -93,7 +95,7 @@ export async function loadChoiceRefs(
             : null,
         classesById: classesById(classes.map(toGameClassData)),
         featsById: Object.fromEntries(
-            feats.map(toFeatData).map((f) => [f.id, f])
+            d20Feats(feats.map(toFeatData)).map((f) => [f.id, f])
         ),
         spellsById: Object.fromEntries(
             spells.map((s) => [

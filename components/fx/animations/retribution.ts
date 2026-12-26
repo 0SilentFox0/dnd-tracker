@@ -16,6 +16,7 @@ import {
     type FxPoint,
     rand,
 } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit, flash, ring } from '@/components/fx/runtime/primitives';
 import { burst } from '@/components/fx/runtime/recipes';
 import {
@@ -24,7 +25,6 @@ import {
     type Stage,
     timeline,
 } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { GOLD } from '@/components/fx/runtime/swatches';
 import { glow } from '@/components/fx/runtime/texture';
 

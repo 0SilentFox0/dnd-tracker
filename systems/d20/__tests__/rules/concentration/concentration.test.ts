@@ -33,7 +33,7 @@ import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import { D20_HELD_DIE, HELD_DIE_EFFECT } from '@/systems/d20/rules/rider/held';
 import { DEATH_SAVES_TIMED_KEY } from '@/systems/deathsaves/rules/state';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const rulesOn = (dcCap: number | null = null): Ruleset => ({
     ...DEFAULT_RULES,
@@ -492,6 +492,9 @@ describe('перевірка концентрації', () => {
             rules: rulesOn(),
             rng: () => 0,
             participants: ps,
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(effectsOf(failed.participants, 'e1')).toEqual([]);
@@ -511,6 +514,9 @@ describe('перевірка концентрації', () => {
             rules: rulesOn(),
             rng: () => 0.99,
             participants: ps,
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(effectsOf(downed.participants, 'e1')).toEqual([]);
@@ -527,6 +533,9 @@ describe('перевірка концентрації', () => {
             rules: DEFAULT_RULES,
             rng: () => 0,
             participants: ps,
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(textsOf(r.messages)).toEqual([]);
@@ -597,7 +606,8 @@ describe('зона', () => {
                 1,
                 ps,
                 () => 0,
-                DEFAULT_RULES
+                DEFAULT_RULES,
+                null
             )?.damage
         ).toBe(5);
     });
@@ -619,7 +629,8 @@ describe('зона', () => {
                 1,
                 ps,
                 () => 0,
-                DEFAULT_RULES
+                DEFAULT_RULES,
+                null
             )
         ).toBeNull();
     });

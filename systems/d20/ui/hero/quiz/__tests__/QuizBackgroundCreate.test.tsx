@@ -17,8 +17,8 @@ import { empty, refs } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import { createBackground, getBackgrounds } from '@/systems/d20/api/backgrounds';
 import { useBackgrounds } from '@/systems/d20/hooks/backgrounds';
 import { useQuizBackground } from '@/systems/d20/hooks/hero';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { ChoicesState } from '@/types/choices';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 vi.mock('@/systems/d20/api/backgrounds', () => ({
     createBackground: vi.fn(),

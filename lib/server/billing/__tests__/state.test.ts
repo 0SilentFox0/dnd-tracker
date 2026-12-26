@@ -15,7 +15,7 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/server/billing/entitlements', () => ({
     getUserPlanInfo: h.info,
 }));
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     countOwnedCampaigns: vi.fn().mockResolvedValue(1),
 }));
 

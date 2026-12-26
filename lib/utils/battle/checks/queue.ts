@@ -1,6 +1,6 @@
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleParticipant } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle-checks';
+import type { PendingCheck } from '@/types/battle/checks';
 
 export type { PendingCheck };
 

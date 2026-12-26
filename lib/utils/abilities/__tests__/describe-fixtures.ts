@@ -2,7 +2,6 @@ import { vi } from 'vitest';
 
 import { CONDITION_REGISTRY } from '../registry/condition-fields';
 import { EFFECT_REGISTRY } from '../registry/effects';
-import { FLAG_REGISTRY } from '../registry/effects/flags';
 import { isSystemEffectKind } from '../registry/effects/system-rows';
 import { TRIGGER_REGISTRY } from '../registry/triggers';
 import type {
@@ -17,7 +16,8 @@ import type {
 import type { SystemEffect } from '../schema/system-effects';
 
 import type { Locale } from '@/lib/i18n/config';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { FLAG_REGISTRY } from '@/lib/utils/abilities/registry/effects/flags/flags';
 import { CONDITION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import { CONDITION_5E_KEYS } from '@/systems/d20/rules/conditions/keys';
 
@@ -648,8 +648,8 @@ export const REGISTRY_COVERAGE = {
 
 const realTranslator = async (locale: Locale): Promise<Translator> => {
     const { getTranslator } = await vi.importActual<
-        typeof import('@/lib/i18n/translator')
-    >('@/lib/i18n/translator');
+        typeof import('@/lib/i18n/translate/translator')
+    >('@/lib/i18n/translate/translator');
 
     return getTranslator(locale, 'abilityRegistry');
 };

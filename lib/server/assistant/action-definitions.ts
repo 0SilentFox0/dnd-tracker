@@ -2,12 +2,13 @@ import { BATTLE_ACTIONS } from './actions/battles';
 import { CAMPAIGN_ACTIONS } from './actions/campaign';
 import { CHARACTER_PROGRESSION_ACTIONS } from './actions/character-progression';
 import { CHARACTER_ACTIONS } from './actions/characters';
-import { CONTENT_ACTIONS } from './actions/content';
-import { HANDOFF_ACTIONS } from './actions/handoffs';
 import { SCENARIO_ACTIONS } from './actions/scenario';
 import { SHOW_ACTIONS } from './actions/show';
 import { WORLD_ACTIONS } from './actions/world';
 import { AI_READ_ACTIONS } from './reads';
+
+import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content/content';
+import { HANDOFF_ACTIONS } from '@/lib/server/assistant/actions/handoff/handoffs';
 
 /** The sole executable catalog, assembled from the completed domain adapters. */
 export const ASSISTANT_ACTIONS = [

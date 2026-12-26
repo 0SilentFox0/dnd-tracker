@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { contentLayer } from '@/lib/db/content-layer';
 import { createScopedDatabase } from '@/lib/server/content/write-context';
 import { tableKey } from '@/lib/server/templates/bundle';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
@@ -33,10 +33,11 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
 }));
 
 import { bundleToPack, type SlugMap } from '../lib/export';
-import { importPack } from '../lib/import-pack';
 import { JSON_REF_COLUMNS, mapJsonRefs } from '../lib/json-refs';
 import { readPack } from '../lib/pack';
 import { snapshotCampaign } from '../lib/snapshot';
+
+import { importPack } from '@/scripts/templates/lib/import/pack';
 
 // whole packs are imported, which takes over 30 s on a busy machine
 vi.setConfig({ testTimeout: 120_000 });

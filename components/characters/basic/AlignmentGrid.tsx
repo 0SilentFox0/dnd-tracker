@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { AlignmentIcon } from './AlignmentIcon';
 
 import { OptionButton } from '@/components/hud/OptionButton';
-import { ALIGNMENTS } from '@/lib/constants/alignment';
+import { ALIGNMENTS } from '@/lib/constants/characters/alignment';
 import { useRovingIndex } from '@/lib/hooks/common';
 import { alignmentKey } from '@/lib/utils/characters/alignment';
 

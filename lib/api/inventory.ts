@@ -7,7 +7,7 @@ import type {
     InventoryFormData,
     InventoryLogEntry,
     StashView,
-} from '@/types/inventory';
+} from '@/types/characters/inventory';
 
 export async function updateInventory(
     campaignId: string,

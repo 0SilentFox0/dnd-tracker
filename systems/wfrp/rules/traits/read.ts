@@ -11,7 +11,7 @@ import {
     type PsychologyKind,
     TRAIT_SIZES,
     type TraitSize,
-} from '@/systems/wfrp/rules/trait-kinds';
+} from '@/systems/wfrp/rules/traits/kinds';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 

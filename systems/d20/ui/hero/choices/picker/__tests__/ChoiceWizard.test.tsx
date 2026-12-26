@@ -15,11 +15,13 @@ import {
     scores,
     sorcerer,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
+import { storedHero } from '@/systems/d20/__tests__/rules/choices/stored-hero';
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { FeatData } from '@/systems/d20/types/choices';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
-import type { ChoicesState, FeatData } from '@/types/choices';
-import type { GameClassData } from '@/types/classes';
 
 const mocks = vi.hoisted(() => ({
     save: vi.fn(),
@@ -165,10 +167,12 @@ function Harness({
 
 describe('ChoiceWizard', () => {
     beforeEach(() => {
-        mocks.save.mockReset().mockImplementation(async () => {
+        const save = storedHero(initial);
+
+        mocks.save.mockReset().mockImplementation((patch) => {
             mocks.bump();
 
-            return true;
+            return save(patch);
         });
         mocks.error = null;
     });
@@ -218,10 +222,11 @@ describe('ChoiceWizard', () => {
     });
 
     it('failed save stays on the step and shows the error', async () => {
-        mocks.save.mockResolvedValue(false);
+        mocks.save.mockResolvedValue(null);
         mocks.error = 'boom';
 
         render(<Harness />);
+        fireEvent.click(screen.getByRole('button', { name: /\+1 .*strength/ }));
         fireEvent.click(
             screen.getByRole('button', { name: 'choices.wizard.next' })
         );
@@ -272,15 +277,19 @@ describe('ChoiceWizard', () => {
     });
 
     it('subclass step picks a subclass and saves it with Next', async () => {
+        const levelled = {
+            raceChoices: {},
+            feats: [],
+            classes: [{ classId: sorcerer.id, level: 3 }],
+        };
+
+        mocks.save.mockImplementation(storedHero(levelled));
+
         render(
             <ChoiceWizard
                 campaignId="c"
                 characterId="h"
-                initial={{
-                    raceChoices: {},
-                    feats: [],
-                    classes: [{ classId: sorcerer.id, level: 3 }],
-                }}
+                initial={levelled}
                 hero={{ level: 3, scores, skills: {}, classMode: true }}
                 refs={wrefs}
                 options={{ startAt: `subclass:${sorcerer.id}` }}
@@ -303,7 +312,15 @@ describe('ChoiceWizard', () => {
 describe('background step', () => {
     afterEach(cleanup);
 
-    beforeEach(() => mocks.save.mockReset().mockResolvedValue(true));
+    beforeEach(() => {
+        mocks.save.mockReset().mockImplementation(
+            storedHero({
+                raceChoices: {},
+                feats: [],
+                classes: [{ classId: fighter.id, level: 1 }],
+            })
+        );
+    });
 
     const sage = {
         id: 'bg-sage',

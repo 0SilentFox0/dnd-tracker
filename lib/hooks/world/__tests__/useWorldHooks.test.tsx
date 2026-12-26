@@ -6,8 +6,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { worldKeys } from '../keys';
 import { useWorldNotes } from '../useWorldNotes';
-import { useWorldTravel } from '../useWorldTravel';
-import { useWorldView } from '../useWorldView';
 
 import {
     deleteWorldNote,
@@ -16,7 +14,9 @@ import {
     travelHeroes,
 } from '@/lib/api/world';
 import { characterKeys } from '@/lib/hooks/characters/keys';
-import type { WorldNote, WorldView } from '@/types/world';
+import { useWorldView } from '@/lib/hooks/world/play/useWorldView';
+import { useWorldTravel } from '@/lib/hooks/world/travel/useWorldTravel';
+import type { WorldNote, WorldView } from '@/types/campaign/world';
 
 const notifyMock = vi.fn();
 
@@ -30,7 +30,7 @@ vi.mock('@/lib/api/world', () => ({
     createWorldNote: vi.fn(),
     updateWorldNote: vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
     useOptionalNotify: () => notifyMock,
 }));
 

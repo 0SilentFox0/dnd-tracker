@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { localizeField } from '../fields/registry-labels';
 
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 const translator = (texts: Record<string, string>) =>
     Object.assign((key: string) => texts[key] ?? key, {

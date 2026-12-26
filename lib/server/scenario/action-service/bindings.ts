@@ -4,9 +4,8 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
-import type { ScenarioContent } from '@/types/scenario';
-
-const unique = (ids: string[]) => [...new Set(ids)];
+import { unique } from '@/lib/utils/common/collections';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 const bindingsOf = (content: ScenarioContent) => {
     const rows = content.sections.flatMap((s) => s.rows);

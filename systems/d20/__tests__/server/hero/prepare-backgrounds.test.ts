@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getCachedBackgrounds = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/server/systems/kit', () => ({ getCachedBackgrounds }));
+vi.mock('@/lib/server/systems/kit', async () => ({
+    ...(await import('@/lib/utils/rules/classes-enabled')),
+    getCachedBackgrounds,
+}));
 
 import '@/lib/test/install-systems';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';

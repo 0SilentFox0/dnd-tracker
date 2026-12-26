@@ -3,12 +3,12 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleSummary, BattleSummaryHero } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
 
 type SummaryEvent = Pick<

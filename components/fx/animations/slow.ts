@@ -21,6 +21,7 @@ import {
     rand,
 } from '@/components/fx/runtime/geometry';
 import { holdFilter } from '@/components/fx/runtime/motion';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit, flash } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import {
@@ -31,7 +32,6 @@ import {
     timeline,
     tween,
 } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, sprite } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 

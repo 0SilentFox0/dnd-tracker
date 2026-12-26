@@ -1,16 +1,16 @@
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import type {
     InventoryModel,
     InventorySelection,
 } from '@/lib/hooks/characters';
-import { formatText } from '@/lib/i18n/text-ref';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { formatText } from '@/lib/i18n/translate/text-ref';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
-import type { SpecialItem, TransferTarget } from '@/types/inventory';
+import type { SpecialItem, TransferTarget } from '@/types/characters/inventory';
 
 interface ItemDetailsProps {
     inv: InventoryModel;

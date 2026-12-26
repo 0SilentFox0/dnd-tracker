@@ -7,7 +7,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 type BattleData = Partial<BattleParticipant['battleData']>;
 

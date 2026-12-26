@@ -1,4 +1,5 @@
-import type { Unit } from '@/types/units';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { Unit } from '@/types/content/units';
 
 type ReadOnlyUnitField =
     | 'id'
@@ -98,11 +99,7 @@ export function buildUnitUpdatePayload(
         knownSpells: form.knownSpells ?? unit?.knownSpells ?? [],
     };
 
-    if (
-        unit &&
-        JSON.stringify(payload.characteristics) ===
-            JSON.stringify(unit.characteristics)
-    )
+    if (unit && jsonEqual(payload.characteristics, unit.characteristics))
         delete payload.characteristics;
 
     if (avatar === undefined || cleanAvatar(avatar) === (unit?.avatar ?? null))

@@ -10,8 +10,10 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ isDM: true, userId: 'dm' })),
     requireCampaignAccess: vi.fn(async () => ({ isDM: true, userId: 'dm' })),
 }));
-vi.mock('@/lib/supabase/world-map-storage', async (orig) => ({
-    ...(await orig<typeof import('@/lib/supabase/world-map-storage')>()),
+vi.mock('@/lib/supabase/storage/world-map-storage', async (orig) => ({
+    ...(await orig<
+        typeof import('@/lib/supabase/storage/world-map-storage')
+    >()),
     ownedUnitProfilePath: () => false,
 }));
 
@@ -21,7 +23,7 @@ import {
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
 import { putUnitProfileHandler } from '@/lib/server/units/profile-handlers';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 
 const raw = new PrismaClient({

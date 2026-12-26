@@ -64,6 +64,36 @@ describe('HeroCluster spell slots', () => {
         expect(second.getAttribute('aria-pressed')).toBe('false');
     });
 
+    it('forgets the picked level when another hero takes the cluster', () => {
+        const scene = fakeScene({
+            knownSpells: ['shield'],
+            slots: {
+                '1': { current: 1, max: 4 },
+                '2': { current: 2, max: 3 },
+            },
+        });
+
+        const next = {
+            ...scene.me,
+            basicInfo: { ...scene.me.basicInfo, id: 'other' },
+        };
+
+        const cluster = (hero: typeof scene.me) => (
+            <TooltipProvider>
+                <HeroCluster hero={hero} />
+            </TooltipProvider>
+        );
+
+        const { rerender } = render(cluster(scene.me), {
+            wrapper: scene.wrapper,
+        });
+
+        fireEvent.click(slotButtons()[1]);
+        rerender(cluster(next));
+
+        expect(slotButtons()[0].getAttribute('aria-pressed')).toBe('true');
+    });
+
     it('a named pool is its own dashed-off button with its own label', () => {
         setup({
             slots: {
@@ -100,7 +130,9 @@ describe('HeroCluster spell slots', () => {
 
         expect(slotButtons()).toHaveLength(levels);
         expect(
-            screen.getByRole('group', { name: /слот/i }).getAttribute('data-cols')
+            screen
+                .getByRole('group', { name: /слот/i })
+                .getAttribute('data-cols')
         ).toBe(cols);
     });
 

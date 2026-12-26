@@ -16,7 +16,7 @@ import {
     PICK_TOLERANCE,
     SCALE_MAX,
     SCALE_MIN,
-} from '@/lib/constants/battle-balance';
+} from '@/lib/constants/battle/balance';
 
 export interface PickedEnemy extends RosterEntry {
     name: string;

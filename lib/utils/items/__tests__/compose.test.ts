@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { armorStatsColumns } from '@/lib/utils/artifacts/armor-stats';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
-import { weaponCategoryOf } from '@/lib/utils/battle/participant/extract-attacks';
+import { weaponCategoryOf } from '@/lib/utils/battle/participant/sources/extract-attacks';
 import {
     composedName,
     composeItemRow,

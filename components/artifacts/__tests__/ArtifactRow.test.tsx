@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 
 import { ArtifactRow } from '@/components/artifacts/ArtifactRow';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { ArtifactCardData } from '@/types/artifacts';
+import type { ArtifactCardData } from '@/types/content/artifacts';
 
 const artifact = (over: Partial<ArtifactCardData> = {}): ArtifactCardData => ({
     id: 'a1',

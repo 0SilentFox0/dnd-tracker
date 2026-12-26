@@ -79,7 +79,7 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-137-heal": "Основна дія (кнопка) · воскресіння 1d8",
   "effect-138-applyCondition": "Основна дія (кнопка) · засліплений × 2 раунди",
   "effect-139-applyCondition": "Основна дія (кнопка) · виснаження ×2 × 2 раунди",
-  "effect-14-restoreSpellSlot": "Основна дія (кнопка) · +1 слот",
+  "effect-14-restoreSpellSlot": "Основна дія (кнопка) · Слоти: +1",
   "effect-140-applyCondition": "Основна дія (кнопка) · втрата дії 40% × 2 раунди",
   "effect-141-applyCondition": "Основна дія (кнопка) · без бонусної дії × 2 раунди",
   "effect-142-applyCondition": "Основна дія (кнопка) · знерухомлений × 2 раунди",
@@ -90,7 +90,7 @@ exports[`describe golden (uk) > describeAbility 1`] = `
   "effect-147-summon": "Основна дія (кнопка) · прикликати 3× обраного юніта",
   "effect-148-summon": "Основна дія (кнопка) · прикликати 1× юніта «Inferno», Tier 5",
   "effect-149-changeMorale": "Основна дія (кнопка) · мораль +2",
-  "effect-15-drainSpellSlot": "Основна дія (кнопка) · −2 слот заклинань",
+  "effect-15-drainSpellSlot": "Основна дія (кнопка) · Слоти заклинань: −2",
   "effect-150-cleanse": "Основна дія (кнопка) · зняття дебафів і станів",
   "effect-151-maneuver": "Основна дія (кнопка) · Шквал: 80 % шкоди атаки",
   "effect-152-maneuver": "Основна дія (кнопка) · Вогняний вибух: 120 % шкоди атаки",
@@ -360,11 +360,11 @@ exports[`describe golden (uk) > describeEffect 1`] = `
   ],
   [
     "restoreSpellSlot",
-    "+1 слот",
+    "Слоти: +1",
   ],
   [
     "drainSpellSlot",
-    "−2 слот заклинань",
+    "Слоти заклинань: −2",
   ],
   [
     "changeMorale",

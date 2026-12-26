@@ -2,7 +2,7 @@
 
 import type { SpellOnlyEditorProps } from '../spell-only-types';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function PhantomEditor(_props: SpellOnlyEditorProps<'phantom'>) {
     const t = useTranslator('editors');

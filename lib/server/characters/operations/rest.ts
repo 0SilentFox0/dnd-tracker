@@ -5,7 +5,7 @@ import {
 } from '../operation-runner';
 
 import '@/lib/server/systems/registry';
-import { restSchema } from '@/lib/schemas/out-of-combat';
+import { restSchema } from '@/lib/schemas/characters/out-of-combat';
 import { restParty } from '@/lib/server/characters/core/rest-handler';
 
 export const restOperation = defineCharacterOperation({

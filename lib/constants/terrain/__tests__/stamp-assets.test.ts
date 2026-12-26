@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { STAMP_SIZES } from '@/lib/constants/terrain/stamp-sizes';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
-import { stampManifestSchema } from '@/lib/schemas/terrain';
+import { stampManifestSchema } from '@/lib/schemas/maps/terrain';
 import { buildStampCatalog, COLOR_ONLY_PREFIX, MIN_VARIANTS, readStampSizes } from '@/scripts/terrain/build-stamp-catalog';
 
 const FIXTURE = path.join(__dirname, 'fixtures/stamps');

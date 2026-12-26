@@ -5,8 +5,8 @@ import { Wand2 } from 'lucide-react';
 
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { SECTION_ICON_COMPONENTS } from '@/components/scenario/chips/SectionIcon';
-import { SECTION_ICON_KEYS } from '@/lib/constants/scenario';
-import type { SectionIconKey } from '@/types/scenario';
+import { SECTION_ICON_KEYS } from '@/lib/constants/campaign/scenario';
+import type { SectionIconKey } from '@/types/campaign/scenario';
 
 export function IconPicker({
     value,

@@ -3,20 +3,20 @@ import { z } from 'zod';
 import type { ActionExecutionContext, AssistantActionDef } from '../types';
 
 import 'server-only';
-import { generateSlideImage } from '@/lib/ai/images';
+import { generateSlideImage } from '@/lib/ai/images/images';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import {
     discardGeneratedImageSchema,
     generateSlideImageSchema,
-} from '@/lib/schemas/ai';
-import { readSlides } from '@/lib/schemas/show';
+} from '@/lib/schemas/ai/ai';
+import { readSlides } from '@/lib/schemas/campaign/show';
 import {
     createDeckSchema,
     deckSceneSchema,
     saveDeckSchema,
     showCommandSchema,
-} from '@/lib/schemas/show';
+} from '@/lib/schemas/campaign/show';
 import {
     assertFeature,
     getCampaignPlan,
@@ -28,7 +28,7 @@ import {
     type ShowInput,
 } from '@/lib/server/show/action-service';
 import { persistSlideImages } from '@/lib/server/show/deck-store';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 const deckId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 

@@ -5,9 +5,9 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import type { AfterAttackCtx } from '@/lib/utils/rules/systems/types';
+import { hasMarker } from '@/systems/wfrp/rules/combat/maneuvers/reaction-markers';
+import { wfrpReactionStrikeAfterAttack } from '@/systems/wfrp/rules/combat/maneuvers/reaction-markers';
 import type { OpposedResult } from '@/systems/wfrp/rules/combat/opposed';
-import { hasMarker } from '@/systems/wfrp/rules/combat/reaction-markers';
-import { wfrpReactionStrikeAfterAttack } from '@/systems/wfrp/rules/combat/reaction-markers';
 import {
     attackWith,
     ctxOf,

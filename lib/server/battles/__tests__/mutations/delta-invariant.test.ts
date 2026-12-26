@@ -4,7 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { goblin, hero, participant } from './fixtures';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battles';
+import {
+    attackBodySchema,
+    castSpellSchema,
+} from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import {
@@ -38,7 +41,7 @@ import {
 import {
     KNOWLEDGE_EVENT_TYPES,
     summarizeKnowledge,
-} from '@/lib/utils/battle/view/knowledge';
+} from '@/lib/utils/battle/view/redaction/knowledge';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';

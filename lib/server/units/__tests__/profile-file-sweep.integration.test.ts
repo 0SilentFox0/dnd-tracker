@@ -7,12 +7,12 @@ const s = vi.hoisted(() => ({
     remove: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     listUnitProfileFiles: s.list,
     removeUnitProfileObjects: s.remove,
 }));
 
-import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
+import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/campaign/world';
 import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,

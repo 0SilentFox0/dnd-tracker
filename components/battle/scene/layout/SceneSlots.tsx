@@ -6,7 +6,7 @@ import {
     EMPTY_SCENE_SLOTS,
     type SceneSlotName,
     type SceneSlots,
-} from '@/types/battle-scene';
+} from '@/types/battle/scene';
 
 export type { SceneSlotName, SceneSlots };
 

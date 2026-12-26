@@ -60,5 +60,6 @@
     "soft": "Soft",
     "mail": "Mail",
     "plate": "Plate"
-  }
+  },
+  "unreadGear": "This item holds weapon or armour numbers of another system: here they give no attack and no protection. Enter them on the “Stats” tab. What is stored stays."
 }

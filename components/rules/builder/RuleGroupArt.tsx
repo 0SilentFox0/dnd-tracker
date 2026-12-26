@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 
 import { cn } from '@/lib/utils';
-import { RULE_GROUPS, type RulesGroup } from '@/lib/utils/rules/groups';
+import { RULE_GROUPS, type RulesGroup } from '@/lib/utils/rules/builder/groups';
 
 /** Group art bleeding from the card's left edge and dissolving into the card to the right */
 export function RuleGroupArt({

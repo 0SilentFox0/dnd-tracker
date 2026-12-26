@@ -36,7 +36,7 @@ const inertDesk = (dm: boolean) => ({
 });
 
 vi.mock('@/lib/hooks/show', async () => ({
-    ...(await import('@/lib/hooks/show/useShowHostMode')),
+    ...(await import('@/lib/hooks/show/playback/useShowHostMode')),
     usePusherShowSync: () => undefined,
     useShowState: () => ({
         show: { slide: null, battle: { id: 'b1', name: 'Бій' } },

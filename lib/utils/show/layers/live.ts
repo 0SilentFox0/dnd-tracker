@@ -1,15 +1,15 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { LIVE_STROKES_MAX } from '@/lib/constants/show';
+import { LIVE_STROKES_MAX } from '@/lib/constants/media/show';
 import { publicSlideFace } from '@/lib/utils/show/layers/visibility';
 import type { Result } from '@/types/common';
-import type { ShowCommand, ShowState, Slide } from '@/types/show';
+import type { ShowCommand, ShowState, Slide } from '@/types/media/show';
 import type {
     LiveStroke,
     ShowLive,
     ShowLiveCommand,
     ShowLiveDelta,
     SlideLayer,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 const LIVE_ACTIONS: ReadonlySet<ShowCommand['action']> = new Set([
     'layer',

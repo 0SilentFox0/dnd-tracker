@@ -4,6 +4,9 @@ import { fakeableFunctions } from './fake-modules';
 export type * from '../utils/api/api-auth';
 
 export const {
+    accessCampaign,
+    loadMembership,
+    membershipAccess,
     requireAuth,
     requireAuthUser,
     requireCampaignAccess,

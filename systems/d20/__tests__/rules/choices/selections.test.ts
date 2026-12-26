@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { elf, featsById, rogue, sorcerer } from './fixtures';
 
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import {
     choiceSelections,
     type SelectionInput,
-} from '@/systems/d20/rules/choices/selections';
+} from '@/systems/d20/rules/choices/selections/selections';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { Ability } from '@/types/abilities';
-import type { ResolvedClassEntry } from '@/types/classes';
 
 const entry = (
     cls: typeof sorcerer,
@@ -111,7 +112,7 @@ describe('choiceSelections', () => {
         const cls = structuredClone(sorcerer);
 
         cls.features
-            .flatMap((f) => f.choices ?? [])
+            .flatMap(featureChoices)
             .find((c) => c.id === 'metamagic')!.options![0].abilities = [
             scaled,
         ];

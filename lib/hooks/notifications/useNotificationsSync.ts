@@ -13,8 +13,8 @@ import {
     notifyChannelName,
 } from '@/lib/pusher/channels';
 import { hasExpiredSheetEffects } from '@/lib/utils/characters/sheet-effects/expired';
-import type { GameClockEvent } from '@/types/campaigns';
-import type { NotificationsChangedEvent } from '@/types/notifications';
+import type { GameClockEvent } from '@/types/campaign/campaigns';
+import type { NotificationsChangedEvent } from '@/types/platform/notifications';
 
 export function useNotificationsSync(userId: string | null): void {
     const queryClient = useQueryClient();

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { generateWorld } from '@/lib/utils/terrain/generate/world';
 import { randomWorldParams, type ReliefType, type WorldParams } from '@/lib/utils/terrain/generate/world/params';
-import { scatterAutoStamps } from '@/lib/utils/terrain/world/auto-stamps';
-import type { TerrainStyle } from '@/types/terrain';
+import { scatterAutoStamps } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 const USUAL = { w: 4096, h: 2731 };
 
@@ -57,7 +57,7 @@ function fingerprint({ seed, size, worldScale, style = 'color', relief, params, 
     });
 
     const auto = (['painted', 'schematic'] as const).map((look) =>
-        JSON.stringify(scatterAutoStamps(masks, size, seed, style, worldScale, look, style === 'ink' ? 'inkarnate' : 'bright'))
+        JSON.stringify(scatterAutoStamps(masks, size, seed, style, { worldScale, look, tone: style === 'ink' ? 'inkarnate' : 'bright' }))
     );
 
     return [

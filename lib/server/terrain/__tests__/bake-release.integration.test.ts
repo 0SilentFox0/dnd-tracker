@@ -28,7 +28,7 @@ vi.mock('@/lib/server/world/world-events', () => ({ publishWorldChanged: vi.fn()
 
 import { bakeTerrain } from '../art-service';
 
-import { TERRAIN_MASK_UPLOAD_PREFIX } from '@/lib/constants/world';
+import { TERRAIN_MASK_UPLOAD_PREFIX } from '@/lib/constants/campaign/world';
 import type { TerrainOwner } from '@/lib/server/terrain/owner';
 import {
     isLocalDevDatabaseEnv,

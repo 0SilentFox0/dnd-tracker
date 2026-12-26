@@ -8,7 +8,7 @@ import { useTerrainEntryFlow } from '../useTerrainEntryFlow';
 
 import { getTerrainScene } from '@/lib/api/terrain';
 import { createWorldMap, uploadWorldMapImage } from '@/lib/api/world';
-import { loadMaskSet } from '@/lib/utils/canvas/terrain/load-masks';
+import { loadMaskSet } from '@/lib/utils/canvas/terrain/bake/load-masks';
 import { emptyWorldScene, worldMaskSet } from '@/lib/utils/terrain/world/scene';
 
 vi.mock('@/lib/hooks/common', async (orig) => ({
@@ -24,7 +24,7 @@ vi.mock('@/lib/api/world', () => ({
 vi.mock('@/lib/utils/canvas/terrain/placeholder', () => ({
     placeholderMapBlob: vi.fn(async () => new Blob(['p'])),
 }));
-vi.mock('@/lib/utils/canvas/terrain/load-masks', () => ({ loadMaskSet: vi.fn(async () => null) }));
+vi.mock('@/lib/utils/canvas/terrain/bake/load-masks', () => ({ loadMaskSet: vi.fn(async () => null) }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>

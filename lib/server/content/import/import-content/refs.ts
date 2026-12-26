@@ -1,14 +1,14 @@
 import { NameIndex } from './shared';
 
 import 'server-only';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { nameKey } from '@/lib/utils/content/import';
 import type {
     ImportField,
     ImportIssue,
     ImportKind,
     ImportRecord,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 export function resolveRefs(
     record: ImportRecord,
@@ -78,6 +78,23 @@ export function resolveNestedRefs(
 
         const kind = `contentImport.kinds.${nested.kind}`;
 
+        const idOf = (x: string) =>
+            index?.ids.has(x) ? x : index?.byName.get(nameKey(x))?.[0];
+
+        const resolve = (x: string, level: ImportIssue['level']) => {
+            const id = idOf(x);
+
+            if (!id)
+                issues.push({
+                    field: field.key,
+                    level,
+                    message: 'contentImport.issues.refNotFound',
+                    params: { field: field.labelKey, value: x, kind },
+                });
+
+            return id ?? x;
+        };
+
         const walk = (v: unknown): unknown => {
             if (Array.isArray(v)) return v.map(walk);
 
@@ -85,22 +102,21 @@ export function resolveNestedRefs(
 
             return Object.fromEntries(
                 Object.entries(v).map(([k, x]) => {
-                    if (k !== nested.key || typeof x !== 'string')
-                        return [k, walk(x)];
+                    if (k === nested.key && typeof x === 'string')
+                        return [k, resolve(x, 'error')];
 
-                    const id = index?.ids.has(x)
-                        ? x
-                        : index?.byName.get(nameKey(x))?.[0];
+                    // a list only filters: an id left by a deleted record stays
+                    if (k === `${nested.key}s` && Array.isArray(x))
+                        return [
+                            k,
+                            x.map((item) =>
+                                typeof item === 'string'
+                                    ? resolve(item, 'warning')
+                                    : item
+                            ),
+                        ];
 
-                    if (!id)
-                        issues.push({
-                            field: field.key,
-                            level: 'error',
-                            message: 'contentImport.issues.refNotFound',
-                            params: { field: field.labelKey, value: x, kind },
-                        });
-
-                    return [k, id ?? x];
+                    return [k, walk(x)];
                 })
             );
         };

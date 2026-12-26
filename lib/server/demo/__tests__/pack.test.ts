@@ -12,13 +12,13 @@ import {
     MARK_TYPES,
     NODE_TYPES,
     SECTION_ICON_KEYS,
-} from '@/lib/constants/scenario';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+} from '@/lib/constants/campaign/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { demoPack } from '@/lib/server/demo/pack';
 import { demoIds } from '@/lib/server/demo/seed/ids';
 import { demoIdOf, resolveTokens } from '@/lib/server/demo/seed/tokens';
-import { updateLocationPageSchema } from '@/lib/server/world/location-page-schema';
-import type { RichNode, ScenarioContent } from '@/types/scenario';
+import { updateLocationPageSchema } from '@/lib/server/world/location/page-schema';
+import type { RichNode, ScenarioContent } from '@/types/campaign/scenario';
 
 const ids = demoIds('c'.repeat(25));
 

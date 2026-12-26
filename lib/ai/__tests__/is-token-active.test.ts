@@ -4,7 +4,7 @@ import { fakeModule } from '@/lib/test/fake-modules';
 
 fakeModule('@/lib/db', () => ({ prisma: {} }));
 
-import { isTokenActive } from '../api-tokens';
+import { isTokenActive } from '@/lib/ai/mcp/api-tokens';
 
 describe('isTokenActive', () => {
     const now = 1_000_000;

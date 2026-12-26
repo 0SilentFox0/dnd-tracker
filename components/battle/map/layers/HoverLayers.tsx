@@ -9,7 +9,7 @@ import { TemplateLayer } from './MapLayers';
 
 import { type BattleMapLiveView, useMapHover } from '@/lib/hooks/battle';
 import { isFallen } from '@/lib/utils/battle/grid';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 interface Props {
     grid: GridKind;

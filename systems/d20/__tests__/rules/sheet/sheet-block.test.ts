@@ -8,16 +8,16 @@ import {
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
-import type { SheetBlockCtx } from '@/lib/utils/rules/systems/types-sheet';
+import type { SheetBlockCtx } from '@/lib/utils/rules/systems/types/sheet';
 import { d20SheetBlock } from '@/systems/d20/rules/sheet/block';
 import {
     abilityLines,
     armorTotal,
     checkBonus,
 } from '@/systems/d20/rules/sheet/lines';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { BattleParticipant } from '@/types/battle';
-import type { SheetAttack } from '@/types/character-sheet';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { SheetAttack } from '@/types/characters/sheet';
 
 const armorMod = (flat: number) =>
     ({ kind: 'modifyStat', stat: 'armor', flat }) as unknown as StaticEffect;

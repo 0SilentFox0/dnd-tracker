@@ -1,7 +1,7 @@
 import type { CounterOffer, HiddenCounter, ShownCounter } from './types';
 
 import { COUNTER_WINDOW_MS } from '@/lib/constants/battle';
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { PendingChoice } from '@/lib/utils/battle/store/types';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';

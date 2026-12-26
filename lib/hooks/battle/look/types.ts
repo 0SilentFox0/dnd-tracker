@@ -1,5 +1,5 @@
 import type { LOOK_LIGHT_PRESETS } from '@/lib/constants/battle';
-import type { GridPoint, MapLight, MapLook } from '@/types/battle-grid';
+import type { GridPoint, MapLight, MapLook } from '@/types/battle/grid';
 
 export type LookLightPresetId = keyof typeof LOOK_LIGHT_PRESETS;
 

@@ -4,7 +4,7 @@ import {
     CharacteristicsSchema,
     UnitCharacteristicsSchema,
 } from '@/systems/wfrp/rules/characteristics/schema';
-import { wfrpHitModel } from '@/systems/wfrp/rules/combat/hit-model';
+import { wfrpHitModel } from '@/systems/wfrp/rules/combat/damage/hit-model';
 import { WfrpItemStatsSchema } from '@/systems/wfrp/rules/equipment/stats';
 import { WFRP_AI } from '@/systems/wfrp/server/ai';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';

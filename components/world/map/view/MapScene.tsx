@@ -9,7 +9,7 @@ import { buildVertexEdit } from './vertex-edit';
 import { useWorldMapLayout } from './WorldMapContext';
 
 import type { useWorldMapGestures } from '@/lib/hooks/world';
-import type { WorldMarker, WorldViewLayer } from '@/types/world';
+import type { WorldMarker, WorldViewLayer } from '@/types/campaign/world';
 
 type SceneProps = Omit<WorldMapViewProps, 'detail' | 'edit' | 'slots'> &
     NonNullable<WorldMapViewProps['edit']> &

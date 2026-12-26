@@ -1,7 +1,7 @@
 import type { ArtCtx, PaintInput } from './assets';
 import { paintScene } from './paint-scene';
 
-import { BATTLE_MAP_BACKGROUND_TYPES } from '@/lib/constants/map-limits';
+import { BATTLE_MAP_BACKGROUND_TYPES } from '@/lib/constants/battle/map-limits';
 import { BAKE, bakeCellPx, bakePixelSize, nextBakeCellPx } from '@/lib/utils/battle/map-art/bake-size';
 
 export class BakeError extends Error {

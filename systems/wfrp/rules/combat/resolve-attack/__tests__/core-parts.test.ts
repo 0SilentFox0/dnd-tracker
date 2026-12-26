@@ -31,7 +31,7 @@ import {
     wfrpAttackTarget,
 } from '@/systems/wfrp/rules/combat/resolve-attack/targets';
 import { EDITION_PROFILES, editionOf } from '@/systems/wfrp/rules/edition';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { ACTION_SLOT, SCENE_SLOT } from '@/systems/wfrp/rules/slots';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 

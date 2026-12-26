@@ -2,14 +2,14 @@ import { isOverlayLook, mapLookOf } from './map-look';
 import { lookFloorGrid } from './paint';
 
 import { LOOK_WALL_THICKNESS } from '@/lib/constants/battle';
-import { canonicalEdge } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { canonicalEdge } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { encodeFloors, type FloorChunks } from '@/lib/utils/battle/map-art/floors';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
 import { CHUNK_CELLS, CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { modeWalls } from '@/lib/utils/battle/modes/engine';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const RING_DIRS = [
     ['n', 0, -1],

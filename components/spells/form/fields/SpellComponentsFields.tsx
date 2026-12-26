@@ -13,7 +13,7 @@ import { SelectField } from '@/components/ui/select-field';
 import {
     INGREDIENT_PRESETS,
     type IngredientPresetId,
-} from '@/lib/constants/spell-ingredients';
+} from '@/lib/constants/spells/ingredients';
 import { useSpellComponents } from '@/lib/hooks/spells';
 
 const FLAG_KEYS = ['v', 's', 'm'] as const;

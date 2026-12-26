@@ -6,7 +6,7 @@ import '@/components/rich-page/rich-page.css';
 import { HudButton } from '@/components/hud';
 import { useRovingIndex } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import type { LocationTab } from '@/types/world-location';
+import type { LocationTab } from '@/types/campaign/world-location';
 
 export const locationTabId = (base: string, tab: LocationTab) =>
     `${base}-tab-${tab}`;

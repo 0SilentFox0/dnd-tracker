@@ -1,6 +1,6 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
-import type { SessionStartState } from '@/types/sessions';
+import type { SessionStartState } from '@/types/campaign/sessions';
 
 type PlayedRow = { id: string; playedIds: string[] };
 

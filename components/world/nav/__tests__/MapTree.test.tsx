@@ -6,7 +6,7 @@ import { MapTree } from '../MapTree';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 enableRealIntl();
 

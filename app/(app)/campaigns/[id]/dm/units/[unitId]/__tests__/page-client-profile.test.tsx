@@ -14,10 +14,10 @@ import { UnitPageClient } from '../page-client';
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { ApiError } from '@/lib/api/client';
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { unitKeys } from '@/lib/hooks/units/keys';
-import type { UnitProfileResponse } from '@/types/unit-profile';
-import type { Unit } from '@/types/units';
+import type { UnitProfileResponse } from '@/types/content/unit-profile';
+import type { Unit } from '@/types/content/units';
 
 const api = vi.hoisted(() => ({
     getUnitProfile: vi.fn(),

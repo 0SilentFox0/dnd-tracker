@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyGrantAbilities } from '../grant-ability';
-
 import {
     makeParticipant,
     resolved,
@@ -9,6 +7,7 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { grantedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grants/ability';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import {
@@ -20,7 +19,12 @@ import { rollSaveEnds } from '@/systems/d20/rules/saves/save-ends';
 import type { BattleParticipant } from '@/types/battle';
 
 const spell = resolved(
-    { id: 'sp', name: 'Spell', trigger: { event: 'spellCast' }, effects: [] } as never,
+    {
+        id: 'sp',
+        name: 'Spell',
+        trigger: { event: 'spellCast' },
+        effects: [],
+    } as never,
     { type: 'effect', id: 'sp1', name: 'Spell' }
 );
 
@@ -72,7 +76,11 @@ describe('grantAbility carrier with saveEnds and markers', () => {
         const [effect] = h.battleData.activeEffects;
 
         expect(effect.type).toBe('debuff');
-        expect(effect.saveEnds).toEqual({ ability: 'wisdom', dc: 14 });
+        expect(effect.saveEnds).toEqual({
+            ability: 'wisdom',
+            dc: 14,
+            vsSpell: true,
+        });
         expect(hasEffectMarker(h, 'no_bonus_action')).toBe(true);
         expect(hasEffectMarker(h, 'no_reaction')).toBe(true);
     });

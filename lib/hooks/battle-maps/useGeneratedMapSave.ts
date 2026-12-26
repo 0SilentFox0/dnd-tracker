@@ -5,16 +5,16 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { bakeAndUpload } from './map-art-editor/bakeAndUpload';
 import { battleMapKeys } from './keys';
-import { announceMapLibraryChange } from './mapLibrarySync';
 
 import { createBattleMap, deleteBattleMap, saveMapArt } from '@/lib/api/battle-maps';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import { discardUploads, isRefused } from '@/lib/hooks/terrain/discard-uploads';
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import { announceMapLibraryChange } from '@/lib/hooks/battle-maps/library/sync';
+import { discardUploads, isRefused } from '@/lib/hooks/terrain/save/discard-uploads';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
 import { battleMapToLibraryInput } from '@/lib/utils/battle/grid';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { BakeError } from '@/lib/utils/canvas/map-art/bake';
-import type { BattleMapBrief, MapArtScene } from '@/types/battle-map';
+import type { BattleMapBrief, MapArtScene } from '@/types/maps/battle-map';
 
 interface SaveInput {
     scene: MapArtScene;

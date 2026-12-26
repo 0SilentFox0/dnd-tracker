@@ -4,18 +4,22 @@ import type {
     HeroCreateInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { backgroundFields, hasPicks } from '@/lib/utils/characters/choices';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import { backgroundFields, hasPicks } from '@/lib/utils/systems-kit/hero';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
 import {
     classSkillIssues,
     skillIdsInPicks,
-} from '@/systems/d20/rules/choices/class-skills';
-import { pickedKit } from '@/systems/d20/rules/choices/kit';
+} from '@/systems/d20/rules/choices/sources/class-skills';
+import { pickedKit } from '@/systems/d20/rules/choices/sources/kit';
 import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
 import { startingSlots } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import { subclassColumn } from '@/systems/d20/server/hero/subclass-column';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 
 async function assertClassSkills(
     { campaign, data }: HeroCreateInput,
@@ -119,7 +123,12 @@ export const createHero: SystemHeroServer['onCreate'] = async (input) => {
                 ? {
                       level: fromClasses.level,
                       class: fromClasses.class,
-                      subclass: fromClasses.subclass,
+                      ...subclassColumn(
+                          fromClasses.subclass,
+                          [],
+                          entries,
+                          data.subclass
+                      ),
                       spellSlots: toInputJson(fromClasses.spellSlots),
                   }
                 : {

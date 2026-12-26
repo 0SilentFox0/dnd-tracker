@@ -2,14 +2,14 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/panel/SwatchTile';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { useSettlementStylePreviews } from '@/lib/hooks/terrain-location';
 import { stripSettlement } from '@/lib/utils/terrain/settlement/edit/strip';
 import { settlementLookOf } from '@/lib/utils/terrain/settlement/oblique';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/maps/terrain';
 
 const STYLES: readonly TerrainStyle[] = ['color', 'ink'];
 

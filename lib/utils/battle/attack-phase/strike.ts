@@ -3,14 +3,14 @@ import { holdBackNewEffects } from './hold-back';
 import type { PhaseCtx, PhaseState } from './phase-types';
 import { strikeRoll } from './strike-rolls';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     mergeParticipants,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { processAttack } from '@/lib/utils/battle/attack';
 import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
-import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
 import { coverBetween, shotObstacle } from '@/lib/utils/battle/grid';
 import { withLines } from '@/lib/utils/battle/log/lines';
@@ -49,7 +49,7 @@ function rollStrike(
         ? chosenTargets.findIndex((t) => t.basicInfo.id === target.basicInfo.id)
         : i;
 
-    const sides = ruleSystemOf(input.rules).combat.dice;
+    const { dice: sides, secondDie } = ruleSystemOf(input.rules).combat;
 
     const serverD20 = input.serverRolls || opts.serverRolled || data.serverRoll;
 
@@ -74,7 +74,7 @@ function rollStrike(
         : ctx.dice.next();
 
     const second =
-        serverD20 || sides !== 20
+        serverD20 || !secondDie
             ? undefined
             : (data.secondRolls?.[chosenAt] ??
               data.advantageRoll ??

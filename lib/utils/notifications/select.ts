@@ -2,7 +2,7 @@ import type {
     MarkNotificationsReadData,
     NotificationType,
     PlayerNotification,
-} from '@/types/notifications';
+} from '@/types/platform/notifications';
 
 export function matchesRead(
     n: PlayerNotification,

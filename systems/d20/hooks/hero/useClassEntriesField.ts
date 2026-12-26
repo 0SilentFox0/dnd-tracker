@@ -1,13 +1,16 @@
 'use client';
 
 import type { CharacterFormBindings } from '@/lib/utils/battle/kit';
-import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
 import {
     classesLabel,
     classTotalLevel,
     subclassesLabel,
 } from '@/systems/d20/rules/classes/derive';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 
 export const deriveClassFields = (
     entries: CharacterClassEntry[],

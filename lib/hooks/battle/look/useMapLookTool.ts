@@ -13,7 +13,7 @@ import { useLook } from './useLook';
 import { useLookToolState } from './useLookToolState';
 
 import { useEscape } from '@/lib/hooks/common';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const IDLE_CONTROLLER: LookController = {
     look: undefined,

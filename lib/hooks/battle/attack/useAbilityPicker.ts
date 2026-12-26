@@ -7,8 +7,9 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
+import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
 import {
     abilityMaxTargets,
     toggleAbilityTarget,
@@ -22,7 +23,7 @@ import {
 } from '@/lib/utils/battle/view';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 type Trigger = 'bonusAction' | 'action';
 
@@ -131,7 +132,23 @@ export function useAbilityPicker(
     };
 
     return {
-        abilities: abilityOptions(participant, trigger, battle.currentRound),
+        /** the turn's cost this dialog spends is gone: only a free ability is left */
+        spent:
+            trigger === 'action'
+                ? participant.actionFlags.hasUsedAction
+                : participant.actionFlags.hasUsedBonusAction,
+        abilities: abilityOptions(
+            participant,
+            trigger,
+            battle.currentRound
+        ).map((option) => ({
+            ...option,
+            blocked: !!abilityBlock(
+                participant,
+                option.ability,
+                battle.currentRound
+            ),
+        })),
         isPending:
             pending.has('bonusAction') || pending.has('abilityAction'),
         aiming,

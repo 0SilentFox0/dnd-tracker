@@ -6,7 +6,7 @@ const h = vi.hoisted(() => ({
     plan: { value: 'hero' as string },
 }));
 
-vi.mock('@/lib/ai/images', () => ({ generateSlideImage: h.generate }));
+vi.mock('@/lib/ai/images/images', () => ({ generateSlideImage: h.generate }));
 vi.mock('@/lib/server/show/action-service', () => ({
     prepareShowAction: h.prepare,
     runShowOperation: vi.fn(),

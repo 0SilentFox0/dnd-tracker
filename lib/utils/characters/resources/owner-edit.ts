@@ -1,5 +1,5 @@
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
-import type { ResourcesEditBody } from '@/types/character-operations';
+import type { ResourcesEditBody } from '@/types/characters/operations';
 
 const OWNER_EDITABLE = new Set(['hp', 'tempHp', 'hpChange', 'slotsSpent']);
 

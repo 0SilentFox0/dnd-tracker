@@ -2,9 +2,8 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { getCachedSpells } from '@/lib/cache/reference-data';
-import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withAccess } from '@/lib/utils/api/access/as-dm';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import { type SpellListRow, spellListRow } from '@/lib/utils/spells/list-row';
 import { spellListRef } from '@/lib/utils/spells/refs';
 
@@ -22,17 +21,11 @@ export async function readSpellRefs({
 }: {
     id: string;
 }): Promise<NextResponse> {
-    try {
-        const access = await requireCampaignAccess(id, false);
-
-        if (access instanceof NextResponse) return access;
-
+    return withAccess(id, 'list spell refs', async () => {
         const spells = await getCachedSpells(id);
 
         return NextResponse.json(spells.map(spellListRef), {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'list spell refs' });
-    }
+    });
 }

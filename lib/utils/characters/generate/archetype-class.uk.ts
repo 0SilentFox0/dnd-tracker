@@ -1,4 +1,4 @@
-import type { HeroKind } from '@/lib/constants/hero-kinds';
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
 
 export const ARCHETYPE_CLASS_UK: Record<HeroKind, string> = {
     warrior: 'Воїн',

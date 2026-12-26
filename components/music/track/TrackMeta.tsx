@@ -7,7 +7,7 @@ import { TrackDuration } from '../TrackDuration';
 
 import { trackFormatOfUrl } from '@/lib/utils/audio/track-file';
 import { trackLink } from '@/lib/utils/audio/track-link';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function TrackMeta({
     track,

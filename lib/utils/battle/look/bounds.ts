@@ -1,7 +1,7 @@
 import { isFloorCode } from '@/lib/constants/map-art/materials';
 import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
-import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight, MapLook } from '@/types/battle/grid';
 
 type Size = Pick<BattleMapConfig, 'cols' | 'rows'>;
 

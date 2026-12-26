@@ -6,7 +6,7 @@ import { MazeSetupPanel } from '../MazeSetupPanel';
 
 import '@/lib/test/install-systems';
 import { DEFAULT_MAP_BACKGROUND } from '@/lib/constants/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 afterEach(cleanup);
 
@@ -97,7 +97,11 @@ describe('MazeSetupPanel', () => {
 
         const map = {
             ...PLAIN,
-            maze: { walls: [1], look: { floor: 2, wall: 'a', zones: [{}] } },
+            maze: {
+                walls: [1],
+                teleports: [],
+                look: { floor: 2, wall: 'a', zones: [{}] },
+            },
         } as unknown as BattleMapConfig;
 
         render(<MazeSetupPanel map={map} onChange={onChange} />);

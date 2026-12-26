@@ -3,7 +3,7 @@ import { rand } from '@/components/fx/runtime/geometry';
 import {
     type Body,
     ParticlePool,
-} from '@/components/fx/runtime/particles';
+} from '@/components/fx/runtime/particles/particles';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 
 /** `data` carries what a custom `move`/`draw` needs, so both can be declared once per aura file. */

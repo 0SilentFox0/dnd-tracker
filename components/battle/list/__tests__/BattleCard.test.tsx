@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleCard } from '@/components/battle/list/BattleCard';
-import type { BattleListCardData } from '@/types/battle-list';
+import type { BattleListCardData } from '@/types/battle/list';
 
 const onDelete = vi.fn();
 

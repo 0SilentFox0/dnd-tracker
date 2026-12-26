@@ -1,4 +1,4 @@
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 export function mapPath(
     maps: WorldMapSummary[],

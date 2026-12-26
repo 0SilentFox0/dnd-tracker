@@ -4,7 +4,7 @@ import type {
     ZoneSource,
 } from '@/components/fx/slide-fx/types';
 import { layerZone } from '@/lib/utils/show/layers/zones';
-import type { EffectKind, SlideLayer, Zone } from '@/types/show-layers';
+import type { EffectKind, SlideLayer, Zone } from '@/types/media/show-layers';
 
 export type EffectLayer = Extract<SlideLayer, { type: 'effect' }>;
 

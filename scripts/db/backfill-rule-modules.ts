@@ -6,7 +6,7 @@ import {
     formatPlan,
     planAll,
     summarizePlans,
-} from '@/scripts/db/lib/backfill-rule-modules-plan';
+} from '@/scripts/db/lib/backfill-rule-modules/plan';
 import {
     assertNoActiveBattles,
     type CliArgs,
@@ -15,15 +15,15 @@ import {
     type RuleModulesSnapshot,
     snapshotFileName,
     snapshotKey,
-} from '@/scripts/db/lib/backfill-rule-modules-snapshot';
+} from '@/scripts/db/lib/backfill-rule-modules/snapshot';
 import type { RawDb } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 type Db = RawDb;
 
 async function plan(prisma: Db) {
     const { loadRows } = await import(
-        '@/scripts/db/lib/backfill-rule-modules-db'
+        '@/scripts/db/lib/backfill-rule-modules/db'
     );
 
     const rows = await loadRows(prisma);
@@ -52,7 +52,7 @@ function printReport(
 
 async function revert(prisma: Db, args: CliArgs, header: string) {
     const { currentTexts, revertSnapshot } = await import(
-        '@/scripts/db/lib/backfill-rule-modules-db'
+        '@/scripts/db/lib/backfill-rule-modules/db'
     );
 
     const snapshot = parseSnapshot(readFileSync(args.revertFile ?? '', 'utf8'));
@@ -91,7 +91,7 @@ async function apply(
     result: Awaited<ReturnType<typeof plan>>
 ) {
     const { applyPlans } = await import(
-        '@/scripts/db/lib/backfill-rule-modules-db'
+        '@/scripts/db/lib/backfill-rule-modules/db'
     );
 
     const now = new Date();

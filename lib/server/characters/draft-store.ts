@@ -8,7 +8,7 @@ import { prisma } from '@/lib/db';
 import { EMPTY_INVENTORY } from '@/lib/server/characters/core/empty-inventory';
 import { lockPlayerDrafts } from '@/lib/server/characters/draft-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 
 export const countActiveCharactersOf = (campaignId: string, userId: string) =>
     prisma.character.count({

@@ -12,13 +12,13 @@ import { errorResponse } from '@/lib/server/systems/kit';
 import { countPlayerCharacters, insertPlayerDraft } from '@/lib/server/systems/kit/hero';
 import type { SystemDrafts } from '@/lib/server/systems/types';
 import { heroInitiativeRange } from '@/lib/utils/battle/kit';
-import { columnViewDto } from '@/lib/utils/rules/systems/column-view';
+import { columnViewDto } from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export const createD20Draft: SystemDrafts['create'] = async (
     request,
     campaign,
-    { userId }
+    { userId, role }
 ) => {
     const campaignId = campaign.id;
 
@@ -27,8 +27,6 @@ export const createD20Draft: SystemDrafts['create'] = async (
     if (parsed instanceof NextResponse) return parsed;
 
     const { data } = parsed;
-
-    const role = campaign.members.find((m) => m.userId === userId)?.role ?? '';
 
     const reject = (existing: number) =>
         draftRejection({ role, existing, method: data.method, scores: data });

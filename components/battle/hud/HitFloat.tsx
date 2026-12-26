@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 
 import type { HpChange } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
-import { signedDelta } from '@/lib/utils/common/format';
+import { signedDelta } from '@/lib/utils/common/format/format';
 
 export const hitFlashClass = (change: HpChange | null) =>
     change &&

@@ -3,16 +3,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { acquireCloudMotion } from '../cloud-motion';
 
-import { type StatefulGl, statefulGl } from '@/lib/utils/canvas/__tests__/gl-state';
+import {
+    type StatefulGl,
+    statefulGl,
+} from '@/lib/utils/canvas/__tests__/gl-state';
 
 function stubGl(fail?: Parameters<typeof statefulGl>[1]) {
     const opened: StatefulGl[] = [];
 
-    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) {
-        opened.push(statefulGl(this, fail));
+    const getContext = vi
+        .spyOn(HTMLCanvasElement.prototype, 'getContext')
+        .mockImplementation(function (this: HTMLCanvasElement) {
+            opened.push(statefulGl(this, fail));
 
-        return opened[opened.length - 1].gl as never;
-    });
+            return opened[opened.length - 1].gl as never;
+        });
 
     return { opened, getContext };
 }
@@ -35,7 +40,14 @@ describe('acquireCloudMotion', () => {
         expect([first.canvas.width, first.canvas.height]).toEqual([256, 160]);
 
         expect(first.render(1.5)).toBe(true);
-        expect(second.render(2, { shadow: [0, 51, 255], light: [255, 102, 0], flat: '', moon: 0.5 })).toBe(true);
+        expect(
+            second.render(2, {
+                shadow: [0, 51, 255],
+                light: [255, 102, 0],
+                flat: '',
+                moon: 0.5,
+            })
+        ).toBe(true);
         expect(opened[0].draws).toMatchSnapshot();
 
         first.release();
@@ -56,6 +68,29 @@ describe('acquireCloudMotion', () => {
         expect(opened[1].isLost()).toBe(true);
     });
 
+    it('draws again after the context it lost comes back while in use', () => {
+        const { opened } = stubGl();
+
+        const clouds = acquireCloudMotion()!;
+
+        const lost = new Event('webglcontextlost', { cancelable: true });
+
+        opened[0].lose();
+        clouds.canvas.dispatchEvent(lost);
+
+        // without this the browser never gives the context back
+        expect(lost.defaultPrevented).toBe(true);
+        expect(clouds.render(1)).toBe(false);
+
+        opened[0].restore();
+        clouds.canvas.dispatchEvent(new Event('webglcontextrestored'));
+
+        expect(clouds.render(2)).toBe(true);
+        expect(opened.at(-1)!.draws.at(-1)).toMatchObject({ covers: true });
+
+        clouds.release();
+    });
+
     it('is null without WebGL2 or with a broken shader', () => {
         for (const fail of ['compile', 'link'] as const) {
             stubGl(fail);
@@ -63,7 +98,9 @@ describe('acquireCloudMotion', () => {
             vi.restoreAllMocks();
         }
 
-        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+            null
+        );
         expect(acquireCloudMotion()).toBeNull();
     });
 });

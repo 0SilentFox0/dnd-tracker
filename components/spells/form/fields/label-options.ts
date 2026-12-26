@@ -1,4 +1,4 @@
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 /** Select options whose labels are the messages `<prefix>.<key>` */
 export const labelOptions = (

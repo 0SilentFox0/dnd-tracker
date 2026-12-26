@@ -4,8 +4,8 @@ import {
     makeParticipant,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const owner = makeParticipant({ id: 'o', hp: 10, maxHp: 20 });

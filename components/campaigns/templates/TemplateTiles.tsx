@@ -6,9 +6,9 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { HudCard, HudPill } from '@/components/hud/page';
 import { SelectField } from '@/components/ui/select-field';
-import { nativeLanguageName } from '@/lib/i18n/native-language-names';
-import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { nativeLanguageName } from '@/lib/i18n/locale/native-language-names';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
 import {
     groupTemplates,
     pickVariant,

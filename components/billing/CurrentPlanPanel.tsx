@@ -2,10 +2,10 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { FormAlert } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
-import { UNLIMITED } from '@/lib/constants/plans';
+import { UNLIMITED } from '@/lib/constants/platform/plans';
 import { isPaidPlan } from '@/lib/utils/billing/plan';
 import { statusKey } from '@/lib/utils/billing/plan-display';
-import type { BillingState } from '@/types/billing';
+import type { BillingState } from '@/types/platform/billing';
 
 export function CurrentPlanPanel({
     billing,

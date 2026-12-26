@@ -1,4 +1,4 @@
-import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { DamageRow, DamageStep } from '@/types/battle/actions';
 
 export interface DamageCalculationResult {
     baseDamage: number;

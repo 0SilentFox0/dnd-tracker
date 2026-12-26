@@ -45,6 +45,8 @@ const run = (
         participants: [t],
         rules: DEFAULT_RULES,
         rng: seq(0.5, 0.7),
+        vsSpell: false,
+        source: { creatureType: undefined, conditions: [] },
         ...over,
     });
 

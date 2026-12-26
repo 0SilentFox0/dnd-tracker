@@ -11,7 +11,7 @@ import {
     useCopyOwnerAbilities,
 } from '@/lib/hooks/abilities';
 import type { Ability } from '@/lib/utils/abilities/schema';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type { AbilitySourceRef } from '@/types/abilities';
 

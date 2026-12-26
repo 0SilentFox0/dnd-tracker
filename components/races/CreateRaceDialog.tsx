@@ -7,10 +7,10 @@ import { RaceFormFields } from './RaceFormFields';
 
 import { withAbilityErrors } from '@/components/abilities';
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { DEFAULT_SPELL_SLOT_PROGRESSION } from '@/lib/constants/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { DEFAULT_SPELL_SLOT_PROGRESSION } from '@/lib/constants/spells/spells';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
-import type { RaceFormData } from '@/types/races';
+import type { RaceFormData } from '@/types/content/races';
 
 interface CreateRaceDialogProps {
     open: boolean;

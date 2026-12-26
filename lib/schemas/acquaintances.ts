@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
     ACQUAINTANCE_KINDS,
     ACQUAINTANCE_LIMITS,
-} from '@/lib/constants/acquaintances';
+} from '@/lib/constants/campaign/acquaintances';
 import { urlField } from '@/lib/schemas/common';
 
 const nameField = z.string().trim().min(1).max(ACQUAINTANCE_LIMITS.name);

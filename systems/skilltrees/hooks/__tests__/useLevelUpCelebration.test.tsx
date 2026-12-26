@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import * as progressionApi from '@/systems/skilltrees/api/character-progression';
 import { useLevelUpCelebration } from '@/systems/skilltrees/hooks';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 vi.mock('@/systems/skilltrees/api/character-progression');
 vi.mock('@/lib/api/characters');

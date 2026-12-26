@@ -2,26 +2,26 @@ import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as preloadedModule0 from '@/app/api/campaigns/[id]/decks/generate-image/route';
-import { loadApiKey } from '@/lib/ai/credentials';
-import { AI_RATE_LIMITS } from '@/lib/constants/ai';
+import { loadApiKey } from '@/lib/ai/provider/credentials';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 const checkRateLimit = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit,
 }));
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
-vi.mock('@/lib/ai/credentials', () => ({
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: () => true }));
+vi.mock('@/lib/ai/provider/credentials', () => ({
     loadApiKey: vi.fn(async () => null),
 }));
-vi.mock('@/lib/ai/settings', () => ({
+vi.mock('@/lib/ai/provider/settings', () => ({
     getAiSettings: vi.fn(),
     saveAiSettings: vi.fn(),
 }));

@@ -1,6 +1,6 @@
 import { buildBattleActionForMiss } from './actions';
-import { applyDamageToTarget } from './damage';
 
+import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/hit/damage';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import {
     type ActionFlow,
@@ -29,6 +29,7 @@ export interface HandleMissParams {
     targetAC: number;
     currentRound: number;
     battleId: string;
+    landed?: true;
 }
 
 export function handleMiss(
@@ -77,11 +78,14 @@ export function handleMiss(
 
         actualGuaranteedDamage = resisted.finalDamage;
 
-        put(flow, applyDamageToTarget(
-            resisted.perTurnSpent ? markPerTurnSpent(target) : target,
-            actualGuaranteedDamage,
-            flow.ctx.rules
-        ));
+        put(
+            flow,
+            applyDamageToTarget(
+                resisted.perTurnSpent ? markPerTurnSpent(target) : target,
+                actualGuaranteedDamage,
+                flow.ctx.rules
+            )
+        );
         applyFlowDamage(
             flow,
             target,
@@ -121,6 +125,7 @@ export function handleMiss(
         targetAC,
         guaranteedDamage: actualGuaranteedDamage,
         messages: flow.messages,
+        landed: params.landed,
         battleId,
         currentRound,
     });

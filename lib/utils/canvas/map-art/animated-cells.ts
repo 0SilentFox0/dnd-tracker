@@ -2,8 +2,8 @@ import { type FloorMaterial, floorMaterial } from '@/lib/constants/map-art/mater
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 import { CHUNK_SIDE, parseChunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
-import type { GridPoint } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { GridPoint } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 /** How the terrain painter lays a texture on the ground. */
 export interface FloorPaint {

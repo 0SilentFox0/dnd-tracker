@@ -1,21 +1,23 @@
-import { ApiError } from '@/lib/api/client';
 import {
     byteLength,
     COMPENDIUM_ERROR_KEYS,
-    COMPENDIUM_KINDS,
     COMPENDIUM_LIMITS,
     COMPENDIUM_MATERIAL_KINDS,
     COMPENDIUM_REQUEST_HEADROOM_BYTES,
     type JsonRecord,
+} from '@/lib/constants/content/compendium-import';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { ApiError } from '@/lib/utils/api/api-error';
+import {
+    COMPENDIUM_KINDS,
     oversizedRecordKind,
-} from '@/lib/constants/compendium-import';
-import type { Translator } from '@/lib/i18n/translator';
+} from '@/lib/utils/compendium-import/kinds';
 import type {
     CompendiumGraphRow,
     CompendiumOptions,
     ImportInput,
     ImportIssue,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export const MATERIAL_KINDS = new Set<string>(COMPENDIUM_MATERIAL_KINDS);
 export const categoryLabel = (t: Translator, kind: string) =>
@@ -26,9 +28,9 @@ export function categoryInventory(root: JsonRecord) {
         .map(([kind, value]) => ({
             kind,
             count: Array.isArray(value) ? value.length : 1,
-            supported: (COMPENDIUM_KINDS as readonly string[]).includes(kind),
+            supported: COMPENDIUM_KINDS.includes(kind),
             selected:
-                (COMPENDIUM_KINDS as readonly string[]).includes(kind) &&
+                COMPENDIUM_KINDS.includes(kind) &&
                 !MATERIAL_KINDS.has(kind),
         }));
 }

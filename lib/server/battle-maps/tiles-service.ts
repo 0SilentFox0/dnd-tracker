@@ -1,8 +1,9 @@
 import { Prisma } from '@prisma/client';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { validateTileIdsForLayer } from '@/lib/constants/tilesets/catalog';
 import { prisma } from '@/lib/db';
+import { memoTiles } from '@/lib/server/battle-maps/assemble';
 import { pruneMapVersions } from '@/lib/server/battle-maps/library-service';
 import {
     isSavedBy,
@@ -16,6 +17,7 @@ import {
     planTileChunkWrites,
     tilePatchKeys,
 } from '@/lib/utils/battle/map-storage/tile-chunk-patch';
+import { decodeTileLayers } from '@/lib/utils/battle/tiles/decode-layers';
 import { decodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import { isTileLayer, type TileLayer } from '@/lib/utils/battle/tiles/types';
 
@@ -92,7 +94,13 @@ export async function getTileChunks(mapId: string, version: number) {
     return splitTileSnapshot(payload.tileLayers);
 }
 
-export const getPinnedTileChunks = getTileChunks;
+/** The decoded layers of a version a battle pinned: immutable, so read from the database once. */
+export const getPinnedTileChunks = (mapId: string, version: number) =>
+    memoTiles(mapId, version, async () => {
+        const encoded = await getTileChunks(mapId, version);
+
+        return encoded && decodeTileLayers(encoded);
+    });
 
 function assertPatches(patches: readonly TileChunkPatch[]) {
     if (patches.length > 512) throw new ContentError('errors.invalidBody', 400);
@@ -238,10 +246,17 @@ export async function patchTileChunks(
             )
         );
 
-        const payload = { ...versionContent(current), tileLayers: nextTiles } as Prisma.InputJsonObject;
+        const payload = {
+            ...versionContent(current),
+            tileLayers: nextTiles,
+        } as Prisma.InputJsonObject;
 
         await tx.battleMapVersion.create({
-            data: { mapId, version: expectedVersion + 1, payload: signed(payload, saveId) },
+            data: {
+                mapId,
+                version: expectedVersion + 1,
+                payload: signed(payload, saveId),
+            },
         });
 
         await pruneMapVersions(tx, mapId, expectedVersion + 1);

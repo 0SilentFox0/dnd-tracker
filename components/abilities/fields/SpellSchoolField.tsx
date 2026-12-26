@@ -20,7 +20,9 @@ export function SpellSchoolField({
     const options = groups.flatMap((group) => [
         { value: group.id, label: group.name },
         // Older abilities stored the school name; keep those values editable.
-        { value: group.name, label: group.name },
+        ...(value === group.name
+            ? [{ value: group.name, label: group.name }]
+            : []),
     ]);
 
     const localizedMeta: LocalizedFieldMeta = {

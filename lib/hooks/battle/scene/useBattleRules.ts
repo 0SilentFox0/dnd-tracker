@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { NO_ACTION_ECONOMY } from '@/lib/utils/battle/actions/access';
 import { distanceOf } from '@/lib/utils/battle/grid/cell-feet';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -18,6 +18,7 @@ export function useBattleRules() {
 
         return {
             dice: combat.dice,
+            secondDie: !!combat.secondDie,
             attackDice: magic.attackDice,
             saveDice: magic.saveDice,
             serverJudged: combat.judge === 'server',

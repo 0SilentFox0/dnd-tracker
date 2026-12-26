@@ -7,12 +7,13 @@ import { Pencil, Plus, Square, Trash2 } from 'lucide-react';
 
 import { SessionFormDialog } from './SessionFormDialog';
 
+import { ErrorState, LoadingState } from '@/components/common/states';
 import { HudIconButton } from '@/components/hud';
 import { HudPanel, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import { useWorldSessions } from '@/lib/hooks/world';
-import type { WorldSession } from '@/types/world';
+import type { WorldSession } from '@/types/campaign/world';
 
 function SessionTitle({
     campaignId,
@@ -87,7 +88,14 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
                 </Button>
             </div>
 
-            {sessions.length === 0 ? (
+            {list.isPending ? (
+                <LoadingState count={2} />
+            ) : list.isError ? (
+                <ErrorState
+                    error={list.error}
+                    onRetry={() => void list.refetch()}
+                />
+            ) : sessions.length === 0 ? (
                 <p className="text-sm text-hud-muted">{t('empty')}</p>
             ) : (
                 <ul className="flex flex-col gap-1">

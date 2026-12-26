@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { revealReserve } from '@/lib/utils/battle/participant/reveal';
+import { revealReserve } from '@/lib/utils/battle/participant/presence/reveal';
 import type {
     BattleMutationContext,
     MutationResult,

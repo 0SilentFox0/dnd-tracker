@@ -9,7 +9,7 @@ import {
 import {
     ARTIFACT_RARITY_VALUES,
     ARTIFACT_SLOT_VALUES,
-} from '@/lib/constants/artifacts';
+} from '@/lib/constants/content/artifacts';
 export const ARTIFACTS_IMPORT = defineSpec({
     kind: 'artifacts',
     fields: [

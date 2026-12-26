@@ -136,8 +136,8 @@ describe('ui layers ratchet', () => {
         expect(allowed('hud', '@/types/battle')).toBe(false);
         expect(allowed('common', '@/components/hud')).toBe(true);
         expect(allowed('common', '@/components/battle/x')).toBe(false);
-        expect(allowed('common', '@/types/units')).toBe(false);
-        expect(allowed('common', '@/types/theme')).toBe(true);
+        expect(allowed('common', '@/types/content/units')).toBe(false);
+        expect(allowed('common', '@/types/platform/theme')).toBe(true);
         expect(allowed('common', '@/lib/utils/text/x')).toBe(true);
         expect(allowed('common', '@/lib/api/units')).toBe(false);
     });
@@ -195,4 +195,31 @@ describe('ui layers ratchet', () => {
             ).toHaveLength(1);
         }
     );
+});
+
+// type-only imports count too: a shape two layers share lives in types/
+const CORE_LAYERS: Array<[dir: string, forbidden: RegExp]> = [
+    ['components', /^@\/lib\/(server|api|db)(\/|$)/],
+    ['lib/hooks', /^@\/lib\/(server|db)(\/|$)/],
+    ['lib/utils', /^@\/lib\/(server|api|db)(\/|$)/],
+    ['lib/schemas', /^@\/lib\/(server|api|db)(\/|$)/],
+    ['lib/constants', /^@\/lib\/(server|api|db)(\/|$)/],
+    ['types', /^@\/lib\/(server|api|db)(\/|$)/],
+];
+
+const CORE_LAYER_EXEMPT = ['lib/utils/api/api-auth.ts -> @/lib/db'];
+
+describe('core layers', () => {
+    it.each(CORE_LAYERS)('%s imports nothing above it', (dir, forbidden) => {
+        const found = walk(dir)
+            .filter((f) => /\.tsx?$/.test(f) && !/__tests__|\.test\./.test(f))
+            .flatMap((f) =>
+                importsOf(f)
+                    .filter((src) => forbidden.test(src))
+                    .map((src) => `${f} -> ${src}`)
+            )
+            .filter((found) => !CORE_LAYER_EXEMPT.includes(found));
+
+        expect(found).toEqual([]);
+    });
 });

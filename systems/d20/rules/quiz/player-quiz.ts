@@ -1,5 +1,5 @@
 import type { DraftInput } from '@/types/characters';
-import type { QuizDef, QuizQuestion } from '@/types/quiz';
+import type { QuizDef, QuizQuestion } from '@/types/characters/quiz';
 
 export interface PlayerQuizStatus {
     classBased: boolean;

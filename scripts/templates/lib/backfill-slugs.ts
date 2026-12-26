@@ -1,8 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { assertSeedTarget } from '../../shared/seed-target';
-import { delegateFor, labelSelect, rowLabel } from './kind-delegate';
 import { readManifest, TEMPLATES_DIR } from './pack';
 import { makeTemplateStore } from './store';
 
@@ -11,7 +9,13 @@ import { prisma } from '@/lib/db';
 import { writeSlug } from '@/lib/server/content/import/slug';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import type { PackKind } from '@/lib/utils/templates/manifest';
-import type { ImportKind } from '@/types/content-import';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
+import {
+    delegateFor,
+    labelSelect,
+    rowLabel,
+} from '@/scripts/templates/lib/import/kind-delegate';
+import type { ImportKind } from '@/types/content/import';
 
 export type SlugsFile = Record<string, Record<string, string>>;
 

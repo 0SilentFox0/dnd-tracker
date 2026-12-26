@@ -10,7 +10,7 @@ vi.mock('next/server', async (original) => ({
     ...(await original<typeof import('next/server')>()),
     after: (task: () => Promise<void>) => void h.tasks.push(task),
 }));
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withDM: (_id: string, _action: string, run: () => unknown) => run(),
 }));
 vi.mock('@/lib/server/show/deck-store', () => ({
@@ -29,11 +29,11 @@ vi.mock('@/lib/server/show/deck-operations', () => ({
 vi.mock('@/lib/server/show/show-store', () => ({
     readShowState: async () => h.show,
 }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     removeSlideFiles: h.removed,
 }));
-vi.mock('@/lib/schemas/show', async (original) => ({
-    ...(await original<typeof import('@/lib/schemas/show')>()),
+vi.mock('@/lib/schemas/campaign/show', async (original) => ({
+    ...(await original<typeof import('@/lib/schemas/campaign/show')>()),
     readSlides: (slides: unknown) => slides,
 }));
 

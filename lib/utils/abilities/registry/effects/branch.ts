@@ -1,6 +1,6 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
 import type {
     AnyEffect,

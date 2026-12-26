@@ -1,17 +1,17 @@
 import { AttackType } from '@/lib/constants/battle';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
-import { pickAttack } from '@/lib/utils/battle/grid/attack-reach';
-import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
-import { shotObstacle } from '@/lib/utils/battle/grid/line-of-fire';
-import { type CellMark } from '@/lib/utils/battle/grid/map-view';
-import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
-import { wallsAllowAim } from '@/lib/utils/battle/grid/sight';
 import {
     apexOf,
     templateAimAllowed,
     templateArea,
-} from '@/lib/utils/battle/grid/template';
+} from '@/lib/utils/battle/grid/areas/template';
+import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { type CellMark } from '@/lib/utils/battle/grid/map/view';
+import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
+import { pickAttack } from '@/lib/utils/battle/grid/reach/attack-reach';
+import { shotObstacle } from '@/lib/utils/battle/grid/reach/line-of-fire';
+import { wallsAllowAim } from '@/lib/utils/battle/grid/reach/sight';
 import type { MapAim } from '@/lib/utils/battle/interaction/types';
 import { isHostile, modeAimHiddenText } from '@/lib/utils/battle/modes/engine';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -20,7 +20,7 @@ import type {
     BattleMapConfig,
     BattleMapView,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export function enemyAt(
     map: BattleMapConfig,

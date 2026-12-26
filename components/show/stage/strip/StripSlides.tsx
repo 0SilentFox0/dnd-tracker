@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { StripSlide } from './StripSlide';
 
 import type { ShowControl } from '@/lib/hooks/show';
-import type { ShowState, SlideDeck } from '@/types/show';
+import type { ShowState, SlideDeck } from '@/types/media/show';
 
 export function StripSlides({
     deck,

@@ -1,7 +1,7 @@
-import { expireFortune } from '../percentile/fortune-temp';
 import { wfrpState, withWfrpState } from '../state';
 
 import type { TurnHook, TurnHookCtx } from '@/lib/utils/rules/systems/types';
+import { expireFortune } from '@/systems/wfrp/rules/percentile/fortune/temp';
 
 /** Oops "act last": flagged fighters go to the end for one round, then return to their initiative slot; the Oops SL penalty covers the new round */
 export const wfrpRoundOrder: TurnHook<TurnHookCtx> = (ctx) => {

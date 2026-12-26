@@ -1,8 +1,8 @@
 import 'server-only';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import type { Translator } from '@/lib/i18n/translator';
-import { requestTranslator } from '@/lib/utils/api/translate-error';
-import type { ImportIssue, ImportReport } from '@/types/content-import';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { requestTranslator } from '@/lib/utils/api/response/translate-error';
+import type { ImportIssue, ImportReport } from '@/types/content/import';
 
 const KEY_PREFIX = 'contentImport.';
 

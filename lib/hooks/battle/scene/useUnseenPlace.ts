@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { unseenPlaceReason } from '@/lib/utils/battle/validation/unseen-place';
 import type { BattleParticipant } from '@/types/battle';
 

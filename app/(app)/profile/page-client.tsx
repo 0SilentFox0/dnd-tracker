@@ -8,7 +8,7 @@ import { ProfileCampaigns } from '@/components/profile/ProfileCampaigns';
 import { ProfileHeroCard } from '@/components/profile/ProfileHeroCard';
 import { ProfileHeroes } from '@/components/profile/ProfileHeroes';
 import { useSessionUser } from '@/lib/hooks/auth';
-import type { ProfileSummary } from '@/types/profile';
+import type { ProfileSummary } from '@/types/platform/profile';
 
 type Profile = { summary: ProfileSummary; now: number };
 

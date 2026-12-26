@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { clamp } from '@/lib/utils/common/clamp';
 import { isSupabaseStorageUrl, toMediaUrl } from '@/lib/utils/common/image-url';
-import type { SlideLayer } from '@/types/show-layers';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export function OverlayImage({
     layer,

@@ -1,9 +1,9 @@
 import { DEFAULT_LOCALE, type Locale, NAMESPACES } from '../config';
-import { runtimeTranslator } from '../runtime-translator';
-import { formatText } from '../text-ref';
-import type { Translator } from '../translator';
 
-import type { BattleAction } from '@/types/battle-actions';
+import { runtimeTranslator } from '@/lib/i18n/translate/runtime-translator';
+import { formatText } from '@/lib/i18n/translate/text-ref';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 const files = import.meta.glob<Record<string, unknown>>(

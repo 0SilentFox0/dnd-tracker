@@ -6,7 +6,7 @@ import {
     pruneFormChoices,
     prunePicks,
 } from '@/systems/d20/rules/choices/walk';
-import type { Choice } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
 
 describe('prunePicks', () => {
     it('drops unknown choices, options, feats and spells; keeps valid picks', () => {

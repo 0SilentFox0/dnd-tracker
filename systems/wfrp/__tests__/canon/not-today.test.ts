@@ -7,14 +7,14 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
 import {
     isOutOfFight,
     recordCritWound,
     tickDeathTimer,
-} from '@/systems/wfrp/rules/combat/critical';
-import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/on-zero-hp';
+} from '@/systems/wfrp/rules/combat/crit/critical';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/crit/on-zero-hp';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import { EDITION_PROFILES } from '@/systems/wfrp/rules/edition/profiles';
 import {
     WFRP_RULES,
@@ -66,9 +66,15 @@ describe('canon: Not Today (p133)', () => {
         133,
         'the log line is Not Today instead of the death text',
         () => {
-            const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 30);
+            const crit = rollCrit('body', WFRP_RULES, () => 0, { preset: 95, bonus: 30 });
 
-            const r = applyWfrpCrit(hero(1), crit, 1, EDITION_PROFILES.canon5e);
+            const r = applyWfrpCrit(
+                hero(1),
+                crit,
+                1,
+                EDITION_PROFILES.canon5e,
+                undefined
+            );
 
             expect(r.message).toMatchObject({
                 message: 'battleWfrp.log.fateNotToday',
@@ -110,6 +116,8 @@ describe('canon: Not Today (p133)', () => {
                 participants: [before],
                 rules: CANON_RULES,
                 round: 1,
+                crit: undefined,
+                map: null,
             });
 
             expect(r.messages).toEqual([]);

@@ -11,15 +11,15 @@ import type { DraftData } from './draft-schema';
 
 import { errorResponse } from '@/lib/server/systems/kit';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import { backgroundFields } from '@/lib/utils/characters/choices';
+import { backgroundFields } from '@/lib/utils/systems-kit/hero';
 import {
     classSkillChoice,
     pickedSkillIssues,
     withClassSkills,
-} from '@/systems/d20/rules/choices/class-skills';
+} from '@/systems/d20/rules/choices/sources/class-skills';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
-import type { ChoicesState } from '@/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 export async function draftChoiceFields(input: {
     campaignId: string;

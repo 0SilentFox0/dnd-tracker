@@ -36,7 +36,7 @@ describe('canon: Undead as a spell target tag (p223)', () => {
         expect(matchesTargetFilter(foe(['fly']), filter, level, canon)).toBe(
             false
         );
-        expect(matchesTargetFilter(foe([]), filter, level)).toBe(false);
+        expect(matchesTargetFilter(foe([]), filter, level, canon)).toBe(false);
     });
 });
 

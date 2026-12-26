@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-import { COMPENDIUM_PREVIEW_TTL_MS } from '@/lib/constants/compendium-import';
+import { COMPENDIUM_PREVIEW_TTL_MS } from '@/lib/constants/content/compendium-import';
 import { useExpiry } from '@/lib/hooks/common';
 
 export type PreviewExpiry = ReturnType<typeof usePreviewExpiry>;

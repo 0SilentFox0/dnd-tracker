@@ -9,7 +9,7 @@ import {
     isActive,
     resolvedAbilitiesOf,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
 import {
     slotLevelsFor,
@@ -18,18 +18,18 @@ import {
 import { cellsOf, footprintDistance, isOnMap } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import {
     controlledByDm,
     type DmIds,
-} from '@/lib/utils/battle/participant/control-ownership';
-import { spellLimitBlock } from '@/lib/utils/battle/spell/limits';
+} from '@/lib/utils/battle/participant/control/control-ownership';
+import { spellLimitBlock } from '@/lib/utils/battle/spell/source/limits';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export interface ReactionOffersArgs {
     info: ReactionTriggerInfo;
@@ -80,20 +80,12 @@ export function feetToCells(
 const within = (feet: number | null, range: number | undefined): boolean =>
     feet === null || range === undefined || feet <= range;
 
-export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
-    const { info, participants, spells, rules, map, round, dmUserIds } = args;
-
-    if (info.on === 'hitAgainst' && !ruleSystemOf(rules).combat.rejudgeHit)
-        return [];
-
-    const attacker = findParticipant(participants, info.attackerId);
-
-    const target = findParticipant(participants, info.targetId);
-
-    if (!attacker || !target || !isActive(attacker)) return [];
-
-    const blocker = reactionsOf(rules).blocker;
-
+/** Who may react to this hit or damage, and what the reaction is aimed at */
+function reactionChecks(
+    info: ReactionOffersArgs['info'],
+    target: BattleParticipant,
+    attacker: BattleParticipant
+) {
     const whoseOk = (
         p: BattleParticipant,
         whose: 'self' | 'ally' | undefined
@@ -110,131 +102,160 @@ export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
     };
 
     const kindOk = (attackKind: string | undefined) =>
-        info.on !== 'hitAgainst' || !attackKind || attackKind === info.attackKind;
+        info.on !== 'hitAgainst' ||
+        !attackKind ||
+        attackKind === info.attackKind;
 
     const subjectFor = (whose: 'self' | 'ally' | undefined) =>
         info.on === 'damageTaken' || (whose ?? 'self') === 'self'
             ? attacker
             : target;
 
-    const optionsFor = (p: BattleParticipant): ReactionOption[] => {
-        const abilityOptions = resolvedAbilitiesOf(p).flatMap(
-            (ability): ReactionOption[] => {
-                const t = ability.trigger;
+    return { whoseOk, kindOk, subjectFor };
+}
 
-                if (
-                    t?.event !== 'reaction' ||
-                    t.on !== info.on ||
-                    !whoseOk(p, t.whose) ||
-                    !kindOk(t.attackKind) ||
-                    !withinLimits(p, ability, round)
-                )
-                    return [];
+type OfferContext = ReactionOffersArgs & ReturnType<typeof reactionChecks>;
 
-                const reach =
-                    t.rangeFt ?? ((t.whose ?? 'self') === 'ally' ? ADJACENT_FT : undefined);
+function abilityOptionsFor(
+    offer: OfferContext,
+    p: BattleParticipant
+): ReactionOption[] {
+    const { info, map, rules, round, whoseOk, kindOk, subjectFor } = offer;
 
-                if (
-                    reach !== undefined &&
-                    !within(feetBetween(p, subjectFor(t.whose), map, rules), reach)
-                )
-                    return [];
+    return resolvedAbilitiesOf(p).flatMap((ability): ReactionOption[] => {
+        const t = ability.trigger;
 
-                return [
-                    {
-                        id: `ability:${ability.key}`,
-                        kind: 'ability',
-                        abilityKey: ability.key,
-                        slotLevels: [],
-                        label: ability.name,
-                    },
-                ];
-            }
+        if (
+            t?.event !== 'reaction' ||
+            t.on !== info.on ||
+            !whoseOk(p, t.whose) ||
+            !kindOk(t.attackKind) ||
+            !withinLimits(p, ability, round)
+        )
+            return [];
+
+        const reach =
+            t.rangeFt ??
+            ((t.whose ?? 'self') === 'ally' ? ADJACENT_FT : undefined);
+
+        if (
+            reach !== undefined &&
+            !within(feetBetween(p, subjectFor(t.whose), map, rules), reach)
+        )
+            return [];
+
+        return [
+            {
+                id: `ability:${ability.key}`,
+                kind: 'ability',
+                abilityKey: ability.key,
+                slotLevels: [],
+                label: ability.name,
+            },
+        ];
+    });
+}
+
+function spellOptionsFor(
+    offer: OfferContext,
+    p: BattleParticipant
+): ReactionOption[] {
+    const { info, participants, spells, map, rules, round } = offer;
+
+    const { whoseOk, kindOk, subjectFor } = offer;
+
+    return [...spells.values()].flatMap((spell): ReactionOption[] => {
+        const on = spell.definition.casting?.reactionOn;
+
+        if (
+            spell.definition.cost !== 'reaction' ||
+            on?.on !== info.on ||
+            !whoseOk(p, on.whose) ||
+            !kindOk(on.attackKind) ||
+            spellLimitBlock(
+                p,
+                spell.id,
+                spell.definition.casting?.limits,
+                round
+            )
+        )
+            return [];
+
+        const targeting = resolveTargeting(spell.definition.targeting, p);
+
+        const range = 'range' in targeting ? targeting.range : undefined;
+
+        const castTarget = targeting.kind === 'self' ? p : subjectFor(on.whose);
+
+        if (!within(feetBetween(p, castTarget, map, rules), range)) return [];
+
+        const base = {
+            id: `spell:${spell.id}`,
+            kind: 'spell' as const,
+            spellId: spell.id,
+            label: spell.name,
+        };
+
+        const hasGrant = (p.spellcasting.grants ?? []).some(
+            (g) => g.spellId === spell.id && !g.inline
         );
 
-        const spellOptions = [...spells.values()].flatMap(
-            (spell): ReactionOption[] => {
-                const on = spell.definition.casting?.reactionOn;
+        const grant = hasGrant
+            ? usableGrant(p, spell, {
+                  round,
+                  participants,
+                  rules,
+              })
+            : undefined;
 
-                if (
-                    spell.definition.cost !== 'reaction' ||
-                    on?.on !== info.on ||
-                    !whoseOk(p, on.whose) ||
-                    !kindOk(on.attackKind) ||
-                    spellLimitBlock(
-                        p,
-                        spell.id,
-                        spell.definition.casting?.limits,
-                        round
-                    )
-                )
-                    return [];
+        if (grant)
+            return [
+                {
+                    ...base,
+                    ...(grant.key && { grantKey: grant.key }),
+                    slotLevels: [],
+                },
+            ];
 
-                const targeting = resolveTargeting(
-                    spell.definition.targeting,
-                    p
-                );
+        if (!p.spellcasting.knownSpells.includes(spell.id)) return [];
 
-                const range =
-                    'range' in targeting ? targeting.range : undefined;
+        if (spell.level === 0) return [{ ...base, slotLevels: [] }];
 
-                const castTarget =
-                    targeting.kind === 'self' ? p : subjectFor(on.whose);
+        const slotLevels = slotLevelsFor(p, spell.level);
 
-                if (!within(feetBetween(p, castTarget, map, rules), range))
-                    return [];
+        return slotLevels.length > 0 ? [{ ...base, slotLevels }] : [];
+    });
+}
 
-                const base = {
-                    id: `spell:${spell.id}`,
-                    kind: 'spell' as const,
-                    spellId: spell.id,
-                    label: spell.name,
-                };
+export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
+    const { info, participants, rules, map, dmUserIds } = args;
 
-                const hasGrant = (p.spellcasting.grants ?? []).some(
-                    (g) => g.spellId === spell.id && !g.inline
-                );
+    if (info.on === 'hitAgainst' && !ruleSystemOf(rules).combat.rejudgeHit)
+        return [];
 
-                const grant = hasGrant
-                    ? usableGrant(p, spell, {
-                          round,
-                          participants,
-                          rules,
-                      })
-                    : undefined;
+    const attacker = findParticipant(participants, info.attackerId);
 
-                if (grant)
-                    return [
-                        {
-                            ...base,
-                            ...(grant.key && { grantKey: grant.key }),
-                            slotLevels: [],
-                        },
-                    ];
+    const target = findParticipant(participants, info.targetId);
 
-                if (!p.spellcasting.knownSpells.includes(spell.id)) return [];
+    if (!attacker || !target || !isActive(attacker)) return [];
 
-                if (spell.level === 0) return [{ ...base, slotLevels: [] }];
+    const blocker = reactionsOf(rules).blocker;
 
-                const slotLevels = slotLevelsFor(p, spell.level);
-
-                return slotLevels.length > 0 ? [{ ...base, slotLevels }] : [];
-            }
-        );
-
-        return [...abilityOptions, ...spellOptions];
-    };
+    const offer = { ...args, ...reactionChecks(info, target, attacker) };
 
     return participants.flatMap((p) => {
         if (
             !isActive(p) ||
             p.basicInfo.id === attacker.basicInfo.id ||
             blocker(p) !== null ||
-            (map && !wallsAllowSight(map, p, attacker))
+            (map && !wallsAllowSight(map, p, attacker, cellFeetOf(rules)))
         )
             return [];
 
-        const options = optionsFor(p);
+        const options = [
+            ...abilityOptionsFor(offer, p),
+            ...spellOptionsFor(offer, p),
+        ];
 
         return options.length > 0
             ? [

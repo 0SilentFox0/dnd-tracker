@@ -11,7 +11,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
-import type { PlanCondition } from '@/types/battle-plan';
+import type { PlanCondition } from '@/types/battle/plan';
 
 type ConditionType = PlanCondition['type'];
 

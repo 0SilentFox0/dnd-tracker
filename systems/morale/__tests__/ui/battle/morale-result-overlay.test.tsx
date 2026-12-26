@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { moraleResultFx } from '@/systems/morale/rules/result-fx';
+import { moraleResultFx } from '@/systems/morale/rules/check/result-fx';
 import { MoraleResultOverlay } from '@/systems/morale/ui/battle/MoraleResultOverlay';
 
 enableRealIntl();

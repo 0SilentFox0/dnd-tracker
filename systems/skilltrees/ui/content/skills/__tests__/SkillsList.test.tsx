@@ -35,7 +35,7 @@ vi.mock('@/components/onboarding/OnboardingHint', () => ({
 }));
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { SkillsList } from '@/systems/skilltrees/ui/content/skills/SkillsList';

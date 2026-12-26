@@ -131,7 +131,7 @@ describe('ability editor of the bare base', () => {
 describe('help of abbreviations in a campaign of the bare base', () => {
     it('has nothing to open: it has none of those short names', async () => {
         const { AbbreviationsInfoDialog } = await import(
-            '@/components/layout/AbbreviationsInfoDialog'
+            '@/components/layout/header/AbbreviationsInfoDialog'
         );
 
         render(<AbbreviationsInfoDialog />, { wrapper: await wrapper() });

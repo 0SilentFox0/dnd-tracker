@@ -3,9 +3,12 @@ import { z } from 'zod';
 import { aliasHandler } from './alias-handler';
 import { defineTool } from './define';
 
-import { SYNC_SCOPES } from '@/lib/constants/source-sync';
-import { KINDS, SCHEMA_TARGETS } from '@/lib/server/content/schema-targets';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
+import { SYNC_SCOPES } from '@/lib/constants/content/source-sync';
+import {
+    KINDS,
+    SCHEMA_TARGETS,
+} from '@/lib/server/content/schema/schema-targets';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 const kindSchema = z.enum(KINDS);
 
@@ -106,4 +109,4 @@ export const CONTENT_TOOLS = [
 ];
 
 // T14 connects these aliases together with trusted caller identity and catalog.
-export { dispatchContentAlias } from '@/lib/server/assistant/actions/content-aliases';
+export { dispatchContentAlias } from '@/lib/server/assistant/actions/content/aliases';

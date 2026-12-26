@@ -1,5 +1,5 @@
 import { distToSegment } from '@/lib/utils/world/geometry';
-import type { MapPoint, TrailEntry, TravelKind } from '@/types/world';
+import type { MapPoint, TrailEntry, TravelKind } from '@/types/campaign/world';
 
 const TRAIL_EPS = 0.002;
 

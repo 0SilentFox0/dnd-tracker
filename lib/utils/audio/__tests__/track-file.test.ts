@@ -7,7 +7,7 @@ import {
 } from '../track-file';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_TRACK_BYTES } from '@/lib/constants/music';
+import { MAX_TRACK_BYTES } from '@/lib/constants/media/music';
 
 describe('track file', () => {
     it('формат за MIME, а без MIME — за розширенням', () => {

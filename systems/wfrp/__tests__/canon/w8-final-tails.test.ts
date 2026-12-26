@@ -5,7 +5,7 @@ import { bookExample, CANON, NO_RNG } from './book-example';
 import { AttackType } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { ammoStatus, spendAmmo } from '@/lib/utils/battle/ammo/spend';
-import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { equippedApOf } from '@/systems/wfrp/hooks/useEquippedAp';
 import {
@@ -13,16 +13,16 @@ import {
     withStats,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/disarm';
-import { wfrpAttackFromProfile } from '@/systems/wfrp/rules/combat/extract-attacks';
-import { wfrpHitModelFor } from '@/systems/wfrp/rules/combat/hit-model';
+import { wfrpHitModelFor } from '@/systems/wfrp/rules/combat/damage/hit-model';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import {
     canTrapBlade,
     trapBladeResult,
 } from '@/systems/wfrp/rules/combat/trap-blade';
-import { wornWeaponDamage } from '@/systems/wfrp/rules/combat/weapon-wear';
+import { wfrpAttackFromProfile } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
+import { wornWeaponDamage } from '@/systems/wfrp/rules/combat/weapons/wear';
 import { armourTestPenalties } from '@/systems/wfrp/rules/equipment/armour';
 import { QUALITY_REGISTRY } from '@/systems/wfrp/rules/equipment/qualities';
 import {
@@ -251,6 +251,8 @@ describe('canon: Trap Blade and Unbreakable (p305)', () => {
             attacker: fighter('a', [incoming]),
             incoming,
             parrySl: 0,
+            participants: [defender],
+            rules: RULES,
             rng: () => fraction(roll),
         });
 

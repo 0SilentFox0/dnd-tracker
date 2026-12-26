@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { SITE_URL } from '@/lib/constants/site';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { SITE_URL } from '@/lib/constants/platform/site';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 
 interface AuthMetadataOptions {
     withDescription?: boolean;

@@ -18,7 +18,7 @@ import {
     useWorldMap,
     useWorldMaps,
 } from '@/lib/hooks/world';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 const NO_MARKERS: WorldMarker[] = [];
 

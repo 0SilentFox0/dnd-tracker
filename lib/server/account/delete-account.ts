@@ -2,8 +2,8 @@ import type { Prisma } from '@prisma/client';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { invalidateAllReference } from '@/lib/cache/tags';
-import { CampaignKind } from '@/lib/constants/campaigns';
-import { DAY_MS } from '@/lib/constants/time';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import {
     planUserStorage,
@@ -24,8 +24,9 @@ import {
 import {
     deleteCampaignRows,
     deleteTemplateBaseRows,
-} from '@/lib/server/campaigns/delete-campaign-rows';
+} from '@/lib/server/campaigns/lifecycle/delete-campaign-rows';
 import { eraseNotesOf } from '@/lib/server/characters/private-notes';
+import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { hashEmail } from '@/lib/utils/admin/email-hash';
 
@@ -197,6 +198,8 @@ export async function deleteAccount(
     }, TX_OPTIONS);
 
     const { campaignIds, affectedUserIds } = result;
+
+    terminateUserSockets(userId, { action: 'delete account' });
 
     if (binding)
         await (deps.purgeCustomer ?? purgeStripeCustomer)(binding).catch(

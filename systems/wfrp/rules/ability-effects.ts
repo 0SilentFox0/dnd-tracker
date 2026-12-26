@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
 import {
+    AttributeEntrySchema,
+    CastObjectSchema,
+    EntryRoundsSchema,
+    withCast,
+} from '@/lib/utils/battle/kit/schema-only';
+import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
+import {
     WfrpArmourSchema,
     WfrpAttackSchema,
     WfrpCreatureSchema,
@@ -10,16 +17,8 @@ import {
     WfrpSizeSchema,
     WfrpTalentSchema,
     WfrpWardSchema,
-} from './ability-effects-creature';
-
-import {
-    AttributeEntrySchema,
-    CastObjectSchema,
-    EntryRoundsSchema,
-    withCast,
-} from '@/lib/utils/battle/kit/schema-only';
-import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
-import { WFRP_TALENT_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/ability-effects-talent';
+} from '@/systems/wfrp/rules/abilities/effects-creature';
+import { WFRP_TALENT_EFFECT_SCHEMAS } from '@/systems/wfrp/rules/abilities/effects-talent';
 import { SKILL_ADVANCE_KEY_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { QualityRefSchema } from '@/systems/wfrp/rules/equipment/stats';
 import {

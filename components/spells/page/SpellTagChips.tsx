@@ -5,10 +5,10 @@ import { Crosshair, Dices, ShieldAlert } from 'lucide-react';
 
 import { IconChip } from '@/components/common/entity/IconChip';
 import { TARGET_ICONS } from '@/components/spells/list/card/SpellCardMeta';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 export function SpellTagChips({ spell, model }: { spell: Spell; model: SpellCardModel }) {
     const t = useTranslations('spells.card.meta');

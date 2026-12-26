@@ -11,7 +11,7 @@ import type {
     LoadedBattle,
 } from '@/lib/utils/battle/store/types';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 8,

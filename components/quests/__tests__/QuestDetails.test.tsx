@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { QuestDetails } from '../QuestDetails';
 
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 

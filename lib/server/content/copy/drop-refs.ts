@@ -1,5 +1,5 @@
 import type { BundleRow } from '@/lib/server/templates/bundle';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { parseItemRef } from '@/lib/utils/items/ref';
 
 const DROPPED = Symbol('dropped');

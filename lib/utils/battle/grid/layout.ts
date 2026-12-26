@@ -10,7 +10,7 @@ import {
 import { footprintSizeOf } from './occupancy';
 
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridKind, GridPoint } from '@/types/battle/grid';
 
 export const UNIT = 100;
 

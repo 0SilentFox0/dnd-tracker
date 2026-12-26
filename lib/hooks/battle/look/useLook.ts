@@ -17,7 +17,7 @@ import { samePoint } from '@/lib/utils/battle/grid';
 import { lightPresetOf } from '@/lib/utils/battle/look/lights';
 import { filledLook, OVERLAY_LOOK } from '@/lib/utils/battle/look/map-look';
 import { paintCells, paintRect } from '@/lib/utils/battle/look/paint';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export function useLook({
     controller,

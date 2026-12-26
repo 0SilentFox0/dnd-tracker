@@ -1,4 +1,4 @@
-import type { SpellGroupIconKey } from '@/lib/constants/spell-groups';
+import type { SpellGroupIconKey } from '@/lib/constants/spells/groups';
 
 export const SPELL_SCHOOLS = [
     {

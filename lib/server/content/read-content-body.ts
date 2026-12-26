@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
-import { readJsonBody } from '@/lib/utils/api/read-json-body';
+import { readJsonBody } from '@/lib/utils/api/request/read-json-body';
 
 export async function readContentBody(
     req: Request,

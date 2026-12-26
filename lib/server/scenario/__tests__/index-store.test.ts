@@ -24,7 +24,7 @@ import {
     loadSummaryRelations,
     refreshPageFacts,
 } from '@/lib/server/scenario/index-store';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 describe('loadSummaryRelations', () => {
     it('returns relations of present pages, skipping missing, legacy and invalid summaries', async () => {

@@ -36,7 +36,7 @@ vi.resetModules();
 
 await import('@/lib/utils/rules/systems/registry');
 
-const { fireTrigger } = await import('@/lib/utils/battle/spell/zone-fire');
+const { fireTrigger } = await import('@/lib/utils/battle/spell/zones/fire');
 
 const ctx = { round: 1, rng: () => 0.5, rules: DEFAULT_RULES };
 

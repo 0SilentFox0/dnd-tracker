@@ -2,10 +2,14 @@
 
 import { useMemo } from 'react';
 
-import { NO_LAYER_KEY } from '@/lib/constants/world';
+import { NO_LAYER_KEY } from '@/lib/constants/campaign/world';
 import type { WorldTool } from '@/lib/hooks/world/useMapDrawing';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
-import type { Polygon, WorldMarker, WorldViewLayer } from '@/types/world';
+import type {
+    Polygon,
+    WorldMarker,
+    WorldViewLayer,
+} from '@/types/campaign/world';
 
 interface Options {
     markers: WorldMarker[];

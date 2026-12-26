@@ -1,4 +1,4 @@
-import { viewHandler } from '@/lib/server/world/view-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
 
 type Params = { params: Promise<{ id: string }> };
 

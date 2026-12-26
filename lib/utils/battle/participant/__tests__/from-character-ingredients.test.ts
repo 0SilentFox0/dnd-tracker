@@ -4,9 +4,9 @@ import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { CharacterType } from '@/lib/constants/characters';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
-import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { IngredientStock } from '@/types/battle-participant-state';
+import type { IngredientStock } from '@/types/battle/participant-state';
 
 const character = {
     id: 'ch1',

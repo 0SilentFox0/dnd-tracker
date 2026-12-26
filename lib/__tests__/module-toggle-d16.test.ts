@@ -12,8 +12,8 @@ fakeModule('@/lib/db', () => ({ prisma: h }));
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
+import { normalizeCharacterInput } from '@/lib/server/characters/core/input/system-fields';
 import { levelResetColumns } from '@/lib/server/characters/core/level-resets';
-import { normalizeCharacterInput } from '@/lib/server/characters/core/system-fields';
 import { systemLevelResetWriters } from '@/lib/server/systems/registry';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { mergeRules, parseRules, type Ruleset } from '@/lib/utils/rules/schema';

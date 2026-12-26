@@ -1,7 +1,10 @@
 import type { OwnSlotPool, SystemUi, UnitFact } from './types';
 
-import { type Addon, composeParts } from '@/lib/utils/rules/systems/compose';
-import type { HeroClassMode } from '@/types/classes';
+import {
+    type Addon,
+    composeParts,
+} from '@/lib/utils/rules/systems/composition/compose';
+import type { HeroClassMode } from '@/types/characters/hero-classes';
 
 export const useNoOwnPools = (): OwnSlotPool[] => [];
 
@@ -12,6 +15,7 @@ export const useNoUnitFacts = (): UnitFact[] => [];
 export const useNoSkillCount = (): number => 0;
 
 const NO_CLASS_MODE: HeroClassMode = {
+    entriesOf: () => [],
     enabled: false,
     classes: [],
     byId: {},

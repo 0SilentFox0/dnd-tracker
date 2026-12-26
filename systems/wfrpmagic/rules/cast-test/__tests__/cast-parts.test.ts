@@ -4,7 +4,7 @@ import '@/lib/server/systems/registry';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import type { SpellMagic } from '@/lib/utils/spells/model/schema';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { caster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';

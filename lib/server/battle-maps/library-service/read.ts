@@ -5,8 +5,8 @@ import { type Header, type OwnedBattleMap, toBrief } from './shared';
 
 import { prisma } from '@/lib/db';
 import { storedRecord } from '@/lib/schemas/stored-json';
-import { isPreviewSafeBackground } from '@/lib/utils/battle/grid/map-editor';
-import type { BattleMapBrief } from '@/types/battle-map';
+import { isPreviewSafeBackground } from '@/lib/utils/battle/grid/map/editor';
+import type { BattleMapBrief } from '@/types/maps/battle-map';
 
 export async function listMaps(campaignId: string): Promise<BattleMapBrief[]> {
     const rows = await prisma.battleMap.findMany({

@@ -1,9 +1,9 @@
-import { type Dots, dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/dots';
+import { type Dots, dotsPerPoly, eachDot, strew } from '@/lib/utils/canvas/terrain/settlement/ground/dots';
 import { hatchPoly, type PaintCtx, polyPath } from '@/lib/utils/canvas/terrain/settlement/style';
 import { memoLast } from '@/lib/utils/common/memo-last';
 import { bbox, offsetLine } from '@/lib/utils/terrain/settlement/geometry';
 import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Settlement, SField } from '@/types/terrain';
+import type { Settlement, SField } from '@/types/maps/terrain';
 
 export const PAINTED_GROUND: Record<'c', { grass: string; grassTex: number; rut: number; field: number }> = {
     c: { grass: '#4f9a2a', grassTex: 0.34, rut: 0.3, field: 0.4 },

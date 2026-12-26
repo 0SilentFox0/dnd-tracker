@@ -1,6 +1,6 @@
 import { withClippedZones } from '@/lib/utils/battle/placement/clip-zones';
-import { toInputJson } from '@/lib/utils/common/json';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type ZonesInput = BattleMapConfig['startZones'] | null | undefined;
 

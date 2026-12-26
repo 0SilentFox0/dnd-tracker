@@ -8,7 +8,7 @@ import { BannerTools } from '@/components/scenario/desk/BannerTools';
 import { SceneBanner } from '@/components/scenario/desk/SceneBanner';
 import { useAppDark } from '@/lib/hooks/theme';
 import { sceneCover } from '@/lib/utils/scenario/cover';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export type BookTheme = 'light' | 'dark' | null;
 

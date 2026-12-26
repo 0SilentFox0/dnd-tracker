@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { BattleStatus } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import {

@@ -12,9 +12,9 @@ import { HudButton } from '@/components/hud';
 import { AttackType } from '@/lib/constants/battle';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { stagger } from '@/lib/utils/common/motion';
-import type { SheetAttack, SheetTotal } from '@/types/character-sheet';
+import type { SheetAttack, SheetTotal } from '@/types/characters/sheet';
 
 type Panel = 'hit' | 'damage';
 

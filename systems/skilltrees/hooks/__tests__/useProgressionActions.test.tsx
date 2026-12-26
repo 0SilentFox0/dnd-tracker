@@ -10,7 +10,7 @@ import * as api from '@/systems/skilltrees/api/character-progression';
 import { useProgressionActions } from '@/systems/skilltrees/hooks';
 import { skillKeys } from '@/systems/skilltrees/hooks/keys';
 import { buildTreeJson } from '@/systems/skilltrees/rules/tree';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 vi.mock('@/systems/skilltrees/api/character-progression');
 

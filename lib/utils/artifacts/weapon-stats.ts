@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
+import { AttackType } from '@/lib/constants/battle';
 import {
     ArtifactModifierType,
     WEAPON_PROFICIENCY_KINDS,
-} from '@/lib/constants/artifacts';
-import { AttackType } from '@/lib/constants/battle';
+} from '@/lib/constants/content/artifacts';
 import {
     parseWeaponTraits,
     WEAPON_TRAITS,
-} from '@/lib/constants/weapon-traits';
+} from '@/lib/constants/content/weapon-traits';
 
 export { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
 

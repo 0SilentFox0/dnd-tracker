@@ -7,7 +7,7 @@ import { WorldMapView } from '@/components/world/map/WorldMapView';
 import { CompassRose } from '@/components/world/marker-icons';
 import { TargetMark } from '@/components/world/travel/TargetMark';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function EditorBuildMap({
     page,

@@ -5,7 +5,7 @@ import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { getUnitImmunities } from '@/lib/utils/races/race-effects';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 interface UnitImmunitiesProps {
     formData: Partial<Unit>;

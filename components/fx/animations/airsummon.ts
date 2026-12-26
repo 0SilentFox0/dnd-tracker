@@ -13,11 +13,11 @@ import {
     rand,
     zigzag,
 } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { flash, ring } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { polyline } from '@/components/fx/runtime/shapes';
 import { schedule, type Stage, timeline } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 

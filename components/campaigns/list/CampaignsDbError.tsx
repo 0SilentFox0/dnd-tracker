@@ -1,6 +1,6 @@
 import { ErrorState } from '@/components/common/states';
 import { HudPage, HudPanel } from '@/components/hud/page';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 export function CampaignsDbError({ t }: { t: Translator }) {
     return (

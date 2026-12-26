@@ -6,7 +6,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import {
     DM_DASHBOARD_SECTIONS,
     PLAYER_DASHBOARD_SECTIONS,
-} from '@/lib/constants/campaign-dashboard';
+} from '@/lib/constants/campaign/dashboard';
 
 const SECTION_KEYS = [
     ...new Set(

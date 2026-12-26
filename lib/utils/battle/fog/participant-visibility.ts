@@ -4,8 +4,8 @@ import { liveSensorsOf } from './sensors';
 
 import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
-import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import type { DmIds } from '@/lib/utils/battle/participant/control/control-ownership';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import {
     type Eyes,
     lookersOf,
@@ -19,7 +19,7 @@ import type {
     BattleMapState,
     FogMode,
     FogState,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface FogContext {
     map: BattleMapConfig | null | undefined;
@@ -27,6 +27,7 @@ export interface FogContext {
     doors?: BattleMapState['doors'];
     removedEdges?: BattleMapState['removedEdges'];
     dmUserIds: DmIds;
+    cellFeet: number;
 }
 
 interface FogOptions {
@@ -39,7 +40,7 @@ export type FogViewOptions = FogOptions & {
     shareAllies?: boolean;
 };
 
-export const fogModeOf = ({ map, fog }: Omit<FogContext, 'dmUserIds'>) =>
+export const fogModeOf = ({ map, fog }: Pick<FogContext, 'map' | 'fog'>) =>
     hasMapMode(map) ? 'off' : (fog?.mode ?? 'off');
 
 /** Under a fog the DM opens by hand the server composes the map of a player and leaves out what is hidden: no edges of the library, no cells of the tiles are added to it */
@@ -64,6 +65,7 @@ const viewOfAny = (
         radius: ctx.fog?.visionRadius ?? FOG_DEFAULT_VISION_RADIUS,
         sensors: liveSensorsOf(ctx.map, participants),
         dmUserIds: ctx.dmUserIds,
+        cellFeet: ctx.cellFeet,
         ...options,
     });
 
@@ -108,11 +110,15 @@ function fogSight(
     if (!map || mode === 'off')
         return { hiddenIds: new Set(offMapIds), visible: null, mode: 'off' };
 
-    const { visible, visibleIds: seen } = viewOfAny({ ...ctx, map }, participants, {
-        userIds,
-        sides,
-        isDM: false,
-    });
+    const { visible, visibleIds: seen } = viewOfAny(
+        { ...ctx, map },
+        participants,
+        {
+            userIds,
+            sides,
+            isDM: false,
+        }
+    );
 
     const known = new Set([...sides, ...sidesOf(participants, userIds)]);
 

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { getBattle, getBattleVersion } from '@/lib/api/battles';
-import { usePusherBattleSync } from '@/lib/hooks/battle/scene/usePusherBattleSync';
+import { usePusherBattleSync } from '@/lib/hooks/battle/scene/sync/usePusherBattleSync';
 import { battleKeys, useBattle } from '@/lib/hooks/battles';
 import { battleChannelName, battleDmChannelName } from '@/lib/pusher/channels';
 import {

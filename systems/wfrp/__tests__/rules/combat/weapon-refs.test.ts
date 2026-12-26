@@ -3,15 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { AttackType } from '@/lib/constants/battle';
 import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import { UNARMED_ID } from '@/systems/wfrp/rules/combat/extract-attacks';
+import { UNARMED_ID } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 import {
     weaponDamageOf,
     type WeaponQualityEffect,
     weaponRefsOf,
     withEffectQualities,
-} from '@/systems/wfrp/rules/combat/weapon-refs';
-import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapon-use';
-import { wearWeapon } from '@/systems/wfrp/rules/combat/weapon-wear';
+} from '@/systems/wfrp/rules/combat/weapons/refs';
+import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
+import { wearWeapon } from '@/systems/wfrp/rules/combat/weapons/wear';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

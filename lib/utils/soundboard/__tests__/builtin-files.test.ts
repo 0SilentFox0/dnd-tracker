@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { BUILTIN_SOUNDS } from '@/lib/constants/soundboard';
+import { BUILTIN_SOUNDS } from '@/lib/constants/media/soundboard';
 
 const publicDir = join(process.cwd(), 'public');
 

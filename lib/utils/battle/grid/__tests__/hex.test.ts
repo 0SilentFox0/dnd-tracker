@@ -15,7 +15,7 @@ import {
     toCube,
 } from '../hex';
 
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const key = (p: GridPoint) => `${p.x}:${p.y}`;
 

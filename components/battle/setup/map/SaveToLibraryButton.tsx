@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useSaveMapToLibrary } from '@/lib/hooks/battle-maps';
 import type { BattleMapEditor } from '@/lib/hooks/battles';
-import { useNotify } from '@/lib/hooks/common';
+import { useNotify, useSubmitTicket } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 
 export function SaveToLibraryButton({
@@ -35,6 +35,8 @@ export function SaveToLibraryButton({
 
     const { value } = editor.state;
 
+    const ticket = useSubmitTicket(open ? 'open' : 'closed');
+
     async function onSubmit(e: FormEvent) {
         e.preventDefault();
 
@@ -42,14 +44,21 @@ export function SaveToLibraryButton({
 
         setError(null);
 
+        const current = ticket();
+
         try {
             await library.save(value, name);
         } catch (err) {
-            return setError(errorMessage(err, t('failed')));
+            if (current()) setError(errorMessage(err, t('failed')));
+
+            return;
         }
 
-        setOpen(false);
-        setName('');
+        // a dialog reopened during the save belongs to the next one
+        if (current()) {
+            setOpen(false);
+            setName('');
+        }
 
         void notify(
             <span>
@@ -74,7 +83,10 @@ export function SaveToLibraryButton({
                 disabled={!value}
                 onClick={() => setOpen(true)}
             >
-                <LibraryBig aria-hidden="true" className="h-4 w-4 min-[540px]:mr-2" />
+                <LibraryBig
+                    aria-hidden="true"
+                    className="h-4 w-4 min-[540px]:mr-2"
+                />
                 <span className="max-[539px]:sr-only">{t('button')}</span>
             </Button>
             <ResponsiveDialog

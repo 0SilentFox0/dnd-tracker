@@ -8,7 +8,7 @@ import { useUnitSpellIndex } from './useUnitSpellIndex';
 
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
-import { unitPageModel } from '@/lib/utils/units/page-model';
+import { unitPageModel } from '@/lib/utils/units/view/page-model';
 
 export function useUnitPage(
     campaignId: string,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { textOf } from '@/lib/i18n/test/text';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { ukT } from '@/lib/utils/abilities/__tests__/describe-fixtures';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import {
@@ -10,10 +10,10 @@ import {
     logEntryView,
     sanitizeLogEntry,
 } from '@/lib/utils/battle/view';
-import { getLogEntryDetailItems } from '@/lib/utils/battle/view/log-format';
+import { getLogEntryDetailItems } from '@/lib/utils/battle/view/log/format';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const entry = (resultText: string) =>
     ({

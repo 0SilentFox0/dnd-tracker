@@ -5,13 +5,13 @@ const storage = vi.hoisted(() => ({
     trackObjectPath: vi.fn(),
 }));
 
-vi.mock('@/lib/supabase/battle-music-storage', async (original) => ({
+vi.mock('@/lib/supabase/storage/battle-music-storage', async (original) => ({
     ...(await original<object>()),
     ...storage,
 }));
 
-import { createContentActions } from '@/lib/server/assistant/actions/content';
-import { CONTENT_EFFECT_HANDLERS } from '@/lib/server/assistant/actions/content-effects';
+import { createContentActions } from '@/lib/server/assistant/actions/content/content';
+import { CONTENT_EFFECT_HANDLERS } from '@/lib/server/assistant/actions/content/effects';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import type {
     ActionExecutionContext,

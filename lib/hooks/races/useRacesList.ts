@@ -15,7 +15,7 @@ import {
     raceCatalogStats,
     raceCreatureType,
 } from '@/lib/utils/races/catalog-stats';
-import type { Race, RaceFormData } from '@/types/races';
+import type { Race, RaceFormData } from '@/types/content/races';
 
 const raceFields = (race: Race) => [race.name, raceCreatureType(race)];
 

@@ -4,9 +4,9 @@ import { chatToolCtx } from './helpers/direct-dispatch';
 
 import { prisma } from '@/lib/db';
 import { pageIdsMatching } from '@/lib/server/scenario/search';
-import { mentionPrefixes } from '@/lib/utils/scenario/mentions';
+import { mentionPrefixes } from '@/lib/utils/scenario/mentions/mentions';
 
-vi.mock('@/lib/server/assistant/execute', async () =>
+vi.mock('@/lib/server/assistant/execution/execute', async () =>
     (await import('./helpers/direct-dispatch')).directDispatchModule()
 );
 vi.mock('@/lib/db', () => ({

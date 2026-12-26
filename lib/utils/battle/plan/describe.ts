@@ -1,5 +1,5 @@
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import type { PlanAction, PlanEvent, PlanTrigger, Who } from '@/types/battle-plan';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
+import type { PlanAction, PlanEvent, PlanTrigger, Who } from '@/types/battle/plan';
 import type { TextRef } from '@/types/text';
 
 type Names = (ref: string) => string;

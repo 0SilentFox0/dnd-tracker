@@ -4,7 +4,7 @@ import {
     raceCatalogStats,
     raceCreatureType,
 } from '@/lib/utils/races/catalog-stats';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const race = (over: Partial<Race>) => ({ id: 'r', name: 'n', ...over }) as Race;
 

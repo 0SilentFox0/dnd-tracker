@@ -11,7 +11,7 @@ import {
     withStats,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
 import { participantStats } from '@/systems/wfrp/rules/combat/participant';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';

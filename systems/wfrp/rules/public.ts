@@ -75,7 +75,7 @@ export {
 export {
     type SpellXpKind,
     WfrpSpellPickSchema,
-} from '@/systems/wfrp/rules/ability-effects-talent';
+} from '@/systems/wfrp/rules/abilities/effects-talent';
 export {
     AILMENTS_MAX,
     isPendingEmpty,
@@ -109,16 +109,16 @@ export {
     WfrpTestModSchema,
 } from '@/systems/wfrp/rules/ability-effects';
 export { resolveModeSources } from '@/systems/wfrp/rules/percentile/advantage';
-export {
-    BLESSING_OVERCAST,
-    type BlessingDimension,
-} from '@/systems/wfrp/rules/percentile/blessing';
 export type { PercentileCastDetails } from '@/systems/wfrp/rules/percentile/details';
 export {
     DIFFICULTY_KEYS,
     DIFFICULTY_SL,
     type DifficultyKey,
 } from '@/systems/wfrp/rules/percentile/difficulty';
+export {
+    BLESSING_OVERCAST,
+    type BlessingDimension,
+} from '@/systems/wfrp/rules/percentile/fortune/blessing';
 export {
     applyFortune,
     type CritBonus,
@@ -129,12 +129,12 @@ export {
     type OvercastDimension,
     spentFor,
     type WfrpOvercast,
-} from '@/systems/wfrp/rules/percentile/fortune';
-export { fortunePoolOf } from '@/systems/wfrp/rules/percentile/fortune-temp';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 export {
     freeRerollOf,
     withoutFreeReroll,
-} from '@/systems/wfrp/rules/percentile/free-reroll';
+} from '@/systems/wfrp/rules/percentile/fortune/free-reroll';
+export { fortunePoolOf } from '@/systems/wfrp/rules/percentile/fortune/temp';
 export {
     type PercentileTestResult,
     resolvePercentileTest,
@@ -143,6 +143,8 @@ export {
     type TestOutcome,
 } from '@/systems/wfrp/rules/percentile/resolve';
 export {
+    bonusSlOf,
+    combatTestEdge,
     COOL_REF,
     difficultyStepSl,
     FEAR_REF,
@@ -166,7 +168,7 @@ export {
 export {
     applyDisarmMarker,
     DISARM_CONDITION,
-} from '@/systems/wfrp/rules/combat/disarm-marker';
+} from '@/systems/wfrp/rules/combat/maneuvers/disarm-marker';
 export {
     applyWfrpCondition,
     applyWfrpConditionTo,
@@ -192,15 +194,18 @@ export {
     selfTest,
     willTarget,
 } from '@/systems/wfrp/rules/percentile/psych-test';
-export type {
-    PassionKind,
-    PsychologyKind,
-} from '@/systems/wfrp/rules/trait-kinds';
 export { PSYCHOLOGY_PASS_SL } from '@/systems/wfrp/rules/traits/constants';
 export { isUndead, targetHasTag } from '@/systems/wfrp/rules/traits/creature';
 export { groupLabel, norm } from '@/systems/wfrp/rules/traits/creature-group';
 export { grantedApAt } from '@/systems/wfrp/rules/traits/granted-armour';
-export { isGroupMember, isOwnKind } from '@/systems/wfrp/rules/traits/group-member';
+export {
+    isGroupMember,
+    isOwnKind,
+} from '@/systems/wfrp/rules/traits/group-member';
+export type {
+    PassionKind,
+    PsychologyKind,
+} from '@/systems/wfrp/rules/traits/kinds';
 export {
     isPsychImmune,
     psychBlocked,
@@ -220,27 +225,30 @@ export {
 
 // Combat
 export { LOCATIONS } from '@/systems/wfrp/rules/combat/constants';
-export { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-export { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
-export { healCritWounds } from '@/systems/wfrp/rules/combat/critical';
-export { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage';
+export { healCritWounds } from '@/systems/wfrp/rules/combat/crit/critical';
+export { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+export {
+    fateLeftOf,
+    fateSpendsOn,
+} from '@/systems/wfrp/rules/combat/crit/fate';
+export { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
+export { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage/damage';
+export { loseWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
+export {
+    asLocation,
+    hitLocation,
+    sideOf,
+} from '@/systems/wfrp/rules/combat/damage/location';
 export {
     damageResult,
     damageStep,
     damageSteps,
     wardSaved,
-} from '@/systems/wfrp/rules/combat/damage-steps';
+} from '@/systems/wfrp/rules/combat/damage/steps';
 export {
     DEFENSIVE_SL,
     defensiveSkillOf,
 } from '@/systems/wfrp/rules/combat/defensive';
-export { loseWounds } from '@/systems/wfrp/rules/combat/direct-damage';
-export { fateLeftOf, fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
-export {
-    asLocation,
-    hitLocation,
-    sideOf,
-} from '@/systems/wfrp/rules/combat/location';
 export { martyrRedirect } from '@/systems/wfrp/rules/combat/martyr';
 export {
     hasMomentum,

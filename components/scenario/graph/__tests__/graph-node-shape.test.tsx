@@ -7,7 +7,7 @@ import {
     GraphNodeShape,
     type GraphNodeShapeProps,
 } from '@/components/scenario/graph/GraphNodeShape';
-import { GRAPH_SCENE_W, GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { GRAPH_SCENE_W, GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 
 const node = (over: Partial<GraphNodeShapeProps['node']> = {}) => ({
     id: 'scene:a',

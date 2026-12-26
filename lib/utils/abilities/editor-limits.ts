@@ -1,5 +1,5 @@
 import type { Ability, Limits } from '@/lib/utils/abilities/schema';
-import { patchDefined } from '@/lib/utils/common/patch-defined';
+import { patchDefined } from '@/lib/utils/common/records/patch-defined';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 type StackKey = 'stackable' | 'maxStacks' | 'maxTargets' | 'targetSide';
@@ -30,6 +30,8 @@ export function setLimit(
     const next: Limits = patchDefined(ability.limits ?? {}, {
         [name]: v,
     } as Partial<Limits>);
+
+    if (name === 'perTurn' && v === undefined) delete next.untilOwnTurn;
 
     if (v) {
         const flags = moduleVocab('abilityLimitFlags');

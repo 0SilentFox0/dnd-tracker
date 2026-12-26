@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
-import { parseCommaList } from '@/lib/utils/common/text';
+import { parseCommaList } from '@/lib/utils/common/format/text';
 
 interface CommaListInputProps
     extends Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange'> {

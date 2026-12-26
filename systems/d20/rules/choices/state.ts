@@ -1,9 +1,13 @@
-import { backgroundFields } from '@/lib/utils/characters/choices';
-import { hasPicks, readCharacterFeats, readPicks } from '@/lib/utils/characters/choices';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { backgroundFields } from '@/lib/utils/systems-kit/hero';
+import {
+    hasPicks,
+    readCharacterFeats,
+    readPicks,
+} from '@/lib/utils/systems-kit/hero';
+import type { ChoicesBody, ChoicesState } from '@/systems/d20/types/choices';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 import type { CharacterFormData, DraftInput } from '@/types/characters';
-import type { ChoicesBody, ChoicesState } from '@/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
 
 function readEntries(raw: unknown): CharacterClassEntry[] {
     if (!Array.isArray(raw)) return [];

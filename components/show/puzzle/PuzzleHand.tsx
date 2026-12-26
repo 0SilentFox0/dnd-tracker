@@ -5,7 +5,7 @@ import { PuzzlePieceView } from './PuzzlePieceView';
 import { HudButton } from '@/components/hud';
 import type { DragState } from '@/lib/hooks/show';
 import { pieceDiag, type PuzzlePiece } from '@/lib/utils/puzzle/generate';
-import type { PuzzleSpec } from '@/types/show';
+import type { PuzzleSpec } from '@/types/media/show';
 
 interface Props {
     drag: DragState;

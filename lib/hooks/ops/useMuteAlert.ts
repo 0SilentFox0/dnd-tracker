@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { opsKeys } from './keys';
 
 import { muteOpsAlert } from '@/lib/api/ops';
-import type { OpsMuteMinutes } from '@/types/ops';
+import type { OpsMuteMinutes } from '@/types/platform/ops';
 
 export function useMuteAlert() {
     const queryClient = useQueryClient();

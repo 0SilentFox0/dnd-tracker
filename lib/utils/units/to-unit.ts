@@ -1,10 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
 import { abilitySummary } from '@/lib/utils/abilities/summary';
-import { fromJson } from '@/lib/utils/common/json';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { fromJson } from '@/lib/utils/common/records/json';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import { readSaveProficiencies } from '@/lib/utils/units/monster';
-import type { Unit, UnitAttack } from '@/types/units';
+import type { Unit, UnitAttack } from '@/types/content/units';
 
 const list = <T>(value: unknown): T[] =>
     Array.isArray(value) ? (value as T[]) : [];

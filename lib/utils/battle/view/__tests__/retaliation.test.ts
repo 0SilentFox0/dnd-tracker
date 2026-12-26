@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { counterOutcome } from '@/lib/utils/battle/view';
-import { COUNTER_RESULT_FALLBACK_KEY } from '@/lib/utils/battle/view/counter-outcome';
+import { COUNTER_RESULT_FALLBACK_KEY } from '@/lib/utils/battle/view/results/counter-outcome';
 import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const ret = (actionIndex: number, change: number) =>
     ({

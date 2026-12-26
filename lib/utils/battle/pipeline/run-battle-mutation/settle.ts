@@ -15,7 +15,7 @@ import {
 } from '@/lib/utils/battle/pipeline/post-mutation';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 
 /** Placement, victory, plan and mode settling on the planned result. */
 export function settlePhase(args: {

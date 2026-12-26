@@ -6,6 +6,7 @@ import { invalidateReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { assertCan } from '@/lib/server/content/access';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import type {
     AnyContentResource,
     FindPurpose,
@@ -16,8 +17,9 @@ import {
     isKindActive,
 } from '@/lib/server/content/kind-active';
 import { unreferencedGuard } from '@/lib/server/content/referenced';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
+import { EDIT_BASE_KEY, type EditBase } from '@/lib/utils/content/edit-patch';
 
 const write = <T>(
     _r: AnyContentResource,
@@ -96,6 +98,16 @@ export async function createContent(
     return item(r, created);
 }
 
+/** The base an editor sends beside its fields; API callers send none */
+function splitBase(raw: unknown) {
+    if (!raw || typeof raw !== 'object' || !(EDIT_BASE_KEY in raw))
+        return { body: raw };
+
+    const { [EDIT_BASE_KEY]: base, ...body } = raw as Record<string, unknown>;
+
+    return { base: base as EditBase | null, body };
+}
+
 export async function updateContent(
     r: AnyContentResource,
     actor: Actor,
@@ -106,8 +118,25 @@ export async function updateContent(
 
     await assertKindActive(r.kind, actor);
 
+    const sent = splitBase(raw);
+
+    raw = sent.body;
+
+    const unchanged = (existing: Parameters<typeof item>[1]) => {
+        if (sent.base)
+            assertUnchanged(
+                sent.base,
+                sent.body as object,
+                (r.editView
+                    ? r.editView(existing)
+                    : item(r, existing)) as object
+            );
+    };
+
     if (r.prepareUpdate) {
         const existing = await found(r, actor, id, 'write');
+
+        unchanged(existing);
 
         raw = await r.prepareUpdate(
             actor,
@@ -118,6 +147,8 @@ export async function updateContent(
 
     const updated = await write(r, actor, async () => {
         const existing = await found(r, actor, id, 'write');
+
+        unchanged(existing);
 
         return r.update(actor, existing, parseInput(r.schemas.update, raw));
     });

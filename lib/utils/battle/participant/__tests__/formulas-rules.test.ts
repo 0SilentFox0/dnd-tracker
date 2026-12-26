@@ -9,8 +9,8 @@ fakeModule('@/lib/db', () => ({
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { getUnitStats } from '@/lib/utils/battle/balance/unit-stats';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';

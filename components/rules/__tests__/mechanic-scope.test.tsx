@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: undefined }),
     useUpdateCampaignRules: () => ({}),
 }));
@@ -33,7 +33,7 @@ vi.mock('@/components/ui/select-field', () => ({
 import { MechanicEditor } from '../mechanics/MechanicEditor';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 
 const mechanic = (ability: object = {}): CustomMechanic => ({
     id: 'm',

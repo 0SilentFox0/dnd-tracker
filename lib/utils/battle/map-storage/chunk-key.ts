@@ -1,4 +1,4 @@
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 
 export const CHUNK_SIDE = MAP_LIMITS.chunk;
 

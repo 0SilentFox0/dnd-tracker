@@ -4,10 +4,10 @@ import { textOf } from '@/lib/i18n/test/text';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { EffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
-import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
+import { endTurnCleanup } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 

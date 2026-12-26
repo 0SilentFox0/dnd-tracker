@@ -17,8 +17,8 @@ import { ForeignSaveNote } from '@/components/abilities/fields/ForeignSaveNote';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { SpellResolution, SpellTargeting } from '@/types/spells';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { SpellResolution, SpellTargeting } from '@/types/content/spells';
 
 export { targetingOf };
 

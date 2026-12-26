@@ -24,7 +24,13 @@ const mode = (
     t: BattleParticipant,
     source?: { tags: ('concentration' | 'breath')[] }
 ) =>
-    saveRollMode(t, 'constitution', [t], { source }).mode;
+    saveRollMode(t, 'constitution', [t], {
+        source: source && {
+            creatureType: undefined,
+            conditions: [],
+            ...source,
+        },
+    }).mode;
 
 describe('concentration save tag', () => {
     const tagged = flagged({

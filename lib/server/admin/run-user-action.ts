@@ -8,10 +8,13 @@ import {
     logAdminAction,
 } from '@/lib/server/admin/admin-actions';
 import { AdminAuthUnavailableError } from '@/lib/server/admin/auth-admin';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { requirePlatformAdmin } from '@/lib/utils/api/require-platform-admin';
+import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 type Target = { id: string; email: string };
 

@@ -1,13 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { getSessionUserId } from '@/lib/auth';
-import { API_ERRORS } from '@/lib/constants/api-errors';
+import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { createClient } from '@/lib/supabase/server';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { isDmMember } from '@/lib/utils/api/is-dm';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import type { Ruleset } from '@/lib/utils/rules';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { parseRulesCached } from '@/lib/utils/rules/schema';
 
 export interface AuthResult {
     userId: string;
@@ -28,6 +28,8 @@ export interface AuthUserResult extends AuthResult {
 
 export interface CampaignAccessResult extends AuthResult {
     isDM: boolean;
+    /** The caller's own role. Who else is in the campaign is not here: DM ids come from `loadDmIds` */
+    role: string;
     campaign: {
         id: string;
         kind: string;
@@ -35,7 +37,6 @@ export interface CampaignAccessResult extends AuthResult {
         rules: Ruleset;
         allowPlayerEdit: boolean;
         demoOwnerId?: string | null;
-        members: Array<{ userId: string; role: string }>;
     };
 }
 
@@ -70,6 +71,103 @@ export async function requireAuthUser(): Promise<
     };
 }
 
+const RULES_KEPT = 50;
+
+/** Rules with critical tables are tens of KB: read again only after the campaign row changed */
+const knownRules = new Map<string, { at: number; rules: unknown }>();
+
+async function storedRules(
+    campaignId: string,
+    row: { rules?: unknown; updatedAt?: Date }
+): Promise<unknown> {
+    let { rules, updatedAt } = row;
+
+    if (rules === undefined) {
+        const known = knownRules.get(campaignId);
+
+        if (known && known.at === updatedAt?.getTime()) return known.rules;
+
+        const fresh = await prisma.campaign.findUnique({
+            where: { id: campaignId },
+            select: { rules: true, updatedAt: true },
+        });
+
+        ({ rules, updatedAt } = fresh ?? {});
+    }
+
+    knownRules.delete(campaignId);
+
+    if (updatedAt) {
+        knownRules.set(campaignId, { at: updatedAt.getTime(), rules });
+
+        if (knownRules.size > RULES_KEPT)
+            knownRules.delete(knownRules.keys().next().value as string);
+    }
+
+    return rules;
+}
+
+/** The one read of a campaign together with the caller's own membership; `role` is absent for a stranger */
+export async function loadMembership(campaignId: string, userId: string) {
+    const row = await prisma.campaign.findUnique({
+        where: { id: campaignId },
+        select: {
+            id: true,
+            kind: true,
+            maxLevel: true,
+            rules: !knownRules.has(campaignId),
+            updatedAt: true,
+            allowPlayerEdit: true,
+            demoOwnerId: true,
+            members: {
+                where: { userId },
+                select: { userId: true, role: true },
+            },
+        },
+    });
+
+    if (!row) return null;
+
+    const { members, updatedAt, rules, ...campaign } = row;
+
+    return {
+        campaign: {
+            ...campaign,
+            rules: await storedRules(campaignId, { rules, updatedAt }),
+        },
+        role: members[0]?.role,
+    };
+}
+
+/** Rules are parsed only for a caller who is let in */
+export const accessCampaign = ({
+    rules,
+    ...campaign
+}: NonNullable<
+    Awaited<ReturnType<typeof loadMembership>>
+>['campaign']): CampaignAccessResult['campaign'] => ({
+    ...campaign,
+    rules: parseRulesCached(rules),
+});
+
+export async function membershipAccess(
+    campaignId: string,
+    userId: string,
+    { dmOnly, denied }: { dmOnly: boolean; denied: ApiErrorKey }
+): Promise<CampaignAccessResult | NextResponse> {
+    const found = await loadMembership(campaignId, userId);
+
+    if (!found) return errorResponse(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
+
+    const { role, campaign } = found;
+
+    const isDM = role === CampaignRole.DM;
+
+    if (!role || (dmOnly && !isDM)) return errorResponse(denied, 403);
+
+    return { userId, isDM, role, campaign: accessCampaign(campaign) };
+}
+
 export async function requireCampaignAccess(
     campaignId: string,
     requireDM: boolean = false
@@ -80,54 +178,10 @@ export async function requireCampaignAccess(
         return authResult;
     }
 
-    const { userId } = authResult;
-
-    const campaign = await prisma.campaign.findUnique({
-        where: { id: campaignId },
-        select: {
-            id: true,
-            kind: true,
-            maxLevel: true,
-            rules: true,
-            allowPlayerEdit: true,
-            demoOwnerId: true,
-            members: {
-                where: { userId },
-                select: { userId: true, role: true },
-            },
-        },
+    return membershipAccess(campaignId, authResult.userId, {
+        dmOnly: requireDM,
+        denied: API_ERRORS.FORBIDDEN,
     });
-
-    if (!campaign) {
-        return errorResponse(API_ERRORS.CAMPAIGN_NOT_FOUND, 404);
-    }
-
-    if (campaign.members.length === 0) {
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
-    }
-
-    const isDM = isDmMember(campaign.members);
-
-    if (requireDM && !isDM) {
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
-    }
-
-    return {
-        ...authResult,
-        isDM,
-        campaign: {
-            id: campaign.id,
-            kind: campaign.kind,
-            maxLevel: campaign.maxLevel,
-            rules: parseRules(campaign.rules),
-            allowPlayerEdit: campaign.allowPlayerEdit,
-            demoOwnerId: campaign.demoOwnerId,
-            members: campaign.members.map((m) => ({
-                userId: m.userId,
-                role: m.role,
-            })),
-        },
-    };
 }
 
 export async function requireDM(

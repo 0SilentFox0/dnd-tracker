@@ -2,14 +2,14 @@ import {
     findParticipant,
     isActive,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilityList } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilityList } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation/types';
 import { systemEvent } from '@/lib/utils/battle/store';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function endedGrants(
     before: BattleParticipant[],

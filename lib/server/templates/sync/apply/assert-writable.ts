@@ -1,11 +1,11 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
+import { TemplateLeakError } from '@/lib/server/templates/bundle';
 import {
     assertNoLeak,
     findForeignContentIds,
-} from '@/lib/server/templates/assert-no-leak';
-import { TemplateLeakError } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+} from '@/lib/server/templates/import/assert-no-leak';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import { indexOf } from '@/lib/server/templates/sync/index';
 import type { SyncContext } from '@/lib/server/templates/sync/types';

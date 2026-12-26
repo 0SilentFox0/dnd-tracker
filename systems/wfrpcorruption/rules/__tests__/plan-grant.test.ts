@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { planGrant } from '../plan-grant';
 import type { Mutation, MutationEffect } from '../types';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { parseRules } from '@/lib/utils/rules/schema';
 import {
     type Characteristics,
@@ -65,6 +65,25 @@ describe('planGrant', () => {
 
     it('does not test exactly on the threshold', () => {
         expect(run(withState(1), 5).summary.test).toBeUndefined();
+    });
+
+    it('a sheet effect on Endurance reaches the mutation test', () => {
+        const test = (effects: object[]) =>
+            planGrant({
+                characteristics: withState(6),
+                rules: { tables: {} },
+                points: 1,
+                reason: 'why',
+                rng,
+                id: 'g1',
+                at: '2026-02-02T00:00:00.000Z',
+                presets: { test: 25 },
+                effects: [{ abilityEffects: effects }] as never,
+            }).summary.test!.sl;
+
+        const mod = { kind: 'wfrpTestMod', test: 'endurance', sl: 2 };
+
+        expect(test([mod])).toBe(test([]) + 2);
     });
 
     it('a passed test adds no mutation', () => {

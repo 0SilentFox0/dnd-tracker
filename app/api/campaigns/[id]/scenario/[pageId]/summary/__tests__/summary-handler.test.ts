@@ -26,18 +26,18 @@ vi.mock('ai', async (orig) => ({
     ...(await orig<object>()),
     generateObject: h.generate,
 }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: h.configured }));
-vi.mock('@/lib/ai/dm-model', () => ({ pickDmSmartTextModel: h.pick }));
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: h.configured }));
+vi.mock('@/lib/ai/provider/dm-model', () => ({ pickDmSmartTextModel: h.pick }));
 vi.mock('@/lib/db', () => ({
     prisma: { scenarioPage: { findUnique: vi.fn() } },
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: h.limit,
     rateLimitResponse: () =>
         NextResponse.json({ error: 'rl' }, { status: 429 }),
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'en',
 }));
 vi.mock('@/lib/server/scenario/summary-store', () => ({
@@ -46,16 +46,16 @@ vi.mock('@/lib/server/scenario/summary-store', () => ({
 }));
 vi.mock('@/lib/ai/chat/run-chat', () => ({ runChat: vi.fn() }));
 vi.mock('@/lib/server/assistant/proposals', () => ({}));
-vi.mock('@/lib/server/assistant/runs', () => ({}));
+vi.mock('@/lib/server/assistant/execution/runs', () => ({}));
 vi.mock('@/lib/server/assistant/caller', () => ({}));
-vi.mock('@/lib/ai/images', () => ({
+vi.mock('@/lib/ai/images/images', () => ({
     AiImageError: class extends Error {},
     generateSlideImage: vi.fn(),
 }));
-vi.mock('@/lib/ai/generated-images', () => ({}));
+vi.mock('@/lib/ai/images/generated-images', () => ({}));
 vi.mock('@/lib/ai/threads', () => ({}));
-vi.mock('@/lib/ai/settings', () => ({}));
-vi.mock('@/lib/ai/recovered-state', () => ({}));
+vi.mock('@/lib/ai/provider/settings', () => ({}));
+vi.mock('@/lib/ai/chat/recovered-state', () => ({}));
 
 const doc = (text: string) => ({
     type: 'doc',
@@ -155,7 +155,10 @@ describe('generateSummaryHandler', () => {
     });
 
     it.each([
-        ['homm', 'a D&D campaign set in the world of Heroes of Might and Magic V'],
+        [
+            'homm',
+            'a D&D campaign set in the world of Heroes of Might and Magic V',
+        ],
         ['dnd5e', 'a D&D 5e campaign in a classic heroic fantasy world'],
         [
             'wfrp',
@@ -170,12 +173,12 @@ describe('generateSummaryHandler', () => {
         );
     });
 
-    it('page of another campaign gets 403', async () => {
+    it('page of another campaign gets 404', async () => {
         vi.mocked(prisma.scenarioPage.findUnique).mockResolvedValue(
             page({ campaignId: 'other' }) as never
         );
 
-        expect((await post()).status).toBe(403);
+        expect((await post()).status).toBe(404);
     });
 
     it('missing page gets 404', async () => {

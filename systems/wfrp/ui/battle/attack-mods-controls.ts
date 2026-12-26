@@ -1,7 +1,7 @@
 import {
     FORTUNE_INPUT,
     type WfrpAttackMods,
-} from '../../rules/percentile/fortune';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 type Slot = Parameters<typeof FORTUNE_INPUT.read>[0];
 

@@ -8,8 +8,8 @@ import {
     resolvePlan,
 } from '../plan';
 
-import { ACTIVE_RENEWAL_GRACE_DAYS, PAST_DUE_GRACE_DAYS, PLAN_LIMITS, UNLIMITED } from '@/lib/constants/plans';
-import { DAY_MS } from '@/lib/constants/time';
+import { ACTIVE_RENEWAL_GRACE_DAYS, PAST_DUE_GRACE_DAYS, PLAN_LIMITS, UNLIMITED } from '@/lib/constants/platform/plans';
+import { DAY_MS } from '@/lib/constants/platform/time';
 
 const now = new Date('2026-12-16T00:00:00Z');
 

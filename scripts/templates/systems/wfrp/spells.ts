@@ -28,7 +28,7 @@ import {
 } from './spells-zone';
 import { unitTraits } from './units';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { BATTLE_MAP_KINDS } from '@/lib/utils/spells/model/execution';
 import type { SpellMagicKind } from '@/lib/utils/spells/model/schema';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
@@ -36,9 +36,9 @@ import {
     WfrpTestModSchema,
     WfrpWeaponQualitySchema,
 } from '@/systems/wfrp/rules/ability-effects';
-import { DISARM_CONDITION } from '@/systems/wfrp/rules/combat/disarm-marker';
+import { DISARM_CONDITION } from '@/systems/wfrp/rules/combat/maneuvers/disarm-marker';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
-import { TALENT_KINDS } from '@/systems/wfrp/rules/trait-kinds';
+import { TALENT_KINDS } from '@/systems/wfrp/rules/traits/kinds';
 import {
     NO_OVERCAST_KINDS,
     PRAYER_KINDS,

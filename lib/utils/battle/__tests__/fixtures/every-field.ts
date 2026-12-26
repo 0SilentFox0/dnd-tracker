@@ -15,7 +15,7 @@ import type {
     BattleMapConfig,
     BattleMapState,
     MapStateDelta,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 /** Every declared key set, so a projection test sees each of them; a new key of the type must be added here */
 export type EveryField<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
@@ -61,6 +61,7 @@ const lent: ResolvedAbility = {
 
 export const everyEffect: EveryField<Omit<ActiveEffect, 'concealed'>> = {
     id: 'eff',
+    turnUse: true,
     name: 'Curse',
     label: 'Curse',
     type: 'debuff',
@@ -79,6 +80,7 @@ export const everyEffect: EveryField<Omit<ActiveEffect, 'concealed'>> = {
     consumeOn: 'ownHit',
     expireAtTurnEnd: true,
     countdownAtTurnStart: true,
+    clock: { id: 'a', at: 'turnStart' },
     armed: true,
     charmOrigin: { side: ParticipantSide.ENEMY, controlledBy: 'dm' },
     abilityKey: 'k',
@@ -317,6 +319,7 @@ export const everyMapField: EveryField<BattleMapConfig> = {
     source: { url: 'u', attribution: 'a', license: 'CC-BY-SA-4.0' },
     opacity: 0.3,
     startZones: { ally: [], enemy: [] },
+    drawnStartZones: { ally: [], enemy: [] },
     blocked: ['1,1'],
     sightBlocked: ['1,2'],
     terrain: { '2,2': { kind: 'hazard' } },

@@ -10,8 +10,9 @@ import {
     suppressedAt,
     suppressionFilter,
 } from '@/lib/utils/battle/spell/suppress';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const blessFrom = (casterId: string): ActiveEffect => ({
     id: 'bless',
@@ -25,7 +26,10 @@ const blessFrom = (casterId: string): ActiveEffect => ({
     abilityEffects: [{ kind: 'modifyStat', stat: 'attackBonus', flat: 4 }],
 });
 
-const withEffect = (p: BattleParticipant, e: ActiveEffect): BattleParticipant => ({
+const withEffect = (
+    p: BattleParticipant,
+    e: ActiveEffect
+): BattleParticipant => ({
     ...p,
     battleData: {
         ...p.battleData,
@@ -57,19 +61,24 @@ const bonus = (
 ): number => {
     const subject = ps.find((p) => p.basicInfo.id === id) as BattleParticipant;
 
-    return collectModifiers(
-        ps,
-        id,
-        { stat: 'attackBonus' },
-        [],
-        { suppressed: suppressionFilter({ map, participants: ps }, subject) }
-    ).flat;
+    return collectModifiers(ps, id, { stat: 'attackBonus' }, [], {
+        suppressed: suppressionFilter(
+            { map, participants: ps, rules: DEFAULT_RULES },
+            subject
+        ),
+    }).flat;
 };
 
 describe('suppress magic', () => {
-    const owner = placed('owner', { side: ParticipantSide.ALLY, at: { x: 1, y: 0 } });
+    const owner = placed('owner', {
+        side: ParticipantSide.ALLY,
+        at: { x: 1, y: 0 },
+    });
 
-    const cleric = placed('cleric', { side: ParticipantSide.ALLY, at: { x: 9, y: 2 } });
+    const cleric = placed('cleric', {
+        side: ParticipantSide.ALLY,
+        at: { x: 9, y: 2 },
+    });
 
     const inside = (id: string, casterId = 'cleric') =>
         withEffect(placed(id, { at: { x: 1, y: 1 } }), blessFrom(casterId));
@@ -79,7 +88,9 @@ describe('suppress magic', () => {
     it('drops spell bonuses inside the field and restores them outside', () => {
         const hero = inside('hero');
 
-        expect(suppressedAt(map, [owner, cleric, hero], hero)).toBe(true);
+        expect(
+            suppressedAt(map, [owner, cleric, hero], hero, DEFAULT_RULES)
+        ).toBe(true);
         expect(bonus(map, [owner, cleric, hero], 'hero')).toBe(0);
 
         const out = {
@@ -87,7 +98,9 @@ describe('suppress magic', () => {
             battleData: { ...hero.battleData, position: { x: 5, y: 1 } },
         };
 
-        expect(suppressedAt(map, [owner, cleric, out], out)).toBe(false);
+        expect(
+            suppressedAt(map, [owner, cleric, out], out, DEFAULT_RULES)
+        ).toBe(false);
         expect(bonus(map, [owner, cleric, out], 'hero')).toBe(4);
     });
 
@@ -125,20 +138,34 @@ describe('suppress magic', () => {
 
         const far = {
             ...inside('far'),
-            battleData: { ...inside('far').battleData, position: { x: 9, y: 2 } },
+            battleData: {
+                ...inside('far').battleData,
+                position: { x: 9, y: 2 },
+            },
         };
 
         const bare = testMap(10, 3);
 
-        expect(suppressedAt(bare, [bearer, near, far], near)).toBe(true);
-        expect(suppressedAt(bare, [bearer, near, far], far)).toBe(false);
+        expect(
+            suppressedAt(bare, [bearer, near, far], near, DEFAULT_RULES)
+        ).toBe(true);
+        expect(
+            suppressedAt(bare, [bearer, near, far], far, DEFAULT_RULES)
+        ).toBe(false);
     });
 
     it('has no filter when no suppress zone exists', () => {
         const hero = inside('hero');
 
         expect(
-            suppressionFilter({ map: testMap(10, 3), participants: [hero] }, hero)
+            suppressionFilter(
+                {
+                    map: testMap(10, 3),
+                    participants: [hero],
+                    rules: DEFAULT_RULES,
+                },
+                hero
+            )
         ).toBeUndefined();
     });
 });
@@ -170,7 +197,9 @@ describe('suppressConditions', () => {
 
         const back = liftExpiredSuppression(calm, 13);
 
-        expect(back.battleData.activeEffects[0].suppressedUntil).toBeUndefined();
+        expect(
+            back.battleData.activeEffects[0].suppressedUntil
+        ).toBeUndefined();
         expect(hasCondition(back, 'frightened')).toBe(true);
     });
 

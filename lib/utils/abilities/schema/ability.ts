@@ -1,18 +1,20 @@
 import { z } from 'zod';
 
-import { allowsOnlyAutoCheck } from './check-triggers';
 import { FormulaSchema, ScaleSchema } from './common';
-import { type Condition, ConditionSchema } from './conditions';
-import { effectIssues } from './effect-issues';
-import { type AnyEffect, type Effect, EffectSchema } from './effects';
-import { AbilityKeySchema } from './effects-flag';
+import { ConditionSchema } from './conditions';
 import { AbilityParamsSchema } from './params';
 import { PASSIVE_LIMIT_KINDS } from './passive-limits';
 import { isStaticCondition } from './static-condition';
 import { type Trigger, TriggerSchema } from './triggers';
 
-import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
+import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/characters/classes';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { type Condition } from '@/lib/utils/abilities/schema/conditions';
+import { allowsOnlyAutoCheck } from '@/lib/utils/abilities/schema/effects/check-triggers';
+import { effectIssues } from '@/lib/utils/abilities/schema/effects/effect-issues';
+import { type AnyEffect, type Effect } from '@/lib/utils/abilities/schema/effects/effects';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
+import { AbilityKeySchema } from '@/lib/utils/abilities/schema/flags/flag';
 import {
     moduleVocab,
     type ModuleVocabId,
@@ -28,12 +30,16 @@ const limitFlagSchemas = Object.fromEntries(
 >;
 
 const isLimitFlagSet = (limits: object | undefined) =>
-    LIMIT_FLAGS.some((f) => (limits as Record<string, unknown> | undefined)?.[f.id]);
+    LIMIT_FLAGS.some(
+        (f) => (limits as Record<string, unknown> | undefined)?.[f.id]
+    );
 
 export const LimitsSchema = z.object({
     perBattle: z.number().int().min(1).optional(),
     perRound: z.number().int().min(1).optional(),
     perTurn: z.number().int().min(1).optional(),
+    /** `perTurn` comes back at the owner's turn, not after every turn */
+    untilOwnTurn: z.literal(true).optional(),
     perRest: z
         .object({
             rest: z.enum(['short', 'long']),

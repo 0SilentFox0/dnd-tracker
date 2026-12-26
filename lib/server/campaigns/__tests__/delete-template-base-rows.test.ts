@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { deleteTemplateBaseRows } from '../delete-campaign-rows';
+import { deleteTemplateBaseRows } from '@/lib/server/campaigns/lifecycle/delete-campaign-rows';
 
 describe('deleteTemplateBaseRows', () => {
     it('also deletes the published unit profile rows', async () => {

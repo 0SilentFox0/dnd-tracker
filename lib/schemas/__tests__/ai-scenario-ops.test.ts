@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { scenarioAiOpInputSchema } from '@/lib/schemas/ai';
+import { scenarioAiOpInputSchema } from '@/lib/schemas/ai/ai';
 
 const parse = (v: unknown) => scenarioAiOpInputSchema.safeParse(v).success;
 

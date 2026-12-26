@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { assertLocalTarget } from '../../shared/local-target';
 import { parseCommandArgs } from './cli-args';
 import {
     bundleToPack,
@@ -21,11 +20,12 @@ import {
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { tableKey } from '@/lib/server/templates/bundle';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import type {
     PackKind,
     TemplateManifest,
 } from '@/lib/utils/templates/manifest';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 const KIND_ORDER: readonly PackKind[] = [
     'spell-groups',

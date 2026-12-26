@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
+import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
-import type { Choice } from '@/types/choices';
 
 enableRealIntl();
 vi.mock('@/components/abilities', () => ({ AbilityListEditor: () => <div /> }));

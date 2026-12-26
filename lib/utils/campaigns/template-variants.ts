@@ -1,6 +1,6 @@
-import { DEFAULT_TEMPLATE_LOCALE } from '@/lib/constants/campaigns';
+import { DEFAULT_TEMPLATE_LOCALE } from '@/lib/constants/campaign/campaigns';
 import { templateKeyOf } from '@/lib/utils/templates/registry';
-import type { TemplateCard } from '@/types/campaigns';
+import type { TemplateCard } from '@/types/campaign/campaigns';
 export interface TemplateVariant {
     name: string;
     locale?: string | null;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mergeShow, mergeShowEvent } from '../merge-show';
 
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 const st = (seq: number): ShowState => ({
     deckId: 'd1',

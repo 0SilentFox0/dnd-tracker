@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { battleMapSchema } from '../battle-map-config';
-import { mazeActionSchema, mazeSchema } from '../battles';
-
 import { WALL_MATERIALS } from '@/lib/constants/map-art/materials';
+import { mazeActionSchema, mazeSchema } from '@/lib/schemas/battle/battles';
+import { battleMapSchema } from '@/lib/schemas/maps/battle-map-config';
 import { paintCells } from '@/lib/utils/battle/look/paint';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
 import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';

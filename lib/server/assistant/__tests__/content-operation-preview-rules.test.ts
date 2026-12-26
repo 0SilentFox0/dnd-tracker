@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
-let operationPreview: typeof import('@/lib/server/assistant/actions/content-operation-preview').operationPreview;
+let operationPreview: typeof import('@/lib/server/assistant/actions/content/operation-preview').operationPreview;
 
 beforeAll(async () => {
     ({ operationPreview } = await import(
-        '@/lib/server/assistant/actions/content-operation-preview'
+        '@/lib/server/assistant/actions/content/operation-preview'
     ));
 }, 30_000);
 

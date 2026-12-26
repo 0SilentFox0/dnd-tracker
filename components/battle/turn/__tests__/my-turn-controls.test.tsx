@@ -102,7 +102,7 @@ vi.mock('@/lib/hooks/battle/attack/useQuickAttack', () => ({
         actions: { close: vi.fn() },
     }),
 }));
-vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     ...((fn) => ({
         useBattleSceneData: fn,
         useBattleSceneActions: fn,

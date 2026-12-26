@@ -9,7 +9,12 @@ import { HudFormDeleteButton, HudFormPage } from '@/components/hud/form';
 import { SpellFormBody } from '@/components/spells/form/forms/SpellFormBody';
 import { SpellFormPreview } from '@/components/spells/form/preview/SpellFormPreview';
 import { Button } from '@/components/ui/button';
-import { useNotify, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import {
+    useContentSave,
+    useFormGuard,
+    useNavigateFresh,
+    useNotify,
+} from '@/lib/hooks/common';
 import {
     useDeleteSpell,
     useSpell,
@@ -18,7 +23,11 @@ import {
     useUpdateSpell,
 } from '@/lib/hooks/spells';
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
-import { formToPayload, spellFormIssue } from '@/lib/utils/spells/model/form';
+import {
+    spellEditPatch,
+    spellFormIssue,
+    spellGroupsOf,
+} from '@/lib/utils/spells/model/form';
 
 const FORM_ID = 'spell-form';
 
@@ -52,6 +61,8 @@ export function SpellEditForm({
 
     const router = useRouter();
 
+    const navigateFresh = useNavigateFresh();
+
     const listHref = `/campaigns/${id}/dm/spells`;
 
     const viewHref = `${listHref}/${spellId}`;
@@ -68,11 +79,12 @@ export function SpellEditForm({
 
     const deleteSpellMutation = useDeleteSpell(id, spellId);
 
-    useUnsavedChangesGuard(
-        form.dirty &&
-            !updateSpellMutation.isSuccess &&
-            !deleteSpellMutation.isSuccess
+    useFormGuard(
+        form.dirty && !deleteSpellMutation.isSuccess,
+        updateSpellMutation.isSuccess
     );
+
+    const saveContent = useContentSave();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -87,17 +99,24 @@ export function SpellEditForm({
             return;
         }
 
-        updateSpellMutation.mutate(formToPayload(form.data), {
-            onSuccess: () => router.push(viewHref),
-            onError: (error) => console.error('Error updating spell:', error),
-        });
+        if (!form.stored) return;
+
+        try {
+            const written = await saveContent(
+                spellEditPatch(form.seed, form.data, form.stored),
+                form.rebasing(updateSpellMutation.mutateAsync),
+                spellGroupsOf(form.seed, form.data)
+            );
+
+            if (written) navigateFresh(viewHref);
+        } catch (error) {
+            console.error('Error updating spell:', error);
+        }
     };
 
     const handleDelete = () => {
         deleteSpellMutation.mutate(undefined, {
-            onSuccess: () => {
-                router.push(listHref);
-            },
+            onSuccess: () => router.push(listHref),
             onError: (error) => {
                 console.error('Error deleting spell:', error);
             },
@@ -114,7 +133,10 @@ export function SpellEditForm({
                 title: t('spellEditor.page.editTitleNamed', {
                     name: form.data.name ?? '',
                 }),
-                back: { href: viewHref, label: t('spellEditor.page.backToView') },
+                back: {
+                    href: viewHref,
+                    label: t('spellEditor.page.backToView'),
+                },
             }}
             actions={
                 <>
@@ -140,10 +162,7 @@ export function SpellEditForm({
             }
             side={
                 <>
-                    <SpellFormPreview
-                        data={form.data}
-                        groups={spellGroups}
-                    />
+                    <SpellFormPreview data={form.data} groups={spellGroups} />
                     <SourceNotes
                         campaignId={id}
                         kind="spells"

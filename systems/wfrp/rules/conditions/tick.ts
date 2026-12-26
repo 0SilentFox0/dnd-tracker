@@ -1,17 +1,9 @@
 import { skillTarget, value } from '../characteristics/derive';
 import { MIN_DAMAGE } from '../combat/constants';
-import {
-    clearDeathTimer,
-    isOutOfFight,
-    notToday,
-    notTodayLine,
-    tickDeathTimer,
-} from '../combat/critical';
-import { inflictWounds } from '../combat/direct-damage';
-import { fateSpendsOn } from '../combat/fate';
 import { participantChars, participantStats } from '../combat/participant';
 import { editionOf } from '../edition';
 import { resolvePercentileTest } from '../percentile';
+import { combatTestEdge } from '../percentile/test-bonus';
 import { withFireWounds } from '../traits/regeneration';
 import { applyWfrpConditionTo } from './apply';
 import { BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL } from './catalog';
@@ -20,13 +12,29 @@ import { reduceWfrpCondition } from './reduce';
 import { selfSlMod } from './test-mod';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { dynamicTextRef, findParticipant, isActive, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import {
+    dynamicTextRef,
+    findParticipant,
+    isActive,
+    replaceParticipant,
+    type Ruleset,
+    textRef,
+} from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type {
     ApplyDamageConsequences,
     SystemConditionResult,
 } from '@/lib/utils/rules/systems/types';
+import {
+    clearDeathTimer,
+    isOutOfFight,
+    notToday,
+    notTodayLine,
+    tickDeathTimer,
+} from '@/systems/wfrp/rules/combat/crit/critical';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+import { inflictWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -35,6 +43,7 @@ const POISON_WOUNDS = 1;
 const BLEED_OUT_ROLL = 10;
 
 function endurancePasses(
+    ps: BattleParticipant[],
     p: BattleParticipant,
     ctx: { rng: Rng; rules: Ruleset }
 ): boolean {
@@ -42,9 +51,18 @@ function endurancePasses(
 
     const c = participantChars(p);
 
+    const edge = combatTestEdge(
+        ps,
+        p,
+        { skill: 'endurance', characteristic: 't' },
+        { rules: ctx.rules }
+    );
+
     const t = resolvePercentileTest({
         target: skillTarget(c, 'endurance')?.target ?? value(c, 't'),
-        slModifier: selfSlMod(p, edition),
+        slModifier: selfSlMod(p, edition) + edge.sl,
+        mode: edge.mode,
+        unitsSl: edge.unitsSl,
         slModel: edition.slModel,
         rng: ctx.rng,
     });
@@ -105,7 +123,8 @@ export function wfrpConditionsTurnStart(
         if (
             isActive(now) &&
             (canon
-                ? now.combatStats.currentHp <= 0 && !endurancePasses(now, ctx)
+                ? now.combatStats.currentHp <= 0 &&
+                  !endurancePasses(participants, now, ctx)
                 : ctx.rng() < BLEEDING_UNCONSCIOUS_CHANCE_PER_LEVEL * bleeding)
         ) {
             const faint = applyWfrpConditionTo(now, {

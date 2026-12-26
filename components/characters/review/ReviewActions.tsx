@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useReviewCharacter } from '@/lib/hooks/characters';
-import { useConfirm, useNotify } from '@/lib/hooks/common';
+import { useConfirm, useGuardedClose, useNotify } from '@/lib/hooks/common';
 
 const FORM_ID = 'review-return-form';
 
@@ -29,6 +29,11 @@ function ReturnDialog({
     const notify = useNotify();
 
     const [note, setNote] = useState('');
+
+    const close = useGuardedClose(!!note.trim(), () => {
+        setNote('');
+        onOpenChange(false);
+    });
 
     const sendBack = async (e: FormEvent) => {
         e.preventDefault();
@@ -50,16 +55,13 @@ function ReturnDialog({
     return (
         <ResponsiveDialog
             open={open}
-            onOpenChange={onOpenChange}
+            onOpenChange={(next) => (next ? onOpenChange(true) : void close())}
             size="sm"
             hud
             title={t('returnWithNote')}
             footer={
                 <>
-                    <Button
-                        variant="outline"
-                        onClick={() => onOpenChange(false)}
-                    >
+                    <Button variant="outline" onClick={() => void close()}>
                         {tc('cancel')}
                     </Button>
                     <Button

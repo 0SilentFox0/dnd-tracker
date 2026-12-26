@@ -19,7 +19,7 @@ import {
 import type {
     AcquaintancesResponse,
     AcquaintanceView,
-} from '@/types/acquaintances';
+} from '@/types/campaign/acquaintances';
 
 const notify = vi.hoisted(() => vi.fn());
 

@@ -9,33 +9,33 @@ import {
 } from '../operation-runner';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { CHARACTER_SYSTEM_COLUMNS } from '@/lib/constants/stat-columns';
 import { prisma } from '@/lib/db';
 import {
     type CreateCharacterInput,
     createCharacterSchema,
-} from '@/lib/server/characters/core/create-character-schema';
-import { resolveCharacterOwner } from '@/lib/server/characters/core/resolve-character-owner';
+} from '@/lib/server/characters/core/input/create-character-schema';
+import { resolveCharacterOwner } from '@/lib/server/characters/core/input/resolve-character-owner';
 import {
     assertHeroInitiative,
     normalizeCharacterInput,
-} from '@/lib/server/characters/core/system-fields';
+} from '@/lib/server/characters/core/input/system-fields';
 import { grantStartingKit } from '@/lib/server/characters/kit/grant-kit';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import type { Actor } from '@/lib/utils/api/actor';
-import { pickKeys } from '@/lib/utils/common/pick-keys';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { pickKeys } from '@/lib/utils/common/records/pick-keys';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
     columnViewDto,
     splitColumnView,
-} from '@/lib/utils/rules/systems/column-view';
-import { storedColumnsCreate } from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/column-view';
+import { storedColumnsCreate } from '@/lib/utils/rules/systems/columns/stored-columns';
 
 /** Body fields stored as they came; the columns of the hero build are written over them */
 const BODY_COLUMNS = [

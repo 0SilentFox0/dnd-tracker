@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { patchCharacter } from '@/app/api/campaigns/[id]/characters/[characterId]/patch-character';
 import { prisma } from '@/lib/db';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 
@@ -12,7 +14,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: vi.fn(),
     requireDM: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: vi.fn(async () => ({ controlledBy: 'owner' })),
 }));
 vi.mock('@/lib/server/characters/lock', () => ({
@@ -26,7 +28,7 @@ vi.mock('@/lib/server/characters/lock', () => ({
             )
     ),
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (a: string | undefined) => ({
         ok: true,
         avatar: a,
@@ -91,12 +93,67 @@ describe('character patch keeps stored ext columns', () => {
         }) => ({ id: 'ch', ...args.data })) as never);
     });
 
+    it('refuses a field edited over a value that changed meanwhile', async () => {
+        const edit = (over: string) =>
+            patch({
+                name: 'Mine',
+                _base: { name: fieldFingerprint(over) },
+            });
+
+        vi.mocked(prisma.character.findUnique).mockResolvedValue({
+            id: 'ch',
+            campaignId: 'camp',
+            controlledBy: 'owner',
+            level: 1,
+            race: 'Human',
+            type: 'player',
+            avatar: null,
+            name: 'Theirs',
+            characteristics: DEFAULT_CHARACTERISTICS,
+        } as never);
+
+        const refused = await edit('Old');
+
+        expect(refused.status).toBe(409);
+        expect((await refused.json()).issues).toMatchObject([
+            { path: ['name'], current: fieldFingerprint('Theirs') },
+        ]);
+        expect(prisma.character.update).not.toHaveBeenCalled();
+
+        expect((await edit('Theirs')).status).toBe(200);
+    });
+
+    it('a refused edit stores no avatar file', async () => {
+        vi.mocked(prisma.character.findUnique).mockResolvedValue({
+            id: 'ch',
+            campaignId: 'camp',
+            controlledBy: 'owner',
+            level: 1,
+            race: 'Human',
+            type: 'player',
+            avatar: null,
+            name: 'Theirs',
+            characteristics: DEFAULT_CHARACTERISTICS,
+        } as never);
+
+        const refused = await patch({
+            name: 'Mine',
+            avatar: 'data:image/png;base64,AAAA',
+            _base: { name: fieldFingerprint('Old') },
+        });
+
+        expect(refused.status).toBe(409);
+        expect(resolveAvatarForPersistence).not.toHaveBeenCalled();
+    });
+
     it('a characteristics update without ext keeps the stored morale and inspiration', async () => {
-        expect((await patch({
-                characteristics: { ...DEFAULT_CHARACTERISTICS, fate: 2 },
-            })).status).toBe(
-            200
-        );
+        expect(
+            (
+                await patch({
+                    characteristics: { ...DEFAULT_CHARACTERISTICS, fate: 2 },
+                })
+            ).status
+        ).toBe(200);
 
         const { data } = vi.mocked(prisma.character.update).mock.calls[0][0];
 

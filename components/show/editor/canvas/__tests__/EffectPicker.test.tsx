@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EffectPicker } from '../EffectPicker';
 
-import { EFFECT_KINDS } from '@/lib/constants/show';
+import { EFFECT_KINDS } from '@/lib/constants/media/show';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';

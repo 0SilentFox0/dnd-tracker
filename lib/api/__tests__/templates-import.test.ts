@@ -2,7 +2,7 @@ import { gunzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { importCampaign } from '@/lib/api/templates';
-import type { CampaignBundle } from '@/types/campaigns';
+import type { CampaignBundle } from '@/types/campaign/campaigns';
 
 const fetchMock = vi.fn<typeof fetch>(async () => new Response('{}'));
 

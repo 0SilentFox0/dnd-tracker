@@ -1,7 +1,7 @@
 import type { Of } from './conditions';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';

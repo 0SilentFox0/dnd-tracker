@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { RacePreviewCard } from '@/components/races/preview/RacePreviewCard';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 describe('RacePreviewCard', () => {
     it('shows name, creature type and description', () => {

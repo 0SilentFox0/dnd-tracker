@@ -10,7 +10,7 @@ import { StripSlides } from './strip/StripSlides';
 import { SelectField } from '@/components/ui/select-field';
 import { type ShowControl, useDeck, useDecks } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 const SELECT =
     'h-7 min-w-0 max-w-56 rounded-sm border-0 bg-transparent px-1 py-0 text-xs opacity-75 shadow-none hover:opacity-100 data-[size=default]:h-7 dark:bg-transparent dark:hover:bg-transparent';

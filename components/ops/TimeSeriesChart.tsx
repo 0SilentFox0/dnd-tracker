@@ -7,7 +7,7 @@ import { ChartPanel, TimeSeriesChart } from '@/components/admin/charts';
 import type { ChartDef } from '@/lib/ops/chart-groups';
 import { hasAnyValue, toChartData } from '@/lib/utils/ops/chart-data';
 import { formatValue } from '@/lib/utils/ops/format';
-import type { OpsLimitRow, OpsSeriesResponse } from '@/types/ops';
+import type { OpsLimitRow, OpsSeriesResponse } from '@/types/platform/ops';
 
 export function OpsTimeSeriesChart({
     chart,

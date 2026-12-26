@@ -5,70 +5,81 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { pickOption } from '@/components/ui/__tests__/radix-select';
 
-const h = vi.hoisted(() => ({ mutateAsync: vi.fn(async () => ({})) }));
+const h = vi.hoisted(() => ({
+    mutateAsync: vi.fn(async () => ({})),
+    failed: { on: false },
+}));
 
 vi.mock('../../ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', () => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', () => ({
     useStashAction: () => ({ mutateAsync: h.mutateAsync, isPending: false }),
     useFreeArtifacts: () => ({
         isLoading: false,
-        data: [
-            {
-                id: 'ls',
-                name: 'Longsword',
-                icon: null,
-                rarity: 'common',
-                slot: 'weapon',
-                gear: true,
-            },
-            {
-                id: 'gs',
-                name: 'Greatsword',
-                icon: null,
-                rarity: 'common',
-                slot: 'weapon',
-                gear: true,
-            },
-            {
-                id: 'ft',
-                name: 'Flame Tongue',
-                icon: null,
-                rarity: 'rare',
-                slot: 'weapon',
-                property: {
-                    nameTemplate: 'Flame Tongue {base}',
-                    bases: ['ls', 'gs'],
-                },
-            },
-            {
-                id: 'pot',
-                name: 'Spell Scroll',
-                icon: null,
-                rarity: 'common',
-                slot: 'item',
-                consumable: true,
-                spells: [
-                    { spellId: 'spell-light', label: 'Light', castLevel: 1 },
-                ],
-            },
-            {
-                id: 'res',
-                name: 'Armor of Resistance ({param})',
-                icon: null,
-                rarity: 'rare',
-                slot: 'armor',
-                gear: true,
-                parameter: {
-                    kind: 'damageType',
-                    options: [
-                        { key: 'fire', label: 'Fire' },
-                        { key: 'cold', label: 'Cold' },
-                    ],
-                },
-            },
-        ],
+        ...(h.failed.on && { error: new Error('offline'), isError: true }),
+        refetch: vi.fn(),
+        data: h.failed.on
+            ? undefined
+            : [
+                  {
+                      id: 'ls',
+                      name: 'Longsword',
+                      icon: null,
+                      rarity: 'common',
+                      slot: 'weapon',
+                      gear: true,
+                  },
+                  {
+                      id: 'gs',
+                      name: 'Greatsword',
+                      icon: null,
+                      rarity: 'common',
+                      slot: 'weapon',
+                      gear: true,
+                  },
+                  {
+                      id: 'ft',
+                      name: 'Flame Tongue',
+                      icon: null,
+                      rarity: 'rare',
+                      slot: 'weapon',
+                      property: {
+                          nameTemplate: 'Flame Tongue {base}',
+                          bases: ['ls', 'gs'],
+                      },
+                  },
+                  {
+                      id: 'pot',
+                      name: 'Spell Scroll',
+                      icon: null,
+                      rarity: 'common',
+                      slot: 'item',
+                      consumable: true,
+                      spells: [
+                          {
+                              spellId: 'spell-light',
+                              label: 'Light',
+                              castLevel: 1,
+                          },
+                      ],
+                  },
+                  {
+                      id: 'res',
+                      name: 'Armor of Resistance ({param})',
+                      icon: null,
+                      rarity: 'rare',
+                      slot: 'armor',
+                      gear: true,
+                      parameter: {
+                          kind: 'damageType',
+                          options: [
+                              { key: 'fire', label: 'Fire' },
+                              { key: 'cold', label: 'Cold' },
+                          ],
+                      },
+                  },
+              ],
     }),
 }));
 vi.mock('@/lib/hooks/common', async (orig) => ({
@@ -183,5 +194,16 @@ describe('GrantArtifactDialog: magic items', () => {
                 artifactId: 'ls',
             })
         );
+    });
+});
+
+describe('GrantArtifactDialog: the list did not load', () => {
+    it('says so instead of "no artifacts"', () => {
+        h.failed.on = true;
+        open();
+        h.failed.on = false;
+
+        expect(screen.getByRole('alert')).toBeTruthy();
+        expect(screen.queryByText('inventory.grant.noArtifacts')).toBeNull();
     });
 });

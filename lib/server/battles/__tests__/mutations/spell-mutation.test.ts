@@ -10,20 +10,20 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battles';
+import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battle/battles';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import {
     createSpellMutation,
     type SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
+import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const spellRow = {
     id: 's1',

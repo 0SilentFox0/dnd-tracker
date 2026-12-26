@@ -3,11 +3,14 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { ApiError, putCharacterChoices } from '@/lib/api/systems-kit';
-import { useCrudMutation } from '@/lib/hooks/common';
+import { CHOICE_GROUPS, type choicesPatch } from './choices-patch';
+
+import { ApiError } from '@/lib/api/systems-kit';
+import { useContentSave, useCrudMutation } from '@/lib/hooks/common';
 import { levelUpInvalidateKeys } from '@/lib/hooks/systems-kit';
+import { putCharacterChoices } from '@/systems/d20/api/choices';
+import type { ChoiceIssue, ChoicesBody } from '@/systems/d20/types/choices';
 import type { Character } from '@/types/characters';
-import type { ChoiceIssue, ChoicesBody } from '@/types/choices';
 
 const issuesOf = (e: unknown): ChoiceIssue[] => {
     const issues =
@@ -56,25 +59,34 @@ export function useCharacterChoices({
         invalidateKeys: levelUpInvalidateKeys(campaignId),
     });
 
+    const saveContent = useContentSave();
+
     const clear = () => {
         setError(null);
         setIssues([]);
     };
 
-    const save = async (body: ChoicesBody) => {
+    /** Null: nothing was written and the picks wait */
+    const save = async (patch: ReturnType<typeof choicesPatch>) => {
         clear();
 
         try {
-            const updated = await mutation.mutateAsync(body);
+            const done = await saveContent(
+                patch,
+                (body) => mutation.mutateAsync(body),
+                CHOICE_GROUPS
+            );
 
-            onSaved?.(updated);
+            if (!done) return null;
 
-            return true;
+            onSaved?.(done.saved);
+
+            return done.saved;
         } catch (e) {
             setError(choiceSaveError(e, t('saveFailed')));
             setIssues(issuesOf(e));
 
-            return false;
+            return null;
         }
     };
 

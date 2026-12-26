@@ -7,12 +7,12 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { canonDefence } from '@/systems/wfrp/rules/combat/defence';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
-import type { TraitSize } from '@/systems/wfrp/rules/trait-kinds';
+import type { TraitSize } from '@/systems/wfrp/rules/traits/kinds';
 import { canonSizeOf } from '@/systems/wfrp/rules/traits/read';
 import {
     isBiggerThan,
@@ -23,7 +23,7 @@ import {
 } from '@/systems/wfrp/rules/traits/size';
 import { wfrpOnMoveEnd } from '@/systems/wfrp/rules/turn/move-end';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const canon = RulesetSchema.parse({
     ...WFRP_RULES,

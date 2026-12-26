@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
-vi.mock('@/lib/server/campaigns/rules', async (orig) => ({
+vi.mock('@/lib/server/campaigns/rules/rules', async (orig) => ({
     ...(await orig<object>()),
     loadRules: mocks.loadRules,
 }));
@@ -27,19 +27,19 @@ vi.mock('@/lib/server/content/import/export', async (orig) => ({
     exportCsv: mocks.exportCsv,
 }));
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-type Ops = typeof import('@/lib/server/content/operation-service');
-type Reads = typeof import('@/lib/server/assistant/actions/content-reads');
+type Ops = typeof import('@/lib/server/content/operations/service');
+type Reads = typeof import('@/lib/server/assistant/actions/content/reads');
 
 let ops: Ops;
 
 let reads: Reads;
 
 beforeAll(async () => {
-    ops = await import('@/lib/server/content/operation-service');
-    reads = await import('@/lib/server/assistant/actions/content-reads');
+    ops = await import('@/lib/server/content/operations/service');
+    reads = await import('@/lib/server/assistant/actions/content/reads');
 }, 30_000);
 
 const actor = (): Actor => ({

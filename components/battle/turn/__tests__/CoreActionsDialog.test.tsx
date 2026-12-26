@@ -70,6 +70,29 @@ describe('CoreActionsDialog', () => {
         expect(screen.getByText('Рух')).toBeTruthy();
     });
 
+    it('an action spent by a delta can no longer be run', () => {
+        const { ui, hero, onOpenChange, onDone } = setup();
+
+        fireEvent.click(row('Ривок'));
+
+        ui.rerender(
+            <CoreActionsDialog
+                participant={used(hero)}
+                open
+                onOpenChange={onOpenChange}
+                onDone={onDone}
+            />
+        );
+
+        expect(
+            (
+                screen.getByRole('button', {
+                    name: 'Виконати',
+                }) as HTMLButtonElement
+            ).disabled
+        ).toBe(true);
+    });
+
     it('недоступні дії вимкнені з причиною', () => {
         setup(used);
 

@@ -71,7 +71,7 @@ const needed: Guard = (args, ev) => {
         : `${access.v}|token ${scope.v}`;
 };
 
-const OPERATIONS_FILE = 'lib/server/battles/operations.ts';
+const OPERATIONS_FILE = 'lib/server/battles/operations/operations.ts';
 
 const BATTLE_LEVELS: Record<string, string> = {
     dm: 'dm',
@@ -82,12 +82,13 @@ const BATTLE_LEVELS: Record<string, string> = {
 export const battleLevel = (access: Value) =>
     (access.k === 'lit' && BATTLE_LEVELS[String(access.v)]) || UNDECIDED;
 
-const battleOperation: Guard = (args, ev) => {
-    const options = args[1]?.() ?? { k: '?' };
+/** The options of `runBattleMutation` as the named operation completes them */
+function operationOf(args: Thunk[], ev: Evaluator) {
+    const options: Value = args[1]?.() ?? { k: '?' };
 
     const name = ev.prop(options, 'operation');
 
-    if (name.k === '?') return BY_MODULE;
+    if (name.k === '?') return { options, loaded: null };
 
     const mod = ev.modules.get(OPERATIONS_FILE);
 
@@ -98,13 +99,26 @@ const battleOperation: Guard = (args, ev) => {
             ? ev.prop(ev.decl(table.mod, table.decl), String(name.v))
             : null;
 
-    const access = ev.prop(
-        loader?.k === 'fn' ? ev.result(loader, []) : options,
-        'access'
-    );
+    return {
+        options,
+        loaded: loader?.k === 'fn' ? ev.result(loader, []) : options,
+    };
+}
 
-    return battleLevel(access);
+const battleOperation: Guard = (args, ev) => {
+    const { loaded } = operationOf(args, ev);
+
+    return loaded ? battleLevel(ev.prop(loaded, 'access')) : BY_MODULE;
 };
+
+export function mutationOf(args: Thunk[], ev: Evaluator): Value | null {
+    const { loaded } = operationOf(args, ev);
+
+    return loaded && ev.prop(loaded, 'mutate');
+}
+
+export const BATTLE_GUARD =
+    'lib/server/battles/run-mutation.ts#runBattleMutation';
 
 const secret: Guard = (args) => {
     const env = args
@@ -130,29 +144,30 @@ export const GUARDS: Record<string, Guard> = {
     'lib/utils/api/api-auth.ts#requireAuthUser': always('signed-in'),
     'lib/utils/api/api-auth.ts#requireCampaignAccess': dmWhen(1, 'member'),
     'lib/utils/api/api-auth.ts#requireDM': always('dm'),
-    'lib/utils/api/require-non-demo-dm.ts#requireNonDemoDM':
+    'lib/utils/api/access/require-non-demo-dm.ts#requireNonDemoDM':
         always('dm, not in a demo'),
-    'lib/utils/api/require-live-dm.ts#requireLiveNonDemoDM': always(
+    'lib/utils/api/access/require-live-dm.ts#requireLiveNonDemoDM': always(
         'dm, not in a demo, live session'
     ),
-    'lib/utils/api/require-platform-admin.ts#requirePlatformAdmin':
+    'lib/utils/api/access/require-platform-admin.ts#requirePlatformAdmin':
         always('platform admin'),
-    'lib/utils/api/actor.ts#verifyBearer': always('api token'),
-    'lib/utils/api/actor.ts#authenticateToken': always('api token'),
-    'lib/utils/api/actor.ts#resolveActor': needed,
+    'lib/utils/api/access/actor.ts#verifyBearer': always('api token'),
+    'lib/utils/api/access/actor.ts#authenticateToken': always('api token'),
+    'lib/utils/api/access/actor.ts#resolveActor': needed,
     'lib/server/characters/campaign-access.ts#operationAccess': dmWhen(
         1,
         'member'
     ),
     'lib/server/characters/campaign-access.ts#operationDM': always('dm'),
     'lib/server/characters/access.ts#gateCharacter': dmWhen(2, 'owner or dm'),
-    'lib/server/battles/run-mutation.ts#runBattleMutation': battleOperation,
+    [BATTLE_GUARD]: battleOperation,
     // `requireDM` whose answer is remembered for half a minute: the walk would see only the session check
     'lib/server/show/ephemeral-access.ts#requireDMForRelay': always('dm'),
     // each module route is a row of its own
-    'lib/server/content/module-dispatch.ts#handlersFor': always(BY_MODULE),
+    'lib/server/content/operations/module-dispatch.ts#handlersFor':
+        always(BY_MODULE),
     'lib/server/billing/webhook.ts#verifyWebhook': always('stripe signature'),
-    'lib/utils/api/safe-equal.ts#safeEqual': secret,
+    'lib/utils/api/access/safe-equal.ts#safeEqual': secret,
 };
 
 /** They answer, not refuse: a caller that ignores the answer is not guarded. */
@@ -181,5 +196,13 @@ export const PLAN_CHECKS: Record<string, (args: Thunk[]) => string> = {
     'lib/server/billing/entitlements.ts#assertFeature': keyed('feature', 1),
     'lib/utils/billing/plan.ts#hasFeature': keyed('asks', 1),
 };
+
+/** Checks inside a battle operation of whose creature the caller acts for; an operation that loses them changes its row */
+export const OWNER_CHECKS: ReadonlySet<string> = new Set([
+    'lib/utils/battle/common/control.ts#requireActor',
+    'lib/utils/battle/common/control.ts#canActNow',
+    'lib/utils/battle/common/control.ts#controls',
+    'systems/wfrp/server/battle/preamble.ts#requireOwnTurnActor',
+]);
 
 export const LIMITS_OF = 'lib/utils/billing/plan.ts#limitsOf';

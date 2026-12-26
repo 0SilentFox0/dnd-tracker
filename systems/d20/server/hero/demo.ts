@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import type { HeroColumns, HeroDemoInput } from '@/lib/server/systems/types';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { deriveClassApplication } from '@/systems/d20/rules/classes/application';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 

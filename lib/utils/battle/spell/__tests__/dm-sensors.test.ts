@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { withoutDmSensors } from '@/lib/utils/battle/spell/hidden-zones';
+import { withoutDmSensors } from '@/lib/utils/battle/spell/zones/hidden-zones';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, SpellSensor } from '@/types/battle-grid';
+import type { BattleMapConfig, SpellSensor } from '@/types/battle/grid';
 
 const sensor = (casterId: string): SpellSensor => ({
     casterId,

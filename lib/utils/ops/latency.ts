@@ -1,4 +1,4 @@
-import { MINUTE_MS } from '@/lib/constants/time';
+import { MINUTE_MS } from '@/lib/constants/platform/time';
 import { LATENCY_BOUNDS, LATENCY_INF } from '@/lib/ops/metrics-catalog';
 
 export function bucketStart(date: Date): Date {

@@ -8,9 +8,9 @@ import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences'
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { traitMods } from '@/systems/wfrp/rules/combat/attack-mods/traits';
-import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit-effect';
-import { withEngagement } from '@/systems/wfrp/rules/combat/engagement';
-import { rangeContext } from '@/systems/wfrp/rules/combat/range-band';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import { withEngagement } from '@/systems/wfrp/rules/combat/movement/engagement';
+import { rangeContext } from '@/systems/wfrp/rules/combat/weapons/range-band';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
@@ -67,30 +67,34 @@ const bow = (): BattleAttack =>
     }) as unknown as BattleAttack;
 
 describe('canon: Swarm (p357)', () => {
-    bookExample(357, 'Engaged enemies lose 1 Wound at the end of the round', () => {
-        const swarm = unit('sw', 0, ['swarm'], ParticipantSide.ENEMY);
+    bookExample(
+        357,
+        'Engaged enemies lose 1 Wound at the end of the round',
+        () => {
+            const swarm = unit('sw', 0, ['swarm'], ParticipantSide.ENEMY);
 
-        const a = withEngagement(unit('a', 1, []), 'sw');
+            const a = withEngagement(unit('a', 1, []), 'sw');
 
-        const b = withEngagement(unit('b', 0, []), 'sw');
+            const b = withEngagement(unit('b', 0, []), 'sw');
 
-        const c = unit('c', 40, []);
+            const c = unit('c', 40, []);
 
-        const r = wfrpSwarmRoundEnd({
-            participants: [swarm, a, b, c],
-            round: 2,
-            rng: () => 0.5,
-            rules: canon,
-            map,
-            applyDamage: applyDamageConsequences,
-        });
+            const r = wfrpSwarmRoundEnd({
+                participants: [swarm, a, b, c],
+                round: 2,
+                rng: () => 0.5,
+                rules: canon,
+                map,
+                applyDamage: applyDamageConsequences,
+            });
 
-        const hp = (id: string) =>
-            r.participants.find((p) => p.basicInfo.id === id)!.combatStats
-                .currentHp;
+            const hp = (id: string) =>
+                r.participants.find((p) => p.basicInfo.id === id)!.combatStats
+                    .currentHp;
 
-        expect([hp('a'), hp('b'), hp('c')]).toEqual([19, 19, 20]);
-    });
+            expect([hp('a'), hp('b'), hp('c')]).toEqual([19, 19, 20]);
+        }
+    );
 
     bookExample(357, 'ranged attacks against a Swarm get +4 SL', () => {
         const ctx = {
@@ -123,9 +127,9 @@ describe('canon: Swarm (p357)', () => {
 
         const free = bow();
 
-        expect(sizeMeleeDamage(swarm, { ...free, type: AttackType.MELEE }, 5)).toBe(
-            0
-        );
+        expect(
+            sizeMeleeDamage(swarm, { ...free, type: AttackType.MELEE }, 5)
+        ).toBe(0);
     });
 });
 
@@ -133,7 +137,12 @@ describe('canon: Fly (p357)', () => {
     const at = (yd: number, flier: boolean) =>
         rangeContext({
             attacker: unit('a', 0),
-            target: unit('f', yd / 2, flier ? ['fly'] : [], ParticipantSide.ENEMY),
+            target: unit(
+                'f',
+                yd / 2,
+                flier ? ['fly'] : [],
+                ParticipantSide.ENEMY
+            ),
             attack: bow(),
             map,
             rules: canon,
@@ -176,16 +185,36 @@ describe('canon: Painless (p358)', () => {
     };
 
     const crippled = (p: BattleParticipant) =>
-        p.battleData.activeEffects.some((e) => e.abilityKey?.includes('crippled'));
+        p.battleData.activeEffects.some((e) =>
+            e.abilityKey?.includes('crippled')
+        );
 
-    bookExample(358, 'the crippled marker is ignored, Bleeding still applies', () => {
-        const hit = applyWfrpCrit(unit('p', 0, ['painless']), crit, 1, CANON);
+    bookExample(
+        358,
+        'the crippled marker is ignored, Bleeding still applies',
+        () => {
+            const hit = applyWfrpCrit(
+                unit('p', 0, ['painless']),
+                crit,
+                1,
+                CANON,
+                undefined
+            );
 
-        expect(crippled(hit.participant)).toBe(false);
-        expect(conditionLevel(hit.participant, 'bleeding')).toBeGreaterThan(0);
+            expect(crippled(hit.participant)).toBe(false);
+            expect(conditionLevel(hit.participant, 'bleeding')).toBeGreaterThan(
+                0
+            );
 
-        const normal = applyWfrpCrit(unit('n', 0), crit, 1, CANON);
+            const normal = applyWfrpCrit(
+                unit('n', 0),
+                crit,
+                1,
+                CANON,
+                undefined
+            );
 
-        expect(crippled(normal.participant)).toBe(true);
-    });
+            expect(crippled(normal.participant)).toBe(true);
+        }
+    );
 });

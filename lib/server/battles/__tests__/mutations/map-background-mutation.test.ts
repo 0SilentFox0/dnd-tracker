@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { mapBackgroundBodySchema } from '@/lib/schemas/battles';
+import { mapBackgroundBodySchema } from '@/lib/schemas/battle/battles';
 import { createMapBackgroundMutation } from '@/lib/server/battles/mutations/map-background/map-background-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const resolve = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/supabase/battle-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-map-storage', () => ({
     resolveMapBackgroundForPersistence: resolve,
 }));
 

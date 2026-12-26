@@ -8,8 +8,8 @@ import { drawing, overlay, ptr, rect, reveal, slideOf, type XY } from './gesture
 
 import { type DeckDraftAction, deckDraftReducer } from '@/lib/utils/show/deck-draft';
 import type { Rect, Size } from '@/lib/utils/show/layers/geometry';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 const RECT: Rect = { left: 0, top: 0, width: 1000, height: 500 };
 

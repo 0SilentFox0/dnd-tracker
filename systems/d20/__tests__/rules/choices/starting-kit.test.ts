@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { refs, sorcerer } from './fixtures';
 
-import { ChoiceSchema } from '@/lib/schemas/choices';
-import { pickedKit } from '@/systems/d20/rules/choices/kit';
+import { ChoiceSchema } from '@/systems/d20/rules/choices/definitions/schema';
 import { pendingCount } from '@/systems/d20/rules/choices/pending';
+import { pickedKit } from '@/systems/d20/rules/choices/sources/kit';
 import { validatePicks } from '@/systems/d20/rules/choices/validate';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
 import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
-import type { Choice } from '@/types/choices';
-import type { GameClassData } from '@/types/classes';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const kitChoice: Choice = {
     id: 'starting-equipment',

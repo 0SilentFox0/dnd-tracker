@@ -1,11 +1,11 @@
 import 'server-only';
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { pageFactsSchema } from '@/lib/schemas/scenario-index';
+import { pageFactsSchema } from '@/lib/schemas/campaign/scenario-index';
 import {
     type PageSummary,
     pageSummarySchema,
-} from '@/lib/schemas/scenario-summary';
+} from '@/lib/schemas/campaign/scenario-summary';
 import {
     type DigestPage,
     pageLine,
@@ -14,7 +14,10 @@ import { entityKey } from '@/lib/utils/scenario/index/build';
 import { sectionLead } from '@/lib/utils/scenario/search-text';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';
 import type { SummaryInputPage } from '@/lib/utils/scenario/summary/input';
-import type { PageFacts, ScenarioSummaryEntry } from '@/types/scenario';
+import type {
+    PageFacts,
+    ScenarioSummaryEntry,
+} from '@/types/campaign/scenario';
 
 export interface SummaryRowInput {
     pageId: string;

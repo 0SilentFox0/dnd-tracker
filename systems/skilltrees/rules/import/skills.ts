@@ -5,7 +5,7 @@ import {
     nameField,
     textField,
 } from '@/lib/utils/battle/kit';
-import type { ImportRecord } from '@/types/content-import';
+import type { ImportRecord } from '@/types/content/import';
 
 const fields: FieldDef[] = [
     nameField(),

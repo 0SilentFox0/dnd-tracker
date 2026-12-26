@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 
 import { LightingCanvas } from './art/LightingCanvas';
-import { DoorMenu } from './edges/DoorMenu';
+import { StageDoorMenu } from './edges/StageDoorMenu';
 import { FogWindowContext } from './fog/fog-window-context';
 import { MapFogLayer } from './fog/MapFogLayer';
 import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
@@ -43,7 +43,16 @@ function MapStageImpl({
     layout,
     interaction,
 }: MapStageProps) {
-    const { win, size, pxPerUnit, detail, rotated, phone, tiles, window: gridWindow } = layout;
+    const {
+        win,
+        size,
+        pxPerUnit,
+        detail,
+        rotated,
+        phone,
+        tiles,
+        window: gridWindow,
+    } = layout;
 
     const { painting, svgRef, wasDragged } = interaction;
 
@@ -58,8 +67,6 @@ function MapStageImpl({
         showDefaultBackground = true,
         art,
     } = editing;
-
-    const menuDoor = doorsTool?.menu ? map.doors?.[doorsTool.menu] : undefined;
 
     const [fxLive, setFxLive] = useState(false);
 
@@ -87,16 +94,15 @@ function MapStageImpl({
 
     const gridScene = useGridScene({ view, layout, editing, emitters });
 
-    const { placed, onTokenClick, onTokenHover, movingId } =
-        useMapStageTokens({
-            map,
-            participants: drawn,
-            view,
-            actions,
-            size,
-            pxPerUnit: pxPerUnit * detail,
-            wasDragged,
-        });
+    const { placed, onTokenClick, onTokenHover, movingId } = useMapStageTokens({
+        map,
+        participants: drawn,
+        view,
+        actions,
+        size,
+        pxPerUnit: pxPerUnit * detail,
+        wasDragged,
+    });
 
     const cellActions = useCellActions({
         actions,
@@ -111,7 +117,13 @@ function MapStageImpl({
         detail,
         rotated,
         painting,
-        passAll: !!(painting || edges || look || modeTools?.toolActive || fogActive),
+        passAll: !!(
+            painting ||
+            edges ||
+            look ||
+            modeTools?.toolActive ||
+            fogActive
+        ),
         movingId,
     };
 
@@ -173,15 +185,12 @@ function MapStageImpl({
                     <MapFogLayer map={map} cellPx={cellPx} {...fog} />
                 </FogWindowContext.Provider>
             )}
-            {doorsTool?.menu && menuDoor && (
-                <DoorMenu
-                    edge={doorsTool.menu}
-                    grid={grid}
-                    door={menuDoor}
-                    layout={layout}
-                    tool={doorsTool}
-                />
-            )}
+            <StageDoorMenu
+                doors={map.doors}
+                grid={grid}
+                layout={layout}
+                tool={doorsTool}
+            />
             <MapTokensLayer
                 placed={placed}
                 view={view}
@@ -195,6 +204,7 @@ function MapStageImpl({
                     window={gridWindow}
                     map={map}
                     cellPx={cellPx}
+                    seen={[seenCellsOf(editing), view?.mode?.cells]}
                 />
             )}
         </div>

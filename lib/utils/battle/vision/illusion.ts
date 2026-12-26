@@ -7,11 +7,13 @@ import {
 } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const NONE: ReadonlySet<string> = new Set();
 
-export const hasIllusions = (map: BattleMapConfig | null | undefined): boolean =>
+export const hasIllusions = (
+    map: BattleMapConfig | null | undefined
+): boolean =>
     !!map?.spellZones && Object.values(map.spellZones).some((z) => z.illusion);
 
 function truesightRange(
@@ -20,9 +22,13 @@ function truesightRange(
 ): number {
     return Math.max(
         0,
-        ...collectModifiers(withSelf(participants, viewer), viewer.basicInfo.id, {
-            flag: 'sense',
-        }).flags.map((f) =>
+        ...collectModifiers(
+            withSelf(participants, viewer),
+            viewer.basicInfo.id,
+            {
+                flag: 'sense',
+            }
+        ).flags.map((f) =>
             f.flag === 'sense' && f.sense === 'truesight' ? f.range : 0
         )
     );
@@ -31,7 +37,7 @@ function truesightRange(
 interface IllusoryOptions {
     /** Count a study by anyone on the viewer's side (fog of war is per side). */
     bySide?: boolean;
-    cellFeet?: number;
+    cellFeet: number;
 }
 
 /** Cells of illusion zones the viewer sees through: studied by them, or inside their truesight. */
@@ -39,7 +45,7 @@ export function illusoryCellsFor(
     map: BattleMapConfig | null | undefined,
     viewer: BattleParticipant,
     participants: BattleParticipant[] = [viewer],
-    { bySide = false, cellFeet = 5 }: IllusoryOptions = {}
+    { bySide = false, cellFeet }: IllusoryOptions
 ): ReadonlySet<string> {
     if (!map?.terrain || !hasIllusions(map)) return NONE;
 

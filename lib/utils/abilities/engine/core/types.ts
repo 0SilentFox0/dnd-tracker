@@ -4,12 +4,12 @@ import type { ResolvedScaling } from '@/lib/utils/battle/summon/scaling';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle-checks';
+import type { PendingCheck } from '@/types/battle/checks';
 import type {
     AnchoredZoneState,
     BattleMapConfig,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export type { Rng };

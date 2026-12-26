@@ -12,12 +12,12 @@ import { placeVillage } from '../sites/village';
 import { draftOf, footprintOf, params, rngFor, sceneComponents } from './helpers';
 
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
-import { edgeCellsOf } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey, parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { UNIT } from '@/lib/utils/battle/grid/layout';
+import { edgeCellsOf } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { roomPerimeter } from '@/lib/utils/battle/map-art/room';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 
 const runSite = (over: Parameters<typeof params>[0] = {}, cols = 24, rows = 24): GenDraft => {
     const p = params({ site: 'camp', ...over });

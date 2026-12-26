@@ -4,7 +4,7 @@ import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import {
     ABILITY_VARIABLES,
     variableNamesOf,
-} from '@/lib/utils/abilities/engine/core/variables';
+} from '@/lib/utils/abilities/engine/core/formula/variables';
 import { RECIPES, recipesOf } from '@/lib/utils/abilities/templates';
 import { CORE_RECIPES } from '@/lib/utils/abilities/templates/catalog';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';

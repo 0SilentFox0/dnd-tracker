@@ -1,7 +1,7 @@
 import { type DirtyRect, paintDab, unionRects } from '@/lib/utils/terrain/mask/brush';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
-import type { TerrainPath } from '@/types/terrain';
+import type { TerrainPath } from '@/types/maps/terrain';
 
 const SEGMENTS = 8;
 

@@ -9,7 +9,7 @@ import { mazeMap } from '@/components/battle/modes/maze/__tests__/maze-fixtures'
 import { MazeToolbar } from '@/components/battle/modes/maze/tools/MazeToolbar';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
-import { CAMPAIGN_NAMESPACES } from '@/lib/i18n/scopes';
+import { CAMPAIGN_NAMESPACES } from '@/lib/i18n/scopes/scopes';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { hero } from '@/lib/server/battles/__tests__/mutations/fixtures';

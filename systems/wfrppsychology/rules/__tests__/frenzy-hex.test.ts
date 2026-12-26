@@ -6,7 +6,7 @@ import {
     nearestFoes,
 } from '@/systems/wfrppsychology/rules/frenzy';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const square = { cols: 60, rows: 60 } as unknown as BattleMapConfig;
 

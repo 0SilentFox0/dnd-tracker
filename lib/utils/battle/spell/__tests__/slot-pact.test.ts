@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { spellSlotKey } from '@/lib/utils/battle/spell/slot';
+import { spellSlotKey } from '@/lib/utils/battle/spell/source/slot';
 import type { BattleParticipant } from '@/types/battle';
 
 const caster = (

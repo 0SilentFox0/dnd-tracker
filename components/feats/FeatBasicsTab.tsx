@@ -1,34 +1,38 @@
 'use client';
 
+import type { ComponentType } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { FeatIdentitySection } from './FeatIdentitySection';
 import { FeatPrerequisiteSection } from './FeatPrerequisiteSection';
 
 import { HudSection } from '@/components/hud/form';
+import type { FeatPrerequisiteFieldsProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import type { FeatFormData } from '@/types/choices';
+import type { FeatEntryForm } from '@/types/content/feats';
 
 export interface FeatSectionProps {
-    data: FeatFormData;
-    patch: (next: Partial<FeatFormData>) => void;
+    data: FeatEntryForm;
+    patch: (next: Partial<FeatEntryForm>) => void;
     advancement: boolean;
 }
 
 export function FeatBasicsTab({
     form: { data, set },
     advancement,
+    Fields,
 }: {
+    Fields?: ComponentType<FeatPrerequisiteFieldsProps>;
     form: {
-        data: FeatFormData;
-        set: React.Dispatch<React.SetStateAction<FeatFormData>>;
+        data: FeatEntryForm;
+        set: React.Dispatch<React.SetStateAction<FeatEntryForm>>;
     };
     advancement: boolean;
 }) {
     const t = useTranslations('feats');
 
-    const patch = (next: Partial<FeatFormData>) =>
+    const patch = (next: Partial<FeatEntryForm>) =>
         set((prev) => ({ ...prev, ...next }));
 
     return (
@@ -39,6 +43,7 @@ export function FeatBasicsTab({
                 advancement={advancement}
             />
             <FeatPrerequisiteSection
+                Fields={Fields}
                 data={data}
                 patch={patch}
                 advancement={advancement}

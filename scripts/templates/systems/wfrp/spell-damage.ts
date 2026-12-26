@@ -1,6 +1,6 @@
 import type { Row } from './common';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 /** Listed power of one native spell (numbers only, p235): `bonus` absent = the spell keeps its dice */
 export interface SpellPowerSpec {

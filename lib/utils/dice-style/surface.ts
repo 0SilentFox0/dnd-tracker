@@ -1,7 +1,7 @@
 import { luminance, normalizeHexColor } from '@/lib/theme/contrast-text-color';
-import { bilerp } from '@/lib/utils/common/bilerp';
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothstep, smoothUnit } from '@/lib/utils/common/easing';
+import { bilerp } from '@/lib/utils/common/geometry/bilerp';
+import { smoothstep, smoothUnit } from '@/lib/utils/common/geometry/easing';
 
 export function hashString(text: string): number {
     let h = 2166136261;

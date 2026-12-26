@@ -9,13 +9,11 @@ import { ErrorState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useGuardedClose } from '@/lib/hooks/common';
 import { useQuestActions } from '@/lib/hooks/quests';
-import { changedFields } from '@/lib/utils/common/changed-fields';
-import {
-    questInputOf,
-} from '@/lib/utils/quests/quest-input';
-import type { QuestInput, QuestView } from '@/types/quests';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
+import { questInputOf } from '@/lib/utils/quests/quest-input';
+import type { QuestInput, QuestView } from '@/types/campaign/quests';
 
 function QuestDeleteButton({
     disabled,
@@ -74,6 +72,11 @@ export function QuestEditor({
 
     const pending = actions.save.isPending || actions.remove.isPending;
 
+    const close = useGuardedClose(
+        Object.keys(changedFields(seed, data)).length > 0,
+        onClose
+    );
+
     const set = <K extends keyof QuestInput>(key: K, value: QuestInput[K]) =>
         setData((d) => ({ ...d, [key]: value }));
 
@@ -82,7 +85,7 @@ export function QuestEditor({
             <ResponsiveDialog
                 open={open}
                 onOpenChange={(o) => {
-                    if (!o && !pending) onClose();
+                    if (!o && !pending) void close();
                 }}
                 title={t(quest ? 'edit' : 'new')}
                 hud

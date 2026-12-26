@@ -16,7 +16,7 @@ import { CreateRaceDialog } from '@/components/races/CreateRaceDialog';
 import { RaceRow } from '@/components/races/RaceRow';
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useRacesList } from '@/lib/hooks/races';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';

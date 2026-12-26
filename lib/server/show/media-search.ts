@@ -1,9 +1,9 @@
 import 'server-only';
 import { ACTIVE_CHARACTER } from '@/lib/constants/characters';
-import { SHOW_MEDIA_TAKE } from '@/lib/constants/show';
+import { SHOW_MEDIA_TAKE } from '@/lib/constants/media/show';
 import { prisma } from '@/lib/db';
-import { imageUrlSchema } from '@/lib/schemas/show-layers';
-import type { OverlayRefType, ShowMediaOption } from '@/types/show-layers';
+import { imageUrlSchema } from '@/lib/schemas/campaign/show-layers';
+import type { OverlayRefType, ShowMediaOption } from '@/types/media/show-layers';
 
 type Ref = { type: OverlayRefType; id: string };
 

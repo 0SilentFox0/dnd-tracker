@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 
 interface BoardPanelProps {
     title: string;

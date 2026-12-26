@@ -13,7 +13,7 @@ const requireCampaignMember = vi.hoisted(() => vi.fn());
 
 const findFirst = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/server/characters/core/read-sheet', () => ({
+vi.mock('@/lib/server/characters/core/read/sheet', () => ({
     readCharacterSheet,
 }));
 vi.mock('@/lib/server/campaigns/access', () => ({ requireCampaignMember }));

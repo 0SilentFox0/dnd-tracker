@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { showKeys } from '../../keys';
 import { useShowLiveDesk } from '../useShowLiveDesk';
 
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 const api = vi.hoisted(() => ({
     sendShow: vi.fn(),

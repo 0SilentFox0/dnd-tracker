@@ -1,5 +1,5 @@
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface ActionAt {
     battleId: string;

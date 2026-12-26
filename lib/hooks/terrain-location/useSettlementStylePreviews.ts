@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
-import { cachedSettlementPreviews, settlementPreviewKey } from '@/lib/utils/canvas/terrain/settlement/style-preview';
-import { loadSettlementPreviews } from '@/lib/utils/canvas/terrain/settlement/thumb-loader';
-import { whenIdle } from '@/lib/utils/common/idle';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import { cachedSettlementPreviews, settlementPreviewKey } from '@/lib/utils/canvas/terrain/settlement/preview/style-preview';
+import { loadSettlementPreviews } from '@/lib/utils/canvas/terrain/settlement/preview/thumb-loader';
+import { whenIdle } from '@/lib/utils/common/async/idle';
+import type { StampLook, TerrainStyle } from '@/types/maps/terrain';
 
 /** Style-card previews painted in idle time; `previewOf` is undefined until ready. */
 export function useSettlementStylePreviews() {

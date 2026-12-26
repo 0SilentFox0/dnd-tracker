@@ -1,6 +1,6 @@
 import { SpellPageClient } from './page-client';
 
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function SpellPage({

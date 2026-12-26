@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudSection } from '@/components/hud/form';
 import { HudCard, HudPanel, HudPill } from '@/components/hud/page';
 import { useHeroFigures } from '@/lib/hooks/campaigns';
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 function PartyHero({
     campaignId,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { transportState } from '../transport';
 
-import type { ShowState, SlideDeck } from '@/types/show';
+import type { ShowState, SlideDeck } from '@/types/media/show';
 
 const deck = {
     id: 'd1',

@@ -7,7 +7,7 @@ import {
     discardSoundObject,
     importSoundLink,
 } from '@/lib/api/sound-library';
-import { MAX_SOUND_SECONDS } from '@/lib/constants/soundboard';
+import { MAX_SOUND_SECONDS } from '@/lib/constants/media/soundboard';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { decodeDurationMs } from '@/lib/utils/soundboard/decode-duration';
 

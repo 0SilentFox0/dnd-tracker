@@ -3,9 +3,9 @@ import { useHeroDrag } from '@/lib/hooks/world';
 import {
     clusterHeroes,
     HERO_CLUSTER_PX,
-} from '@/lib/utils/world/hero-clusters';
-import { dragGroup } from '@/lib/utils/world/hero-drag';
-import type { MapPoint, WorldHero } from '@/types/world';
+} from '@/lib/utils/world/pins/hero-clusters';
+import { dragGroup } from '@/lib/utils/world/pins/hero-drag';
+import type { MapPoint, WorldHero } from '@/types/campaign/world';
 
 export interface HeroDragConfig {
     selected: string[];

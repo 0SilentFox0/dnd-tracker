@@ -8,14 +8,14 @@ import { ZoneVertexHandles } from '../ZoneVertexHandles';
 import { MAX_SIZES_ZOOM } from './constants';
 import { useWorldMapLayout } from './WorldMapContext';
 
-import { TerrainMapAnimLayer } from '@/components/terrain/world/TerrainMapAnimLayer';
+import { TerrainMapAnimLayer } from '@/components/terrain/world/anim/TerrainMapAnimLayer';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type {
     MapPoint,
     Polygon,
     WorldMarker,
     WorldViewLayer,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 interface MapBaseLayerProps {
     layers?: { items: WorldViewLayer[]; hidden: ReadonlySet<string> };

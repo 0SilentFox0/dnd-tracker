@@ -7,7 +7,7 @@ import { BoldText } from '@/components/common/entity/BoldText';
 import { EntityPreviewCard } from '@/components/common/entity/EntityPreviewCard';
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { summarizeChoices } from '@/lib/utils/systems-kit/hero';
-import type { BackgroundFormData } from '@/types/backgrounds';
+import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 export function BackgroundPreviewCard({
     data,

@@ -15,11 +15,11 @@ import {
     LOCATION_IMAGE_MAX_EDGE_PX,
     WORLD_MAP_MAX_PIXELS,
     WORLD_MAP_UPLOAD_QUALITY,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 import {
     ImageResizeError,
     resizeImageToBlob,
-} from '@/lib/utils/common/image-resize';
+} from '@/lib/utils/common/browser/image-resize';
 
 export type LocationImageKind = 'banner' | 'inline';
 

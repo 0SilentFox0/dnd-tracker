@@ -10,7 +10,7 @@ import type {
     IllusionMember,
 } from '@/lib/hooks/battle/modes/maze';
 import { useUnitPicker } from '@/lib/hooks/units';
-import type { IllusionDisguise } from '@/types/battle-grid';
+import type { IllusionDisguise } from '@/types/battle/grid';
 
 function MaskPicker({
     campaignId,
@@ -116,7 +116,9 @@ function MemberRow({
                     {tActions('remove')}
                 </Button>
             </div>
+            {/* keyed by hero: the race browsed in the picker must not pass to another row */}
             <MaskPicker
+                key={member.id}
                 campaignId={campaignId}
                 label={t('heroAppearsAs', {
                     group: groupIndex + 1,

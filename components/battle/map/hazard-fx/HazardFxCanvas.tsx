@@ -9,14 +9,18 @@ import { createHazardRenderer, type HazardRenderer } from './renderer';
 import { useFxEnabled } from '@/lib/hooks/battle';
 import {
     useCoarsePointer,
+    useOnScreen,
     usePageHidden,
     useWebglContext,
 } from '@/lib/hooks/common';
 import { gridOf, hazardMaskCells } from '@/lib/utils/battle/grid';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const STATIC_T = 8;
+
+// the pace of the other ambient canvases: seven layers of noise over the whole map are not free
+const FPS = 30;
 
 const PHONE_SCALE = 0.5;
 
@@ -25,26 +29,6 @@ interface HazardFxCanvasProps {
     isDM: boolean;
     phone: boolean;
     onLive(live: boolean): void;
-}
-
-function useOnScreen(el: HTMLElement | null): boolean {
-    const [visible, setVisible] = useState(true);
-
-    useEffect(() => {
-        if (!el || typeof IntersectionObserver === 'undefined') return;
-
-        const observer = new IntersectionObserver((entries) => {
-            const last = entries[entries.length - 1];
-
-            if (last) setVisible(last.isIntersecting);
-        });
-
-        observer.observe(el);
-
-        return () => observer.disconnect();
-    }, [el]);
-
-    return visible;
 }
 
 export function HazardFxCanvas({
@@ -151,7 +135,7 @@ export function HazardFxCanvas({
         return subscribe(
             (now) =>
                 rendererRef.current?.frame(STATIC_T + (now - t0) / 1000, opts),
-            { fps: phone ? 30 : undefined }
+            { fps: FPS }
         );
     }, [
         canvas,
@@ -161,7 +145,6 @@ export function HazardFxCanvas({
         visible,
         isDM,
         dims,
-        phone,
         mask,
         pxW,
         pxH,

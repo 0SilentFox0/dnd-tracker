@@ -10,7 +10,7 @@ import {
     applyShowCommand,
     showNeedsLibrary,
 } from '@/lib/utils/show/show-command';
-import type { ShowCommand, ShowState } from '@/types/show';
+import type { ShowCommand, ShowState } from '@/types/media/show';
 
 /** One command resolver/CAS for native HTTP and guarded actor execution. No publication in tx. */
 export async function applyAndWriteShowCommand(

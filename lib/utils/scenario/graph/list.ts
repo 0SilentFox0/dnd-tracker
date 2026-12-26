@@ -1,12 +1,12 @@
-import { MENTION_TYPES } from '@/lib/constants/scenario';
-import { matchesQuery } from '@/lib/utils/common/text-search';
+import { MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import { matchesQuery } from '@/lib/utils/common/format/text-search';
 import { entityNodeId, sceneNodeId } from '@/lib/utils/scenario/graph/model';
 import type { GraphFilters } from '@/lib/utils/scenario/graph/types';
 import type {
     MentionType,
     ScenarioIndex,
     ScenarioPageKind,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export interface GraphListItem {
     id: string;

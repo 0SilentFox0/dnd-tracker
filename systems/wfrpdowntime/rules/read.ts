@@ -1,8 +1,14 @@
 import { CANON_ENDEAVOURS_MAX, MAX_DAYS } from './constants';
-import { type Ailment, type DowntimeState, type Endeavour, type PeriodSnapshot, type TrainingCredit } from './types';
+import {
+    type Ailment,
+    type DowntimeState,
+    type Endeavour,
+    type PeriodSnapshot,
+    type TrainingCredit,
+} from './types';
 
-import { COINS } from '@/lib/constants/inventory';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { COINS } from '@/lib/constants/characters/inventory';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     AILMENTS_MAX,
     CHARACTERISTIC_KEYS,
@@ -11,7 +17,7 @@ import {
     SKILL_ADVANCE_KEY_RE,
     SPEC_RE,
 } from '@/systems/wfrp/rules/public';
-import { type CoinAmount } from '@/systems/wfrpcareers/rules/status';
+import { type CoinAmount } from '@/systems/wfrpcareers/rules/public';
 
 const AILMENT_KINDS: readonly unknown[] = ['festering', 'disease', 'injury'];
 
@@ -28,7 +34,8 @@ function readEndeavour(raw: unknown): Endeavour | undefined {
 
     switch (raw.kind) {
         case 'earn':
-            if (p.criminal !== undefined && p.criminal !== true) return undefined;
+            if (p.criminal !== undefined && p.criminal !== true)
+                return undefined;
 
             if (p.skill === 'charm' && keys(p, ['skill', 'criminal']))
                 return {

@@ -1,6 +1,6 @@
-import { edgeOnGrid, edgeSegment, type Point } from '@/lib/utils/battle/grid/edge-keys';
-import type { GridKind } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import { edgeOnGrid, edgeSegment, type Point } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import type { GridKind } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export interface WallRun {
     material: string;

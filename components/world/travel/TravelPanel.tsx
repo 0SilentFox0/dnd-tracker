@@ -15,7 +15,7 @@ import {
     type TravelMoved,
     useTravelPanel,
 } from '@/lib/hooks/world';
-import type { MapPoint, TravelRest, WorldMarker } from '@/types/world';
+import type { MapPoint, TravelRest, WorldMarker } from '@/types/campaign/world';
 
 const RESTS: TravelRest[] = ['none', 'short', 'long'];
 

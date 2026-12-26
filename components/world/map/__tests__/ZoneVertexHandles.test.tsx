@@ -6,7 +6,7 @@ import { ZoneVertexHandles } from '../ZoneVertexHandles';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { Polygon } from '@/types/world';
+import type { Polygon } from '@/types/campaign/world';
 
 enableRealIntl();
 
@@ -44,6 +44,42 @@ function setup() {
 }
 
 describe('ZoneVertexHandles keyboard', () => {
+    it('never carries a nudge of one zone into the next selected one', () => {
+        const onChange = vi.fn();
+
+        const zone = (markerId: string, ring: Polygon) => (
+            <ZoneVertexHandles
+                markerId={markerId}
+                polygon={ring}
+                zoom={1}
+                pointAt={(x, y) => ({ x, y })}
+                onPreview={vi.fn()}
+                onChange={onChange}
+            />
+        );
+
+        const view = render(zone('z', polygon));
+
+        const handle = () =>
+            document.querySelector('[data-vertex="1"]') as HTMLElement;
+
+        fireEvent.keyDown(handle(), { key: 'ArrowRight' });
+        view.rerender(
+            zone('other', [
+                [0.1, 0.1],
+                [0.3, 0.1],
+                [0.2, 0.3],
+                [0.1, 0.1],
+            ])
+        );
+
+        expect(handle().style.left).toBe('30%');
+
+        fireEvent.blur(handle());
+
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
     it('is focusable and describes the keys', () => {
         const { handle } = setup();
 

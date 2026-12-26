@@ -1,9 +1,17 @@
-import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
-import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells';
+import {
+    type CreatureSize,
+    MONSTER_SIZES,
+} from '@/lib/constants/content/monster';
+import { GRAPPLED_BY_CASTER } from '@/lib/constants/spells/spells';
+import { wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
-import { canFly } from '@/lib/utils/battle/grid/movement-modes';
-import { wallsAllowSight } from '@/lib/utils/battle/grid/sight';
-import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+import { canFly } from '@/lib/utils/battle/grid/movement/movement-modes';
+import { wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
+import {
+    creatureTypeIn,
+    creatureTypeOf,
+} from '@/lib/utils/battle/participant/creature-type';
 import {
     participantSize,
     sizeIndex,
@@ -14,13 +22,13 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SpellTargetFilter } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** Resolves `max: 'belowCaster'` to the size one step under the caster's; undefined = nothing is small enough */
 function sizeRange(
     sizes: NonNullable<SpellTargetFilter['sizes']>,
     caster: BattleParticipant | undefined,
-    rules: Pick<Ruleset, 'system'> | undefined
+    rules: Pick<Ruleset, 'system'>
 ): { min?: CreatureSize; max?: CreatureSize } | undefined {
     if (sizes.max !== 'belowCaster') return { min: sizes.min, max: sizes.max };
 
@@ -35,7 +43,7 @@ export function matchesTargetFilter(
     p: BattleParticipant,
     filter: SpellTargetFilter | undefined,
     level: { spellLevel: number; castLevel?: number },
-    rules?: Pick<Ruleset, 'system'>,
+    rules: Pick<Ruleset, 'system'>,
     scene?: { caster?: BattleParticipant; map?: BattleMapConfig | null }
 ): boolean {
     if (!filter) return true;
@@ -50,7 +58,10 @@ export function matchesTargetFilter(
         conditions,
         excludeCreatureTypes,
         requiresLineOfSight,
+        unarmored,
     } = filter;
+
+    if (unarmored && wornArmorCategory(p) !== 'none') return false;
 
     const type = creatureTypeOf(p);
 
@@ -82,12 +93,12 @@ export function matchesTargetFilter(
     if (
         requiresLineOfSight &&
         scene?.caster &&
-        !wallsAllowSight(scene.map, scene.caster, p)
+        !wallsAllowSight(scene.map, scene.caster, p, cellFeetOf(rules))
     )
         return false;
 
     if (tags) {
-        const has = rules && ruleSystemOf(rules).magic.targetHasTag;
+        const has = ruleSystemOf(rules).magic.targetHasTag;
 
         if (!has || !tags.some((t) => has(p, t))) return false;
     }
@@ -96,7 +107,7 @@ export function matchesTargetFilter(
         const cr = p.abilities.cr;
 
         const steps =
-            level.castLevel === undefined || !rules
+            level.castLevel === undefined
                 ? 0
                 : ruleSystemOf(rules).magic.upcast.steps(
                       level.spellLevel,
@@ -110,8 +121,7 @@ export function matchesTargetFilter(
             return false;
     }
 
-    if (movement === 'fly' && !canFly(p))
-        return false;
+    if (movement === 'fly' && !canFly(p)) return false;
 
     return true;
 }

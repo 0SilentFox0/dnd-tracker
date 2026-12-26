@@ -1,4 +1,4 @@
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { StepStatus } from '@/lib/onboarding/progress';
 import type { OnboardingRole } from '@/lib/onboarding/types';
 

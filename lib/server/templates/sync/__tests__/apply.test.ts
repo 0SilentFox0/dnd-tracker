@@ -4,16 +4,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clone, createFakeSyncDb } from './fake-sync-db';
 import { id, visible as visibleItems } from './helpers';
 
-import { SYNC_SCOPES } from '@/lib/constants/source-sync';
+import { SYNC_SCOPES } from '@/lib/constants/content/source-sync';
 import { ContentError } from '@/lib/server/content/errors';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { previewSourceSelection } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
 import { buildDiff } from '@/lib/server/templates/sync/diff';
-import type { SyncRef } from '@/types/campaigns';
+import type { SyncRef } from '@/types/campaign/campaigns';
 
 const SRC = 'src',
     TGT = 'tgt';

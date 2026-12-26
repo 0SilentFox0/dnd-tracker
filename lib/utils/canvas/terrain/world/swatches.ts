@@ -1,5 +1,3 @@
-import { createSwatchPress } from '../swatch-press';
-
 import {
     type GroundChannel,
     type NatureBrush,
@@ -13,10 +11,11 @@ import {
     type WorldScale,
     worldSlot,
 } from '@/lib/constants/terrain/world-channels';
-import { stormFlash } from '@/lib/utils/canvas/terrain/world/fx2-glsl';
+import { createSwatchPress } from '@/lib/utils/canvas/terrain/preview/swatch-press';
+import { stormFlash } from '@/lib/utils/canvas/terrain/world/glsl/fx2-glsl';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/maps/terrain';
 
 export type WorldSwatchId =
     | GroundChannel

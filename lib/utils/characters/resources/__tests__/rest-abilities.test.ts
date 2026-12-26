@@ -8,7 +8,7 @@ import {
     restAbilityOutcome,
 } from '@/lib/utils/characters/resources/rest-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 const leader = (
     over: Partial<Ability> = {},

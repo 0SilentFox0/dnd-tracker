@@ -3,9 +3,9 @@ import { Editor, getSchema } from '@tiptap/core';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildExtensions } from '@/components/scenario/editor/rich-text/extensions';
-import { MARK_TYPES, NODE_TYPES } from '@/lib/constants/scenario';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
-import type { RichDoc } from '@/types/scenario';
+import { MARK_TYPES, NODE_TYPES } from '@/lib/constants/campaign/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 let editor: Editor | null = null;
 

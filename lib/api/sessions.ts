@@ -5,7 +5,7 @@ import type {
     GameSessionView,
     SessionDetail,
     SessionEndReason,
-} from '@/types/sessions';
+} from '@/types/campaign/sessions';
 
 export type StartSessionBody = {
     name?: string;

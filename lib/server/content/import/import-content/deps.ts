@@ -9,8 +9,8 @@ import {
 import { assertKindActive } from '@/lib/server/content/kind-active';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { assertCampaignEffects } from '@/lib/server/content/traits-guard';
-import type { Actor } from '@/lib/utils/api/actor';
-import type { ImportKind } from '@/types/content-import';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import type { ImportKind } from '@/types/content/import';
 
 export interface ImportDeps {
     resource(kind: ImportKind): AnyContentResource;

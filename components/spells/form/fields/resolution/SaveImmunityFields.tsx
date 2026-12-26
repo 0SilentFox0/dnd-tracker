@@ -8,7 +8,7 @@ import type { SaveFieldsProps } from './SaveFields';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { setSaveExtra } from '@/lib/utils/spells/editor/target-filter';
 
 const maxAmount = (unit: string) => (unit === 'hours' ? 24 : 600);

@@ -2,7 +2,7 @@ import { lightAt, type LightEmitter } from './light';
 
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { GridWindow } from '@/lib/utils/battle/grid/grid-window';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface LightShade {
     dark: string[];
@@ -21,7 +21,7 @@ export function lightShade(
     map: ShadeMap,
     emitters: readonly LightEmitter[],
     window: GridWindow | null,
-    cellFeet = 5
+    cellFeet: number
 ): LightShade {
     const ambient = map.ambientLight ?? 'bright';
 

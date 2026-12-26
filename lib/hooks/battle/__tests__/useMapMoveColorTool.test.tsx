@@ -3,7 +3,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useMapMoveColorTool } from '../map-tools/useMapMoveColorTool';
+import { useMapMoveColorTool } from '@/lib/hooks/battle/map-tools/dm-tools/useMapMoveColorTool';
 
 const setup = (isDM: boolean, current: string | null = null) => {
     const mutate = vi.fn();

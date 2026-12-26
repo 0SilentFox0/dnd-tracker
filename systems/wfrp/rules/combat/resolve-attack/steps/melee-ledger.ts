@@ -1,5 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf,textRef } from '@/lib/utils/battle/kit';
+import { attackKindOf, textRef } from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,
@@ -7,10 +7,10 @@ import type {
 import {
     engagementJournal,
     withEngagement,
-} from '@/systems/wfrp/rules/combat/engagement';
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -50,6 +50,7 @@ export function withMeleeLedger(
         ...r,
         ...(grapple && {
             isHit: false,
+            landed: true as const,
             attackRoll: { ...r.attackRoll, isHit: false },
             lines: [
                 ...r.lines,
@@ -68,7 +69,7 @@ export function withMeleeLedger(
                 return grapple
                     ? applyWfrpConditionTo(prior, {
                           key: 'entangled',
-                          round: 0,
+                          round: ctx.round ?? 0,
                           edition,
                           sourceName: attacker.basicInfo.name,
                           rng: ctx.rng,

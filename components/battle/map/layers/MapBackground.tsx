@@ -10,7 +10,7 @@ import { useLoadedAspect } from '@/lib/hooks/battle';
 import { useReducedMotion } from '@/lib/hooks/common';
 import { backgroundBox, gridOf } from '@/lib/utils/battle/grid';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const BACKGROUND_FADE_MS = 800;
 

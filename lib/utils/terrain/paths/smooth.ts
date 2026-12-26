@@ -1,4 +1,4 @@
-import { distToSegment } from '@/lib/utils/common/segment';
+import { distToSegment } from '@/lib/utils/common/geometry/segment';
 import { catmullRom, type Pt } from '@/lib/utils/terrain/paths/spline';
 
 export function simplify(pts: readonly Pt[], epsilon: number): Pt[] {

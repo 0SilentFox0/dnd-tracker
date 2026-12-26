@@ -4,7 +4,7 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function updateDraft(
     request: Request,

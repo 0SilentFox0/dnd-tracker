@@ -1,5 +1,5 @@
 import { isTypeGroup, raceIdOfGroup } from '@/lib/utils/units/group-units';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export const UNIT_DRAG_TYPE = 'application/x-unit-id';
 

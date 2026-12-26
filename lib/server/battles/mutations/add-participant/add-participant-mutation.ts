@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { UNIT_QUANTITY } from '@/lib/constants/battle-units';
-import { textRef } from '@/lib/i18n/text-ref';
-import { mapCellSchema } from '@/lib/schemas/battles';
+import { UNIT_QUANTITY } from '@/lib/constants/battle/units';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { mapCellSchema } from '@/lib/schemas/battle/battles';
 import {
     type CharacterRow,
     defaultSourceLoaders,
@@ -14,7 +14,11 @@ import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/sta
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { modeEnter, modePlaceOne } from '@/lib/utils/battle/modes/server';
-import { reserveOf, toReserve } from '@/lib/utils/battle/participant/reserve';
+import { heroIdsIn } from '@/lib/utils/battle/participant/presence/heroes-in-battle';
+import {
+    reserveOf,
+    toReserve,
+} from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -28,12 +32,12 @@ import {
     calculateInitiative,
     compareInitiative,
     initiativeSlot,
-} from '@/lib/utils/battle/turn/initiative';
-import { runPsychology } from '@/lib/utils/battle/turn/join-triggers';
+} from '@/lib/utils/battle/turn/initiative/initiative';
+import { runJoinTests } from '@/lib/utils/battle/turn/round/join-triggers';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export const addParticipantSchema = z.object({
     sourceId: z.string(),
@@ -62,9 +66,8 @@ export interface AddParticipantDeps extends SourceLoaders {
 const defaultDeps: AddParticipantDeps = {
     ...defaultSourceLoaders,
     buildContext: async (campaignId, character) =>
-        (
-            await buildCampaignContextForStart(campaignId, [character], [])
-        ).campaignContext,
+        (await buildCampaignContextForStart(campaignId, [character], []))
+            .campaignContext,
 };
 
 /** A unit added mid-battle copies the multipliers of a same-source enemy on the field or in the reserve; none there means ×1. */
@@ -128,6 +131,16 @@ function enterMap(
     });
 }
 
+function assertHeroAbsent(ctx: BattleMutationContext, sourceId: string) {
+    const refusal = heroIdsIn(ctx.participants).has(sourceId)
+        ? API_ERRORS.BATTLE_HERO_ALREADY_IN
+        : heroIdsIn(reserveOf(ctx.pending)).has(sourceId)
+          ? API_ERRORS.BATTLE_HERO_IN_RESERVE
+          : null;
+
+    if (refusal) throw new BattleRuleError('action_rejected', refusal);
+}
+
 async function buildAdded(
     deps: AddParticipantDeps,
     ctx: BattleMutationContext,
@@ -140,6 +153,8 @@ async function buildAdded(
     const added: BattleParticipant[] = [];
 
     if (data.type === ParticipantSourceType.CHARACTER) {
+        assertHeroAbsent(ctx, data.sourceId);
+
         const character = await deps.loadCharacter(data.sourceId);
 
         if (!character || character.campaignId !== ctx.scene.campaignId) {
@@ -268,7 +283,7 @@ export function createAddParticipantMutation(
 
         const { order, turnIndex } = insertNewcomers(ctx, baked);
 
-        const { participants, psychology } = runPsychology(
+        const { participants, joinTests } = runJoinTests(
             order,
             {
                 round: ctx.scene.round,
@@ -294,12 +309,12 @@ export function createAddParticipantMutation(
                         participantName: p.basicInfo.name,
                     }))
                 ),
-                ...(psychology.lines.length > 0
+                ...(joinTests.lines.length > 0
                     ? [
                           dmEvent(
                               ctx.scene.round,
-                              psychology.lines,
-                              psychology.targets
+                              joinTests.lines,
+                              joinTests.targets
                           ),
                       ]
                     : []),

@@ -47,7 +47,7 @@ import { ZoneTriggerEditor } from '../ZoneTriggerEditor';
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
 import { newSpellOnlyEffect } from '@/lib/utils/spells/editor/spell-only';
 import type { SpellEffect, ZoneTrigger } from '@/lib/utils/spells/model/schema';
-import type { SpellResolution } from '@/types/spells';
+import type { SpellResolution } from '@/types/content/spells';
 
 afterEach(cleanup);
 

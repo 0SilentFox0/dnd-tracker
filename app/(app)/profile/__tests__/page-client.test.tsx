@@ -30,7 +30,7 @@ vi.mock('@/components/onboarding/OnboardingHint', () => ({
         <div data-testid={`hint-${id}`} />
     ),
 }));
-vi.mock('@/components/layout/PaletteSwitcher', () => ({
+vi.mock('@/components/layout/theme/PaletteSwitcher', () => ({
     PaletteSwitcher: () => <div data-testid="palettes" />,
 }));
 vi.mock('@/components/common/shell/LocaleSwitcher', () => ({

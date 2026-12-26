@@ -1,31 +1,26 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/scenario';
+import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/campaign/scenario';
 import {
     saveScenarioContentSchema,
     updateScenarioMetaSchema,
-} from '@/lib/schemas/scenario';
+} from '@/lib/schemas/campaign/scenario';
 import {
     runScenarioOperation,
     saveScenarioContent,
 } from '@/lib/server/scenario/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function saveScenarioContentHandler(
     req: Request,
     campaignId: string,
     pageId: string
 ) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'save scenario page', async (access) => {
         const body = await parseBody(saveScenarioContentSchema, req);
 
         if (body instanceof NextResponse) return body;
@@ -45,9 +40,7 @@ export async function saveScenarioContentHandler(
         );
 
         return NextResponse.json({ version: page.version });
-    } catch (error) {
-        return handleApiError(error, { action: 'save scenario page' });
-    }
+    });
 }
 
 export async function updateScenarioMetaHandler(
@@ -55,11 +48,7 @@ export async function updateScenarioMetaHandler(
     campaignId: string,
     pageId: string
 ) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'update scenario page', async (access) => {
         const body = await parseBody(updateScenarioMetaSchema, req);
 
         if (body instanceof NextResponse) return body;
@@ -71,20 +60,14 @@ export async function updateScenarioMetaHandler(
         );
 
         return NextResponse.json(result.data);
-    } catch (error) {
-        return handleApiError(error, { action: 'update scenario page' });
-    }
+    });
 }
 
 export async function deleteScenarioPageHandler(
     campaignId: string,
     pageId: string
 ) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'delete scenario page', async (access) => {
         await runScenarioOperation(
             sessionDmActor(campaignId, access.userId),
             'delete',
@@ -92,7 +75,5 @@ export async function deleteScenarioPageHandler(
         );
 
         return NextResponse.json({ ok: true });
-    } catch (error) {
-        return handleApiError(error, { action: 'delete scenario page' });
-    }
+    });
 }

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
-import { PropertyFields } from '@/components/artifacts/ArtifactPropertyFields';
+import { PropertyFields } from '@/components/artifacts/form/ArtifactPropertyFields';
 import { ItemsEditTab } from '@/components/character-profile/profile-editor/ItemsEditTab';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { AttackType } from '@/lib/constants/battle';
@@ -13,7 +13,7 @@ import { readArtifactsList } from '@/lib/server/artifacts/read-artifacts-list';
 import { armorStatsColumns } from '@/lib/utils/artifacts/armor-stats';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
 import { itemStatsColumns } from '@/lib/utils/items/item-stats';
-import type { ArtifactListItem } from '@/types/artifacts';
+import type { ArtifactListItem } from '@/types/content/artifacts';
 
 const gear = itemStatsColumns({ unique: false }).modifiers;
 

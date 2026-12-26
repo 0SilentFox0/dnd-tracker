@@ -5,7 +5,7 @@ import {
 } from '@/lib/utils/battle/grid/layout';
 import { footprintSizeOf } from '@/lib/utils/battle/grid/occupancy';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridKind, GridPoint } from '@/types/battle-grid';
+import type { GridKind, GridPoint } from '@/types/battle/grid';
 
 export function cellPointPx(
     anchor: GridPoint,

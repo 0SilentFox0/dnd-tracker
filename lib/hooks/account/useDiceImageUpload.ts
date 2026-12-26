@@ -3,23 +3,23 @@
 import { useRef, useState } from 'react';
 
 import { diceStyleApi } from '@/lib/api/dice-style';
-import { asNetworkError } from '@/lib/api/network-error';
 import {
     USER_DICE_IMAGE_SIZE,
     type UserDiceImageContentType,
-} from '@/lib/constants/dice-style';
+} from '@/lib/constants/media/dice-style';
 import {
     AVATAR_SOURCE_TYPES,
     MAX_AVATAR_SOURCE_BYTES,
-} from '@/lib/constants/profile';
-import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
+} from '@/lib/constants/platform/profile';
+import { YEAR_CACHE_SECONDS } from '@/lib/constants/platform/storage';
 import { useNotify } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { createClient } from '@/lib/supabase/client';
+import { asNetworkError } from '@/lib/utils/api/network-error';
 import {
     cropSquareToBlob,
     ImageResizeError,
-} from '@/lib/utils/common/image-resize';
+} from '@/lib/utils/common/browser/image-resize';
 
 const isSourceType = (type: string) =>
     (AVATAR_SOURCE_TYPES as readonly string[]).includes(type);

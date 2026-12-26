@@ -2,7 +2,7 @@ import 'server-only';
 import { readProposalOps } from '@/lib/ai/proposal-ops';
 import { prisma } from '@/lib/db';
 import { urlsUsedElsewhere } from '@/lib/server/show/deck-store';
-import { removeSlideFiles } from '@/lib/supabase/scene-slide-storage';
+import { removeSlideFiles } from '@/lib/supabase/storage/scene-slide-storage';
 import type { AiProposalOp } from '@/types/ai';
 
 export const slideUrls = (ops: AiProposalOp[]) =>

@@ -9,21 +9,24 @@ import type { AcquaintanceDialogTarget } from './acquaintance-target';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { ACQUAINTANCE_LIMITS } from '@/lib/constants/acquaintances';
+import { ACQUAINTANCE_LIMITS } from '@/lib/constants/campaign/acquaintances';
 import { useAcquaintanceActions } from '@/lib/hooks/acquaintances';
 import { useConfirm } from '@/lib/hooks/common';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 export function AcquaintanceJournal({
     campaignId,
     item,
     target,
     sections,
+    draft: { text, setText },
 }: {
     campaignId: string;
     item: AcquaintanceView;
     target: Extract<AcquaintanceDialogTarget, { mode: 'edit' }>;
     sections: Section[];
+    /** The entry being typed: the dialog asks before dropping it */
+    draft: { text: string; setText: (text: string) => void };
 }) {
     const t = useTranslations('scenario.acquaintance');
 
@@ -34,8 +37,6 @@ export function AcquaintanceJournal({
     const confirm = useConfirm();
 
     const [sectionId, setSectionId] = useState(target.sectionId);
-
-    const [text, setText] = useState('');
 
     const add = async () => {
         const created = await addEntry

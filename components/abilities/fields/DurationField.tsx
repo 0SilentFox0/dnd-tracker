@@ -18,7 +18,11 @@ export function DurationField({
             meta={meta}
             value={value?.rounds}
             onChange={(v) =>
-                onChange(v === undefined ? undefined : { rounds: v as Rounds })
+                onChange(
+                    v === undefined
+                        ? undefined
+                        : { ...value, rounds: v as Rounds }
+                )
             }
         />
     );

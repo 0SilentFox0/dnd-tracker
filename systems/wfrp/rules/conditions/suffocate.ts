@@ -1,5 +1,3 @@
-import { startSuffocationTimer } from '../combat/critical';
-import { inflictWounds } from '../combat/direct-damage';
 import { participantStats } from '../combat/participant';
 import { editionOf } from '../edition';
 import { applyWfrpConditionTo } from './apply';
@@ -17,6 +15,8 @@ import type {
     TurnHook,
     TurnStartCtx,
 } from '@/lib/utils/rules/systems/types';
+import { startSuffocationTimer } from '@/systems/wfrp/rules/combat/crit/critical';
+import { inflictWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 

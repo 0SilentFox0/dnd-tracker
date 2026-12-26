@@ -25,7 +25,7 @@ vi.mock('@/lib/db', async () => {
     };
 });
 
-vi.mock('@/lib/server/campaigns/rules', async () => {
+vi.mock('@/lib/server/campaigns/rules/rules', async () => {
     const { parseRules } = await import('@/lib/utils/rules/schema');
 
     return {

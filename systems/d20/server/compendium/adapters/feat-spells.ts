@@ -1,15 +1,15 @@
 import { ABILITIES, uidRef } from './shared';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import {
     type AdapterContext,
     type CompendiumRef,
     nestedId,
     type Translator,
 } from '@/lib/server/systems/kit/compendium';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { array, num, object, str } from '@/lib/utils/common/json-read';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { array, num, object, str } from '@/lib/utils/common/records/json-read';
+import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
 import { schoolByCode } from '@/systems/d20/constants/spell-schools';
 
 interface SpellChoice {

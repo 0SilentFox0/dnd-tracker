@@ -9,7 +9,7 @@ import {
 } from '../action-types';
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
+import { localSource } from '@/lib/i18n/scopes/local-source';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 describe('action types from the module vocabulary', () => {

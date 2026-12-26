@@ -133,6 +133,35 @@ describe('useSoundRecorder', () => {
         expect(result.current.result).toBeNull();
     });
 
+    it.each(['unmount', 'reset'] as const)(
+        'frees a microphone granted after %s',
+        async (leave) => {
+            let grant: (media: unknown) => void = () => {};
+
+            getUserMedia.mockReturnValue(
+                new Promise((resolve) => (grant = resolve))
+            );
+
+            const { result, unmount } = renderHook(() => useSoundRecorder());
+
+            let pending: Promise<void>;
+
+            act(() => {
+                pending = result.current.start();
+            });
+            act(() =>
+                leave === 'unmount' ? unmount() : result.current.reset()
+            );
+            await act(async () => {
+                grant({ getTracks: () => [track] });
+                await pending;
+            });
+
+            expect(track.stop).toHaveBeenCalled();
+            expect(FakeRecorder.instances).toHaveLength(0);
+        }
+    );
+
     it('is unsupported without MediaRecorder', () => {
         vi.stubGlobal('MediaRecorder', undefined);
 

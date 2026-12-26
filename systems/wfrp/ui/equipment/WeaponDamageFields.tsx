@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 
-import { NumberField } from './NumberField';
-
+import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { FormField } from '@/components/ui/labeled-input';
 import type { WfrpWeaponStats } from '@/systems/wfrp/rules/equipment/stats';
 
 export function WeaponDamageFields({
@@ -17,21 +17,22 @@ export function WeaponDamageFields({
 }) {
     const t = useTranslations('wfrpEquipmentEditor.editor');
 
+    const setFlat = (flat: number) =>
+        onChange({ ...value, damage: { ...value.damage, flat } });
+
     return (
         <>
-            <NumberField
-                id="wfrp-weapon-damage"
-                label={t('damageFlat')}
-                value={value.damage.flat}
-                min={-100}
-                max={100}
-                onChange={(n) =>
-                    onChange({
-                        ...value,
-                        damage: { ...value.damage, flat: n ?? 0 },
-                    })
-                }
-            />
+            <FormField label={t('damageFlat')} htmlFor="wfrp-weapon-damage">
+                <BoundedNumberInput
+                    id="wfrp-weapon-damage"
+                    className="min-h-11"
+                    value={value.damage.flat}
+                    min={-100}
+                    max={100}
+                    onCommit={setFlat}
+                    onValueChange={setFlat}
+                />
+            </FormField>
             <Label
                 variant="plain"
                 className="flex min-h-11 items-center gap-2 text-sm"

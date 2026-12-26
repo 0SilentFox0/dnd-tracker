@@ -14,7 +14,7 @@ import {
     useBattleSceneData,
     useZoneMoveAim,
 } from '@/lib/hooks/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
@@ -41,7 +41,7 @@ export function BonusActionPicker({
 
     const text = useText();
 
-    const { abilities, isPending, aiming, mapAim, pick, reset } =
+    const { abilities, spent, isPending, aiming, mapAim, pick, reset } =
         useAbilityPicker(participant, trigger, { onOpenChange, onDone });
 
     const zoneAim = useZoneMoveAim(participant, trigger, () =>
@@ -85,7 +85,7 @@ export function BonusActionPicker({
                             : 'zones.moveTile',
                         { name: zone.name, feet: zone.feet }
                     )}
-                    disabled={zoneAim.isPending}
+                    disabled={zoneAim.isPending || spent}
                     onClick={() => zoneAim.start(zone)}
                 />
             ))}

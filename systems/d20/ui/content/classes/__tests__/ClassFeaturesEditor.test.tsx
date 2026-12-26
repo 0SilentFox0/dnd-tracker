@@ -7,8 +7,8 @@ import {
     listOptions,
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
+import type { ClassFeature } from '@/systems/d20/types/classes';
 import { ClassFeaturesEditor } from '@/systems/d20/ui/content/classes/ClassFeaturesEditor';
-import type { ClassFeature } from '@/types/classes';
 
 vi.mock('@/components/abilities', () => ({
     AbilityListEditor: ({
@@ -18,7 +18,10 @@ vi.mock('@/components/abilities', () => ({
         value: unknown[];
         display?: { withIcon?: boolean };
     }) => (
-        <div data-testid="ability-editor" data-with-icon={String(!!display?.withIcon)}>
+        <div
+            data-testid="ability-editor"
+            data-with-icon={String(!!display?.withIcon)}
+        >
             {value.length}
         </div>
     ),

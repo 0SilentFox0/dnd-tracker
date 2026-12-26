@@ -8,7 +8,7 @@ import {
     type PreviewExpiry,
     type WizardView,
 } from '@/lib/hooks/compendium-import';
-import { formatBytes } from '@/lib/utils/common/format';
+import { formatBytes } from '@/lib/utils/common/format/format';
 
 type Primary = { label: string; disabled: boolean; run: () => void };
 

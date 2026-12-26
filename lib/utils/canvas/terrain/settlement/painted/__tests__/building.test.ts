@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/buildings/roofs';
 import { facadePatterns, makeHouse, paintCtx, ys } from '@/lib/utils/canvas/terrain/settlement/painted/__tests__/support';
 import { drawBuildingOblique } from '@/lib/utils/canvas/terrain/settlement/painted/building';
 import { facadeFor } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
-import { drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
 import { liftSu } from '@/lib/utils/terrain/settlement/oblique';
 
 const wallFills = (b: ReturnType<typeof makeHouse>, fac: ReturnType<typeof facadePatterns>) => {

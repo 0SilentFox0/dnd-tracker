@@ -7,7 +7,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import {
     applyEffect,
     describeEffect as describeEffectSegments,
@@ -47,7 +47,8 @@ describe('target everyone', () => {
                 'everyone',
                 'o',
                 { type: 'action', actorId: 'o', abilityKey: 'k' },
-                ps
+                ps,
+                { rules: DEFAULT_RULES }
             )
         ).toEqual(['o', 'a', 'e']);
     });

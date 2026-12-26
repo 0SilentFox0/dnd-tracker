@@ -21,6 +21,9 @@ export const notifyChannelName = (userId: string): string =>
 
 export const NOTIFICATIONS_CHANGED_EVENT = 'notifications-changed';
 
+/** Signal only, on the notify channel: the assistant waits for a confirmation. */
+export const ASSISTANT_INTENTS_EVENT = 'assistant-intents-changed';
+
 export const GAME_CLOCK_EVENT = 'game-clock';
 
 export const SESSION_CHANGED_EVENT = 'session-changed';

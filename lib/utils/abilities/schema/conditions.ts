@@ -9,9 +9,12 @@ import {
     type TerrainConditionKind,
 } from './kinds';
 
-import { LIGHT_LEVELS, type LightLevel } from '@/lib/constants/battle-light';
+import { LIGHT_LEVELS, type LightLevel } from '@/lib/constants/battle/light';
+import {
+    type CreatureSize,
+    MONSTER_SIZES,
+} from '@/lib/constants/content/monster';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { type CreatureSize, MONSTER_SIZES } from '@/lib/constants/monster';
 
 export {
     CONDITION_SUBJECTS,

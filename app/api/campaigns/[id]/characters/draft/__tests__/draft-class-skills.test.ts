@@ -36,7 +36,7 @@ vi.mock('@/lib/db', () => ({
     prisma: { race: { findFirst: vi.fn(async () => ({})) } },
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/cache/reference-data', () => ({
@@ -105,8 +105,8 @@ describe('class skills of a player draft', () => {
                     system: { key: 'dnd5e' },
                     classes: { enabled: true },
                 }),
-                members: [{ userId: 'u1', role: 'player' }],
             },
+            role: 'player',
         } as never);
     });
 

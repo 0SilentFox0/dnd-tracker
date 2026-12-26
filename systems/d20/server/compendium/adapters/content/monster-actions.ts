@@ -11,10 +11,10 @@ import { legendaryResistances } from '../monster-traits';
 import {
     type Ability,
     type AdapterContext,
-    coreTrait,
     issue,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
+import { coreTrait } from '@/systems/d20/server/compendium/derive/monster-core-traits';
 
 export const MONSTER_FIELDS = [
     'trait',

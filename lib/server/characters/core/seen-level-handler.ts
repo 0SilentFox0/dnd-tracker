@@ -6,8 +6,8 @@ import {
     operationAccess,
     withCharacterOperation,
 } from '@/lib/server/characters/operation-context';
-import type { Actor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function markLevelSeenUnlocked(
     campaignId: string,

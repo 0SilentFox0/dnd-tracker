@@ -3,8 +3,7 @@ import type { ZodType } from 'zod';
 import {
     WfrpApValueSchema,
     WfrpRatingSchema,
-} from '../rules/ability-effects-creature';
-
+} from '@/systems/wfrp/rules/abilities/effects-creature';
 import {
     WfrpAdvantageDrainSchema,
     WfrpAilmentSchema,

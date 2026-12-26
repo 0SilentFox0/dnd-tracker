@@ -2,7 +2,7 @@ import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: vi.fn().mockResolvedValue({ userId: 'dbl-admin' }),
 }));
 

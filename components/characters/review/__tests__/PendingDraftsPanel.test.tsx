@@ -6,7 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const drafts = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/hooks/characters', () => ({
-    useCharacters: () => ({ data: drafts() }),
+    useCharacters: () => {
+        const data = drafts();
+
+        return data instanceof Error
+            ? { isError: true, error: data, refetch: vi.fn() }
+            : { data };
+    },
 }));
 vi.mock('@/components/character-profile/hero/HeroPortrait', () => ({
     HeroPortrait: () => null,
@@ -30,6 +36,12 @@ const show = (over: object) => {
 
 describe('PendingDraftsPanel hero line', () => {
     afterEach(cleanup);
+
+    it('a failed load is said, not shown as no drafts', () => {
+        drafts.mockReturnValue(new Error('boom'));
+        render(<PendingDraftsPanel campaignId="c" />);
+        expect(screen.getByRole('alert')).toBeTruthy();
+    });
 
     it('shows the race and the class', () => {
         show({ class: 'Bard' });

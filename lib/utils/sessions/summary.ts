@@ -1,11 +1,11 @@
-import { SESSION_SUMMARY_LIST_CAP } from '@/lib/constants/sessions';
+import { SESSION_SUMMARY_LIST_CAP } from '@/lib/constants/campaign/sessions';
 import type { XpTrack } from '@/lib/utils/characters/xp';
 import type {
     Capped,
     LogLine,
     SessionStartState,
     SessionSummary,
-} from '@/types/sessions';
+} from '@/types/campaign/sessions';
 
 export const SUMMARY_LIST_CAP = SESSION_SUMMARY_LIST_CAP;
 

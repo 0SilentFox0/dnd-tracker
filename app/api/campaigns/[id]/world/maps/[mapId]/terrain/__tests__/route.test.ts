@@ -15,9 +15,9 @@ vi.mock('@/lib/server/terrain/art-service', () => svc);
 
 const maps = vi.hoisted(() => ({ ownedMap: vi.fn() }));
 
-vi.mock('@/lib/server/world/map-handlers', () => maps);
+vi.mock('@/lib/server/world/map/handlers', () => maps);
 
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedWorldMapPath: (_c: string, url: string) =>
         url.startsWith('https://cdn/') ? url : null,
     ownedTerrainMaskPath: (_c: string, url: string) =>
@@ -27,7 +27,7 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
 import { POST } from '../bake/route';
 import { GET, PUT } from '../route';
 
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'w1' }) };

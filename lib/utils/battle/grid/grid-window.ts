@@ -2,8 +2,8 @@ import { blockedSet, cellKey } from './geometry';
 import { gridMetrics } from './layout';
 import { type ScreenMatrix, screenToUnit } from './screen-point';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import type { BattleMapConfig, GridKind } from '@/types/battle-grid';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
+import type { BattleMapConfig, GridKind } from '@/types/battle/grid';
 
 export type GridWindow = {
     x: number;

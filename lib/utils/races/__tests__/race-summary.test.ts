@@ -4,7 +4,7 @@ import {
     modifiedAbilityScores,
     normalizePassiveAbility,
 } from '@/lib/utils/races/race-summary';
-import type { Race } from '@/types/races';
+import type { Race } from '@/types/content/races';
 
 const race = {
     id: 'r1',

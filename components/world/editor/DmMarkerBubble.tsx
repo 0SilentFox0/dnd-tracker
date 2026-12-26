@@ -8,7 +8,7 @@ import { useWorldEditorContext } from './WorldEditorContext';
 
 import { MarkerBubble } from '@/components/world/nav/MarkerBubble';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 interface DmMarkerBubbleProps {
     marker: WorldMarker;

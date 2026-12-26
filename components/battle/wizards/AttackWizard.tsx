@@ -12,7 +12,7 @@ import { WeaponStep } from './attack/WeaponStep';
 
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 
 const STEPS = ['weapon', 'target', 'roll', 'damage', 'summary'] as const;

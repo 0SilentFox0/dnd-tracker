@@ -19,16 +19,16 @@ import {
     PRESETS,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
+import {
+    type ModuleEntry,
+    resolveSystem,
+} from '@/lib/utils/rules/systems/composition/resolve';
 import { SystemNotInstalledError } from '@/lib/utils/rules/systems/lookup';
 import {
     RULE_SYSTEM_KEYS,
     SYSTEM_META,
     type SystemMeta,
 } from '@/lib/utils/rules/systems/meta';
-import {
-    type ModuleEntry,
-    resolveSystem,
-} from '@/lib/utils/rules/systems/resolve';
 
 export type { SystemSchemas, SystemServer } from './types';
 export { SystemNotInstalledError };

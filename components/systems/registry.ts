@@ -1,7 +1,7 @@
 import { installUiModules } from './lookup';
 import type { SystemUi } from './types';
 
-import type { ModuleEntry } from '@/lib/utils/rules/systems/resolve';
+import type { ModuleEntry } from '@/lib/utils/rules/systems/composition/resolve';
 // <systems:generated>
 import { ARTIFACTSETS_MODULE_UI } from '@/systems/artifactsets/ui';
 import { D20_MODULE_UI } from '@/systems/d20/ui';

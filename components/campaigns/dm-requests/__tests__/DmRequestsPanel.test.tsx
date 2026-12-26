@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const state = vi.hoisted(() => ({
     data: [] as unknown[],
     focus: null as string | null,
+    failed: false,
 }));
 
 const mutate = vi.hoisted(() => vi.fn());
@@ -13,7 +14,10 @@ vi.mock('next/navigation', () => ({
     useSearchParams: () => ({ get: () => state.focus }),
 }));
 vi.mock('@/lib/hooks/campaigns', () => ({
-    useDmRequests: () => ({ data: state.data }),
+    useDmRequests: () =>
+        state.failed
+            ? { isError: true, error: new Error('boom'), refetch: vi.fn() }
+            : { data: state.data },
     useAnswerDmRequest: () => ({ mutate, isPending: false }),
 }));
 
@@ -33,7 +37,7 @@ const req = (id: string, over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
-    Object.assign(state, { data: [], focus: null });
+    Object.assign(state, { data: [], focus: null, failed: false });
 });
 
 afterEach(cleanup);
@@ -43,6 +47,13 @@ describe('DmRequestsPanel', () => {
         const { container } = render(<DmRequestsPanel campaignId="c1" />);
 
         expect(container.textContent).toBe('');
+    });
+
+    it('a failed load is said, not shown as no requests', () => {
+        state.failed = true;
+        render(<DmRequestsPanel campaignId="c1" />);
+
+        expect(screen.getByRole('alert')).toBeTruthy();
     });
 
     it('answers an unanswered request', () => {

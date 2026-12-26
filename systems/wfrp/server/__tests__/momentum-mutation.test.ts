@@ -5,15 +5,15 @@ import { momentumMutation } from '../battle/momentum-mutation';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
-import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/extract-attacks';
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
+import { extractWfrpAttacks } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';

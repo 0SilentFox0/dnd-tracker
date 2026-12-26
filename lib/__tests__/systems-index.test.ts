@@ -125,7 +125,7 @@ describe('systems index', () => {
 
         const perId = (file: string) =>
             file !== 'global.d.ts' &&
-            file !== 'lib/constants/content-kinds.ts' &&
+            file !== 'lib/constants/content/kinds.ts' &&
             !ROOT_SPECS.find((s) => s.file === file)?.derived;
 
         for (const spec of ROOT_SPECS.filter((s) => perId(s.file))) {

@@ -3,7 +3,7 @@ import { getCachedBackgrounds } from '@/lib/server/systems/kit';
 import { classesEnabled } from '@/lib/server/systems/kit';
 import type { ContextPreparer } from '@/lib/server/systems/types';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 export async function loadBackground(
     campaignId: string,

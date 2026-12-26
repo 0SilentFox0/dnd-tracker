@@ -8,7 +8,7 @@ import '@/lib/test/install-systems';
 import * as api from '@/lib/api/content-import';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { useContentImport } from '@/lib/hooks/content-import';
-import type { ImportReport } from '@/types/content-import';
+import type { ImportReport } from '@/types/content/import';
 
 vi.mock('@/lib/api/content-import', () => ({
     importContentRows: vi.fn(),
@@ -17,7 +17,9 @@ vi.mock('@/lib/api/content-import', () => ({
     contentExampleUrl: (c: string, k: string) =>
         `/api/campaigns/${c}/content-import/${k}/example.csv`,
 }));
-vi.mock('@/lib/utils/common/download-text', () => ({ downloadText: vi.fn() }));
+vi.mock('@/lib/utils/common/browser/download-text', () => ({
+    downloadText: vi.fn(),
+}));
 
 const rep = (
     n: number,

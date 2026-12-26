@@ -5,14 +5,16 @@ import { useTranslations } from 'next-intl';
 
 import { useCreateFeat, useDeleteFeat, useFeats } from './useFeats';
 
-import { FEAT_TYPES } from '@/lib/constants/choices';
 import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
 import { featCatalogStats } from '@/lib/utils/feats/catalog-stats';
-import type { FeatData, FeatFormData } from '@/types/choices';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+import type { FeatEntry, FeatEntryForm } from '@/types/content/feats';
 
-const featFields = (feat: FeatData) => [feat.name];
+const featFields = (feat: FeatEntry) => [feat.name];
 
-const featType = (feat: FeatData) => feat.type;
+const featType = (feat: FeatEntry) => feat.type;
+
+const TYPE_ORDER = moduleVocab('featTypes').map((t) => t.id);
 
 export function useFeatsList(campaignId: string) {
     const t = useTranslations('feats');
@@ -35,7 +37,7 @@ export function useFeatsList(campaignId: string) {
     const { groups, visible, rail } = useRailGroups(
         search.items,
         featType,
-        FEAT_TYPES
+        TYPE_ORDER
     );
 
     const stats = useMemo(() => featCatalogStats(all), [all]);
@@ -48,10 +50,12 @@ export function useFeatsList(campaignId: string) {
         groups,
         rail,
         isLoading: list.isLoading,
+        loadError: list.loadError,
+        reload: list.reload,
         leavingIds: list.leavingIds,
         createDialog: list.createDialog,
         actions: {
-            createFeat: (data: FeatFormData) => list.create(data),
+            createFeat: (data: FeatEntryForm) => list.create(data),
             deleteFeat: list.remove,
         },
     };

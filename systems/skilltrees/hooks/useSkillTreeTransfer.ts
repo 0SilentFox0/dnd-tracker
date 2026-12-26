@@ -6,7 +6,7 @@ import { useSkillTreeTransferData } from './useSkillTreeTransferData';
 import { useConfirm, useNotify } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { translateIssue } from '@/lib/utils/battle/kit';
-import { downloadText } from '@/lib/utils/common/download-text';
+import { downloadText } from '@/lib/utils/common/browser/download-text';
 import {
     exportSkillTrees,
     isTreeImportFailure,

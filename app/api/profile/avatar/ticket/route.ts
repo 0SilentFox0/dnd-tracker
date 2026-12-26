@@ -1,24 +1,16 @@
 import { NextResponse } from 'next/server';
 
-import { avatarTicketSchema } from '@/lib/schemas/profile';
+import { avatarTicketSchema } from '@/lib/schemas/account/profile';
 import { createUserAvatarTicket } from '@/lib/server/users/avatar';
-import { requireAuth } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+import { withUser } from '@/lib/utils/api/access/with-user';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
-export async function POST(req: Request) {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
-        const blocked = await limitUploadTicket(
-            auth.userId,
-            'user-avatar-upload'
-        );
+export function POST(req: Request) {
+    return withUser('create avatar ticket', async (userId) => {
+        const blocked = await limitUploadTicket(userId, 'user-avatar-upload');
 
         if (blocked) return blocked;
 
@@ -26,17 +18,12 @@ export async function POST(req: Request) {
 
         if (body instanceof NextResponse) return body;
 
-        const ticket = await createUserAvatarTicket(
-            auth.userId,
-            body.contentType
-        );
+        const ticket = await createUserAvatarTicket(userId, body.contentType);
 
         if (!ticket.ok) return errorResponse(ticket.message, 500);
 
         return NextResponse.json(ticket.value, {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'create avatar ticket' });
-    }
+    });
 }

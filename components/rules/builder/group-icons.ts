@@ -22,7 +22,7 @@ import {
     Zap,
 } from 'lucide-react';
 
-import type { RulesGroup } from '@/lib/utils/rules/groups';
+import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 
 export const GROUP_ICONS: Record<RulesGroup, LucideIcon> = {
     combat: Swords,

@@ -6,11 +6,11 @@ import '@/lib/test/install-systems';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { fireBurst } from '@/lib/utils/battle/maneuvers/fire-burst';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import {
     regurgitateAtTurnEnd,
     trackSwallowDamage,
-} from '@/lib/utils/battle/participant/swallow';
+} from '@/lib/utils/battle/participant/presence/swallow';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import {
     joinParticipant,
     splitParticipant,
@@ -20,7 +20,7 @@ import type { StoredParticipant } from '@/lib/utils/battle/store/types';
 import { buildInlineSummon } from '@/lib/utils/battle/summon/inline-summon';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules } from '@/lib/utils/rules/schema';

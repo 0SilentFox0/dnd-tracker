@@ -7,10 +7,11 @@ import { writeCharacter } from './writer';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { ContentError } from '@/lib/server/content/errors';
 import { notifyCharacterOwners } from '@/lib/server/notifications/notify';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import {
     levelNotificationEvents,
     spellNotificationEvents,
@@ -18,8 +19,9 @@ import {
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
+    flattenStoredColumns,
     withColumnView,
-} from '@/lib/utils/rules/systems/column-view';
+} from '@/lib/utils/rules/systems/columns/column-view';
 
 /** These fields change by comparison with what is stored, so the row is read again under the lock */
 const COMPARED_FIELDS = [
@@ -70,12 +72,14 @@ async function ledgerCharacteristics(
 ) {
     const { isDM, campaign } = gate.access;
 
-    const reconciled = ruleSystemOf(
-        campaign.rules
-    ).characteristics.reconcile?.(stored, data.characteristics, {
-        isDM,
-        baseline: data.systemBaseline,
-    });
+    const reconciled = ruleSystemOf(campaign.rules).characteristics.reconcile?.(
+        stored,
+        data.characteristics,
+        {
+            isDM,
+            baseline: data.systemBaseline,
+        }
+    );
 
     const beforeWrite = systemServerOf(campaign.rules).characteristics
         ?.beforeWrite;
@@ -86,6 +90,28 @@ async function ledgerCharacteristics(
               campaignId: gate.character.campaignId,
           })
         : reconciled;
+}
+
+/** Compared with the row as the hero is read; again under the lock, and before an avatar is stored */
+export async function assertHeroUnchanged(
+    tx: Prisma.TransactionClient,
+    id: string,
+    { _base, ...data }: Parsed
+) {
+    const row = await tx.character.findUnique({ where: { id } });
+
+    if (!row) throw notFound();
+
+    assertUnchanged(
+        _base,
+        Object.fromEntries(
+            Object.entries(data).filter(([, value]) => value !== undefined)
+        ),
+        {
+            ...flattenStoredColumns(row),
+            knownSpells: Array.isArray(row.knownSpells) ? row.knownSpells : [],
+        }
+    );
 }
 
 async function applyPatch(tx: Prisma.TransactionClient, input: PatchInput) {
@@ -103,6 +129,8 @@ async function applyPatch(tx: Prisma.TransactionClient, input: PatchInput) {
         guardsLedger ||
             COMPARED_FIELDS.some((field) => data[field] !== undefined)
     );
+
+    if (data._base) await assertHeroUnchanged(tx, gate.character.id, data);
 
     const hero = await systemServerOf(campaign.rules).hero?.onPatch({
         campaign,
@@ -151,6 +179,9 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
     if ('early' in editable) return editable.early;
 
     const { data } = editable;
+
+    if (data._base && data.avatar !== undefined)
+        await assertHeroUnchanged(prisma, character.id, data);
 
     const avatar = await resolveAvatarForPersistence(data.avatar, {
         campaignId: character.campaignId,

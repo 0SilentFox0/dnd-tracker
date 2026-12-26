@@ -115,7 +115,7 @@ const OVERLAY =
     /\b(?:withColumnView|withStoredColumns|flattenStoredColumns|readD20Columns)\s*\(/;
 
 const CODEC_LAYER = [
-    'lib/utils/rules/systems/column-view.ts',
+    'lib/utils/rules/systems/columns/column-view.ts',
     'systems/d20/rules/characteristics/',
     'scripts/db/lib/backfill-d20-characteristics',
 ];
@@ -125,7 +125,7 @@ const SELECT_EXEMPT: string[] = [];
 
 /** Safe non-row inputs or rows already passed through the D20 overlay. */
 const ROW_EXEMPT = [
-    'lib/utils/units/import-units.ts',
+    'lib/utils/units/import/import-units.ts',
     'scripts/import/compendium-coverage-report.ts',
 ];
 
@@ -248,7 +248,7 @@ describe('statblock columns are read through characteristics', () => {
         ).toBe(false);
         expect(
             readsColumnWithoutOverlay(
-                'import { withStoredColumns } from "@/lib/utils/rules/systems/column-view"; const row = await prisma.unit.findUnique(); row.speed'
+                'import { withStoredColumns } from "@/lib/utils/rules/systems/columns/column-view"; const row = await prisma.unit.findUnique(); row.speed'
             )
         ).toBe(true);
         expect(

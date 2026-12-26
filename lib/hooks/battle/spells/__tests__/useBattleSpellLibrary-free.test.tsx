@@ -8,7 +8,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useBattleSpellLibrary } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const library = [
     { id: 'warcry', name: 'Warcry', level: 0 },

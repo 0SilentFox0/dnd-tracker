@@ -1,5 +1,5 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { nameKey } from '@/lib/utils/systems-kit/items';
 import { isRawTree, type RawTree } from '@/systems/skilltrees/rules/tree';
 import type { IdName } from '@/types/common';

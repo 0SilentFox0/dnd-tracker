@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { EditorFlags, EditorPage, EditorParts } from './types';
 
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 export function EditorMobileDialogs({
     page,

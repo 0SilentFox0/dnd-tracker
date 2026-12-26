@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { scenarioKeys } from './keys';
 
 import { getScenarioPage } from '@/lib/api/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export function useScenarioPage(campaignId: string, pageId: string | null) {
     return useQuery<ScenarioPage>({

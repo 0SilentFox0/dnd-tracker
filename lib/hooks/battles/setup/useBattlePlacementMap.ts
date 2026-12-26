@@ -12,7 +12,7 @@ import {
     hasTileChunks,
 } from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface PlacementTiles {
     mapId: string;

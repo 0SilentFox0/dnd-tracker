@@ -17,7 +17,7 @@ import {
     removeSection,
     updateSection,
 } from '@/lib/utils/scenario/structure';
-import type { ScenarioSection } from '@/types/scenario';
+import type { ScenarioSection } from '@/types/campaign/scenario';
 
 export const ScenarioEditorSection = memo(function ScenarioEditorSection({
     campaignId,

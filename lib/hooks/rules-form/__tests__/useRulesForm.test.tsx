@@ -7,7 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { getCampaignRules, updateCampaignRules } from '@/lib/api/rules';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/rules-form';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+
+vi.mock('next/navigation', () => ({
+    useRouter: () => ({ push: vi.fn() }),
+}));
 
 vi.mock('@/lib/api/rules', () => ({
     getCampaignRules: vi.fn(),
@@ -24,7 +29,7 @@ describe('useRulesForm', () => {
         );
     });
 
-    const setup = async () => {
+    const setup = async (opts?: Parameters<typeof useRulesForm>[1]) => {
         const client = new QueryClient({
             defaultOptions: { queries: { retry: false } },
         });
@@ -35,7 +40,7 @@ describe('useRulesForm', () => {
             </QueryClientProvider>
         );
 
-        const view = renderHook(() => useRulesForm('c1'), { wrapper });
+        const view = renderHook(() => useRulesForm('c1', opts), { wrapper });
 
         await waitFor(() => expect(view.result.current.isLoading).toBe(false));
 
@@ -49,6 +54,40 @@ describe('useRulesForm', () => {
 
         return { ...view, result };
     };
+
+    it('asks before leaving an edited rule, but not for another page of the builder', async () => {
+        const keeps = (url: URL) => url.pathname.startsWith('/rules');
+
+        const { result } = await setup({ keeps });
+
+        const link = (href: string) => {
+            const anchor = document.body.appendChild(
+                Object.assign(document.createElement('a'), { href })
+            );
+
+            const click = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+            });
+
+            act(() => void anchor.dispatchEvent(click));
+            anchor.remove();
+
+            return click.defaultPrevented;
+        };
+
+        expect(link('/elsewhere')).toBe(false);
+
+        act(() =>
+            result.current.form.set('morale', {
+                enabled: false,
+                cap: 3,
+            } as never)
+        );
+
+        expect(link('/rules/combat')).toBe(false);
+        expect(link('/elsewhere')).toBe(true);
+    });
 
     it('starts from the server rules and is clean', async () => {
         const { result } = await setup();
@@ -88,6 +127,7 @@ describe('useRulesForm', () => {
 
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
             morale: { enabled: false, cap: 3 },
+            _base: { morale: expect.any(String) },
         });
         expect(result.current.isDirty).toBe(false);
     });
@@ -156,6 +196,7 @@ describe('useRulesForm', () => {
                 enabled: true,
                 exhaustion: DEFAULT_RULES.conditions.exhaustion,
             },
+            _base: { conditions: expect.any(String) },
         });
     });
 
@@ -255,5 +296,51 @@ describe('useRulesForm', () => {
 
         expect(view.result.current.form?.data).toEqual(DEFAULT_RULES);
         expect(getCampaignRules).not.toHaveBeenCalled();
+    });
+
+    it('a section edited while its save runs stands on what that save stored', async () => {
+        let land = () => {};
+
+        vi.mocked(updateCampaignRules).mockImplementationOnce(
+            (_id, patch) =>
+                new Promise((resolve) => {
+                    land = () =>
+                        resolve({
+                            ...DEFAULT_RULES,
+                            ...patch,
+                        } as typeof DEFAULT_RULES);
+                })
+        );
+
+        const { result } = await setup();
+
+        const morale = (cap: number) =>
+            act(() =>
+                result.current.form.set('morale', {
+                    ...DEFAULT_RULES.morale,
+                    cap,
+                } as never)
+            );
+
+        morale(7);
+
+        let saving = Promise.resolve(true);
+
+        act(() => {
+            saving = result.current.save();
+        });
+        await waitFor(() => expect(updateCampaignRules).toHaveBeenCalled());
+        morale(9);
+        await act(async () => {
+            land();
+            await saving;
+        });
+        await act(async () => void (await result.current.save()));
+
+        const [first, second] = vi.mocked(updateCampaignRules).mock.calls;
+
+        expect(second![1]._base!.morale).toBe(
+            fieldFingerprint(first![1].morale)
+        );
     });
 });

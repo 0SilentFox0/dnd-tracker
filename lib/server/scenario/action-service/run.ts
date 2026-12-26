@@ -9,7 +9,7 @@ import {
 import { scenarioResult, scenarioState } from './state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SCENARIO_MAX_VERSIONS } from '@/lib/constants/scenario';
+import { SCENARIO_MAX_VERSIONS } from '@/lib/constants/campaign/scenario';
 import { prisma } from '@/lib/db';
 import { type Locale } from '@/lib/i18n/config';
 import type { ActionResult } from '@/lib/server/assistant/types';
@@ -17,8 +17,8 @@ import { assertFingerprint } from '@/lib/server/common/action-service';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
-import type { Actor } from '@/lib/utils/api/actor';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { ownHandler } from '@/lib/utils/common/own-handler';
 
 const READ_OPERATIONS = new Set([

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { LocaleSwitcher } from '@/components/common/shell/LocaleSwitcher';
 import { HudFormPage, HudSection } from '@/components/hud/form';
-import { PaletteSwitcher } from '@/components/layout/PaletteSwitcher';
+import { PaletteSwitcher } from '@/components/layout/theme/PaletteSwitcher';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {

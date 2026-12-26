@@ -6,7 +6,7 @@ import type { MapStageLayout } from '../map-stage-types';
 import { TileCanvas } from '../tiles/TileCanvas';
 
 import { showsBackground } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 interface Props {
     map: BattleMapConfig;

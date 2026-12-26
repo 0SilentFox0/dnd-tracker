@@ -9,7 +9,7 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 import type { TierDice } from '@/lib/utils/spells/model/schema';
 

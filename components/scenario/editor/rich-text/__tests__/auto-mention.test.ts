@@ -6,8 +6,8 @@ import { buildExtensions } from '@/components/scenario/editor/rich-text/extensio
 import {
     type AutoMentionIndex,
     buildAutoMentionIndex,
-} from '@/lib/utils/scenario/auto-mentions';
-import type { RichDoc } from '@/types/scenario';
+} from '@/lib/utils/scenario/mentions/auto-mentions';
+import type { RichDoc } from '@/types/campaign/scenario';
 
 let editor: Editor | null = null;
 

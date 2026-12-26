@@ -8,7 +8,7 @@ import {
     setLayerHeroesSchema,
     updateWorldLayerSchema,
     updateWorldMarkerSchema,
-} from '@/lib/schemas/world';
+} from '@/lib/schemas/campaign/world';
 
 describe('layerRectSchema', () => {
     it('accepts the default and an overhanging rect', () => {

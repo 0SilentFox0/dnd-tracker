@@ -1,6 +1,6 @@
 import '@/lib/test/install-systems';
 
-vi.mock('@/lib/server/battles/participant-sources', () => ({
+vi.mock('@/lib/server/battles/record/participant-sources', () => ({
     assertJoinGuards: vi.fn(async () => undefined),
 }));
 

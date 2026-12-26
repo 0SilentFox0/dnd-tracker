@@ -46,7 +46,9 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
     }),
     useUvttImport: () => ({ error: null, warnings: [], importFile: vi.fn() }),
 }));
-vi.mock('@/lib/i18n/use-text', () => ({ useText: () => (s: string) => s }));
+vi.mock('@/lib/i18n/react/use-text', () => ({
+    useText: () => (s: string) => s,
+}));
 
 function setup(enabled: boolean, visible = true, canGenerate = true) {
     const setEnabled = vi.fn();

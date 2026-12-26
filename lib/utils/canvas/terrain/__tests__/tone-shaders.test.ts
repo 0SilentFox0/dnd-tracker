@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { atlasDefines, toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { STAMP_FS } from '@/lib/utils/canvas/terrain/shaders';
 import { WORLD_ANIM_FS } from '@/lib/utils/canvas/terrain/world/anim-renderer';
-import { HEIGHT_FS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/relief-glsl';
+import { HEIGHT_FS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/glsl/relief-glsl';
+import { WORLD_FS, WORLD_FX_FS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 import { RIVER_FS } from '@/lib/utils/canvas/terrain/world/river-layer';
-import { WORLD_FS, WORLD_FX_FS } from '@/lib/utils/canvas/terrain/world/shaders';
 
 const SHADERS = { WORLD_FS, WORLD_FX_FS, HEIGHT_FS, SHADE_FS, RIVER_FS, STAMP_FS, WORLD_ANIM_FS };
 

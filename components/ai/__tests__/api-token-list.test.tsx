@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiTokenList } from '@/components/ai';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import { API_TOKEN_SCOPES, type ApiTokenScope } from '@/lib/constants/ai';
+import {
+    API_TOKEN_SCOPES,
+    type ApiTokenScope,
+} from '@/lib/constants/platform/ai';
 
 const token = {
     id: 'k1',

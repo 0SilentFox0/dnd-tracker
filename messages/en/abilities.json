@@ -110,6 +110,7 @@
     "perBattle": "Uses per battle",
     "perRound": "Uses per round",
     "perTurn": "Uses per turn",
+    "untilOwnTurn": "Back on your turn only",
     "cooldownRounds": "Cooldown (rounds)",
     "chance": "Chance, %",
     "rest": "Rest",

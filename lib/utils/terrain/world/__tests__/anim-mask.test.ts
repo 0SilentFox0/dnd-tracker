@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { worldSlot } from '@/lib/constants/terrain/world-channels';
-import { decodeMaskPng, encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
+import { decodeMaskPng, encodeMaskPng } from '@/lib/utils/canvas/terrain/bake/png';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { animFormatOf, worldAnimMaskPixels } from '@/lib/utils/terrain/world/anim-mask';
 

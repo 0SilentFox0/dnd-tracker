@@ -2,15 +2,15 @@ import type { ActionExecutionContext, TargetRef } from '../../types';
 import { requireOwnedMap } from './state-common';
 
 import 'server-only';
-import { createWorldMapSchema, updateWorldMapSchema } from '@/lib/schemas/world';
-import { toWorldMap } from '@/lib/server/world/map-store';
+import { createWorldMapSchema, updateWorldMapSchema } from '@/lib/schemas/campaign/world';
+import { toWorldMap } from '@/lib/server/world/map/store';
 import {
     createWorldMap,
     deleteWorldMap,
     type RemovedWorld,
     updateWorldMap,
-} from '@/lib/server/world/map-write';
-import { jsonContent } from '@/lib/utils/common/json';
+} from '@/lib/server/world/map/write';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export type WriteArgs = {
     ctx: ActionExecutionContext;

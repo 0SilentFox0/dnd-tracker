@@ -1,22 +1,17 @@
 import { NextResponse } from 'next/server';
 
-import { diceImageTicketSchema } from '@/lib/schemas/dice-style';
+import { diceImageTicketSchema } from '@/lib/schemas/account/dice-style';
 import { createUserDiceImageTicket } from '@/lib/server/users/dice-style';
-import { requireAuth } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { limitUploadTicket } from '@/lib/utils/api/upload-limit';
+import { withUser } from '@/lib/utils/api/access/with-user';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { limitUploadTicket } from '@/lib/utils/api/request/upload-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
-export async function POST(req: Request) {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
+export function POST(req: Request) {
+    return withUser('create dice image ticket', async (userId) => {
         const blocked = await limitUploadTicket(
-            auth.userId,
+            userId,
             'user-dice-image-upload'
         );
 
@@ -27,7 +22,7 @@ export async function POST(req: Request) {
         if (body instanceof NextResponse) return body;
 
         const ticket = await createUserDiceImageTicket(
-            auth.userId,
+            userId,
             body.contentType
         );
 
@@ -36,7 +31,5 @@ export async function POST(req: Request) {
         return NextResponse.json(ticket.value, {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'create dice image ticket' });
-    }
+    });
 }

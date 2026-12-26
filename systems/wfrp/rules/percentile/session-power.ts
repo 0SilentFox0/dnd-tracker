@@ -3,9 +3,9 @@ import { testKeyMatches, type WfrpTestRef } from './test-bonus';
 import { situationMatches } from './test-groups';
 
 import { collectModifiers } from '@/lib/utils/battle/kit';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { SessionPowerKind } from '@/systems/wfrp/rules/abilities/effects-talent';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
-import type { SessionPowerKind } from '@/systems/wfrp/rules/ability-effects-talent';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface SessionPowerOffer {

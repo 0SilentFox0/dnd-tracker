@@ -7,8 +7,8 @@ import { usageCategories } from './condition-usage-categories';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { dmPathOf } from '@/lib/constants/campaigns';
-import type { ConditionUsage } from '@/types/campaigns';
+import { dmPathOf } from '@/lib/constants/campaign/campaigns';
+import type { ConditionUsage } from '@/types/campaign/campaigns';
 
 export function ConditionUsageDialog({
     usage,

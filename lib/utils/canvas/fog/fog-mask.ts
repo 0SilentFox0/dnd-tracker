@@ -1,6 +1,6 @@
 import { hexMapSize, hexPointToCell } from '@/lib/utils/battle/grid/hex';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 // Clear level per cell: how much of the cloud a destination-out pass removes.
 export const CLEAR_VISIBLE = 255;

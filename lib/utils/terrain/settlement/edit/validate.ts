@@ -3,7 +3,7 @@ import { gateTaken, isLoneGate } from '@/lib/utils/terrain/settlement/edit/gates
 import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import { bboxOf, roadDist, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { closed, distPoly, pip, polyD, samples, satOverlap } from '@/lib/utils/terrain/settlement/geometry';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 export type PlaceReason = 'edge' | 'occupied' | 'water' | 'road' | 'field' | 'wall' | 'tree' | 'needWater' | 'needWall';
 

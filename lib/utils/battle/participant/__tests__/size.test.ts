@@ -7,18 +7,18 @@ fakeModule('@/lib/db', () => ({ prisma: { race: { findFirst: vi.fn() } } }));
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
 import {
     participantSize,
     sizeIndex,
     sizeWithin,
 } from '@/lib/utils/battle/participant/size';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import { revertOnZero } from '@/lib/utils/battle/transform/revert';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';
-import type { TransformState } from '@/types/battle-participant-state';
+import type { TransformState } from '@/types/battle/participant-state';
 
 const withGrid = (
     gridSize?: number,

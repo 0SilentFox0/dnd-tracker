@@ -12,8 +12,8 @@ import {
     glowIntensity,
     materialParams,
 } from '@/lib/utils/dice-style';
-import type { DieSides } from '@/types/battle-actions';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DieSides } from '@/types/battle/actions';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 const GOLD = 'vec3( 1.0, 0.78, 0.3 )';
 

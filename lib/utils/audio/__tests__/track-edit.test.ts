@@ -4,7 +4,7 @@ import { buildTrackPatch, trackToDraft } from '../track-edit';
 import { trackLink } from '../track-link';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 const youtube: CampaignTrack = {
     id: 'y',

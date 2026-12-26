@@ -16,7 +16,7 @@ import type { SpellMagicFieldsProps } from '@/components/systems/types';
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
 import { formToPayload } from '@/lib/utils/spells/model/form';
 import { SpellMagicFields } from '@/systems/wfrpmagic/ui/spells/SpellMagicFields';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 Object.assign(Element.prototype, {
     hasPointerCapture: () => false,

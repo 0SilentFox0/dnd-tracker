@@ -2,7 +2,7 @@
 
 import { useCameraVideo } from '@/lib/hooks/call';
 import { cn } from '@/lib/utils';
-import type { CallCameraFeed } from '@/types/call';
+import type { CallCameraFeed } from '@/types/media/call';
 
 export function PortraitCamera({
     feed,

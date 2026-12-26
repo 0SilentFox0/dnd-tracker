@@ -1,6 +1,6 @@
 import { SYSTEM_ACTOR } from '@/lib/constants/battle';
 import { logFields } from '@/lib/utils/battle/log/lines';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 export interface SystemEntryState {

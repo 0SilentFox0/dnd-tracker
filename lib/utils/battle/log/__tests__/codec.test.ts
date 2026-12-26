@@ -3,7 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { decodeLog, decodeStoredLog, encodeLog } from '../codec';
 
 import { textOf } from '@/lib/i18n/test/text';
-import { dynamicTextRef, joinLines, textRef } from '@/lib/i18n/text-ref';
+import {
+    dynamicTextRef,
+    joinLines,
+    textRef,
+} from '@/lib/i18n/translate/text-ref';
 import type { LogLine } from '@/types/text';
 
 const sample: LogLine[] = [

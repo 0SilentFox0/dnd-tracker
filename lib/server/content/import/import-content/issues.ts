@@ -3,8 +3,8 @@ import { err } from './shared';
 import 'server-only';
 import { type ErrorParams } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
-import { isRecord } from '@/lib/utils/common/is-record';
-import type { ImportIssue } from '@/types/content-import';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { ImportIssue } from '@/types/content/import';
 
 type ZodLikeIssue = {
     path: PropertyKey[];

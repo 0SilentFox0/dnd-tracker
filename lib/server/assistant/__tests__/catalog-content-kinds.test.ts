@@ -4,9 +4,9 @@ import { fakeModule } from '@/lib/test/fake-modules';
 
 fakeModule('@/lib/db', () => ({ prisma: {} }));
 
-import { createContentActions } from '@/lib/server/assistant/actions/content';
+import { createContentActions } from '@/lib/server/assistant/actions/content/content';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const dm: Actor = {

@@ -15,7 +15,7 @@ import {
 } from './qualities';
 import type { WfrpItemStats } from './stats';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { WFRP_CONDITION_KEYS } from '@/systems/wfrp/constants/conditions';
 
 // Zod-free read-path twin of WfrpItemStatsSchema (the registry graph must stay Zod-free); guard.test keeps them in agreement.

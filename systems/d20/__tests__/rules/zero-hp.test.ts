@@ -9,7 +9,7 @@ import {
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ZeroHpCtx } from '@/lib/utils/rules/systems/types';
 import { dropBrokenConcentration } from '@/systems/d20/rules/concentration/damaged';
-import { d20OnZeroHp } from '@/systems/d20/rules/zero-hp';
+import { d20OnZeroHp } from '@/systems/d20/rules/damage/zero-hp';
 import type { BattleParticipant } from '@/types/battle';
 
 const concentrating = (hp: number): BattleParticipant => {
@@ -42,6 +42,9 @@ const ctx = (
     rng: () => 0.5,
     participants: [after],
     ...over,
+    crit: undefined,
+    round: 1,
+    map: null,
 });
 
 describe('dropBrokenConcentration', () => {

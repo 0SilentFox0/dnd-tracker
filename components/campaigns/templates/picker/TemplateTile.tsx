@@ -8,13 +8,13 @@ import { SelectedMark, TileFrame } from './TileFrame';
 import { LanguageFlag } from '@/components/common/LanguageFlag';
 import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
-import { nativeLanguageName } from '@/lib/i18n/native-language-names';
-import { ruleSystemLabelKey } from '@/lib/i18n/system-scope';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { nativeLanguageName } from '@/lib/i18n/locale/native-language-names';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
 import { cn } from '@/lib/utils';
 import type { TemplateTileModel } from '@/lib/utils/campaigns/template-tiles';
 import { templateDisplayName } from '@/lib/utils/templates/registry';
-import type { TemplateSelection } from '@/types/campaigns';
+import type { TemplateSelection } from '@/types/campaign/campaigns';
 
 interface TemplateTileProps {
     tile: TemplateTileModel;

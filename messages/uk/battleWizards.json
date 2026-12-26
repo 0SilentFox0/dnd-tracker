@@ -37,7 +37,7 @@
       "next": "Далі · кидок"
     },
     "roll": {
-      "title": "Кидок атаки · d20",
+      "title": "Кидок атаки · d{sides}",
       "strike": "Удар {n} з {total} · {name}",
       "cover": "🧱 Перешкода на лінії · шкода ×0.5",
       "diceHint": "Спершу перший кубик, потім другий",
@@ -162,7 +162,7 @@
       "title": "Книга заклинань",
       "toList": "До списку",
       "reaction": "Реакція: {trigger}",
-      "castingRounds": "{rounds} раундів накладання · потрібні дія й концентрація кожного ходу",
+      "castingRounds": "Раундів накладання: {rounds} · потрібні дія й концентрація кожного ходу",
       "startCasting": "Почати накладання",
       "continueCasting": "Продовжити накладання",
       "fastForward": "ДМ: зарахувати решту часу й завершити",
@@ -203,7 +203,8 @@
   },
   "zones": {
     "moveTile": "Пересунути «{name}» · до {feet} фт",
-    "moveEyeTile": "Пересунути око «{name}» · до {feet} фт"
+    "moveEyeTile": "Пересунути око «{name}» · до {feet} фт",
+    "correctTile": "Без витрат: «{name}»"
   },
   "aura": {
     "title": "Зона аури · {name}",
@@ -241,7 +242,7 @@
       "withUsage": "{label} · {left}/{max}",
       "unlimited": "{label} · без ліміту",
       "castLevel": "Коло {level}",
-      "castLevelCost": "Коло {level} · {cost} заряди",
+      "castLevelCost": "Коло {level} · зарядів: {cost}",
       "inline": "{label}: {usage}{expires}",
       "inlineDefault": "Підкаст",
       "noLimit": "без ліміту",

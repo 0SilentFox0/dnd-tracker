@@ -1,6 +1,6 @@
-import { WORLD_MAP_MAX_EDGE_PX, WORLD_MAP_MAX_PIXELS } from '@/lib/constants/world';
+import { WORLD_MAP_MAX_EDGE_PX, WORLD_MAP_MAX_PIXELS } from '@/lib/constants/campaign/world';
 import { BAKE, bakeCellPx, bakePixelSize } from '@/lib/utils/battle/map-art/bake-size';
-import type { TerrainMode } from '@/types/terrain';
+import type { TerrainMode } from '@/types/maps/terrain';
 
 export interface BakeStep {
     w: number;

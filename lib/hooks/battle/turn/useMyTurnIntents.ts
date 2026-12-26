@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 
 import type { QuickAttackModel } from '@/lib/hooks/battle/attack/useQuickAttack';
-import { useBattleSceneIntents } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneIntents } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { useSpellBook } from '@/lib/hooks/battle/spells/useSpellBook';
 import type { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { canConsumeIntent } from '@/lib/utils/battle/flows';

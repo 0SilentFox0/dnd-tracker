@@ -1,8 +1,8 @@
-import { compareUk } from '@/lib/utils/common/text';
+import { compareUk } from '@/lib/utils/common/format/text';
 import type {
     ScenarioIndexGroups,
     ScenarioPageSummary,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const bySort = (a: ScenarioPageSummary, b: ScenarioPageSummary) =>
     a.sortOrder - b.sortOrder || compareUk(a.title, b.title);

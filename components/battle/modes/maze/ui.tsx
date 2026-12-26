@@ -29,7 +29,7 @@ import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
 import { mapToArtScene } from '@/lib/utils/battle/look/art-scene';
 import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { type MazeView } from '@/lib/utils/battle/modes/maze';
-import { shapeCells } from '@/lib/utils/battle/modes/maze/shape';
+import { shapeCells } from '@/lib/utils/battle/modes/maze/generation/shape';
 
 function MazeSetupToggle({
     checked,

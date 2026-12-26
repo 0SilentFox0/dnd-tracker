@@ -10,7 +10,7 @@ import {
     cellPolygon,
     parseCellKey,
 } from '@/lib/utils/battle/grid';
-import type { BattleMapView, GridKind, GridPoint } from '@/types/battle-grid';
+import type { BattleMapView, GridKind, GridPoint } from '@/types/battle/grid';
 
 export const StrokeLayer = memo(function StrokeLayer({
     grid,

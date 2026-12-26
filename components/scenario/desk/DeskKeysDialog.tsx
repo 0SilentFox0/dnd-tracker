@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { EDITOR_HOTKEYS, SAY_HOTKEY_MAC } from '@/lib/constants/editor-hotkeys';
 import { useIsMac } from '@/lib/hooks/common';
-import { hotkeyLabel } from '@/lib/utils/common/hotkey';
+import { hotkeyLabel } from '@/lib/utils/common/browser/hotkey';
 
 const ROWS = [
     ['J / K', 'sections'],

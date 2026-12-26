@@ -122,7 +122,7 @@ describe('CareerForm', () => {
     });
 
     it('saves the typed career with a toggled characteristic and closes', async () => {
-        mocks.save.mockResolvedValue(undefined);
+        mocks.save.mockResolvedValue(true);
 
         const onDone = mount();
 

@@ -7,7 +7,7 @@ import '@/components/admin/charts/charts.css';
 import { BarBreakdown } from '@/components/admin/charts';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { HudPanel } from '@/components/hud/page';
-import type { AdminOverview } from '@/types/admin';
+import type { AdminOverview } from '@/types/platform/admin';
 
 const KEYS = ['locale', 'system', 'country'] as const;
 

@@ -7,7 +7,7 @@ import type { LookController } from './types';
 import { manualLightsOf, NO_LIGHTS } from '@/lib/utils/battle/look/lights';
 import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import type { MapLookData } from '@/types/api';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 interface Mutation {
     mutate(data: MapLookData, options?: { onSettled?: () => void }): void;

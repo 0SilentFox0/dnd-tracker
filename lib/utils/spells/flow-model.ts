@@ -1,4 +1,4 @@
-import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
+import { MAX_SPELL_LEVEL } from '@/lib/constants/spells/spells';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import {
     type AbilityFlowSummary,
@@ -12,7 +12,7 @@ import type {
     SpellResolution,
     SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 export type SpellFlowCategory = 'conditions' | 'zone' | 'summon' | 'movement';
 

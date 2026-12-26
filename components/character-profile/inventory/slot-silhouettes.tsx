@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { ArtifactGridSlotKey } from '@/lib/constants/artifacts';
+import type { ArtifactGridSlotKey } from '@/lib/constants/content/artifacts';
 
 const stroke = {
     viewBox: '0 0 24 24',

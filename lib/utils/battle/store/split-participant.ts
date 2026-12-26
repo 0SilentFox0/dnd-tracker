@@ -9,7 +9,7 @@ import type {
 import {
     moduleColumnsOf,
     slotWithColumns,
-} from '@/lib/utils/rules/systems/participant-columns';
+} from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { BattleParticipant } from '@/types/battle';
 
 function omit<T extends object, K extends keyof T>(

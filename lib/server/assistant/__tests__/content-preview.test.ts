@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { contentPreviewState } from '@/lib/server/assistant/actions/content-preview';
+import { contentPreviewState } from '@/lib/server/assistant/actions/content/preview';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 const db = (() => {

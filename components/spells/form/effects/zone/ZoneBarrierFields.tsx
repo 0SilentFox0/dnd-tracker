@@ -90,6 +90,8 @@ export function ZoneBarrierFields({
                                 id={`${path}.barrier.tags`}
                                 value={barrierTags(barrier)}
                                 onChange={(tags) =>
+                                    // an emptied field keeps the last tags until something is typed
+                                    tags.length > 0 &&
                                     setBarrier(
                                         setBarrierWho(barrier, 'tags', tags)
                                     )

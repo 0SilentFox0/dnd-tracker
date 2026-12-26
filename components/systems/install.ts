@@ -10,9 +10,9 @@ import {
     moduleMetaOf,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
+import { setSystemPreloader } from '@/lib/utils/rules/systems/composition/preload';
+import type { ModuleEntry } from '@/lib/utils/rules/systems/composition/resolve';
 import { installModules, isInstalled } from '@/lib/utils/rules/systems/lookup';
-import { setSystemPreloader } from '@/lib/utils/rules/systems/preload';
-import type { ModuleEntry } from '@/lib/utils/rules/systems/resolve';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
 interface Loader {

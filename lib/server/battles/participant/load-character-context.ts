@@ -4,7 +4,7 @@ import { loadHeroBuild } from './hero-build';
 
 import { prisma } from '@/lib/db';
 import { systemServerOf } from '@/lib/server/systems/lookup';
-import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
+import { loadFeatsById } from '@/lib/utils/battle/participant/sources/load-feats';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -13,7 +13,7 @@ import { inventoryArtifactIds } from '@/lib/utils/items/resolve';
 import type { Ruleset } from '@/lib/utils/rules';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 
 export interface CharacterContext {

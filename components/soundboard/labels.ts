@@ -1,7 +1,7 @@
 'use client';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { LibrarySound, SoundPreset } from '@/types/soundboard';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
 export function useSoundLabel(sound: LibrarySound): string {
     const t = useTranslator();

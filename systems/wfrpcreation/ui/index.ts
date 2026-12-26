@@ -4,7 +4,7 @@ import { WfrpDraftForm } from './WfrpDraftForm';
 
 import { SlotLoading } from '@/components/common/states/SlotLoading';
 import type { SystemUi } from '@/components/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 
 const SpeciesProfileEditor = dynamic(
     () =>

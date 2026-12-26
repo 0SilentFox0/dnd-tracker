@@ -40,7 +40,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 
 import { patchScenarioSectionHandler } from '@/app/api/campaigns/[id]/scenario/[pageId]/sections/[sectionId]/section-handler';
 import { runScenarioOperation } from '@/lib/server/scenario/action-service';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 
 const section = (id: string, played: boolean) => ({
     id,

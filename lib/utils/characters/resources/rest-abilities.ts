@@ -1,4 +1,4 @@
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { currentHp, withHp } from '@/lib/utils/characters/resources/hp';
@@ -6,7 +6,7 @@ import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 export interface RestAbilityGain {
     ability: string;

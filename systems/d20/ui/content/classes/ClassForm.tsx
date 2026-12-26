@@ -18,7 +18,7 @@ import {
     useClassFormTab,
 } from '@/systems/d20/hooks/classes/useClassFormTab';
 import { useClassFormValidity } from '@/systems/d20/hooks/classes/useClassFormValidity';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const FORM_ID = 'class-form';
 

@@ -1,7 +1,7 @@
 import { openingSprite, type PaintEnv,touches } from './assets';
 import { wallThicknessOf } from './paint-walls';
 
-import { edgeOnGrid, edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
+import { edgeOnGrid, edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 
 export function paintOpenings(env: PaintEnv): void {
     const { ctx, scene, grid, k, cellPx, clip, assets } = env;

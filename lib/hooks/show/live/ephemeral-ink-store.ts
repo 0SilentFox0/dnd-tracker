@@ -9,7 +9,7 @@ import {
     nextInkExpiry,
     withoutStored,
 } from '@/lib/utils/show/layers/live-ink';
-import type { LiveStroke, ShowEphemeral } from '@/types/show-layers';
+import type { LiveStroke, ShowEphemeral } from '@/types/media/show-layers';
 
 export type InkEvent = Extract<ShowEphemeral, { type: 'ink' }>;
 

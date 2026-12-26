@@ -6,7 +6,7 @@ import { hazardRegions,HazardTags } from '../HazardTags';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 enableRealIntl();
 

@@ -2,17 +2,17 @@ import type { Prisma } from '@prisma/client';
 import { APICallError, generateText, RetryError } from 'ai';
 
 import 'server-only';
-import { pickDmSmartTextModel } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
 import { buildRetellPrompt, RETELL_MAX_CHARS } from '@/lib/ai/prompts/session-retell';
-import { getAiSettings } from '@/lib/ai/settings';
+import { pickDmSmartTextModel } from '@/lib/ai/provider/dm-model';
+import { getAiSettings } from '@/lib/ai/provider/settings';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
-import { languageName } from '@/lib/i18n/language-name';
-import { getTranslator } from '@/lib/i18n/translator';
+import { languageName } from '@/lib/i18n/locale/language-name';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { logger } from '@/lib/utils/common/logger';
-import type { SessionSummary } from '@/types/sessions';
+import type { SessionSummary } from '@/types/campaign/sessions';
 
 export class RetellError extends Error {
     constructor(

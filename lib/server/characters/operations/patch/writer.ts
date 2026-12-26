@@ -9,12 +9,12 @@ import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import {
     keepStoredColumns,
     STORED_COLUMN,
     storedColumnUpdate,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 
 interface CharacterWrite {
     rules: Campaign['rules'];
@@ -70,6 +70,7 @@ export async function writeCharacter(
         backgroundId: _background,
         backgroundChoices: _choices,
         backgroundFeatPicks: _picks,
+        _base,
         ...body
     } = data;
 

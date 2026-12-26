@@ -1,9 +1,9 @@
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     defineModuleExt,
     participantExt,
 } from '@/lib/utils/rules/systems/module-ext';
-import type { SlotRedactor } from '@/lib/utils/rules/systems/types-participant';
+import type { SlotRedactor } from '@/lib/utils/rules/systems/types/participant';
 import { PARTICIPANT_STATE } from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
 

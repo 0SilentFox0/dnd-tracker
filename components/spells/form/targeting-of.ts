@@ -1,6 +1,8 @@
-import type { SpellTargeting } from '@/types/spells';
+import type { SpellTargeting } from '@/types/content/spells';
 
 export const RANGED_KINDS = ['ally', 'enemy', 'allyDead', 'area', 'template'];
+
+const FILTERED_KINDS = ['ally', 'enemy', 'area', 'template'];
 
 export function targetingOf(
     kind: string,
@@ -10,6 +12,11 @@ export function targetingOf(
     const range =
         RANGED_KINDS.includes(kind) && 'range' in previous
             ? { range: previous.range }
+            : {};
+
+    const filter =
+        FILTERED_KINDS.includes(kind) && 'filter' in previous && previous.filter
+            ? { filter: previous.filter }
             : {};
 
     const multi =
@@ -29,6 +36,7 @@ export function targetingOf(
             side: areaSide,
             maxTargets,
             ...range,
+            ...filter,
             ...(previous.kind === 'area' && previous.chain
                 ? { chain: true }
                 : {}),
@@ -42,6 +50,7 @@ export function targetingOf(
             side,
             maxTargets,
             ...range,
+            ...filter,
             ...(previous.kind === 'template' && previous.zone
                 ? { zone: previous.zone }
                 : {}),
@@ -53,5 +62,5 @@ export function targetingOf(
                 : exactDefault && { exact: true }),
         };
 
-    return { kind, ...range } as SpellTargeting;
+    return { kind, ...range, ...filter } as SpellTargeting;
 }

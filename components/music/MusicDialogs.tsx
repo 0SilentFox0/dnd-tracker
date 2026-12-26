@@ -9,7 +9,7 @@ import {
 
 import type { useMusicPage } from '@/lib/hooks/music';
 import { listGroupPrefixes } from '@/lib/utils/audio/playlist-groups';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function MusicDialogs({
     page: { library, collections },

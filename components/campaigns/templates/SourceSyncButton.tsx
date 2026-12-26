@@ -6,7 +6,7 @@ import { RefreshCw } from 'lucide-react';
 
 import { SourceSyncDialog } from '@/components/campaigns/templates/SourceSyncDialog';
 import { Button } from '@/components/ui/button';
-import { syncTitleKey } from '@/lib/constants/source-sync';
+import { syncTitleKey } from '@/lib/constants/content/source-sync';
 
 interface SourceSyncButtonProps {
     campaignId: string;

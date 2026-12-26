@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero, participant } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { mazeActionSchema } from '@/lib/schemas/battles';
+import { mazeActionSchema } from '@/lib/schemas/battle/battles';
 import { mazeMutation } from '@/lib/server/battles/mutations/maze/maze-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import {
@@ -22,7 +22,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const mapOf = (over: Partial<MazeConfig> = {}): BattleMapConfig =>
     mazeMap({ exit: { x: 7, y: 0 }, ...over });

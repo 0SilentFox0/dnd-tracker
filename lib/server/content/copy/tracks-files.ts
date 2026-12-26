@@ -6,13 +6,13 @@ import 'server-only';
 import {
     BATTLE_MUSIC_BUCKET,
     TRACK_EXTENSIONS,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import {
     removeTrackFile,
     trackObjectPath,
     trackPathOwnedBy,
-} from '@/lib/supabase/battle-music-storage';
-import { copyStorageObject } from '@/lib/supabase/copy-object';
+} from '@/lib/supabase/storage/battle-music-storage';
+import { copyStorageObject } from '@/lib/supabase/storage/copy-object';
 
 const COPY_CONCURRENCY = 5;
 

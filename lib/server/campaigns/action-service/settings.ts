@@ -1,14 +1,17 @@
-import { CAMPAIGN_INCLUDE, CAMPAIGN_OMIT } from '../create-campaign';
 import { assertCampaignOwner } from './owner';
 import { need } from './shared';
 
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
-import { updateCampaignSchema } from '@/lib/schemas/campaigns';
-import { deleteCampaignRows } from '@/lib/server/campaigns/delete-campaign-rows';
+import { updateCampaignSchema } from '@/lib/schemas/campaign/campaigns';
+import {
+    CAMPAIGN_INCLUDE,
+    CAMPAIGN_OMIT,
+} from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { deleteCampaignRows } from '@/lib/server/campaigns/lifecycle/delete-campaign-rows';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import {
@@ -16,29 +19,44 @@ import {
     withCampaignRuntimeWrite,
 } from '@/lib/server/content/write';
 import { afterContentCommit } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
-import { isPlatformAdmin } from '@/lib/utils/api/platform-admin';
+import { resolveCoverForPersistence } from '@/lib/supabase/storage/campaign-cover-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { isPlatformAdmin } from '@/lib/utils/api/access/platform-admin';
+
+async function assertMayPublish(actor: Actor) {
+    const row = await prisma.campaign.findUnique({
+        where: { id: actor.campaignId },
+        select: { kind: true },
+    });
+
+    if (
+        actor.via !== 'session' ||
+        row?.kind !== CampaignKind.TEMPLATE ||
+        !isPlatformAdmin(actor.userId)
+    )
+        throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+}
 
 export async function updateCampaignSettings(actor: Actor, raw: unknown) {
     assertCan(actor, need());
 
     const data = parseInput(updateCampaignSchema, raw);
 
+    if (data.visibility !== undefined) await assertMayPublish(actor);
+
+    // outside the write: a slow source must not hold the campaign row, and every content write behind it
+    if (data.coverImage !== undefined) {
+        const cover = await resolveCoverForPersistence(
+            data.coverImage,
+            actor.campaignId
+        );
+
+        if (!cover.ok) throw new ContentError(cover.message, 400);
+
+        data.coverImage = cover.value;
+    }
+
     return withCampaignContentWrite(actor.campaignId, async () => {
-        if (data.visibility !== undefined) {
-            const row = await prisma.campaign.findUnique({
-                where: { id: actor.campaignId },
-                select: { kind: true },
-            });
-
-            if (
-                actor.via !== 'session' ||
-                row?.kind !== CampaignKind.TEMPLATE ||
-                !isPlatformAdmin(actor.userId)
-            )
-                throw new ContentError(API_ERRORS.FORBIDDEN, 403);
-        }
-
         const updated = await prisma.campaign.update({
             where: { id: actor.campaignId },
             data: {

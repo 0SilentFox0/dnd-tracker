@@ -32,7 +32,7 @@ vi.mock('@/lib/server/battle-maps/background-upload', () => ({
 import { POST } from '../bake/route';
 import { GET, PUT } from '../route';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
 const ctx = { params: Promise.resolve({ id: 'c1', mapId: 'm1' }) };
@@ -80,18 +80,26 @@ describe('battle terrain routes', () => {
     it('rejects a map of another campaign', async () => {
         library.getMapMeta.mockResolvedValueOnce({ campaignId: 'other' });
 
-        expect((await GET(req('GET'), ctx)).status).toBe(403);
+        expect((await GET(req('GET'), ctx)).status).toBe(404);
         expect(svc.getTerrain).not.toHaveBeenCalled();
     });
 
     it('is closed without the map library, like the art route', async () => {
         limits.campaignMapMaxSide.mockResolvedValue(MAP_LIMITS.tileMaxSide - 1);
 
-        const bake = { sceneVersion: 1, bakedUrl: 'https://cdn/b.webp', width: 320, height: 320 };
+        const bake = {
+            sceneVersion: 1,
+            bakedUrl: 'https://cdn/b.webp',
+            width: 320,
+            height: 320,
+        };
 
         const answers = [
             await GET(req('GET'), ctx),
-            await PUT(req('PUT', { scene, expectedSceneVersion: 0, save }), ctx),
+            await PUT(
+                req('PUT', { scene, expectedSceneVersion: 0, save }),
+                ctx
+            ),
             await POST(req('POST', bake), ctx),
         ];
 
@@ -107,7 +115,9 @@ describe('battle terrain routes', () => {
     });
 
     it('400s malformed JSON', async () => {
-        expect((await PUT(req('PUT', undefined, '{nope'), ctx)).status).toBe(400);
+        expect((await PUT(req('PUT', undefined, '{nope'), ctx)).status).toBe(
+            400
+        );
         expect(svc.saveBattleTerrain).not.toHaveBeenCalled();
     });
 
@@ -131,9 +141,23 @@ describe('battle terrain routes', () => {
         ]);
 
         const body = {
-            scene: emptyScene('battle', { w: 1600, h: 1600 }, 'color', 1, 'stone'),
+            scene: emptyScene(
+                'battle',
+                { w: 1600, h: 1600 },
+                'color',
+                1,
+                'stone'
+            ),
             expectedSceneVersion: 0,
-            save: { ...save, map: { ...save.map, cols: 100, rows: 100, terrain: Object.fromEntries(water) } },
+            save: {
+                ...save,
+                map: {
+                    ...save.map,
+                    cols: 100,
+                    rows: 100,
+                    terrain: Object.fromEntries(water),
+                },
+            },
         };
 
         expect((await PUT(req('PUT', body), ctx)).status).toBe(200);

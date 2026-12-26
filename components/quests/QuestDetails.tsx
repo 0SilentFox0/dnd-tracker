@@ -14,7 +14,7 @@ import {
 import { QuestProgress } from './QuestProgress';
 
 import { Button } from '@/components/ui/button';
-import type { ObjectiveState, QuestView } from '@/types/quests';
+import type { ObjectiveState, QuestView } from '@/types/campaign/quests';
 
 export function QuestDetails({
     quest,

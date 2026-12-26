@@ -87,10 +87,23 @@ const caster = (): BattleParticipant => {
     return { ...p, spellcasting: { ...p.spellcasting, spellAttackBonus: 5 } };
 };
 
+const critOf = (type: 'max_damage' | 'additional_damage') =>
+    ({
+        id: 2,
+        type: 'success',
+        flavorCount: 3,
+        effect: type === 'max_damage' ? { type } : { type, value: '1d6' },
+    }) as const;
+
 function cast(
     spell: CastableSpell,
     target: BattleParticipant,
-    over: { d20?: number; diceRolls?: number[]; targetIds?: string[] } = {}
+    over: {
+        d20?: number;
+        diceRolls?: number[];
+        targetIds?: string[];
+        crit?: 'max_damage' | 'additional_damage';
+    } = {}
 ) {
     const c = caster();
 
@@ -113,6 +126,13 @@ function cast(
         grant: { spellId: 'sp', dc: 15, via: 'slotOrGrant' },
         rng: () => 0.5,
         rules,
+        ...(over.crit && {
+            rules: {
+                ...rules,
+                criticals: { ...rules.criticals, effects: true },
+            },
+            crit: () => critOf(over.crit!),
+        }),
     });
 
     const after = r.allParticipantsUpdated.find(
@@ -192,10 +212,7 @@ describe('the damage parts of one hit are one blow', () => {
     });
 
     it('an effect between the parts does not split the hit', () => {
-        const r = cast(
-            spellOf([fire, poison, radiant]),
-            foe({ currentHp: 3 })
-        );
+        const r = cast(spellOf([fire, poison, radiant]), foe({ currentHp: 3 }));
 
         expect(r.failures).toBe(0);
         expect(findEffectMarker(r.after, 'poisoned')).toBeDefined();
@@ -280,7 +297,11 @@ describe('abilities that answer to damage', () => {
             maxHp: 60,
             abilities: [
                 resolved({
-                    trigger: { event: 'damageTaken', role: 'target', ...trigger },
+                    trigger: {
+                        event: 'damageTaken',
+                        role: 'target',
+                        ...trigger,
+                    },
                     effects: [
                         {
                             kind: 'tempHp',
@@ -316,12 +337,21 @@ describe('a part with its own dice', () => {
         spellOf([fire, cold], over);
 
     const resolution = (onSuccess: 'half' | 'none') => ({
-        resolution: { kind: 'save' as const, ability: 'dexterity' as const, onSuccess },
+        resolution: {
+            kind: 'save' as const,
+            ability: 'dexterity' as const,
+            onSuccess,
+        },
     });
 
     it.each([
         ['failed save: full', FAIL, resolution('half'), 7 + COLD],
-        ['made save: half of each part', SAVE, resolution('half'), 3 + COLD / 2],
+        [
+            'made save: half of each part',
+            SAVE,
+            resolution('half'),
+            3 + COLD / 2,
+        ],
         ['made save for nothing', SAVE, resolution('none'), undefined],
     ])('%s', (_name, d20, over, change) => {
         expect(cast(storm(over), foe(), { d20 }).change).toBe(change);
@@ -413,5 +443,71 @@ describe('separate hits stay separate', () => {
         const r = cast(spell, downed(), { targetIds: ['e', 'e'] });
 
         expect(r.failures).toBe(2);
+    });
+});
+
+describe('a part with its own dice on a critical attack', () => {
+    const attack = spellOf([fire, part('radiant', '2d6')], {
+        resolution: { kind: 'attack' },
+    });
+
+    const hpLost = (d20: number) =>
+        100 -
+        cast(attack, foe({ currentHp: 100, maxHp: 100 }), { d20 }).stats
+            .currentHp;
+
+    // spell roll 7 doubled to 7 + 2d20, own 2d6 at rng 0.5 is 8 and 4d6 is 16
+    it('doubles them like the spell roll', () => {
+        expect(hpLost(20) - hpLost(19)).toBe(22 + 8);
+    });
+});
+
+describe('a part with its own dice and the race modifier of the spell', () => {
+    const vulnerable = spellOf([part('radiant', '2d6')], {
+        resolution: { kind: 'attack' },
+        raceModifiers: [{ raceId: 'orc', percent: 100 }],
+    });
+
+    const hpLost = (raceId?: string) => {
+        const p = foe({ currentHp: 100, maxHp: 100 });
+
+        return (
+            100 -
+            cast(
+                vulnerable,
+                { ...p, abilities: { ...p.abilities, raceId } },
+                {
+                    d20: 19,
+                }
+            ).stats.currentHp
+        );
+    };
+
+    it('scales them like the spell roll', () => {
+        expect(hpLost('orc')).toBe(2 * hpLost());
+    });
+
+    const plain = spellOf([part('radiant', '2d6')], {
+        resolution: { kind: 'attack' },
+    });
+
+    const tough = () => foe({ currentHp: 100, maxHp: 100 });
+
+    // rng 0.5 rolls 4 on each d6
+    it.each([
+        ['max_damage maximizes them without doubling', 'max_damage', 12],
+        ['additional_damage adds its die once', 'additional_damage', 20],
+    ] as const)('%s', (_name, crit, lost) => {
+        expect(cast(plain, tough(), { d20: 20, crit }).change).toBe(lost);
+    });
+
+    it('the extra die of a crit is not repeated for every part', () => {
+        const two = spellOf([part('radiant', '2d6'), part('cold', '2d6')], {
+            resolution: { kind: 'attack' },
+        });
+
+        const r = cast(two, tough(), { d20: 20, crit: 'additional_damage' });
+
+        expect(r.change).toBe(36);
     });
 });

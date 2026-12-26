@@ -51,4 +51,21 @@ describe('SaveEndsField', () => {
 
         expect(onChange).toHaveBeenCalledWith({ ability: 'constitution' });
     });
+
+    it('disabling the counter keeps when the save is rolled', async () => {
+        const onChange = await mount({
+            ability: 'constitution',
+            tally: { successes: 3, failures: 3 },
+            when: 'noSightOfSource',
+            by: 'action',
+        } as never);
+
+        fireEvent.click(screen.getByRole('checkbox'));
+
+        expect(onChange).toHaveBeenCalledWith({
+            ability: 'constitution',
+            when: 'noSightOfSource',
+            by: 'action',
+        });
+    });
 });

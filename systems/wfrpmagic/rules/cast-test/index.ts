@@ -22,10 +22,10 @@ import { rollCast } from '@/systems/wfrpmagic/rules/cast-test/roll';
 import { castSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 import { canonOvercastDamage } from '@/systems/wfrpmagic/rules/cast-test/targets';
 import { fortuneGateBlocked } from '@/systems/wfrpmagic/rules/fortune-spell';
-import { overcastExtension } from '@/systems/wfrpmagic/rules/overcast';
-import { prayerExtension, prayerOvercast } from '@/systems/wfrpmagic/rules/prayer-overcast';
+import { overcastExtension } from '@/systems/wfrpmagic/rules/overcast/overcast';
+import { prayerExtension, prayerOvercast } from '@/systems/wfrpmagic/rules/overcast/prayer-overcast';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export {
     castCnOf,

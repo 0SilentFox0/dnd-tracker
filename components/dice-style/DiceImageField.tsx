@@ -8,14 +8,14 @@ import { Button } from '@/components/ui/button';
 import { FileButton } from '@/components/ui/file-button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { DICE_IMAGE_OPACITY } from '@/lib/constants/dice-style';
-import { AVATAR_SOURCE_TYPES } from '@/lib/constants/profile';
+import { DICE_IMAGE_OPACITY } from '@/lib/constants/media/dice-style';
+import { AVATAR_SOURCE_TYPES } from '@/lib/constants/platform/profile';
 import {
     type DiceStyleDraftActions,
     useDiceImageUpload,
 } from '@/lib/hooks/account';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export function DiceImageField({
     draft,

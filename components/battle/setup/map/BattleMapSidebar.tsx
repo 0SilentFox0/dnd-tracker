@@ -28,7 +28,7 @@ import { useWorkbenchAside } from '@/components/maps/editor/workbench-aside';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Tabs } from '@/components/ui/tabs';
 import type { BattleMapEditor, BattleMapSections } from '@/lib/hooks/battles';
-import type { BattleMapSection } from '@/lib/utils/battle/grid/map-sections';
+import type { BattleMapSection } from '@/lib/utils/battle/grid/map/sections';
 
 const GROUPS: {
     key: 'map' | 'draw' | 'environment';

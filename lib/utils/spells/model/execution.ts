@@ -1,9 +1,9 @@
 import type {
     BattleMapEffect,
     WorldTravelEffect,
-} from '@/lib/utils/spells/model/map-effects';
+} from '@/lib/utils/spells/model/fields/map-effects';
+import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/fields/utility-effects';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
-import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/utility-effects';
 
 export const SPELL_EXECUTION_MODES = ['native', 'manual', 'utility'] as const;
 

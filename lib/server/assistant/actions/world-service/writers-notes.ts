@@ -6,13 +6,13 @@ import { requireOwnedMarker } from './state-common';
 import { noteRef, WriteArgs, WriteResult } from './writers-maps';
 
 import 'server-only';
-import { toNote } from '@/lib/server/world/note-store';
+import { toNote } from '@/lib/server/world/map/note-store';
 import {
     createWorldNote,
     deleteWorldNote,
     requireNote,
     updateWorldNote,
-} from '@/lib/server/world/note-write';
+} from '@/lib/server/world/map/note-write';
 
 export async function writeNotesCreate({
     ctx,

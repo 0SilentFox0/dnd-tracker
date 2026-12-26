@@ -1,4 +1,4 @@
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { isInt } from '@/systems/wfrp/rules/guards';
 
 export {

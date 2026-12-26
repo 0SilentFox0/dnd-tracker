@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import { getSpellSaveDC } from '@/lib/utils/common/calculations';
+import { getSpellSaveDC } from '@/systems/d20/rules/magic/formulas';
 import type { BattleParticipant } from '@/types/battle';
 
 export function d20SpellSaveDc(

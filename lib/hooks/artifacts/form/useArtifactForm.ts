@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { abilitySaveError, useAbilityValidity } from '@/lib/hooks/abilities';
-import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useConfirm, useFormGuard } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { ArmorStats } from '@/lib/utils/artifacts/armor-stats';
 import {
     type ArtifactFormState,
@@ -13,7 +13,7 @@ import {
     buildArtifactPayload,
 } from '@/lib/utils/artifacts/artifact-form';
 import type { WeaponStats } from '@/lib/utils/artifacts/weapon-stats';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 interface UseArtifactFormOptions {
@@ -23,7 +23,11 @@ interface UseArtifactFormOptions {
         item?: ItemStats | null;
     };
     mode: 'create' | 'edit';
-    onSubmit: (payload: ArtifactFormSubmitPayload) => Promise<void>;
+    /** `untouched` is the payload of the form as seeded; resolving false keeps the form open */
+    onSubmit: (
+        payload: ArtifactFormSubmitPayload,
+        untouched: ArtifactFormSubmitPayload
+    ) => Promise<void | false>;
     onDelete?: () => Promise<void>;
 }
 
@@ -57,7 +61,7 @@ export function useArtifactForm({
 
     const [error, setError] = useState<string | null>(null);
 
-    useUnsavedChangesGuard(dirty && !left);
+    useFormGuard(dirty, left);
 
     const setField = <K extends keyof ArtifactFormState>(
         key: K,
@@ -79,9 +83,14 @@ export function useArtifactForm({
         setError(null);
 
         try {
-            await onSubmit(buildArtifactPayload(fields, mode, seed));
+            const written = await onSubmit(
+                buildArtifactPayload(fields, mode, seed),
+                buildArtifactPayload(seed, mode, seed)
+            );
+
+            if (written === false) setIsSaving(false);
             // stays busy until the list opens: a second click would create a copy
-            setLeft(true);
+            else setLeft(true);
         } catch (err) {
             setIsSaving(false);
             setError(

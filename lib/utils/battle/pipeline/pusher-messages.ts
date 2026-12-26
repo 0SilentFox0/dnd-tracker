@@ -9,12 +9,12 @@ import {
     battleDmChannelName,
     userChannelName,
 } from '@/lib/pusher/channels';
-import { isPlayed } from '@/lib/utils/battle/participant/control-ownership';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { isPlayed } from '@/lib/utils/battle/participant/control/control-ownership';
+import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
 import { crossesPrepared } from '@/lib/utils/battle/pipeline/prepared-view';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
-import { PLAYER_VIEWER } from '@/lib/utils/battle/view/visibility';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
+import { PLAYER_VIEWER } from '@/lib/utils/battle/view/redaction/visibility';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleRefetchSignal, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';

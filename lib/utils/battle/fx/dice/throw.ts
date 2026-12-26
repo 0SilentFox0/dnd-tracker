@@ -16,7 +16,7 @@ import {
 } from './math';
 
 import { clamp } from '@/lib/utils/common/clamp';
-import { smoothUnit } from '@/lib/utils/common/easing';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
 export const THROW_MS = 1400;

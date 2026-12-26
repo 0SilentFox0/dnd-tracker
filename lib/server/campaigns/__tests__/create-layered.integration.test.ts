@@ -12,13 +12,13 @@ vi.mock('@/lib/cache/tags', async (importActual) => ({
     ...(await importActual<typeof import('@/lib/cache/tags')>()),
     invalidateAllReference: vi.fn(),
 }));
-vi.mock('@/lib/server/campaigns/campaign-limit', async (importActual) => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', async (importActual) => ({
     ...(await importActual<
-        typeof import('@/lib/server/campaigns/campaign-limit')
+        typeof import('@/lib/server/campaigns/lifecycle/campaign-limit')
     >()),
     assertCanCreateCampaign: vi.fn(),
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: vi.fn(async () => (key: string) => key),
 }));
 
@@ -58,15 +58,15 @@ vi.mock('@/lib/db', async () => {
 import { prisma } from '@/lib/db';
 import { invalidateCampaignLayer } from '@/lib/db/content-layer';
 import { runCampaignOperation } from '@/lib/server/campaigns/action-service';
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
 import { newContentId } from '@/lib/server/templates/ids';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import {
     latestPublishedVersion,
     publishTemplateVersion,
-} from '@/lib/server/templates/publish';
-import { publishTemplate } from '@/lib/server/templates/publish-service';
+} from '@/lib/server/templates/publish/publish';
+import { publishTemplate } from '@/lib/server/templates/publish/service';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import {
     readUnitProfile,

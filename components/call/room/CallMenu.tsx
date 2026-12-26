@@ -13,7 +13,7 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { SelectField } from '@/components/ui/select-field';
-import type { CallDockVariant } from '@/types/call';
+import type { CallDockVariant } from '@/types/media/call';
 
 type DeviceKind = 'audioinput' | 'videoinput' | 'audiooutput';
 

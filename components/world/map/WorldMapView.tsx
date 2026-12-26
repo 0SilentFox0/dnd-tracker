@@ -9,6 +9,8 @@ import { buildVertexEdit } from './view/vertex-edit';
 import { buildMapLayout } from './view/WorldMapContext';
 
 import '../world-atlas.css';
+import '../world-atlas-tools.css';
+import '../world-atlas-panels.css';
 import { useReducedMotion } from '@/lib/hooks/common';
 import {
     useWorldMapGeometry,

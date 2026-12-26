@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PuzzleControl } from '../usePuzzleControl';
 import { usePuzzleDrag } from '../usePuzzleDrag';
 
-import type { PuzzleSpec, PuzzleState } from '@/types/show';
+import type { PuzzleSpec, PuzzleState } from '@/types/media/show';
 
 const spec: PuzzleSpec = { cut: 'straight', count: 4, seed: 1, imageWidth: 400, imageHeight: 400 };
 

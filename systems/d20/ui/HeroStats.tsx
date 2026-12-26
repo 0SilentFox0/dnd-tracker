@@ -8,7 +8,7 @@ import { useStatSheet } from './sheet/useStatSheet';
 
 import { useCountUp } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 const CELL =
     'motion-rise grid min-w-0 content-start gap-2.5 border-l border-hud-rule p-3.5 max-lg:nth-2:border-l-0 lg:px-5 lg:py-4';

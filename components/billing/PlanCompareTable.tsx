@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Check, Minus } from 'lucide-react';
 
-import { PLAN_IDS } from '@/lib/constants/plans';
+import { PLAN_IDS } from '@/lib/constants/platform/plans';
 import {
     COMPARE_SECTIONS,
     compareValue,

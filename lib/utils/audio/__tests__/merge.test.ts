@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mergeAudio, mergeAudioSnapshot } from '../merge';
 
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 const state = (seq: number): BattleAudioState => ({
     trackId: 'a',

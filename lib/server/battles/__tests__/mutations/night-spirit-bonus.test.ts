@@ -8,13 +8,13 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { BattleRuleError } from '@/lib/utils/battle/store';
-import { FEAT_MECHANICS } from '@/scripts/srd/overrides/feats';
+import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
-const merge = FEAT_MECHANICS['srd-2024_boon-of-the-night-spirit'].abilities?.find(
-    (a) => a.id === 'merge-with-shadows'
-);
+const merge = FEAT_MECHANICS[
+    'srd-2024_boon-of-the-night-spirit'
+].abilities?.find((a) => a.id === 'merge-with-shadows');
 
 if (!merge) throw new Error('merge-with-shadows missing');
 
@@ -33,7 +33,9 @@ const hero: BattleParticipant = (() => {
     };
 })();
 
-const mapIn = (ambientLight: 'bright' | 'dim' | 'darkness'): BattleMapConfig => ({
+const mapIn = (
+    ambientLight: 'bright' | 'dim' | 'darkness'
+): BattleMapConfig => ({
     cols: 10,
     rows: 10,
     background: null,
@@ -44,10 +46,13 @@ const mapIn = (ambientLight: 'bright' | 'dim' | 'darkness'): BattleMapConfig => 
 const run = (light: 'bright' | 'dim' | 'darkness') => {
     const base = context({ participants: [hero, goblin] });
 
-    return bonusActionMutation({ ...base, meta: { ...base.meta, map: mapIn(light) } }, {
-        participantId: 'hero',
-        abilityKey: ability.key,
-    });
+    return bonusActionMutation(
+        { ...base, meta: { ...base.meta, map: mapIn(light) } },
+        {
+            participantId: 'hero',
+            abilityKey: ability.key,
+        }
+    );
 };
 
 describe('boon of the night spirit: Merge with Shadows', () => {
@@ -77,6 +82,8 @@ describe('boon of the night spirit: Merge with Shadows', () => {
 
         const h = r.participants.find((p) => p.basicInfo.id === 'hero')!;
 
-        expect(hasEffectMarker(applyMainActionUsed(h), 'invisible')).toBe(false);
+        expect(hasEffectMarker(applyMainActionUsed(h), 'invisible')).toBe(
+            false
+        );
     });
 });

@@ -5,11 +5,11 @@ const { getRequestLocale, getTranslator } = vi.hoisted(() => ({
     getTranslator: vi.fn(),
 }));
 
-vi.mock('@/lib/i18n/request-locale', () => ({ getRequestLocale }));
-vi.mock('@/lib/i18n/translator', () => ({ getTranslator }));
+vi.mock('@/lib/i18n/locale/request-locale', () => ({ getRequestLocale }));
+vi.mock('@/lib/i18n/translate/translator', () => ({ getTranslator }));
 
-import { PRIVATE_NO_STORE_HEADERS } from '../cache-headers';
-import { apiErrorJson } from '../translate-error';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { apiErrorJson } from '@/lib/utils/api/response/translate-error';
 
 const t = Object.assign((key: string) => `T:${key}`, {
     has: (key: string) => key === 'errors.known',

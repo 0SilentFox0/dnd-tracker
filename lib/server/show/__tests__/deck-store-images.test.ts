@@ -4,18 +4,24 @@ const resolveImageForPersistence = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+
+const removeSlideFiles = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
+    removeSlideFiles,
     ensureSlidesBucket: async () => ({ ok: true, value: undefined }),
 }));
 vi.mock('@/lib/utils/common/image-url', async (original) => ({
     ...(await original<object>()),
     isHostedOnProjectStorage: () => false,
 }));
-vi.mock('@/lib/supabase/image-storage', () => ({ resolveImageForPersistence }));
+vi.mock('@/lib/supabase/storage/image-storage', () => ({
+    resolveImageForPersistence,
+}));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { persistSlideImages } from '@/lib/server/show/deck-store';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const slide = (imageUrl: string) => ({ imageUrl }) as Slide;
 
@@ -39,6 +45,28 @@ describe('persistSlideImages failure', () => {
             message: API_ERRORS.SLIDE_IMAGE_FAILED,
             params: { index: 1, detail: API_ERRORS.SAFE_FETCH_FAILED },
         });
+    });
+});
+
+describe('persistSlideImages partial failure', () => {
+    it('removes what it had already copied when a later picture fails', async () => {
+        resolveImageForPersistence.mockReset();
+        resolveImageForPersistence
+            .mockResolvedValueOnce({ ok: true, value: 'https://hosted/a.webp' })
+            .mockResolvedValueOnce({
+                ok: false,
+                message: API_ERRORS.SAFE_FETCH_FAILED,
+            });
+
+        await persistSlideImages(
+            'c1',
+            [slide('https://x/a.png'), slide('https://x/b.png')],
+            []
+        );
+
+        expect(removeSlideFiles).toHaveBeenCalledWith('c1', [
+            'https://hosted/a.webp',
+        ]);
     });
 });
 

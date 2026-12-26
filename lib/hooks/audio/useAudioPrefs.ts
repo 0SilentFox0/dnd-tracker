@@ -7,7 +7,7 @@ import {
     AUDIO_VIDEO_KEY,
     AUDIO_VOLUME_KEY,
     DEFAULT_AUDIO_VOLUME,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import {
     createStorageFlag,
     createStorageNumber,

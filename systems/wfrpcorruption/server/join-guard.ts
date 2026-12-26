@@ -1,5 +1,5 @@
 import type { CharacterJoinGuard } from '@/lib/server/systems/types';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import { readCorruption } from '@/systems/wfrpcorruption/rules/read';
 

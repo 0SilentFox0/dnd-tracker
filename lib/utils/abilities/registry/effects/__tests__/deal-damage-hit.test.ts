@@ -6,7 +6,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';

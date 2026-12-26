@@ -9,7 +9,7 @@ import type { BattleMapProps } from '@/components/battle/map/battle-map-types';
 import { useBattlePlacement } from '@/lib/hooks/battles';
 import type { BattlePreparationParticipant } from '@/types/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.mock('@/components/battle/map', () => ({
     BattleMap: ({ map, participants, actions, view }: BattleMapProps) => (

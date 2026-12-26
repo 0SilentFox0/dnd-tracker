@@ -5,7 +5,7 @@ import type {
     BattleAudioCommand,
     BattleAudioResponse,
     BattleAudioSnapshot,
-} from '@/types/audio';
+} from '@/types/media/audio';
 
 export const getBattleAudio = (
     campaignId: string,

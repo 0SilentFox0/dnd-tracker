@@ -13,7 +13,14 @@ import { type EditionProfile } from '@/systems/wfrp/rules/edition';
 import { qualityBlackpowder } from '@/systems/wfrp/rules/equipment/quality-effects';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
-import { coolTarget, isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
+import {
+    coolTarget,
+    isSuccess,
+} from '@/systems/wfrp/rules/percentile/psych-test';
+import {
+    combatTestEdge,
+    COOL_REF,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
 import { isPsychImmune } from '@/systems/wfrp/rules/traits/psych-immune';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -31,9 +38,19 @@ export function withBlackpowder(
     )
         return r;
 
+    const test = combatTestEdge(
+        ctx.participants,
+        target,
+        { ...COOL_REF, difficulty: 'average' },
+        { map: ctx.map, rules: ctx.rules }
+    );
+
     const t = resolvePercentileTest({
         target: coolTarget(target) + selfTestMod(target, 'test', edition),
-        slModifier: DIFFICULTY_SL.average + selfSlMod(target, edition),
+        slModifier:
+            DIFFICULTY_SL.average + selfSlMod(target, edition) + test.sl,
+        mode: test.mode,
+        unitsSl: test.unitsSl,
         slModel: edition.slModel,
         rng: ctx.rng,
     });
@@ -51,7 +68,7 @@ export function withBlackpowder(
         applyWfrpConditionTo(p, {
             rng: ctx.rng,
             key: 'broken',
-            round: 0,
+            round: ctx.round ?? 0,
             edition,
             sourceName: attacker.basicInfo.name,
         });

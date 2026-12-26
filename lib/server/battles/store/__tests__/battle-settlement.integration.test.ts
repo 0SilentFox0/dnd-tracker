@@ -16,7 +16,7 @@ import { saveBattle } from '@/lib/server/battles/store/save-battle';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const ids = {

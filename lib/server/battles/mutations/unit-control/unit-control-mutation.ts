@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
-import { dmIdsIn } from '@/lib/utils/battle/participant/control-ownership';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { dmIdsIn } from '@/lib/utils/battle/participant/control/control-ownership';
 import {
     ownerHeroNames,
     randomizeUnitControl,
     setUnitController,
-} from '@/lib/utils/battle/participant/unit-control';
+} from '@/lib/utils/battle/participant/control/unit-control';
 import type {
     BattleMutationContext,
     MutationResult,

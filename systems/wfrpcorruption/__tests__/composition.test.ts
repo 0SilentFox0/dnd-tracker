@@ -92,7 +92,7 @@ describe('wfrpcorruption module composition', () => {
     ])('is on for a campaign with %s', (_, modules) => {
         const on = layersOf(modules);
 
-        expect(on.rules.corruption).toBe(true);
+        expect(on.rules.ext?.corruption).toBe(true);
         expect(on.routes).toEqual(expect.arrayContaining(ROUTES));
         expect(on.operations).toEqual(expect.arrayContaining(OPERATIONS));
         expect(on.settlers).toContain('corruption');
@@ -108,7 +108,7 @@ describe('wfrpcorruption module composition', () => {
         const without = (list: readonly string[], gone: readonly string[]) =>
             list.filter((id) => !gone.includes(id));
 
-        expect(off.rules.corruption).toBeUndefined();
+        expect(off.rules.ext?.corruption).toBeUndefined();
         expect(off.routes).toEqual(without(on.routes, ROUTES));
         expect(off.operations).toEqual(without(on.operations, OPERATIONS));
         expect(off.settlers).toEqual(without(on.settlers ?? [], ['corruption']));

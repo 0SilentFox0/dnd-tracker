@@ -33,12 +33,10 @@ export {
     characterKeys,
     type CharacterQuizView,
     characterWriteKeys,
-    choiceIssuesOf,
     draftPortraitsQuery,
     levelUpInvalidateKeys,
     type RollStep,
     type SendHero,
-    useAbilityMethod,
     useAlignmentLabel,
     useArchetypeOptions,
     useCharacter,
@@ -65,10 +63,11 @@ export {
     useSpellsByIds,
 } from '@/lib/hooks/spells';
 export { useRuleSystem } from '@/lib/hooks/systems';
-export { useText } from '@/lib/i18n/use-text';
-export { useTranslator } from '@/lib/i18n/use-translator';
+export { useText } from '@/lib/i18n/react/use-text';
+export { useTranslator } from '@/lib/i18n/react/use-translator';
 export { SeedQuery } from '@/lib/providers/prefetched-query-client';
 export {
     ENTITY_STALE_MS,
     REFERENCE_STALE_MS,
 } from '@/lib/providers/query-provider';
+export { editPatch, fieldFingerprint } from '@/lib/utils/content/edit-patch';

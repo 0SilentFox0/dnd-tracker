@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { slotLevels, spellTier } from '@/lib/utils/battle/view/slots';
+import { slotLevels, spellTier } from '@/lib/utils/battle/view/dock/slots';
 import type { BattleParticipant } from '@/types/battle';
 
 const withSlots = (

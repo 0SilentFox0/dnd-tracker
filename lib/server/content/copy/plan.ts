@@ -2,7 +2,7 @@ import { type CopyRow, refsOf, selectClosure } from './closure';
 import { dropRefs } from './drop-refs';
 import { kindOfTable as contentKindOfTable, nameOf } from './row-names';
 
-import { CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CONTENT_KINDS } from '@/lib/constants/content/kinds';
 import { isKindActive } from '@/lib/server/content/kind-active';
 import {
     type Bundle,
@@ -10,10 +10,10 @@ import {
     emptyBundle,
     tableOfKind,
 } from '@/lib/server/templates/bundle';
-import { remapIds } from '@/lib/server/templates/remap-ids';
+import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { profilesOf } from '@/lib/server/templates/unit-profiles';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 export type CopyPlan = {
     toCreate: CopyRow[];

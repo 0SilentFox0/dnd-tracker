@@ -323,7 +323,7 @@
   },
   "hero": {
     "cooldown": "перезарядка: {duration}",
-    "pendingCast": "⏳ {spell}: ще {rounds} раундів · концентрація",
+    "pendingCast": "⏳ {spell}: раундів ще: {rounds} · концентрація",
     "slots": {
       "title": "Слоти заклять",
       "label": "Рівень {level}, {current} з {max}",
@@ -457,7 +457,6 @@
     },
     "nextTurn": "Наступний хід",
     "reset": "Скинути сутичку",
-    "mazeSymbol": "Символ позначки лабіринту",
     "participants": "Учасники сутички",
     "hp": "{current}/{max} HP",
     "log": "Журнал бою",
@@ -465,7 +464,7 @@
       "mazeMark": "Позначка лабіринту {symbol} у {cell}",
       "outOfRange": "Поза зоною дії",
       "template": "Шаблон у {cell}: {names}",
-      "move": "{name} рухається ({cost} клітинок)",
+      "move": "{name} рухається (клітинок: {cost})",
       "hit": "{name} вражає {target}: -{damage}",
       "turn": "Хід: {name}"
     }
@@ -503,7 +502,6 @@
     "view": "Вигляд",
     "display": "Відображення",
     "sound": "Звук і музика",
-    "dmSection": "Ведучий",
     "more": "Меню",
     "mode": "Режим інструментів",
     "mapTools": "Інструменти мапи",

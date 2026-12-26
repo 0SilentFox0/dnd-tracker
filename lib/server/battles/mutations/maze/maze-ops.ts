@@ -27,8 +27,8 @@ import {
     onMazeField,
     parseEdgeKey,
 } from '@/lib/utils/battle/modes/maze';
-import { expandIllusionGroups } from '@/lib/utils/battle/modes/maze/illusion';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
+import { expandIllusionGroups } from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { rejectAction } from '@/lib/utils/battle/store';
 import type { MazeActionData } from '@/types/api';

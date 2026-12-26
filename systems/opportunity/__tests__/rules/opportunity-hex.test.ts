@@ -6,7 +6,7 @@ import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { resolveOpportunityAttacks } from '@/systems/opportunity/rules/opportunity';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const square: BattleMapConfig = {
     cols: 10,

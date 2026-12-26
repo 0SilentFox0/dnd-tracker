@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { FxBadgeLabels } from '@/components/fx/runtime/badge-labels';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { FX_BADGE_VALUES, type SystemFx } from '@/lib/utils/battle/fx';
 
 export function useFxBadgeLabels(fx?: SystemFx): FxBadgeLabels {

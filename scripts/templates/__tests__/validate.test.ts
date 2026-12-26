@@ -4,13 +4,13 @@ import * as path from 'path';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { type Pack, type PackRow, readPack } from '../lib/pack';
-import { validatePack } from '../lib/validate';
 import { type PackIssue, systemBases } from '../systems';
 import { treeFromPack } from '../systems/homm/skill-trees';
 
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 import type { TemplateManifest } from '@/lib/utils/templates/manifest';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 
 const fixtures = path.join(__dirname, 'fixtures');
 

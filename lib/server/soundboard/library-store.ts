@@ -11,7 +11,7 @@ import {
     BUILTIN_SOUNDS,
     PRESET_SLOTS,
     STARTER_PRESETS,
-} from '@/lib/constants/soundboard';
+} from '@/lib/constants/media/soundboard';
 import { prisma } from '@/lib/db';
 import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { lockUserSounds } from '@/lib/server/soundboard/user-lock';
@@ -20,13 +20,13 @@ import {
     soundObjectPath,
     soundPathOwnedBy,
     verifyUploadedSound,
-} from '@/lib/supabase/soundboard-storage';
+} from '@/lib/supabase/storage/soundboard-storage';
 import { ContentError } from '@/lib/utils/api/content-error';
 import type {
     LibrarySoundRow,
     SoundLibrary,
     SoundPreset,
-} from '@/types/soundboard';
+} from '@/types/media/soundboard';
 
 export type CreateLibrarySoundInput = {
     path: string;

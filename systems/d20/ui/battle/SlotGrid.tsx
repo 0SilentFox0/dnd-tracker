@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { spellLevelMetal } from '@/components/hud';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { cn } from '@/lib/utils';
 import { slotLevels } from '@/lib/utils/systems-kit/battle-view';
 import { pactSlot } from '@/systems/d20/rules/magic/pact-slot';

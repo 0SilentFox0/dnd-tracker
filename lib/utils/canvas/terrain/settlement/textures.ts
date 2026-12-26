@@ -2,7 +2,7 @@ import { ROOF_FALLBACK, ROOFS } from '@/lib/constants/terrain/settlement';
 import { createCanvas as defaultMake } from '@/lib/utils/canvas/create-canvas';
 import { canvasFilterSupported, colorAdjust } from '@/lib/utils/canvas/terrain/settlement/filter';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/style';
-import type { RoofKind } from '@/types/terrain';
+import type { RoofKind } from '@/types/maps/terrain';
 
 export type { SettlementTextures };
 

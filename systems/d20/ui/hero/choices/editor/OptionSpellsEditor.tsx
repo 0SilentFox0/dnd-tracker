@@ -9,9 +9,9 @@ import { HUD_SELECT_TRIGGER_CLASS } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useSpellRefs } from '@/lib/hooks/systems-kit';
-import type { ChoiceOption } from '@/types/choices';
+import type { ChoiceOption } from '@/systems/d20/types/choices';
 
 type Spells = NonNullable<ChoiceOption['spells']>;
 

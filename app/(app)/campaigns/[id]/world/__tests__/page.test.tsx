@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import WorldPage from '../page';
 
-import { viewHandler } from '@/lib/server/world/view-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
 
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('../page-client', () => ({
@@ -29,7 +29,9 @@ vi.mock('@/app/(app)/campaigns/[id]/campaign-game-shell', () => ({
         <>{children}</>
     ),
 }));
-vi.mock('@/lib/server/world/view-handlers', () => ({ viewHandler: vi.fn() }));
+vi.mock('@/lib/server/world/map/view-handlers', () => ({
+    viewHandler: vi.fn(),
+}));
 
 const props = {
     params: Promise.resolve({ id: 'c1' }),

@@ -1,23 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { battleRecordHttp } from '@/lib/server/battles/http';
-import { prepareHttpBattleRecord } from '@/lib/server/battles/record-service';
+import { prepareHttpBattleRecord } from '@/lib/server/battles/record/service';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
-vi.mock('@/lib/server/battles/record-operation', () => ({
+vi.mock('@/lib/server/battles/record/operation', () => ({
     admitBattleRecord: vi.fn(),
     runGuardedBattleRecordOperation: vi.fn(async (_a, run) => run()),
 }));
-vi.mock('@/lib/server/battles/record-service', () => ({
+vi.mock('@/lib/server/battles/record/service', () => ({
     prepareHttpBattleRecord: vi.fn(async (_c, _o, _b, raw) => raw),
     requireBattleId: (id: string) => id,
     writeBattleRecord: vi.fn(async () => ({ id: 'b1' })),
 }));
-vi.mock('@/lib/server/battles/read-battle', () => ({
+vi.mock('@/lib/server/battles/read/battle', () => ({
     readBattleScene: vi.fn(async () => Response.json({ id: 'b1' })),
 }));
 

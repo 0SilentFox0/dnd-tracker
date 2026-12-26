@@ -1,8 +1,8 @@
 import type { Prisma } from '@prisma/client';
 
 import { initAmmo } from '@/lib/utils/battle/ammo';
-import type { EquippedArtifactRow } from '@/lib/utils/battle/participant/extract-artifacts';
-import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/extract-attacks';
+import type { EquippedArtifactRow } from '@/lib/utils/battle/participant/sources/extract-artifacts';
+import { extractAttacksFromCharacter } from '@/lib/utils/battle/participant/sources/extract-attacks';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import { attunedRefs } from '@/lib/utils/items/resolve';

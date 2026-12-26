@@ -1,4 +1,4 @@
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 
 export function battleMapMaxSide(flags: {
     mapLibraryEnabled?: boolean | null;

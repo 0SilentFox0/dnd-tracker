@@ -13,7 +13,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import { CALL_MUTE_KEY } from '@/lib/constants/call';
+import { CALL_MUTE_KEY } from '@/lib/constants/media/call';
 import {
     useCall,
     useCallEntryPoint,
@@ -21,7 +21,7 @@ import {
     useCallSheet,
 } from '@/lib/hooks/call';
 import { useIsMobile } from '@/lib/hooks/common';
-import type { CallDockVariant } from '@/types/call';
+import type { CallDockVariant } from '@/types/media/call';
 
 export function CallToolTile({
     variant,

@@ -1,6 +1,6 @@
 import type { Owned } from './owned';
 
-import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/variables';
+import type { AbilityVariables } from '@/lib/utils/abilities/engine/core/formula/variables';
 import { installedAbilityModules, onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 
 const owners: Owned<AbilityVariables>[] = [];

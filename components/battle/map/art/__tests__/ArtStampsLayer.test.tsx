@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ArtStampsLayer } from '../ArtStampsLayer';
 
 import type { EditorStamps } from '@/lib/hooks/battle-maps';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.mock('../svg-point', () => ({
     svgPoint: (e: { clientX: number; clientY: number }) => ({ x: e.clientX, y: e.clientY }),

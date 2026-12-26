@@ -1,6 +1,6 @@
 import { bbox, centroid, insetConvex, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { hashSeed, mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Settlement, SStall } from '@/types/terrain';
+import type { Settlement, SStall } from '@/types/maps/terrain';
 
 const COLS = ['#b8473a', '#3b6c8c', '#c79a2f', '#5a8a45', '#8a4b86'];
 

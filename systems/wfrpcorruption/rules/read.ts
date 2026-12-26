@@ -6,7 +6,7 @@ import type {
     MutationEffect,
 } from './types';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     CHARACTERISTIC_KEYS,
     isInt,

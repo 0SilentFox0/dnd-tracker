@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fixture';
 import { systemUiOf } from '@/components/systems';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const current = vi.hoisted(() => ({
     sheet: null as unknown as CharacterSheet,

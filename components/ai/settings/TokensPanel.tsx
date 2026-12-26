@@ -6,7 +6,7 @@ import { ApiTokenList } from './ApiTokenList';
 
 import { QueryState } from '@/components/common/states';
 import { HudPanel } from '@/components/hud/page';
-import type { ApiTokenScope } from '@/lib/constants/ai';
+import type { ApiTokenScope } from '@/lib/constants/platform/ai';
 import { useApiTokens } from '@/lib/hooks/ai';
 
 export function TokensPanel({

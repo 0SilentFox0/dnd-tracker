@@ -7,13 +7,16 @@ import type { LineageVariantFieldProps } from '@/components/systems/types';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
+import { subraceOptions } from '@/systems/d20/rules/choices/sources/subrace-options';
 
 const OTHER = '__other__';
 
 export function SubraceField({
-    names,
+    race,
     basicInfo: { data, set },
 }: LineageVariantFieldProps) {
+    const names = subraceOptions(race);
+
     const t = useTranslations('characters.form.basic');
 
     const [custom, setCustom] = useState(false);

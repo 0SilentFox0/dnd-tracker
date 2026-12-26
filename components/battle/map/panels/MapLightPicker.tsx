@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { RangeRow } from '@/components/battle/setup/map/shared/RangeRow';
 import { HudToggleChip, HudToolbar } from '@/components/hud';
-import { LIGHT_LEVELS } from '@/lib/constants/battle-light';
+import { LIGHT_LEVELS } from '@/lib/constants/battle/light';
 import type { MapLightTool } from '@/lib/hooks/battle';
 
 export function MapLightPicker({ tool }: { tool: MapLightTool }) {

@@ -7,12 +7,12 @@ import { WorldTravelDialog } from '@/components/show/world/WorldTravelDialog';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 enableRealIntl();
 
 vi.mock('@/lib/api/world');
-vi.mock('@/lib/hooks/world/useWorldHeroes', () => ({
+vi.mock('@/lib/hooks/world/travel/useWorldHeroes', () => ({
     useWorldHeroes: () => ({
         heroes: [{ id: 'h1', name: 'Aria', avatar: null }],
         isPending: false,

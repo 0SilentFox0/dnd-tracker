@@ -8,10 +8,13 @@ import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { HEROES, packAbilities } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import {
+    HEROES,
+    packAbilities,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -196,8 +199,14 @@ describe('race innate passives reach the battle participant', () => {
     it('Демони: fire resistance 50 % in a damage calculation', async () => {
         const demon = await build('demons');
 
-        expect(applyResistance(demon, 20, 'fire').finalDamage).toBe(10);
-        expect(applyResistance(demon, 20, 'cold').finalDamage).toBe(20);
+        expect(
+            applyResistance(demon, 20, 'fire', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(10);
+        expect(
+            applyResistance(demon, 20, 'cold', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(20);
     });
 
     it('Некроманти: morale always 0, immune to poison', async () => {
@@ -208,7 +217,10 @@ describe('race innate passives reach the battle participant', () => {
             ignored: true,
         });
         expect(hasImmunity(necro, 'poison')).toBe(true);
-        expect(applyResistance(necro, 20, 'poison').finalDamage).toBe(0);
+        expect(
+            applyResistance(necro, 20, 'poison', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(0);
 
         const human = await build('humans');
 
@@ -252,9 +264,15 @@ describe('race innate passives reach the battle participant', () => {
         const mage = await build('mages');
 
         expect(
-            applyResistance(mage, 20, 'magic', { fromSpell: true }).finalDamage
+            applyResistance(mage, 20, 'magic', {
+                rules: DEFAULT_RULES,
+                fromSpell: true,
+            }).finalDamage
         ).toBe(17);
-        expect(applyResistance(mage, 20, 'fire').finalDamage).toBe(20);
+        expect(
+            applyResistance(mage, 20, 'fire', { rules: DEFAULT_RULES })
+                .finalDamage
+        ).toBe(20);
         expect(mage.spellcasting.spellSlots).toEqual(
             base.spellcasting.spellSlots
         );

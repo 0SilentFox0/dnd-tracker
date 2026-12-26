@@ -1,5 +1,5 @@
 import type { BattleParticipant } from '@/types/battle';
-import type { UnitStatblock } from '@/types/units';
+import type { UnitStatblock } from '@/types/content/units';
 
 export function statblockOf({
     abilities,

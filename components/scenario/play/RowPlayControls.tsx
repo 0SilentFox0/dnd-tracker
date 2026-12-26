@@ -9,7 +9,7 @@ import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { ScenarioPlay } from '@/lib/hooks/scenario';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { battleStatusLabel } from '@/lib/utils/scenario/battle-status';
 import {
     battleAction,
@@ -18,7 +18,7 @@ import {
     rowBattleState,
     rowSlideState,
 } from '@/lib/utils/scenario/play';
-import type { ScenarioMarkerRef, ScenarioRow } from '@/types/scenario';
+import type { ScenarioMarkerRef, ScenarioRow } from '@/types/campaign/scenario';
 
 export function MarkerPlay({
     campaignId,

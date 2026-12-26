@@ -7,7 +7,7 @@ import { type MapCameraOptions, useMapCamera } from '@/lib/hooks/battle/camera/u
 
 const motion = vi.hoisted(() => ({ reduced: false }));
 
-vi.mock('@/lib/hooks/common/useReducedMotion', () => ({
+vi.mock('@/lib/hooks/common/device/useReducedMotion', () => ({
     useReducedMotion: () => motion.reduced,
 }));
 

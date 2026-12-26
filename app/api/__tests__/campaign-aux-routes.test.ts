@@ -22,7 +22,7 @@ vi.mock('@/lib/supabase/server', () => ({
     createClient: async () => ({ auth: { getClaims } }),
 }));
 vi.mock('@/lib/db', () => ({ prisma: db }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     createWorldMapUploadTicket: mocks.ticket,
     createLocationUploadTicket: vi.fn(),
     createUnitProfileUploadTicket: vi.fn(),
@@ -39,7 +39,7 @@ vi.mock('@/lib/supabase/world-map-storage', () => ({
 vi.mock('@/lib/server/assistant/proposals', () => ({
     rejectProposal: mocks.reject,
 }));
-vi.mock('@/lib/server/templates/publish-service', () => ({
+vi.mock('@/lib/server/templates/publish/service', () => ({
     publishTemplate: mocks.publish,
 }));
 vi.mock('@/lib/server/battles/action-service', () => ({

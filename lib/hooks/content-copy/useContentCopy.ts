@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { touchesCampaign } from './keys';
 
 import { contentCopyApi } from '@/lib/api/content-copy';
-import type { CopyRequest, CopyResult } from '@/types/content-copy';
+import type { CopyRequest, CopyResult } from '@/types/content/copy';
 
 type CopyBody = Omit<CopyRequest, 'dryRun'>;
 

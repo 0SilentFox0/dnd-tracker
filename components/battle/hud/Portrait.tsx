@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { isDown } from '@/lib/utils/battle/participant/state';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { BattleParticipant } from '@/types/battle';
-import type { CallCameraFeed } from '@/types/call';
+import type { CallCameraFeed } from '@/types/media/call';
 
 export interface PortraitProps {
     participant: BattleParticipant;

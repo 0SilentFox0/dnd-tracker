@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { footprintKeys, makeStamp, stampFootprint,type StampRot } from '../place';
 
 import { stampDef,STAMPS } from '@/lib/constants/map-art/stamps';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 
 const dims = { cols: 20, rows: 20, gridType: 'square' as const };
 

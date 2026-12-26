@@ -1,7 +1,7 @@
 import {
     parseSheetView,
     readCharacterSheet,
-} from '@/lib/server/characters/core/read-sheet';
+} from '@/lib/server/characters/core/read/sheet';
 
 export async function GET(
     request: Request,

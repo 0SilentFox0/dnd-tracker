@@ -5,7 +5,7 @@ import {
     dnd5eRules,
 } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { processStartOfRound } from '@/lib/utils/battle/turn/round-start';
+import { processStartOfRound } from '@/lib/utils/battle/turn/round/round-start';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { lairStateData } from '@/systems/lair/rules/state';
 

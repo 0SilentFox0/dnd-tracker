@@ -12,7 +12,7 @@ import { createSettlementTools, ERASE_TOOL_ID, PLACE_TOOL_ID } from './settlemen
 import { TerrainEditor } from '@/components/terrain/editor/TerrainEditor';
 import type { useWorldTerrainFlow } from '@/lib/hooks/terrain';
 import { useSettlementTextures, useSettlementTools } from '@/lib/hooks/terrain-location';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 import { settlementScale } from '@/lib/utils/terrain/settlement/scene';
 

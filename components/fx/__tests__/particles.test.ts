@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     type Body,
     ParticlePool,
-} from '@/components/fx/runtime/particles';
+} from '@/components/fx/runtime/particles/particles';
 
 interface Dot extends Body {
     id: number;

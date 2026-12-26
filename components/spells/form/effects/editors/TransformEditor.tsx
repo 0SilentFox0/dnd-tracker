@@ -11,7 +11,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useUnitsCompact } from '@/lib/hooks/units';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 
 type Transform = SpellOnlyEditorProps<'transform'>['effect'];

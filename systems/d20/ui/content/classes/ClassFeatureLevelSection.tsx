@@ -6,10 +6,11 @@ import { Trash2 } from 'lucide-react';
 import { AbilityListEditor } from '@/components/abilities';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { ClassColumn, ClassFeature } from '@/systems/d20/types/classes';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import type { Ability } from '@/types/abilities';
-import type { Choice } from '@/types/choices';
-import type { ClassColumn, ClassFeature } from '@/types/classes';
 
 interface ClassFeatureLevelSectionProps {
     campaignId: string;
@@ -69,7 +70,7 @@ export function ClassFeatureLevelSection({
                     <ChoiceListEditor
                         campaignId={campaignId}
                         owner="class"
-                        value={feature.choices ?? []}
+                        value={featureChoices(feature)}
                         onChange={(choices) =>
                             actions.setChoices(feature.level, choices)
                         }

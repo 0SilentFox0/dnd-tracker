@@ -1,6 +1,6 @@
 import { createDraft } from './create-draft';
 
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import type { CampaignRouteContext } from '@/types/api';
 
 export async function POST(request: Request, { params }: CampaignRouteContext) {

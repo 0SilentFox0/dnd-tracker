@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { PlanEvent, PlanTrigger } from '@/types/battle-plan';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
+import type { PlanEvent, PlanTrigger } from '@/types/battle/plan';
 
 const WHEN_DEFAULTS: {
     [K in PlanEvent['type']]: Extract<PlanEvent, { type: K }>;
@@ -39,49 +40,24 @@ export interface PlanDraft {
         remove: (id: string) => void;
         move: (id: string, dir: -1 | 1) => void;
     };
+    /** the stored triggers the draft was made over */
+    over: PlanTrigger[];
     dirty: boolean;
     serverChanged: boolean;
     reset: () => void;
+    /** Gives the draft up for the stored plan, whichever arrived last */
+    drop: () => void;
     submit: () => void;
     unsubmit: () => void;
+    /** A save got through: the draft now stands on what it stored */
+    landed: (stored: PlanTrigger[]) => void;
 }
 
-export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
-    const [state, setState] = useState({
-        triggers: initial,
-        seen: JSON.stringify(initial),
-        stale: false,
-        submitted: null as string | null,
-    });
+type SetTriggers = (
+    next: PlanTrigger[] | ((list: PlanTrigger[]) => PlanTrigger[])
+) => void;
 
-    const baseline = useMemo(() => JSON.stringify(initial), [initial]);
-
-    const { triggers } = state;
-
-    const setTriggers = useCallback(
-        (next: PlanTrigger[] | ((list: PlanTrigger[]) => PlanTrigger[])) =>
-            setState((s) => ({
-                ...s,
-                triggers: typeof next === 'function' ? next(s.triggers) : next,
-                submitted: null,
-            })),
-        []
-    );
-
-    if (baseline !== state.seen) {
-        const draftJson = JSON.stringify(state.triggers);
-
-        // the server may normalize what was saved (uploaded urls, defaults), so adopt its version
-        const adopt = draftJson === state.seen || draftJson === state.submitted;
-
-        setState({
-            triggers: adopt ? initial : state.triggers,
-            seen: baseline,
-            stale: !adopt && draftJson !== baseline,
-            submitted: null,
-        });
-    }
-
+function usePlanDraftEdits(setTriggers: SetTriggers): PlanDraft['set'] {
     const add = useCallback(
         (kind: PlanEvent['type']) =>
             setTriggers((list) => [...list, newPlanTrigger(kind)]),
@@ -101,38 +77,105 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         [setTriggers]
     );
 
-    const move = useCallback((id: string, dir: -1 | 1) => {
-        setTriggers((list) => {
-            const from = list.findIndex((t) => t.id === id);
+    const move = useCallback(
+        (id: string, dir: -1 | 1) => {
+            setTriggers((list) => {
+                const from = list.findIndex((t) => t.id === id);
 
-            const to = from + dir;
+                const to = from + dir;
 
-            if (from < 0 || to < 0 || to >= list.length) return list;
+                if (from < 0 || to < 0 || to >= list.length) return list;
 
-            const next = [...list];
+                const next = [...list];
 
-            [next[from], next[to]] = [next[to], next[from]];
+                [next[from], next[to]] = [next[to], next[from]];
 
-            return next;
+                return next;
+            });
+        },
+        [setTriggers]
+    );
+
+    return { add, update, remove, move };
+}
+
+export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
+    const [state, setState] = useState({
+        triggers: initial,
+        over: initial,
+        seen: stableStringify(initial),
+        stale: false,
+        submitted: null as string | null,
+        saved: null as string | null,
+    });
+
+    const baseline = useMemo(() => stableStringify(initial), [initial]);
+
+    const { triggers } = state;
+
+    const setTriggers = useCallback<SetTriggers>(
+        (next) =>
+            setState((s) => ({
+                ...s,
+                triggers: typeof next === 'function' ? next(s.triggers) : next,
+                submitted: null,
+            })),
+        []
+    );
+
+    if (baseline !== state.seen) {
+        const draftJson = stableStringify(state.triggers);
+
+        // the server may normalize what was saved (uploaded urls, defaults), so adopt its version
+        const adopt = draftJson === state.seen || draftJson === state.submitted;
+
+        const ours = baseline === state.saved;
+
+        setState({
+            triggers: adopt ? initial : state.triggers,
+            over: adopt || ours ? initial : state.over,
+            seen: baseline,
+            stale: !adopt && !ours && draftJson !== baseline,
+            submitted: null,
+            saved: null,
         });
-    }, [setTriggers]);
+    }
+
+    const edits = usePlanDraftEdits(setTriggers);
 
     const reset = useCallback(
         () =>
             setState((s) => ({
                 ...s,
                 triggers: initial,
+                over: initial,
                 stale: false,
                 submitted: null,
             })),
         [initial]
     );
 
+    const drop = useCallback(
+        () =>
+            setState((s) => {
+                const stored = JSON.parse(s.seen) as PlanTrigger[];
+
+                return {
+                    ...s,
+                    triggers: stored,
+                    over: stored,
+                    stale: false,
+                    submitted: null,
+                };
+            }),
+        []
+    );
+
     const submit = useCallback(
         () =>
             setState((s) => ({
                 ...s,
-                submitted: JSON.stringify(s.triggers),
+                submitted: stableStringify(s.triggers),
             })),
         []
     );
@@ -142,15 +185,35 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         []
     );
 
-    const dirty = JSON.stringify(triggers) !== baseline;
+    const landed = useCallback(
+        (stored: PlanTrigger[]) =>
+            setState((s) => {
+                const json = stableStringify(stored);
+
+                return {
+                    ...s,
+                    over: stored,
+                    stale: s.stale && s.seen !== json,
+                    submitted: null,
+                    // the refetch of this save may still be on its way
+                    saved: s.seen === json ? null : json,
+                };
+            }),
+        []
+    );
+
+    const dirty = stableStringify(triggers) !== baseline;
 
     return {
         triggers,
-        set: { add, update, remove, move },
+        set: edits,
+        over: state.over,
         dirty,
         serverChanged: state.stale && dirty,
         reset,
+        drop,
         submit,
         unsubmit,
+        landed,
     };
 }

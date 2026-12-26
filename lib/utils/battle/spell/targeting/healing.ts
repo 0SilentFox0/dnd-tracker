@@ -9,7 +9,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/effect-queries';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function spellHeals(effects: readonly SpellEffect[] | undefined): boolean {
     const flat = flatEffects([...(effects ?? [])]);

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { SelectField } from '@/components/ui/select-field';
 import type { PlanRosterEntry } from '@/lib/hooks/battles';
-import type { PlanRef, Who } from '@/types/battle-plan';
+import type { PlanRef, Who } from '@/types/battle/plan';
 
 const INVALID = 'border-hud-crimson';
 

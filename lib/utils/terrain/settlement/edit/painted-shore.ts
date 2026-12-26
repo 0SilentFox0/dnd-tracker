@@ -3,7 +3,7 @@ import { clamp } from '@/lib/utils/common/clamp';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { materialSlot } from '@/lib/utils/terrain/scene';
 import { groundMaterial, isCutOut } from '@/lib/utils/terrain/settlement/ground-materials';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 /** Distance in settlement units from a point to the shore of the painted water, negative in the water. */
 export type PaintedShore = (x: number, y: number) => number;

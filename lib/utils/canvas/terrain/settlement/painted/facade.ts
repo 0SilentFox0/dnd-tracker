@@ -1,6 +1,6 @@
 import { hash2, patMatrix } from '@/lib/utils/canvas/terrain/settlement/style';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Pt, SBuilding } from '@/types/terrain';
+import type { Pt, SBuilding } from '@/types/maps/terrain';
 
 export type FacadeKind = 'plaster' | 'plaster-ochre' | 'timber' | 'stone' | 'brick';
 

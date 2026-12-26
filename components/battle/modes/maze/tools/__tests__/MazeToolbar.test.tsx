@@ -18,7 +18,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { type MazeTools, useMazeView } from '@/lib/hooks/battle/modes/maze';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { MazeConfig } from '@/types/battle-grid';
+import type { MazeConfig } from '@/types/battle/grid';
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
     useSystemBattleUi: () => ({}),

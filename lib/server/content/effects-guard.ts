@@ -7,11 +7,11 @@ import {
     isEffectInComposition,
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
+import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import {
     isCustomConditionKey,
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import {
     composition,
     type SystemSelection,

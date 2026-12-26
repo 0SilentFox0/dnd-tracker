@@ -2,13 +2,19 @@ import { NextResponse } from 'next/server';
 
 import { getAuthUserOptional } from '@/lib/auth';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { feedbackSubmitSchema } from '@/lib/schemas/feedback';
+import { feedbackSubmitSchema } from '@/lib/schemas/account/feedback';
 import { submitFeedback } from '@/lib/server/feedback/service';
 import { verifyFeedbackAttachments } from '@/lib/server/feedback/storage';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

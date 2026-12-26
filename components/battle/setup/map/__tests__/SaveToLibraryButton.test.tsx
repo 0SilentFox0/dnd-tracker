@@ -24,14 +24,19 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
     useSaveMapToLibrary: () => ({ save, isPending: false }),
 }));
 
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => notify }));
+vi.mock('@/lib/hooks/common', async (importOriginal) => ({
+    ...(await importOriginal()),
+    useNotify: () => notify,
+}));
 
 vi.mock('@/components/ui/responsive-dialog', () => ({
     ResponsiveDialog: ({
         open,
+        onOpenChange,
         children,
         footer,
     }: {
+        onOpenChange: (open: boolean) => void;
         open: boolean;
         children: React.ReactNode;
         footer: React.ReactNode;
@@ -40,6 +45,9 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
             <div>
                 {children}
                 {footer}
+                <button type="button" onClick={() => onOpenChange(false)}>
+                    close
+                </button>
             </div>
         ) : null,
 }));
@@ -99,6 +107,28 @@ describe('SaveToLibraryButton', () => {
             'terrain is runtime only'
         );
         expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('leaves a reopened dialog open when the earlier save answers', async () => {
+        let done: (value: unknown) => void = () => undefined;
+
+        save.mockReturnValue(new Promise((resolve) => (done = resolve)));
+
+        render(<SaveToLibraryButton campaignId="c1" editor={editor} />);
+
+        open();
+        fireEvent.change(screen.getByRole('textbox'), {
+            target: { value: 'Cave' },
+        });
+        fireEvent.submit(
+            screen.getByRole('textbox').closest('form') as HTMLFormElement
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'close' }));
+        open();
+        done({ id: 'm1' });
+
+        await waitFor(() => expect(notify).toHaveBeenCalled());
+        expect(screen.getByRole('textbox')).toBeTruthy();
     });
 
     it('is disabled without a map', () => {

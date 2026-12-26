@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { turnStartEvents } from './turn-start-events';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -12,10 +12,10 @@ import {
     sceneStatePatch,
 } from '@/lib/utils/battle/scene-state';
 import { dmEvent } from '@/lib/utils/battle/store';
-import { enterChangedTurn } from '@/lib/utils/battle/turn/enter-turn';
-import { rollInitiative } from '@/lib/utils/battle/turn/roll-initiative';
+import { rollInitiative } from '@/lib/utils/battle/turn/initiative/roll-initiative';
+import { enterChangedTurn } from '@/lib/utils/battle/turn/start/enter-turn';
 import { rngOf } from '@/lib/utils/common/rng';
-import type { DiceRollGroup, DieSides } from '@/types/battle-actions';
+import type { DiceRollGroup, DieSides } from '@/types/battle/actions';
 
 export const initiativeRollSchema = z.object({});
 

@@ -22,6 +22,25 @@ function toAttribute(list: AttributeEntry[]): SpellMagic['attribute'] {
     return list.length === 0 ? undefined : list.length === 1 ? list[0] : list;
 }
 
+/** No field shows `ifState.condition`: it moves with the condition it upgrades */
+const patchAt = (
+    list: AttributeEntry[],
+    i: number,
+    change: Partial<AttributeEntry>
+): AttributeEntry[] =>
+    list.map((e, j) => {
+        if (j !== i) return e;
+
+        const next = { ...e, ...change };
+
+        return next.ifState?.condition === e.condition
+            ? {
+                  ...next,
+                  ifState: { ...next.ifState, condition: next.condition },
+              }
+            : next;
+    });
+
 export function AttributeRows({
     magic,
     set,
@@ -39,7 +58,7 @@ export function AttributeRows({
         set({ attribute: toAttribute(next) });
 
     const patch = (i: number, change: Partial<AttributeEntry>) =>
-        save(list.map((e, j) => (j === i ? { ...e, ...change } : e)));
+        save(patchAt(list, i, change));
 
     const add = () => {
         const used = new Set(list.map((e) => e.condition));
@@ -94,7 +113,11 @@ export function AttributeRows({
                                     id={`magic-attribute-levels-${i}`}
                                     min={1}
                                     max={cap}
-                                    value={typeof entry.levels === 'number' ? entry.levels : 1}
+                                    value={
+                                        typeof entry.levels === 'number'
+                                            ? entry.levels
+                                            : 1
+                                    }
                                     onCommit={(levels) => patch(i, { levels })}
                                     className="w-24"
                                 />

@@ -29,7 +29,7 @@ import {
     BATTLE_LOG_RECENT_EVENTS,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { battleChannelName, battleDmChannelName } from '@/lib/pusher/channels';
 import {
@@ -38,7 +38,7 @@ import {
     bonusActionSchema,
     castSpellSchema,
     patchParticipantSchema,
-} from '@/lib/schemas/battles';
+} from '@/lib/schemas/battle/battles';
 import { postBalanceResponse } from '@/lib/server/battles/balance/balance-post';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
@@ -51,11 +51,11 @@ import {
 } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { saveBattle } from '@/lib/server/battles/store/save-battle';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
 import { countMarks } from '@/lib/utils/abilities/engine/effects/marks';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
@@ -65,13 +65,13 @@ import type {
     PipelineDeps,
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import { PATCHABLE_PARTICIPANT_FIELDS } from '@/lib/utils/battle/store/participant-patch';
 import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { columnMirror, columnValueOf } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror, columnValueOf } from '@/lib/utils/rules/systems/columns/participant-columns';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type {
@@ -81,7 +81,7 @@ import type {
     ClientBattleDelta,
 } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const url = process.env.DATABASE_URL ?? '';
 

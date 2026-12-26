@@ -6,8 +6,6 @@ import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { assertSeedTarget } from '../shared/seed-target';
-
 import '@/lib/utils/rules/systems/registry';
 import {
     CharacterType,
@@ -16,19 +14,20 @@ import {
     GoalKind,
     GoalStatus,
 } from '@/lib/constants/characters';
-import type { HeroKind } from '@/lib/constants/hero-kinds';
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
 import { prisma } from '@/lib/db';
-import { characterGoalsSchema } from '@/lib/schemas/character-goals';
+import { characterGoalsSchema } from '@/lib/schemas/characters/goals';
 import { lockCharacters } from '@/lib/server/characters/lock';
-import { AVATARS_BUCKET } from '@/lib/supabase/avatar-storage';
+import { AVATARS_BUCKET } from '@/lib/supabase/storage/avatar-storage';
 import {
     uploadImageDataUrl,
     YEAR_CACHE_SECONDS,
-} from '@/lib/supabase/image-storage';
+} from '@/lib/supabase/storage/image-storage';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20RowData, fullHeroSlots } from '@/scripts/shared/d20-row-data';
-import type { CharacterGoal } from '@/types/character-state';
-import type { SpellSlotProgression } from '@/types/races';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
+import type { CharacterGoal } from '@/types/characters/state';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 type Note = { title: string; text: string };
 type Quest = {

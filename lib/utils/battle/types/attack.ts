@@ -1,18 +1,18 @@
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { DamageRow } from '@/types/battle-actions';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { DamageRow } from '@/types/battle/actions';
+import type { CriticalEffect } from '@/types/battle/crits';
 import type { LogLine } from '@/types/text';
 
 export interface AttackRollResult {
     isHit: boolean;
     isCritical: boolean;
-    isCriticalFail: boolean;
+    isCriticalFail?: boolean;
     totalAttackValue: number;
     attackBonus: number;
     criticalEffect?: CriticalEffect;
-    advantageUsed: boolean;
-    chosenD20: number;
+    advantageUsed?: boolean;
+    chosenD20?: number;
     bonusDice?: BonusDieRoll[];
     secondRoll?: {
         mode: 'advantage' | 'disadvantage';

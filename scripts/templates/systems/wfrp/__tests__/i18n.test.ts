@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { catalogOfPack } from '../../../lib/i18n-convert';
 import { wfrpI18nIssues } from '../i18n';
 import { GRIM_CORE_SPELL_LISTS } from '../spells';
 import { fixturePack, grimData, grimPack } from './pack-helpers';
 
 import { emptyBundle } from '@/lib/server/templates/bundle';
-import { localizeTemplateBundle } from '@/lib/server/templates/localize-template-bundle';
-import { catalogOf } from '@/scripts/templates/lib/i18n-convert';
+import { localizeTemplateBundle } from '@/lib/server/templates/publish/localize-template-bundle';
+import { catalogOfPack } from '@/scripts/templates/lib/i18n/convert';
+import { catalogOf } from '@/scripts/templates/lib/i18n/convert';
 
 const pack = grimPack();
 
 const data = grimData();
 
-const SRD_CATALOG_SIZE = 31522;
+const SRD_CATALOG_SIZE = 31529;
 
 describe('wfrp catalog', () => {
     const catalog = catalogOfPack(pack);

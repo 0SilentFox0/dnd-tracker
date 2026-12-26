@@ -15,12 +15,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { PAGE_STATUSES } from '@/lib/constants/scenario';
+import { PAGE_STATUSES } from '@/lib/constants/campaign/scenario';
 import type { PageForm } from '@/lib/hooks/scenario';
 import type {
     ScenarioPage,
     ScenarioPageStatus,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 function Field({
     id,

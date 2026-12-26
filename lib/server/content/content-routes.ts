@@ -3,10 +3,10 @@ import type { z, ZodType } from 'zod';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { ContentKind } from '@/lib/constants/content-kinds';
+import type { ContentKind } from '@/lib/constants/content/kinds';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
-import type { ContentOperation } from '@/lib/server/content/operations';
+import type { ContentOperation } from '@/lib/server/content/operations/operations';
 import { readContentBody } from '@/lib/server/content/read-content-body';
 import {
     createContent,
@@ -20,11 +20,11 @@ import {
     type Actor,
     type ActorNeed,
     resolveActor,
-} from '@/lib/utils/api/actor';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { NEED } from '@/lib/utils/api/need';
-import { parseBody } from '@/lib/utils/api/parse-body';
+} from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export type RouteCtx = { params: Promise<Record<string, string>> };
 

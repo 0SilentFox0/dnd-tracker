@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 import { SubclassesEditor } from '@/systems/d20/ui/content/classes/SubclassesEditor';
-import type { ClassFormData } from '@/types/classes';
 
 vi.mock('@/systems/d20/ui/content/classes/ClassFeaturesEditor', () => ({
     ClassFeaturesEditor: ({

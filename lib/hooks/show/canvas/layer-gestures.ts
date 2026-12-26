@@ -1,4 +1,5 @@
 import { clamp } from '@/lib/utils/common/clamp';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { BudgetReason, LayerBudget } from '@/lib/utils/show/layers/budget';
 import type {
     LayerAction,
@@ -13,7 +14,11 @@ import {
 } from '@/lib/utils/show/layers/geometry';
 import { newLayerId } from '@/lib/utils/show/layers/ids';
 import { round4, simplifyStroke } from '@/lib/utils/show/layers/simplify';
-import { type CanvasToolId, DRAW_TOOLS, ZONE_TOOLS } from '@/lib/utils/show/layers/tools';
+import {
+    type CanvasToolId,
+    DRAW_TOOLS,
+    ZONE_TOOLS,
+} from '@/lib/utils/show/layers/tools';
 import { layerZone, translateZone } from '@/lib/utils/show/layers/zones';
 import type {
     Box,
@@ -23,7 +28,7 @@ import type {
     ShapePatch,
     SlideLayer,
     Zone,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 export type Point = [number, number];
 
@@ -302,8 +307,7 @@ export function editPreview(g: EditGesture): LayerPreview {
         : { kind: 'moveBox', layerId, box: next };
 }
 
-export const editChanged = (g: EditGesture) =>
-    JSON.stringify(editNext(g)) !== JSON.stringify(g.orig);
+export const editChanged = (g: EditGesture) => !jsonEqual(editNext(g), g.orig);
 
 function patchOf(shape: DrawShape): ShapePatch {
     switch (shape.kind) {

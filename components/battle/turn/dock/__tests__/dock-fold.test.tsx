@@ -12,10 +12,10 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import {
     resetHudVisibility,
     toggleHudBlock,
-} from '@/lib/hooks/battle/scene/useHudVisibility';
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { EMPTY_SCENE_SLOTS } from '@/types/battle-scene';
+import { EMPTY_SCENE_SLOTS } from '@/types/battle/scene';
 
 enableRealIntl();
 

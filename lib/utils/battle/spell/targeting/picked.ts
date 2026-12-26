@@ -1,6 +1,6 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CombatStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { isDying } from '@/lib/utils/battle/death-saves';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
@@ -97,8 +97,8 @@ export function resolvePicked(
             !matchesTargetFilter(
                 p,
                 targeting.filter,
-                { spellLevel: spell.level, castLevel: mapCtx?.castLevel },
-                mapCtx?.rules,
+                { spellLevel: spell.level, castLevel: mapCtx.castLevel },
+                mapCtx.rules,
                 { caster, map }
             )
     );

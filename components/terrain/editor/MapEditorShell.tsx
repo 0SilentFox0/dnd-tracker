@@ -3,9 +3,8 @@
 import { type ReactNode, useState } from 'react';
 import { ChevronUp, PanelLeft, X } from 'lucide-react';
 
-import { StylePanel } from './StylePanel';
-import { ToolPanelHeader } from './ToolPanelHeader';
-
+import { StylePanel } from '@/components/terrain/editor/panel/StylePanel';
+import { ToolPanelHeader } from '@/components/terrain/editor/panel/ToolPanelHeader';
 import { Button } from '@/components/ui/button';
 import { SideSheet } from '@/components/ui/side-sheet';
 import type { EditorLayout } from '@/lib/hooks/terrain';

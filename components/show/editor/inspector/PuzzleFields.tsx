@@ -7,9 +7,12 @@ import { PuzzlePreview } from '../PuzzlePreview';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
-import { PUZZLE_MAX_PIECES, PUZZLE_MIN_PIECES } from '@/lib/constants/show';
+import {
+    PUZZLE_MAX_PIECES,
+    PUZZLE_MIN_PIECES,
+} from '@/lib/constants/media/show';
 import { randomPuzzleSeed } from '@/lib/utils/puzzle/generate';
-import type { PuzzleCut, PuzzleSpec } from '@/types/show';
+import type { PuzzleCut, PuzzleSpec } from '@/types/media/show';
 
 const CUTS: PuzzleCut[] = ['classic', 'organic', 'straight'];
 

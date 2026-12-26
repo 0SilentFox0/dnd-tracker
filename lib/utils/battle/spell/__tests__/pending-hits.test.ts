@@ -6,11 +6,11 @@ import { EffectSchema } from '@/lib/utils/abilities/schema';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { resolvePendingHits } from '@/lib/utils/battle/spell/pending-hits';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/turn-start';
+import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 40,
@@ -178,6 +178,7 @@ describe('resolvePendingHits', () => {
             rules: DEFAULT_RULES,
             round: 2,
             rng,
+            map: null,
         });
 
         expect(hp(early.participants)).toBe(200);
@@ -190,6 +191,7 @@ describe('resolvePendingHits', () => {
             rules: DEFAULT_RULES,
             round: 3,
             rng,
+            map: null,
         });
 
         expect(hp(hit.participants)).toBe(176);
@@ -204,6 +206,7 @@ describe('resolvePendingHits', () => {
                     rules: DEFAULT_RULES,
                     round: 4,
                     rng,
+                    map: null,
                 }).participants
             )
         ).toBe(176);
@@ -227,6 +230,7 @@ describe('resolvePendingHits', () => {
             rules: DEFAULT_RULES,
             round: 3,
             rng,
+            map: null,
         });
 
         expect(hp(r.participants)).toBe(0);

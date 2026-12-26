@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 
 import { assistantCatalog } from '../catalog';
-import { createAssistantExecutor } from '../execute';
 import type { AssistantCaller } from '../types';
 import { executorDatabase } from './fixtures/executor-db';
+
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 
 const caller: AssistantCaller = {
     actor: {

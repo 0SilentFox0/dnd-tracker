@@ -5,14 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
     YOUTUBE_NOCOOKIE_HOST,
     YOUTUBE_PLAYER_PX,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import {
     loadYoutubeIframeApi,
     YT_STATE,
     type YtPlayer,
 } from '@/lib/utils/audio/youtube-iframe-api';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export interface TrackPreview {
     playingId: string | null;

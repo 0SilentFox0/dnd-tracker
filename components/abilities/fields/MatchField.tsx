@@ -4,7 +4,7 @@ import type { FieldProps } from './FieldRenderer';
 
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     buildMatch,
     MATCH_MODES,

@@ -8,7 +8,7 @@ import { SlidePickerDialog } from '../dialogs/SlidePickerDialog';
 
 import { HudButton } from '@/components/hud';
 import { Presence } from '@/components/ui/presence';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export function CoverPicker({
     campaignId,

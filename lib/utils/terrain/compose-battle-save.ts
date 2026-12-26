@@ -1,10 +1,10 @@
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { battleCoverage } from '@/lib/utils/terrain/battle-coverage';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { type DerivedTerrainMechanics, deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export function composeTerrainSave(input: {
     save: BattleMapSaveInput;

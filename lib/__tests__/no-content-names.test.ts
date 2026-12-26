@@ -13,7 +13,8 @@ const ALLOWED_FILES: Record<string, string> = {
     'components/fx/labels.ts':
         'UI labels of built-in FX archetypes/elements/auras, keyed by FX kind (names coincide with library content)',
     'components/battle/dev/': 'dev-only playground',
-    'lib/hooks/battle/dev/': 'dev-only mock participants for the FX/map playground',
+    'lib/hooks/battle/dev/':
+        'dev-only mock participants for the FX/map playground',
     'lib/constants/import-aliases/':
         'CSV import header aliases and example cells (user-facing sample data, not engine rules)',
     'lib/server/demo/seed/ranger.ts':
@@ -25,15 +26,15 @@ const ALLOWED_FILES: Record<string, string> = {
 const ALLOWED: Record<string, string> = {
     'systems/d20/constants/spell-schools.ts: Divination':
         'school of magic, also the name of a spell',
-    'lib/utils/battle/fx/preview-units.ts: Warrior':
+    'lib/utils/battle/fx/preview/units.ts: Warrior':
         'stand-in fighter of the spell preview',
-    'lib/utils/battle/fx/preview-units.ts: Ogre':
+    'lib/utils/battle/fx/preview/units.ts: Ogre':
         'stand-in fighter of the spell preview',
-    'lib/utils/battle/fx/preview-units.ts: Lich':
+    'lib/utils/battle/fx/preview/units.ts: Lich':
         'stand-in fighter of the spell preview',
     'lib/utils/rules/defaults.ts: Unarmed Strike':
         'default attack of a hero without a weapon',
-    'lib/utils/units/monster-core-traits.ts: Regeneration':
+    'systems/d20/server/compendium/derive/monster-core-traits.ts: Regeneration':
         'heading of a stat block trait, also the name of a spell',
 };
 

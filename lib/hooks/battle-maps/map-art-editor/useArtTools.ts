@@ -14,8 +14,8 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellCenter } from '@/lib/utils/battle/grid/layout';
 import { roomPerimeter } from '@/lib/utils/battle/map-art';
 import { brushFootprint, type TileEditTool } from '@/lib/utils/battle/tiles/edit';
-import type { GridPoint } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { GridPoint } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 const FLOOR_TOOLS: Partial<Record<ArtTool, TileEditTool>> = {
     floor: 'brush',

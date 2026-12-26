@@ -390,6 +390,27 @@ describe('canon5e career costs', () => {
         });
     });
 
+    it('the species table still restricts when a row of it cannot be read', async () => {
+        lockWith({});
+        db.career.findFirst.mockResolvedValue({
+            id: 'k1',
+            name: 'A',
+            class: 'Rogues',
+        } as never);
+        db.race.findFirst.mockResolvedValue({
+            profile: {
+                careerTable: [{ max: 40, careerId: 'other', gone: true }],
+                sizeClass: 'big',
+            },
+        } as never);
+
+        await expect(
+            setCareer(gate('active', true, false), { careerId: 'k1' })
+        ).rejects.toMatchObject({
+            message: WFRP_ERRORS.CAREER_NOT_IN_SPECIES_TABLE,
+        });
+    });
+
     it('409 when the hero already has the career, no charge', async () => {
         lockWith({ career: { careerId: 'k1', tier: 1, ticks: [] } });
         db.career.findFirst.mockResolvedValue({

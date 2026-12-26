@@ -27,7 +27,7 @@ import {
 } from './backfill-spell-missile-plan';
 
 import '@/lib/utils/rules/systems/registry';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import {
     extSnapshotFileName,
@@ -38,7 +38,7 @@ import {
     EXT_TX_OPTIONS,
 } from '@/scripts/db/lib/backfill-ext-db';
 import type { RawDb, RawTx } from '@/scripts/db/lib/raw-db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const WFRP_BASE = 'wfrp';
 

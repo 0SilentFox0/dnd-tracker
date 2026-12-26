@@ -1,5 +1,8 @@
 import { type AbilityKey, isAbilityKey } from '@/lib/constants/abilities';
-import type { CharacterClassEntry, ResolvedClassEntry } from '@/types/classes';
+import type {
+    CharacterClassEntry,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 export function classSpellcastingAbility(
     entries: ResolvedClassEntry[],

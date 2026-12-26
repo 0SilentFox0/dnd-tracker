@@ -1,11 +1,11 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     fail,
     type SpellTargetResolution,
 } from '@/lib/utils/battle/spell/targeting/types';
-import { spellBlockedBy } from '@/lib/utils/battle/spell/zone-missile';
+import { spellBlockedBy } from '@/lib/utils/battle/spell/zones/missile';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** Drops creatures a `blocksSpells` zone shuts the spell out of */
 export function withoutWarded(

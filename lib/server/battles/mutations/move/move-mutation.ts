@@ -4,6 +4,7 @@ import { type MoveBody, placeMove, walkMove } from './walk-move';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { isCorrection } from '@/lib/utils/battle/common/control';
 import { checkReturnToStart, placeParticipants } from '@/lib/utils/battle/grid';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import { activeMapMode, type MapModeKey } from '@/lib/utils/battle/modes';
@@ -18,7 +19,7 @@ import { runTurnHooks } from '@/lib/utils/battle/turn/hooks';
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type ModeMove = (
     ctx: BattleMutationContext,
@@ -51,7 +52,7 @@ export function moveMutation(
         return returnToStart(ctx, participants, mover, ownTurn);
 
     // DM placement (other turn or free): no budget and no path
-    if (!ownTurn || (ctx.isDM && data.free === true))
+    if (isCorrection(ctx, ownTurn, data.free))
         return placeMove(ctx, data, map, participants, mover);
 
     return walkMove(ctx, data, map, participants, mover);

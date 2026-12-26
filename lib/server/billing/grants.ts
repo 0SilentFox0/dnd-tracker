@@ -1,6 +1,6 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
-import type { PlanGrantInput } from '@/lib/schemas/admin';
+import type { PlanGrantInput } from '@/lib/schemas/account/admin';
 
 export async function setPlanGrant(
     userId: string,

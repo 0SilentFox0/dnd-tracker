@@ -1,7 +1,7 @@
 import type {
     CompendiumReport,
     MediaProgress,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export const MEDIA_RETRY_DELAY_MS = 2000;
 

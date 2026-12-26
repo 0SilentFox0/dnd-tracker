@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useSpells } from '@/lib/hooks/spells';
 import { useUnits } from '@/lib/hooks/units';
 import { choiceNeeded, type SpellFlowState } from '@/lib/utils/battle/flows';

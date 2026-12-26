@@ -12,7 +12,16 @@ import type { CastSetup } from '@/systems/wfrpmagic/rules/cast-test/setup';
 export function rollCast(ctx: CastTestCtx, s: CastSetup) {
     const { rng, presetRoll } = ctx;
 
-    const { canon, channelled, cn, target, slModifier, modeOf, edition } = s;
+    const {
+        canon,
+        channelled,
+        cn,
+        target,
+        slModifier,
+        modeOf,
+        edition,
+        unitsSl,
+    } = s;
 
     const forcedByFate = s.fortuneInput?.kind === 'notFail';
 
@@ -22,6 +31,7 @@ export function rollCast(ctx: CastTestCtx, s: CastSetup) {
                   target,
                   slModifier: slModifier - channelled,
                   mode: modeOf.mode,
+                  unitsSl,
                   doubles: true,
                   slModel: edition.slModel,
                   rng,
@@ -36,12 +46,17 @@ export function rollCast(ctx: CastTestCtx, s: CastSetup) {
 
     const passes = (t: PercentileTestResult) => testPassed(t) && t.sl >= cn;
 
-    const { result: test, fortune, free } = applyFortune(
+    const {
+        result: test,
+        fortune,
+        free,
+    } = applyFortune(
         (preset) =>
             resolvePercentileTest({
                 target,
                 slModifier,
                 mode: modeOf.mode,
+                unitsSl,
                 doubles: true,
                 slModel: edition.slModel,
                 rng,

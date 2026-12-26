@@ -2,10 +2,11 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     battlePlanSchema,
     type PlanUpdateBody,
-} from '@/lib/schemas/battle-plan';
+} from '@/lib/schemas/battle/plan';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
+import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { ContentError } from '@/lib/server/content/errors';
-import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
+import { resolveMapBackgroundForPersistence } from '@/lib/supabase/storage/battle-map-storage';
 import {
     type BattleMutationContext,
     BattleOperationError,
@@ -20,7 +21,7 @@ import {
     EMPTY_PLAN_STATE,
     type PlanAction,
     type PlanTrigger,
-} from '@/types/battle-plan';
+} from '@/types/battle/plan';
 
 const backgroundUrls = (triggers: readonly PlanTrigger[] | undefined) =>
     (triggers ?? []).flatMap((t) =>
@@ -33,6 +34,12 @@ export function createPlanUpdateMutation(campaignId: string) {
         body: PlanUpdateBody
     ): Promise<MutationResult> {
         const triggers = body.triggers;
+
+        assertUnchanged(
+            body._base,
+            { triggers },
+            { triggers: ctx.meta.plan?.triggers ?? [] }
+        );
 
         const issues = planRefIssues(
             triggers,

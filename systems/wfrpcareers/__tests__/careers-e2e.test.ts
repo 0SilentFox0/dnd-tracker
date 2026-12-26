@@ -31,11 +31,11 @@ vi.mock('@/lib/db', () => ({
         $transaction: (fn: (db: typeof h) => Promise<unknown>) => fn(h),
     },
 }));
-vi.mock('@/lib/cache/reference-data', () => ({
+vi.mock('@/systems/wfrpcareers/server/content/cache', () => ({
     getCachedCareers: vi.fn(async () => []),
 }));
 
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';

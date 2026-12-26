@@ -9,12 +9,12 @@ import { loadFocus } from './focus';
 
 import 'server-only';
 import '@/lib/server/systems/registry';
-import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
-import { readCompendiumSummary } from '@/lib/server/assistant/actions/compendium-reads';
-import { revalidateAssistantCaller } from '@/lib/server/assistant/authorize';
+import { readCompendiumSummary } from '@/lib/server/assistant/actions/handoff/compendium-reads';
 import { assistantCatalog } from '@/lib/server/assistant/catalog';
+import { revalidateAssistantCaller } from '@/lib/server/assistant/execution/authorize';
 import {
     type PartyMember,
     partySummary,
@@ -177,7 +177,7 @@ export async function buildInstructions({
         partySummary(campaignId, 20, rules),
         mode === 'live' ? showSummary(campaignId) : Promise.resolve(null),
         effectiveFocus
-            ? loadFocus(campaignId, effectiveFocus)
+            ? loadFocus(campaignId, effectiveFocus, rules)
             : Promise.resolve(null),
         sourceNoteSelection
             ? readCompendiumSummary(actor, 'notes', {

@@ -1,28 +1,30 @@
-import { classChoiceDefs } from './class-choices';
-
-import { backgroundFields, type ChoiceOwnerVisit, type ChoiceRefs, type ChoiceWalkState, type PickVisit, type WalkRefs } from '@/lib/utils/characters/choices';
 import {
     isSkillKey,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
+import { backgroundFields } from '@/lib/utils/systems-kit/hero';
 import { proficientSkills } from '@/lib/utils/systems-kit/hero';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import { pruneOwnerPicks } from '@/systems/d20/rules/choices/prune';
+import { classChoiceDefs } from '@/systems/d20/rules/choices/sources/class-choices';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
-import type { BackgroundData } from '@/types/backgrounds';
-import type {
-    CharacterFeat,
-    ChoiceRace,
-    ChoicesState,
-    FeatData,
-    Picks,
-} from '@/types/choices';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
 import type {
     CharacterClassEntry,
     GameClassData,
     ResolvedClassEntry,
     Subclass,
-} from '@/types/classes';
+} from '@/systems/d20/types/classes';
+import type {
+    ChoiceOwnerVisit,
+    ChoiceRefs,
+    ChoiceWalkState,
+    PickVisit,
+    WalkRefs,
+} from '@/systems/d20/types/owners';
+import type { CharacterFeat, Picks } from '@/types/characters/picks';
 
 export type ChoiceOwnerRef =
     | { kind: 'race'; race: ChoiceRace }
@@ -158,7 +160,8 @@ export const visitPicks = (
 export function countFeats(
     visits: readonly PickVisit[],
     state: ChoicesState,
-    classMode: boolean
+    classMode: boolean,
+    refs: Pick<WalkRefs, 'backgroundsById'>
 ): Map<string, number> {
     const counts = new Map<string, number>();
 
@@ -167,7 +170,15 @@ export function countFeats(
     for (const v of visits)
         if (v.choice.kind === 'feat') v.picks.forEach((p) => add(p.id));
 
-    if (classMode) state.feats.forEach((f) => add(f.id));
+    if (classMode) {
+        state.feats.forEach((f) => add(f.id));
+
+        const origin =
+            state.backgroundId &&
+            refs.backgroundsById?.[state.backgroundId]?.originFeatId;
+
+        if (origin) add(origin);
+    }
 
     return counts;
 }
@@ -189,7 +200,8 @@ const backgroundSkills = (
     { backgroundId }: Pick<ChoicesState, 'backgroundId'>,
     refs: Pick<WalkRefs, 'backgroundsById'>
 ): readonly SkillKey[] =>
-    (backgroundId && refs.backgroundsById?.[backgroundId]?.skillProficiencies) ||
+    (backgroundId &&
+        refs.backgroundsById?.[backgroundId]?.skillProficiencies) ||
     [];
 
 /** Skills the background and the picks give, without the class list */

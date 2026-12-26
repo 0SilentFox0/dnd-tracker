@@ -1,4 +1,4 @@
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import type { RulesEdition } from '@/lib/constants/rules';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { clamp } from '@/lib/utils/common/clamp';

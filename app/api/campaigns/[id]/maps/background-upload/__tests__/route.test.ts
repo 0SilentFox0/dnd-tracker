@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 
 const ticket = vi.hoisted(() => vi.fn());
 
@@ -10,15 +10,17 @@ const rate = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({
     createBattleMapBackgroundUploadTicket: ticket,
 }));
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withDM: (
         _id: string,
         _action: string,
         handler: (access: { userId: string }) => unknown
     ) => handler({ userId: 'u1' }),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import('@/lib/utils/api/request/rate-limit')
+    >()),
     checkRateLimit: rate,
 }));
 

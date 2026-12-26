@@ -4,6 +4,7 @@ import {
     type CampaignAccessResult,
     ContentError,
 } from '@/lib/server/systems/kit';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { applyStashAction } from '@/lib/utils/systems-kit/items';
 import {
@@ -20,7 +21,7 @@ import type {
 import type { Locked, Tx } from '@/systems/wfrpdowntime/server/repo';
 import * as repo from '@/systems/wfrpdowntime/server/repo';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 type Campaign = CampaignAccessResult['campaign'];
 
@@ -67,15 +68,15 @@ export function checkUndoable(locked: Locked, ids: string[], periodId: string) {
 
         if (!hero || !d || !snapshot || snapshot.id !== periodId) throw stale();
 
-        const sameIds =
-            JSON.stringify([...d.ailments.map((a) => a.id)].sort()) ===
-            JSON.stringify([...snapshot.after.ailmentIds].sort());
+        const sameIds = jsonEqual(
+            [...d.ailments.map((a) => a.id)].sort(),
+            [...snapshot.after.ailmentIds].sort()
+        );
 
         if (
             hero.resources.hp !== snapshot.after.hp ||
             !sameIds ||
-            JSON.stringify(d.training) !==
-                JSON.stringify(snapshot.after.training) ||
+            !jsonEqual(d.training, snapshot.after.training) ||
             careerMoved(hero, snapshot)
         )
             throw stale();

@@ -16,8 +16,8 @@ import {
     type EncumbranceReport,
 } from '@/systems/wfrp/rules/equipment';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
-import type { SheetArtifact } from '@/types/character-sheet';
-import type { SpecialItem, StashArtifact } from '@/types/inventory';
+import type { SpecialItem, StashArtifact } from '@/types/characters/inventory';
+import type { SheetArtifact } from '@/types/characters/sheet';
 
 export function encumbranceInputOf(
     grid: SheetArtifact[],

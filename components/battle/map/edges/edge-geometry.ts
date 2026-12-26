@@ -1,7 +1,7 @@
 import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { parseEdgeKey, UNIT } from '@/lib/utils/battle/grid';
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
-import type { GridKind } from '@/types/battle-grid';
+import { edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
+import type { GridKind } from '@/types/battle/grid';
 
 const HALF = EDGE_WALL_WIDTH / 2;
 

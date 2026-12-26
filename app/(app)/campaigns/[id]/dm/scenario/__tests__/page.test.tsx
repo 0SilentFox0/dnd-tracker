@@ -24,7 +24,7 @@ vi.mock('@/lib/server/campaigns/access', () => ({
         campaign: { name: 'Кампанія' },
     })),
 }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: () => true }));
 vi.mock('@/lib/server/scenario/page-store', () => ({
     loadPlayedSections: mocks.loadPlayedSections,
 }));

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { readSource, sources } from './helpers/source-files';
 
-import { ICON_BUCKETS } from '@/lib/constants/storage';
+import { ICON_BUCKETS } from '@/lib/constants/platform/storage';
 
 const BUCKETS = ICON_BUCKETS.join('|');
 
@@ -18,7 +18,7 @@ const IMAGE_FACTORY_ICON_RE = new RegExp(
 const contents = new Map(
     ['lib', 'app', 'scripts']
         .flatMap(sources)
-        .filter((f) => f !== 'lib/constants/storage.ts')
+        .filter((f) => f !== 'lib/constants/platform/storage.ts')
         .map((f) => [f, readSource(f)] as const)
 );
 

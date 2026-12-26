@@ -3,11 +3,12 @@ import { placeAlong, placeFarmsteads, placeFields, roadPath } from '@/lib/utils/
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import type { KindParams } from '@/lib/utils/terrain/generate/settlement/kinds';
 import { marketHall, specialCastle, specialCathedral, specialDome } from '@/lib/utils/terrain/generate/settlement/specials';
+import { windmillBetween } from '@/lib/utils/terrain/generate/settlement/village-landmarks';
 import { parkTrees, rectFromPoly, splitLots } from '@/lib/utils/terrain/generate/settlement/wards';
 import { bridgesFor } from '@/lib/utils/terrain/generate/settlement/water';
 import { area, catmull, centroid, clipHalf, distPoly, insetConvex, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 const TAU = Math.PI * 2;
 
@@ -249,28 +250,6 @@ function buildWards(g: GenCtx, k: KindParams, { cells, ringOf }: Layout): void {
     });
 }
 
-function placeWindmill(g: GenCtx): void {
-    const { M, rr, R, Rw } = g;
-
-    if (R() >= 0.7) return;
-
-    for (let t = 0; t < 60; t++) {
-        const a = rr(0, TAU);
-
-        const d = rr(Rw * 1.2, Rw * 1.8);
-
-        const x = g.cx + Math.cos(a) * d;
-
-        const y = g.cy + Math.sin(a) * d;
-
-        if (g.blocked(x, y) || g.blocked(x + 14, y + 14) || g.blocked(x - 14, y - 14)) continue;
-
-        g.markCircle(x, y, 16);
-        M.decor.push({ id: g.id(), t: 'windmill', x, y, a: rr(0, TAU) });
-        break;
-    }
-}
-
 function riverBridges(g: GenCtx): void {
     const { M, Rw, cx, cy } = g;
 
@@ -347,7 +326,8 @@ export function buildTown(g: GenCtx, k: KindParams): void {
     for (const r of M.roads) if (r.kind === 'street') bridgesFor(g, r.pts, r.w);
 
     riverBridges(g);
-    placeWindmill(g);
+
+    if (g.R() < 0.7) windmillBetween(g, g.Rw * 1.2, g.Rw * 1.8);
 
     // specials are placed from unclipped cells, so on extreme aspects some centres fall off the map
     M.houses = M.houses.filter((b) => b.x >= 0 && b.x <= W && b.y >= 0 && b.y <= H);

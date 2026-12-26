@@ -13,11 +13,7 @@ import { FORBIDDEN_CONDITIONS, spellIssues, unitSpellIssues } from './spells';
 import { unitIssues } from './units';
 
 import '@/lib/utils/rules/systems/registry';
-import {
-    CAREER_TIER_COUNT,
-    careerTierKey,
-} from '@/lib/constants/import-aliases';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     coerceRecord,
     IMPORT_SPECS,
@@ -27,6 +23,10 @@ import { SPEC_RE } from '@/systems/wfrp/rules/characteristics/constants';
 import { skillDef } from '@/systems/wfrp/rules/skills/catalog';
 import { SpeciesProfileSchema } from '@/systems/wfrp/rules/species/schema';
 import type { TableRow } from '@/systems/wfrp/rules/tables/schema';
+import {
+    CAREER_TIER_COUNT,
+    careerTierKey,
+} from '@/systems/wfrpcareers/rules/import/tiers';
 
 const label = (kind: string, index: number, name: unknown) =>
     `${kind} #${index + 1}${typeof name === 'string' ? ` "${name}"` : ''}`;

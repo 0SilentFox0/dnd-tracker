@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant, resolved } from './fixtures';
 
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { FEAT_MECHANICS } from '@/scripts/srd/overrides/feats';
+import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const RULES = {
     ...DEFAULT_RULES,
@@ -24,7 +24,9 @@ const RULES = {
     },
 } as typeof DEFAULT_RULES;
 
-const abilities = (FEAT_MECHANICS['srd-2024_boon-of-the-night-spirit'].abilities ?? [])
+const abilities = (
+    FEAT_MECHANICS['srd-2024_boon-of-the-night-spirit'].abilities ?? []
+)
     .filter((a) => a.id.startsWith('shadowy-form'))
     .map((a) => resolved({ id: a.id, name: a.name, ...a.core }));
 
@@ -41,7 +43,9 @@ const bearer = (): BattleParticipant => {
     };
 };
 
-const mapIn = (ambientLight: 'bright' | 'dim' | 'darkness'): BattleMapConfig => ({
+const mapIn = (
+    ambientLight: 'bright' | 'dim' | 'darkness'
+): BattleMapConfig => ({
     cols: 8,
     rows: 8,
     background: null,
@@ -92,6 +96,8 @@ describe('boon of the night spirit: Shadowy Form', () => {
     });
 
     it('bright light alone grants nothing', () => {
-        expect(resistance(fire([bearer()], 'bright', 'turnStart'), 'fire')).toBe(false);
+        expect(
+            resistance(fire([bearer()], 'bright', 'turnStart'), 'fire')
+        ).toBe(false);
     });
 });

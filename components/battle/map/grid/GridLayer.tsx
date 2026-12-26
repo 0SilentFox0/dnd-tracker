@@ -12,7 +12,7 @@ import type {
     BattleMapConfig,
     BattleMapView,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export type { GridCellActions } from './GridHit';
 
@@ -23,7 +23,7 @@ export interface GridScene {
     showBlocked?: boolean;
     window: GridWindow | null;
     through?: string[];
-    light?: { emitters: readonly LightEmitter[]; cellFeet?: number };
+    light?: { emitters: readonly LightEmitter[]; cellFeet: number };
 }
 
 interface GridLayerProps {

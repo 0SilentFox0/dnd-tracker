@@ -1,5 +1,5 @@
 import { editionOf, foldCharacteristics } from '@/systems/wfrp/rules/public';
-import { type CareerState } from '@/systems/wfrpcareers/rules/state';
+import { type CareerState } from '@/systems/wfrpcareers/rules/public';
 import {
     burdenOfPower,
     effectiveStatus,

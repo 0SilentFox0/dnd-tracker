@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrackItemProps } from '../track/track-item';
 
 import type { TrackScope } from '@/lib/utils/audio/track-view';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 const cards = vi.hoisted(() => ({ props: [] as unknown[] }));
 

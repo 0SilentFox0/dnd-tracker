@@ -11,7 +11,7 @@ import { ResultStep } from './steps/ResultStep';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useContentImport } from '@/lib/hooks/content-import';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 interface ContentImportWizardProps {
     campaignId: string;

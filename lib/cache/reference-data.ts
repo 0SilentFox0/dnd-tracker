@@ -66,14 +66,23 @@ export async function getCachedRaces(campaignId: string) {
                     where: { campaignId },
                     orderBy: { createdAt: 'desc' },
                 }),
-                prisma.race.findMany({ where: { campaignId }, select: { id: true, abilities: true } }),
+                prisma.race.findMany({
+                    where: { campaignId },
+                    select: { id: true, abilities: true },
+                }),
             ]);
 
             const counts = new Map(
-                traits.map(({ id, abilities }) => [id, Array.isArray(abilities) ? abilities.length : 0])
+                traits.map(({ id, abilities }) => [
+                    id,
+                    Array.isArray(abilities) ? abilities.length : 0,
+                ])
             );
 
-            return races.map((race) => ({ ...race, abilityCount: counts.get(race.id) ?? 0 }));
+            return races.map((race) => ({
+                ...race,
+                abilityCount: counts.get(race.id) ?? 0,
+            }));
         },
         ['races-v2', cacheTags.races(campaignId)],
         {
@@ -129,22 +138,6 @@ export async function getCachedBackgrounds(campaignId: string) {
         [cacheTags.backgrounds(campaignId)],
         {
             tags: [cacheTags.backgrounds(campaignId)],
-            revalidate: REFERENCE_REVALIDATE_SECONDS,
-        }
-    )();
-}
-
-export async function getCachedCareers(campaignId: string) {
-    return referenceCache(
-        campaignId,
-        async () =>
-            prisma.career.findMany({
-                where: { campaignId },
-                orderBy: { name: 'asc' },
-            }),
-        [cacheTags.careers(campaignId)],
-        {
-            tags: [cacheTags.careers(campaignId)],
             revalidate: REFERENCE_REVALIDATE_SECONDS,
         }
     )();

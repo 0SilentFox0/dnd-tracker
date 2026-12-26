@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { translateIssue } from '@/lib/utils/battle/kit';
-import type { SheetTotal } from '@/types/character-sheet';
+import type { SheetTotal } from '@/types/characters/sheet';
 
 export function ArmorClassField({
     classArmor,

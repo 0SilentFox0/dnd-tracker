@@ -10,10 +10,10 @@ import {
     ShieldBadge,
     TallHexBadge,
 } from '@/components/common/badges';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
-import type { UnitCardModel } from '@/lib/utils/units/card-model';
+import { signed } from '@/lib/utils/common/format/format';
+import type { UnitCardModel } from '@/lib/utils/units/view/card-model';
 
 const RULE = 'mt-4 border-t border-hud-faint-deco/50 pt-4';
 

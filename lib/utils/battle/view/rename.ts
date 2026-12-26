@@ -1,7 +1,7 @@
 import nameTitles from './name-titles.json';
 
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine, TextArg } from '@/types/text';
 
 /** The name a participant goes by for somebody; undefined keeps the own one */

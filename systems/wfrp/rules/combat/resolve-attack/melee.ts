@@ -8,8 +8,8 @@ import {
 import { rollDie } from '@/lib/utils/common/dice';
 import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import { isHelpless } from '@/systems/wfrp/rules/combat/attack-mods/helpless';
-import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
-import { hitLocation } from '@/systems/wfrp/rules/combat/location';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
 import { withTalentMomentum } from '@/systems/wfrp/rules/combat/momentum';
 import {
     counterCritOf,
@@ -34,8 +34,8 @@ import {
     trapBladeResult,
 } from '@/systems/wfrp/rules/combat/trap-blade';
 import { qualityImpaleCrit } from '@/systems/wfrp/rules/equipment/quality-effects';
-import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
-import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
+import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import { freeRerollOf } from '@/systems/wfrp/rules/percentile/fortune/free-reroll';
 import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 
@@ -202,6 +202,9 @@ function settleTrap(s: AttackSetup, r: MeleeOnce): ResolvedAttack {
         attacker,
         incoming: attack,
         parrySl: r.trap.parrySl,
+        participants: s.ctx.participants,
+        map: s.ctx.map,
+        rules: s.ctx.rules,
         rng,
     });
 
@@ -248,7 +251,10 @@ export function resolveMelee(s: AttackSetup): ResolvedAttack {
                 s,
                 withReactionStrike(
                     s,
-                    offerTrade(s, negateByFate(ctx, settleTrap(s, result), edition))
+                    offerTrade(
+                        s,
+                        negateByFate(ctx, settleTrap(s, result), edition)
+                    )
                 ),
                 free
             ),

@@ -8,8 +8,8 @@ import {
     sortSpellLevels,
 } from '../spells';
 
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
-import type { Spell } from '@/types/spells';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
+import type { Spell } from '@/types/content/spells';
 
 function makeSpell(overrides: Partial<Spell> = {}): Spell {
     return {

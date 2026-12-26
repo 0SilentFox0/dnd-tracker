@@ -6,10 +6,10 @@ import { useTranslations } from 'next-intl';
 import { PLACE_TOOL_ID } from './settlementTools';
 
 import { GroupedPalette } from '@/components/common/GroupedPalette';
-import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/panel/SwatchTile';
 import { type TerrainEditorApi, usePaletteGroups } from '@/lib/hooks/terrain';
 import { type SettlementTools, useSettlementSwatches } from '@/lib/hooks/terrain-location';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { PALETTE, type PaletteGroup, type PaletteId } from '@/lib/utils/terrain/settlement/edit/palette';
 import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 

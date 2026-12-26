@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EdgeEditor } from '../EdgeEditor';
 
 import type { EdgeEditing } from '@/lib/hooks/battle';
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
+import { edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 
 afterEach(cleanup);
 

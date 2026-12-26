@@ -2,8 +2,8 @@
 
 import { useCallback } from 'react';
 
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 
 type Issue = Parameters<typeof translateIssue>[1];
 

@@ -9,6 +9,7 @@ export {
     useAudioPrefs,
 } from './useAudioPrefs';
 export { useAudioState } from './useAudioState';
+export { useDockExpansion } from './useDockExpansion';
 export { useDriftSync } from './useDriftSync';
 export {
     AudioPlayerContext,

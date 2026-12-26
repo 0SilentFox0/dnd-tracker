@@ -25,7 +25,7 @@ vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/supabase/admin', () => ({
     createAdminClient: () => ({ storage: { from: () => ({ remove }) } }),
 }));
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withDM: (_id: string, _action: string, handler: () => unknown) => handler(),
 }));
 

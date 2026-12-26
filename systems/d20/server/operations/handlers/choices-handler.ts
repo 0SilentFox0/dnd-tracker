@@ -10,8 +10,8 @@ import {
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -21,20 +21,24 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
-import { type ChoiceRefs } from '@/lib/utils/characters/choices';
+import { assertUnchanged } from '@/lib/server/systems/kit/content';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
     withColumnView,
-} from '@/lib/utils/rules/systems/column-view';
-import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
+} from '@/lib/utils/rules/systems/columns/column-view';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
-import { choicesStateOf } from '@/systems/d20/rules/choices/state';
+import {
+    choicesBodyOf,
+    choicesStateOf,
+} from '@/systems/d20/rules/choices/state';
 import { validateClassEntries } from '@/systems/d20/rules/classes/application';
 import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
-import type { ChoicesBody } from '@/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { ChoicesBody } from '@/systems/d20/types/choices';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 
 /** Class entries with the picks and new subclasses of the body; `label` is set only when a subclass was added */
 function classesAfter(
@@ -80,15 +84,25 @@ export async function saveCharacterChoices(
     if (!access.isDM && character.status === CharacterStatus.PENDING)
         throw new ContentError(API_ERRORS.DRAFT_EDIT_VIA_DRAFT, 403);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const { rules } = access.campaign;
 
     return prisma.$transaction(async (tx) => {
         await lockCharacters(tx, [character.id]);
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
+        );
+
+        const include = {
+            user: { select: PUBLIC_USER_SELECT },
+            inventory: true,
+        } as const;
 
         const stored = await tx.character.findUnique({
             where: { id: character.id },
+            include,
         });
 
         if (!stored)
@@ -97,6 +111,14 @@ export async function saveCharacterChoices(
         const row = withColumnView(stored, ruleSystemOf(rules));
 
         const before = choicesStateOf(row);
+
+        const { _base, ...sent } = body;
+
+        // every field was given up to the value stored: there is only the answer to give
+        if (Object.keys(sent).length === 0)
+            return columnViewDto(stored, ruleSystemOf(rules));
+
+        assertUnchanged(_base, sent, choicesBodyOf(before));
 
         const refs = await loadChoiceRefs(row.campaignId, row.race, {
             classMode: characterClassMode(rules, before.classes),
@@ -137,7 +159,7 @@ export async function saveCharacterChoices(
                 ),
                 ...(label !== undefined && { subclass: label }),
             },
-            include: { user: { select: PUBLIC_USER_SELECT }, inventory: true },
+            include,
         });
 
         const scores = Object.fromEntries(

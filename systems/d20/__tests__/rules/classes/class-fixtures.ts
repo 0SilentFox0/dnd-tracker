@@ -1,5 +1,5 @@
+import type { GameClassData } from '@/systems/d20/types/classes';
 import type { Ability } from '@/types/abilities';
-import type { GameClassData } from '@/types/classes';
 
 export const makeAbility = (
     id: string,

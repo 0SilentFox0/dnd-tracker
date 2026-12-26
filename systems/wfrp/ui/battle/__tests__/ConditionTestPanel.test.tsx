@@ -21,7 +21,14 @@ const hero = {} as unknown as ConditionTestPanelProps['hero'];
 
 const panel = (over: Partial<Panel> = {}): Panel => ({
     items: [
-        { key: 'prone', label: 'Збитий', stand: true, testable: true, fortune: false, powers: [] },
+        {
+            key: 'prone',
+            label: 'Збитий',
+            stand: true,
+            testable: true,
+            fortune: false,
+            powers: [],
+        },
         {
             key: 'stunned',
             label: 'Приголомшений',
@@ -98,6 +105,60 @@ describe('ConditionTestPanel', () => {
         fireEvent.click(screen.getByRole('checkbox'));
         fireEvent.click(screen.getByRole('button', { name: 'Авто-кидок' }));
         expect(p.attempt).toHaveBeenCalledWith('poisoned', undefined, 'k1');
+    });
+
+    it('a power ticked under one condition does not ride with another', () => {
+        const other = (key: string, label: string, power: string) => ({
+            key,
+            label,
+            stand: false,
+            testable: true,
+            fortune: false,
+            powers: [{ key: power, source: power }],
+        });
+
+        const p = panel({
+            items: [
+                other('poisoned', 'Отруєний', 'k1'),
+                other('stunned', 'Приголомшений', 'k2'),
+                {
+                    key: 'prone',
+                    label: 'Збитий',
+                    stand: true,
+                    testable: true,
+                    fortune: false,
+                    powers: [],
+                },
+            ],
+        });
+
+        vi.mocked(useConditionTestPanel).mockReturnValue(p);
+        render(<ConditionTestPanel hero={hero} />);
+
+        const open = (name: string) =>
+            fireEvent.click(
+                screen.getByRole('button', {
+                    name: `Спробувати зняти: ${name}`,
+                })
+            );
+
+        open('Отруєний');
+        fireEvent.click(screen.getByRole('checkbox'));
+        open('Приголомшений');
+        fireEvent.click(screen.getByRole('button', { name: 'Встати' }));
+        expect(p.attempt).toHaveBeenLastCalledWith(
+            'prone',
+            undefined,
+            undefined
+        );
+
+        open('Приголомшений');
+        fireEvent.click(screen.getByRole('button', { name: 'Авто-кидок' }));
+        expect(p.attempt).toHaveBeenLastCalledWith(
+            'stunned',
+            undefined,
+            undefined
+        );
     });
 
     it('manual source passes the typed roll', () => {

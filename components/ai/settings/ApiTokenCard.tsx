@@ -6,7 +6,7 @@ import { AssistantPolicyControl } from '../assistant/AssistantPolicyControl';
 
 import { HudCard, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { tokenScopeKey } from '@/lib/constants/ai';
+import { tokenScopeKey } from '@/lib/constants/platform/ai';
 import type { ApiTokenSummary } from '@/types/ai';
 
 export function ApiTokenCard({

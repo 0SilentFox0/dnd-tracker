@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScenarioToolbar } from '@/components/scenario/editor/chrome/ScenarioToolbar';
 import { buildExtensions } from '@/components/scenario/editor/rich-text/extensions';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
-import { shortcutBlocked } from '@/lib/hooks/common/shortcut-guard';
+import { shortcutBlocked } from '@/lib/hooks/common/input/shortcut-guard';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();

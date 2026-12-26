@@ -1,4 +1,4 @@
-import type { DiceFaceKey } from '@/types/dice-style';
+import type { DiceFaceKey } from '@/types/media/dice-style';
 
 const SHAPES: Record<DiceFaceKey, string> = {
     '4': 'M12 4 L21 20 L3 20 Z',

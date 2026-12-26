@@ -15,7 +15,7 @@ import { CORE_MATERIALS } from '@/lib/constants/terrain/materials/core';
 import { WORLD_MATERIALS } from '@/lib/constants/terrain/materials/world';
 import { STAMP_BLOCKING, STAMP_CATALOG, stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
 import { STAMP_DATA } from '@/lib/constants/terrain/stamps-data';
-import { stampManifestSchema } from '@/lib/schemas/terrain';
+import { stampManifestSchema } from '@/lib/schemas/maps/terrain';
 
 describe('terrain materials', () => {
     it('throws on duplicate ids when merging', () => {

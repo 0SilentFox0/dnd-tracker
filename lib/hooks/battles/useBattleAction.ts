@@ -4,9 +4,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { battleKeys, battleQueryKey } from './keys';
 import { writeBattleDelta } from './write-battle-delta';
 
-import { ApiError } from '@/lib/api/client';
 import { BattleStatus } from '@/lib/constants/battle';
 import { characterKeys } from '@/lib/hooks/characters/keys';
+import { isConflict } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import type { BattleMutationResponse, BattleScene } from '@/types/api';
 
@@ -17,9 +17,6 @@ export interface BattleActionOptions {
     /** one retry after a 409 with the version from the re-read cache, for idempotent actions only */
     retryOnConflict?: boolean;
 }
-
-const isConflict = (error: unknown) =>
-    error instanceof ApiError && error.status === 409;
 
 export function useBattleAction<
     TVars extends object,

@@ -30,7 +30,7 @@ vi.mock('@/lib/server/content/kind-active', () => ({
     assertKindActive: async () => undefined,
 }));
 vi.mock('@/lib/db', () => ({ prisma: db }));
-vi.mock('@/lib/supabase/artifact-icon-storage', () => ({
+vi.mock('@/lib/supabase/storage/artifact-icon-storage', () => ({
     resolveArtifactIconForPersistence: resolveIcon,
 }));
 vi.mock(
@@ -44,7 +44,7 @@ vi.mock(
 import { artifactsResource } from '@/lib/server/content/resources/artifacts';
 import { createContent, updateContent } from '@/lib/server/content/service';
 import { currentContentWrite } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { artifactSetsResource } from '@/systems/artifactsets/server/content/artifact-sets';
 import { SyncArtifactSetError } from '@/systems/artifactsets/server/content/sync-members';
 

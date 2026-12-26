@@ -5,30 +5,108 @@ import {
 } from './participant-visibility';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import {
+    cellKey,
+    gridOf,
+    parseCellKey,
+} from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { modeUnseenIds } from '@/lib/utils/battle/modes/engine';
+import { modeSeesCells, modeUnseenIds } from '@/lib/utils/battle/modes/engine';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
+import { canSee } from '@/lib/utils/battle/vision/can-see';
 import { lightEmitters } from '@/lib/utils/battle/vision/emitters';
 import { isUnseenInvisible } from '@/lib/utils/battle/vision/invisible';
 import { lightAt, type LightSource } from '@/lib/utils/battle/vision/light';
 import { lightHiddenIds } from '@/lib/utils/battle/vision/light-hidden';
-import { lightSourcesOf } from '@/lib/utils/battle/vision/light-sources';
-import { playerIdsOf } from '@/lib/utils/battle/vision/lookers';
+import {
+    lightSourcesOf,
+    sightEnvOf,
+} from '@/lib/utils/battle/vision/light-sources';
+import { isDimmed } from '@/lib/utils/battle/vision/lit-sees';
+import {
+    playerIdsOf,
+    sidesOf,
+    standsOnMap,
+} from '@/lib/utils/battle/vision/lookers';
+import {
+    opaqueCellsOf,
+    sightLineClear,
+} from '@/lib/utils/battle/vision/shadowcast';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
+
+type SeesCell = (cell: string) => boolean;
 
 export interface PartySight extends FogSight {
     /** Those the players see in the light of a carrier among `hiddenIds` alone */
     litUnseenIds: ReadonlySet<string>;
+    /** Whether every rule that can hide a creature's place shows the cell: the fog, the walls of a map mode, the dark; null when none is in force */
+    seesCell: SeesCell | null;
 }
 
 const NOBODY: ReadonlySet<string> = new Set();
 
+function darkSight(
+    map: BattleMapConfig,
+    participants: BattleParticipant[],
+    userIds: readonly string[],
+    cellFeet: number
+): SeesCell | null {
+    if (!isDimmed(map)) return null;
+
+    const sides = sidesOf(participants, userIds);
+
+    const eyes = participants.flatMap((p) => {
+        const from = p.battleData.position;
+
+        return from &&
+            standsOnMap(p) &&
+            (userIds.includes(p.basicInfo.controlledBy) ||
+                sides.has(p.basicInfo.side))
+            ? [{ viewer: p, from }]
+            : [];
+    });
+
+    const env = sightEnvOf(map, participants, cellFeet);
+
+    const opaque = opaqueCellsOf(map);
+
+    return (key) => {
+        const cell = parseCellKey(key);
+
+        return eyes.some(({ viewer, from }) =>
+            canSee(viewer, cell, {
+                ...env,
+                inView: (at) => sightLineClear(map, from, at, opaque),
+                staticLit: () => false,
+            })
+        );
+    };
+}
+
+/** A cell is seen only if each rule in force says so */
+function everyRule(rules: (SeesCell | null)[]): SeesCell | null {
+    const inForce = rules.filter((rule): rule is SeesCell => !!rule);
+
+    if (!inForce.length) return null;
+
+    // a zone asks of the same cell more than once, and an answer costs a line of sight per eye
+    const known = new Map<string, boolean>();
+
+    return (key) => {
+        const answer = known.get(key) ?? inForce.every((rule) => rule(key));
+
+        known.set(key, answer);
+
+        return answer;
+    };
+}
+
 function litByUnseen(
     map: BattleMapConfig,
     participants: BattleParticipant[],
-    hiddenIds: ReadonlySet<string>
+    hiddenIds: ReadonlySet<string>,
+    cellFeet: number
 ): ReadonlySet<string> {
     if (map.ambientLight !== 'darkness' || !hiddenIds.size) return NOBODY;
 
@@ -43,7 +121,7 @@ function litByUnseen(
     const shown = lightSourcesOf(map, seen);
 
     const lit = (sources: LightSource[], cell: GridPoint) =>
-        lightAt(map, sources, cellKey(cell)).level !== 'darkness';
+        lightAt(map, sources, cellKey(cell), cellFeet).level !== 'darkness';
 
     return new Set(
         participants
@@ -73,7 +151,7 @@ export function partySightOf(
         mode,
     } = fogSightOfPlayers(ctx, participants);
 
-    const { map, dmUserIds } = ctx;
+    const { map, dmUserIds, cellFeet } = ctx;
 
     const hiddenIds = new Set(fogged);
 
@@ -81,19 +159,25 @@ export function partySightOf(
         return {
             hiddenIds,
             litUnseenIds: NOBODY,
+            seesCell: null,
             visible,
             mode,
         };
 
     const userIds = playerIdsOf(participants, dmUserIds);
 
-    const inDark = lightHiddenIds(map, participants, {
-        userIds,
-        shareAllies: true,
-        dmUserIds,
-    });
+    const inDark = lightHiddenIds(
+        map,
+        participants,
+        {
+            userIds,
+            shareAllies: true,
+            dmUserIds,
+        },
+        cellFeet
+    );
 
-    const unseen = modeUnseenIds(map, participants, userIds);
+    const unseen = modeUnseenIds(map, participants, userIds, cellFeet);
 
     for (const p of participants) {
         const { id, side, controlledBy } = p.basicInfo;
@@ -113,13 +197,17 @@ export function partySightOf(
                   unseen.has(id) ||
                   isUnseenInvisible(p, participants);
 
-        if (hides)
-            hiddenIds.add(id);
+        if (hides) hiddenIds.add(id);
     }
 
     return {
         hiddenIds,
-        litUnseenIds: litByUnseen(map, participants, hiddenIds),
+        litUnseenIds: litByUnseen(map, participants, hiddenIds, cellFeet),
+        seesCell: everyRule([
+            visible && ((key) => visible.has(key)),
+            modeSeesCells(map, participants, userIds, cellFeet) ??
+                darkSight(map, participants, userIds, cellFeet),
+        ]),
         visible,
         mode,
     };

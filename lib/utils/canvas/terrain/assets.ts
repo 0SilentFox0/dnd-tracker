@@ -5,13 +5,13 @@ import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
 import { STAMP_CATALOG, stampImage, stampVariants } from '@/lib/constants/terrain/stamps';
 import { stampLookOf, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
 import { SPRITE_CATEGORY_PREFIX } from '@/lib/utils/canvas/terrain/settlement/painted/sprites';
-import { loadImage } from '@/lib/utils/common/image-decode';
-import { createRetryingLoader, type RetryingLoader } from '@/lib/utils/common/retrying-loader';
+import { createRetryingLoader, type RetryingLoader } from '@/lib/utils/common/async/retrying-loader';
+import { loadImage } from '@/lib/utils/common/browser/image-decode';
 import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
-import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
-import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
-import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/painted-pick';
-import type { TerrainScene } from '@/types/terrain';
+import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/stamps/carpet-sets';
+import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/stamps/painted-pick';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export interface TerrainAssetCache {
     textures: Set<string>;

@@ -7,7 +7,7 @@ import {
     playedLookup,
     revealTargets,
 } from '@/lib/utils/scenario/reveal';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 const p = (text: string, secret = false) => ({
     type: 'doc' as const,

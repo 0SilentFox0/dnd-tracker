@@ -1,6 +1,6 @@
-import { CampaignStatus } from '@/lib/constants/campaigns';
+import { CampaignStatus } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
-import type { ActiveSessions } from '@/types/campaigns';
+import type { ActiveSessions } from '@/types/campaign/campaigns';
 
 export async function listActiveSessions(userId: string, withShows: boolean) {
     const visibleCampaigns = { members: { some: { userId } } };

@@ -13,7 +13,7 @@ import { SlideFilmstrip } from '../SlideFilmstrip';
 
 import { useSlideFileDrop } from '@/lib/hooks/show';
 
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: ({
         alt,
         className,

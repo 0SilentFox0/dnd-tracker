@@ -10,9 +10,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DiceStyleClient } from '../page-client';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 
 const save = vi.fn(async () => undefined);
+
+const guard = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/hooks/common', async (importActual) => ({
+    ...(await importActual<typeof import('@/lib/hooks/common')>()),
+    useUnsavedChangesGuard: guard,
+}));
 
 vi.mock('@/components/dice/DiceStage', () => ({
     DiceStage: () => <div data-testid="stage" />,
@@ -47,6 +54,16 @@ describe('DiceStyleClient', () => {
         expect(screen.getAllByRole('radio')).toHaveLength(7);
         expect(screen.getAllByLabelText(/colors\.face/)).not.toHaveLength(0);
         expect(screen.getByLabelText('diceStyle.colors.ink')).toBeTruthy();
+    });
+
+    it('asks before leaving only while the look is unsaved', () => {
+        render(<DiceStyleClient />);
+        expect(guard).toHaveBeenLastCalledWith(false);
+
+        fireEvent.change(screen.getByLabelText('diceStyle.colors.ink'), {
+            target: { value: '#123456' },
+        });
+        expect(guard).toHaveBeenLastCalledWith(true);
     });
 
     it('marks a picked preset as pressed', () => {

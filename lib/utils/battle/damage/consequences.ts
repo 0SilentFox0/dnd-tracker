@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { replaceParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
@@ -6,7 +6,7 @@ import { revertOnZero } from '@/lib/utils/battle/transform/revert';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface DamageConsequencesInput {
@@ -14,14 +14,17 @@ export interface DamageConsequencesInput {
     after: BattleParticipant;
     amount: number;
     damageType?: string;
-    crit?: boolean;
+    /** Undefined: damage that was no attack roll */
+    crit: boolean | undefined;
     rules: Ruleset;
     rng: () => number;
     participants: BattleParticipant[];
     location?: string;
-    round?: number;
+    round: number;
     rider?: RiderPicker;
-    map?: BattleMapConfig | null;
+    map: BattleMapConfig | null | undefined;
+    /** Read only by those who fire `damageTaken` */
+    actorId?: string | null;
 }
 
 export interface DamageConsequencesResult {
@@ -99,5 +102,8 @@ export function settleStatusChange(
         rng: () => 0,
         participants,
         manual: true,
+        crit: undefined,
+        round: 0,
+        map: undefined,
     });
 }

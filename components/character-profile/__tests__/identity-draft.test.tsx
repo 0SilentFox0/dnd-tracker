@@ -13,7 +13,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     useCampaignSystemSelection: () => undefined,
     useCampaignRules: () => ({ data: undefined }),
 }));
-vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+vi.mock('@/lib/hooks/characters/editor/useCharacterGoals', () => ({
     useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
@@ -25,7 +25,7 @@ import {
     useIdentityDraft,
 } from '@/components/character-profile/IdentityDraft';
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
-import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
+import { SheetIdentityPanel } from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 
 function Probe() {

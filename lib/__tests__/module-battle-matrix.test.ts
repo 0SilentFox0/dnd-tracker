@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     participant,
@@ -14,7 +14,7 @@ import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-batt
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 

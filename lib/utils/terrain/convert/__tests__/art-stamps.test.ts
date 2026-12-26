@@ -6,12 +6,12 @@ import { cellAtUnitPoint, UNIT } from '@/lib/utils/battle/grid/layout';
 import { generateOpenMap } from '@/lib/utils/battle/map-art/generate/generate';
 import { GEN_DEFAULTS } from '@/lib/utils/battle/map-art/generate/types';
 import { emptyScene } from '@/lib/utils/battle/map-art/scene';
-import { stampBox, stampCorners } from '@/lib/utils/battle/map-art/stamp-geometry';
+import { stampBox, stampCorners } from '@/lib/utils/battle/map-art/stamps/geometry';
 import { containSize, orderedStamps } from '@/lib/utils/canvas/map-art/paint-stamps';
 import { drawnStamps } from '@/lib/utils/canvas/terrain/__tests__/drawn-stamps';
 import { fromMapArtScene, mendTurns } from '@/lib/utils/terrain/convert/from-map-art';
-import type { MapArtScene, MapArtStamp } from '@/types/battle-map';
-import type { TerrainScene } from '@/types/terrain';
+import type { MapArtScene, MapArtStamp } from '@/types/maps/battle-map';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const PX = 16 / UNIT;
 

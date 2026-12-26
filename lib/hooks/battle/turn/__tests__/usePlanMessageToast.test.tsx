@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { usePlanMessageToast } from '@/lib/hooks/battle/turn/usePlanMessageToast';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const action = (actionIndex: number, message: string): BattleAction =>
     ({

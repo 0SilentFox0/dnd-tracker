@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_SLIDES_PER_DECK } from '@/lib/constants/show';
+import { MAX_SLIDES_PER_DECK } from '@/lib/constants/media/show';
 
 const h = vi.hoisted(() => {
     const tx = {
@@ -36,7 +36,7 @@ vi.mock('@/lib/db', () => ({
         $transaction: (fn: (t: typeof h.tx) => unknown) => fn(h.tx),
     },
 }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     removeSlideFiles: h.remove,
 }));
 vi.mock('@/lib/server/scenario/versions', () => ({

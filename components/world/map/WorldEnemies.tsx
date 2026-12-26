@@ -8,9 +8,9 @@ import { sealStyle } from './seal-style';
 
 import { HudButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
-import { DEFAULT_ENEMY_COLOR } from '@/lib/constants/world';
+import { DEFAULT_ENEMY_COLOR } from '@/lib/constants/campaign/world';
 import { usePinGesture } from '@/lib/hooks/world';
-import type { MapPoint, WorldEnemyPin } from '@/types/world';
+import type { MapPoint, WorldEnemyPin } from '@/types/campaign/world';
 
 export interface WorldEnemiesProps {
     enemies: WorldEnemyPin[];

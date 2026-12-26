@@ -4,8 +4,8 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { skillLedgerView } from '@/systems/d20/rules/hero/skill-view';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { GameClassData } from '@/types/classes';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const scores = {
     strength: 10,

@@ -5,6 +5,7 @@ import {
     resolveD20Attack,
 } from './rules/attack';
 import { D20_REACH, d20AttackAbility } from './rules/attack/ability';
+import { predictD20Roll } from './rules/attack/predict';
 import { d20RejudgeHit } from './rules/attack/rejudge';
 import { d20EncounterBudget, d20HitModel } from './rules/balance';
 import { readD20Columns, writeD20Columns } from './rules/characteristics/codec';
@@ -19,6 +20,11 @@ import { D20_HERO_BUILD } from './rules/hero/build';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_OFF_TURN_ACTIONS } from './rules/legendary';
 import { D20_MAGIC } from './rules/magic';
+import {
+    d20PersistSettlement,
+    d20RestoreExhaustion,
+    d20RestoreSlots,
+} from './rules/participant/settlement';
 import { d20UnitCaster } from './rules/participant/unit-caster';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
 import { d20UnitCr, isStatblockUnit } from './rules/participant/unit-statblock';
@@ -33,19 +39,19 @@ import { d20SheetBlock } from './rules/sheet/block';
 import { d20HalfProficiency } from './rules/sheet/half-proficiency';
 import { d20AttackParts } from './rules/sheet/lines';
 import { d20SheetRest } from './rules/sheet/rest';
-import { rollFromSheet } from './rules/sheet-roll';
 import { D20_STAT_COLUMNS, d20StatProfile } from './rules/stats';
 import { D20_TURN } from './rules/turn';
-import { d20OnZeroHp } from './rules/zero-hp';
 
 import { sheetScores, textRef } from '@/lib/utils/battle/kit';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
-import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage-model';
+import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage/model';
+import { d20OnZeroHp } from '@/systems/d20/rules/damage/zero-hp';
 import { d20ZoneAttack } from '@/systems/d20/rules/magic/spell-roll';
 import { D20_UNIT_RATING } from '@/systems/d20/rules/progression/unit-rating';
 import { D20_HELD_DIE } from '@/systems/d20/rules/rider/held';
-import type { SheetRollSubject } from '@/types/sheet-rolls';
+import { rollFromSheet } from '@/systems/d20/rules/sheet/roll';
+import type { SheetRollSubject } from '@/types/characters/sheet-rolls';
 
 export const D20_MODULE: RuleSystemDefinition = {
     key: 'd20',
@@ -122,6 +128,8 @@ export const D20_MODULE: RuleSystemDefinition = {
         dice: 20,
         actionEconomy: { bonusAction: true, reaction: true },
         resolveAttack: resolveD20Attack,
+        predictRoll: predictD20Roll,
+        secondDie: true,
         rejudgeHit: d20RejudgeHit,
         damage: d20Damage,
         combineResistance: d20CombineResistance,
@@ -143,6 +151,8 @@ export const D20_MODULE: RuleSystemDefinition = {
         fromCharacter: [sheetScores],
         unitStatblock: isStatblockUnit,
         fromUnit: [d20UnitCr, d20UnitCaster, d20UnitSpellDc],
+        restore: [d20RestoreExhaustion, d20RestoreSlots],
+        persist: [d20PersistSettlement],
     },
     conditionSet: D20_CONDITION_SET,
     magic: D20_MAGIC,

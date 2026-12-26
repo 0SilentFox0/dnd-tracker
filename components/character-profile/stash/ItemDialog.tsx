@@ -4,18 +4,20 @@ import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
+import { editItemBody, type ItemForm, itemFormOf } from './item-form';
+import { ItemFormFields } from './ItemFormFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { FormField } from '@/components/ui/labeled-input';
-import { Textarea } from '@/components/ui/textarea';
-import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
+import { INGREDIENT_SLUG_RE } from '@/lib/constants/spells/ingredients';
 import { useStashAction } from '@/lib/hooks/characters';
-import { useNotify } from '@/lib/hooks/common';
+import {
+    useDialogSession,
+    useGuardedClose,
+    useNotify,
+} from '@/lib/hooks/common';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import { ingredientKey as ingredientSlug } from '@/lib/utils/spells/ingredients';
-import type { SpecialItem } from '@/types/inventory';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 interface ItemDialogProps {
     item: SpecialItem | null;
@@ -38,19 +40,17 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
 
     const notify = useNotify();
 
-    const [name, setName] = useState(item?.name ?? '');
+    const begin = useDialogSession(open);
 
-    const [description, setDescription] = useState(item?.description ?? '');
+    // only what differs from the opening values is sent: the item may be used behind the dialog
+    const [opened] = useState(() => itemFormOf(item));
 
-    const [quantity, setQuantity] = useState(String(item?.quantity ?? 1));
+    const [form, setForm] = useState(opened);
 
-    const [consumable, setConsumable] = useState(item?.consumable ?? false);
+    const { name, quantity, worthGp, ingredient } = form;
 
-    const [worthGp, setWorthGp] = useState(
-        item?.worthGp === undefined ? '' : String(item.worthGp)
-    );
-
-    const [ingredient, setIngredient] = useState(item?.ingredient ?? '');
+    const set = (patch: Partial<ItemForm>) =>
+        setForm((f) => ({ ...f, ...patch }));
 
     const qty = Math.floor(Number(quantity));
 
@@ -72,23 +72,36 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
 
     const invalid = hint !== undefined;
 
+    const close = useGuardedClose(
+        Object.keys(changedFields(opened, form)).length > 0,
+        () => onOpenChange(false)
+    );
+
     const submit = async () => {
+        const changed = changedFields(opened, form);
+
+        if (item && Object.keys(changed).length === 0)
+            return onOpenChange(false);
+
         const fields = {
             name: name.trim(),
-            description: description.trim() || undefined,
+            description: form.description.trim() || undefined,
             quantity: qty,
-            consumable,
+            consumable: form.consumable,
             worthGp: worth,
             ingredient: ingredientKey,
         };
 
+        const isCurrent = begin();
+
         try {
             await action.mutateAsync(
                 item
-                    ? { action: 'editItem', itemId: item.id, ...fields }
+                    ? editItemBody(item.id, changed, fields, opened)
                     : { action: 'addItem', ...fields }
             );
-            onOpenChange(false);
+
+            if (isCurrent()) onOpenChange(false);
         } catch (err) {
             notify((err as Error).message || t('errors.itemSaveFailed'));
         }
@@ -98,7 +111,7 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
         <FormDialog
             dialog={{
                 open,
-                onOpenChange,
+                onOpenChange: (o) => (o ? onOpenChange(o) : void close()),
                 title: item
                     ? t('itemDialog.editTitle')
                     : t('itemDialog.addTitle'),
@@ -112,75 +125,7 @@ export function ItemDialog({ item, open, onOpenChange }: ItemDialogProps) {
             form={{ id: `${uid}-form` }}
             onSubmit={submit}
         >
-            <FormField label={t('itemDialog.name')} htmlFor={`${uid}-name`}>
-                <Input
-                    id={`${uid}-name`}
-                    maxLength={80}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-11"
-                    autoFocus
-                />
-            </FormField>
-            <FormField
-                label={t('itemDialog.description')}
-                htmlFor={`${uid}-description`}
-            >
-                <Textarea
-                    id={`${uid}-description`}
-                    maxLength={500}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={3}
-                />
-            </FormField>
-            <FormField label={t('itemDialog.quantity')} htmlFor={`${uid}-quantity`}>
-                <Input
-                    type="number"
-                    min={1}
-                    step={1}
-                    inputMode="numeric"
-                    id={`${uid}-quantity`}
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    className="h-11"
-                />
-            </FormField>
-            <FormField label={t('itemDialog.worthGp')} htmlFor={`${uid}-worthGp`}>
-                <Input
-                    type="number"
-                    min={0}
-                    step="any"
-                    inputMode="decimal"
-                    id={`${uid}-worthGp`}
-                    value={worthGp}
-                    onChange={(e) => setWorthGp(e.target.value)}
-                    className="h-11"
-                />
-            </FormField>
-            <FormField
-                label={t('itemDialog.ingredient')}
-                htmlFor={`${uid}-ingredient`}
-            >
-                <Input
-                    id={`${uid}-ingredient`}
-                    maxLength={40}
-                    value={ingredient}
-                    onChange={(e) => setIngredient(e.target.value)}
-                    className="h-11"
-                />
-            </FormField>
-            <Label
-                variant="plain"
-                className="flex min-h-11 items-center gap-2 text-sm text-hud-ink"
-            >
-                <Checkbox
-                    checked={consumable}
-                    onCheckedChange={(v) => setConsumable(v === true)}
-                    className="size-4"
-                />
-                {t('itemDialog.consumable')}
-            </Label>
+            <ItemFormFields uid={uid} form={form} onChange={set} />
         </FormDialog>
     );
 }

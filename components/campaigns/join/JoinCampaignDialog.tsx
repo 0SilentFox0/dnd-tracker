@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useJoinCampaign } from '@/lib/hooks/campaigns';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { joinErrorMessage } from '@/lib/utils/campaigns/join-error';
 
 export function JoinCampaignDialog() {

@@ -44,7 +44,7 @@ await import('@/lib/test/install-systems');
 const { castSpell } = await import('@/lib/utils/battle/spell');
 
 const { finishTurnEffects } = await import(
-    '@/lib/utils/battle/turn/end-turn-cleanup'
+    '@/lib/utils/battle/turn/end/end-turn-cleanup'
 );
 
 const fire: Effect = {
@@ -170,6 +170,8 @@ describe('noSaves', () => {
                 rules: DEFAULT_RULES,
                 rng: seq(0.9),
                 presetRoll: 20,
+                vsSpell: false,
+                source: { creatureType: undefined, conditions: [] },
             })
         ).toMatchObject({ success: true, autoFail: false });
         expect(

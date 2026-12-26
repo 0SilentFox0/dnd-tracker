@@ -2,19 +2,22 @@ import type { SlideDeck as DeckRow } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS, type ErrorParams } from '@/lib/constants/api-errors';
-import { SCENE_SLIDES_BUCKET } from '@/lib/constants/show';
-import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
+import { SCENE_SLIDES_BUCKET } from '@/lib/constants/media/show';
+import { YEAR_CACHE_SECONDS } from '@/lib/constants/platform/storage';
 import { prisma } from '@/lib/db';
-import { readSlides } from '@/lib/schemas/show';
+import { readSlides } from '@/lib/schemas/campaign/show';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { resolveImageForPersistence } from '@/lib/supabase/image-storage';
-import { ensureSlidesBucket } from '@/lib/supabase/scene-slide-storage';
-import { loadOwned } from '@/lib/utils/api/load-owned';
+import { resolveImageForPersistence } from '@/lib/supabase/storage/image-storage';
+import {
+    ensureSlidesBucket,
+    removeSlideFiles,
+} from '@/lib/supabase/storage/scene-slide-storage';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { mapSlideUrls, slideImageUrls } from '@/lib/utils/show/deck-files';
 import type { ShowDeck } from '@/lib/utils/show/show-command';
 import type { Result } from '@/types/common';
-import type { Slide, SlideDeck, SlideDeckSummary } from '@/types/show';
+import type { Slide, SlideDeck, SlideDeckSummary } from '@/types/media/show';
 
 export function toSlideDeck(row: DeckRow): SlideDeck {
     return {
@@ -112,7 +115,10 @@ export async function persistSlideImages(
             cacheControl: YEAR_CACHE_SECONDS,
         });
 
-        if (!stored.ok)
+        if (!stored.ok) {
+            if (mirrored.size > 0)
+                await removeSlideFiles(campaignId, [...mirrored.values()]);
+
             return {
                 ok: false,
                 message: API_ERRORS.SLIDE_IMAGE_FAILED,
@@ -125,6 +131,7 @@ export async function persistSlideImages(
                     ...stored.params,
                 },
             };
+        }
 
         if (stored.value) mirrored.set(url, stored.value);
     }

@@ -97,6 +97,9 @@ const hit = (before: BattleParticipant, amount: number) => {
         rules: DEFAULT_RULES,
         rng: () => 0.5,
         participants: [after],
+        crit: undefined,
+        round: 1,
+        map: null,
     }).participant;
 };
 

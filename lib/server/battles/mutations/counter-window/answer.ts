@@ -8,7 +8,7 @@ import {
 } from './resolve';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     allAnswered,

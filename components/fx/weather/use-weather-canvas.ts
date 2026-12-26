@@ -7,7 +7,7 @@ import { particleCount, type WeatherSim, type WeatherSize } from './types';
 
 import { fitCanvas } from '@/lib/utils/canvas/canvas-size';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import type { WeatherKind } from '@/types/battle-grid';
+import type { WeatherKind } from '@/types/battle/grid';
 
 const MAX_WEATHER_DPR = 1.5;
 

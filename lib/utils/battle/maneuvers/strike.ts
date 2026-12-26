@@ -1,7 +1,7 @@
 import type { ManeuverResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import {
     findParticipant,
     isTargetable,
@@ -14,13 +14,13 @@ import {
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export const maneuverResult = (
     participants: BattleParticipant[],
     messages: LogLine[] = []
-): ManeuverResult => ({ participants, messages, downed: [] });
+): ManeuverResult => ({ participants, messages, downed: [], events: [] });
 
 export function attackShare(
     owner: BattleParticipant,
@@ -65,6 +65,8 @@ export function strikeAll(
         name: string;
         note?: (id: string) => LogLine;
         rules: Ruleset;
+        round: number;
+        map: BattleMapConfig | null | undefined;
         rng?: Rng;
     }
 ): ManeuverResult {
@@ -84,6 +86,7 @@ export function strikeAll(
         participants: r.participants,
         messages: [...acc.messages, ...lines, ...r.messages],
         downed: [...acc.downed, ...r.downed],
+        events: [...acc.events, ...r.events],
     };
 }
 

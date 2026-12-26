@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { getOpenApiDocument } from "@/lib/server/content/openapi";
+import { getOpenApiDocument } from "@/lib/server/content/schema/openapi";
 
 export const dynamic = "force-static";
 

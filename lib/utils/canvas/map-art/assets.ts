@@ -8,9 +8,9 @@ import { stampDef } from '@/lib/constants/map-art/stamps';
 import { gridMetrics } from '@/lib/utils/battle/grid/layout';
 import { decodeFloors } from '@/lib/utils/battle/map-art/floors';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { loadImage } from '@/lib/utils/common/image-decode';
-import type { GridKind, GridPoint } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import { loadImage } from '@/lib/utils/common/browser/image-decode';
+import type { GridKind, GridPoint } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export type ArtCtx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 

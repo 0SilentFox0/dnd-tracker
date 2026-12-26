@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isUnitRating, ratingLabel } from '@/lib/utils/units/rating';
+import { isUnitRating, ratingLabel } from '@/lib/utils/units/view/rating';
 import {
     CHALLENGE_OPTIONS,
     proficiencyForChallenge,

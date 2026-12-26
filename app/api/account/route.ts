@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { deleteAccountSchema } from '@/lib/schemas/account';
+import { deleteAccountSchema } from '@/lib/schemas/account/account';
 import { deleteAccount } from '@/lib/server/account/delete-account';
 import { AccountDeleteBlockedError } from '@/lib/server/account/template-guard';
 import { createClient } from '@/lib/supabase/server';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 // the file cleanup reads every table
 export const maxDuration = 300;

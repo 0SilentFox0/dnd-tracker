@@ -35,10 +35,12 @@ const SERVER_ONLY_TEXT = new Set([
     'lib/utils/battle/validation/ability-targets.ts',
     'lib/utils/battle/store/errors.ts',
     'lib/utils/battle/actions/none.ts',
-    'lib/utils/battle/spell/slot.ts',
+    'lib/utils/battle/participant/ability-block.ts',
+    'lib/utils/battle/spell/source/slot.ts',
     'systems/d20/rules/legendary/strike.ts',
+    'systems/d20/rules/sheet/roll.ts',
     'lib/utils/campaigns/join-error.ts',
-    'lib/hooks/terrain/useTerrainSave.ts',
+    'lib/hooks/terrain/save/useTerrainSave.ts',
     'lib/utils/show/layers/live.ts',
 ]);
 

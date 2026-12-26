@@ -12,13 +12,13 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
 import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
 import { clamp } from '@/lib/utils/common/clamp';
-import { mult } from '@/lib/utils/common/format';
+import { mult } from '@/lib/utils/common/format/format';
 import type { LogLine } from '@/types/text';
 
 export type FairBalance = { party: PartyPower; scaling: FairScaling };

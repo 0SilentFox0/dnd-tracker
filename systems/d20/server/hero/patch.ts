@@ -2,6 +2,7 @@ import { applyClasses } from './apply-classes';
 import { levelColumns, tableSlots } from './level-columns';
 import { loadRaceProgression, raceProgression } from './race-slots';
 import { resolveCharacterChoices } from './resolve-choices';
+import { subclassColumn } from './subclass-column';
 
 import 'server-only';
 import {
@@ -13,12 +14,16 @@ import type {
     HeroPatchInput,
     SystemHeroServer,
 } from '@/lib/server/systems/types';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
-import { choicesStateOf, keepStoredPicks } from '@/systems/d20/rules/choices/state';
+import {
+    choicesStateOf,
+    keepStoredPicks,
+} from '@/systems/d20/rules/choices/state';
 import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
+import { keepSpentSlots } from '@/systems/d20/rules/hero/class-slots';
 import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 async function classesOf(
     { campaign, data, current, db }: HeroPatchInput,
@@ -47,11 +52,24 @@ async function classesOf(
     return applied.data;
 }
 
-const classColumns = (applied: ClassesApplied): HeroColumns => ({
+const classColumns = (
+    applied: ClassesApplied,
+    { data, current }: HeroPatchInput
+): HeroColumns => ({
     level: applied.level,
     class: applied.class,
-    subclass: applied.subclass,
-    spellSlots: toInputJson(applied.spellSlots),
+    ...subclassColumn(
+        applied.subclass,
+        choicesStateOf(current).classes,
+        applied.classes,
+        data.subclass
+    ),
+    spellSlots: toInputJson(
+        keepSpentSlots(
+            applied.spellSlots,
+            data.spellSlots ?? current.spellSlots
+        )
+    ),
     ...(applied.spellcastingAbility && {
         spellcastingAbility: applied.spellcastingAbility,
     }),
@@ -108,8 +126,14 @@ async function backgroundColumns(
 
     const before = choicesStateOf(current);
 
-    const { strength, dexterity, constitution, intelligence, wisdom, charisma } =
-        { ...current, ...changed };
+    const {
+        strength,
+        dexterity,
+        constitution,
+        intelligence,
+        wisdom,
+        charisma,
+    } = { ...current, ...changed };
 
     const choices = await resolveCharacterChoices({
         db,
@@ -163,7 +187,7 @@ export const patchHero: SystemHeroServer['onPatch'] = async (input) => {
         current.classes.length > 0;
 
     const changed = applied
-        ? classColumns(applied)
+        ? classColumns(applied, input)
         : await flatColumns(input, leavesClasses);
 
     return {

@@ -4,14 +4,14 @@ import { scenarioDatabase } from '@/lib/server/assistant/__tests__/fixtures/scen
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { saveScenarioContent } from '@/lib/server/scenario/action-service';
 import { applyScenarioOps } from '@/lib/server/scenario/apply-ops';
-import { sessionDmActor } from '@/lib/utils/api/actor';
-import { applyAiOps } from '@/lib/utils/scenario/ai-ops';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { applyAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 import type { ScenarioAiOp } from '@/types/ai';
 import type {
     RichDoc,
     ScenarioContent,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const h = vi.hoisted(() => ({
     prisma: {} as Record<string, unknown>,

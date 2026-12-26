@@ -10,7 +10,7 @@ import '@/lib/test/install-systems';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { updateDraft } from '@/lib/api/characters';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
+import { emptyDraft } from '@/systems/d20/hooks/hero/draft/form-helpers';
 
 const wizard = vi.hoisted(() => ({
     id: 'wizard',
@@ -60,7 +60,7 @@ vi.mock('@/systems/d20/hooks/classes', () => ({
 vi.mock('@/lib/hooks/systems', () => ({
     useRuleSystem: () => ({ system: undefined }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({
         data: parseRules({
             system: { key: 'dnd5e' },

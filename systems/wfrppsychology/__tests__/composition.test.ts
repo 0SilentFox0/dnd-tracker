@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { systemUiOf } from '@/components/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { systemServerOf } from '@/lib/server/systems/registry';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runJoinTriggers } from '@/lib/utils/battle/turn/join-triggers';
+import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
@@ -82,7 +82,7 @@ describe('wfrppsychology module composition', () => {
         expect(on.hooks.leadershipGained).toHaveLength(1);
         expect(on.hooks.psychologyCleansed).toHaveLength(1);
         expect(on.routes).toEqual(expect.arrayContaining(ROUTES));
-        expect(join(modules).psychology.targets).toHaveLength(1);
+        expect(join(modules).joinTests.targets).toHaveLength(1);
     });
 
     it('takes its hooks, actions and panel away when switched off', () => {
@@ -98,17 +98,23 @@ describe('wfrppsychology module composition', () => {
             on.routes.filter((key) => !ROUTES.includes(key))
         );
         expect(off.panels).toHaveLength(on.panels.length - 1);
-        expect(join(OFF).psychology).toEqual({ lines: [], targets: [] });
+        expect(join(OFF).joinTests).toEqual({ lines: [], targets: [] });
     });
 
-    it.each(ROUTES)('%s is refused in a battle without the module', async (key) => {
-        const def = await getBattleOperation(key, { id: 'c', battleId: 'b' });
+    it.each(ROUTES)(
+        '%s is refused in a battle without the module',
+        async (key) => {
+            const def = await getBattleOperation(key, {
+                id: 'c',
+                battleId: 'b',
+            });
 
-        for (const rules of [rulesOf(OFF), DEFAULT_RULES])
-            await expect(
-                def.mutate({ meta: { rules } } as never, {} as never)
-            ).rejects.toThrow('wfrpErrors.psychologyUnsupported');
-    });
+            for (const rules of [rulesOf(OFF), DEFAULT_RULES])
+                await expect(
+                    def.mutate({ meta: { rules } } as never, {} as never)
+                ).rejects.toThrow('wfrpErrors.psychologyUnsupported');
+        }
+    );
 
     it('is a free switch of wfrp only', () => {
         const ids = (key: string) => moduleToggles({ key }).map((t) => t.id);

@@ -8,7 +8,7 @@ import { worldKeys } from '../keys';
 import { useWorldEditor } from '../useWorldEditor';
 
 import * as api from '@/lib/api/world';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 const notify = vi.hoisted(() => vi.fn());
 
@@ -24,7 +24,7 @@ vi.mock('@/lib/api/world', () => ({
     setWorldLayerHeroes: vi.fn(),
     deleteWorldLayer: vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({ useOptionalNotify: () => notify }));
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({ useOptionalNotify: () => notify }));
 
 const MAP = worldKeys.map('c1', 'm1');
 

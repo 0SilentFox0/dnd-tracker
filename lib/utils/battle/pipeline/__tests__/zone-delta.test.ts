@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
-import { diffRecord } from '@/lib/utils/battle/grid/record-diff';
+import { diffRecord } from '@/lib/utils/battle/grid/diff/record-diff';
 import { buildClientDelta } from '@/lib/utils/battle/pipeline/client-delta';
-import { movableZonesOf } from '@/lib/utils/battle/spell/movable-zones';
+import { movableZonesOf } from '@/lib/utils/battle/spell/zones/movable-zones';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene } from '@/types/api';
@@ -13,7 +13,7 @@ import type {
     SpellSensor,
     SpellZoneRuntime,
     WallSegment,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const scene: BattleSceneState = {
     id: 'b1',

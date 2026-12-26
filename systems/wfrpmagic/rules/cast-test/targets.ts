@@ -25,8 +25,8 @@ import {
 import {
     allowedOvercast,
     overcastExtension,
-} from '@/systems/wfrpmagic/rules/overcast';
-import { prayerDeclared } from '@/systems/wfrpmagic/rules/prayer-overcast';
+} from '@/systems/wfrpmagic/rules/overcast/overcast';
+import { prayerDeclared } from '@/systems/wfrpmagic/rules/overcast/prayer-overcast';
 import type { BattleParticipant } from '@/types/battle';
 
 export function castTargetOf(

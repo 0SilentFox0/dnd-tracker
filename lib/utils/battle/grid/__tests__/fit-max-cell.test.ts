@@ -5,7 +5,7 @@ import {
     MAX_FIT_CELL_PX,
     MIN_TAP_CELL_PX,
     viewCellPx,
-} from '../map-fit';
+} from '@/lib/utils/battle/grid/map/fit';
 
 const phone = { width: 390, height: 700 };
 

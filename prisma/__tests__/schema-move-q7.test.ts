@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { prismaSchemaFiles } from '@/scripts/shared/prisma-schema-files';
+import { prismaSchemaFiles } from '@/scripts/shared/db-target/prisma-schema-files';
 
 const OWNER: Record<string, string> = {
     Career: 'systems/wfrpcareers.prisma',

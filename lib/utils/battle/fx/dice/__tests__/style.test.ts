@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import { styleDice } from '@/lib/utils/battle/fx/dice';
 
 const gold = { ...CLASSIC_DICE_STYLE, ink: '#ffd700' };

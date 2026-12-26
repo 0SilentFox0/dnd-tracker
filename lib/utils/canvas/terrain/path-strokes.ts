@@ -3,7 +3,7 @@ import type { Program } from '@/lib/utils/canvas/gl';
 import { hexToRgb } from '@/lib/utils/terrain/color';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';
-import type { TerrainPath, TerrainStyle } from '@/types/terrain';
+import type { TerrainPath, TerrainStyle } from '@/types/maps/terrain';
 
 export const PATH_STRIDE = 6;
 

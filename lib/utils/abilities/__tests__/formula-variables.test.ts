@@ -4,7 +4,7 @@ import {
     FORMULA_VARIABLES,
     resolveAmount,
     resolveFlat,
-} from '@/lib/utils/abilities/engine/core/amount';
+} from '@/lib/utils/abilities/engine/core/formula/amount';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';

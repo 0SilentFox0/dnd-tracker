@@ -8,7 +8,7 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpCastTest } from '@/systems/wfrpmagic/rules/cast-test';
-import { wfrpDispel } from '@/systems/wfrpmagic/rules/dispel';
+import { wfrpDispel } from '@/systems/wfrpmagic/rules/dispel/dispel';
 import type { BattleParticipant } from '@/types/battle';
 
 const withEffects = (

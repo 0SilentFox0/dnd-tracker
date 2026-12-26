@@ -1,17 +1,19 @@
 import { EffectMarker } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import {
     findParticipant,
     updateParticipant,
     withActiveEffects,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { isSpellAbility } from '@/lib/utils/abilities/engine/core/spell-ability';
 import {
     effectSource,
     upsertTimedEffect,
 } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { each, immuneTo } from '@/lib/utils/abilities/registry/effects/each';
+import { linkAnchor } from '@/lib/utils/abilities/registry/effects/linked-condition';
 import type {
     EffectApplyInput,
     EffectApplyResult,
@@ -22,13 +24,43 @@ import {
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ConditionKey } from '@/lib/utils/battle/conditions/set';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
+
+/** What the condition of the row carries beyond what the condition set puts */
+function effectPatch(
+    effect: Of<'applyCondition'>,
+    saveDc: number | undefined,
+    linkedTo: string | undefined
+): Partial<ActiveEffect> {
+    return {
+        ...(linkedTo && { linkedTo }),
+        ...(effect.escapeDc !== undefined &&
+            saveDc !== undefined && {
+                escapeDc:
+                    effect.escapeDc === true ? saveDc : effect.escapeDc,
+            }),
+        ...(effect.breakOnDamage && {
+            breakOnDamage: true,
+            ...(effect.breakOnDamageFrom && {
+                breakOnDamageFrom: effect.breakOnDamageFrom,
+            }),
+        }),
+        ...(effect.endsOn && { endsOn: effect.endsOn }),
+        ...(effect.breakable && { breakable: effect.breakable }),
+        ...(effect.endsMinFeet && { endsMinFeet: effect.endsMinFeet }),
+        ...(effect.cureSave &&
+            saveDc !== undefined && {
+                cureSave: { ability: effect.cureSave, dc: saveDc },
+            }),
+        ...(effect.saveEnds?.tally && { saveTally: undefined }),
+    };
+}
 
 function applyConditionToTargets(
     input: EffectApplyInput<Of<'applyCondition'>>,
@@ -58,6 +90,19 @@ function applyConditionToTargets(
             : undefined;
 
     for (const id of input.targetIds) {
+        const target = findParticipant(ps, id);
+
+        const linkedTo =
+            target &&
+            linkAnchor(
+                effect.linkedToCondition,
+                target,
+                ability.key,
+                input.ownerId
+            );
+
+        if (linkedTo === null) continue;
+
         if (system.conditions?.catalog.some((c) => c.key === key)) {
             const applied = system.conditions.apply(ps, id, {
                 key,
@@ -85,6 +130,7 @@ function applyConditionToTargets(
                 effect.saveEnds && saveDc !== undefined
                     ? {
                           ability: effect.saveEnds.ability,
+                          ...(isSpellAbility(ability) && { vsSpell: true }),
                           dc: saveDc,
                           ...(effect.saveEnds.tally && {
                               tally: effect.saveEnds.tally,
@@ -107,27 +153,7 @@ function applyConditionToTargets(
         messages.push(...result.messages);
 
         if (!result.blocked) {
-            const patch: Partial<ActiveEffect> = {
-                ...(effect.escapeDc !== undefined &&
-                    saveDc !== undefined && {
-                        escapeDc:
-                            effect.escapeDc === true ? saveDc : effect.escapeDc,
-                    }),
-                ...(effect.breakOnDamage && {
-                    breakOnDamage: true,
-                    ...(effect.breakOnDamageFrom && {
-                        breakOnDamageFrom: effect.breakOnDamageFrom,
-                    }),
-                }),
-                ...(effect.endsOn && { endsOn: effect.endsOn }),
-                ...(effect.breakable && { breakable: effect.breakable }),
-                ...(effect.endsMinFeet && { endsMinFeet: effect.endsMinFeet }),
-                ...(effect.cureSave &&
-                    saveDc !== undefined && {
-                        cureSave: { ability: effect.cureSave, dc: saveDc },
-                    }),
-                ...(effect.saveEnds?.tally && { saveTally: undefined }),
-            };
+            const patch = effectPatch(effect, saveDc, linkedTo);
 
             if (Object.keys(patch).length)
                 ps = updateParticipant(ps, id, (p) =>
@@ -171,6 +197,15 @@ export function applyCondition(
     return each(
         input,
         (p) => {
+            const linkedTo = linkAnchor(
+                effect.linkedToCondition,
+                p,
+                ability.key,
+                input.ownerId
+            );
+
+            if (linkedTo === null) return null;
+
             const next = upsertTimedEffect(
                 p,
                 {
@@ -195,6 +230,7 @@ export function applyCondition(
                     breakOnDamage: effect.breakOnDamage,
                     breakOnDamageFrom: effect.breakOnDamageFrom,
                     endsOn: effect.endsOn,
+                    ...(linkedTo && { linkedTo }),
                 },
                 ctx.round
             );

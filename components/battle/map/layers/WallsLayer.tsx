@@ -6,10 +6,10 @@ import { edgeBar, edgeBarProps } from '../edges/edge-geometry';
 
 import { EDGE_WALL_WIDTH } from '@/lib/constants/battle';
 import { gridOf } from '@/lib/utils/battle/grid';
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
+import { edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { mapLookOf } from '@/lib/utils/battle/look/map-look';
 import { showsBaked } from '@/lib/utils/battle/map-art/bake-size';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const BRICKS_ROW_A = [0.5, 20.5];
 

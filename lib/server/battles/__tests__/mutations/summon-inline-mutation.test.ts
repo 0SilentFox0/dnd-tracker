@@ -9,7 +9,7 @@ import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 20,

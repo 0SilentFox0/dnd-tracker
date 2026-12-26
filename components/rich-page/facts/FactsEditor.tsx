@@ -7,7 +7,7 @@ import type { ImageUploadPort } from '../types';
 import { FactsFieldsEditor } from './FactsFieldsEditor';
 
 import { CommaListInput } from '@/components/ui/comma-list-input';
-import type { PageFacts } from '@/types/rich-page';
+import type { PageFacts } from '@/types/campaign/rich-page';
 
 function Heading({ children }: { children: string }) {
     return <h3 className="hud-label mb-1.5">{children}</h3>;

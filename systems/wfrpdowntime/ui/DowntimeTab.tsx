@@ -20,10 +20,7 @@ import {
     readCharacteristics,
     SHEET_SLOT,
 } from '@/systems/wfrp/rules/public';
-import {
-    useDowntime,
-    useDowntimeDraft,
-} from '@/systems/wfrpdowntime/hooks';
+import { useDowntime, useDowntimeDraft } from '@/systems/wfrpdowntime/hooks';
 import type { Endeavour } from '@/systems/wfrpdowntime/rules/types';
 
 export function DowntimeTab() {
@@ -118,18 +115,7 @@ export function DowntimeTab() {
                 dirty={!!draft.ailments}
                 pending={save.isPending}
                 onChange={(a) => setDraft((d) => ({ ...d, ailments: a }))}
-                onSave={() =>
-                    send(
-                        {
-                            endeavour: state.endeavour ?? null,
-                            ...(state.endeavours
-                                ? { endeavours: state.endeavours }
-                                : {}),
-                            ailments: draft.ailments,
-                        },
-                        ['ailments']
-                    )
-                }
+                onSave={() => send({ ailments: draft.ailments }, ['ailments'])}
             />
             <SummarySection summary={state.lastPeriod?.summary} />
         </div>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
-import { pushAway } from '@/lib/utils/battle/grid/push';
+import { pushAway } from '@/lib/utils/battle/grid/movement/push';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { castSpell } from '@/lib/utils/battle/spell';
 import {
@@ -18,7 +18,7 @@ import {
     type SpellEffect,
 } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 40,
@@ -200,11 +200,15 @@ describe('pushAway / push effect', () => {
             terrain: { '5:5': { kind: 'wall' } },
         };
 
-        expect(pushAway(map, [], { x: 0, y: 5 }, foe(2), 2)).toEqual({
+        expect(
+            pushAway(map, [], { x: 0, y: 5 }, foe(2), 2, DEFAULT_RULES)
+        ).toEqual({
             position: { x: 4, y: 5 },
             steps: 2,
         });
-        expect(pushAway(wall, [], { x: 0, y: 5 }, foe(2), 5)).toEqual({
+        expect(
+            pushAway(wall, [], { x: 0, y: 5 }, foe(2), 5, DEFAULT_RULES)
+        ).toEqual({
             position: { x: 4, y: 5 },
             steps: 2,
         });

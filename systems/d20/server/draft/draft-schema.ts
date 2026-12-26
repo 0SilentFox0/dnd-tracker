@@ -9,7 +9,7 @@ import {
     GoalKind,
     MAX_GOALS,
 } from '@/lib/constants/characters';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import type { DraftInput } from '@/types/characters';
 

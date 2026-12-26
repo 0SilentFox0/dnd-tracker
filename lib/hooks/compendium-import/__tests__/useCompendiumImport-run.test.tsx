@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@tanstack/react-query', () => ({
     useQueryClient: () => ({ invalidateQueries: h.invalidate }),
 }));
-vi.mock('@/lib/i18n/use-translator', () => ({
+vi.mock('@/lib/i18n/react/use-translator', () => ({
     useTranslator: () => (key: string) => key,
 }));
 vi.mock('@/lib/utils/compendium-import/file', () => ({

@@ -1,5 +1,5 @@
 import { createCanvas } from '@/lib/utils/canvas/create-canvas';
-import { loadImage } from '@/lib/utils/common/image-decode';
+import { loadImage } from '@/lib/utils/common/browser/image-decode';
 
 const LINES = { px: 64, gap: 8 } as const;
 

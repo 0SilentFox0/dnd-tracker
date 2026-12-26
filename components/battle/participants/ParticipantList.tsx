@@ -16,7 +16,7 @@ import {
     useFxImpacts,
     useModeMarked,
 } from '@/lib/hooks/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import { canSeeExactStats, NO_EFFECTS } from '@/lib/utils/battle/view';

@@ -5,7 +5,7 @@ import { Maximize, Minimize, Minus, Plus, RotateCcw } from 'lucide-react';
 
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { TOOL_BAR, ToolButton } from '@/components/world/nav/ToolButton';
-import { WORLD_MAX_ZOOM } from '@/lib/constants/world';
+import { WORLD_MAX_ZOOM } from '@/lib/constants/campaign/world';
 import { cn } from '@/lib/utils';
 
 const ZOOM_STEP = 1.5;

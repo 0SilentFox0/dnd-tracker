@@ -27,7 +27,7 @@ vi.mock('@/lib/hooks/spells', () => ({
 
 import { SpellCatalog } from '@/components/spells/list/SpellCatalog';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 afterEach(cleanup);
 

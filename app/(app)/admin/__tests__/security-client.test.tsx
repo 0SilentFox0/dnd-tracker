@@ -6,7 +6,7 @@ import { SecurityClient } from '../security/security-client';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { AdminSecurity } from '@/types/admin';
+import type { AdminSecurity } from '@/types/platform/admin';
 
 enableRealIntl();
 

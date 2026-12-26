@@ -1,13 +1,13 @@
 import { mapTriggerRefs, slotRef } from './bind';
 
 import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/reserve';
-import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
+import { isReserved, isReservedSlot } from '@/lib/utils/battle/participant/presence/reserve';
+import { instancesAbove } from '@/lib/utils/battle/participant/presence/setup-instances';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
 } from '@/types/battle';
-import type { BattlePlan, PlanTrigger, Who } from '@/types/battle-plan';
+import type { BattlePlan, PlanTrigger, Who } from '@/types/battle/plan';
 
 export type PlanRoster = { refs: Set<string>; reserve: Set<string> };
 

@@ -4,10 +4,10 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     MAX_WORLD_SESSIONS,
     WORLD_SESSION_COLORS,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 import { prisma } from '@/lib/db';
-import type { SessionEndReason } from '@/types/sessions';
-import type { CreateSessionData, WorldSession } from '@/types/world';
+import type { SessionEndReason } from '@/types/campaign/sessions';
+import type { CreateSessionData, WorldSession } from '@/types/campaign/world';
 
 type WorldSessionRow = {
     id: string;

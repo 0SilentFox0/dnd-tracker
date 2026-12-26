@@ -9,8 +9,8 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import { AdvancementTab } from '@/systems/wfrpcareers/ui/AdvancementTab';
-import type { CharacterSheet } from '@/types/character-sheet';
-import type { FeatData } from '@/types/choices';
+import type { CharacterSheet } from '@/types/characters/sheet';
+import type { FeatEntry } from '@/types/content/feats';
 
 enableRealIntl();
 
@@ -63,7 +63,7 @@ const feat = (
     id: string,
     xpCost: number | null,
     maxRank: number | null
-): FeatData => ({
+): FeatEntry => ({
     id,
     name: `Feat ${id}`,
     icon: null,
@@ -204,7 +204,7 @@ describe('AdvancementTab', () => {
                     { kind: 'wfrpSpellList', spellLists: ['Fire'] },
                 ]),
             },
-        ] as FeatData[];
+        ] as FeatEntry[];
 
         mount({ chars: { talents: { mage: 1 } } });
 

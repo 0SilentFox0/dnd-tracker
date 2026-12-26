@@ -1,10 +1,10 @@
 import type { DragEvent, ReactNode } from 'react';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { NewPill } from '@/components/common/entity/NewPill';
 import { HudButton } from '@/components/hud';
-import { ARTIFACT_RARITY_COLOR } from '@/lib/constants/artifacts';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { ARTIFACT_RARITY_COLOR } from '@/lib/constants/content/artifacts';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 
 interface InventoryCellProps {

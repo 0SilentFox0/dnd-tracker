@@ -6,7 +6,7 @@ import { clipScene, emptyScene } from '@/lib/utils/battle/map-art/scene';
 import type { ConvertMap } from '@/lib/utils/terrain/convert/from-map-art';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { stampMiddle } from '@/lib/utils/terrain/stamp-box';
-import type { TerrainBattle, TerrainScene } from '@/types/terrain';
+import type { TerrainBattle, TerrainScene } from '@/types/maps/terrain';
 
 interface Opened {
     scene: TerrainScene;

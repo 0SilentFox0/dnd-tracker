@@ -1,7 +1,7 @@
 import type { AssistantActionDef, EffectKind } from '../types';
 
 import 'server-only';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { withCharacterOperation } from '@/lib/server/characters/operation-context';
 import {
     PROGRESSION_INPUTS,
@@ -12,7 +12,7 @@ import {
     systemProgressionOperations,
 } from '@/lib/server/characters/progression-service';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export const CHARACTER_PROGRESSION_ACTIONS: readonly AssistantActionDef[] =
     Object.entries(PROGRESSION_INPUTS).map(

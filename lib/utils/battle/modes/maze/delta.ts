@@ -1,4 +1,4 @@
-import type { MazeConfig } from '@/types/battle-grid';
+import type { MazeConfig } from '@/types/battle/grid';
 
 export function mazeChange(
     before: MazeConfig | null | undefined,

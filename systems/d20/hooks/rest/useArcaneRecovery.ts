@@ -7,7 +7,7 @@ import { useCrudMutation } from '@/lib/hooks/common';
 import { characterKeys } from '@/lib/hooks/systems-kit';
 import { postArcaneRecovery } from '@/systems/d20/api/rest';
 import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
-import type { SheetRest } from '@/types/character-sheet';
+import type { SheetRest } from '@/types/characters/sheet';
 
 export function useArcaneRecovery(
     campaignId: string,

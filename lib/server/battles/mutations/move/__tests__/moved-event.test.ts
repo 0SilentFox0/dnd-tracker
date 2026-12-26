@@ -6,7 +6,7 @@ import { moveMutation } from '../move-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

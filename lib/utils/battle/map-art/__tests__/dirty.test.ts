@@ -5,7 +5,7 @@ import { encodeFloors } from '../floors';
 import { emptyScene } from '../scene';
 
 import { UNIT } from '@/lib/utils/battle/grid/layout';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 describe('dirtyChunks', () => {
     it('marks a floor chunk and its neighbours only', () => {

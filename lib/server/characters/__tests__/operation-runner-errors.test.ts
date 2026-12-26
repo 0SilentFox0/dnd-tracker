@@ -7,7 +7,7 @@ fakeModule('@/lib/db', () => ({ prisma: {} }));
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { errorStatusMessage } from '@/lib/server/characters/operation-runner';
 import { ContentError } from '@/lib/server/content/errors';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 describe('errorStatusMessage', () => {
     it('rethrows the untranslated key with its params and issues (level-up cap)', async () => {

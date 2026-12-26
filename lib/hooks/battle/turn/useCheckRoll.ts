@@ -6,10 +6,10 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import type { BattleParticipant } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle-checks';
+import type { PendingCheck } from '@/types/battle/checks';
 
 export interface RollableCheck {
     roller: BattleParticipant;

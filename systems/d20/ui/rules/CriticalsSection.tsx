@@ -13,7 +13,7 @@ import {
     CRITICAL_FAIL_EFFECTS,
     CRITICAL_SUCCESS_EFFECTS,
 } from '@/systems/d20/rules/crit/attack-table';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 
 type Criticals = RulesFormState['data']['criticals'];
 

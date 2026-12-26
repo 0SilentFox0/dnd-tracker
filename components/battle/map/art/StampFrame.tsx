@@ -9,8 +9,8 @@ import {
     fromStampLocal,
     stampBox,
     stampCorners,
-} from '@/lib/utils/battle/map-art/stamp-geometry';
-import type { MapArtStamp } from '@/types/battle-map';
+} from '@/lib/utils/battle/map-art/stamps/geometry';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 const HANDLE_R = unitOf(0.14);
 

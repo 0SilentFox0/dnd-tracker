@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { SlotButton } from './SlotButton';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { BRANCH_LEVEL_METAL } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import type {

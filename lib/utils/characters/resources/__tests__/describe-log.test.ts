@@ -8,8 +8,8 @@ const D20_RULES = RulesetSchema.parse({ system: { key: 'd20' } });
 
 const getTranslator = async (locale: Locale) =>
     (
-        await vi.importActual<typeof import('@/lib/i18n/translator')>(
-            '@/lib/i18n/translator'
+        await vi.importActual<typeof import('@/lib/i18n/translate/translator')>(
+            '@/lib/i18n/translate/translator'
         )
     ).getTranslator(locale);
 

@@ -1,5 +1,5 @@
 import { type Composition } from '@/lib/utils/rules/systems/catalog';
-import { compositionOrder } from '@/lib/utils/rules/systems/compose';
+import { compositionOrder } from '@/lib/utils/rules/systems/composition/compose';
 
 export interface Owned<T> {
     system: string;

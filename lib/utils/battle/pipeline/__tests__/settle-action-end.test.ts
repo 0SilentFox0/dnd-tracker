@@ -4,8 +4,8 @@ import '@/lib/test/install-systems';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
+import { edgeKeyBetween } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
 import { withBaseDoors } from '@/lib/utils/battle/map-storage/persisted-map';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -14,7 +14,7 @@ import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { grappleKey } from '@/systems/d20/rules/actions/grapple/links';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const rules = {
     ...DEFAULT_RULES,

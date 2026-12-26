@@ -2,10 +2,10 @@ import type { ZodType } from 'zod';
 
 import 'server-only';
 import type { ReferenceKindValue } from '@/lib/cache/tags';
-import type { ContentKind } from '@/lib/constants/content-kinds';
-import type { AccessLevel, Actor } from '@/lib/utils/api/actor';
+import type { ContentKind } from '@/lib/constants/content/kinds';
+import type { AccessLevel, Actor } from '@/lib/utils/api/access/actor';
 
-export type { ContentKind } from '@/lib/constants/content-kinds';
+export type { ContentKind } from '@/lib/constants/content/kinds';
 
 export type ContentHttp = {
     collection: readonly ('GET' | 'POST' | 'DELETE')[];
@@ -46,6 +46,8 @@ export interface ContentResource<
     /** scoped to actor.campaignId; null when missing or in another campaign */
     find(actor: Actor, id: string, purpose: FindPurpose): Promise<Row | null>;
     toItem?(row: Row): unknown;
+    /** The shape an editor is seeded from, for the conflict check; absent means `toItem` */
+    editView?(row: Row): object;
     /** Links the row stands for but does not store as text (tracks: a YouTube id) */
     linksOf?(row: Row): string[];
     /** External preparation (e.g. image storage) runs before taking the content-write lock. */

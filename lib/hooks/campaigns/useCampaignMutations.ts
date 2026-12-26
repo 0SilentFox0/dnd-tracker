@@ -14,7 +14,7 @@ import {
     setCampaignMemberRole,
     updateCampaign,
 } from '@/lib/api/campaigns';
-import type { CampaignRoleValue } from '@/lib/constants/campaigns';
+import type { CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
 import { useCrudMutation } from '@/lib/hooks/common';
 
 export function useCreateCampaign() {

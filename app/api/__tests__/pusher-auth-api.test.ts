@@ -15,6 +15,9 @@ const findBattle = vi.hoisted(() => vi.fn());
 
 const findMember = vi.hoisted(() => vi.fn());
 
+const isUserBanned = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/server/auth/banned', () => ({ isUserBanned }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { authorizeChannel } }));
 vi.mock('@/lib/supabase/server', () => ({
     createClient: async () => ({ auth: { getClaims } }),
@@ -41,6 +44,7 @@ const auth = (channel_name: string) =>
 describe('POST /api/pusher/auth', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        isUserBanned.mockResolvedValue(false);
         getClaims.mockResolvedValue({ data: { claims: { sub: MEMBER } } });
         findBattle.mockImplementation(
             async (args: {
@@ -172,5 +176,13 @@ describe('POST /api/pusher/auth', () => {
         expect(await res.json()).toMatchObject({
             error: API_ERRORS.INVALID_JSON,
         });
+    });
+
+    it('a banned user rejoins no channel, though the access token still verifies', async () => {
+        isUserBanned.mockResolvedValue(true);
+
+        expect((await auth(userChannelName(MEMBER))).status).toBe(403);
+        expect(isUserBanned).toHaveBeenCalledWith(MEMBER);
+        expect(authorizeChannel).not.toHaveBeenCalled();
     });
 });

@@ -3,9 +3,9 @@ import { grimRules, packUnit } from './grim-pack';
 import { type Edition, heroParticipant } from './heroes';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const { ALLY, ENEMY } = ParticipantSide;
 

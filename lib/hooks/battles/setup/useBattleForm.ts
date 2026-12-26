@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -11,10 +10,16 @@ import {
 } from '../useBattles';
 
 import { startBattle } from '@/lib/api/battles';
-import { useConfirm, useNavigateFresh, useNotify } from '@/lib/hooks/common';
+import {
+    useConfirm,
+    useFormGuard,
+    useNavigateFresh,
+    useNotify,
+} from '@/lib/hooks/common';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { BattlePreparationParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { CreateBattleData } from '@/types/battle-setup';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { CreateBattleData } from '@/types/battle/setup';
 
 interface UseBattleFormParams {
     campaignId: string;
@@ -28,6 +33,29 @@ interface UseBattleFormParams {
     map?: BattleMapConfig | null;
     startZones?: BattleMapConfig['startZones'];
     library?: { mapId: string | null; isLinked: boolean; unlink?: boolean };
+}
+
+/** Which map a save names: the linked one stays, otherwise the unlinked, the library one or the battle's own */
+function mapPart({
+    isLinked,
+    unlink,
+    libraryMapId,
+    map,
+    zones,
+}: {
+    isLinked: boolean | undefined;
+    unlink: boolean | undefined;
+    libraryMapId: string | null | undefined;
+    map: BattleMapConfig | null | undefined;
+    zones: BattleMapConfig['startZones'] | null;
+}) {
+    if (isLinked) return { startZones: zones };
+
+    if (unlink) return { mapId: null, startZones: zones };
+
+    if (libraryMapId) return { mapId: libraryMapId, startZones: zones };
+
+    return { map: map ?? null };
 }
 
 function useSetupBattleDelete(
@@ -96,8 +124,6 @@ export function useBattleForm({
 
     const notify = useNotify();
 
-    const router = useRouter();
-
     const navigateFresh = useNavigateFresh();
 
     const create = useCreateBattle(campaignId);
@@ -113,6 +139,24 @@ export function useBattleForm({
 
     const [opening, setOpening] = useState(false);
 
+    const zones = battleId ? (startZones ?? null) : startZones;
+
+    const body = useMemo(
+        () => ({
+            name: formData.name,
+            description: formData.description,
+            participants,
+            turnTimerSeconds: formData.turnTimerSeconds,
+            ...mapPart({ isLinked, unlink, libraryMapId, map, zones }),
+        }),
+        [formData, participants, isLinked, unlink, libraryMapId, map, zones]
+    );
+
+    // what a save of the form as it was opened would have sent
+    const [opened] = useState(body);
+
+    useFormGuard(!jsonEqual(opened, body) && !opening, update.isSuccess);
+
     const handleSubmit = useCallback(
         (e: React.FormEvent, opts?: { start?: boolean }) => {
             e.preventDefault();
@@ -122,22 +166,6 @@ export function useBattleForm({
 
                 return;
             }
-
-            const zones = battleId ? (startZones ?? null) : startZones;
-
-            const body = {
-                name: formData.name,
-                description: formData.description,
-                participants,
-                turnTimerSeconds: formData.turnTimerSeconds,
-                ...(isLinked
-                    ? { startZones: zones }
-                    : unlink
-                      ? { mapId: null, startZones: zones }
-                      : libraryMapId
-                        ? { mapId: libraryMapId, startZones: zones }
-                        : { map: map ?? null }),
-            };
 
             if (battleId) {
                 update.mutate(body, {
@@ -176,7 +204,7 @@ export function useBattleForm({
                         }
                     }
 
-                    router.push(
+                    navigateFresh(
                         started
                             ? `/campaigns/${campaignId}/battles/${battle.id}`
                             : `${listHref}/${battle.id}`
@@ -196,16 +224,8 @@ export function useBattleForm({
         [
             campaignId,
             battleId,
-            formData.name,
-            formData.description,
-            formData.turnTimerSeconds,
-            participants,
-            map,
-            startZones,
-            libraryMapId,
-            isLinked,
-            unlink,
-            router,
+            body,
+            participants.length,
             navigateFresh,
             notify,
             create,

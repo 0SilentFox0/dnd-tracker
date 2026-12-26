@@ -4,8 +4,9 @@ import { createContext, useContext, useMemo, useState } from 'react';
 
 import type { ModeViewValue } from '../useModeView';
 
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { BattleSceneData } from '@/lib/hooks/battle/types';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { modeFxVisible } from '@/lib/utils/battle/modes/client';
 import {
     deriveMazeView,
@@ -15,10 +16,10 @@ import {
     mazeViewHeroes,
     mazeVisible,
 } from '@/lib/utils/battle/modes/maze';
-import { maskBattleBy } from '@/lib/utils/battle/modes/maze/illusion-mask';
-import type { DmIds } from '@/lib/utils/battle/participant/control-ownership';
+import { maskBattleBy } from '@/lib/utils/battle/modes/maze/visibility/illusion-mask';
+import type { DmIds } from '@/lib/utils/battle/participant/control/control-ownership';
 import type { BattleScene } from '@/types/api';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface MazeAsHero {
     id: string | null;
@@ -50,6 +51,8 @@ function useDerivedMazeView(
 ): MazeView | null {
     const map = battle?.map;
 
+    const rules = battle?.rules;
+
     const order = battle?.initiativeOrder;
 
     const readOnly = viewer.readOnly === true;
@@ -57,7 +60,7 @@ function useDerivedMazeView(
     const picks = viewer.isDM || readOnly;
 
     return useMemo(() => {
-        if (!map?.maze) return null;
+        if (!map?.maze || !rules) return null;
 
         const participants = order ?? [];
 
@@ -78,9 +81,11 @@ function useDerivedMazeView(
             isDM: picks && (!readOnly || !!heroId),
             asHeroId: heroId,
             dmUserIds: viewer.dmUserIds,
+            cellFeet: cellFeetOf(rules),
         });
     }, [
         map,
+        rules,
         order,
         viewer.userId,
         viewer.isDM,

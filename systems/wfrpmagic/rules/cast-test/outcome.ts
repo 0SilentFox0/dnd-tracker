@@ -21,8 +21,8 @@ import {
     overcastTotal,
     overcastValue,
     trimOvercast,
-} from '@/systems/wfrpmagic/rules/overcast';
-import { prayerSteps } from '@/systems/wfrpmagic/rules/prayer-overcast';
+} from '@/systems/wfrpmagic/rules/overcast/overcast';
+import { prayerSteps } from '@/systems/wfrpmagic/rules/overcast/prayer-overcast';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 export function miscastOf(ctx: CastTestCtx, s: CastSetup, r: CastRoll) {

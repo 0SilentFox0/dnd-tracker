@@ -2,7 +2,7 @@ import 'server-only';
 import { prisma } from '@/lib/db';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { logger } from '@/lib/utils/common/logger';
-import type { OpsDbTop, OpsLongTx } from '@/types/ops';
+import type { OpsDbTop, OpsLongTx } from '@/types/platform/ops';
 
 const QUERY_MAX_CHARS = 200;
 

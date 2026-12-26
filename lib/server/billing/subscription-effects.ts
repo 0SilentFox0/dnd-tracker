@@ -1,7 +1,7 @@
 import type Stripe from 'stripe';
 
 import 'server-only';
-import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/plans';
+import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
 import { listCustomerSubscriptions } from '@/lib/server/billing/customer-subscriptions';
 import { getStripe, isStripeNotFound } from '@/lib/server/billing/stripe';

@@ -1,20 +1,20 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole, isDemoCopy } from '@/lib/constants/campaigns';
-import type { PlanFeature } from '@/lib/constants/plans';
+import { CampaignRole, isDemoCopy } from '@/lib/constants/campaign/campaigns';
+import type { PlanFeature } from '@/lib/constants/platform/plans';
 import {
     assertFeature,
     getCampaignPlan,
 } from '@/lib/server/billing/entitlements';
 import { countActiveCharactersOf } from '@/lib/server/characters/draft-store';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
 import {
     AI_PLAYER_RATE_LIMIT,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 /** DM or a player without an active character, on a DM plan with the feature; rate limit lives in `limitDraftAi`. */
@@ -30,16 +30,12 @@ export async function guardDraftAi(
         return errorResponse(API_ERRORS.DEMO_FEATURE_DISABLED, 403);
 
     if (!access.isDM) {
-        const role = access.campaign.members.find(
-            (m) => m.userId === access.userId
-        )?.role;
-
         const hasActive = await countActiveCharactersOf(
             campaignId,
             access.userId
         );
 
-        if (role !== CampaignRole.PLAYER || hasActive > 0)
+        if (access.role !== CampaignRole.PLAYER || hasActive > 0)
             return errorResponse(API_ERRORS.FORBIDDEN, 403);
     }
 

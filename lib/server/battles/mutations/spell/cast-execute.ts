@@ -1,13 +1,13 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { applyCastToMap } from '@/lib/server/battles/mutations/spell/cast-map';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import {
     findParticipant,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { recordUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { recordUse } from '@/lib/utils/abilities/engine/core/usage';
 import { lairOf, offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spellDiceRolls } from '@/lib/utils/battle/dice-record';
@@ -20,12 +20,12 @@ import {
     flatEffects,
     isDamageEffect,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
+import { laysSecret } from '@/lib/utils/battle/spell/secret-aim';
 import {
     spendIngredients,
     spentSummary,
-} from '@/lib/utils/battle/spell/ingredients';
-import { recordSpellUse } from '@/lib/utils/battle/spell/limits';
-import { laysSecret } from '@/lib/utils/battle/spell/secret-aim';
+} from '@/lib/utils/battle/spell/source/ingredients';
+import { recordSpellUse } from '@/lib/utils/battle/spell/source/limits';
 import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { applyTransforms } from '@/lib/utils/battle/transform/apply-transforms';
@@ -33,7 +33,7 @@ import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import { sanitizeLogEntry } from '@/lib/utils/battle/view';
 import { currencyValueOf, ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 const healsByDefinition = (effects: Parameters<typeof flatEffects>[0]) => {
@@ -152,6 +152,9 @@ export async function executeCast(
         sides: expected.sides,
         rolls: diceRolls,
         heal: healsByDefinition(spell.definition.effects),
+        saveSides:
+            ruleSystemOf(ctx.meta.rules).magic.saveDice ??
+            ruleSystemOf(ctx.meta.rules).combat.dice,
         saves: result.battleAction.actionDetails.savingThrows ?? [],
         presetSaveIds: new Set(trusted.map((s) => s.participantId)),
     });

@@ -31,20 +31,20 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 vi.mock('@/lib/server/campaigns/game-clock', () => ({
     tickGameClock: m.tickGameClock,
 }));
-vi.mock('@/lib/server/world/rest', () => ({
+vi.mock('@/lib/server/world/travel/rest', () => ({
     applyWorldRest: m.applyWorldRest,
 }));
 vi.mock('@/lib/server/world/world-events', () => ({
     publishWorldChanged: m.publishWorldChanged,
 }));
-vi.mock('@/lib/server/world/map-handlers', () => ({
+vi.mock('@/lib/server/world/map/handlers', () => ({
     ownedMap: m.ownedMap,
     ownedMarker: m.ownedMarker,
 }));
-vi.mock('@/lib/server/world/travel-log', () => ({
+vi.mock('@/lib/server/world/travel/log', () => ({
     readTravelLog: m.readTravelLog,
 }));
-vi.mock('@/lib/server/world/travel-store', () => ({
+vi.mock('@/lib/server/world/travel/store', () => ({
     activePlayerHeroes: m.activePlayerHeroes,
     commitTravel: m.commitTravel,
     readPositions: m.readPositions,
@@ -59,8 +59,7 @@ import {
     logHandler,
     restHandler,
     travelHandler,
-} from '../travel-handlers';
-
+} from '@/lib/server/world/travel/handlers';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 
 const req = (body: unknown) =>

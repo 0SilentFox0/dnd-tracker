@@ -6,7 +6,7 @@
  * Point DATABASE_URL at the database being switched (production: DIRECT_URL or the pooler).
  */
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function main() {
     const apply = process.argv.includes('--yes');

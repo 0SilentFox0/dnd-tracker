@@ -1,4 +1,4 @@
-import type { Point } from '@/lib/utils/battle/grid/edge-keys';
+import type { Point } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { clamp } from '@/lib/utils/common/clamp';
 
 export interface Segment {

@@ -9,13 +9,13 @@ import {
     type SlModel,
     type TestOutcome,
 } from '@/systems/wfrp/rules/public';
-import { type CareerState } from '@/systems/wfrpcareers/rules/state';
+import { type CareerState } from '@/systems/wfrpcareers/rules/public';
 import {
     type CoinAmount,
     parseStatus,
     type Status,
     STATUS_COIN,
-} from '@/systems/wfrpcareers/rules/status';
+} from '@/systems/wfrpcareers/rules/public';
 
 export type PeriodCareer = {
     state: CareerState;

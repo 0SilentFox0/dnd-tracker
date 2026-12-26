@@ -5,24 +5,24 @@ import { DELETE, PATCH } from '@/app/api/campaigns/[id]/tracks/[trackId]/route';
 import { PUT } from '@/app/api/campaigns/[id]/tracks/order/route';
 import * as tracksRoute from '@/app/api/campaigns/[id]/tracks/route';
 import { POST as ticket } from '@/app/api/campaigns/[id]/tracks/upload-url/route';
-import * as apiTokens from '@/lib/ai/api-tokens';
+import * as apiTokens from '@/lib/ai/mcp/api-tokens';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { tracksResource } from '@/lib/server/content/resources/tracks';
 import { createContent } from '@/lib/server/content/service';
 import { currentContentWrite } from '@/lib/server/content/write-context';
-import * as storage from '@/lib/supabase/battle-music-storage';
+import * as storage from '@/lib/supabase/storage/battle-music-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import * as oembed from '@/lib/utils/audio/youtube-oembed';
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/ai/api-tokens', async (orig) => ({
+vi.mock('@/lib/ai/mcp/api-tokens', async (orig) => ({
     ...(await orig<typeof apiTokens>()),
     verifyApiToken: vi.fn(),
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireDM: vi.fn() }));
-vi.mock('@/lib/supabase/battle-music-storage', async (orig) => ({
+vi.mock('@/lib/supabase/storage/battle-music-storage', async (orig) => ({
     ...(await orig<typeof storage>()),
     createTrackUploadTicket: vi.fn(),
     verifyUploadedTrack: vi.fn(),

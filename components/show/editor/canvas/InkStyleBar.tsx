@@ -14,9 +14,9 @@ import {
 } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
 import { INK_SWATCHES } from '@/components/show/face/ink-swatches';
-import { INK_COLORS, INK_WIDTHS } from '@/lib/constants/show';
+import { INK_COLORS, INK_WIDTHS } from '@/lib/constants/media/show';
 import type { CanvasTools } from '@/lib/hooks/show';
-import type { InkWidth } from '@/types/show-layers';
+import type { InkWidth } from '@/types/media/show-layers';
 
 const WIDTH_ICONS: Record<InkWidth, PaletteIcon> = {
     s: InkWidthSIcon,

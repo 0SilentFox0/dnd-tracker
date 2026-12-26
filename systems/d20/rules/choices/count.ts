@@ -1,6 +1,6 @@
-import { columnValueAt } from '@/lib/utils/characters/choices';
-import type { Choice, ChoiceOwner } from '@/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import { columnValueAt } from '@/systems/d20/rules/classes/column-value';
+import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 export function resolveChoiceCount(
     choice: Choice,

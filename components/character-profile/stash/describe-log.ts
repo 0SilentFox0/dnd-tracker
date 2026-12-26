@@ -1,7 +1,7 @@
-import type { Coin } from '@/lib/constants/inventory';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Coin } from '@/lib/constants/characters/inventory';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { formatCoins } from '@/lib/utils/inventory/money';
-import type { InventoryLogEntry, Purse } from '@/types/inventory';
+import type { InventoryLogEntry, Purse } from '@/types/characters/inventory';
 
 const ITEM_KINDS = new Set([
     'item_add',

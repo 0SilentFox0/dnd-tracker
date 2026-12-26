@@ -1,5 +1,4 @@
-import { SpriteParticles } from './particles';
-
+import { SpriteParticles } from '@/components/fx/runtime/particles/particles';
 import { fitCanvas } from '@/lib/utils/canvas/canvas-size';
 import { subscribe } from '@/lib/utils/canvas/ticker';
 

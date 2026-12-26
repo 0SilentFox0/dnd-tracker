@@ -6,12 +6,13 @@ import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useDialogSession } from '@/lib/hooks/common';
 import { useCreateBackgroundForm } from '@/systems/d20/hooks/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import {
     SkillsField,
     ToolsField,
 } from '@/systems/d20/ui/hero/choices/editor/BackgroundFields';
-import type { BackgroundData } from '@/types/backgrounds';
 
 interface CustomBackgroundDialogProps {
     open: boolean;
@@ -41,6 +42,11 @@ export function CustomBackgroundDialog({
         }
     );
 
+    // a background created for a cancelled dialog is not selected
+    const begin = useDialogSession(open);
+
+    const submit = () => actions.submit(begin());
+
     return (
         <FormDialog
             dialog={{
@@ -55,7 +61,7 @@ export function CustomBackgroundDialog({
                 pending: status.isSaving,
             }}
             cancel={{ label: tc('actions.cancel') }}
-            onSubmit={actions.submit}
+            onSubmit={submit}
         >
             <div className="space-y-2">
                 <Label htmlFor="custom-background-name">{t('form.name')}</Label>

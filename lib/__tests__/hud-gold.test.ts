@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { countHudGold, scanHudGold } from '@/scripts/shared/hud-gold';
+import { countHudGold, scanHudGold } from '@/scripts/shared/ratchets/hud-gold';
 
 const G = ['hud', 'gold'].join('-');
 

@@ -6,7 +6,7 @@ import { Flame, Lamp, type LucideIcon, Moon } from 'lucide-react';
 import { LOOK_LIGHT_PRESETS } from '@/lib/constants/battle';
 import { cellCenter } from '@/lib/utils/battle/grid';
 import { lightPresetOf } from '@/lib/utils/battle/look/lights';
-import type { GridKind, GridPoint, MapLight } from '@/types/battle-grid';
+import type { GridKind, GridPoint, MapLight } from '@/types/battle/grid';
 
 const R = 24;
 

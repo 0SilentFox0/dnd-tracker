@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
 import { Textarea } from '@/components/ui/textarea';
-import type { QuestInput } from '@/types/quests';
+import type { QuestInput } from '@/types/campaign/quests';
 
 export function QuestFields({
     data,

@@ -9,7 +9,7 @@ import { NewCampaignForm } from '@/components/campaigns/NewCampaignForm';
 const status = vi.fn();
 
 vi.mock('@/lib/auth', () => ({ getAuthUser: async () => ({ id: 'u1' }) }));
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     getCampaignLimitStatus: (...args: unknown[]) => status(...args),
 }));
 

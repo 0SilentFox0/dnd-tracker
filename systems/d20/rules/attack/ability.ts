@@ -1,5 +1,3 @@
-import { isFiveE } from '../damage-model';
-
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import { findFlags, hasTrait, withSelf } from '@/lib/utils/battle/kit';
@@ -9,6 +7,7 @@ import type {
     ReachRules,
 } from '@/lib/utils/rules/systems/types';
 import { defaultAttackAbility } from '@/lib/utils/systems-kit/battle';
+import { isFiveE } from '@/systems/d20/rules/damage/model';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const modOf = (p: BattleParticipant, key: AbilityKey) =>

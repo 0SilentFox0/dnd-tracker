@@ -14,7 +14,7 @@ import {
     stale,
 } from './deps';
 
-import type { CounterWindowBody } from '@/lib/schemas/battles';
+import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { reactionWindow } from '@/lib/server/battles/mutations/counter-window/reaction-window';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';

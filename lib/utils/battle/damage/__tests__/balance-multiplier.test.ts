@@ -6,7 +6,7 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import { handleMiss } from '@/lib/utils/battle/attack/process/miss';
 import {
     applyBalanceDamageMultiplier,
@@ -18,7 +18,7 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { CriticalEffectType } from '@/types/battle-crits';
+import type { CriticalEffectType } from '@/types/battle/crits';
 
 const club: BattleAttack = {
     id: 'c',

@@ -6,11 +6,11 @@ import { operationAccess } from './campaign-access';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { type CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 
 export type CharacterWithInventory = Prisma.CharacterGetPayload<{
     include: { inventory: true };
@@ -32,7 +32,6 @@ export type GateOptions = {
     actor?: Actor;
     access?: CampaignAccessResult;
     notFound?: string;
-    foreign404?: boolean;
 };
 
 export const loadCharacterWithInventory = (characterId: string) =>
@@ -55,8 +54,7 @@ export async function gateCharacter<
     dmOnly: boolean,
     actor?: Actor,
     preloaded?: CampaignAccessResult,
-    notFound: string = API_ERRORS.CHARACTER_NOT_FOUND,
-    foreign404 = false
+    notFound: string = API_ERRORS.CHARACTER_NOT_FOUND
 ): Promise<CharacterGate<T> | NextResponse> {
     const access =
         preloaded ?? (await operationAccess(campaignId, dmOnly, actor));
@@ -66,13 +64,7 @@ export async function gateCharacter<
     if (preloaded && dmOnly && !access.isDM)
         return errorResponse(API_ERRORS.FORBIDDEN, 403);
 
-    const found = foreign404 ? await query : null;
-
-    const character = foreign404
-        ? found && found.campaignId === campaignId
-            ? found
-            : errorResponse(notFound, 404)
-        : await loadOwned(query, campaignId, notFound);
+    const character = await loadOwned(query, campaignId, notFound);
 
     if (character instanceof NextResponse) return character;
 
@@ -99,8 +91,7 @@ export const requireCharacterOf = <
         !!opts.dmOnly,
         opts.actor,
         opts.access,
-        opts.notFound,
-        opts.foreign404
+        opts.notFound
     );
 
 export const requireCharacterAccess = (

@@ -10,9 +10,9 @@ import { LayerRow } from './LayerRow';
 import '../panels/world-panels.css';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
-import { MAX_WORLD_LAYERS } from '@/lib/constants/world';
-import type { RosterHero } from '@/types/character-roster';
-import type { WorldLayer } from '@/types/world';
+import { MAX_WORLD_LAYERS } from '@/lib/constants/campaign/world';
+import type { WorldLayer } from '@/types/campaign/world';
+import type { RosterHero } from '@/types/characters/roster';
 
 interface LayersPanelProps {
     campaignId: string;

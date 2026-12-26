@@ -6,7 +6,7 @@ import { pickCameraTokens, tokenCameraUserId } from '../token-camera';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeeds } from '@/types/media/call';
 
 const hero = (id: string, userId = 'u1'): BattleParticipant => {
     const b = createMockParticipant();

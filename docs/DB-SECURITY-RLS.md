@@ -7,7 +7,7 @@
 1. **RLS на всіх таблицях вмикає міграція**  
    `prisma/migrations/20261005000000_init/migration.sql` закінчується блоком `ALTER TABLE … ENABLE ROW LEVEL SECURITY`.
    Кожна нова міграція з `CREATE TABLE` має містити такий самий `ALTER TABLE` — це перевіряє тест
-   `prisma/__tests__/migrations-rls.test.ts`.
+   `lib/__tests__/migrations-rls.test.ts`.
 
 2. **Результат**
    - Через **anon key** (публічний клієнт) без політик ніхто не отримає рядків.

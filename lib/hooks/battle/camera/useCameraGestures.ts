@@ -5,7 +5,7 @@ import { type RefObject, useCallback } from 'react';
 import type { useCameraFlight } from '@/lib/hooks/battle/camera/useCameraFlight';
 import { usePanPinch } from '@/lib/hooks/common';
 import { type Frame, panBy, pinchBy, zoomAround } from '@/lib/utils/battle/camera';
-import { wheelFactor, wheelSwipe } from '@/lib/utils/common/camera';
+import { wheelFactor, wheelSwipe } from '@/lib/utils/common/geometry/camera';
 
 export interface CameraGesturesOptions {
     enabled: boolean;

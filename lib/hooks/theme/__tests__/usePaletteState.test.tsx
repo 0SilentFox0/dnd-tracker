@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePaletteState } from '../usePaletteState';
 
 import { themeApi } from '@/lib/api/theme';
-import type { PaletteSettings } from '@/types/theme';
+import type { PaletteSettings } from '@/types/platform/theme';
 
 const auth = vi.hoisted(() => ({
     userId: 'a' as string | null,

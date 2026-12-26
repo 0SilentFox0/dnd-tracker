@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { textOf } from '@/lib/i18n/test/text';
-import { spellEffectsFormula } from '@/lib/utils/battle/spell/caster-dice';
+import { spellEffectsFormula } from '@/lib/utils/battle/spell/numbers/caster-dice';
 
 describe('spellEffectsFormula', () => {
     it('byDistance shows the range of dice', () => {

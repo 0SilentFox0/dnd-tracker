@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { STAMP_BIOMES } from '@/lib/constants/map-art/stamps';
 import { ALL_CATEGORIES, useStampPalette } from '@/lib/hooks/battle-maps';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const THUMB_PX = 64;
 

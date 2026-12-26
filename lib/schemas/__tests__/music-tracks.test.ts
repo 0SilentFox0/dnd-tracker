@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { updateTrackSchema } from '@/lib/schemas/music';
+import { updateTrackSchema } from '@/lib/schemas/campaign/music';
 
 describe('updateTrackSchema', () => {
     it('accepts category (nullable, trimmed) and isFavorite alone', () => {

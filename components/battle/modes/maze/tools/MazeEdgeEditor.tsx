@@ -5,7 +5,7 @@ import { memo, type PointerEvent, useEffect, useMemo } from 'react';
 import type { MazeEditing } from '@/lib/hooks/battle/modes/maze';
 import { UNIT } from '@/lib/utils/battle/grid';
 import { allInteriorEdges, parseEdgeKey } from '@/lib/utils/battle/modes/maze';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const BAND = 30;
 
@@ -100,8 +100,12 @@ export const MazeEdgeEditor = memo(function MazeEdgeEditor({
         if (!walls) return;
 
         window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
 
-        return () => window.removeEventListener('pointerup', end);
+        return () => {
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+        };
     }, [walls, end]);
 
     return (

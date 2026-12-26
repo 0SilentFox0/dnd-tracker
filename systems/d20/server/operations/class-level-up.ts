@@ -4,14 +4,15 @@ import { z } from 'zod';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import { errorResponse, readLimitedBody } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
 import { type Ruleset } from '@/lib/utils/battle/kit';
-import { CharacterClassesSchema } from '@/lib/utils/systems-kit/schemas';
 import { PicksSchema } from '@/lib/utils/systems-kit/schemas';
 import { type ClassesApplied } from '@/systems/d20/rules/classes/application';
+import { CharacterClassesSchema } from '@/systems/d20/rules/classes/entries-schema';
 import { multiclassBlockedBy } from '@/systems/d20/rules/classes/multiclass';
+import { keepSpentSlots } from '@/systems/d20/rules/hero/class-slots';
 import { nextClassEntries } from '@/systems/d20/rules/level-up/class-level-up';
 import { applyClasses } from '@/systems/d20/server/hero/apply-classes';
 
@@ -53,6 +54,7 @@ interface ClassLevelUpInput {
         Character,
         | 'classes'
         | 'spellcastingAbility'
+        | 'spellSlots'
         | 'strength'
         | 'dexterity'
         | 'constitution'
@@ -147,5 +149,13 @@ export async function classLevelUp({
         return errorResponse(API_ERRORS.SUBCLASS_REQUIRED, 422);
     }
 
-    return applied.data;
+    return (
+        applied.data && {
+            ...applied.data,
+            spellSlots: keepSpentSlots(
+                applied.data.spellSlots,
+                character.spellSlots
+            ),
+        }
+    );
 }

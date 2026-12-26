@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma, visibleRows } from '@/lib/server/systems/kit';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { backgroundAsiRules } from '@/systems/d20/rules/backgrounds/asi';
 
 export async function backgroundInUse(
@@ -56,8 +57,10 @@ export async function featUpdateError(
 
     if (
         data.choices !== undefined &&
-        JSON.stringify(backgroundAsiRules(existing.choices)) !==
-            JSON.stringify(backgroundAsiRules(data.choices)) &&
+        !jsonEqual(
+            backgroundAsiRules(existing.choices),
+            backgroundAsiRules(data.choices)
+        ) &&
         (await featAsiUsedByBackground(campaignId, existing.id))
     )
         return API_ERRORS.BACKGROUND_ASI_IN_USE;

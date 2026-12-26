@@ -1,11 +1,11 @@
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { placeParticipants } from '@/lib/utils/battle/grid';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export async function buildDemoEncounter(
     scene: BattleScene,

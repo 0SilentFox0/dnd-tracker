@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { AiProposalOp } from '@/types/ai';
 
 const storedOpsSchema = z

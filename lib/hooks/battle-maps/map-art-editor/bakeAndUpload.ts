@@ -1,7 +1,7 @@
 import { uploadBattleMapBackground } from '@/lib/api/battle-map-background';
 import { artTextureUrls, loadArtAssets } from '@/lib/utils/canvas/map-art/assets';
 import { bakeScene } from '@/lib/utils/canvas/map-art/bake';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 type BakeMap = Parameters<typeof bakeScene>[0]['map'];
 

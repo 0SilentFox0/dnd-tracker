@@ -1,5 +1,5 @@
 import type { BattleParticipant } from '@/types/battle';
-import type { BattlePlan, PlanAction, PlanTrigger, Who } from '@/types/battle-plan';
+import type { BattlePlan, PlanAction, PlanTrigger, Who } from '@/types/battle/plan';
 
 export const SLOT_PREFIX = 'slot:';
 

@@ -8,8 +8,8 @@ import { ArtifactCard } from '@/components/artifacts/ArtifactCard';
 import { HudCard } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import type { ArtifactSetCardData } from '@/systems/artifactsets/types';
-import type { ArtifactCardData } from '@/types/artifacts';
 import type { IdName } from '@/types/common';
+import type { ArtifactCardData } from '@/types/content/artifacts';
 
 type ArtifactSetCardProps = {
     set: ArtifactSetCardData;

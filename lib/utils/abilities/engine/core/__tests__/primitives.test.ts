@@ -6,13 +6,13 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import {
     recordUse,
     resetUsage,
     withinLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
+} from '@/lib/utils/abilities/engine/core/run/usage';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { upsertTimedEffect } from '@/lib/utils/abilities/engine/effects/timed-effects';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -68,7 +68,9 @@ describe('targets', () => {
 
     it('allAllies — живі союзники разом із власником', () => {
         expect(
-            resolveTargetIds('allAllies', 'a', { type: 'roundStart' }, ps)
+            resolveTargetIds('allAllies', 'a', { type: 'roundStart' }, ps, {
+                rules: DEFAULT_RULES,
+            })
         ).toEqual(['a', 'b']);
     });
 
@@ -81,8 +83,16 @@ describe('targets', () => {
             damage: 3,
         };
 
-        expect(resolveTargetIds('eventActor', 'a', ev, ps)).toEqual(['e']);
-        expect(resolveTargetIds('eventTarget', 'a', ev, ps)).toEqual(['a']);
+        expect(
+            resolveTargetIds('eventActor', 'a', ev, ps, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['e']);
+        expect(
+            resolveTargetIds('eventTarget', 'a', ev, ps, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['a']);
     });
 
     it('otherEnemy — перший живий ворог, окрім цілі події', () => {
@@ -96,10 +106,16 @@ describe('targets', () => {
             damage: 10,
         };
 
-        expect(resolveTargetIds('otherEnemy', 'a', ev, [...ps, e2])).toEqual([
-            'e2',
-        ]);
-        expect(resolveTargetIds('otherEnemy', 'a', ev, ps)).toEqual([]);
+        expect(
+            resolveTargetIds('otherEnemy', 'a', ev, [...ps, e2], {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['e2']);
+        expect(
+            resolveTargetIds('otherEnemy', 'a', ev, ps, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual([]);
     });
 
     it('бонусна дія без цілі → власник', () => {
@@ -108,7 +124,8 @@ describe('targets', () => {
                 'eventTarget',
                 'a',
                 { type: 'bonusAction', actorId: 'a', abilityKey: 'k' },
-                ps
+                ps,
+                { rules: DEFAULT_RULES }
             )
         ).toEqual(['a']);
     });

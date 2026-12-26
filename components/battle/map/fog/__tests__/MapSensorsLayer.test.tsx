@@ -6,7 +6,7 @@ import { MapSensorsLayer } from '../MapSensorsLayer';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { eyesVisibleTo } from '@/lib/utils/battle/fog/sensors';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 afterEach(cleanup);
 

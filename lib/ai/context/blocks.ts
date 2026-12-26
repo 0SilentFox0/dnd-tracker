@@ -3,10 +3,10 @@ import type { ContextBlock } from './budget';
 import type { loadFocus } from './focus';
 
 import 'server-only';
-import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/ai';
 import { BattleStatus } from '@/lib/constants/battle';
+import { AI_LIMITS, type AiThreadMode } from '@/lib/constants/platform/ai';
 import type { Locale } from '@/lib/i18n/config';
-import { languageName } from '@/lib/i18n/language-name';
+import { languageName } from '@/lib/i18n/locale/language-name';
 import {
     contentToMarkdown,
     sectionToMarkdown,
@@ -14,7 +14,7 @@ import {
 import { parseRules } from '@/lib/utils/rules/schema';
 import { scenarioDigest } from '@/lib/utils/scenario/digest/scenario-digest';
 import { pickLiveSection } from '@/lib/utils/scenario/structure';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 type Focused = Awaited<ReturnType<typeof loadFocus>> | null;
 

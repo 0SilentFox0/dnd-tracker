@@ -10,10 +10,10 @@ import { ContentError, errorResponse } from '@/lib/server/systems/kit';
 import { classesEnabled } from '@/lib/server/systems/kit';
 import type { HeroDb } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/battle/kit';
-import type { ChoiceRefs } from '@/lib/utils/characters/choices';
-import { toInputJson } from '@/lib/utils/common/json';
-import type { ChoicesState } from '@/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
 
 export type ChoiceFields = {
     raceChoices: Prisma.InputJsonValue;

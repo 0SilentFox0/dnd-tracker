@@ -7,7 +7,7 @@ import { ContentCopyDialog } from '../ContentCopyDialog';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CopyResult } from '@/types/content-copy';
+import type { CopyResult } from '@/types/content/copy';
 
 const mocks = vi.hoisted(() => ({
     options: { data: undefined as unknown },
@@ -27,9 +27,8 @@ vi.mock('@/lib/hooks/content-copy', () => ({
     useContentCopyCampaigns: () => ({
         data: mocks.options.data
             ? {
-                  campaigns: (
-                      mocks.options.data as { campaigns: unknown[] }
-                  ).campaigns,
+                  campaigns: (mocks.options.data as { campaigns: unknown[] })
+                      .campaigns,
               }
             : undefined,
     }),
@@ -189,5 +188,28 @@ describe('ContentCopyButton', () => {
         );
 
         await waitFor(() => expect(screen.getByText('DIALOG')).toBeTruthy());
+    });
+});
+
+describe('ContentCopyDialog: the options did not load', () => {
+    it('says so instead of loading for ever', async () => {
+        mocks.options = {
+            data: undefined,
+            isError: true,
+            error: new Error('offline'),
+            refetch: vi.fn(),
+        } as never;
+
+        await renderWithIntl(
+            <ContentCopyDialog
+                campaignId="c1"
+                kind="units"
+                open
+                onOpenChange={vi.fn()}
+            />,
+            { namespaces: NAMESPACES }
+        );
+
+        expect(screen.getByRole('alert')).toBeTruthy();
     });
 });

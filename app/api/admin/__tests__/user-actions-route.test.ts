@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
     assertAuth: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: m.requireAdmin,
 }));
 vi.mock('@/lib/db', () => ({ prisma: { user: { findUnique: m.findUser } } }));
@@ -33,7 +33,7 @@ vi.mock('@/lib/server/account/delete-account', () => ({
     deleteAccount: m.deleteAccount,
     removeAuthUserById: m.deleteAuthUser,
 }));
-vi.mock('@/lib/utils/api/translate-error', async () => {
+vi.mock('@/lib/utils/api/response/translate-error', async () => {
     return {
         apiErrorJson: (
             { error, ...rest }: Record<string, unknown>,

@@ -14,7 +14,7 @@ import type {
     BattleMapActions,
     GridKind,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface Stroke {
     pointerId: number;

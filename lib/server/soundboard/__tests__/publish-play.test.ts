@@ -17,7 +17,7 @@ vi.mock('@/lib/pusher/safe-trigger', () => ({ safePusherTrigger: h.trigger }));
 
 import { publishSoundPlay } from '../publish-play';
 
-import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/soundboard';
+import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/media/soundboard';
 
 const event = { soundId: 'builtin:bell', nonce: 'n1', volume: 1 };
 

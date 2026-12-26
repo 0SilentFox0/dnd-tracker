@@ -4,7 +4,7 @@ import {
     battleMapInputSchema,
     battleMapSaveSchema,
     battleMapTilePatchSchema,
-} from '../battle-maps';
+} from '@/lib/schemas/maps/battle-maps';
 
 const input = (map: object) => ({
     name: 'Cave',

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { WorldViewLayer } from '@/types/world';
+import type { WorldViewLayer } from '@/types/campaign/world';
 
 interface WorldLayerImagesProps {
     layers: WorldViewLayer[];

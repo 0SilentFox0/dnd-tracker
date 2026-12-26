@@ -2,9 +2,13 @@
 
 import { useCallback, useMemo, useState } from 'react';
 
-import { useLayerVisibility } from '@/lib/hooks/world/useLayerVisibility';
+import { useLayerVisibility } from '@/lib/hooks/world/layers/useLayerVisibility';
 import type { useWorldEditor } from '@/lib/hooks/world/useWorldEditor';
-import type { LayerRect, WorldLayer, WorldMarker } from '@/types/world';
+import type {
+    LayerRect,
+    WorldLayer,
+    WorldMarker,
+} from '@/types/campaign/world';
 
 export function useWorldLayerState(
     items: WorldLayer[],

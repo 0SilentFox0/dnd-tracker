@@ -2,13 +2,16 @@ import { NextResponse } from 'next/server';
 
 import { aiGuard } from '@/app/api/campaigns/[id]/ai/ai-handlers/guard';
 import { guarded } from '@/lib/ai/guarded';
-import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
+import { AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { RetellError, retellGameSession } from '@/lib/server/sessions/retell';
 import { getSessionDetail } from '@/lib/server/sessions/service';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const retellHandler = (
     req: Request,

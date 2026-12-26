@@ -43,7 +43,7 @@ vi.mock('@/lib/utils/api/api-auth', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     requireCampaignAccess: h.access,
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async (avatar?: string) => ({
         ok: true,
         avatar,

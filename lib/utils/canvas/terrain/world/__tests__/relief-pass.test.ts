@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HEIGHT_FS, SHADE_FS } from '../relief-glsl';
 import { packHeight, reliefRes, unpackHeight } from '../relief-pass';
 
 import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
-import type { TerrainScene } from '@/types/terrain';
+import { HEIGHT_FS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/glsl/relief-glsl';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const run = vi.fn();
 

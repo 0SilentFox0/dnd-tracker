@@ -1,17 +1,17 @@
 import 'server-only';
 import { exampleOf } from '@/lib/constants/import-aliases';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { assertCan } from '@/lib/server/content/access';
 import { loadNames } from '@/lib/server/content/import/names';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { IMPORT_SPECS } from '@/lib/utils/content/import/fields';
 import { refKindsOf } from '@/lib/utils/content/import/kinds';
 import { toCsv } from '@/lib/utils/content/import/table';
 import type { IdName } from '@/types/common';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 type ExampleDeps = {
     loadNames(campaignId: string, kind: ImportKind): Promise<IdName[]>;
@@ -50,7 +50,7 @@ export async function exampleCsv(
         spec.fields.map((f) =>
             f.type === 'ref' && f.ref
                 ? (firstName.get(f.ref) ?? '')
-                : exampleOf(locale, kind, f.key)[i]
+                : exampleOf(locale, spec, f.key)[i]
         )
     );
 

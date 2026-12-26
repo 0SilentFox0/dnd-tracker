@@ -2,7 +2,7 @@ import 'server-only';
 import { type KeyRow } from '@/lib/server/content/import/slug';
 import { nameKey } from '@/lib/utils/content/import';
 import type { IdName } from '@/types/common';
-import type { ImportIssue, ImportRowResult } from '@/types/content-import';
+import type { ImportIssue, ImportRowResult } from '@/types/content/import';
 
 export type NameIndex = {
     byName: Map<string, string[]>;

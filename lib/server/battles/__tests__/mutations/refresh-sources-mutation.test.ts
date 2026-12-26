@@ -6,7 +6,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createRefreshSourcesMutation } from '@/lib/server/battles/mutations/refresh-sources/refresh-sources-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { toReserve } from '@/lib/utils/battle/participant/reserve';
+import { toReserve } from '@/lib/utils/battle/participant/presence/reserve';
 
 const fresh = (id: string) => {
     const p = participant(id);
@@ -87,7 +87,7 @@ describe('refresh-sources mutation', () => {
             'fresh'
         );
         expect(eventTextOf(out.events[0])).toBe(
-            'Оновлено з бібліотеки: 4 учасників'
+            'Оновлено з бібліотеки, учасників: 4'
         );
     });
 
@@ -173,7 +173,7 @@ describe('refresh-sources mutation', () => {
         );
 
         expect(eventTextOf(out.events[0])).toBe(
-            'Оновлено з бібліотеки: 1 учасників'
+            'Оновлено з бібліотеки, учасників: 1'
         );
         expect(out.participants.map((p) => p.basicInfo.id)).toEqual([
             'hero',

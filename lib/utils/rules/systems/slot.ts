@@ -1,6 +1,6 @@
 import { defineModuleExt, withExtEntry } from './module-ext';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 export type SystemData = Record<string, unknown>;
 

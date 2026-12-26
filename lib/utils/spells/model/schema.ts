@@ -1,5 +1,21 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { ZONE_MAX_ROUNDS } from '@/lib/constants/spells/spells';
+import {
+    GRAPPLED_BY_CASTER,
+    TARGETING_BOUNDS,
+} from '@/lib/constants/spells/spells';
+import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
+import {
+    NonRandomEffectSchema,
+    RandomOfSchema,
+    RUNTIME_EFFECTS,
+    WhenSchema,
+} from '@/lib/utils/abilities/schema/effects/effects';
+import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
+import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
+import { freeOfAbilityOnlyKinds } from '@/lib/utils/spells/model/ability-only';
 import {
     BurstSchema,
     CreateTerrainSchema,
@@ -13,32 +29,8 @@ import {
     TierDiceSchema,
     TransformSchema,
     WeaponOverrideSchema,
-} from './schema-cast-effects';
-
-import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { ZONE_MAX_ROUNDS } from '@/lib/constants/spells';
-import { GRAPPLED_BY_CASTER, TARGETING_BOUNDS } from '@/lib/constants/spells';
-import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
-import {
-    NonRandomEffectSchema,
-    RandomOfSchema,
-    RUNTIME_EFFECTS,
-    WhenSchema,
-} from '@/lib/utils/abilities/schema/effects';
-import { REACTION_ON } from '@/lib/utils/abilities/schema/kinds';
-import { SYSTEM_EFFECT_SCHEMAS } from '@/lib/utils/abilities/schema/system-effects';
-import { freeOfAbilityOnlyKinds } from '@/lib/utils/spells/model/ability-only';
-import { GrantSpellSchema } from '@/lib/utils/spells/model/grant-spell-schema';
-import {
-    type SpellMagic,
-    SpellMagicSchema,
-} from '@/lib/utils/spells/model/magic-schema';
-import {
-    DisperseZonesSchema,
-    MAP_EFFECT_SCHEMAS,
-    SetWeatherSchema,
-} from '@/lib/utils/spells/model/map-effects';
-import { SpellTargetFilterSchema } from '@/lib/utils/spells/model/primitives';
+} from '@/lib/utils/spells/model/fields/cast-effects';
+import { GrantSpellSchema } from '@/lib/utils/spells/model/fields/grant-spell';
 import {
     GRANT_CAST_COSTS,
     GrantAbilitySchema,
@@ -46,7 +38,21 @@ import {
     HitRiderSchema,
     InlineCastSchema,
     MoveSummonSchema,
-} from '@/lib/utils/spells/model/schema-grants';
+} from '@/lib/utils/spells/model/fields/grants';
+import {
+    type SpellMagic,
+    SpellMagicSchema,
+} from '@/lib/utils/spells/model/fields/magic';
+import {
+    DisperseZonesSchema,
+    MAP_EFFECT_SCHEMAS,
+    SetWeatherSchema,
+} from '@/lib/utils/spells/model/fields/map-effects';
+import { SpellTargetFilterSchema } from '@/lib/utils/spells/model/fields/primitives';
+import {
+    SUMMON_INLINE_SIZES,
+    SummonInlineSchema,
+} from '@/lib/utils/spells/model/fields/summon-inline';
 import {
     CastTargetingSchema,
     CastZoneSchema,
@@ -56,11 +62,7 @@ import {
     SpellTargetingSchema,
     SpellZoneSchema,
     TEMPLATE_SHAPES,
-} from '@/lib/utils/spells/model/schema-targeting';
-import {
-    SUMMON_INLINE_SIZES,
-    SummonInlineSchema,
-} from '@/lib/utils/spells/model/summon-inline-schema';
+} from '@/lib/utils/spells/model/fields/targeting';
 import {
     ATTACK_TARGET_ISSUE,
     attackNeedsEnemy,
@@ -69,14 +71,14 @@ import {
     UTILITY_EFFECT_SCHEMAS,
     UTILITY_ONLY_ISSUE,
     utilityOnlyKindsAllowed,
-} from '@/lib/utils/spells/model/utility-effects';
-import { ZoneTriggerSchema } from '@/lib/utils/spells/model/zone-schema';
+} from '@/lib/utils/spells/model/fields/utility-effects';
+import { ZoneTriggerSchema } from '@/lib/utils/spells/model/zone/schema';
 import {
     AnchoredZoneSchema,
     type ZoneEffect,
     type ZoneTrigger,
-} from '@/lib/utils/spells/model/zone-schema';
-import { ZONE_TERRAIN } from '@/lib/utils/spells/model/zone-schema-factory';
+} from '@/lib/utils/spells/model/zone/schema';
+import { ZONE_TERRAIN } from '@/lib/utils/spells/model/zone/schema-factory';
 
 export { SUMMON_INLINE_SIZES, SummonInlineSchema };
 
@@ -87,13 +89,13 @@ export const SPELL_COSTS = [
     'long',
 ] as const;
 
-export type { AttributeEntry } from '@/lib/utils/spells/model/attribute-schema';
+export type { AttributeEntry } from '@/lib/utils/spells/model/fields/attribute';
 export {
     SPELL_MAGIC_KINDS,
     type SpellMagic,
     type SpellMagicKind,
     SpellMagicSchema,
-} from '@/lib/utils/spells/model/magic-schema';
+} from '@/lib/utils/spells/model/fields/magic';
 
 // stored spell key stays `slBonus`
 export const degreeBonusOf = (magic: SpellMagic) => !!magic.slBonus;
@@ -153,7 +155,7 @@ export type {
     CastZone,
     SpellTargetFilter,
     SpellZone,
-} from '@/lib/utils/spells/model/schema-targeting';
+} from '@/lib/utils/spells/model/fields/targeting';
 
 export { TARGETING_BOUNDS, ZONE_MAX_ROUNDS };
 

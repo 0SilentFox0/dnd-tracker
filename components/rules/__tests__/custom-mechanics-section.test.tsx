@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CustomMechanicsSection } from '../sections/CustomMechanicsSection';
 
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const stubs = vi.hoisted(() => ({ conflicts: [] as unknown[] }));
@@ -32,7 +32,7 @@ const courage = (name: string): CustomMechanic => ({
     } as unknown as CustomMechanic['ability'],
 });
 
-vi.mock('@/lib/utils/rules/mechanic-templates', () => ({
+vi.mock('@/lib/utils/rules/mechanics/mechanic-templates', () => ({
     MECHANIC_TEMPLATES: [
         {
             id: 'courageCheck',
@@ -60,10 +60,10 @@ vi.mock('@/lib/utils/rules/mechanic-templates', () => ({
         },
     ],
 }));
-vi.mock('@/lib/utils/rules/mechanic-conflicts', () => ({
+vi.mock('@/lib/utils/rules/mechanics/mechanic-conflicts', () => ({
     mechanicConflicts: () => stubs.conflicts,
 }));
-vi.mock('@/lib/utils/rules/mechanic-preview', () => ({
+vi.mock('@/lib/utils/rules/mechanics/mechanic-preview', () => ({
     previewMechanic: () => ({
         fired: true,
         lines: ['line-1'],
@@ -71,7 +71,7 @@ vi.mock('@/lib/utils/rules/mechanic-preview', () => ({
     }),
     previewOdds: () => ({ fired: 1, extraTurn: 0.3, skipsTurn: 0 }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: undefined }),
     useUpdateCampaignRules: () => ({}),
 }));

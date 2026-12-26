@@ -41,11 +41,13 @@ describe('наляканий і рух', () => {
 
         const mover = ps[0];
 
-        expect(frightenedBlocksMove(map, ps, mover, { x: 5, y: 2 })).toBe(true);
-        expect(frightenedBlocksMove(map, ps, mover, { x: 4, y: 1 })).toBe(
+        expect(frightenedBlocksMove(map, ps, mover, { x: 5, y: 2 }, 5)).toBe(
+            true
+        );
+        expect(frightenedBlocksMove(map, ps, mover, { x: 4, y: 1 }, 5)).toBe(
             false
         );
-        expect(frightenedBlocksMove(map, ps, mover, { x: 2, y: 2 })).toBe(
+        expect(frightenedBlocksMove(map, ps, mover, { x: 2, y: 2 }, 5)).toBe(
             false
         );
     });
@@ -57,7 +59,7 @@ describe('наляканий і рух', () => {
                 : p
         ) as BattleParticipant[];
 
-        expect(frightenedBlocksMove(map, ps, ps[0], { x: 5, y: 2 })).toBe(
+        expect(frightenedBlocksMove(map, ps, ps[0], { x: 5, y: 2 }, 5)).toBe(
             false
         );
     });

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocationBattleTrackBlock } from '../LocationBattleTrackBlock';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { LOCATION_LINKS_MAX } from '@/lib/constants/world';
+import { LOCATION_LINKS_MAX } from '@/lib/constants/campaign/world';
 import { useLocationLinks } from '@/lib/hooks/world';
 
 vi.mock('@/lib/hooks/world', () => ({ useLocationLinks: vi.fn() }));

@@ -8,14 +8,14 @@ import { AdminActionFeed } from '@/components/admin/AdminActionFeed';
 import { ChartPanel, TimeSeriesChart } from '@/components/admin/charts';
 import { KpiTile } from '@/components/admin/KpiTile';
 import { SharedIpGroups } from '@/components/admin/SharedIpGroups';
-import { formatDay } from '@/components/admin/UsersTable';
+import { formatDay } from '@/components/admin/users/UsersTable';
 import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud/HudButton';
 import { HudSegmented } from '@/components/hud/HudSegmented';
 import { HudPanel } from '@/components/hud/page';
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { useAdminSecurity } from '@/lib/hooks/admin';
-import type { AdminSecurity } from '@/types/admin';
+import type { AdminSecurity } from '@/types/platform/admin';
 
 const DAYS = [7, 30, 90] as const;
 

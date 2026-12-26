@@ -1,4 +1,4 @@
-import { CampaignKind, dmSectionHref, dmSectionsFor } from '@/lib/constants/campaigns';
+import { CampaignKind, dmSectionHref, dmSectionsFor } from '@/lib/constants/campaign/campaigns';
 import { compendiumAvailable } from '@/lib/utils/compendium-import/available';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';

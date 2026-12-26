@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ScenarioGraph } from '@/components/scenario/graph';
-import type { ScenarioIndex } from '@/types/scenario';
+import type { ScenarioIndex } from '@/types/campaign/scenario';
 
 const push = vi.fn();
 

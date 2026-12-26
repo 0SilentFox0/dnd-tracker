@@ -21,7 +21,7 @@ vi.mock('@/lib/api/world', () => ({
     updateWorldMarker: vi.fn(),
     deleteWorldMarker: vi.fn(),
 }));
-vi.mock('@/lib/hooks/common/useNotify', () => ({
+vi.mock('@/lib/hooks/common/confirm/useNotify', () => ({
     useOptionalNotify: () => notifyMock,
 }));
 

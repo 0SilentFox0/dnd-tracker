@@ -19,9 +19,9 @@ import {
     readCharacteristics,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
+import { toCareerData } from '@/systems/wfrpcareers/server/public';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
-import type { CharacterResources } from '@/types/character-state';
+import type { CharacterResources } from '@/types/characters/state';
 
 export type Tx = Prisma.TransactionClient;
 
@@ -96,6 +96,19 @@ export async function earningSkillOf(
 
     return row ? toCareerData(row).tiers[0]?.earningSkill : undefined;
 }
+
+/** After the sheets are locked: a battle may have started since they were loaded */
+export const assertStillOutOfBattle = (
+    tx: Tx,
+    campaignId: string,
+    ids: string[]
+) =>
+    assertNotInActiveBattle(
+        campaignId,
+        ids,
+        WFRP_ERRORS.DOWNTIME_IN_BATTLE,
+        tx
+    );
 
 export async function saveDowntimeState(
     tx: Tx,

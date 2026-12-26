@@ -14,10 +14,10 @@ import {
     statsInComposition,
 } from '@/lib/utils/abilities/editor';
 import { getAtPath } from '@/lib/utils/abilities/editor-paths';
-import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/amount';
-import { variableNamesOf } from '@/lib/utils/abilities/engine/core/variables';
+import { FORMULA_VARIABLES } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { variableNamesOf } from '@/lib/utils/abilities/engine/core/formula/variables';
 import { foreignLimits } from '@/lib/utils/abilities/limits-in-system';
-import { FLAG_KEYS } from '@/lib/utils/abilities/registry/effects/flags';
+import { FLAG_KEYS } from '@/lib/utils/abilities/registry/effects/flags/flags';
 import {
     isEffectInComposition,
     needsTempHp,

@@ -39,7 +39,7 @@ vi.mock('@/lib/api/artifacts', () => ({
     deleteAllArtifacts: vi.fn(),
 }));
 import { useArtifactsCatalog, useUpdateArtifact } from '@/lib/hooks/artifacts';
-import type { ItemGroupsView } from '@/types/artifacts';
+import type { ItemGroupsView } from '@/types/content/artifacts';
 
 const groupsView: ItemGroupsView = {
     groups: [

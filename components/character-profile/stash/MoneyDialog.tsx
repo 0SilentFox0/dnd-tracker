@@ -4,17 +4,17 @@ import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
+import { AmountFields } from './AmountFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/ui/labeled-input';
-import { SelectField } from '@/components/ui/select-field';
-import { type Coin, COINS } from '@/lib/constants/inventory';
+import { type Coin, COINS } from '@/lib/constants/characters/inventory';
 import { useStashAction } from '@/lib/hooks/characters';
-import { useNotify } from '@/lib/hooks/common';
+import { useDialogSession, useNotify } from '@/lib/hooks/common';
 import type { CurrencyView } from '@/lib/hooks/systems';
-import { changedFields } from '@/lib/utils/common/changed-fields';
-import type { MoneyMode, Purse } from '@/types/inventory';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
+import type { MoneyMode, Purse } from '@/types/characters/inventory';
 
 interface MoneyDialogProps {
     mode: MoneyMode;
@@ -76,6 +76,8 @@ export function MoneyDialog({
 
     const notify = useNotify();
 
+    const begin = useDialogSession(open);
+
     const label = (c: Coin) => (currency ? currency.label(c) : t(`coins.${c}`));
 
     const [amount, setAmount] = useState('1');
@@ -98,6 +100,8 @@ export function MoneyDialog({
         const n = Math.floor(Number(amount));
 
         if (mode === 'set' && changed.length === 0) return onOpenChange(false);
+
+        const isCurrent = begin();
 
         try {
             if (mode === 'set')
@@ -122,7 +126,7 @@ export function MoneyDialog({
                     ...(note.trim() && { note: note.trim() }),
                 });
 
-            onOpenChange(false);
+            if (isCurrent()) onOpenChange(false);
         } catch (err) {
             notify((err as Error).message || t('errors.actionFailed'));
         }
@@ -161,61 +165,13 @@ export function MoneyDialog({
                     onChange={setSet}
                 />
             ) : (
-                <>
-                    <div className="flex items-end gap-2">
-                        <FormField
-                            label={t('money.amount')}
-                            htmlFor={`${uid}-amount`}
-                            className="min-w-0 flex-1"
-                        >
-                            <Input
-                                id={`${uid}-amount`}
-                                type="number"
-                                min={1}
-                                step={1}
-                                inputMode="numeric"
-                                value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
-                                className="h-11 min-w-0"
-                                autoFocus
-                            />
-                        </FormField>
-                        <FormField
-                            label={t('money.coin')}
-                            htmlFor={`${uid}-coin`}
-                        >
-                            <SelectField
-                                id={`${uid}-coin`}
-                                aria-label={t('money.coin')}
-                                value={coin}
-                                onValueChange={(v) => setCoin(v as Coin)}
-                                triggerClassName="h-11 w-auto border-hud-line bg-hud-field text-hud-ink"
-                                options={COINS.map((c) => ({
-                                    value: c,
-                                    label: label(c),
-                                }))}
-                            />
-                        </FormField>
-                    </div>
-                    <FormField
-                        label={
-                            mode === 'spend'
-                                ? t('money.noteSpend')
-                                : t('money.noteGain')
-                        }
-                        htmlFor={`${uid}-note`}
-                        required={mode === 'spend'}
-                    >
-                        <Input
-                            id={`${uid}-note`}
-                            required={mode === 'spend'}
-                            maxLength={200}
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
-                            className="h-11"
-                        />
-                    </FormField>
-                </>
+                <AmountFields
+                    uid={uid}
+                    mode={mode}
+                    label={label}
+                    entry={{ amount, coin, note }}
+                    onChange={{ setAmount, setCoin, setNote }}
+                />
             )}
         </FormDialog>
     );

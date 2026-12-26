@@ -4,7 +4,7 @@ import type {
     BattleAudioState,
     BattleAudioTrack,
     CampaignTrack,
-} from '@/types/audio';
+} from '@/types/media/audio';
 
 export const fileTrack: BattleAudioTrack = {
     title: 'Бій',

@@ -6,7 +6,7 @@ import { GET, POST } from '@/app/api/campaigns/[id]/battles/[battleId]/audio/rou
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
-import { checkRateLimit } from '@/lib/utils/api/rate-limit';
+import { checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 import { audioState, fileTrack } from '@/lib/utils/audio/__tests__/fixtures';
 
 const trigger = vi.hoisted(() => vi.fn(async () => undefined));
@@ -20,8 +20,8 @@ vi.mock('next/server', async (orig) => ({
     after: (cb: () => unknown) => afterCallbacks.push(cb),
 }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { trigger } }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: vi.fn(async () => ({
         allowed: true,
         count: 1,

@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 import { CampaignCardCover } from './CampaignCardCover';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
-import type { Translator } from '@/lib/i18n/translator';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 export function CampaignCardLink({
     campaign,

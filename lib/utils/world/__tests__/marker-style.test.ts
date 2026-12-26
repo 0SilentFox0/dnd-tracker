@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { applyLayerStyle } from '../marker-style';
 
-import type { WorldMarker } from '@/types/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 const marker = (over: Partial<WorldMarker> = {}): WorldMarker => ({
     id: 'm1',

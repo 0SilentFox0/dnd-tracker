@@ -4,7 +4,7 @@ import { planRefIssues, prunePlanState, rosterOf } from '../validate';
 
 import { BattleStatus, ParticipantSide,ParticipantSourceType } from '@/lib/constants/battle';
 import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 const trigger = (id: string, over: Partial<PlanTrigger> = {}): PlanTrigger => ({
     id,

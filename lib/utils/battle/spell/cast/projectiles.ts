@@ -2,14 +2,18 @@ import {
     isPerTarget,
     readsEventDamage,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
-import { applyHit, fireSpellHit } from '@/lib/utils/battle/spell/cast/effects';
-import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
+import {
+    applyHit,
+    fireSpellHit,
+} from '@/lib/utils/battle/spell/cast/hit/effects';
+import { weakerOf } from '@/lib/utils/battle/spell/cast/hit/suppression-roll';
+import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome/outcome';
+import { casterNow } from '@/lib/utils/battle/spell/cast/outcome/spell-attack-roll';
 import type {
     Outcome,
     SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
-import { weakerOf } from '@/lib/utils/battle/spell/cast/suppression-roll';
-import { computeSpellPower } from '@/lib/utils/battle/spell/power';
+import { computeSpellPower } from '@/lib/utils/battle/spell/numbers/power';
 
 export function projectileShots(
     targeting: object,
@@ -47,7 +51,7 @@ export function runProjectiles(
         state.diceRolls = slice;
         state.diceCount = per;
         state.power = computeSpellPower({
-            caster,
+            caster: casterNow(state),
             rules: flow.ctx.rules,
             groupId: spell.groupId,
             rolls: slice,

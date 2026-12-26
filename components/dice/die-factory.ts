@@ -8,20 +8,20 @@ import {
     type Texture,
 } from 'three';
 
+import type { DieHandle } from './engine';
+import { createImageCache } from './images';
+import { createDieMaterial, type DieTextures } from './materials';
+import { createRefPool } from './ref-pool';
+
 import {
     type AtlasCanvases,
     atlasGrid,
     atlasKey,
     createAtlasCanvases,
     drawAtlas,
-} from './atlas';
-import { CELL_PX } from './atlas-layers';
-import type { DieHandle } from './engine';
-import { createImageCache } from './images';
-import { createDieMaterial, type DieTextures } from './materials';
-import { createRefPool } from './ref-pool';
-
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+} from '@/components/dice/atlas/atlas';
+import { CELL_PX } from '@/components/dice/atlas/layers';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import {
     cross,
     DIE_RADIUS,
@@ -30,8 +30,8 @@ import {
     len,
     sub,
 } from '@/lib/utils/battle/fx/dice';
-import type { DieSides } from '@/types/battle-actions';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DieSides } from '@/types/battle/actions';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 const MAX_IDLE_ATLASES = 8;
 

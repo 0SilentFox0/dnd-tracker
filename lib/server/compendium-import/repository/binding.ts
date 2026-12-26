@@ -1,7 +1,3 @@
-import { matchCampaignRows, pendingRefs } from '../auto-bind';
-import { buildDependencyClosure } from '../dependencies';
-import { digest } from '../identity';
-import type { ExistingEntry } from '../plan';
 import type { DependencyChoice, ImportRepository } from '../service';
 import type { TargetKind } from '../types';
 import {
@@ -14,7 +10,14 @@ import {
 
 import 'server-only';
 import { prisma } from '@/lib/db';
-import { asRecord } from '@/lib/utils/common/json';
+import {
+    matchCampaignRows,
+    pendingRefs,
+} from '@/lib/server/compendium-import/plan/auto-bind';
+import { buildDependencyClosure } from '@/lib/server/compendium-import/plan/dependencies';
+import { digest } from '@/lib/server/compendium-import/plan/identity';
+import type { ExistingEntry } from '@/lib/server/compendium-import/plan/plan';
+import { asRecord } from '@/lib/utils/common/records/json';
 import {
     CompendiumError,
     type JsonRecord,

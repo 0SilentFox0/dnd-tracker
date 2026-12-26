@@ -1,5 +1,6 @@
 import type { CastTestCtx } from '@/lib/utils/rules/systems/types';
 import {
+    bonusSlOf,
     editionOf,
     FORTUNE_INPUT,
     resolveModeSources,
@@ -8,7 +9,10 @@ import {
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
-import { incomingCastSl, wfrpCastModSl } from '@/systems/wfrpmagic/rules/cast-mod';
+import {
+    incomingCastSl,
+    wfrpCastModSl,
+} from '@/systems/wfrpmagic/rules/cast-mod';
 import {
     castCnOf,
     castTargetOf,
@@ -74,7 +78,7 @@ export function castSetup(ctx: CastTestCtx) {
         selfSlMod(caster, edition) +
         (edge && !reverse ? 1 : 0) +
         modeOf.slMod +
-        bonus.sl +
+        bonusSlOf(bonus) +
         wfrpCastModSl(ps, casterId, 'outgoing') +
         incomingCastSl(ps, {
             occupants: ctx.occupants,
@@ -96,6 +100,7 @@ export function castSetup(ctx: CastTestCtx) {
         reverse,
         modeOf,
         slModifier,
+        unitsSl: bonus.unitsSl,
     };
 }
 

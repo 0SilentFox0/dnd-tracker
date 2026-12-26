@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 
-import type { ReactNode } from 'react';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { type ReactNode, useEffect, useState } from 'react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -89,15 +95,21 @@ function setup(
         intents: { mapAim: opts.mapAim ?? null, mapPick: null },
     } as unknown as BattleSceneValue;
 
-    const Wrapper = ({ children }: { children: ReactNode }) => (
+    const Wrapper = ({
+        children,
+        value: scene = value,
+    }: {
+        children: ReactNode;
+        value?: BattleSceneValue;
+    }) => (
         <TooltipProvider>
-            <BattleSceneContexts value={withSceneDefaults(value)}>
+            <BattleSceneContexts value={withSceneDefaults(scene)}>
                 {children}
             </BattleSceneContexts>
         </TooltipProvider>
     );
 
-    return { select, Wrapper };
+    return { select, value, Wrapper };
 }
 
 afterEach(cleanup);
@@ -129,6 +141,86 @@ describe('TokenBubble', () => {
         render(<TokenBubble />, { wrapper: Wrapper });
 
         expect(document.body.textContent).not.toMatch(/40\s*\/\s*50/);
+    });
+
+    it('a player loses the selection when the token leaves their sight, not a dialog about it', async () => {
+        const token = document.body.appendChild(document.createElement('div'));
+
+        token.setAttribute('data-map-hud', 'orc');
+
+        const { Wrapper, select } = setup();
+
+        render(<TokenBubble />, { wrapper: Wrapper });
+
+        await waitFor(() =>
+            expect(document.querySelector('[data-token-bubble]')).toBeTruthy()
+        );
+
+        token.remove();
+
+        await waitFor(() => expect(select).toHaveBeenCalledWith(null));
+    });
+
+    it('a token that left sight and came back opens on the first click', async () => {
+        const token = document.body.appendChild(document.createElement('div'));
+
+        token.setAttribute('data-map-hud', 'orc');
+
+        const { Wrapper: Scene, value } = setup();
+
+        const selection: {
+            id: string | null;
+            pick: (id: string | null) => void;
+        } = { id: 'orc', pick: () => {} };
+
+        const Wrapper = ({ children }: { children: ReactNode }) => {
+            const [selectedId, setSelectedId] = useState<string | null>('orc');
+
+            useEffect(() => {
+                Object.assign(selection, {
+                    id: selectedId,
+                    pick: setSelectedId,
+                });
+            }, [selectedId]);
+
+            return (
+                <Scene value={{ ...value, selectedId, select: setSelectedId }}>
+                    {children}
+                </Scene>
+            );
+        };
+
+        const bubble = () => document.querySelector('[data-token-bubble]');
+
+        render(<TokenBubble />, { wrapper: Wrapper });
+
+        await waitFor(() => expect(bubble()).toBeTruthy());
+
+        token.remove();
+
+        await waitFor(() => expect(selection.id).toBeNull());
+
+        // picked in the initiative track while still unseen: a dialog, as for any unseen token
+        act(() => selection.pick('orc'));
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeTruthy());
+
+        expect(selection.id).toBe('orc');
+
+        act(() => selection.pick(null));
+
+        // the closed dialog gives focus back on a timeout, which would dismiss the next popover
+        await act(() => new Promise((done) => setTimeout(done)));
+
+        document.body.appendChild(token);
+
+        act(() => selection.pick('orc'));
+
+        await waitFor(() => expect(bubble()).toBeTruthy());
+
+        expect(selection.id).toBe('orc');
+
+        token.remove();
     });
 
     it('a fallen token closes the bubble', () => {

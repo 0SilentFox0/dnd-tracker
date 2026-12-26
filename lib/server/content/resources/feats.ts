@@ -21,9 +21,9 @@ import { featNameTaken } from '@/lib/server/feats/feat-name';
 import { featInUse } from '@/lib/server/feats/feat-usage';
 import { systemContent } from '@/lib/server/systems/registry';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
-import { choiceSpellIds, readChoices } from '@/lib/utils/characters/choices';
-import { toInputJson } from '@/lib/utils/common/json';
-import { toFeatData } from '@/lib/utils/feats/row';
+import { toInputJson } from '@/lib/utils/common/records/json';
+import { toFeatData, toFeatEditData } from '@/lib/utils/feats/row';
+import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
 
 type CreateInput = z.infer<typeof createFeatSchema>;
 
@@ -56,13 +56,14 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
     list: async (actor) =>
         (await getCachedFeats(actor.campaignId)).map(toFeatData),
     toItem: toFeatData,
+    editView: toFeatEditData,
     find: (actor, id) =>
         prisma.feat.findFirst({ where: { id, campaignId: actor.campaignId } }),
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
         await assertNameFree(actor.campaignId, data.name);
         await assertCampaignRefs(actor.campaignId, {
-            spell: choiceSpellIds(data.choices),
+            spell: columns.choiceSpellIds(data.choices),
         });
 
         return prisma.feat.create({
@@ -89,8 +90,8 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
         );
         await assertCampaignRefs(actor.campaignId, {
             spell: addedIds(
-                choiceSpellIds(data.choices),
-                choiceSpellIds(readChoices(existing.choices)) ?? []
+                columns.choiceSpellIds(data.choices),
+                columns.choiceSpellIds(columns.choices(existing.choices)) ?? []
             ),
         });
 

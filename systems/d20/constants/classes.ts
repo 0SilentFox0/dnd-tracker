@@ -1,4 +1,4 @@
-import type { ClassCaster, HitDie } from '@/types/classes';
+import type { ClassCaster, HitDie } from '@/systems/d20/types/classes';
 
 export const HIT_DICE: readonly HitDie[] = [6, 8, 10, 12];
 

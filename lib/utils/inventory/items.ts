@@ -1,5 +1,5 @@
-import { INGREDIENT_SLUG_RE } from '@/lib/constants/spell-ingredients';
-import type { SpecialItem } from '@/types/inventory';
+import { INGREDIENT_SLUG_RE } from '@/lib/constants/spells/ingredients';
+import type { SpecialItem } from '@/types/characters/inventory';
 
 export function normalizeItems(raw: unknown): SpecialItem[] {
     if (!Array.isArray(raw)) return [];

@@ -19,6 +19,9 @@ export const MapBleed = memo(function MapBleed({
     const ref = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
+        // what the last copy was made of: a still map is not copied again
+        let drawn = '';
+
         const draw = () => {
             const canvas = ref.current;
 
@@ -34,6 +37,33 @@ export const MapBleed = memo(function MapBleed({
 
             const scale = BLEED_WIDTH / frame.width;
 
+            const sources = [
+                ...root.querySelectorAll<HTMLCanvasElement | HTMLImageElement>(
+                    SOURCES
+                ),
+            ]
+                .filter(
+                    (el) => !(el instanceof HTMLImageElement) || el.complete
+                )
+                .map((el) => ({ el, r: el.getBoundingClientRect() }));
+
+            const madeOf = JSON.stringify([
+                rotated,
+                frame.width,
+                frame.height,
+                sources.map(({ el, r }) => [
+                    el instanceof HTMLImageElement
+                        ? el.currentSrc || el.src
+                        : `${el.width}x${el.height}:${el.dataset.paint}`,
+                    r.left - frame.left,
+                    r.top - frame.top,
+                    r.width,
+                    r.height,
+                ]),
+            ]);
+
+            if (madeOf === drawn) return;
+
             canvas.width = BLEED_WIDTH;
             canvas.height = Math.max(1, Math.round(frame.height * scale));
 
@@ -41,12 +71,9 @@ export const MapBleed = memo(function MapBleed({
 
             if (!ctx) return;
 
-            for (const el of root.querySelectorAll<
-                HTMLCanvasElement | HTMLImageElement
-            >(SOURCES)) {
-                if (el instanceof HTMLImageElement && !el.complete) continue;
+            drawn = madeOf;
 
-                const r = el.getBoundingClientRect();
+            for (const { el, r } of sources) {
 
                 const x = (r.left - frame.left) * scale;
 

@@ -5,12 +5,13 @@ import { useFormatter } from 'next-intl';
 import { useProfile } from '../ProfileContext';
 import { describeLog } from './describe-log';
 
+import { ErrorState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useInventoryLog } from '@/lib/hooks/characters';
 import { useCurrency } from '@/lib/hooks/systems';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function InventoryLogPanel() {
     const { campaignId, characterId } = useProfile();
@@ -28,7 +29,13 @@ export function InventoryLogPanel() {
     return (
         <HudPanel>
             <HudSection title={t('log.title')}>
-                {entries.length === 0 && (
+                {log.isError && entries.length === 0 && (
+                    <ErrorState
+                        error={log.error}
+                        onRetry={() => void log.refetch()}
+                    />
+                )}
+                {!log.isError && entries.length === 0 && (
                     <p className="text-sm text-hud-muted">
                         {log.isPending ? t('log.loading') : t('log.empty')}
                     </p>

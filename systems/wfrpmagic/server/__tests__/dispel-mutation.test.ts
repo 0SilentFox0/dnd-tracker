@@ -10,8 +10,12 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
+import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { magicState, withMagicState } from '@/systems/wfrpmagic/rules/state';
-import { dispelMutation, dispelSchema } from '@/systems/wfrpmagic/server/dispel-mutation';
+import {
+    dispelMutation,
+    dispelSchema,
+} from '@/systems/wfrpmagic/server/dispel-mutation';
 import { malignantMutation } from '@/systems/wfrpmagic/server/malignant-mutation';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -48,6 +52,11 @@ const ctxOf = (
     return { ...c, meta: { ...c.meta, rules: rulesOf(preset) } };
 };
 
+const holder = (): BattleParticipant =>
+    withMagicState(foe(), {
+        held: [{ castId: 'c1', spellName: 'Shell', cn: 20 }],
+    });
+
 const body = {
     participantId: 'hero',
     targetId: 'foe',
@@ -68,6 +77,44 @@ describe('Dispel action', () => {
         expect(() =>
             dispelMutation(ctxOf([hero(), foe()]), { ...body, roll: 10 })
         ).toThrow('wfrpErrors.dispelNoTarget');
+    });
+
+    it('an untrained fighter cannot attempt it (Language (Magick) is Advanced)', () => {
+        const base = participant('hero', { controlledBy: 'user-1' });
+
+        expect(() =>
+            dispelMutation(ctxOf([base, holder()]), { ...body, roll: 10 })
+        ).toThrow('wfrpErrors.talentActionSkillMissing');
+    });
+
+    it('counts the `dispel` cast modifiers like a reactive dispel', () => {
+        const progressOf = (p: BattleParticipant) =>
+            magicState(
+                find(
+                    dispelMutation(ctxOf([p, holder()]), { ...body, roll: 10 }),
+                    'hero'
+                )
+            ).dispelProgress?.progress ?? 0;
+
+        const warded = hero();
+
+        expect(
+            progressOf({
+                ...warded,
+                battleData: {
+                    ...warded.battleData,
+                    resolvedAbilities: [
+                        trait([
+                            {
+                                kind: 'wfrpCastMod',
+                                direction: 'dispel',
+                                sl: 2,
+                            },
+                        ]),
+                    ],
+                },
+            })
+        ).toBe(progressOf(hero()) + 2);
     });
 
     it('is unavailable outside canon5e', () => {

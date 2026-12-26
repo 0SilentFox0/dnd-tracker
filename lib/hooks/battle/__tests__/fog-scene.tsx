@@ -2,7 +2,7 @@ import { fakeScene } from './fake-scene';
 
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, FogMode, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, FogMode, GridPoint } from '@/types/battle/grid';
 
 const MAP: BattleMapConfig = {
     cols: 10,

@@ -4,7 +4,7 @@ import {
     FEET_PER_YARD,
 } from './constants';
 
-import type { BreathKind } from '@/systems/wfrp/rules/trait-kinds';
+import type { BreathKind } from '@/systems/wfrp/rules/traits/kinds';
 
 /** Breath damage from the breather's own Strength or Toughness Bonus (p358) */
 export function breathDamage(

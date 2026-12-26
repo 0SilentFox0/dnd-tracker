@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
+import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
 
 describe('applyRollUses', () => {
     it('records each use', () => {

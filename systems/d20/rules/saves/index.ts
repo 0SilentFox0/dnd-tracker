@@ -1,3 +1,4 @@
+import { d20Class } from '../classes/entries';
 import {
     classProficiencies,
     withGrantedProficiencies,
@@ -12,7 +13,10 @@ import { resolveSave } from './legendary';
 import { bestSaveAbility, rollSave } from './roll-save';
 import { rollEffectEnds, rollSaveEnds } from './save-ends';
 
-import type { RuleSystemProficiency, RuleSystemSaves } from '@/lib/utils/systems-kit/battle';
+import type {
+    RuleSystemProficiency,
+    RuleSystemSaves,
+} from '@/lib/utils/systems-kit/battle';
 
 export const D20_SAVES: RuleSystemSaves = {
     threat: { burst: 'dexterity', regurgitate: 'constitution' },
@@ -26,7 +30,8 @@ export const D20_SAVES: RuleSystemSaves = {
 };
 
 export const D20_PROFICIENCY: RuleSystemProficiency = {
-    fromClasses: classProficiencies,
+    fromClasses: (classes) =>
+        classProficiencies(classes.map((row) => d20Class(row ?? null))),
     withGranted: withGrantedProficiencies,
     bonus: (p) => p.abilities.proficiencyBonus,
     trains: isWeaponProficient,

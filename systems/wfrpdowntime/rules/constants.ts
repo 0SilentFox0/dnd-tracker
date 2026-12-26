@@ -1,5 +1,5 @@
 import type { DifficultyKey } from '@/systems/wfrp/rules/public';
-import type { StatusTier } from '@/systems/wfrpcareers/rules/status';
+import type { StatusTier } from '@/systems/wfrpcareers/rules/public';
 
 export const MAX_DAYS = 30;
 export const REST_HEAL_MULTIPLIER = 2;

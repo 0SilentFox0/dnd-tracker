@@ -13,7 +13,6 @@ import {
 } from './ChoicePickerParts';
 
 import { useTranslator } from '@/lib/hooks/systems-kit';
-import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/class-choices';
 import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
 import {
@@ -22,10 +21,12 @@ import {
     type PickerContext,
     skillRows,
     togglePick,
-} from '@/systems/d20/rules/choices/pick-rows';
-import { summarize } from '@/systems/d20/rules/classes/summary';
-import { ChoiceCard } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
-import type { Choice, ChoicePick, Picks } from '@/types/choices';
+} from '@/systems/d20/rules/choices/options/pick-rows';
+import { MULTICLASS_SKILLS_ID } from '@/systems/d20/rules/choices/sources/class-choices';
+import { summarize } from '@/systems/d20/rules/classes/reference/summary';
+import type { Choice } from '@/systems/d20/types/choices';
+import { ChoiceCard } from '@/systems/d20/ui/hero/choices/picker/ChoiceCard';
+import type { ChoicePick, Picks } from '@/types/characters/picks';
 
 interface ChoicePickerProps {
     choice: Choice;

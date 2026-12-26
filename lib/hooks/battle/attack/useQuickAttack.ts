@@ -6,14 +6,14 @@ import { isTargetableForViewer } from '@/lib/hooks/battle/attack/useAttackTarget
 import type { useAttackWizard } from '@/lib/hooks/battle/attack/useAttackWizard';
 import { useShotCover } from '@/lib/hooks/battle/attack/useShotCover';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
-import { forcedFor } from '@/lib/utils/battle/flows/forced-for';
+import { forcedFor } from '@/lib/utils/battle/flows/attack/forced-for';
 import {
     attackReachError,
     pickAttack,
-} from '@/lib/utils/battle/grid/attack-reach';
+} from '@/lib/utils/battle/grid/reach/attack-reach';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 

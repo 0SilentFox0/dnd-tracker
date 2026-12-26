@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import { casterLevel, classSpellSlots } from '@/systems/d20/rules/hero/class-slots';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
+import {
+    casterLevel,
+    classSpellSlots,
+} from '@/systems/d20/rules/hero/class-slots';
+import type {
+    GameClassData,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 const cls = (over: Partial<GameClassData> = {}): GameClassData => ({
     id: 'c',

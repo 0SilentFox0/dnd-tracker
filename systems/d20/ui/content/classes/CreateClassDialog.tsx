@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { NameOnlyCreateDialog } from '@/components/common/dialogs/NameOnlyCreateDialog';
-import type { ClassFormData } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 
 interface CreateClassDialogProps {
     open: boolean;

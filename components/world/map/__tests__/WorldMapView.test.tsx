@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorldMapView } from '../WorldMapView';
 
 import { render } from '@/components/ui/__tests__/uk-intl';
-import { NO_LAYER_KEY } from '@/lib/constants/world';
+import { NO_LAYER_KEY } from '@/lib/constants/campaign/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type {
     WorldMapDetail,
     WorldMarker,
     WorldViewLayer,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 enableRealIntl();
 

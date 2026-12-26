@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/select';
 import { useSetLocale } from '@/lib/hooks/common';
 import type { Locale } from '@/lib/i18n/config';
-import { NATIVE_LANGUAGE_NAMES } from '@/lib/i18n/native-language-names';
+import { NATIVE_LANGUAGE_NAMES } from '@/lib/i18n/locale/native-language-names';
 
 // with hrefs (landing) the options are real links, so crawlers and no-JS visitors reach the other language
 export function LocaleSwitcher({

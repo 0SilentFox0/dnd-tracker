@@ -11,11 +11,6 @@ export { type HudMotif, hudMotifsOf } from './hud-motif';
 export { type FxImpact, impactFor, splashTargetIds } from './impact';
 export { mapAction } from './map-action';
 export {
-    PREVIEW_UNITS,
-    type PreviewUnit,
-    type PreviewUnitId,
-} from './preview-units';
-export {
     advanceFxQueue,
     type FxQueueState,
     INITIAL_FX_QUEUE,
@@ -24,11 +19,6 @@ export {
     shiftFxQueue,
     trimFxQueue,
 } from './queue';
-export type {
-    PreviewSpell,
-    SpellFxPreview,
-    SpellFxTarget,
-} from './spell-preview';
 export type { SpellFx } from './spells';
 export type {
     SystemDice,
@@ -38,3 +28,13 @@ export type {
 } from './system-dice';
 export { MAX_FX_BATCH, MAX_FX_MS } from './timing';
 export type { FxArchetype, FxAuraKind, FxElement, FxSpec } from './types';
+export type {
+    PreviewSpell,
+    SpellFxPreview,
+    SpellFxTarget,
+} from '@/lib/utils/battle/fx/preview/spell-preview';
+export {
+    PREVIEW_UNITS,
+    type PreviewUnit,
+    type PreviewUnitId,
+} from '@/lib/utils/battle/fx/preview/units';

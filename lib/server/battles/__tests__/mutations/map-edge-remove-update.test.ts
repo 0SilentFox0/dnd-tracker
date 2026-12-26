@@ -19,7 +19,7 @@ import { mapWallsMutation } from '@/lib/server/battles/mutations/map-walls/map-w
 import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
 import { persistedMap } from '@/lib/utils/battle/map-storage/persisted-map';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 8,

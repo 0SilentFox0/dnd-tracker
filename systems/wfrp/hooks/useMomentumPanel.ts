@@ -20,11 +20,7 @@ import {
     talentActionOp,
 } from '@/systems/wfrp/api/battle';
 import type { DefensiveSkill } from '@/systems/wfrp/rules/combat/defensive';
-import {
-    engagedFoes,
-    engagementJournal,
-    isSurrounded,
-} from '@/systems/wfrp/rules/combat/engagement';
+import { isInFighting } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import {
     drilledCovers,
     drilledNeighbours,
@@ -32,7 +28,11 @@ import {
     type SecondAttackBlocker,
     secondAttackBlocker,
 } from '@/systems/wfrp/rules/combat/momentum';
-import { isInFighting } from '@/systems/wfrp/rules/combat/trade-markers';
+import {
+    engagedFoes,
+    engagementJournal,
+    isSurrounded,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import { hasTalent } from '@/systems/wfrp/rules/traits/talents';

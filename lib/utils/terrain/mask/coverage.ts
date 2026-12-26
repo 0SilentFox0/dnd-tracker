@@ -1,5 +1,5 @@
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export function cellCoverage(
     set: MaskSet,

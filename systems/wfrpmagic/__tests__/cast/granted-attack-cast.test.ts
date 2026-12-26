@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { syncGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
+import { syncGrantedAttacks } from '@/lib/utils/battle/participant/sources/granted-attacks';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';

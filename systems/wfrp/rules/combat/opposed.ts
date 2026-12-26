@@ -27,6 +27,8 @@ export interface OpposedInput {
     attackerModes?: ModeSources;
     /** Advantage sources of the defence that is chosen (a parry is a melee test, a dodge is not) */
     defenderModes?: Partial<Record<DefenseKind, ModeSources>>;
+    attackerUnitsSl?: boolean;
+    defenderUnitsSl?: Partial<Record<DefenseKind, boolean>>;
     edition?: Pick<EditionProfile, 'slModel' | 'opposedModel'>;
     /** The attacker's result is chosen (Fate): wins by at least +1 SL (p133) */
     attackerForced?: ForcedResult;
@@ -69,6 +71,8 @@ export function resolveOpposed({
     unopposed,
     attackerModes,
     defenderModes,
+    attackerUnitsSl,
+    defenderUnitsSl,
     edition,
     attackerForced,
     defenderDoubles,
@@ -97,6 +101,7 @@ export function resolveOpposed({
         rng,
         presetRoll: presetRolls?.attacker,
         forced: attackerForced,
+        unitsSl: attackerUnitsSl,
     });
 
     const attackerPassed =
@@ -119,6 +124,7 @@ export function resolveOpposed({
                       (defenderSlByKind?.[best.kind] ?? 0) +
                       dMode.slMod,
                   mode: dMode.mode,
+                  unitsSl: defenderUnitsSl?.[best.kind],
                   doubles: defenderDoubles,
                   slModel: edition?.slModel,
                   rng,

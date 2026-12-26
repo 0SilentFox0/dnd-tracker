@@ -3,7 +3,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import {
     emitAndSettle,
     movedEvent,
@@ -15,13 +15,13 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { sceneStatePatch } from '@/lib/utils/battle/scene-state';
-import { hasAnchors } from '@/lib/utils/battle/spell/anchored-zone';
-import { zoneMove } from '@/lib/utils/battle/spell/zone-triggers';
+import { hasAnchors } from '@/lib/utils/battle/spell/zones/anchored-zone';
+import { zoneMove } from '@/lib/utils/battle/spell/zones/triggers';
 import { type NewBattleEvent, systemEvent } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint, TerrainCell } from '@/types/battle-grid';
+import type { GridPoint, TerrainCell } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 interface MoveOutcome {
@@ -69,7 +69,8 @@ export function finishMove(
             ctx.scene.round,
             participants,
             rngOf(ctx),
-            ctx.meta.rules
+            ctx.meta.rules,
+            ctx.meta.map
         );
 
     const hazardHitResult =
@@ -155,9 +156,7 @@ export function finishMove(
                 : []),
         ],
         pending: ctx.pending,
-        ...(zones.map
-            ? { scene: { ...scene.scene, map: zones.map } }
-            : scene),
+        ...(zones.map ? { scene: { ...scene.scene, map: zones.map } } : scene),
     };
 }
 
@@ -173,6 +172,20 @@ function resolveHazardHit(
     let next = replaceParticipant(hit.participants, hit.participant);
 
     const messages = [hit.message, ...hit.consequences];
+
+    for (const event of hit.events) {
+        const r = emitAndSettle(next, event, {
+            round: ctx.scene.round,
+            rng: rngOf(ctx),
+            map: ctx.meta.map,
+            rules: ctx.meta.rules,
+        });
+
+        if (!r) continue;
+
+        next = r.participants;
+        messages.push(...r.messages);
+    }
 
     if (!isActive(hit.participant)) {
         const downed = resolveDowned(

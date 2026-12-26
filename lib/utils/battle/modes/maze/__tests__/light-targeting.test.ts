@@ -6,7 +6,7 @@ import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { DEFAULT_ART } from '@/lib/constants/map-art/materials';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { attackReachError } from '@/lib/utils/battle/grid/attack-reach';
+import { attackReachError } from '@/lib/utils/battle/grid/reach/attack-reach';
 import {
     modeAimHiddenText,
     modeSees,
@@ -16,7 +16,7 @@ import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targ
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint, MapLight } from '@/types/battle/grid';
 
 const lamp = (x: number, y: number): MapLight => ({
     x,
@@ -46,7 +46,14 @@ const mapOf = (
 const sense = (range: number) =>
     resolved({
         trigger: { event: 'passive' },
-        effects: [{ kind: 'flag', flag: 'sense', sense: 'darkvision', range } as never],
+        effects: [
+            {
+                kind: 'flag',
+                flag: 'sense',
+                sense: 'darkvision',
+                range,
+            } as never,
+        ],
     });
 
 function unit(
@@ -98,8 +105,8 @@ describe('hero torch in a maze', () => {
     const far = unit('f3', { x: 2, y: 8 }, ParticipantSide.ENEMY);
 
     it('a hero sees a foe 2 cells away outside its cone, not 3', () => {
-        expect(modeSees(map, hero, behind)).toBe(true);
-        expect(modeSees(map, hero, far)).toBe(false);
+        expect(modeSees(map, hero, behind, 5)).toBe(true);
+        expect(modeSees(map, hero, far, 5)).toBe(false);
     });
 
     it('a unit does not get the torch', () => {
@@ -108,7 +115,7 @@ describe('hero torch in a maze', () => {
             basicInfo: { ...hero.basicInfo, sourceType: 'unit' as const },
         };
 
-        expect(modeSees(map, brute, behind)).toBe(false);
+        expect(modeSees(map, brute, behind, 5)).toBe(false);
     });
 });
 
@@ -116,28 +123,28 @@ describe('light-aware targeting in a maze', () => {
     it('a lit-ambient map hides nothing extra', () => {
         const map = mapOf(undefined);
 
-        expect(modeSees(map, hero, foe)).toBe(true);
-        expect(modeTargetHiddenText(map, hero, [foe])).toBeNull();
+        expect(modeSees(map, hero, foe, 5)).toBe(true);
+        expect(modeTargetHiddenText(map, hero, [foe], 5)).toBeNull();
     });
 
     it('an enemy in the dark is not seen and cannot be targeted', () => {
         const map = mapOf('darkness');
 
-        expect(modeSees(map, hero, foe)).toBe(false);
-        expect(modeTargetHiddenText(map, hero, [foe])).not.toBeNull();
+        expect(modeSees(map, hero, foe, 5)).toBe(false);
+        expect(modeTargetHiddenText(map, hero, [foe], 5)).not.toBeNull();
     });
 
     it('a lamp lighting the enemy makes it targetable', () => {
         const map = mapOf('darkness', [lamp(6, 5)]);
 
-        expect(modeSees(map, hero, foe)).toBe(true);
-        expect(modeTargetHiddenText(map, hero, [foe])).toBeNull();
+        expect(modeSees(map, hero, foe, 5)).toBe(true);
+        expect(modeTargetHiddenText(map, hero, [foe], 5)).toBeNull();
     });
 
     it('a wall between lamp and enemy keeps it dark', () => {
         const map = mapOf('darkness', [lamp(8, 5)], ['6:5:e']);
 
-        expect(modeSees(map, hero, foe)).toBe(false);
+        expect(modeSees(map, hero, foe, 5)).toBe(false);
     });
 
     it('darkvision in range reveals the enemy, out of range does not', () => {
@@ -146,8 +153,8 @@ describe('light-aware targeting in a maze', () => {
         const seer = (range: number) =>
             unit('h', { x: 2, y: 5 }, ParticipantSide.ALLY, [sense(range)]);
 
-        expect(modeSees(map, seer(30), foe)).toBe(true);
-        expect(modeSees(map, seer(10), foe)).toBe(false);
+        expect(modeSees(map, seer(30), foe, 5)).toBe(true);
+        expect(modeSees(map, seer(10), foe, 5)).toBe(false);
     });
 
     it('ranged attack on an unseen enemy is rejected, on a lit one allowed', () => {
@@ -170,6 +177,7 @@ describe('light-aware targeting in a maze', () => {
             assertAbilityTargets(single, [hero, foe], ['f'], {
                 owner: hero,
                 map: dark,
+                rules: DEFAULT_RULES,
             })
         ).toThrow('battleActions.targetOutOfSight');
 
@@ -177,12 +185,15 @@ describe('light-aware targeting in a maze', () => {
             assertAbilityTargets(single, [hero, foe], ['f'], {
                 owner: hero,
                 map: mapOf('darkness', [lamp(6, 5)]),
+                rules: DEFAULT_RULES,
             })
         ).not.toThrow();
     });
 
     it('aiming an area at a dark cell stays allowed', () => {
-        expect(modeAimHiddenText(mapOf('darkness'), hero, { x: 5, y: 5 })).toBeNull();
+        expect(
+            modeAimHiddenText(mapOf('darkness'), hero, { x: 5, y: 5 })
+        ).toBeNull();
     });
 
     it("another participant's torch lights the enemy only when participants are passed", () => {
@@ -197,21 +208,25 @@ describe('light-aware targeting in a maze', () => {
 
         const all = [hero, foe, bearer];
 
-        expect(modeSees(map, hero, foe)).toBe(false);
-        expect(modeSees(map, hero, foe, all)).toBe(true);
-        expect(modeTargetHiddenText(map, hero, [foe])).not.toBeNull();
-        expect(modeTargetHiddenText(map, hero, [foe], all)).toBeNull();
+        expect(modeSees(map, hero, foe, 5)).toBe(false);
+        expect(modeSees(map, hero, foe, 5, all)).toBe(true);
+        expect(modeTargetHiddenText(map, hero, [foe], 5)).not.toBeNull();
+        expect(modeTargetHiddenText(map, hero, [foe], 5, all)).toBeNull();
         expect(
             attackReachError(map, all, hero, bow, [foe], DEFAULT_RULES)
         ).toBeNull();
         expect(() =>
-            assertAbilityTargets(single, all, ['f'], { owner: hero, map })
+            assertAbilityTargets(single, all, ['f'], {
+                owner: hero,
+                map,
+                rules: DEFAULT_RULES,
+            })
         ).not.toThrow();
     });
 
     it('an adjacent enemy in the dark is still seen', () => {
         const near = unit('f', { x: 3, y: 5 }, ParticipantSide.ENEMY);
 
-        expect(modeSees(mapOf('darkness'), hero, near)).toBe(true);
+        expect(modeSees(mapOf('darkness'), hero, near, 5)).toBe(true);
     });
 });

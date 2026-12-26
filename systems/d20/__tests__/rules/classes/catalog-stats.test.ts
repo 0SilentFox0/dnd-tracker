@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeClass } from './class-fixtures';
 
-import { classCatalogStats } from '@/systems/d20/rules/classes/catalog-stats';
+import { classCatalogStats } from '@/systems/d20/rules/classes/reference/catalog-stats';
 
 const feature = { level: 1, abilities: [] };
 

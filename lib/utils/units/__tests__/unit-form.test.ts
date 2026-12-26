@@ -7,7 +7,7 @@ import {
     emptyUnitFormDefaults,
 } from '@/lib/utils/units/unit-form';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 const unit = {
     id: 'u1',

@@ -1,4 +1,4 @@
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import {
     applyAuraZone,
     areaAuras,

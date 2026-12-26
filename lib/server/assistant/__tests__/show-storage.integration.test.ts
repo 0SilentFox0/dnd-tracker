@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SHOW_ACTIONS } from '@/lib/server/assistant/actions/show';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type {
     AssistantCaller,
     AssistantWriteAction,
@@ -20,7 +20,7 @@ const generation = vi.hoisted(() => ({
     run: undefined as (() => Promise<{ url: string }>) | undefined,
 }));
 
-vi.mock('@/lib/ai/images', () => ({
+vi.mock('@/lib/ai/images/images', () => ({
     generateSlideImage: () => {
         if (!generation.run) throw Error('UNEXPECTED_PROVIDER');
 
@@ -28,13 +28,13 @@ vi.mock('@/lib/ai/images', () => ({
     },
 }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: {} }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     BATTLE_RATE_LIMITS: { show: {} },
     checkRateLimit: async () => ({ allowed: true }),
 }));
 
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({}) }));
-vi.mock('@/lib/supabase/scene-slide-storage', () => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', () => ({
     ensureSlidesBucket: async () => ({ ok: true }),
     removeSlideFiles: () => {
         throw Error('UNEXPECTED_STORAGE_DELETE');
@@ -45,7 +45,7 @@ vi.mock('@/lib/utils/common/image-url', async (original) => ({
     isHostedOnProjectStorage: (url: string) =>
         url === 'https://example.invalid/mirrored.webp',
 }));
-vi.mock('@/lib/supabase/image-storage', () => ({
+vi.mock('@/lib/supabase/storage/image-storage', () => ({
     resolveImageForPersistence: async () => {
         expect(currentContentWrite()).toBeUndefined();
         expect(

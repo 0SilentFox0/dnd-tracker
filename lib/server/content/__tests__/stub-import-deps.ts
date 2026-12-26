@@ -1,6 +1,6 @@
 import type { ImportDeps } from '@/lib/server/content/import/import-content';
 import type { IdName } from '@/types/common';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 type Stub = Pick<ImportDeps, 'resource'> & {
     loadNames: (campaignId: string, kind: ImportKind) => Promise<IdName[]>;

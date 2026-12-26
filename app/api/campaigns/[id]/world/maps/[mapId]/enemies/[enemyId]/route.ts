@@ -1,7 +1,7 @@
 import {
     enemyDeleteHandler,
     enemyPatchHandler,
-} from '@/lib/server/world/enemy-handlers';
+} from '@/lib/server/world/location/enemy-handlers';
 
 type Params = {
     params: Promise<{ id: string; mapId: string; enemyId: string }>;

@@ -1,20 +1,13 @@
 import { NextResponse } from 'next/server';
 
 import { listTemplates } from '@/lib/server/templates/list-templates';
-import { requireAuth } from '@/lib/utils/api/api-auth';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withUser } from '@/lib/utils/api/access/with-user';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
-export async function GET() {
-    try {
-        const authResult = await requireAuth();
-
-        if (authResult instanceof NextResponse) return authResult;
-
-        return NextResponse.json(await listTemplates(authResult.userId), {
+export function GET() {
+    return withUser('list templates', async (userId) => {
+        return NextResponse.json(await listTemplates(userId), {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'list templates' });
-    }
+    });
 }

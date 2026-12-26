@@ -29,7 +29,7 @@ import {
     type CoinAmount,
     parseStatus,
     STATUS_COIN,
-} from '@/systems/wfrpcareers/rules/status';
+} from '@/systems/wfrpcareers/rules/public';
 import type { Ability } from '@/types/abilities';
 
 export type EndeavourCtx = {
@@ -149,10 +149,7 @@ export function endeavourMods(
 
     const chosen = endeavourRef(e, c, earningSkill, first);
 
-    if (
-        !chosen ||
-        (chosen.skill === ref.skill && chosen.spec === ref.spec)
-    )
+    if (!chosen || (chosen.skill === ref.skill && chosen.spec === ref.spec))
         return first;
 
     return {

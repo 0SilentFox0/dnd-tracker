@@ -1,4 +1,4 @@
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 type Need = 'saves' | 'slots';

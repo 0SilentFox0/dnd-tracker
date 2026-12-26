@@ -6,8 +6,8 @@ import {
 } from './apply/write';
 import { writeProfiles } from './apply/write-profiles';
 
-import { SYNC_DEFAULT_ON } from '@/lib/constants/source-sync';
-import type { SourceSyncApplyInput } from '@/lib/schemas/source-sync';
+import { SYNC_DEFAULT_ON } from '@/lib/constants/content/source-sync';
+import type { SourceSyncApplyInput } from '@/lib/schemas/content/source-sync';
 import { classify } from '@/lib/server/templates/sync/classify';
 import {
     loadSyncContext,
@@ -30,7 +30,7 @@ import {
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { SourceApplyResult } from '@/types/campaigns';
+import type { SourceApplyResult } from '@/types/campaign/campaigns';
 
 async function loadClassified(
     db: SyncDb,

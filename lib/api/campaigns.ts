@@ -5,7 +5,7 @@ import {
     campaignPost,
     request,
 } from '@/lib/api/client';
-import type { CampaignRoleValue } from '@/lib/constants/campaigns';
+import type { CampaignRoleValue } from '@/lib/constants/campaign/campaigns';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
 import type {
     ActiveSessions,
@@ -14,7 +14,7 @@ import type {
     CampaignSettings,
     CampaignWithWarnings,
     DmRequest,
-} from '@/types/campaigns';
+} from '@/types/campaign/campaigns';
 
 export async function getActiveSessions(): Promise<ActiveSessions> {
     return request<ActiveSessions>('/api/campaigns/active-battles?withShows=1');

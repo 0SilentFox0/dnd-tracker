@@ -1,8 +1,8 @@
 import { mapToArtScene } from './art-scene';
 
 import { activeModeWithConfig } from '@/lib/utils/battle/modes';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 interface Entry {
     look: unknown;

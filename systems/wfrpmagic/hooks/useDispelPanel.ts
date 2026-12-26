@@ -10,12 +10,12 @@ import {
 import { isActive } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/public';
 import { dispelOp } from '@/systems/wfrpmagic/api/battle';
-import { canDispel } from '@/systems/wfrpmagic/rules/dispel';
+import { canDispel } from '@/systems/wfrpmagic/rules/dispel/dispel';
+import { heldSpellsOf } from '@/systems/wfrpmagic/rules/dispel/held-spells';
 import {
     dispelSpotsOf,
     isDispelRange,
-} from '@/systems/wfrpmagic/rules/dispel-range';
-import { heldSpellsOf } from '@/systems/wfrpmagic/rules/held-spells';
+} from '@/systems/wfrpmagic/rules/dispel/range';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface DispelTarget {

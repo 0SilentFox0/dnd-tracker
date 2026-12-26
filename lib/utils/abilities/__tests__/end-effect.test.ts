@@ -4,13 +4,13 @@ import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { grantedAbilitiesOf } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { markKey } from '@/lib/utils/abilities/engine/effects/marks';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
-import { matchingEffects } from '@/lib/utils/abilities/registry/effects/effect-match';
+import { matchingEffects } from '@/lib/utils/abilities/registry/effects/marks/effect-match';
 import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { processAttack } from '@/lib/utils/battle/attack/process';
-import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grant-ability';
+import { applyGrantAbilities } from '@/lib/utils/battle/spell/cast/grants/ability';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';

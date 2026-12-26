@@ -11,13 +11,13 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { ROMAN_NUMERALS } from '@/lib/constants/spells';
+import { ROMAN_NUMERALS } from '@/lib/constants/spells/spells';
 import { useBattleSceneData, useBattleSceneIntents } from '@/lib/hooks/battle';
 import { useSpellLabels } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
 import { fitLabelSize } from '@/lib/utils/battle/hud/fit-label';
-import { byName } from '@/lib/utils/common/text';
-import type { BookSpell } from '@/types/spells';
+import { byName } from '@/lib/utils/common/format/text';
+import type { BookSpell } from '@/types/content/spells';
 
 const MAX_RECOMMENDED = 4;
 

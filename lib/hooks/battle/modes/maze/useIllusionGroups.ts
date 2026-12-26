@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import type { IllusionDisguise, IllusionGroup } from '@/types/battle-grid';
+import type { IllusionDisguise, IllusionGroup } from '@/types/battle/grid';
 
 export interface IllusionHero {
     id: string;

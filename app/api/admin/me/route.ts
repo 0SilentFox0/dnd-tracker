@@ -1,6 +1,6 @@
 import { getAuthUserOptional } from '@/lib/auth';
-import { isAdmin } from '@/lib/utils/api/admin-access';
-import { privateJson } from '@/lib/utils/api/api-response';
+import { isAdmin } from '@/lib/utils/api/access/admin-access';
+import { privateJson } from '@/lib/utils/api/response/api-response';
 
 export const dynamic = 'force-dynamic';
 

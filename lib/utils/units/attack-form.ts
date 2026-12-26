@@ -1,5 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import type { UnitAttack } from '@/types/units';
+import type { UnitAttack } from '@/types/content/units';
 
 const FIVE_FEET = /^5\s*(\u0444\u0442|ft)/i;
 

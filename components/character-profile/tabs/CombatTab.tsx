@@ -14,7 +14,7 @@ import { systemUiOf } from '@/components/systems';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCampaignSystem } from '@/lib/hooks/systems';
 import { targetsLabel } from '@/lib/utils/characters/sheet/targets';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 export function CombatTab() {
     const { campaignId, sheet } = useProfile();

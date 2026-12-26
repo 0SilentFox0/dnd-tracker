@@ -16,7 +16,7 @@ import {
     isPalettePath,
     paletteFor,
 } from '@/lib/theme/palettes';
-import type { PaletteId } from '@/types/theme';
+import type { PaletteId } from '@/types/platform/theme';
 
 function invalidateRevision(revision: { current: number }) {
     revision.current += 1;

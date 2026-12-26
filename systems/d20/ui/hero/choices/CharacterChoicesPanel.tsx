@@ -2,19 +2,22 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ChoicesEditor } from './editor/ChoicesEditor';
-
 import { LoadingState } from '@/components/common/states';
 import { SaveButton } from '@/components/ui/save-button';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { useKeptDraft, useSaveStatus } from '@/lib/hooks/common';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import { useCharacterChoices, useChoiceRefs } from '@/systems/d20/hooks/hero';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import {
+    choicesPatch,
+    hasChanges,
+    useCharacterChoices,
+    useChoiceRefs,
+} from '@/systems/d20/hooks/hero';
 import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
-import { choicesBodyOf } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/character/ChoicesEditor';
 import type { Character } from '@/types/characters';
-import type { ChoicesState } from '@/types/choices';
 
 interface ChoicesDraft {
     from: ChoicesState;
@@ -68,11 +71,15 @@ export function CharacterChoicesPanel({
 
     const submit = () =>
         void saveStatus.track(async () => {
-            const saved = await choices.save(
-                choicesBodyOf(prunePicks(data, refs).state)
-            );
+            const patch = choicesPatch(initial, prunePicks(data, refs).state);
 
-            if (saved) setDraft(() => null);
+            const saved = !hasChanges(patch) || !!(await choices.save(patch));
+
+            // what was picked while the save ran stays, over what was sent
+            if (saved)
+                setDraft((now) =>
+                    now && now !== draft ? { from: data, data: now.data } : null
+                );
 
             return saved;
         });

@@ -13,7 +13,7 @@ import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { groupDisplayName } from '@/lib/constants/ungrouped';
+import { groupDisplayName } from '@/lib/constants/content/ungrouped';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useSkillsList } from '@/systems/skilltrees/hooks';
 import { SkillGroupAccordion } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion';

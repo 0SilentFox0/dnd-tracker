@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { API_ERROR_PARAMS, API_ERRORS } from '../api-errors';
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
+import { localSource } from '@/lib/i18n/scopes/local-source';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import { OFFHAND_ERRORS } from '@/systems/offhand/constants/errors';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';

@@ -8,7 +8,7 @@ const mutateAsync = vi.fn(async () => ({}));
 
 const server = { conditions: { custom: [] }, customMechanics: { list: [] } };
 
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: server }),
     useUpdateCampaignRules: () => ({ mutateAsync, isPending: false }),
 }));

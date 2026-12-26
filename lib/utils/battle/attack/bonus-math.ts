@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     collectModifiers,
     type DiceBonus,
@@ -14,9 +14,9 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
-import { isAdjacentAttack } from '@/lib/utils/battle/grid/adjacent-attack';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import * as reachCheck from '@/lib/utils/battle/grid/reach-check';
+import { isAdjacentAttack } from '@/lib/utils/battle/grid/reach/adjacent-attack';
+import * as reachCheck from '@/lib/utils/battle/grid/reach/reach-check';
 import { uniqueLines } from '@/lib/utils/battle/log/lines';
 import { creatureTypeIn } from '@/lib/utils/battle/participant/creature-type';
 import type { RuleSystemProficiency } from '@/lib/utils/battle/saves/types';
@@ -39,7 +39,7 @@ import type {
     BattleAttack,
     BattleParticipant,
 } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 /** The system-dependent inputs of an attack roll, passed in so this module never reads the registry (a d20 system file imports it). */
@@ -118,6 +118,29 @@ const OBSCURED_TARGET_LABEL = textRef('battleLog.rollMode.obscuredTarget');
 
 const labels = (entries: { label: LogLine }[]) => entries.map((e) => e.label);
 
+/** Fear hinders while its source, or any foe for a sourceless one, is in sight */
+function frightenedLabelsOf(
+    attacker: BattleParticipant,
+    ps: BattleParticipant[],
+    env: ReturnType<typeof sightEnvOf>,
+    map: SourceOpts['map']
+) {
+    return attacker.battleData.activeEffects
+        .filter(
+            (e) =>
+                e.effects.some((m) => m.type === 'frightened') &&
+                ps.some(
+                    (p) =>
+                        isActive(p) &&
+                        (e.source
+                            ? p.basicInfo.id === e.source.participantId &&
+                              seesFrightSource(map, attacker, p, ps, env)
+                            : p.basicInfo.side !== attacker.basicInfo.side)
+                )
+        )
+        .map(effectName);
+}
+
 export function rollModeReasonsOf(
     sys: AttackMathSystem,
     attacker: BattleParticipant,
@@ -180,13 +203,12 @@ export function rollModeReasonsOf(
 
     const env = sightEnvOf(opts.map, ps, cellFeetOf(opts.rules));
 
-    const attackerBlindSees = hasSenseOf(env, attacker, target, [
-        'blindsight',
-    ]);
+    const attackerBlindSees = hasSenseOf(env, attacker, target, ['blindsight']);
 
     const attackerSeesInvisible = seesInvisible(env, attacker, target);
 
-    const targetSeesInvisible = !!target && seesInvisible(env, target, attacker);
+    const targetSeesInvisible =
+        !!target && seesInvisible(env, target, attacker);
 
     const attackerRevealed = isRevealed(ps, attacker, target);
 
@@ -203,25 +225,11 @@ export function rollModeReasonsOf(
         proneDefense.length > 0 &&
         isAdjacentAttack(attacker, target, attack, opts.map);
 
-    const frightenedLabels = attacker.battleData.activeEffects
-        .filter(
-            (e) =>
-                e.effects.some((m) => m.type === 'frightened') &&
-                ps.some(
-                    (p) =>
-                        isActive(p) &&
-                        (e.source
-                            ? p.basicInfo.id === e.source.participantId &&
-                              seesFrightSource(opts.map, attacker, p, ps, env)
-                            : p.basicInfo.side !== attacker.basicInfo.side)
-                )
-        )
-        .map(effectName);
+    const frightenedLabels = frightenedLabelsOf(attacker, ps, env, opts.map);
 
     const attackerBlind = sightBlocked(env, attacker, target, attacker);
 
-    const targetBlind =
-        !!target && sightBlocked(env, target, attacker, target);
+    const targetBlind = !!target && sightBlocked(env, target, attacker, target);
 
     const rerollToken = ruleSystemOf(opts.rules).combat.rerollToken;
 
@@ -260,7 +268,12 @@ export function rollModeReasonsOf(
             flagEntries(id, 'disadvantage', opts.extra).filter(
                 (e) =>
                     !(attackerBlindSees && e.condition === 'blinded') &&
-                    !(e.condition === 'grappled' && onlyGrappledBy(target))
+                    !(e.condition === 'grappled' && onlyGrappledBy(target)) &&
+                    !(
+                        e.flag?.flag === 'disadvantage' &&
+                        e.flag.attackAbility &&
+                        e.flag.attackAbility !== abilityKey()
+                    )
             )
         ),
         ...(opts.targetId
@@ -282,9 +295,7 @@ export function rollModeReasonsOf(
         ...(adjacent ? [] : proneDefense),
         ...frightenedLabels,
         ...(attackerBlind ? [OBSCURED_ATTACKER_LABEL] : []),
-        ...[
-            sys.training.armorHindrance?.(attacker, abilityKey) ?? [],
-        ].flat(),
+        ...[sys.training.armorHindrance?.(attacker, abilityKey) ?? []].flat(),
         ...(target
             ? reachCheck.rangeDisadvantageReasons(
                   opts.map,

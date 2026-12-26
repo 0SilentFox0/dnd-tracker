@@ -1,10 +1,15 @@
-import { type CharacterGate, ContentError } from '@/lib/server/systems/kit';
+import {
+    type CharacterGate,
+    collectKeysAndStrings,
+    ContentError,
+} from '@/lib/server/systems/kit';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     type Characteristics,
     editionOf,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
-import { parseSpeciesProfile, type Tx } from '@/systems/wfrp/server/public';
+import type { Tx } from '@/systems/wfrp/server/public';
 import {
     availableXp,
     CAREER_ADVANCE_XP,
@@ -41,9 +46,14 @@ async function assertInSpeciesTable(
         select: { profile: true },
     });
 
-    const table = parseSpeciesProfile(row?.profile)?.careerTable ?? [];
+    const table = isRecord(row?.profile) ? row.profile.careerTable : null;
 
-    if (table.length > 0 && !table.some((r) => r.careerId === careerId))
+    // the stored ids as they are: a row the schema refuses still restricts the choice
+    if (
+        Array.isArray(table) &&
+        table.length > 0 &&
+        !collectKeysAndStrings(table).has(careerId)
+    )
         throw new ContentError(WFRP_ERRORS.CAREER_NOT_IN_SPECIES_TABLE, 409);
 }
 

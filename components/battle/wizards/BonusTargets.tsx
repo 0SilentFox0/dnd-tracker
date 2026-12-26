@@ -6,7 +6,7 @@ import { HealthLabel } from '@/components/battle/hud';
 import { TargetButton } from '@/components/battle/wizards/TargetButton';
 import { HudButton } from '@/components/hud';
 import { type useAbilityPicker, useBattleSceneData } from '@/lib/hooks/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import type { BattleParticipant } from '@/types/battle';
 

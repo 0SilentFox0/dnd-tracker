@@ -3,24 +3,18 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, ScrollText } from 'lucide-react';
 
-import { QuestDetails } from './QuestDetails';
+import { JournalSpread } from './JournalSpread';
 import { QuestEditor } from './QuestEditor';
-import { QuestListItem } from './QuestListItem';
+import { QuestTabs } from './QuestTabs';
 
-import { SearchInput } from '@/components/common/fields/SearchInput';
 import { EmptyState, ErrorState, QueryState } from '@/components/common/states';
-import {
-    HudChipTabs,
-    HudPage,
-    HudPageHeader,
-    HudPanel,
-} from '@/components/hud/page';
+import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Presence } from '@/components/ui/presence';
 import { useLastDefined, useSearch } from '@/lib/hooks/common';
 import { useQuestActions, useQuests } from '@/lib/hooks/quests';
 import { pickQuest } from '@/lib/utils/quests/pick-quest';
-import type { QuestView } from '@/types/quests';
+import type { QuestView } from '@/types/campaign/quests';
 
 const fieldsOf = (q: QuestView) => [
     q.title,
@@ -86,25 +80,10 @@ function JournalBook({
                     )
                 }
             />
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <HudChipTabs
-                    ariaLabel={t('status')}
-                    items={(
-                        [
-                            'all',
-                            'active',
-                            'completed',
-                            'failed',
-                            'tracked',
-                        ] as const
-                    ).map((key) => ({
-                        key,
-                        label: `${t(key)} (${items.filter((q) => matchesTab(q, key)).length})`,
-                        active: tab === key,
-                        onSelect: () => setTab(key),
-                    }))}
-                />
-            </div>
+            <QuestTabs
+                tab={{ value: tab, set: setTab }}
+                count={(key) => items.filter((q) => matchesTab(q, key)).length}
+            />
             {actionError && <ErrorState error={actionError} />}
             {!items.length ? (
                 <EmptyState
@@ -121,89 +100,17 @@ function JournalBook({
                     }
                 />
             ) : (
-                <HudPanel className="overflow-hidden !p-0">
-                    <div className="grid min-w-0 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
-                        <aside className="space-y-5 border-b border-hud-line p-3 lg:border-r lg:border-b-0">
-                            <SearchInput
-                                value={search.query.value}
-                                onChange={search.query.set}
-                                label={t('search')}
-                                placeholder={t('search')}
-                                className="[&_input]:min-h-10"
-                            />
-                            {(['main', 'side'] as const).map((kind) => {
-                                const group = filtered.filter(
-                                    (q) => q.kind === kind
-                                );
-
-                                return (
-                                    group.length > 0 && (
-                                        <section
-                                            key={kind}
-                                            className="space-y-2"
-                                        >
-                                            <h2 className="hud-sc flex justify-between px-2 text-xs tracking-widest text-hud-ink">
-                                                {t(kind)}
-                                                <span className="text-hud-muted">
-                                                    {group.length}
-                                                </span>
-                                            </h2>
-                                            {group.map((q) => (
-                                                <QuestListItem
-                                                    key={q.id}
-                                                    quest={q}
-                                                    selected={
-                                                        quest?.id === q.id
-                                                    }
-                                                    onSelect={() =>
-                                                        setSelected(q.id)
-                                                    }
-                                                />
-                                            ))}
-                                        </section>
-                                    )
-                                );
-                            })}
-                            {!filtered.length && (
-                                <p className="p-3 text-sm text-hud-muted">
-                                    {t('noResults')}
-                                </p>
-                            )}
-                        </aside>
-                        {quest ? (
-                            <QuestDetails
-                                quest={quest}
-                                campaignId={campaignId}
-                                isDM={isDM}
-                                actions={{
-                                    edit: () => setEditing(quest),
-                                    track: () =>
-                                        actions.track.mutate({
-                                            id: quest.id,
-                                            tracked: !quest.tracked,
-                                        }),
-                                    setStatus: (status) =>
-                                        actions.setStatus.mutate({
-                                            id: quest.id,
-                                            status,
-                                        }),
-                                    setObjective: (objectiveId, state) =>
-                                        actions.setObjectiveStatus.mutate({
-                                            questId: quest.id,
-                                            objectiveId,
-                                            state,
-                                        }),
-                                    pending:
-                                        actions.track.isPending ||
-                                        actions.setStatus.isPending ||
-                                        actions.setObjectiveStatus.isPending,
-                                }}
-                            />
-                        ) : (
-                            <p className="p-6 text-hud-muted">{t('select')}</p>
-                        )}
-                    </div>
-                </HudPanel>
+                <JournalSpread
+                    campaignId={campaignId}
+                    isDM={isDM}
+                    quests={{ items: filtered, open: quest }}
+                    search={search.query}
+                    actions={{
+                        select: setSelected,
+                        edit: setEditing,
+                        quest: actions,
+                    }}
+                />
             )}
             <p className="text-xs text-hud-muted">{t('help')}</p>
             <Presence show={!!editing}>

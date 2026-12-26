@@ -6,7 +6,7 @@ import {
     type CoinAmount,
     type Status,
     STATUS_COIN,
-} from '@/systems/wfrpcareers/rules/status';
+} from '@/systems/wfrpcareers/rules/public';
 
 /** Earned Income by Status tier and Standing level; a failed test halves it, rounding down (p199) */
 export function rollIncome(

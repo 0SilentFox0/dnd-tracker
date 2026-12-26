@@ -2,12 +2,12 @@ import type { Prisma } from '@prisma/client';
 
 import '@/lib/utils/rules/systems/registry';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import {
     STORED_COLUMN,
     storedColumnUpdate,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { HeroFormRules } from '@/lib/utils/rules/systems/types';
 
 /** Slots of a hero without a stored table, as its form fills them */

@@ -2,7 +2,7 @@ import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { effectiveSkillLevels } from '@/lib/constants/skill-levels';
+import { effectiveSkillLevels } from '@/lib/constants/characters/skill-levels';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import type {
     SheetBlock,
@@ -14,6 +14,7 @@ import { abilityLabel } from '@/lib/utils/systems-kit/hero';
 import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import { classTableLines } from '@/systems/d20/rules/classes/columns';
 import { hitDiceLabel } from '@/systems/d20/rules/classes/derive';
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { pactSlot } from '@/systems/d20/rules/magic/pact-slot';
 
@@ -47,7 +48,9 @@ function sheetMagic({
 }
 
 export const d20SheetBlock: SheetBlock = (ctx) => {
-    const { participant: p, character: c, attacks, classes, choices } = ctx;
+    const { participant: p, character: c, attacks, choices } = ctx;
+
+    const classes = ctx.classes && [...d20Entries(ctx.classes)];
 
     const prof = p.abilities.proficiencyBonus;
 

@@ -17,7 +17,7 @@ import {
     GRAPH_SCENE_H,
     GRAPH_SCENE_W,
     GRAPH_TYPE_STYLE,
-} from '@/lib/constants/scenario-graph';
+} from '@/lib/constants/campaign/scenario-graph';
 import type { PositionedNode } from '@/lib/utils/scenario/graph/layout';
 
 export const GRAPH_STATUS_COLOR = {

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { useErrorTotals } from '@/lib/hooks/common';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { ClassFeature } from '@/systems/d20/types/classes';
 import type { Ability } from '@/types/abilities';
-import type { Choice } from '@/types/choices';
-import type { ClassFeature } from '@/types/classes';
 
 export function useClassFeaturesEditor(
     value: ClassFeature[],

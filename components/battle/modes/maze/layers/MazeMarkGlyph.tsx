@@ -1,7 +1,7 @@
 import { GLYPHS } from './maze-glyphs';
 
 import { cellCenter, cellKey } from '@/lib/utils/battle/grid';
-import type { GridPoint, MazeMark } from '@/types/battle-grid';
+import type { GridPoint, MazeMark } from '@/types/battle/grid';
 
 export function MazeMarkGlyph({
     cell,

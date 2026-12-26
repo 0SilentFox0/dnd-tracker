@@ -1,6 +1,6 @@
 import { SYSTEM_META, type SystemKind, type SystemMeta } from './meta';
 
-import { CORE_CONTENT_KINDS } from '@/lib/constants/content-kinds';
+import { CORE_CONTENT_KINDS } from '@/lib/constants/content/kinds';
 
 /** The preset flagged `fallback` in meta; only for previews and fallbacks where no rules exist. */
 export const FALLBACK_SYSTEM_KEY: string = SYSTEM_META.find(

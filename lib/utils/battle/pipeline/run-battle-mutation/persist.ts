@@ -7,7 +7,7 @@ import type {
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { BattleWrite, LoadedBattle } from '@/lib/utils/battle/store';
 import { BattleAccessError } from '@/lib/utils/battle/store';
-import type { BattleAudioCommand } from '@/types/audio';
+import type { BattleAudioCommand } from '@/types/media/audio';
 
 /** Access recheck right before the write, then the save and its post-commit side effects. */
 export async function persistPhase(args: {

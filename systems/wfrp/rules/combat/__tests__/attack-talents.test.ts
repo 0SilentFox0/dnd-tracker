@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { withWfrpState } from '../../state';
 import { collectAttackMods } from '../attack-mods';
 import { applyAttackFloors } from '../attack-mods/floors';
-import { talentDamage } from '../damage-bonus';
-import { mitigateWfrpDamage } from '../mitigate';
 import {
     attackWith,
     canonRules,
@@ -12,12 +10,14 @@ import {
     unit,
 } from '../resolve-attack/__tests__/fixtures';
 import { buildAttackSetup } from '../resolve-attack/setup';
-import { ignoresDangerous, tuneWfrpReload } from '../weapon-flaws';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
+import { talentDamage } from '@/systems/wfrp/rules/combat/damage/bonus';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
+import { ignoresDangerous, tuneWfrpReload } from '@/systems/wfrp/rules/combat/weapons/flaws';
 import { editionOf } from '@/systems/wfrp/rules/edition';
-import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
+import { freeRerollOf } from '@/systems/wfrp/rules/percentile/fortune/free-reroll';
 import { PARTICIPANT_SLOT } from '@/systems/wfrp/rules/slots';
 import { must, trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';

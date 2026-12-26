@@ -2,9 +2,9 @@ import {
     MAP_MOTION_DEFAULT_SPEED,
     MAP_MOTION_EASE_SECONDS,
     MAP_MOTION_MAX_SPEED,
-} from '@/lib/constants/battle-motion';
+} from '@/lib/constants/battle/motion';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { MapMotion } from '@/types/battle-grid';
+import type { MapMotion } from '@/types/battle/grid';
 
 export function clampMotionSpeed(v: number): number {
     if (Number.isNaN(v)) return 0;

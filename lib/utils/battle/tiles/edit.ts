@@ -3,7 +3,7 @@ import { hexDisk } from '@/lib/utils/battle/grid/hex';
 import { CHUNK_CELLS, CHUNK_SIDE, chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
 import type { TileLayer } from '@/lib/utils/battle/tiles/types';
-import type { GridKind, GridPoint } from '@/types/battle-grid';
+import type { GridKind, GridPoint } from '@/types/battle/grid';
 
 export type TileEditTool =
     | 'brush'

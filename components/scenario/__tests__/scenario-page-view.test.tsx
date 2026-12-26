@@ -7,7 +7,7 @@ import { ScenarioPageView } from '@/components/scenario';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import type { ScenarioPlay, SectionCollapse } from '@/lib/hooks/scenario';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { ScenarioPage, ScenarioRow } from '@/types/scenario';
+import type { ScenarioPage, ScenarioRow } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 
@@ -142,7 +142,7 @@ describe('ScenarioPageView', () => {
         expect(css('book/scenario-book.css')).toContain(
             '.scenario-book .sb-rows[data-collapsed] { display: none; }'
         );
-        expect(css('desk/scenario-desk.css')).toMatch(
+        expect(css('desk/scenario-desk-print.css')).toMatch(
             /@media print \{[\s\S]*\.sb-rows\[data-collapsed\] \{ display: block; \}/
         );
     });

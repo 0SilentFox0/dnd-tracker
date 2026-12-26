@@ -20,10 +20,10 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
 }));
 
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
-import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
+import { SheetIdentityPanel } from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const inProfile = (sheet: CharacterSheet, ui: ReactElement) =>
     renderWithIntl(

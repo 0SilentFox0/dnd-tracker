@@ -3,7 +3,7 @@ import type { BattleParticipant } from '@/types/battle';
 
 const keyOf = (mastery: string) => `mastery:${mastery}-used`;
 
-/** "Once per turn" is a marker effect that expires at the end of the owner's turn */
+/** "Once per turn" is a marker effect that expires when the running turn ends */
 export const usedThisTurn = (p: BattleParticipant, mastery: string): boolean =>
     p.battleData.activeEffects.some((e) => e.abilityKey === keyOf(mastery));
 
@@ -20,7 +20,7 @@ export const markUsedThisTurn = (
             type: 'buff',
             rounds: 1,
             stackable: false,
-            until: 'turnEnd',
+            until: 'anyTurnEnd',
         },
         round
     );

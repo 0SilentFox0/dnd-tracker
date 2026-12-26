@@ -4,8 +4,8 @@ import { issue, translateCompendiumReport } from '../types';
 
 const getTranslator = async (locale: 'en' | 'uk', ns: 'compendiumReport') =>
     (
-        await vi.importActual<typeof import('@/lib/i18n/translator')>(
-            '@/lib/i18n/translator'
+        await vi.importActual<typeof import('@/lib/i18n/translate/translator')>(
+            '@/lib/i18n/translate/translator'
         )
     ).getTranslator(locale, ns);
 

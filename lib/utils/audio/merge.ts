@@ -1,4 +1,7 @@
-import type { BattleAudioSnapshot, BattleAudioState } from '@/types/audio';
+import type {
+    BattleAudioSnapshot,
+    BattleAudioState,
+} from '@/types/media/audio';
 
 export function mergeAudio(
     cached: BattleAudioState | null,

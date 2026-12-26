@@ -11,7 +11,7 @@ import {
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { loadAllEvents } from '@/lib/utils/battle/store/history';
-import { canRollbackEntry } from '@/lib/utils/battle/view/rollback';
+import { canRollbackEntry } from '@/lib/utils/battle/view/log/rollback';
 
 const world = battleWorld('history');
 

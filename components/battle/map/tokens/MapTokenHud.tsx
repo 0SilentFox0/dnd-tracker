@@ -20,7 +20,7 @@ import {
     useHitChange,
     useTokenGlide,
 } from '@/lib/hooks/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { type FxImpact, hudMotifsOf } from '@/lib/utils/battle/fx';
 import { isFallen } from '@/lib/utils/battle/grid';

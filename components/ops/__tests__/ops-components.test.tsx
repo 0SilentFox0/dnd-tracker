@@ -9,7 +9,11 @@ import { OpsStatusGrid } from '../OpsStatusGrid';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { OpsAlertsResponse, OpsLimitRow, OpsSummary } from '@/types/ops';
+import type {
+    OpsAlertsResponse,
+    OpsLimitRow,
+    OpsSummary,
+} from '@/types/platform/ops';
 
 enableRealIntl();
 

@@ -1,15 +1,15 @@
 import { Prisma } from '@prisma/client';
 
 import '@/lib/utils/rules/systems/registry';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
-import { mapArtSceneSchema } from '@/lib/schemas/map-art';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
+import { mapArtSceneSchema } from '@/lib/schemas/maps/map-art';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { assembleGeometry } from '@/lib/server/battle-maps/assemble';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 import { chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
 import type { EdgeChunks } from '@/lib/utils/battle/map-storage/edge-chunks';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { toInputJsonObject } from '@/lib/utils/common/json';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { toInputJsonObject } from '@/lib/utils/common/records/json';
 import {
     countObjectCells,
     type ObjectsConversion,
@@ -24,7 +24,7 @@ import {
     hasFloorLayers,
     stripArtLayers,
 } from '@/scripts/maps/lib/tiles-to-scene';
-import type { BattleMapFull, MapArtScene, MapArtStamp } from '@/types/battle-map';
+import type { BattleMapFull, MapArtScene, MapArtStamp } from '@/types/maps/battle-map';
 
 export interface ChunkRow {
     cx: number;

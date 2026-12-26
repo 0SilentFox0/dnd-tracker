@@ -5,7 +5,7 @@ import type {
     ReactionTriggerInfo,
 } from '@/lib/utils/battle/reaction/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { CriticalEffect, CritKind, CritSource } from '@/types/battle-crits';
+import type { CriticalEffect, CritKind, CritSource } from '@/types/battle/crits';
 
 export interface CritTriggerInfo {
     source: CritSource;

@@ -9,7 +9,7 @@ import { useSetOnboardingFlag } from './useOnboardingFlags';
 import { getCampaignOnboarding } from '@/lib/api/onboarding';
 import { CHECKLIST_HIDDEN, checklistKey } from '@/lib/onboarding/flag-keys';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
-import type { CampaignOnboardingResponse } from '@/types/onboarding';
+import type { CampaignOnboardingResponse } from '@/types/platform/onboarding';
 
 export function useCampaignOnboarding(campaignId: string) {
     const qc = useQueryClient();

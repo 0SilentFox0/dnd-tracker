@@ -69,6 +69,7 @@ describe.each(CASES)(
                     map: over.map ?? MAP,
                     fog: over.fog ?? FOG,
                     dmUserIds: null,
+                    cellFeet: 5,
                 },
                 ctx.participants
             );
@@ -88,3 +89,33 @@ describe.each(CASES)(
         });
     }
 );
+
+describe('a hero walks over difficult ground of a zone the player is not sent', () => {
+    const map = {
+        ...MAP,
+        terrain: Object.fromEntries(
+            Array.from({ length: MAP.rows }, (_, y) =>
+                Array.from({ length: 12 }, (_, x) => [
+                    `${x + 3}:${y}`,
+                    { kind: 'hazard' as const, difficult: true as const },
+                ])
+            ).flat()
+        ),
+    };
+
+    const ctx = contextOf(D20, [hero, lurker], { map });
+
+    const { y } = hero.battleData.position!;
+
+    const go = (x: number) =>
+        answer(
+            Promise.resolve().then(() =>
+                moveMutation(ctx, { participantId: 'hero', to: { x, y } })
+            )
+        );
+
+    it('pays the true cost, and a cell out of reach is refused like any other', async () => {
+        expect(await go(5)).toBe('accepted');
+        expect(await go(12)).toEqual(await go(25));
+    });
+});

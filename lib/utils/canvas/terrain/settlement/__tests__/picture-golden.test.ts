@@ -3,16 +3,16 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getMaterial } from '@/lib/constants/terrain';
 import { cellCanvas } from '@/lib/utils/canvas/terrain/settlement/__tests__/cell-canvas';
 import { settlementImages } from '@/lib/utils/canvas/terrain/settlement/__tests__/full-settlement';
-import { settlementAnimMaskPixels } from '@/lib/utils/canvas/terrain/settlement/anim-mask';
 import { createSettlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
-import { createLayerPainter } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
+import { createLayerPainter } from '@/lib/utils/canvas/terrain/settlement/render/layer-painter';
 import { styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
-import { waterField } from '@/lib/utils/canvas/terrain/settlement/water-tex';
+import { settlementAnimMaskPixels } from '@/lib/utils/canvas/terrain/settlement/water/anim-mask';
+import { waterField } from '@/lib/utils/canvas/terrain/settlement/water/tex';
 import { goldenScene, hashOf } from '@/lib/utils/terrain/generate/settlement/__tests__/golden-scene';
 import type { LocationGenParams } from '@/lib/utils/terrain/generate/settlement/params';
 import { paintDab } from '@/lib/utils/terrain/mask/brush';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 /** All that can be painted on the ground of a settlement: three mask files. */
 const MATERIALS = ['cobble', 'river', 'garden', 'plaza', 'harbor-water', 'grass', 'dirt', 'stone', 'water', 'deep-water', 'road-dirt', 'field'];

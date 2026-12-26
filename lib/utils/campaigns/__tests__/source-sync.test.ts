@@ -10,7 +10,7 @@ import {
     toRefs,
     usageTotals,
 } from '@/lib/utils/campaigns/source-sync';
-import type { SourceDiffItem } from '@/types/campaigns';
+import type { SourceDiffItem } from '@/types/campaign/campaigns';
 
 const item = (over: Partial<SourceDiffItem>): SourceDiffItem => ({
     scope: 'spells',

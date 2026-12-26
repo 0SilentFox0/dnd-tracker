@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
-import { fateSpendsOn } from '../../rules/combat/fate';
 import { isWfrpConditionKey } from '../../rules/conditions/catalog';
 import { conditionLocked } from '../../rules/conditions/condition-rules';
 import { reduceWfrpConditionIn } from '../../rules/conditions/reduce';
-import { spentFortune } from '../../rules/percentile/fortune';
 import { wfrpState, withWfrpState } from '../../rules/state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -21,6 +19,8 @@ import {
 } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { fateSpendsOn } from '@/systems/wfrp/rules/combat/crit/fate';
+import { spentFortune } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 export const fortuneConditionSchema = z.object({
     participantId: z.string().min(1),

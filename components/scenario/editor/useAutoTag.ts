@@ -8,8 +8,8 @@ import { useToasts } from '@/lib/hooks/common';
 import {
     type AutoMentionIndex,
     autoTagContent,
-} from '@/lib/utils/scenario/auto-mentions';
-import type { ScenarioContent } from '@/types/scenario';
+} from '@/lib/utils/scenario/mentions/auto-mentions';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 /** Turns known names on the page into mentions and says how many. */
 export function useAutoTag(

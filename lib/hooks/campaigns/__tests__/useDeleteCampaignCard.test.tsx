@@ -9,7 +9,7 @@ import {
     CARD_FADE_MS,
     useDeleteCampaignCard,
 } from '@/lib/hooks/campaigns/useDeleteCampaignCard';
-import type { ConfirmOptions } from '@/lib/hooks/common/confirm-context';
+import type { ConfirmOptions } from '@/lib/hooks/common/confirm/context';
 
 const refresh = vi.fn();
 

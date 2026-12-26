@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/feats';
-import { createContentActions } from '@/lib/server/assistant/actions/content';
+import { createFeatSchema, updateFeatSchema } from '@/lib/schemas/content/feats';
+import { createContentActions } from '@/lib/server/assistant/actions/content/content';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
-import { NEED, needFailure } from '@/lib/utils/api/need';
+import { NEED, needFailure } from '@/lib/utils/api/access/need';
 import {
     createBackgroundSchema,
     updateBackgroundSchema,

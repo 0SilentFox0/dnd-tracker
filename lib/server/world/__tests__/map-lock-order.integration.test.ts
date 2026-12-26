@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '@/lib/db';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
-import { assertWorldMapRoom } from '@/lib/server/world/map-room';
+import { assertWorldMapRoom } from '@/lib/server/world/map/room';
 
 const run = isLocalDevDatabaseEnv() ? describe : describe.skip;
 

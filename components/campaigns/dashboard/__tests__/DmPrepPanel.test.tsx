@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DmPrepPanel } from '@/components/campaigns/dashboard/DmPrepPanel';
 import { BattleStatus } from '@/lib/constants/battle';
-import type { DmDashboardData } from '@/types/campaigns';
+import type { DmDashboardData } from '@/types/campaign/campaigns';
 
 afterEach(cleanup);
 

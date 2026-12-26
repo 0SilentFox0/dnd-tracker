@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { worldKeys } from './keys';
 
 import { getWorldMaps } from '@/lib/api/world';
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 const STALE_MS = 30_000;
 

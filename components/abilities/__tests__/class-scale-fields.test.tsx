@@ -13,7 +13,7 @@ import { AbilityEditorProvider } from '@/components/abilities/editor/editor-cont
 import { AmountField } from '@/components/abilities/fields/AmountField';
 import { FlatField } from '@/components/abilities/fields/FlatField';
 import type { LocalizedFieldMeta } from '@/lib/utils/abilities/registry/fields';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 const values = Array(20).fill('2');
 

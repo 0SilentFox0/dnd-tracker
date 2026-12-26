@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import { type Coin, COINS } from '@/lib/constants/inventory';
+import { type Coin, COINS } from '@/lib/constants/characters/inventory';
 import type { InventoryModel } from '@/lib/hooks/characters';
 import type { CurrencyView } from '@/lib/hooks/systems';
-import type { MoneyMode, Purse } from '@/types/inventory';
+import type { MoneyMode, Purse } from '@/types/characters/inventory';
 
 const COIN_DOT: Record<Coin, string> = {
     gp: 'bg-amber-400 border-amber-600',

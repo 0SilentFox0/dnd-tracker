@@ -2,10 +2,10 @@ import { buildStartOrder } from './start-battle-handler';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { modeStart } from '@/lib/utils/battle/modes/server';
-import { withoutStartZones } from '@/lib/utils/battle/participant/reserve';
+import { withoutStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -20,8 +20,8 @@ import {
     advanceTurn,
     type AdvanceTurnInput,
 } from '@/lib/utils/battle/turn/advance-turn';
-import { losesTurn } from '@/lib/utils/battle/turn/mechanic-turn';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 
 /** A mechanic that downs or halts the first to act in the same call passes the turn on */
 function passLostFirstTurn(input: AdvanceTurnInput) {
@@ -46,7 +46,7 @@ export function createStartMutation(build = buildStartOrder) {
             );
         }
 
-        const { order, reserve, triggerLogEntries } = await build(
+        const { order, reserve, triggerLogEntries, heroesRead } = await build(
             ctx.scene.id,
             ctx.scene.campaignId,
             ctx.meta.setup,
@@ -105,6 +105,7 @@ export function createStartMutation(build = buildStartOrder) {
         );
 
         return {
+            heroesRead,
             participants: passed?.participants ?? participants,
             pending: passed?.pending ?? reserve,
             scene: {

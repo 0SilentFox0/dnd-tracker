@@ -2,9 +2,9 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
 import { SkillGroupAccordion } from '@/systems/skilltrees/ui/content/skills/list/SkillGroupAccordion';
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 const hook = vi.hoisted(() => ({
     useSpellGroupActions: vi.fn(),

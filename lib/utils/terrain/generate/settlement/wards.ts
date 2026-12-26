@@ -1,6 +1,6 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { area, bbox, centroid, clipHalf, insetConvex, longestEdge, pip } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 export function splitLots(g: GenCtx, poly: Pt[], minA: number): Pt[][] {
     const { R, rr } = g;

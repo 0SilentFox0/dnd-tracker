@@ -13,10 +13,10 @@ import {
     DEFAULT_ENEMY_COLOR,
     WORLD_DM_NOTE_MAX,
     WORLD_NAME_MAX,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 import { useDebouncedCommit, useSyncedState } from '@/lib/hooks/common';
 import { useCommittedName } from '@/lib/hooks/world';
-import type { UpdateEnemyData, WorldEnemyPin } from '@/types/world';
+import type { UpdateEnemyData, WorldEnemyPin } from '@/types/campaign/world';
 
 interface EnemyTabProps {
     enemy: WorldEnemyPin;

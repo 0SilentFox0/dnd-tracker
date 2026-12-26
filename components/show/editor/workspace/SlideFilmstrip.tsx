@@ -15,7 +15,7 @@ import { SlideFilmstripThumb } from './SlideFilmstripThumb';
 import { useScrollIntoViewOnChange } from '@/lib/hooks/common';
 import { useFilmstripSort } from '@/lib/hooks/show';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const lockX: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 

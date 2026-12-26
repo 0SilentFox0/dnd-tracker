@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { ErrorState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { HudCard, HudPanel, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useAnswerDmRequest, useDmRequests } from '@/lib/hooks/campaigns';
-import { formatRelative } from '@/lib/utils/common/relative-time';
-import type { DmRequest } from '@/types/campaigns';
+import { formatRelative } from '@/lib/utils/common/format/relative-time';
+import type { DmRequest } from '@/types/campaign/campaigns';
 
 function RequestCard({
     request,
@@ -35,7 +36,7 @@ function RequestCard({
 
     return (
         <HudCard
-            className={`space-y-2 p-3 ${highlighted ? 'ring-hud-accent ring-1' : ''}`}
+            className={`space-y-2 p-3 ${highlighted ? 'ring-1 ring-hud-accent' : ''}`}
             data-testid={`dm-request-${request.id}`}
         >
             <div className="flex flex-wrap items-center gap-2">
@@ -95,7 +96,10 @@ export function DmRequestsPanel({ campaignId }: { campaignId: string }) {
 
     const focus = useSearchParams().get('request');
 
-    const { data } = useDmRequests(campaignId);
+    const { data, isError, error, refetch } = useDmRequests(campaignId);
+
+    if (isError && !data)
+        return <ErrorState error={error} onRetry={() => void refetch()} />;
 
     if (!data?.length) return null;
 

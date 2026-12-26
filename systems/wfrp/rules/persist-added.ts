@@ -8,7 +8,7 @@ import {
 } from './spell-state';
 import { wfrpState } from './state';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { PersistAddition } from '@/lib/utils/rules/systems/types';
 
 interface AddedRecord<T> {

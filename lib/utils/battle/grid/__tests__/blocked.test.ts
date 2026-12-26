@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { blockedSet, cellKey, isPlayable, marginCells } from '../geometry';
 import { canStand, fits } from '../occupancy';
-import { reachable } from '../path';
-import { placeParticipants } from '../placement';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { reachable } from '@/lib/utils/battle/grid/movement/path';
+import { placeParticipants } from '@/lib/utils/battle/grid/placement/placement';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const base: BattleMapConfig = {
     cols: 20,
@@ -67,7 +68,9 @@ describe('неігрові клітинки', () => {
     it('reachable не заходить у поля', () => {
         const hero = p('h', ParticipantSide.ALLY, { x: 3, y: 3 });
 
-        const reach = reachable(map, [hero], hero, 24);
+        const reach = reachable(map, [hero], hero, 24, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(reach.size).toBeGreaterThan(0);
         expect([...reach.keys()].every((k) => isPlayable(map, parse(k)))).toBe(

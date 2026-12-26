@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import type { InventoryUpdate } from './inventory-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { ContentError } from '@/lib/server/content/errors';
 import { buildEquipped } from '@/lib/utils/artifacts/equipment';
 import { fitsSecondHand } from '@/lib/utils/artifacts/off-hand';
@@ -17,7 +17,7 @@ import {
 } from '@/lib/utils/items/ref';
 import { resolveItemRow, uniqueChecker } from '@/lib/utils/items/resolve';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { EquippedItems } from '@/types/inventory';
+import type { EquippedItems } from '@/types/characters/inventory';
 
 type Tx = Prisma.TransactionClient;
 

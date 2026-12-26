@@ -7,15 +7,15 @@ import type { WorldEditorData } from './useWorldEditorData';
 import { useWorldMarkerOps } from './useWorldMarkerOps';
 import type { useWorldSelection } from './useWorldSelection';
 
+import { useRemoveMarker } from '@/lib/hooks/world/markers/useRemoveMarker';
 import {
     MODE_HOME_TOOL,
     MODE_TOOLS,
     useMapDrawing,
     type WorldMode,
 } from '@/lib/hooks/world/useMapDrawing';
-import { useRemoveMarker } from '@/lib/hooks/world/useRemoveMarker';
 import { polygonCentroid } from '@/lib/utils/world/geometry';
-import type { MapPoint, Polygon } from '@/types/world';
+import type { MapPoint, Polygon } from '@/types/campaign/world';
 
 interface Options {
     mapId: string | null;

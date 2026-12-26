@@ -4,6 +4,9 @@ export const GUARD_KEY = 'guard';
 
 export const markKey = (markId: string) => `mark:${markId}`;
 
+export const isMarkKey = (key: string | undefined) =>
+    !!key?.startsWith(markKey(''));
+
 export function countMarks(
     target: BattleParticipant | undefined,
     markId: string,

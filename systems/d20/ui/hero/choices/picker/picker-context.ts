@@ -4,7 +4,8 @@ import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
-import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
+import type { PickerContext } from '@/systems/d20/rules/choices/options/pick-rows';
 import {
     countFeats,
     countSkills,
@@ -14,8 +15,11 @@ import {
 } from '@/systems/d20/rules/choices/walk';
 import type { WizardStep } from '@/systems/d20/rules/choices/wizard';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
-import type { ChoiceHero, ChoiceIssue, ChoicesState } from '@/types/choices';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 
 export const issueFor = (issues: ChoiceIssue[] | undefined, path: string) =>
     issues?.find(
@@ -58,7 +62,7 @@ export function pickerBase(
         scoreAfter: Object.fromEntries(
             ABILITY_KEYS.map((k) => [k, hero.scores[k] + (delta[k] ?? 0)])
         ) as Record<AbilityKey, number>,
-        featCounts: countFeats(visits, data, hero.classMode),
+        featCounts: countFeats(visits, data, hero.classMode, refs),
     };
 }
 

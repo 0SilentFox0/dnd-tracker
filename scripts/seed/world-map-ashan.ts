@@ -1,5 +1,5 @@
 import { closePolygon } from '@/lib/utils/world/geometry';
-import type { Polygon } from '@/types/world';
+import type { Polygon } from '@/types/campaign/world';
 
 export const ASHAN_IMAGE_URL =
     'https://static.wikia.nocookie.net/mightandmagic/images/2/2a/MapAshan.jpg/revision/latest?cb=20150228111245&path-prefix=en';

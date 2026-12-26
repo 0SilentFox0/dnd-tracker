@@ -6,9 +6,9 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { exhaustionLevel } from '@/lib/utils/battle/conditions';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import { deathSavesOf } from '@/systems/deathsaves/rules/state';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
-import type { GameClassData } from '@/types/classes';
 
 const base = {
     id: 'ch1',
@@ -83,7 +83,10 @@ const FIGHTER3 = [{ classId: 'fighter', level: 3 }];
 const WITH_INSPIRATION = {
     system: {
         key: 'dnd5e',
-        modules: [...(composition({ key: 'dnd5e' }).modules ?? []), 'inspiration'],
+        modules: [
+            ...(composition({ key: 'dnd5e' }).modules ?? []),
+            'inspiration',
+        ],
     },
 };
 
@@ -237,16 +240,31 @@ describe('battle start from stored resources', () => {
 
     it('inspiration comes from characteristics.ext when the rule is on', async () => {
         expect(
-            INSPIRATION.of(await build({ inspiration: true }, inspired(true), WITH_INSPIRATION))
-                ?.available
+            INSPIRATION.of(
+                await build(
+                    { inspiration: true },
+                    inspired(true),
+                    WITH_INSPIRATION
+                )
+            )?.available
         ).toBe(true);
         expect(
-            INSPIRATION.of(await build({ inspiration: true }, inspired(false), WITH_INSPIRATION))
-                ?.available
+            INSPIRATION.of(
+                await build(
+                    { inspiration: true },
+                    inspired(false),
+                    WITH_INSPIRATION
+                )
+            )?.available
         ).toBeUndefined();
         expect(
-            INSPIRATION.of(await build({ inspiration: false }, inspired(true), WITH_INSPIRATION))
-                ?.available
+            INSPIRATION.of(
+                await build(
+                    { inspiration: false },
+                    inspired(true),
+                    WITH_INSPIRATION
+                )
+            )?.available
         ).toBeUndefined();
     });
 });

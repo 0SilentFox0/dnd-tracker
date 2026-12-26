@@ -15,7 +15,7 @@ import type {
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
 import type { Ruleset } from '@/lib/utils/rules';
-import { withoutMechanics } from '@/lib/utils/rules/without-mechanics';
+import { withoutMechanics } from '@/lib/utils/rules/mechanics/without-mechanics';
 import type { BattleParticipant } from '@/types/battle';
 
 export type StartSlot =

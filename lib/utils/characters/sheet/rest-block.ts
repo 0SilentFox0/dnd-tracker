@@ -1,13 +1,16 @@
-import { restUses } from '@/lib/utils/abilities/engine/core/usage';
+import { restUses } from '@/lib/utils/abilities/engine/core/run/usage';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
 import type { Ruleset } from '@/lib/utils/rules';
-import { rerollTokenOn, storedInspiration } from '@/lib/utils/rules/reroll-token-on';
+import {
+    rerollTokenOn,
+    storedInspiration,
+} from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { BattleParticipant } from '@/types/battle';
-import type { SheetRest } from '@/types/character-sheet';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { HeroClassEntry } from '@/types/characters/hero-classes';
+import type { SheetRest } from '@/types/characters/sheet';
 
 export function buildRestBlock(input: {
     participant: BattleParticipant;
@@ -18,7 +21,7 @@ export function buildRestBlock(input: {
         characteristics?: unknown;
         experience?: number;
     };
-    classes?: ResolvedClassEntry[];
+    classes?: HeroClassEntry[];
     rules?: Ruleset;
     maxLevel: number;
 }): SheetRest | null {

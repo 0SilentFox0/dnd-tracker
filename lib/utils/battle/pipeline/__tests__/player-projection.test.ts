@@ -16,6 +16,7 @@ import {
 } from '@/lib/utils/battle/pipeline/battle-response';
 import type { DeltaFog } from '@/lib/utils/battle/pipeline/fog-filter';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
+import { withoutPlace } from '@/lib/utils/battle/view/redaction/redact-participants';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
@@ -178,7 +179,8 @@ describe('what a player gets from fully filled objects', () => {
 
         expect(pending).toEqual([unplaced]);
         expect(pendingSummons).toEqual([unplaced]);
-        expect(initiativeOrder[1]).toEqual(unplaced);
+        // nor is the aura told around a place nobody sees
+        expect(initiativeOrder[1]).toEqual(withoutPlace(foe));
     });
 
     it('a patch of an enemy', () => {
@@ -197,7 +199,7 @@ describe('what a player gets from fully filled objects', () => {
     });
 
     it('the fields of the delta', () => {
-        const ctx = { map: everyMapField, dmUserIds: null };
+        const ctx = { map: everyMapField, dmUserIds: null, cellFeet: 5 };
 
         const {
             upserted: _upserted,
@@ -207,7 +209,10 @@ describe('what a player gets from fully filled objects', () => {
             ...delta
         } = playerDelta('dnd5e', {
             before: ctx,
-            after: { ...ctx, doors: everyDeltaSceneField.mapState?.doors as never },
+            after: {
+                ...ctx,
+                doors: everyDeltaSceneField.mapState?.doors as never,
+            },
             beforeParticipants: [hero, foeOf('dnd5e')],
         });
 

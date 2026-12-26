@@ -1,5 +1,5 @@
-import { smoothUnit } from '@/lib/utils/common/easing';
-import type { RevealShape } from '@/types/world';
+import { smoothUnit } from '@/lib/utils/common/geometry/easing';
+import type { RevealShape } from '@/types/campaign/world';
 
 const SOFT_EDGE = 0.25;
 

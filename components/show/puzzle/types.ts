@@ -1,7 +1,7 @@
 import type { PointerEvent } from 'react';
 
 import type { PuzzlePiece } from '@/lib/utils/puzzle/generate';
-import type { PuzzleSpec, PuzzleState } from '@/types/show';
+import type { PuzzleSpec, PuzzleState } from '@/types/media/show';
 
 export interface PuzzleScene {
     pieces: PuzzlePiece[];

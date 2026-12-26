@@ -10,8 +10,8 @@ import {
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/damage';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
+import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/hit/damage';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 function cast(effect: Effect) {
@@ -110,7 +110,8 @@ describe('breakOnDamage', () => {
 
     it('знімається шкодою від атаки і від ефекту', () => {
         expect(
-            applyDamageToTarget(blind(), 3).battleData.activeEffects
+            applyDamageToTarget(blind(), 3, DEFAULT_RULES).battleData
+                .activeEffects
         ).toHaveLength(0);
         expect(
             applyRawDamage(blind(), 3).battleData.activeEffects
@@ -119,7 +120,8 @@ describe('breakOnDamage', () => {
 
     it('нульова шкода не знімає', () => {
         expect(
-            applyDamageToTarget(blind(), 0).battleData.activeEffects
+            applyDamageToTarget(blind(), 0, DEFAULT_RULES).battleData
+                .activeEffects
         ).toHaveLength(1);
     });
 

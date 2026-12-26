@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant, resolved, seq } from './fixtures';
 
 import { textOf } from '@/lib/i18n/test/text';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ActiveEffect } from '@/types/battle';

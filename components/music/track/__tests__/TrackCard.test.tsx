@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TrackItemProps } from '../track-item';
 import { TrackCard } from '../TrackCard';
 
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 vi.mock('@/lib/hooks/music/useTrackDuration', () => ({
     useTrackDuration: () => 61,

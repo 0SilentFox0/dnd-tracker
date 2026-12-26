@@ -2,15 +2,18 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { terrainSaveSchema } from '@/lib/schemas/terrain';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { terrainSaveSchema } from '@/lib/schemas/maps/terrain';
 import { getTerrain, saveTerrain } from '@/lib/server/terrain/art-service';
 import { terrainRecordResponse } from '@/lib/server/terrain/response';
-import { ownedMap } from '@/lib/server/world/map-handlers';
-import { ownedTerrainMaskPath } from '@/lib/supabase/world-map-storage';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { ownedMap } from '@/lib/server/world/map/handlers';
+import { ownedTerrainMaskPath } from '@/lib/supabase/storage/world-map-storage';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };
 

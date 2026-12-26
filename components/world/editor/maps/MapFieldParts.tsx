@@ -9,7 +9,7 @@ import { ICON_OPTIONS } from '../marker-icon-options';
 import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
-import { REVEAL_RADIUS_RANGE } from '@/lib/constants/world';
+import { REVEAL_RADIUS_RANGE } from '@/lib/constants/campaign/world';
 import { cn } from '@/lib/utils';
 
 export const RADIUS_STEP = 0.005;

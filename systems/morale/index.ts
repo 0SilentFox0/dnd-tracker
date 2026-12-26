@@ -11,9 +11,9 @@ import { applyPendingMorale } from './rules/turn/apply-pending';
 import { moraleGate } from './rules/turn/gate';
 import { moraleOutcomeOf } from './rules/turn/outcome';
 
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
+import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 
 export const MORALE_MODULE = defineAddon<RuleSystemDefinition>(() => ({

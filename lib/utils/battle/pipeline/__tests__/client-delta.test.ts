@@ -6,13 +6,13 @@ import { buildClientDelta } from '@/lib/utils/battle/pipeline/client-delta';
 import { PUSHER_DELTA_LIMIT_BYTES } from '@/lib/utils/battle/pipeline/limits';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import {
     momentumOf,
     sceneOf,
 } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle/plan';
 
 const p = (
     id: string,

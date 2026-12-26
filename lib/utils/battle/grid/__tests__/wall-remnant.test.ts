@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { attackSegment } from '../wall-segments';
-
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { attackSegment } from '@/lib/utils/battle/grid/obstacles/wall-segments';
 import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
-import { fireZoneTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { fireZoneTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {
@@ -128,7 +127,11 @@ const foe = (): BattleParticipant => {
 
     return {
         ...base,
-        basicInfo: { ...base.basicInfo, id: 'foe', side: ParticipantSide.ENEMY },
+        basicInfo: {
+            ...base.basicInfo,
+            id: 'foe',
+            side: ParticipantSide.ENEMY,
+        },
         combatStats: { ...base.combatStats, currentHp: 100, maxHp: 100 },
     };
 };

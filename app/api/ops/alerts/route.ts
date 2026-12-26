@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { opsAlertsQuerySchema } from '@/lib/schemas/ops';
+import { opsAlertsQuerySchema } from '@/lib/schemas/account/ops';
 import { readAlerts } from '@/lib/server/ops/alerts';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { requirePlatformAdmin } from '@/lib/utils/api/require-platform-admin';
+import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

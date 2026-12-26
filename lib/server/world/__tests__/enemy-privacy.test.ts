@@ -41,17 +41,17 @@ vi.mock('@/lib/db', () => ({
         worldLocationPage: { findMany: async () => [] },
     },
 }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     listWorldMaps: m.listMaps,
     readWorldMapDetail: m.detail,
 }));
-vi.mock('@/lib/server/world/layer-store', () => ({
+vi.mock('@/lib/server/world/map/layer-store', () => ({
     listLayerInputs: m.layers,
 }));
-vi.mock('@/lib/server/world/enemy-store', () => ({
+vi.mock('@/lib/server/world/location/enemy-store', () => ({
     listEnemies: m.enemies,
 }));
-vi.mock('@/lib/server/world/travel-store', () => ({
+vi.mock('@/lib/server/world/travel/store', () => ({
     activePlayerHeroes: m.heroes,
 }));
 vi.mock('@/lib/server/world/session-store', () => ({
@@ -61,8 +61,8 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.access,
 }));
 
-import { trailHandler } from '../trail-handlers';
-import { viewHandler } from '../view-handlers';
+import { viewHandler } from '@/lib/server/world/map/view-handlers';
+import { trailHandler } from '@/lib/server/world/travel/trail-handlers';
 
 const root = {
     id: 'root',

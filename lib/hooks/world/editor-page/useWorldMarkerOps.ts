@@ -5,8 +5,8 @@ import { useCallback } from 'react';
 import type { WorldEditorData } from './useWorldEditorData';
 import type { useWorldSelection } from './useWorldSelection';
 
-import { insertSharedPoints } from '@/lib/utils/world/zone-snap';
-import type { CreateWorldMarkerData, Polygon } from '@/types/world';
+import { insertSharedPoints } from '@/lib/utils/world/zones/snap';
+import type { CreateWorldMarkerData, Polygon } from '@/types/campaign/world';
 
 interface Options {
     mapId: string | null;

@@ -1,7 +1,7 @@
 import { type BillingCustomer, Prisma } from '@prisma/client';
 
 import 'server-only';
-import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/plans';
+import { ACTIVE_SUBSCRIPTION_STATUSES } from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
 import { BillingNotConfiguredError, getStripe } from '@/lib/server/billing/stripe';
 import { logger } from '@/lib/utils/common/logger';

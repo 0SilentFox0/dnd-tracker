@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
 import {
     coreImportsOf,
     countCoreImports,
     kitEntryFiles,
     scanCoreImports,
     unusedKitExports,
-} from '@/scripts/shared/system-core-imports';
-import { readCoreImportsExempt } from '@/scripts/shared/system-ratchet';
+} from '@/scripts/shared/system-ratchet/system-core-imports';
 
 describe('system core-imports ratchet', () => {
     const exempt: Record<string, number> = Object.assign(
@@ -75,17 +75,6 @@ describe('system core-imports ratchet', () => {
                 ].join('\n')
             )
         ).toEqual([]));
-
-    it('allows the choice engine by its index only', () =>
-        expect(
-            coreImportsOf(
-                'systems/fake/rules/new.ts',
-                [
-                    "import a from '@/lib/utils/characters/choices';",
-                    "import b from '@/lib/utils/characters/choices/columns';",
-                ].join('\n')
-            )
-        ).toEqual(['@/lib/utils/characters/choices/columns']));
 
     it('a relative path out of the system is the same import', () =>
         expect(

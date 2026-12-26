@@ -2,12 +2,12 @@ import {
     INK_WIDTH_FRACTION,
     TEXT_SIZE_FRACTION,
     ZONE_MIN_SPAN,
-} from '@/lib/constants/show';
+} from '@/lib/constants/media/show';
 import { clamp } from '@/lib/utils/common/clamp';
-import { distToSegment } from '@/lib/utils/common/segment';
+import { distToSegment } from '@/lib/utils/common/geometry/segment';
 import { round4 } from '@/lib/utils/show/layers/simplify';
 import { hitZone, layerZone } from '@/lib/utils/show/layers/zones';
-import type { Box, DrawShape, SlideLayer, Zone } from '@/types/show-layers';
+import type { Box, DrawShape, SlideLayer, Zone } from '@/types/media/show-layers';
 
 export interface Size {
     width: number;

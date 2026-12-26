@@ -10,7 +10,7 @@ import {
 import { diffRowCounts, overallExit } from '../battle-sweep/row-counts';
 import { heroSpecsFor } from '../battle-sweep/seed-template-heroes';
 
-import { NEW_MODULES } from '@/scripts/db/lib/backfill-rule-modules-plan';
+import { NEW_MODULES } from '@/scripts/db/lib/backfill-rule-modules/plan';
 
 describe('battle-sweep template selection', () => {
     it('runs every template without --template', () =>

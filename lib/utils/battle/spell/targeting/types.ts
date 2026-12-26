@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
@@ -6,7 +6,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     SpellTemplate,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface SpellRef {

@@ -3,17 +3,17 @@
 import { useTranslations } from 'next-intl';
 import { Check, Crown, Link, ShieldOff, X } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import {
     useRemoveCampaignMember,
     useSetCampaignMemberRole,
 } from '@/lib/hooks/campaigns';
 import { useConfirm, useCopyToClipboard } from '@/lib/hooks/common';
 import { inviteLinkPath } from '@/lib/utils/campaigns/invite-link';
-import type { CampaignMembership, PublicUser } from '@/types/campaigns';
+import type { CampaignMembership, PublicUser } from '@/types/campaign/campaigns';
 
 interface CampaignMembersListProps {
     campaignId: string;

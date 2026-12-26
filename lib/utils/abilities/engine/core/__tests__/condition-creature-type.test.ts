@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { ConditionSchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

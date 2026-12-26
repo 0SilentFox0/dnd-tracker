@@ -1,11 +1,11 @@
 import 'server-only';
-import { SCENARIO_SEARCH_LIMIT } from '@/lib/constants/scenario';
+import { SCENARIO_SEARCH_LIMIT } from '@/lib/constants/campaign/scenario';
 import { prisma } from '@/lib/db';
 import {
     SNIPPET_RADIUS,
     snippetFromWindow,
 } from '@/lib/utils/scenario/search-text';
-import type { ScenarioSearchHit } from '@/types/scenario';
+import type { ScenarioSearchHit } from '@/types/campaign/scenario';
 
 type Row = {
     id: string;

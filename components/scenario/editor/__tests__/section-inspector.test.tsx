@@ -9,7 +9,7 @@ enableRealIntl();
 
 const { scrollToRow } = vi.hoisted(() => ({ scrollToRow: vi.fn() }));
 
-vi.mock('@/lib/utils/scenario/section-scroll', () => ({ scrollToRow }));
+vi.mock('@/lib/utils/scenario/sections/section-scroll', () => ({ scrollToRow }));
 vi.mock('@/lib/hooks/show', () => ({
     useDeck: () => ({
         data: {
@@ -80,7 +80,7 @@ import type {
     ScenarioContent,
     ScenarioPage,
     ScenarioRow,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 afterEach(() => {
     cleanup();

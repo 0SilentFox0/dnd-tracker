@@ -1,7 +1,7 @@
 import 'server-only';
-import { parseSystemData } from '@/lib/server/characters/core/system-fields';
+import { parseSystemData } from '@/lib/server/characters/core/input/system-fields';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { withForeignCharacteristics } from '@/lib/utils/rules/systems/foreign-characteristics';
+import { withForeignCharacteristics } from '@/lib/utils/rules/systems/columns/foreign-characteristics';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 

@@ -6,12 +6,12 @@ import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { HudIconButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
 import { SwitchField } from '@/components/ui/switch-field';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { cn } from '@/lib/utils';
 import { describeTrigger } from '@/lib/utils/battle/plan/describe';
 import { isRefIssuePath } from '@/lib/utils/battle/plan/issues';
-import type { PlanTrigger } from '@/types/battle-plan';
+import type { PlanTrigger } from '@/types/battle/plan';
 
 export interface PlanTriggerCardProps {
     trigger: PlanTrigger;

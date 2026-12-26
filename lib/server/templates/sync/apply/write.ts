@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { assertWritable } from './assert-writable';
 import { assertResultingGraph, cleanRow, deleteRemoved } from './graph';
 
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import type { CompendiumBundleDb } from '@/lib/server/compendium-import/bundle';
 import { syncCompendiumProvenance } from '@/lib/server/compendium-import/sync';
 import { systemTemplateHooks } from '@/lib/server/systems/registry';
@@ -14,7 +14,7 @@ import {
     toPrismaJson,
 } from '@/lib/server/templates/bundle';
 import { newContentId } from '@/lib/server/templates/ids';
-import { dropTakenSlugs } from '@/lib/server/templates/slug-collisions';
+import { dropTakenSlugs } from '@/lib/server/templates/import/slug-collisions';
 import { type SyncDb } from '@/lib/server/templates/sync/context';
 import {
     profileHash,
@@ -33,7 +33,7 @@ import {
     type SyncContext,
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 

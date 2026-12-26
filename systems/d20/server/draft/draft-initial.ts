@@ -3,18 +3,21 @@ import { characterClassMode } from '../hero/resolve-choices';
 
 import 'server-only';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import type { DraftEditRow } from '@/lib/server/systems/types';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import { draftIdentity } from '@/lib/utils/systems-kit/hero';
-import { validateAbilityScores } from '@/lib/utils/systems-kit/hero-generate';
 import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
-import { storedClassSkills } from '@/systems/d20/rules/choices/class-skills';
-import { choicesStateOf, storedDraftChoices } from '@/systems/d20/rules/choices/state';
+import { storedClassSkills } from '@/systems/d20/rules/choices/sources/class-skills';
+import {
+    choicesStateOf,
+    storedDraftChoices,
+} from '@/systems/d20/rules/choices/state';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
+import { validateAbilityScores } from '@/systems/d20/rules/hero/ability-methods';
 import type { DraftInput } from '@/types/characters';
 
 type DraftEditInitial = Pick<DraftInput, 'choices' | 'classSkills'> & {

@@ -7,7 +7,7 @@ import {
 } from '../audio-command';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { BattleAudioCommand, BattleAudioState } from '@/types/audio';
+import type { BattleAudioCommand, BattleAudioState } from '@/types/media/audio';
 
 const entry = (
     id: string,

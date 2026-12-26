@@ -1,7 +1,7 @@
 import type { SpellCost, SpellResolution, SpellTargeting } from './schema';
 
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
-import type { Translator } from '@/lib/i18n/translator';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { formulaText } from '@/lib/utils/spells/model/formula-text';
 import type { TextRef } from '@/types/text';
 

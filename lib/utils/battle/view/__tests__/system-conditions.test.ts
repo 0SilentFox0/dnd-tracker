@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildDisplayEffects, collapseSystemConditions } from '../index';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyWfrpConditionTo } from '@/systems/wfrp/rules/conditions/apply';

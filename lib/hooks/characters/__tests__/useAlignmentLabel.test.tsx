@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { loadMessages } from '@/lib/i18n/messages';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
-vi.unmock('@/lib/i18n/use-translator');
+vi.unmock('@/lib/i18n/react/use-translator');
 
 import { useAlignmentLabel } from '@/lib/hooks/characters/useAlignmentLabel';
 

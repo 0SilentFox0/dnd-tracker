@@ -18,7 +18,7 @@ import {
 
 import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { toReserve } from '@/lib/utils/battle/participant/reserve';
+import { toReserve } from '@/lib/utils/battle/participant/presence/reserve';
 import { toBattleResponse } from '@/lib/utils/battle/pipeline/battle-response';
 import { unseenPlaceReason } from '@/lib/utils/battle/validation/unseen-place';
 import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';

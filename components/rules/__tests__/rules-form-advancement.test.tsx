@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
     usePathname: () => '/rules',
     useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/hooks/campaigns/useRemoveCustomCondition', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useRemoveCustomCondition', () => ({
     useRemoveCustomCondition: () => ({
         remove: vi.fn(),
         isPending: false,
@@ -24,14 +24,14 @@ vi.mock('@/lib/hooks/campaigns/useRemoveCustomCondition', () => ({
         closeUsage: vi.fn(),
     }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignModules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignModules', () => ({
     useCampaignModules: () => ({
         toggles: [],
         toggle: vi.fn(),
         isPending: false,
     }),
 }));
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({
         data: { ...DEFAULT_RULES, system: { key: mocks.system } },
         isLoading: false,

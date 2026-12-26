@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
+import { parseProfile } from '@/systems/wfrp/rules/public';
 import { WFRP_CONTENT_REFS } from '@/systems/wfrpcareers/server/content/refs';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import {
@@ -91,17 +93,45 @@ describe('saveRaceProfile', () => {
     });
 });
 
+describe('saveRaceProfile over the profile the editor saw', () => {
+    const stored = (move: number) =>
+        vi.mocked(prisma.race.findFirst).mockResolvedValue({
+            id: 'r1',
+            profile: profile({ move }),
+        } as never);
+
+    const base = { profile: fieldFingerprint(parseProfile(profile())) };
+
+    it('refuses a profile changed elsewhere since', async () => {
+        stored(6);
+
+        await expect(
+            saveRaceProfile('camp', 'r1', profile({ fate: 3 }), base)
+        ).rejects.toMatchObject({ status: 409 });
+        expect(prisma.race.update).not.toHaveBeenCalled();
+    });
+
+    it('writes over the profile it was made from', async () => {
+        stored(4);
+
+        await saveRaceProfile('camp', 'r1', profile({ fate: 3 }), base);
+
+        expect(prisma.race.update).toHaveBeenCalledOnce();
+    });
+});
+
 describe('listRaceProfiles', () => {
-    it('scopes to the campaign and skips invalid rows', async () => {
+    it('scopes to the campaign, keeps what a row can give and skips rows without a profile', async () => {
         vi.mocked(prisma.race.findMany).mockResolvedValue([
             { id: 'a', profile: profile() },
             { id: 'b', profile: { move: 99 } },
             { id: 'c', profile: null },
         ] as never);
 
-        expect((await listRaceProfiles('camp')).map((i) => i.raceId)).toEqual([
-            'a',
-        ]);
+        const list = await listRaceProfiles('camp');
+
+        expect(list.map((i) => i.raceId)).toEqual(['a', 'b']);
+        expect(list[1].profile.move).toBe(4);
         expect(prisma.race.findMany).toHaveBeenCalledWith({
             where: { campaignId: 'camp' },
             select: { id: true, profile: true },

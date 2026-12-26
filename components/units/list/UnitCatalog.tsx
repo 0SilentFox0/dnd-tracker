@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { UnitGroupSection } from './UnitGroupSection';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
 import { useGroupOpen } from '@/lib/hooks/common';
 import {

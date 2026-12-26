@@ -19,8 +19,8 @@ import {
 } from '@/lib/hooks/battles';
 import { isPreviewSafeBackground } from '@/lib/utils/battle/grid';
 import type { StartSlot } from '@/lib/utils/battle/placement';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { SetupCharacter, SetupUnit } from '@/types/battle-setup';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { SetupCharacter, SetupUnit } from '@/types/battle/setup';
 
 type Placement = ReturnType<typeof useBattlePlacement>;
 

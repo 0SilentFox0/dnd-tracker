@@ -4,7 +4,7 @@ import { fogView } from '../fog-view';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const participant = (
     id: string,
@@ -50,13 +50,15 @@ describe('fog view', () => {
         };
 
         expect(
-            fogView({ ...common, viewerId: 'dm', isDM: true }).visibleIds.size
+            fogView({ ...common, viewerId: 'dm', isDM: true, cellFeet: 5 })
+                .visibleIds.size
         ).toBe(3);
 
         const player = fogView({
             ...common,
             viewerId: 'player-a',
             isDM: false,
+            cellFeet: 5,
         });
 
         expect(player.visibleIds.has('hero')).toBe(true);
@@ -79,6 +81,7 @@ describe('fog view', () => {
                 isDM: false,
                 revealed: [],
                 radius: 2,
+                cellFeet: 5,
             }).visibleIds.size
         ).toBe(2);
 
@@ -90,6 +93,7 @@ describe('fog view', () => {
             isDM: false,
             revealed: [[2, 9, 12]],
             radius: 2,
+            cellFeet: 5,
         });
 
         expect(reveal.visible.has('10:2')).toBe(true);
@@ -125,6 +129,7 @@ describe('fog view', () => {
             isDM: false,
             revealed: [],
             radius: 4,
+            cellFeet: 5,
         });
 
         expect(result.visible.has('8:2')).toBe(false);

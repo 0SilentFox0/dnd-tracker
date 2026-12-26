@@ -1,6 +1,7 @@
 import { BattleStatus } from '@/lib/constants/battle';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { modeReset } from '@/lib/utils/battle/modes/server';
+import { withDrawnStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -13,7 +14,11 @@ export function resetMutation(ctx: BattleMutationContext): MutationResult {
         ? pruneExpiredMapEffects(ctx.meta.map, Number.POSITIVE_INFINITY)
         : null;
 
-    const map = pruned ? modeReset(pruned) : null;
+    const cleared = pruned ? modeReset(pruned) : ctx.meta.map;
+
+    const restored = cleared && withDrawnStartZones(cleared);
+
+    const map = restored === ctx.meta.map ? null : restored;
 
     return {
         participants: [],

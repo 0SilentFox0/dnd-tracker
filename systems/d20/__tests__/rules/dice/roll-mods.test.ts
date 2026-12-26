@@ -6,7 +6,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { recordUse } from '@/lib/utils/abilities/engine/core/usage';
+import { recordUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

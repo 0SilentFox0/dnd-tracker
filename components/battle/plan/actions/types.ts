@@ -1,5 +1,5 @@
 import type { PlanRoster } from '@/lib/hooks/battles';
-import type { PlanAction } from '@/types/battle-plan';
+import type { PlanAction } from '@/types/battle/plan';
 
 export interface ActionFormProps<T extends PlanAction['type']> {
     action: Extract<PlanAction, { type: T }>;

@@ -8,7 +8,7 @@ import { BattleChip } from '@/components/scenario/chips/BattleChip';
 import { MarkerChip } from '@/components/scenario/chips/MarkerChip';
 import { SlideThumb } from '@/components/show/SlideThumb';
 import { useDeck } from '@/lib/hooks/show';
-import type { ScenarioRow, ScenarioRowSlide } from '@/types/scenario';
+import type { ScenarioRow, ScenarioRowSlide } from '@/types/campaign/scenario';
 
 function SlideChip({
     campaignId,

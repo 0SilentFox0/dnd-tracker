@@ -3,7 +3,7 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { AttackType, BattleActionType } from '@/lib/constants/battle';
-import { WEATHER_KINDS } from '@/lib/constants/battle-weather';
+import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
 import { STRIKE_RIDER_EFFECTS } from '@/lib/utils/abilities/schema/params';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

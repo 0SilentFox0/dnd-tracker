@@ -13,7 +13,7 @@ import {
     zoomAround,
 } from '@/lib/utils/battle/camera';
 import { digestOf } from '@/lib/utils/canvas/__tests__/trace';
-import type { Camera } from '@/lib/utils/common/camera';
+import type { Camera } from '@/lib/utils/common/geometry/camera';
 import { mulberry32 } from '@/lib/utils/common/rng';
 
 const FRAMES: Record<string, Frame> = {

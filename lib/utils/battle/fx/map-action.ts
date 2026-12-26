@@ -4,7 +4,7 @@ import { splashTargetIds } from './impact';
 import type { FxArchetype, FxElement, FxSpec } from './types';
 
 import { isAttackFxAction } from '@/lib/utils/battle/action-types';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 const AREA_TARGETING = new Set([
     'area',

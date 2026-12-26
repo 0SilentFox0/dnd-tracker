@@ -1,7 +1,7 @@
 import { emptyCounts, IMPORT_LIMITS, IMPORT_STATUSES } from './kinds';
 import { ImportFileError, toCsv } from './table';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type {
     ImportField,
     ImportKind,
@@ -9,7 +9,7 @@ import type {
     ImportReport,
     ImportRowStatus,
     ParsedTable,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 const TEXT_EXTENSIONS = new Set(['csv', 'tsv', 'txt', 'json']);
 

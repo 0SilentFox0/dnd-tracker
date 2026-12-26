@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 const ROOTS = ['components', 'systems', 'app', 'lib'];
 
-const SHARED_HOOK = 'lib/hooks/common/useEscape.ts';
+const SHARED_HOOK = 'lib/hooks/common/input/useEscape.ts';
 
 const ALLOWED = [
     'components/maps/editor/MapWorkbench.tsx',
-    'lib/hooks/world/usePinGesture.ts',
+    'lib/hooks/world/markers/usePinGesture.ts',
 ];
 
 // Covers only addEventListener('keydown') + an 'Escape' literal in one file; element onKeyDown handlers are out of scope.

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type { BattleMapEditor } from '@/lib/hooks/battles';
 
 export function useActiveToolChip(editor: BattleMapEditor) {

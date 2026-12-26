@@ -19,7 +19,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
 vi.mock('@/lib/server/notifications/notify', () => ({
     notifyCharacterOwners: vi.fn(),
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async () => ({
         ok: true,
         avatar: undefined,

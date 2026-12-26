@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { NonRandomEffectSchema as SummonSchema } from '@/lib/utils/abilities/schema/effects';
+import { NonRandomEffectSchema as SummonSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { hasCondition } from '@/lib/utils/battle/kit';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';

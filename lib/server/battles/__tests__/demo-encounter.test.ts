@@ -14,7 +14,7 @@ vi.mock('@/lib/db', () => ({
         race: { findMany: vi.fn().mockResolvedValue([]) },
     },
 }));
-vi.mock('@/lib/utils/battle/participant/from-unit', () => ({
+vi.mock('@/lib/utils/battle/participant/sources/from-unit', () => ({
     createBattleParticipantFromUnit: fromUnit,
 }));
 

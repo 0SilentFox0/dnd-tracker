@@ -17,7 +17,7 @@ import { startGesture } from './gestures/start';
 import { openLabel } from './gestures/text';
 import { closeZone, isZoneTool } from './gestures/zone';
 
-import { usePointerDrag } from '@/lib/hooks/common/usePointerDrag';
+import { usePointerDrag } from '@/lib/hooks/common/input/usePointerDrag';
 
 export function useCanvasGestures(env: GestureEnv) {
     const latest = useRef(env);

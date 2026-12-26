@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { stampVariants } from '@/lib/constants/terrain/stamps';
-import { warmShare } from '@/lib/utils/canvas/terrain/world/variant-tone';
-import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
-import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
-import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/painted-pick';
+import { warmShare } from '@/lib/utils/canvas/terrain/world/scatter/variant-tone';
+import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/stamps/carpet-sets';
+import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/stamps/painted-pick';
 
 const OUT = 'lib/constants/terrain/stamp-tones.ts';
 

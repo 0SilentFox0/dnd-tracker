@@ -1,5 +1,5 @@
-import { AUDIO_DRIFT_TOLERANCE_SEC } from '@/lib/constants/music';
-import type { BattleAudioState } from '@/types/audio';
+import { AUDIO_DRIFT_TOLERANCE_SEC } from '@/lib/constants/media/music';
+import type { BattleAudioState } from '@/types/media/audio';
 
 export function audioPosition(
     state: Pick<BattleAudioState, 'playing' | 'offsetSec' | 'startedAt'>,

@@ -5,7 +5,7 @@ import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { processAttack } from '@/lib/utils/battle/attack/process';
-import { applyResistanceForAdditional } from '@/lib/utils/battle/attack/process/damage';
+import { applyResistanceForAdditional } from '@/lib/utils/battle/attack/process/hit/damage';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -79,7 +79,12 @@ describe('damageReduction perTurn through the attack flow', () => {
         expect(first.targetUpdated.battleData.damageReductionUsed).toBe(true);
 
         const plain = strike(
-            makeParticipant({ id: 't', side: ParticipantSide.ENEMY, hp: 100, maxHp: 100 }),
+            makeParticipant({
+                id: 't',
+                side: ParticipantSide.ENEMY,
+                hp: 100,
+                maxHp: 100,
+            }),
             6
         );
 
@@ -117,14 +122,29 @@ describe('damageReduction perTurn through the attack flow', () => {
             { type: 'fire', value: 6 },
         ];
 
-        const r = applyResistanceForAdditional(t, parts, 1, [t]);
+        const r = applyResistanceForAdditional(
+            t,
+            parts,
+            1,
+            [t],
+            undefined,
+            DEFAULT_RULES
+        );
 
         expect(r.totalAdditionalDamage).toBe(6 + 3 + 6);
         expect(r.perTurnSpent).toBe(true);
 
-        const carried = applyResistanceForAdditional(t, parts, 1, [t], undefined, undefined, {
-            perTurnSpent: true,
-        });
+        const carried = applyResistanceForAdditional(
+            t,
+            parts,
+            1,
+            [t],
+            undefined,
+            DEFAULT_RULES,
+            {
+                perTurnSpent: true,
+            }
+        );
 
         expect(carried.totalAdditionalDamage).toBe(18);
     });
@@ -143,9 +163,24 @@ describe('damageReduction perTurn through the spell flow', () => {
             targeting: { kind: 'enemy' },
             resolution: { kind: 'auto' },
             effects: [
-                { kind: 'dealDamage', target: 'eventTarget', amount: 10, damageType: 'slashing' },
-                { kind: 'dealDamage', target: 'eventTarget', amount: 10, damageType: 'fire' },
-                { kind: 'dealDamage', target: 'eventTarget', amount: 10, damageType: 'fire' },
+                {
+                    kind: 'dealDamage',
+                    target: 'eventTarget',
+                    amount: 10,
+                    damageType: 'slashing',
+                },
+                {
+                    kind: 'dealDamage',
+                    target: 'eventTarget',
+                    amount: 10,
+                    damageType: 'fire',
+                },
+                {
+                    kind: 'dealDamage',
+                    target: 'eventTarget',
+                    amount: 10,
+                    damageType: 'fire',
+                },
             ],
             raceModifiers: [],
         },

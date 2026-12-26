@@ -1,4 +1,4 @@
-import { CORE_NAMESPACES } from '@/lib/i18n/core-namespaces';
+import { CORE_NAMESPACES } from '@/lib/i18n/scopes/core-namespaces';
 import {
     type SystemNamespace,
     systemNamespaces,

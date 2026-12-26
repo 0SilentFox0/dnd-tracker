@@ -4,16 +4,16 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ImageOff } from 'lucide-react';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import { EmptyState } from '@/components/common/states';
+import { EmptyState, ErrorState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form';
 import { FileButton } from '@/components/ui/file-button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { SLIDE_FILE_ACCEPT } from '@/lib/constants/show';
+import { SLIDE_FILE_ACCEPT } from '@/lib/constants/media/show';
 import { useShowMediaSearch } from '@/lib/hooks/show';
-import type { ShowMediaOption } from '@/types/show-layers';
+import type { ShowMediaOption } from '@/types/media/show-layers';
 
 type TabId = 'upload' | 'campaign';
 
@@ -39,7 +39,11 @@ function CampaignTab({
 
     const [q, setQ] = useState('');
 
-    const { options, loading } = useShowMediaSearch(campaignId, q, true);
+    const { options, loading, loadError, reload } = useShowMediaSearch(
+        campaignId,
+        q,
+        true
+    );
 
     return (
         <div className="flex flex-col gap-3">
@@ -48,7 +52,9 @@ function CampaignTab({
                 onChange={setQ}
                 label={te('overlay.searchLabel')}
             />
-            {options.length === 0 && !loading ? (
+            {loadError ? (
+                <ErrorState error={loadError} onRetry={reload} />
+            ) : options.length === 0 && !loading ? (
                 <EmptyState icon={ImageOff} title={te('overlay.empty')} />
             ) : (
                 <ul className="grid grid-cols-3 gap-2">

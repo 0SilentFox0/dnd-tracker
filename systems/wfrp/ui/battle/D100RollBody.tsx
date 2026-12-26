@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 
 import { isHelpless } from '../../rules/combat/attack-mods/helpless';
-import { fateLeftOf } from '../../rules/combat/fate';
 import { hasMomentum, heldBy } from '../../rules/combat/momentum';
 import { canFeint } from '../../rules/combat/talent-flags';
 import { editionOf } from '../../rules/edition';
@@ -19,6 +18,7 @@ import type { RollBodyProps } from '@/components/systems/types';
 import { useText } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
 import { lockedRollSource } from '@/lib/utils/systems-kit/battle-view';
+import { fateLeftOf } from '@/systems/wfrp/rules/combat/crit/fate';
 
 export function D100RollBody({
     wizard: { state, view, actions },

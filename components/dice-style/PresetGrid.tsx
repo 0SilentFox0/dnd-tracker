@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { PresetSwatch } from './PresetSwatch';
 
 import { HudButton } from '@/components/hud';
-import { DICE_PRESETS } from '@/lib/constants/dice-style';
+import { DICE_PRESETS } from '@/lib/constants/media/dice-style';
 import { cn } from '@/lib/utils';
-import type { DicePresetId } from '@/types/dice-style';
+import type { DicePresetId } from '@/types/media/dice-style';
 
 const PRESET_IDS = Object.keys(DICE_PRESETS) as DicePresetId[];
 

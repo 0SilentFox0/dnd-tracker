@@ -10,7 +10,8 @@ import { ActionLabel, ICON_ONLY } from '@/components/common/entity/ActionLabel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { SPELL_NAME_MAX } from '@/lib/constants/spells';
+import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
+import { useDialogSession } from '@/lib/hooks/common';
 import { useCreateSpellGroup } from '@/lib/hooks/spells';
 
 interface CreateSpellGroupDialogProps {
@@ -38,19 +39,29 @@ export function CreateSpellGroupDialog({
 
     const [error, setError] = useState<string | null>(null);
 
+    const begin = useDialogSession(open);
+
     const handleSubmit = () => {
         if (!name.trim()) return;
 
         setError(null);
+
+        const isCurrent = begin();
+
         createGroup.mutate(name.trim(), {
             onSuccess: (group) => {
+                router.refresh();
+
+                if (!isCurrent()) return;
+
                 setOpen(false);
                 setName('');
-                router.refresh();
                 onGroupCreated?.(group.id);
             },
-            onError: (err) =>
-                setError(err instanceof Error ? err.message : t('failed')),
+            onError: (err) => {
+                if (isCurrent())
+                    setError(err instanceof Error ? err.message : t('failed'));
+            },
         });
     };
 

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'eslint/config';
 import { builtinRules } from 'eslint/use-at-your-own-risk';
@@ -97,8 +97,8 @@ const AI_IN_ASSISTANT_PATTERN = {
         '@/lib/ai/tools/*',
         '@/lib/ai/context',
         '@/lib/ai/context/*',
-        '@/lib/ai/context-http',
-        '@/lib/ai/recovered-state',
+        '@/lib/ai/context/http',
+        '@/lib/ai/chat/recovered-state',
         '@/lib/ai/proposals',
     ],
     message:
@@ -112,10 +112,10 @@ const DICE_THREE_FILES = [
     'components/dice/materials.ts',
     'components/dice/die-factory.ts',
     'components/dice/face-pose.ts',
-    'components/dice/showcase.ts',
-    'components/dice/showcase-dice.ts',
-    'components/dice/showcase-stage.ts',
-    'components/dice/showcase-textures.ts',
+    'components/dice/showcase/showcase.ts',
+    'components/dice/showcase/dice.ts',
+    'components/dice/showcase/stage.ts',
+    'components/dice/showcase/textures.ts',
     'components/dice/preset-render.ts',
 ];
 
@@ -137,13 +137,15 @@ const SYSTEM_IDS = readdirSync(new URL('./systems', import.meta.url), {
 
 const SYSTEM_ROOTS = [
     'lib/utils/rules/systems/meta.ts',
-    'lib/constants/content-kinds.ts',
+    'lib/constants/content/kinds.ts',
     'lib/utils/rules/systems/registry.ts',
     'lib/utils/rules/systems/sections.ts',
     'lib/utils/rules/systems/rules-presets.ts',
     'components/systems/registry.ts',
     'components/systems/install.ts',
     'lib/server/systems/registry.ts',
+    'lib/schemas/characters/systems-hero.ts',
+    'lib/utils/rules/systems/content-columns.ts',
     'lib/utils/abilities/schema/system-effects.ts',
     'lib/utils/abilities/registry/effects/system-rows.ts',
     'lib/utils/abilities/schema/system-flags.ts',
@@ -233,6 +235,10 @@ const requiresOf = (id) => readRequires(SYSTEMS_DIR, id);
 
 const isBase = (id) => readKind(SYSTEMS_DIR, id) === 'base';
 
+// A base, or a module that states what others may take from it
+const hasSurface = (id) =>
+    isBase(id) || existsSync(new URL(`${id}/rules/public.ts`, SYSTEMS_DIR));
+
 // Presets compose d20 directly and may use its internals; keep in sync with new presets
 const D20_PRESETS = [
     // <systems:generated>
@@ -245,10 +251,12 @@ const D20_PRESETS = [
 const SYSTEM_SELF_PATTERNS = (id) => [
     ...(D20_PRESETS.includes(id)
         ? []
-        : baseSurfaces(id, requiresOf, isBase).map(({ base, open, regex }) => ({
-              regex,
-              message: `Аддон бере з ${base} лише публічну поверхню: ${open.join(', ')}.`,
-          }))),
+        : baseSurfaces(id, requiresOf, hasSurface).map(
+              ({ base, open, regex }) => ({
+                  regex,
+                  message: `Аддон бере з ${base} лише публічну поверхню: ${open.join(', ')}.`,
+              })
+          )),
     ...(foreignSystemGroup(id, SYSTEM_IDS, requiresOf).length > 0
         ? [
               {

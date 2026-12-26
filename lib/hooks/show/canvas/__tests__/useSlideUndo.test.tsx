@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useSlideUndo } from '../useSlideUndo';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const slide = (id: string, caption: string): Slide => ({
     id,

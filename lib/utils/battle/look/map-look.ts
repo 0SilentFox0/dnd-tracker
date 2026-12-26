@@ -1,5 +1,5 @@
 import { DEFAULT_ART } from '@/lib/constants/map-art/default-art';
-import type { BattleMapConfig, MapLook } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLook } from '@/types/battle/grid';
 
 /** Repaints only the painted cells and zones: floor 0 and no wall material leave the map's own picture. */
 export const OVERLAY_LOOK: MapLook = { floor: 0, wall: '' };

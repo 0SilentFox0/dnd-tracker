@@ -69,7 +69,7 @@ vi.mock('@/lib/supabase/admin', () => ({
 import { removeUnreferencedBackgrounds } from '../background-cleanup';
 import { cloneMap, deleteMap, getMap } from '../library-service';
 
-import { UPLOAD_ORPHAN_MIN_AGE_MS } from '@/lib/constants/upload-limits';
+import { UPLOAD_ORPHAN_MIN_AGE_MS } from '@/lib/constants/platform/upload-limits';
 import { copyMaps } from '@/lib/server/content/copy/maps';
 import {
     isLocalDevDatabaseEnv,

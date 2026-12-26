@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { TriangleAlert } from 'lucide-react';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { MechanicConflict } from '@/lib/utils/rules/mechanic-conflicts';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { MechanicConflict } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 
 export function useConflictText(): (conflict: MechanicConflict) => string {
     const t = useTranslations('rules.customMechanics.conflicts');

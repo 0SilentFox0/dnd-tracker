@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { type Pack, readPack } from '../../lib/pack';
-import { validatePack } from '../../lib/validate';
 import { demoPackIssues } from '../validate';
 
 import '@/lib/test/install-systems';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 
 const pack = readPack('demo-5e');
 

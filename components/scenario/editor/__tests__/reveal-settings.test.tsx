@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useState } from 'react';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -53,8 +54,10 @@ vi.mock('@/components/ui/select-field', () => ({
     ),
 }));
 
+import { SectionPanel } from '@/components/scenario/editor/inspector/SectionPanel';
 import { RevealSettings } from '@/components/scenario/editor/rows/RevealSettings';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 
@@ -74,7 +77,50 @@ const setup = (rule?: Parameters<typeof RevealSettings>[0]['rule']) => {
     return onChange;
 };
 
+function Chapter() {
+    const [content, setContent] = useState<ScenarioContent>({
+        legend: [],
+        sections: [{ id: 'h1', title: 'h', played: false, rows: [] }],
+    });
+
+    return (
+        <SectionPanel
+            campaignId="c"
+            page={{ id: 'p', kind: 'hero' }}
+            target={{
+                section: content.sections[0],
+                number: '1',
+                rowId: null,
+            }}
+            setContent={setContent}
+        />
+    );
+}
+
+// the icon picker has buttons with the same names
+const select = (name: string) =>
+    screen.getByRole<HTMLSelectElement>('combobox', { name });
+
+const pick = (name: string, value: string) =>
+    fireEvent.change(select(name), { target: { value } });
+
+const valueOf = (name: string) => select(name).value;
+
 describe('RevealSettings', () => {
+    it('keeps the picked scene while the chapter takes the reset rule', () => {
+        render(<Chapter />);
+
+        pick('Коли відкрити гравцеві', 'afterSection');
+        pick('Сцена', 'sc2');
+
+        expect(valueOf('Сцена')).toBe('sc2');
+
+        pick('Розділ сцени', 's2');
+        pick('Сцена', 'sc1');
+
+        expect(valueOf('Сцена')).toBe('sc1');
+    });
+
     it('режим → сцена → розділ: onChange лише з обраним розділом', () => {
         const onChange = setup();
 

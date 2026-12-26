@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useShowEphemeral } from '../useShowEphemeral';
 
-import type { LiveStroke, ShowEphemeral } from '@/types/show-layers';
+import type { LiveStroke, ShowEphemeral } from '@/types/media/show-layers';
 
 const ink = (
     over: Partial<Extract<ShowEphemeral, { type: 'ink' }>> = {}

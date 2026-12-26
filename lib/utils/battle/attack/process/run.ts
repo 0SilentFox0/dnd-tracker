@@ -7,8 +7,6 @@ import {
     spendAttackAction,
 } from './attack-run';
 import { handleCriticalFail } from './critical-fail';
-import { hitResult } from './hit-result';
-import { spendRidersOnMiss } from './hit-rider';
 import { abortedResult, judge } from './judge';
 import { handleMiss } from './miss';
 
@@ -18,7 +16,9 @@ import {
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { activeEffectIds } from '@/lib/utils/battle/attack/consume-effects';
-import { critFlavorOf } from '@/lib/utils/battle/attack/critical';
+import { critFlavorOf } from '@/lib/utils/battle/attack/crit/critical';
+import { hitResult } from '@/lib/utils/battle/attack/process/hit/result';
+import { spendRidersOnMiss } from '@/lib/utils/battle/attack/process/hit/rider';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
 import {
     type ActionFlow,
@@ -36,7 +36,8 @@ import type {
     ProcessAttackResult,
 } from '@/lib/utils/battle/types/attack-process';
 import { rngOf } from '@/lib/utils/common/rng';
-import type { BattleAction } from '@/types/battle-actions';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { BattleAction } from '@/types/battle/actions';
 
 export type { ProcessAttackParams, ProcessAttackResult };
 
@@ -105,7 +106,7 @@ export function processAttack(
             attackKind: attackKindOf(attack.type),
             total: attackRoll.totalAttackValue,
             defense: targetAC,
-            fumble: attackRoll.isCriticalFail,
+            fumble: !!attackRoll.isCriticalFail,
             attackerExtra: judged.modifiers[attackerId],
             targetExtra: judged.modifiers[targetId],
         });
@@ -165,7 +166,7 @@ export function processAttack(
     if (missHandler) {
         reactToAttack(run);
 
-        const r = missHandler(branch);
+        const r = missHandler({ ...branch, landed: judged.landed });
 
         finish(r.battleAction);
         appendHpChanges(r.battleAction, before, flow.ps);
@@ -211,6 +212,7 @@ function withRollDetails<
     action.actionDetails.diceRolls = attackDiceRolls({
         attackerId,
         targetId,
+        sides: ruleSystemOf(params.rules).combat.dice,
         d20: params.d20Roll,
         d20Server: params.serverRolled?.d20,
         ...(second && { second, chosenD20: attackRoll.chosenD20 }),

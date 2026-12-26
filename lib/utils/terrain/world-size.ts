@@ -1,4 +1,4 @@
-import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
+import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/campaign/world';
 
 export const WORLD_MASK_LONG_EDGE = 1024;
 

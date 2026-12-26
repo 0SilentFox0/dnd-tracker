@@ -29,9 +29,8 @@ vi.mock('@/lib/cache/tags', async (orig) => ({
     invalidateAllReference: vi.fn(),
 }));
 
-import { importPack } from '../lib/import-pack';
-
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { importPack } from '@/scripts/templates/lib/import/pack';
 import { listRaceProfiles } from '@/systems/wfrpcreation/server/race-profile';
 
 const marker = `grimload-${randomUUID()}`;

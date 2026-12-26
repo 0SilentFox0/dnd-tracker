@@ -2,9 +2,9 @@ import { Prisma } from '@prisma/client';
 
 import { layeredModels } from '@/lib/db/layer/config';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
-import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
-import { importBundle } from '@/lib/server/templates/import-bundle';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { clearBundleCache } from '@/lib/server/templates/publish/bundle-cache';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import {
     baselineFromBundle,

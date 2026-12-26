@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useText } from '@/lib/i18n/use-text';
-import type { HeroFigures } from '@/types/campaigns';
+import { useText } from '@/lib/i18n/react/use-text';
+import type { HeroFigures } from '@/types/campaign/campaigns';
 
 /** Texts of the figures a hero has in its system, in the order of the card */
 export function useHeroFigures() {

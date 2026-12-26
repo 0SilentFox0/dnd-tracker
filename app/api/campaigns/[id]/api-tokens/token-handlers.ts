@@ -1,20 +1,20 @@
 import { NextResponse } from 'next/server';
 
+import { guarded } from '@/lib/ai/guarded';
 import {
     createApiToken,
     listApiTokens,
     revokeApiToken,
     rotateApiToken,
-} from '@/lib/ai/api-tokens';
-import { guarded } from '@/lib/ai/guarded';
+} from '@/lib/ai/mcp/api-tokens';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind } from '@/lib/constants/campaigns';
-import { createApiTokenSchema } from '@/lib/schemas/ai';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
+import { createApiTokenSchema } from '@/lib/schemas/ai/ai';
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
+import { requireLiveNonDemoDM } from '@/lib/utils/api/access/require-live-dm';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { requireLiveNonDemoDM } from '@/lib/utils/api/require-live-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const listApiTokensHandler = (campaignId: string) =>
     guarded(

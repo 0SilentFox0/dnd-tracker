@@ -5,9 +5,9 @@ import type { AttackWizardModel } from './shared';
 
 import { HudButton } from '@/components/hud';
 import { AttackType } from '@/lib/constants/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 export function WeaponStep({
     wizard: { state, view, actions },

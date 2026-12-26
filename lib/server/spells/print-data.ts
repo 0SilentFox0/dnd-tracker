@@ -2,8 +2,8 @@ import { prisma } from '@/lib/db';
 import {
     ComponentFlagsSchema,
     readStoredIngredients,
-} from '@/lib/schemas/spell-ingredients';
-import type { Spell } from '@/types/spells';
+} from '@/lib/schemas/content/spell-ingredients';
+import type { Spell } from '@/types/content/spells';
 
 export async function readPrintSpells(campaignId: string): Promise<Spell[]> {
     const rows = await prisma.spell.findMany({

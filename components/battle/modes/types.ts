@@ -2,8 +2,8 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { ModeView } from '@/lib/utils/battle/modes';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export interface MapModeUi {
     MapLayers?: ComponentType<{

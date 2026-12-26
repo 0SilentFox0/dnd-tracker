@@ -6,23 +6,20 @@ import {
 import {
     resolveDowned,
     runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+} from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type {
     AbilityRunContext,
     AbilityRunResult,
     SummonRequest,
 } from '@/lib/utils/abilities/engine/core/types';
-import {
-    damageTakenEvent,
-    emitAndSettle,
-    hpPool,
-} from '@/lib/utils/battle/common/emit-events';
+import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 export interface ActionFlow {
@@ -106,18 +103,19 @@ export function applyFlowDamage(
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
 
-    const dealt = hpPool(before) - hpPool(after);
+    const events = damageEvents({ before, after }, {
+        actorId,
+        damageType,
+        ...(others.length > 0 && { damageTypes: types }),
+    });
 
-    fireNested(
-        flow,
-        damageTakenEvent({
-            actorId,
-            targetId: before.basicInfo.id,
-            amount: dealt,
-            damageType,
-            ...(others.length > 0 && { damageTypes: types }),
-        })
-    );
+    for (const event of events) fireNested(flow, event);
+
+    const dealt =
+        events.find(
+            (e): e is Extract<AbilityEvent, { type: 'damageTaken' }> =>
+                e.type === 'damageTaken' && e.targetId === before.basicInfo.id
+        )?.amount ?? 0;
 
     if (
         (flow.ctx.depth ?? 0) === 0 &&

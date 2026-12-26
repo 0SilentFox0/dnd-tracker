@@ -1,6 +1,6 @@
 import type { WorldSwatchId } from '@/lib/utils/canvas/terrain/world/swatches';
 import { hexToRgb } from '@/lib/utils/terrain/color';
-import type { TerrainStyle } from '@/types/terrain';
+import type { TerrainStyle } from '@/types/maps/terrain';
 
 const COLORS: Record<WorldSwatchId, string> = {
     grass: '#7d9450',

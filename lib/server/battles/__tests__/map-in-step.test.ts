@@ -5,7 +5,7 @@ import { ally, foeAt } from './support/unseen-world';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
-import { attackBodySchema } from '@/lib/schemas/attack-body';
+import { attackBodySchema } from '@/lib/schemas/battle/attack-body';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
 import { createMapBackgroundMutation } from '@/lib/server/battles/mutations/map-background/map-background-mutation';
@@ -40,7 +40,7 @@ import type {
     BattleMapState,
     FogMode,
     MapLight,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const library = vi.hoisted(() => ({ getMap: vi.fn() }));
 

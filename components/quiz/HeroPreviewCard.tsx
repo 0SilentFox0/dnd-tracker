@@ -9,9 +9,9 @@ import { CrestIcon, HeroIcon } from './QuizIcons';
 import { HudButton } from '@/components/hud';
 import { CrossedSwordsIcon } from '@/components/hud/icons/battle/game';
 import type { GameIconProps } from '@/components/hud/icons/battle/game/types';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import { signed } from '@/lib/utils/common/format';
-import type { HeroFeature, HeroPreview } from '@/types/quiz';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { signed } from '@/lib/utils/common/format/format';
+import type { HeroFeature, HeroPreview } from '@/types/characters/quiz';
 
 const SOURCE_ICON: Record<
     HeroFeature['source'],

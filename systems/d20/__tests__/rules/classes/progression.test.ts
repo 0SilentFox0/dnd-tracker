@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { makeAbility as ability, makeClass } from './class-fixtures';
 
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
-import type { Choice } from '@/types/choices';
-import type { GameClassData } from '@/types/classes';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const choice = (
     over: Partial<Choice> & Pick<Choice, 'id' | 'level'>

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { HelpArticleDef, HelpBlockDef } from '@/lib/onboarding/types';
 
 function Block({

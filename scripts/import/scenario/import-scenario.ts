@@ -4,11 +4,14 @@ import path from 'node:path';
 import { parseArtifactHtml } from './parse-artifact';
 
 import { prisma } from '@/lib/db';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { pruneVersions, snapshotIfDue } from '@/lib/server/scenario/versions';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
-import type { ScenarioPageKind, ScenarioPageStatus } from '@/types/scenario';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
+import type {
+    ScenarioPageKind,
+    ScenarioPageStatus,
+} from '@/types/campaign/scenario';
 
 type Entry = {
     file: string;

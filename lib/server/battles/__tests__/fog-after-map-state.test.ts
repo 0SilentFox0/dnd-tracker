@@ -12,7 +12,7 @@ import { mapFogMutation } from '@/lib/server/battles/mutations/map-fog/map-fog-m
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { attackSegment } from '@/lib/utils/battle/grid/wall-segments';
+import { attackSegment } from '@/lib/utils/battle/grid/obstacles/wall-segments';
 import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
 import {
     type BattleMutationContext,
@@ -27,7 +27,7 @@ import {
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta, MapFogData } from '@/types/api';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const GAP = '5:2:e';
 

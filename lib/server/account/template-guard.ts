@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 
 export class AccountDeleteBlockedError extends Error {

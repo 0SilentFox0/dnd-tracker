@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
 import { ACCEPTED_SPOTS } from '../rules/combat/constants';
+
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import {
     FORTUNE_INPUT,
     OVERCAST_DIMENSIONS,
     type OvercastDimension,
-} from '../rules/percentile/fortune';
-
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 const roll = z.number().int().min(1).max(100);
 

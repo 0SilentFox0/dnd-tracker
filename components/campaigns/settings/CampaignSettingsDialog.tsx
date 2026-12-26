@@ -14,12 +14,15 @@ import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Disclosure } from '@/components/ui/disclosure';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { syncTitleKey } from '@/lib/constants/source-sync';
+import { syncTitleKey } from '@/lib/constants/content/source-sync';
 import {
     useCampaignExportUrl,
     useCampaignSettingsForm,
 } from '@/lib/hooks/campaigns';
-import type { CampaignSettings, CampaignSettingsMeta } from '@/types/campaigns';
+import type {
+    CampaignSettings,
+    CampaignSettingsMeta,
+} from '@/types/campaign/campaigns';
 
 interface CampaignSettingsDialogProps {
     campaignId: string;

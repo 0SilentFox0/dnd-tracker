@@ -7,10 +7,10 @@ import { HudChipTabs, HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { WORLD_NOTE_MAX } from '@/lib/constants/world';
+import { WORLD_NOTE_MAX } from '@/lib/constants/campaign/world';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { type RosterHero, useNotesPanel } from '@/lib/hooks/world';
-import type { WorldMarker, WorldNote } from '@/types/world';
+import type { WorldMarker, WorldNote } from '@/types/campaign/world';
 
 export interface WorldNotesPanelProps {
     campaignId: string;

@@ -7,11 +7,11 @@ import {
     type FxPoint,
     rand,
 } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { flash } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { arrow } from '@/components/fx/runtime/shapes';
 import { timeline } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { ARCHETYPE_FX } from '@/lib/utils/battle/fx';
 
 const TOTAL_MS = 2500;

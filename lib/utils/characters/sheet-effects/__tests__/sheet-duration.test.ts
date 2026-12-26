@@ -6,7 +6,7 @@ import { sheetActiveEffects } from '../to-active';
 
 import '@/lib/test/install-systems';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { SheetEffectSchema } from '@/lib/utils/spells/model/utility-effects';
+import { SheetEffectSchema } from '@/lib/utils/spells/model/fields/utility-effects';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';

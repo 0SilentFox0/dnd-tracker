@@ -1,6 +1,12 @@
 import type { SystemServer } from '@/lib/server/systems/types';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 
+/** The request carries no dice: the mutation rolls them itself */
+const SERVER_ROLLS_ALL = {
+    placeholder: { serverRoll: true },
+    roll: () => ({ serverRoll: true }),
+};
+
 export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
     frenzy: {
         settings: {
@@ -9,10 +15,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.PSYCHOLOGY_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { frenzyMutation, frenzySchema } = await import(
                 '@/systems/wfrppsychology/server/frenzy-mutation'
@@ -28,10 +31,7 @@ export const PSYCHOLOGY_BATTLE_ROUTES: NonNullable<SystemServer['battle']> = {
             rateLimitScope: 'attack',
             missing: WFRP_ERRORS.PSYCHOLOGY_UNSUPPORTED,
         },
-        serverDice: {
-            placeholder: { serverRoll: true },
-            roll: () => ({ serverRoll: true }),
-        },
+        serverDice: SERVER_ROLLS_ALL,
         load: async () => {
             const { intimidateMutation, intimidateSchema } = await import(
                 '@/systems/wfrppsychology/server/intimidate-mutation'

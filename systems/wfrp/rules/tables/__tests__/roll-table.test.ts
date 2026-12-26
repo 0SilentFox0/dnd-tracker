@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { rollCrit } from '../../combat/crit-table';
 import { DEFAULT_TABLES } from '../defaults';
 import { rollTable } from '../roll-table';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 
 const rows = [{ max: 20 }, { max: 40 }, { max: 100 }];
 
@@ -51,7 +51,7 @@ describe('rollCrit through rollTable', () => {
 
                 const index = table.findIndex((r) => preset <= r.max);
 
-                const crit = rollCrit(loc, DEFAULT_RULES, rng, preset);
+                const crit = rollCrit(loc, DEFAULT_RULES, rng, { preset });
 
                 expect(crit.id).toBe(`${loc}.${index + 1}`);
                 expect(crit.text).toEqual(

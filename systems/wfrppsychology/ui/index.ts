@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 
 import type { SystemUi } from '@/components/systems/types';
-import { defineAddon } from '@/lib/utils/rules/systems/compose';
+import { defineAddon } from '@/lib/utils/rules/systems/composition/compose';
 
 const PsychologyPanel = dynamic(
     () =>

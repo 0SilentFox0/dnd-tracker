@@ -8,9 +8,11 @@ import { useRaces } from '@/lib/hooks/races';
 import { useSpellRefs } from '@/lib/hooks/spells';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
-import { byName } from '@/lib/utils/common/text';
+import { byName } from '@/lib/utils/common/format/text';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import { rebaseForm } from '@/lib/utils/content/rebase-form';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export function useUnitFormFields(
     campaignId: string,
@@ -29,7 +31,11 @@ export function useUnitFormFields(
 
     const [formData, setFormData] = useState<Partial<Unit>>(initial);
 
-    const [dirty, setDirty] = useState(false);
+    const [touched, setTouched] = useState(false);
+
+    const [written, setWritten] = useState<Partial<Unit>>();
+
+    const dirty = touched && !(written && jsonEqual(formData, written));
 
     const abilities = useAbilityValidity();
 
@@ -38,13 +44,26 @@ export function useUnitFormFields(
     const race = races.find((r) => r.id === formData.raceId) ?? null;
 
     const change = (updates: Partial<Unit>) => {
-        setDirty(true);
+        setTouched(true);
         setFormData((prev) => ({ ...prev, ...updates }));
     };
 
+    const rebase = (next: Partial<Unit>) => {
+        setWritten(next);
+        setFormData((current) => rebaseForm(current, formData, next));
+    };
+
     return {
-        form: { data: formData, set: setFormData, change, dirty },
-        options: { races, race, spells, monsterStats, system, systemDef },
+        form: { data: formData, set: setFormData, change, rebase, dirty },
+        options: {
+            races,
+            race,
+            spells,
+            monsterStats,
+            system,
+            modules: rules?.system.modules,
+            systemDef,
+        },
         abilities,
     };
 }

@@ -46,6 +46,8 @@ export function MyTurnActionGrid({
         hasGear,
         bonusAvailable,
         abilityAvailable,
+        freeAbility,
+        freeBonus,
         dialogs,
         run,
     } = my;
@@ -81,6 +83,8 @@ export function MyTurnActionGrid({
                 bonus: bonusAvailable,
                 bonusTile: actionEconomy.bonusAction,
                 ability: abilityAvailable,
+                freeAbility,
+                freeBonus,
                 core: coreActionsOn(battle.rules),
                 gear: hasGear,
                 endTurn: withEnd,

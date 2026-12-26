@@ -1,9 +1,9 @@
 import 'server-only';
-import { DAY_MS } from '@/lib/constants/time';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import { hashEmail } from '@/lib/utils/admin/email-hash';
 import { groupSharedIps } from '@/lib/utils/admin/shared-ip';
-import type { AdminSecurity } from '@/types/admin';
+import type { AdminSecurity } from '@/types/platform/admin';
 
 const MAX_IPS = 200;
 

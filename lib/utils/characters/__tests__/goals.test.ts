@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseGoals } from '@/lib/schemas/character-goals';
+import { parseGoals } from '@/lib/schemas/characters/goals';
 import {
     canAddGoal,
     canCycleGoalStatus,
@@ -10,7 +10,7 @@ import {
     nextGoalStatus,
     sortGoalsByStatus,
 } from '@/lib/utils/characters/goals';
-import type { CharacterGoal } from '@/types/character-state';
+import type { CharacterGoal } from '@/types/characters/state';
 
 const dm: CharacterGoal = {
     id: 'd1',
@@ -27,6 +27,24 @@ const mine: CharacterGoal = {
 };
 
 describe('goals', () => {
+    it('parseGoals drops only what it cannot read', () => {
+        expect(
+            parseGoals([
+                { ...dm, kind: 'gone' },
+                { id: 'x', text: 'Old debt' },
+                { id: 'broken' },
+            ])
+        ).toEqual([
+            { ...dm, kind: undefined },
+            {
+                id: 'x',
+                text: 'Old debt',
+                status: 'active',
+                author: 'player',
+            },
+        ]);
+    });
+
     it('parseGoals: невалідний JSON → []', () => {
         expect(parseGoals(null)).toEqual([]);
         expect(parseGoals([{ id: 'x' }])).toEqual([]);

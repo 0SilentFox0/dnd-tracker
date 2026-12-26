@@ -1,4 +1,4 @@
-import type { HeroKind } from '@/lib/constants/hero-kinds';
+import type { HeroKind } from '@/lib/constants/characters/hero-kinds';
 
 export interface HeroArchetype {
     key: HeroKind | null;

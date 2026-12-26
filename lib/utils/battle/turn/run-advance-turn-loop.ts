@@ -1,9 +1,8 @@
 import { berserkBonusOf, runBerserkTurn } from './berserk';
 import { withTurnResume } from './check-pause';
 import type { LoopEnv, LoopState } from './loop-state';
-import { roundTransition } from './round-transition';
 
-import { joinLines, lineKey, textRef } from '@/lib/i18n/text-ref';
+import { joinLines, lineKey, textRef } from '@/lib/i18n/translate/text-ref';
 import {
     idleTurnIndex,
     isActive,
@@ -12,18 +11,19 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
-import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
+import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
+import { skippedTurnAt } from '@/lib/utils/battle/turn/end/skipped-turn';
+import { processEndOfTurn } from '@/lib/utils/battle/turn/end/turn-end';
+import { roundTransition } from '@/lib/utils/battle/turn/round/round-transition';
 import { pushSitOut } from '@/lib/utils/battle/turn/sit-out-entry';
-import { skippedTurnAt } from '@/lib/utils/battle/turn/skipped-turn';
+import { processTurnStart } from '@/lib/utils/battle/turn/start/enter-source-turn';
+import type { StartOfTurnResult } from '@/lib/utils/battle/turn/start/turn-start';
 import { systemEntry } from '@/lib/utils/battle/turn/system-entry';
-import { processEndOfTurn } from '@/lib/utils/battle/turn/turn-end';
-import type { StartOfTurnResult } from '@/lib/utils/battle/turn/turn-start';
-import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory';
+import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface AdvanceTurnLoopParams {
     initiativeOrder: BattleParticipant[];
@@ -335,18 +335,18 @@ function leaveTurn(st: LoopState, env: LoopEnv): boolean {
         rng: env.rng,
     });
 
-    if (left.participants) {
-        st.order = left.participants;
+    if (left.participants) st.order = left.participants;
+
+    if (left.messages?.length)
         st.log.push(
             systemEntry(
                 st,
                 env,
                 st.round,
-                lineText(left.messages ?? [], '; '),
-                'death-saves'
+                lineText(left.messages, '; '),
+                'turn-end'
             )
         );
-    }
 
     left.sitOuts.forEach((p) => pushSitOut(st, env, p));
 
@@ -378,7 +378,7 @@ function survivesSkippedTurn(st: LoopState, env: LoopEnv): boolean {
             env,
             st.round,
             lineText(skipped.messages, '; '),
-            'death-saves'
+            'turn-skipped'
         )
     );
 

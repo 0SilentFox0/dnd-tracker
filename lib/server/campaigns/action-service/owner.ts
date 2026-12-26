@@ -1,7 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 export async function assertCampaignOwner(actor: Actor): Promise<void> {
     const campaign = await prisma.campaign.findUnique({

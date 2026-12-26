@@ -19,7 +19,7 @@ import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
-import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
+import { calculateInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
@@ -103,7 +103,7 @@ function cast(
         caster,
         def,
         resolveTargeting(def.definition.targeting, null),
-        targetIds
+        targetIds, { map: null, rules: DEFAULT_RULES }
     );
 
     if (!resolved.ok) throw new Error(textOf(resolved.error));
@@ -449,7 +449,7 @@ describe('Дух лісу (forest-spirit)', () => {
                 byId(r.allParticipantsUpdated, 'a1'),
                 10,
                 'poison',
-                { participants: r.allParticipantsUpdated }
+                { rules: DEFAULT_RULES, participants: r.allParticipantsUpdated }
             ).finalDamage
         ).toBe(5);
     });

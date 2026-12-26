@@ -1,4 +1,4 @@
-import { createWorldMarkerHandler } from '@/lib/server/world/marker-handlers';
+import { createWorldMarkerHandler } from '@/lib/server/world/map/marker-handlers';
 
 export async function POST(
     req: Request,

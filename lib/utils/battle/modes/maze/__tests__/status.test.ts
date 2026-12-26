@@ -18,7 +18,7 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { occupiesCells } from '@/lib/utils/battle/grid/occupancy';
-import { placeParticipants } from '@/lib/utils/battle/grid/placement';
+import { placeParticipants } from '@/lib/utils/battle/grid/placement/placement';
 import { turnQueue } from '@/lib/utils/battle/view';
 
 describe('takesTurn', () => {

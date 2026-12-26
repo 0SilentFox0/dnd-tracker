@@ -7,7 +7,7 @@ import { scatterTrees } from '@/lib/utils/terrain/generate/settlement/trees';
 import { buildVillage } from '@/lib/utils/terrain/generate/settlement/village';
 import { setupCoast, setupRiver, waterworks } from '@/lib/utils/terrain/generate/settlement/water';
 import { roundSettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 export type { GenOpts };
 

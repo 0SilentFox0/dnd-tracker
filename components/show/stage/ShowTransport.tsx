@@ -9,7 +9,7 @@ import type { TransportActions } from './transport/transport-actions';
 import { useConfirm } from '@/lib/hooks/common';
 import { type ShowControl, useDeck } from '@/lib/hooks/show';
 import { transportState } from '@/lib/utils/show/transport';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 export function ShowTransport({
     campaignId,

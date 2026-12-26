@@ -1,11 +1,11 @@
 import { installModules } from './lookup';
-import type { ModuleEntry } from './resolve';
 import type { RuleSystemDefinition } from './types';
 
 import {
     type AbilityModule,
     installAbilityModules,
 } from '@/lib/utils/abilities/registry/install';
+import type { ModuleEntry } from '@/lib/utils/rules/systems/composition/resolve';
 // <systems:generated>
 import { ARTIFACTSETS_MODULE } from '@/systems/artifactsets';
 import { D20_MODULE } from '@/systems/d20';

@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import { WORLD_NO_SESSION_COLOR } from '@/lib/constants/world';
+import { WORLD_NO_SESSION_COLOR } from '@/lib/constants/campaign/world';
 import { cn } from '@/lib/utils';
 import type { Trail } from '@/lib/utils/world/trail';
-import type { WorldTrailSession } from '@/types/world';
+import type { WorldTrailSession } from '@/types/campaign/world';
 
 export interface WorldTrailsProps {
     trails: Trail[];

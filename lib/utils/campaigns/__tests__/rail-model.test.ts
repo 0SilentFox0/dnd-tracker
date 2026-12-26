@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { dmSectionsFor } from '@/lib/constants/campaigns';
-import { RAIL_ICONS } from '@/lib/constants/rail-icons';
+import { dmSectionsFor } from '@/lib/constants/campaign/campaigns';
+import { RAIL_ICONS } from '@/lib/constants/campaign/rail-icons';
 import { campaignSectionContext } from '@/lib/utils/campaigns/game-navigation';
 import {
     activeRailKey,

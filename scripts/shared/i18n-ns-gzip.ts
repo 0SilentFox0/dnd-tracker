@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
-import { loadMessages } from '@/lib/i18n/messages';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 
 const namespaces = process.argv.slice(2) as Namespace[];
 

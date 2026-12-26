@@ -6,7 +6,7 @@ import { HeartPulse, Skull, X } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { useBattleRules, useDownedHeroPrompt } from '@/lib/hooks/battle';
-import { useRichText } from '@/lib/i18n/use-rich-text';
+import { useRichText } from '@/lib/i18n/react/use-rich-text';
 
 export function DmRevivePrompt() {
     const t = useTranslations('battleDm.revive');
@@ -20,7 +20,7 @@ export function DmRevivePrompt() {
     if (heroes.length === 0) return null;
 
     return (
-        <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md animate-[hud-fade_.2s] flex-col gap-2">
+        <div className="flex animate-[hud-fade_.2s] flex-col gap-2">
             {heroes.map((p) => (
                 <div
                     key={p.basicInfo.id}

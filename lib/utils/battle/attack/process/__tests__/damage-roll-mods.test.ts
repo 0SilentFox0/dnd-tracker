@@ -6,7 +6,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
+import { resetUsage } from '@/lib/utils/abilities/engine/core/run/usage';
 import { processAttack } from '@/lib/utils/battle/attack/process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

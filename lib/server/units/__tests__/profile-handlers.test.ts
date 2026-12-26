@@ -33,7 +33,7 @@ vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: m.access,
     requireDM: m.dm,
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedUnitProfilePath: m.ownedPath,
 }));
 
@@ -93,14 +93,14 @@ describe('unit profile handlers', () => {
         expect((await call({ expectedVersion: 0 })).status).toBe(403);
     });
 
-    it('returns 404 for a missing unit and 403 for another campaign', async () => {
+    it('returns 404 for a missing unit and 404 for another campaign', async () => {
         m.findUnit.mockResolvedValueOnce(null);
 
         expect((await call({ expectedVersion: 0 })).status).toBe(404);
 
         m.findUnit.mockResolvedValueOnce({ campaignId: 'other' });
 
-        expect((await call({ expectedVersion: 0 })).status).toBe(403);
+        expect((await call({ expectedVersion: 0 })).status).toBe(404);
     });
 
     it('returns 400 with issues for an invalid body', async () => {
@@ -137,7 +137,9 @@ describe('unit profile handlers', () => {
 
     it('accepts a url already stored in the profile (copied)', async () => {
         m.ownedPath.mockReturnValue(false);
-        m.findProfile.mockResolvedValue(row({ gallery: ['https://s/old.jpg'] }));
+        m.findProfile.mockResolvedValue(
+            row({ gallery: ['https://s/old.jpg'] })
+        );
         m.update.mockResolvedValue(row({ version: 2 }));
 
         const res = await call({
@@ -183,7 +185,9 @@ describe('unit profile handlers', () => {
             (e) => e
         );
 
-        expect(res instanceof Error || (res as Response).status >= 500).toBe(true);
+        expect(res instanceof Error || (res as Response).status >= 500).toBe(
+            true
+        );
     });
 
     it('returns 400 profileTooLarge for an oversized lore', async () => {

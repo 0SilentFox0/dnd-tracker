@@ -11,10 +11,10 @@ import { lightBeam } from '@/components/fx/runtime/beam';
 import { clamp01, easeOutCubic } from '@/components/fx/runtime/easing';
 import { summonSpot } from '@/components/fx/runtime/figure';
 import { chance, perTick, rand } from '@/components/fx/runtime/geometry';
+import { streakBurst } from '@/components/fx/runtime/particles/streaks';
 import { emit, flash, ring, shoot } from '@/components/fx/runtime/primitives';
 import { perTarget } from '@/components/fx/runtime/recipes';
 import { schedule, type Stage, timeline } from '@/components/fx/runtime/stage';
-import { streakBurst } from '@/components/fx/runtime/streaks';
 import { glow, spritePx } from '@/components/fx/runtime/texture';
 
 const SPOUT_MS = 280;

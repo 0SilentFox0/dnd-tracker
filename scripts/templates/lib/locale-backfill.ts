@@ -1,9 +1,9 @@
-import { assertSeedTarget } from '../../shared/seed-target';
 import { readManifest, TEMPLATES_DIR } from './pack';
 import { makeTemplateStore } from './store';
 
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 export interface LocaleRow {
     id: string;

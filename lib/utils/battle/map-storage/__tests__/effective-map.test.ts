@@ -9,8 +9,8 @@ import {
 } from '../effective-map';
 
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { edgeBlocks, wallsOf } from '@/lib/utils/battle/grid/edges';
-import type { BattleMapState } from '@/types/battle-grid';
+import { edgeBlocks, wallsOf } from '@/lib/utils/battle/grid/obstacles/edges';
+import type { BattleMapState } from '@/types/battle/grid';
 
 const at = (x: number, y: number) => ({ x, y });
 

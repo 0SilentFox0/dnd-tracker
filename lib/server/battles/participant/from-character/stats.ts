@@ -8,7 +8,7 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import { damageModelStamp } from '@/lib/utils/battle/participant/damage-model';
+import { damageModelStamp } from '@/lib/utils/battle/participant/sources/damage-model';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
@@ -17,7 +17,7 @@ import {
     readSkillLevels,
 } from '@/lib/utils/characters/skills';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { systemSlotOf } from '@/lib/utils/rules/systems/slot';

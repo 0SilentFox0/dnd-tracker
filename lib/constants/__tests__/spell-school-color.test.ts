@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { spellSchoolColor } from '@/lib/constants/spells';
+import { spellSchoolColor } from '@/lib/constants/spells/spells';
 
 describe('spellSchoolColor', () => {
     it('uses the group colour', () =>

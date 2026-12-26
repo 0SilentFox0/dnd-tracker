@@ -1,9 +1,9 @@
 import type { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
-import type { DemoHero } from '@/lib/schemas/demo-pack';
-import type { CreateCharacterInput } from '@/lib/server/characters/core/create-character-schema';
-import type { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import type { DemoHero } from '@/lib/schemas/content/demo-pack';
+import type { CreateCharacterInput } from '@/lib/server/characters/core/input/create-character-schema';
+import type { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -12,8 +12,8 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     HeroBuildRefs,
     HeroRaceRow,
-} from '@/lib/utils/rules/systems/types-hero';
-import type { Picks, StartingKit } from '@/types/choices';
+} from '@/lib/utils/rules/systems/types/hero';
+import type { Picks, StartingKit } from '@/types/characters/picks';
 
 /** Scalar columns of the hero row the build decides; the core writes them over the fields of the body */
 export type HeroColumns = {

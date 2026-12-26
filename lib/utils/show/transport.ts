@@ -1,6 +1,6 @@
 import { stepIndex } from './slide-nav';
 
-import type { ShowState, SlideDeck } from '@/types/show';
+import type { ShowState, SlideDeck } from '@/types/media/show';
 
 export interface TransportState {
     counter: string;

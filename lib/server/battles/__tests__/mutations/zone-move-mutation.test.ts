@@ -4,11 +4,11 @@ import { context, goblin, hero } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-move-mutation';
-import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const spell: CastableSpell = {
     id: 'z',
@@ -112,5 +112,55 @@ describe('zone-move mutation', () => {
             x: 8,
             y: 4,
         });
+    });
+
+    const dm = { isDM: true, userId: 'dm' };
+
+    const spent = {
+        ...hero,
+        actionFlags: { ...hero.actionFlags, hasUsedBonusAction: true },
+    };
+
+    it('charges the DM on the own turn of the caster what it charges a player', () => {
+        const out = zoneMoveMutation(ctx(dm), { zoneId, to: { x: 8, y: 4 } });
+
+        const caster = out.participants[0] as BattleParticipant;
+
+        expect(caster.actionFlags.hasUsedBonusAction).toBe(true);
+        expect(() =>
+            zoneMoveMutation(ctx({ ...dm, participants: [caster, goblin] }), {
+                zoneId,
+                to: { x: 9, y: 4 },
+            })
+        ).toThrow(expect.objectContaining({ code: 'action_used' }));
+    });
+
+    it.each([
+        ['asks for a free move', {}, true],
+        ['moves it off turn', { scene: { ...context().scene, turnIndex: 1 } }, false],
+    ])(
+        'corrects for nothing when the DM %s, even after the action',
+        (_name, over, free) => {
+            const out = zoneMoveMutation(
+                ctx({ ...dm, ...over, participants: [spent, goblin] }),
+                { zoneId, to: { x: 8, y: 4 }, ...(free && { free }) }
+            );
+
+            expect(out.scene?.map?.spellZones?.[zoneId].centre).toEqual({
+                x: 8,
+                y: 4,
+            });
+            expect(out.participants[0]).toEqual(spent);
+        }
+    );
+
+    it('does not let a player call a move free', () => {
+        expect(() =>
+            zoneMoveMutation(ctx({ participants: [spent, goblin] }), {
+                zoneId,
+                to: { x: 8, y: 4 },
+                free: true,
+            })
+        ).toThrow(expect.objectContaining({ code: 'action_used' }));
     });
 });

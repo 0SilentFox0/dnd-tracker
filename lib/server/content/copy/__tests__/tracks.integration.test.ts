@@ -8,10 +8,10 @@ vi.mock('next/cache', () => ({
     unstable_cache: (fn: unknown) => fn,
     revalidateTag: vi.fn(),
 }));
-vi.mock('@/lib/supabase/copy-object', () => ({
+vi.mock('@/lib/supabase/storage/copy-object', () => ({
     copyStorageObject: files.copy,
 }));
-vi.mock('@/lib/supabase/battle-music-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-music-storage', () => ({
     removeTrackFile: files.remove,
     trackPathOwnedBy: (path: string, owner: string) =>
         path.startsWith(`${owner}/`),
@@ -20,9 +20,9 @@ vi.mock('@/lib/supabase/battle-music-storage', () => ({
             ? url.slice(url.indexOf('/battle-music/') + 14)
             : null,
 }));
-vi.mock('@/lib/server/templates/import-bundle', async (orig) => {
+vi.mock('@/lib/server/templates/import/bundle', async (orig) => {
     const actual =
-        await orig<typeof import('@/lib/server/templates/import-bundle')>();
+        await orig<typeof import('@/lib/server/templates/import/bundle')>();
 
     return {
         ...actual,
@@ -41,7 +41,7 @@ import {
     isLocalDevDatabaseEnv,
     singleConnectionDatabaseUrl,
 } from '@/lib/server/test-support/local-db';
-import { sessionDmActor } from '@/lib/utils/api/actor';
+import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 
 const raw = new PrismaClient({

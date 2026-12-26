@@ -6,7 +6,7 @@ import { type AttackWizardModel, btn, primaryBtn } from './shared';
 import { AiRollButton, DamageDice } from '@/components/battle/hud/DiceInput';
 import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
-import { effectiveD20, strikeMode } from '@/lib/utils/battle/flows/attack-flow';
+import { effectiveD20, strikeMode } from '@/lib/utils/battle/flows/attack/flow';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
 
 export function DamageStep({

@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
-import { summarize } from '@/systems/d20/rules/classes/summary';
-import { ChoiceCard } from '@/systems/d20/ui/hero/choices/editor/ChoiceCard';
-import type { GameClassData, Subclass } from '@/types/classes';
+import { summarize } from '@/systems/d20/rules/classes/reference/summary';
+import type { GameClassData, Subclass } from '@/systems/d20/types/classes';
+import { ChoiceCard } from '@/systems/d20/ui/hero/choices/picker/ChoiceCard';
 
 interface SubclassCardProps {
     cls: GameClassData;

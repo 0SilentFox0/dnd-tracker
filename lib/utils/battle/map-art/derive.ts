@@ -1,9 +1,9 @@
-import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
+import { edgeOnGrid } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
-import type { DoorState } from '@/types/battle-grid';
-import type { MapArtScene } from '@/types/battle-map';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
+import type { DoorState } from '@/types/battle/grid';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export interface DerivedMechanics {
     walls: string[];

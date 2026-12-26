@@ -7,7 +7,7 @@
  *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/db/active-battles-report.ts [--status all|active] [--campaign <id,…>] [--json] [--allow-remote] [--expect-idle]
  */
 import '@/lib/utils/rules/systems/registry';
-import type { RawDb } from '@/scripts/db/lib/battle-state-db';
+import type { RawDb } from '@/scripts/db/lib/battle-state/db';
 import {
     buildReport,
     formatLegacy,
@@ -15,8 +15,8 @@ import {
     isIdle,
     parseReportArgs,
     summarizeReports,
-} from '@/scripts/db/lib/battle-state-plan';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+} from '@/scripts/db/lib/battle-state/plan';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function main() {
     const args = parseReportArgs(process.argv.slice(2));
@@ -26,7 +26,7 @@ async function main() {
     const database = new URL(process.env.DATABASE_URL ?? '').pathname.slice(1);
 
     const { loadHistory, loadParticipants, loadScenes } = await import(
-        '@/scripts/db/lib/battle-state-db'
+        '@/scripts/db/lib/battle-state/db'
     );
 
     const { prisma } = await import('@/lib/db');

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { createSessionSchema, updateSessionSchema } from '@/lib/schemas/world';
+import { createSessionSchema, updateSessionSchema } from '@/lib/schemas/campaign/world';
 import { endGameSession, startGameSession } from '@/lib/server/sessions/service';
 import {
     listSessions,
@@ -10,10 +10,10 @@ import {
     WorldSessionError,
 } from '@/lib/server/world/session-store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 const ownedSession = (campaignId: string, sessionId: string) =>
     loadOwned(

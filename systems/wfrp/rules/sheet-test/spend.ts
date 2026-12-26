@@ -1,6 +1,3 @@
-import { fateLeftOf } from '../combat/fate';
-import type { FortuneInput } from '../percentile/fortune';
-import { cannotSpendFortune } from '../percentile/no-fortune';
 import {
     type SessionPowerOffer,
     sessionPowerOffers,
@@ -12,6 +9,9 @@ import type { WfrpSheetExtra } from './types';
 
 import { ContentError } from '@/lib/utils/systems-kit/rules';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { fateLeftOf } from '@/systems/wfrp/rules/combat/crit/fate';
+import type { FortuneInput } from '@/systems/wfrp/rules/percentile/fortune/fortune';
+import { cannotSpendFortune } from '@/systems/wfrp/rules/percentile/fortune/no-fortune';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface SpendsLeft {

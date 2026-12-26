@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES } from '@/lib/i18n/config';
-import { localSource } from '@/lib/i18n/local-source';
+import { localSource } from '@/lib/i18n/scopes/local-source';
 import { DM_STEPS, PLAYER_STEPS } from '@/lib/onboarding/checklists';
 import { FLAG_KEY_RE, hintKey } from '@/lib/onboarding/flag-keys';
 import { getHelpArticle, HELP_ARTICLES } from '@/lib/onboarding/help';

@@ -5,7 +5,7 @@ import {
     dmRailSectionsFor,
     PLAYER_DASHBOARD_SECTIONS,
     playerLibrarySectionsFor,
-} from '@/lib/constants/campaign-dashboard';
+} from '@/lib/constants/campaign/dashboard';
 
 export type RailGroupId = 'game' | 'libraries' | 'extras';
 

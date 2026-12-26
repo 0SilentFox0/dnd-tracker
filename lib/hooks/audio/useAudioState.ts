@@ -7,7 +7,7 @@ import { writeAudioSnapshot } from './audio-snapshot';
 import type { AudioHost } from './host';
 
 import { mergeAudio, mergeAudioSnapshot } from '@/lib/utils/audio/merge';
-import type { BattleAudioSnapshot } from '@/types/audio';
+import type { BattleAudioSnapshot } from '@/types/media/audio';
 
 export function useAudioState({
     host,

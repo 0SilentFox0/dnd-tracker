@@ -21,7 +21,7 @@ import {
     resourcesEditSchema,
     restSchema,
     sheetRollSchema,
-} from '@/lib/schemas/out-of-combat';
+} from '@/lib/schemas/characters/out-of-combat';
 import { actionResult } from '@/lib/server/assistant/json';
 import { resultLabel } from '@/lib/server/assistant/result-labels';
 import type { ActionResult } from '@/lib/server/assistant/types';
@@ -33,8 +33,8 @@ import {
     systemLegacyInput,
 } from '@/lib/server/systems/lookup';
 import type { SystemOperation } from '@/lib/server/systems/types';
-import type { Actor } from '@/lib/utils/api/actor';
-import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { safeParseInput } from '@/lib/utils/api/request/safe-parse-input';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { parseItemRef, refArtifactIds } from '@/lib/utils/items/ref';
 

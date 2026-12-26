@@ -227,7 +227,8 @@
     "conditions": "Ціль має стан (будь-який)",
     "grappledByCaster": "Схоплена кастером",
     "movementFly": "Лише літаючі цілі",
-    "requiresLineOfSight": "Потрібна пряма видимість"
+    "requiresLineOfSight": "Потрібна пряма видимість",
+    "unarmored": "Без обладунку"
   },
   "profile": {
     "lore": "Лор",

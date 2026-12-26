@@ -1,8 +1,8 @@
-import { edgeSegment } from '@/lib/utils/battle/grid/edge-keys';
 import { cellCenter, gridMetrics } from '@/lib/utils/battle/grid/layout';
+import { edgeSegment } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { visibilityPolygon } from '@/lib/utils/battle/vision/polygon';
 import type { LitLight } from '@/lib/utils/canvas/map-light/paint-lighting';
-import type { GridKind, MapLight } from '@/types/battle-grid';
+import type { GridKind, MapLight } from '@/types/battle/grid';
 
 export function litLightsOf(
     grid: GridKind,

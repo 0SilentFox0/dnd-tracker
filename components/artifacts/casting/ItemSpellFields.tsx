@@ -9,8 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
-import { MAX_SPELL_LEVEL } from '@/lib/constants/spells';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { MAX_SPELL_LEVEL } from '@/lib/constants/spells/spells';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
 
 export type ItemSpell = NonNullable<ItemStats['spells']>[number];

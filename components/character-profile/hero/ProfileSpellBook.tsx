@@ -14,7 +14,7 @@ import { useSpellBrowser } from '@/lib/hooks/characters';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export function ProfileSpellBook({
     spells,
@@ -33,7 +33,8 @@ export function ProfileSpellBook({
 
     const wide = useMediaQuery(DESKTOP_QUERY);
 
-    const preview = book.selected ?? (wide ? book.byLevel[book.level]?.[0] : null) ?? null;
+    const preview =
+        book.selected ?? (wide ? book.byLevel[book.level]?.[0] : null) ?? null;
 
     const showDetail = !!book.selected;
 
@@ -65,7 +66,10 @@ export function ProfileSpellBook({
                         <div className="relative flex h-full flex-1 flex-col px-5 pt-6 pb-5">
                             <SpellDetail spell={preview} />
                             {castableOutOfCombat(preview) && (
-                                <UtilityCastButton spell={preview} />
+                                <UtilityCastButton
+                                    key={preview.id}
+                                    spell={preview}
+                                />
                             )}
                         </div>
                     )

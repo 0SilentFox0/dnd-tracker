@@ -3,7 +3,7 @@ import { landObjectTypes,type ObjectType } from './object-types';
 import { atlasTable } from '@/lib/constants/terrain/atlas';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { atlasToneOf, type NatureBrush, stampLookOf, worldScaleOf } from '@/lib/constants/terrain/world-channels';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const LIMITS: Record<NatureBrush, { painted: number; schematic: number }> = {
     forest: { painted: 1 / 75, schematic: 1 / 120 },

@@ -1,4 +1,4 @@
-import type { CallCameraFeed, CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeed, CallCameraFeeds } from '@/types/media/call';
 
 type CameraTrack = {
     attach(el: HTMLVideoElement): unknown;

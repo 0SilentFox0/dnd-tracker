@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { featsById, scores, sorcerer, spellsById } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
 import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import { classChoiceDefs } from '@/systems/d20/rules/choices/sources/class-choices';
 import { type PickContext, validatePicks } from '@/systems/d20/rules/choices/validate';
-import type { Choice, Picks } from '@/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { Picks } from '@/types/characters/picks';
 
 const defs = classChoiceDefs(sorcerer, null);
 

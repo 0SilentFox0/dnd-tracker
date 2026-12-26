@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
+    makeEffect,
     makeParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { consumeAttackEffects, effectKey } from '@/lib/utils/battle/attack/consume-effects';
+import {
+    consumeAttackEffects,
+    effectKey,
+} from '@/lib/utils/battle/attack/consume-effects';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { D20_MASTERIES, nickFree } from '@/systems/d20/rules/attack/mastery';
@@ -77,7 +81,12 @@ function target(over: { conMod?: number; gridSize?: number } = {}) {
 function strike(
     mastery: string,
     hit: boolean,
-    opts: { kinds?: string[]; t?: BattleParticipant; roll?: number } = {}
+    opts: {
+        kinds?: string[];
+        t?: BattleParticipant;
+        roll?: number;
+        rng?: () => number;
+    } = {}
 ) {
     const a = attacker(opts.kinds);
 
@@ -85,7 +94,11 @@ function strike(
         ps: [a, opts.t ?? target()],
         messages: [] as LogLine[],
         summons: [],
-        ctx: { round: 1, rng: seq(opts.roll ?? 0.5), rules: DEFAULT_RULES },
+        ctx: {
+            round: 1,
+            rng: opts.rng ?? seq(opts.roll ?? 0.5),
+            rules: DEFAULT_RULES,
+        },
     };
 
     D20_MASTERIES.onStrike({
@@ -204,6 +217,30 @@ describe('weapon mastery riders', () => {
         expect(findEffectMarker(saved.t, 'prone')).toBeUndefined();
     });
 
+    it('a ward against falling prone gives advantage on the Topple save', () => {
+        const warded = target({ conMod: 2 });
+
+        warded.battleData.activeEffects = [
+            makeEffect('ward', {
+                abilityEffects: [
+                    {
+                        kind: 'flag',
+                        flag: 'saveAdvantage',
+                        abilities: 'all',
+                        vsConditions: ['prone'],
+                    },
+                ],
+            }),
+        ];
+
+        const r = strike('topple', true, {
+            rng: seq(0.1, 0.9),
+            t: warded,
+        });
+
+        expect(findEffectMarker(r.t, 'prone')).toBeUndefined();
+    });
+
     it('Push leaves a Huge target in place', () => {
         const r = strike('push', true, { t: target({ gridSize: 3 }) });
 
@@ -240,7 +277,9 @@ describe('Cleave and Nick use once per turn', () => {
         const first = nickFree(a, sword('Nick'), 1);
 
         expect(first).not.toBeNull();
-        expect(nickFree(first as BattleParticipant, sword('Nick'), 1)).toBeNull();
+        expect(
+            nickFree(first as BattleParticipant, sword('Nick'), 1)
+        ).toBeNull();
         expect(nickFree(a, sword('Sap'), 1)).toBeNull();
     });
 });

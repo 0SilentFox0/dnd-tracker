@@ -1,7 +1,7 @@
 import { expectLabelKeys } from '../test/label-keys';
 
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type { Margins, SetupTool } from '@/lib/utils/battle/grid';
 
 const TOOLS: Record<SetupTool, true> = {

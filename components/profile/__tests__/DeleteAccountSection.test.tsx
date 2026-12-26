@@ -33,7 +33,7 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
 }));
 
 import { DeleteAccountSection } from '@/components/profile/DeleteAccountSection';
-import { LEGAL_CONTACT_EMAIL } from '@/lib/constants/site';
+import { LEGAL_CONTACT_EMAIL } from '@/lib/constants/platform/site';
 
 const openDialog = () => {
     render(<DeleteAccountSection email="Hero@Example.com" />);

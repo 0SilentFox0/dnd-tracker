@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WfrpFortuneInputSchema } from '@/systems/wfrp/server/attack-input';
 import {
-    parseSpeciesProfile,
     profileRefIds,
 } from '@/systems/wfrp/server/species-profile';
 import {
@@ -151,17 +150,6 @@ describe('profile-refs', () => {
                 randomTalents: [{ max: 100, featId: 'f2' }],
             })
         ).toEqual({ careers: ['c1', 'c2'], feats: ['f1', 'f2'] });
-    });
-
-    it('parseSpeciesProfile returns a parsed profile with defaults, or null when invalid', () => {
-        const ok = parseSpeciesProfile({
-            careerTable: [{ max: 100, careerId: 'c1' }],
-        });
-
-        expect(ok).toMatchObject({ move: 4, fate: 0, talents: [] });
-        expect(parseSpeciesProfile({ move: 99 })).toBeNull();
-        expect(parseSpeciesProfile({ unknown: 1 })).toBeNull();
-        expect(parseSpeciesProfile('nope')).toBeNull();
     });
 });
 

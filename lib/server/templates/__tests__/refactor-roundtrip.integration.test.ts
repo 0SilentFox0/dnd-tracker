@@ -27,8 +27,8 @@ vi.mock('@/lib/cache/tags', async (original) => ({
 
 import { prisma } from '@/lib/db';
 import { BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
-import { importBundle } from '@/lib/server/templates/import-bundle';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';

@@ -10,10 +10,10 @@ import type {
     PercentileCastDetails,
 } from './percentile/details';
 import { readSpellState, type WfrpSpellState } from './spell-state';
-import { type BreathKind, isBreath } from './trait-kinds';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { defineSlot } from '@/lib/utils/rules/systems/slot';
+import { type BreathKind, isBreath } from '@/systems/wfrp/rules/traits/kinds';
 import type { ParticipantSide } from '@/types/battle';
 
 // Persisted slot payloads are written by this system; only the top-level shape is checked on read

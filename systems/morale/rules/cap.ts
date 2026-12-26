@@ -1,12 +1,12 @@
 import { MORALE, MORALE_EXT } from './participant-ext';
 
 import { clamp } from '@/lib/utils/common/clamp';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { slotWithColumns } from '@/lib/utils/rules/systems/participant-columns';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { slotWithColumns } from '@/lib/utils/rules/systems/columns/participant-columns';
 import {
     readStoredColumn,
     STORED_COLUMN,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 import type {
     LegacyShape,
     ParticipantPart,

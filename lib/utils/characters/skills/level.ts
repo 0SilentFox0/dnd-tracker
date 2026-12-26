@@ -1,1 +1,1 @@
-export * from '@/lib/constants/skill-levels';
+export * from '@/lib/constants/characters/skill-levels';

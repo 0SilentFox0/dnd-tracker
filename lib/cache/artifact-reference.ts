@@ -8,7 +8,7 @@ import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type {
     ArtifactForReference,
     ArtifactSetForReference,
-} from '@/types/info-reference';
+} from '@/types/content/info-reference';
 
 const SET_SOURCE = moduleVocab('abilitySources').find((e) => e.itemLike)?.id as
     | OwnerKind

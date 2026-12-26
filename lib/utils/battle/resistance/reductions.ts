@@ -1,7 +1,7 @@
 import { matchesDamageType } from './match';
 import type { ResistanceOptions, ResistanceResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';

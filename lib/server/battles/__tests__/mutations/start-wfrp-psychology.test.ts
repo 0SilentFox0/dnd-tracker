@@ -1,6 +1,6 @@
 import '@/lib/test/install-systems';
 
-vi.mock('@/lib/server/battles/participant-sources', () => ({
+vi.mock('@/lib/server/battles/record/participant-sources', () => ({
     assertJoinGuards: vi.fn(async () => undefined),
 }));
 
@@ -82,7 +82,7 @@ describe('buildStartOrder: психологія wfrp', () => {
         );
 
         const entry = out.triggerLogEntries.find((e) =>
-            e.id.startsWith('psychology-start')
+            e.id.startsWith('join-tests-start')
         );
 
         expect(entry?.targets).toEqual([

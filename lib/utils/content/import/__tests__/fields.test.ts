@@ -3,7 +3,14 @@ import type { ZodType } from 'zod';
 
 import { exampleOf } from '@/lib/constants/import-aliases';
 import type { Locale } from '@/lib/i18n/config';
-import { createArtifactSchema, createFeatSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema, createUnitSchema } from '@/lib/schemas';
+import {
+    createArtifactSchema,
+    createFeatSchema,
+    createRaceSchema,
+    createSpellGroupSchema,
+    createSpellSchema,
+    createUnitSchema,
+} from '@/lib/schemas';
 import {
     autoMap,
     IMPORT_KINDS,
@@ -17,7 +24,7 @@ import { createClassSchema } from '@/systems/d20/rules/classes/schema';
 import { createMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-skills';
 import { createSkillSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { createCareerSchema } from '@/systems/wfrpcareers/server/content/schema';
-import type { ImportKind } from '@/types/content-import';
+import type { ImportKind } from '@/types/content/import';
 
 const CREATE: Record<ImportKind, ZodType> = {
     units: createUnitSchema,
@@ -38,7 +45,7 @@ const exampleRow = (kind: ImportKind, i: 0 | 1, locale: Locale) =>
     Object.fromEntries(
         IMPORT_SPECS[kind].fields.map((f) => [
             f.key,
-            exampleOf(locale, kind, f.key)[i],
+            exampleOf(locale, IMPORT_SPECS[kind], f.key)[i],
         ])
     );
 

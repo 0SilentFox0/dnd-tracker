@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import { useBattleSceneChrome } from '@/lib/hooks/systems-kit';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { TURN_SKIP_MS } from '@/lib/utils/systems-kit/battle-view';
-import { moraleResultOf } from '@/systems/morale/rules/result-fx';
+import { moraleResultOf } from '@/systems/morale/rules/check/result-fx';
 
 const die =
     'hud-sc flex items-center justify-center font-extrabold [clip-path:polygon(50%_0,100%_38%,82%_100%,18%_100%,0_38%)] animate-[hud-dropin_.7s_cubic-bezier(.16,1,.3,1)_both]';

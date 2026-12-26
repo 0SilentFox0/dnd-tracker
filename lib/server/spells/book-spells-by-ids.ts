@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import 'server-only';
 import { prisma } from '@/lib/db';
 import { toBookSpell } from '@/lib/utils/spells/to-book-spell';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export const BOOK_SPELL_SELECT = {
     id: true,

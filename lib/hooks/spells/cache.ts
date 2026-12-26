@@ -6,10 +6,10 @@ import {
     patchRows,
     placeRow,
     storeRecord,
-} from '@/lib/hooks/common/cached-rows';
+} from '@/lib/hooks/common/list/cached-rows';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
 import { type SpellListRef, spellListRef } from '@/lib/utils/spells/refs';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const byLevel = (a: { level: number }, b: { level: number }) =>
     a.level - b.level;

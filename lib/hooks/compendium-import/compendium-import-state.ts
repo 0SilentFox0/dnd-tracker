@@ -1,10 +1,10 @@
-import type { JsonRecord } from '@/lib/constants/compendium-import';
+import type { JsonRecord } from '@/lib/constants/content/compendium-import';
 import type {
     CompendiumOptions,
     CompendiumPreview,
     CompendiumReport,
     ImportInput,
-} from '@/types/compendium-import';
+} from '@/types/content/compendium-import';
 
 export interface CompendiumFailure {
     error?: unknown;

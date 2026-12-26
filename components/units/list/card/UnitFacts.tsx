@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import type { UnitCardModel } from '@/lib/utils/units/card-model';
+import type { UnitCardModel } from '@/lib/utils/units/view/card-model';
 
 export function UnitFacts({ facts }: { facts: UnitCardModel['facts'] }) {
     const t = useTranslations('units.card.facts');

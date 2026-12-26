@@ -7,11 +7,16 @@ import { sheetFixture } from './sheet-fixture';
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { TransferArtifactDialog } from '@/components/character-profile/tokens/TransferArtifactDialog';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { RosterHero } from '@/types/character-roster';
-import type { SheetArtifact } from '@/types/character-sheet';
+import type { RosterHero } from '@/types/characters/roster';
+import type { SheetArtifact } from '@/types/characters/sheet';
 
 const mocks = vi.hoisted(() => ({
-    roster: { data: [] as RosterHero[], isLoading: false },
+    roster: {
+        data: [] as RosterHero[] | undefined,
+        isLoading: false,
+        isError: false,
+        refetch: vi.fn(),
+    },
     mutateAsync: vi.fn(),
 }));
 
@@ -101,6 +106,17 @@ describe('TransferArtifactDialog', () => {
                 toCharacterId: 'b',
             })
         );
+    });
+
+    it('a failed load of heroes is not shown as having none', () => {
+        Object.assign(mocks.roster, { data: undefined, isError: true });
+        renderIt();
+
+        expect(screen.getByRole('alert')).toBeTruthy();
+        expect(
+            screen.queryByText('characterProfile.transfer.noHeroes')
+        ).toBeNull();
+        mocks.roster.isError = false;
     });
 
     it('без інших героїв — порожній стан', () => {

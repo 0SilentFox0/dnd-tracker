@@ -4,8 +4,8 @@ import {
     SPELLCASTING_ABILITIES,
     type SpellcastingAbility,
 } from '@/lib/constants/abilities';
-import { MONSTER_SENSE_KEYS } from '@/lib/constants/monster';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { MONSTER_SENSE_KEYS } from '@/lib/constants/content/monster';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { resolveAbilities } from '@/lib/utils/abilities/build/resolve';
 import {
     getAbilityModifier,
@@ -13,7 +13,7 @@ import {
 } from '@/lib/utils/common/calculations';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { ResolvedAbility } from '@/types/abilities';
-import type { UnitStatblock } from '@/types/units';
+import type { UnitStatblock } from '@/types/content/units';
 
 function hasChallenge<T extends { cr?: number | null }>(
     u: T
@@ -120,11 +120,15 @@ export function resolveUnitProficiency(
     u: { proficiencyBonus?: number | null; cr?: number | null; level: number },
     system?: RatingRules
 ): number {
-    if (u.proficiencyBonus) return u.proficiencyBonus;
+    const given = u.proficiencyBonus;
+
+    if (given) return given;
 
     const rating = system?.progression.unitRating;
 
     if (hasChallenge(u) && rating) return rating.bonus(u.cr);
 
-    return u.proficiencyBonus === 0 ? getProficiencyBonus(u.level) : 2;
+    if (system && !system.progression.proficiency) return 0;
+
+    return given === 0 ? getProficiencyBonus(u.level) : 2;
 }

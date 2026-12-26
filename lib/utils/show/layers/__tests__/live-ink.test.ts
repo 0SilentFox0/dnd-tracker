@@ -8,7 +8,7 @@ import {
     withoutStored,
 } from '../live-ink';
 
-import type { ShowEphemeral } from '@/types/show-layers';
+import type { ShowEphemeral } from '@/types/media/show-layers';
 
 const ev = (
     i: number,

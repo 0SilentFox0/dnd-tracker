@@ -4,14 +4,8 @@ import { applyWfrpConditionTo } from '../../conditions/apply';
 import type { WfrpConditionKey } from '../../conditions/catalog';
 import { conditionLevel } from '../../conditions/levels';
 import { reverseRoll } from '../../percentile';
-import { FORTUNE_INPUT } from '../../percentile/fortune';
 import { SCENE_SLOT } from '../../slots';
 import { LOCATIONS } from '../constants';
-import { applyWfrpCrit } from '../crit-effect';
-import { type CritResult, rollCrit } from '../crit-table';
-import { computeWfrpDamage } from '../damage';
-import { hitLocation } from '../location';
-import { mitigateWfrpDamage } from '../mitigate';
 import { resolveOpposed } from '../opposed';
 import { wfrpAbilitiesOf } from '../participant';
 import { resolveWfrpAttack } from '../resolve-attack';
@@ -21,7 +15,7 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,
@@ -30,6 +24,15 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import { slotStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { applyWfrpCrit } from '@/systems/wfrp/rules/combat/crit/effect';
+import {
+    type CritResult,
+    rollCrit,
+} from '@/systems/wfrp/rules/combat/crit/table';
+import { computeWfrpDamage } from '@/systems/wfrp/rules/combat/damage/damage';
+import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
@@ -250,7 +253,7 @@ describe('rollCrit', () => {
             const ids = new Set<string>();
 
             for (let roll = 1; roll <= 100; roll++)
-                ids.add(rollCrit(loc, WFRP_RULES, rng, roll).id);
+                ids.add(rollCrit(loc, WFRP_RULES, rng, { preset: roll }).id);
 
             expect([...ids].sort()).toEqual(
                 [1, 2, 3, 4, 5].map((i) => `${loc}.${i}`)
@@ -259,7 +262,7 @@ describe('rollCrit', () => {
     });
 
     it('returns text key, bonus and marker', () => {
-        expect(rollCrit('head', WFRP_RULES, rng, 100)).toEqual({
+        expect(rollCrit('head', WFRP_RULES, rng, { preset: 100 })).toEqual({
             id: 'head.5',
             text: dynamicTextRef('battleWfrp.crit.head.5'),
             bonusDamage: 5,
@@ -267,7 +270,7 @@ describe('rollCrit', () => {
             markers: [],
             death: false,
         });
-        expect(rollCrit('leg', WFRP_RULES, rng, 1)).toEqual({
+        expect(rollCrit('leg', WFRP_RULES, rng, { preset: 1 })).toEqual({
             id: 'leg.1',
             text: dynamicTextRef('battleWfrp.crit.leg.1'),
             bonusDamage: 1,
@@ -399,14 +402,21 @@ describe('resolveWfrpAttack conditions', () => {
             const r = applyWfrpCrit(
                 fighter('t'),
                 crit('head.2', 'bleeding'),
-                1
+                1,
+                undefined,
+                undefined
             ).participant;
 
             expect(conditionLevel(r, 'bleeding')).toBe(1);
             expect(crits(r)).toHaveLength(0);
             expect(
-                applyWfrpCrit(fighter('t'), crit('leg.3', 'prone'), 1)
-                    .participant
+                applyWfrpCrit(
+                    fighter('t'),
+                    crit('leg.3', 'prone'),
+                    1,
+                    undefined,
+                    undefined
+                ).participant
             ).toSatisfy(
                 (p: BattleParticipant) => conditionLevel(p, 'prone') === 1
             );
@@ -414,8 +424,13 @@ describe('resolveWfrpAttack conditions', () => {
 
         it('unconscious marker sets the status', () => {
             expect(
-                applyWfrpCrit(fighter('t'), crit('head.5', 'unconscious'), 1)
-                    .participant.combatStats.status
+                applyWfrpCrit(
+                    fighter('t'),
+                    crit('head.5', 'unconscious'),
+                    1,
+                    undefined,
+                    undefined
+                ).participant.combatStats.status
             ).toBe(CombatStatus.UNCONSCIOUS);
         });
 
@@ -423,10 +438,18 @@ describe('resolveWfrpAttack conditions', () => {
             const down = applyWfrpCrit(
                 fighter('t'),
                 crit('head.5', 'unconscious'),
-                1
+                1,
+                undefined,
+                undefined
             ).participant;
 
-            const again = applyWfrpCrit(down, crit('head.5', 'unconscious'), 2);
+            const again = applyWfrpCrit(
+                down,
+                crit('head.5', 'unconscious'),
+                2,
+                undefined,
+                undefined
+            );
 
             expect(again.participant.combatStats.status).toBe(
                 CombatStatus.UNCONSCIOUS
@@ -438,7 +461,9 @@ describe('resolveWfrpAttack conditions', () => {
             const r = applyWfrpCrit(
                 fighter('t'),
                 crit('arm.3', 'disarmed'),
-                1
+                1,
+                undefined,
+                undefined
             ).participant;
 
             expect(crits(r).map((e) => e.name)).toEqual([

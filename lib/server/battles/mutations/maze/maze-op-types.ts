@@ -1,11 +1,11 @@
 import type { MazeGrid } from '@/lib/utils/battle/modes/maze';
-import { mazeOpEvent } from '@/lib/utils/battle/modes/maze/illusion';
+import { mazeOpEvent } from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { MazeActionData } from '@/types/api';
-import type { BattleMapConfig, MazeConfig } from '@/types/battle-grid';
+import type { BattleMapConfig, MazeConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface MazeEnv {

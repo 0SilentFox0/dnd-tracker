@@ -3,7 +3,7 @@ import type { AiToolContext } from './define';
 import { toolRequestId } from './request-key';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { dispatchAction } from '@/lib/server/assistant/execute';
+import { dispatchAction } from '@/lib/server/assistant/execution/execute';
 import { ContentError } from '@/lib/server/content/errors';
 
 /** Thin alias over a catalog read action; unwraps the dispatcher envelope to the legacy output shape. */

@@ -1,4 +1,4 @@
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 
 export function createRunSignal(
     clientSignal?: AbortSignal,

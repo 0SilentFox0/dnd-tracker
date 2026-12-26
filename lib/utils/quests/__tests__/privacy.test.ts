@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { questSchema } from '@/lib/schemas/quests';
+import { questSchema } from '@/lib/schemas/campaign/quests';
 import { objectiveView } from '@/lib/utils/quests/privacy';
 
 describe('quest privacy', () => {

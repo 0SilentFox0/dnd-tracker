@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 
-import { isAiConfigured } from '@/lib/ai/crypto';
+import { isAiConfigured } from '@/lib/ai/provider/crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { assertFeature, getCampaignPlan } from '@/lib/server/billing/entitlements';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function aiGuard(campaignId: string) {
     if (!isAiConfigured())

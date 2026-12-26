@@ -4,7 +4,7 @@ import {
     resourcesEditSchema,
     restSchema,
     sheetRollSchema,
-} from '../out-of-combat';
+} from '@/lib/schemas/characters/out-of-combat';
 
 describe('out-of-combat wfrp schemas', () => {
     it('accepts both test variants and leaves the difficulty to the system', () => {

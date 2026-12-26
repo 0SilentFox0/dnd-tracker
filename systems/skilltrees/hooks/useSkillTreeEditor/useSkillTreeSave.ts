@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { useSaveSkillTree } from '../useSaveSkillTree';
@@ -6,16 +5,21 @@ import type { useSkillTrees } from '../useSkillTrees';
 import type { useTreeDraft } from './useTreeDraft';
 
 import { ApiError } from '@/lib/api/systems-kit';
-import { useConflictChoice, useManualSave, useMounted, useNotify } from '@/lib/hooks/common';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+import { useDocumentSave, useNotify } from '@/lib/hooks/common';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { type RawTree, readTreeJson } from '@/systems/skilltrees/rules/tree';
-import { TREE_CONFLICT_KEY, treeVersion } from '@/systems/skilltrees/rules/tree-version';
+import {
+    TREE_CONFLICT_KEY,
+    treeVersion,
+} from '@/systems/skilltrees/rules/tree-version';
 
 interface Sent {
+    race: string;
     treeId: string;
     raw: RawTree;
-    base: string;
 }
+
+type Row = { id: string; skills: unknown };
 
 export function useSkillTreeSave({
     saveTree,
@@ -32,66 +36,30 @@ export function useSkillTreeSave({
 
     const notify = useNotify();
 
-    const choose = useConflictChoice();
+    const write = useDocumentSave<Sent, Row>({
+        send: ({ race, treeId, raw }, expected) =>
+            saveTree.mutateAsync({ treeId, race, skills: raw, expected }),
+        read: async ({ race }) =>
+            (await trees.refetch({ throwOnError: true })).data?.find(
+                (row) => row.race === race
+            ) ?? null,
+        versionOf: (row) => treeVersion(row?.skills ?? null),
+        holds: (row, { race, raw }) =>
+            jsonEqual(
+                readTreeJson(row.skills),
+                readTreeJson({ ...raw, id: row.id, race })
+            ),
+        accept: (row, { race, raw }) => settle(race, raw, row),
+        refused: (error) =>
+            error instanceof ApiError && error.errorKey === TREE_CONFLICT_KEY,
+        question: () => ({ title: t('title'), description: t('body') }),
+        theirs: () => discard(),
+        mine: (row, sent) => ({ ...sent, treeId: row?.id ?? sent.treeId }),
+        failed: (error) => void notify((error as Error).message),
+    });
 
-    const writes = useManualSave({});
-
-    const base = useRef('');
-
-    const open = useMounted();
-
-    const storedOf = async (race: string) =>
-        (await trees.refetch({ throwOnError: true })).data?.find((row) => row.race === race);
-
-    const write = (race: string, { treeId, raw }: Sent) =>
-        writes.save<{ id: string; skills: unknown }>({
-            send: () => saveTree.mutateAsync({ treeId, race, skills: raw, expected: base.current }),
-            landed: async () => {
-                const row = await storedOf(race);
-
-                const mine = row && { ...raw, id: row.id, race };
-
-                return row && jsonEqual(readTreeJson(row.skills), readTreeJson(mine)) ? row : null;
-            },
-            accept: (row) => {
-                base.current = treeVersion(row.skills);
-                settle(race, raw, row);
-
-                return {};
-            },
-        });
-
-    const fail = (error: unknown) => void notify((error as Error).message);
-
-    const resolveConflict = async (race: string, sent: Sent, error: unknown): Promise<void> => {
-        const row = await storedOf(race);
-
-        if (!open.current) return fail(error);
-
-        const choice = await choose({
-            title: t('title'),
-            description: t('body'),
-            confirmLabel: t('mine'),
-            cancelLabel: t('theirs'),
-        });
-
-        if (choice === 'theirs') discard();
-
-        if (choice !== 'mine') return;
-
-        base.current = treeVersion(row?.skills ?? null);
-        await write(race, { ...sent, treeId: row?.id ?? sent.treeId });
-    };
-
-    return async (race: string, sent: Sent) => {
-        base.current = sent.base;
-
-        try {
-            await write(race, sent);
-        } catch (error) {
-            if (error instanceof ApiError && error.errorKey === TREE_CONFLICT_KEY)
-                await resolveConflict(race, sent, error).catch(fail);
-            else fail(error);
-        }
-    };
+    return (
+        race: string,
+        { treeId, raw, base }: Omit<Sent, 'race'> & { base: string }
+    ) => write({ race, treeId, raw }, base);
 }

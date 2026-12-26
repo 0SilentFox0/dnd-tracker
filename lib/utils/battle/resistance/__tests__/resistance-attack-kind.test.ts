@@ -8,6 +8,7 @@ import {
     applyResistance,
     getCombinedResistancePercent,
 } from '@/lib/utils/battle/resistance';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const evasion = () =>
     grantPassive(
@@ -29,12 +30,16 @@ describe('resistance з attackKind', () => {
         const t = evasion();
 
         expect(
-            applyResistance(t, 10, 'piercing', { attackKind: 'ranged' })
-                .finalDamage
+            applyResistance(t, 10, 'piercing', {
+                rules: DEFAULT_RULES,
+                attackKind: 'ranged',
+            }).finalDamage
         ).toBe(5);
         expect(
-            applyResistance(t, 10, 'piercing', { attackKind: 'melee' })
-                .finalDamage
+            applyResistance(t, 10, 'piercing', {
+                rules: DEFAULT_RULES,
+                attackKind: 'melee',
+            }).finalDamage
         ).toBe(10);
     });
 
@@ -42,9 +47,14 @@ describe('resistance з attackKind', () => {
         const t = evasion();
 
         expect(
-            applyResistance(t, 10, 'fire', { fromSpell: true }).finalDamage
+            applyResistance(t, 10, 'fire', {
+                rules: DEFAULT_RULES,
+                fromSpell: true,
+            }).finalDamage
         ).toBe(10);
-        expect(getCombinedResistancePercent(t, 'fire')).toBe(0);
+        expect(
+            getCombinedResistancePercent(t, 'fire', { rules: DEFAULT_RULES })
+        ).toBe(0);
     });
 
     it('опір без attackKind діє завжди', () => {
@@ -58,7 +68,10 @@ describe('resistance з attackKind', () => {
         ]);
 
         expect(
-            applyResistance(t, 10, 'fire', { attackKind: 'melee' }).finalDamage
+            applyResistance(t, 10, 'fire', {
+                rules: DEFAULT_RULES,
+                attackKind: 'melee',
+            }).finalDamage
         ).toBe(5);
     });
 });

@@ -13,7 +13,7 @@ import { useSkillTreeSave } from './useSkillTreeSave';
 import { useTreeDraft } from './useTreeDraft';
 import { useTreeModel } from './useTreeModel';
 
-import { useConfirm } from '@/lib/hooks/common';
+import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/systems-kit';
 
 export function useSkillTreeEditor(campaignId: string) {
@@ -42,13 +42,23 @@ export function useSkillTreeEditor(campaignId: string) {
 
     const { activeRace, current, dirty } = d;
 
-    const saveDraft = useSkillTreeSave({ saveTree, trees, settle: d.settle, discard: d.reset });
+    useUnsavedChangesGuard(dirty);
+
+    const saveDraft = useSkillTreeSave({
+        saveTree,
+        trees,
+        settle: d.settle,
+        discard: d.reset,
+    });
 
     const raw = current?.raw ?? null;
 
     const treeId = current?.treeId ?? null;
 
-    const mainSkillIds = useMemo(() => mainSkills.map((m) => m.id), [mainSkills]);
+    const mainSkillIds = useMemo(
+        () => mainSkills.map((m) => m.id),
+        [mainSkills]
+    );
 
     const skillIds = useMemo(() => skills.map((x) => x.id), [skills]);
 

@@ -1,9 +1,9 @@
 import 'server-only';
-import { MINUTE_MS } from '@/lib/constants/time';
+import { MINUTE_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import { ALERT_RULES } from '@/lib/ops/alert-rules';
 import { asStatus } from '@/lib/utils/ops/alert-state';
-import type { OpsAlertsResponse } from '@/types/ops';
+import type { OpsAlertsResponse } from '@/types/platform/ops';
 
 export async function readAlerts(limit: number): Promise<OpsAlertsResponse> {
     const [states, events] = await Promise.all([

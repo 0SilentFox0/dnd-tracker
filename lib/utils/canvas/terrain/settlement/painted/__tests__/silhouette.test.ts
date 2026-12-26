@@ -6,7 +6,7 @@ import { paintCtx } from './support';
 
 import type { Rec } from '@/lib/utils/canvas/terrain/settlement/__tests__/mock-ctx';
 import { silhouette, type Standing } from '@/lib/utils/terrain/settlement/oblique';
-import type { STower, STree } from '@/types/terrain';
+import type { STower, STree } from '@/types/maps/terrain';
 
 interface Box {
     x0: number;

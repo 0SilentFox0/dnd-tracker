@@ -1,6 +1,8 @@
 import type { SVGProps } from 'react';
 
 import './scenario-desk.css';
+import './scenario-desk-context.css';
+import './scenario-desk-print.css';
 import { cn } from '@/lib/utils';
 
 type SvgProps = SVGProps<SVGSVGElement>;

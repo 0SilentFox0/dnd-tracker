@@ -5,7 +5,7 @@ import { createArtifactSetSchema, patchArtifactSetSchema } from './schema';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import {
     assertCampaignEffects,
     ContentError,
@@ -13,7 +13,8 @@ import {
     storedEffectOwners,
 } from '@/lib/server/systems/kit';
 import { persistIcon } from '@/lib/server/systems/kit/content';
-import { withAbilityIssues } from '@/lib/utils/battle/kit';
+import { readAbilities, withAbilityIssues } from '@/lib/utils/battle/kit';
+import { artifactSetEditView } from '@/systems/artifactsets/rules/set-form';
 import {
     buildArtifactSetPatchInput,
     deleteArtifactSetAndClearArtifacts,
@@ -72,6 +73,15 @@ export const artifactSetsResource = defineResource<
     list: (actor) => listArtifactSets(actor.campaignId),
     find: (actor, id) => findArtifactSetInCampaign(actor.campaignId, id),
     toItem: (row) => withAbilityIssues('artifactSet', row),
+    editView: (row) =>
+        artifactSetEditView({
+            name: row.name,
+            description: row.description,
+            icon: row.icon,
+            setBonus: (row.setBonus ?? {}) as Record<string, string>,
+            abilities: readAbilities('artifactSet', row).abilities,
+            artifactIds: row.artifacts.map((a) => a.id),
+        }),
     prepareCreate: async (actor, data) =>
         data.icon === undefined
             ? data

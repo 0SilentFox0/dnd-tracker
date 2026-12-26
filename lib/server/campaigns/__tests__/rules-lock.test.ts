@@ -13,7 +13,7 @@ vi.mock('@/lib/server/content/write', () => ({
     withCampaignContentWrite: (_id: string, cb: (tx: unknown) => unknown) =>
         cb(db),
 }));
-vi.mock('@/lib/server/campaigns/condition-usage', () => ({
+vi.mock('@/lib/server/campaigns/rules/condition-usage', () => ({
     findCustomConditionUsage: vi.fn(),
 }));
 
@@ -21,8 +21,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     readCampaignRules,
     updateCampaignRules,
-} from '@/lib/server/campaigns/rules';
-import type { Actor } from '@/lib/utils/api/actor';
+} from '@/lib/server/campaigns/rules/rules';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor = { campaignId: 'c1' } as Actor;
 

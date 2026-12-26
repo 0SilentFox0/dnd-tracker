@@ -1,7 +1,7 @@
 import SystemLayout from '@/app/(app)/campaigns/[id]/system-layout';
 import { ShowSkeletonViewer } from '@/components/show/skeleton/show-skeleton-viewer';
 import { ShowStageSkeleton } from '@/components/show/skeleton/ShowStageSkeleton';
-import { RouteScope } from '@/lib/i18n/route-scope';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 
 export default async function Layout({

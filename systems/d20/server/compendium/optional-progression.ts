@@ -4,7 +4,6 @@ import {
     optionFromRow,
 } from './feature-choices';
 
-import { CHOICE_LIMITS } from '@/lib/constants/choices';
 import {
     type AdapterContext,
     type Edition,
@@ -13,7 +12,8 @@ import {
     nestedId,
     normalized,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
+import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
 
 export interface OptionalOwner {
     kind: 'class' | 'subclass';

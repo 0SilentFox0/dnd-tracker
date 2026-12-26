@@ -1,9 +1,9 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     castFormulaContext,
     freezeCastValues,
-} from '@/lib/utils/abilities/engine/core/cast-values';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+} from '@/lib/utils/abilities/engine/core/formula/cast-values';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
     replaceParticipant,
@@ -103,6 +103,9 @@ export function applyAnchoredZones({
                         ...(effect.onEnter && { onEnter: effect.onEnter }),
                         ...(effect.onTurnStart && {
                             onTurnStart: effect.onTurnStart,
+                        }),
+                        ...(effect.onTurnEnd && {
+                            onTurnEnd: effect.onTurnEnd,
                         }),
                         ...(effect.suppress && { suppress: effect.suppress }),
                         ...(effect.endsWhenStartOutside && {

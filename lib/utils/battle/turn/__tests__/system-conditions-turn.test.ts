@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { processStartOfTurn } from '../turn-start';
-
 import { CombatStatus } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import { clearFallenEffects } from '@/lib/utils/battle/participant/fallen';
+import { clearFallenEffects } from '@/lib/utils/battle/participant/presence/fallen';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn, enterChangedTurn } from '@/lib/utils/battle/turn';
+import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';

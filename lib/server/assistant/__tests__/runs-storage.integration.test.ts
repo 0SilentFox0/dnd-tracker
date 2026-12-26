@@ -7,8 +7,8 @@ import { z } from 'zod';
 import { appendMessage, loadMessages } from '@/lib/ai/threads';
 import { toolRequestKey } from '@/lib/ai/tools/request-key';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
-import { createAssistantRunStore } from '@/lib/server/assistant/runs';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
+import { createAssistantRunStore } from '@/lib/server/assistant/execution/runs';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { createScopedDatabase } from '@/lib/server/content/write-context';
 import {
@@ -19,7 +19,7 @@ import {
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: vi.fn(async () => {}) },
 }));
-vi.mock('@/lib/server/assistant/runtime-effects', () => ({
+vi.mock('@/lib/server/assistant/execution/runtime-effects', () => ({
     ASSISTANT_EFFECT_HANDLERS: {},
 }));
 

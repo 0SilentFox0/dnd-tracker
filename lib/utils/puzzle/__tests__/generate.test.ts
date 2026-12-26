@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { generatePuzzle, pieceSize } from '../generate';
 
-import { PUZZLE_MAX_PIECES, PUZZLE_MIN_PIECES } from '@/lib/constants/show';
-import type { PuzzleCut, PuzzleSpec } from '@/types/show';
+import {
+    PUZZLE_MAX_PIECES,
+    PUZZLE_MIN_PIECES,
+} from '@/lib/constants/media/show';
+import type { PuzzleCut, PuzzleSpec } from '@/types/media/show';
 
 const spec = (over: Partial<PuzzleSpec> = {}): PuzzleSpec => ({
     cut: 'classic',

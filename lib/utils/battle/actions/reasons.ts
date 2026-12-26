@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { TextArg, TextRef } from '@/types/text';
 
 export const ACTION_REASONS = [

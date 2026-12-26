@@ -6,7 +6,7 @@ import { RollResultView } from '@/components/character-profile/combat/RollResult
 import type { RollDialogBodyProps } from '@/components/systems/types';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 export function RollDialogBody({
     request,

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
 
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import * as access from '@/lib/utils/battle/saves/access';
 import { noSaves } from '@/lib/utils/battle/saves/none';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

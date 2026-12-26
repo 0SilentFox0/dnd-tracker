@@ -2,13 +2,13 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { terrainBakeSchema } from '@/lib/schemas/terrain';
+import { terrainBakeSchema } from '@/lib/schemas/maps/terrain';
 import { bakeTerrain } from '@/lib/server/terrain/art-service';
-import { ownedMap } from '@/lib/server/world/map-handlers';
-import { ownedTerrainMaskPath, ownedWorldMapPath } from '@/lib/supabase/world-map-storage';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { withDM } from '@/lib/utils/api/as-dm';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { ownedMap } from '@/lib/server/world/map/handlers';
+import { ownedTerrainMaskPath, ownedWorldMapPath } from '@/lib/supabase/storage/world-map-storage';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };
 

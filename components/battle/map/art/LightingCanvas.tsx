@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import { useFogQuality } from '@/lib/hooks/common';
-import { wallsOf } from '@/lib/utils/battle/grid/edges';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { gridMetrics } from '@/lib/utils/battle/grid/layout';
+import { wallsOf } from '@/lib/utils/battle/grid/obstacles/edges';
 import { lightsOf } from '@/lib/utils/battle/look/lights';
 import { litLightsOf } from '@/lib/utils/canvas/map-light/lit-lights';
 import { paintLighting } from '@/lib/utils/canvas/map-light/paint-lighting';
 import { subscribe } from '@/lib/utils/canvas/ticker';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const MAX_SIDE_PX = 2048;
 

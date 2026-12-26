@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import {
     SCENARIO_MAX_VERSIONS,
     SCENARIO_VERSION_INTERVAL_MS,
-} from '@/lib/constants/scenario';
+} from '@/lib/constants/campaign/scenario';
 import { prisma } from '@/lib/db';
 
 type Db = PrismaClient | Prisma.TransactionClient;

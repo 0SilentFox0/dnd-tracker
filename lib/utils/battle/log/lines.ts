@@ -1,8 +1,8 @@
 import { legacyLines } from './legacy';
 
-import { formatText, joinLines, lineKey } from '@/lib/i18n/text-ref';
-import type { Translator } from '@/lib/i18n/translator';
-import type { BattleAction } from '@/types/battle-actions';
+import { formatText, joinLines, lineKey } from '@/lib/i18n/translate/text-ref';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine, TextRef } from '@/types/text';
 
 export const uniqueLines = (lines: LogLine[]): LogLine[] => [

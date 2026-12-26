@@ -11,8 +11,8 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
-import { lineKey, textRef } from '@/lib/i18n/text-ref';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { lineKey, textRef } from '@/lib/i18n/translate/text-ref';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
     participantNames,
@@ -90,8 +90,7 @@ export function applyStatic(
         effect.flat < 0;
 
     const consumeOn =
-        effect.kind === 'flag' &&
-        (effect.flag === 'advantage' || effect.flag === 'disadvantage')
+        effect.kind === 'flag' && 'consumeOn' in effect
             ? effect.consumeOn
             : undefined;
 

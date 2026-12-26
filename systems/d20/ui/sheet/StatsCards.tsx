@@ -15,10 +15,10 @@ import { RollableCell } from '@/components/character-profile/combat/RollableCell
 import type { SheetRollRequest } from '@/components/systems/types';
 import { useCountUp } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { stagger } from '@/lib/utils/common/motion';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type { SheetAbility, SheetCheck } from '@/types/character-sheet';
+import type { SheetAbility, SheetCheck } from '@/types/characters/sheet';
 
 const ABILITY_ICONS: Record<string, LucideIcon> = {
     strength: Dumbbell,

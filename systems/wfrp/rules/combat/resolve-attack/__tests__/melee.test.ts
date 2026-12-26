@@ -5,7 +5,7 @@ import { attackWith, canonRules, ctxOf, legacyRules, unit } from './fixtures';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
-import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/disarm';
+import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import { resolveMelee } from '@/systems/wfrp/rules/combat/resolve-attack/melee';
 import { buildAttackSetup } from '@/systems/wfrp/rules/combat/resolve-attack/setup';
 import { TRAP_BLADE_COST } from '@/systems/wfrp/rules/combat/trap-blade';

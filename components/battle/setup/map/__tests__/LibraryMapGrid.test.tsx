@@ -61,6 +61,15 @@ const tile = (name: string) =>
 afterEach(cleanup);
 
 describe('LibraryMapGrid', () => {
+    it('does not call a library still loading empty', () => {
+        setup({
+            maps: [],
+            mapsQuery: { isPending: true, isError: false, data: undefined },
+        } as never);
+
+        expect(screen.queryByText('battleSetup.library.empty')).toBeNull();
+    });
+
     it('selects a map on click', () => {
         const { library } = setup();
 

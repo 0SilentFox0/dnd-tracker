@@ -7,13 +7,13 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
 import {
     critWoundsOf,
     recordCritWound,
     tickDeathTimer,
-} from '@/systems/wfrp/rules/combat/critical';
-import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/on-zero-hp';
+} from '@/systems/wfrp/rules/combat/crit/critical';
+import { wfrpOnZeroHp } from '@/systems/wfrp/rules/combat/crit/on-zero-hp';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 
@@ -48,6 +48,8 @@ const hit = (rules: typeof CANON_RULES, hp: number, amount: number, tb = 3) => {
         participants: [after],
         rules,
         round: 1,
+        crit: undefined,
+        map: null,
     });
 };
 
@@ -82,7 +84,7 @@ describe('canon: Wounds and Critical Wounds (p171-172)', () => {
         171,
         '+10 per excess Wound can push the roll past the table into death',
         () => {
-            const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 30);
+            const crit = rollCrit('body', WFRP_RULES, () => 0, { preset: 95, bonus: 30 });
 
             expect(crit.death).toBe(true);
         }
@@ -92,7 +94,7 @@ describe('canon: Wounds and Critical Wounds (p171-172)', () => {
         171,
         'without the excess the same roll stays a normal row',
         () => {
-            const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 0);
+            const crit = rollCrit('body', WFRP_RULES, () => 0, { preset: 95 });
 
             expect(crit.death).toBe(false);
         }

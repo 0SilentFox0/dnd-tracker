@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     extractAttacksFromCharacter,
     weaponCategoryOf,
-} from '../extract-attacks';
+} from '@/lib/utils/battle/participant/sources/extract-attacks';
 
 const row = (
     modifiers: Array<{ type: string; value: string }>,

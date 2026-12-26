@@ -16,14 +16,14 @@ import { useShowLive } from './useShowLive';
 import { useSuppressSingleKeys } from '@/lib/hooks/common';
 import { liveLayerRows } from '@/lib/utils/show/layers/live';
 import { stageMode, visibleSlide } from '@/lib/utils/show/player-view';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 import type {
     EffectIntensity,
     InkColor,
     LiveStroke,
     ShowEphemeral,
     SlideLayer,
-} from '@/types/show-layers';
+} from '@/types/media/show-layers';
 
 const STRIKE_DEFAULT_INTENSITY: EffectIntensity = 2;
 

@@ -5,7 +5,7 @@ import { toJson } from './content-write';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import { emptyContent } from '@/lib/utils/scenario/structure';
 import type {
     ScenarioContent,
@@ -13,7 +13,7 @@ import type {
     ScenarioPageKind,
     ScenarioPageStatus,
     ScenarioPageSummary,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export const SUMMARY_SELECT = {
     id: true,

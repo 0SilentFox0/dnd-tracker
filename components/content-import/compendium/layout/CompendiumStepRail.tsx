@@ -7,7 +7,7 @@ import {
     type CompendiumImportController,
     type WizardView,
 } from '@/lib/hooks/compendium-import';
-import { formatBytes } from '@/lib/utils/common/format';
+import { formatBytes } from '@/lib/utils/common/format/format';
 
 const RAIL_KEYS = ['file', 'categories', 'check', 'confirm'] as const;
 

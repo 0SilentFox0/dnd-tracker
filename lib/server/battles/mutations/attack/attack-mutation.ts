@@ -59,7 +59,7 @@ import {
     type SummonDeps,
 } from '@/lib/utils/battle/summon/ability-summons';
 import { advanceTurn, assertCanAct } from '@/lib/utils/battle/turn';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { runOnUnseenTargets } from '@/lib/utils/battle/validation/unseen-targets';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';

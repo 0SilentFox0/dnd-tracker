@@ -1,0 +1,387 @@
+/* the call dock floats over the corner of the page; full screen covers it */
+.world-game-play-grid,
+.world-game-editor-body,
+.world-game-viewport {
+  --map-lift: var(--call-dock-h, 0px);
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.world-game-play-grid,
+.world-game-play-column,
+.world-game-editor-frame,
+.world-game-editor-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.world-game-play-column {
+  gap: 0;
+}
+
+.world-game-play-column > :not(.world-game-viewport) {
+  flex: none;
+}
+
+.world-game-side-panel {
+  --world-panel-entry-x: 8px;
+  position: absolute;
+  z-index: 21;
+  top: 3.75rem;
+  width: min(22rem, calc(100% - 1rem));
+  max-height: calc(100% - 8rem);
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.world-game-tree {
+  --world-panel-entry-x: -8px;
+  inset-inline-start: .5rem;
+  width: min(15rem, calc(100% - 1rem));
+}
+
+.world-game-layers {
+  --world-panel-entry-x: -8px;
+  inset-inline-start: .5rem;
+  width: min(22rem, calc(100% - 1rem));
+}
+
+.world-game-tree + .world-game-layers {
+  inset-inline-start: 16rem;
+}
+
+.world-game-details,
+.world-game-travel {
+  inset-inline-end: .5rem;
+}
+
+.world-game-editor-body[data-left-panels="tree"] .world-journey {
+  inset-inline-start: 16rem;
+}
+
+.world-game-editor-body[data-left-panels="layers"] .world-journey {
+  inset-inline-start: 23rem;
+}
+
+.world-game-editor-body[data-left-panels="tree-layers"] .world-journey {
+  inset-inline-start: 38.5rem;
+}
+
+.world-game-page .world-map-legend {
+  pointer-events: none;
+}
+
+@media (width < 64rem) {
+  .world-game-tree-dialog [role="treeitem"],
+  .world-game-viewport [role="tab"] {
+    min-height: 44px;
+  }
+
+  .world-game-travel {
+    max-height: calc(100% - 11rem);
+  }
+}
+
+@media (height < 36rem) {
+  .atlas-map[data-world-game] [data-tour="world.zoom"] {
+    flex-direction: row;
+  }
+}
+
+@media (height < 36rem) and (width >= 64rem) {
+  .world-map-legend {
+    inset-inline-end: 13rem;
+  }
+}
+
+.atlas-map[data-world-game],
+.atlas-map[data-world-game] .atlas-sheet {
+  overflow: clip;
+}
+
+.atlas-map[data-world-game] .atlas-pin:focus-visible .atlas-label {
+  opacity: 1;
+}
+
+
+@keyframes world-sidebar-open {
+  from { opacity: 0; transform: translateX(var(--world-panel-entry-x)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes world-surface-open {
+  from { opacity: 0; transform: translateY(6px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes world-surface-close {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(4px) scale(.99); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-game-side-panel {
+    animation: world-sidebar-open 230ms cubic-bezier(.2,.75,.25,1) both;
+  }
+
+  html:has([data-shell-fit]) [data-slot="dialog-content"][data-state="open"] {
+    animation: world-surface-open 240ms cubic-bezier(.2,.75,.25,1) both;
+  }
+
+  html:has([data-shell-fit]) [data-slot="dialog-content"][data-state="closed"] {
+    animation: world-surface-close 155ms ease-in both;
+  }
+
+  html:has([data-shell-fit]) [data-slot="sheet"][data-state="open"] > :not([data-slot="sheet-handle"]),
+  .atlas-map[data-world-game] [data-testid="world-map-card"] {
+    animation: world-surface-open 190ms cubic-bezier(.2,.75,.25,1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has([data-shell-fit]) :is([data-slot="dialog-content"], [data-slot="dialog-overlay"], [data-slot="sheet"]) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* Ornate dark frame shared by Where next and the map settings panel */
+:where(.world-ornate) { position: relative; }
+
+.world-ornate {
+  --orn: var(--color-hud-accent-fg);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid color-mix(in srgb, var(--orn) 75%, var(--color-hud-rule));
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--color-hud-panel-2), var(--color-hud-panel));
+  color: var(--color-hud-ink);
+  box-shadow: inset 0 0 0 3px var(--color-hud-panel), inset 0 0 0 4px color-mix(in srgb, var(--orn) 38%, transparent), inset 0 0 22px color-mix(in srgb, var(--orn) 10%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-hud-ink) 25%, transparent), 0 18px 44px rgb(0 0 0 / 45%);
+}
+
+.world-ornate-corner {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  color: var(--orn);
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--orn) 40%, transparent));
+}
+
+.world-ornate-corner[data-at="tl"] { top: -3px; inset-inline-start: -3px; }
+.world-ornate-corner[data-at="tr"] { top: -3px; inset-inline-end: -3px; transform: scaleX(-1); }
+.world-ornate-corner[data-at="bl"] { bottom: -3px; inset-inline-start: -3px; transform: scaleY(-1); }
+.world-ornate-corner[data-at="br"] { bottom: -3px; inset-inline-end: -3px; transform: scale(-1); }
+
+.world-ornate-divider {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: var(--orn, var(--color-hud-accent-fg));
+}
+
+.world-ornate-divider span {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.world-ornate-divider span:last-child { transform: scaleX(-1); }
+
+.world-ornate-divider i {
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: currentColor;
+}
+
+.world-ornate-close {
+  position: absolute;
+  z-index: 2;
+  top: .9rem;
+  inset-inline-end: 1.1rem;
+  border-radius: 6px;
+  background: var(--color-hud-panel-2);
+  color: var(--color-hud-muted);
+}
+
+.world-ornate-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 0 1.25rem 1.25rem;
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-hud-rule) transparent;
+}
+
+/* Where next: top-anchored so the panel never re-centres when its content changes */
+.world-journey {
+  top: 6.25rem;
+  bottom: auto;
+  width: clamp(21rem, 26vw, 25rem);
+  max-height: calc(100% - 7.5rem);
+  transform: none;
+  padding: 1rem 1rem .9rem;
+}
+
+.world-journey-header { gap: .7rem; padding: 0 .1rem .85rem; flex: none; }
+
+.world-journey-emblem {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--color-hud-accent-fg);
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--color-hud-panel-2), var(--color-hud-panel));
+  color: var(--color-hud-accent-fg);
+  box-shadow: inset 0 0 0 3px var(--color-hud-panel), inset 0 0 0 4px color-mix(in srgb, var(--color-hud-accent-fg) 40%, transparent), 0 0 12px color-mix(in srgb, var(--color-hud-accent-fg) 30%, transparent);
+}
+
+.world-journey-emblem svg { width: 1.75rem; height: 1.75rem; }
+
+.world-journey-heading {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-hud-book), Georgia, serif;
+  min-width: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: normal;
+  letter-spacing: 0;
+  color: var(--color-hud-ink);
+}
+
+.world-journey-sections { --hud-cell: 2.4rem; gap: .3rem; }
+
+.world-journey-inline {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.world-journey-sections .world-journey-icon {
+  border: 1px solid color-mix(in srgb, var(--color-hud-accent-fg) 50%, var(--color-hud-rule));
+  border-radius: 8px;
+  background: var(--color-hud-panel);
+  color: var(--color-hud-accent-fg);
+}
+
+.world-journey-sections .world-journey-icon > svg:first-child {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.world-journey-rows {
+  min-height: 0;
+  max-height: none;
+  flex: 1 1 auto;
+  gap: .3rem;
+  padding: 3px;
+}
+
+.world-journey-result {
+  position: relative;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-hud-accent-fg) 22%, var(--color-hud-rule));
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--color-hud-panel-2), var(--color-hud-panel));
+  box-shadow: inset 0 1px 0 var(--hud-hi);
+}
+
+.world-journey-result[data-current] {
+  border-color: var(--color-hud-accent-fg);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-hud-accent-fg) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-hud-accent-fg) 55%, transparent);
+}
+
+.world-journey-place { position: relative; min-height: 3.6rem; padding: .3rem .5rem; gap: .5rem; }
+
+.world-journey-place > :last-child { position: relative; z-index: 1; }
+
+.world-journey-place > :last-child { min-width: 0; flex: 1; }
+
+.world-journey-place > :last-child > :first-child { font-size: 1.05rem; line-height: 1.15; }
+
+.world-journey-thumb {
+  position: relative;
+  display: grid;
+  width: 4.5rem;
+  height: 3rem;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-hud-accent-fg) 30%, var(--color-hud-rule));
+  border-radius: 6px;
+  background: var(--color-hud-field);
+  color: var(--color-hud-accent-fg);
+}
+
+.world-journey-thumb svg { width: 1.6rem; height: 1.6rem; }
+
+.world-journey-glyph { width: 2rem; height: 2rem; color: var(--color-hud-accent-fg); }
+
+.world-journey-glyph svg { width: 1.45rem; height: 1.45rem; }
+
+.world-journey-enter {
+  position: relative;
+  z-index: 1;
+  width: 2.5rem;
+  min-height: 2.5rem;
+  align-self: center;
+  margin-inline-end: .5rem;
+  border: 1px solid color-mix(in srgb, var(--color-hud-accent-fg) 40%, var(--color-hud-rule));
+  border-radius: 7px;
+  background: var(--color-hud-panel);
+  color: var(--color-hud-ink);
+}
+
+.world-journey-enter svg { width: 1.1rem; height: 1.1rem; }
+
+.world-journey-add {
+  display: flex;
+  min-height: 2.25rem;
+  flex-basis: 100%;
+  align-items: center;
+  gap: .5rem;
+  border-top: 1px solid var(--color-hud-rule);
+  padding: .25rem .75rem;
+  color: var(--color-hud-accent-fg);
+  font-size: .875rem;
+}
+
+@media (pointer: coarse) {
+  .world-journey-add { min-height: 44px; }
+  :is(.world-settings, .world-layer-manager, .world-fields) :is([data-slot="input"]:not([type="color"]), [role="combobox"]) { min-height: 2.75rem; }
+}
+
+.world-journey-add:hover { background: color-mix(in srgb, var(--color-hud-accent) 12%, var(--color-hud-panel)); }
+
+/* Map settings */
+.world-game-side-panel.world-ornate {
+  max-height: calc(100% - 4.5rem);
+  overflow: visible;
+}
+
+.world-game-details { width: min(29rem, calc(100% - 1rem)); padding: 0; }
+
+@media (width < 64rem) {
+  .world-journey { top: auto; bottom: calc(.5rem + var(--map-lift, 0px)); padding: 6px; max-height: none; width: auto; }
+  .world-journey-header { padding: 0; }
+  .world-journey-emblem, .world-journey-inline { display: none; }
+  .world-journey-sections { --hud-cell: 40px; width: 100%; }
+  .world-journey-sections .world-journey-icon { width: auto; min-width: 0; }
+}
+
+@media (width < 90rem) and (width >= 64rem) {
+  .world-journey-heading { font-size: 1.15rem; }
+  .world-journey-sections { --hud-cell: 2.3rem; }
+}

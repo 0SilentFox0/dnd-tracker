@@ -10,7 +10,7 @@ import {
     moduleMetaOf,
     presetsOf,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 

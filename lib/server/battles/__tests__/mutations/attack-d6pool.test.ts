@@ -7,7 +7,7 @@ import type { BattleAttack } from '@/types/battle';
 
 let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-mutation').attackMutation;
 
-let attackBodySchema: typeof import('@/lib/schemas/battles').attackBodySchema;
+let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySchema;
 
 let context: typeof import('./fixtures').context;
 
@@ -20,7 +20,7 @@ beforeAll(async () => {
     ({ attackMutation } = await import(
         '@/lib/server/battles/mutations/attack/attack-mutation'
     ));
-    ({ attackBodySchema } = await import('@/lib/schemas/battles'));
+    ({ attackBodySchema } = await import('@/lib/schemas/battle/battles'));
     ({ context } = await import('./fixtures'));
     ({ placed } = await import(
         '@/lib/utils/battle/__tests__/fixtures/placed'

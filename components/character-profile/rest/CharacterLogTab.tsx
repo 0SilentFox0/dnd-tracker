@@ -4,12 +4,13 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 
+import { ErrorState } from '@/components/common/states';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useCharacterLog } from '@/lib/hooks/characters';
-import { useText } from '@/lib/i18n/use-text';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useText } from '@/lib/i18n/react/use-text';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 
 const LOG_DATE = {
@@ -59,7 +60,13 @@ export function CharacterLogTab() {
 
     return (
         <HudSection panel title={t('title')}>
-            {entries.length === 0 && (
+            {log.isError && entries.length === 0 && (
+                <ErrorState
+                    error={log.error}
+                    onRetry={() => void log.refetch()}
+                />
+            )}
+            {!log.isError && entries.length === 0 && (
                 <p className="py-2 text-center text-sm text-hud-muted">
                     {log.isPending ? t('loading') : t('empty')}
                 </p>

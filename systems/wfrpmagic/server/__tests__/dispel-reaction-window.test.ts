@@ -2,7 +2,7 @@ import type { Prisma, Spell } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import type { CounterWindowBody } from '@/lib/schemas/battles';
+import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
 import {
     context,
     goblin,

@@ -15,7 +15,7 @@ vi.mock('@/lib/auth', () => ({ getSessionUserId: hoisted.session }));
 vi.mock('@/lib/db', () => ({
     prisma: { campaign: { findUnique: hoisted.findCampaign } },
 }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: () => true }));
 
 import { aiGuard } from '../guard';
 import { generateSlideImageHandler } from '../images';

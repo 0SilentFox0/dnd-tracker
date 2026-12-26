@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { layoutLabels } from '@/lib/utils/canvas/terrain/world/label-layout';
-import type { TerrainLabel } from '@/types/terrain';
+import type { TerrainLabel } from '@/types/maps/terrain';
 
 const measure = (l: TerrainLabel) => Array.from(l.text).map(() => l.size * 0.6);
 

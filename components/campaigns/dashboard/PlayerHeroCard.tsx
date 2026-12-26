@@ -5,16 +5,19 @@ import { useTranslations } from 'next-intl';
 
 import { HeroHp } from '@/components/character-profile/summary/HeroHp';
 import { HeroSummary } from '@/components/character-profile/summary/HeroSummary';
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { useHeroFigures } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import type { DashboardHero, PlayerDashboardData } from '@/types/campaigns';
+import type {
+    DashboardHero,
+    PlayerDashboardData,
+} from '@/types/campaign/campaigns';
 
 function HeroFacts({
     hero,

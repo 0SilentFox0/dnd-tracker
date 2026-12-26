@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useCareers, useDeleteCareer } from './useCareers';
 
 import {
+    loadStateOf,
     useConfirm,
     useNotify,
     useRailGroups,
@@ -74,7 +75,7 @@ export function useCareersList(campaignId: string) {
         stats,
         rail,
         search,
-        isLoading: query.isLoading,
+        ...loadStateOf(query),
         actions: { deleteCareer },
     };
 }

@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { pruneEmpty } from '@/lib/utils/spells/editor/spell-only';
 
 const MARKERS = ['no_bonus_action', 'no_reaction', 'skip_action'] as const;

@@ -1,9 +1,9 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
 import { removeUnreferencedBackgrounds } from '@/lib/server/battle-maps/background-cleanup';
 import { verifyBattleMapBackground } from '@/lib/server/battle-maps/background-upload';
 import { ContentError } from '@/lib/server/content/errors';
-import { resolveMapBackgroundForPersistence } from '@/lib/supabase/battle-map-storage';
+import { resolveMapBackgroundForPersistence } from '@/lib/supabase/storage/battle-map-storage';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 
 /** Mirrors an external background into project storage so linked battles never copy a foreign URL. */

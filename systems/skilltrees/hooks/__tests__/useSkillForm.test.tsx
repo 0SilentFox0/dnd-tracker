@@ -13,6 +13,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
+    useConfirm: () => vi.fn(),
+}));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useNavigateFresh: () => h.navigate,
@@ -95,7 +98,9 @@ describe('useSkillForm', () => {
                 mainSkillData: { mainSkillId: 'm1' },
             })
         );
-        expect(h.navigate).toHaveBeenCalledWith('/campaigns/c/dm/system/skills');
+        expect(h.navigate).toHaveBeenCalledWith(
+            '/campaigns/c/dm/system/skills'
+        );
         expect(result.current.status.isEdit).toBe(false);
     });
 
@@ -109,13 +114,15 @@ describe('useSkillForm', () => {
         expect(result.current.form.data.name).toBe('Bash');
         expect(result.current.status.isEdit).toBe(true);
 
+        act(() => result.current.form.set('name', 'Smash'));
         await act(() => result.current.actions.submit(submitEvent));
 
         expect(h.update).toHaveBeenCalledWith({
             skillId: 'sk1',
-            data: expect.objectContaining({
-                basicInfo: expect.objectContaining({ name: 'Bash' }),
-            }),
+            data: {
+                basicInfo: expect.objectContaining({ name: 'Smash' }),
+                _base: { basicInfo: expect.any(String) },
+            },
         });
         expect(h.create).not.toHaveBeenCalled();
     });

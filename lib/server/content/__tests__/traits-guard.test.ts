@@ -4,7 +4,7 @@ import '@/lib/test/install-systems';
 
 const loadRules = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/server/campaigns/rules', () => ({ loadRules }));
+vi.mock('@/lib/server/campaigns/rules/rules', () => ({ loadRules }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
@@ -18,7 +18,7 @@ import {
 } from '@/lib/server/content/traits-guard';
 import { dropForeignConditions } from '@/lib/server/content/traits-guard';
 import { ownershipOf } from '@/lib/utils/abilities/registry/effects/ownership';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const own = ownershipOf([], { moraleChance: 'morale' });
 

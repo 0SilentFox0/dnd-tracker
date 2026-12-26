@@ -65,13 +65,13 @@ describe('withdrawDraft', () => {
         expect(prisma.character.deleteMany).not.toHaveBeenCalled();
     });
 
-    it('character of another campaign is 403', async () => {
+    it('character of another campaign is 404', async () => {
         vi.mocked(prisma.character.findUnique).mockResolvedValue(
             stored({ campaignId: 'other' })
         );
 
         const res = await withdrawDraft('camp', 'c1');
 
-        expect(res.status).toBe(403);
+        expect(res.status).toBe(404);
     });
 });

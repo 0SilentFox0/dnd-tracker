@@ -4,8 +4,8 @@ import type { Target } from './layer-gestures';
 import type { SlideUndo } from './useSlideUndo';
 import type { ZoneTools } from './useZoneTools';
 
-import { EFFECT_KINDS } from '@/lib/constants/show';
-import { chordBlocked } from '@/lib/hooks/common/shortcut-guard';
+import { EFFECT_KINDS } from '@/lib/constants/media/show';
+import { chordBlocked } from '@/lib/hooks/common/input/shortcut-guard';
 import {
     ANIMATE_KEY,
     type CanvasToolId,
@@ -13,7 +13,7 @@ import {
     toolForCode,
     ZONE_TOOLS,
 } from '@/lib/utils/show/layers/tools';
-import type { EffectKind } from '@/types/show-layers';
+import type { EffectKind } from '@/types/media/show-layers';
 
 export interface KeyEnv {
     undo: SlideUndo;

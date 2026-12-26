@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import { cn } from '@/lib/utils';
 import { treeDepth, treeOrder } from '@/lib/utils/world/tree';
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
 
 const INDENT_REM = 1;
 

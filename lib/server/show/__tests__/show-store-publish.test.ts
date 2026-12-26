@@ -15,7 +15,7 @@ vi.mock('@/lib/pusher/safe-trigger', () => ({
 
 import { publishShow } from '../show-store';
 
-import type { ShowState, Slide } from '@/types/show';
+import type { ShowState, Slide } from '@/types/media/show';
 
 const stateWith = (slide: Slide): ShowState => ({
     deckId: 'd1',

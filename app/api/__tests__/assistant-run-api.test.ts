@@ -9,13 +9,13 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     cancelAssistantRun,
     readAssistantRuns,
-} from '@/lib/server/assistant/runs';
+} from '@/lib/server/assistant/execution/runs';
 import { ContentError } from '@/lib/server/content/errors';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireDM: vi.fn(async () => ({ userId: 'dm' })),
 }));
-vi.mock('@/lib/server/assistant/runs', () => ({
+vi.mock('@/lib/server/assistant/execution/runs', () => ({
     readAssistantRuns: vi.fn(async () => ({
         runs: [],
         intents: [],

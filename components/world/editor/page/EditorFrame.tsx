@@ -13,7 +13,7 @@ import { MapTree } from '@/components/world/nav/MapTree';
 import { NewMapButton } from '@/components/world/nav/NewMapButton';
 import { TrailBubble } from '@/components/world/nav/TrailBubble';
 import { pickCard } from '@/lib/utils/world/pick-card';
-import type { WorldMapDetail } from '@/types/world';
+import type { WorldMapDetail } from '@/types/campaign/world';
 
 function buildParts(page: EditorPage, d: WorldMapDetail): EditorParts {
     const { editor, trail, isDesktop, campaignId, mapId } = page;

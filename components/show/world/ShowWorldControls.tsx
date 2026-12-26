@@ -13,8 +13,8 @@ import { WorldMapLink } from '@/components/world/WorldMapLink';
 import type { ShowControl } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 import { mapPath } from '@/lib/utils/world/tree';
-import type { ShowState } from '@/types/show';
-import type { WorldMapSummary } from '@/types/world';
+import type { WorldMapSummary } from '@/types/campaign/world';
+import type { ShowState } from '@/types/media/show';
 
 const SELECT =
     'h-7 min-w-0 max-w-48 rounded-sm border-0 bg-transparent px-1 py-0 text-xs opacity-75 shadow-none hover:opacity-100 data-[size=default]:h-7 dark:bg-transparent dark:hover:bg-transparent';

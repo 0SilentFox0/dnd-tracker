@@ -6,9 +6,9 @@ import { careerClassReader, startingKit } from './starting-kit';
 import { wfrpDraftSchema } from './wfrp-draft-schema';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
 import {
     type CampaignAccessResult,
     errorResponse,
@@ -28,7 +28,7 @@ import {
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
 import { withStoredTalentStats } from '@/systems/wfrp/server/public';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
+import { toCareerData } from '@/systems/wfrpcareers/server/public';
 import {
     type CanonCtx,
     isUsableProfile,
@@ -59,9 +59,6 @@ export async function createWfrpDraft(
     if (data.owner && !access.isDM)
         return errorResponse(API_ERRORS.DM_ONLY, 403);
 
-    const role =
-        campaign.members.find((m) => m.userId === access.userId)?.role ?? '';
-
     const ownDrafts = {
         campaignId,
         controlledBy: access.userId,
@@ -69,7 +66,7 @@ export async function createWfrpDraft(
     };
 
     const reject = (existing: number) =>
-        role !== CampaignRole.PLAYER
+        access.role !== CampaignRole.PLAYER
             ? API_ERRORS.DRAFT_PLAYERS_ONLY
             : existing > 0
               ? API_ERRORS.DRAFT_ALREADY_EXISTS

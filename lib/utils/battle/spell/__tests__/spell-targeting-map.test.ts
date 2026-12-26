@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,
@@ -15,7 +15,7 @@ import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellTargeting } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 20,
@@ -67,7 +67,7 @@ const fireball: SpellTargeting = {
 const resolve = (
     targeting: SpellTargeting,
     chosen: string[],
-    ctx?: SpellMapContext,
+    ctx: SpellMapContext = { map: null, rules: DEFAULT_RULES },
     list = ps,
     who = caster
 ) => resolveSpellTargets(list, who, spell, resolveTargeting(targeting, null), chosen, ctx);

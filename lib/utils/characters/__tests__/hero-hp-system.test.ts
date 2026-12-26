@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type {
+    GameClassData,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
 
 const fighter = {
     id: 'f',

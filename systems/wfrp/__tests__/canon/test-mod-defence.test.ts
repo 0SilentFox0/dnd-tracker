@@ -9,7 +9,7 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
 import { attackOf, slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
-import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune';
+import { FORTUNE_INPUT } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

@@ -16,7 +16,7 @@ export interface TimedEffectInput {
     endsOn?: ActiveEffect['endsOn'];
     charmOrigin?: ActiveEffect['charmOrigin'];
     countdownAtTurnStart?: boolean;
-    until?: 'turnEnd' | 'nextTurnStart';
+    until?: 'turnEnd' | 'nextTurnStart' | 'anyTurnEnd';
     consumeOn?: ActiveEffect['consumeOn'];
     source?: ActiveEffect['source'];
     permanent?: boolean;
@@ -99,6 +99,7 @@ export function upsertTimedEffect(
             armed: true,
             expireAtTurnEnd: true,
         }),
+        ...(input.until === 'anyTurnEnd' && { turnUse: true }),
         ...(input.consumeOn && { consumeOn: input.consumeOn }),
         ...(input.source && { source: input.source }),
         ...(input.permanent && { permanent: true }),

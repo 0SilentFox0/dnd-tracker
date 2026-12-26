@@ -5,12 +5,12 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bakeAndUpload } from '../map-art-editor/bakeAndUpload';
-import { announceMapLibraryChange } from '../mapLibrarySync';
 import { useGeneratedMapSave } from '../useGeneratedMapSave';
 
 import { discardBattleMapBackground } from '@/lib/api/battle-map-background';
 import { createBattleMap, deleteBattleMap, saveMapArt } from '@/lib/api/battle-maps';
 import { ApiError } from '@/lib/api/client';
+import { announceMapLibraryChange } from '@/lib/hooks/battle-maps/library/sync';
 import { emptyScene } from '@/lib/utils/battle/map-art';
 import { BakeError } from '@/lib/utils/canvas/map-art/bake';
 
@@ -23,7 +23,7 @@ vi.mock('@/lib/api/battle-maps', () => ({
 vi.mock('@/lib/api/battle-map-background', () => ({
     discardBattleMapBackground: vi.fn(async () => undefined),
 }));
-vi.mock('../mapLibrarySync', () => ({ announceMapLibraryChange: vi.fn() }));
+vi.mock('@/lib/hooks/battle-maps/library/sync', () => ({ announceMapLibraryChange: vi.fn() }));
 vi.mock('../map-art-editor/bakeAndUpload', () => ({ bakeAndUpload: vi.fn() }));
 
 const input = {

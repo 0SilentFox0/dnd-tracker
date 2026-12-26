@@ -2,12 +2,12 @@
 
 import { type Dispatch, useEffect, useLayoutEffect, useRef } from 'react';
 
-import { SLIDE_UNDO_LIMIT } from '@/lib/constants/show';
-import { useUndoStack } from '@/lib/hooks/common/useUndoStack';
+import { SLIDE_UNDO_LIMIT } from '@/lib/constants/media/show';
+import { useUndoStack } from '@/lib/hooks/common/forms/useUndoStack';
 import type { DeckDraftAction } from '@/lib/utils/show/deck-draft';
 import { withLayers } from '@/lib/utils/show/layers/draft-layers';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export interface SlideUndo {
     run(...actions: DeckDraftAction[]): void;

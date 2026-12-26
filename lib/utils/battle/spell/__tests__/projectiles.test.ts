@@ -145,7 +145,7 @@ describe('resolveSpellTargets with projectiles', () => {
             ps[0],
             { id: 'mm', groupId: 'evocation', level: 1 },
             resolveTargeting(darts.definition.targeting, null),
-            ['e1']
+            ['e1'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(r).toEqual({ ok: true, targetIds: ['e1', 'e1', 'e1'] });
@@ -157,7 +157,7 @@ describe('resolveSpellTargets with projectiles', () => {
             ps[0],
             { id: 'mm', groupId: 'evocation', level: 1 },
             resolveTargeting(darts.definition.targeting, null),
-            ['e1', 'e2']
+            ['e1', 'e2'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(r.ok && r.targetIds).toEqual(['e1', 'e2', 'e1']);
@@ -182,7 +182,7 @@ describe('resolveSpellTargets with projectiles', () => {
             c,
             { id: 'mm', groupId: 'evocation', level: 1 },
             resolveTargeting(darts.definition.targeting, null),
-            ['e1', 'e2']
+            ['e1', 'e2'], { map: null, rules: DEFAULT_RULES }
         );
 
         expect(r).toEqual({ ok: true, targetIds: ['e2', 'e2', 'e2'] });
@@ -201,7 +201,7 @@ describe('resolveSpellTargets with projectiles', () => {
                 c,
                 { id: 'eb', groupId: 'evocation', level: 0 },
                 blast,
-                ['e1']
+                ['e1'], { map: null, rules: DEFAULT_RULES }
             );
         };
 

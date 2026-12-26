@@ -4,7 +4,7 @@ import { makeParticipant, resolved, seq } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };

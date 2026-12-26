@@ -10,7 +10,7 @@ import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutati
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle-checks';
+import type { PendingCheck } from '@/types/battle/checks';
 
 export const effect = (over: Record<string, unknown> = {}) =>
     ({

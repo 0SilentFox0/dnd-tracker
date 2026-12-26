@@ -4,8 +4,8 @@ import { cellKey, orthoNeighbors } from '@/lib/utils/battle/grid/geometry';
 import {
     isEdgeCell as rectEdgeCell,
     wallSet as edgeSet,
-} from '@/lib/utils/battle/grid/walls';
-import type { GridPoint, MazeConfig } from '@/types/battle-grid';
+} from '@/lib/utils/battle/grid/obstacles/walls';
+import type { GridPoint, MazeConfig } from '@/types/battle/grid';
 
 export function isEdgeCell(grid: GridSize, p: GridPoint): boolean {
     if (!grid.inside) return rectEdgeCell(grid, p);
@@ -29,7 +29,7 @@ export function isStartCell(grid: MazeGrid, p: GridPoint): boolean {
         : isEdgeCell(grid, p);
 }
 
-export type { ParsedEdge } from '@/lib/utils/battle/grid/walls';
+export type { ParsedEdge } from '@/lib/utils/battle/grid/obstacles/walls';
 export {
     allInteriorEdges,
     canStep,
@@ -39,7 +39,7 @@ export {
     hasWall,
     openNeighbors as mazeNeighbors,
     parseEdgeKey,
-} from '@/lib/utils/battle/grid/walls';
+} from '@/lib/utils/battle/grid/obstacles/walls';
 
 export function wallSet(maze: Pick<MazeConfig, 'walls'>): ReadonlySet<string> {
     return edgeSet(maze.walls);

@@ -38,6 +38,7 @@ import { systemUiOf } from '@/components/systems';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { spellCastErrors } from '@/lib/utils/spells/editor/effect-errors';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { IdName } from '@/types/common';
@@ -89,7 +90,7 @@ export function SpellFormBody({
 
     const { variables } = useAbilityComposition(campaignId);
 
-    const classesEnabled = !!useCampaignRules(campaignId).data?.classes.enabled;
+    const hasClasses = classesEnabled(useCampaignRules(campaignId).data);
 
     const { key, system } = useRuleSystem({ campaignId });
 
@@ -106,8 +107,7 @@ export function SpellFormBody({
 
     const utility = isUtilitySpell(formData);
 
-    const setFx = (fx: SpellFormData['fx']) =>
-        setFormData({ ...formData, fx });
+    const setFx = (fx: SpellFormData['fx']) => setFormData({ ...formData, fx });
 
     const fxFields = (only: ComponentProps<typeof SpellFxFields>['only']) => (
         <SpellFxFields only={only} value={formData.fx} onChange={setFx} />
@@ -121,7 +121,9 @@ export function SpellFormBody({
             content: (
                 <div className="space-y-5">
                     {formData.executionMode === 'manual' && (
-                        <p role="status">{t('spellEditor.body.manualNotice')}</p>
+                        <p role="status">
+                            {t('spellEditor.body.manualNotice')}
+                        </p>
                     )}
                     <SpellExecutionField
                         formData={formData}
@@ -145,7 +147,7 @@ export function SpellFormBody({
                     campaignId={campaignId}
                     formData={formData}
                     setFormData={setFormData}
-                    classesEnabled={classesEnabled}
+                    classesEnabled={hasClasses}
                     magic={magic}
                     variables={variables}
                     utility={utility}
@@ -225,10 +227,7 @@ export function SpellFormBody({
             label: t('spellEditor.tabs.extra'),
             icon: <Ellipsis />,
             content: (
-                <SpellIconField
-                    formData={formData}
-                    setFormData={setFormData}
-                />
+                <SpellIconField formData={formData} setFormData={setFormData} />
             ),
         },
         {

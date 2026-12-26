@@ -1,12 +1,11 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from '../shared/seed-target';
-
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { demoPack } from '@/lib/server/demo/pack';
 import { demoIds } from '@/lib/server/demo/seed/ids';
 import { json } from '@/lib/server/demo/seed/lib';
 import { demoIdOf, resolveTokens } from '@/lib/server/demo/seed/tokens';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 async function main() {
     const apply = process.argv.includes('--apply');

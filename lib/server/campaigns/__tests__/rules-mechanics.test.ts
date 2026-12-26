@@ -15,9 +15,9 @@ vi.mock('@/lib/server/content/write', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createContentOperationActions } from '@/lib/server/assistant/actions/content-operations';
-import { updateCampaignRules } from '@/lib/server/campaigns/rules';
-import type { Actor } from '@/lib/utils/api/actor';
+import { createContentOperationActions } from '@/lib/server/assistant/actions/content/operations';
+import { updateCampaignRules } from '@/lib/server/campaigns/rules/rules';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import type { RulesetPatch } from '@/lib/utils/rules/schema';
 
 const dm = {

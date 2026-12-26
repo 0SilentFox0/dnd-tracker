@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { mitigateWfrpDamage } from '../mitigate';
 import { wfrpAbilitiesOf } from '../participant';
 import { resolveWfrpAttack } from '../resolve-attack';
 
 import { AttackType } from '@/lib/constants/battle';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { attackOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import {
     QUALITY_REGISTRY,
     type QualityRef,

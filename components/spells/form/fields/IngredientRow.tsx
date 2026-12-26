@@ -11,7 +11,7 @@ import {
     INGREDIENT_MIN_GP_MAX,
     INGREDIENT_NAME_MAX,
     INGREDIENT_QTY_MAX,
-} from '@/lib/constants/spell-ingredients';
+} from '@/lib/constants/spells/ingredients';
 import type { SpellIngredient } from '@/lib/utils/spells/ingredients/types';
 
 export interface IngredientRowProps {

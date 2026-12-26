@@ -1,7 +1,7 @@
 import { type Bundle, BUNDLE_KEYS, fpOfItems } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { distPoly, polyD } from '@/lib/utils/terrain/settlement/geometry';
 import { roundValue } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 export function commitBundle(s: Settlement, add: Bundle): Settlement {
     const count = BUNDLE_KEYS.reduce((n, k) => n + add[k].length, 0);

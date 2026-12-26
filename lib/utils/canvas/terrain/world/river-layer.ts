@@ -1,16 +1,29 @@
+import { createStripBuffer } from './strip-buffer';
+
 import { type AtlasTone } from '@/lib/constants/terrain/atlas';
 import { atlasDefines } from '@/lib/constants/terrain/atlas-glsl';
 import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
+import { createToneProgram } from '@/lib/utils/canvas/terrain/stamps/tone-program';
 import { createBlankTexture } from '@/lib/utils/canvas/terrain/texture-map';
-import { createToneProgram } from '@/lib/utils/canvas/terrain/tone-program';
-import { GLSL_ATLAS_GRADE, GLSL_ATLAS_WATER, GLSL_SEA_HELPERS } from '@/lib/utils/canvas/terrain/world/atlas-glsl';
-import { buildStripMesh, ROAD_VS, SEGMENTS, type Strip } from '@/lib/utils/canvas/terrain/world/roads';
-import { GLSL_NOISE, GLSL_RING, GLSL_WAVES } from '@/lib/utils/canvas/terrain/world/shaders';
+import {
+    GLSL_ATLAS_GRADE,
+    GLSL_ATLAS_WATER,
+    GLSL_SEA_HELPERS,
+} from '@/lib/utils/canvas/terrain/world/glsl/atlas-glsl';
+import {
+    GLSL_NOISE,
+    GLSL_RING,
+    GLSL_WAVES,
+} from '@/lib/utils/canvas/terrain/world/glsl/shaders';
+import {
+    buildStripMesh,
+    ROAD_VS,
+    SEGMENTS,
+    type Strip,
+} from '@/lib/utils/canvas/terrain/world/roads';
 import { catmullRom } from '@/lib/utils/terrain/paths/spline';
 import { riverWidths } from '@/lib/utils/terrain/paths/widths';
-import type { TerrainPath } from '@/types/terrain';
-
-const STRIDE = 5;
+import type { TerrainPath } from '@/types/maps/terrain';
 
 const TEX_UNIT = 1;
 
@@ -48,15 +61,23 @@ void main(){
  o=vec4(col*body,body);
 }`;
 
-export function buildRiverMesh(paths: readonly TerrainPath[]): { data: Float32Array; count: number } {
+export function buildRiverMesh(paths: readonly TerrainPath[]): {
+    data: Float32Array;
+    count: number;
+} {
     const strips: Strip[] = [];
 
     paths.forEach((path, index) => {
-        if (path.kind !== 'river' || path.pts.length < 2 || !(path.w > 0)) return;
+        if (path.kind !== 'river' || path.pts.length < 2 || !(path.w > 0))
+            return;
 
         const line = catmullRom(path.pts, SEGMENTS);
 
-        strips.push({ line, widths: riverWidths(path, line), seed: (index % 7) / 7 });
+        strips.push({
+            line,
+            widths: riverWidths(path, line),
+            seed: (index % 7) / 7,
+        });
     });
 
     return buildStripMesh(strips);
@@ -80,7 +101,9 @@ export interface RiverLayer {
     dispose(): void;
 }
 
-export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null {
+export function createRiverLayer(
+    gl: WebGL2RenderingContext
+): RiverLayer | null {
     const tones = createToneProgram(gl, ROAD_VS, RIVER_FS);
 
     let program: Program;
@@ -93,27 +116,13 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
         return null;
     }
 
-    const vao = gl.createVertexArray();
+    const strip = createStripBuffer(gl);
 
-    const buf = gl.createBuffer();
+    const { vao, buf } = strip;
 
     const blank = createBlankTexture(gl);
 
-    const bindAttribs = () => {
-        gl.bindVertexArray(vao);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-
-        (['pos', 'lc'] as const).forEach((name, i) => {
-            const loc = gl.getAttribLocation(program.program, name);
-
-            gl.enableVertexAttribArray(loc);
-            gl.vertexAttribPointer(loc, i === 0 ? 2 : 3, gl.FLOAT, false, STRIDE * 4, i * 8);
-        });
-
-        gl.bindVertexArray(null);
-    };
-
-    bindAttribs();
+    strip.bind(program.program);
 
     let verts = 0;
 
@@ -126,13 +135,16 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
             try {
                 program = tones.get(next);
             } catch (e) {
-                console.error('terrain: river tone program failed, keeping the previous one', e);
+                console.error(
+                    'terrain: river tone program failed, keeping the previous one',
+                    e
+                );
 
                 return;
             }
 
             tone = next;
-            bindAttribs();
+            strip.bind(program.program);
         },
         set(paths, nextUnit) {
             const mesh = buildRiverMesh(paths);
@@ -153,13 +165,23 @@ export function createRiverLayer(gl: WebGL2RenderingContext): RiverLayer | null 
             gl.uniform1f(program.uniform('uSeed'), seed);
             gl.uniform1f(program.uniform('uTime'), time);
             gl.uniform1f(program.uniform('uAnim'), anim ? 1 : 0);
-            gl.uniform1f(program.uniform('uPxScale'), Math.max(1, view.zoom * unit));
+            gl.uniform1f(
+                program.uniform('uPxScale'),
+                Math.max(1, view.zoom * unit)
+            );
             bindUnit(gl, TEX_UNIT, sea ?? blank);
             gl.uniform1i(program.uniform('tSea'), TEX_UNIT);
             bindUnit(gl, FIELDS_UNIT, fields ?? blank);
             gl.uniform1i(program.uniform('uFields'), FIELDS_UNIT);
-            gl.uniform1f(program.uniform('uHasFields'), fields && scene ? 1 : 0);
-            gl.uniform2f(program.uniform('uScene'), scene?.w ?? 1, scene?.h ?? 1);
+            gl.uniform1f(
+                program.uniform('uHasFields'),
+                fields && scene ? 1 : 0
+            );
+            gl.uniform2f(
+                program.uniform('uScene'),
+                scene?.w ?? 1,
+                scene?.h ?? 1
+            );
 
             if (bindLift) bindLift(program);
             else gl.uniform1f(program.uniform('uLift'), 0);

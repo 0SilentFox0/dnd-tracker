@@ -4,7 +4,10 @@ vi.mock('@/lib/db', () => ({ prisma: {} }));
 vi.mock('@/lib/cache/tags', () => ({ invalidateReference: vi.fn() }));
 vi.mock('@/lib/server/content/resources', () => ({ CONTENT_RESOURCES: {} }));
 
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+import {
+    createUnitSchema,
+    updateUnitSchema,
+} from '@/lib/schemas/content/units';
 import {
     type AnyContentResource,
     defineResource,
@@ -13,8 +16,8 @@ import {
     importContent,
     type ImportDeps,
 } from '@/lib/server/content/import/import-content';
-import type { Actor } from '@/lib/utils/api/actor';
-import type { ImportMode } from '@/types/content-import';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import type { ImportMode } from '@/types/content/import';
 
 const actor: Actor = {
     campaignId: 'c1',

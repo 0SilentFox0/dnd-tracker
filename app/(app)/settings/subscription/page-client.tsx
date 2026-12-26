@@ -10,7 +10,7 @@ import { PlanCompareTable } from '@/components/billing/PlanCompareTable';
 import { PlanGrid } from '@/components/billing/PlanGrid';
 import { ErrorState, FormAlert, LoadingState } from '@/components/common/states';
 import { HudFormPage } from '@/components/hud/form';
-import type { BillingInterval, PlanId } from '@/lib/constants/plans';
+import type { BillingInterval, PlanId } from '@/lib/constants/platform/plans';
 import {
     useBilling,
     useBillingPortal,

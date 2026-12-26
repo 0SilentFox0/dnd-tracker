@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { isOffMap, offMapOf } from '../off-map';
 import {
     banishedActionBlock,
     restrictedActionBlock,
@@ -13,7 +12,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
 import {
@@ -22,12 +21,16 @@ import {
     testMap,
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { spellTargetInRange } from '@/lib/utils/battle/flows';
-import { hazardUnder } from '@/lib/utils/battle/grid/hazard';
-import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
+import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
+import { hazardUnder } from '@/lib/utils/battle/grid/obstacles/hazard';
+import {
+    isOffMap,
+    offMapOf,
+} from '@/lib/utils/battle/participant/presence/off-map';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { skillAllTargets } from '@/lib/utils/battle/spell/targeting/skill-widening';
-import { zonesAt } from '@/lib/utils/battle/spell/zone-triggers';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/turn-start';
+import { zonesAt } from '@/lib/utils/battle/spell/zones/triggers';
+import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionTargets } from '@/systems/d20/rules/actions/availability';
 import type { BattleParticipant } from '@/types/battle';
@@ -62,7 +65,10 @@ describe('I2 self-cast leaveMap', () => {
 
         return applyEffect({
             participants: [owner],
-            ability: resolved({ trigger: { event: 'action' }, effects: [effect] }),
+            ability: resolved({
+                trigger: { event: 'action' },
+                effects: [effect],
+            }),
             effectIndex: 0,
             ownerId: 'o',
             effect,
@@ -75,7 +81,9 @@ describe('I2 self-cast leaveMap', () => {
     it('ethereal on self takes effect', () => {
         const out = run('ethereal');
 
-        expect(offMapOf(byId(out.participants, 'o'))).toEqual({ mode: 'ethereal' });
+        expect(offMapOf(byId(out.participants, 'o'))).toEqual({
+            mode: 'ethereal',
+        });
     });
 
     it('engulfed on self is still skipped', () => {
@@ -142,8 +150,16 @@ describe('I5 group targeting skips off-map creatures', () => {
     const event = { type: 'action' as const, actorId: 'o', abilityKey: 'k' };
 
     it('all-enemies and everyone leave out the banished one', () => {
-        expect(resolveTargetIds('allEnemies', 'o', event, ps)).toEqual(['v']);
-        expect(resolveTargetIds('everyone', 'o', event, ps).sort()).toEqual(['o', 'v']);
+        expect(
+            resolveTargetIds('allEnemies', 'o', event, ps, {
+                rules: DEFAULT_RULES,
+            })
+        ).toEqual(['v']);
+        expect(
+            resolveTargetIds('everyone', 'o', event, ps, {
+                rules: DEFAULT_RULES,
+            }).sort()
+        ).toEqual(['o', 'v']);
     });
 
     it('skill-wide targets skip the banished one', () => {
@@ -156,7 +172,9 @@ describe('I5 group targeting skips off-map creatures', () => {
         const gone = away(ally('g', 2, 1), { mode: 'banish' });
 
         expect(
-            resolveTargetIds('allAllies', 'c', event, [caster, gone]).sort()
+            resolveTargetIds('allAllies', 'c', event, [caster, gone], {
+                rules: DEFAULT_RULES,
+            }).sort()
         ).toEqual(['c']);
     });
 
@@ -189,20 +207,28 @@ describe('I6 core actions and range with off-map creatures', () => {
 
         const gone = away(foe('g', 6, 5), { mode: 'banish' });
 
-        expect(coreActionTargets('grapple', actor, [actor, gone], map)).toEqual([]);
+        expect(coreActionTargets('grapple', actor, [actor, gone], map)).toEqual(
+            []
+        );
     });
 
     it('a swallowed creature does not reach far enemies', () => {
-        const swallowed = away(ally('s', 1, 1), { mode: 'engulfed', hostId: 'h' });
+        const swallowed = away(ally('s', 1, 1), {
+            mode: 'engulfed',
+            hostId: 'h',
+        });
 
         const far = foe('f', 15, 15);
 
         const host = foe('h', 10, 10);
 
         expect(
-            coreActionTargets('grapple', swallowed, [swallowed, far, host], map).map(
-                (p) => p.basicInfo.id
-            )
+            coreActionTargets(
+                'grapple',
+                swallowed,
+                [swallowed, far, host],
+                map
+            ).map((p) => p.basicInfo.id)
         ).toEqual(['h']);
     });
 
@@ -225,9 +251,9 @@ describe('I6 core actions and range with off-map creatures', () => {
 
         const target = away(foe('t', 12, 2), { mode: 'ethereal' });
 
-        expect(
-            spellTargetInRange(map, caster, target, 30, DEFAULT_RULES)
-        ).toBe(false);
+        expect(spellTargetInRange(map, caster, target, 30, DEFAULT_RULES)).toBe(
+            false
+        );
     });
 });
 
@@ -255,7 +281,9 @@ describe('I7 off-map creatures ignore position-based damage', () => {
         const burning = ally('b', 4, 4);
 
         expect(hazardUnder(zoned, burning)).not.toBeNull();
-        expect(hazardUnder(zoned, away(burning, { mode: 'engulfed', hostId: 'h' }))).toBeNull();
+        expect(
+            hazardUnder(zoned, away(burning, { mode: 'engulfed', hostId: 'h' }))
+        ).toBeNull();
     });
 });
 

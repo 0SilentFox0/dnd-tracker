@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FLOOR_MATERIALS } from '@/lib/constants/map-art/materials';
-import { mapArtSaveSchema } from '@/lib/schemas/map-art';
+import { mapArtSaveSchema } from '@/lib/schemas/maps/map-art';
 import { decodeTileChunk, encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import {
     countDroppedLayers,

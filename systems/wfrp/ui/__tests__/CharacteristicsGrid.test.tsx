@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacteristicsGrid } from '../CharacteristicsGrid';
 
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import { CHARACTERISTIC_KEYS } from '@/systems/wfrp/rules/characteristics/constants';
 import type { SheetWfrpBlock } from '@/systems/wfrp/rules/characteristics/sheet-block';
 

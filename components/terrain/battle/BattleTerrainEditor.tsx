@@ -15,16 +15,16 @@ import { Button } from '@/components/ui/button';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { AMBIENT_TINTS } from '@/lib/constants/map-art/lights';
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { useNotify } from '@/lib/hooks/common';
 import { type BattleTerrainInitial, type TerrainEditorApi, useBattleTerrainInitial } from '@/lib/hooks/terrain';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
 import type { CellOverride } from '@/lib/utils/terrain/battle-edit';
 import { buildBattleTerrainSave, terrainSaveBase } from '@/lib/utils/terrain/compose-battle-save';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainOwnerRef, TerrainScene } from '@/types/terrain';
+import type { TerrainOwnerRef, TerrainScene } from '@/types/maps/terrain';
 
 interface SurfaceProps {
     owner?: TerrainOwnerRef;

@@ -3,10 +3,10 @@ import { Prisma } from '@prisma/client';
 import { buildRestingParty } from './rest-party';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
 import { CharacterStatus } from '@/lib/constants/characters';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
-import type { RestInput } from '@/lib/schemas/out-of-combat';
+import type { RestInput } from '@/lib/schemas/characters/out-of-combat';
 import {
     advanceGameClock,
     publishGameClock,
@@ -24,7 +24,6 @@ import {
     currentContentWrite,
 } from '@/lib/server/content/write-context';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { classEntriesOf } from '@/lib/utils/characters/class-entries';
 import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
@@ -36,10 +35,14 @@ import {
     restAbilityOutcome,
 } from '@/lib/utils/characters/resources/rest-abilities';
 import { readResources } from '@/lib/utils/characters/resources/schema';
-import { mayDenyRest, restDenial } from '@/lib/utils/characters/sheet-effects/rest-denial';
+import {
+    mayDenyRest,
+    restDenial,
+} from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { CharacterResources } from '@/types/character-state';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
+import type { CharacterResources } from '@/types/characters/state';
 
 const LOG_KIND = {
     short: CharacterLogKind.SHORT_REST,
@@ -108,6 +111,12 @@ const publishRestClock = async (campaignId: string, gameMinutes: number) => {
     else await publish();
 };
 
+const entriesOf = (
+    system: ReturnType<typeof ruleSystemOf>,
+    stored: unknown,
+    byId: Record<string, HeroClassRow>
+) => system.heroBuild?.classEntries?.(stored, byId) ?? [];
+
 export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const { campaign } = access;
 
@@ -154,14 +163,14 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     if (characters.length !== ids.length)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
 
-    await assertNotInActiveBattle(campaign.id, ids);
-
     const { members, classesById } = benefits
         ? await buildRestingParty(campaign.id, sheets)
         : { members: [], classesById: {} };
 
     const updated = await prisma.$transaction(async (tx) => {
         const locked = await lockCharacters(tx, ids);
+
+        await assertNotInActiveBattle(campaign.id, ids, undefined, tx);
 
         const denied = benefits
             ? await deniedHeroes(tx, campaign.id, locked)
@@ -191,7 +200,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 resources: applyRest(body.kind as RestAction, current, {
                     rest: system.rest,
                     rules: campaign.rules,
-                    classes: classEntriesOf(c.classes, classesById),
+                    classes: entriesOf(system, c.classes, classesById),
                     pools: poolsOf(campaign.rules),
                 }),
                 dead: !!current.dead,
@@ -218,7 +227,8 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 rules: campaign.rules,
             });
 
-            for (const u of rested) u.resources = out.resources.get(u.id) ?? u.resources;
+            for (const u of rested)
+                u.resources = out.resources.get(u.id) ?? u.resources;
 
             for (const g of out.gains)
                 gains.set(g.targetId, [...(gains.get(g.targetId) ?? []), g]);

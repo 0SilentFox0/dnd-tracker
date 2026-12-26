@@ -4,23 +4,26 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ConfirmContext } from '../confirm-context';
-import { DRAFT_RETRY_MS } from '../draft-machine';
-import { useVersionedDraft } from '../useVersionedDraft';
-
 import { ApiError } from '@/lib/api/client';
 import * as scenarioApi from '@/lib/api/scenario';
 import * as spellApi from '@/lib/api/spell-profile';
 import * as unitApi from '@/lib/api/unit-profile';
 import * as worldApi from '@/lib/api/world';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
+import { DRAFT_RETRY_MS } from '@/lib/hooks/common/save/draft-machine';
+import { useVersionedDraft } from '@/lib/hooks/common/save/useVersionedDraft';
 import { useScenarioDraft } from '@/lib/hooks/scenario';
 import { useSpellProfileDraft } from '@/lib/hooks/spells/useSpellProfileDraft';
 import { useUnitProfileDraft } from '@/lib/hooks/units/useUnitProfileDraft';
 import { useLocationPageDraft } from '@/lib/hooks/world/location-page/useLocationPageDraft';
-import type { RichDoc, ScenarioContent, ScenarioPage } from '@/types/scenario';
-import type { SpellProfileResponse } from '@/types/spell-profile';
-import type { UnitProfileResponse } from '@/types/unit-profile';
-import type { LocationPageSaveResponse } from '@/types/world-location';
+import type {
+    RichDoc,
+    ScenarioContent,
+    ScenarioPage,
+} from '@/types/campaign/scenario';
+import type { LocationPageResponse } from '@/types/campaign/world-location';
+import type { SpellProfileResponse } from '@/types/content/spell-profile';
+import type { UnitProfileResponse } from '@/types/content/unit-profile';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/scenario', () => ({
@@ -157,7 +160,7 @@ const locationOf = (doc: Doc) =>
             version: doc.version,
         },
         canEdit: true,
-    }) as unknown as LocationPageSaveResponse;
+    }) as unknown as LocationPageResponse;
 
 const START = { text: 'start', version: 1 };
 
@@ -370,7 +373,9 @@ describe.each([
 
         await act(async () => first.resolve({ version: 2 }));
 
-        expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 2 }]);
+        expect(server.write.mock.lastCall).toEqual([
+            { text: 'ab', version: 2 },
+        ]);
         expect(result.current).toMatchObject({ text: 'ab', state: 'saved' });
     });
 
@@ -400,7 +405,9 @@ describe.each([
         first.resolve({ version: 2 });
         await wait(0);
 
-        expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 2 }]);
+        expect(server.write.mock.lastCall).toEqual([
+            { text: 'ab', version: 2 },
+        ]);
     });
 
     it('a second flush answers only when the write of the first one ends', async () => {
@@ -504,7 +511,9 @@ describe.each([
 
         act(() => result.current.edit('ab'));
         await wait();
-        expect(server.write.mock.lastCall).toEqual([{ text: 'ab', version: 1 }]);
+        expect(server.write.mock.lastCall).toEqual([
+            { text: 'ab', version: 1 },
+        ]);
         expect(result.current).toMatchObject({ state: 'saved', error: null });
     });
 
@@ -615,20 +624,23 @@ describe.each([
     it.each([
         ['no answer', () => new TypeError('Failed to fetch')],
         ['a refusal', () => new ApiError('x', 500, '/x')],
-    ])('leaving without saving after %s writes nothing', async (_n, failure) => {
-        server.write.mockRejectedValueOnce(failure());
+    ])(
+        'leaving without saving after %s writes nothing',
+        async (_n, failure) => {
+            server.write.mockRejectedValueOnce(failure());
 
-        const { result, unmount } = mount(useRig);
+            const { result, unmount } = mount(useRig);
 
-        act(() => result.current.edit('unwanted'));
-        await wait();
-        await leaveByLink();
+            act(() => result.current.edit('unwanted'));
+            await wait();
+            await leaveByLink();
 
-        unmount();
-        await wait(DRAFT_RETRY_MS * 2);
+            unmount();
+            await wait(DRAFT_RETRY_MS * 2);
 
-        expect(server.write).toHaveBeenCalledOnce();
-    });
+            expect(server.write).toHaveBeenCalledOnce();
+        }
+    );
 
     it('a repeat that fails after the choice to leave is the last one', async () => {
         const late = deferred<never>();
@@ -676,18 +688,21 @@ describe.each([
         expect(result.current).toMatchObject({ text: 'ab', state: 'saved' });
     });
 
-    it.each([400, 500])('an answered failure (%i) is not repeated', async (status) => {
-        server.write.mockRejectedValueOnce(new ApiError('x', status, '/x'));
+    it.each([400, 500])(
+        'an answered failure (%i) is not repeated',
+        async (status) => {
+            server.write.mockRejectedValueOnce(new ApiError('x', status, '/x'));
 
-        const { result } = mount(useRig);
+            const { result } = mount(useRig);
 
-        act(() => result.current.edit('a'));
-        await wait();
-        await wait(DRAFT_RETRY_MS * 2);
+            act(() => result.current.edit('a'));
+            await wait();
+            await wait(DRAFT_RETRY_MS * 2);
 
-        expect(server.write).toHaveBeenCalledOnce();
-        expect(result.current.state).toBe('error');
-    });
+            expect(server.write).toHaveBeenCalledOnce();
+            expect(result.current.state).toBe('error');
+        }
+    );
 
     describe('a write whose answer got lost', () => {
         let stored: Doc;

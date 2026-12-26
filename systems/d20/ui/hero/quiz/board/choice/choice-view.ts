@@ -1,5 +1,6 @@
-import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
-import type { Choice, ChoicePick } from '@/types/choices';
+import type { PickerContext } from '@/systems/d20/rules/choices/options/pick-rows';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { ChoicePick } from '@/types/characters/picks';
 
 /** What the large view of every kind of choice gets */
 export interface ChoiceViewProps {

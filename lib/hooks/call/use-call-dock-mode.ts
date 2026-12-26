@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 
 import { createStorageValue, useIsMobile, useStorageValue } from '@/lib/hooks/common';
 import { resolveDockMode } from '@/lib/utils/call/dock';
-import type { CallDockMode, CallDockVariant } from '@/types/call';
+import type { CallDockMode, CallDockVariant } from '@/types/media/call';
 
 type Stored = Partial<Record<CallDockVariant, CallDockMode>>;
 

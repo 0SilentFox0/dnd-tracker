@@ -2,7 +2,7 @@ import 'server-only';
 import { prisma } from '@/lib/server/systems/kit';
 import type { SystemDmPageResolver } from '@/lib/server/systems/types';
 import { toBackgroundData } from '@/systems/d20/rules/backgrounds/row';
-import { toGameClassData } from '@/systems/d20/rules/classes/row';
+import { toGameClassEditData } from '@/systems/d20/rules/classes/row';
 
 const listOrEdit =
     (
@@ -24,7 +24,7 @@ const listOrEdit =
 export const classesDmPage = listOrEdit(async (where) => {
     const row = await prisma.gameClass.findFirst({ where });
 
-    return row && toGameClassData(row);
+    return row && toGameClassEditData(row);
 });
 
 export const backgroundsDmPage = listOrEdit(async (where) => {

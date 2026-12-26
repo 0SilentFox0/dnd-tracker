@@ -1,29 +1,29 @@
-import { assertCanCreateCampaign } from '../campaign-limit';
-import { createCampaignForUser } from '../create-campaign';
 import { loadCampaignMembers, removeCampaignMember } from './members';
 import { deleteCampaign, updateCampaignSettings } from './settings';
 import { safeSettings, windowItems } from './shared';
 import { loadCampaignState } from './state';
 import { saveCampaignAsTemplate } from './template';
 
-import { saveAiSettings } from '@/lib/ai/settings';
+import { saveAiSettings } from '@/lib/ai/provider/settings';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignKind } from '@/lib/constants/campaigns';
+import { CampaignKind } from '@/lib/constants/campaign/campaigns';
 import { type Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { checklistProgress, checklistState } from '@/lib/onboarding/progress';
 import { stepText } from '@/lib/onboarding/step-text';
-import { aiSettingsSchema } from '@/lib/schemas/ai';
-import { createCampaignSchema } from '@/lib/schemas/campaigns';
-import { cloneCampaignSchema } from '@/lib/schemas/templates';
+import { aiSettingsSchema } from '@/lib/schemas/ai/ai';
+import { createCampaignSchema } from '@/lib/schemas/campaign/campaigns';
+import { cloneCampaignSchema } from '@/lib/schemas/content/templates';
 import { actionResult } from '@/lib/server/assistant/json';
 import type { ActionResult } from '@/lib/server/assistant/types';
+import { assertCanCreateCampaign } from '@/lib/server/campaigns/lifecycle/campaign-limit';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { readOnboardingSnapshot } from '@/lib/server/onboarding/facts';
 import { BUNDLE_FORMAT_VERSION } from '@/lib/server/templates/bundle';
 import { listTemplates } from '@/lib/server/templates/list-templates';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 export type CampaignRun = {
     actor: Actor;

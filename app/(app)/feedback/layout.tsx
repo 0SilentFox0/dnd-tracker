@@ -1,4 +1,4 @@
-import { LocaleScope } from '@/lib/i18n/locale-scope';
+import { LocaleScope } from '@/lib/i18n/scopes/locale-scope';
 
 export default function FeedbackLayout({
     children,

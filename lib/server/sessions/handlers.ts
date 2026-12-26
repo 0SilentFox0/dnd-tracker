@@ -1,14 +1,14 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SESSION_START_RATE_LIMIT } from '@/lib/constants/sessions';
+import { SESSION_START_RATE_LIMIT } from '@/lib/constants/campaign/sessions';
 import { prisma } from '@/lib/db';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import {
     endGameSessionSchema,
     startGameSessionSchema,
-} from '@/lib/schemas/sessions';
+} from '@/lib/schemas/campaign/sessions';
 import { callAvailability } from '@/lib/server/call/availability';
 import {
     endGameSession,
@@ -20,21 +20,21 @@ import {
 import {
     WorldSessionError,
 } from '@/lib/server/world/session-store';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { withAccess, withDM } from '@/lib/utils/api/as-dm';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withAccess, withDM } from '@/lib/utils/api/access/as-dm';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 import {
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import type {
     ActiveSessionResponse,
     GameSessionView,
     SessionEndReason,
-} from '@/types/sessions';
-import type { WorldSession } from '@/types/world';
+} from '@/types/campaign/sessions';
+import type { WorldSession } from '@/types/campaign/world';
 
 const toView = (session: WorldSession): GameSessionView => ({
     id: session.id,

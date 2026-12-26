@@ -6,8 +6,8 @@ import { OrderButtons } from './OrderButtons';
 
 import { SectionIcon } from '@/components/scenario/chips/SectionIcon';
 import { Input } from '@/components/ui/input';
-import { sectionIcon } from '@/lib/utils/scenario/section-icon';
-import type { ScenarioSection } from '@/types/scenario';
+import { sectionIcon } from '@/lib/utils/scenario/sections/section-icon';
+import type { ScenarioSection } from '@/types/campaign/scenario';
 
 type Actions = {
     onTitle: (title: string) => void;

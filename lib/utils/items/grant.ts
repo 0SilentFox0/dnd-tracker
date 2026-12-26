@@ -1,4 +1,4 @@
-import { ITEM_LIMITS } from '@/lib/constants/artifacts';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
 import { clamp } from '@/lib/utils/common/clamp';
 import {
     composedName,

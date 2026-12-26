@@ -32,8 +32,8 @@ import { SideSheet } from '@/components/ui/side-sheet';
 import { ApiError } from '@/lib/api/client';
 import * as api from '@/lib/api/scenario';
 import { NO_EDITOR_SLOTS, useEditorSlots } from '@/lib/hooks/scenario';
-import { releaseSectionPin } from '@/lib/utils/scenario/section-pin';
-import type { ScenarioPage } from '@/types/scenario';
+import { releaseSectionPin } from '@/lib/utils/scenario/sections/section-pin';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 const section = (id: string, title: string) => ({
     id,

@@ -4,9 +4,9 @@ import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import { applyRest } from '@/lib/utils/characters/resources/rest';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20Rest } from '@/systems/d20/rules/rest/rules';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { CharacterResources } from '@/types/characters/state';
 
 const classes = [
     {

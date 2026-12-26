@@ -9,11 +9,11 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { rollInitialSaves } from '@/lib/utils/abilities/engine/core/initial-save';
-import { buildSpellPick } from '@/lib/utils/battle/flows/spell-pick';
+import { rollInitialSaves } from '@/lib/utils/abilities/engine/core/run/initial-save';
+import { buildSpellPick } from '@/lib/utils/battle/flows/spell/pick';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
-import { finishTurnEffects } from '@/lib/utils/battle/turn/end-turn-cleanup';
+import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
+import { finishTurnEffects } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { BattleParticipant } from '@/types/battle';

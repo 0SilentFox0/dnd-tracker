@@ -5,10 +5,10 @@ import type { JsonValue } from '@/lib/server/assistant/types';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { readShowState } from '@/lib/server/show/show-store';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
-import type { Actor } from '@/lib/utils/api/actor';
-import { isDmMember } from '@/lib/utils/api/is-dm';
-import { jsonContent } from '@/lib/utils/common/json';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { isDmMember } from '@/lib/utils/api/access/is-dm';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 export type ShowInput = {
     deckId?: string;

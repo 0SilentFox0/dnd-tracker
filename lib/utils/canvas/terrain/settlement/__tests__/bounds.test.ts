@@ -12,8 +12,8 @@ vi.mock('@/lib/utils/canvas/terrain/settlement/bounds', async (original) => {
     };
 });
 
-vi.mock('@/lib/utils/canvas/terrain/settlement/dots', async (original) => {
-    const real = await original<typeof import('@/lib/utils/canvas/terrain/settlement/dots')>();
+vi.mock('@/lib/utils/canvas/terrain/settlement/ground/dots', async (original) => {
+    const real = await original<typeof import('@/lib/utils/canvas/terrain/settlement/ground/dots')>();
 
     return {
         ...real,
@@ -25,10 +25,10 @@ import { CELL, type CellCanvas, cellCanvas } from '@/lib/utils/canvas/terrain/se
 import { fullSettlement, settlementImages, SPRITE_FILES } from '@/lib/utils/canvas/terrain/settlement/__tests__/full-settlement';
 import { boundsOf, ITEM_KEYS, SPRITE_ASPECT } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { createShadowCache } from '@/lib/utils/canvas/terrain/settlement/filter';
-import { createLayerPainter } from '@/lib/utils/canvas/terrain/settlement/layer-painter';
+import { createLayerPainter } from '@/lib/utils/canvas/terrain/settlement/render/layer-painter';
+import { TILE } from '@/lib/utils/canvas/terrain/settlement/render/tile-surface';
 import type { Box, StyleKey } from '@/lib/utils/canvas/terrain/settlement/style';
-import { TILE } from '@/lib/utils/canvas/terrain/settlement/tile-surface';
-import type { StampLook } from '@/types/terrain';
+import type { StampLook } from '@/types/maps/terrain';
 
 let images: Map<string, TexImageSource>;
 

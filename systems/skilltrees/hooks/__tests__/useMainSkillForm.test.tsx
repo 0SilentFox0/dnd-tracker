@@ -11,6 +11,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: h.push }) }));
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
+    useConfirm: () => vi.fn(),
+}));
 vi.mock('@/lib/hooks/common', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useNavigateFresh: () => h.navigate,
@@ -91,9 +94,11 @@ describe('useMainSkillForm', () => {
 
         expect(h.mutateAsync).toHaveBeenCalledWith({
             mainSkillId: 'm1',
-            data: expect.objectContaining({ name: 'Magic', icon: null }),
+            data: { name: 'Magic', _base: { name: expect.any(String) } },
         });
-        expect(h.navigate).toHaveBeenCalledWith('/campaigns/c/dm/system/main-skills');
+        expect(h.navigate).toHaveBeenCalledWith(
+            '/campaigns/c/dm/system/main-skills'
+        );
         expect(result.current.status.error).toBeNull();
     });
 
@@ -113,7 +118,9 @@ describe('useMainSkillForm', () => {
 
         result.current.actions.cancel();
 
-        expect(h.push).toHaveBeenCalledWith('/campaigns/c/dm/system/main-skills');
+        expect(h.push).toHaveBeenCalledWith(
+            '/campaigns/c/dm/system/main-skills'
+        );
     });
 
     it('remove deletes and navigates only on success', async () => {
@@ -128,6 +135,8 @@ describe('useMainSkillForm', () => {
         await act(() => result.current.actions.remove());
 
         expect(h.del).toHaveBeenCalledWith('m1');
-        expect(h.navigate).toHaveBeenCalledWith('/campaigns/c/dm/system/main-skills');
+        expect(h.navigate).toHaveBeenCalledWith(
+            '/campaigns/c/dm/system/main-skills'
+        );
     });
 });

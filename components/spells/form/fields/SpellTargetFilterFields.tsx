@@ -9,8 +9,8 @@ import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { SwitchField } from '@/components/ui/switch-field';
-import { MONSTER_SIZES } from '@/lib/constants/monster';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { MONSTER_SIZES } from '@/lib/constants/content/monster';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import { setFilterField } from '@/lib/utils/spells/editor/target-filter';
 import {
@@ -43,6 +43,11 @@ interface SpellTargetFilterFieldsProps {
     idPrefix?: string;
     listsOnly?: boolean;
 }
+
+const SWITCHES = [
+    ['requiresLineOfSight', 'los'],
+    ['unarmored', 'unarmored'],
+] as const;
 
 export function SpellTargetFilterFields({
     value,
@@ -186,15 +191,18 @@ export function SpellTargetFilterFields({
                         set('movement', on ? 'fly' : undefined)
                     }
                 />
-                <SwitchField
-                    id={`${idPrefix}-los`}
-                    className="col-span-2"
-                    label={tf('requiresLineOfSight')}
-                    checked={!!value?.requiresLineOfSight}
-                    onCheckedChange={(on) =>
-                        set('requiresLineOfSight', on ? true : undefined)
-                    }
-                />
+                {SWITCHES.map(([key, id]) => (
+                    <SwitchField
+                        key={key}
+                        id={`${idPrefix}-${id}`}
+                        className="col-span-2"
+                        label={tf(key)}
+                        checked={!!value?.[key]}
+                        onCheckedChange={(on) =>
+                            set(key, on ? true : undefined)
+                        }
+                    />
+                ))}
                     </>
                 )}
                 {!listsOnly && (

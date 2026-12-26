@@ -8,9 +8,9 @@ import type { AudioHost } from '@/lib/hooks/audio';
 import {
     useBattleSceneChrome,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { battleKeys } from '@/lib/hooks/battles';
-import type { BattleAudioCommand } from '@/types/audio';
+import type { BattleAudioCommand } from '@/types/media/audio';
 
 export function useBattleAudioHost(): AudioHost {
     const {

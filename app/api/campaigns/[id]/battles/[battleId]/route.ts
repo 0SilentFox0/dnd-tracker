@@ -3,7 +3,7 @@ import { battleRecordHttp } from '@/lib/server/battles/http';
 import {
     readBattleScene,
     readBattleVersion,
-} from '@/lib/server/battles/read-battle';
+} from '@/lib/server/battles/read/battle';
 type Params = { params: Promise<{ id: string; battleId: string }> };
 export async function GET(req: Request, { params }: Params) {
     if (new URL(req.url).searchParams.has(BATTLE_VERSION_ONLY_PARAM))

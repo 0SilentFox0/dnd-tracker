@@ -12,7 +12,7 @@ import {
     sustainZoneMutation,
     sustainZoneSchema,
 } from '@/systems/wfrpmagic/server/sustain-zone-mutation';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const CANON_RULES = { ...WFRP_RULES, edition: { preset: 'canon5e' } } as typeof WFRP_RULES;
 

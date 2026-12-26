@@ -7,9 +7,9 @@ import {
     type Coin,
     COIN_VALUE,
     InventoryLogKind,
-} from '@/lib/constants/inventory';
+} from '@/lib/constants/characters/inventory';
 import type { BattleSettlement } from '@/lib/utils/battle/store/settlement';
-import { toInputJson } from '@/lib/utils/common/json';
+import { toInputJson } from '@/lib/utils/common/records/json';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import {
     spendCoins,

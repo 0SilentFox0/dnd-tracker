@@ -14,7 +14,7 @@ import {
     secondAttackBlocker,
 } from '@/systems/wfrp/rules/combat/momentum';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
-import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapon-use';
+import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { ATTACK_SLOT, type WfrpHand } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';

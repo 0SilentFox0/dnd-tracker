@@ -1,6 +1,6 @@
 'use client';
 
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import type { LogLine } from '@/types/text';
 
 export function TurnRestrictionNotice({ lines }: { lines: LogLine[] }) {

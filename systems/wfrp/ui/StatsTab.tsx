@@ -4,12 +4,12 @@ import { useTranslations } from 'next-intl';
 
 import { CharacteristicsGrid } from './CharacteristicsGrid';
 import { PendingQueue } from './PendingQueue';
-import { SkillsList } from './SkillsList';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { HudSection } from '@/components/hud/form';
 import type { StatsTabProps } from '@/components/systems/types';
 import { SHEET_SLOT } from '@/systems/wfrp/rules/slots';
+import { SkillsList } from '@/systems/wfrp/ui/skills/SkillsList';
 
 export function StatsTab({ section, onRoll, canRoll }: StatsTabProps) {
     const { sheet, campaignId, characterId } = useProfile();

@@ -5,10 +5,10 @@ import { useCallback } from 'react';
 import type { WorldEditorData } from './useWorldEditorData';
 import type { WorldEditorTools } from './useWorldEditorTools';
 
+import { useMapNavigate } from '@/lib/hooks/world/play/useMapNavigate';
 import { MODE_HOME_TOOL } from '@/lib/hooks/world/useMapDrawing';
-import { useMapNavigate } from '@/lib/hooks/world/useMapNavigate';
 import { markerAnchor } from '@/lib/utils/world/geometry';
-import type { MapPoint } from '@/types/world';
+import type { MapPoint } from '@/types/campaign/world';
 
 interface Options {
     data: WorldEditorData;

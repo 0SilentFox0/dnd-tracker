@@ -22,10 +22,10 @@ import {
 } from '../summary-store';
 
 import { prisma } from '@/lib/db';
-import type { PageSummary } from '@/lib/schemas/scenario-summary';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import type { PageSummary } from '@/lib/schemas/campaign/scenario-summary';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 const userId = randomUUID();
 

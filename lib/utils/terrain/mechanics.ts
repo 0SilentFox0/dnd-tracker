@@ -5,8 +5,8 @@ import { type DerivedMechanics, deriveMechanics } from '@/lib/utils/battle/map-a
 import { emptyScene as emptyArtScene } from '@/lib/utils/battle/map-art/scene';
 import { dominantMaterial } from '@/lib/utils/terrain/mask/coverage';
 import { paintedBox } from '@/lib/utils/terrain/stamp-box';
-import type { GridKind, TerrainCell } from '@/types/battle-grid';
-import type { TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { GridKind, TerrainCell } from '@/types/battle/grid';
+import type { TerrainScene, TerrainStamp } from '@/types/maps/terrain';
 
 export interface DeriveTerrainInput {
     scene: TerrainScene;

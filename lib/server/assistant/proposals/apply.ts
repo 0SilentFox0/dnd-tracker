@@ -1,5 +1,4 @@
 import { chatCaller } from '../caller';
-import { preconditionsHold } from '../execution-state';
 import { legacyPreview } from './link';
 import { reconcileLegacyProposal } from './reconcile';
 import { applySlideOps } from './slide-ops';
@@ -9,6 +8,7 @@ import type { ApplyFailure, ApplyResult, Tx } from './types';
 import { readProposalOps } from '@/lib/ai/proposal-ops';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
+import { preconditionsHold } from '@/lib/server/assistant/execution/execution-state';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { scenarioResult } from '@/lib/server/scenario/action-service';
 import { applyScenarioOps } from '@/lib/server/scenario/apply-ops';

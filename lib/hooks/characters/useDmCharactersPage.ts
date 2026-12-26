@@ -11,6 +11,7 @@ import {
 
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { useConfirm, useLeavingIds, useNotify, useSearch } from '@/lib/hooks/common';
+import { refusalOr } from '@/lib/utils/common/error-message';
 import type { CharacterListItem } from '@/types/characters';
 
 const EMPTY: CharacterListItem[] = [];
@@ -46,7 +47,8 @@ export function useDmCharactersPage(
 
     const levelUp = (character: CharacterListItem) =>
         levelUpMutation.mutate(character.id, {
-            onError: () => void notify(t('levelUpFailed')),
+            onError: (error) =>
+                void notify(refusalOr(error, t('levelUpFailed'))),
         });
 
     const confirmDelete = (character: CharacterListItem) =>

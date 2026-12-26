@@ -2,10 +2,10 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
 import { SpellIcon } from '@/components/spells/SpellIcon';
-import { spellSchoolColor } from '@/lib/constants/spells';
+import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import { useSpellLabels } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const SIZES = {
     wide: { row: 'h-[84px]', frame: 'size-16', icon: 'size-[52px]', px: 52 },

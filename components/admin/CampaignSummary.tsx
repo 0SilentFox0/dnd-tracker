@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { formatDay } from '@/components/admin/UsersTable';
+import { formatDay } from '@/components/admin/users/UsersTable';
 import { HudPanel, HudSectionTitle } from '@/components/hud/page';
 import { HudPill } from '@/components/hud/page';
-import type { AdminCampaignSummary } from '@/types/admin';
+import type { AdminCampaignSummary } from '@/types/platform/admin';
 
 const COUNTS = [
     'characters',

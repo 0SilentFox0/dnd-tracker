@@ -1,7 +1,9 @@
-import { type ChoiceOwnerVisit, type ChoiceRefs } from '@/lib/utils/characters/choices';
 import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
-import type { Choice, ChoicePick, ChoicesState, Picks } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { ChoiceOwnerVisit, ChoiceRefs } from '@/systems/d20/types/owners';
+import type { ChoicePick, Picks } from '@/types/characters/picks';
 
 type LevelOf = Pick<ChoiceOwnerVisit, 'choiceOwner' | 'level' | 'columns'>;
 

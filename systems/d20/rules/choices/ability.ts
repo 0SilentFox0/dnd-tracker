@@ -1,7 +1,7 @@
 import { type AbilityKey, isAbilityKey } from '@/lib/constants/abilities';
-import { type PickVisit } from '@/lib/utils/characters/choices';
 import { choiceIssue } from '@/systems/d20/rules/choices/validate';
-import type { ChoiceIssue } from '@/types/choices';
+import type { ChoiceIssue } from '@/systems/d20/types/choices';
+import type { PickVisit } from '@/systems/d20/types/owners';
 
 export interface AbilityPick {
     ability: AbilityKey;

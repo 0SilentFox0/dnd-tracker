@@ -9,7 +9,7 @@ import { BattleCallBlock } from '../BattleCallBlock';
 import {
     resetHudVisibility,
     toggleHudAll,
-} from '@/lib/hooks/battle/scene/useHudVisibility';
+} from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import {
     type CallControls,
     CallControlsContext,

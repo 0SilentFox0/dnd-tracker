@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 import { buildEquipped } from '@/lib/utils/artifacts/equipment';
 
 const [first, second] = ARTIFACT_GRID_9.map((c) => c.key);

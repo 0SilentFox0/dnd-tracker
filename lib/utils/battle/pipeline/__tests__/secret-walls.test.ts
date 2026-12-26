@@ -17,7 +17,7 @@ import type {
     MapLight,
     RevealedRun,
     SpellZoneRuntime,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 
@@ -159,7 +159,10 @@ describe('what stands under a fog the DM opens by hand', () => {
 
         const whole = get(closed, MASTER);
 
-        expect(whole.map).toMatchObject({ blocked: map.blocked, lights: map.lights });
+        expect(whole.map).toMatchObject({
+            blocked: map.blocked,
+            lights: map.lights,
+        });
         expect(whole.mapState).toEqual(closed.mapState);
     });
 
@@ -174,7 +177,12 @@ describe('what stands under a fog the DM opens by hand', () => {
             const shown = seen.map as BattleMapConfig;
 
             const { visible } = fogSightOfPlayers(
-                { map: shown, fog: seen.mapState?.fog, dmUserIds: null },
+                {
+                    map: shown,
+                    fog: seen.mapState?.fog,
+                    dmUserIds: null,
+                    cellFeet: 5,
+                },
                 seen.initiativeOrder
             );
 
@@ -190,6 +198,7 @@ describe('what stands under a fog the DM opens by hand', () => {
                         },
                         fog: state.mapState?.fog,
                         dmUserIds: [DM],
+                        cellFeet: 5,
                     },
                     ps
                 ).visible
@@ -199,7 +208,11 @@ describe('what stands under a fog the DM opens by hand', () => {
                 knownMap(withoutUnseenHazards(shown, cells), {
                     cells,
                     rim: true,
-                    keepZones: zonesOfPlayers(shown, seen.initiativeOrder, null),
+                    keepZones: zonesOfPlayers(
+                        shown,
+                        seen.initiativeOrder,
+                        null
+                    ),
                 })
             ).toBe(shown);
         }
@@ -323,7 +336,11 @@ describe('what stands under a fog the DM opens by hand', () => {
                     ...under('reveal'),
                     fog: {
                         mode: 'reveal',
-                        revealed: Array.from({ length: 40 }, (_, y) => [y, 0, end]),
+                        revealed: Array.from({ length: 40 }, (_, y) => [
+                            y,
+                            0,
+                            end,
+                        ]),
                         visionRadius: 3,
                     },
                 },
@@ -437,17 +454,20 @@ describe('what stands under a fog the DM opens by hand', () => {
     it.each<[FogMode, FogMode]>([
         ['off', 'reveal'],
         ['reveal', 'vision'],
-    ])('the fog goes from %s to %s: a player reads the scene again', (from, to) => {
-        const step = mutate(at(under(from)), at(under(to)));
+    ])(
+        'the fog goes from %s to %s: a player reads the scene again',
+        (from, to) => {
+            const step = mutate(at(under(from)), at(under(to)));
 
-        expect(step.frame).toMatchObject({ refetch: true });
-        expect(step.dm).toEqual(step.delta);
-        expect(
-            JSON.stringify(
-                mutate(at(under('off')), closed).answer('u-me').scene.map
-            )
-        ).not.toMatch(FAR);
-    });
+            expect(step.frame).toMatchObject({ refetch: true });
+            expect(step.dm).toEqual(step.delta);
+            expect(
+                JSON.stringify(
+                    mutate(at(under('off')), closed).answer('u-me').scene.map
+                )
+            ).not.toMatch(FAR);
+        }
+    );
 
     it.each<FogMode>(['off', 'vision'])(
         'under the fog "%s" the browser counts with the whole map',

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { asksDm, sheetEffectOf } from '../execution';
 import { SpellDefinitionSchema } from '../schema';
 
-import { createSpellSchema } from '@/lib/schemas/spells';
+import { createSpellSchema } from '@/lib/schemas/content/spells';
 
 const base = {
     dice: 0,

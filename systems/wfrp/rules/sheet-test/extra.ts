@@ -1,10 +1,10 @@
-import { SHEET_FORTUNE_KINDS } from '../percentile/fortune';
 import { SHEET_SITUATIONS } from '../percentile/test-groups';
 import type { WfrpSheetExtra } from './types';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { SHEET_FORTUNE_KINDS } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 const KEYS = ['fortune', 'rerolls', 'critical', 'situations', 'power'];
 

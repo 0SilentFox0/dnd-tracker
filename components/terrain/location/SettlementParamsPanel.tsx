@@ -7,13 +7,13 @@ import { Fence, MousePointerClick, SprayCan, X } from 'lucide-react';
 import { ERASE_TOOL_ID } from './settlementTools';
 
 import { HudSegmented } from '@/components/hud';
-import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/SwatchTile';
+import { SwatchGrid, SwatchTile } from '@/components/terrain/editor/panel/SwatchTile';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { SwitchField } from '@/components/ui/switch-field';
 import type { TerrainEditorApi } from '@/lib/hooks/terrain';
 import { type SettlementTools, type SettlementToolState, useSettlementSwatches } from '@/lib/hooks/terrain-location';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { PALETTE_FLAGS, ROAD_IDS, ROOF_IDS, SHAPE_IDS } from '@/lib/utils/terrain/settlement/edit/palette';
 import { renderLookOf } from '@/lib/utils/terrain/settlement/oblique';
 

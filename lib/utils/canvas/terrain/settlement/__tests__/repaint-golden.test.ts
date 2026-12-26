@@ -3,14 +3,14 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { CELL, type CellCanvas, cellCanvas } from '@/lib/utils/canvas/terrain/settlement/__tests__/cell-canvas';
 import { fullSettlement, settlementImages } from '@/lib/utils/canvas/terrain/settlement/__tests__/full-settlement';
 import { createSettlementGround, type SettlementGround } from '@/lib/utils/canvas/terrain/settlement/ground-masks';
-import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/pass';
+import { createSettlementPass } from '@/lib/utils/canvas/terrain/settlement/render/pass';
 import { type DirtyRect, paintDab } from '@/lib/utils/terrain/mask/brush';
 import { createMaskSet, type MaskSet } from '@/lib/utils/terrain/mask/layers';
 import { makeBundle, type PlaceOptions, roadBundle, wallBundle } from '@/lib/utils/terrain/settlement/edit/bundle';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { eraseAt } from '@/lib/utils/terrain/settlement/edit/erase';
 import { emptyLocationScene } from '@/lib/utils/terrain/settlement/scene';
-import type { Settlement, TerrainScene } from '@/types/terrain';
+import type { Settlement, TerrainScene } from '@/types/maps/terrain';
 
 /** WebGL that only keeps what was uploaded into the textures a settlement is painted in. */
 function cellGl() {

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { bindPlanRefs, slotRef, unbindPlanRefs } from '../bind';
 
 import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import type { BattlePlan, PlanTrigger } from '@/types/battle-plan';
+import type { BattlePlan, PlanTrigger } from '@/types/battle/plan';
 
 const trigger = (id: string, over: Partial<PlanTrigger> = {}): PlanTrigger => ({
     id,

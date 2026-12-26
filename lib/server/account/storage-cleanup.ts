@@ -1,15 +1,19 @@
-import { USER_DICE_IMAGES_BUCKET } from '@/lib/constants/dice-style';
-import { BATTLE_MUSIC_BUCKET } from '@/lib/constants/music';
-import { USER_AVATARS_BUCKET } from '@/lib/constants/profile';
-import { SCENE_SLIDES_BUCKET } from '@/lib/constants/show';
-import { SOUNDBOARD_BUCKET } from '@/lib/constants/soundboard';
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
+import { USER_DICE_IMAGES_BUCKET } from '@/lib/constants/media/dice-style';
+import { BATTLE_MUSIC_BUCKET } from '@/lib/constants/media/music';
+import { SCENE_SLIDES_BUCKET } from '@/lib/constants/media/show';
+import { SOUNDBOARD_BUCKET } from '@/lib/constants/media/soundboard';
+import { USER_AVATARS_BUCKET } from '@/lib/constants/platform/profile';
 import { referencedObjectNames } from '@/lib/server/uploads/object-references';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { AVATARS_BUCKET } from '@/lib/supabase/avatar-storage';
-import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/battle-map-storage';
-import { listEntries, type StorageBucket } from '@/lib/supabase/list-entries';
-import { removeObjects } from '@/lib/supabase/remove-objects';
+import { AVATARS_BUCKET } from '@/lib/supabase/storage/avatar-storage';
+import { BATTLE_MAPS_BUCKET } from '@/lib/supabase/storage/battle-map-storage';
+import { CAMPAIGN_COVERS_BUCKET } from '@/lib/supabase/storage/campaign-cover-storage';
+import {
+    listEntries,
+    type StorageBucket,
+} from '@/lib/supabase/storage/list-entries';
+import { removeObjects } from '@/lib/supabase/storage/remove-objects';
 
 export type StoragePlan = { bucket: string; paths: string[] }[];
 
@@ -23,6 +27,7 @@ const USER_BUCKETS = [
 
 const CAMPAIGN_BUCKETS = [
     AVATARS_BUCKET,
+    CAMPAIGN_COVERS_BUCKET,
     BATTLE_MAPS_BUCKET,
     BATTLE_MUSIC_BUCKET,
     SCENE_SLIDES_BUCKET,

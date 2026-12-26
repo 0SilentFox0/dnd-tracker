@@ -1,10 +1,10 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyResistance } from '@/lib/utils/battle/resistance';
-import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
+import { weakenedAmount } from '@/lib/utils/battle/spell/numbers/weaken';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -152,6 +152,7 @@ export function applyHOTEffects(
 
 const isRoundCounted = (e: ActiveEffect) =>
     !e.permanent &&
+    !e.clock &&
     !!e.abilityEffects?.length &&
     e.effects.length === 0 &&
     e.abilityEffects.every(
@@ -166,6 +167,7 @@ export function armEffects(p: BattleParticipant): BattleParticipant {
             e.armed ||
             e.permanent ||
             e.countdownAtTurnStart ||
+            e.clock ||
             isRoundCounted(e)
                 ? e
                 : { ...e, armed: true }
@@ -213,9 +215,12 @@ export const countDownAtTurnStart = (p: BattleParticipant) =>
 export const countDownAtTurnEnd = (p: BattleParticipant) =>
     countDown(
         p,
-        (e) => !!e.armed && (e.duration <= 1 || !!e.expireAtTurnEnd),
+        (e) =>
+            !e.clock &&
+            !!e.armed &&
+            (e.duration <= 1 || !!e.expireAtTurnEnd),
         (e) => {
-            if (!e.armed) return e;
+            if (!e.armed || e.clock) return e;
 
             const { armed: _armed, ...rest } = ticked(e);
 

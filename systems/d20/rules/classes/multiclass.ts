@@ -1,5 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { GameClassData } from '@/types/classes';
+import { CLASS_NAMES_UK } from '@/lib/constants/import-aliases/class-names-uk';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 export const MULTICLASS_MIN_SCORE = 13;
 
@@ -21,9 +22,19 @@ const SRD_MULTICLASS: Record<string, Requirement> = {
     wizard: [['intelligence']],
 };
 
+const classKey = (name: string): string => {
+    const lower = name.trim().toLowerCase();
+
+    const uk = Object.entries(CLASS_NAMES_UK).find(([, names]) =>
+        (names as readonly string[]).includes(lower)
+    );
+
+    return uk?.[0] ?? lower;
+};
+
 export const multiclassRequirement = (
     cls: Pick<GameClassData, 'name'>
-): Requirement | null => SRD_MULTICLASS[cls.name.trim().toLowerCase()] ?? null;
+): Requirement | null => SRD_MULTICLASS[classKey(cls.name)] ?? null;
 
 export interface MulticlassReason {
     className: string;

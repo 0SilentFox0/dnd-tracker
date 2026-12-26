@@ -9,7 +9,7 @@ import type { BattleDb } from '@/lib/utils/battle/store/types';
 import {
     KNOWLEDGE_EVENT_TYPES,
     summarizeKnowledge,
-} from '@/lib/utils/battle/view/knowledge';
+} from '@/lib/utils/battle/view/redaction/knowledge';
 
 type Row = {
     seq: number;
@@ -81,11 +81,8 @@ function fakeDb(rows: Row[]) {
             )
             .sort((a, b) => a.seq - b.seq)
             .map(({ seq, round, type, targets, details }) => ({
-                seq,
-                round,
-                type,
-                targets,
-                details,
+                id: `event-${seq}-${targets === null}`,
+                event: { seq, round, type, targets, details },
             }))
     );
 

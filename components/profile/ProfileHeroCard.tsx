@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { AvatarEditor } from '@/components/profile/AvatarEditor';
 import type { SessionUser } from '@/lib/hooks/auth';
-import type { ProfileSummary } from '@/types/profile';
+import type { ProfileSummary } from '@/types/platform/profile';
 
 export function ProfileHeroCard({
     user,

@@ -1,11 +1,11 @@
 import type { SpellRecognizer } from './index';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { type SpellZone } from '@/lib/server/systems/kit/compendium';
 import {
     durationRounds,
     spellRange,
-    type SpellZone,
-} from '@/lib/server/systems/kit/compendium';
+} from '@/systems/d20/server/compendium/derive/mechanics';
 
 const RADIUS_SPHERE = /\b(\d+)-foot-radius sphere\b/i;
 

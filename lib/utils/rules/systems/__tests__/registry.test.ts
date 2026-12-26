@@ -72,15 +72,15 @@ describe('rule system registry', () => {
     });
 
     it('only wfrp defines downtime', () => {
-        expect(RULE_SYSTEM_REGISTRY.wfrp.downtime).toBe(true);
-        expect(RULE_SYSTEM_REGISTRY.homm.downtime).toBeUndefined();
-        expect(RULE_SYSTEM_REGISTRY.dnd5e.downtime).toBeUndefined();
+        expect(RULE_SYSTEM_REGISTRY.wfrp.ext?.downtime).toBe(true);
+        expect(RULE_SYSTEM_REGISTRY.homm.ext?.downtime).toBeUndefined();
+        expect(RULE_SYSTEM_REGISTRY.dnd5e.ext?.downtime).toBeUndefined();
     });
 
     it('only wfrp defines corruption', () => {
-        expect(RULE_SYSTEM_REGISTRY.wfrp.corruption).toBe(true);
-        expect(RULE_SYSTEM_REGISTRY.homm.corruption).toBeUndefined();
-        expect(RULE_SYSTEM_REGISTRY.dnd5e.corruption).toBeUndefined();
+        expect(RULE_SYSTEM_REGISTRY.wfrp.ext?.corruption).toBe(true);
+        expect(RULE_SYSTEM_REGISTRY.homm.ext?.corruption).toBeUndefined();
+        expect(RULE_SYSTEM_REGISTRY.dnd5e.ext?.corruption).toBeUndefined();
     });
 
     it('resolves from rules', () => {

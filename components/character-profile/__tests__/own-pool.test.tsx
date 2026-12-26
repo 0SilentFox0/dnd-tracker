@@ -7,7 +7,7 @@ import { sheetFixture } from './sheet-fixture';
 
 import { HeroResources } from '@/components/character-profile/summary/HeroResources';
 import { MagicTab } from '@/components/character-profile/tabs/MagicTab';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const h = vi.hoisted(() => ({
     sheet: undefined as CharacterSheet | undefined,

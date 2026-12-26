@@ -8,7 +8,7 @@ import {
     zoneClipPath,
     zoneSvgPath,
 } from '@/lib/utils/show/layers/zones';
-import type { Zone } from '@/types/show-layers';
+import type { Zone } from '@/types/media/show-layers';
 
 const rect: Zone = { shape: 'rect', box: { x: 0.1, y: 0.2, w: 0.3, h: 0.4 } };
 

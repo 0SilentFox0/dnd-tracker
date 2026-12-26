@@ -679,7 +679,7 @@
    ],
    "step": "flee sword {}",
    "uk": [
-    "sword тікає від 1 ворог(ів) без Disengage: Broken, вороги отримують Momentum і можуть вдарити"
+    "sword тікає (ворогів: 1) без Disengage: Broken, вороги отримують Momentum і можуть вдарити"
    ]
   },
   {

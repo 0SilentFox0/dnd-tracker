@@ -4,17 +4,17 @@ import { z } from 'zod';
 import {
     BILLING_INTERVALS,
     PAID_PLAN_IDS,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { createCheckoutSession } from '@/lib/server/billing/checkout';
 import { billingOrigin } from '@/lib/server/billing/origin';
 import { requireAuthUser } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
 import {
     CHECKOUT_RATE_LIMIT,
     checkRateLimit,
     rateLimitResponse,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export const dynamic = 'force-dynamic';
 

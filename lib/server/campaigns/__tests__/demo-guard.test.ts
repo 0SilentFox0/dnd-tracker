@@ -10,7 +10,7 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
 vi.mock('@/lib/db', () => ({ prisma: db }));
-vi.mock('@/lib/server/templates/export-campaign', () => ({
+vi.mock('@/lib/server/templates/publish/export-campaign', () => ({
     exportCampaign: vi.fn(async () => ({ tables: {} })),
 }));
 
@@ -19,8 +19,8 @@ import { assertNotDemoCopy } from '../demo-guard';
 
 import { getCampaignPlan } from '@/lib/server/billing/entitlements';
 import { ContentError } from '@/lib/server/content/errors';
-import { exportCampaignDownload } from '@/lib/server/templates/export-download';
-import { publishTemplate } from '@/lib/server/templates/publish-service';
+import { exportCampaignDownload } from '@/lib/server/templates/publish/export-download';
+import { publishTemplate } from '@/lib/server/templates/publish/service';
 
 beforeEach(() => vi.clearAllMocks());
 

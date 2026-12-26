@@ -30,7 +30,7 @@ const h = vi.hoisted(() => {
 });
 
 vi.mock('@/lib/db', () => ({ prisma: h.db }));
-vi.mock('@/lib/supabase/soundboard-storage', () => ({}));
+vi.mock('@/lib/supabase/storage/soundboard-storage', () => ({}));
 
 import {
     createPreset,
@@ -40,7 +40,7 @@ import {
 } from '../preset-store';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_PRESETS, PRESET_SLOTS } from '@/lib/constants/soundboard';
+import { MAX_PRESETS, PRESET_SLOTS } from '@/lib/constants/media/soundboard';
 
 const preset = h.db.soundPreset;
 

@@ -1,6 +1,6 @@
 import type { SheetEffectEntry } from './schema';
 
-import { MINUTES_PER_DAY } from '@/lib/constants/game-clock';
+import { MINUTES_PER_DAY } from '@/lib/constants/campaign/game-clock';
 
 export type SheetEffectLeft = { unit: 'days' | 'hours' | 'minutes'; n: number };
 

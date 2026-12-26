@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton, HudToggleChip } from '@/components/hud';
 import type { ParticipantSide } from '@/lib/constants/battle';
-import { START_ZONES_MAX } from '@/lib/constants/map-limits';
+import { START_ZONES_MAX } from '@/lib/constants/battle/map-limits';
 import type { usePlacementZones } from '@/lib/hooks/battles';
 
 type Zones = Pick<

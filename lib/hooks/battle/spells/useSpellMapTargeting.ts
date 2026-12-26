@@ -5,7 +5,7 @@ import { type Dispatch, useCallback, useEffect, useRef, useState } from 'react';
 import {
     type CellStore,
     createCellStore,
-} from '@/lib/hooks/battle/scene/cell-store';
+} from '@/lib/hooks/battle/scene/map/cell-store';
 import { useEscape } from '@/lib/hooks/common';
 import {
     spellAimTargets,
@@ -19,7 +19,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     SpellTemplate,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface MapTargetingContext {
     caster: BattleParticipant | null;

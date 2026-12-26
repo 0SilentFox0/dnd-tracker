@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
-import { edgeKeyBetween } from '@/lib/utils/battle/grid/edge-keys';
 import { difficultSet, impassableSet } from '@/lib/utils/battle/grid/geometry';
+import { edgeKeyBetween } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { deriveTerrainMechanics } from '@/lib/utils/terrain/mechanics';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 import { centredStamp } from '@/lib/utils/terrain/stamp-box';
-import type { TerrainCell } from '@/types/battle-grid';
-import type { TerrainScene, TerrainStamp } from '@/types/terrain';
+import type { TerrainCell } from '@/types/battle/grid';
+import type { TerrainScene, TerrainStamp } from '@/types/maps/terrain';
 
 vi.mock('@/lib/constants/terrain', async (importActual) => {
     const actual = await importActual<typeof import('@/lib/constants/terrain')>();

@@ -15,13 +15,13 @@ import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { computeSpellPower } from '@/lib/utils/battle/spell/power';
+import { computeSpellPower } from '@/lib/utils/battle/spell/numbers/power';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { BattleRuleError } from '@/lib/utils/battle/store';
-import { endTurnCleanup } from '@/lib/utils/battle/turn/end-turn-cleanup';
-import { calculateInitiative } from '@/lib/utils/battle/turn/initiative';
+import { endTurnCleanup } from '@/lib/utils/battle/turn/end/end-turn-cleanup';
+import { calculateInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/start-end';
+import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { moraleIn } from '@/systems/morale/__tests__/value';
@@ -331,6 +331,7 @@ describe('Темрява — бібліотечні заклинання', () =>
 
         expect(
             applyResistance(resistant, 6, 'poison', {
+                rules: DEFAULT_RULES,
                 participants: [resistant],
             }).finalDamage
         ).toBe(3);

@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
-import type { HeroPreview } from '@/types/quiz';
+import type { HeroPreview } from '@/types/characters/quiz';
 
 afterEach(cleanup);
 

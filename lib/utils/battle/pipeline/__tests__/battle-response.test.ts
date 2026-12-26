@@ -9,9 +9,9 @@ import {
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { ClientBattleDelta } from '@/types/api';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle/plan';
 
 const scene: BattleSceneState = {
     id: 'b1',
@@ -823,6 +823,7 @@ describe('server-side fog', () => {
             map: fogMeta.map,
             fog: fogMeta.mapState.fog,
             dmUserIds: null,
+            cellFeet: 5,
         };
 
         const out = redactDeltaForPlayers(
@@ -887,6 +888,7 @@ describe('server-side fog', () => {
         map: fogMeta.map,
         fog: fogMeta.mapState.fog,
         dmUserIds: null,
+        cellFeet: 5,
     };
 
     const fog = (beforeParticipants: (typeof mine)[]) => ({
@@ -1011,7 +1013,7 @@ describe('server-side fog', () => {
 
         const d = delta({ upserted: [far] });
 
-        const off = { map: fogMeta.map, dmUserIds: null };
+        const off = { map: fogMeta.map, dmUserIds: null, cellFeet: 5 };
 
         const out = redactDeltaForPlayers(
             d,
@@ -1266,20 +1268,36 @@ describe('початкові позиції: видимість', () => {
     const planned = {
         ...meta,
         setup: [
-            { id: 'u1', type: 'unit' as const, side: ParticipantSide.ALLY, quantity: 1, starts },
+            {
+                id: 'u1',
+                type: 'unit' as const,
+                side: ParticipantSide.ALLY,
+                quantity: 1,
+                starts,
+            },
         ],
-        map: { cols: 4, rows: 4, background: null, opacity: 1, startZones: zones },
+        map: {
+            cols: 4,
+            rows: 4,
+            background: null,
+            opacity: 1,
+            startZones: zones,
+        },
     };
 
     it('GET/SSR: гравець не бачить startZones активного бою', () => {
-        const b = toBattleResponse({ meta: planned }, scene, [], [], log, { isDM: false });
+        const b = toBattleResponse({ meta: planned }, scene, [], [], log, {
+            isDM: false,
+        });
 
         expect(b.map).toMatchObject({ cols: 4 });
         expect(b.map).not.toHaveProperty('startZones');
     });
 
     it('GET/SSR: DM бачить starts і startZones', () => {
-        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, { isDM: true });
+        const b = toBattleResponse({ meta: planned }, prepared, [], [], log, {
+            isDM: true,
+        });
 
         expect(b.participants[0]).toHaveProperty('starts', starts);
         expect(b.map).toHaveProperty('startZones', zones);
@@ -1295,15 +1313,13 @@ describe('початкові позиції: видимість', () => {
     } as unknown as ClientBattleDelta;
 
     it('дельта для гравця (Pusher і відповідь мутації): без startZones', () => {
-        const ctx = { map: planned.map, dmUserIds: null };
+        const ctx = { map: planned.map, dmUserIds: null, cellFeet: 5 };
 
-        const out = redactDeltaForPlayers(
-            delta,
-            [],
-            DEFAULT_RULES,
-            undefined,
-            { before: ctx, after: ctx, beforeParticipants: [] }
-        );
+        const out = redactDeltaForPlayers(delta, [], DEFAULT_RULES, undefined, {
+            before: ctx,
+            after: ctx,
+            beforeParticipants: [],
+        });
 
         expect(out.changed).toBe(true);
         expect(out.delta.scene?.map).toHaveProperty('cols');

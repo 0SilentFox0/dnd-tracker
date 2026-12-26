@@ -1,19 +1,20 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isAirborne,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { indifferentTowardIds } from '@/lib/utils/battle/conditions/indifferent';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { isMeasurable } from '@/lib/utils/battle/grid/occupancy';
-import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/sight';
+import { sightedTargets, wallsAllowSight } from '@/lib/utils/battle/grid/reach/sight';
 import {
     isHostile,
     modeTargetHiddenText,
 } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 import { findEffectMarker } from '@/lib/utils/battle/participant/state';
 import {
     outOfRange,
@@ -40,7 +41,7 @@ import { withoutWarded } from '@/lib/utils/battle/spell/targeting/ward-filter';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { CastTargeting as SpellTargetingDef } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const PICKED_KINDS: ReadonlySet<SpellTargetingDef['kind']> = new Set([
     'ally',
@@ -61,12 +62,23 @@ function resolveSkillWidened(
     const skill = spellTargetingFor(ps, caster.basicInfo.id, spell);
 
     if (skill.mode === 'all') {
-        const all = sightedTargets(
-            map,
+        const everyone = skillAllTargets(
             ps,
             caster,
-            skillAllTargets(ps, caster, targeting.kind, map, spell.heals)
+            targeting.kind,
+            map,
+            spell.heals
         );
+
+        const all = live
+            ? sightedTargets(
+                  live.map,
+                  ps,
+                  caster,
+                  everyone,
+                  cellFeetOf(live.rules)
+              )
+            : everyone;
 
         return all.length > 0
             ? { ok: true, targetIds: all }
@@ -78,7 +90,7 @@ function resolveSkillWidened(
             { map: live.map, participants: ps, caster, rules: live.rules },
             { side: targeting.kind, maxTargets: skill.maxTargets },
             {
-                cell: mapCtx?.targetCell,
+                cell: mapCtx.targetCell,
                 range: targeting.range,
                 heals: spell.heals,
             }
@@ -94,14 +106,15 @@ function pickedOrError(
     const { ps, caster, map, live, chosenIds, mapCtx } = ctx;
 
     // the other kinds take whoever they reach, the sent ids choose nobody
-    const unseen = PICKED_KINDS.has(targeting.kind) ? mapCtx?.unseen : undefined;
+    const unseen = PICKED_KINDS.has(targeting.kind)
+        ? mapCtx.unseen
+        : undefined;
 
     const chosen = [...new Set(chosenIds)].map((id) =>
         unseen?.has(id) ? undefined : findParticipant(ps, id)
     );
 
-    if (chosen.some((p) => !p))
-        return fail(TARGET_MISSING);
+    if (chosen.some((p) => !p)) return fail(TARGET_MISSING);
 
     const picked = chosen as BattleParticipant[];
 
@@ -125,16 +138,24 @@ function pickedOrError(
         return fail(textRef('battleActions.spell.target.targetOutOfRange'));
 
     const hidden =
-        map && PICKED_KINDS.has(targeting.kind)
-            ? modeTargetHiddenText(map, caster, picked, ps)
+        live && PICKED_KINDS.has(targeting.kind)
+            ? modeTargetHiddenText(
+                  live.map,
+                  caster,
+                  picked,
+                  cellFeetOf(live.rules),
+                  ps
+              )
             : null;
 
     if (hidden) return fail(hidden);
 
     if (
-        map &&
+        live &&
         (targeting.kind === 'ally' || targeting.kind === 'enemy') &&
-        picked.some((p) => !wallsAllowSight(map, caster, p))
+        picked.some(
+            (p) => !wallsAllowSight(live.map, caster, p, cellFeetOf(live.rules))
+        )
     )
         return fail(textRef(REJECT.targetUnreachable));
 
@@ -164,10 +185,10 @@ function resolveRaw(
     spell: SpellRef,
     targeting: SpellTargetingDef,
     chosenIds: string[],
-    mapCtx?: SpellMapContext
+    mapCtx: SpellMapContext
 ): SpellTargetResolution {
     const live =
-        mapCtx?.map && isMeasurable(caster)
+        mapCtx.map && isMeasurable(caster)
             ? { map: mapCtx.map, rules: mapCtx.rules }
             : null;
 
@@ -187,10 +208,10 @@ function resolveRaw(
                 ps,
                 caster,
                 map: live.map,
-                aim: mapCtx?.targetCell,
+                aim: mapCtx.targetCell,
                 level: {
                     spellLevel: spell.level,
-                    castLevel: mapCtx?.castLevel,
+                    castLevel: mapCtx.castLevel,
                 },
                 rules: live.rules,
                 heals: spell.heals,
@@ -252,11 +273,11 @@ export function resolveSpellTargets(
     spell: SpellRef,
     targeting: SpellTargetingDef,
     chosenIds: string[],
-    mapCtx?: SpellMapContext
+    mapCtx: SpellMapContext
 ): SpellTargetResolution {
     const extra = upcastExtra(caster, spell, mapCtx);
 
-    const reached = stretchTargeting(targeting, mapCtx?.extension);
+    const reached = stretchTargeting(targeting, mapCtx.extension);
 
     const widened =
         extra > 0 && (reached.kind === 'area' || reached.kind === 'template')
@@ -267,8 +288,8 @@ export function resolveSpellTargets(
         resolveRaw(ps, caster, spell, widened, chosenIds, mapCtx),
         ps,
         caster,
-        Math.max(spell.level, mapCtx?.castLevel ?? 0),
-        mapCtx?.map
+        Math.max(spell.level, mapCtx.castLevel ?? 0),
+        mapCtx.map
     );
 
     const charmers = conditionSourceIds(caster, 'charmed', ps);

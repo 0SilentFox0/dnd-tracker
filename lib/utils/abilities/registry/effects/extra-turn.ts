@@ -1,7 +1,7 @@
 import { each } from './each';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { inPlay } from '@/lib/utils/abilities/engine/core/participants';
 import type { ExtraTurnEffect } from '@/lib/utils/abilities/schema';
 

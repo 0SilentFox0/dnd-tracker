@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect, makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { applyEventEnds } from '@/lib/utils/abilities/engine/core/event-ends';
+import { applyEventEnds } from '@/lib/utils/abilities/engine/core/run/event-ends';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import { EffectSchema } from '@/lib/utils/abilities/schema/effects';
+import { EffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
 import { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

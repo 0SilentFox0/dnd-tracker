@@ -1,6 +1,6 @@
 import { activeModeWithConfig } from './registry';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function modeWalls(
     map: BattleMapConfig | null | undefined

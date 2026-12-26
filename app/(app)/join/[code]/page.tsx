@@ -8,14 +8,14 @@ import { HudPage, HudPanel } from '@/components/hud/page';
 import { GameShell } from '@/components/layout/GameShell';
 import { Button } from '@/components/ui/button';
 import { getAuthUser } from '@/lib/auth';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { RouteScope } from '@/lib/i18n/route-scope';
-import { getTranslator } from '@/lib/i18n/translator';
-import { getJoinPreview } from '@/lib/server/campaigns/join-campaign';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { RouteScope } from '@/lib/i18n/scopes/route-scope';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { getJoinPreview } from '@/lib/server/campaigns/lifecycle/join-campaign';
 import {
     checkRateLimit,
     JOIN_RATE_LIMIT,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
 import { joinErrorKey } from '@/lib/utils/campaigns/join-error';
 
 export default async function JoinByLinkPage({

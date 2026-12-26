@@ -4,7 +4,7 @@ import 'server-only';
 import { capacity } from '@/lib/config/capacity';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { incr } from '@/lib/ops/metrics';
-import { apiErrorJson } from '@/lib/utils/api/translate-error';
+import { apiErrorJson } from '@/lib/utils/api/response/translate-error';
 
 const RETRY_AFTER_SECONDS = 5;
 

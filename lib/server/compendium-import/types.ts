@@ -1,14 +1,18 @@
 import type { MediaRef } from './media/types';
 
 import type { ErrorParams } from '@/lib/constants/api-errors';
-import type { Locale } from '@/lib/i18n/config';
-import type { Translator } from '@/lib/i18n/translator';
-import type { ContentKind } from '@/lib/server/content/define-resource';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { CONDITION_KEYS } from '@/lib/utils/abilities/schema/kinds';
 import type { Compendium, JsonRecord } from '@/lib/utils/compendium-import/parse';
+import type {
+    AdaptOptions,
+    ImportIssue,
+    TargetKind,
+} from '@/types/content/compendium-import';
+
+export type { AdaptOptions, ImportIssue, TargetKind };
 
 export type Edition = 'classic' | 'one' | 'unknown';
-export type TargetKind = ContentKind | 'scenarioPages';
 export const TARGET_KINDS = [
     'units',
     'spells',
@@ -20,13 +24,6 @@ export const TARGET_KINDS = [
     'backgrounds',
     'scenarioPages',
 ] as const satisfies readonly TargetKind[];
-export interface ImportIssue {
-    code: string;
-    severity: 'warning' | 'error';
-    path: string;
-    params?: ErrorParams;
-    action?: string;
-}
 export interface CompendiumRef {
     path: (string | number)[];
     kind: string;
@@ -61,12 +58,6 @@ export interface AdaptedCompendium {
     sources: JsonRecord[];
     blocked?: Array<{ key?: string; path: string }>;
     embedded?: Record<string, number>;
-}
-export interface AdaptOptions {
-    locale?: Locale;
-    excludedPaths?: readonly string[];
-    categories?: readonly string[];
-    sourceBindings?: Readonly<Record<string, string>>;
 }
 export type ConditionMarker = (typeof CONDITION_KEYS)[number];
 export interface CustomConditionRule {

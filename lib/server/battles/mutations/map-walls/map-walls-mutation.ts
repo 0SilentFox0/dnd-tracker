@@ -5,7 +5,7 @@ import {
     paintEdges,
     parseEdgeKey,
 } from '@/lib/utils/battle/grid';
-import { edgeOnGrid } from '@/lib/utils/battle/grid/edge-keys';
+import { edgeOnGrid } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { pruneRemoved } from '@/lib/utils/battle/map-storage/effective-map';
 import { withBaseDoors } from '@/lib/utils/battle/map-storage/persisted-map';
 import { activeModeWithConfig } from '@/lib/utils/battle/modes';
@@ -16,7 +16,7 @@ import type {
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { MapWallsData } from '@/types/api';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export function mapWallsMutation(
     ctx: BattleMutationContext,

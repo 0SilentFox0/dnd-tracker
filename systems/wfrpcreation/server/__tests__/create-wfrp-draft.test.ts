@@ -10,7 +10,7 @@ import { parseProfile } from '@/systems/wfrp/rules/species/schema';
 import { planDraft } from '@/systems/wfrpcreation/rules';
 import { createWfrpDraft } from '@/systems/wfrpcreation/server/draft/create-wfrp-draft';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 vi.mock('@/lib/db', () => ({
     prisma: {
         $transaction: vi.fn(),
@@ -25,10 +25,10 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/server/characters/draft-lock', () => ({
     lockPlayerDrafts: vi.fn(),
 }));
-vi.mock('@/lib/server/characters/core/resolve-character-owner', () => ({
+vi.mock('@/lib/server/characters/core/input/resolve-character-owner', () => ({
     resolveCharacterOwner: vi.fn(),
 }));
-vi.mock('@/lib/supabase/avatar-storage', () => ({
+vi.mock('@/lib/supabase/storage/avatar-storage', () => ({
     resolveAvatarForPersistence: vi.fn(async () => ({
         ok: true,
         avatar: null,
@@ -64,10 +64,9 @@ const db = vi.mocked(prisma, true);
 const campaign = {
     id: 'camp',
     rules: { advancement: {}, initiative: { heroMin: 5 }, edition: {} },
-    members: [{ userId: 'u1', role: 'player' }],
 } as never;
 
-const access = { userId: 'u1', isDM: false } as never;
+const access = { userId: 'u1', isDM: false, role: 'player' } as never;
 
 const body = (over: object = {}) =>
     new Request('http://x', {

@@ -12,7 +12,7 @@ import { spellKeys } from './keys';
 
 import { getSpellsByIds } from '@/lib/api/spells';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import { whenIdle } from '@/lib/utils/common/idle';
+import { whenIdle } from '@/lib/utils/common/async/idle';
 
 const IDLE_FALLBACK_MS = 1500;
 

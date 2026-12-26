@@ -8,7 +8,7 @@ import {
     type TemplateStore,
 } from '../lib/store';
 
-import { SRD_RULES } from '@/scripts/srd/lib/rules-preset';
+import { SRD_RULES } from '@/scripts/templates/systems/d20/srd/lib/rules-preset';
 
 const findMany = vi.fn();
 
@@ -30,7 +30,7 @@ vi.mock('@/lib/db', () => ({
         },
     },
 }));
-vi.mock('@/lib/server/campaigns/create-campaign', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/create-campaign', () => ({
     createCampaignFromBundle: (...a: unknown[]) =>
         createCampaignFromBundle(...a),
 }));

@@ -10,37 +10,36 @@ import {
     type CharacterTypeValue,
     type GoalKind,
 } from '@/lib/constants/characters';
-import type { GoalInput } from '@/lib/schemas/character-goals';
-import type { CreateTokenInput } from '@/lib/schemas/character-tokens';
-import type { UtilityCastInput } from '@/lib/schemas/out-of-combat';
+import type { GoalInput } from '@/lib/schemas/characters/goals';
+import type { UtilityCastInput } from '@/lib/schemas/characters/out-of-combat';
+import type { CreateTokenInput } from '@/lib/schemas/characters/tokens';
 import { formDataToCharacter } from '@/lib/utils/characters/character-form';
-import type {
-    AwardXpBody,
-    CharacterFlatPatch,
-    CharacterLogEntry,
-    ResourcesEditBody,
-    RestBody,
-} from '@/types/character-operations';
-import type { RosterHero } from '@/types/character-roster';
-import type { CharacterSheet } from '@/types/character-sheet';
-import type {
-    CharacterGoal,
-    CharacterResources,
-} from '@/types/character-state';
-import type { CharacterToken } from '@/types/character-tokens';
+import type { TravelDestinations } from '@/types/campaign/world';
 import type {
     Character,
     CharacterFormData,
     CharacterListItem,
     DraftInput,
 } from '@/types/characters';
-import type { ChoicesBody, StartingKitResult } from '@/types/choices';
-import type { ClassLevelUpPick } from '@/types/classes';
+import type {
+    AwardXpBody,
+    CharacterFlatPatch,
+    CharacterLogEntry,
+    ResourcesEditBody,
+    RestBody,
+} from '@/types/characters/operations';
+import type { StartingKitResult } from '@/types/characters/picks';
+import type { RosterHero } from '@/types/characters/roster';
+import type { CharacterSheet } from '@/types/characters/sheet';
 import type {
     SheetRollBody,
     SheetRollResult,
-} from '@/types/sheet-rolls';
-import type { TravelDestinations } from '@/types/world';
+} from '@/types/characters/sheet-rolls';
+import type {
+    CharacterGoal,
+    CharacterResources,
+} from '@/types/characters/state';
+import type { CharacterToken } from '@/types/characters/tokens';
 
 export async function getCharacter(
     campaignId: string,
@@ -174,7 +173,7 @@ export async function updateCharacter(
 export async function levelUpCharacter(
     campaignId: string,
     characterId: string,
-    pick: ClassLevelUpPick = {}
+    pick: object = {}
 ): Promise<Character & { levelUpDetails?: unknown }> {
     return campaignPost<Character & { levelUpDetails?: unknown }>(
         campaignId,
@@ -339,13 +338,3 @@ export const getCharacterLog = (
         `/characters/${characterId}/log${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`
     );
 
-export const putCharacterChoices = (
-    campaignId: string,
-    characterId: string,
-    body: ChoicesBody
-) =>
-    campaignPut<Character>(
-        campaignId,
-        systemPath.character(characterId, 'choices'),
-        body
-    );

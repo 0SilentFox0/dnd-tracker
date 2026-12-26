@@ -6,7 +6,7 @@ import {
     useBattleSceneActions,
     useBattleSceneData,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import type { CoreActionBody } from '@/lib/hooks/battles';
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';

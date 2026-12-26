@@ -7,7 +7,7 @@ import type {
     CreateTrackData,
     TrackUploadTicket,
     UpdateTrackData,
-} from '@/types/audio';
+} from '@/types/media/audio';
 
 const tracksApi = createCampaignCrudApi<
     CampaignTrack,

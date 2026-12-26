@@ -5,7 +5,7 @@ import { Check } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { useScenarioPageActions } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export function ScenePlayedToggle({
     campaignId,

@@ -24,3 +24,5 @@ export const toggleItem = <T>(list: readonly T[] | undefined, item: T): T[] =>
 /** Every occurrence of a value after its first one */
 export const repeated = <T>(list: readonly T[]): T[] =>
     list.filter((value, i) => list.indexOf(value) !== i);
+
+export const unique = <T>(list: readonly T[]): T[] => [...new Set(list)];

@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import type { CounterWindowBody } from '@/lib/schemas/battles';
+import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
 import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
 import { executeCast } from '@/lib/server/battles/mutations/spell/cast-execute';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
@@ -14,7 +14,7 @@ import { redactCounterForPlayers } from '@/lib/utils/battle/counter/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import type { RuleSystemCastReaction } from '@/lib/utils/rules/systems/types-magic';
+import type { RuleSystemCastReaction } from '@/lib/utils/rules/systems/types/magic';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';

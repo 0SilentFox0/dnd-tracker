@@ -13,7 +13,7 @@ vi.mock('@/lib/db', () => ({
     prisma: { aiProposal: { findMany: vi.fn(async () => []) } },
 }));
 vi.mock('@/lib/server/show/deck-store', () => ({ urlsUsedElsewhere: h.used }));
-vi.mock('@/lib/supabase/scene-slide-storage', async (orig) => ({
+vi.mock('@/lib/supabase/storage/scene-slide-storage', async (orig) => ({
     ...(await orig<object>()),
     removeSlideFiles: h.remove,
 }));

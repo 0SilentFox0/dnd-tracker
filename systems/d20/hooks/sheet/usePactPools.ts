@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 
 import type { OwnSlotPool } from '@/components/systems/types';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { PACT_KEY } from '@/systems/d20/constants/slots';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 export function usePactPools({ pact }: CharacterSheet): OwnSlotPool[] {
     const t = useTranslations('characterProfile.magic');

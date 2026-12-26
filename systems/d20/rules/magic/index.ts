@@ -1,4 +1,3 @@
-import { isFiveE } from '../damage-model';
 import { weaponModifier } from './ability-modifier';
 import { d20CasterDice } from './caster-dice';
 import { D20_SPELL_RESOURCE } from './resource';
@@ -10,6 +9,7 @@ import { d20Spellcasting } from './spellcasting';
 import { upcastSteps } from '@/lib/utils/battle/kit';
 import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types';
 import { D20_SUSTAIN } from '@/systems/d20/rules/concentration/sustain';
+import { isFiveE } from '@/systems/d20/rules/damage/model';
 
 export const D20_MAGIC: RuleSystemMagic = {
     resource: D20_SPELL_RESOURCE,

@@ -2,7 +2,7 @@ import { drawWallFaces, outward, wallLight } from '@/lib/utils/canvas/terrain/se
 import { LDIR, type PaintCtx, polyPath, rgb, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { GATE_HT, GATE_ROOF, GATE_SIZE, liftSu, TOWER_HT, visibleWalls } from '@/lib/utils/terrain/settlement/oblique';
-import type { Pt, RoofKind, SGate, STower } from '@/types/terrain';
+import type { Pt, RoofKind, SGate, STower } from '@/types/maps/terrain';
 
 const INK = 'rgba(28,16,6,.78)';
 

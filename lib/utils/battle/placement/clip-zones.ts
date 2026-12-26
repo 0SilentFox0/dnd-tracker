@@ -1,4 +1,4 @@
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 type Zones = NonNullable<BattleMapConfig['startZones']>;
 

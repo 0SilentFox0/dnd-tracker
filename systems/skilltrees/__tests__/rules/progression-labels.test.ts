@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type { CharacterProgressionDto } from '@/systems/skilltrees/rules/progression/dto';
 import { nodeLabel } from '@/systems/skilltrees/rules/progression/labels';
 import type { ProgressionNode } from '@/systems/skilltrees/rules/tree';

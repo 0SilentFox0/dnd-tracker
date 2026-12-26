@@ -1,5 +1,5 @@
 import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
@@ -18,7 +18,7 @@ import {
 } from '@/lib/utils/battle/participant';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface MoveSensorInput {
@@ -26,7 +26,7 @@ export interface MoveSensorInput {
     participants: BattleParticipant[];
     sensorId: string;
     actorId: string;
-    isDM: boolean;
+    correction: boolean;
     onTurn: boolean;
     to: GridPoint;
     rules: Ruleset;
@@ -44,7 +44,7 @@ export type MoveSensorResult =
 const fail = (error: ApiErrorKey): MoveSensorResult => ({ ok: false, error });
 
 export function moveSensor(input: MoveSensorInput): MoveSensorResult {
-    const { map, sensorId, actorId, isDM, to, rules } = input;
+    const { map, sensorId, actorId, correction, to, rules } = input;
 
     const sensor = map.sensors?.[sensorId];
 
@@ -54,7 +54,7 @@ export function moveSensor(input: MoveSensorInput): MoveSensorResult {
 
     if (!sensor.eye || !move) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
-    if (!isDM && (actorId !== sensor.casterId || !input.onTurn))
+    if (!correction && (actorId !== sensor.casterId || !input.onTurn))
         return fail(API_ERRORS.FORBIDDEN);
 
     const actor = findParticipant(input.participants, actorId);
@@ -74,7 +74,7 @@ export function moveSensor(input: MoveSensorInput): MoveSensorResult {
 
     let participants = input.participants;
 
-    if (!isDM) {
+    if (!correction) {
         if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
         const used =

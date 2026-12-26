@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { hasCondition } from '@/lib/utils/battle/conditions';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { FEAT_MECHANICS } from '@/scripts/srd/overrides/feats';
+import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
 
 const RULES = {
@@ -13,9 +16,9 @@ const RULES = {
     actions: { ...DEFAULT_RULES.actions, variant: '2024' },
 } as typeof DEFAULT_RULES;
 
-const grapplerAbilities = (FEAT_MECHANICS['srd-2024_grappler'].abilities ?? []).map(
-    (a) => resolved({ id: a.id, name: a.name, ...a.core })
-);
+const grapplerAbilities = (
+    FEAT_MECHANICS['srd-2024_grappler'].abilities ?? []
+).map((a) => resolved({ id: a.id, name: a.name, ...a.core }));
 
 const grappler = (): BattleParticipant => {
     const p = makeParticipant({ id: 'g' });
@@ -26,7 +29,8 @@ const grappler = (): BattleParticipant => {
     };
 };
 
-const foe = (id: string) => makeParticipant({ id, side: ParticipantSide.ENEMY });
+const foe = (id: string) =>
+    makeParticipant({ id, side: ParticipantSide.ENEMY });
 
 const ctx = { round: 1, rng: () => 0, map: null, rules: RULES };
 
@@ -51,11 +55,19 @@ describe('grappler feat', () => {
         const target = (ps: BattleParticipant[], id: string) =>
             ps.find((p) => p.basicInfo.id === id)!;
 
-        expect(hasCondition(target(first.participants, 'a'), 'grappled')).toBe(true);
+        expect(hasCondition(target(first.participants, 'a'), 'grappled')).toBe(
+            true
+        );
 
-        const second = runAbilities(first.participants, hit('b', ['unarmed']), ctx);
+        const second = runAbilities(
+            first.participants,
+            hit('b', ['unarmed']),
+            ctx
+        );
 
-        expect(hasCondition(target(second.participants, 'b'), 'grappled')).toBe(false);
+        expect(hasCondition(target(second.participants, 'b'), 'grappled')).toBe(
+            false
+        );
     });
 
     it('a weapon hit does not grapple', () => {
@@ -84,7 +96,9 @@ describe('grappler feat', () => {
                 ctx
             ).actionModifiers['g'] ?? [];
 
-        expect(before('a').some((e) => e.kind === 'flag' && e.flag === 'advantage')).toBe(true);
+        expect(
+            before('a').some((e) => e.kind === 'flag' && e.flag === 'advantage')
+        ).toBe(true);
         expect(before('b')).toEqual([]);
     });
 });

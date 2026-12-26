@@ -27,7 +27,9 @@ export const HeroCluster = memo(function HeroCluster({
     hero: BattleParticipant;
     phone?: boolean;
 }) {
-    const [pickedLevel, setLevel] = useState<number | null>(null);
+    const [picked, setPicked] = useState<{ heroId: string; level: number }>();
+
+    const heroId = hero.basicInfo.id;
 
     const { viewer } = useBattleSceneData();
 
@@ -47,7 +49,8 @@ export const HeroCluster = memo(function HeroCluster({
         [showRibbon, hero]
     );
 
-    const level = pickedLevel ?? defaultSlotLevel(slots);
+    const level =
+        picked?.heroId === heroId ? picked.level : defaultSlotLevel(slots);
 
     if (phone && collapsed) return null;
 
@@ -78,7 +81,7 @@ export const HeroCluster = memo(function HeroCluster({
                     <SpellSlotRow
                         slots={slots}
                         selected={level}
-                        onSelect={setLevel}
+                        onSelect={(next) => setPicked({ heroId, level: next })}
                         layout="column"
                     />
                 </div>

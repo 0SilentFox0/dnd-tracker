@@ -1,8 +1,8 @@
 import { runBranch } from './branch';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { resolveFlat } from '@/lib/utils/abilities/engine/core/flat';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import {
     findParticipant,
     inPlay,
@@ -15,7 +15,7 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { MAX_PENDING_CHECKS } from '@/lib/utils/battle/checks/queue';
 import { parseDice, rollDiceList } from '@/lib/utils/common/dice';
 import type { BattleParticipant } from '@/types/battle';
-import type { PendingCheck } from '@/types/battle-checks';
+import type { PendingCheck } from '@/types/battle/checks';
 
 type Apply = (input: EffectApplyInput) => EffectApplyResult;
 

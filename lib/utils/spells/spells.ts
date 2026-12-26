@@ -1,6 +1,6 @@
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
 import { groupBy } from '@/lib/utils/common/collections';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 type Groupable = Pick<Spell, 'name' | 'level'> & {
     spellGroup?: { name: string } | null;

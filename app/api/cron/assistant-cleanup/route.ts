@@ -12,12 +12,12 @@ import { endIdleSessions } from '@/lib/server/sessions/service';
 import { sweepAllOrphanSpellProfileFiles } from '@/lib/server/spells/profile-file-sweep';
 import { sweepAllOrphanUnitProfileFiles } from '@/lib/server/units/profile-file-sweep';
 import { sweepOrphanUploads } from '@/lib/server/uploads/orphan-sweep';
-import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
-import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/terrain-file-sweep';
-import { isProductionDeploy } from '@/lib/supabase/remove-objects';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { bearerToken } from '@/lib/utils/api/bearer';
-import { safeEqual } from '@/lib/utils/api/safe-equal';
+import { sweepAllOrphanLocationFiles } from '@/lib/server/world/location/file-sweep';
+import { sweepAllOrphanTerrainFiles } from '@/lib/server/world/location/terrain-file-sweep';
+import { isProductionDeploy } from '@/lib/supabase/storage/remove-objects';
+import { bearerToken } from '@/lib/utils/api/access/bearer';
+import { safeEqual } from '@/lib/utils/api/access/safe-equal';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { logger } from '@/lib/utils/common/logger';
 
 export const dynamic = 'force-dynamic';

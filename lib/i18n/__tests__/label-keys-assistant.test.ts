@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
 
-import { HANDOFF_INPUTS } from '@/lib/server/assistant/actions/handoff-navigation';
-import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { HANDOFF_INPUTS } from '@/lib/server/assistant/actions/handoff/navigation';
+import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 
 describe('assistant label registries have translations', () => {

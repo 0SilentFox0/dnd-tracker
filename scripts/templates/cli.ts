@@ -5,10 +5,11 @@ import {
     COMMAND_USAGE,
     parseCommandArgs,
 } from './lib/cli-args';
-import { i18nCommand } from './lib/i18n-command';
 import { writeIndex } from './lib/index-gen';
 import { readPack } from './lib/pack';
-import { validatePack } from './lib/validate';
+
+import { i18nCommand } from '@/scripts/templates/lib/i18n/command';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 
 const USAGE = Object.values(COMMAND_USAGE).join('\n  ');
 
@@ -23,9 +24,9 @@ async function backfillKeys(args: string[]) {
         { CampaignKind, CampaignVisibility },
         { planKeyBackfill },
     ] = await Promise.all([
-        import('../shared/seed-target'),
+        import('@/scripts/shared/db-target/seed-target'),
         import('@/lib/db'),
-        import('@/lib/constants/campaigns'),
+        import('@/lib/constants/campaign/campaigns'),
         import('./lib/store'),
     ]);
 
@@ -112,7 +113,7 @@ async function importCommand(args: string[]) {
     );
 
     const [{ importPack }, { prisma }] = await Promise.all([
-        import('./lib/import-pack'),
+        import('@/scripts/templates/lib/import/pack'),
         import('@/lib/db'),
     ]);
 
@@ -190,7 +191,7 @@ async function publish(args: string[]) {
     const { key, flags } = parseCommandArgs(args, undefined, false, 'publish');
 
     const [{ publishPack }, { prisma }] = await Promise.all([
-        import('./lib/import-pack'),
+        import('@/scripts/templates/lib/import/pack'),
         import('@/lib/db'),
     ]);
 

@@ -1,15 +1,18 @@
 import { hasCreatureTrait } from '../traits/creature';
-import { engagedFoes, engagementJournal } from './engagement';
 import { participantStats } from './participant';
 
 import {
-    applyDamageConsequences,
+    applyAnsweredDamage,
     applyRawDamage,
     replaceParticipant,
     textRef,
 } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { DamagedHook } from '@/lib/utils/rules/systems/types';
+import {
+    engagedFoes,
+    engagementJournal,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 
 const CORROSIVE_TYPE = 'corrosive-blood';
 
@@ -46,13 +49,15 @@ export const wfrpCorrosiveBlood: DamagedHook = (ctx, result) => {
 
         const hurt = applyRawDamage(victim, amount);
 
-        const c = applyDamageConsequences({
+        const c = applyAnsweredDamage({
+            actorId: bearer.basicInfo.id,
             before: victim,
             after: hurt,
             amount,
             damageType: CORROSIVE_TYPE,
             rules: ctx.rules,
             rng: ctx.rng,
+            crit: undefined,
             participants: replaceParticipant(participants, hurt),
             map: ctx.map,
             round: ctx.round,

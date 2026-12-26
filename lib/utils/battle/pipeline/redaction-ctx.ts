@@ -1,7 +1,7 @@
 import { modeGuise } from '@/lib/utils/battle/modes/engine';
 import { secretAimsOf } from '@/lib/utils/battle/spell/secret-aim';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
-import type { RedactionCtx } from '@/lib/utils/battle/view/visibility';
+import type { RedactionCtx } from '@/lib/utils/battle/view/redaction/visibility';
 import type { BattleParticipant } from '@/types/battle';
 
 /** What the log of a player must not name, for entries read back from the store */

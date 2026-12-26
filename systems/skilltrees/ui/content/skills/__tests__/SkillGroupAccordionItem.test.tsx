@@ -36,7 +36,7 @@ vi.mock('next/link', () => ({
     }) => <a href={href}>{children}</a>,
 }));
 
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: ({
         alt,
         fallback,

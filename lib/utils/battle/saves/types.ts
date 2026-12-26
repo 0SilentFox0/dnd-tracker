@@ -1,13 +1,13 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
-import type { RollModUse } from '@/lib/utils/abilities/engine/core/usage';
+import type { RollModUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
-import type { GameClassData } from '@/types/classes';
+import type { BattleMapConfig } from '@/types/battle/grid';
+import type { HeroClassRow } from '@/types/characters/hero-classes';
 import type { LogLine } from '@/types/text';
 
 export type D20Mode = 'advantage' | 'disadvantage' | 'normal';
@@ -16,8 +16,8 @@ export type SaveRollMode = D20Mode;
 
 export interface SaveSource {
     tags?: readonly SaveSourceTag[];
-    creatureType?: string | null;
-    conditions?: readonly string[];
+    creatureType: string | null | undefined;
+    conditions: readonly string[];
 }
 
 export interface SaveRollInput {
@@ -28,8 +28,8 @@ export interface SaveRollInput {
     rules: Ruleset;
     rng: () => number;
     presetRoll?: number;
-    vsSpell?: boolean;
-    source?: SaveSource;
+    vsSpell: boolean;
+    source: SaveSource;
     advantage?: boolean;
     disadvantage?: boolean;
     autoFail?: boolean;
@@ -163,11 +163,7 @@ export interface RuleSystemSaves {
 /** Armour/weapon lists a participant is trained in, built from classes and granted flags */
 export interface RuleSystemProficiency {
     fromClasses(
-        classes: readonly (
-            | Pick<GameClassData, 'proficiencies' | 'multiclassProficiencies'>
-            | null
-            | undefined
-        )[]
+        classes: readonly (HeroClassRow | null | undefined)[]
     ): { armor: string[]; weapons: string[] } | undefined;
     withGranted(p: BattleParticipant): BattleParticipant;
     /** Proficiency bonus of a participant; a system without one reports 0 */

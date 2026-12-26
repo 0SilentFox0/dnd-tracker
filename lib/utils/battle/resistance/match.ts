@@ -1,6 +1,6 @@
 import type { ResistanceOptions } from './types';
 
-import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/damage';
+import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/battle/damage';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { BattleParticipant } from '@/types/battle';

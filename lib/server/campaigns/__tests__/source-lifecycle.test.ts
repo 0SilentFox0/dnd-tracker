@@ -4,9 +4,9 @@ import {
     campaignState,
     runCampaignOperation,
 } from '@/lib/server/campaigns/action-service';
-import { createCampaignForUser } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignForUser } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { BUNDLE_TABLES, emptyBundle } from '@/lib/server/templates/bundle';
-import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
+import { clearBundleCache } from '@/lib/server/templates/publish/bundle-cache';
 import { createFakeSyncDb } from '@/lib/server/templates/sync/__tests__/fake-sync-db';
 import { id } from '@/lib/server/templates/sync/__tests__/helpers';
 import { classify } from '@/lib/server/templates/sync/classify';
@@ -33,7 +33,7 @@ vi.mock('@/lib/db', async () => {
         ),
     };
 });
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     assertCampaignQuotaLocked: vi.fn(),
     assertCanCreateCampaign: vi.fn(),
     canCreateCampaign: vi.fn().mockResolvedValue(true),
@@ -45,10 +45,10 @@ vi.mock('@/lib/cache/tags', async (importOriginal) => ({
     ...(await importOriginal<typeof import('@/lib/cache/tags')>()),
     invalidateAllReference: vi.fn(),
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: vi.fn(async () => (key: string) => key),
 }));
-vi.mock('@/lib/server/templates/dictionaries', () => ({
+vi.mock('@/lib/server/templates/publish/dictionaries', () => ({
     templateTranslationsFor: (_key: string, locale: string) =>
         locale === 'uk' ? h.dictionary : {},
 }));

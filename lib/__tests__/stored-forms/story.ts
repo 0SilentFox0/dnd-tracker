@@ -16,18 +16,18 @@ import {
     updateScenarioMetaHandler,
 } from '@/app/api/campaigns/[id]/scenario/[pageId]/page-handlers';
 import { usePageSaving } from '@/components/scenario/editor/inspector/usePageSaving';
-import { LEGEND_KINDS } from '@/lib/constants/scenario';
-import { useGoalEditor } from '@/lib/hooks/characters/useGoalEditor';
+import { LEGEND_KINDS } from '@/lib/constants/campaign/scenario';
+import { useGoalEditor } from '@/lib/hooks/characters/editor/useGoalEditor';
 import { ConfirmContext } from '@/lib/hooks/common';
-import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/usePageForm';
+import { createFormCarry, usePageForm } from '@/lib/hooks/scenario/editor/usePageForm';
 import { useDeckDraft } from '@/lib/hooks/show/deck-editor/useDeckDraft';
-import { useSlideForm } from '@/lib/hooks/show/useSlideForm';
-import { parseGoals } from '@/lib/schemas/character-goals';
+import { useSlideForm } from '@/lib/hooks/show/slides/useSlideForm';
+import { parseGoals } from '@/lib/schemas/characters/goals';
 import { saveQuestHandler } from '@/lib/server/quests/handlers';
 import { readQuests } from '@/lib/server/quests/store';
 import { toPage } from '@/lib/server/scenario/page-store';
 import { toSlideDeck } from '@/lib/server/show/deck-store';
-import { changedFields } from '@/lib/utils/common/changed-fields';
+import { changedFields } from '@/lib/utils/common/records/changed-fields';
 import {
     questInputOf,
 } from '@/lib/utils/quests/quest-input';
@@ -109,7 +109,19 @@ const deckForm: StoredForm = {
                 { id: 'slide-002', kind: 'text', text: 'Old' },
             ],
         },
+        'one value of a gone release': {
+            ...deck,
+            slides: [{ ...slide, kenBurns: 'spin' }],
+        },
     },
+    readAs: (row) => ({
+        ...row,
+        slides: (row.slides as Row[]).map(({ kenBurns, ...s }) =>
+            kenBurns === 'spin' || kenBurns === undefined
+                ? s
+                : { ...s, kenBurns }
+        ),
+    }),
     save: saveDeckDraft,
     store: (row, body) =>
         served(row, () =>
@@ -361,7 +373,19 @@ const goalsForm: StoredForm = {
             controlledBy: 'dm',
             goals: [goals[1]],
         },
+        'one value of a gone release': {
+            id: 'h1',
+            campaignId: 'c1',
+            controlledBy: 'dm',
+            goals: [{ ...goals[0], kind: 'gone' }, goals[1]],
+        },
     },
+    readAs: (row) => ({
+        ...row,
+        goals: (row.goals as Row[]).map(({ kind, ...g }) =>
+            kind === 'gone' ? g : { ...g, ...(kind !== undefined && { kind }) }
+        ),
+    }),
     save: saveGoals,
     store: (row, body) =>
         served(row, () =>

@@ -7,7 +7,7 @@ import { type CanonSize, canonSizeOf, canonSizeStep, sizeStep } from './read';
 import { hasTalent } from './talents';
 
 import { AttackType } from '@/lib/constants/battle';
-import type { CreatureSize } from '@/lib/constants/monster';
+import type { CreatureSize } from '@/lib/constants/content/monster';
 import { attackKindOf, castValueOr, collectModifiers } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';

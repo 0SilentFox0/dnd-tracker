@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
     DICE_FACE_KEYS,
     DICE_PRESETS,
-} from '@/lib/constants/dice-style';
-import { diceStyleSchema } from '@/lib/schemas/dice-style';
+} from '@/lib/constants/media/dice-style';
+import { diceStyleSchema } from '@/lib/schemas/account/dice-style';
 import { contrastRatio } from '@/lib/theme/contrast-text-color';
 import { applyPreset, isStandardDiceStyle } from '@/lib/utils/dice-style';
-import type { DicePresetId } from '@/types/dice-style';
+import type { DicePresetId } from '@/types/media/dice-style';
 
 const ids = Object.keys(DICE_PRESETS) as DicePresetId[];
 

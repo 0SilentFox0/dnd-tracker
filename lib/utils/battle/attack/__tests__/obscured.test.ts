@@ -9,7 +9,7 @@ import {
 import { rollModeReasons } from '@/lib/utils/battle/attack/bonus';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const fog = (...keys: string[]): BattleMapConfig =>
     testMap(10, 10, {

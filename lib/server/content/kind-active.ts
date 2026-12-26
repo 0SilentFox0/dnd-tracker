@@ -1,9 +1,9 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CORE_CONTENT_KINDS } from '@/lib/constants/content-kinds';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { CORE_CONTENT_KINDS } from '@/lib/constants/content/kinds';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { ContentError } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { contentKindsOf } from '@/lib/utils/rules/systems/catalog';
 

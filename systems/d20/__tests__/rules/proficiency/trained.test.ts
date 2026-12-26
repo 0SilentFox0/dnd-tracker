@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     calculateAttackBonus,
@@ -156,6 +156,8 @@ describe('володіння зброєю й бронею (5e)', () => {
                 participants: [p],
                 rules: DEFAULT_RULES,
                 rng: () => 0.5,
+                vsSpell: false,
+                source: { creatureType: undefined, conditions: [] },
             }).mode;
 
         expect(save(wizard, 'strength')).toBe('disadvantage');

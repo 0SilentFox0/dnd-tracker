@@ -3,6 +3,8 @@ import { rollD20WithMode } from '../dice/roll-d20';
 import { selfOrAllyWith } from './self-or-ally';
 
 import {
+    activeEffectIds,
+    consumeAttackEffects,
     critThresholdOf,
     effectiveAttack,
     findParticipant,
@@ -16,7 +18,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
 import type { ActiveEffect, BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 const NAT_MISS = 1;
@@ -65,14 +67,14 @@ const bestAttack = (actor: BattleParticipant, web: Web): BattleAttack => {
     );
 };
 
-export function runBreakFree(input: {
+function swingAtWeb(input: {
     actor: BattleParticipant;
     participants: BattleParticipant[];
     targetId?: string;
     rng: () => number;
     rules: Ruleset;
     map?: BattleMapConfig | null;
-}): { participants: BattleParticipant[]; message: LogLine } {
+}): { participants: BattleParticipant[]; message: LogLine; hit: boolean } {
     const { actor, participants, rng } = input;
 
     const held =
@@ -85,7 +87,7 @@ export function runBreakFree(input: {
 
     const params = { name: actor.basicInfo.name, target: held.basicInfo.name };
 
-    if (!effect || !web) return { participants, message: textRef('battleActions.core.breakFreeMiss', { ...params, roll: 0, ac: 0 }) };
+    if (!effect || !web) return { participants, hit: false, message: textRef('battleActions.core.breakFreeMiss', { ...params, roll: 0, ac: 0 }) };
 
     const attack = bestAttack(actor, web);
 
@@ -103,6 +105,7 @@ export function runBreakFree(input: {
     if (d20 === NAT_MISS || (d20 !== NAT_HIT && roll < web.ac))
         return {
             participants,
+            hit: false,
             message: textRef('battleActions.core.breakFreeMiss', {
                 ...params,
                 roll,
@@ -123,6 +126,7 @@ export function runBreakFree(input: {
 
     if (hp > 0)
         return {
+            hit: true,
             participants: replaceParticipant(
                 participants,
                 withActiveEffects(held, (list) =>
@@ -143,6 +147,7 @@ export function runBreakFree(input: {
         };
 
     return {
+        hit: true,
         participants: replaceParticipant(
             participants,
             removeEffects(held, (e) => e.id === effect.id).participant
@@ -152,6 +157,24 @@ export function runBreakFree(input: {
             roll,
             ac: web.ac,
             damage,
+        }),
+    };
+}
+
+/** A swing at a web is an attack roll: what lasts one attack is spent on it */
+export function runBreakFree(input: Parameters<typeof swingAtWeb>[0]): {
+    participants: BattleParticipant[];
+    message: LogLine;
+} {
+    const { participants, message, hit } = swingAtWeb(input);
+
+    return {
+        message,
+        participants: consumeAttackEffects(participants, {
+            attackerId: input.actor.basicInfo.id,
+            targetId: '',
+            hit,
+            existedBefore: activeEffectIds(input.participants),
         }),
     };
 }

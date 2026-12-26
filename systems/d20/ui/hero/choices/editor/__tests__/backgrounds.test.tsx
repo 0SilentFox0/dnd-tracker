@@ -10,9 +10,9 @@ import {
     scores,
     spells,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { ChoicesState } from '@/types/choices';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { ChoicesState } from '@/systems/d20/types/choices';
+import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/character/ChoicesEditor';
 
 const bg: BackgroundData = {
     id: 'sage',

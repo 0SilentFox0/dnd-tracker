@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { alphaHit, type AlphaMask } from '../alpha-mask';
 
 import type { StampDef } from '@/lib/constants/map-art/stamps';
-import { pickStamp } from '@/lib/hooks/battle-maps/useStampSelection';
-import type { MapArtStamp } from '@/types/battle-map';
+import { pickStamp } from '@/lib/hooks/battle-maps/map-art-editor/useStampSelection';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 const mask = (rows: number[][]): AlphaMask => ({
     w: rows[0].length,

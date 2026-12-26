@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 
 const db = vi.hoisted(() => ({
     $transaction: async (callback: (tx: object) => unknown) =>
@@ -46,7 +46,7 @@ vi.mock('@/lib/cache/kv', () => ({ kvDel }));
 vi.mock('@/lib/server/pusher/terminate-user', () => ({
     terminateUserSockets: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
     ...(await orig<object>()),
     checkRateLimit: rate.checkRateLimit,
 }));
@@ -100,14 +100,14 @@ describe('DELETE /campaigns/:id/members/:memberId', () => {
         expect(db.campaignMember.deleteMany).not.toHaveBeenCalled();
     });
 
-    it('учасник іншої кампанії — 403', async () => {
+    it('учасник іншої кампанії — 404', async () => {
         db.campaignMember.findUnique.mockResolvedValue({
             id: 'm1',
             campaignId: 'c2',
             role: CampaignRole.PLAYER,
         });
 
-        expect((await removeMember()).status).toBe(403);
+        expect((await removeMember()).status).toBe(404);
         expect(db.campaignMember.deleteMany).not.toHaveBeenCalled();
     });
 
@@ -162,14 +162,14 @@ describe('PATCH /campaigns/:id/members/:memberId', () => {
         expect(db.campaignMember.updateMany).not.toHaveBeenCalled();
     });
 
-    it('учасник іншої кампанії — 403', async () => {
+    it('учасник іншої кампанії — 404', async () => {
         db.campaignMember.findUnique.mockResolvedValue({
             id: 'm1',
             campaignId: 'c2',
             userId: 'p1',
         });
 
-        expect((await promote()).status).toBe(403);
+        expect((await promote()).status).toBe(404);
         expect(db.campaignMember.updateMany).not.toHaveBeenCalled();
     });
 

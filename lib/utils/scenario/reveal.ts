@@ -4,7 +4,7 @@ import type {
     ScenarioContent,
     ScenarioSection,
     StoryChapter,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export type PlayedLookup = (pageId: string, sectionId: string) => boolean;
 

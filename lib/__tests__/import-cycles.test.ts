@@ -14,7 +14,7 @@ import {
     importsOf,
     readBaseline,
     sccGrowth,
-} from '@/scripts/shared/cycles';
+} from '@/scripts/shared/ratchets/cycles';
 
 vi.setConfig({ testTimeout: 30_000 });
 

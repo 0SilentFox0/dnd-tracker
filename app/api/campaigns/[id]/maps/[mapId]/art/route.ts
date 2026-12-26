@@ -2,17 +2,17 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { mapArtDeleteSchema, mapArtSaveSchema } from '@/lib/schemas/map-art';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
+import { mapArtDeleteSchema, mapArtSaveSchema } from '@/lib/schemas/maps/map-art';
 import { deleteArt, getArt, saveArt } from '@/lib/server/battle-maps/art-service';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { withStoredBackground } from '@/lib/server/battle-maps/library-service';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { ifNoneMatch, weakEtag } from '@/lib/utils/api/etag';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { safeParseInput } from '@/lib/utils/api/request/safe-parse-input';
+import { errorResponse, privateJson } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
+import { ifNoneMatch, weakEtag } from '@/lib/utils/api/response/etag';
 import { gridOf } from '@/lib/utils/battle/grid';
 import { composeArtSave } from '@/lib/utils/battle/map-art/compose';
 

@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { prisma } from '@/lib/db';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type {
     AssistantCaller,
     AssistantWriteAction,

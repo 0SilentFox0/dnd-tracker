@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { rollEvent } from '../event';
 
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const rng = () => 0.5;

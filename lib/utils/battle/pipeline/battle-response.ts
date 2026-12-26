@@ -9,44 +9,47 @@ import { guisedDelta, orderForPlayer } from './player-order';
 import { publicPending, redactPendingForPlayers } from './public-pending';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { partySightOf } from '@/lib/utils/battle/fog/party-sight';
 import { clientMapOf } from '@/lib/utils/battle/map-storage/persisted-map';
-import { withoutDmIds } from '@/lib/utils/battle/participant/control-ownership';
+import { withoutDmIds } from '@/lib/utils/battle/participant/control/control-ownership';
 import {
     preparedDeltaForPlayer,
     preparedSceneForPlayer,
 } from '@/lib/utils/battle/pipeline/prepared-view';
 import { secretAimsOf } from '@/lib/utils/battle/spell/secret-aim';
 import type { BattleSceneState, LoadedBattle } from '@/lib/utils/battle/store';
-import { planHolds } from '@/lib/utils/battle/turn/victory';
-import { projectFields } from '@/lib/utils/battle/view/field-rules';
+import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
+import { projectFields } from '@/lib/utils/battle/view/redaction/field-rules';
 import {
     DELTA_FIELDS,
     DELTA_SCENE_FIELDS,
     MAP_STATE_DELTA_FIELDS,
     MAP_STATE_FIELDS,
     SCENE_FIELDS,
-} from '@/lib/utils/battle/view/player-fields';
-import { playerMap, playerMapState } from '@/lib/utils/battle/view/player-map';
+} from '@/lib/utils/battle/view/redaction/player-fields';
+import {
+    playerMap,
+    playerMapState,
+} from '@/lib/utils/battle/view/redaction/player-map';
 import {
     redactParticipantsForViewer,
     redactPatchesForViewer,
     redactPendingForViewer,
-} from '@/lib/utils/battle/view/redact-participants';
+} from '@/lib/utils/battle/view/redaction/redact-participants';
 import {
     PLAYER_VIEWER,
     playerViewerOf,
     redactLogForPlayers,
     type Viewer,
-} from '@/lib/utils/battle/view/visibility';
-import { pickKeys } from '@/lib/utils/common/pick-keys';
+} from '@/lib/utils/battle/view/redaction/visibility';
+import { pickKeys } from '@/lib/utils/common/records/pick-keys';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { columnMirror } from '@/lib/utils/rules/systems/participant-columns';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { BattleScene, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 
 export interface BattleResponseView {
     isDM?: boolean;
@@ -228,11 +231,14 @@ export function redactDeltaForPlayers(
 
     const patched =
         fogged.patched &&
-        redactPatchesForViewer(
-            viewer,
-            fogged.patched,
-            guised.participants,
-            rules
+        withoutDmIds(
+            redactPatchesForViewer(
+                viewer,
+                fogged.patched,
+                guised.participants,
+                rules
+            ),
+            dmUserIds
         );
 
     const pending =

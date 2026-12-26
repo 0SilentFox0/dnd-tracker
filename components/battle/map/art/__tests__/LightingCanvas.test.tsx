@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { LightingCanvas } from '../LightingCanvas';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const lamp = { x: 2, y: 2, radius: 4, color: '#fff', intensity: 1, flicker: 0 };
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     multiclassBlockedBy,
     multiclassReasons,
+    multiclassRequirement,
 } from '@/systems/d20/rules/classes/multiclass';
 
 const scores = (
@@ -159,5 +160,13 @@ describe('multiclassReasons', () => {
                 scores({ dexterity: 14 })
             ).map((r) => r.className)
         ).toEqual(['Wizard']);
+    });
+});
+
+describe('multiclass requirements of a class named in Ukrainian', () => {
+    it('are the same as of the English name', () => {
+        expect(multiclassRequirement({ name: 'Воїн' })).toEqual(
+            multiclassRequirement({ name: 'Fighter' })
+        );
     });
 });

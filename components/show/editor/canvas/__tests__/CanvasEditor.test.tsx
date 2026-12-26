@@ -6,7 +6,7 @@ import { CanvasEditor } from '../CanvasEditor';
 
 import { useCallMuteHotkey } from '@/lib/hooks/call';
 import { useDeckEditorKeys, useLayerEditing } from '@/lib/hooks/show';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 vi.mock('next/image', () => ({
     default: (p: { alt: string }) => <div role="img" aria-label={p.alt} />,

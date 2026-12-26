@@ -1,12 +1,12 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { REST_MINUTES } from '@/lib/constants/game-clock';
+import { REST_MINUTES } from '@/lib/constants/campaign/game-clock';
 import { prisma } from '@/lib/db';
 import { GAME_CLOCK_EVENT } from '@/lib/pusher/channels';
 import { afterContentCommit } from '@/lib/server/content/write-context';
 import { publishToUsers } from '@/lib/server/notifications/publish-to-users';
-import type { GameClockEvent } from '@/types/campaigns';
+import type { GameClockEvent } from '@/types/campaign/campaigns';
 
 export async function advanceGameClock(
     db: Pick<Prisma.TransactionClient, 'campaign'>,

@@ -1,4 +1,4 @@
-import { stableStringify } from '@/lib/utils/common/stable-stringify';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 
 /** The server's refusal of a save made over another tree than the stored one. */
 export const TREE_CONFLICT_KEY = 'skillTree.editor.conflict.refused';

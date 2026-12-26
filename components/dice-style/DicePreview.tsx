@@ -10,10 +10,10 @@ import './dice-preview.css';
 import {
     DiceShowcase,
     type DiceShowcaseHandle,
-} from '@/components/dice/DiceShowcase';
+} from '@/components/dice/showcase/DiceShowcase';
 import { Button } from '@/components/ui/button';
 import { useDicePreview } from '@/lib/hooks/account';
-import type { DiceStyle } from '@/types/dice-style';
+import type { DiceStyle } from '@/types/media/dice-style';
 
 export function DicePreview({ draft }: { draft: DiceStyle }) {
     const t = useTranslations('diceStyle.preview');

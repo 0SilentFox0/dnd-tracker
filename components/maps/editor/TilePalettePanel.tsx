@@ -13,7 +13,7 @@ import { SelectField } from '@/components/ui/select-field';
 import { TILE_CATALOG } from '@/lib/constants/tilesets/catalog';
 import type { useMapEditorWorkspace } from '@/lib/hooks/battle-maps';
 import { useSearch } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 type Workspace = ReturnType<typeof useMapEditorWorkspace>;
 

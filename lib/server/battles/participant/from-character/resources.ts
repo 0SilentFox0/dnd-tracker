@@ -11,13 +11,13 @@ import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import {
     type DmIds,
     isDmOwner,
-} from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/utils/battle/participant/control/control-ownership';
 import {
     type EquippedArtifactRow,
     loadConsumableEntries,
     loadEquippedArtifactRows,
     toEquippedArtifacts,
-} from '@/lib/utils/battle/participant/extract-artifacts';
+} from '@/lib/utils/battle/participant/sources/extract-artifacts';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -31,7 +31,7 @@ import { composition } from '@/lib/utils/rules/systems/catalog';
 import type { HeroBuild } from '@/lib/utils/rules/systems/types';
 import { buildIngredientStock } from '@/lib/utils/spells/ingredients/stock';
 import type { BattleParticipant } from '@/types/battle';
-import type { SetProgress } from '@/types/character-sheet';
+import type { SetProgress } from '@/types/characters/sheet';
 
 const uniqueById = <T extends { id: string }>(rows: T[]): T[] => [
     ...new Map(rows.map((r) => [r.id, r])).values(),

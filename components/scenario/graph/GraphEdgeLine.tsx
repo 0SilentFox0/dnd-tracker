@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Lock } from 'lucide-react';
 
-import { GRAPH_SCENE_W } from '@/lib/constants/scenario-graph';
+import { GRAPH_SCENE_W } from '@/lib/constants/campaign/scenario-graph';
 import type { GraphEdge } from '@/lib/utils/scenario/graph/types';
 
 export const SEQUENCE_MARKER_ID = 'graph-seq-arrow';

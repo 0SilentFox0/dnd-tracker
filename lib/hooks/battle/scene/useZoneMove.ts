@@ -7,19 +7,20 @@ import {
     useBattleSceneData,
     useBattleSceneIntents,
     useBattleSceneStatus,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useEscape } from '@/lib/hooks/common';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     type MovableZone,
     movableZonesOf,
-} from '@/lib/utils/battle/spell/movable-zones';
+    type ZoneMoveBy,
+} from '@/lib/utils/battle/spell/zones/movable-zones';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export function useZoneMoveAim(
     caster: BattleParticipant,
-    by: 'action' | 'bonusAction',
+    by: ZoneMoveBy,
     onStart: () => void
 ) {
     const {
@@ -58,15 +59,18 @@ export function useZoneMoveAim(
             range: aiming.feet,
             onAim: (to: GridPoint) => {
                 setAiming(null);
+
+                const move = { to, ...(by === 'correction' && { free: true }) };
+
                 void (aiming.kind === 'sensor'
-                    ? moveSensor({ sensorId: aiming.id, to })
-                    : mutateAsync({ zoneId: aiming.id, to })
+                    ? moveSensor({ sensorId: aiming.id, ...move })
+                    : mutateAsync({ zoneId: aiming.id, ...move })
                 ).catch(() => {});
             },
         });
 
         return () => setMapAim(null);
-    }, [aiming, casterId, size, setMapAim, mutateAsync, moveSensor]);
+    }, [aiming, by, casterId, size, setMapAim, mutateAsync, moveSensor]);
 
     useEscape(!!aiming, () => setAiming(null), {
         target: 'window',

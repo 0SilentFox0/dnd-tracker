@@ -5,14 +5,14 @@ import { clone, createFakeSyncDb } from './fake-sync-db';
 import { id, visible as visibleItems } from './helpers';
 
 import { ContentError } from '@/lib/server/content/errors';
-import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
+import { clearBundleCache } from '@/lib/server/templates/publish/bundle-cache';
 import {
     applySafeSourceChanges,
     applySourceChanges,
 } from '@/lib/server/templates/sync/apply';
 import { classify } from '@/lib/server/templates/sync/classify';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
-import type { SyncRef } from '@/types/campaigns';
+import type { SyncRef } from '@/types/campaign/campaigns';
 
 const SRC = 'src',
     TGT = 'tgt';

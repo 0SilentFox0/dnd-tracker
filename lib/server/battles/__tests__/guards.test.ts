@@ -5,7 +5,7 @@ import {
     assertExecutionScope,
     requireDmMember,
 } from '@/lib/server/battles/guards';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor = {
     campaignId: 'c1',

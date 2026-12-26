@@ -8,8 +8,8 @@ import {
     type CrashTexts,
 } from '@/components/common/states/CrashState';
 import { Button } from '@/components/ui/button';
-import { readBrowserLocale } from '@/lib/i18n/browser-locale';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/config';
+import { readBrowserLocale } from '@/lib/i18n/locale/browser-locale';
 
 type GlobalCrashTexts = CrashTexts & { campaigns: string };
 

@@ -2,21 +2,27 @@ import { NextResponse } from 'next/server';
 
 import { aiGuard } from './guard';
 
+import { recoveredState } from '@/lib/ai/chat/recovered-state';
 import { runChat } from '@/lib/ai/chat/run-chat';
 import { guarded } from '@/lib/ai/guarded';
-import { recoveredState } from '@/lib/ai/recovered-state';
-import { AI_BODY_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { assistantRequestIdSchema, chatRequestSchema } from '@/lib/schemas/ai';
+import { AI_BODY_LIMITS, AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import {
+    assistantRequestIdSchema,
+    chatRequestSchema,
+} from '@/lib/schemas/ai/ai';
 import { chatCaller } from '@/lib/server/assistant/caller';
-import { cancelAssistantRun } from '@/lib/server/assistant/runs';
+import { cancelAssistantRun } from '@/lib/server/assistant/execution/runs';
 import { ContentError } from '@/lib/server/content/errors';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { parseBody } from '@/lib/utils/api/parse-body';
-import { checkRateLimit, rateLimitResponse } from '@/lib/utils/api/rate-limit';
-import { requireNonDemoDM } from '@/lib/utils/api/require-non-demo-dm';
+import { requireNonDemoDM } from '@/lib/utils/api/access/require-non-demo-dm';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    checkRateLimit,
+    rateLimitResponse,
+} from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export const chatHandler = (
     req: Request,

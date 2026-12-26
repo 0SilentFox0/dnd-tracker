@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-import { SLIDE_CROSSFADE_MS } from '@/lib/constants/show';
-import type { Slide } from '@/types/show';
+import { SLIDE_CROSSFADE_MS } from '@/lib/constants/media/show';
+import type { Slide } from '@/types/media/show';
 
 interface SlideLayer {
     slide: Slide;

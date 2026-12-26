@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { trackKeys } from './keys';
 
 import { getTracks } from '@/lib/api/tracks';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 export function useTracks(
     campaignId: string,

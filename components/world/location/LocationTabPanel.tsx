@@ -11,7 +11,7 @@ import type {
     LocationCollected,
     LocationMarkerRef,
     LocationTab,
-} from '@/types/world-location';
+} from '@/types/campaign/world-location';
 
 interface LocationTabPanelProps {
     campaignId: string;

@@ -7,13 +7,13 @@ import {
     type StorageValue,
     useStorageValue,
 } from './storage-value';
-import { useHydrated } from './useHydrated';
 
+import { useHydrated } from '@/lib/hooks/common/page/useHydrated';
 import {
     PLAYER_VIEW_PENDING_ATTR,
     playerViewKey,
     type PlayerViewScope,
-} from '@/lib/utils/common/player-view';
+} from '@/lib/utils/common/browser/player-view';
 
 const stores = new Map<string, StorageValue<boolean>>();
 

@@ -1,7 +1,7 @@
-import { toReserve } from '@/lib/utils/battle/participant/reserve';
+import { toReserve } from '@/lib/utils/battle/participant/presence/reserve';
 import type { BattleParticipant } from '@/types/battle';
 
-export { isReservedSlot } from '@/lib/utils/battle/participant/reserve';
+export { isReservedSlot } from '@/lib/utils/battle/participant/presence/reserve';
 
 export function partitionReserve(
     slots: { reserved: boolean }[],

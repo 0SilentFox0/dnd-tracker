@@ -4,7 +4,7 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     ABILITY_VARIABLES,
     variableNamesOf,
-} from '@/lib/utils/abilities/engine/core/variables';
+} from '@/lib/utils/abilities/engine/core/formula/variables';
 import { installAbilityModules } from '@/lib/utils/abilities/registry/install';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';

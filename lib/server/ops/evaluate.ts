@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-import { DAY_MS, MINUTE_MS } from '@/lib/constants/time';
+import { DAY_MS, MINUTE_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import {
     ALERT_RULES,

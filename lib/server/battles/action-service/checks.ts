@@ -2,7 +2,7 @@ import { state } from './state';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { type Translator } from '@/lib/i18n/translator';
+import { type Translator } from '@/lib/i18n/translate/translator';
 import {
     type BattleActionInput,
     HUMAN_BATTLE_ACTIONS,
@@ -12,10 +12,10 @@ import {
     schemaDiceInput,
     validateAttackPreview,
 } from '@/lib/server/battles/dice';
-import { getBattleOperation } from '@/lib/server/battles/operations';
-import { requireBattleId } from '@/lib/server/battles/record-service';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
+import { requireBattleId } from '@/lib/server/battles/record/service';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { guardBattleContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { isHostedOnProjectStorage } from '@/lib/utils/common/image-url';
 import { ownHandler } from '@/lib/utils/common/own-handler';

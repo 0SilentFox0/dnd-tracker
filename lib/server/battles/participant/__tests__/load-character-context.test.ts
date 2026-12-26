@@ -99,7 +99,9 @@ describe('loadCharacterContext choice refs', () => {
 
         expect(build?.classes[0].class?.id).toBe(sorcerer.id);
         expect(context.featsById?.f.name).toBe('Own feat');
-        expect(context.backgroundsById?.bg.originFeatId).toBe('f');
+        expect(context.backgroundsById?.bg).toMatchObject({
+            originFeatId: 'f',
+        });
         expect(mocks.feats).toHaveBeenCalledExactlyOnceWith('own-campaign');
         expect(mocks.backgrounds).toHaveBeenCalledExactlyOnceWith(
             'own-campaign'

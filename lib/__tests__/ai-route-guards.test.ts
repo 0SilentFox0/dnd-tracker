@@ -19,8 +19,8 @@ vi.mock('ai', async (orig) => ({
     generateImage: h.model,
     streamText: h.model,
 }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: () => true }));
-vi.mock('@/lib/ai/api-tokens', () => ({
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: () => true }));
+vi.mock('@/lib/ai/mcp/api-tokens', () => ({
     verifyApiToken: async () => ({
         id: 't1',
         campaignId: 'c1',
@@ -58,8 +58,8 @@ vi.mock('@/lib/db', () => ({
         scenarioPageSummary: { findUnique: async () => null },
     },
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: async ({
         scope,
         limit,
@@ -76,20 +76,20 @@ vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
     },
 }));
 
-import { AI_RATE_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
+import { AI_RATE_LIMITS } from '@/lib/constants/platform/ai';
 import {
     PLAN_FEATURES,
     PLAN_IDS,
     type PlanFeature,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { SHOW_ACTIONS } from '@/lib/server/assistant/actions/show';
 import {
     assertFeature,
     getCampaignPlan,
 } from '@/lib/server/billing/entitlements';
-import { AI_PLAYER_RATE_LIMIT } from '@/lib/utils/api/rate-limit';
+import { AI_PLAYER_RATE_LIMIT } from '@/lib/utils/api/request/rate-limit';
 
 type Limit = { limit: number; windowSeconds: number };
 

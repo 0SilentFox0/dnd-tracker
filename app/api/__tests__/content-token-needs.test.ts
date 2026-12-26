@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/utils/api/actor', () => ({
+vi.mock('@/lib/utils/api/access/actor', () => ({
     resolveActor: vi.fn(async () =>
         NextResponse.json({ error: 'stop' }, { status: 418 })
     ),
@@ -9,7 +9,7 @@ vi.mock('@/lib/utils/api/actor', () => ({
 
 import { dispatchedRoute } from './dispatched-route';
 
-import { resolveActor } from '@/lib/utils/api/actor';
+import { resolveActor } from '@/lib/utils/api/access/actor';
 
 const W = { access: 'dm', scope: 'content:write' };
 

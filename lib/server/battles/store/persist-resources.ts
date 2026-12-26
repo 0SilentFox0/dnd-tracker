@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { isDeepStrictEqual } from 'node:util';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import {
     type CharacterLogInput,
@@ -24,7 +24,7 @@ import {
     readStoredColumn,
     STORED_COLUMN,
     storedColumnUpdate,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 import type { BattleParticipant } from '@/types/battle';
 
 export function persistedHeroes(
@@ -173,7 +173,12 @@ export async function persistCharacterResources(
                     characterId: row.id,
                     actorUserId: null,
                     kind: CharacterLogKind.BATTLE_RESULT,
-                    data: battleResultLogData(before, hero, battle.battleId),
+                    data: battleResultLogData(
+                        before,
+                        outcome.resources,
+                        hero,
+                        battle.battleId
+                    ),
                 },
                 unchanged: isDeepStrictEqual(
                     outcome.resources,

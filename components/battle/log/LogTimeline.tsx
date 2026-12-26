@@ -14,7 +14,7 @@ import { RoundHeader } from './RoundHeader';
 import { HudButton } from '@/components/hud';
 import { groupLogByRound } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
 
 export function LogTimeline({

@@ -1,5 +1,5 @@
 import 'server-only';
-import { discardGeneratedImage } from '@/lib/ai/generated-images';
+import { discardGeneratedImage } from '@/lib/ai/images/generated-images';
 import { prisma } from '@/lib/db';
 import type { JsonValue } from '@/lib/server/assistant/types';
 import { readShowState } from '@/lib/server/show/show-store';

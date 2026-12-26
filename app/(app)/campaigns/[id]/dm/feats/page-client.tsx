@@ -8,7 +8,11 @@ import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
 import { GroupRail } from '@/components/common/rail/GroupRail';
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { CreateFeatDialog } from '@/components/feats/CreateFeatDialog';
@@ -16,10 +20,39 @@ import { FeatRow } from '@/components/feats/FeatRow';
 import { Button } from '@/components/ui/button';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useFeatsList } from '@/lib/hooks/feats';
-import type { FeatType } from '@/types/choices';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+
+const featsBanner = (
+    stats: ReturnType<typeof useFeatsList>['stats'],
+    t: ReturnType<typeof useTranslations<'feats'>>
+) => ({
+    art: <CatalogArt name="feats" />,
+    stats: [
+        {
+            key: 'feats',
+            icon: <ScrollText className="size-5" />,
+            value: stats.feats,
+            label: t('page.stats.feats'),
+        },
+        {
+            key: 'types',
+            icon: <Layers className="size-5" />,
+            value: stats.types,
+            label: t('page.stats.types'),
+        },
+        {
+            key: 'repeatable',
+            icon: <Repeat className="size-5" />,
+            value: stats.repeatable,
+            label: t('page.stats.repeatable'),
+        },
+    ],
+});
 
 export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
     const t = useTranslations('feats');
+
+    const tr = useTranslator();
 
     const list = useFeatsList(campaignId);
 
@@ -52,33 +85,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                     </>
                 ),
             }}
-            banner={
-                hasFeats
-                    ? {
-                          art: <CatalogArt name="feats" />,
-                          stats: [
-                              {
-                                  key: 'feats',
-                                  icon: <ScrollText className="size-5" />,
-                                  value: stats.feats,
-                                  label: t('page.stats.feats'),
-                              },
-                              {
-                                  key: 'types',
-                                  icon: <Layers className="size-5" />,
-                                  value: stats.types,
-                                  label: t('page.stats.types'),
-                              },
-                              {
-                                  key: 'repeatable',
-                                  icon: <Repeat className="size-5" />,
-                                  value: stats.repeatable,
-                                  label: t('page.stats.repeatable'),
-                              },
-                          ],
-                      }
-                    : undefined
-            }
+            banner={hasFeats ? featsBanner(stats, t) : undefined}
             toolbar={
                 hasFeats ? (
                     <SearchInput
@@ -97,7 +104,7 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                               <GroupRail
                                   items={groups.map((g) => ({
                                       key: g.name,
-                                      label: t(`types.${g.name as FeatType}`),
+                                      label: tr(`feats.types.${g.name}`),
                                       count: g.items.length,
                                   }))}
                                   selected={rail.selected}
@@ -109,7 +116,9 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.isLoading && !hasFeats ? (
+            {list.loadError ? (
+                <ErrorState error={list.loadError} onRetry={list.reload} />
+            ) : list.isLoading && !hasFeats ? (
                 <LoadingState count={6} label={t('page.loading')} />
             ) : !hasFeats ? (
                 <EmptyState

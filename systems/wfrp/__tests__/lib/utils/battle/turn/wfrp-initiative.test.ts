@@ -6,12 +6,12 @@ import {
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { actionsOf, reactionsOf } from '@/lib/utils/battle/actions/access';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
-import { baseMovement } from '@/lib/utils/battle/grid/movement-budget';
+import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import {
     calculateInitiative,
     compareInitiative,
-} from '@/lib/utils/battle/turn/initiative';
-import { rollInitiative } from '@/lib/utils/battle/turn/roll-initiative';
+} from '@/lib/utils/battle/turn/initiative/initiative';
+import { rollInitiative } from '@/lib/utils/battle/turn/initiative/roll-initiative';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     type Characteristics,

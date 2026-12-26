@@ -9,7 +9,7 @@ import {
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { summarizeChoices } from '@/lib/utils/systems-kit/hero';
-import type { BackgroundData } from '@/types/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 
 export function BackgroundRow({
     background,

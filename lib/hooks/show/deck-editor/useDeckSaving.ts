@@ -1,6 +1,5 @@
 'use client';
 
-import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
@@ -8,10 +7,10 @@ import { showKeys } from '../keys';
 import type { useDeckDraft } from './useDeckDraft';
 
 import { getDeck, saveDeck } from '@/lib/api/decks';
-import { isConflict, useConflictChoice, useManualSave, useMounted, useNotify } from '@/lib/hooks/common';
+import { useDocumentSave, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import { type DeckDraft, sameDraft } from '@/lib/utils/show/deck-draft';
-import type { SlideDeck } from '@/types/show';
+import type { SlideDeck } from '@/types/media/show';
 
 export function useDeckSaving(
     campaignId: string,
@@ -28,15 +27,6 @@ export function useDeckSaving(
 
     const notify = useNotify();
 
-    const choose = useConflictChoice();
-
-    const writes = useManualSave({});
-
-    // the version the next request expects: ahead of `saved` between an answer and the render after it
-    const base = useRef(saved.updatedAt);
-
-    const open = useMounted();
-
     const { mutateAsync, isPending } = useMutation({
         mutationFn: ({
             sent,
@@ -47,89 +37,43 @@ export function useDeckSaving(
         }) => saveDeck(campaignId, deckId, { ...sent, expectedUpdatedAt }),
     });
 
-    const fetchStored = () =>
-        queryClient.fetchQuery({
-            queryKey: showKeys.deck(campaignId, deckId),
-            queryFn: () => getDeck(campaignId, deckId),
-            staleTime: 0,
-        });
+    const write = useDocumentSave<DeckDraft, SlideDeck>({
+        send: (sent, expectedUpdatedAt) =>
+            mutateAsync({ sent, expectedUpdatedAt }),
+        read: () =>
+            queryClient.fetchQuery({
+                queryKey: showKeys.deck(campaignId, deckId),
+                queryFn: () => getDeck(campaignId, deckId),
+                staleTime: 0,
+            }),
+        versionOf: (deck) => deck?.updatedAt ?? '',
+        holds: sameDraft,
+        accept: (fresh, sent) => {
+            settle(fresh, sent);
+            queryClient.setQueryData(showKeys.deck(campaignId, deckId), fresh);
+            void queryClient.invalidateQueries({
+                queryKey: showKeys.decks(campaignId),
+            });
+        },
+        untouched: (sent) => sameDraft(sent, saved.draft),
+        question: () => ({ title: t('conflict.title') }),
+        theirs: (fresh) => {
+            if (!fresh) return;
 
-    // read once after a 409: the conflict window shows the same answer the lost-save check looked at
-    const seen = useRef<SlideDeck | null>(null);
+            if (!sameDraft(draft, saved.draft))
+                void notify(t('conflict.discarded'));
 
-    const write = (sent: DeckDraft) =>
-        writes.save<SlideDeck>({
-            send: () => {
-                seen.current = null;
-
-                return mutateAsync({ sent, expectedUpdatedAt: base.current });
-            },
-            landed: async () => {
-                seen.current = await fetchStored();
-
-                return sameDraft(seen.current, sent) ? seen.current : null;
-            },
-            accept: (fresh) => {
-                base.current = fresh.updatedAt;
-                settle(fresh, sent);
-                queryClient.setQueryData(showKeys.deck(campaignId, deckId), fresh);
-                void queryClient.invalidateQueries({
-                    queryKey: showKeys.decks(campaignId),
-                });
-
-                return {};
-            },
-        });
-
-    const fail = (e: unknown) => {
-        void notify(errorMessage(e, t('errors.save')));
-
-        return false;
-    };
-
-    const resolveConflict = async (sent: DeckDraft, error: unknown): Promise<boolean> => {
-        const fresh = seen.current ?? (await fetchStored());
-
-        if (sameDraft(sent, saved.draft)) {
             adopt(fresh);
+        },
+        mine: (fresh, sent) => {
+            if (fresh) rebase(fresh);
 
-            return true;
-        }
+            return sent;
+        },
+        failed: (e) => void notify(errorMessage(e, t('errors.save'))),
+    });
 
-        if (!open.current) return fail(error);
-
-        const choice = await choose({
-            title: t('conflict.title'),
-            confirmLabel: t('conflict.confirm'),
-            cancelLabel: t('conflict.cancel'),
-        });
-
-        if (choice === 'theirs') {
-            adopt(fresh);
-            void notify(t('conflict.discarded'));
-        }
-
-        if (choice !== 'mine') return false;
-
-        // base is the fresh version: if the retry fails for a non-409 reason, the next save does not hit a conflict again
-        rebase(fresh);
-        base.current = fresh.updatedAt;
-        await write(sent);
-
-        return true;
-    };
-
-    const save = async (): Promise<boolean> => {
-        base.current = saved.updatedAt;
-
-        try {
-            await write(draft);
-
-            return true;
-        } catch (e) {
-            return isConflict(e) ? resolveConflict(draft, e).catch(fail) : fail(e);
-        }
-    };
+    const save = (): Promise<boolean> => write(draft, saved.updatedAt);
 
     return { save, saving: isPending };
 }

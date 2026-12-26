@@ -6,7 +6,7 @@
 
 | Шлях | Де | Що несе | Редакція зараз |
 |---|---|---|---|
-| GET сцени | `readBattleScene` (`lib/server/battles/read-battle.ts`) -> `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`) | `initiativeOrder`, `pendingSummons`, `setup`, `battleLog` | усе для не-DM (L8b): учасники, журнал, `redacted: true` на сцені |
+| GET сцени | `readBattleScene` (`lib/server/battles/read/battle.ts`) -> `toBattleResponse` (`lib/utils/battle/pipeline/battle-response.ts`) | `initiativeOrder`, `pendingSummons`, `setup`, `battleLog` | усе для не-DM (L8b): учасники, журнал, `redacted: true` на сцені |
 | SSR першого HTML | `app/(app)/campaigns/[id]/battles/[battleId]/page.tsx` через `PrefetchedQuery` (та сама відповідь `readBattleScene`) | те саме, потрапляє в HTML | як GET |
 | Відповідь мутації | `runBattleMutation` (`pipeline/run-battle-mutation.ts` + `run-battle-mutation/`): `ClientBattleDelta` | `upserted`/`patched`/`pending`/`setup` | `log` і учасники для не-DM; preview заклинання проходить `sanitizeLogEntry` |
 | Pusher `private-battle-<id>` | `buildPusherMessages` | та сама дельта, що й гравцю; `redacted: true`, якщо щось змінено | `log` і учасники |
@@ -34,22 +34,19 @@
 
 Канали `userChannelName` (turn-started) несуть лише id/ім'я учасника.
 
-## Які поля витікають про ворога
+## Що гравець отримує про ворога
 
-Усе, що є в `BattleParticipant`, видно в мережі кожному члену кампанії (DevTools):
+Сервер віддає проєкцію (розділ «Дозволені поля»): без точних HP, КЗ, характеристик, опорів, `snapshot`, СЛ і чисел, з яких видно максимум HP (`exhaustionHpHalved`, `maxHpReduced`). `charmOrigin.controlledBy` і `basicInfo.controlledBy` істот ДМ ідуть як `'dm'`, також у патчах.
 
-- `combatStats.currentHp`/`maxHp`, `tempHp`, AC, швидкості, збіги/опори, `abilities`/`statblock` (через `snapshot`);
-- `activeEffects` (стани wfrp `wfrp:cond:*`, ефекти, концентрація, рівні);
-- `snapshot` + `snapshotHash`, `knowledge`-незалежні характеристики wfrp (`characteristics`, Wounds, Fate);
-- `basicInfo.controlledBy`, позиція на карті, `reserve`.
+Лишаються свідомо: id, ім'я й місце в черзі кожного учасника (і прихованого), посилання ефектів на їхнє джерело (`source`, `linkedTo`, `concentrationOf`) — журнал і так називає, хто діяв.
 
 ## Що вже обмежено на клієнті
 
-`canSeeExactStats(p, viewer)` (`lib/utils/battle/view/visibility.ts`): точні стати бачить ДМ, глядач з прапорцем `seeEnemyHp` (`canSeeEnemyHp`/`alwaysSeesEnemyStats`) або союзник. Для решти UI ховає HP/AC/опори (`ParticipantList`, `ParticipantDetails`, `interaction/derive-map-scene` HUD, `strike-steps`, майстер атаки, `useAttackSubmit`); `resolveObservedTraits` і `knowledge` дають лише спостережене. Це суто презентаційний гейт: дані в кеші клієнта повні.
+`canSeeExactStats(p, viewer)` (`lib/utils/battle/view/redaction/visibility.ts`): точні стати бачить ДМ, глядач з прапорцем `seeEnemyHp` (`canSeeEnemyHp`/`alwaysSeesEnemyStats`) або союзник. Для решти UI ховає HP/AC/опори (`ParticipantList`, `ParticipantDetails`, `interaction/derive-map-scene` HUD, `strike-steps`, майстер атаки, `useAttackSubmit`); `resolveObservedTraits` і `knowledge` дають лише спостережене. Це суто презентаційний гейт: дані в кеші клієнта повні.
 
 ## Що вже закрито на сервері (Ч19)
 
-Єдиний виняток із «приховування лише в UI» — резерв: для гравця сервер віддає заглушки `{ id, side, reserved }` (`reserveStub`/`stubReserve`) у GET/SSR, відповіді мутації й публічній Pusher-дельті, а бій у `PREPARED` прихований повністю (див. «Підготовлений бій»). Решта лишається видимою гравцеві в мережі: стати ворогів, `battleData.system`, `battleData.dying`, `battleData.system` (`ext.morale.cap`), `scene.system`; приховування лише в UI. Тому система не кладе секретів у слоти стану (`battleData.system`). Джерела учасників (`character`/`unit`) перевіряються на належність кампанії (`assertParticipantSources`).
+Єдиний виняток із «приховування лише в UI» — резерв: для гравця сервер віддає заглушки `{ id, side, reserved }` (`reserveStub`/`stubReserve`) у GET/SSR, відповіді мутації й публічній Pusher-дельті, а бій у `PREPARED` прихований повністю (див. «Підготовлений бій»). Поля, які проєкція лишає (`battleData.dying`, `scene.system`, `ext.morale.cap` зі слота), гравець бачить у мережі. Тому система не кладе секретів у слоти стану (`battleData.system`). Джерела учасників (`character`/`unit`) перевіряються на належність кампанії (`assertParticipantSources`).
 
 ## Підготовлений бій
 
@@ -68,11 +65,11 @@
 |---|---|---|---|
 | `currentHp`/`maxHp`/`tempHp` | точні | приховані (грубий стан за `knowledge`) | точні |
 | AC, опори, `snapshot` | точні | приховані, лише спостережені риси | точні |
-| `activeEffects` | усі | лише публічні (видимі на токені) | як у гравця; приховані мітки рівнів/цілей зняття ховаються |
+| `activeEffects` | усі | лише публічні (видимі на токені); кожна СЛ вирізана | як у гравця; приховані мітки рівнів/цілей зняття ховаються |
 | `abilities` | усі | лише відомі | усі |
 | Позиція, ім'я, сторона, `status` | усі | усі | усі |
 
-Союзники й власні герої не редагуються. Рішення «що публічно» вже є для журналу (`concealLine`), його треба перевикористати.
+Союзники й власні герої не редагуються, крім СЛ в ефектах: її не показує жоден екран гравця, а накласти ефект міг ворог, тож СЛ (`saveEnds`, `cureSave`, `escapeDc`, `dotDamage`, `hitRider`, `offMap`) і СЛ `anchoredZone`/`abilityEffects`/`effects` вирізається з усіх учасників і патчів для не-ДМ, хто б ефект не наклав. Екран, якому СЛ знадобиться, мусить спершу сказати, чия вона. Рішення «що публічно» вже є для журналу (`concealLine`), його треба перевикористати.
 
 ## Оцінка обсягу
 
@@ -100,7 +97,7 @@
 
 ## Реалізація (L8b-1)
 
-`redactParticipantsForViewer(viewer, participants)` / `redactPatchesForViewer` / `redactPendingForViewer` (`lib/utils/battle/view/redact-participants.ts`), чисті функції; точки виходу: `toBattleResponse` (GET, SSR, відповідь ДМ-сервісу), `redactDeltaForPlayers` (відповідь мутації й публічна Pusher-дельта). ДМ і dm-канал бачать усе.
+`redactParticipantsForViewer(viewer, participants)` / `redactPatchesForViewer` / `redactPendingForViewer` (`lib/utils/battle/view/redaction/redact-participants.ts`), чисті функції; точки виходу: `toBattleResponse` (GET, SSR, відповідь ДМ-сервісу), `redactDeltaForPlayers` (відповідь мутації й публічна Pusher-дельта). ДМ і dm-канал бачать усе.
 
 Рішення для учасника, який не точний для глядача (`canSeeExactStats` + власні герої за `controlledBy`):
 
@@ -155,7 +152,7 @@
 
 ## Дозволені поля (S3-7)
 
-Проєкція для гравця будується з переліку дозволених полів, а не відніманням секретних. Перелік: `lib/utils/battle/view/player-fields.ts` (механізм — `field-rules.ts` поруч). Кожне поле типу має правило:
+Проєкція для гравця будується з переліку дозволених полів, а не відніманням секретних. Перелік: `lib/utils/battle/view/redaction/player-fields.ts` (механізм — `field-rules.ts` поруч). Кожне поле типу має правило:
 
 - `public` — іде як є;
 - `hidden` — не йде ніколи;
@@ -184,6 +181,19 @@
 - Точний для глядача учасник (союзник, власний герой, `seeEnemyHp`) не проєктується, тож нове поле він покаже одразу.
 
 `projectFields` повертає той самий об'єкт, коли прибирати нічого, і зберігає порядок ключів; тому `changed` (і dm-дублікат) з'являється лише тоді, коли дані справді різняться.
+
+## Зони заклинань гравця
+
+Правило одне для GET, першого HTML, дельти й Pusher (`mapForPlayer` → `view/player-zones.ts`); поля зони — перелік дозволених `ZONE_FIELDS`, нове поле `SpellZoneRuntime` не компілюється без правила.
+
+- Зона героя гравців іде повністю.
+- Чужа зона не має `dc`.
+- Чужа зона кастера, якого партія не бачить (`hiddenIds`, без місця або без учасника): без `centre`, `offsets`, `concentrationOf`, `casterId` замінено на `'unseen'`, сторона — `casterSide` (для бар'єрів); з `damage` клітинок знято `casterId` і `concentrationOf`.
+- Клітинка зони прихованого кастера, якої партія не бачить (`PartySight.seesCell`: клітинку видно, лише коли її показує кожне чинне правило — туман `vision`/`reveal`, стіни режиму карти (`seesCells` поруч з `unseenIds`, лабіринт — `mazeSeesCells`), темрява; туман і темрява діють разом) не надсилається взагалі: ні шкода, ні форма для руху й зору, ні стіна бар'єра. Якщо не бачать жодної клітинки, не йде й запис зони. Видимі клітинки лишаються.
+- Ключ зони (`zoneIdOf`) — HMAC від касту та раунду (секрет сервера `PUSHER_SECRET`), тому він однаковий у всіх відповідях, переживає переміщення зони й не називає кастера. Клітинка зони без запису несе `casterId`; гравцям це поле не йде.
+- Шкідливі клітинки без кастера (пастки, лава ДМ) поза баченим не надсилаються за тим самим `seesCell`; клітинки без шкоди й не від зони (стіни, складна місцевість від ДМ) лишаються.
+- Аура (`anchoredZone`) на істоті без видимого місця не надсилається і повертається разом із місцем.
+- Ціна рішення: браузер може порахувати шлях надто дешевим або намалювати туман за такою клітинкою світлішим (намальована місцевість під зоною в рантаймі окремо не зберігається); обидва рішення ухвалює сервер, який відмовляє загальним «недосяжно».
 
 ## Серверний fog позицій (межі)
 

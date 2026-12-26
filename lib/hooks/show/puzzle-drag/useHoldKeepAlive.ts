@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import type { PuzzleControl } from '../usePuzzleControl';
 
-import { PUZZLE_KEEPALIVE_MS } from '@/lib/constants/show';
+import { PUZZLE_KEEPALIVE_MS } from '@/lib/constants/media/show';
 
 export function useHoldKeepAlive(
     pieceId: string | null,

@@ -1,4 +1,4 @@
-import type { Coin } from '@/lib/constants/inventory';
+import type { Coin } from '@/lib/constants/characters/inventory';
 
 export type StatusTier = 'brass' | 'silver' | 'gold';
 

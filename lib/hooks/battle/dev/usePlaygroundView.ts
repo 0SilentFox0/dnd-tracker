@@ -7,7 +7,7 @@ import {
     DEMO_RANGE,
     DEMO_TEMPLATE,
 } from '@/lib/hooks/battle/dev/playground-demo';
-import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview-rules';
+import { PREVIEW_RULES } from '@/lib/utils/battle/fx/preview/rules';
 import {
     moveMarks,
     moveZoneMarks,
@@ -23,7 +23,7 @@ import type {
     BattleMapConfig,
     BattleMapView,
     GridPoint,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 interface Params {
     map: BattleMapConfig;

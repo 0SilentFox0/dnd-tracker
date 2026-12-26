@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
 
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { type DamageBreakdownRow } from '@/lib/utils/battle/view/damage-breakdown';
-import { getLogEntryDetailItems } from '@/lib/utils/battle/view/log-format';
-import type { BattleAction } from '@/types/battle-actions';
+import { type DamageBreakdownRow } from '@/lib/utils/battle/view/log/damage-breakdown';
+import { getLogEntryDetailItems } from '@/lib/utils/battle/view/log/format';
+import type { BattleAction } from '@/types/battle/actions';
 import type { TextRef } from '@/types/text';
 
 function DamageTable({ rows }: { rows: DamageBreakdownRow[] }) {

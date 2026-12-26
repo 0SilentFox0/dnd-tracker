@@ -7,14 +7,14 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ACTIVE_CHARACTER, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { loadRules } from '@/lib/server/campaigns/rules';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { readOwnNotes } from '@/lib/server/characters/private-notes';
 import { ContentError } from '@/lib/server/content/errors';
 import { readContent } from '@/lib/server/scenario/page-store';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import { docText } from '@/lib/utils/scenario/doc';
 

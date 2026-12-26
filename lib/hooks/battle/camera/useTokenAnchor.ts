@@ -167,7 +167,11 @@ export function useTokenAnchor(
 
         tick();
 
-        return () => cancelAnimationFrame(raf);
+        return () => {
+            cancelAnimationFrame(raf);
+            // a later call with the same id must not start from this measurement
+            setState(null);
+        };
     }, [id]);
 
     return id && state?.id === id ? state.value : undefined;

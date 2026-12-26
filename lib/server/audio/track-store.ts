@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db';
 import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
 import type { AudioLibraryEntry } from '@/lib/utils/audio/audio-command';
 import { limitsOf } from '@/lib/utils/billing/plan';
-import type { BattleAudioTrack, CampaignTrack, TrackKind } from '@/types/audio';
+import type { BattleAudioTrack, CampaignTrack, TrackKind } from '@/types/media/audio';
 
 export const TRACK_ORDER = [
     { sortOrder: 'asc' as const },

@@ -5,6 +5,7 @@ import type { EditionProfile } from '../edition';
 import { resolveModeSources } from './advantage';
 import { resolvePercentileTest } from './resolve';
 import {
+    bonusSlOf,
     COOL_REF,
     wfrpTestBonus,
     type WfrpTestRef,
@@ -45,7 +46,8 @@ export function selfTest(
         target,
         rng,
         slModel: edition.slModel,
-        slModifier: selfSlMod(p, edition) + bonus.sl + modeOf.slMod,
+        slModifier: selfSlMod(p, edition) + bonusSlOf(bonus) + modeOf.slMod,
+        unitsSl: bonus.unitsSl,
         mode: modeOf.mode,
         presetRoll,
     });

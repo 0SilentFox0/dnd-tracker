@@ -1,5 +1,5 @@
 import { MODULE_CONTENT_TABLES } from '@/lib/utils/rules/systems/content-tables';
-import type { ConditionUsage } from '@/types/campaigns';
+import type { ConditionUsage } from '@/types/campaign/campaigns';
 
 type NamedKey = Exclude<keyof ConditionUsage, 'battles'>;
 

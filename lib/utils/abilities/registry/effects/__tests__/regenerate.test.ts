@@ -6,7 +6,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { TRAIT_RECIPES } from '@/systems/wfrp/rules/traits/recipes';

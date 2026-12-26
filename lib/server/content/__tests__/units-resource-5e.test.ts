@@ -20,9 +20,12 @@ vi.mock('@/lib/cache/reference-data', () => ({
     getCachedUnits: vi.fn(async () => []),
 }));
 
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+import {
+    createUnitSchema,
+    updateUnitSchema,
+} from '@/lib/schemas/content/units';
 import { unitsResource } from '@/lib/server/content/resources/units';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 const actor: Actor = {
     campaignId: 'c1',

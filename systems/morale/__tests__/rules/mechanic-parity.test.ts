@@ -13,10 +13,10 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import {
     type CustomMechanic,
     CustomMechanicSchema,
-} from '@/lib/utils/rules/custom-mechanics';
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { pendingSlot } from '@/systems/morale/__tests__/pending';
-import { checkMorale } from '@/systems/morale/rules/check';
+import { checkMorale } from '@/systems/morale/rules/check/check';
 import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { moraleGate } from '@/systems/morale/rules/turn/gate';
 import type { BattleParticipant } from '@/types/battle';

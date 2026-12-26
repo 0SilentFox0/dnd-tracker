@@ -3,16 +3,16 @@ import { selfTest } from '../../../percentile/psych-test';
 import { wfrpState } from '../../../state';
 import { hasTalent } from '../../../traits/talents';
 import { participantChars } from '../../participant';
+import type { AttackSetup } from '../setup';
+
+import { textRef } from '@/lib/utils/battle/kit';
+import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
 import {
     hasMarker,
     REACTION_PENDING,
     REACTION_SPENT,
     withReactionMarker,
-} from '../../reaction-markers';
-import type { AttackSetup } from '../setup';
-
-import { textRef } from '@/lib/utils/battle/kit';
-import type { ResolvedAttack } from '@/lib/utils/rules/systems/types';
+} from '@/systems/wfrp/rules/combat/maneuvers/reaction-markers';
 
 /** Reaction Strike: a Charge at the bearer calls for a Challenging Initiative test, once per round; a pass queues a free blow that follows the charger's attack */
 export function withReactionStrike(

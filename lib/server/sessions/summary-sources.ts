@@ -2,10 +2,10 @@ import 'server-only';
 import {
     CharacterLogKind,
     type CharacterLogKindValue,
-} from '@/lib/constants/character-log';
+} from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
 import type { SessionSources } from '@/lib/utils/sessions/summary';
-import type { SessionStartState } from '@/types/sessions';
+import type { SessionStartState } from '@/types/campaign/sessions';
 
 type Window = { start: Date; end: Date };
 

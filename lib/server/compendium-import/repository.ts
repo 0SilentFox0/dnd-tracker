@@ -9,7 +9,6 @@ import {
 } from './repository/binding';
 import { loadNames, loadRows } from './repository/load';
 import { domainSchemaOf } from './domain-schemas';
-import { digest } from './identity';
 import type { CompendiumReport, ImportRepository } from './service';
 import { compendiumServerOf } from './system';
 import type { TargetKind } from './types';
@@ -17,7 +16,11 @@ import type { TargetKind } from './types';
 import 'server-only';
 import { invalidateAllReference } from '@/lib/cache/tags';
 import { prisma } from '@/lib/db';
-import { loadRules, updateCampaignRules } from '@/lib/server/campaigns/rules';
+import {
+    loadRules,
+    updateCampaignRules,
+} from '@/lib/server/campaigns/rules/rules';
+import { digest } from '@/lib/server/compendium-import/plan/identity';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
@@ -25,14 +28,19 @@ import { afterContentCommit } from '@/lib/server/content/write-context';
 import { contentWrite } from '@/lib/server/scenario/content-write';
 import { snapshotIfDue } from '@/lib/server/scenario/versions';
 import { newContentId } from '@/lib/server/templates/ids';
-import { asRecord, fromJson, jsonContentInput } from '@/lib/utils/common/json';
+import {
+    asRecord,
+    fromJson,
+    jsonContentInput,
+} from '@/lib/utils/common/records/json';
 import {
     CompendiumError,
     normalized,
 } from '@/lib/utils/compendium-import/parse';
+import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { contentKindsOf } from '@/lib/utils/rules/systems/catalog';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export const prismaImportRepository: ImportRepository = {
     async authorize(actor) {
@@ -111,7 +119,7 @@ export const prismaImportRepository: ImportRepository = {
             settingsHash: digest(settings),
             hasCharacters,
             hasClasses,
-            classesEnabled: parsed.classes.enabled,
+            classesEnabled: classesEnabled(parsed),
             customConditionKeys: (parsed.conditions.custom ?? []).map(
                 (c) => c.key
             ),

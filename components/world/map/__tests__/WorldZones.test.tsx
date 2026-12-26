@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { WorldZones } from '../WorldZones';
 
-import { DEFAULT_ZONE_COLOR } from '@/lib/constants/world';
-import type { WorldMarker } from '@/types/world';
+import { DEFAULT_ZONE_COLOR } from '@/lib/constants/campaign/world';
+import type { WorldMarker } from '@/types/campaign/world';
 
 afterEach(cleanup);
 

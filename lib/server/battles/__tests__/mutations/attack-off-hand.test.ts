@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';

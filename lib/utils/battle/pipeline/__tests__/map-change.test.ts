@@ -4,7 +4,7 @@ import { mergeMapDelta } from '@/lib/utils/battle/client/apply-delta';
 import { emptyMaze } from '@/lib/utils/battle/modes/maze/constants';
 import { mapChange } from '@/lib/utils/battle/pipeline/map-change';
 import type { ClientBattleDelta } from '@/types/api';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const base: BattleMapConfig = {
     cols: 8,
@@ -32,6 +32,7 @@ const CHANGED: Record<keyof BattleMapConfig, unknown> = {
     source: { url: 'u', attribution: 'a', license: 'CC-BY-SA-4.0' },
     opacity: 0.5,
     startZones: { ally: [], enemy: [] },
+    drawnStartZones: { ally: [], enemy: [] },
     blocked: ['1:1'],
     sightBlocked: ['1:1'],
     terrain: { '1:1': { kind: 'difficult' } },

@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     YOUTUBE_IFRAME_API_SRC,
     YOUTUBE_NOCOOKIE_HOST,
-} from '@/lib/constants/music';
+} from '@/lib/constants/media/music';
 import { PALETTE_BOOTSTRAP } from '@/lib/theme/client';
-import { PLAYER_VIEW_BOOTSTRAP } from '@/lib/utils/common/player-view';
+import { PLAYER_VIEW_BOOTSTRAP } from '@/lib/utils/common/browser/player-view';
 
 type Csp = typeof import('@/lib/security/csp');
 
@@ -120,11 +120,7 @@ describe.each(['static', 'nonce'] as const)('the %s policy', (kind) => {
         ['img-src', 'a local preview', 'blob:https://critnest.com/1'],
         ['img-src', 'a canvas export', 'data:image/webp;base64,A'],
         ['worker-src', 'a bundled worker', 'blob:https://critnest.com/1'],
-        [
-            'frame-src',
-            'the YouTube player',
-            `${YOUTUBE_NOCOOKIE_HOST}/embed/x`,
-        ],
+        ['frame-src', 'the YouTube player', `${YOUTUBE_NOCOOKIE_HOST}/embed/x`],
         ['script-src', 'the YouTube API', YOUTUBE_IFRAME_API_SRC],
         [
             'script-src',
@@ -203,6 +199,22 @@ describe('enforcement', () => {
     it('stays off until production reports are clean', () => {
         expect(csp.NONCE_CSP_ENFORCED).toBe(false);
         expect(csp.nonceCsp('n')).not.toContain('frame-ancestors');
+    });
+
+    it('has its own switch for the static policy, which keeps the baseline once enforced', () => {
+        expect(csp.STATIC_CSP_ENFORCED).toBe(false);
+        expect(csp.staticCspHeaderName()).toBe(
+            'Content-Security-Policy-Report-Only'
+        );
+        expect(csp.staticCspHeaderName(true)).toBe('Content-Security-Policy');
+        expect(csp.staticCsp(false)).toBe(csp.STATIC_REPORT_ONLY_CSP);
+
+        const enforced = directives(csp.staticCsp(true));
+
+        for (const [name, sources] of Object.entries(
+            directives(csp.ENFORCED_CSP)
+        ))
+            expect(enforced[name]).toEqual(sources);
     });
 
     // the proxy header replaces the baseline header of next.config on the same response

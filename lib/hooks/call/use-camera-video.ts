@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import type { CallCameraFeed } from '@/types/call';
+import type { CallCameraFeed } from '@/types/media/call';
 
 export function useCameraVideo(feed: CallCameraFeed) {
     const ref = useRef<HTMLVideoElement>(null);

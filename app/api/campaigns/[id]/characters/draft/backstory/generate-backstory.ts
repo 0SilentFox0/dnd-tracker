@@ -4,19 +4,22 @@ import { z } from 'zod';
 
 import { guardDraftAi, limitDraftAi } from '../draft-ai-guard';
 
-import { pickDmTextModel, readDmAiAvailability } from '@/lib/ai/dm-model';
 import { aiErrorMessage } from '@/lib/ai/errors';
+import {
+    pickDmTextModel,
+    readDmAiAvailability,
+} from '@/lib/ai/provider/dm-model';
 import { aiSettingOf } from '@/lib/ai/setting';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { isDemoCopy } from '@/lib/constants/campaigns';
+import { isDemoCopy } from '@/lib/constants/campaign/campaigns';
 import { GoalKind } from '@/lib/constants/characters';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import type { Locale } from '@/lib/i18n/config';
-import { languageName } from '@/lib/i18n/language-name';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
+import { languageName } from '@/lib/i18n/locale/language-name';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const requestSchema = z.object({

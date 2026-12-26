@@ -1,18 +1,18 @@
 import { after } from 'next/server';
 import type { Prisma } from '@prisma/client';
 
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
 import type { TerrainBinding } from '@/lib/server/terrain/binding';
 import {
     terrainFileInUse,
     worldImageInUse,
-} from '@/lib/server/world/map-store';
+} from '@/lib/server/world/map/store';
 import { publishWorldChanged } from '@/lib/server/world/world-events';
 import {
     ownedTerrainMaskPath,
     removeTerrainMaskFiles,
     removeWorldMapFiles,
-} from '@/lib/supabase/world-map-storage';
+} from '@/lib/supabase/storage/world-map-storage';
 
 export const worldBinding: TerrainBinding = {
     bucket: WORLD_MAPS_BUCKET,

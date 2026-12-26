@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { BattlePlayerViewToggle } from '@/components/battle/scene/BattlePlayerViewToggle';
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { QueryState } from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { FullscreenOverlay } from '@/components/ui/fullscreen-overlay';
@@ -14,7 +14,7 @@ import {
     useFxBusy,
 } from '@/lib/hooks/battle';
 import { useBattleSummary } from '@/lib/hooks/battles';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { HERO_STATUS_LABEL, resolveOutcome } from '@/lib/utils/battle/view';
 import type { BattleSummaryHero } from '@/types/api';

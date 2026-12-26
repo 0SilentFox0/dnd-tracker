@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { Input } from '@/components/ui/input';
-import { TRACK_TITLE_MAX } from '@/lib/constants/music';
+import { TRACK_TITLE_MAX } from '@/lib/constants/media/music';
 import { useDraftState } from '@/lib/hooks/common';
 import { parseYoutubeId } from '@/lib/utils/audio/youtube-id';
 

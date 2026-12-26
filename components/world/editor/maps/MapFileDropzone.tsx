@@ -7,7 +7,7 @@ import { ImagePlus } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/world';
+import { WORLD_MAP_MAX_EDGE_PX } from '@/lib/constants/campaign/world';
 import { cn } from '@/lib/utils';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp';

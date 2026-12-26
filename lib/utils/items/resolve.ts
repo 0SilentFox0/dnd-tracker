@@ -2,8 +2,8 @@ import {
     ArtifactModifierType,
     CARRIED_SLOTS,
     ItemModifierType,
-} from '@/lib/constants/artifacts';
-import { isRecord } from '@/lib/utils/common/is-record';
+} from '@/lib/constants/content/artifacts';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import { normalizeItems, normalizeStash } from '@/lib/utils/inventory/items';
 import {
     composedName,

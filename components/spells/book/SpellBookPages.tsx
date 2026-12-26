@@ -11,16 +11,16 @@ import { SchoolTabs } from '@/components/spells/book/SchoolTabs';
 import { SpellRow } from '@/components/spells/book/SpellRow';
 import { SpellBattlePreview } from '@/components/spells/preview/SpellBattlePreview';
 import { SpellIcon } from '@/components/spells/SpellIcon';
-import { spellSchoolColor } from '@/lib/constants/spells';
+import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import { useSchoolFilter, useSpellLabels } from '@/lib/hooks/spells';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import {
     anyBattleMapEffectsOf,
     isUtilitySpell,
     worldTravelOf,
 } from '@/lib/utils/spells/model/execution';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const PAPER =
     'hud-book spell-book relative bg-[var(--book-page,#e9dec5)] text-[var(--book-ink,#2a2018)]';

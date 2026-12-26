@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ArtPanel } from '../ArtPanel';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { makeT } from '@/lib/i18n/test/mock-t';
 
 const detach = vi.hoisted(() => vi.fn());

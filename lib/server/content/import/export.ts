@@ -1,23 +1,21 @@
 import 'server-only';
 import '@/lib/server/systems/registry';
-import { ArtifactSlot } from '@/lib/constants/artifacts';
+import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { prisma } from '@/lib/db';
 import type { Locale } from '@/lib/i18n/config';
-import { getTranslator } from '@/lib/i18n/translator';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { assertCan } from '@/lib/server/content/access';
 import { loadNames } from '@/lib/server/content/import/names';
 import { systemContentKinds } from '@/lib/server/systems/lookup';
 import {
     artifactAbilities,
     featAbilities,
-    ownerAbilities,
     raceAbilities,
-    skillAbilities,
     unitAbilities,
 } from '@/lib/utils/abilities/read';
-import type { Actor } from '@/lib/utils/api/actor';
-import { NEED } from '@/lib/utils/api/need';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { NEED } from '@/lib/utils/api/access/need';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-stats';
 import {
     isWeaponSlot,
@@ -28,9 +26,9 @@ import { refKindsOf } from '@/lib/utils/content/import/kinds';
 import { recordToCells } from '@/lib/utils/content/import/mapping';
 import { toCsv } from '@/lib/utils/content/import/table';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
-import { flattenStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import type { IdName } from '@/types/common';
-import type { ImportKind, ImportRecord } from '@/types/content-import';
+import type { ImportKind, ImportRecord } from '@/types/content/import';
 
 export type ExportDeps = {
     loadRecords(campaignId: string, kind: ImportKind): Promise<ImportRecord[]>;
@@ -45,9 +43,12 @@ const query = (campaignId: string) => ({
 
 const asRecords = (rows: object[]) => rows as ImportRecord[];
 
-const moduleRecord = (kind: ImportKind) => (row: object) =>
-    (systemContentKinds()[kind]?.toImportRecord?.(row) ??
-        row) as ImportRecord;
+/** A kind a module owns reads its own table */
+const moduleRows = (kind: ImportKind) => async (campaignId: string) =>
+    asRecords(
+        (await systemContentKinds()[kind]?.exportRows?.(query(campaignId))) ??
+            []
+    );
 
 export const EXPORT_LOADERS: Record<
     ImportKind,
@@ -61,15 +62,8 @@ export const EXPORT_LOADERS: Record<
             }))
         ),
     spells: async (c) => asRecords(await prisma.spell.findMany(query(c))),
-    skills: async (c) =>
-        asRecords(
-            (await prisma.skill.findMany(query(c))).map((r) => ({
-                ...r,
-                abilities: skillAbilities(r),
-            }))
-        ),
-    'main-skills': async (c) =>
-        asRecords(await prisma.mainSkill.findMany(query(c))),
+    skills: moduleRows('skills'),
+    'main-skills': moduleRows('main-skills'),
     'spell-groups': async (c) =>
         asRecords(await prisma.spellGroup.findMany(query(c))),
     races: async (c) =>
@@ -79,15 +73,9 @@ export const EXPORT_LOADERS: Record<
                 abilities: raceAbilities(r),
             }))
         ),
-    classes: async (c) => asRecords(await prisma.gameClass.findMany(query(c))),
-    backgrounds: async (c) =>
-        asRecords(await prisma.background.findMany(query(c))),
-    careers: async (c) =>
-        asRecords(
-            (await prisma.career.findMany(query(c))).map(
-                moduleRecord('careers')
-            )
-        ),
+    classes: moduleRows('classes'),
+    backgrounds: moduleRows('backgrounds'),
+    careers: moduleRows('careers'),
     feats: async (c) =>
         asRecords(
             (await prisma.feat.findMany(query(c))).map((r) => ({
@@ -110,25 +98,7 @@ export const EXPORT_LOADERS: Record<
                 item: itemStatsFromRow(r) ?? undefined,
             }))
         ),
-    'artifact-sets': async (c) => {
-        const sets = await prisma.artifactSet.findMany(query(c));
-
-        const members = await prisma.artifact.findMany({
-            where: { campaignId: c, setId: { in: sets.map((r) => r.id) } },
-            select: { id: true, setId: true },
-            orderBy: { createdAt: 'asc' },
-        });
-
-        return asRecords(
-            sets.map((r) => ({
-                ...r,
-                abilities: ownerAbilities(r),
-                artifactIds: members
-                    .filter((a) => a.setId === r.id)
-                    .map((a) => a.id),
-            }))
-        );
-    },
+    'artifact-sets': moduleRows('artifact-sets'),
 };
 
 export const DEFAULT_DEPS: ExportDeps = {

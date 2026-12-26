@@ -1,7 +1,7 @@
 // Core kit for systems, battle: what the UI and the flows read.
 export type { TurnGateOutcome } from '@/lib/utils/battle/flows';
 export { TURN_SKIP_MS } from '@/lib/utils/battle/flows';
-export { lockedRollSource } from '@/lib/utils/battle/flows/attack-flow';
+export { lockedRollSource } from '@/lib/utils/battle/flows/attack/flow';
 export { parseDieInput } from '@/lib/utils/battle/flows/die-input';
 export type { SystemDice, SystemDiceSource } from '@/lib/utils/battle/fx';
 export { FX_BADGE_VALUES } from '@/lib/utils/battle/fx';

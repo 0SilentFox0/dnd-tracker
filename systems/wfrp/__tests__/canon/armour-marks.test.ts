@@ -6,7 +6,7 @@ import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { armourPenaltyFor } from '@/systems/wfrp/rules/combat/participant';
 import { armourAp } from '@/systems/wfrp/rules/equipment/armour';
 import type { QualityKey } from '@/systems/wfrp/rules/equipment/qualities';

@@ -17,8 +17,8 @@ const localDb = await vi.hoisted(async () => {
 import { loadScenarioIndex, upsertPageFacts } from '../index-store';
 
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
-import type { PageFacts, ScenarioContent } from '@/types/scenario';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import type { PageFacts, ScenarioContent } from '@/types/campaign/scenario';
 
 const userId = randomUUID();
 

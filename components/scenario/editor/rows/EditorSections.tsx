@@ -7,7 +7,7 @@ import { ScenarioEditorSection } from './ScenarioEditorSection';
 
 import { HudButton } from '@/components/hud';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
-import type { ScenarioSection } from '@/types/scenario';
+import type { ScenarioSection } from '@/types/campaign/scenario';
 
 export function EditorSections({
     campaignId,

@@ -6,7 +6,7 @@ import {
     type Point,
     showAt,
     toContent,
-} from '@/lib/utils/common/camera';
+} from '@/lib/utils/common/geometry/camera';
 
 export interface Size {
     w: number;

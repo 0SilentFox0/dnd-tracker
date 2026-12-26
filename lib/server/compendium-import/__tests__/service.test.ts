@@ -1,13 +1,13 @@
 import { createHmac } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { PlanContext } from '../plan';
 import {
     confirmImport,
     type ImportRepository,
     previewImport,
 } from '../service';
 
+import type { PlanContext } from '@/lib/server/compendium-import/plan/plan';
 import { COMPENDIUM_LIMITS, CompendiumError } from '@/lib/utils/compendium-import/parse';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
 

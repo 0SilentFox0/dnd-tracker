@@ -9,7 +9,7 @@ import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { spellCardModel } from '@/lib/utils/spells/card-model';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 enableRealIntl();
 

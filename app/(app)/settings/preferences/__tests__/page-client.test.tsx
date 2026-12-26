@@ -6,7 +6,7 @@ import { PreferencesClient } from '../page-client';
 
 const set = vi.fn();
 
-vi.mock('@/components/layout/PaletteSwitcher', () => ({
+vi.mock('@/components/layout/theme/PaletteSwitcher', () => ({
     PaletteSwitcher: () => <div data-testid="palette" />,
 }));
 vi.mock('@/lib/hooks/common', () => ({

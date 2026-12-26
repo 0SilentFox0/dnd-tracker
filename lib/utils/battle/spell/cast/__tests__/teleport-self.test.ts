@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { teleportTo } from '../move-self';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { teleportTo } from '@/lib/utils/battle/spell/cast/movement/move-self';
 
 const map = testMap(20, 10);
 

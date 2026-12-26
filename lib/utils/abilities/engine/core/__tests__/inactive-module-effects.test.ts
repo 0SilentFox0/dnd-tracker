@@ -27,7 +27,7 @@ vi.resetModules();
 await import('@/lib/utils/rules/systems/registry');
 
 const { runAbilities } = await import(
-    '@/lib/utils/abilities/engine/core/run-abilities'
+    '@/lib/utils/abilities/engine/core/run/run-abilities'
 );
 
 const owner = () =>

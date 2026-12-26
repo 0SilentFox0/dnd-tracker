@@ -1,4 +1,3 @@
-import type { PlannedWrite } from '../plan';
 import {
     MEDIA_LIMITS,
     mediaIdOf,
@@ -8,12 +7,16 @@ import {
     type MediaRef,
 } from './types';
 
-export interface MediaPlanSummary {
-    queued: number;
-    skipped: Partial<Record<MediaReason, number>>;
-}
-
-export type MediaReportState = MediaPlanSummary & { items?: MediaItem[] };
+import type { PlannedWrite } from '@/lib/server/compendium-import/plan/plan';
+import type {
+    MediaPlanSummary,
+    MediaProgress,
+} from '@/types/content/compendium-import';
+export type {
+    MediaPlanSummary,
+    MediaProgress,
+    MediaReportState,
+} from '@/types/content/compendium-import';
 
 type QueueWrite = Pick<PlannedWrite, 'kind' | 'localId' | 'nested' | 'media'>;
 
@@ -73,23 +76,6 @@ export const summarizeQueue = (state: MediaQueueState): MediaPlanSummary => ({
     queued: state.items.length,
     skipped: state.skipped,
 });
-
-export interface MediaProgress {
-    runId: string;
-    total: number;
-    saved: number;
-    failed: number;
-    skipped: number;
-    pending: number;
-    retryable: number;
-    failures: Array<{
-        id: string;
-        host: string;
-        file: string;
-        reason: MediaReason;
-        params?: { status?: number };
-    }>;
-}
 
 const hostAndFile = (url: string) => {
     try {

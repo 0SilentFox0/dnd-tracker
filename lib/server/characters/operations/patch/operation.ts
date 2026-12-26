@@ -6,16 +6,17 @@ import {
     characterHandler,
     defineCharacterOperation,
 } from '../../operation-runner';
-import { patchCore } from './write';
+import { assertHeroUnchanged, patchCore } from './write';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
 import { CharacterStatus } from '@/lib/constants/characters';
-import { updateCharacterSchema } from '@/lib/server/characters/core/update-character-schema';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { prisma } from '@/lib/db';
+import { updateCharacterSchema } from '@/lib/server/characters/core/input/update-character-schema';
 import { ContentError } from '@/lib/server/content/errors';
-import { resolveAvatarForPersistence } from '@/lib/supabase/avatar-storage';
-import type { Actor } from '@/lib/utils/api/actor';
-import { errorResponse } from '@/lib/utils/api/api-response';
+import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export const patchOperation = defineCharacterOperation({
     name: 'patch',
@@ -49,6 +50,8 @@ export const patchOperation = defineCharacterOperation({
     },
     prepare: async ({ access, character }, data) => {
         if (!access.isDM || data.avatar === undefined) return data;
+
+        if (data._base) await assertHeroUnchanged(prisma, character.id, data);
 
         const avatar = await resolveAvatarForPersistence(data.avatar, {
             campaignId: character.campaignId,

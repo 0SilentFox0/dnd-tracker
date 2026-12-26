@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { mapTerrainSchema } from '@/lib/schemas/battles';
+import { mapTerrainSchema } from '@/lib/schemas/battle/battles';
 import { mapTerrainMutation } from '@/lib/server/battles/mutations/map-terrain/map-terrain-mutation';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

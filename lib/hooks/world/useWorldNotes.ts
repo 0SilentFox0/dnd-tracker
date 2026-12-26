@@ -16,7 +16,7 @@ import type {
     WorldMapDetail,
     WorldNote,
     WorldView,
-} from '@/types/world';
+} from '@/types/campaign/world';
 
 type Snapshot = [readonly unknown[], WorldView | WorldMapDetail | undefined][];
 

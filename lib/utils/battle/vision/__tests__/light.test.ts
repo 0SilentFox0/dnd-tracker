@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { lightAt,type LightEmitter } from '../light';
+import { lightAt, type LightEmitter } from '../light';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { diffTerrain } from '@/lib/utils/battle/grid/terrain';
-import { spellZoneHazard } from '@/lib/utils/battle/spell/zone-hazard';
+import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
+import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import type { SpellZone } from '@/lib/utils/spells/model/schema';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const torch: LightEmitter = { cells: [{ x: 2, y: 2 }], bright: 20, dim: 20 };
 
 describe('lightAt', () => {
     it('defaults to bright ambient', () => {
-        expect(lightAt(testMap(), [], '3:3')).toEqual({
+        expect(lightAt(testMap(), [], '3:3', 5)).toEqual({
             level: 'bright',
             magical: false,
         });
@@ -23,7 +23,7 @@ describe('lightAt', () => {
     it('uses ambient light', () => {
         const map = testMap(10, 10, { ambientLight: 'darkness' });
 
-        expect(lightAt(map, [], '3:3')).toEqual({
+        expect(lightAt(map, [], '3:3', 5)).toEqual({
             level: 'darkness',
             magical: false,
         });
@@ -32,9 +32,9 @@ describe('lightAt', () => {
     it('lights an emitter radius bright then dim', () => {
         const map = testMap(20, 20, { ambientLight: 'darkness' });
 
-        expect(lightAt(map, [torch], '6:2').level).toBe('bright');
-        expect(lightAt(map, [torch], '8:2').level).toBe('dim');
-        expect(lightAt(map, [torch], '12:2').level).toBe('darkness');
+        expect(lightAt(map, [torch], '6:2', 5).level).toBe('bright');
+        expect(lightAt(map, [torch], '8:2', 5).level).toBe('dim');
+        expect(lightAt(map, [torch], '12:2', 5).level).toBe('darkness');
     });
 
     it('scales emitter radius by cell feet', () => {
@@ -50,7 +50,7 @@ describe('lightAt', () => {
             terrain: { '1:1': { kind: 'hazard', light: 'bright' } },
         });
 
-        expect(lightAt(map, [], '1:1').level).toBe('bright');
+        expect(lightAt(map, [], '1:1', 5).level).toBe('bright');
     });
 
     it('magical darkness beats emitters', () => {
@@ -58,7 +58,7 @@ describe('lightAt', () => {
             terrain: { '2:3': { kind: 'hazard', light: 'darkness' } },
         });
 
-        expect(lightAt(map, [torch], '2:3')).toEqual({
+        expect(lightAt(map, [torch], '2:3', 5)).toEqual({
             level: 'darkness',
             magical: true,
         });
@@ -71,7 +71,7 @@ describe('emitter edge cases', () => {
 
         const e: LightEmitter = { cells: [{ x: 2, y: 2 }], bright: 0, dim: 10 };
 
-        expect(lightAt(map, [e], '2:2').level).toBe('dim');
+        expect(lightAt(map, [e], '2:2', 5).level).toBe('dim');
     });
 });
 

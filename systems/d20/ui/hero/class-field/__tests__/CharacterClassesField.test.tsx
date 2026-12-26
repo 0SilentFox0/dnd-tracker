@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterClassesField } from '../CharacterClassesField';
 
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const base: Omit<GameClassData, 'id' | 'name' | 'hitDie' | 'subclassLevel'> = {
     icon: null,
@@ -71,6 +71,18 @@ describe('CharacterClassesField', () => {
                 onChange={vi.fn()}
             />
         );
+        expect(
+            (
+                screen.getByRole('combobox', {
+                    name: `characters.form.classes.subclassN {"n":1}`,
+                }) as HTMLButtonElement
+            ).disabled
+        ).toBe(false);
+    });
+
+    it('lets a subclass kept from a higher level be removed', () => {
+        renderField([{ classId: 'fighter', level: 2, subclassId: 'champion' }]);
+
         expect(
             (
                 screen.getByRole('combobox', {

@@ -1,17 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { backgroundBox, gridForCellSize } from '../background';
 import { visibleGridWindow } from '../grid-window';
 import { hexCenter, hexMapSize, hexNeighbors } from '../hex';
 import { cellCenter, mapPixelSize } from '../layout';
-import { fitMapBox, fitMapView } from '../map-fit';
+import { cellAtScreenPoint } from '../screen-point';
+
 import {
     gridLinesPath,
     hexEdgeNeighbor,
     regionFillPath,
     regionOutlinePath,
-} from '../region-path';
-import { cellAtScreenPoint } from '../screen-point';
+} from '@/lib/utils/battle/grid/areas/region-path';
+import {
+    backgroundBox,
+    gridForCellSize,
+} from '@/lib/utils/battle/grid/map/background';
+import { fitMapBox, fitMapView } from '@/lib/utils/battle/grid/map/fit';
 
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 

@@ -1,5 +1,5 @@
-import { InventoryLogKind } from '@/lib/constants/inventory';
-import type { NotificationType } from '@/lib/constants/notifications';
+import { InventoryLogKind } from '@/lib/constants/characters/inventory';
+import type { NotificationType } from '@/lib/constants/platform/notifications';
 
 export interface CharacterNotificationEvent {
     characterId: string;

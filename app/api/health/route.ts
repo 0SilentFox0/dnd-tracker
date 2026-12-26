@@ -1,9 +1,9 @@
 import { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
-import { privateJson } from '@/lib/utils/api/api-response';
-import { bearerToken } from '@/lib/utils/api/bearer';
-import { safeEqual } from '@/lib/utils/api/safe-equal';
+import { bearerToken } from '@/lib/utils/api/access/bearer';
+import { safeEqual } from '@/lib/utils/api/access/safe-equal';
+import { privateJson } from '@/lib/utils/api/response/api-response';
 
 export const dynamic = 'force-dynamic';
 

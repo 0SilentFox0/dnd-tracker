@@ -10,10 +10,11 @@ import {
     WORLD_SESSION_COLORS,
     WORLD_SESSION_DESCRIPTION_MAX,
     WORLD_SESSION_NAME_MAX,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
+import { useGuardedClose } from '@/lib/hooks/common';
 import { useSessionForm } from '@/lib/hooks/world';
 import { cn } from '@/lib/utils';
-import type { WorldSession } from '@/types/world';
+import type { WorldSession } from '@/types/campaign/world';
 
 interface Props {
     campaignId: string;
@@ -44,17 +45,19 @@ function SessionFormDialogBody({
 
     const tc = useTranslations('common.actions');
 
-    const { fields, canSubmit, busy, submit } = useSessionForm({
+    const { fields, canSubmit, busy, dirty, submit } = useSessionForm({
         campaignId,
         session,
         onDone: () => onOpenChange(false),
     });
 
+    const close = useGuardedClose(dirty, () => onOpenChange(false));
+
     return (
         <FormDialog
             dialog={{
                 open,
-                onOpenChange,
+                onOpenChange: (o) => (o ? onOpenChange(o) : void close()),
                 title: session ? t('formEditTitle') : t('formNewTitle'),
                 description: t('formDescription'),
             }}

@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 import { IMPORT_LIMITS } from '@/lib/utils/content/import/kinds';
-import type { ImportReport } from '@/types/content-import';
+import type { ImportReport } from '@/types/content/import';
 
 export function ImportErrors({ report }: { report: ImportReport }) {
     const t = useTranslations('contentImport.preview');

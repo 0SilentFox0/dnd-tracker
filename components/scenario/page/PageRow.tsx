@@ -12,7 +12,7 @@ import type { ScenarioPlay } from '@/lib/hooks/scenario';
 import { cn } from '@/lib/utils';
 import { isDocEmpty } from '@/lib/utils/scenario/doc';
 import { rowSlideState } from '@/lib/utils/scenario/play';
-import type { ScenarioRow } from '@/types/scenario';
+import type { ScenarioRow } from '@/types/campaign/scenario';
 
 export function PageRow({
     campaignId,

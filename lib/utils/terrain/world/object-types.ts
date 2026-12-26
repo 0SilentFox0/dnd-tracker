@@ -1,7 +1,7 @@
 import { available, symbolFor } from './symbols';
 
 import type { NatureBrush } from '@/lib/constants/terrain/world-channels';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/maps/terrain';
 
 export interface ObjectKind {
     t: string;

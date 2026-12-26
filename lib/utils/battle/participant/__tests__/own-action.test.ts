@@ -9,7 +9,7 @@ import {
     endOwnActionStates,
     spendKeepingNew,
 } from '@/lib/utils/battle/participant/own-action';
-import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/finish';
+import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/steps/finish';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const effect = (id: string, endsOn?: ActiveEffect['endsOn']): ActiveEffect => ({

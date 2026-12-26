@@ -6,7 +6,7 @@ import type { MentionNodeAttrs } from '@tiptap/extension-mention';
 
 import { HudButton } from '@/components/hud';
 import { useEscape } from '@/lib/hooks/common';
-import type { MentionOption } from '@/types/scenario';
+import type { MentionOption } from '@/types/campaign/scenario';
 
 export type MentionListHandle = {
     onKeyDown: (event: KeyboardEvent) => boolean;

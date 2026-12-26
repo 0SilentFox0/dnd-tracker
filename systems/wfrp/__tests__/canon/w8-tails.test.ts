@@ -9,8 +9,8 @@ import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { assertWfrpAction } from '@/systems/wfrp/rules/combat/assert-action';
-import { rollCrit } from '@/systems/wfrp/rules/combat/crit-table';
-import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/mitigate';
+import { rollCrit } from '@/systems/wfrp/rules/combat/crit/table';
+import { mitigateWfrpDamage } from '@/systems/wfrp/rules/combat/damage/mitigate';
 import { resolveOpposed } from '@/systems/wfrp/rules/combat/opposed';
 import { resolveWfrpAttack } from '@/systems/wfrp/rules/combat/resolve-attack';
 import { conditionLevel } from '@/systems/wfrp/rules/conditions/levels';
@@ -351,8 +351,7 @@ describe('W8 tails: rolled crit marker duration', () => {
         const r = rollCrit(
             'body',
             rulesWith({ type: 'marker', key: 'winded', roundsDice: '1d10' }),
-            () => 0.5,
-            50
+            () => 0.5, { preset: 50 }
         );
 
         expect(r.markerRounds?.winded).toBeGreaterThanOrEqual(1);
@@ -370,11 +369,7 @@ describe('W8 tails: rolled crit marker duration', () => {
                     key: 'winded',
                     roundsDice: '1d10-TB',
                 }),
-                () => 0,
-                50,
-                0,
-                undefined,
-                9
+                () => 0, { preset: 50, tb: 9 }
             );
 
             expect(r.markerRounds?.winded).toBe(1);

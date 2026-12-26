@@ -1,7 +1,7 @@
 import { stampImage } from '@/lib/constants/terrain/stamps';
-import { STAMP_STRIDE } from '@/lib/utils/canvas/terrain/instance-row';
-import { buildStampBatch } from '@/lib/utils/canvas/terrain/stamp-batch';
-import type { TerrainScene } from '@/types/terrain';
+import { buildStampBatch } from '@/lib/utils/canvas/terrain/stamps/batch';
+import { STAMP_STRIDE } from '@/lib/utils/canvas/terrain/stamps/instance-row';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 type Pt = { x: number; y: number };
 

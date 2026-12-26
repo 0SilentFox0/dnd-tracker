@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { Shield, Swords } from 'lucide-react';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { cn } from '@/lib/utils';
-import type { BattleSideSummary } from '@/types/battle-list';
+import type { BattleSideSummary } from '@/types/battle/list';
 
 function Side({
     summary,

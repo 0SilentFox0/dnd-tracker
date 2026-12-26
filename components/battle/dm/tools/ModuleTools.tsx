@@ -1,5 +1,7 @@
 'use client';
 
+import { useMemo } from 'react';
+
 import { ToolTile } from './ToolTile';
 
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
@@ -21,9 +23,15 @@ export function useModuleTools(
 
     const { participantTools = NO_TOOLS } = useSystemBattleUi();
 
-    return battle.status === BattleStatus.ACTIVE
-        ? participantToolsOf(participantTools, participant)
-        : NO_TOOLS;
+    const active = battle.status === BattleStatus.ACTIVE;
+
+    return useMemo(
+        () =>
+            active
+                ? participantToolsOf(participantTools, participant)
+                : NO_TOOLS,
+        [active, participantTools, participant]
+    );
 }
 
 interface ModuleToolsProps {

@@ -10,6 +10,10 @@ import {
     vi,
 } from 'vitest';
 
+vi.mock('@/lib/server/pusher/terminate-user', () => ({
+    terminateUserSockets: vi.fn(),
+}));
+
 import { deleteAccount } from '@/lib/server/account/delete-account';
 import { AccountDeleteBlockedError } from '@/lib/server/account/template-guard';
 import { defaultPipelineDeps } from '@/lib/server/battles/pipeline-deps';

@@ -1,10 +1,10 @@
-import { FEEDBACK_BUCKET } from '@/lib/constants/feedback';
-import { DAY_MS } from '@/lib/constants/time';
+import { FEEDBACK_BUCKET } from '@/lib/constants/platform/feedback';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isMissingBucket } from '@/lib/supabase/buckets';
-import { listEntries } from '@/lib/supabase/list-entries';
-import { removeObjects } from '@/lib/supabase/remove-objects';
+import { listEntries } from '@/lib/supabase/storage/list-entries';
+import { removeObjects } from '@/lib/supabase/storage/remove-objects';
 import { logger } from '@/lib/utils/common/logger';
 
 const CHUNK = 50;

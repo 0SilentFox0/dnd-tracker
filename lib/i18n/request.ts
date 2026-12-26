@@ -1,8 +1,8 @@
 import { getRequestConfig } from 'next-intl/server';
 
-import { loadMessages } from './messages';
-import { getRequestLocale } from './request-locale';
-import { getRequestTimeZone } from './request-time-zone';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { getRequestTimeZone } from '@/lib/i18n/locale/request-time-zone';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 
 export default getRequestConfig(async () => {
     const [locale, timeZone] = await Promise.all([

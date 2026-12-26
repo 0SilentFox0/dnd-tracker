@@ -1,22 +1,23 @@
 'use client';
 
-import { useMemo, useReducer, useState } from 'react';
+import { useReducer, useState } from 'react';
 
-import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import {
     useBattleSceneActions,
     useBattleSceneData,
-} from '@/lib/hooks/battle/scene/useBattleScene';
+} from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { spellPickBuilder } from '@/lib/hooks/battle/spells/spell-pick-builder';
 import { spellBookActions } from '@/lib/hooks/battle/spells/spellBookActions';
 import { buildSpellBookView } from '@/lib/hooks/battle/spells/spellBookView';
-import { useBattleSpellLibrary } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
+import { useBookSpells } from '@/lib/hooks/battle/spells/useBookSpells';
 import { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import { useSpellAutoPick } from '@/lib/hooks/battle/spells/useSpellAutoPick';
 import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
-import { useText } from '@/lib/i18n/use-text';
+import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
+import { useText } from '@/lib/i18n/react/use-text';
 import {
     casterUsesUniversalSlot,
     initialSpellFlow,
@@ -25,12 +26,8 @@ import {
     spellSourceModel,
     spellWidening,
 } from '@/lib/utils/battle/flows';
-import {
-    groupSpellsByLevel,
-    levelsWithSpells,
-} from '@/lib/utils/spells/group-by-level';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 export {
     useBonusSpells,
@@ -71,29 +68,15 @@ export function useSpellBook(
 
     const bypassCost = costFree || magic;
 
-    const spells = useBattleSpellLibrary(caster, {
-        isOpen,
-        free,
-        specialSpellId: special?.spellId,
-        reactionsOnly: options.reactionsOnly,
-    });
-
-    const byLevel = useMemo(() => groupSpellsByLevel(spells), [spells]);
-
-    const levels = useMemo(() => levelsWithSpells(byLevel), [byLevel]);
-
-    if (
-        flow.step === 'book' &&
-        !flow.levelPinned &&
-        levels.length > 0 &&
-        !levels.includes(flow.level)
-    ) {
-        dispatch({ type: 'SPELLS_LOADED', levels });
-    }
-
-    const selected = useMemo(
-        () => spells.find((s) => s.id === flow.pick?.spellId) ?? null,
-        [spells, flow.pick?.spellId]
+    const { spells, byLevel, levels, selected } = useBookSpells(
+        caster,
+        {
+            isOpen,
+            free,
+            specialSpellId: special?.spellId,
+            reactionsOnly: options.reactionsOnly,
+        },
+        { flow, dispatch }
     );
 
     const order = scene.battle.initiativeOrder;
@@ -113,7 +96,11 @@ export function useSpellBook(
 
     const targeting = useSpellBookTargets(caster, flow, dispatch);
 
-    const { state, onMap, view: { targets, inRange } } = targeting;
+    const {
+        state,
+        onMap,
+        view: { targets, inRange },
+    } = targeting;
 
     const saveTargets = spellSaveTargets(targets, state, scene.viewer);
 
@@ -138,6 +125,8 @@ export function useSpellBook(
         state.useIngredient ?? false
     );
 
+    const ticket = useSubmitTicket(state.step);
+
     useSpellCastSubmit({
         caster,
         selected,
@@ -156,7 +145,14 @@ export function useSpellBook(
         spells,
         byLevel,
         selected,
-        flags: { magic, attackDice, free, special: !!special, bypassCost, universalSlot },
+        flags: {
+            magic,
+            attackDice,
+            free,
+            special: !!special,
+            bypassCost,
+            universalSlot,
+        },
         targeting,
         saveTargets,
         source,
@@ -166,6 +162,7 @@ export function useSpellBook(
     });
 
     const actions = spellBookActions({
+        ticket,
         caster,
         selected,
         levels,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { assertSpellRequestAllowed } from '../cast-preflight';
 
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 
 const ctx = { isDM: false } as unknown as BattleMutationContext;

@@ -11,7 +11,7 @@ import {
 } from '@/lib/utils/abilities/engine/effects/area-aura';
 import { syncMapAuras } from '@/lib/utils/abilities/engine/effects/map-auras';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 12,

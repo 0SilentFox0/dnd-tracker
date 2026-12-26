@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { boundedRecord } from '@/lib/utils/common/bounded-record';
 import { isImageLink } from '@/lib/utils/common/image-url';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 
 export const SystemDataSchema = boundedRecord(
     z.unknown(),
@@ -13,8 +13,12 @@ export const SystemDataSchema = boundedRecord(
 export const hexColorSchema = (message = 'validation.hexColor') =>
     z.string().regex(/^#[0-9a-f]{6}$/i, message);
 
+/** A link that opens nothing but a page or a picture */
 export const urlField = (max?: number, message?: string) => {
-    const url = z.string().url(message);
+    const url = z
+        .string()
+        .url(message)
+        .regex(/^(https?:|data:image\/)/i, message);
 
     return max === undefined ? url : url.max(max);
 };

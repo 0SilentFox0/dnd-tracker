@@ -7,8 +7,8 @@ import { prisma } from '@/lib/db';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
-import type { Actor } from '@/lib/utils/api/actor';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { Actor } from '@/lib/utils/api/access/actor';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 /** The places the pages hold now, ascending and without repeats. */
 function placesOf(pages: { sortOrder: number }[]): number[] {

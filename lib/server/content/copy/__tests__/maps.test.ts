@@ -31,7 +31,7 @@ vi.mock('@/lib/db', () => {
 vi.mock('@/lib/server/battle-maps/campaign-limits', () => ({
     campaignMapMaxSide: h.maxSide,
 }));
-vi.mock('@/lib/supabase/copy-object', () => ({
+vi.mock('@/lib/supabase/storage/copy-object', () => ({
     copyStorageObject: h.copyObject,
 }));
 vi.mock('@/lib/server/battle-maps/background-upload', () => ({

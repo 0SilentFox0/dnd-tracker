@@ -9,7 +9,7 @@ import { Slider } from '@/components/ui/slider';
 import {
     MAP_MOTION_MAX_SPEED,
     MAP_MOTION_PRESETS,
-} from '@/lib/constants/battle-motion';
+} from '@/lib/constants/battle/motion';
 import type { MapMotionTool } from '@/lib/hooks/battle';
 import { useReducedMotion } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';

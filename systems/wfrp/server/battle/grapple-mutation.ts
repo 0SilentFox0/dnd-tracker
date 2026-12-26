@@ -2,8 +2,6 @@ import { z } from 'zod';
 
 import { value } from '../../rules/characteristics/derive';
 import { MIN_DAMAGE } from '../../rules/combat/constants';
-import { loseWounds } from '../../rules/combat/direct-damage';
-import { hitLocation } from '../../rules/combat/location';
 import {
     participantChars,
     participantStats,
@@ -18,7 +16,7 @@ import {
 } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
-import { resolveModeSources } from '../../rules/percentile/advantage';
+import { combatTestEdge } from '../../rules/percentile/test-bonus';
 import { wfrpState, withWfrpState } from '../../rules/state';
 import { isBiggerThan, sizeOpposedStrength } from '../../rules/traits/size';
 import {
@@ -31,6 +29,7 @@ import {
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     appendHpChanges,
+    applyAnsweredDamage,
     applyMainActionUsed,
     battleActionToEvent,
     type BattleMutationContext,
@@ -46,6 +45,8 @@ import {
     textRef,
 } from '@/lib/utils/battle/kit';
 import { type Rng, rngOf } from '@/lib/utils/common/rng';
+import { loseWounds } from '@/systems/wfrp/rules/combat/damage/direct-damage';
+import { hitLocation } from '@/systems/wfrp/rules/combat/damage/location';
 import type { BattleParticipant } from '@/types/battle';
 
 export const GRAPPLE_CHOICES = ['damage', 'entangle', 'free'] as const;
@@ -66,6 +67,7 @@ const released = (p: BattleParticipant) =>
 
 /** Opposed Strength between the fighters; size can decide it outright (p360) */
 function strengthContest(
+    ctx: BattleMutationContext,
     actor: BattleParticipant,
     foe: BattleParticipant,
     edition: ReturnType<typeof editionOf>,
@@ -73,15 +75,22 @@ function strengthContest(
     presetRoll?: number
 ): { won: boolean; sl: number; rawRoll: number } {
     const roll = (p: BattleParticipant, preset?: number) => {
-        const modes = resolveModeSources(selfModes(p, 'test', edition));
+        const edge = combatTestEdge(
+            ctx.participants,
+            p,
+            { characteristic: 's' },
+            { map: ctx.meta.map, rules: ctx.meta.rules },
+            selfModes(p, 'test', edition)
+        );
 
         return resolvePercentileTest({
             target:
                 value(participantChars(p), 's') +
                 selfTestMod(p, 'test', edition),
-            slModifier: selfSlMod(p, edition) + modes.slMod,
+            slModifier: selfSlMod(p, edition) + edge.sl,
             slModel: edition.slModel,
-            mode: modes.mode,
+            mode: edge.mode,
+            unitsSl: edge.unitsSl,
             rng,
             presetRoll: preset,
         });
@@ -151,7 +160,15 @@ function grappleDamage(
         replaceParticipant(ctx.participants, used),
         foe,
         amount,
-        { rules: ctx.meta.rules, rng, round, location }
+        {
+            rules: ctx.meta.rules,
+            rng,
+            round,
+            map: ctx.meta.map,
+            location,
+            applyDamage: applyAnsweredDamage,
+            actorId: actor.basicInfo.id,
+        }
     );
 
     const after = findParticipant(participants, foe.basicInfo.id);
@@ -232,6 +249,7 @@ export function grappleMutation(
     const rng = rngOf(ctx);
 
     const contest = strengthContest(
+        ctx,
         actor,
         foe,
         edition,

@@ -5,8 +5,8 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/awaits-check';
 import { moraleCapOf } from '@/systems/morale/rules/cap';
+import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 
 const character = {
     id: 'ch1',

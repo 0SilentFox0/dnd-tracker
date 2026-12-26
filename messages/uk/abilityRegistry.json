@@ -647,7 +647,8 @@
       "charisma": "Харизма"
     },
     "consumeOn": {
-      "ownAttack": "так"
+      "ownAttack": "так",
+      "attackAgainst": "так"
     },
     "mode": {
       "area": "по області",
@@ -952,8 +953,8 @@
       "noteStatblock": "Статблок",
       "applyCondition": "{condition}{hasPercent, select, yes { {percent}%} other {}}{hasLevels, select, yes { ×{levels}} other {}} × {rounds}{breakOnDamage, select, yes {{breakFrom, select, sourceSide {, до шкоди від сторони джерела} other {, до шкоди}}} other {}}{hasSave, select, yes {, рятівний кидок {ability}} other {}}{escape, select, caster {, вирватися проти СК} fixed {, СК втечі {escapeDc}} other {}}{hasTally, select, yes {, {successes} успіхів / {failures} провалів{hasOnFail, select, yes { → {onFail}} other {}}} other {}}{allyHelp, select, yes {, сусідній союзник може зняти дією} other {}}{ownAction, select, yes {, закінчується, коли носій витрачає дію, бонусну дію або реакцію} other {}}{outOfSight, select, yes {, закінчується, коли носій не бачить джерела{hasMinFeet, select, yes { і віддалений на {minFeet} фт або більше} other {}}} other {}}{sightSave, select, yes {, кидок робиться лише поза зором джерела} other {}}{actionSave, select, yes {, повторюється дією} other {}}{triggerSave, select, yes {, кидок робиться лише при отриманні шкоди} other {}}{sourceDown, select, yes {, закінчується, коли джерело повалене} other {}}{hasBreakable, select, yes {, руйнівний (КЗ {breakAc}, HP {breakHp})} other {}}{hasCure, select, yes {, зняття вимагає рятівного кидка {cure}} other {}}",
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
-      "restoreSpellSlot": "+{count} слот{cast, select, yes { рівня витраченого слота (до {max})} other {}}",
-      "drainSpellSlot": "−{count} слот заклинань",
+      "restoreSpellSlot": "Слоти{cast, select, yes { рівня витраченого слота (до {max})} other {}}: +{count}",
+      "drainSpellSlot": "Слоти заклинань: −{count}",
       "changeMorale": "мораль {delta}",
       "mark": "мітка × {rounds}",
       "removeMark": "знімає мітку",
@@ -1012,9 +1013,9 @@
     "flags": {
       "sense": "{sense} {range} фт",
       "advantage": "перевага на {kind, select, all {атаки} melee {ближні атаки} other {дальні атаки}}{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, до першої атаки} other {}}",
-      "disadvantage": "недолік на атаки{consume, select, yes {, до першої атаки} other {}}",
-      "disadvantageForAttackers": "недолік для атакувальників{hasTypes, select, yes { від істот: {types}} other {}}",
-      "advantageForAttackers": "атакуючі цю ціль мають перевагу{hasTypes, select, yes { (істоти: {types})} other {}}",
+      "disadvantage": "недолік на атаки{hasAbility, select, yes { ({ability})} other {}}{consume, select, yes {, до першої атаки} other {}}",
+      "disadvantageForAttackers": "недолік для атакувальників{hasTypes, select, yes { від істот: {types}} other {}}{consume, select, yes {, на 1 атаку} other {}}",
+      "advantageForAttackers": "атакуючі цю ціль мають перевагу{hasTypes, select, yes { (істоти: {types})} other {}}{consume, select, yes {, на 1 атаку} other {}}",
       "healMaximize": "кубики лікування максимізуються",
       "noHealing": "не може лікуватися",
       "guaranteedHit": "гарантоване влучання",
@@ -1191,7 +1192,7 @@
         "allies": "союзники",
         "all": "усі"
       },
-      "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}{suppress, select, yes {; придушує магію всередині} other {}}",
+      "anchoredZone": "аура {radius} фт на цілі ({side}{excludeBearer, select, yes {, крім носія} other {}}) на {rounds}{hasEnter, select, yes {; вхід: {enter}} other {}}{hasTurnStart, select, yes {; початок ходу: {turnStart}} other {}}{hasTurnEnd, select, yes {; кінець ходу: {turnEnd}} other {}}{endsOutside, select, yes {; закінчується, якщо хід починається поза аурою} other {}}{suppress, select, yes {; придушує магію всередині} other {}}",
       "item": "предмет",
       "abilityMod": "модифікатор {ability} заклинача (мін. 1)",
       "hp": "{hp} HP",

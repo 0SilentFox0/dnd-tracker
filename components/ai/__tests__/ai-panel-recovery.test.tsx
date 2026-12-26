@@ -19,8 +19,8 @@ const chat = vi.hoisted(() => ({
 vi.mock('@/lib/hooks/common', async () => ({
     usePointerDrag: (
         await vi.importActual<
-            typeof import('@/lib/hooks/common/usePointerDrag')
-        >('@/lib/hooks/common/usePointerDrag')
+            typeof import('@/lib/hooks/common/input/usePointerDrag')
+        >('@/lib/hooks/common/input/usePointerDrag')
     ).usePointerDrag,
     DESKTOP_QUERY: '',
     useMediaQuery: () => true,

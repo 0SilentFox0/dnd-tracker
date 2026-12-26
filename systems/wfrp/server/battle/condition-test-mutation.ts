@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
 import { conditionTestable } from '../../rules/conditions/condition-rules';
 import { attemptWfrpConditionEnd } from '../../rules/conditions/end-test';
 import { editionOf } from '../../rules/edition';
@@ -20,6 +19,10 @@ import {
 import { rngOf } from '@/lib/utils/common/rng';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import {
+    engagedFoes,
+    engagementJournal,
+} from '@/systems/wfrp/rules/combat/movement/engagement';
 
 export const conditionTestSchema = z
     .object({

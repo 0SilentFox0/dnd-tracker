@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { HudButton } from '@/components/hud';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { isAssistantHandoffHref } from '@/lib/schemas/assistant-handoff';
+import { isAssistantHandoffHref } from '@/lib/schemas/ai/assistant-handoff';
 import type { HandoffResult } from '@/types/assistant';
 
 type NoteChoice = { canonicalKey: string; title: string };

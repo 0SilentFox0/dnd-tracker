@@ -1,6 +1,6 @@
 import type { NamedRow, SrdIdOf } from './lib';
 
-import type { Picks } from '@/types/choices';
+import type { Picks } from '@/types/characters/picks';
 
 const PREPARED = 15;
 

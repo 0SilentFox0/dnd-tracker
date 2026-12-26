@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { Sparkles } from 'lucide-react';
 
 import { useSystemUiIcon } from '@/components/battle/use-system-battle-ui';
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { useParticipantFace } from '@/lib/hooks/battle';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
 import type { ActiveEffect } from '@/types/battle';

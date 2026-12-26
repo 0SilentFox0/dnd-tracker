@@ -4,7 +4,7 @@ import type { FieldProps } from './FieldRenderer';
 
 import { DraftInput } from '@/components/ui/draft-input';
 import { Input } from '@/components/ui/input';
-import { parseCommaList } from '@/lib/utils/common/text';
+import { parseCommaList } from '@/lib/utils/common/format/text';
 
 export function TextField({
     id,

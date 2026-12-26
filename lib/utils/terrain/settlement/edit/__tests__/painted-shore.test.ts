@@ -8,7 +8,7 @@ import { paintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore'
 import { shoreOf, waterD } from '@/lib/utils/terrain/settlement/edit/queries';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { emptyLocationScene, emptySettlement } from '@/lib/utils/terrain/settlement/scene';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const s = bare(dry(emptySettlement({ w: 1400, h: 1000 }, 'seed')));
 

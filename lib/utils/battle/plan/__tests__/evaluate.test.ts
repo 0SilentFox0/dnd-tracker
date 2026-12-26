@@ -13,7 +13,7 @@ import {
     type BattlePlan,
     EMPTY_PLAN_STATE,
     type PlanTrigger,
-} from '@/types/battle-plan';
+} from '@/types/battle/plan';
 
 const hurt = (id: string, hp: number, side = ParticipantSide.ENEMY) => {
     const p = placed(id, { side });

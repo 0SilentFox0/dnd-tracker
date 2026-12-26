@@ -5,7 +5,7 @@ import {
     createTrackSchema,
     reorderTracksSchema,
     updateTrackSchema,
-} from '../music';
+} from '@/lib/schemas/campaign/music';
 
 describe('music schemas', () => {
     it('createTrack: файл зі шляхом і назвою; YouTube — лише розпізнане посилання', () => {

@@ -8,7 +8,7 @@ import {
     type PortraitAction,
     QuizPortraitDialog,
 } from '@/components/quiz/QuizPortraitDialog';
-import type { HeroFeature, HeroPreview } from '@/types/quiz';
+import type { HeroFeature, HeroPreview } from '@/types/characters/quiz';
 
 interface QuizHeroPreviewProps {
     hero: {

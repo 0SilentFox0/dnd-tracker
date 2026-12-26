@@ -10,7 +10,7 @@ import { assembleParticipant } from './stats';
 import { type ParticipantSide } from '@/lib/constants/battle';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
-import { runParticipantParts } from '@/lib/utils/battle/participant/parts';
+import { runParticipantParts } from '@/lib/utils/battle/participant/sources/parts';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type {
     CampaignSpellContext,
@@ -22,7 +22,7 @@ import {
 } from '@/lib/utils/characters/resources/battle';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { withColumnView } from '@/lib/utils/rules/systems/column-view';
+import { withColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import type { BattleParticipant } from '@/types/battle';
 
 export { equipmentGearOf };

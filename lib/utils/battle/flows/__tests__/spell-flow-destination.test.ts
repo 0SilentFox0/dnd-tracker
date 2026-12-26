@@ -9,9 +9,9 @@ import {
     spellPayload,
     type SpellPick,
 } from '@/lib/utils/battle/flows';
-import { buildSpellPick } from '@/lib/utils/battle/flows/spell-pick';
+import { buildSpellPick } from '@/lib/utils/battle/flows/spell/pick';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const run = (...a: SpellFlowAction[]) =>
     a.reduce<SpellFlowState>(spellFlow, initialSpellFlow);

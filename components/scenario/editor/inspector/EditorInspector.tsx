@@ -10,7 +10,7 @@ import type {
     ScenarioContent,
     ScenarioPage,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 export type InspectorDraft = {
     content: ScenarioContent;

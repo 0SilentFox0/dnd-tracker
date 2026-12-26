@@ -10,9 +10,9 @@ import {
 } from '../live';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { LIVE_STROKES_MAX } from '@/lib/constants/show';
-import type { ShowState, Slide } from '@/types/show';
-import type { LiveStroke, SlideLayer } from '@/types/show-layers';
+import { LIVE_STROKES_MAX } from '@/lib/constants/media/show';
+import type { ShowState, Slide } from '@/types/media/show';
+import type { LiveStroke, SlideLayer } from '@/types/media/show-layers';
 
 const manual: SlideLayer = {
     id: 'layer-man01',

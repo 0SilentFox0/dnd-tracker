@@ -6,7 +6,7 @@ import { previewSound } from './player';
 
 import { readAudioPrefs } from '@/lib/hooks/audio';
 import { effectiveVolume } from '@/lib/utils/soundboard/volume';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 export function useSoundPreview(): (sound: LibrarySound) => void {
     return useCallback(

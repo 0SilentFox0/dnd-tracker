@@ -1,8 +1,8 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
-import type { BattleRecordPatch } from '@/lib/server/battles/record-patch';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import type {
+    BattleRecordPatch,
     BattleRefetchSignal,
     BattleScene,
     ClientBattleDelta,

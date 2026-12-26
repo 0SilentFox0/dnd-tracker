@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import type { ShowControl } from '@/lib/hooks/show';
 import { type TravelMoved, useWorldMap, useWorldMaps } from '@/lib/hooks/world';
-import type { ShowState } from '@/types/show';
+import type { ShowState } from '@/types/media/show';
 
 /** The DM's own map and marker; a choice lasts until the stage moves to another map. */
 export function useWorldPicks(

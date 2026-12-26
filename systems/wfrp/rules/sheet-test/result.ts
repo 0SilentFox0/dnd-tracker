@@ -1,5 +1,4 @@
 import type { DifficultyKey } from '../percentile/difficulty';
-import type { FortuneUse } from '../percentile/fortune';
 import type { resolvePercentileTest } from '../percentile/resolve';
 import {
     type SessionPowerOffer,
@@ -9,6 +8,7 @@ import type { SpendsLeft } from './spend';
 import type { SheetPercentileRollResult } from './types';
 
 import type { SheetTestResult } from '@/lib/utils/rules/systems/types';
+import type { FortuneUse } from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 interface SheetRoll {
     label: string;

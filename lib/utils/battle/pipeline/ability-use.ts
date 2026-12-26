@@ -1,18 +1,13 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
     resolvedAbilitiesOf,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
-import {
-    cooldownLeft,
-    poolAffordable,
-    withinCountLimits,
-} from '@/lib/utils/abilities/engine/core/usage';
 import {
     conditionKnownAtUse,
     selfHpConditionMet,
@@ -21,23 +16,23 @@ import { conditionRequiresStill } from '@/lib/utils/abilities/registry/condition
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
-import { adjacencyOf } from '@/lib/utils/battle/grid/adjacency';
+import { adjacencyOf } from '@/lib/utils/battle/grid/reach/adjacency';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import {
     applyBonusActionUsed,
     applyMainActionUsed,
 } from '@/lib/utils/battle/participant';
-import { spendKeepingNew } from '@/lib/utils/battle/participant/own-action';
 import {
-    banishedActionBlock,
-    restrictedActionBlock,
-} from '@/lib/utils/battle/participant/restricted-actions';
+    abilityBlock,
+    type AbilityUseTrigger,
+    isFreeAbility,
+} from '@/lib/utils/battle/participant/ability-block';
+import { spendKeepingNew } from '@/lib/utils/battle/participant/own-action';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
-import { ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import {
     applyAbilitySummons,
@@ -50,9 +45,9 @@ import { abilityOnMap } from '@/lib/utils/battle/view';
 import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
-export type AbilityUseTrigger = 'action' | 'bonusAction';
+export type { AbilityUseTrigger };
 
 export interface AbilityUseRequest {
     participantId: string;
@@ -61,26 +56,6 @@ export interface AbilityUseRequest {
     targetCell?: GridPoint;
 }
 
-const USAGE: Record<
-    AbilityUseTrigger,
-    {
-        used: (p: BattleParticipant) => boolean;
-        error: { code: 'action_used'; message: string };
-        spendFirst: boolean;
-    }
-> = {
-    action: {
-        used: (p) => p.actionFlags.hasUsedAction,
-        error: { code: 'action_used', message: API_ERRORS.ACTION_USED },
-        spendFirst: true,
-    },
-    bonusAction: {
-        used: (p) => p.actionFlags.hasUsedBonusAction,
-        error: { code: 'action_used', message: REJECT.bonusActionUsed },
-        spendFirst: false,
-    },
-};
-
 const spend: Record<
     AbilityUseTrigger,
     (p: BattleParticipant) => BattleParticipant
@@ -88,6 +63,16 @@ const spend: Record<
     action: applyMainActionUsed,
     bonusAction: applyBonusActionUsed,
 };
+
+/** Spends after the effects, keeping what they gave the user */
+const spentAfter = (
+    order: BattleParticipant[],
+    user: BattleParticipant,
+    cost: (p: BattleParticipant) => BattleParticipant
+): BattleParticipant[] =>
+    updateParticipant(order, user.basicInfo.id, (p) =>
+        spendKeepingNew(p, cost, user.battleData.activeEffects)
+    );
 
 export const abilityRunContext = (
     ctx: BattleMutationContext
@@ -136,38 +121,14 @@ export async function runAbilityUse(
     if (ability.limits?.legendaryCost)
         throw new BattleRuleError('action_rejected', REJECT.abilityIsLegendary);
 
-    const usage = USAGE[trigger];
+    const block = abilityBlock(participant, ability, ctx.scene.round);
 
-    const free = ability.effects.some(
-        (e) => e.kind === 'grantAction' && e.free
-    );
+    if (block) throw block;
 
-    if (!free && usage.used(participant))
-        throw new BattleRuleError(usage.error.code, usage.error.message);
+    const free = isFreeAbility(ability);
 
-    const restricted = free
-        ? null
-        : trigger === 'action'
-          ? restrictedActionBlock(participant, 'ability')
-          : banishedActionBlock(participant, 'ability');
-
-    if (restricted) throw ruleErrorOf('action_rejected', restricted);
-
-    if (!poolAffordable(participant, ability))
-        throw new BattleRuleError(
-            'ability_limit',
-            API_ERRORS.ABILITY_POOL_EMPTY
-        );
-
-    if (!withinCountLimits(participant, ability))
-        throw new BattleRuleError('ability_limit', REJECT.abilityLimit);
-
-    const wait = cooldownLeft(participant, ability, ctx.scene.round);
-
-    if (wait > 0)
-        throw new BattleRuleError('ability_limit', REJECT.abilityCooldown, {
-            rounds: wait,
-        });
+    // an action is spent before the effects, so that what they grant is kept
+    const spendFirst = trigger === 'action';
 
     const knownCondition = conditionKnownAtUse(ability.condition);
 
@@ -211,17 +172,18 @@ export async function runAbilityUse(
         ctx.participants,
         req.targetIds,
         {
+            ...ctx.meta,
             owner: participant,
             onMap: abilityOnMap(ctx.meta.map, participant),
-            map: ctx.meta.map,
         }
     );
 
     const id = participant.basicInfo.id;
 
-    const order = usage.spendFirst && !free
-        ? updateParticipant(ctx.participants, id, spend[trigger])
-        : ctx.participants;
+    const order =
+        spendFirst && !free
+            ? updateParticipant(ctx.participants, id, spend[trigger])
+            : ctx.participants;
 
     const run = runAbilities(
         order,
@@ -243,13 +205,10 @@ export async function runAbilityUse(
         deps,
     });
 
-    const before = participant.battleData.activeEffects;
-
-    const participants = usage.spendFirst
-        ? summoned.order
-        : updateParticipant(summoned.order, id, (p) =>
-              spendKeepingNew(p, spend[trigger], before)
-          );
+    const participants =
+        spendFirst || free
+            ? summoned.order
+            : spentAfter(summoned.order, participant, spend[trigger]);
 
     const text = run.fired.length
         ? lineText([...run.messages, ...summoned.messages], ' | ')

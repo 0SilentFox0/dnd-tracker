@@ -17,7 +17,7 @@ vi.mock('@/lib/server/campaigns/campaign-refs', () => ({
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { spellsResource } from '@/lib/server/content/resources/spells';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const actor: Actor = {

@@ -11,7 +11,7 @@ import type {
     Direction8,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export class RO {
     constructor(
@@ -68,4 +68,5 @@ export const viewOf = (
         participants,
         userId: role === 'dm' ? 'dm' : 'u',
         isDM: role === 'dm',
+        cellFeet: 5,
     });

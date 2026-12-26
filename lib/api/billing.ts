@@ -3,7 +3,7 @@ import type {
     BillingRedirect,
     BillingState,
     CheckoutRequest,
-} from '@/types/billing';
+} from '@/types/platform/billing';
 
 export const billingApi = {
     me: () => request<BillingState>('/api/billing/me', { cache: 'no-store' }),

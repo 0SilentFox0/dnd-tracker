@@ -7,8 +7,8 @@ import { HudButton } from '@/components/hud';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { usePlanPendingQueue } from '@/lib/hooks/battles';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 
 export function PlanPendingCard({
     campaignId,
@@ -35,7 +35,7 @@ export function PlanPendingCard({
         <div
             role="alert"
             data-testid="plan-pending-card"
-            className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md animate-[hud-fade_.2s] flex-col gap-2 border border-hud-line bg-hud-surface/95 p-3 text-sm text-hud-text"
+            className="flex animate-[hud-fade_.2s] flex-col gap-2 border border-hud-line bg-hud-surface/95 p-3 text-sm text-hud-text"
         >
             <div className="flex items-start gap-2.5">
                 <ClipboardList className="mt-0.5 size-4 shrink-0 text-hud-accent" />

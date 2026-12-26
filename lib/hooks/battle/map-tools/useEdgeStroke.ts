@@ -17,7 +17,7 @@ import {
     screenToUnit,
     UNIT,
 } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface EdgeEditing {
     existing: ReadonlySet<string>;

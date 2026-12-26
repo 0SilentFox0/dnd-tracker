@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { PagerNav } from '@/components/common/shell/PagerNav';
 import { Button } from '@/components/ui/button';
-import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/ai';
+import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/platform/ai';
 import { cn } from '@/lib/utils';
 import type { IntentSummary } from '@/types/assistant';
 

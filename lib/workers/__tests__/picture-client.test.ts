@@ -21,7 +21,7 @@ const answer = async (value: unknown) => {
 
 let client: typeof import('../picture-client');
 
-let renderTerrainPreview: typeof import('@/lib/utils/canvas/terrain/preview').renderTerrainPreview;
+let renderTerrainPreview: typeof import('@/lib/utils/canvas/terrain/preview/preview').renderTerrainPreview;
 
 describe('pictures drawn off the page', () => {
     // the worker of the pictures outlives a test, so the stubs do too
@@ -31,7 +31,7 @@ describe('pictures drawn off the page', () => {
         // another test of this process may have left a worker behind
         vi.resetModules();
         client = await import('../picture-client');
-        ({ renderTerrainPreview } = await import('@/lib/utils/canvas/terrain/preview'));
+        ({ renderTerrainPreview } = await import('@/lib/utils/canvas/terrain/preview/preview'));
     });
 
     afterAll(() => void vi.unstubAllGlobals());

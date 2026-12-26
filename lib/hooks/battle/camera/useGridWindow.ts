@@ -3,7 +3,7 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import { type GridWindow, visibleGridWindow } from '@/lib/utils/battle/grid';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 interface GridWindowOptions {
     svgRef: RefObject<SVGSVGElement | null>;

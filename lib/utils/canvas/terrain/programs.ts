@@ -1,14 +1,14 @@
 import { toneShader } from '@/lib/constants/terrain/atlas-glsl';
 import { atlasToneOf } from '@/lib/constants/terrain/world-channels';
 import { type ProgramSource, warmPrograms } from '@/lib/utils/canvas/gl';
-import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water-shader';
+import { SETTLEMENT_COMPOSITE_FS, SETTLEMENT_WATER_FS, SETTLEMENT_WATER_VS } from '@/lib/utils/canvas/terrain/settlement/water/shader';
 import { STAMP_FS, STAMP_VS } from '@/lib/utils/canvas/terrain/shaders';
+import { HEIGHT_FS, RELIEF_VS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/glsl/relief-glsl';
+import { BLUR_FS, WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 import { LABEL_FS } from '@/lib/utils/canvas/terrain/world/labels';
-import { HEIGHT_FS, RELIEF_VS, SHADE_FS } from '@/lib/utils/canvas/terrain/world/relief-glsl';
 import { RIVER_FS } from '@/lib/utils/canvas/terrain/world/river-layer';
 import { ROAD_FS, ROAD_VS } from '@/lib/utils/canvas/terrain/world/roads';
-import { BLUR_FS, WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
-import type { AtlasTone, TerrainScene } from '@/types/terrain';
+import type { AtlasTone, TerrainScene } from '@/types/maps/terrain';
 
 const PLAIN: readonly ProgramSource[] = [[WORLD_VS, BLUR_FS], [WORLD_VS, LABEL_FS], [ROAD_VS, ROAD_FS]];
 

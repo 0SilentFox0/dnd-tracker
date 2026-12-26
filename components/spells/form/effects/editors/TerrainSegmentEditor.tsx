@@ -6,8 +6,8 @@ import { MultiSelectField } from '@/components/abilities/fields/MultiSelectField
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/damage';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     SEGMENT_TYPE_KEYS,
     setSegmentTypes,

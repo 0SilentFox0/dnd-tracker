@@ -8,9 +8,9 @@ import { trackLink } from './track-link';
 import { parseYoutubeId } from './youtube-id';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { TRACK_CATEGORY_MAX, TRACK_TITLE_MAX } from '@/lib/constants/music';
-import { OTHER_TITLE_KEYWORD } from '@/lib/constants/track-title-conventions';
-import type { CampaignTrack, UpdateTrackData } from '@/types/audio';
+import { TRACK_CATEGORY_MAX, TRACK_TITLE_MAX } from '@/lib/constants/media/music';
+import { OTHER_TITLE_KEYWORD } from '@/lib/constants/media/track-title-conventions';
+import type { CampaignTrack, UpdateTrackData } from '@/types/media/audio';
 
 export interface TrackDraft {
     group: string;

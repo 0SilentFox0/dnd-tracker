@@ -4,7 +4,7 @@ import {
     attackFlow,
     attackPayload,
     initialAttackFlow,
-} from '@/lib/utils/battle/flows/attack-flow';
+} from '@/lib/utils/battle/flows/attack/flow';
 
 const atRoll = attackFlow(
     attackFlow(initialAttackFlow, {

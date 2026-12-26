@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
+import { rowHash } from '@/lib/server/templates/sync/hash';
 import {
     linkBaseline,
     type LocalCand,
@@ -7,10 +9,7 @@ import {
     requiresUnlinked,
     RULES_LINKED,
     type SourceCand,
-} from '../lib/link-match';
-
-import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
-import { rowHash } from '@/lib/server/templates/sync/hash';
+} from '@/scripts/templates/lib/link/match';
 
 const loc = (id: string, name: string, sourceId: string | null = null): LocalCand => ({ id, name, sourceId });
 

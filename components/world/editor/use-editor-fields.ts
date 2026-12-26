@@ -1,7 +1,7 @@
 import { useWorldEditorContext } from './WorldEditorContext';
 
 import { useMapFields, useMarkerFields, useRemoveMap } from '@/lib/hooks/world';
-import type { WorldMapDetail, WorldMarker } from '@/types/world';
+import type { WorldMapDetail, WorldMarker } from '@/types/campaign/world';
 
 export function useEditorMapFields(detail: WorldMapDetail) {
     const { campaignId, maps, editor, openMap, tool, setTool } =

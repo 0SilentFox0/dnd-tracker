@@ -4,8 +4,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { pickOption } from '@/components/ui/__tests__/radix-select';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 import { ClassColumnsEditor } from '@/systems/d20/ui/content/classes/ClassColumnsEditor';
-import type { ClassColumn } from '@/types/classes';
 
 function Harness({ initial = [] }: { initial?: ClassColumn[] }) {
     const [v, setV] = useState<ClassColumn[]>(initial);

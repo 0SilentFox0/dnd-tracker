@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useConfirm, useElementSize, useNotify } from '@/lib/hooks/common';
 import { usePuzzleControl, usePuzzleDrag } from '@/lib/hooks/show';
 import { generatePuzzle } from '@/lib/utils/puzzle/generate';
-import type { PuzzleSpec, PuzzleState } from '@/types/show';
+import type { PuzzleSpec, PuzzleState } from '@/types/media/show';
 
 const NO_GRAB = () => undefined;
 

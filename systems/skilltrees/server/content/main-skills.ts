@@ -11,7 +11,10 @@ import {
     prisma,
     ReferenceKind,
 } from '@/lib/server/systems/kit';
-import { detachRefs } from '@/lib/server/systems/kit/content';
+import {
+    detachRefs,
+    persistInlineImage,
+} from '@/lib/server/systems/kit/content';
 import {
     createMainSkillSchema,
     updateMainSkillSchema,
@@ -39,6 +42,14 @@ export const mainSkillsResource = defineResource<
         prisma.mainSkill.findFirst({
             where: { id, campaignId: actor.campaignId },
         }),
+    prepareCreate: async (actor, data) => ({
+        ...data,
+        icon: await persistInlineImage(actor.campaignId, data.icon),
+    }),
+    prepareUpdate: async (actor, _existing, data) => ({
+        ...data,
+        icon: await persistInlineImage(actor.campaignId, data.icon),
+    }),
     async create(actor, data) {
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.spellGroupId,

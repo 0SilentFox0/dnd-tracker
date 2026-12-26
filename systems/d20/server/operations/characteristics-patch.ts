@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
 export function characteristicsPatch(

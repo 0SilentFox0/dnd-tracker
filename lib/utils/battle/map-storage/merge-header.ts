@@ -3,15 +3,17 @@ import {
     parseCellKey,
     replaceTerrain,
 } from '@/lib/utils/battle/grid';
-import { parseEdgeKey } from '@/lib/utils/battle/grid/walls';
+import { parseEdgeKey } from '@/lib/utils/battle/grid/obstacles/walls';
 import { MODE_MAP_KEYS } from '@/lib/utils/battle/modes/client';
 import { withClippedZones } from '@/lib/utils/battle/placement/clip-zones';
-import { fromJson } from '@/lib/utils/common/json';
-import type { BattleMapConfig, TerrainCell } from '@/types/battle-grid';
+import { fromJson } from '@/lib/utils/common/records/json';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { BattleMapConfig, TerrainCell } from '@/types/battle/grid';
 
 const BATTLE_KEYS: ReadonlySet<string> = new Set([
     'spellZones',
     'startZones',
+    'drawnStartZones',
     'sensors',
     'wallSegments',
     'weather',
@@ -35,8 +37,7 @@ const EDGE_KEYS: ReadonlySet<string> = new Set(['walls', 'bars']);
 
 const KEYED_KEYS: ReadonlySet<string> = new Set(['terrain', 'doors']);
 
-const same = (a: unknown, b: unknown) =>
-    a === b || JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const same = (a: unknown, b: unknown) => jsonEqual(a ?? null, b ?? null);
 
 const isRuntimeCell = (cell: TerrainCell | undefined) =>
     !!cell && (cell.zoneId !== undefined || cell.untilRound !== undefined);
@@ -71,7 +72,9 @@ function mergeKeyed<T>(
 
 const pictureOf = (map: BattleMapConfig): Partial<BattleMapConfig> =>
     Object.fromEntries(
-        PICTURE_KEYS.flatMap((key) => (map[key] === undefined ? [] : [[key, map[key]]]))
+        PICTURE_KEYS.flatMap((key) =>
+            map[key] === undefined ? [] : [[key, map[key]]]
+        )
     );
 
 /** A picture is taken whole, with its scale and what is baked into it. */

@@ -13,7 +13,7 @@ import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useDeleteBattleCard, useResetBattleCard } from '@/lib/hooks/battles';
 import { useMediaQuery } from '@/lib/hooks/common';
-import type { BattleListCardData } from '@/types/battle-list';
+import type { BattleListCardData } from '@/types/battle/list';
 
 export function ActiveBattleBanner({
     battle,

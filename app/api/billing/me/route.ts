@@ -1,22 +1,15 @@
 import { NextResponse } from 'next/server';
 
 import { getBillingState } from '@/lib/server/billing/state';
-import { requireAuth } from '@/lib/utils/api/api-auth';
-import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/cache-headers';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { withUser } from '@/lib/utils/api/access/with-user';
+import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-    try {
-        const auth = await requireAuth();
-
-        if (auth instanceof NextResponse) return auth;
-
-        return NextResponse.json(await getBillingState(auth.userId), {
+export function GET() {
+    return withUser('billing me', async (userId) => {
+        return NextResponse.json(await getBillingState(userId), {
             headers: PRIVATE_NO_STORE_HEADERS,
         });
-    } catch (error) {
-        return handleApiError(error, { action: 'billing me' });
-    }
+    });
 }

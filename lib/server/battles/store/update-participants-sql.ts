@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 
 import type { ParticipantUpdate } from '@/lib/utils/battle/store/diff-participants';
 import type { ParticipantColumns } from '@/lib/utils/battle/store/types';
-import { MODULE_COLUMN_SQL_TYPES } from '@/lib/utils/rules/systems/participant-columns';
+import { MODULE_COLUMN_SQL_TYPES } from '@/lib/utils/rules/systems/columns/participant-columns';
 
 type UpdatableColumn = Exclude<keyof ParticipantColumns, 'id'>;
 

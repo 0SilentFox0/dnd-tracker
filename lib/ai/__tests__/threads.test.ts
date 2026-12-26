@@ -5,7 +5,7 @@ import {
     listThreads,
     resolveDefaultModel,
 } from '@/lib/ai/threads';
-import { AI_MODELS, defaultModelFor } from '@/lib/constants/ai';
+import { AI_MODELS, defaultModelFor } from '@/lib/constants/platform/ai';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 const prismaMock = {

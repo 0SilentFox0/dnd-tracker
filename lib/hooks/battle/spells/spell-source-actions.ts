@@ -1,6 +1,6 @@
 import type { SpellBookActionsContext } from '@/lib/hooks/battle/spells/spell-actions-types';
 import { defaultSource, slotOptions } from '@/lib/utils/battle/flows';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 /** Which spell is cast and what pays for it: a slot, a grant or the level of a grant */
 export function spellSourceActions({

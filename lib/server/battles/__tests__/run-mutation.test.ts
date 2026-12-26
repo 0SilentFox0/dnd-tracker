@@ -3,12 +3,12 @@ import { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { BODY_LIMITS } from '@/lib/constants/body-limits';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { textRef } from '@/lib/i18n/text-ref';
-import { planUpdateBodySchema } from '@/lib/schemas/battle-plan';
-import { castSpellSchema } from '@/lib/schemas/battles';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { BODY_LIMITS } from '@/lib/constants/platform/body-limits';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { castSpellSchema } from '@/lib/schemas/battle/battles';
+import { planUpdateBodySchema } from '@/lib/schemas/battle/plan';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { ZOD_SIZE_FIRST } from '@/lib/test/zod-size-first';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -23,7 +23,7 @@ import { BattleConflictError, BattleRuleError } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: vi.fn(async () => 'uk'),
 }));
 

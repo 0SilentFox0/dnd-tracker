@@ -11,7 +11,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,

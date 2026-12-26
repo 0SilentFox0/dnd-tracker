@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     CONTENT_KINDS,
     CORE_CONTENT_KINDS,
-} from '@/lib/constants/content-kinds';
+} from '@/lib/constants/content/kinds';
 import {
     contentKindsOf,
     kindOf,

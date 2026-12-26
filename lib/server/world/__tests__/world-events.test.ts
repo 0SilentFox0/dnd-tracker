@@ -11,7 +11,7 @@ vi.mock('next/server', () => ({
 }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { trigger } }));
 vi.mock('@/lib/db', () => ({ prisma: {} }));
-vi.mock('../scene', () => ({
+vi.mock('@/lib/server/world/map/scene', () => ({
     readMembers: async () => [
         { userId: 'dm', role: 'dm' },
         { userId: 'p1', role: 'player' },

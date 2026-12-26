@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targets';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -46,7 +47,7 @@ const dead = withId('dead', {
 const all = [owner, mate, foe, dead];
 
 const check = (a: ResolvedAbility, id: string) =>
-    assertAbilityTargets(a, all, [id], { owner });
+    assertAbilityTargets(a, all, [id], { owner, rules: DEFAULT_RULES });
 
 describe('assertAbilityTargets with targetSide allyOrSelf', () => {
     const a = ability('allyOrSelf');
@@ -103,7 +104,10 @@ describe('assertAbilityTargets with a bloodless-target condition', () => {
     ];
 
     const run = (id: string, who: BattleParticipant = owner) =>
-        assertAbilityTargets(bloodless, ps, [id], { owner: who });
+        assertAbilityTargets(bloodless, ps, [id], {
+            owner: who,
+            rules: DEFAULT_RULES,
+        });
 
     it.each(['skeleton', 'golem', 'spirit'])('rejects %s as payer', (id) => {
         expect(() => run(id)).toThrow(
@@ -121,9 +125,15 @@ describe('assertAbilityTargets with a bloodless-target condition', () => {
         const undeadHero = typed(owner.basicInfo.id, 'undead');
 
         expect(() =>
-            assertAbilityTargets(bloodless, [undeadHero], [owner.basicInfo.id], {
-                owner: undeadHero,
-            })
+            assertAbilityTargets(
+                bloodless,
+                [undeadHero],
+                [owner.basicInfo.id],
+                {
+                    owner: undeadHero,
+                    rules: DEFAULT_RULES,
+                }
+            )
         ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });
 
@@ -145,6 +155,7 @@ describe('assertAbilityTargets with a bloodless-target condition', () => {
         expect(
             assertAbilityTargets(untargeted, [undeadHero], [], {
                 owner: undeadHero,
+                rules: DEFAULT_RULES,
             })
         ).toEqual([]);
     });
@@ -155,6 +166,7 @@ describe('assertAbilityTargets with a bloodless-target condition', () => {
         expect(() =>
             assertAbilityTargets(bloodless, [undeadHero], [], {
                 owner: undeadHero,
+                rules: DEFAULT_RULES,
             })
         ).toThrow(expect.objectContaining({ code: 'invalid_target' }));
     });

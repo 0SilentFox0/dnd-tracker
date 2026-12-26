@@ -5,7 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     MAX_WORLD_SESSIONS,
     WORLD_SESSION_COLORS,
-} from '@/lib/constants/world';
+} from '@/lib/constants/campaign/world';
 
 const m = vi.hoisted(() => ({
     requireDM: vi.fn(),
@@ -101,9 +101,7 @@ describe('sessions', () => {
 
     it('lists entry counts per session with a single groupBy', async () => {
         m.findMany.mockResolvedValue([row(), row({ id: 's2' })]);
-        m.groupBy.mockResolvedValue([
-            { sessionId: 's1', _count: { _all: 7 } },
-        ]);
+        m.groupBy.mockResolvedValue([{ sessionId: 's1', _count: { _all: 7 } }]);
 
         const body = await (await sessionsListHandler('c1')).json();
 
@@ -175,17 +173,21 @@ describe('sessions', () => {
             })
         );
 
-        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject({
-            code: API_ERRORS.WORLD_SESSION_CONFLICT,
-        });
+        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject(
+            {
+                code: API_ERRORS.WORLD_SESSION_CONFLICT,
+            }
+        );
     });
 
     it('store refuses to start past the limit', async () => {
         m.count.mockResolvedValue(MAX_WORLD_SESSIONS);
 
-        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject({
-            code: API_ERRORS.WORLD_SESSION_LIMIT,
-        });
+        await expect(startSession('c1', { name: 'New' })).rejects.toMatchObject(
+            {
+                code: API_ERRORS.WORLD_SESSION_LIMIT,
+            }
+        );
         expect(m.create).not.toHaveBeenCalled();
     });
 
@@ -241,7 +243,7 @@ describe('sessions', () => {
     it('rejects a session of another campaign and an unknown one', async () => {
         m.findUnique.mockResolvedValue(row({ campaignId: 'other' }));
 
-        expect((await sessionDeleteHandler('c1', 's1')).status).toBe(403);
+        expect((await sessionDeleteHandler('c1', 's1')).status).toBe(404);
 
         m.findUnique.mockResolvedValue(null);
 

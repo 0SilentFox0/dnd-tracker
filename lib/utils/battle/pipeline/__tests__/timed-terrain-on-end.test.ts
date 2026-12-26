@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BattleStatus } from '@/lib/constants/battle';
 import { withoutTimedTerrainOnEnd } from '@/lib/utils/battle/pipeline/post-mutation';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 8,

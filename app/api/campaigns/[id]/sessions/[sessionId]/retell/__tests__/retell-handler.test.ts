@@ -6,7 +6,7 @@ import { retellHandler } from '../retell-handler';
 import { RETELL_MAX_CHARS } from '@/lib/ai/prompts/session-retell';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import * as apiAuth from '@/lib/utils/api/require-non-demo-dm';
+import * as apiAuth from '@/lib/utils/api/access/require-non-demo-dm';
 
 const h = vi.hoisted(() => ({
     generate: vi.fn(),
@@ -30,25 +30,25 @@ vi.mock('ai', async (orig) => ({
     ...(await orig<object>()),
     generateText: h.generate,
 }));
-vi.mock('@/lib/ai/crypto', () => ({ isAiConfigured: h.configured }));
-vi.mock('@/lib/ai/dm-model', () => ({ pickDmSmartTextModel: h.pick }));
-vi.mock('@/lib/ai/settings', () => ({
+vi.mock('@/lib/ai/provider/crypto', () => ({ isAiConfigured: h.configured }));
+vi.mock('@/lib/ai/provider/dm-model', () => ({ pickDmSmartTextModel: h.pick }));
+vi.mock('@/lib/ai/provider/settings', () => ({
     getAiSettings: async () => ({ instructions: 'Epic tone' }),
 }));
 vi.mock('@/lib/db', () => ({
     prisma: { worldSession: { findFirst: vi.fn(), updateMany: vi.fn() } },
 }));
-vi.mock('@/lib/utils/api/require-non-demo-dm', () => ({
+vi.mock('@/lib/utils/api/access/require-non-demo-dm', () => ({
     requireNonDemoDM: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', () => ({
+vi.mock('@/lib/utils/api/request/rate-limit', () => ({
     checkRateLimit: h.limit,
     rateLimitResponse: () => NextResponse.json({ error: 'rl' }, { status: 429 }),
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: async () => 'en',
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: async () => (key: string) => key,
 }));
 vi.mock('@/lib/server/sessions/service', () => ({

@@ -1,4 +1,4 @@
-import type { SlideDeckSummary } from '@/types/show';
+import type { SlideDeckSummary } from '@/types/media/show';
 
 export const inScene = (sceneId?: string) => (d: SlideDeckSummary) =>
     !!sceneId && d.scenarioPageId === sceneId;

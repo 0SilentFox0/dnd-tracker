@@ -6,7 +6,7 @@ import { opsKeys } from './keys';
 import { OPS_REFETCH_MS } from './useOpsSummary';
 
 import { getOpsSeries } from '@/lib/api/ops';
-import type { OpsRange } from '@/types/ops';
+import type { OpsRange } from '@/types/platform/ops';
 
 export function useOpsSeries(range: OpsRange, metrics: string[]) {
     return useQuery({

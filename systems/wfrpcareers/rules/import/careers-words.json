@@ -1,0 +1,139 @@
+{
+    "tierWords": [
+        "рівень",
+        "tier"
+    ],
+    "fieldAliases": {
+        "name": [
+            "назва",
+            "name",
+            "ім'я"
+        ],
+        "icon": [
+            "іконка",
+            "icon"
+        ],
+        "class": [
+            "клас",
+            "class",
+            "тип",
+            "type"
+        ]
+    },
+    "tierPartWords": {
+        "name": [
+            "назва",
+            "name"
+        ],
+        "status": [
+            "статус",
+            "status"
+        ],
+        "earningSkill": [
+            "навичка доходу",
+            "earning skill"
+        ],
+        "characteristics": [
+            "характеристики",
+            "characteristics"
+        ],
+        "skills": [
+            "навички",
+            "skills"
+        ],
+        "talents": [
+            "таланти",
+            "talents"
+        ],
+        "trappings": [
+            "спорядження",
+            "trappings"
+        ]
+    },
+    "neutralExamples": {
+        "tier1_name": [
+            "Tier 1",
+            "Tier 1"
+        ],
+        "tier1_characteristics": [
+            "ws",
+            "bs"
+        ],
+        "tier1_skills": [
+            "athletics, melee",
+            "perception"
+        ],
+        "tier1_trappings": [
+            "Sword; Shield",
+            "Dagger"
+        ],
+        "tier2_name": [
+            "Tier 2",
+            "Tier 2"
+        ],
+        "tier2_characteristics": [
+            "ws",
+            "bs"
+        ],
+        "tier2_skills": [
+            "athletics, melee",
+            "perception"
+        ],
+        "tier2_trappings": [
+            "Sword; Shield",
+            "Dagger"
+        ],
+        "tier3_name": [
+            "Tier 3",
+            "Tier 3"
+        ],
+        "tier3_characteristics": [
+            "ws",
+            "bs"
+        ],
+        "tier3_skills": [
+            "athletics, melee",
+            "perception"
+        ],
+        "tier3_trappings": [
+            "Sword; Shield",
+            "Dagger"
+        ],
+        "tier4_name": [
+            "Tier 4",
+            "Tier 4"
+        ],
+        "tier4_characteristics": [
+            "ws",
+            "bs"
+        ],
+        "tier4_skills": [
+            "athletics, melee",
+            "perception"
+        ],
+        "tier4_trappings": [
+            "Sword; Shield",
+            "Dagger"
+        ]
+    },
+    "ukExamples": {
+        "name": [
+            "Солдат",
+            "Шпигун"
+        ],
+        "class": [
+            "Воїн",
+            "Мисливець"
+        ]
+    },
+    "enExamples": {
+        "name": [
+            "Soldier",
+            "Spy"
+        ],
+        "class": [
+            "Warriors",
+            "Rangers"
+        ]
+    }
+}

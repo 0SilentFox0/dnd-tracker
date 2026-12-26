@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
     battleOperationScope,
     CORE_BATTLE_OPERATIONS,
-} from '@/lib/server/battles/operations';
+} from '@/lib/server/battles/operations/operations';
 import { systemServerUnion } from '@/lib/server/systems/registry';
-import { BATTLE_RATE_LIMITS } from '@/lib/utils/api/rate-limit';
+import { BATTLE_RATE_LIMITS } from '@/lib/utils/api/request/rate-limit';
 
 /** Operations that run without a limit on purpose: `name: reason`. */
 const UNLIMITED: Record<string, string> = {};

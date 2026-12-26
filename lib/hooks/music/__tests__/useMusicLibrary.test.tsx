@@ -8,7 +8,7 @@ import { useMusicLibrary } from '../useMusicLibrary';
 
 import { deleteTrack, reorderTracks, updateTrack } from '@/lib/api/tracks';
 import { ConfirmContext } from '@/lib/hooks/common';
-import type { CampaignTrack } from '@/types/audio';
+import type { CampaignTrack } from '@/types/media/audio';
 
 vi.mock('@/lib/api/tracks', () => ({
     getTracks: vi.fn(),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import {
     answer,

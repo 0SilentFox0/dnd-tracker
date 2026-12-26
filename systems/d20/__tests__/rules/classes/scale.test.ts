@@ -13,7 +13,7 @@ import type {
     ClassColumn,
     GameClassData,
     ResolvedClassEntry,
-} from '@/types/classes';
+} from '@/systems/d20/types/classes';
 
 const levels = (f: (l: number) => string) =>
     Array.from({ length: 20 }, (_, i) => f(i + 1));

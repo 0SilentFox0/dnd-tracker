@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
 import 'server-only';
-import { SHOW_EVENT_INLINE_MAX } from '@/lib/constants/show';
+import { SHOW_EVENT_INLINE_MAX } from '@/lib/constants/media/show';
 import { prisma } from '@/lib/db';
 import { SHOW_STATE_EVENT, showChannelName } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
@@ -12,16 +12,21 @@ import {
     storedShowCoverSchema,
     storedShowWorldSchema,
     storedSlideTrailSchema,
-} from '@/lib/schemas/show';
-import { storedShowLiveSchema } from '@/lib/schemas/show-layers';
+} from '@/lib/schemas/campaign/show';
+import { storedShowLiveSchema } from '@/lib/schemas/campaign/show-layers';
 import { isRestricted, playerShowView } from '@/lib/utils/show/player-view';
 import {
     withoutBattle,
     withoutWorldTargets,
 } from '@/lib/utils/show/show-command';
-import type { BattleAudioState } from '@/types/audio';
-import type { PuzzleState, ShowEvent, ShowState, Slide } from '@/types/show';
-import type { ShowLive, ShowLiveDelta } from '@/types/show-layers';
+import type { BattleAudioState } from '@/types/media/audio';
+import type {
+    PuzzleState,
+    ShowEvent,
+    ShowState,
+    Slide,
+} from '@/types/media/show';
+import type { ShowLive, ShowLiveDelta } from '@/types/media/show-layers';
 
 const SHOW_SELECT = {
     deckId: true,

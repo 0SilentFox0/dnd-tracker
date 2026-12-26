@@ -1,9 +1,9 @@
-import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells';
-import { durationRounds } from '@/lib/utils/abilities/engine/core/duration';
+import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells/spells';
+import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
-import { withCasterDc } from '@/lib/utils/battle/spell/cast/grant-ability';
-import { spellAttackBonus } from '@/lib/utils/battle/spell/power';
+import { withCasterDc } from '@/lib/utils/battle/spell/cast/grants/ability';
+import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
 import { clamp } from '@/lib/utils/common/clamp';
 import type { Rng } from '@/lib/utils/common/rng';
@@ -13,7 +13,7 @@ import type {
     SummonInlineEffect,
 } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
-import type { AnchoredZoneState } from '@/types/battle-grid';
+import type { AnchoredZoneState } from '@/types/battle/grid';
 
 interface SummonInlineInput {
     effects: SpellEffect[];
@@ -83,7 +83,10 @@ export function inlineSummonRequests({
             side: e.aura.side,
             ...(e.aura.onEnter && { onEnter: e.aura.onEnter }),
             ...(e.aura.onTurnStart && { onTurnStart: e.aura.onTurnStart }),
-            ...(e.aura.onEnter?.attack || e.aura.onTurnStart?.attack
+            ...(e.aura.onTurnEnd && { onTurnEnd: e.aura.onTurnEnd }),
+            ...(e.aura.onEnter?.attack ||
+            e.aura.onTurnStart?.attack ||
+            e.aura.onTurnEnd?.attack
                 ? { attackBonus: spellAttackBonus(caster, rules) }
                 : {}),
         };

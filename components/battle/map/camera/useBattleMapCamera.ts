@@ -10,7 +10,7 @@ import {
     participantsCenterPx,
 } from '@/lib/utils/battle/camera';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapView, GridKind } from '@/types/battle-grid';
+import type { BattleMapView, GridKind } from '@/types/battle/grid';
 
 const ZOOM_STEP = 1.2;
 

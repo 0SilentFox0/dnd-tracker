@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { HudSection } from '@/components/hud/form';
 import { SpellPreviewCard } from '@/components/spells/form/preview/SpellPreviewCard';
 import type { SpellFormData } from '@/components/spells/form/spell-form-defaults';
-import type { SpellGroup } from '@/types/spells';
+import type { SpellGroup } from '@/types/content/spells';
 
 export function SpellFormPreview({
     data,

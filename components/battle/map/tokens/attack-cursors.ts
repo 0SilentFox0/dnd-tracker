@@ -1,4 +1,4 @@
-import type { BattleMapView } from '@/types/battle-grid';
+import type { BattleMapView } from '@/types/battle/grid';
 
 type AttackKind = NonNullable<BattleMapView['trajectory']>['kind'];
 

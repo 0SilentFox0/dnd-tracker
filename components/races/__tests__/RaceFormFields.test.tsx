@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { RaceFormFields } from '@/components/races/RaceFormFields';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { RaceFormData } from '@/types/races';
+import type { RaceFormData } from '@/types/content/races';
 
 function Harness() {
     const [data, setData] = useState<RaceFormData>({

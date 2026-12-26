@@ -10,11 +10,11 @@ import { useSoundPreview } from './useSoundPreview';
 
 import { ApiError } from '@/lib/api/client';
 import { playSound } from '@/lib/api/soundboard';
-import { PAD_GUARD_MS, PRESET_SLOTS } from '@/lib/constants/soundboard';
+import { PAD_GUARD_MS, PRESET_SLOTS } from '@/lib/constants/media/soundboard';
 import { readAudioPrefs } from '@/lib/hooks/audio';
 import { useNotify } from '@/lib/hooks/common';
 import { effectiveVolume } from '@/lib/utils/soundboard/volume';
-import type { LibrarySound, SoundPreset } from '@/types/soundboard';
+import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
 export function useSoundboardPads(
     campaignId: string,

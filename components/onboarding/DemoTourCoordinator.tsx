@@ -18,7 +18,7 @@ import type { DemoTourRunnerProps } from '@/components/onboarding/DemoTourRunner
 import { DemoTourTooltip } from '@/components/onboarding/DemoTourTooltip';
 import { resetPlayerViews, useScrollLock } from '@/lib/hooks/common';
 import { useSetOnboardingFlag } from '@/lib/hooks/onboarding';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { setActiveDemoTour } from '@/lib/onboarding/active-demo-tour';
 import { DEMO_TOURS } from '@/lib/onboarding/demo-tours';
 import { demoTourFlagKey, type DemoTourId } from '@/lib/onboarding/flag-keys';

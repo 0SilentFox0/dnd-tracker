@@ -3,8 +3,9 @@
 import { useMemo } from 'react';
 
 import { useMapMutations } from './useMapMutations';
-import { useMarkerMutations } from './useMarkerMutations';
-import { useWorldLayers } from './useWorldLayers';
+
+import { useWorldLayers } from '@/lib/hooks/world/layers/useWorldLayers';
+import { useMarkerMutations } from '@/lib/hooks/world/markers/useMarkerMutations';
 
 type EditorMutation = {
     isPending: boolean;

@@ -12,9 +12,9 @@ import { ErrorState } from '@/components/common/states';
 import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
 import { systemUiOf } from '@/components/systems';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/rules-form';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicKey } from '@/lib/utils/rules';
-import { buildGroupViews } from '@/lib/utils/rules/group-view';
+import { buildGroupViews } from '@/lib/utils/rules/builder/group-view';
 import { sectionsOfComposition } from '@/lib/utils/rules/section-registry';
 import { rulePaths } from '@/lib/utils/rules/sections';
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -27,7 +27,16 @@ export function RulesBuilderProvider({
     campaignId: string;
     children: ReactNode;
 }) {
-    const rules = useRulesForm(campaignId);
+    const text = useMechanicText();
+
+    const t = useTranslator('rules');
+
+    const rules = useRulesForm(campaignId, {
+        keeps: (url) =>
+            url.pathname.startsWith(`/campaigns/${campaignId}/dm/rules`),
+        labelOf: (key) =>
+            key === 'system' ? t('system.label') : text(key, 'label'),
+    });
 
     if (rules.loadError)
         return <ErrorState error={rules.loadError} onRetry={rules.reload} />;

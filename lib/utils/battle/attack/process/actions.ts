@@ -1,11 +1,10 @@
-import type { ComputeHitDamageResult } from './compute';
-
-import { dynamicTextRef, textRef } from '@/lib/i18n/text-ref';
+import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { counterActionType } from '@/lib/utils/battle/action-types';
 import {
     type CritFlavor,
     critNameRef,
-} from '@/lib/utils/battle/attack/critical';
+} from '@/lib/utils/battle/attack/crit/critical';
+import type { ComputeHitDamageResult } from '@/lib/utils/battle/attack/process/hit/compute';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
@@ -13,8 +12,8 @@ import { immunityNote } from '@/lib/utils/battle/resistance';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { BattleAction } from '@/types/battle/actions';
+import type { CriticalEffect } from '@/types/battle/crits';
 import type { LogLine } from '@/types/text';
 
 const critDetails = (effect: CriticalEffect, flavor?: CritFlavor) => ({
@@ -122,6 +121,7 @@ export function buildBattleActionForCriticalFail(
 export interface BuildMissActionParams extends AttackActionBase {
     targetAfter: BattleParticipant;
     guaranteedDamage: number;
+    landed?: true;
 }
 
 export function buildBattleActionForMiss(
@@ -136,17 +136,24 @@ export function buildBattleActionForMiss(
         {
             actionDetails: {
                 ...rollDetails(p.attack, p.d20Roll, p.attackRoll, p.targetAC),
-                isHit: false,
+                isHit: !!p.landed,
                 isCritical: false,
                 isCriticalFail: p.attackRoll.isCriticalFail,
             },
             ...logFields(
                 lineText(
                     [
-                        textRef('battleLog.attack.miss', {
-                            attacker: attacker.basicInfo.name,
-                            target: target.basicInfo.name,
-                        }),
+                        p.landed
+                            ? textRef('battleLog.attack.hit', {
+                                  attacker: attacker.basicInfo.name,
+                                  target: target.basicInfo.name,
+                                  damage: guaranteedDamage,
+                                  crit: '',
+                              })
+                            : textRef('battleLog.attack.miss', {
+                                  attacker: attacker.basicInfo.name,
+                                  target: target.basicInfo.name,
+                              }),
                         ...((p.attack.guaranteedDamage ?? 0) > 0
                             ? [
                                   textRef('battleLog.attack.guaranteed', {
@@ -333,7 +340,7 @@ export function buildOffTurnAction(p: BuildOffTurnParams): BattleAction {
               summary: critSummary(
                   crit,
                   p.critFlavor,
-                  attackRoll.isCriticalFail
+                  !!attackRoll.isCriticalFail
               ),
           })
         : '';

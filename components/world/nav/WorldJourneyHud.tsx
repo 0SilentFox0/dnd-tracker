@@ -14,8 +14,8 @@ import {
 } from '@/components/world/nav/JourneyPlaces';
 import { PlaceSearchBar } from '@/components/world/nav/PlaceSearchBar';
 import { OrnatePanel } from '@/components/world/OrnatePanel';
-import { NO_LAYER_KEY } from '@/lib/constants/world';
-import type { WorldMapSummary, WorldMarker } from '@/types/world';
+import { NO_LAYER_KEY } from '@/lib/constants/campaign/world';
+import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 
 function JourneyHeader({
     placesOpen,

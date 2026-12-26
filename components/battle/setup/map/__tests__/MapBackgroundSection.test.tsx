@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapBackgroundSection } from '@/components/battle/setup/map/shared/MapBackgroundSection';
-import { useBattleMapEditor } from '@/lib/hooks/battles/setup/useBattleMapEditor';
+import { useBattleMapEditor } from '@/lib/hooks/battles/setup/map/useBattleMapEditor';
 
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: () => <div data-testid="upload" />,

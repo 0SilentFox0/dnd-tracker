@@ -4,7 +4,7 @@ import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
 import type { PackKind } from '@/lib/utils/templates/manifest';
 import { packLibrary } from '@/scripts/shared/pack-library';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 /** Ukrainian rows of the Heroes pack; ids, schools and races are slugs. */
 export const HEROES = packLibrary('heroes-homm', 'uk');

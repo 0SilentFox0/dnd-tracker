@@ -20,7 +20,7 @@ vi.mock('@/lib/hooks/battle', () => ({
 import { RecommendedSpells } from '../RecommendedSpells';
 
 import { render } from '@/lib/i18n/test/render-uk';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 enableRealIntl();
 

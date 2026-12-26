@@ -12,7 +12,7 @@ import {
     freeUnits,
     randomizeUnitControl,
     setUnitController,
-} from '@/lib/utils/battle/participant/unit-control';
+} from '@/lib/utils/battle/participant/control/unit-control';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
 

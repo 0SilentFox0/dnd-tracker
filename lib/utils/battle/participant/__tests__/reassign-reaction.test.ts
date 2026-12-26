@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { retargetPendingChoice } from '../reassign-controller';
-
+import { retargetPendingChoice } from '@/lib/utils/battle/participant/control/reassign-controller';
 import type { ShownReaction } from '@/lib/utils/battle/reaction/types';
 
 describe('retargetPendingChoice for a reaction window', () => {

@@ -61,7 +61,7 @@ describe('лікування героя, що вмирає', () => {
                 caster(),
                 cure,
                 resolveTargeting(cure.definition.targeting, null),
-                ['a']
+                ['a'], { map: null, rules: DEFAULT_RULES }
             ).ok
         ).toBe(true);
         expect(
@@ -70,7 +70,7 @@ describe('лікування героя, що вмирає', () => {
                 caster(),
                 cure,
                 resolveTargeting(cure.definition.targeting, null),
-                ['a']
+                ['a'], { map: null, rules: DEFAULT_RULES }
             ).ok
         ).toBe(false);
     });
@@ -87,7 +87,7 @@ describe('лікування героя, що вмирає', () => {
                 caster(),
                 cure,
                 { kind: 'enemy' },
-                ['a']
+                ['a'], { map: null, rules: DEFAULT_RULES }
             ).ok
         ).toBe(false);
     });

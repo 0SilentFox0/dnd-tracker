@@ -7,7 +7,7 @@ import { drawSettlementGhost, ghostBounds } from '@/lib/utils/canvas/terrain/set
 import { STY, styleKey } from '@/lib/utils/canvas/terrain/settlement/style';
 import type { SettlementTextures } from '@/lib/utils/canvas/terrain/settlement/textures';
 import type { PlaceReason } from '@/lib/utils/terrain/settlement/edit/validate';
-import type { StampLook, TerrainStyle } from '@/types/terrain';
+import type { StampLook, TerrainStyle } from '@/types/maps/terrain';
 
 const MAX_PX_PER_SU = 3;
 

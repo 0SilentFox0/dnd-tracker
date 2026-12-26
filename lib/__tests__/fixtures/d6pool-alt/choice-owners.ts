@@ -1,4 +1,4 @@
-import type { ChoiceOwnerVisit, ChoiceWalkState, WalkRefs } from '@/lib/utils/characters/choices';
+import type { ChoiceOwnerVisit, ChoiceWalkState, WalkRefs } from '@/systems/d20/types/owners';
 
 /** A system whose heroes pick only from their species: no classes, backgrounds or feats of their own */
 export const D6POOL_ALT_OWNERS = (

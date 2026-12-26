@@ -6,7 +6,7 @@ import { Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { TRACK_FILE_ACCEPT } from '@/lib/constants/music';
+import { TRACK_FILE_ACCEPT } from '@/lib/constants/media/music';
 
 export function UploadTrackButton({
     onFile,

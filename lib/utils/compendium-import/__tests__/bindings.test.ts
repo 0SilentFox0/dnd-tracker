@@ -7,8 +7,8 @@ import {
     withOverwrite,
 } from '../bindings';
 
-import type { Translator } from '@/lib/i18n/translator';
-import type { CompendiumTargets } from '@/types/compendium-import';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import type { CompendiumTargets } from '@/types/content/compendium-import';
 
 const t = ((key: string, values?: { name: string }) =>
     `${key}:${values?.name}`) as unknown as Translator;

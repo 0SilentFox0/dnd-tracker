@@ -46,7 +46,7 @@ vi.mock('@/systems/skilltrees/hooks', async (orig) => ({
     useCharacterProgression: () => ({ view: null }),
     useLevelUpCelebration: () => ({ celebration: null, dismiss: () => {} }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', async (orig) => ({
     ...(await orig<object>()),
     useStash: () => ({
         data: { purse: { gp: 0, sp: 0, cp: 0 }, items: [], artifacts: [] },

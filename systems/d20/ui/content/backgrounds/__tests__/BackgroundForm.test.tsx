@@ -18,9 +18,9 @@ import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { characterKeys } from '@/lib/hooks/characters/keys';
 import { updateBackground } from '@/systems/d20/api/backgrounds';
 import { backgroundKeys } from '@/systems/d20/hooks/backgrounds';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { Choice } from '@/systems/d20/types/choices';
 import { BackgroundForm } from '@/systems/d20/ui/content/backgrounds/BackgroundForm';
-import type { BackgroundData } from '@/types/backgrounds';
-import type { Choice } from '@/types/choices';
 
 const push = vi.fn();
 
@@ -169,13 +169,12 @@ it('blocks invalid choices, then saves one normalized domain body and navigates 
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
     expect(updateBackground).toHaveBeenCalledExactlyOnceWith('c', 'b', {
         name: 'Scholar',
-        icon: null,
         description: '  Lore  ',
         choices,
-        skillProficiencies: [],
         toolProficiencies: ['Flute', 'Dice'],
         originFeatId: 'origin',
         equipmentText: '  Coins  ',
+        _base: expect.any(Object),
     });
     expect(push).toHaveBeenCalledExactlyOnceWith('/campaigns/c/dm/backgrounds');
     expect(push.mock.invocationCallOrder[0]).toBeLessThan(

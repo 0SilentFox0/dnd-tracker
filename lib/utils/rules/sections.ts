@@ -1,13 +1,12 @@
 import type { z } from 'zod';
 
-import type { RulesGroup } from './groups';
-
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 import { type Composition } from '@/lib/utils/rules/systems/catalog';
 import {
     CompositionError,
     compositionOrder,
-} from '@/lib/utils/rules/systems/compose';
+} from '@/lib/utils/rules/systems/composition/compose';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
 export interface RulesItem<T = unknown> {

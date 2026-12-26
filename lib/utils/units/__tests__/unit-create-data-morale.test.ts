@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { createUnitSchema } from '@/lib/schemas/units';
+import { createUnitSchema } from '@/lib/schemas/content/units';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     storedColumnUpdate,
     storedColumnWrite,
-} from '@/lib/utils/rules/systems/stored-columns';
+} from '@/lib/utils/rules/systems/columns/stored-columns';
 import { unitCreateData } from '@/lib/utils/units/unit-create-data';
 
 const campaignOf = (key: string) => {

@@ -5,7 +5,7 @@ import type { SystemContentServer } from './content-types';
 import type { SystemDrafts } from './types-drafts';
 import type { SystemHeroServer } from './types-hero';
 
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import type { CharacterRow } from '@/lib/server/characters/access';
 import type { CharacterOperation } from '@/lib/server/characters/operation-runner';
@@ -15,10 +15,10 @@ import type { DemoIds } from '@/lib/server/demo/seed/ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import type { BattleRateLimitScope } from '@/lib/utils/api/rate-limit';
+import type { BattleRateLimitScope } from '@/lib/utils/api/request/rate-limit';
 import type { getCharacterStats, UnitStats } from '@/lib/utils/battle/balance';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
-import type { SkillRowEntry } from '@/lib/utils/battle/participant/extract-skills';
+import type { SkillRowEntry } from '@/lib/utils/battle/participant/sources/extract-skills';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -35,9 +35,8 @@ import type {
     EquippedArtifact,
     MasteryTier,
 } from '@/types/battle';
-import type { HeroRole } from '@/types/character-roster';
-import type { SetProgress } from '@/types/character-sheet';
-import type { ImportRecord } from '@/types/content-import';
+import type { HeroRole } from '@/types/characters/roster';
+import type { SetProgress } from '@/types/characters/sheet';
 
 export interface SystemSchemas {
     characteristics?: ZodType;
@@ -239,10 +238,23 @@ export interface SystemParticipantServer {
 }
 
 /** A content kind a module owns: its CRUD resource, an export mapper and the schemas it adds to the OpenAPI components */
+/** The rows an export of a kind reads */
+export interface ExportQuery {
+    where: { campaignId: string };
+    orderBy: ({ createdAt: 'asc' } | { id: 'asc' })[];
+}
+
 export interface ContentKindServer {
     resource: AnyContentResource;
     count?(campaignId: string): Promise<number>;
-    toImportRecord?(row: object): ImportRecord;
+    /** Records of the CSV export of this kind, in the shape of its import fields */
+    exportRows?(query: ExportQuery): Promise<object[]>;
+    /** A name under which core content refers to rows of this kind, and how foreign ids are counted */
+    ref?: {
+        name: string;
+        message: string;
+        count(campaignId: string, ids: string[]): Promise<number>;
+    };
     sharedSchemas?: readonly (readonly [ZodType, string])[];
 }
 
@@ -366,7 +378,10 @@ export interface SystemServer {
         sl: number;
         resources: Record<string, unknown>;
         rules: Ruleset;
-        targets?: { participant: BattleParticipant; resources: Record<string, unknown> }[];
+        targets?: {
+            participant: BattleParticipant;
+            resources: Record<string, unknown>;
+        }[];
         mishap?: boolean;
     }) => Record<string, unknown> | undefined;
     demoSeeds?: readonly DemoSeedHook[];

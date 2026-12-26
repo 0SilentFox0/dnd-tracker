@@ -16,8 +16,8 @@ import {
     modeMeleeBlockedText,
 } from '@/lib/utils/battle/modes/engine';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridKind } from '@/types/battle-grid';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 const FACINGS: GridPoint[] = [
     { x: 0, y: -1 },

@@ -2,7 +2,7 @@ import type {
     TestOutcome,
     WfrpConditionKey,
 } from '@/systems/wfrp/rules/public';
-import type { CoinAmount } from '@/systems/wfrpcareers/rules/status';
+import type { CoinAmount } from '@/systems/wfrpcareers/rules/public';
 import type { LogLine } from '@/types/text';
 
 /** Mirror of `CareerSnapshot` */
@@ -27,10 +27,9 @@ export type EndeavourKind = 'earn' | 'train' | 'tend' | 'rest' | 'custom';
 export type Endeavour =
     | {
           kind: 'earn';
-          params: (
-              | { skill: 'trade'; spec: string }
-              | { skill: 'charm' }
-          ) & { criminal?: true };
+          params: ({ skill: 'trade'; spec: string } | { skill: 'charm' }) & {
+              criminal?: true;
+          };
       }
     | {
           kind: 'train';

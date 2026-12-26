@@ -2,11 +2,11 @@ import { applyPlanAction, type PlanCtx, type PlanSideEffects } from './actions';
 import { conditionsHold } from './conditions';
 import { detectEvents, eventMatches, type PlanFrame } from './events';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { dmEvent } from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle/plan';
 
 const planEvent = (
     round: number,

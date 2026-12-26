@@ -4,9 +4,9 @@ import {
     type ImportIssue,
     issue,
     type MediaReason,
-    normalizeMediaUrl,
 } from '@/lib/server/systems/kit/compendium';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { normalizeMediaUrl } from '@/systems/d20/server/compendium/media/url';
 
 const refs = new Set([
     'spell',

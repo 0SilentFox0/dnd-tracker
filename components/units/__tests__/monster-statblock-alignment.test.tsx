@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
 enableRealIntl();
-vi.unmock('@/lib/i18n/use-translator');
+vi.unmock('@/lib/i18n/react/use-translator');
 
 import { MonsterStatblock } from '@/components/units/MonsterStatblock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';

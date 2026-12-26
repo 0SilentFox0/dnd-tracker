@@ -6,7 +6,7 @@ import { HERO_TORCH_CELLS, LOOK_LIGHT_PRESETS } from '@/lib/constants/battle';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 // the falloff is quadratic, so a radius-2 glow reads as ~1 cell; drawing it wider keeps 2 cells visibly lit
 const TORCH_GLOW_CELLS = HERO_TORCH_CELLS + 1;
@@ -23,19 +23,22 @@ export function carriedLights(
     participants: readonly BattleParticipant[],
     emitters: readonly LightEmitter[],
     map: Pick<BattleMapConfig, 'gridType'> | null | undefined,
-    cellFeet = 5
+    /** Without a scale the reach of an emitter cannot be drawn */
+    cellFeet: number | undefined
 ): MapLight[] {
     const grid = gridOf(map);
 
     const own = emitters.flatMap((e) => {
         const at = e.cells[0];
 
-        const radius = (e.bright + e.dim) / cellFeet;
+        const radius = cellFeet ? (e.bright + e.dim) / cellFeet : 0;
 
         return at && radius > 0 ? [torchAt(at.x, at.y, radius)] : [];
     });
 
-    const held = new Set(emitters.flatMap((e) => (e.cells[0] ? [cellKey(e.cells[0])] : [])));
+    const held = new Set(
+        emitters.flatMap((e) => (e.cells[0] ? [cellKey(e.cells[0])] : []))
+    );
 
     const torches = participants.flatMap((p) => {
         if (!carriesTorch(p) || !onMapAndActive(p)) return [];

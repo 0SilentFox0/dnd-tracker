@@ -11,7 +11,7 @@ import {
     useSessionSummary,
     useSessionWhen,
 } from '@/lib/hooks/sessions';
-import type { SessionDetail } from '@/types/sessions';
+import type { SessionDetail } from '@/types/campaign/sessions';
 
 export function SessionPageClient({
     campaignId,

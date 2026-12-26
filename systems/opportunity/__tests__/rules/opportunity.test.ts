@@ -7,13 +7,13 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import { cellKey } from '@/lib/utils/battle/grid';
-import { pathTo, reachable } from '@/lib/utils/battle/grid/path';
+import { pathTo, reachable } from '@/lib/utils/battle/grid/movement/path';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyCondition5e } from '@/systems/d20/rules/public';
 import { resolveOpportunityAttacks } from '@/systems/opportunity/rules/opportunity';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {
     cols: 10,
@@ -103,7 +103,11 @@ describe('pathTo', () => {
         const to = { x: 4, y: 2 };
 
         expect(pathTo(map, ps, m, to, 10)!.length).toBeLessThanOrEqual(
-            Math.ceil(reachable(map, ps, m, 10).get(cellKey(to))!)
+            Math.ceil(
+                reachable(map, ps, m, 10, { rules: DEFAULT_RULES }).get(
+                    cellKey(to)
+                )!
+            )
         );
         expect(pathTo(map, ps, m, to, 10)!.at(-1)).toEqual(to);
     });
@@ -182,7 +186,7 @@ describe('resolveOpportunityAttacks', () => {
         ).toHaveLength(0);
     });
 
-    it('маркер no_free_attacks — ворог не б\'є, без нього б\'є', () => {
+    it("маркер no_free_attacks — ворог не б'є, без нього б'є", () => {
         const e = mk('e', 'enemy', 0, 1, [sword]);
 
         const marked = upsertTimedEffect(

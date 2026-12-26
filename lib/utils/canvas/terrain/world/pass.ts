@@ -12,17 +12,17 @@ import {
 } from '@/lib/constants/terrain/world-channels';
 import { bindUnit, type Program } from '@/lib/utils/canvas/gl';
 import type { TerrainFrame } from '@/lib/utils/canvas/terrain/renderer-types';
+import { createToneSet, type ToneSet } from '@/lib/utils/canvas/terrain/stamps/tone-program';
 import { createTextureMap } from '@/lib/utils/canvas/terrain/texture-map';
-import { createToneSet, type ToneSet } from '@/lib/utils/canvas/terrain/tone-program';
 import type { BlurTargets } from '@/lib/utils/canvas/terrain/world/blur-pass';
 import { createWorldFields, type WorldFields } from '@/lib/utils/canvas/terrain/world/fields';
+import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/glsl/shaders';
 import { createGroundArray } from '@/lib/utils/canvas/terrain/world/ground-array';
 import { createLabelLayer } from '@/lib/utils/canvas/terrain/world/labels';
 import { bindLift, liftOf } from '@/lib/utils/canvas/terrain/world/lift';
 import { reliefRes } from '@/lib/utils/canvas/terrain/world/relief-pass';
-import { WORLD_FS, WORLD_FX_FS, WORLD_VS } from '@/lib/utils/canvas/terrain/world/shaders';
 import type { DirtyRect } from '@/lib/utils/terrain/mask/brush';
-import type { TerrainScene } from '@/types/terrain';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 export interface WorldPass {
     setTextures(textures: Map<string, TexImageSource>): void;

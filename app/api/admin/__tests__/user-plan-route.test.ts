@@ -9,7 +9,7 @@ const m = vi.hoisted(() => ({
     revokeGrant: vi.fn(),
 }));
 
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: m.requireAdmin,
 }));
 vi.mock('@/lib/db', () => ({ prisma: { user: { findUnique: m.findUser } } }));

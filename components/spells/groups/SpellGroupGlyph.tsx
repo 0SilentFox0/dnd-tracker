@@ -1,4 +1,4 @@
-import { SPELL_GROUP_FALLBACK_COLOR } from '@/lib/constants/spell-groups';
+import { SPELL_GROUP_FALLBACK_COLOR } from '@/lib/constants/spells/groups';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
 
 export function SpellGroupGlyph({

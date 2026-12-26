@@ -4,7 +4,7 @@ import { chatToolCtx } from './helpers/direct-dispatch';
 
 import { prisma } from '@/lib/db';
 
-vi.mock('@/lib/server/assistant/execute', async () =>
+vi.mock('@/lib/server/assistant/execution/execute', async () =>
     (await import('./helpers/direct-dispatch')).directDispatchModule()
 );
 vi.mock('@/lib/db', () => ({
@@ -85,7 +85,7 @@ describe('scenario read tools through runToolResult', () => {
         );
 
         const { contentToMarkdown } = await import(
-            '@/lib/utils/scenario/read-chunks'
+            '@/lib/utils/scenario/markdown/read-chunks'
         );
 
         const full = contentToMarkdown('Викрадення', page(70).content as never);

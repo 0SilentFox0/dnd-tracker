@@ -51,6 +51,8 @@ describe('проходи модифікаторів', () => {
             participants: [t],
             rules: DEFAULT_RULES,
             rng: seq(0.1, 0.9),
+            vsSpell: false,
+            source: { creatureType: undefined, conditions: [] },
         });
 
         expect(spy.mock.calls.length).toBeLessThanOrEqual(3);

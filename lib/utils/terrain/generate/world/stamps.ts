@@ -5,7 +5,7 @@ import { type Grid, SEA_LEVEL } from '@/lib/utils/terrain/generate/world/heightm
 import type { WorldParams } from '@/lib/utils/terrain/generate/world/params';
 import { scatterStamps } from '@/lib/utils/terrain/stamps';
 import { symbolFor } from '@/lib/utils/terrain/world/symbols';
-import type { TerrainStamp, TerrainStyle } from '@/types/terrain';
+import type { TerrainStamp, TerrainStyle } from '@/types/maps/terrain';
 
 export const WORLD_STAMP_TYPES = ['volcano'] as const;
 

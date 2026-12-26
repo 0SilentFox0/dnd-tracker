@@ -1,11 +1,12 @@
 import type { Prisma } from '@prisma/client';
 
 import { dmIdsOf } from './dm-ids';
+import { readSceneDocs } from './scene-map';
 
 import { BattleStatus } from '@/lib/constants/battle';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { TILE_BY_ID } from '@/lib/constants/tilesets/catalog';
-import { parsePlan } from '@/lib/schemas/battle-plan';
+import { parsePlan } from '@/lib/schemas/battle/plan';
 import { storedRecord, storedRecordList } from '@/lib/schemas/stored-json';
 import { getPinnedGeometry } from '@/lib/server/battle-maps/library-service';
 import { getPinnedTileChunks } from '@/lib/server/battle-maps/tiles-service';
@@ -25,15 +26,9 @@ import type {
     LoadedBattle,
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
-import {
-    decodeTileLayers,
-} from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { parseRulesCached } from '@/lib/utils/rules/schema';
-import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/participant-columns';
+import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { BattleAudioState } from '@/types/audio';
 import type {
     BattleParticipant,
     BattlePreparationParticipant,
@@ -43,7 +38,8 @@ import type {
     BattleMapRef,
     BattleMapState,
     MapBase,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
+import type { BattleAudioState } from '@/types/media/audio';
 
 type ParticipantRow = ParticipantColumns & {
     battleId: string;
@@ -149,32 +145,6 @@ async function withSnapshots(
     });
 }
 
-async function loadCampaignRules(
-    db: BattleDb,
-    args: { battleId: string; campaignId: string }
-): Promise<unknown> {
-    const row = await db.battleScene.findFirst({
-        where: { id: args.battleId, campaignId: args.campaignId },
-        select: { campaign: { select: { rules: true } } },
-    });
-
-    return row?.campaign.rules;
-}
-
-// Snapshots taken before rules.system existed have none; borrow the campaign's.
-async function withLegacySystem(
-    stored: unknown,
-    campaignRules: () => Promise<unknown>
-): Promise<unknown> {
-    if (!isRecord(stored) || stored.system !== undefined) return stored;
-
-    const campaign = await campaignRules();
-
-    return isRecord(campaign) && campaign.system !== undefined
-        ? { ...stored, system: campaign.system }
-        : stored;
-}
-
 async function effectiveMapOf(
     base: BattleMapConfig | null,
     ref: BattleMapRef | null,
@@ -191,15 +161,13 @@ async function effectiveMapOf(
             },
         };
 
-    const [library, encodedTiles] = await Promise.all([
+    const [library, chunks] = await Promise.all([
         getPinnedGeometry(ref.mapId, ref.version),
         getPinnedTileChunks(ref.mapId, ref.version),
     ]);
 
-    if (!library || encodedTiles === null)
+    if (!library || !chunks)
         throw new BattleMapVersionMissingError(ref.mapId, ref.version);
-
-    const chunks = decodeTileLayers(encodedTiles);
 
     const derived = deriveTileCells(
         {
@@ -258,15 +226,10 @@ export async function loadBattle(
             eventSeq: true,
             pendingCritChoice: true,
             systemState: true,
-            map: true,
             mapId: true,
             mapVersion: true,
-            mapState: {
-                select: { removedEdges: true, doors: true, fog: true },
-            },
             audio: true,
             plan: true,
-            rules: true,
             startedAt: true,
             turnStartedAt: true,
             turnTimerSeconds: true,
@@ -284,6 +247,8 @@ export async function loadBattle(
     });
 
     if (!row) return null;
+
+    const docs = await readSceneDocs(db, args.battleId);
 
     const storedSceneState = sceneStateOf(row.systemState);
 
@@ -311,19 +276,14 @@ export async function loadBattle(
             ? { mapId: row.mapId, version: row.mapVersion }
             : null;
 
-    const mapState = rowToMapState(row.mapState);
+    const mapState = rowToMapState(docs.mapState);
 
-    const stored = (row.map ?? null) as BattleMapConfig | null;
+    const stored = docs.map;
 
-    const [rawRules, withSnap, { map, mapBase }] = await Promise.all([
-        row.status !== BattleStatus.PREPARED && row.rules
-            ? withLegacySystem(row.rules, () => loadCampaignRules(db, args))
-            : loadCampaignRules(db, args),
+    const [withSnap, { map, mapBase }] = await Promise.all([
         withSnapshots(db, row.battleParticipants),
         effectiveMapOf(stored, mapRef, mapState),
     ]);
-
-    const rules = parseRulesCached(rawRules);
 
     const all = withSnap.map((p) => ({
         isPending: p.isPending,
@@ -339,7 +299,7 @@ export async function loadBattle(
                 row.participants
             ),
             friendlyFire: row.campaign.friendlyFire ?? false,
-            rules,
+            rules: docs.rules,
             critChoiceByDm: row.campaign.critChoiceByDm,
             dmUserIds: dmIdsOf(row.campaign),
             map,

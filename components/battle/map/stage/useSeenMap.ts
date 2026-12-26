@@ -6,7 +6,7 @@ import { knownMap } from '@/lib/utils/battle/fog/known-map';
 import { withoutUnseenHazards } from '@/lib/utils/battle/fog/unseen-hazards';
 import { cellKey, isMoveMark } from '@/lib/utils/battle/grid';
 import { hasMapMode } from '@/lib/utils/battle/modes/registry';
-import type { BattleMapConfig, BattleMapView } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapView } from '@/types/battle/grid';
 
 type Seeing = Pick<MapStageEditing, 'fog' | 'dmView'>;
 

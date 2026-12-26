@@ -20,7 +20,7 @@ import {
     useDmToolsUsage,
     useHudBlock,
 } from '@/lib/hooks/battle';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const CARD_ONLY: ReadonlySet<PaletteItemId> = new Set(['weather', 'light', 'moveColor']);
 

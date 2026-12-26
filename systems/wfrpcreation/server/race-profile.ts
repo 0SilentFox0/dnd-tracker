@@ -10,12 +10,11 @@ import {
     type RefKindSpec,
     withCampaignContentWrite,
 } from '@/lib/server/systems/kit';
-import { jsonContentInput } from '@/lib/utils/common/json';
-import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import {
-    parseSpeciesProfile,
-    profileRefIds,
-} from '@/systems/wfrp/server/public';
+import { assertUnchanged } from '@/lib/server/systems/kit/content';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
+import { parseProfile, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
+import { profileRefIds } from '@/systems/wfrp/server/public';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 const CAREER_REF: RefKindSpec = {
@@ -34,17 +33,20 @@ export async function listRaceProfiles(
         select: { id: true, profile: true },
     });
 
-    return rows.flatMap(({ id, profile }) => {
-        const parsed = parseSpeciesProfile(profile);
-
-        return parsed ? [{ raceId: id, profile: parsed }] : [];
-    });
+    // field by field: a row left out reads as the defaults, and a save writes them over it
+    return rows.flatMap(({ id, profile }) =>
+        isRecord(profile)
+            ? [{ raceId: id, profile: parseProfile(profile) }]
+            : []
+    );
 }
 
 export async function saveRaceProfile(
     campaignId: string,
     raceId: string,
     profile: SpeciesProfile,
+    /** what the editor saw; API callers send none and overwrite */
+    base?: Record<string, string>,
     invalidate: typeof invalidateReference = invalidateReference
 ): Promise<RaceProfileItem> {
     const race = await prisma.race.findFirst({
@@ -63,6 +65,20 @@ export async function saveRaceProfile(
     );
 
     await withCampaignContentWrite(campaignId, async () => {
+        if (base) {
+            const stored = await prisma.race.findFirst({
+                where: { id: raceId, campaignId },
+                select: { profile: true },
+            });
+
+            // compared as the list shows it
+            assertUnchanged(
+                base,
+                { profile },
+                { profile: parseProfile(stored?.profile) }
+            );
+        }
+
         await prisma.race.update({
             where: { id: raceId },
             data: { profile: jsonContentInput(profile) },

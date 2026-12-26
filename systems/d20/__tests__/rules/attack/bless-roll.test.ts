@@ -98,6 +98,8 @@ describe('rolled saving throw bonus', () => {
             participants: [target],
             rules: DEFAULT_RULES,
             presetRoll: 10,
+            vsSpell: false,
+            source: { creatureType: undefined, conditions: [] },
         };
 
         const base = rollSave({ ...input, rng: seq(0.99) });

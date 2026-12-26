@@ -183,7 +183,7 @@ export interface VocabShapes {
     /** Module-owned keys of `battleData`; without `hidden` players see them on every participant */
     battleDataFields: { id: string; hidden?: true };
     logFields: { id: string; code: string; prefix?: string };
-    /** A text of the log with exact numbers (`hide`) a player may not know; `lib/utils/battle/view/log-secrets.ts` */
+    /** A text of the log with exact numbers (`hide`) a player may not know; `lib/utils/battle/view/redaction/log-secrets.ts` */
     logSecrets: {
         id: string;
         hide: readonly string[];
@@ -200,6 +200,10 @@ export interface VocabShapes {
     attackFields: { id: string; field: 'secondary' | 'rerollToken' | 'riders' };
     characterLogTypes: { id: string; toggle?: true };
     unitImportFields: { id: string; type: 'int' };
+    /** A word of the compendium files of a base: with `group` it is a category of the file, listed under it; with `ref` a reference to it binds to that content kind */
+    compendiumKinds: { id: string; group?: string; ref?: string };
+    /** Kinds of a feat or talent; the editor offers them, `feats.types.<id>` names them */
+    featTypes: { id: string };
 }
 
 export type VocabKind = keyof VocabShapes;
@@ -246,6 +250,8 @@ export interface SystemMeta {
     whatsNew?: readonly WhatsNewEntry[];
     dmSections?: readonly string[];
     contentKinds?: readonly string[];
+    /** Names of records in content rows whose keys are content ids, renamed with them in a copy */
+    idKeyedRecords?: readonly string[];
     contentTables?: readonly ContentTableMeta[];
     detachRefs?: readonly DetachRefMeta[];
     columnRefs?: readonly ColumnRefMeta[];

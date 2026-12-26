@@ -4,14 +4,14 @@ import { toFeatData } from '@/lib/utils/systems-kit/items';
 import type { Characteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_ADVANCEMENT } from '@/systems/wfrp/rules/talents';
 import type { Ability } from '@/types/abilities';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/content/feats';
 
 /** Every caller holds a transaction: reading on it takes no second pool connection */
 export async function loadTalentFeats(
     db: Pick<Prisma.TransactionClient, 'feat'>,
     campaignId: string,
     heroes: readonly Pick<Characteristics, 'talents'>[]
-): Promise<Record<string, FeatData>> {
+): Promise<Record<string, FeatEntry>> {
     const ids = [...new Set(heroes.flatMap((h) => Object.keys(h.talents)))];
 
     if (!ids.length) return {};
@@ -25,7 +25,7 @@ export async function loadTalentFeats(
 
 export const talentAbilitiesOf = (
     c: Pick<Characteristics, 'talents'>,
-    featsById: Record<string, FeatData>
+    featsById: Record<string, FeatEntry>
 ): Ability[] =>
     WFRP_ADVANCEMENT.talentGroups(c.talents, featsById).flatMap(
         (g) => g.abilities

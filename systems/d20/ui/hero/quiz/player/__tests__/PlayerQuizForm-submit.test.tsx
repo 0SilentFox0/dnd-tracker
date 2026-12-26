@@ -19,7 +19,7 @@ import {
     elf,
     refs,
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
-import { emptyDraft } from '@/systems/d20/hooks/hero/draft-form-helpers';
+import { emptyDraft } from '@/systems/d20/hooks/hero/draft/form-helpers';
 import type { DraftInput } from '@/types/characters';
 
 const fighter = vi.hoisted(() => ({
@@ -77,7 +77,7 @@ vi.mock('@/systems/d20/hooks/hero/useChoiceRefs', () => ({
         race: race === 'Elf' ? elf : null,
     }),
 }));
-vi.mock('@/systems/d20/hooks/hero/useSkillLedger', () => ({
+vi.mock('@/systems/d20/hooks/hero/quiz/useSkillLedger', () => ({
     useSkillLedger: () => ({ view: null }),
 }));
 vi.mock('@/components/onboarding/OnboardingHint', () => ({

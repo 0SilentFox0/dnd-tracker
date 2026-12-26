@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
 
 export function StoredIssues({ issues }: { issues: ConversionIssue[] }) {

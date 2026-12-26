@@ -9,12 +9,12 @@ import {
     type SystemSelection,
     withModule,
 } from '@/lib/utils/rules/systems/catalog';
-import { isInstalled } from '@/lib/utils/rules/systems/lookup';
-import { preloadSystem } from '@/lib/utils/rules/systems/preload';
+import { preloadSystem } from '@/lib/utils/rules/systems/composition/preload';
 import {
     type CompositionPreview,
     previewComposition,
-} from '@/lib/utils/rules/systems/preview';
+} from '@/lib/utils/rules/systems/composition/preview';
+import { isInstalled } from '@/lib/utils/rules/systems/lookup';
 
 function safePreview(
     current: SystemSelection,

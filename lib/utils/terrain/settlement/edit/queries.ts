@@ -1,8 +1,8 @@
-import { nearestOnSegment } from '@/lib/utils/common/segment';
+import { nearestOnSegment } from '@/lib/utils/common/geometry/segment';
 import type { PaintedShore } from '@/lib/utils/terrain/settlement/edit/painted-shore';
 import { bbox, closed, distPoly, pip } from '@/lib/utils/terrain/settlement/geometry';
 import { type CoastFns, coastFns } from '@/lib/utils/terrain/settlement/scene';
-import type { Pt, Settlement, SettlementCoast,SRoad } from '@/types/terrain';
+import type { Pt, Settlement, SettlementCoast,SRoad } from '@/types/maps/terrain';
 
 const coastCache = new WeakMap<SettlementCoast, CoastFns | null>();
 

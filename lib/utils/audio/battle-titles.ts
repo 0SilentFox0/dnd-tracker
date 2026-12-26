@@ -1,6 +1,6 @@
 import { TRACK_GROUP_SEPARATOR } from './playlist-groups';
 
-import { BATTLE_TITLE_KEYWORD } from '@/lib/constants/track-title-conventions';
+import { BATTLE_TITLE_KEYWORD } from '@/lib/constants/media/track-title-conventions';
 
 export interface BattleTrackRef {
     id: string;

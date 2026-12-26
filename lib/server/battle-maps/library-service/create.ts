@@ -8,9 +8,9 @@ import {
 } from './shared';
 
 import { prisma } from '@/lib/db';
-import type { BattleMapInput } from '@/lib/schemas/battle-maps';
+import type { BattleMapInput } from '@/lib/schemas/maps/battle-maps';
 import { assertLimit, getCampaignPlan } from '@/lib/server/billing/entitlements';
-import type { BattleMapBrief } from '@/types/battle-map';
+import type { BattleMapBrief } from '@/types/maps/battle-map';
 
 export async function createMap(
     campaignId: string,

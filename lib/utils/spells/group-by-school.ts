@@ -1,7 +1,7 @@
-import { UNGROUPED_KEY } from '@/lib/constants/ungrouped';
+import { UNGROUPED_KEY } from '@/lib/constants/content/ungrouped';
 import { groupBy } from '@/lib/utils/common/collections';
-import { compareUk } from '@/lib/utils/common/text';
-import type { BookSpell } from '@/types/spells';
+import { compareUk } from '@/lib/utils/common/format/text';
+import type { BookSpell } from '@/types/content/spells';
 
 export interface SchoolGroup {
     name: string;

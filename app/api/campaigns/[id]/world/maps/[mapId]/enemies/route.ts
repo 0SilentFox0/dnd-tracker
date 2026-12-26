@@ -1,4 +1,4 @@
-import { enemyCreateHandler } from '@/lib/server/world/enemy-handlers';
+import { enemyCreateHandler } from '@/lib/server/world/location/enemy-handlers';
 
 type Params = { params: Promise<{ id: string; mapId: string }> };
 

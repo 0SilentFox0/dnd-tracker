@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { firstVisibleIndex, nextVisibleSlide, stepIndex } from '../slide-nav';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const s = (id: string, hidden?: true): Slide => ({ id, hidden });
 

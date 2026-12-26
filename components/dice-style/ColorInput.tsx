@@ -2,7 +2,7 @@ import { DieOutline } from './DieOutline';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { DiceFaceKey } from '@/types/dice-style';
+import type { DiceFaceKey } from '@/types/media/dice-style';
 
 export function ColorInput({
     id,

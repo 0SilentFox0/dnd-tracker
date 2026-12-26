@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { FeatPreviewCard } from '@/components/feats/preview/FeatPreviewCard';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/content/feats';
 
 describe('FeatPreviewCard', () => {
     it('shows name, description and prerequisite pills', () => {
@@ -19,7 +19,7 @@ describe('FeatPreviewCard', () => {
                         repeatable: true,
                         prerequisite: { level: 4 },
                         choices: [],
-                    } as unknown as FeatData
+                    } as unknown as FeatEntry
                 }
             />
         );

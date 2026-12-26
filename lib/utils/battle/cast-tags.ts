@@ -1,7 +1,8 @@
 import { CombatStatus } from '@/lib/constants/battle';
 import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
+import { isMarkKey } from '@/lib/utils/abilities/engine/effects/marks';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 /** The cast an effect, zone, object, form or grant hangs on */
 export interface CastTag {
@@ -12,6 +13,8 @@ export interface CastTag {
 type Bound = { concentrationOf?: CastTag } | undefined;
 
 const castTagOf = (bound: Bound) => bound?.concentrationOf;
+
+export const immunityKey = (abilityKey: string) => `${abilityKey}:immune`;
 
 export function castIdFor(
     casterId: string,
@@ -41,6 +44,7 @@ function castIdTaken(
     const sensorPrefix = `${castId}#sensor`;
 
     return (
+        castsOnMap(map).has(castId) ||
         Object.keys(map?.spellZones ?? {}).some((id) =>
             id.startsWith(zonePrefix)
         ) ||
@@ -98,6 +102,11 @@ export function castsOnMap(
     return ids;
 }
 
+const putByCast = (e: ActiveEffect, abilityKey: string, casterId: string) =>
+    !!e.abilityKey?.startsWith(`${abilityKey}#`) ||
+    e.abilityKey === immunityKey(abilityKey) ||
+    (isMarkKey(e.abilityKey) && e.source?.participantId === casterId);
+
 /** Marks the effects a cast has just added as bound to it */
 export function tagFreshEffects(
     before: BattleParticipant[],
@@ -120,7 +129,7 @@ export function tagFreshEffects(
             !e.concentration &&
             !castTagOf(e) &&
             !known.includes(e) &&
-            e.abilityKey?.startsWith(`${abilityKey}#`);
+            putByCast(e, abilityKey, tag.casterId);
 
         if (!p.battleData.activeEffects.some(fresh)) return p;
 

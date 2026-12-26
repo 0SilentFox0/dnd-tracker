@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CHART_GROUPS, PROVIDER_DASHBOARD_URLS } from '../chart-groups';
 import { PROVIDER_NAMES } from '../metrics-catalog';
 
-import { MAX_SERIES_METRICS } from '@/lib/schemas/ops';
+import { MAX_SERIES_METRICS } from '@/lib/schemas/account/ops';
 import { parseSeriesKey } from '@/lib/utils/ops/series';
 
 describe('CHART_GROUPS', () => {

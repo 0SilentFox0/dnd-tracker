@@ -5,7 +5,7 @@ import type {
     SaveRollResult,
 } from './types';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import type { BattleParticipant } from '@/types/battle';

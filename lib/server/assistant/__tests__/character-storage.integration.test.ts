@@ -12,7 +12,7 @@ import {
 
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import { runCharacterOperation } from '@/lib/server/characters/action-service';
 import {

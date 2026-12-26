@@ -20,7 +20,7 @@ import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
 import { NumberInput } from '@/components/ui/number-input';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import {
     canGoBack,

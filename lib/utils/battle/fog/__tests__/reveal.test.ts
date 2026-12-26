@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { floodRoom, revealCells, revealRectangle } from '../reveal';
 import { revealedHas } from '../revealed-runs';
 
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const map = (overrides: Partial<BattleMapConfig> = {}): BattleMapConfig => ({
     cols: 5,

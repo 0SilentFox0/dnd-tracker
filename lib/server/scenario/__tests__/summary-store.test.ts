@@ -15,7 +15,7 @@ import {
     refreshSummaryFreshness,
 } from '@/lib/server/scenario/summary-store';
 import { summaryInputHash } from '@/lib/utils/scenario/summary/hash';
-import type { ScenarioContent } from '@/types/scenario';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 describe('loadDigestItems', () => {
     beforeEach(() => queryRaw.mockReset());

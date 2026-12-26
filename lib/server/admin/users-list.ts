@@ -2,18 +2,18 @@ import { Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
-import type { PaidPlanId } from '@/lib/constants/plans';
-import { DAY_MS } from '@/lib/constants/time';
+import type { PaidPlanId } from '@/lib/constants/platform/plans';
+import { DAY_MS } from '@/lib/constants/platform/time';
 import { prisma } from '@/lib/db';
-import type { adminUsersQuerySchema } from '@/lib/schemas/admin';
+import type { adminUsersQuerySchema } from '@/lib/schemas/account/admin';
 import {
     hasAuthSchema,
     readAuthMeta,
     readBannedIds,
 } from '@/lib/server/admin/auth-meta';
-import { isAdmin } from '@/lib/utils/api/admin-access';
+import { isAdmin } from '@/lib/utils/api/access/admin-access';
 import { effectivePlan, isGrantActive } from '@/lib/utils/billing/plan';
-import type { AdminUserPlan, AdminUserRow, AdminUsersPage } from '@/types/admin';
+import type { AdminUserPlan, AdminUserRow, AdminUsersPage } from '@/types/platform/admin';
 
 type Query = z.input<typeof adminUsersQuerySchema>;
 

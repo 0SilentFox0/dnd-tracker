@@ -4,7 +4,7 @@ import { DM_ACTOR, SYSTEM_ACTOR } from '@/lib/constants/battle';
 import { decodeLog } from '@/lib/utils/battle/log/codec';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction, DiceRollGroup } from '@/types/battle-actions';
+import type { BattleAction, DiceRollGroup } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 type EventDetails = {

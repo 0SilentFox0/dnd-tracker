@@ -4,9 +4,9 @@ import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modi
 import { isActive, isEscaped } from '@/lib/utils/abilities/engine/core/participants';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
-import { isOffMap } from '@/lib/utils/battle/participant/off-map';
+import { isOffMap } from '@/lib/utils/battle/participant/presence/off-map';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const onMapAndActive = (p: BattleParticipant): boolean =>
     isActive(p) &&

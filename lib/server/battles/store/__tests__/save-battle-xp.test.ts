@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 
-vi.unmock('@/lib/i18n/translator');
+vi.unmock('@/lib/i18n/translate/translator');
 
 import {
     BattleStatus,

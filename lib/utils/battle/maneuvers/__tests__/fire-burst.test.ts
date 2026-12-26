@@ -11,12 +11,12 @@ import {
 } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
-import { withinLimits } from '@/lib/utils/abilities/engine/core/usage';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
 import { grantPassive } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 const demon = (at?: GridPoint) =>
     unit('g', {

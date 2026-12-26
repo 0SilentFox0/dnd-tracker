@@ -1,7 +1,7 @@
 import {
     ABILITY_ONLY_EFFECTS,
     CheckSchema,
-} from '@/lib/utils/abilities/schema/effects';
+} from '@/lib/utils/abilities/schema/effects/effects';
 
 const KINDS: ReadonlySet<unknown> = new Set(
     [...ABILITY_ONLY_EFFECTS, CheckSchema].map((s) => s.shape.kind.value)

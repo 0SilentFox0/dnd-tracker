@@ -12,14 +12,14 @@ import { ProfileProvider } from '@/components/character-profile/ProfileContext';
 import { ConfirmContext, KeptDraftsProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { dynamicTextRef } from '@/lib/i18n/text-ref';
-import type { CharacterSheet } from '@/types/character-sheet';
+import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 enableRealIntl();
 
 const mocks = vi.hoisted(() => ({
     character: { data: undefined as unknown },
-    save: vi.fn(async () => true),
+    save: vi.fn<(body: object) => Promise<boolean>>(async () => true),
     rules: undefined as unknown,
 }));
 
@@ -152,6 +152,25 @@ describe('DowntimeTab', () => {
         });
     });
 
+    it('a DM saving ailments does not send the endeavour of the hero', () => {
+        mount({
+            isDM: true,
+            downtime: {
+                endeavour: { kind: 'rest', params: {} },
+                ailments: [ailment],
+            },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Додати недугу' }));
+        fireEvent.change(screen.getAllByPlaceholderText('Назва')[1], {
+            target: { value: 'Віспа' },
+        });
+        fireEvent.click(screen.getAllByRole('button', { name: 'Зберегти' })[1]);
+
+        expect(mocks.save).toHaveBeenCalledTimes(1);
+        expect(mocks.save.mock.calls[0][0]).not.toHaveProperty('endeavour');
+        expect(mocks.save.mock.calls[0][0]).not.toHaveProperty('endeavours');
+    });
+
     it('training endeavour shows the target fields; credit row shows the discount', () => {
         mount({
             downtime: {
@@ -251,13 +270,12 @@ describe('DowntimeTab', () => {
         });
 
         expect(mocks.save).toHaveBeenCalledExactlyOnceWith({
-            endeavour: null,
             ailments: [{ ...ailment, label: 'Гарячка' }],
         });
         expect(screen.getByText(/1 з 3/)).toBeTruthy();
-        expect(screen.getAllByRole('button', { name: 'Зберегти' })).toHaveLength(
-            1
-        );
+        expect(
+            screen.getAllByRole('button', { name: 'Зберегти' })
+        ).toHaveLength(1);
     });
 
     it('clearing the endeavour keeps an ailment that is not saved yet', async () => {

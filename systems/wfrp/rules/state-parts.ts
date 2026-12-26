@@ -1,5 +1,4 @@
 import { fortuneMax } from './characteristics/keys';
-import { expireFortune } from './percentile/fortune-temp';
 import { sessionUsedOf } from './percentile/session-power';
 import { editionOf } from './edition';
 import { PARTICIPANT_SLOT } from './slots';
@@ -14,6 +13,7 @@ import type {
     TurnSubjectCtx,
 } from '@/lib/utils/rules/systems/types';
 import { poolValue } from '@/lib/utils/systems-kit/hero';
+import { expireFortune } from '@/systems/wfrp/rules/percentile/fortune/temp';
 
 /** Fortune: the saved value, else its maximum; Fate: only once spent (absent = the characteristic) */
 export const wfrpFromStored: StoredPart = (p, { stored }) => {

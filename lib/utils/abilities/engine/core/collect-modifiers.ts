@@ -1,4 +1,3 @@
-import { staticEffectStrength } from './effect-strength';
 import {
     type EntryMeta,
     matchesQuery,
@@ -16,8 +15,9 @@ import {
     resolvedAbilitiesOf,
 } from './participants';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
+import { staticEffectStrength } from '@/lib/utils/abilities/engine/core/formula/effect-strength';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
 import { liveActiveEffects } from '@/lib/utils/abilities/engine/effects/zone-effects';
 import { hasCreatureTypeCondition } from '@/lib/utils/abilities/registry/condition-needs';

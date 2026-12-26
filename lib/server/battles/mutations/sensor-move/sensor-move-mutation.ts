@@ -1,9 +1,13 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import type { sensorMoveSchema } from '@/lib/schemas/battle-sensors';
+import type { sensorMoveSchema } from '@/lib/schemas/battle/sensors';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { controls, currentOf } from '@/lib/utils/battle/common/control';
+import {
+    controls,
+    currentOf,
+    isCorrection,
+} from '@/lib/utils/battle/common/control';
 import { moveSensor } from '@/lib/utils/battle/fog/sensor-move';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
@@ -38,13 +42,17 @@ export function sensorMoveMutation(
         ? findParticipant(ctx.participants, sensor?.casterId ?? '')
         : current;
 
-    if (!ctx.isDM && !controls(ctx, actor))
+    const onTurn = !!actor && current?.basicInfo.id === actor.basicInfo.id;
+
+    const correction = isCorrection(ctx, onTurn, data.free);
+
+    if (!controls(ctx, actor))
         throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
 
-    if (actor && !ctx.isDM) assertCanAct(ctx, actor.basicInfo.id);
+    if (actor && !correction) assertCanAct(ctx, actor.basicInfo.id);
 
     const blocked =
-        actor && !ctx.isDM && sensor?.move?.by === 'action'
+        actor && !correction && sensor?.move?.by === 'action'
             ? restrictedActionBlock(actor, 'spell')
             : null;
 
@@ -55,8 +63,8 @@ export function sensorMoveMutation(
         participants: ctx.participants,
         sensorId: data.sensorId,
         actorId: actor?.basicInfo.id ?? '',
-        isDM: ctx.isDM,
-        onTurn: !!actor && current?.basicInfo.id === actor.basicInfo.id,
+        correction,
+        onTurn,
         to: data.to,
         rules: ctx.meta.rules,
     });

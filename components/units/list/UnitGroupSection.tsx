@@ -7,7 +7,7 @@ import { Pencil } from 'lucide-react';
 import { UnitCard } from './card/UnitCard';
 import { UnitGroupDialog } from './UnitGroupDialog';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { Reveal } from '@/components/common/entity/Reveal';
 import { GroupHeader } from '@/components/common/rail/GroupHeader';
 import { Button } from '@/components/ui/button';
@@ -19,9 +19,9 @@ import {
     UNIT_DRAG_TYPE,
 } from '@/lib/utils/units/drag';
 import { isTypeGroup, type UnitRaceGroup } from '@/lib/utils/units/group-units';
-import type { UnitListRow } from '@/lib/utils/units/list-row';
-import type { Race } from '@/types/races';
-import type { Unit } from '@/types/units';
+import type { UnitListRow } from '@/lib/utils/units/view/list-row';
+import type { Race } from '@/types/content/races';
+import type { Unit } from '@/types/content/units';
 
 interface UnitGroupSectionProps {
     group: UnitRaceGroup<Race, UnitListRow>;

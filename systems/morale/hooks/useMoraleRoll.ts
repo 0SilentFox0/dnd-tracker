@@ -17,8 +17,8 @@ import {
     type MoraleCheckResponse,
 } from '@/systems/morale/api/battle';
 import { afterMoraleDice } from '@/systems/morale/hooks/morale-dice';
+import { moraleResultFx } from '@/systems/morale/rules/check/result-fx';
 import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
-import { moraleResultFx } from '@/systems/morale/rules/result-fx';
 import { moraleOutcome } from '@/systems/morale/rules/turn/outcome';
 import type { BattleParticipant } from '@/types/battle';
 

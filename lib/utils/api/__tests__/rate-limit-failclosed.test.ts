@@ -3,12 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/redis', () => ({ getRedisClient: () => null }));
 vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn() }));
 
+import { UPLOAD_TICKET_LIMITS } from '@/lib/constants/platform/upload-limits';
 import {
     checkDailyLimit,
     checkRateLimit,
     DAILY_LIMITS,
     isFailClosedScope,
-} from '../rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
 
 const base = { userId: 'u1', limit: 5, windowSeconds: 60 };
 
@@ -31,6 +32,11 @@ describe('fail-closed scopes without Redis in production', () => {
         'ai-slide-image',
         'session-retell',
         'call-token',
+        'campaign-join',
+        'billing-checkout',
+        'feedback-submit',
+        'sound-import',
+        ...Object.keys(UPLOAD_TICKET_LIMITS),
     ])('%s answers unavailable', async (scope) => {
         const r = await checkRateLimit({ ...base, scope });
 

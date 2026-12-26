@@ -1,8 +1,8 @@
 import type { SlotCodec, SystemData, SystemSlot } from './slot';
-import type { StateUpgrade } from './types-participant';
 
-import { isRecord } from '@/lib/utils/common/is-record';
-import { patchDefined } from '@/lib/utils/common/patch-defined';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { patchDefined } from '@/lib/utils/common/records/patch-defined';
+import type { StateUpgrade } from '@/lib/utils/rules/systems/types/participant';
 import type { BattleParticipant } from '@/types/battle';
 
 type BattleData = BattleParticipant['battleData'];

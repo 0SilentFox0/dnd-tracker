@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ThumbLayers } from '../ThumbLayers';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 vi.stubGlobal(
     'ResizeObserver',

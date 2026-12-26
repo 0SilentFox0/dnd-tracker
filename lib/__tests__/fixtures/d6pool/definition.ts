@@ -1,4 +1,4 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { noMagic } from '@/lib/utils/battle/spell/none';
 import { rollDie } from '@/lib/utils/common/dice';
 import type {
@@ -44,11 +44,8 @@ const d6Attack = (ctx: ResolveAttackCtx): ResolvedAttack => {
         attackRoll: {
             isHit,
             isCritical: false,
-            isCriticalFail: false,
             totalAttackValue: roll,
             attackBonus: 0,
-            advantageUsed: false,
-            chosenD20: roll,
         },
     };
 };
@@ -120,6 +117,7 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         participantFields: ({ characteristics }) =>
             D6POOL_SLOT.write(poolOf(characteristics) ?? { pool: 1 }),
         resolveAttack: d6Attack,
+        predictRoll: ({ roll }) => (roll.die >= 4 ? 'hit' : 'miss'),
         damage: () => ({}),
         onZeroHp: (ctx) => ({
             participant: ctx.after,

@@ -9,7 +9,7 @@ import {
 } from '../steps';
 
 import type { CharacterFormData } from '@/types/characters';
-import type { QuizMode, QuizRole } from '@/types/quiz';
+import type { QuizMode, QuizRole } from '@/types/characters/quiz';
 
 const values = {
     basicInfo: { name: '', race: '', class: '' },

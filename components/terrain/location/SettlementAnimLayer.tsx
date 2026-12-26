@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
 
-import { SETTLEMENT_TEXTURE_FILES, SETTLEMENT_TEXTURES } from '@/lib/constants/terrain/settlement';
+import { AmbientCanvas } from '@/components/terrain/shared/AmbientCanvas';
+import {
+    SETTLEMENT_TEXTURE_FILES,
+    SETTLEMENT_TEXTURES,
+} from '@/lib/constants/terrain/settlement';
 import { BAKE_TIME } from '@/lib/constants/terrain/world-channels';
-import { useReducedMotion, useWebglContext } from '@/lib/hooks/common';
 import type { WorldAnimMask } from '@/lib/hooks/terrain';
-import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/anim-renderer';
-import { subscribe } from '@/lib/utils/canvas/ticker';
-
-const FPS = 24;
+import { createSettlementAnimRenderer } from '@/lib/utils/canvas/terrain/settlement/water/anim-renderer';
 
 const MAX_EDGE = 2048;
 
@@ -30,62 +30,52 @@ function loadSea(): Promise<HTMLImageElement | undefined> {
 }
 
 export function SettlementAnimLayer({ mask, width, height }: Props) {
-    const reduced = useReducedMotion();
+    const create = useCallback(
+        (canvas: HTMLCanvasElement) => {
+            const long = mask.format.settlementLong || 1400;
 
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+            const su =
+                mask.w >= mask.h
+                    ? { w: long, h: (long * mask.h) / mask.w }
+                    : { w: (long * mask.w) / mask.h, h: long };
 
-    const { lost, generation } = useWebglContext(canvasRef);
+            const renderer = createSettlementAnimRenderer(canvas, {
+                rgba: mask.rgba,
+                w: mask.w,
+                h: mask.h,
+                style: mask.format.style,
+                su,
+            });
 
-    const [failed, setFailed] = useState(false);
+            if (!renderer) return null;
 
-    const k = Math.min(1, MAX_EDGE / Math.max(width, height, 1));
+            let disposed = false;
 
-    const pxW = Math.max(1, Math.round(width * k));
+            void loadSea().then((sea) => {
+                if (disposed || !sea) return;
 
-    const pxH = Math.max(1, Math.round(height * k));
+                renderer.setSea(sea);
+                renderer.frame(BAKE_TIME);
+            });
 
-    useEffect(() => {
-        const canvas = canvasRef.current;
+            return {
+                resize: renderer.resize,
+                frame: renderer.frame,
+                dispose: () => {
+                    disposed = true;
+                    renderer.dispose();
+                },
+            };
+        },
+        [mask]
+    );
 
-        if (!canvas || lost) return;
-
-        const long = mask.format.settlementLong || 1400;
-
-        const su = mask.w >= mask.h ? { w: long, h: (long * mask.h) / mask.w } : { w: (long * mask.w) / mask.h, h: long };
-
-        const renderer = createSettlementAnimRenderer(canvas, { rgba: mask.rgba, w: mask.w, h: mask.h, style: mask.format.style, su });
-
-        if (!renderer) {
-            // no webgl2: the baked image stays (deferred to keep setState out of the effect body)
-            queueMicrotask(() => setFailed(true));
-
-            return;
-        }
-
-        let cancelled = false;
-
-        renderer.resize(pxW, pxH);
-        renderer.frame(BAKE_TIME);
-
-        loadSea().then((sea) => {
-            if (cancelled || !sea) return;
-
-            renderer.setSea(sea);
-            renderer.frame(BAKE_TIME);
-        });
-
-        const t0 = performance.now();
-
-        const unsubscribe = reduced ? null : subscribe((now) => renderer.frame(BAKE_TIME + (now - t0) / 1000), { fps: FPS });
-
-        return () => {
-            cancelled = true;
-            unsubscribe?.();
-            renderer.dispose();
-        };
-    }, [mask, reduced, pxW, pxH, lost, generation]);
-
-    if (failed) return null;
-
-    return <canvas ref={canvasRef} aria-hidden data-terrain-settlement-anim="" className={`pointer-events-none absolute inset-0 h-full w-full ${lost ? 'invisible' : ''}`} />;
+    return (
+        <AmbientCanvas
+            create={create}
+            size={{ width, height, maxEdge: MAX_EDGE }}
+            still={BAKE_TIME}
+            marker="data-terrain-settlement-anim"
+        />
+    );
 }

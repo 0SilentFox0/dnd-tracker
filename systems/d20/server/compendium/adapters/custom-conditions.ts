@@ -5,7 +5,7 @@ import {
     CUSTOM_CONDITION_KEY_RE,
     type CustomConditionRule,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 
 export interface CustomConditionDerivation {

@@ -8,24 +8,24 @@ import {
     type RenamesOf,
     renamesSince,
     settleVerdicts,
-} from './ratchet-growth';
-import { countCoreImports } from './system-core-imports';
-import { readSource, ROOT } from './system-ratchet-files';
-import { scanImporters } from './system-ratchet-imports';
-import { scanLiterals } from './system-ratchet-literals';
+} from '@/scripts/shared/ratchets/growth';
+import { readSource, ROOT } from '@/scripts/shared/system-ratchet/files';
+import { scanImporters } from '@/scripts/shared/system-ratchet/imports';
+import { scanLiterals } from '@/scripts/shared/system-ratchet/literals';
 import {
     scanCoreMessageKeys,
     scanModuleSurface,
     scanSchemaColumns,
     type SurfaceExempt,
-} from './system-ratchet-surface';
-import { type CountsByModule, scanVocab } from './system-ratchet-vocab';
+} from '@/scripts/shared/system-ratchet/surface';
+import { countCoreImports } from '@/scripts/shared/system-ratchet/system-core-imports';
+import { type CountsByModule, scanVocab } from '@/scripts/shared/system-ratchet/vocab';
 
-export * from './system-ratchet-files';
-export * from './system-ratchet-imports';
-export * from './system-ratchet-literals';
-export * from './system-ratchet-surface';
-export * from './system-ratchet-vocab';
+export * from '@/scripts/shared/system-ratchet/files';
+export * from '@/scripts/shared/system-ratchet/imports';
+export * from '@/scripts/shared/system-ratchet/literals';
+export * from '@/scripts/shared/system-ratchet/surface';
+export * from '@/scripts/shared/system-ratchet/vocab';
 
 export const SURFACE_FILE = 'ratchets/system-surface-exempt.json';
 

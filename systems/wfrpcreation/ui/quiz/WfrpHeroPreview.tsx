@@ -10,7 +10,7 @@ import { HeroPreviewCard } from '@/components/quiz/HeroPreviewCard';
 import { QuizPortraitDialog } from '@/components/quiz/QuizPortraitDialog';
 import { alternate } from '@/lib/utils/systems-kit/hero';
 import { heroPortrait } from '@/lib/utils/systems-kit/hero';
-import type { HeroFeature } from '@/types/quiz';
+import type { HeroFeature } from '@/types/characters/quiz';
 
 export function WfrpHeroPreview({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation');

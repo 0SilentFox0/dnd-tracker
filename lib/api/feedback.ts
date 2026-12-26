@@ -1,13 +1,13 @@
 import { request } from './client';
 
-import { asNetworkError } from '@/lib/api/network-error';
-import type { FeedbackStatus } from '@/lib/constants/feedback';
+import type { FeedbackStatus } from '@/lib/constants/platform/feedback';
 import { createClient } from '@/lib/supabase/client';
+import { asNetworkError } from '@/lib/utils/api/network-error';
 import type {
     FeedbackDetails,
     FeedbackPage,
     FeedbackUploadTicket,
-} from '@/types/feedback';
+} from '@/types/platform/feedback';
 
 export const submitFeedback = (message: string, attachments: string[]) =>
     request<{ id: string }>('/api/feedback', {

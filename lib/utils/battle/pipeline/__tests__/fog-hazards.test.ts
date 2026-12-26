@@ -17,7 +17,7 @@ import type {
     BattleMapConfig,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const scene: BattleSceneState = {
     id: 'b1',
@@ -136,11 +136,13 @@ function step(
             map: before.map,
             fog: meta.mapState.fog,
             dmUserIds: null,
+            cellFeet: 5,
         },
         after: {
             map: after.map,
             fog: meta.mapState.fog,
             dmUserIds: null,
+            cellFeet: 5,
         },
         beforeParticipants: before.ps,
     };
@@ -168,9 +170,9 @@ describe('hazards behind the fog', () => {
 
     it('GET: the DM and a battle without fog keep them all', () => {
         expect(get(both, [hero(1)], { isDM: true }).map).toEqual(both);
-        expect(
-            get(both, [hero(1)], undefined, { mode: 'off' }).map
-        ).toEqual(both);
+        expect(get(both, [hero(1)], undefined, { mode: 'off' }).map).toEqual(
+            both
+        );
     });
 
     it('GET: what shapes sight and movement stays, the danger does not', () => {
@@ -240,42 +242,45 @@ describe('hazards behind the fog', () => {
         ['walks up to a hazard', 1, 14],
         ['walks away from it', 14, 1],
         ['stays', 1, 1],
-    ])('delta: the cached scene equals a fresh one when the hero %s', (_, from, to) => {
-        const map = mapOf(
-            { [near]: fire, [far]: { ...fire, zoneId: 'theirs' } },
-            { theirs: zone('lich') }
-        );
+    ])(
+        'delta: the cached scene equals a fresh one when the hero %s',
+        (_, from, to) => {
+            const map = mapOf(
+                { [near]: fire, [far]: { ...fire, zoneId: 'theirs' } },
+                { theirs: zone('lich') }
+            );
 
-        const before = { map, ps: [hero(from), lich] };
+            const before = { map, ps: [hero(from), lich] };
 
-        const after = { map, ps: [hero(to), lich] };
+            const after = { map, ps: [hero(to), lich] };
 
-        const { delta, fog } = step(before, after);
+            const { delta, fog } = step(before, after);
 
-        const { delta: mine } = redactDeltaForPlayers(
-            delta,
-            after.ps,
-            DEFAULT_RULES,
-            {
-                userId: 'u-player',
-                isDM: false,
-                readOnly: true,
-                canSeeEnemyHp: false,
-            },
-            fog
-        );
+            const { delta: mine } = redactDeltaForPlayers(
+                delta,
+                after.ps,
+                DEFAULT_RULES,
+                {
+                    userId: 'u-player',
+                    isDM: false,
+                    readOnly: true,
+                    canSeeEnemyHp: false,
+                },
+                fog
+            );
 
-        const cached = applyBattleDelta(
-            get(before.map, before.ps),
-            JSON.parse(JSON.stringify(mine))
-        );
+            const cached = applyBattleDelta(
+                get(before.map, before.ps),
+                JSON.parse(JSON.stringify(mine))
+            );
 
-        expect(cached).not.toBe('refetch');
-        expect(cached).toHaveProperty(
-            'map',
-            get(after.map, after.ps, undefined, { version: 4 }).map
-        );
-    });
+            expect(cached).not.toBe('refetch');
+            expect(cached).toHaveProperty(
+                'map',
+                get(after.map, after.ps, undefined, { version: 4 }).map
+            );
+        }
+    );
 
     it('delta: a whole new map is sent without the hidden hazards', () => {
         const ps = [hero(1)];

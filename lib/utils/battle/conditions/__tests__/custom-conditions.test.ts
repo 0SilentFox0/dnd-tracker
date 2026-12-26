@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -18,7 +18,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { BattleParticipant } from '@/types/battle';
-import type { TerrainCell } from '@/types/battle-grid';
+import type { TerrainCell } from '@/types/battle/grid';
 
 const PACIFIED = {
     key: 'custom:pacified',
@@ -80,12 +80,13 @@ describe('правила: custom-стани', () => {
                 },
             }).conditions
         ).toEqual({ ...DEFAULT_RULES.conditions, enabled: true });
+        // an unreadable marker costs itself only: the next save of the list would drop the condition
         expect(
             parseRules({
                 ...SYS,
                 conditions: { custom: [{ ...PACIFIED, markers: ['unknown'] }] },
             }).conditions.custom
-        ).toBeUndefined();
+        ).toEqual([{ ...PACIFIED, markers: [] }]);
     });
 
     it('патч зливає custom за key, не замінює', () => {
@@ -280,7 +281,8 @@ describe('pacified: шкода', () => {
             1,
             [makeParticipant({ id: 'c' })],
             () => 0,
-            DEFAULT_RULES
+            DEFAULT_RULES,
+            null
         );
 
         const calm = hazardHit(
@@ -289,7 +291,8 @@ describe('pacified: шкода', () => {
             1,
             [pacify(makeParticipant({ id: 'c' }))],
             () => 0,
-            DEFAULT_RULES
+            DEFAULT_RULES,
+            null
         );
 
         expect(live?.damage).toBe(5);

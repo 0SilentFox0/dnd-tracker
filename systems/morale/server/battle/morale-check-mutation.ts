@@ -6,12 +6,12 @@ import {
     rejectAction,
     requireActor,
 } from '@/lib/utils/battle/kit';
-import { checkMorale } from '@/systems/morale/rules/check';
+import { checkMorale } from '@/systems/morale/rules/check/check';
+import type { PendingMoraleCheckPayload } from '@/systems/morale/rules/check/threshold';
 import {
     pendingMoraleOf,
     withPendingMorale,
 } from '@/systems/morale/rules/state';
-import type { PendingMoraleCheckPayload } from '@/systems/morale/rules/threshold';
 import type { MoraleCheckInput } from '@/systems/morale/server/battle/schema';
 
 export function moraleCheckMutation(

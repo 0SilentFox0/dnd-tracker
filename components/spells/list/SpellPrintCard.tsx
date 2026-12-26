@@ -12,11 +12,11 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { useSpellMechanics } from '@/lib/hooks/spells/useSpellMechanics';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { getSpellGroupIcon } from '@/lib/utils/spells/spell-icons';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 export function SpellPrintCard({ spell }: { spell: Spell }) {
     const tg = useTranslator('gameTerms');

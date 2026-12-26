@@ -4,9 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/ops/metrics', () => ({ incr: vi.fn() }));
 vi.spyOn(console, 'error').mockImplementation(() => {});
 
-import { handleApiError } from '../error-handler';
-
 import { incr } from '@/lib/ops/metrics';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 function prismaError(code: string) {
     return new Prisma.PrismaClientKnownRequestError('x', {

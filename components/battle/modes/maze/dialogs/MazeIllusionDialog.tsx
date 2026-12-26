@@ -10,7 +10,7 @@ import {
     type IllusionHero,
     useIllusionGroups,
 } from '@/lib/hooks/battle/modes/maze';
-import type { IllusionGroup } from '@/types/battle-grid';
+import type { IllusionGroup } from '@/types/battle/grid';
 
 interface Props {
     open: boolean;

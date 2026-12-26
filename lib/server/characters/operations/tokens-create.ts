@@ -9,7 +9,7 @@ import {
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { createTokenSchema } from '@/lib/schemas/character-tokens';
+import { createTokenSchema } from '@/lib/schemas/characters/tokens';
 
 export const tokensCreateOperation = defineCharacterOperation({
     name: 'tokens-create',
@@ -28,7 +28,7 @@ export const tokensCreateOperation = defineCharacterOperation({
                 where: { id: ctx.characterId },
                 select: { id: true, campaignId: true },
             }),
-            { access, notFound: API_ERRORS.NOT_FOUND, foreign404: true }
+            { access, notFound: API_ERRORS.NOT_FOUND }
         );
 
         return gate instanceof NextResponse

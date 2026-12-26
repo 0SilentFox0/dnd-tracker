@@ -10,6 +10,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AiInstructionsEditor } from '@/components/ai';
 
+const guard = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/hooks/common', async (importActual) => ({
+    ...(await importActual<typeof import('@/lib/hooks/common')>()),
+    useUnsavedChangesGuard: guard,
+}));
+
 const save = () =>
     screen.getByRole('button', {
         name: 'common.actions.save',
@@ -22,6 +29,14 @@ const type = (text: string) =>
 
 describe('AiInstructionsEditor', () => {
     afterEach(cleanup);
+
+    it('asks before leaving only while the text is unsaved', () => {
+        render(<AiInstructionsEditor value="a" onSave={vi.fn()} />);
+        expect(guard).toHaveBeenLastCalledWith(false);
+
+        type('ab');
+        expect(guard).toHaveBeenLastCalledWith(true);
+    });
 
     it('зберегти вимкнено, поки текст не змінено; лічильник рахує символи', () => {
         render(<AiInstructionsEditor value="Темне фентезі" onSave={vi.fn()} />);

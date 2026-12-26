@@ -1,7 +1,7 @@
 import { AttackType } from '@/lib/constants/battle';
 import { kindTargetsBonus } from '@/lib/utils/abilities/build/bake';
 import type { BattleParticipant } from '@/types/battle';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 export function targetsOf(p: BattleParticipant): CharacterSheet['targets'] {
     const max = p.combatStats.maxTargets ?? 1;

@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { YEAR_CACHE_SECONDS } from '@/lib/constants/storage';
+import { YEAR_CACHE_SECONDS } from '@/lib/constants/platform/storage';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
     addObject,

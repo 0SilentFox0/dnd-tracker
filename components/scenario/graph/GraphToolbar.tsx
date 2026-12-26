@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MENTION_TYPES } from '@/lib/constants/scenario';
-import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { MENTION_TYPES } from '@/lib/constants/campaign/scenario';
+import { GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 import type { GraphFilters } from '@/lib/utils/scenario/graph/types';
-import type { MentionType } from '@/types/scenario';
+import type { MentionType } from '@/types/campaign/scenario';
 
 export interface GraphToolbarProps {
     data: {

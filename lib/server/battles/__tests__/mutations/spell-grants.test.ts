@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { castSpellSchema } from '@/lib/schemas/battles';
+import { castSpellSchema } from '@/lib/schemas/battle/battles';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';

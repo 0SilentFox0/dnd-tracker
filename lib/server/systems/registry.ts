@@ -7,7 +7,7 @@ import type { SystemServer } from './types';
 
 import 'server-only';
 import '@/lib/utils/rules/systems/registry';
-import type { ModuleEntry } from '@/lib/utils/rules/systems/resolve';
+import type { ModuleEntry } from '@/lib/utils/rules/systems/composition/resolve';
 // <systems:generated>
 import { ARTIFACTSETS_MODULE_SERVER } from '@/systems/artifactsets/server';
 import { D20_MODULE_SERVER } from '@/systems/d20/server';

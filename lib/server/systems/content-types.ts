@@ -1,14 +1,14 @@
 import type { ZodType } from 'zod';
 
 import type { Locale } from '@/lib/i18n/config';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import type {
     AssistantActionDef,
     FieldChange,
 } from '@/lib/server/assistant/types';
-import type { ContentOperation } from '@/lib/server/content/operations';
+import type { ContentOperation } from '@/lib/server/content/operations/operations';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 
 type Row = Record<string, unknown>;
 

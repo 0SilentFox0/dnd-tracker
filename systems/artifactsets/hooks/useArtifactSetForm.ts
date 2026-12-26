@@ -5,15 +5,27 @@ import { useTranslations } from 'next-intl';
 
 import { useDeleteArtifactSet, useSaveArtifactSet } from './useArtifactSets';
 
-import { useConfirm, useNavigateFresh } from '@/lib/hooks/common';
+import {
+    useConfirm,
+    useContentSave,
+    useFormGuard,
+    useNavigateFresh,
+} from '@/lib/hooks/common';
 import {
     abilitySaveError,
+    editPatch,
     useAbilityValidity,
     useArtifactsList,
     useTranslator,
 } from '@/lib/hooks/systems-kit';
 import type { Ability } from '@/lib/utils/battle/kit';
-import { filterArtifactsSelectableForSet } from '@/systems/artifactsets/rules/set-form';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import {
+    artifactSetEditView,
+    buildArtifactSetPayload,
+    filterArtifactsSelectableForSet,
+    setFormFields,
+} from '@/systems/artifactsets/rules/set-form';
 
 export interface ArtifactSetFormInitial {
     name?: string;
@@ -47,14 +59,18 @@ export function useArtifactSetForm({
 
     const { data: artifacts = [] } = useArtifactsList(campaignId);
 
-    const [fields, setFields] = useState({
-        name: initial.name ?? '',
-        description: initial.description ?? '',
-        icon: initial.icon ?? '',
-        bonusName: initial.setBonus?.name ?? '',
-        bonusDescription: initial.setBonus?.description ?? '',
-        abilities: initial.abilities ?? [],
-    });
+    const [seed] = useState(() => ({
+        fields: setFormFields(initial),
+        payload: buildArtifactSetPayload(
+            setFormFields(initial),
+            initial.artifactIds ?? []
+        ),
+        stored: artifactSetEditView(initial),
+    }));
+
+    type Seed = typeof seed.fields;
+
+    const [fields, setFields] = useState(seed.fields);
 
     const [selectedIds, setSelectedIds] = useState(
         () => new Set(initial.artifactIds ?? [])
@@ -69,10 +85,8 @@ export function useArtifactSetForm({
         [artifacts, setId]
     );
 
-    const setField = <K extends keyof typeof fields>(
-        key: K,
-        value: (typeof fields)[K]
-    ) => setFields((prev) => ({ ...prev, [key]: value }));
+    const setField = <K extends keyof typeof fields>(k: K, v: Seed[K]) =>
+        setFields((prev) => ({ ...prev, [k]: v }));
 
     const toggleArtifact = (id: string) =>
         setSelectedIds((prev) => {
@@ -83,6 +97,14 @@ export function useArtifactSetForm({
 
             return next;
         });
+
+    const payload = buildArtifactSetPayload(fields, selectedIds);
+
+    const dirty = !jsonEqual(seed.payload, payload);
+
+    useFormGuard(dirty && !del.isSuccess, save.isSuccess);
+
+    const saveContent = useContentSave();
 
     const listHref = `/campaigns/${campaignId}/dm/system/artifact-sets`;
 
@@ -100,19 +122,22 @@ export function useArtifactSetForm({
         setError(null);
 
         try {
-            await save.mutateAsync({
-                name: fields.name,
-                description: fields.description.trim()
-                    ? fields.description
-                    : null,
-                setBonus: {
-                    name: fields.bonusName.trim() || undefined,
-                    description: fields.bonusDescription.trim() || undefined,
-                },
-                abilities: fields.abilities,
-                artifactIds: [...selectedIds],
-                icon: fields.icon.trim() ? fields.icon : null,
-            });
+            if (setId) {
+                const patch = editPatch({
+                    before: seed.payload,
+                    after: payload,
+                    stored: seed.stored,
+                });
+
+                if (
+                    !(await saveContent(patch, (body) =>
+                        // an edit carries the changed fields only
+                        save.mutateAsync(body as typeof payload)
+                    ))
+                )
+                    return;
+            } else await save.mutateAsync(payload);
+
             navigateFresh(listHref);
         } catch (err) {
             setError(abilitySaveError(err, t('common.form.saveFailed'), ta));

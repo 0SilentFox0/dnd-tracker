@@ -18,6 +18,7 @@ import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { composition } from '@/lib/utils/rules/systems/catalog';
+import type { ChoiceOwnerVisit } from '@/systems/d20/types/owners';
 
 const keys = Object.keys(HEROES) as HeroKey[];
 
@@ -179,7 +180,9 @@ describe('hero build golden', () => {
 
     it('a build names the owners of its picks', async () => {
         const paths = async (key: HeroKey) =>
-            (await buildOf(key)).owners.map((o) => o.path);
+            ((await buildOf(key)).owners as ChoiceOwnerVisit[]).map(
+                (o) => o.path
+            );
 
         expect(await paths('subclassAndFeats')).toEqual([
             'backgroundChoices',

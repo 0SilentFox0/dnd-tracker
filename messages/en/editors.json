@@ -133,6 +133,7 @@
         "endsWhenStartOutside": "Ends if the turn starts outside the aura",
         "onEnter": "On enter trigger",
         "onTurnStart": "On turn start trigger",
+        "onTurnEnd": "On turn end trigger",
         "suppress": "Suppresses magic inside"
       },
       "summonInline": {
@@ -162,7 +163,8 @@
           "radiusFeet": "Radius (feet)",
           "side": "Affects",
           "onEnter": "On enter trigger",
-          "onTurnStart": "On turn start trigger"
+          "onTurnStart": "On turn start trigger",
+          "onTurnEnd": "On turn end trigger"
         },
         "multiattack": "Attacks per action",
         "scalingHeading": "Scaling with the slot (formulas)",

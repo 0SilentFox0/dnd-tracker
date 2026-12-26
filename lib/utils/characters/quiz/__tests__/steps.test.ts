@@ -7,7 +7,7 @@ import {
     visibleSteps,
 } from '../steps';
 
-import type { QuizContext, QuizDef } from '@/types/quiz';
+import type { QuizContext, QuizDef } from '@/types/characters/quiz';
 
 type V = { n: string };
 

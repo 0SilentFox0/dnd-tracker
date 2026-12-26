@@ -1,5 +1,5 @@
 import type { SystemServer } from '@/lib/server/systems/types';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 type Body = Record<string, unknown>;
 

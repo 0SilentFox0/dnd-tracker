@@ -18,7 +18,7 @@ import {
     PASSION_GROUP_MAX,
     PSYCHOLOGY_KINDS,
     TRAIT_SIZES,
-} from '@/systems/wfrp/rules/trait-kinds';
+} from '@/systems/wfrp/rules/traits/kinds';
 
 const PASSIVE: Trigger = { event: 'passive' };
 

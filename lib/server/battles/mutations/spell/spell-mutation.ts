@@ -1,4 +1,4 @@
-import type { SpellRequestData } from '@/lib/schemas/battles';
+import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import {
     counteredResult,
     openCounterIfAny,

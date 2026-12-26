@@ -1,9 +1,8 @@
 #!/usr/bin/env tsx
-import { assertSeedTarget } from '../shared/seed-target';
-
 import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { demoIds } from '@/lib/server/demo/seed/ids';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const PATH = [
     { x: 0.22, y: 0.62 },

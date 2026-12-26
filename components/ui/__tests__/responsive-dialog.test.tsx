@@ -71,6 +71,22 @@ describe('ResponsiveDialog', () => {
         expect(screen.getByText('Додати вміння')).toBeInTheDocument();
     });
 
+    it('puts a dragged sheet back when the caller keeps it open', async () => {
+        mockMatchMedia(true);
+
+        const onOpenChange = vi.fn();
+
+        render(<ResponsiveDialog {...base} onOpenChange={onOpenChange} />);
+
+        const sheet = document.querySelector<HTMLElement>('[data-slot=sheet]')!;
+
+        sheet.style.transform = 'translate3d(0px, 608px, 0px)';
+        fireEvent.keyDown(sheet, { key: 'Escape' });
+
+        expect(onOpenChange).toHaveBeenCalledWith(false);
+        await waitFor(() => expect(sheet.style.transform).toBe(''));
+    });
+
     it('moves focus into the mobile sheet when autoFocusSheet is enabled', async () => {
         mockMatchMedia(true);
 

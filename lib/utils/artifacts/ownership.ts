@@ -1,8 +1,8 @@
 import { buildEquipped } from './equipment';
 
-import { ARTIFACT_GRID_9 } from '@/lib/constants/artifacts';
+import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 import { refArtifactIds } from '@/lib/utils/items/ref';
-import type { EquippedItems } from '@/types/inventory';
+import type { EquippedItems } from '@/types/characters/inventory';
 
 export interface HeldInventory {
     characterId: string;

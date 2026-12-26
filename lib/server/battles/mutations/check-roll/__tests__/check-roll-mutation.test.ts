@@ -5,18 +5,18 @@ import { creature, effect, entry, withData, world } from './world';
 import '@/lib/server/systems/registry';
 import { AttackType, CombatStatus } from '@/lib/constants/battle';
 import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { settleCheckPause } from '@/lib/utils/battle/pipeline/run-battle-mutation/check-pause';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
-import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
+import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redaction/redact-participants';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: vi.fn(async () => 'uk'),
 }));
 

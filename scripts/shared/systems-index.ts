@@ -12,6 +12,7 @@ import {
     OPEN,
     upper,
 } from './systems-index-facts';
+import { imp, SCHEMA_ROOT_SPECS } from './systems-index-schema-roots';
 
 interface BlockSpec {
     packs?: boolean;
@@ -46,11 +47,6 @@ const at = (id: string, rest = '') => `@/systems/${id}${rest}`;
 
 const abilityLayer = (id: string) => `systems/${id}/rules/ability-install.ts`;
 
-const imp =
-    (name: (id: string) => string, from: (id: string) => string) =>
-    (id: string) =>
-        `import { ${name(id)} } from "${from(id)}";`;
-
 const exportsName = (root: string, file: string, name: string): boolean =>
     new RegExp(`export (?:const|function) ${name}\\b`).test(
         fs.readFileSync(path.join(root, file), 'utf8')
@@ -81,7 +77,7 @@ export const ROOT_SPECS: readonly RootSpec[] = [
         ],
     },
     {
-        file: 'lib/constants/content-kinds.ts',
+        file: 'lib/constants/content/kinds.ts',
         blocks: [
             {
                 layer: metaLayer,
@@ -222,70 +218,7 @@ export const ROOT_SPECS: readonly RootSpec[] = [
             },
         ],
     },
-    {
-        file: 'lib/utils/abilities/schema/system-effects.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/rules/ability-effects.ts`,
-                line: imp(
-                    (id) => `${upper(id)}_EFFECT_SCHEMAS`,
-                    (id) => `@/systems/${id}/rules/ability-effects`
-                ),
-            },
-            {
-                layer: (id) => `systems/${id}/rules/ability-effects.ts`,
-                line: (id) => `${upper(id)}_EFFECT_SCHEMAS,`,
-            },
-        ],
-    },
-    {
-        file: 'lib/utils/abilities/schema/system-flags.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/rules/ability-flags.ts`,
-                line: imp(
-                    (id) => `${upper(id)}_FLAG_SCHEMAS`,
-                    (id) => `@/systems/${id}/rules/ability-flags`
-                ),
-            },
-            {
-                layer: (id) => `systems/${id}/rules/ability-flags.ts`,
-                line: (id) => `${upper(id)}_FLAG_SCHEMAS,`,
-            },
-        ],
-    },
-    {
-        file: 'lib/utils/abilities/schema/system-triggers.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/rules/ability-triggers.ts`,
-                line: imp(
-                    (id) => `${upper(id)}_TRIGGER_SCHEMAS`,
-                    (id) => `@/systems/${id}/rules/ability-triggers`
-                ),
-            },
-            {
-                layer: (id) => `systems/${id}/rules/ability-triggers.ts`,
-                line: (id) => `${upper(id)}_TRIGGER_SCHEMAS,`,
-            },
-        ],
-    },
-    {
-        file: 'lib/utils/abilities/schema/module-effects.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/rules/ability-module-effects.ts`,
-                line: imp(
-                    (id) => `${upper(id)}_MODULE_EFFECT_SCHEMAS`,
-                    (id) => `@/systems/${id}/rules/ability-module-effects`
-                ),
-            },
-            {
-                layer: (id) => `systems/${id}/rules/ability-module-effects.ts`,
-                line: (id) => `${upper(id)}_MODULE_EFFECT_SCHEMAS,`,
-            },
-        ],
-    },
+    ...SCHEMA_ROOT_SPECS,
     {
         file: 'lib/utils/abilities/templates/system-recipes.ts',
         blocks: [

@@ -2,15 +2,15 @@ import { useTranslations } from 'next-intl';
 
 import { CELL, open } from './cell';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { cn } from '@/lib/utils';
+import type { ClassProgression } from '@/systems/d20/rules/classes/types';
 import {
     Items,
     Picks,
     type ProgressionActions,
     STATE_CLASS,
 } from '@/systems/d20/ui/content/classes/progression/ProgressionRowView';
-import type { ClassProgression } from '@/types/classes';
 
 export function ProgressionTable({
     progression: { subclasses, rows, color },

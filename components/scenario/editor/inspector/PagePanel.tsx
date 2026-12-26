@@ -8,7 +8,7 @@ import { PagePropertiesForm } from './PagePropertiesForm';
 
 import { Disclosure } from '@/components/ui/disclosure';
 import type { PageForm } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export function PagePanel({
     campaignId,

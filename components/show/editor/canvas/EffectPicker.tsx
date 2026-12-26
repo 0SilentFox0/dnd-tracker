@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { HudToolbar } from '@/components/hud';
 import { EFFECT_ICONS } from '@/components/hud/icons/show';
 import { HudToolTile } from '@/components/hud/tool/HudToolTile';
-import { EFFECT_KINDS } from '@/lib/constants/show';
+import { EFFECT_KINDS } from '@/lib/constants/media/show';
 import type { LayerEditing } from '@/lib/hooks/show';
 import { cn } from '@/lib/utils';
 

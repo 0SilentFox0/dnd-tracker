@@ -1,13 +1,19 @@
-import { type ChoiceRefs, type WalkRefs } from '@/lib/utils/characters/choices';
 import {
     abilityPicksOf,
     abilityScoreDelta,
     applyDelta,
 } from '@/systems/d20/rules/choices/ability';
-import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
-import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import {
+    isChoiceOpen,
+    resolveChoiceCount,
+} from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
-import { pendingIssues, resolvedPickCount } from '@/systems/d20/rules/choices/pending';
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
+import {
+    pendingIssues,
+    resolvedPickCount,
+} from '@/systems/d20/rules/choices/pending';
+import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/sources/class-skills';
 import {
     countFeats,
     forEachChoiceOwner,
@@ -19,14 +25,10 @@ import {
     withStepPicks,
     type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
-import type {
-    Choice,
-    ChoiceHero,
-    ChoiceIssue,
-    ChoicePick,
-    ChoicesState,
-    FeatData,
-} from '@/types/choices';
+import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice, FeatData } from '@/systems/d20/types/choices';
+import type { ChoiceRefs, WalkRefs } from '@/systems/d20/types/owners';
+import type { ChoicePick } from '@/types/characters/picks';
 
 export type BoardKind = 'kit' | 'style' | 'mastery' | 'choice';
 
@@ -51,7 +53,8 @@ const ORDER: BoardKind[] = ['kit', 'style', 'mastery', 'choice'];
 export const boardKindOf = (choice: Choice): BoardKind => {
     if (choice.atCreation) return 'kit';
 
-    if (choice.kind === 'option' && MASTERY_ID.test(choice.id)) return 'mastery';
+    if (choice.kind === 'option' && MASTERY_ID.test(choice.id))
+        return 'mastery';
 
     return choice.kind === 'feat' && choice.featTypes?.includes('fightingStyle')
         ? 'style'
@@ -306,7 +309,7 @@ export function boardDone(
         ...refs,
         hero: { totalLevel: hero.level, scores: hero.scores },
         takenFeatIds: new Set(
-            countFeats(visits, state, hero.classMode).keys()
+            countFeats(visits, state, hero.classMode, refs).keys()
         ),
     });
 

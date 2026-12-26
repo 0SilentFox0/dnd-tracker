@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { STAMP_CATALOG } from '@/lib/constants/terrain/stamps';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { createStampIndex, scatterStamps, stampDrawSize } from '@/lib/utils/terrain/stamps';
-import type { TerrainStamp } from '@/types/terrain';
+import type { TerrainStamp } from '@/types/maps/terrain';
 
 const base = {
     style: 'color' as const,

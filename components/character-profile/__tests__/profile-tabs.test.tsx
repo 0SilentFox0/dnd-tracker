@@ -12,7 +12,7 @@ vi.mock('@/lib/hooks/notifications', () => ({
     useSeenOnOpen: () => new Set<string>(),
     useNotifications: () => ({ data: undefined }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', async (orig) => ({
     ...(await orig<object>()),
     useStash: () => ({
         data: { purse: { gp: 0, sp: 0, cp: 0 }, items: [], artifacts: [] },
@@ -56,7 +56,7 @@ import { ProfileContext } from '@/components/character-profile/ProfileContext';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const line = (value: string): AbilityFlowSummary => ({
     when: [{ key: 'summary.text', params: { value } }],

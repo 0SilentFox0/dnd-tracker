@@ -16,7 +16,7 @@ import type { AttackWizardModel } from '@/components/battle/wizards/attack/share
 import { SlotSelect } from '@/components/battle/wizards/spellbook/SlotSelect';
 import type { useSpellBook } from '@/lib/hooks/battle';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 
 afterEach(cleanup);
@@ -39,6 +39,8 @@ const wizard = {
             }),
         },
         inspirationAvailable: true,
+        dice: 20,
+        secondDie: true,
     },
     actions: {
         setMode: vi.fn(),

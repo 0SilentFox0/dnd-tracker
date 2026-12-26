@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 
-import type { bonusActionSchema } from '@/lib/schemas/battles';
+import type { bonusActionSchema } from '@/lib/schemas/battle/battles';
 import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import { runAbilityUse } from '@/lib/utils/battle/pipeline/ability-use';
 import type {

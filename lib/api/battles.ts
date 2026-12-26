@@ -10,20 +10,20 @@ import {
     BATTLE_LOG_PAGE_SIZE,
     BATTLE_VERSION_ONLY_PARAM,
 } from '@/lib/constants/battle';
-import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle-record';
-import type { BattleRecordPatch } from '@/lib/server/battles/record-patch';
+import { BATTLE_CHANGED_ONLY_PARAM } from '@/lib/constants/battle/record';
+import type { BattleRecordPatch } from '@/lib/server/battles/record/patch';
 import type {
     BattleEventsPage,
     BattleScene,
     BattleSummary,
     BattleVersion,
 } from '@/types/api';
-import type { BattleBrief } from '@/types/battle-actions';
+import type { BattleBrief } from '@/types/battle/actions';
 import type {
     BattleBalanceBody,
     BattleBalanceResponse,
     CreateBattleData,
-} from '@/types/battle-setup';
+} from '@/types/battle/setup';
 
 export type {
     BattleConditionsBody,
@@ -36,7 +36,7 @@ export type {
     BattleBalanceBody,
     BattleBalanceResponse,
     CreateBattleData,
-} from '@/types/battle-setup';
+} from '@/types/battle/setup';
 
 export async function deleteAllBattles(
     campaignId: string

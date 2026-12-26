@@ -10,7 +10,7 @@ import { useOptionalNotify } from '@/lib/hooks/common';
 import type {
     AcquaintanceNoteView,
     AcquaintancesResponse,
-} from '@/types/acquaintances';
+} from '@/types/campaign/acquaintances';
 
 function withOwnNote(
     data: AcquaintancesResponse | undefined,

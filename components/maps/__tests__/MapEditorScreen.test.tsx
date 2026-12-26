@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MapEditorScreen } from '../MapEditorScreen';
 
-import { ConfirmContext } from '@/lib/hooks/common/confirm-context';
+import { ConfirmContext } from '@/lib/hooks/common/confirm/context';
 import { makeT } from '@/lib/i18n/test/mock-t';
 import ukTileLabels from '@/messages/uk/tileLabels.json';
 
@@ -67,7 +67,7 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useCoarsePointer: () => touch.value,
     useUnsavedChangesGuard: () => undefined,
 }));
-vi.mock('@/lib/hooks/battle-maps/useBattleMaps', async (orig) => ({
+vi.mock('@/lib/hooks/battle-maps/library/useBattleMaps', async (orig) => ({
     ...(await orig<object>()),
     useBattleMap: () => query.value,
 }));
@@ -75,14 +75,14 @@ vi.mock('@/lib/api/battle-maps', async (orig) => ({
     ...(await orig<object>()),
     patchBattleMapTiles: tileSaveMutation,
 }));
-vi.mock('@/lib/hooks/battle-maps/useMapEditorData', () => ({
+vi.mock('@/lib/hooks/battle-maps/editor/useMapEditorData', () => ({
     useMapEditorData: () => ({
         isPending: false,
         isError: false,
         data: { tiles: { version: 1, chunks: {} }, art: artRecord.value },
     }),
 }));
-vi.mock('@/lib/hooks/battle-maps/useMapArtSave', () => ({
+vi.mock('@/lib/hooks/battle-maps/map-art-editor/useMapArtSave', () => ({
     useMapArtSave: () => ({
         save: artSave,
         phase: 'idle',
@@ -257,7 +257,9 @@ describe('MapEditorScreen', () => {
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.edges' })
         );
-        expect(screen.getByText('battleSetup.map.tools.edge-wall')).toBeTruthy();
+        expect(
+            screen.getByText('battleSetup.map.tools.edge-wall')
+        ).toBeTruthy();
 
         fireEvent.mouseDown(
             screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
@@ -408,6 +410,50 @@ describe('MapEditorScreen', () => {
         fireEvent.change(cols, { target: { value: '120' } });
         fireEvent.blur(cols);
         expect(cols.value).toBe('120');
+    });
+
+    it('keeps the walls while a longer column count is being typed', () => {
+        touch.value = false;
+        query.value = {
+            isPending: false,
+            isError: false,
+            isFetchedAfterMount: true,
+            data: {
+                id: 'm1',
+                name: 'Cave',
+                cols: 30,
+                rows: 8,
+                version: 1,
+                updatedAt: '',
+                map: { cols: 30, rows: 8, background: null, opacity: 0.35 },
+                walls: ['7:1:e'],
+                bars: [],
+            },
+        };
+        render(
+            <QueryClientProvider client={new QueryClient()}>
+                <ConfirmContext.Provider value={vi.fn() as never}>
+                    <MapEditorScreen campaignId="c1" mapId="m1" />
+                </ConfirmContext.Provider>
+            </QueryClientProvider>
+        );
+
+        fireEvent.mouseDown(
+            screen.getByRole('tab', { name: 'maps.editor.panels.objects' })
+        );
+        expect(
+            screen.getByRole('group', { name: 'maps.editor.tiles.tools' })
+        ).toBeTruthy();
+        expect(battleMapCapture.current?.map.background).toBeNull();
+
+        const cols = document.getElementById('map-cols') as HTMLInputElement;
+
+        for (const value of ['4', '40'])
+            fireEvent.change(cols, { target: { value } });
+
+        fireEvent.blur(cols);
+        expect(battleMapCapture.current?.map.cols).toBe(40);
+        expect(battleMapCapture.current?.map.walls).toEqual(['7:1:e']);
     });
 
     it('hides the whole tile UI on a hex map', () => {

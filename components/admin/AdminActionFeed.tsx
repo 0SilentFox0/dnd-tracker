@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { HudPill } from '@/components/hud/page';
-import { isRecord } from '@/lib/utils/common/is-record';
-import { formatRelative } from '@/lib/utils/common/relative-time';
-import type { AdminSecurity } from '@/types/admin';
+import { formatRelative } from '@/lib/utils/common/format/relative-time';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { AdminSecurity } from '@/types/platform/admin';
 
 const TONES = {
     ban: 'accent',

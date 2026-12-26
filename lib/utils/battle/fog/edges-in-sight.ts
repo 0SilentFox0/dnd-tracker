@@ -1,7 +1,7 @@
 import { type FogContext, fogSightOfPlayers } from './participant-visibility';
 
-import { edgeCellsOf } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
+import { edgeCellsOf } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import type { BattleParticipant } from '@/types/battle';
 
 /** Do the players see every one of the edges? Under the fog of sight they are sent them all, seen or not. */

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SaveButton } from '@/components/ui/save-button';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import type {
     useMapArtEditor,
     useMapArtSave,
@@ -90,7 +90,6 @@ export function EditorHeader({
                     min={MIN_SIDE}
                     max={maxSide}
                     onCommit={(v) => editor.actions.setSize(v, map.rows)}
-                    onValueChange={(v) => editor.actions.setSize(v, map.rows)}
                 />
             </div>
             <div className="w-20 space-y-1">
@@ -103,7 +102,6 @@ export function EditorHeader({
                     min={MIN_SIDE}
                     max={maxSide}
                     onCommit={(v) => editor.actions.setSize(map.cols, v)}
-                    onValueChange={(v) => editor.actions.setSize(map.cols, v)}
                 />
             </div>
             <SaveButton

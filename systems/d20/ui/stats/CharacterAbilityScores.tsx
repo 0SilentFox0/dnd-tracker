@@ -2,12 +2,15 @@ import { useMemo } from 'react';
 
 import { PrimaryAbilityPicker } from './PrimaryAbilityPicker';
 
-import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMethodPicker';
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import { useAbilityMethod } from '@/lib/hooks/systems-kit';
 import type { CharacterFormBindings } from '@/lib/utils/battle/kit';
-import { type AbilityScores, recommendedPriority } from '@/lib/utils/systems-kit/hero-generate';
 import { useClassMode } from '@/systems/d20/hooks/classes';
+import { useAbilityMethod } from '@/systems/d20/hooks/hero/useAbilityMethod';
+import {
+    type AbilityScores,
+    recommendedPriority,
+} from '@/systems/d20/rules/hero/ability-methods';
+import { AbilityMethodPicker } from '@/systems/d20/ui/stats/abilities/AbilityMethodPicker';
 import { AbilityScoresGrid } from '@/systems/d20/ui/stats/AbilityScoresGrid';
 
 type Binding = CharacterFormBindings['abilityScores'];

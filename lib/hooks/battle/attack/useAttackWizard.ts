@@ -2,33 +2,47 @@
 
 import { useMemo, useReducer } from 'react';
 
-import { AttackType } from '@/lib/constants/battle';
+import { useAttackActions } from '@/lib/hooks/battle/attack/actions/useAttackActions';
 import {
-    ammoView,
+    aimView,     ammoView,
     hitsUnknownDefense,
-    judgedTargets,
+judgedTargets,
     riderView,
 } from '@/lib/hooks/battle/attack/attack-view';
-import { useAttackActions } from '@/lib/hooks/battle/attack/useAttackActions';
 import { useAttackSteps } from '@/lib/hooks/battle/attack/useAttackSteps';
 import { useAttackSubmit } from '@/lib/hooks/battle/attack/useAttackSubmit';
 import { useAttackTargets } from '@/lib/hooks/battle/attack/useAttackTargets';
 import { useSegmentTargets } from '@/lib/hooks/battle/attack/useSegmentTargets';
+import { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
-import { useBattleSceneData } from '@/lib/hooks/battle/scene/useBattleScene';
 import { attackCounter } from '@/lib/utils/battle/attack/attacks-left';
-import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { canUseInspiration } from '@/lib/utils/battle/attack/inspiration';
-import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import {
     attackFlow,
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
+import type { AttackFlowState } from '@/lib/utils/battle/flows/attack/flow-types';
 import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
+
+/** A crit that doubles the dice asks for every damage die twice */
+function withCritDice<S extends AttackFlowState>(
+    state: S,
+    rules: Parameters<typeof critDoublesDice>[0]
+): S {
+    const doubled =
+        state.step === 'damage' &&
+        state.strikes[state.index]?.outcome === 'crit' &&
+        critDoublesDice(rules, true);
+
+    return doubled
+        ? { ...state, diceSlots: [...state.diceSlots, ...state.diceSlots] }
+        : state;
+}
 
 export function useAttackWizard(
     attacker: BattleParticipant | null,
@@ -37,7 +51,7 @@ export function useAttackWizard(
 ) {
     const scene = useBattleSceneData();
 
-    const { dice, serverJudged, sceneState } = useBattleRules();
+    const { dice, secondDie, serverJudged, sceneState } = useBattleRules();
 
     const [state, dispatch] = useReducer(attackFlow, initialAttackFlow);
 
@@ -148,6 +162,7 @@ export function useAttackWizard(
         unknownDefense: hitsUnknownDefense(state.strikes, order, scene.viewer),
         previews,
         dice,
+        secondDie,
         serverJudged,
         judged: {
             target,
@@ -155,15 +170,7 @@ export function useAttackWizard(
             attackerSide: attacker?.basicInfo.side,
             weaponTargets,
         },
-        attackKind: attack
-            ? attackKindOf(attack.type) === AttackType.RANGED
-                ? ('ranged' as const)
-                : ('melee' as const)
-            : null,
-        reachChecked:
-            !!scene.battle.map &&
-            !!attacker?.battleData.position &&
-            state.targetIds.every((id) => !!byId(id)?.battleData.position),
+        ...aimView(scene, attacker, attack, state),
         rollMode: currentMode,
         forcedMode: currentStrike?.forced,
         inspirationAvailable: canUseInspiration(attacker, scene.battle.rules),
@@ -189,18 +196,11 @@ export function useAttackWizard(
         dice,
     });
 
-    const doubled =
-        state.step === 'damage' &&
-        currentStrike?.outcome === 'crit' &&
-        critDoublesDice(scene.battle.rules, true);
-
     const segments = useSegmentTargets(attacker, attack, onDone);
 
     return {
         segments,
-        state: doubled
-            ? { ...state, diceSlots: [...state.diceSlots, ...state.diceSlots] }
-            : state,
+        state: withCritDice(state, scene.battle.rules),
         view,
         actions,
     };

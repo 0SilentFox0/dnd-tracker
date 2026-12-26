@@ -10,7 +10,7 @@ import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import { mapSize, UNIT } from '@/lib/utils/battle/grid/layout';
 import { renumberZ, snapStampCenter } from '@/lib/utils/battle/map-art';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { MapArtStamp } from '@/types/battle-map';
+import type { MapArtStamp } from '@/types/maps/battle-map';
 
 export const STAMP_SCALE = MAP_ART_LIMITS.stampScale;
 

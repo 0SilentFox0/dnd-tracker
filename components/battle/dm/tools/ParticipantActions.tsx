@@ -1,9 +1,10 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HpInline } from './HpInline';
+import { useModuleTools } from './ModuleTools';
 import { ParticipantToolbar } from './ParticipantToolbar';
 
 import { HealthBar, Portrait } from '@/components/battle/hud';
@@ -17,7 +18,7 @@ import {
     useBattleSceneStatus,
     useModeMarked,
 } from '@/lib/hooks/battle';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { offTurnActionsOf } from '@/lib/utils/battle/actions/access';
 import {
@@ -25,7 +26,7 @@ import {
     type DmToolsMode,
     visibleTools,
 } from '@/lib/utils/battle/dm-tools';
-import { mult } from '@/lib/utils/common/format';
+import { mult } from '@/lib/utils/common/format/format';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine, TextRef } from '@/types/text';
 
@@ -133,11 +134,21 @@ export function ParticipantActions({
 
     const [hpOpen, setHpOpen] = useState(false);
 
-    const shown = new Set(
-        visibleTools('party', mode, inUse).map((tool) => tool.id)
+    const shown = useMemo(
+        () => new Set(visibleTools('party', mode, inUse).map((t) => t.id)),
+        [mode, inUse]
     );
 
+    const moduleTools = useModuleTools(participant);
+
     const controlled = dmControl.id === participant.basicInfo.id;
+
+    const openInRow = layout === 'row' ? hpOpen : undefined;
+
+    const hpTool = useMemo(
+        () => ({ label: hpLabel, open: openInRow, setOpen: setHpOpen }),
+        [hpLabel, openInRow]
+    );
 
     const toolbar = (
         <ParticipantToolbar
@@ -145,9 +156,8 @@ export function ParticipantActions({
             handlers={handlers}
             shown={shown}
             controlled={controlled}
-            hpToggle={
-                layout === 'row' ? { open: hpOpen, set: setHpOpen } : undefined
-            }
+            moduleTools={moduleTools}
+            hp={hpTool}
         />
     );
 

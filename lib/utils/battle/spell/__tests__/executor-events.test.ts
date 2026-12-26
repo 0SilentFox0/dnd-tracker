@@ -7,7 +7,7 @@ import {
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
-import { fireTrigger } from '@/lib/utils/battle/spell/zone-fire';
+import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { moraleIn } from '@/systems/morale/__tests__/value';

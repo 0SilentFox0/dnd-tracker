@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CAMPAIGN_ACTIONS } from '@/lib/server/assistant/actions/campaign';
-import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content';
+import { CONTENT_ACTIONS } from '@/lib/server/assistant/actions/content/content';
 import { SCENARIO_ACTIONS } from '@/lib/server/assistant/actions/scenario';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
 import type { AssistantWriteAction } from '@/lib/server/assistant/types';
@@ -11,7 +11,7 @@ import {
     runCampaignOperation,
 } from '@/lib/server/campaigns/action-service';
 import { emptyBundle } from '@/lib/server/templates/bundle';
-import { clearBundleCache } from '@/lib/server/templates/bundle-cache';
+import { clearBundleCache } from '@/lib/server/templates/publish/bundle-cache';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { MODULE_CONTENT_TABLES } from '@/lib/utils/rules/systems/content-tables';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
@@ -56,7 +56,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@/lib/server/billing/entitlements', async () =>
     (await import('@/lib/test/mock-entitlements')).entitlementsStub()
 );
-vi.mock('@/lib/server/templates/dictionaries', () => ({
+vi.mock('@/lib/server/templates/publish/dictionaries', () => ({
     templateTranslationsFor: (_key: string, locale: string) =>
         locale === 'uk' ? h.dictionary : {},
 }));
@@ -82,16 +82,16 @@ vi.mock('@/lib/server/onboarding/facts', () => ({
         checklistFlag: null,
     })),
 }));
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: vi.fn(async () => 'en'),
 }));
-vi.mock('@/lib/i18n/translator', () => ({
+vi.mock('@/lib/i18n/translate/translator', () => ({
     getTranslator: vi.fn(async () => (key: string) => `T:${key}`),
 }));
 vi.mock('@/lib/db', () => ({
     prisma: { ...h, $transaction: (fn: (db: typeof h) => unknown) => fn(h) },
 }));
-vi.mock('@/lib/server/campaigns/campaign-limit', () => ({
+vi.mock('@/lib/server/campaigns/lifecycle/campaign-limit', () => ({
     assertCanCreateCampaign: vi.fn(),
     canCreateCampaign: vi.fn().mockResolvedValue(true),
 }));
@@ -103,36 +103,39 @@ vi.mock('@/lib/cache/tags', () => ({
     invalidateAllReference: vi.fn(),
     ReferenceKind: { RACES: 'races' },
 }));
-vi.mock('@/lib/server/campaigns/create-campaign', async (importOriginal) => ({
-    ...(await importOriginal<
-        typeof import('@/lib/server/campaigns/create-campaign')
-    >()),
-    createCampaignFromBundle: h.create,
-    createCampaignForUser: async (
-        userId: string,
-        data: object,
-        options: {
-            source?: {
-                bundle: unknown;
-                id: string;
-                contentLocale: string | null;
-            };
-        } = {}
-    ) => ({
-        ok: true,
-        ...(await h.create({
-            userId,
-            ...data,
-            bundle: options.source?.bundle ?? null,
-            createdFromId: options.source?.id ?? null,
-            contentLocale: options.source?.contentLocale ?? null,
-        })),
-    }),
-}));
-vi.mock('@/lib/server/templates/export-campaign', () => ({
+vi.mock(
+    '@/lib/server/campaigns/lifecycle/create-campaign',
+    async (importOriginal) => ({
+        ...(await importOriginal<
+            typeof import('@/lib/server/campaigns/lifecycle/create-campaign')
+        >()),
+        createCampaignFromBundle: h.create,
+        createCampaignForUser: async (
+            userId: string,
+            data: object,
+            options: {
+                source?: {
+                    bundle: unknown;
+                    id: string;
+                    contentLocale: string | null;
+                };
+            } = {}
+        ) => ({
+            ok: true,
+            ...(await h.create({
+                userId,
+                ...data,
+                bundle: options.source?.bundle ?? null,
+                createdFromId: options.source?.id ?? null,
+                contentLocale: options.source?.contentLocale ?? null,
+            })),
+        }),
+    })
+);
+vi.mock('@/lib/server/templates/publish/export-campaign', () => ({
     exportCampaign: h.export,
 }));
-vi.mock('@/lib/server/templates/publish', () => ({
+vi.mock('@/lib/server/templates/publish/publish', () => ({
     latestPublishedVersion: async () => null,
 }));
 vi.mock('@/lib/server/templates/list-templates', () => ({

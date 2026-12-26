@@ -16,7 +16,7 @@ vi.mock('@/lib/supabase/admin', () => ({
         storage: { from: () => ({ exists: async (path: string) => ({ data: !path.includes('dead') }) }) },
     }),
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     ownedTerrainMaskPath: (_campaignId: string, url: string) => url,
     removeTerrainMaskFiles: vi.fn(),
     removeWorldMapFiles: vi.fn(),

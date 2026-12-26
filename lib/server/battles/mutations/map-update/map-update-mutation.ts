@@ -1,5 +1,5 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
 import { getMap } from '@/lib/server/battle-maps/library-service';
 import { cellsOf, gridOf, isOnMap, isPlayable } from '@/lib/utils/battle/grid';
@@ -21,7 +21,7 @@ import { BattleRuleError } from '@/lib/utils/battle/store';
 import { dmEvent } from '@/lib/utils/battle/store/event-mapping';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { MapUpdateData } from '@/types/api';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 function pruneState(
     state: BattleMapState | null | undefined,

@@ -13,7 +13,7 @@ import {
     type useDeskZones,
     useGenerateScenarioSummary,
 } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 export function PageBar({
     campaignId,

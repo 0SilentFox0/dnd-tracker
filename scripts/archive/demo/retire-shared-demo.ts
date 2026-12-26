@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import { prisma } from '@/lib/db';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const SHARED_DEMO_ID = 'example-demo-5e';
 

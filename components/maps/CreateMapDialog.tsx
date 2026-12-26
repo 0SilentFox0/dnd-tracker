@@ -8,11 +8,11 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DEFAULT_BATTLE_MAP } from '@/lib/constants/battle';
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import type { NewMapForm } from '@/lib/hooks/battle-maps';
 import { useDraftState } from '@/lib/hooks/common';
 import { MIN_SIDE } from '@/lib/utils/battle/grid';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 const INITIAL = {
     name: '',

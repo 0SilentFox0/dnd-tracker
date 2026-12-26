@@ -17,8 +17,8 @@ vi.mock('@/lib/constants/map-art/stamps', () => {
 import { composeArtSave } from '../compose';
 import { emptyScene } from '../scene';
 
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import { lookLightsSchema } from '@/lib/schemas/look-parts';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
+import { lookLightsSchema } from '@/lib/schemas/maps/look-parts';
 import { lightsOutsideMap } from '@/lib/utils/battle/look/bounds';
 
 const save = {

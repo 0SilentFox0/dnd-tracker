@@ -11,7 +11,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { regionFillPath, regionOutlinePath } from '@/lib/utils/battle/grid';
 import type { ModeView } from '@/lib/utils/battle/modes/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 enableRealIntl();
 

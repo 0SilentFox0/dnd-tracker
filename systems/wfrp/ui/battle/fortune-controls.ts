@@ -1,9 +1,10 @@
 import type { HitSpot } from '../../rules/combat/constants';
 import { editionOf } from '../../rules/edition/read';
+
 import {
     FORTUNE_INPUT,
     type FortuneInput,
-} from '../../rules/percentile/fortune';
+} from '@/systems/wfrp/rules/percentile/fortune/fortune';
 
 const choicesOf = (input: FortuneInput | undefined) => ({
     ...(input?.critBonus && { critBonus: input.critBonus }),

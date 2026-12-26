@@ -6,7 +6,7 @@ import { importInvalidateKeys } from './keys';
 import { type ImportPart, postChunks } from './post-chunks';
 import { useImportCore } from './useImportCore';
 
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { errorMessage } from '@/lib/utils/common/error-message';
 import {
     applyMapping,
@@ -24,7 +24,7 @@ import type {
     ImportMode,
     ImportReport,
     ParsedTable,
-} from '@/types/content-import';
+} from '@/types/content/import';
 
 interface Params {
     campaignId: string;

@@ -1,7 +1,7 @@
 import './show-stage.css';
 import { cn } from '@/lib/utils';
 import { lookOf } from '@/lib/utils/show/slide-look';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 const POS = {
     bottom: 'bottom-0 pt-16 pb-8',

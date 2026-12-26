@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
-import { MAP_BIOMES, type MapBiome } from '@/lib/constants/map-biomes';
+import { MAP_BIOMES, type MapBiome } from '@/lib/constants/battle/map-biomes';
 
 export function MapBiomeField({
     value,

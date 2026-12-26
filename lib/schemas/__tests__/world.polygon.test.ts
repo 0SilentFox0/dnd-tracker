@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createWorldMarkerSchema } from '../world';
+import { createWorldMarkerSchema } from '@/lib/schemas/campaign/world';
 
 const zone = (polygon: [number, number][]) =>
     createWorldMarkerSchema.safeParse({

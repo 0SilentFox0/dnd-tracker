@@ -5,9 +5,9 @@ import { stampFootprint } from '../place';
 import { GEN_DEFAULTS, type GenParams } from '../types';
 
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
-import { stampCells } from '@/lib/utils/battle/map-art/stamp-cells';
+import { stampCells } from '@/lib/utils/battle/map-art/stamps/cells';
 import { mulberry32 } from '@/lib/utils/common/rng';
-import type { MapArtScene } from '@/types/battle-map';
+import type { MapArtScene } from '@/types/maps/battle-map';
 
 export const params = (over: Partial<GenParams> = {}): GenParams => ({
     ...GEN_DEFAULTS,

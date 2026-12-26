@@ -227,7 +227,8 @@
     "conditions": "Target must have a condition (any)",
     "grappledByCaster": "Grappled by the caster",
     "movementFly": "Flying targets only",
-    "requiresLineOfSight": "Requires line of sight"
+    "requiresLineOfSight": "Requires line of sight",
+    "unarmored": "Only without armour"
   },
   "profile": {
     "lore": "Lore",

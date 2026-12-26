@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { lineOfFire } from '../line-of-fire';
-import { sightedTargets, wallsAllowSight } from '../sight';
-
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import type { GridPoint } from '@/types/battle-grid';
+import { lineOfFire } from '@/lib/utils/battle/grid/reach/line-of-fire';
+import {
+    sightedTargets,
+    wallsAllowSight,
+} from '@/lib/utils/battle/grid/reach/sight';
+import type { GridPoint } from '@/types/battle/grid';
 
 const at = (id: string, pos: GridPoint, side: ParticipantSide) =>
     placed(id, { side, at: pos, hp: 20 });
@@ -44,9 +46,9 @@ describe('wallsAllowSight', () => {
 
         const barred = testMap(10, 10, { bars: ['3:5:e'] });
 
-        expect(wallsAllowSight(walled, shooter, target)).toBe(false);
-        expect(wallsAllowSight(barred, shooter, target)).toBe(true);
-        expect(wallsAllowSight(testMap(), shooter, target)).toBe(true);
+        expect(wallsAllowSight(walled, shooter, target, 5)).toBe(false);
+        expect(wallsAllowSight(barred, shooter, target, 5)).toBe(true);
+        expect(wallsAllowSight(testMap(), shooter, target, 5)).toBe(true);
     });
 });
 
@@ -57,14 +59,14 @@ describe('blocksSight zone', () => {
         });
 
     it('cuts sight through the zone but not to a target standing in it', () => {
-        expect(wallsAllowSight(smoke('3:5'), shooter, target)).toBe(false);
-        expect(wallsAllowSight(smoke('6:5'), shooter, target)).toBe(true);
-        expect(wallsAllowSight(smoke('3:2'), shooter, target)).toBe(true);
+        expect(wallsAllowSight(smoke('3:5'), shooter, target, 5)).toBe(false);
+        expect(wallsAllowSight(smoke('6:5'), shooter, target, 5)).toBe(true);
+        expect(wallsAllowSight(smoke('3:2'), shooter, target, 5)).toBe(true);
     });
 
     it('sightedTargets drops targets behind the zone', () => {
         expect(
-            sightedTargets(smoke('3:5'), [shooter, target], shooter, ['t'])
+            sightedTargets(smoke('3:5'), [shooter, target], shooter, ['t'], 5)
         ).toEqual([]);
     });
 });

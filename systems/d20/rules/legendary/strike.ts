@@ -16,8 +16,8 @@ import { resolveServerAttack } from '@/lib/utils/systems-kit/battle';
 import { attackReachError } from '@/lib/utils/systems-kit/battle';
 import { reject } from '@/systems/d20/rules/actions/errors';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 interface LegendaryAttackInput {
     participants: BattleParticipant[];

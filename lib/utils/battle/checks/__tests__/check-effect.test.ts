@@ -9,7 +9,7 @@ import {
 import {
     resolveDowned,
     runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+} from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { AbilitySchema } from '@/lib/utils/abilities/schema/ability';
 import {

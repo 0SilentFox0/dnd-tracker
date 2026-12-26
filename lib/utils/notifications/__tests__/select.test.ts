@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { hasUnread, matchesRead, unreadOfTypes } from '../select';
 
-import type { PlayerNotification } from '@/types/notifications';
+import type { PlayerNotification } from '@/types/platform/notifications';
 
 const n = (
     type: PlayerNotification['type'],

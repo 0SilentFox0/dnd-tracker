@@ -2,12 +2,12 @@ import { createTranslator } from 'use-intl/core';
 import { describe, expect, it } from 'vitest';
 
 import { expectLabelKeys } from '../test/label-keys';
-import { translateIssue } from '../translate-issue';
-import type { Translator } from '../translator';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { GoalKind } from '@/lib/constants/characters';
-import { localSource } from '@/lib/i18n/local-source';
+import { localSource } from '@/lib/i18n/scopes/local-source';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import type { Translator } from '@/lib/i18n/translate/translator';
 
 describe('character profile labels have translations', () => {
     expectLabelKeys('characterProfile', 'tabs', [

@@ -6,9 +6,9 @@ fakeModule('@/lib/db', () => ({ prisma: {} }));
 
 import { CHARACTER_PROGRESSION_ACTIONS } from '@/lib/server/assistant/actions/character-progression';
 import { CHARACTER_ACTIONS } from '@/lib/server/assistant/actions/characters';
-import { HANDOFF_ACTIONS } from '@/lib/server/assistant/actions/handoffs';
+import { HANDOFF_ACTIONS } from '@/lib/server/assistant/actions/handoff/handoffs';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const dm: Actor = {

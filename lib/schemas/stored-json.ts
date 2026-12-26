@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 /** Container-level check for JSON columns whose inner shape is upgraded on read (module keys must survive). */
 export const storedRecord = <T extends object>() =>

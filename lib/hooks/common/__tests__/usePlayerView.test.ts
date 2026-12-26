@@ -7,7 +7,7 @@ import {
     resetPlayerViews,
     usePlayerView,
 } from '@/lib/hooks/common/usePlayerView';
-import { PLAYER_VIEW_PENDING_ATTR } from '@/lib/utils/common/player-view';
+import { PLAYER_VIEW_PENDING_ATTR } from '@/lib/utils/common/browser/player-view';
 
 afterEach(() => {
     window.sessionStorage.clear();

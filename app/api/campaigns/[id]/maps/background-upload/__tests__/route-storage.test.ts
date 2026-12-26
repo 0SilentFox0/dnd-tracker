@@ -24,7 +24,7 @@ vi.mock('@/lib/supabase/admin', () => ({
         },
     }),
 }));
-vi.mock('@/lib/utils/api/as-dm', () => ({
+vi.mock('@/lib/utils/api/access/as-dm', () => ({
     withDM: (
         _id: string,
         _action: string,

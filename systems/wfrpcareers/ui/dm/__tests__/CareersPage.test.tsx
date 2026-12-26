@@ -49,11 +49,18 @@ vi.mock('next/navigation', () => ({
     usePathname: () => '/campaigns/c/dm/system/careers',
     useSearchParams: () => new URLSearchParams(mocks.search),
 }));
-vi.mock('@/systems/wfrpcareers/ui/careers/CareerEditPage', () => ({
-    CareerEditPage: ({ career }: { career?: { name: string } }) => (
-        <p>{`editor:${career?.name ?? 'new'}`}</p>
-    ),
-}));
+vi.mock('@/systems/wfrpcareers/ui/careers/CareerEditPage', async () => {
+    const { useState } = await import('react');
+
+    return {
+        // keeps what it was opened with, as the real form does
+        CareerEditPage: ({ career }: { career?: { name: string } }) => {
+            const [name] = useState(career?.name ?? 'new');
+
+            return <p>{`editor:${name}`}</p>;
+        },
+    };
+});
 vi.mock('@/lib/hooks/common', async (orig) => ({
     ...(await orig<object>()),
     useConfirm: () => mocks.confirm,
@@ -116,6 +123,17 @@ describe('CareersPage', () => {
         render(<CareersPage campaignId="c" />);
 
         expect(screen.getByText('editor:Воїн')).toBeTruthy();
+    });
+
+    it('another career in the address gets a form of its own', () => {
+        mocks.search = 'career=c1';
+
+        const view = render(<CareersPage campaignId="c" />);
+
+        mocks.search = 'career=new';
+        view.rerender(<CareersPage campaignId="c" />);
+
+        expect(screen.getByText('editor:new')).toBeTruthy();
     });
 
     it('does not open the create form for a read-only viewer', () => {

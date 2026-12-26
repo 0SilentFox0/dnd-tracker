@@ -4,7 +4,7 @@ import { alpha, bare, walledTown } from '@/lib/utils/terrain/settlement/edit/__t
 import { type Bundle, emptyBundle } from '@/lib/utils/terrain/settlement/edit/footprints';
 import { validate } from '@/lib/utils/terrain/settlement/edit/validate';
 import { centroid } from '@/lib/utils/terrain/settlement/geometry';
-import type { Settlement } from '@/types/terrain';
+import type { Settlement } from '@/types/maps/terrain';
 
 const houseAt = (s: Settlement, x: number, y: number): Bundle => {
     const b = emptyBundle();

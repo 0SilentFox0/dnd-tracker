@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { battleMapTilePatchSchema } from '@/lib/schemas/battle-maps';
+import { battleMapTilePatchSchema } from '@/lib/schemas/maps/battle-maps';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { getMapMeta } from '@/lib/server/battle-maps/library-service';
 import { resolveMapReadVersion } from '@/lib/server/battle-maps/player-access';
@@ -11,11 +11,14 @@ import {
     getTileChunks,
     patchTileChunks,
 } from '@/lib/server/battle-maps/tiles-service';
+import { loadOwned } from '@/lib/utils/api/access/load-owned';
 import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { loadOwned } from '@/lib/utils/api/load-owned';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 import { gridOf } from '@/lib/utils/battle/grid';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { prismaSchemaFiles } from '@/scripts/shared/prisma-schema-files';
+import { prismaSchemaFiles } from '@/scripts/shared/db-target/prisma-schema-files';
 
 const SCHEMA = prismaSchemaFiles()
     .map((f) => readFileSync(f, 'utf8'))

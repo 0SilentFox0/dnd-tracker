@@ -11,7 +11,7 @@ import {
     isDmMetadata,
     sameFeeds,
 } from '@/lib/utils/call/camera-feeds';
-import type { CallCameraFeeds } from '@/types/call';
+import type { CallCameraFeeds } from '@/types/media/call';
 
 const FEED_EVENTS = [
     RoomEvent.ParticipantConnected,

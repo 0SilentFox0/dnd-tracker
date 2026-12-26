@@ -7,7 +7,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import type { WfrpEffect } from '@/systems/wfrp/rules/public';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 type CastModEffect = Extract<WfrpEffect, { kind: 'wfrpCastMod' }>;
 

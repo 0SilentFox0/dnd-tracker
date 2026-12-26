@@ -9,8 +9,8 @@ import {
     PREVIEW_RUNS,
     useMechanicPreview,
 } from '@/lib/hooks/mechanics';
-import { useText } from '@/lib/i18n/use-text';
-import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import { useText } from '@/lib/i18n/react/use-text';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const percent = (share: number) => Math.round(share * 100);

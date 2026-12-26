@@ -6,7 +6,7 @@ import { SearchInput } from '@/components/common/fields/SearchInput';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { Button } from '@/components/ui/button';
 import { useSearch } from '@/lib/hooks/common';
-import type { AcquaintanceView } from '@/types/acquaintances';
+import type { AcquaintanceView } from '@/types/campaign/acquaintances';
 
 const fieldsOf = (a: AcquaintanceView) => [a.name];
 

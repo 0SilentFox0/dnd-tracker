@@ -9,9 +9,9 @@ import {
     settingsOf,
     type TemplateDb,
 } from '@/lib/server/templates/bundle';
-import { cachedExport } from '@/lib/server/templates/bundle-cache';
-import { templateTranslationsFor } from '@/lib/server/templates/dictionaries';
-import { localizedExport } from '@/lib/server/templates/localized-export';
+import { cachedExport } from '@/lib/server/templates/publish/bundle-cache';
+import { templateTranslationsFor } from '@/lib/server/templates/publish/dictionaries';
+import { localizedExport } from '@/lib/server/templates/publish/localized-export';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
 import { emptyState } from '@/lib/server/templates/sync/state';
 import type {
@@ -20,7 +20,7 @@ import type {
     SyncState,
     TableHashes,
 } from '@/lib/server/templates/sync/types';
-import { canReadSource } from '@/lib/utils/api/is-dm';
+import { canReadSource } from '@/lib/utils/api/access/is-dm';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
 import {
     isCanonicalTemplate,

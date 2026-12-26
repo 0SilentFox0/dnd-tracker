@@ -3,7 +3,7 @@ import { isFallen } from '@/lib/utils/battle/grid/occupancy';
 import {
     type DmIds,
     isDmOwner,
-} from '@/lib/utils/battle/participant/control-ownership';
+} from '@/lib/utils/battle/participant/control/control-ownership';
 import type { BattleParticipant } from '@/types/battle';
 
 type UserIds = readonly (string | null)[];

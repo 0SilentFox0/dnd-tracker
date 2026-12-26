@@ -17,7 +17,7 @@ vi.mock('@/lib/db', () => ({
         spellProfileRelease: { findMany: m.released },
     },
 }));
-vi.mock('@/lib/supabase/world-map-storage', () => ({
+vi.mock('@/lib/supabase/storage/world-map-storage', () => ({
     listSpellProfileFiles: m.list,
     removeSpellProfileObjects: m.remove,
 }));

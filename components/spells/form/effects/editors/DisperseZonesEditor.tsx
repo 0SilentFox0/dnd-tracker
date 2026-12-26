@@ -1,13 +1,10 @@
 'use client';
 
 import type { SpellOnlyEditorProps } from '../spell-only-types';
+import { AnchorField } from './AnchorField';
 import { MapNumberField } from './MapNumberField';
 
-import { Label } from '@/components/ui/label';
-import { SelectField } from '@/components/ui/select-field';
-import { useTranslator } from '@/lib/i18n/use-translator';
-
-const ANCHORS = ['aim', 'caster', 'target'] as const;
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function DisperseZonesEditor({
     effect,
@@ -30,28 +27,12 @@ export function DisperseZonesEditor({
                     onChange({ ...effect, radiusFeet })
                 }
             />
-            <div className="col-span-3 min-w-0 space-y-1">
-                <Label
-                    htmlFor={`${path}.at`}
-                    className="text-xs text-muted-foreground"
-                >
-                    {f('at')}
-                </Label>
-                <SelectField
-                    id={`${path}.at`}
-                    value={effect.at}
-                    options={ANCHORS.map((value) => ({
-                        value,
-                        label: t(`spellEffects.options.at.${value}`),
-                    }))}
-                    onValueChange={(at) =>
-                        onChange({
-                            ...effect,
-                            at: at as (typeof ANCHORS)[number],
-                        })
-                    }
-                />
-            </div>
+            <AnchorField
+                id={`${path}.at`}
+                label={f('at')}
+                value={effect.at}
+                onChange={(at) => onChange({ ...effect, at })}
+            />
         </>
     );
 }

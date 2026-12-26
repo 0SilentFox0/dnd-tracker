@@ -1,4 +1,4 @@
-import type { ZoneShape } from '@/types/show-layers';
+import type { ZoneShape } from '@/types/media/show-layers';
 
 export type CanvasToolId =
     | 'select'

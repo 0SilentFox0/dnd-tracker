@@ -1,4 +1,4 @@
-import { banSchema } from '@/lib/schemas/admin';
+import { banSchema } from '@/lib/schemas/account/admin';
 import { banUser } from '@/lib/server/admin/auth-admin';
 import { runUserAction } from '@/lib/server/admin/run-user-action';
 

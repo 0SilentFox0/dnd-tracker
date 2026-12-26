@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SlideLookSection } from '../SlideLookSection';
 
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
-vi.mock('@/components/common/entity/OptimizedImage', () => ({
+vi.mock('@/components/common/entity/images/OptimizedImage', () => ({
     OptimizedImage: () => null,
 }));
 

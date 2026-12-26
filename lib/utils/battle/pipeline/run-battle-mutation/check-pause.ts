@@ -4,7 +4,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import {
     battleActionToEvent,
@@ -18,11 +18,11 @@ import {
     withTurnPause,
     withTurnResume,
 } from '@/lib/utils/battle/turn/check-pause';
-import { losesTurn } from '@/lib/utils/battle/turn/mechanic-turn';
+import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
 import {
     checkVictoryConditions,
     planHolds,
-} from '@/lib/utils/battle/turn/victory';
+} from '@/lib/utils/battle/turn/victory/victory';
 import type { BattleParticipant } from '@/types/battle';
 
 const playsItself = (p: BattleParticipant): boolean =>

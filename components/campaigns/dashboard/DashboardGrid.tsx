@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { CampaignWorldPreview } from './CampaignWorldPreview';
 import { DashboardGroups } from './DashboardGroups';
 import { DashboardMembersPanel } from './DashboardMembersPanel';
@@ -11,12 +13,31 @@ import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist
 import {
     type DashboardContext,
     dashboardHiddenKeys,
-} from '@/lib/constants/campaign-dashboard';
+} from '@/lib/constants/campaign/dashboard';
 import { onboardingKeys } from '@/lib/hooks/onboarding';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
-import type { loadCampaignPage } from '@/lib/server/campaigns/load-campaign-page';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
+import type { DashboardPageData } from '@/types/campaign/campaigns';
+
+function ChecklistRow({
+    campaignId,
+    data,
+}: {
+    campaignId: string;
+    data: DashboardPageData['onboarding'];
+}) {
+    return (
+        <div className="min-w-0 lg:col-span-12">
+            <PrefetchedQuery
+                queryKey={onboardingKeys.campaign(campaignId)}
+                data={data}
+            >
+                <OnboardingChecklist campaignId={campaignId} />
+            </PrefetchedQuery>
+        </div>
+    );
+}
 
 export function DashboardGrid({
     campaignId,
@@ -24,13 +45,15 @@ export function DashboardGrid({
     demoCopy,
     context,
     system,
+    quests,
     t,
 }: {
     campaignId: string;
-    data: Awaited<ReturnType<typeof loadCampaignPage>>;
+    data: DashboardPageData;
     demoCopy: boolean;
     context: DashboardContext;
     system: SystemSelection;
+    quests: ReactNode;
     t: Translator;
 }) {
     const { campaign, isDM, isTemplate, hasMembership, player } = data;
@@ -38,14 +61,7 @@ export function DashboardGrid({
     const dm = data.showDmBlocks ? data.dm : null;
 
     const checklist = hasMembership && (
-        <div className="min-w-0 lg:col-span-12">
-            <PrefetchedQuery
-                queryKey={onboardingKeys.campaign(campaignId)}
-                data={data.onboarding}
-            >
-                <OnboardingChecklist campaignId={campaignId} />
-            </PrefetchedQuery>
-        </div>
+        <ChecklistRow campaignId={campaignId} data={data.onboarding} />
     );
 
     return (
@@ -71,12 +87,19 @@ export function DashboardGrid({
                 )}
             </div>
 
-            {dm && <DmSideColumn campaignId={campaignId} data={dm} />}
+            {dm && (
+                <DmSideColumn
+                    campaignId={campaignId}
+                    data={dm}
+                    quests={quests}
+                />
+            )}
 
             {player && !isTemplate && (
                 <PlayerSideColumn
                     campaignId={campaignId}
                     worldMap={player.worldMap}
+                    quests={quests}
                 />
             )}
 

@@ -6,7 +6,10 @@ import {
     restoreHitDice,
     spendHitDie,
 } from '@/systems/d20/rules/rest/hit-dice';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import type {
+    GameClassData,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 const pool: HitDiceEntry[] = [
     { classId: 'wiz', name: 'Маг', die: 6, level: 3 },

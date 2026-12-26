@@ -40,7 +40,7 @@ vi.mock('@/lib/api/terrain', () => ({
     uploadTerrainMask: vi.fn(async () => 'mask-url'),
 }));
 
-vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: () => Promise.reject(new Error('no network')) }));
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({ loadImage: () => Promise.reject(new Error('no network')) }));
 
 const scene = emptyScene('world', { w: 100, h: 100 }, 'color', 1, 'grass');
 

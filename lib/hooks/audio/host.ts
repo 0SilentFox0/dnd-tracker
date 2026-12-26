@@ -4,7 +4,7 @@ import type {
     BattleAudioCommand,
     BattleAudioSnapshot,
     BattleAudioState,
-} from '@/types/audio';
+} from '@/types/media/audio';
 
 export interface AudioHost {
     campaignId: string;

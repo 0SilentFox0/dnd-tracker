@@ -16,7 +16,7 @@ import {
     VEIL,
     withEffect,
 } from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
-import { mutateSystemOperation } from '@/lib/server/battles/system-operations';
+import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -134,6 +134,7 @@ const CASES: [string, Case][] = [
             rules: CANON,
             operation: 'dispel',
             body: { mode: 'persistent', serverRoll: true },
+            actor: () => armed(at(casterOf(WFRP_RULES), 1)),
         },
     ],
     ...['distract', 'inFighter'].map((talent): [string, Case] => [
@@ -150,10 +151,7 @@ const CASES: [string, Case][] = [
 describe.each(CASES)('%s and an enemy in the fog', (_name, sample) => {
     const enemy = sample.foe ?? beside;
 
-    const party = [
-        (sample.actor ?? ((p) => p))(hero(sample.rules)),
-        enemy,
-    ];
+    const party = [(sample.actor ?? ((p) => p))(hero(sample.rules)), enemy];
 
     const act = (targetId: string, over: Over) =>
         run(

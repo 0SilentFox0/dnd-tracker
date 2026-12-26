@@ -11,7 +11,7 @@ import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useMapCatalog } from '@/lib/hooks/battle-maps';
 import { useSearch } from '@/lib/hooks/common';
 import { toMediaUrl } from '@/lib/utils/common/image-url';
-import type { MapCatalogEntry } from '@/types/map-catalog';
+import type { MapCatalogEntry } from '@/types/maps/map-catalog';
 
 const EMPTY_ENTRIES: MapCatalogEntry[] = [];
 

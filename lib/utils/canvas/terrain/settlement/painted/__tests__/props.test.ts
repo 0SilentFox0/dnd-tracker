@@ -4,7 +4,7 @@ import { drawBoatStanding, drawDockStanding } from '../boats';
 import { drawDecorStanding, drawTreeStanding } from '../props';
 import { paintCtx } from './support';
 
-import type { SDecor, STree } from '@/types/terrain';
+import type { SDecor, STree } from '@/types/maps/terrain';
 
 const TREE_SPECIES: STree['sp'][] = ['oak', 'birch', 'poplar', 'pine', 'willow', 'bush', 'fruit'];
 

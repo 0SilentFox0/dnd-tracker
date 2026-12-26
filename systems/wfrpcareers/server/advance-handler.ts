@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { type CharacterGate, ContentError } from '@/lib/server/systems/kit';
 import {
     type Characteristics,

@@ -1,5 +1,5 @@
 import { d20MissileBlocked } from './missile';
-import { calculateAttackRoll } from './roll';
+import { calculateAttackRoll, type D20AttackRoll } from './roll';
 
 import {
     type AttackRollResult,
@@ -52,6 +52,9 @@ function resolveOffTurn(ctx: ResolveAttackCtx, noun: TextRef): ResolvedAttack {
 
     const targetAC = getEffectiveArmorClass(target, participants);
 
+    if (d20MissileBlocked(ctx))
+        return missileStopped(ctx, roll, targetAC, lines);
+
     const guaranteedHit =
         findFlags(participants, attacker.basicInfo.id, 'guaranteedHit').length >
         0;
@@ -78,16 +81,37 @@ function resolveOffTurn(ctx: ResolveAttackCtx, noun: TextRef): ResolvedAttack {
         !roll.isCriticalFail &&
         (roll.isCritical || guaranteedHit || adjusted.success);
 
+    const crit = isHit ? applyCritRules(ctx, roll) : { roll, lines: [] };
+
     return {
         isHit,
-        attackRoll: roll,
+        attackRoll: crit.roll,
         defenseValue: targetAC,
-        lines,
+        lines: [...lines, ...crit.lines],
         uses: adjusted.uses,
     };
 }
 
-const secondRollLine = (rolled: AttackRollResult): LogLine[] => {
+const missileStopped = (
+    { attacker, target }: ResolveAttackCtx,
+    roll: AttackRollResult,
+    targetAC: number,
+    lines: LogLine[]
+): ResolvedAttack => ({
+    isHit: false,
+    attackRoll: roll,
+    defenseValue: targetAC,
+    lines: [
+        ...lines,
+        textRef('battleD20.missileBlocked', {
+            name: attacker.basicInfo.name,
+            target: target.basicInfo.name,
+        }),
+    ],
+    uses: [],
+});
+
+const secondRollLine = (rolled: D20AttackRoll): LogLine[] => {
     const second = rolled.secondRoll;
 
     if (!second) return [];
@@ -207,19 +231,7 @@ export function resolveD20Attack(ctx: ResolveAttackCtx): ResolvedAttack {
     );
 
     if (d20MissileBlocked(ctx))
-        return {
-            isHit: false,
-            attackRoll: rolled,
-            defenseValue: targetAC,
-            lines: [
-                ...lines,
-                textRef('battleD20.missileBlocked', {
-                    name: attacker.basicInfo.name,
-                    target: target.basicInfo.name,
-                }),
-            ],
-            uses: [],
-        };
+        return missileStopped(ctx, rolled, targetAC, lines);
 
     const guaranteedHit =
         findFlags(

@@ -26,9 +26,9 @@ import type {
     CreateSpellInput,
     DeleteSpellsByLevelInput,
     UpdateSpellInput,
-} from '@/lib/schemas/spells';
+} from '@/lib/schemas/content/spells';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
-import type { Spell, SpellGroup } from '@/types/spells';
+import type { Spell, SpellGroup } from '@/types/content/spells';
 
 export type { Spell, SpellGroup };
 

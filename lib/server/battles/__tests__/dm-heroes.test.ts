@@ -26,15 +26,15 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { readBattleScene } from '@/lib/server/battles/read-battle';
+import { readBattleScene } from '@/lib/server/battles/read/battle';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { actorEvent } from '@/lib/utils/battle/store/event-mapping';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { FogState } from '@/types/battle-grid';
+import type { FogState } from '@/types/battle/grid';
 
 const [OWNER, CO_DM] = DM_IDS;
 

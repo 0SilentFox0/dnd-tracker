@@ -4,6 +4,7 @@ import { context, goblin, participant } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { REJECT } from '@/lib/utils/battle/store/reject';
@@ -157,6 +158,28 @@ describe('abilityActionMutation', () => {
 
             expect(h.actionFlags.hasUsedAction).toBe(false);
             expect(h.battleData.pendingExtraActions).toBe(1);
+        });
+
+        it.each([
+            ['action', abilityActionMutation],
+            ['bonusAction', bonusActionMutation],
+        ] as const)('a free %s ability spends nothing', async (event, use) => {
+            const free = { ...surge, trigger: { event } };
+
+            const user = {
+                ...hero,
+                battleData: { ...hero.battleData, resolvedAbilities: [free] },
+            };
+
+            const out = await use(context({ participants: [user, goblin] }), {
+                participantId: 'hero',
+                abilityKey: free.key,
+            });
+
+            const h = find(out.participants, 'hero');
+
+            expect(h.actionFlags.hasUsedAction).toBe(false);
+            expect(h.actionFlags.hasUsedBonusAction).toBe(false);
         });
     });
 

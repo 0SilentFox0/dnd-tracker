@@ -1,18 +1,8 @@
 import { getCampaignApiUrl } from '@/lib/api/api-helpers';
-import { rethrowNetworkError } from '@/lib/api/network-error';
+import { ApiError } from '@/lib/utils/api/api-error';
+import { rethrowNetworkError } from '@/lib/utils/api/network-error';
 
-export class ApiError extends Error {
-    constructor(
-        message: string,
-        public readonly status: number,
-        public readonly url: string,
-        public readonly body?: unknown,
-        public readonly errorKey?: string
-    ) {
-        super(message);
-        this.name = 'ApiError';
-    }
-}
+export { ApiError };
 
 const issuePath = (issue: { path?: unknown; pathLabel?: unknown }): string =>
     typeof issue.pathLabel === 'string'

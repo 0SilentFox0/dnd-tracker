@@ -1,12 +1,13 @@
 import type { AbilitySource } from '@/types/abilities';
-import type { ChoiceGroup, FeatData } from '@/types/choices';
+import type { AbilityGroup } from '@/types/abilities';
+import type { FeatEntry } from '@/types/content/feats';
 
 // Effects are per rank: the group repeats once per rank (ability scale is bound to class columns, unavailable for feats).
 export function talentGroups(
     talents: Record<string, number>,
-    featsById: Record<string, FeatData>
-): ChoiceGroup[] {
-    const groups: ChoiceGroup[] = [];
+    featsById: Record<string, FeatEntry>
+): AbilityGroup[] {
+    const groups: AbilityGroup[] = [];
 
     for (const [featId, rank] of Object.entries(talents)) {
         const feat = featsById[featId];

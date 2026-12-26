@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { useMazeAsHeroValue } from '../useMazeView';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
-import { BattleSceneDataContext } from '@/lib/hooks/battle/scene/useBattleScene';
+import { BattleSceneDataContext } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { at, mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 
 function setup() {

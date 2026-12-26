@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
@@ -12,14 +12,14 @@ import {
 } from '@/lib/server/systems/kit';
 import { buildCharacterParticipant } from '@/lib/server/systems/kit/hero';
 import { readResources } from '@/lib/utils/systems-kit/hero';
-import type { ArcaneRecoveryInput } from '@/lib/utils/systems-kit/schemas';
 import {
     applyArcaneRecovery,
     type ArcaneRecoveryFailure,
     arcaneRecoveryOffer,
 } from '@/systems/d20/rules/rest/arcane-recovery';
 import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
-import type { CharacterResources } from '@/types/character-state';
+import type { ArcaneRecoveryInput } from '@/systems/d20/server/operations/schemas';
+import type { CharacterResources } from '@/types/characters/state';
 
 const ERRORS: Record<ArcaneRecoveryFailure, string> = {
     used: API_ERRORS.ARCANE_RECOVERY_USED,
@@ -38,8 +38,6 @@ export async function arcaneRecoveryFor(
     if (!rules.outOfCombat.persistResources)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
-    await assertNotInActiveBattle(character.campaignId, [character.id]);
-
     const { participant } = await buildCharacterParticipant(character, {
         maxLevel,
         rules,
@@ -49,6 +47,13 @@ export async function arcaneRecoveryFor(
         const current =
             (await lockCharacters(tx, [character.id])).get(character.id)
                 ?.resources ?? readResources(character.resources);
+
+        await assertNotInActiveBattle(
+            character.campaignId,
+            [character.id],
+            undefined,
+            tx
+        );
 
         if (current.dead)
             throw new ContentError(API_ERRORS.CHARACTER_DEAD, 409);

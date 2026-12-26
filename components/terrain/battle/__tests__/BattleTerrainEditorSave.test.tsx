@@ -19,8 +19,8 @@ import {
 import { terrainKeys } from '@/lib/hooks/terrain';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import { encodeMaskPng } from '@/lib/utils/canvas/terrain/png';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
+import { encodeMaskPng } from '@/lib/utils/canvas/terrain/bake/png';
 import { createMaskSet } from '@/lib/utils/terrain/mask/layers';
 import { emptyScene } from '@/lib/utils/terrain/scene';
 
@@ -47,7 +47,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 vi.mock('@/lib/utils/canvas/terrain/renderer', () => ({ createTerrainRenderer: () => stubRenderer }));
 
-vi.mock('@/lib/utils/canvas/terrain/bake', () => ({
+vi.mock('@/lib/utils/canvas/terrain/bake/bake', () => ({
     bakeTerrainImage: vi.fn(async () => ({ blob: new Blob(['x']), w: 1, h: 1 })),
     bakeAnimMask: vi.fn(async () => null),
 }));
@@ -66,7 +66,7 @@ vi.mock('@/lib/api/battle-maps', () => ({
     getBattleMap: vi.fn(async () => mapOf(5)),
 }));
 
-vi.mock('@/lib/utils/common/image-decode', () => ({
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({
     loadImage: () => Promise.reject(new Error('no network')),
 }));
 
@@ -128,7 +128,7 @@ async function mount(initial: Partial<Props> = {}) {
 
     const { NextIntlClientProvider } = await vi.importActual<typeof import('next-intl')>('next-intl');
 
-    const { loadMessages } = await import('@/lib/i18n/messages');
+    const { loadMessages } = await import('@/lib/i18n/scopes/messages');
 
     const messages = await loadMessages('en', ['common', 'validation', 'terrain', 'terrainEntry']);
 

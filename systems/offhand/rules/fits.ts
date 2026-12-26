@@ -1,6 +1,9 @@
-import { ArtifactModifierType, ArtifactSlot } from '@/lib/constants/artifacts';
-import { parseWeaponTraits } from '@/lib/constants/weapon-traits';
-import { isRecord } from '@/lib/utils/common/is-record';
+import {
+    ArtifactModifierType,
+    ArtifactSlot,
+} from '@/lib/constants/content/artifacts';
+import { parseWeaponTraits } from '@/lib/constants/content/weapon-traits';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { SecondHandItem } from '@/lib/utils/rules/systems/types';
 
 const isLight = (modifiers: unknown) =>

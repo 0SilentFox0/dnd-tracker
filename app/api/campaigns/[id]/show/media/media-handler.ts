@@ -1,21 +1,19 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { OVERLAY_REF_TYPES } from '@/lib/constants/show';
-import { lookupShowMedia, searchShowMedia } from '@/lib/server/show/media-search';
-import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import type { OverlayRefType } from '@/types/show-layers';
+import { OVERLAY_REF_TYPES } from '@/lib/constants/media/show';
+import {
+    lookupShowMedia,
+    searchShowMedia,
+} from '@/lib/server/show/media-search';
+import { withDM } from '@/lib/utils/api/access/as-dm';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import type { OverlayRefType } from '@/types/media/show-layers';
 
 const REF_RE = new RegExp(`^(${OVERLAY_REF_TYPES.join('|')}):([\\w-]{1,64})$`);
 
 export async function searchShowMediaHandler(req: Request, campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'search show media', async () => {
         const params = new URL(req.url).searchParams;
 
         const ref = params.get('ref');
@@ -36,7 +34,5 @@ export async function searchShowMediaHandler(req: Request, campaignId: string) {
         const q = (params.get('q') ?? '').trim().slice(0, 60);
 
         return NextResponse.json(await searchShowMedia(campaignId, q));
-    } catch (error) {
-        return handleApiError(error, { action: 'search show media' });
-    }
+    });
 }

@@ -12,11 +12,10 @@ import { Button } from '@/components/ui/button';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import type { DmCharacterEditor } from '@/lib/hooks/characters';
 import { useCampaignSystem } from '@/lib/hooks/systems';
-import { useText } from '@/lib/i18n/use-text';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import { useText } from '@/lib/i18n/react/use-text';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { HeroClassMode } from '@/types/classes';
+import type { HeroClassMode } from '@/types/characters/hero-classes';
 
 export function BasicEditTab({
     editor,
@@ -35,10 +34,7 @@ export function BasicEditTab({
 
     const hasEntries = (form.basicInfo.data.classes ?? []).length > 0;
 
-    const classEntries = resolveClassEntries(
-        form.basicInfo.data.classes ?? [],
-        classMode.byId
-    );
+    const classEntries = classMode.entriesOf(form.basicInfo.data.classes ?? []);
 
     const { data: rules } = useCampaignRules(campaignId);
 

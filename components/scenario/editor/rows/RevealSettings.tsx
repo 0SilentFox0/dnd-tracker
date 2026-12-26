@@ -3,10 +3,12 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { AfterSectionPicker } from './AfterSectionPicker';
+
 import { HudButton } from '@/components/hud';
 import { SelectField } from '@/components/ui/select-field';
 import { useScenarioPage, useScenarioPages } from '@/lib/hooks/scenario';
-import type { RevealRule } from '@/types/scenario';
+import type { RevealRule } from '@/types/campaign/scenario';
 
 type Mode = 'manual' | 'afterSection';
 
@@ -36,6 +38,16 @@ export function RevealSettings({
         mode: rule?.mode === 'afterSection' ? 'afterSection' : 'manual',
         pageId: rule?.mode === 'afterSection' ? rule.pageId : '',
     });
+
+    // follows a rule changed elsewhere; a reset to manual keeps the scene being picked
+    const [seen, setSeen] = useState(rule);
+
+    if (seen !== rule) {
+        setSeen(rule);
+
+        if (rule?.mode === 'afterSection')
+            setLocal({ mode: 'afterSection', pageId: rule.pageId });
+    }
 
     const scenes = pages.filter((p) => p.kind === 'scene');
 
@@ -89,35 +101,19 @@ export function RevealSettings({
                 className="w-auto min-w-48"
             />
             {local.mode === 'afterSection' && (
-                <>
-                    <SelectField
-                        aria-label={t('scene')}
-                        value={pageId}
-                        onValueChange={changeScene}
-                        options={scenes.map((s) => ({
-                            value: s.id,
-                            label: s.title,
-                        }))}
-                        placeholder={t('scene')}
-                        className="w-auto min-w-40"
-                    />
-                    <SelectField
-                        aria-label={t('sceneSection')}
-                        value={sectionId}
-                        onValueChange={(v) =>
-                            onChange({
-                                mode: 'afterSection',
-                                pageId,
-                                sectionId: v,
-                            })
-                        }
-                        options={(targetPage?.content.sections ?? []).map(
-                            (s) => ({ value: s.id, label: s.title })
-                        )}
-                        placeholder={t('pickSection')}
-                        className="w-auto min-w-40"
-                    />
-                </>
+                <AfterSectionPicker
+                    scenes={scenes}
+                    sections={targetPage?.content.sections ?? []}
+                    value={{ pageId, sectionId }}
+                    onScene={changeScene}
+                    onSection={(v) =>
+                        onChange({
+                            mode: 'afterSection',
+                            pageId,
+                            sectionId: v,
+                        })
+                    }
+                />
             )}
             <HudButton
                 type="button"

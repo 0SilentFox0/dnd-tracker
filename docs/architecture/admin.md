@@ -1,6 +1,6 @@
 # Admin panel
 
-Owner-only `/admin`: full-width shell without the global header (`AdminShell`, `HeaderGate` skips `/admin`), a fixed icon-only left rail (`AdminNav`, tooltips, a back-to-app link; chip tabs below `md`) with Overview, Users, Security, Ops. On `lg` Overview and Ops fit one screen: KPI rows plus one tabbed chart panel (`OverviewCharts`, `BreakdownTabs`; `TimeSeriesChart` option `height: 'fill'`); other pages scroll inside `main`. Contrast comes from `components/admin/admin.css` (page `--palette-page`, panels `--palette-panel-2` with a border). All charts are Recharts through `components/admin/charts/` (`TimeSeriesChart`, `BarBreakdown`, `ChartPanel`). Access is `isAdmin` (`lib/utils/api/admin-access.ts`: `OPS_ADMIN_EMAILS` or `PLATFORM_ADMIN_USER_IDS`); a non-owner gets 404 on pages and APIs. `/ops` redirects (308) to `/admin/ops`; the header shows an admin link when `GET /api/admin/me` answers `200 { isAdmin: true }` (explicit exception to "non-admin gets 404": it never 404s and reveals only the caller's own bit; `useIsAdmin`, keyed by user id).
+Owner-only `/admin`: full-width shell without the global header (`AdminShell`, `HeaderGate` skips `/admin`), a fixed icon-only left rail (`AdminNav`, tooltips, a back-to-app link; chip tabs below `md`) with Overview, Users, Security, Ops. On `lg` Overview and Ops fit one screen: KPI rows plus one tabbed chart panel (`OverviewCharts`, `BreakdownTabs`; `TimeSeriesChart` option `height: 'fill'`); other pages scroll inside `main`. Contrast comes from `components/admin/admin.css` (page `--palette-page`, panels `--palette-panel-2` with a border). All charts are Recharts through `components/admin/charts/` (`TimeSeriesChart`, `BarBreakdown`, `ChartPanel`). Access is `isAdmin` (`lib/utils/api/access/admin-access.ts`: `OPS_ADMIN_EMAILS` or `PLATFORM_ADMIN_USER_IDS`); a non-owner gets 404 on pages and APIs. `/ops` redirects (308) to `/admin/ops`; the header shows an admin link when `GET /api/admin/me` answers `200 { isAdmin: true }` (explicit exception to "non-admin gets 404": it never 404s and reveals only the caller's own bit; `useIsAdmin`, keyed by user id).
 
 ## Tables and retention
 
@@ -19,7 +19,7 @@ Prune is `pruneAdminData` (`lib/server/admin/prune.ts`), called from the ops col
 
 ## API
 
-All `requirePlatformAdmin`, `privateJson`, `force-dynamic`, thin `route.ts` plus helpers in `lib/server/admin/`; client `lib/api/admin.ts` -> `lib/hooks/admin/` (`adminKeys`) -> `components/admin/*`. Schemas in `lib/schemas/admin.ts`.
+All `requirePlatformAdmin`, `privateJson`, `force-dynamic`, thin `route.ts` plus helpers in `lib/server/admin/`; client `lib/api/admin.ts` -> `lib/hooks/admin/` (`adminKeys`) -> `components/admin/*`. Schemas in `lib/schemas/account/admin.ts`.
 
 - `GET /api/admin/me`: `{ isAdmin }`, 200 for everyone signed in or not.
 - `GET /api/admin/overview?range=7d|30d|90d`: tiles with deltas (users, new, deleted, DAU/WAU/MAU, campaigns, templates, battles, AI-key users, activated %), series (signups/deletions, DAU with rolling WAU/MAU, content), weekly cohorts (weeks 1/2/4), splits by locale, rule system and country. Binning/cohort math in `lib/utils/admin/{series,cohorts}.ts`. One request on open plus a refresh button, no polling.
@@ -50,7 +50,7 @@ Ban state and last sign-in come from `auth.users` (`readAuthMeta`, `lib/server/a
 ## Extending
 
 - New tab: page under `app/(app)/admin/<tab>/` calling `assertAdmin()` (`lib/server/admin/page-guard.ts`; layout and page render in parallel, so the page must guard itself), a tab entry in the layout, `admin.json` keys in both locales.
-- New metric or table: SQL helper in `lib/server/admin/`, thin route with `requirePlatformAdmin`, type in `types/admin.ts`, hook with an `adminKeys` factory. Keep IPs out of logs and non-admin responses.
+- New metric or table: SQL helper in `lib/server/admin/`, thin route with `requirePlatformAdmin`, type in `types/platform/admin.ts`, hook with an `adminKeys` factory. Keep IPs out of logs and non-admin responses.
 - New action: extend `runUserAction` plus the `admin_actions.action` values and a `ConfirmDialog` in `components/admin/`.
 
 Live check data: `pnpm admin:seed` (`scripts/admin/seed-fake-activity.ts`, local database only, always wipes the four admin tables first, `--clean` only wipes).
@@ -58,6 +58,6 @@ Live check data: `pnpm admin:seed` (`scripts/admin/seed-fake-activity.ts`, local
 ## User feedback inbox
 
 - Users post at `/feedback` (`POST /api/feedback`, text up to 5000 chars + up to 5 images; rate limits 5 submissions and 20 uploads per hour). Images go straight to the private `user-feedback` bucket through a signed upload ticket (`POST /api/feedback/upload`); `verifyFeedbackAttachments` re-checks ownership prefix, path shape, duplicates, existence, size and MIME before a row is written.
-- Admin board `/admin/feedback`: `GET /api/admin/feedback?cursor=` (pages of `FEEDBACK_PAGE_SIZE`, cursor = last id, only attachment counts), `GET|PATCH /api/admin/feedback/[id]` (detail with 10-minute signed image URLs, status change). Statuses live in `lib/constants/feedback.ts` and the `feedback_status_check` constraint.
+- Admin board `/admin/feedback`: `GET /api/admin/feedback?cursor=` (pages of `FEEDBACK_PAGE_SIZE`, cursor = last id, only attachment counts), `GET|PATCH /api/admin/feedback/[id]` (detail with 10-minute signed image URLs, status change). Statuses live in `lib/constants/platform/feedback.ts` and the `feedback_status_check` constraint.
 - Client layering: `lib/api/feedback.ts` → `lib/hooks/feedback/` (`useFeedbackForm`, `useAdminFeedback`, `feedbackKeys`).
 - Orphan uploads (older than a day, referenced by no row) are removed by the daily `assistant-cleanup` cron (`lib/server/feedback/sweep.ts`).

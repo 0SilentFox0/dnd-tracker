@@ -2,10 +2,9 @@ import Link from 'next/link';
 
 import { HudPanel, HudTileArt } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import { getRequestLocale } from '@/lib/i18n/request-locale';
-import { getTranslator } from '@/lib/i18n/translator';
-import { readActiveQuestSummary } from '@/lib/server/quests/store';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { cn } from '@/lib/utils';
+import type { ActiveQuestSummary } from '@/types/campaign/quests';
 
 const MAX_MARKS = 8;
 
@@ -43,18 +42,17 @@ function ObjectiveMarks({
     );
 }
 
-export async function ActiveQuests({
+export function ActiveQuests({
     campaignId,
     isDM,
+    summary: { count, items },
+    t,
 }: {
     campaignId: string;
     isDM: boolean;
+    summary: ActiveQuestSummary;
+    t: Translator;
 }) {
-    const [t, { count, items }] = await Promise.all([
-        getTranslator(await getRequestLocale(), 'quests'),
-        readActiveQuestSummary(campaignId, isDM),
-    ]);
-
     const [featured, ...rest] = items;
 
     const journal = `/campaigns/${campaignId}/journal`;

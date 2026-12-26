@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { type Bundle, BUNDLE_TABLES, BundleInvalidError } from '../bundle';
-import { importBundle } from '../import-bundle';
 import { createFakeDb } from './fake-db';
+
+import { importBundle } from '@/lib/server/templates/import/bundle';
 
 const id = (c: string) => 'c' + c.repeat(24);
 

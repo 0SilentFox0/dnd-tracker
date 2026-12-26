@@ -1,0 +1,140 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what the stored feat and race columns answer > a feat for the player and for the editor 1`] = `
+{
+  "abilities": [],
+  "choices": [
+    {
+      "count": 1,
+      "id": "a",
+      "kind": "option",
+      "label": "A",
+      "level": 1,
+      "options": [
+        {
+          "abilities": [],
+          "id": "o",
+          "name": "O",
+        },
+      ],
+    },
+    {
+      "count": {
+        "scale": "x",
+      },
+      "id": "c",
+      "kind": "spell",
+      "label": "C",
+      "level": 3,
+    },
+  ],
+  "description": null,
+  "icon": null,
+  "id": "f",
+  "maxRank": null,
+  "name": "F",
+  "prerequisite": {
+    "level": 4,
+    "manualText": [
+      "x",
+    ],
+    "scores": {
+      "abilities": [
+        "strength",
+      ],
+      "min": 13,
+    },
+  },
+  "repeatable": false,
+  "type": "general",
+  "xpCost": null,
+}
+`;
+
+exports[`what the stored feat and race columns answer > a feat for the player and for the editor 2`] = `
+{
+  "abilities": [],
+  "abilityIssues": [],
+  "choices": [
+    {
+      "count": 1,
+      "id": "a",
+      "kind": "option",
+      "label": "A",
+      "level": 1,
+      "options": [
+        {
+          "abilities": [
+            {
+              "broken": true,
+            },
+          ],
+          "id": "o",
+          "name": "O",
+        },
+      ],
+    },
+    {
+      "count": {
+        "scale": "x",
+      },
+      "id": "c",
+      "kind": "spell",
+      "label": "C",
+      "level": 3,
+    },
+  ],
+  "description": null,
+  "icon": null,
+  "id": "f",
+  "maxRank": null,
+  "name": "F",
+  "prerequisite": {
+    "level": 4,
+    "manualText": [
+      "x",
+    ],
+    "scores": {
+      "abilities": [
+        "strength",
+      ],
+      "min": 13,
+    },
+  },
+  "repeatable": false,
+  "type": "general",
+  "xpCost": null,
+}
+`;
+
+exports[`what the stored feat and race columns answer > a race 1`] = `
+[
+  {
+    "count": 1,
+    "id": "a",
+    "kind": "option",
+    "label": "A",
+    "level": 1,
+    "options": [
+      {
+        "abilities": [
+          {
+            "broken": true,
+          },
+        ],
+        "id": "o",
+        "name": "O",
+      },
+    ],
+  },
+  {
+    "count": {
+      "scale": "x",
+    },
+    "id": "c",
+    "kind": "spell",
+    "label": "C",
+    "level": 3,
+  },
+]
+`;

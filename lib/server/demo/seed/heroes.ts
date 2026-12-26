@@ -3,10 +3,10 @@ import type { Prisma } from '@prisma/client';
 import { json, type NamedRow, type SrdIdOf, type Tx } from './lib';
 import { rangerAtLevel20 } from './ranger';
 
-import type { DemoHero } from '@/lib/schemas/demo-pack';
+import type { DemoHero } from '@/lib/schemas/content/demo-pack';
 import { DEMO_RULES } from '@/lib/server/demo/pack';
 import { systemServerOf } from '@/lib/server/systems/registry';
-import { splitColumnView } from '@/lib/utils/rules/systems/column-view';
+import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 function heroRowData<T extends object>(data: T) {

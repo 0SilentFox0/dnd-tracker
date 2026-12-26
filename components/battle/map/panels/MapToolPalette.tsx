@@ -23,7 +23,7 @@ import {
 } from '@/lib/hooks/battle';
 import { useBindCallToolbarSlot } from '@/lib/hooks/call';
 import { useCoarsePointer } from '@/lib/hooks/common';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import {
     type DmToolId,

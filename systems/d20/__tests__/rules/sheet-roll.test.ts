@@ -6,7 +6,7 @@ import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { attackSheet } from '@/lib/utils/characters/sheet/lines';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { rollFromSheet } from '@/systems/d20/rules/sheet-roll';
+import { rollFromSheet } from '@/systems/d20/rules/sheet/roll';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const rogue = (exhausted = false): BattleParticipant => {

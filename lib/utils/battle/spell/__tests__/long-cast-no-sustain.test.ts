@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { placed } from '@/lib/utils/battle/__tests__/fixtures/placed';
-import { prepareLongCast } from '@/lib/utils/battle/spell/long-cast';
+import { prepareLongCast } from '@/lib/utils/battle/spell/source/long-cast';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({

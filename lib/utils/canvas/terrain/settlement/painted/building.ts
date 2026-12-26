@@ -1,13 +1,13 @@
+import type { RoofLift } from '@/lib/utils/canvas/terrain/settlement/buildings/roof-planes';
+import { drawApse, drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/buildings/roofs';
 import { drawTopFace,drawWallFaces } from '@/lib/utils/canvas/terrain/settlement/painted/box';
 import { facadeFor,type FacadeKind } from '@/lib/utils/canvas/terrain/settlement/painted/facade';
 import { drawConeOblique } from '@/lib/utils/canvas/terrain/settlement/painted/fortif';
-import type { RoofLift } from '@/lib/utils/canvas/terrain/settlement/roof-planes';
-import { drawApse, drawRoofPart } from '@/lib/utils/canvas/terrain/settlement/roofs';
 import { hash2, type PaintCtx, patMatrix, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { liftSu, roofRiseSu } from '@/lib/utils/terrain/settlement/oblique';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt, SBuilding, SPart } from '@/types/terrain';
+import type { Pt, SBuilding, SPart } from '@/types/maps/terrain';
 
 const ROOF_ACCENTS = ['#3f86a6', '#2f9a8c', '#b8392b', '#d89a2a', '#6a4aa0', '#4f8f3a'];
 

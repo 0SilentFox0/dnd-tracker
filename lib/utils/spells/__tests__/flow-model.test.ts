@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { spellFlowModel } from '../flow-model';
 
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 const templates = JSON.parse(
     readFileSync(

@@ -43,7 +43,8 @@ export const countEscapes = (text: string): Record<EscapeKind, number> => ({
 });
 
 export const listSourceFiles = (
-    rels: readonly string[] = SCAN_DIRS
+    rels: readonly string[] = SCAN_DIRS,
+    pattern: RegExp = SOURCE_FILE
 ): string[] => {
     const walk = (rel: string): string[] =>
         fs
@@ -54,7 +55,7 @@ export const listSourceFiles = (
                 if (entry.isDirectory())
                     return SKIP_DIRS.has(entry.name) ? [] : walk(next);
 
-                return SOURCE_FILE.test(entry.name) &&
+                return pattern.test(entry.name) &&
                     !TEST_FILE.test(entry.name)
                     ? [next]
                     : [];

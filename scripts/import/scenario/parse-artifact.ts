@@ -5,7 +5,7 @@ import {
     parse,
 } from 'node-html-parser';
 
-import { CALLOUT_KINDS } from '@/lib/constants/scenario';
+import { CALLOUT_KINDS } from '@/lib/constants/campaign/scenario';
 import { newId } from '@/lib/utils/scenario/structure';
 import type {
     CalloutKind,
@@ -17,7 +17,7 @@ import type {
     ScenarioContent,
     ScenarioPageKind,
     ScenarioSection,
-} from '@/types/scenario';
+} from '@/types/campaign/scenario';
 
 const LEGEND_BY_SWATCH: [string, LegendKind][] = [
     ['--blood', 'read'],

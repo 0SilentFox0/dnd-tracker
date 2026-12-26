@@ -2,7 +2,7 @@ import { wfrpExt } from '../extensions';
 import type { CharacteristicReader } from './extension-types';
 import type { CharacteristicParts } from './parts';
 
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 
 type PartKey = keyof CharacteristicParts;
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { describeSpellOnly } from '../describe-spell-only';
-
+import { describeSpellOnly } from '@/lib/utils/abilities/registry/effects/spell-only/describe';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
 const run = (e: unknown) =>

@@ -9,15 +9,13 @@ import {
 import { footprintSizeOf, isOnMap } from '@/lib/utils/battle/grid/occupancy';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface SuppressCtx {
     map: BattleMapConfig | null | undefined;
     participants: BattleParticipant[];
-    rules?: Pick<Ruleset, 'system'>;
+    rules: Pick<Ruleset, 'system'>;
 }
-
-const FALLBACK_CELL_FEET = 5;
 
 function suppressorOwners(
     { map, participants, rules }: SuppressCtx,
@@ -51,7 +49,7 @@ function suppressorOwners(
         }
     }
 
-    const cellFeet = rules ? cellFeetOf(rules) : FALLBACK_CELL_FEET;
+    const cellFeet = cellFeetOf(rules);
 
     for (const bearer of participants) {
         const bearerAt = bearer.battleData.position;
@@ -97,7 +95,7 @@ export const suppressedAt = (
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
     p: BattleParticipant,
-    rules?: SuppressCtx['rules']
+    rules: SuppressCtx['rules']
 ): boolean => suppressorOwners({ map, participants, rules }, p).length > 0;
 
 const isSpellEffect = (e: ActiveEffect) =>
@@ -115,8 +113,7 @@ export function suppressionFilter(
     if (owners.length === 0) return undefined;
 
     return (e) =>
-        isSpellEffect(e) &&
-        owners.some((o) => o !== e.source?.participantId);
+        isSpellEffect(e) && owners.some((o) => o !== e.source?.participantId);
 }
 
 export const isSuppressedEffect = (
@@ -157,7 +154,11 @@ export function liftExpiredSuppression(
 ): BattleParticipant {
     const effects = p.battleData.activeEffects;
 
-    if (!effects.some((e) => e.suppressedUntil !== undefined && e.suppressedUntil < round))
+    if (
+        !effects.some(
+            (e) => e.suppressedUntil !== undefined && e.suppressedUntil < round
+        )
+    )
         return p;
 
     return {
@@ -165,7 +166,10 @@ export function liftExpiredSuppression(
         battleData: {
             ...p.battleData,
             activeEffects: effects.map((e) => {
-                if (e.suppressedUntil === undefined || e.suppressedUntil >= round)
+                if (
+                    e.suppressedUntil === undefined ||
+                    e.suppressedUntil >= round
+                )
                     return e;
 
                 const { suppressedUntil: _lift, ...rest } = e;

@@ -13,7 +13,7 @@ import {
 import { CALL_ROOM_OPTIONS } from './room-options';
 
 import type { CallBridge } from '@/lib/hooks/call/call-context';
-import type { CallLeaveReason, CallPresence, CallToken } from '@/types/call';
+import type { CallLeaveReason, CallPresence, CallToken } from '@/types/media/call';
 
 const ENDED = new Set<DisconnectReason | undefined>([
     DisconnectReason.ROOM_DELETED,

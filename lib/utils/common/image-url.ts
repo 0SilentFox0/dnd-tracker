@@ -3,7 +3,7 @@ import {
     ICON_BUCKETS,
     SHARED_ASSET_PREFIX,
     TEMPLATE_ASSET_PREFIX,
-} from '@/lib/constants/storage';
+} from '@/lib/constants/platform/storage';
 
 export function normalizeImageUrl(src: string): string {
     try {

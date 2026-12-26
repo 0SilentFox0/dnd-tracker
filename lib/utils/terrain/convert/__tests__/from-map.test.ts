@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import type { BattleMapSaveInput } from '@/lib/schemas/battle-maps';
-import { battleMapSaveSchema } from '@/lib/schemas/battle-maps';
-import { terrainSceneSchema } from '@/lib/schemas/terrain';
+import type { BattleMapSaveInput } from '@/lib/schemas/maps/battle-maps';
+import { battleMapSaveSchema } from '@/lib/schemas/maps/battle-maps';
+import { terrainSceneSchema } from '@/lib/schemas/maps/terrain';
 import { encodeFloors } from '@/lib/utils/battle/map-art/floors';
 import { CHUNK_CELLS } from '@/lib/utils/battle/map-storage/chunk-key';
 import { buildBattleTerrainSave } from '@/lib/utils/terrain/compose-battle-save';

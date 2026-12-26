@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET } from '@/app/api/campaigns/[id]/characters/[characterId]/sheet/route';
 import { prisma } from '@/lib/db';
-import { readCharacterSheet } from '@/lib/server/characters/core/read-sheet';
+import { readCharacterSheet } from '@/lib/server/characters/core/read/sheet';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
@@ -12,7 +12,7 @@ vi.mock('@/lib/server/scenario/player-story', () => ({
 }));
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireCampaignAccess: vi.fn() }));
 vi.mock('@/lib/db', () => ({ prisma: { character: { findUnique: vi.fn() } } }));
-vi.mock('@/lib/server/characters/core/sheet-handler', async (orig) => ({
+vi.mock('@/lib/server/characters/core/read/sheet-handler', async (orig) => ({
     ...(await orig<object>()),
     buildSheetFor: vi.fn().mockResolvedValue({ identity: { name: 'Ліра' } }),
 }));

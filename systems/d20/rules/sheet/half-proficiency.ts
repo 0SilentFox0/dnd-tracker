@@ -1,4 +1,4 @@
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 export const HALF_PROFICIENCY_FROM_LEVEL = 2;
 

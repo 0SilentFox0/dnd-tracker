@@ -22,10 +22,10 @@ vi.mock('@/lib/cache/reference-data', () => ({
 }));
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createUnitSchema } from '@/lib/schemas/units';
+import { createUnitSchema } from '@/lib/schemas/content/units';
 import { ContentError } from '@/lib/server/content/errors';
 import { unitsResource } from '@/lib/server/content/resources/units';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 

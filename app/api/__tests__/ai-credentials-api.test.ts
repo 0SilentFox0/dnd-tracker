@@ -6,7 +6,7 @@ import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
-vi.mock('@/lib/ai/providers', () => ({
+vi.mock('@/lib/ai/provider/providers', () => ({
     verifyProviderKey: vi.fn(async () => 'ok'),
 }));
 vi.mock('@/lib/db', () => ({
@@ -86,7 +86,9 @@ describe('AI credentials API', () => {
     });
 
     it('невалідний ключ — 400, нічого не збережено', async () => {
-        const { verifyProviderKey } = await import('@/lib/ai/providers');
+        const { verifyProviderKey } = await import(
+            '@/lib/ai/provider/providers'
+        );
 
         vi.mocked(verifyProviderKey).mockResolvedValueOnce('invalid');
 

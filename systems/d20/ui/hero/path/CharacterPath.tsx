@@ -17,7 +17,7 @@ import type {
     ClassProgression,
     ProgressionItem,
     ProgressionRow,
-} from '@/types/classes';
+} from '@/systems/d20/rules/classes/types';
 
 interface CharacterPathProps {
     progression: ClassProgression;

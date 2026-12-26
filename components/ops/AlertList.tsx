@@ -5,7 +5,7 @@ import { OctagonAlert, TriangleAlert } from 'lucide-react';
 
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
-import type { OpsAlertsResponse, OpsMuteMinutes } from '@/types/ops';
+import type { OpsAlertsResponse, OpsMuteMinutes } from '@/types/platform/ops';
 
 const BADGE = {
     ok: 'meta',

@@ -3,7 +3,7 @@ import * as preloadedModule2 from 'zod';
 
 import * as preloadedModule0 from '@/lib/ai/tools';
 import * as preloadedModule1 from '@/lib/ai/tools/define';
-import { AI_LIMITS, READ_ONLY_API_TOKEN_SCOPES } from '@/lib/constants/ai';
+import { AI_LIMITS, READ_ONLY_API_TOKEN_SCOPES } from '@/lib/constants/platform/ai';
 import { fakeModule } from '@/lib/test/fake-modules';
 
 fakeModule('@/lib/db', () => ({ prisma: {} }));

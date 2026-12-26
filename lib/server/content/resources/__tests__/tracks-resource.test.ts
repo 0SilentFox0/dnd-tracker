@@ -22,7 +22,7 @@ vi.mock('@/lib/db', () => ({
 vi.mock('@/lib/server/uploads/object-references', () => ({
     objectNamesIn: mocks.namesIn,
 }));
-vi.mock('@/lib/supabase/battle-music-storage', () => ({
+vi.mock('@/lib/supabase/storage/battle-music-storage', () => ({
     trackObjectPath: () => 'c1/file.mp3',
     trackPathOwnedBy: () => true,
 }));

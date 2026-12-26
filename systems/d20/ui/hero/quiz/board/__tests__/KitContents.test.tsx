@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { KitContents } from '../KitParts';
 
-import type { ChoiceOption } from '@/types/choices';
+import type { ChoiceOption } from '@/systems/d20/types/choices';
 
 afterEach(cleanup);
 

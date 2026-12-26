@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSpellSchema } from '@/lib/schemas/spells';
+import { createSpellSchema } from '@/lib/schemas/content/spells';
 
 const minimal = {
     name: 'Тест',

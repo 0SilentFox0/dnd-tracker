@@ -11,7 +11,7 @@ import {
     canonicalKey,
     issue,
 } from '@/lib/server/systems/kit/compendium';
-import { array, object, str } from '@/lib/utils/common/json-read';
+import { array, object, str } from '@/lib/utils/common/records/json-read';
 import { schoolByCode } from '@/systems/d20/constants/spell-schools';
 
 const adapters: Record<string, Adapter> = {

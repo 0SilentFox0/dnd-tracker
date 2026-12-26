@@ -295,6 +295,8 @@ export const BattleScreen = memo(function BattleScreen() {
                         data-notice-stack
                         className={cn(
                             'pointer-events-none fixed inset-x-4 z-50 mx-auto flex max-w-md flex-col gap-2 *:pointer-events-auto',
+                            // a refusal must be seen over the dialog that asked for the action
+                            'has-data-battle-toast:z-[60]',
                             Desktop ? 'top-[116px]' : 'top-[148px]'
                         )}
                     >
@@ -307,12 +309,14 @@ export const BattleScreen = memo(function BattleScreen() {
                             <OnboardingHint id="player.battle" />
                         )}
                     </div>
-                    {isDM && <DmRevivePrompt />}
                     {isDM && (
-                        <PlanPendingCard
-                            campaignId={battle.campaignId}
-                            battleId={battle.id}
-                        />
+                        <div className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--float-bottom,0px))] z-50 mx-auto flex max-w-md flex-col gap-2 *:pointer-events-auto">
+                            <PlanPendingCard
+                                campaignId={battle.campaignId}
+                                battleId={battle.id}
+                            />
+                            <DmRevivePrompt />
+                        </div>
                     )}
                     <NoticeStackContext value={notices}>
                         <BattlePrompts system={systemDialogs} />

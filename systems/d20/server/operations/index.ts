@@ -7,7 +7,10 @@ import { levelUpOperation } from './level-up';
 
 import { asSystemOperation, withCharacterId } from '@/lib/server/systems/kit';
 import type { SystemOperation } from '@/lib/server/systems/types';
-import { arcaneRecoverySchema, hitDieSchema } from '@/lib/utils/systems-kit/schemas';
+import {
+    arcaneRecoverySchema,
+    hitDieSchema,
+} from '@/systems/d20/server/operations/schemas';
 
 export const D20_OPERATIONS: Record<string, SystemOperation> = {
     'level-up': {

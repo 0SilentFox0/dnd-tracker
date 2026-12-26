@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     BATTLE_RATE_LIMITS,
     type BattleRateLimitScope,
-} from '@/lib/utils/api/rate-limit';
+} from '@/lib/utils/api/request/rate-limit';
 
 const afterCallbacks: Array<() => unknown> = [];
 

@@ -10,7 +10,11 @@ const print = readFileSync(
     'utf8'
 );
 
-const desk = readFileSync('components/scenario/desk/scenario-desk.css', 'utf8');
+const desk = ['', '-context', '-print']
+    .map((part) =>
+        readFileSync(`components/scenario/desk/scenario-desk${part}.css`, 'utf8')
+    )
+    .join('');
 
 /** Custom properties of every rule with exactly this selector */
 function tokensOf(css: string, selector: string): Record<string, string> {

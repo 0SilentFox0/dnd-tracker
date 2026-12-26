@@ -1,14 +1,17 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
     chooseBase,
     growthTrailers,
     isDeletion,
+    logRange,
     parsePushRefs,
     ratchetGrowth,
     ratchetSize,
     unapprovedGrowth,
-} from '@/scripts/shared/ratchet-vs-main';
+} from '@/scripts/shared/ratchets/vs-main';
 
 describe('ratchetSize', () => {
     it('sums numeric-count objects', () => {
@@ -226,19 +229,67 @@ describe('chooseBase', () => {
 
     it('prefers the known remote sha', () => {
         expect(
-            chooseBase({ remoteSha: 'r1', remoteKnownLocally: true, mergeBase: 'm' })
+            chooseBase({
+                remoteSha: 'r1',
+                remoteKnownLocally: true,
+                mergeBase: 'm',
+            })
         ).toBe('r1');
     });
 
     it('falls back to the merge-base for a new or unknown remote', () => {
         expect(
-            chooseBase({ remoteSha: z, remoteKnownLocally: false, mergeBase: 'm' })
+            chooseBase({
+                remoteSha: z,
+                remoteKnownLocally: false,
+                mergeBase: 'm',
+            })
         ).toBe('m');
         expect(
-            chooseBase({ remoteSha: 'r1', remoteKnownLocally: false, mergeBase: 'm' })
+            chooseBase({
+                remoteSha: 'r1',
+                remoteKnownLocally: false,
+                mergeBase: 'm',
+            })
         ).toBe('m');
         expect(
-            chooseBase({ remoteSha: z, remoteKnownLocally: false, mergeBase: null })
+            chooseBase({
+                remoteSha: z,
+                remoteKnownLocally: false,
+                mergeBase: null,
+            })
         ).toBeNull();
+    });
+});
+
+describe('logRange', () => {
+    it('reads no trailer of a commit main already had when a branch is checked', () => {
+        expect(logRange('base', 'tip', false)).toEqual([
+            'base..tip',
+            '--not',
+            'origin/main',
+        ]);
+    });
+
+    it('reads the trailers of a push to main, whose commits are on main', () => {
+        expect(logRange('before', 'after', true)).toEqual(['before..after']);
+    });
+});
+
+describe('CI', () => {
+    it('compares the ratchets with main, on pull requests and on pushes', () => {
+        const workflow = fs.readFileSync(
+            path.resolve(__dirname, '../../.github/workflows/test.yml'),
+            'utf8'
+        );
+
+        const job = workflow.slice(
+            workflow.indexOf('\n  ratchets:'),
+            workflow.indexOf('\n  audit:')
+        );
+
+        expect(job).toContain('fetch-depth: 0');
+        expect(job).toContain('ratchets:vs-main --require-base');
+        expect(job).toContain('github.event.before');
     });
 });

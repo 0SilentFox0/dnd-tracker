@@ -12,7 +12,7 @@ import {
 import { compendiumErrorMessage } from '../flow';
 
 import { ApiError } from '@/lib/api/client';
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
 import ukCompendium from '@/messages/uk/compendium.json';
 
 const t = createTranslator({

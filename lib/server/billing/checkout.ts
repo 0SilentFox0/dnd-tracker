@@ -9,7 +9,7 @@ import {
     parsePriceCurrency,
     type PriceCurrency,
     priceLookupKey,
-} from '@/lib/constants/plans';
+} from '@/lib/constants/platform/plans';
 import { prisma } from '@/lib/db';
 import { buildCheckoutParams } from '@/lib/server/billing/checkout-params';
 import { ensureCustomer, recreateCustomer } from '@/lib/server/billing/customer';

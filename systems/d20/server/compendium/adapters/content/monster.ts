@@ -13,10 +13,10 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import {
     type Adapter,
     type AdapterContext,
-    battleSpeed,
     issue,
 } from '@/lib/server/systems/kit/compendium';
-import { array, num, object, str } from '@/lib/utils/common/json-read';
+import { array, num, object, str } from '@/lib/utils/common/records/json-read';
+import { battleSpeed } from '@/systems/d20/server/compendium/derive/monster-core-traits';
 
 const SIZE_NAMES: Record<string, string> = {
     T: 'tiny',

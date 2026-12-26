@@ -3,7 +3,7 @@ import {
     composeEffectiveMap,
 } from '@/lib/utils/battle/map-storage/effective-map';
 import type { ScenePatch } from '@/lib/utils/battle/store/types';
-import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 /** The map as a result leaves it: an absent `map` in the patch is "unchanged", `null` is "removed". */
 export const currentMapOf = (

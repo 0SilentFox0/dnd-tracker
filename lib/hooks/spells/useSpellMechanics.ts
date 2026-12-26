@@ -2,11 +2,10 @@
 
 import { useCallback } from 'react';
 
-import { useSpellLabels } from './useSpellLabels';
-
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useSpellLabels } from '@/lib/hooks/spells/text/useSpellLabels';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { readSpellDefinition } from '@/lib/utils/spells/model/read';
-import type { Spell } from '@/types/spells';
+import type { Spell } from '@/types/content/spells';
 
 export type SpellMechanicsSource = Pick<Spell, 'id'> &
     Partial<

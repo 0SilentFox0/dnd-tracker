@@ -8,10 +8,10 @@ import {
     CatalogDeleteMenu,
     CatalogEditLink,
 } from '@/components/common/catalog/CatalogRowActions';
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudPill } from '@/components/hud/page';
 import { useCanEditContent } from '@/lib/hooks/common';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 interface ClassRowProps {
     gameClass: GameClassData;

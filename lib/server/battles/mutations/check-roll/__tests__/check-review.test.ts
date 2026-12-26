@@ -7,16 +7,16 @@ import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { createAddParticipantMutation } from '@/lib/server/battles/mutations/add-participant/add-participant-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import { settleCheckPause } from '@/lib/utils/battle/pipeline/run-battle-mutation/check-pause';
-import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/first-turn';
+import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattlePlan } from '@/types/battle/plan';
 
-vi.mock('@/lib/i18n/request-locale', () => ({
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
     getRequestLocale: vi.fn(async () => 'uk'),
 }));
 

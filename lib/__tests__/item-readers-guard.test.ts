@@ -11,12 +11,15 @@ const RAW_OK: Record<string, string> = {
         'moves refs between equipped/stash as opaque strings',
     'lib/server/characters/operations/inventory-update.ts':
         'stores raw refs; what they point at is checked in inventory-checks.ts',
-    'lib/hooks/characters/useStash.ts': 'characterKeys.stash query key',
-    'lib/hooks/characters/useCharacterEditor.ts':
+    'lib/hooks/characters/inventory/useStash.ts':
+        'characterKeys.stash query key',
+    'lib/hooks/characters/play/useOutOfCombat.ts':
+        'characterKeys.stash query key',
+    'lib/hooks/characters/editor/useCharacterEditor.ts':
         'seeds the DM editor state with raw refs',
     'lib/server/templates/sync/ref-checker.ts':
         'collects raw ids and refs of inventories for the sync-delete integrity check',
-    'lib/hooks/characters/useProfileEditor.ts':
+    'lib/hooks/characters/editor/useProfileEditor.ts':
         'roster equipped is already resolved by read-roster',
 };
 

@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { skillKeys } from './keys';
 
 import { ApiError } from '@/lib/api/systems-kit';
-import { useNotify, useSingleFlight } from '@/lib/hooks/common';
+import { isConflict,useNotify, useSingleFlight } from '@/lib/hooks/common';
 import {
     battleKeys,
     characterKeys,
@@ -23,7 +23,7 @@ import {
     normalizeTree,
     skillPoints,
 } from '@/systems/skilltrees/rules/tree';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const SHEET_REFRESH_DELAY_MS = 1000;
 
@@ -109,7 +109,7 @@ export function useProgressionActions(campaignId: string, characterId: string) {
 
                 return true;
             } catch (error) {
-                if (error instanceof ApiError && error.status === 409) {
+                if (isConflict(error)) {
                     void queryClient.invalidateQueries({ queryKey: key });
                     await notify(t('progression.changed'));
                 } else if (error instanceof ApiError && error.status === 422) {

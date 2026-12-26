@@ -6,7 +6,8 @@ import {
     CSP_REPORT_PATH,
     ENFORCED_CSP,
     NONCE_PATH_PREFIXES,
-    STATIC_REPORT_ONLY_CSP,
+    staticCsp,
+    staticCspHeaderName,
 } from './lib/security/csp';
 
 const withNextIntl = createNextIntlPlugin('./lib/i18n/request.ts');
@@ -33,8 +34,8 @@ export const SECURITY_HEADERS = [
 ];
 
 export const STATIC_CSP_HEADER = {
-    key: 'Content-Security-Policy-Report-Only',
-    value: STATIC_REPORT_ONLY_CSP,
+    key: staticCspHeaderName(),
+    value: staticCsp(),
 };
 
 function storageImagePatterns() {

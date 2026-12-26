@@ -2,13 +2,16 @@ import { NextResponse } from 'next/server';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { terrainBakeSchema } from '@/lib/schemas/terrain';
+import { terrainBakeSchema } from '@/lib/schemas/maps/terrain';
 import { ownedBattleMapBackgroundPath } from '@/lib/server/battle-maps/background-upload';
 import { requireLibraryMap } from '@/lib/server/battle-maps/library-access';
 import { bakeTerrain } from '@/lib/server/terrain/art-service';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { parseBody } from '@/lib/utils/api/request/parse-body';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 type Ctx = { params: Promise<{ id: string; mapId: string }> };
 

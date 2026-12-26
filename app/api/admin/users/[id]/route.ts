@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { adminDeleteSchema } from '@/lib/schemas/admin';
+import { adminDeleteSchema } from '@/lib/schemas/account/admin';
 import {
     deleteAccount,
     removeAuthUserById,
@@ -11,10 +11,13 @@ import { logAdminAction } from '@/lib/server/admin/admin-actions';
 import { assertAuthAdminAvailable } from '@/lib/server/admin/auth-admin';
 import { runUserAction } from '@/lib/server/admin/run-user-action';
 import { getAdminUserDetail } from '@/lib/server/admin/user-detail';
-import { errorResponse, privateJson } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { requirePlatformAdmin } from '@/lib/utils/api/require-platform-admin';
-import { apiErrorJson } from '@/lib/utils/api/translate-error';
+import { requirePlatformAdmin } from '@/lib/utils/api/access/require-platform-admin';
+import {
+    errorResponse,
+    privateJson,
+} from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
+import { apiErrorJson } from '@/lib/utils/api/response/translate-error';
 
 export const dynamic = 'force-dynamic';
 // DELETE: the file cleanup reads every table

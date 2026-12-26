@@ -7,7 +7,7 @@ import { HudPanel } from '@/components/hud/page';
 import { LIMIT_NO_SOURCE } from '@/lib/ops/no-source';
 import { formatValue } from '@/lib/utils/ops/format';
 import type ops from '@/messages/uk/ops.json';
-import type { OpsLimitRow } from '@/types/ops';
+import type { OpsLimitRow } from '@/types/platform/ops';
 
 const BAR_TONE = {
     ok: 'bg-emerald-500',

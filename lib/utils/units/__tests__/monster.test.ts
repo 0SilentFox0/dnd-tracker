@@ -14,7 +14,9 @@ import {
 describe('monster helpers', () => {
     const rated = ruleSystemOf(DEFAULT_RULES);
 
-    const unrated = { progression: { ...rated.progression, unitRating: undefined } };
+    const unrated = {
+        progression: { ...rated.progression, unitRating: undefined },
+    };
 
     it('unitXp: a manual XP wins; no CR and no XP give null', () => {
         expect(unitXp({ cr: 5 }, rated)).toBe(1800);
@@ -28,6 +30,21 @@ describe('monster helpers', () => {
         expect(unitXp({ cr: 5, xp: 2000 }, unrated)).toBe(2000);
         expect(resolveUnitProficiency({ cr: 9, level: 1 }, rated)).toBe(4);
         expect(resolveUnitProficiency({ cr: 9, level: 1 }, unrated)).toBe(2);
+    });
+
+    it('a system without a proficiency bonus stores none for a creature', () => {
+        const bare = {
+            progression: {
+                ...rated.progression,
+                unitRating: undefined,
+                proficiency: undefined,
+            },
+        };
+
+        expect(resolveUnitProficiency({ level: 5 }, bare)).toBe(0);
+        expect(
+            resolveUnitProficiency({ level: 5, proficiencyBonus: 3 }, bare)
+        ).toBe(3);
     });
 
     it('СК = база + майстерність + найкращий мод. Інт/Мдр/Хар; нічия — Інт', () => {

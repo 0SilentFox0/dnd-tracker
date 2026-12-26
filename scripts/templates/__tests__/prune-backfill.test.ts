@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { planSlugBackfill } from '../lib/backfill-slugs';
 import { planLocaleBackfill } from '../lib/locale-backfill';
-import { pruneOrder } from '../lib/prune';
+
+import { pruneOrder } from '@/scripts/templates/lib/import/prune';
 import {
     assertNoDuplicatesFromUnslugged,
     slugsToCreate,
-} from '../lib/slug-guard';
+} from '@/scripts/templates/lib/import/slug-guard';
 
 const row = (slug: string, name = slug) => ({ slug, name });
 

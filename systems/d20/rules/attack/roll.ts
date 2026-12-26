@@ -18,8 +18,8 @@ import { pick, rngOf } from '@/lib/utils/common/rng';
 import { attackBonusOf, attackDiceOf, type AttackMathSystem, type RollMode } from '@/lib/utils/systems-kit/battle';
 import { d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { CriticalEffect, CritKind } from '@/types/battle-crits';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { CriticalEffect, CritKind } from '@/types/battle/crits';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const D20_MATH: AttackMathSystem = {
     abilityOf: (p, attack, participants = [p]) =>
@@ -82,6 +82,11 @@ function critEffectOf(
     );
 }
 
+export type D20AttackRoll = AttackRollResult &
+    Required<
+        Pick<AttackRollResult, 'isCriticalFail' | 'advantageUsed' | 'chosenD20'>
+    >;
+
 export function calculateAttackRoll(
     attacker: BattleParticipant,
     attack: BattleAttack,
@@ -89,7 +94,7 @@ export function calculateAttackRoll(
     advantageRoll: number | undefined,
     disadvantageRoll: number | undefined,
     opts: AttackRollOpts
-): AttackRollResult {
+): D20AttackRoll {
     const c = opts.rules.criticals;
 
     const participants = withSelf(opts.participants ?? [], attacker);

@@ -7,11 +7,18 @@ import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, MapLight } from '@/types/battle-grid';
+import type { BattleMapConfig, MapLight } from '@/types/battle/grid';
 
 const darkvision = resolved({
     trigger: { event: 'passive' },
-    effects: [{ kind: 'flag', flag: 'sense', sense: 'darkvision', range: 60 } as never],
+    effects: [
+        {
+            kind: 'flag',
+            flag: 'sense',
+            sense: 'darkvision',
+            range: 60,
+        } as never,
+    ],
 });
 
 const lamp: MapLight = {
@@ -35,7 +42,10 @@ const fallen = (p: BattleParticipant): BattleParticipant => ({
     combatStats: { ...p.combatStats, status: CombatStatus.DEAD },
 });
 
-const hero = of(placed('hero', { side: ParticipantSide.ALLY, at: { x: 0, y: 0 } }), 'u1');
+const hero = of(
+    placed('hero', { side: ParticipantSide.ALLY, at: { x: 0, y: 0 } }),
+    'u1'
+);
 
 const foe = of(placed('foe', { at: { x: 5, y: 0 } }), CONTROLLED_BY_DM);
 
@@ -44,7 +54,7 @@ const hidden = (
     ps: BattleParticipant[],
     userIds: string[] = ['u1'],
     shareAllies = false
-) => [...lightHiddenIds(map, ps, { userIds, shareAllies, dmUserIds: null })];
+) => [...lightHiddenIds(map, ps, { userIds, shareAllies, dmUserIds: null }, 5)];
 
 describe('lightHiddenIds', () => {
     it('is empty on a bright map', () => {
@@ -72,7 +82,10 @@ describe('lightHiddenIds', () => {
     });
 
     it('never hides allies or the viewers themselves', () => {
-        const ally = placed('ally', { side: ParticipantSide.ALLY, at: { x: 9, y: 0 } });
+        const ally = placed('ally', {
+            side: ParticipantSide.ALLY,
+            at: { x: 9, y: 0 },
+        });
 
         expect(hidden(dark, [hero, ally])).toEqual([]);
         expect(hidden(dark, [fallen(hero), ally])).toEqual([]);
@@ -88,29 +101,44 @@ describe('lightHiddenIds', () => {
     });
 
     it('leaves visibility to an active map mode', () => {
-        const maze = { ...dark, maze: { walls: [], exit: null, difficulty: 'easy' } } as never;
+        const maze = {
+            ...dark,
+            maze: { walls: [], exit: null, difficulty: 'easy' },
+        } as never;
 
         expect(hidden(maze, [hero, foe])).toEqual([]);
     });
 
     it('hides nothing from the DM', () => {
-        expect(lightHiddenIds(dark, [hero, foe], null).size).toBe(0);
-        expect(lightHiddenIds(dark, [foe], null).size).toBe(0);
+        expect(lightHiddenIds(dark, [hero, foe], null, 5).size).toBe(0);
+        expect(lightHiddenIds(dark, [foe], null, 5).size).toBe(0);
     });
 
     it('hides every enemy when nobody of the party stands on the map', () => {
         const lost = of(placed('lost', { side: ParticipantSide.ALLY }), 'u1');
 
-        const near = of(placed('near', { at: { x: 1, y: 0 } }), CONTROLLED_BY_DM);
+        const near = of(
+            placed('near', { at: { x: 1, y: 0 } }),
+            CONTROLLED_BY_DM
+        );
 
         for (const party of [[], [lost], [fallen(hero)]])
-            expect(hidden(dark, [...party, near, foe])).toEqual(['near', 'foe']);
+            expect(hidden(dark, [...party, near, foe])).toEqual([
+                'near',
+                'foe',
+            ]);
     });
 
     it('without a creature of their own standing a player looks through the party', () => {
-        const mate = of(placed('mate', { side: ParticipantSide.ALLY, at: { x: 4, y: 0 } }), 'u2');
+        const mate = of(
+            placed('mate', { side: ParticipantSide.ALLY, at: { x: 4, y: 0 } }),
+            'u2'
+        );
 
-        const wolf = of(placed('wolf', { side: ParticipantSide.ALLY, at: { x: 0, y: 1 } }), 'u1');
+        const wolf = of(
+            placed('wolf', { side: ParticipantSide.ALLY, at: { x: 0, y: 1 } }),
+            'u1'
+        );
 
         expect(hidden(dark, [hero, mate, foe])).toEqual(['foe']);
         expect(hidden(dark, [fallen(hero), mate, foe])).toEqual([]);

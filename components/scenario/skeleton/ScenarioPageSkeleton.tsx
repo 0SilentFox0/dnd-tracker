@@ -2,6 +2,8 @@ import { useTranslations } from 'next-intl';
 
 import '@/components/scenario/book/scenario-book.css';
 import '@/components/scenario/desk/scenario-desk.css';
+import '@/components/scenario/desk/scenario-desk-context.css';
+import '@/components/scenario/desk/scenario-desk-print.css';
 import { Bone, RoutePending } from '@/components/common/skeleton';
 import { scenarioFontClassName } from '@/components/scenario/book/fonts';
 import { cn } from '@/lib/utils';

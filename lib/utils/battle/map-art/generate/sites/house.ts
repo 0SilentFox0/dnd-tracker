@@ -4,9 +4,9 @@ import { HOUSE_LAMP } from '../passes/light';
 import type { GenParams } from '../types';
 
 import { MAP_ART_LIMITS } from '@/lib/constants/map-art/limits';
-import { edgeCellsOf } from '@/lib/utils/battle/grid/edge-keys';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import { UNIT, unitOf } from '@/lib/utils/battle/grid/layout';
+import { edgeCellsOf } from '@/lib/utils/battle/grid/obstacles/edge-keys';
 import { roomPerimeter } from '@/lib/utils/battle/map-art/room';
 import type { Rng } from '@/lib/utils/common/rng';
 

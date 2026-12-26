@@ -5,8 +5,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { DemoCopyForbiddenError, resetDemoCopy } from '@/lib/server/demo';
 import { checkDemoRateLimit } from '@/lib/server/demo/rate-limit';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { rateLimitResponse } from '@/lib/utils/api/rate-limit';
+import { rateLimitResponse } from '@/lib/utils/api/request/rate-limit';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
 
 export async function resetDemoHandler(campaignId: string) {
     const access = await requireDM(campaignId);

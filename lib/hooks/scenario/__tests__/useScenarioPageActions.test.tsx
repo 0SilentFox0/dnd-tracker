@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as api from '@/lib/api/scenario';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { scenarioKeys, useScenarioPageActions } from '@/lib/hooks/scenario';
-import type { ScenarioPageSummary } from '@/types/scenario';
+import type { ScenarioPageSummary } from '@/types/campaign/scenario';
 
 vi.mock('@/lib/api/scenario', () => ({
     createScenarioPage: vi.fn(),
@@ -158,5 +158,26 @@ describe('moving a scenario page', () => {
         await act(() => result.current.move('c', 1, PAGES));
 
         expect(api.reorderScenarioPages).not.toHaveBeenCalled();
+    });
+});
+
+describe('marking a scene played', () => {
+    it('refetches the page instead of giving old content a newer version', async () => {
+        vi.mocked(api.updateScenarioMeta).mockResolvedValue({
+            ...summary('a', 1),
+            status: 'played',
+            version: 3,
+        });
+
+        const { client, result } = setup();
+
+        const key = scenarioKeys.page('camp', 'a');
+
+        await act(async () => {
+            await result.current.updateMeta('a', { status: 'played' });
+        });
+
+        expect(client.getQueryData(key)).toMatchObject({ version: 1 });
+        expect(client.getQueryState(key)?.isInvalidated).toBe(true);
     });
 });

@@ -23,9 +23,9 @@ import {
 import { useRaces } from '@/lib/hooks/races';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { groupUnitsByRace, raceChips } from '@/lib/utils/units/group-units';
-import type { UnitListRow } from '@/lib/utils/units/list-row';
-import type { Race } from '@/types/races';
-import type { Unit } from '@/types/units';
+import type { UnitListRow } from '@/lib/utils/units/view/list-row';
+import type { Race } from '@/types/content/races';
+import type { Unit } from '@/types/content/units';
 
 // stable default: a fresh [] each render would re-run memos while races load
 const NO_RACES: Race[] = [];

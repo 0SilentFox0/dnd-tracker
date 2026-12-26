@@ -1,31 +1,40 @@
 import { withTurnResume } from './check-pause';
 import { beforeAdvanceHooks, runTurnHooks } from './hooks';
 import { runAdvanceTurnLoop } from './run-advance-turn-loop';
-import { endTurnOf, turnEndAction } from './turn-ending';
 import { applyVictoryCompletion } from './turn-helpers';
 import { resetTurnState } from './turn-state';
 
-import { textRef } from '@/lib/i18n/text-ref';
-import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import {
+    resolvedAbilitiesOf,
+    takesTurn,
+} from '@/lib/utils/abilities/engine/core/participants';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { resetUsage } from '@/lib/utils/abilities/engine/core/run/usage';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
-import { logFields } from '@/lib/utils/battle/log/lines';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
 import {
     dropBattleFlag,
     reserveOf,
-} from '@/lib/utils/battle/participant/reserve';
+} from '@/lib/utils/battle/participant/presence/reserve';
 import {
     resetSceneState,
     sceneResetPatch,
 } from '@/lib/utils/battle/scene-state';
+import { isSpellUsageKey } from '@/lib/utils/battle/spell/source/limits';
 import type { BattleSceneState, ScenePatch } from '@/lib/utils/battle/store';
+import {
+    endTurnOf,
+    turnEndAction,
+    turnLogAction,
+} from '@/lib/utils/battle/turn/end/turn-ending';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleAction } from '@/types/battle-actions';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleAction } from '@/types/battle/actions';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface AdvanceTurnInput {
     rng?: () => number;
@@ -111,10 +120,33 @@ function clearDamageReductionUsed(
         p.battleData.damageReductionUsed
             ? {
                   ...p,
-                  battleData: { ...p.battleData, damageReductionUsed: undefined },
+                  battleData: {
+                      ...p.battleData,
+                      damageReductionUsed: undefined,
+                  },
               }
             : p
     );
+}
+
+/** Legendary actions, `untilOwnTurn` and spells ("available from your turn") wait for `turnStart` */
+function heldUntilOwnTurn(p: BattleParticipant): (key: string) => boolean {
+    const held = new Set(
+        resolvedAbilitiesOf(p)
+            .filter((a) => a.limits?.legendaryCost || a.limits?.untilOwnTurn)
+            .map((a) => a.key)
+    );
+
+    return (key) => held.has(key) || isSpellUsageKey(key);
+}
+
+/** "Once per turn" limits used off the own turn are free again as soon as any turn ends */
+function restorePerTurnUses(order: BattleParticipant[]): BattleParticipant[] {
+    return order.map((p) => {
+        const restored = resetUsage(p, 'turn', heldUntilOwnTurn(p));
+
+        return removeEffects(restored, (e) => !!e.turnUse).participant;
+    });
 }
 
 function advanceFrom(
@@ -170,7 +202,11 @@ function advanceFrom(
 
     actions.push(...ended.actions);
 
-    const extra = findExtraTurn(ended.participants, scene, skipEnding);
+    const extra = findExtraTurn(
+        restorePerTurnUses(ended.participants),
+        scene,
+        skipEnding
+    );
 
     const next = extra.taker
         ? takeExtraTurn(extra.participants, extra.taker, scene, rules)
@@ -355,26 +391,12 @@ function passTurn(
     };
 }
 
-function extraTurnAction(
+const extraTurnAction = (
     p: BattleParticipant,
     scene: BattleSceneState
-): BattleAction {
-    return {
-        id: `extra-turn-${p.basicInfo.id}-${Date.now()}`,
-        battleId: scene.id,
-        round: scene.round,
+): BattleAction =>
+    turnLogAction(p, scene, {
+        id: 'extra-turn',
         actionIndex: scene.eventSeq,
-        timestamp: new Date(),
-        actorId: p.basicInfo.id,
-        actorName: p.basicInfo.name,
-        actorSide: p.basicInfo.side,
-        actionType: 'ability',
-        targets: [],
-        actionDetails: {},
-        ...logFields(
-            textRef('battleLog.turn.extraTurn', { name: p.basicInfo.name })
-        ),
-        hpChanges: [],
-        isCancelled: false,
-    };
-}
+        lines: textRef('battleLog.turn.extraTurn', { name: p.basicInfo.name }),
+    });

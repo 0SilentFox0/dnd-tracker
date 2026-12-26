@@ -8,8 +8,8 @@ import { OfferCard, WindowDialog } from './WindowDialog';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import { type CounterOfferView, useCounterWindow } from '@/lib/hooks/battle';
-import { textRef } from '@/lib/i18n/text-ref';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 
 type View = ReturnType<typeof useCounterWindow>;
 
@@ -112,7 +112,11 @@ function CounterForm({ view }: { view: View }) {
             }
         >
             {offers.map((row) => (
-                <OfferRow key={row.offer.reactorId} row={row} view={view} />
+                <OfferRow
+                    key={`${window.windowId}:${row.offer.reactorId}`}
+                    row={row}
+                    view={view}
+                />
             ))}
         </WindowDialog>
     );

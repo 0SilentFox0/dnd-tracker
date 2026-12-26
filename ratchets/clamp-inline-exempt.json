@@ -33,7 +33,7 @@
     "file": "components/ui/bounded-number-input.tsx"
   },
   {
-    "file": "lib/constants/battle-units.ts"
+    "file": "lib/constants/battle/units.ts"
   },
   {
     "file": "lib/hooks/ai/useAiPanelWidth.ts"
@@ -42,7 +42,7 @@
     "file": "lib/hooks/battle/attack/use-counter-window.ts"
   },
   {
-    "file": "lib/hooks/battle/map-tools/useMapFogTool.ts"
+    "file": "lib/hooks/battle/map-tools/fog/useMapFogTool.ts"
   },
   {
     "file": "lib/hooks/battle/camera/useTokenAnchor.ts"
@@ -57,7 +57,7 @@
     "file": "lib/utils/abilities/engine/effects/hp.ts"
   },
   {
-    "file": "lib/utils/battle/flows/spell-pick.ts"
+    "file": "lib/utils/battle/flows/spell/pick.ts"
   },
   {
     "file": "lib/utils/battle/fog/reveal.ts"
@@ -87,7 +87,7 @@
     "file": "scripts/sim/battle-sweep.ts"
   },
   {
-    "file": "scripts/srd/convert/magic-items.ts"
+    "file": "scripts/templates/systems/d20/srd/convert/magic-items.ts"
   },
   {
     "file": "systems/wfrp/rules/conditions/apply.ts"
@@ -97,9 +97,6 @@
   },
   {
     "file": "systems/wfrp/rules/traits/regeneration.ts"
-  },
-  {
-    "file": "components/campaigns/info/layout/ReferenceList.tsx"
   },
   {
     "file": "systems/wfrp/rules/traits/unit-build.ts"

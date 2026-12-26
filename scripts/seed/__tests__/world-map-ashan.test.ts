@@ -8,10 +8,10 @@ import {
     targetSize,
 } from '../world-map-ashan';
 
-import { WORLD_MARKER_ICONS } from '@/lib/constants/world';
-import { createWorldMarkerSchema } from '@/lib/schemas/world';
+import { WORLD_MARKER_ICONS } from '@/lib/constants/campaign/world';
+import { createWorldMarkerSchema } from '@/lib/schemas/campaign/world';
 import { closePolygon } from '@/lib/utils/world/geometry';
-import type { Polygon } from '@/types/world';
+import type { Polygon } from '@/types/campaign/world';
 
 const NAMES = [
     'Holy Griffin Empire',

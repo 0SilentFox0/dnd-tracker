@@ -4,7 +4,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { DamageScaleKind } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { DamageRow, DamageStep } from '@/types/battle/actions';
 
 export interface ScaledDamage {
     damage: number;

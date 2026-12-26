@@ -1,12 +1,12 @@
 import 'server-only';
 import '@/lib/server/systems/registry';
-import { CampaignKind, CampaignStatus } from '@/lib/constants/campaigns';
+import { CampaignKind, CampaignStatus } from '@/lib/constants/campaign/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { ownColumnsOf } from '@/lib/utils/rules/systems/stats';
-import type { ProfileSummary } from '@/types/profile';
+import type { ProfileSummary } from '@/types/platform/profile';
 
 const RECENT_CAMPAIGNS = 5;
 

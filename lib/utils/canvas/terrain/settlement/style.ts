@@ -1,6 +1,6 @@
 import { clamp } from '@/lib/utils/common/clamp';
 import { bbox } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt, RoofKind, TerrainStyle } from '@/types/terrain';
+import type { Pt, RoofKind, TerrainStyle } from '@/types/maps/terrain';
 
 export const TAU = Math.PI * 2;
 

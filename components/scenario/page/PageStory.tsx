@@ -13,7 +13,7 @@ import type {
     ScenarioPlay,
 } from '@/lib/hooks/scenario';
 import type { PlayedLookup } from '@/lib/utils/scenario/reveal';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 const ScenarioEditor = dynamic(() => import('@/components/scenario/editor'), {
     ssr: false,

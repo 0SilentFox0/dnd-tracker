@@ -1,7 +1,7 @@
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import {
     byId,
@@ -13,7 +13,7 @@ import {
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export const MAP: BattleMapConfig = testMap(20);
 

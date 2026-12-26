@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { UNIT_QUANTITY } from '@/lib/constants/battle-units';
+import { UNIT_QUANTITY } from '@/lib/constants/battle/units';
 import { addParticipantSchema } from '@/lib/server/battles/mutations/add-participant/add-participant-mutation';
 
 const body = (quantity: number) => ({

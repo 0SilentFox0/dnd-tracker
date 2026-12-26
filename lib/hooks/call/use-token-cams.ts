@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useState } from 'react';
 
 import { CallCamerasContext } from './call-context';
 
-import { CALL_TOKEN_CAMS_KEY } from '@/lib/constants/call';
+import { CALL_TOKEN_CAMS_KEY } from '@/lib/constants/media/call';
 import {
     createStorageFlag,
     shortcutBlocked,
@@ -15,7 +15,7 @@ import {
     pickCameraTokens,
     type TokenCameraCandidate,
 } from '@/lib/utils/call/token-camera';
-import type { CallCameraFeed } from '@/types/call';
+import type { CallCameraFeed } from '@/types/media/call';
 
 const flag = createStorageFlag('call-token-cams', true);
 

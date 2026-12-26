@@ -9,7 +9,7 @@ import { useAudioState } from '../useAudioState';
 
 import { getBattleAudio } from '@/lib/api/battle-audio';
 import { battleKeys } from '@/lib/hooks/battles';
-import type { BattleAudioState } from '@/types/audio';
+import type { BattleAudioState } from '@/types/media/audio';
 
 vi.mock('@/lib/api/battle-audio', () => ({ getBattleAudio: vi.fn() }));
 

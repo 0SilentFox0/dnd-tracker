@@ -63,6 +63,30 @@ export interface ResponsiveDialogProps {
     children?: ReactNode;
 }
 
+function useSheetOpenChange(
+    onOpenChange: (open: boolean) => void,
+    dismissible: boolean
+) {
+    const sheet = useRef<HTMLDivElement>(null);
+
+    const handleOpenChange = (next: boolean) => {
+        if (!next && !dismissible) return;
+
+        onOpenChange(next);
+
+        if (next) return;
+
+        // vaul leaves a dragged sheet where the finger let go when the caller keeps it open (a leave question)
+        requestAnimationFrame(() => {
+            const el = sheet.current;
+
+            if (el?.dataset.state === 'open') el.style.transform = '';
+        });
+    };
+
+    return { sheet, handleOpenChange };
+}
+
 export function ResponsiveDialog({
     open,
     onOpenChange,
@@ -111,11 +135,10 @@ export function ResponsiveDialog({
         }
     };
 
-    const handleOpenChange = (next: boolean) => {
-        if (!next && !dismissible) return;
-
-        onOpenChange(next);
-    };
+    const { sheet, handleOpenChange } = useSheetOpenChange(
+        onOpenChange,
+        dismissible
+    );
 
     if (isMobile) {
         const Root = nested ? Drawer.NestedRoot : Drawer.Root;
@@ -131,6 +154,7 @@ export function ResponsiveDialog({
                     {/* the closing overlay and sheet stay mounted for the exit animation; let taps through to the page */}
                     <Drawer.Overlay className="fixed inset-0 z-50 bg-[rgba(6,5,7,.72)] backdrop-blur-[2px] data-[state=closed]:pointer-events-none!" />
                     <Drawer.Content
+                        ref={sheet}
                         data-slot="sheet"
                         role={role}
                         onSubmit={containSubmit}

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/utils/api/actor', () => ({ resolveActor: vi.fn() }));
+vi.mock('@/lib/utils/api/access/actor', () => ({ resolveActor: vi.fn() }));
 
-import { buildOpenApi } from '@/lib/server/content/openapi';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
+import { buildOpenApi } from '@/lib/server/content/schema/openapi';
 
 const paths = Object.keys(buildOpenApi().paths);
 

@@ -15,12 +15,12 @@ import {
 
 import '@/lib/server/systems/registry';
 import { CombatStatus } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { fakeModule } from '@/lib/test/fake-modules';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { isOutOfFight } from '@/systems/wfrp/rules/combat/critical';
+import { isOutOfFight } from '@/systems/wfrp/rules/combat/crit/critical';
 import { wfrpState, withWfrpState } from '@/systems/wfrp/rules/state';
 import { must } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';

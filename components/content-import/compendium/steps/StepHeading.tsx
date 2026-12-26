@@ -2,7 +2,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { CompendiumPhase } from '@/lib/hooks/compendium-import';
-import type { MediaProgress } from '@/types/compendium-import';
+import type { MediaProgress } from '@/types/content/compendium-import';
 
 export function StepHeading({
     title,

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { MAX_BALANCE_ALLIES } from '@/lib/constants/battle-balance';
+import { MAX_BALANCE_ALLIES } from '@/lib/constants/battle/balance';
 
 export const balanceSchema = z.object({
     allyParticipants: z

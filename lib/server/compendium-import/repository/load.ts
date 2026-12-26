@@ -1,19 +1,22 @@
-import { matchTemplateRows } from '../auto-bind';
-import { type TemplateSnapshot } from '../dependencies';
 import { domainSchemaOf } from '../domain-schemas';
 import type { DependencyChoice } from '../service';
 import type { TargetKind } from '../types';
 
 import 'server-only';
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import {
+    CampaignKind,
+    CampaignVisibility,
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
+import { matchTemplateRows } from '@/lib/server/compendium-import/plan/auto-bind';
+import { type TemplateSnapshot } from '@/lib/server/compendium-import/plan/dependencies';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { BUNDLE_TABLES, delegateOf } from '@/lib/server/templates/bundle';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-stats';
 import { weaponStatsFromRow } from '@/lib/utils/artifacts/weapon-stats';
-import { asRecord, fromJson } from '@/lib/utils/common/json';
+import { asRecord, fromJson } from '@/lib/utils/common/records/json';
 import {
     CompendiumError,
     type JsonRecord,

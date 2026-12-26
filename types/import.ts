@@ -1,4 +1,4 @@
-import type { UnitAttack } from '@/types/units';
+import type { UnitAttack } from '@/types/content/units';
 
 // Unit Import
 export interface CSVUnitRow {

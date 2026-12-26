@@ -10,11 +10,11 @@ import { RulesetSchema } from '@/lib/utils/battle/kit';
 import {
     barrierCrossingTest,
     barrierStepper,
-} from '@/lib/utils/battle/spell/zone-barrier';
+} from '@/lib/utils/battle/spell/zones/barrier';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint, SpellZoneRuntime } from '@/types/battle-grid';
+import type { GridPoint, SpellZoneRuntime } from '@/types/battle/grid';
 
 const RULES = RulesetSchema.parse({ ...WFRP_RULES, edition: { preset: 'canon5e' } });
 

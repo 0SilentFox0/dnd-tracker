@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
+import { PROFICIENCY_KINDS } from '@/lib/constants/content/artifacts';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { flagBase } from '@/lib/utils/systems-kit/ability-schema';

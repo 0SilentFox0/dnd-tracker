@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
 
-import type { PlanId } from '@/lib/constants/plans';
+import type { PlanId } from '@/lib/constants/platform/plans';
 import { planHighlights } from '@/lib/utils/billing/plan-display';
 
 export function PlanPerkList({ plan }: { plan: PlanId }) {

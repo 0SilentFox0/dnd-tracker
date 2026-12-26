@@ -1,10 +1,9 @@
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
-import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
+import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import type { CastTag } from '@/lib/utils/battle/cast-tags';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import { applyAnchoredZones } from '@/lib/utils/battle/spell/cast/anchored-zone';
 import { applyBursts } from '@/lib/utils/battle/spell/cast/burst';
-import { applyCastMovement } from '@/lib/utils/battle/spell/cast/cast-movement';
 import {
     chosenSpellOnly,
     isPerTarget,
@@ -13,17 +12,19 @@ import {
     targetOf,
     teleportSelfOf,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
+import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grants/cast';
+import { isGrantLinkedDot } from '@/lib/utils/battle/spell/cast/grants/linked-dot';
+import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grants/spell';
+import { applyTargetGrants } from '@/lib/utils/battle/spell/cast/grants/target-grants';
 import {
     applyHit,
     applyPoolHeal,
     applyTo,
     fireSpellHit,
-} from '@/lib/utils/battle/spell/cast/effects';
-import { applyGrantCasts } from '@/lib/utils/battle/spell/cast/grant-cast';
-import { isGrantLinkedDot } from '@/lib/utils/battle/spell/cast/grant-linked-dot';
-import { applyGrantSpells } from '@/lib/utils/battle/spell/cast/grant-spell';
+} from '@/lib/utils/battle/spell/cast/hit/effects';
+import { applyCastMovement } from '@/lib/utils/battle/spell/cast/movement/cast-movement';
 import { applyOnSuccessEffects } from '@/lib/utils/battle/spell/cast/on-success';
-import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome';
+import { resolveOutcome } from '@/lib/utils/battle/spell/cast/outcome/outcome';
 import { phantomRequests } from '@/lib/utils/battle/spell/cast/phantom';
 import {
     projectileShots,
@@ -34,8 +35,8 @@ import {
     spellDiceOf,
 } from '@/lib/utils/battle/spell/cast/state';
 import { inlineSummonRequests } from '@/lib/utils/battle/spell/cast/summon-inline';
-import { applyTargetGrants } from '@/lib/utils/battle/spell/cast/target-grants';
 import { transformRequests } from '@/lib/utils/battle/spell/cast/transform';
+import { clockByCaster } from '@/lib/utils/battle/turn/caster-clock';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -303,6 +304,13 @@ export function resolveEffects(input: ResolveEffectsInput): void {
             tag,
             state.ability.key
         );
+
+    state.flow.ps = clockByCaster(psBeforeEffects, state.flow.ps, {
+        effects: input.source.definition.effects,
+        abilityKey: state.ability.key,
+        casterId: state.caster.basicInfo.id,
+        optionIndex: input.params.optionIndex,
+    });
 
     registerFollowUps(input);
 }

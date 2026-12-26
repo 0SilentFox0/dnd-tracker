@@ -7,7 +7,7 @@ import { findPendingDraft } from '@/lib/server/characters/core/find-player-chara
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { draftIdentity } from '@/lib/utils/characters/draft-identity';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { withStoredColumns } from '@/lib/utils/rules/systems/column-view';
+import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export default async function PlayerDraftPage({

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import type { MazeTools } from '@/lib/hooks/battle/modes/maze';
-import { useBattleMapScene } from '@/lib/hooks/battle/scene/useBattleMapScene';
+import { useBattleMapScene } from '@/lib/hooks/battle/scene/map/useBattleMapScene';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 
 function setup() {

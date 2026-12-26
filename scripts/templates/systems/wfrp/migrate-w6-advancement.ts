@@ -7,7 +7,7 @@
  *   pnpm exec tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/templates/systems/wfrp/migrate-w6-advancement.ts [--apply] [--allow-remote]
  */
 import '@/lib/utils/rules/systems/registry';
-import { assertSeedTarget } from '@/scripts/shared/seed-target';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 import { readCharacteristics } from '@/systems/wfrp/rules/characteristics/keys';
 import { editionOf } from '@/systems/wfrp/rules/edition';
 import { migrateHero } from '@/systems/wfrpcareers/rules/advancement/migrate-w6';

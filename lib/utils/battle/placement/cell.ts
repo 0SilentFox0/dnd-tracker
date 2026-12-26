@@ -5,7 +5,7 @@ import {
     impassableSet,
     inBounds,
 } from '@/lib/utils/battle/grid';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
 export function startCellError(
     map: Pick<

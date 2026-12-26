@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { UnitFactsPanel } from '../UnitFactsPanel';
 
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
 import { useChallengeFact } from '@/systems/d20/hooks/units/useChallengeFact';
 
 afterEach(cleanup);

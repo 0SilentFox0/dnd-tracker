@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { readAction } from './define';
 
 import 'server-only';
-import { AI_LIMITS } from '@/lib/constants/ai';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import { listPages, readContent } from '@/lib/server/scenario/page-store';
@@ -12,14 +12,17 @@ import {
     pageIdsMatching,
     searchScenarioPages,
 } from '@/lib/server/scenario/search';
-import { findMentions, mentionPrefixes } from '@/lib/utils/scenario/mentions';
 import {
     chunkContentMarkdown,
     contentToMarkdown,
     outlineContent,
     sectionToMarkdown,
-} from '@/lib/utils/scenario/read-chunks';
-import type { ScenarioContent } from '@/types/scenario';
+} from '@/lib/utils/scenario/markdown/read-chunks';
+import {
+    findMentions,
+    mentionPrefixes,
+} from '@/lib/utils/scenario/mentions/mentions';
+import type { ScenarioContent } from '@/types/campaign/scenario';
 
 export { contentToMarkdown, sectionToMarkdown };
 

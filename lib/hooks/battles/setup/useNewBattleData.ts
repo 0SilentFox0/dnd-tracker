@@ -8,7 +8,7 @@ import {
 } from '../useBattleSetupQueries';
 
 import { useRaces } from '@/lib/hooks/races';
-import type { SetupUnit } from '@/types/battle-setup';
+import type { SetupUnit } from '@/types/battle/setup';
 
 export function useNewBattleData(campaignId: string) {
     const { data: races = [] } = useRaces(campaignId);

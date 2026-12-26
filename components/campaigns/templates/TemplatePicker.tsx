@@ -23,7 +23,7 @@ import {
     type TemplateTileModel,
 } from '@/lib/utils/campaigns/template-tiles';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
-import type { TemplateSelection } from '@/types/campaigns';
+import type { TemplateSelection } from '@/types/campaign/campaigns';
 
 interface TemplatePickerProps {
     value: TemplateSelection;

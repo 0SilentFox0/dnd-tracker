@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RollDialogBody } from '@/systems/d20/ui/RollDialogBody';
-import type { SheetRollResult } from '@/types/sheet-rolls';
+import type { SheetRollResult } from '@/types/characters/sheet-rolls';
 
 const check = (
     over: Partial<Extract<SheetRollResult, { kind: 'check' }>> = {}

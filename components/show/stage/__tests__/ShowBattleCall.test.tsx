@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ShowBattleCall } from '@/components/show/stage/ShowBattleCall';
 import { resetPlayerViews } from '@/lib/hooks/common';
-import type { ShowBattle } from '@/types/show';
+import type { ShowBattle } from '@/types/media/show';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (k: string) => k }));
 vi.mock('next/link', () => ({

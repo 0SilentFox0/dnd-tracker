@@ -1,6 +1,6 @@
 import type { ResolvedDeps } from './deps';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import {
     allAnswered,

@@ -15,17 +15,19 @@ import {
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { type ChoiceRefs, hasPicks } from '@/lib/utils/characters/choices';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import { hasPicks } from '@/lib/utils/systems-kit/hero';
 import { pendingIssues } from '@/systems/d20/rules/choices/pending';
-import { choiceIssue, type PickContext, validatePicks } from '@/systems/d20/rules/choices/validate';
-import type { BackgroundData } from '@/types/backgrounds';
-import type {
-    Choice,
-    ChoiceErrorCode,
-    ChoiceIssue,
-    ChoicesState,
-    Picks,
-} from '@/types/choices';
+import {
+    choiceIssue,
+    type PickContext,
+    validatePicks,
+} from '@/systems/d20/rules/choices/validate';
+import type { BackgroundData } from '@/systems/d20/types/backgrounds';
+import type { ChoiceErrorCode, ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
+import type { Choice } from '@/systems/d20/types/choices';
+import type { ChoiceRefs } from '@/systems/d20/types/owners';
+import type { Picks } from '@/types/characters/picks';
 
 export interface PlanInput {
     before: ChoicesState;
@@ -64,8 +66,7 @@ const failWith = (status: 403 | 422, issues: ChoiceIssue[]): PlanResult => ({
     issues,
 });
 
-const same = (a: unknown, b: unknown) =>
-    JSON.stringify(a ?? []) === JSON.stringify(b ?? []);
+const same = (a: unknown, b: unknown) => jsonEqual(a ?? [], b ?? []);
 
 function lockedIssues(
     defs: readonly Choice[],
@@ -139,6 +140,13 @@ function backgroundIssues(
     ];
 }
 
+/** A lineage never picked erases no subrace written by hand; one removed takes its name along. */
+function subraceOf(race: ChoiceRefs['race'], before: Picks, after: Picks) {
+    const named = lineageName(race, after);
+
+    return named === null && !lineageName(race, before) ? undefined : named;
+}
+
 export function planChoices(input: PlanInput): PlanResult {
     const { before, after, refs, classMode, level } = input;
 
@@ -183,13 +191,7 @@ export function planChoices(input: PlanInput): PlanResult {
 
     const visits = visitPicks(after, refs, opts);
 
-    const featCounts = countFeats(visits, after, classMode);
-
-    if (background?.originFeatId)
-        featCounts.set(
-            background.originFeatId,
-            (featCounts.get(background.originFeatId) ?? 0) + 1
-        );
+    const featCounts = countFeats(visits, after, classMode, refs);
 
     const base: BaseContext = {
         totalLevel: level,
@@ -221,8 +223,7 @@ export function planChoices(input: PlanInput): PlanResult {
         ),
     ];
 
-    if (background)
-        issues.push(...backgroundIssues(input, background, base));
+    if (background) issues.push(...backgroundIssues(input, background, base));
 
     forEachChoiceOwner(
         { raceChoices: {}, classes: after.classes, feats: [] },
@@ -307,7 +308,7 @@ export function planChoices(input: PlanInput): PlanResult {
     return {
         ok: true,
         state: after,
-        subrace: lineageName(refs.race, after.raceChoices),
+        subrace: subraceOf(refs.race, before.raceChoices, after.raceChoices),
         scores: applyDelta(input.scores, delta),
     };
 }

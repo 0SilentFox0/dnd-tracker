@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
-import { freezeCastValues } from '@/lib/utils/abilities/engine/core/cast-values';
+import { freezeCastValues } from '@/lib/utils/abilities/engine/core/formula/cast-values';
 
 interface Ability {
     effects: Record<string, unknown>[];

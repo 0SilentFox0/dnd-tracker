@@ -7,17 +7,17 @@ import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import {
     withoutDmSensors,
     withoutHiddenZones,
-} from '@/lib/utils/battle/spell/hidden-zones';
-import { redactLogForPlayers } from '@/lib/utils/battle/view/visibility';
+} from '@/lib/utils/battle/spell/zones/hidden-zones';
+import { redactLogForPlayers } from '@/lib/utils/battle/view/redaction/visibility';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
-import type { BattleAction } from '@/types/battle-actions';
+import type { BattleAction } from '@/types/battle/actions';
 import type {
     BattleMapConfig,
     SpellSensor,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const ME = { userId: 'u-me' };
 

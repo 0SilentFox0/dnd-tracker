@@ -7,7 +7,7 @@ import { useSoundLabel } from './labels';
 import { soundIcon } from './sound-icon';
 
 import { HudButton, HudIconButton } from '@/components/hud';
-import type { LibrarySound } from '@/types/soundboard';
+import type { LibrarySound } from '@/types/media/soundboard';
 
 type PadActions = {
     onPlay: (sound: LibrarySound) => void;

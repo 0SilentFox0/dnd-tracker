@@ -5,12 +5,12 @@ import {
     composition,
     type SystemSelection,
 } from '@/lib/utils/rules/systems/catalog';
-import { SystemNotInstalledError } from '@/lib/utils/rules/systems/lookup';
-import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 import {
     type ModuleEntry,
     resolveSystem,
-} from '@/lib/utils/rules/systems/resolve';
+} from '@/lib/utils/rules/systems/composition/resolve';
+import { SystemNotInstalledError } from '@/lib/utils/rules/systems/lookup';
+import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 
 type Entries = Readonly<Record<string, ModuleEntry<SystemUi>>>;
 

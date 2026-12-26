@@ -1,18 +1,20 @@
-import { summarize } from './summary';
-
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import { MAX_CLASS_LEVEL } from '@/lib/constants/characters/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import { resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { resolvedPickCount } from '@/systems/d20/rules/choices/pending';
+import { featureChoices } from '@/systems/d20/rules/choices/rows';
+import { summarize } from '@/systems/d20/rules/classes/reference/summary';
 import type {
-    CharacterClassEntry,
-    ClassFeature,
     ClassProgression,
-    GameClassData,
     ProgressionItem,
     ProgressionPick,
     ProgressionRow,
-} from '@/types/classes';
+} from '@/systems/d20/rules/classes/types';
+import type {
+    CharacterClassEntry,
+    ClassFeature,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 
 const itemsOf = (feature: ClassFeature): ProgressionItem[] =>
     feature.abilities.map((a) => ({
@@ -58,8 +60,7 @@ export function buildClassProgression(
         }
     );
 
-    const rowAt = (level: number) =>
-        rows[clamp(level, 1, MAX_CLASS_LEVEL) - 1];
+    const rowAt = (level: number) => rows[clamp(level, 1, MAX_CLASS_LEVEL) - 1];
 
     const statusOf = (
         level: number,
@@ -75,7 +76,7 @@ export function buildClassProgression(
 
     const addPicks = (features: ClassFeature[], prefix: string) => {
         for (const feature of features) {
-            for (const choice of feature.choices ?? []) {
+            for (const choice of featureChoices(feature)) {
                 const required = resolveChoiceCount(
                     choice,
                     entry ? Math.max(choice.level, entry.level) : choice.level,

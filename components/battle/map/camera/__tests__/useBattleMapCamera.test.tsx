@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { useBattleMapCamera } from '../useBattleMapCamera';
 
-vi.mock('@/lib/hooks/common/useReducedMotion', () => ({ useReducedMotion: () => true }));
+vi.mock('@/lib/hooks/common/device/useReducedMotion', () => ({ useReducedMotion: () => true }));
 
 const rect = { left: 0, top: 0, width: 400, height: 300 };
 

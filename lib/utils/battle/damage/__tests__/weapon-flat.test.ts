@@ -7,7 +7,7 @@ import {
 } from '@/lib/constants/battle';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { resolveRetaliation } from '@/lib/utils/battle/attack/__tests__/helpers';
-import { computeHitDamage } from '@/lib/utils/battle/attack/process/compute';
+import { computeHitDamage } from '@/lib/utils/battle/attack/process/hit/compute';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { computeDamageBreakdown } from '@/lib/utils/battle/damage/breakdown';
 import { WEAPON_FLAT_LABEL } from '@/lib/utils/battle/damage/weapon-flat';
@@ -15,7 +15,7 @@ import { getAttackAbilityModifier } from '@/lib/utils/common/calculations';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { CriticalEffect } from '@/types/battle-crits';
+import type { CriticalEffect } from '@/types/battle/crits';
 
 const weapon = (damageDice: string): BattleAttack => ({
     id: 'w',
@@ -189,3 +189,26 @@ describe('бонус зброї «+N» у damageDice', () => {
         expect((plain as number) - (run('1d6+7') as number)).toBe(7);
     });
 });
+
+describe('damage steps', () => {
+    it('never run below the minimum the total is counted from', () => {
+        const weak = {
+            ...attacker,
+            abilities: { ...attacker.abilities, strength: 1 },
+        };
+
+        const r = computeHitDamage({
+            rules: DEFAULT_RULES,
+            attacker: weak,
+            target,
+            attack: weapon('1d4'),
+            damageRolls: [1],
+            allParticipants: [weak, target],
+            attackRoll: { isCritical: false },
+            currentRound: 1,
+        });
+
+        expect(Math.min(...r.damageSteps.map((s) => s.after))).toBe(0);
+    });
+});
+

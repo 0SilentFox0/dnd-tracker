@@ -10,9 +10,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import '@/lib/utils/rules/systems/registry';
-import { WORLD_MAPS_BUCKET } from '@/lib/constants/world';
+import { WORLD_MAPS_BUCKET } from '@/lib/constants/campaign/world';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { assertLocalTarget } from '@/scripts/shared/local-target';
+import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 
 const flag = (name: string) => {
     const i = process.argv.indexOf(name);

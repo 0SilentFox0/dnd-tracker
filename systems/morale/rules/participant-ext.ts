@@ -1,5 +1,5 @@
-import { isRecord } from '@/lib/utils/common/is-record';
-import { num } from '@/lib/utils/common/json-read';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import { num } from '@/lib/utils/common/records/json-read';
 import {
     defineModuleExt,
     participantExt,

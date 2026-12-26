@@ -41,7 +41,10 @@ vi.mock('@/components/ui/select-field', () => ({
 import { ZoneExtrasEditor } from '../ZoneExtrasEditor';
 
 import { AbilityEditorProvider } from '@/components/abilities/editor/editor-context';
-import { type SpellZone, SpellZoneSchema } from '@/lib/utils/spells/model/schema';
+import {
+    type SpellZone,
+    SpellZoneSchema,
+} from '@/lib/utils/spells/model/schema';
 
 function Harness({ onValue }: { onValue: (z: SpellZone) => void }) {
     const [zone, setZone] = useState<SpellZone>({ rounds: 3 });
@@ -82,7 +85,10 @@ describe('ZoneExtrasEditor', () => {
 
         fireEvent.click(screen.getByLabelText(z('barrier')));
         expect(last().move).toBeUndefined();
-        expect(last().barrier).toMatchObject({ blocks: 'enter', who: 'enemies' });
+        expect(last().barrier).toMatchObject({
+            blocks: 'enter',
+            who: 'enemies',
+        });
 
         fireEvent.click(screen.getByLabelText(z('hidden')));
         fireEvent.click(screen.getByLabelText(z('consumeOnFire')));
@@ -96,5 +102,28 @@ describe('ZoneExtrasEditor', () => {
         });
         expect(last().rounds).toBeUndefined();
         expect(SpellZoneSchema.safeParse(last()).success).toBe(true);
+    });
+
+    it('clearing the barrier tags leaves the field empty for the next word', () => {
+        const onValue = vi.fn();
+
+        render(<Harness onValue={onValue} />);
+
+        fireEvent.click(screen.getByLabelText(z('barrier')));
+        fireEvent.change(screen.getByLabelText(z('barrierWho')), {
+            target: { value: 'tags' },
+        });
+
+        const tags = () =>
+            screen.getByLabelText(z('barrierTags')) as HTMLInputElement;
+
+        fireEvent.change(tags(), { target: { value: 'fey' } });
+        fireEvent.change(tags(), { target: { value: '' } });
+        expect(tags().value).toBe('');
+
+        fireEvent.change(tags(), { target: { value: 'fiend' } });
+        expect(onValue.mock.calls.at(-1)![0].barrier.who).toEqual({
+            tags: ['fiend'],
+        });
     });
 });

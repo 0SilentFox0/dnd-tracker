@@ -5,7 +5,7 @@ import { ProgressionTable } from './parts/ProgressionTable';
 import type { ProgressionActions } from './ProgressionRowView';
 
 import { HudPanel } from '@/components/hud/page';
-import type { ClassProgression } from '@/types/classes';
+import type { ClassProgression } from '@/systems/d20/rules/classes/types';
 
 interface Props {
     progression: ClassProgression;

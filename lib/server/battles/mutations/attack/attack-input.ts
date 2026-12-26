@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { attackBodyInputSchema } from '@/lib/schemas/battles';
+import { attackBodyInputSchema } from '@/lib/schemas/battle/battles';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { ammoStatus } from '@/lib/utils/battle/ammo';
 import {

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '@/components/character-profile/ProfileContext';
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import type { PathPanelProps } from '@/components/systems/types';
 import { ProgressionPanel } from '@/systems/skilltrees/ui/progression/ProgressionPanel';
 

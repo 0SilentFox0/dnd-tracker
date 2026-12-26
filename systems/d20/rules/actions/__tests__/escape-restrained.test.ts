@@ -4,7 +4,7 @@ import { validateCoreAction } from '../availability';
 import { escapableEffect, runEscape } from '../grapple';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     makeEffect,
     makeParticipant,

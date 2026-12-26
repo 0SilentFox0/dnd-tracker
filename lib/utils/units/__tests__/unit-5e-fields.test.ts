@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { importUnitSchema } from '@/lib/schemas/units';
-import { toUnitCreateData } from '@/lib/utils/units/import-units';
+import { importUnitSchema } from '@/lib/schemas/content/units';
+import { toUnitCreateData } from '@/lib/utils/units/import/import-units';
 import { toUnit } from '@/lib/utils/units/to-unit';
 import {
     buildUnitFormData,
     emptyUnitFormDefaults,
 } from '@/lib/utils/units/unit-form';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 describe('unit 5e fields through form, toUnit, import', () => {
     it('toUnit віддає поля 5e і чистить рятівні кидки', () => {

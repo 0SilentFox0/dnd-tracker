@@ -10,9 +10,9 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { tickDots } from '@/lib/utils/battle/turn/dot-tick';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
-import { processStartOfTurn } from '@/lib/utils/battle/turn/turn-start';
+import { tickDots } from '@/lib/utils/battle/turn/start/dot-tick';
+import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedAbility } from '@/types/abilities';

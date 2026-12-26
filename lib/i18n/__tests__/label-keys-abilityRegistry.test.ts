@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES, type Namespace } from '../config';
-import { loadMessages } from '../messages';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { recipeOptionKey } from '@/components/abilities/recipes/RecipeForm';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { CONDITION_REGISTRY } from '@/lib/utils/abilities/registry/condition-fields';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import { TARGET_KEYS } from '@/lib/utils/abilities/registry/labels';

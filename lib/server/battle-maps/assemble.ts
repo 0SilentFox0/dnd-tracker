@@ -4,13 +4,16 @@ import {
     decodeEdges,
     type EdgeChunks,
 } from '@/lib/utils/battle/map-storage/edge-chunks';
-import type { BattleMapFull } from '@/types/battle-map';
+import type { TileLayerChunks } from '@/lib/utils/battle/tiles/derive';
+import type { BattleMapFull } from '@/types/maps/battle-map';
 
 export type MapGeometry = Pick<BattleMapFull, 'map' | 'walls' | 'bars'>;
 
 const CACHE_LIMIT = 32;
 
 const cache = new Map<string, MapGeometry>();
+
+const tiles = new Map<string, TileLayerChunks>();
 
 export const chunksToRecord = (
     rows: { cx: number; cy: number; data: string }[]
@@ -38,36 +41,45 @@ export function assembleGeometry(
     return { map: header, walls, bars };
 }
 
-/** (mapId, version) is immutable, so the decoded result can be shared. */
-export async function memoGeometry(
-    mapId: string,
-    version: number,
-    load: () => Promise<MapGeometry | null>
-): Promise<MapGeometry | null> {
-    const key = `${mapId}:${version}`;
+/** (mapId, version) is immutable, so what was read of it can be shared. */
+function memoByVersion<T>(store: Map<string, T>) {
+    return async (
+        mapId: string,
+        version: number,
+        load: () => Promise<T | null>
+    ): Promise<T | null> => {
+        const key = `${mapId}:${version}`;
 
-    const hit = cache.get(key);
+        const hit = store.get(key);
 
-    if (hit) {
-        cache.delete(key);
-        cache.set(key, hit);
+        if (hit) {
+            store.delete(key);
+            store.set(key, hit);
 
-        return hit;
-    }
+            return hit;
+        }
 
-    const value = await load();
+        const value = await load();
 
-    if (!value) return null;
+        if (!value) return null;
 
-    cache.set(key, value);
+        store.set(key, value);
 
-    if (cache.size > CACHE_LIMIT) {
-        const oldest = cache.keys().next().value;
+        if (store.size > CACHE_LIMIT) {
+            const oldest = store.keys().next().value;
 
-        if (oldest !== undefined) cache.delete(oldest);
-    }
+            if (oldest !== undefined) store.delete(oldest);
+        }
 
-    return value;
+        return value;
+    };
 }
 
-export const clearGeometryCache = () => cache.clear();
+export const memoGeometry = memoByVersion(cache);
+
+export const memoTiles = memoByVersion(tiles);
+
+export const clearGeometryCache = () => {
+    cache.clear();
+    tiles.clear();
+};

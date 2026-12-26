@@ -1,10 +1,10 @@
-import type { SyncProfileScope } from '@/lib/constants/source-sync';
-import { getTranslator } from '@/lib/i18n/translator';
-import { findForeignContentIds } from '@/lib/server/templates/assert-no-leak';
+import type { SyncProfileScope } from '@/lib/constants/content/source-sync';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { findForeignContentIds } from '@/lib/server/templates/import/assert-no-leak';
 import {
     collectKeysAndStrings,
     remapIds,
-} from '@/lib/server/templates/remap-ids';
+} from '@/lib/server/templates/import/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import {
     EMPTY_PROFILE_HASH,
@@ -18,8 +18,8 @@ import {
 } from '@/lib/server/templates/sync/profiles';
 import { sourceChanged } from '@/lib/server/templates/sync/selection';
 import type { SyncContext, SyncItem } from '@/lib/server/templates/sync/types';
-import { localeOrRequest } from '@/lib/utils/api/translate-error';
-import { jsonContentInput } from '@/lib/utils/common/json';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 
 const profileDelegate = (db: SyncDb, scope: SyncProfileScope) =>
     scope === 'unitProfiles' ? db.unitProfile : db.spellProfile;

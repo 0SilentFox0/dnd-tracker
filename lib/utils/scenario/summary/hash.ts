@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { AI_LIMITS } from '@/lib/constants/ai';
+import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import {
     buildSummaryInput,
     type SummaryInputPage,

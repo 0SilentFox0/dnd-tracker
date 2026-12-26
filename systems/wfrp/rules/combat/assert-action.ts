@@ -1,12 +1,12 @@
 import { editionOf } from '../edition';
 import { wfrpExt } from '../extensions';
 import { ATTACK_SLOT } from '../slots';
-import { canonWeaponUse } from './weapon-use';
 
 import { AttackType } from '@/lib/constants/battle';
 import { attackKindOf, ruleErrorOf } from '@/lib/utils/battle/kit';
-import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types-combat';
+import type { ActionAssertCtx } from '@/lib/utils/rules/systems/types/combat';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { canonWeaponUse } from '@/systems/wfrp/rules/combat/weapons/use';
 
 export function assertWfrpAction(
     ctx: ActionAssertCtx

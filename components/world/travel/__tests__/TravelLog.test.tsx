@@ -9,7 +9,7 @@ import { render } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import type { TravelKind, WorldTravelEntry } from '@/types/world';
+import type { TravelKind, WorldTravelEntry } from '@/types/campaign/world';
 
 enableRealIntl();
 

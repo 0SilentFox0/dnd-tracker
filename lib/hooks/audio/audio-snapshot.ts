@@ -4,7 +4,7 @@ import {
     type AudioIncoming,
     mergeAudioSnapshot,
 } from '@/lib/utils/audio/merge';
-import type { BattleAudioSnapshot } from '@/types/audio';
+import type { BattleAudioSnapshot } from '@/types/media/audio';
 
 export function writeAudioSnapshot(
     queryClient: QueryClient,

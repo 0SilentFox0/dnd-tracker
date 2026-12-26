@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import type { RosterHero } from './useWorldHeroes';
 import { useWorldNotes } from './useWorldNotes';
 
-import { WORLD_NOTE_MAX } from '@/lib/constants/world';
-import { useConfirm } from '@/lib/hooks/common';
-import type { WorldNote } from '@/types/world';
+import { WORLD_NOTE_MAX } from '@/lib/constants/campaign/world';
+import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import type { RosterHero } from '@/lib/hooks/world/travel/useWorldHeroes';
+import type { WorldNote } from '@/types/campaign/world';
 
 export type NotesTab = 'public' | 'private';
 
@@ -21,6 +21,36 @@ interface Options {
     isDM: boolean;
 }
 
+function useNoteLeaveGuard(
+    drafts: Record<string, string>,
+    editing: { text: string; from: string } | null
+) {
+    useUnsavedChangesGuard(
+        Object.values(drafts).some((d) => d.trim()) ||
+            (!!editing && editing.text !== editing.from)
+    );
+}
+
+/** A note is removed only after the question */
+function useRemoveNote(remove: (id: string) => Promise<unknown>) {
+    const confirm = useConfirm();
+
+    const t = useTranslations('world.notes');
+
+    const tc = useTranslations('common.actions');
+
+    return async (id: string) => {
+        if (
+            await confirm({
+                title: t('deleteTitle'),
+                confirmLabel: tc('delete'),
+                destructive: true,
+            })
+        )
+            await remove(id);
+    };
+}
+
 export function useNotesPanel({
     campaignId,
     mapId,
@@ -31,11 +61,7 @@ export function useNotesPanel({
 }: Options) {
     const { create, update, remove } = useWorldNotes(campaignId, mapId);
 
-    const confirm = useConfirm();
-
-    const t = useTranslations('world.notes');
-
-    const tc = useTranslations('common.actions');
+    const removeNote = useRemoveNote(remove.mutateOk);
 
     const [tab, setTab] = useState<NotesTab>('public');
 
@@ -51,9 +77,13 @@ export function useNotesPanel({
 
     const [characterId, setCharacterId] = useState('');
 
-    const [editing, setEditing] = useState<{ id: string; text: string } | null>(
-        null
-    );
+    const [editing, setEditing] = useState<{
+        id: string;
+        text: string;
+        from: string;
+    } | null>(null);
+
+    useNoteLeaveGuard(drafts, editing);
 
     const shown = notes.filter(
         (n) =>
@@ -104,17 +134,6 @@ export function useNotesPanel({
             setEditing(null);
     };
 
-    const removeNote = async (id: string) => {
-        if (
-            await confirm({
-                title: t('deleteTitle'),
-                confirmLabel: tc('delete'),
-                destructive: true,
-            })
-        )
-            await remove.mutateOk(id);
-    };
-
     return {
         tab: activeTab,
         setTab,
@@ -127,7 +146,8 @@ export function useNotesPanel({
         canSubmit,
         submit,
         editing,
-        startEdit: (n: WorldNote) => setEditing({ id: n.id, text: n.text }),
+        startEdit: (n: WorldNote) =>
+            setEditing({ id: n.id, text: n.text, from: n.text }),
         setEditText: (t: string) =>
             setEditing((e) => (e ? { ...e, text: t } : e)),
         cancelEdit: () => setEditing(null),

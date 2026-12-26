@@ -11,8 +11,8 @@ import {
     type Size,
     toImagePoint,
 } from '@/lib/utils/show/layers/geometry';
-import type { Slide } from '@/types/show';
-import type { SlideLayer } from '@/types/show-layers';
+import type { Slide } from '@/types/media/show';
+import type { SlideLayer } from '@/types/media/show-layers';
 
 export interface FrameInfo {
     rect: Rect;

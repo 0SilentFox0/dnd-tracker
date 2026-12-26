@@ -2,7 +2,7 @@ import type { Spell } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
-import { castSpellSchema } from '@/lib/schemas/battles';
+import { castSpellSchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     goblin,

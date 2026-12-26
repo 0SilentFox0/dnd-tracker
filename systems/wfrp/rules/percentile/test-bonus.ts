@@ -1,5 +1,5 @@
 import type { CharacteristicKey } from '../characteristics/constants';
-import type { ModeSources } from './advantage';
+import { type ModeSources, resolveModeSources } from './advantage';
 import {
     DIFFICULTY_KEYS,
     DIFFICULTY_SL,
@@ -17,7 +17,7 @@ import {
 import { clamp } from '@/lib/utils/common/clamp';
 import type { WfrpEffect } from '@/systems/wfrp/rules/ability-effects';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export { WFRP_TEST_GROUPS } from './test-groups';
 
@@ -183,6 +183,36 @@ export function wfrpTestBonus(
     out.modes = { advantage, disadvantage };
 
     return out;
+}
+
+/** SL a test modifier is worth on a test of the given difficulty */
+export const bonusSlOf = (
+    bonus: Pick<WfrpTestBonus, 'sl' | 'difficultyStep'>,
+    base: DifficultyKey = 'challenging'
+): number => bonus.sl + difficultyStepSl(base, bonus.difficultyStep);
+
+/** What talents, spells and auras give a combat test made outside an attack, merged with the tester's own modes */
+export function combatTestEdge(
+    ps: BattleParticipant[],
+    p: BattleParticipant,
+    ref: WfrpTestRef & { difficulty?: DifficultyKey },
+    geo: TestBonusGeo,
+    own: ModeSources = {}
+) {
+    const bonus = wfrpTestBonus(
+        ps,
+        p.basicInfo.id,
+        { ...ref, groups: ['inCombat'] },
+        geo
+    );
+
+    const { mode, slMod } = resolveModeSources(mergeModes(own, bonus.modes));
+
+    return {
+        mode,
+        sl: bonusSlOf(bonus, ref.difficulty) + slMod,
+        ...(bonus.unitsSl && { unitsSl: true as const }),
+    };
 }
 
 /** SL delta of moving the difficulty `step` rungs easier (positive) or harder, clamped to the scale */

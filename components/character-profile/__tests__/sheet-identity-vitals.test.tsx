@@ -27,13 +27,13 @@ vi.mock('@/lib/hooks/characters', async (orig) => ({
 
 import { IdentityDraftProvider } from '@/components/character-profile/IdentityDraft';
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
+import { SheetIdentityPanel } from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
 import { SheetHud } from '@/components/character-profile/sheet/SheetHud';
-import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
 import { SheetLevelCell } from '@/components/character-profile/sheet/SheetLevelCell';
 import { SheetVitals } from '@/components/character-profile/sheet/SheetVitals';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { CharacterSheet, SheetRest } from '@/types/character-sheet';
+import type { CharacterSheet, SheetRest } from '@/types/characters/sheet';
 
 const rest = (over: Partial<SheetRest>): SheetRest =>
     ({

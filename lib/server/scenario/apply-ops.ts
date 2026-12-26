@@ -12,21 +12,21 @@ import { pruneVersions, snapshotIfDue } from './versions';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/scenario';
-import { scenarioContentSchema } from '@/lib/schemas/scenario';
+import { SCENARIO_MAX_CONTENT_BYTES } from '@/lib/constants/campaign/scenario';
+import { scenarioContentSchema } from '@/lib/schemas/campaign/scenario';
 import {
     createAcquaintance,
     findAcquaintancesByNames,
 } from '@/lib/server/acquaintances/service';
-import { applyAiOps } from '@/lib/utils/scenario/ai-ops';
+import { applyAiOps } from '@/lib/utils/scenario/ai/ai-ops';
 import {
     acquaintanceMentionIds,
     hasRefPlaceholder,
     sectionOfMention,
     substituteRefs,
-} from '@/lib/utils/scenario/ai-refs';
+} from '@/lib/utils/scenario/ai/ai-refs';
 import type { ScenarioAiOp } from '@/types/ai';
-import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
+import type { ScenarioContent, ScenarioPage } from '@/types/campaign/scenario';
 
 type Tx = Prisma.TransactionClient;
 

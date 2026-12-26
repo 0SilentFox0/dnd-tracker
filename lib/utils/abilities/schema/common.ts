@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { ABILITY_TARGETS, DICE_RE } from './kinds';
 
-import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/classes';
+import { CLASS_COLUMN_KEY_RE } from '@/lib/constants/characters/classes';
 import { MAX_DURATION_ROUNDS } from '@/lib/constants/duration';
 import { MAX_FORMULA_LENGTH } from '@/lib/utils/battle/common/formula-evaluator';
 
@@ -29,7 +29,11 @@ export const RoundsSchema = z.union([
     FormulaSchema,
 ]);
 
-export const DurationSchema = z.object({ rounds: RoundsSchema });
+export const DurationSchema = z.object({
+    rounds: RoundsSchema,
+    /** A spell effect on another creature whose end is named by the caster's turn */
+    ends: z.enum(['casterTurnStart', 'casterTurnEnd']).optional(),
+});
 
 export const ScaleSchema = z.object({
     scale: z.string().regex(CLASS_COLUMN_KEY_RE).max(40),

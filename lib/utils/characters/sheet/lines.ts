@@ -13,12 +13,12 @@ import {
     asSource,
     labelParts,
 } from '@/lib/utils/characters/sheet/line-parts';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AttackParts } from '@/lib/utils/rules/systems/types';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
-import type { SheetAttack, SheetLine } from '@/types/character-sheet';
+import type { SheetAttack, SheetLine } from '@/types/characters/sheet';
 import type { LogLine } from '@/types/text';
 
 const plainLabel = (label: LogLine) =>

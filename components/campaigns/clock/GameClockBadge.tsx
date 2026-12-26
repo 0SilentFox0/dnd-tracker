@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Clock } from 'lucide-react';
 
 import { useGameClock } from '@/lib/hooks/campaigns';
-import { clockParts } from '@/lib/utils/common/game-clock-format';
+import { clockParts } from '@/lib/utils/common/format/game-clock-format';
 
 export function GameClockBadge({ campaignId }: { campaignId: string }) {
     const t = useTranslations('rest.clock');

@@ -9,12 +9,12 @@ import {
 } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { rollModeReasons } from '@/lib/utils/battle/attack/bonus';
 import { seesFrightSource } from '@/lib/utils/battle/conditions/frightened';
-import { frightenedBlocksMove } from '@/lib/utils/battle/grid/move-block';
+import { frightenedBlocksMove } from '@/lib/utils/battle/grid/movement/move-block';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { applyCondition5e } from '@/systems/d20/rules/conditions/apply';
 import type { Condition5eKey } from '@/systems/d20/rules/conditions/keys';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const give = (
     ps: BattleParticipant[],
@@ -98,12 +98,24 @@ describe('frightened needs a visible source', () => {
     it('seesFrightSource matches the same rules', () => {
         const ps = scene();
 
-        expect(seesFrightSource(testMap(), by(ps, 'bearer'), by(ps, 'src'))).toBe(
-            true
-        );
-        expect(seesFrightSource(fog('0:0'), by(ps, 'bearer'), by(ps, 'src'))).toBe(
-            false
-        );
+        expect(
+            seesFrightSource(
+                testMap(),
+                by(ps, 'bearer'),
+                by(ps, 'src'),
+                undefined,
+                { cellFeet: 5 }
+            )
+        ).toBe(true);
+        expect(
+            seesFrightSource(
+                fog('0:0'),
+                by(ps, 'bearer'),
+                by(ps, 'src'),
+                undefined,
+                { cellFeet: 5 }
+            )
+        ).toBe(false);
     });
 });
 
@@ -113,17 +125,17 @@ describe('frightenedBlocksMove with sight', () => {
     it('blocks moving closer to a visible source', () => {
         const ps = scene();
 
-        expect(frightenedBlocksMove(testMap(), ps, by(ps, 'bearer'), to)).toBe(
-            true
-        );
+        expect(
+            frightenedBlocksMove(testMap(), ps, by(ps, 'bearer'), to, 5)
+        ).toBe(true);
     });
 
     it('allows moving closer to an unseen source', () => {
         const ps = give(scene(), 'src', 'invisible', 'src');
 
-        expect(frightenedBlocksMove(testMap(), ps, by(ps, 'bearer'), to)).toBe(
-            false
-        );
+        expect(
+            frightenedBlocksMove(testMap(), ps, by(ps, 'bearer'), to, 5)
+        ).toBe(false);
     });
 });
 
@@ -136,8 +148,20 @@ describe('frightened sight with light', () => {
     it('a source in magical darkness is not seen', () => {
         const ps = scene();
 
-        expect(seesFrightSource(dark('0:0'), by(ps, 'bearer'), by(ps, 'src'), ps)).toBe(false);
-        expect(seesFrightSource(testMap(10, 10), by(ps, 'bearer'), by(ps, 'src'), ps)).toBe(true);
+        expect(
+            seesFrightSource(dark('0:0'), by(ps, 'bearer'), by(ps, 'src'), ps, {
+                cellFeet: 5,
+            })
+        ).toBe(false);
+        expect(
+            seesFrightSource(
+                testMap(10, 10),
+                by(ps, 'bearer'),
+                by(ps, 'src'),
+                ps,
+                { cellFeet: 5 }
+            )
+        ).toBe(true);
     });
 });
 
@@ -178,14 +202,26 @@ describe('frightened sight in obscured terrain', () => {
             const ps = withSense(sense);
 
             expect(
-                seesFrightSource(obscured, by(ps, 'bearer'), by(ps, 'src'), ps)
+                seesFrightSource(
+                    obscured,
+                    by(ps, 'bearer'),
+                    by(ps, 'src'),
+                    ps,
+                    { cellFeet: 5 }
+                )
             ).toBe(true);
         }
 
         const plain = scene();
 
         expect(
-            seesFrightSource(obscured, by(plain, 'bearer'), by(plain, 'src'), plain)
+            seesFrightSource(
+                obscured,
+                by(plain, 'bearer'),
+                by(plain, 'src'),
+                plain,
+                { cellFeet: 5 }
+            )
         ).toBe(false);
     });
 });

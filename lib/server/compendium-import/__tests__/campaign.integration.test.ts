@@ -21,18 +21,18 @@ vi.mock('@/lib/cache/tags', async (original) => ({
     invalidateReference: vi.fn(),
 }));
 
-import { canonicalKey } from '../identity';
 import { previewPresentation } from '../presentation';
 import { prismaImportRepository } from '../repository';
 import { confirmImport, type ImportInput, previewImport } from '../service';
 
 import { prisma } from '@/lib/db';
-import { createCampaignFromBundle } from '@/lib/server/campaigns/create-campaign';
+import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
+import { canonicalKey } from '@/lib/server/compendium-import/plan/identity';
 import { featsResource } from '@/lib/server/content/resources/feats';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
 import { searchScenarioPages } from '@/lib/server/scenario/search';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import {
     applySource,
     getSourceDiff,

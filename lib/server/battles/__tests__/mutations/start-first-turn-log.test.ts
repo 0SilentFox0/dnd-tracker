@@ -1,6 +1,6 @@
 import '@/lib/test/install-systems';
 
-vi.mock('@/lib/server/battles/participant-sources', () => ({
+vi.mock('@/lib/server/battles/record/participant-sources', () => ({
     assertJoinGuards: vi.fn(async () => undefined),
 }));
 
@@ -28,7 +28,7 @@ vi.mock('@/lib/server/battles/mutations/start/start-fair-scaling', () => ({
 vi.mock('@/lib/server/battles/participant/from-character', () => ({
     createBattleParticipantFromCharacter: mocks.fromCharacter,
 }));
-vi.mock('@/lib/utils/battle/turn/first-turn', () => ({
+vi.mock('@/lib/utils/battle/turn/start/first-turn', () => ({
     fireFirstTurnMechanics: (order: unknown[]) => ({
         participants: order,
         messages: ['first-turn-line'],

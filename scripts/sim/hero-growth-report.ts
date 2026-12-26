@@ -3,12 +3,12 @@ import { writeFileSync } from 'node:fs';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { HERO_KINDS } from '@/lib/constants/hero-kinds';
+import { HERO_KINDS } from '@/lib/constants/characters/hero-kinds';
 import { prisma } from '@/lib/db';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
-import { casterSpellDice } from '@/lib/utils/battle/spell/caster-dice';
-import { computeSpellPower } from '@/lib/utils/battle/spell/power';
+import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
+import { computeSpellPower } from '@/lib/utils/battle/spell/numbers/power';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack } from '@/types/battle';

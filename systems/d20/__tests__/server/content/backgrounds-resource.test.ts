@@ -17,7 +17,7 @@ const db = {
 
 fakeModule('@/lib/db', () => ({ prisma: db }));
 import { featsResource } from '@/lib/server/content/resources/feats';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { backgroundsResource } from '@/systems/d20/server/content/backgrounds';
 
 const actor: Actor = {

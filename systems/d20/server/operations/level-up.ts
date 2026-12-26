@@ -10,7 +10,7 @@ import {
 } from './class-level-up';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CharacterLogKind } from '@/lib/constants/character-log';
+import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { notifyCharacterOwners } from '@/lib/server/systems/kit';
 import {
     assertNotInActiveBattle,
@@ -24,18 +24,19 @@ import {
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
 import { PUBLIC_USER_SELECT } from '@/lib/server/systems/kit';
-import { hasPicks } from '@/lib/utils/characters/choices';
 import {
     columnViewDto,
     withColumnView,
-} from '@/lib/utils/rules/systems/column-view';
+} from '@/lib/utils/rules/systems/columns/column-view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { hasPicks } from '@/lib/utils/systems-kit/hero';
 import { seenLevelOnLevelChange } from '@/lib/utils/systems-kit/hero';
 import { levelNotificationEvents } from '@/lib/utils/systems-kit/items';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import { applyLevelGain } from '@/systems/d20/rules/level-up/apply-level-gain';
 import { loadRaceProgression } from '@/systems/d20/server/hero/race-slots';
 import { resolveCharacterChoices } from '@/systems/d20/server/hero/resolve-choices';
+import { subclassColumn } from '@/systems/d20/server/hero/subclass-column';
 import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
 
 type Gate = Exclude<
@@ -126,7 +127,7 @@ async function applyClassLevelUp(
             classes: fresh.classes,
             level: fresh.level,
             class: fresh.class,
-            subclass: fresh.subclass,
+            ...subclassColumn(fresh.subclass, before.classes, fresh.classes),
             spellSlots: fresh.spellSlots as Prisma.InputJsonValue,
             ...(fresh.spellcastingAbility && {
                 spellcastingAbility: fresh.spellcastingAbility,
@@ -180,12 +181,16 @@ async function applyClassLevelUp(
 }
 
 async function levelUpWithClass(gate: Gate, pick: LevelUpPick) {
-    if (hasPicks(pick.choices))
-        await assertNotInActiveBattle(gate.character.campaignId, [
-            gate.character.id,
-        ]);
+    const { id, campaignId } = gate.character;
 
-    return prisma.$transaction((tx) => applyClassLevelUp(tx, { gate, pick }));
+    return prisma.$transaction(async (tx) => {
+        if (hasPicks(pick.choices)) {
+            await lockCharacters(tx, [id]);
+            await assertNotInActiveBattle(campaignId, [id], undefined, tx);
+        }
+
+        return applyClassLevelUp(tx, { gate, pick });
+    });
 }
 
 async function applyFlatLevelUp(

@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
 import { MAX_SIZES_ZOOM } from './constants';
 
 import type { WorldMapGeometry, WorldTool } from '@/lib/hooks/world';
-import type { MapPoint, Polygon, WorldMapDetail } from '@/types/world';
+import type { MapPoint, Polygon, WorldMapDetail } from '@/types/campaign/world';
 
 export interface WorldMapLayout {
     map: WorldMapDetail['map'];

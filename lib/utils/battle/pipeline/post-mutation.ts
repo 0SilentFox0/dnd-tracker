@@ -6,45 +6,42 @@ import {
     pruneExpiredMapEffects,
 } from '@/lib/utils/battle/fog/sensors';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { placeParticipants } from '@/lib/utils/battle/grid/placement';
-import { placeRevived } from '@/lib/utils/battle/grid/revive-placement';
+import { placeParticipants } from '@/lib/utils/battle/grid/placement/placement';
+import { placeRevived } from '@/lib/utils/battle/grid/placement/revive-placement';
 import { lineText } from '@/lib/utils/battle/log/lines';
-import { clearFallenEffects, dropAbsentHelp } from '@/lib/utils/battle/participant/fallen';
-import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/granted-attacks';
-import { reserveOf } from '@/lib/utils/battle/participant/reserve';
+import {
+    clearFallenEffects,
+    dropAbsentHelp,
+} from '@/lib/utils/battle/participant/presence/fallen';
+import { reserveOf } from '@/lib/utils/battle/participant/presence/reserve';
 import {
     dropOrphanedEngulf,
     settleReturns,
-} from '@/lib/utils/battle/participant/settle-returns';
-import { dropSourceDown } from '@/lib/utils/battle/participant/source-down';
+} from '@/lib/utils/battle/participant/presence/settle-returns';
+import { dropSourceDown } from '@/lib/utils/battle/participant/presence/source-down';
+import { syncAllGrantedAttacks } from '@/lib/utils/battle/participant/sources/granted-attacks';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
-import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/anchored-zone';
-import { sweepDeadZones } from '@/lib/utils/battle/spell/zone-triggers';
+import { sweepOrphanedAnchored } from '@/lib/utils/battle/spell/zones/anchored-zone';
+import { sweepDeadZones } from '@/lib/utils/battle/spell/zones/triggers';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import {
     battleActionToEvent,
     type NewBattleEvent,
     systemEvent,
 } from '@/lib/utils/battle/store';
-import {
-    currentMapOf,
-    playMapOf,
-} from '@/lib/utils/battle/store/current-map';
+import { currentMapOf, playMapOf } from '@/lib/utils/battle/store/current-map';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { revertExpiredTransforms } from '@/lib/utils/battle/transform/revert';
 import {
     checkVictoryConditions,
     completeBattle,
-} from '@/lib/utils/battle/turn/victory';
+} from '@/lib/utils/battle/turn/victory/victory';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type {
-    BattleMapConfig,
-    BattleMapState,
-} from '@/types/battle-grid';
-import type { BattlePlan } from '@/types/battle-plan';
+import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
+import type { BattlePlan } from '@/types/battle/plan';
 import type { LogLine } from '@/types/text';
 
 export function withVictory(
@@ -133,19 +130,29 @@ export function withoutTimedTerrainOnEnd(
         : result;
 }
 
-/** A battle that ends by itself holds no scene state either, like one the DM ends */
+/** A battle that ends by itself holds no scene state and no open choice, like one the DM ends */
 export function withoutSceneStateOnEnd(
     before: BattleSceneState,
     result: MutationResult
 ): MutationResult {
     if (
         result.scene?.status !== BattleStatus.COMPLETED ||
-        before.status === BattleStatus.COMPLETED ||
-        !applyScenePatch(before, result.scene).sceneState
+        before.status === BattleStatus.COMPLETED
     )
         return result;
 
-    return { ...result, scene: { ...result.scene, sceneState: null } };
+    const { sceneState, pendingChoice } = applyScenePatch(before, result.scene);
+
+    if (!sceneState && !pendingChoice) return result;
+
+    return {
+        ...result,
+        scene: {
+            ...result.scene,
+            ...(sceneState && { sceneState: null }),
+            ...(pendingChoice && { pendingChoice: null }),
+        },
+    };
 }
 
 const withLines = (
@@ -292,11 +299,7 @@ export function withPlacement(
     const placed = place
         ? placeParticipants(
               settledMap,
-              placeRevived(
-                  settledMap,
-                  scene.participants,
-                  result.participants
-              )
+              placeRevived(settledMap, scene.participants, result.participants)
           )
         : result.participants;
 

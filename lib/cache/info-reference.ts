@@ -13,7 +13,7 @@ import { spellRules } from '@/lib/utils/spells/to-book-spell';
 import type {
     SkillForReference,
     SpellForReference,
-} from '@/types/info-reference';
+} from '@/types/content/info-reference';
 
 const SKILL_SELECT = {
     id: true,

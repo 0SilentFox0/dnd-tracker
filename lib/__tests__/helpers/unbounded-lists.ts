@@ -98,7 +98,7 @@ export function unboundedLists(code: string, file = 'schema.ts'): number[] {
 export const collectUnboundedLists = (): Record<string, number[]> =>
     Object.fromEntries(
         listSourceFiles(['app', 'lib', 'systems'])
-            .filter((file) => file !== 'lib/utils/common/bounded-record.ts')
+            .filter((file) => file !== 'lib/utils/common/records/bounded-record.ts')
             .map(
                 (file) =>
                     [

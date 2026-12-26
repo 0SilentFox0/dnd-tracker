@@ -8,7 +8,7 @@ import type {
     SkillBudgetRow,
     SkillRow,
 } from '@/lib/utils/characters/skills/ledger';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 
 const LEVEL_KEY = { 0: '0', 0.5: 'half', 1: '1', 2: '2' } as const;

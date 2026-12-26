@@ -6,9 +6,9 @@ import { buildInstructions } from '@/lib/ai/context/prompt';
 import {
     HANDOFF_ACTIONS,
     readCompendiumSummary,
-} from '@/lib/server/assistant/actions/handoffs';
+} from '@/lib/server/assistant/actions/handoff/handoffs';
 import { createActionCatalog } from '@/lib/server/assistant/catalog';
-import { createAssistantExecutor } from '@/lib/server/assistant/execute';
+import { createAssistantExecutor } from '@/lib/server/assistant/execution/execute';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 import {
     isLocalDevDatabaseEnv,

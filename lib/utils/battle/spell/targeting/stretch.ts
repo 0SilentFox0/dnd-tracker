@@ -1,4 +1,4 @@
-import { extendedRangeFeet } from '@/lib/utils/battle/spell/attack-type';
+import { extendedRangeFeet } from '@/lib/utils/battle/spell/numbers/attack-type';
 import type { CastExtension } from '@/lib/utils/rules/systems/types';
 import type { CastTargeting } from '@/lib/utils/spells/model/schema';
 

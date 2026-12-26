@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { classLevels, pathSummary } from '@/systems/d20/rules/classes/path';
-import type { ClassProgression } from '@/types/classes';
+import type { ClassProgression } from '@/systems/d20/rules/classes/types';
 
 interface ClassesHeaderProps {
     progressions: readonly ClassProgression[];

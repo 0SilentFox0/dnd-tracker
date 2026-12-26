@@ -136,4 +136,14 @@ describe('breakFree', () => {
 
         expect(hpOf(crit.participants)).toBe(27);
     });
+
+    it('the swing at the web spends what lasts one attack', () => {
+        const once = makeEffect('once', { consumeOn: 'ownAttack' });
+
+        const result = run(hero([web({ hp: 40 }), once]), seq(0.5));
+
+        expect(
+            result.participants[0].battleData.activeEffects.map((e) => e.id)
+        ).toEqual(['web']);
+    });
 });

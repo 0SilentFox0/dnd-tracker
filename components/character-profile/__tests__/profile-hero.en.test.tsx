@@ -16,7 +16,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
     useCampaignRules: () => ({ data: undefined }),
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+vi.mock('@/lib/hooks/characters/editor/useCharacterGoals', () => ({
     useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({
@@ -27,13 +27,13 @@ import {
     ProfileContext,
     useProfile,
 } from '@/components/character-profile/ProfileContext';
-import { SheetIdentityPanel } from '@/components/character-profile/sheet/SheetIdentityPanel';
+import { SheetIdentityPanel } from '@/components/character-profile/sheet/identity/SheetIdentityPanel';
 import { GoalList } from '@/components/character-profile/story/GoalList';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { useGoalEditor } from '@/lib/hooks/characters';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { HeroStats } from '@/systems/d20/ui/HeroStats';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const Goals = () => <GoalList editor={useGoalEditor(useProfile())} />;
 

@@ -1,6 +1,6 @@
 import { clamp01, coversPoint } from './geometry';
 
-import type { MapPoint, RevealShape } from '@/types/world';
+import type { MapPoint, RevealShape } from '@/types/campaign/world';
 
 export type HeroPos = {
     characterId: string;

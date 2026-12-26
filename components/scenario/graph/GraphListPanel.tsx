@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { ScrollText, TriangleAlert } from 'lucide-react';
 
-import { EntityIcon } from '@/components/common/entity/EntityIcon';
+import { EntityIcon } from '@/components/common/entity/images/EntityIcon';
 import { HudButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
-import { GRAPH_TYPE_STYLE } from '@/lib/constants/scenario-graph';
+import { GRAPH_TYPE_STYLE } from '@/lib/constants/campaign/scenario-graph';
 import type { GraphListGroup } from '@/lib/utils/scenario/graph/list';
 
 export interface GraphListPanelProps {

@@ -2,7 +2,7 @@ import {
     FEEDBACK_BUCKET,
     FEEDBACK_IMAGE_TYPES,
     FEEDBACK_MAX_IMAGE_BYTES,
-} from '@/lib/constants/feedback';
+} from '@/lib/constants/platform/feedback';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
 

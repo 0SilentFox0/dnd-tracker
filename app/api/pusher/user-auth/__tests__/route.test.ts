@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { authenticateUser, getSessionUserId } = vi.hoisted(() => ({
+const { authenticateUser, getSessionUserId, isUserBanned } = vi.hoisted(() => ({
     authenticateUser: vi.fn(),
+    isUserBanned: vi.fn(),
     getSessionUserId: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({ getSessionUserId }));
+vi.mock('@/lib/server/auth/banned', () => ({ isUserBanned }));
 vi.mock('@/lib/pusher/server', () => ({ pusherServer: { authenticateUser } }));
 
 import { POST } from '../route';
@@ -22,6 +24,7 @@ const post = (body: string) =>
 describe('POST /api/pusher/user-auth', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        isUserBanned.mockResolvedValue(false);
         getSessionUserId.mockResolvedValue('u1');
         authenticateUser.mockReturnValue({ auth: 'k:sig', user_data: '{}' });
     });
@@ -34,6 +37,13 @@ describe('POST /api/pusher/user-auth', () => {
         expect(authenticateUser).toHaveBeenCalledExactlyOnceWith('1.2', {
             id: 'u1',
         });
+    });
+
+    it('signs no socket of a banned user', async () => {
+        isUserBanned.mockResolvedValue(true);
+
+        expect((await post('socket_id=1.2')).status).toBe(403);
+        expect(authenticateUser).not.toHaveBeenCalled();
     });
 
     it('answers 401 without a session', async () => {

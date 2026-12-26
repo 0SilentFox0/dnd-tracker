@@ -37,7 +37,7 @@ import ScenarioEditor from '@/components/scenario/editor';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/scenario';
 import { useEditorSlots } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 const page: ScenarioPage = {
     id: 'p1',

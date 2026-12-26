@@ -5,9 +5,9 @@ import { useMemo, useState } from 'react';
 import { useSpellsByIds } from '@/lib/hooks/systems-kit';
 import { spellCardModel } from '@/lib/utils/systems-kit/spells';
 import { spellDescriptionBody } from '@/lib/utils/systems-kit/spells';
-import type { SpellPool } from '@/systems/d20/rules/choices/pick-rows';
+import type { SpellPool } from '@/systems/d20/rules/choices/options/pick-rows';
 import { spellOutcome } from '@/systems/d20/rules/magic/spell-outcome';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 const describe = (spell: BookSpell) => ({
     card: spellCardModel(spell),

@@ -6,7 +6,7 @@ import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import {
     type AutoMentionIndex,
     buildAutoMentionIndex,
-} from '@/lib/utils/scenario/auto-mentions';
+} from '@/lib/utils/scenario/mentions/auto-mentions';
 
 enableRealIntl();
 
@@ -31,11 +31,11 @@ vi.mock('@/lib/hooks/scenario', async () => ({
     useMentionSearch: () => async () => [],
     useAutoMentionIndex: () => ({ index: mocks.autoIndex, refresh: () => {} }),
     useEditorSections: (await vi.importActual<
-        typeof import('@/lib/hooks/scenario/useEditorSections')
-    >('@/lib/hooks/scenario/useEditorSections')).useEditorSections,
+        typeof import('@/lib/hooks/scenario/editor/useEditorSections')
+    >('@/lib/hooks/scenario/editor/useEditorSections')).useEditorSections,
     usePageForm: (await vi.importActual<
-        typeof import('@/lib/hooks/scenario/usePageForm')
-    >('@/lib/hooks/scenario/usePageForm')).usePageForm,
+        typeof import('@/lib/hooks/scenario/editor/usePageForm')
+    >('@/lib/hooks/scenario/editor/usePageForm')).usePageForm,
     NO_EDITOR_SLOTS: {},
     useScenarioPage: () => ({ data: undefined }),
     useScenarioVersions: () => ({
@@ -60,7 +60,7 @@ vi.mock('@/components/scenario/editor/rich-text/RichTextEditor', () => ({
 
 import ScenarioEditor from '@/components/scenario/editor';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
-import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
+import type { ScenarioContent, ScenarioPage } from '@/types/campaign/scenario';
 
 afterEach(() => {
     cleanup();

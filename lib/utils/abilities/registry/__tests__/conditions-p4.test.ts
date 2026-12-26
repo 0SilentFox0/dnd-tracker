@@ -7,7 +7,7 @@ import type { Condition } from '@/lib/utils/abilities/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 vi.mock('@/lib/utils/rules/systems', () => ({
     ruleSystemOf: () => ({

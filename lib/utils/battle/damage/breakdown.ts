@@ -11,15 +11,15 @@ import { scaleDamage } from './scale';
 import { applyWeaponFlat } from './weapon-flat';
 
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     attackAbilityFor,
     attackDamageModifier,
 } from '@/lib/utils/battle/attack/ability';
-import { critDoublesDice } from '@/lib/utils/battle/attack/crit-dice';
+import { critDoublesDice } from '@/lib/utils/battle/attack/crit/dice';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { diceCount } from '@/lib/utils/common/dice';
-import type { DamageStep } from '@/types/battle-actions';
+import type { DamageStep } from '@/types/battle/actions';
 
 export type {
     ComputeDamageBreakdownParams,

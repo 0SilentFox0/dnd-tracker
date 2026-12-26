@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, participant } from './fixtures';
 
 import { resetMutation } from '@/lib/server/battles/mutations/reset/reset-mutation';
+import { withoutStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 
 describe('reset mutation', () => {
     it('повертає бій у prepared, прибирає учасників і весь журнал', () => {
@@ -121,7 +122,9 @@ describe('reset mutation', () => {
             ],
             state: {
                 fired: { t: 1 },
-                pending: [{ id: 'p', triggerId: 't', firedAt: { round: 1, seq: 1 } }],
+                pending: [
+                    { id: 'p', triggerId: 't', firedAt: { round: 1, seq: 1 } },
+                ],
             },
         } as never;
 
@@ -132,5 +135,30 @@ describe('reset mutation', () => {
             participantId: 'slot:unit1:1',
         });
         expect(out.scene?.plan?.state).toEqual({ fired: {}, pending: [] });
+    });
+
+    it('the start zones the DM drew survive a start and a reset', () => {
+        const startZones = { ally: [{ x: 0, y: 0, w: 2, h: 2 }], enemy: [] };
+
+        const map = {
+            cols: 8,
+            rows: 8,
+            background: null,
+            opacity: 0.3,
+            startZones,
+        };
+
+        const started = withoutStartZones(map);
+
+        expect(started).not.toHaveProperty('startZones');
+
+        const ctx = context();
+
+        const out = resetMutation({
+            ...ctx,
+            meta: { ...ctx.meta, map: started },
+        });
+
+        expect(out.scene?.map).toEqual(map);
     });
 });

@@ -4,32 +4,26 @@ import '@/lib/server/systems/registry';
 import { campaignIdFromChecklistKey } from '@/lib/onboarding/flag-keys';
 import { setOnboardingFlagSchema } from '@/lib/schemas';
 import { setOnboardingFlag } from '@/lib/server/onboarding/flags';
-import { requireAuth, requireCampaignAccess } from '@/lib/utils/api/api-auth';
-import { handleApiError } from '@/lib/utils/api/error-handler';
-import { parseBody } from '@/lib/utils/api/parse-body';
+import { withBody } from '@/lib/utils/api/access/with-user';
+import { requireCampaignAccess } from '@/lib/utils/api/api-auth';
 
-export async function PUT(request: Request) {
-    try {
-        const auth = await requireAuth();
+export function PUT(request: Request) {
+    return withBody(
+        'set onboarding flag',
+        request,
+        setOnboardingFlagSchema,
+        async (userId, body) => {
+            const campaignId = campaignIdFromChecklistKey(body.key);
 
-        if (auth instanceof NextResponse) return auth;
+            if (campaignId) {
+                const access = await requireCampaignAccess(campaignId);
 
-        const body = await parseBody(setOnboardingFlagSchema, request);
+                if (access instanceof NextResponse) return access;
+            }
 
-        if (body instanceof NextResponse) return body;
+            await setOnboardingFlag(userId, body.key, body.value ?? null);
 
-        const campaignId = campaignIdFromChecklistKey(body.key);
-
-        if (campaignId) {
-            const access = await requireCampaignAccess(campaignId);
-
-            if (access instanceof NextResponse) return access;
+            return NextResponse.json({ ok: true });
         }
-
-        await setOnboardingFlag(auth.userId, body.key, body.value ?? null);
-
-        return NextResponse.json({ ok: true });
-    } catch (error) {
-        return handleApiError(error, { action: 'set onboarding flag' });
-    }
+    );
 }

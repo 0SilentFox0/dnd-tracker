@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { InviteCodeDisplay } from '@/components/campaigns/settings/InviteCodeDisplay';
 import { HudPill } from '@/components/hud/page';
-import { CampaignStatus } from '@/lib/constants/campaigns';
-import type { CampaignSettings } from '@/types/campaigns';
+import { CampaignStatus } from '@/lib/constants/campaign/campaigns';
+import type { CampaignSettings } from '@/types/campaign/campaigns';
 
 type CampaignSummary = CampaignSettings & { inviteCode: string | null };
 

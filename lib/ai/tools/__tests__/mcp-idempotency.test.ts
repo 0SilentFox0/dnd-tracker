@@ -4,7 +4,7 @@ import { registerMcpTools } from '@/lib/ai/tools';
 import { assistantActionTool } from '@/lib/ai/tools/assistant';
 import type { AiToolContext } from '@/lib/ai/tools/define';
 import { mcpDerivedKeys } from '@/lib/ai/tools/request-key';
-import { dispatchAction } from '@/lib/server/assistant/execute';
+import { dispatchAction } from '@/lib/server/assistant/execution/execute';
 
 const used = vi.hoisted(() => ({ ids: new Set<string>() }));
 
@@ -17,7 +17,7 @@ vi.mock('@/lib/db', () => ({
         },
     },
 }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     dispatchAction: vi.fn(async () => ({
         kind: 'pending',
         intent: { id: 'i', status: 'pending' },

@@ -18,7 +18,7 @@ import type {
     BattleMapConfig,
     BattleMapView,
     GridKind,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export interface PlacedToken {
     p: BattleParticipant;

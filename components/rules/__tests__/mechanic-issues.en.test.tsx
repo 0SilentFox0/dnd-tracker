@@ -11,9 +11,9 @@ import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 
-vi.mock('@/lib/hooks/campaigns/useCampaignRules', () => ({
+vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useCampaignRules: () => ({ data: undefined }),
     useUpdateCampaignRules: () => ({}),
 }));

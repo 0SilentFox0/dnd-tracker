@@ -8,7 +8,7 @@ import {
     type Ruleset,
 } from '@/lib/utils/battle/kit';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle-grid';
+import type { BattleMapConfig, SpellZoneRuntime } from '@/types/battle/grid';
 
 const STUDY_RANGE_FEET = 60;
 

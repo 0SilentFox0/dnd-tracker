@@ -9,7 +9,7 @@ import {
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { type Effect, EffectSchema } from '@/lib/utils/abilities/schema';
-import { spellSaveDc } from '@/lib/utils/battle/spell/save-dc';
+import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 

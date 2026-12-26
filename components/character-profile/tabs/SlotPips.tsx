@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { HudButton, spellLevelMetal } from '@/components/hud';
 import { DISABLED_CLASS } from '@/components/ui/disabled';
-import { spellLevelRoman } from '@/lib/constants/spells';
+import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { useSlotToggle } from '@/lib/hooks/characters';
 import { cn } from '@/lib/utils';
 

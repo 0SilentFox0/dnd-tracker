@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
+import { ItemChargeRows } from './ItemChargeRows';
+import { resourcesEditBody } from './resources-edit-body';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { systemUiOf } from '@/components/systems';
@@ -13,11 +15,11 @@ import { Label } from '@/components/ui/label';
 import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
-import { useText } from '@/lib/i18n/use-text';
+import { useText } from '@/lib/i18n/react/use-text';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { ResourcesEditBody } from '@/types/character-operations';
-import type { SheetRest } from '@/types/character-sheet';
+import type { ResourcesEditBody } from '@/types/characters/operations';
+import type { SheetRest } from '@/types/characters/sheet';
 
 const FORM_ID = 'resources-edit-form';
 
@@ -40,13 +42,7 @@ export function ResourcesDialog({
 
     const confirm = useConfirm();
 
-    const [hp, setHp] = useState(String(rest.hp?.current ?? ''));
-
     const Ui = systemUiOf(sheet.system);
-
-    const [extra, setExtra] = useState(
-        () => Ui.resourceDefaults?.(sheet) ?? {}
-    );
 
     const itemCharges = rest.charges.filter(
         (c) =>
@@ -54,44 +50,39 @@ export function ResourcesDialog({
             c.key.startsWith(GRANT_POOL_PREFIX)
     );
 
-    const [spent, setSpent] = useState<Record<string, string>>(() =>
-        Object.fromEntries(itemCharges.map((c) => [c.key, String(c.used)]))
-    );
+    // only what differs from the opening values is sent: play goes on behind the dialog
+    const [opened] = useState(() => ({
+        hp: String(rest.hp?.current ?? ''),
+        extra: Ui.resourceDefaults?.(sheet) ?? {},
+        spent: Object.fromEntries(
+            itemCharges.map((c) => [c.key, String(c.used)])
+        ),
+    }));
 
-    const changedCharges = Object.fromEntries(
-        itemCharges.flatMap((c) =>
-            spent[c.key] !== undefined &&
-            spent[c.key].trim() !== '' &&
-            Number(spent[c.key]) !== c.used
-                ? [[c.key, Number(spent[c.key])]]
-                : []
-        )
-    );
+    const [hp, setHp] = useState(opened.hp);
+
+    const [extra, setExtra] = useState(opened.extra);
+
+    const [spent, setSpent] = useState<Record<string, string>>(opened.spent);
 
     const send = (body: ResourcesEditBody) =>
         void edit.mutateOk(body).then((ok) => ok && onOpenChange(false));
 
     const filled = [hp, ...Object.values(extra)].every((v) => v.trim() !== '');
 
-    const poolKeys = new Set(Ui.resourcePoolKeys);
+    const save = () => {
+        if (!filled) return;
 
-    const extraBy = (isPool: boolean) =>
-        Object.fromEntries(
-            Object.entries(extra)
-                .filter(([key]) => poolKeys.has(key) === isPool)
-                .map(([key, value]) => [key, Number(value)])
+        const body = resourcesEditBody(
+            opened,
+            { hp, extra, spent },
+            new Set(Ui.resourcePoolKeys)
         );
 
-    const save = () =>
-        filled &&
-        send({
-            hp: Number(hp),
-            ...extraBy(false),
-            ...(poolKeys.size > 0 && { pools: extraBy(true) }),
-            ...(Object.keys(changedCharges).length > 0 && {
-                charges: changedCharges,
-            }),
-        });
+        if (Object.keys(body).length === 0) return onOpenChange(false);
+
+        send(body);
+    };
 
     const toggleDead = async () => {
         if (
@@ -114,7 +105,7 @@ export function ResourcesDialog({
                 pending: edit.isPending,
             }}
             form={{ id: FORM_ID, className: 'grid grid-cols-3 gap-3' }}
-            onSubmit={() => void save()}
+            onSubmit={save}
             slots={{
                 footer: (
                     <>
@@ -153,30 +144,11 @@ export function ResourcesDialog({
                     }
                 />
             )}
-            {itemCharges.map((c) => (
-                <div
-                    key={c.key}
-                    className="col-span-3 grid grid-cols-[1fr_6rem] items-center gap-2"
-                >
-                    <Label htmlFor={`res-charge-${c.key}`}>
-                        {t('charge', { name: c.name, uses: c.uses })}
-                    </Label>
-                    <Input
-                        id={`res-charge-${c.key}`}
-                        aria-label={t('chargeSpent', { name: c.name })}
-                        type="number"
-                        min={0}
-                        max={c.uses}
-                        value={spent[c.key] ?? ''}
-                        onChange={(e) =>
-                            setSpent((s) => ({
-                                ...s,
-                                [c.key]: e.target.value,
-                            }))
-                        }
-                    />
-                </div>
-            ))}
+            <ItemChargeRows
+                charges={itemCharges}
+                spent={spent}
+                onChange={setSpent}
+            />
         </FormDialog>
     );
 }

@@ -5,9 +5,9 @@ import {
     ARMOR_CATEGORIES,
     ITEM_KINDS,
     ITEM_LIMITS,
-} from '@/lib/constants/artifacts';
+} from '@/lib/constants/content/artifacts';
+import { WEAPON_TRAITS } from '@/lib/constants/content/weapon-traits';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
-import { WEAPON_TRAITS } from '@/lib/constants/weapon-traits';
 import { itemStatsRecords } from '@/lib/utils/items/item-row';
 
 export type ItemKind = (typeof ITEM_KINDS)[number];

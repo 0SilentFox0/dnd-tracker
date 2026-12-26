@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 
 const base = { attackerId: 'r', targetId: 't', d20Roll: 15, damageRolls: [1] };
 

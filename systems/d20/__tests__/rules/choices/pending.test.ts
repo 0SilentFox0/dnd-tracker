@@ -4,7 +4,7 @@ import { empty, refs, sorcerer } from './fixtures';
 
 import { backgroundOpenCount, pendingCount, pendingIssues } from '@/systems/d20/rules/choices/pending';
 import { visitPicks } from '@/systems/d20/rules/choices/walk';
-import type { ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/systems/d20/types/choices';
 
 const pending = (
     state: Partial<ChoicesState>,

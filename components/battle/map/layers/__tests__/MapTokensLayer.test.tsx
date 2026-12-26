@@ -6,7 +6,7 @@ import { MapZoomContext } from '../map-zoom-context';
 import { MapTokensLayer } from '../MapTokensLayer';
 
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
-import type { CallCameraFeed } from '@/types/call';
+import type { CallCameraFeed } from '@/types/media/call';
 
 const m = vi.hoisted(() => ({
     useFeeds: vi.fn(),

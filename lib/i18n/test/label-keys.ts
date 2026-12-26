@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { LOCALES, type Namespace } from '@/lib/i18n/config';
-import { loadMessages } from '@/lib/i18n/messages';
+import { loadMessages } from '@/lib/i18n/scopes/messages';
 import { mergedInto } from '@/lib/utils/rules/systems/meta';
 
 const lookup = (tree: Record<string, unknown>, path: string) =>

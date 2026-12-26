@@ -4,9 +4,9 @@ import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 
 import { listPackKeys, readPack, TEMPLATES_DIR } from '../lib/pack';
-import { validatePack } from '../lib/validate';
 
 import { mergeRules, RulesetSchema } from '@/lib/utils/rules/schema';
+import { validatePack } from '@/scripts/templates/lib/import/validate';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { WFRPCAREERS_RULES_PRESET } from '@/systems/wfrpcareers/rules/rules-preset';
 

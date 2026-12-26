@@ -11,7 +11,8 @@ import { ResourcesDialog } from '../ResourcesDialog';
 import '@/lib/test/install-systems';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
-import type { SheetRest } from '@/types/character-sheet';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import type { SheetRest } from '@/types/characters/sheet';
 
 const h = vi.hoisted(() => ({
     edit: { mutateOk: vi.fn(async () => true), isPending: false },
@@ -122,14 +123,80 @@ describe('ResourcesDialog: persistent charges', () => {
         fireEvent.submit(form);
 
         expect(h.edit.mutateOk).toHaveBeenCalledWith({
-            hp: 10,
-            tempHp: 0,
-            exhaustion: 0,
             charges: {
                 'pool:item:wand': 0,
                 'pool:grant:feat%3Amagic-initiate:sp-guidance': 0,
             },
         });
+    });
+});
+
+describe('ResourcesDialog: only what the DM changed', () => {
+    const ui = (value: SheetRest, onOpenChange: (open: boolean) => void) => (
+        <QueryClientProvider client={new QueryClient()}>
+            <ProfileProvider
+                campaignId="c"
+                characterId="ch"
+                sheet={{ ...sheetFixture, rest: value }}
+                canEdit={false}
+            >
+                <ResourcesDialog
+                    rest={value}
+                    open
+                    onOpenChange={onOpenChange}
+                />
+            </ProfileProvider>
+        </QueryClientProvider>
+    );
+
+    const submit = () =>
+        fireEvent.submit(document.getElementById('resources-edit-form')!);
+
+    it('keeps damage and a used charge that happened while the dialog was open', () => {
+        mockMatchMedia(false);
+        h.edit.mutateOk.mockClear();
+
+        const { rerender } = renderWithConfirm(ui(rest, vi.fn()));
+
+        rerender(
+            <ConfirmProvider>
+                {ui(
+                    {
+                        ...rest,
+                        hp: { current: 3, max: 20, temp: 0 },
+                        charges: rest.charges.map((c) => ({
+                            ...c,
+                            used: c.used + 1,
+                        })),
+                    },
+                    vi.fn()
+                )}
+            </ConfirmProvider>
+        );
+        fireEvent.change(
+            screen.getByLabelText(
+                'rest.resources.chargeSpent {"name":"Wand of Magic Missiles"}'
+            ),
+            { target: { value: '0' } }
+        );
+        submit();
+
+        expect(h.edit.mutateOk).toHaveBeenCalledWith({
+            charges: { 'pool:item:wand': 0 },
+        });
+    });
+
+    it('closes an untouched dialog without a request', () => {
+        mockMatchMedia(false);
+        h.edit.mutateOk.mockClear();
+
+        const onOpenChange = vi.fn();
+
+        renderWithConfirm(ui(rest, onOpenChange));
+        submit();
+
+        expect(h.edit.mutateOk).not.toHaveBeenCalled();
+        expect(onOpenChange).toHaveBeenCalledWith(false);
     });
 });
 

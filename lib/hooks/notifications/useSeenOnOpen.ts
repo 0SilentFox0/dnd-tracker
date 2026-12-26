@@ -6,7 +6,7 @@ import { useMarkRead } from './useMarkRead';
 import { useNotifications } from './useNotifications';
 
 import { unreadOfTypes } from '@/lib/utils/notifications/select';
-import type { NotificationType } from '@/types/notifications';
+import type { NotificationType } from '@/types/platform/notifications';
 
 const NONE: ReadonlySet<string> = new Set();
 

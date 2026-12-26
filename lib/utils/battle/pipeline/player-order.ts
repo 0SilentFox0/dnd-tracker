@@ -6,14 +6,14 @@ import type { ModeGuise } from '@/lib/utils/battle/modes/types';
 import {
     type DmIds,
     withoutDmIds,
-} from '@/lib/utils/battle/participant/control-ownership';
-import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
-import type { Viewer } from '@/lib/utils/battle/view/visibility';
-import { jsonEqual } from '@/lib/utils/common/stable-stringify';
+} from '@/lib/utils/battle/participant/control/control-ownership';
+import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redaction/redact-participants';
+import type { Viewer } from '@/lib/utils/battle/view/redaction/visibility';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipantPatch, ClientBattleDelta } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 const guisedAs = (guise: ModeGuise | null, p: BattleParticipant) =>
     guise ? guise.participant(p) : p;

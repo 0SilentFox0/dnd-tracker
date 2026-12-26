@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TextField } from '@/components/abilities/fields/TextField';
 import type { LocalizedFieldMeta } from '@/lib/utils/abilities/registry/fields';
-import { QUALITY_LIST_CODEC } from '@/systems/wfrp/rules/ability-effect-row-kit';
+import { QUALITY_LIST_CODEC } from '@/systems/wfrp/rules/abilities/row-kit';
 
 const meta = {
     name: 'qualities',

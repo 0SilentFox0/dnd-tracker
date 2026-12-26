@@ -8,20 +8,15 @@ import {
     OWNED_WITH_CONTENT_SELECT,
     toPage,
 } from '@/lib/server/scenario/page-store';
+import { withDM } from '@/lib/utils/api/access/as-dm';
 import { requireDM } from '@/lib/utils/api/api-auth';
-import { errorResponse } from '@/lib/utils/api/api-response';
-import { handleApiError } from '@/lib/utils/api/error-handler';
+import { errorResponse } from '@/lib/utils/api/response/api-response';
+import { handleApiError } from '@/lib/utils/api/response/error-handler';
 
 export async function listScenarioHandler(campaignId: string) {
-    try {
-        const access = await requireDM(campaignId);
-
-        if (access instanceof NextResponse) return access;
-
+    return withDM(campaignId, 'list scenario pages', async () => {
         return NextResponse.json(await listPages(campaignId));
-    } catch (error) {
-        return handleApiError(error, { action: 'list scenario pages' });
-    }
+    });
 }
 
 export async function getScenarioPageHandler(

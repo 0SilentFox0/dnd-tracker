@@ -11,7 +11,7 @@ import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { WFRP_HEALTH_LINES } from '@/systems/wfrp/rules/combat/health-lines';
 
 enableRealIntl();

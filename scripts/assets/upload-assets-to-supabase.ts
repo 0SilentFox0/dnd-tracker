@@ -20,7 +20,7 @@ if (fs.existsSync(envPath)) {
 }
 
 import { createAdminClient } from '@/lib/supabase/admin';
-import { staticAssetUploadOptions } from '@/lib/supabase/storage-cache';
+import { staticAssetUploadOptions } from '@/lib/supabase/storage/storage-cache';
 
 const ASSETS_DIR = path.join(process.cwd(), 'assets');
 

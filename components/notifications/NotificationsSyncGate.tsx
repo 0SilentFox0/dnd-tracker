@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 
-import { AUTH_SCREENS } from '@/lib/constants/site';
+import { AUTH_SCREENS } from '@/lib/constants/platform/site';
 
 const NotificationsSync = dynamic(() =>
     import('@/components/notifications/NotificationsSync').then(

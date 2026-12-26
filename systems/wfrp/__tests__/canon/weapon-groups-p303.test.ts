@@ -3,7 +3,7 @@ import { describe, expect } from 'vitest';
 import { bookExample } from './book-example';
 
 import { CharacteristicsSchema } from '@/systems/wfrp/rules/characteristics/schema';
-import { wfrpAttackFromProfile } from '@/systems/wfrp/rules/combat/extract-attacks';
+import { wfrpAttackFromProfile } from '@/systems/wfrp/rules/combat/weapons/extract-attacks';
 import {
     canonGroupUse,
     footGroupOf,

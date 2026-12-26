@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createReach } from '@/lib/utils/terrain/generate/settlement/river-reach';
 import { distPoly } from '@/lib/utils/terrain/settlement/geometry';
 import { mulberry32 } from '@/lib/utils/terrain/settlement/rng';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 describe('createReach', () => {
     it.each([2, 9, 10, 61])('answers as the full distance does on a line of %i points', (n) => {

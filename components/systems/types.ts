@@ -14,21 +14,21 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemConditionInfo } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { SystemData, SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { UnitPageModel } from '@/lib/utils/units/page-model';
-import type {
-    ArtifactCardData,
-    ItemGroupCardData,
-    ItemGroupsView,
-} from '@/types/artifacts';
+import type { UnitPageModel } from '@/lib/utils/units/view/page-model';
+import type { CharacterListItem } from '@/types/characters';
 import type {
     CharacterSheet,
     SheetRest,
     SheetTotal,
-} from '@/types/character-sheet';
-import type { CharacterListItem } from '@/types/characters';
-import type { Race } from '@/types/races';
-import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
-import type { Unit } from '@/types/units';
+} from '@/types/characters/sheet';
+import type { SheetRollBody, SheetRollResult } from '@/types/characters/sheet-rolls';
+import type {
+    ArtifactCardData,
+    ItemGroupCardData,
+    ItemGroupsView,
+} from '@/types/content/artifacts';
+import type { Race } from '@/types/content/races';
+import type { Unit } from '@/types/content/units';
 
 export interface SheetRollRequest {
     label: string;
@@ -65,6 +65,11 @@ export interface StatsFieldsProps {
 export interface AdvancementEditorProps {
     bindings: CharacterFormBindings;
     campaignId: string;
+}
+
+export interface UnitFieldProps {
+    formData: Partial<Unit>;
+    onChange: (patch: Partial<Unit>) => void;
 }
 
 export interface UnitStatsFieldsProps {
@@ -229,8 +234,22 @@ export type SystemUiIcon = ComponentType<{ className?: string }>;
 /** UI half of `SystemExtensions` */
 export interface SystemUiExtensions {}
 
+/** Fields of the core forms that only a composition which reads them shows */
+export interface SystemFormParts {
+    artifactWeapon?: true;
+    artifactArmor?: true;
+    /** An item property composes onto a weapon or armour of the two above */
+    artifactProperty?: true;
+    /** Attack bonus and weapon traits of a creature's attack */
+    unitAttackModifiers?: true;
+    raceAbilityModifiers?: true;
+}
+
 export interface SystemUi {
     ext?: SystemUiExtensions;
+    formParts?: SystemFormParts;
+    /** Fields a module adds to the combat part of a creature's stat block; lists concatenate across modules */
+    unitCombatFields?: readonly ComponentType<UnitFieldProps>[];
     battle: SystemBattleUi;
     fx?: SystemFx;
     /** Glyphs a module draws itself; an effect points at one with `icon: "ui:<key>"` */
@@ -252,6 +271,8 @@ export interface SystemUi {
     DraftForm?: ComponentType<DraftFormProps>;
     RaceProfileEditor?: ComponentType<RaceProfileEditorProps>;
     ArtifactStatsEditor?: ComponentType<ArtifactStatsEditorProps>;
+    /** Said on the artifact form for an item holding gear numbers of another system and none of this one */
+    ArtifactUnreadGear?: ComponentType;
     /** Link and panel of the DM artifacts page for item sets */
     itemGroups?: {
         Link: ComponentType<ItemGroupsLinkProps>;

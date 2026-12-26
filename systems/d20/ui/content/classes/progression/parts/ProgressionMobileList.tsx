@@ -5,13 +5,13 @@ import { open } from './cell';
 
 import { HudChipTabs } from '@/components/hud/page';
 import { cn } from '@/lib/utils';
+import type { ClassProgression } from '@/systems/d20/rules/classes/types';
 import {
     Items,
     Picks,
     type ProgressionActions,
     STATE_CLASS,
 } from '@/systems/d20/ui/content/classes/progression/ProgressionRowView';
-import type { ClassProgression } from '@/types/classes';
 
 export function ProgressionMobileList({
     progression: { subclasses, rows, color },

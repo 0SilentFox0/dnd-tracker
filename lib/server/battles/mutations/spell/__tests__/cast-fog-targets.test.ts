@@ -27,7 +27,7 @@ import { participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { fogSightOfPlayers } from '@/lib/utils/battle/fog/participant-visibility';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
-const SCENE = { map: MAP, fog: FOG, dmUserIds: null };
+const SCENE = { map: MAP, fog: FOG, dmUserIds: null, cellFeet: 5 };
 
 describe.each([
     ['d20', D20],

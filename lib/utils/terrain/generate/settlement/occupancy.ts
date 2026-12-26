@@ -1,5 +1,5 @@
 import { bbox, centroid, pip } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt } from '@/types/terrain';
+import type { Pt } from '@/types/maps/terrain';
 
 const GS = 2;
 

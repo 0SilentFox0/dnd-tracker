@@ -48,6 +48,9 @@ const DmPanel = dynamic(
     { ssr: false }
 );
 
+const BAR =
+    'pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] *:pointer-events-auto';
+
 export const MobileBattleLayout = memo(function MobileBattleLayout({
     onComplete,
 }: {
@@ -153,7 +156,7 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
                         className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex flex-col items-center *:pointer-events-auto"
                     />
                 </div>
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end gap-2 px-2 pt-2 pb-[max(0.25rem,env(safe-area-inset-bottom))] *:pointer-events-auto">
+                <div data-float-bar={hero ? 'dock' : undefined} className={BAR}>
                     {hero && (
                         <HudBlock
                             ignoreAll

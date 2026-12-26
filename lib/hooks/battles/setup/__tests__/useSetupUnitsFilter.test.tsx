@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useSetupUnitsFilter } from '@/lib/hooks/battles';
 import { SEARCH_DEBOUNCE_MS } from '@/lib/hooks/common';
-import type { SetupUnit } from '@/types/battle-setup';
+import type { SetupUnit } from '@/types/battle/setup';
 
 const unit = (
     id: string,

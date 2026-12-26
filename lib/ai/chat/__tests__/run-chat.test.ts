@@ -9,7 +9,7 @@ vi.mock('@/lib/ai/threads', () => ({
     loadMessages: vi.fn(async () => []),
     appendMessage: vi.fn(),
 }));
-vi.mock('@/lib/ai/credentials', () => {
+vi.mock('@/lib/ai/provider/credentials', () => {
     class AiKeyUnreadableError extends Error {}
 
     return { AiKeyUnreadableError, loadApiKey: vi.fn(async () => 'sk-test') };
@@ -18,7 +18,7 @@ vi.mock('@/lib/ai/context/prompt', () => ({
     buildInstructions: vi.fn(async () => 'ІНСТРУКЦІЇ'),
 }));
 vi.mock('@/lib/ai/tools', () => ({ toAiSdkTools: vi.fn(() => ({})) }));
-vi.mock('@/lib/i18n/translator', async () => {
+vi.mock('@/lib/i18n/translate/translator', async () => {
     const { makeT } = await import('@/lib/i18n/test/mock-t');
 
     return {
@@ -28,7 +28,7 @@ vi.mock('@/lib/i18n/translator', async () => {
     };
 });
 
-vi.mock('@/lib/server/assistant/runs', async () => ({
+vi.mock('@/lib/server/assistant/execution/runs', async () => ({
     RUN_GRACE_MS: 30000,
     beginAssistantRun: vi.fn(async (_caller, requestId, input) => {
         const { appendMessage } = await import('@/lib/ai/threads');
@@ -124,7 +124,7 @@ describe('runChat', () => {
         const { buildInstructions } = await import('@/lib/ai/context/prompt');
 
         const { beginAssistantRun } = await import(
-            '@/lib/server/assistant/runs'
+            '@/lib/server/assistant/execution/runs'
         );
 
         const response = await runChat(
@@ -270,7 +270,7 @@ describe('runChat', () => {
         const { runChat } = await import('@/lib/ai/chat/run-chat');
 
         const { AiKeyUnreadableError, loadApiKey } = await import(
-            '@/lib/ai/credentials'
+            '@/lib/ai/provider/credentials'
         );
 
         vi.mocked(loadApiKey).mockRejectedValueOnce(new AiKeyUnreadableError());
@@ -335,7 +335,7 @@ describe('runChat', () => {
     });
 
     it('ключ видалено — 400 «Додайте ключ», модель не викликається', async () => {
-        const { loadApiKey } = await import('@/lib/ai/credentials');
+        const { loadApiKey } = await import('@/lib/ai/provider/credentials');
 
         vi.mocked(loadApiKey).mockResolvedValue(null);
 
@@ -347,7 +347,7 @@ describe('runChat', () => {
         expect((await res.json()).error).toBe(API_ERRORS.AI_KEY_MISSING);
 
         const { releaseAssistantRun } = await import(
-            '@/lib/server/assistant/runs'
+            '@/lib/server/assistant/execution/runs'
         );
 
         // nothing was sent to the provider: the next message must not wait for the lease
@@ -384,7 +384,7 @@ describe('runChat', () => {
     it('метадані з помилкою провайдера зберігають результат перекладу, не ключ', async () => {
         const { APICallError } = await import('ai');
 
-        const { getTranslator } = await import('@/lib/i18n/translator');
+        const { getTranslator } = await import('@/lib/i18n/translate/translator');
 
         const { appendMessage } = await import('@/lib/ai/threads');
 
@@ -452,7 +452,7 @@ describe('runChat', () => {
             const { runChat } = await import('@/lib/ai/chat/run-chat');
 
             const { finishAssistantRun, releaseAssistantRun } = await import(
-                '@/lib/server/assistant/runs'
+                '@/lib/server/assistant/execution/runs'
             );
 
             const text = await (
@@ -515,7 +515,7 @@ describe('runChat', () => {
 
         it('stays, with the answer intact, when the release itself fails', async () => {
             const { releaseAssistantRun } = await import(
-                '@/lib/server/assistant/runs'
+                '@/lib/server/assistant/execution/runs'
             );
 
             vi.mocked(releaseAssistantRun).mockRejectedValueOnce(
@@ -586,7 +586,7 @@ describe('runChat', () => {
         );
 
         const { finishAssistantRun, releaseAssistantRun } = await import(
-            '@/lib/server/assistant/runs'
+            '@/lib/server/assistant/execution/runs'
         );
 
         await vi.waitFor(() => expect(finishAssistantRun).toHaveBeenCalled());
@@ -732,7 +732,7 @@ describe('runChat', () => {
 
     it('replayed submit recovers status without model or second message', async () => {
         const { beginAssistantRun } = await import(
-            '@/lib/server/assistant/runs'
+            '@/lib/server/assistant/execution/runs'
         );
 
         vi.mocked(beginAssistantRun).mockResolvedValueOnce({
@@ -804,7 +804,7 @@ describe('runChat', () => {
 
     it('replay returns compacted old tool outputs', async () => {
         const { beginAssistantRun } = await import(
-            '@/lib/server/assistant/runs'
+            '@/lib/server/assistant/execution/runs'
         );
 
         const { loadMessages } = await import('@/lib/ai/threads');
@@ -841,7 +841,7 @@ describe('runChat', () => {
 
     it('cancel is checked at step boundaries and stops the run', async () => {
         const { isAssistantRunCancelled, finishAssistantRun } = await import(
-            '@/lib/server/assistant/runs'
+            '@/lib/server/assistant/execution/runs'
         );
 
         vi.mocked(isAssistantRunCancelled).mockResolvedValue(true);
@@ -861,7 +861,7 @@ describe('runChat', () => {
         vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
         try {
             const { isAssistantRunCancelled } = await import(
-                '@/lib/server/assistant/runs'
+                '@/lib/server/assistant/execution/runs'
             );
 
             const hanging = new MockLanguageModelV4({
@@ -964,7 +964,7 @@ describe('T15 real stream boundaries', () => {
             }
 
             const { finishAssistantRun } = await import(
-                '@/lib/server/assistant/runs'
+                '@/lib/server/assistant/execution/runs'
             );
 
             expect(finishAssistantRun).toHaveBeenLastCalledWith(

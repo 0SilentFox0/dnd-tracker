@@ -1,4 +1,4 @@
-import { fromJson } from '@/lib/utils/common/json';
+import { fromJson } from '@/lib/utils/common/records/json';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type { LogLine, TextArg, TextRef } from '@/types/text';
 

@@ -6,8 +6,8 @@ import { X } from 'lucide-react';
 
 import type { ImageUploadPort } from './types';
 
-import { ImageZoomDialog } from '@/components/common/entity/ImageZoomDialog';
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { ImageZoomDialog } from '@/components/common/entity/images/ImageZoomDialog';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { FileDropZone } from '@/components/common/fields/FileDropZone';
 import { HudButton, HudIconButton } from '@/components/hud';
 import { Presence } from '@/components/ui/presence';

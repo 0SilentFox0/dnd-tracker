@@ -6,9 +6,12 @@ import { json, type NamedRow, type SrdIdOf, type Tx } from './lib';
 import { rangerSpells } from './ranger';
 import { demoIdOf, resolveTokens } from './tokens';
 
-import { CampaignKind, CampaignVisibility } from '@/lib/constants/campaigns';
+import {
+    CampaignKind,
+    CampaignVisibility,
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
-import type { DemoPack } from '@/lib/schemas/demo-pack';
+import type { DemoPack } from '@/lib/schemas/content/demo-pack';
 import { DEMO_RULES, DEMO_SOURCE, demoPack } from '@/lib/server/demo/pack';
 import type { DemoSeedHook } from '@/lib/server/systems/types';
 import {
@@ -17,10 +20,10 @@ import {
     type BundleTable,
     delegateOf,
 } from '@/lib/server/templates/bundle';
-import { exportCampaign } from '@/lib/server/templates/export-campaign';
-import { importBundle } from '@/lib/server/templates/import-bundle';
+import { importBundle } from '@/lib/server/templates/import/bundle';
+import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
-import { collectKeysAndStrings } from '@/lib/server/templates/remap-ids';
+import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
 import { profilesOf } from '@/lib/server/templates/unit-profiles';

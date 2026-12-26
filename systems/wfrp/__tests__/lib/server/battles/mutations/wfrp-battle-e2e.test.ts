@@ -6,7 +6,7 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
-import { attackBodySchema } from '@/lib/schemas/battles';
+import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import {
     context,
     goblin,

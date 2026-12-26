@@ -7,7 +7,7 @@ import { API_TOKEN_FORM_ID, ApiTokenForm } from './ApiTokenForm';
 
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import type { ApiTokenScope } from '@/lib/constants/ai';
+import type { ApiTokenScope } from '@/lib/constants/platform/ai';
 import { useCopyToClipboard } from '@/lib/hooks/common';
 import type { CreateApiTokenInput, CreatedApiToken } from '@/types/ai';
 

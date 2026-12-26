@@ -1,15 +1,15 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
-import type { NotificationType } from '@/lib/constants/notifications';
+import type { NotificationType } from '@/lib/constants/platform/notifications';
 import { prisma } from '@/lib/db';
 import { NOTIFICATIONS_CHANGED_EVENT } from '@/lib/pusher/channels';
 import { publishToUsers } from '@/lib/server/notifications/publish-to-users';
 import type { CharacterNotificationEvent } from '@/lib/utils/notifications/events';
 import { notificationHref } from '@/lib/utils/notifications/href';
-import type { NotificationsChangedEvent } from '@/types/notifications';
+import type { NotificationsChangedEvent } from '@/types/platform/notifications';
 
 export type NotifyDb = Pick<Prisma.TransactionClient, 'playerNotification'>;
 

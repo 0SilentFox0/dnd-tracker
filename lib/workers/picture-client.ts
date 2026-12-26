@@ -1,4 +1,4 @@
-import type { PictureSubject } from '@/lib/utils/canvas/terrain/picture';
+import type { PictureSubject } from '@/lib/utils/canvas/terrain/preview/picture';
 import { elementsAreHalved } from '@/lib/utils/canvas/terrain/settlement/painted/halves';
 import { createSharedWorker } from '@/lib/workers/terrain-client';
 import type { TerrainJobResults, TerrainJobs } from '@/lib/workers/terrain-jobs';

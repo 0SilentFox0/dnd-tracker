@@ -1,7 +1,7 @@
 import { BIOMES } from './biomes';
 import { GEN_BIOMES, type GenBiome, type GenIssue, type GenParams } from './types';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import type { MapDims } from '@/lib/utils/battle/map-art/scene';
 

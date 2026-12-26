@@ -13,7 +13,7 @@ import { SectionShell } from './SectionShell';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     type RestLimitPatch,
     setLimit,
@@ -280,6 +280,38 @@ function StackAndTargetFields({ ability, path, onChange }: LimitFieldsProps) {
     );
 }
 
+function LimitFlag({
+    id,
+    ability,
+    onChange,
+}: LimitFieldsProps & { id: string }) {
+    const t = useTranslations('abilities.limits');
+
+    const label = t(id as Parameters<typeof t>[0]);
+
+    return (
+        <Label
+            variant="plain"
+            className="flex items-center gap-2 text-xs text-muted-foreground"
+        >
+            <Checkbox
+                aria-label={label}
+                checked={!!ability.limits?.[id as keyof Limits]}
+                onCheckedChange={(on) =>
+                    onChange(
+                        setLimit(
+                            ability,
+                            id as keyof Limits,
+                            on === true ? true : undefined
+                        )
+                    )
+                }
+            />
+            {label}
+        </Label>
+    );
+}
+
 export function LimitsSection({
     ability,
     path,
@@ -330,29 +362,11 @@ export function LimitsSection({
                             ability.trigger.event === 'action')
                 )
                 .map((flag) => (
-                    <Label
-                        variant="plain"
-                        key={flag.id}
-                        className="flex items-center gap-2 text-xs text-muted-foreground"
-                    >
-                        <Checkbox
-                            aria-label={t(flag.id as Parameters<typeof t>[0])}
-                            checked={
-                                !!ability.limits?.[flag.id as keyof Limits]
-                            }
-                            onCheckedChange={(on) =>
-                                onChange(
-                                    setLimit(
-                                        ability,
-                                        flag.id as keyof Limits,
-                                        on === true ? true : undefined
-                                    )
-                                )
-                            }
-                        />
-                        {t(flag.id as Parameters<typeof t>[0])}
-                    </Label>
+                    <LimitFlag key={flag.id} id={flag.id} {...fields} />
                 ))}
+            {ability.limits?.perTurn !== undefined && (
+                <LimitFlag id="untilOwnTurn" {...fields} />
+            )}
             <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
                 <StackAndTargetFields {...fields} />
             </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { systemUiOf } from '@/components/systems/registry';
-import { getBattleOperation } from '@/lib/server/battles/operations';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { systemServerOf } from '@/lib/server/systems/registry';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -10,11 +10,11 @@ import {
     missingFixed,
     moduleToggles,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
-import { tuneWfrpReload } from '@/systems/wfrp/rules/combat/weapon-flaws';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
+import { tuneWfrpReload } from '@/systems/wfrp/rules/combat/weapons/flaws';
 import { WFRP_POOLS } from '@/systems/wfrp/rules/resource-pools';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import { conditionShock } from '@/systems/wfrpmagic/rules/lose-channelled';
+import { conditionShock } from '@/systems/wfrpmagic/rules/channel/lose-channelled';
 
 const ROUTES = ['channel', 'dispel', 'malignant', 'sustain-zone'];
 

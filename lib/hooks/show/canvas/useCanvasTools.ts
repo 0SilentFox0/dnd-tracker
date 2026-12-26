@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { Target } from './layer-gestures';
 
 import type { CanvasToolId } from '@/lib/utils/show/layers/tools';
-import type { InkColor, InkWidth } from '@/types/show-layers';
+import type { InkColor, InkWidth } from '@/types/media/show-layers';
 
 export interface CanvasTools {
     tool: CanvasToolId;

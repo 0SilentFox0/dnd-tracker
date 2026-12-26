@@ -5,7 +5,7 @@ const requireAdmin = vi.hoisted(() => vi.fn());
 
 const sendAlert = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/utils/api/require-platform-admin', () => ({
+vi.mock('@/lib/utils/api/access/require-platform-admin', () => ({
     requirePlatformAdmin: requireAdmin,
 }));
 vi.mock('@/lib/server/ops/notify', () => ({ sendAlert }));

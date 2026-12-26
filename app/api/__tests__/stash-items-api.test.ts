@@ -23,6 +23,7 @@ vi.mock('@/lib/server/characters/battle-lock', () => ({
 
 const tx = vi.hoisted(() => ({
     $executeRaw: vi.fn(),
+    $queryRaw: vi.fn(async () => []),
     inventoryLog: { createMany: vi.fn() },
     characterInventory: {
         upsert: vi.fn(),

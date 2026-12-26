@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import * as importLink from '@/lib/server/soundboard/import-link';
 import * as library from '@/lib/server/soundboard/library-store';
-import * as storage from '@/lib/supabase/soundboard-storage';
+import * as storage from '@/lib/supabase/storage/soundboard-storage';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { ContentError } from '@/lib/utils/api/content-error';
-import { checkRateLimit } from '@/lib/utils/api/rate-limit';
+import { checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
 vi.mock('@/lib/server/soundboard/library-store', () => ({
@@ -18,14 +18,14 @@ vi.mock('@/lib/server/soundboard/library-store', () => ({
     deleteLibrarySound: vi.fn(),
     discardUploadedSound: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: vi.fn(),
 }));
 vi.mock('@/lib/server/soundboard/import-link', () => ({
     importSoundFromLink: vi.fn(),
 }));
-vi.mock('@/lib/supabase/soundboard-storage', () => ({
+vi.mock('@/lib/supabase/storage/soundboard-storage', () => ({
     createSoundUploadTicket: vi.fn(),
 }));
 

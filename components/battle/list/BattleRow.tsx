@@ -11,7 +11,7 @@ import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useDeleteBattleCard, useResetBattleCard } from '@/lib/hooks/battles';
-import type { BattleListCardData } from '@/types/battle-list';
+import type { BattleListCardData } from '@/types/battle/list';
 
 export function BattleRow({
     battle,

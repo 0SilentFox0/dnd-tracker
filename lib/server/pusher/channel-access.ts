@@ -1,4 +1,4 @@
-import { CampaignRole } from '@/lib/constants/campaigns';
+import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import {
     BATTLE_CHANNEL_PREFIX,

@@ -1,6 +1,6 @@
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
-import type { Pt, RoofKind, SBuilding } from '@/types/terrain';
+import type { Pt, RoofKind, SBuilding } from '@/types/maps/terrain';
 
 export interface Dice {
     /** The next number of the seeded stream, 0..1. */

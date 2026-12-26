@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mapLookOf } from '../map-look';
 
-import type { MapLook } from '@/types/battle-grid';
+import type { MapLook } from '@/types/battle/grid';
 
 const a: MapLook = { floor: 1, wall: 'stone' };
 

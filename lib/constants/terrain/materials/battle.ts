@@ -4,7 +4,7 @@ import {
     type MaterialAnimation,
 } from '@/lib/constants/map-art/materials';
 import type { MaterialLook, TerrainMaterial } from '@/lib/constants/terrain/types';
-import type { MaterialId } from '@/types/terrain';
+import type { MaterialId } from '@/types/maps/terrain';
 
 type Flags = NonNullable<TerrainMaterial['battle']>;
 

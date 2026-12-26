@@ -7,7 +7,8 @@ import type { InspectorDraft } from './EditorInspector';
 
 import { useConfirm } from '@/lib/hooks/common';
 import { type PageForm, useScenarioPageActions } from '@/lib/hooks/scenario';
-import type { ScenarioPage } from '@/types/scenario';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 /** Saving and deleting the page behind the properties form. */
 export function usePageSaving(
@@ -56,7 +57,7 @@ export function usePageSaving(
 
             const next = form.legend.items.filter((i) => i.label.trim());
 
-            if (JSON.stringify(next) !== JSON.stringify(draft.content.legend))
+            if (!jsonEqual(next, draft.content.legend))
                 draft.setContent((c) => ({ ...c, legend: next }));
         } catch {
             // the mutation already shows the error toast

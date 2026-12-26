@@ -7,9 +7,9 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { EffectSchema } from '@/lib/utils/abilities/schema';
-import { movementBudget } from '@/lib/utils/battle/grid/movement-budget';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
-import { refreshFromSource } from '@/lib/utils/battle/participant/refresh-from-source';
+import { movementBudget } from '@/lib/utils/battle/grid/movement/movement-budget';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
+import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
@@ -41,29 +41,29 @@ describe('matchesTargetFilter', () => {
             matchesTargetFilter(
                 foe('a', { creatureType: 'beast', cr: 2 }),
                 filter,
-                level
+                level, DEFAULT_RULES
             )
         ).toBe(true);
         expect(
             matchesTargetFilter(
                 foe('b', { creatureType: 'beast', cr: 3 }),
                 filter,
-                level
+                level, DEFAULT_RULES
             )
         ).toBe(false);
-        expect(matchesTargetFilter(foe('c', {}), filter, level)).toBe(false);
+        expect(matchesTargetFilter(foe('c', {}), filter, level, DEFAULT_RULES)).toBe(false);
         expect(
             matchesTargetFilter(
                 foe('d', { creatureType: 'beast' }),
                 filter,
-                level
+                level, DEFAULT_RULES
             )
         ).toBe(false);
         expect(
             matchesTargetFilter(
                 foe('e', { creatureType: 'undead', cr: 1 }),
                 filter,
-                level
+                level, DEFAULT_RULES
             )
         ).toBe(false);
     });
@@ -91,15 +91,15 @@ describe('matchesTargetFilter', () => {
 
     it('fly movement rejects a walker', () => {
         expect(
-            matchesTargetFilter(foe('w', {}), { movement: 'fly' }, level)
+            matchesTargetFilter(foe('w', {}), { movement: 'fly' }, level, DEFAULT_RULES)
         ).toBe(false);
         expect(
-            matchesTargetFilter(foe('f', {}, 30), { movement: 'fly' }, level)
+            matchesTargetFilter(foe('f', {}, 30), { movement: 'fly' }, level, DEFAULT_RULES)
         ).toBe(true);
     });
 
     it('no filter passes everyone', () => {
-        expect(matchesTargetFilter(foe('w', {}), undefined, level)).toBe(true);
+        expect(matchesTargetFilter(foe('w', {}), undefined, level, DEFAULT_RULES)).toBe(true);
     });
 });
 
@@ -119,14 +119,22 @@ describe('resolveSpellTargets with filter', () => {
         const bad = foe('b', { creatureType: 'beast', cr: 5 });
 
         expect(
-            resolveSpellTargets([caster, ok, bad], caster, spell, resolveTargeting(targeting, null), [
-                'a',
-            ])
+            resolveSpellTargets(
+                [caster, ok, bad],
+                caster,
+                spell,
+                resolveTargeting(targeting, null),
+                ['a'], { map: null, rules: DEFAULT_RULES }
+            )
         ).toMatchObject({ ok: true, targetIds: ['a'] });
         expect(
-            resolveSpellTargets([caster, ok, bad], caster, spell, resolveTargeting(targeting, null), [
-                'b',
-            ])
+            resolveSpellTargets(
+                [caster, ok, bad],
+                caster,
+                spell,
+                resolveTargeting(targeting, null),
+                ['b'], { map: null, rules: DEFAULT_RULES }
+            )
         ).toMatchObject({ ok: false });
     });
 });
@@ -293,8 +301,8 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
     it('sizes.max', () => {
         const f = { sizes: { max: 'medium' as const } };
 
-        expect(matchesTargetFilter(sized('m', 'medium'), f, lvl)).toBe(true);
-        expect(matchesTargetFilter(sized('l', 'large'), f, lvl)).toBe(false);
+        expect(matchesTargetFilter(sized('m', 'medium'), f, lvl, DEFAULT_RULES)).toBe(true);
+        expect(matchesTargetFilter(sized('l', 'large'), f, lvl, DEFAULT_RULES)).toBe(false);
     });
 
     it('grappledByCaster needs the caster as source', () => {
@@ -303,16 +311,16 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
         const t = sized('m', 'medium');
 
         expect(
-            matchesTargetFilter(grappledBy(t, 'c'), f, lvl, undefined, {
+            matchesTargetFilter(grappledBy(t, 'c'), f, lvl, DEFAULT_RULES, {
                 caster,
             })
         ).toBe(true);
         expect(
-            matchesTargetFilter(grappledBy(t, 'other'), f, lvl, undefined, {
+            matchesTargetFilter(grappledBy(t, 'other'), f, lvl, DEFAULT_RULES, {
                 caster,
             })
         ).toBe(false);
-        expect(matchesTargetFilter(grappledBy(t, 'c'), f, lvl)).toBe(false);
+        expect(matchesTargetFilter(grappledBy(t, 'c'), f, lvl, DEFAULT_RULES)).toBe(false);
     });
 
     it('conditions by marker key', () => {
@@ -328,10 +336,10 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
             },
         };
 
-        expect(
-            matchesTargetFilter(prone, { conditions: ['prone'] }, lvl)
-        ).toBe(true);
-        expect(matchesTargetFilter(t, { conditions: ['prone'] }, lvl)).toBe(
+        expect(matchesTargetFilter(prone, { conditions: ['prone'] }, lvl, DEFAULT_RULES)).toBe(
+            true
+        );
+        expect(matchesTargetFilter(t, { conditions: ['prone'] }, lvl, DEFAULT_RULES)).toBe(
             false
         );
     });
@@ -340,12 +348,12 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
         const f = { excludeCreatureTypes: ['undead'] };
 
         expect(
-            matchesTargetFilter(foe('z', { creatureType: 'Undead' }), f, lvl)
+            matchesTargetFilter(foe('z', { creatureType: 'Undead' }), f, lvl, DEFAULT_RULES)
         ).toBe(false);
         expect(
-            matchesTargetFilter(foe('b', { creatureType: 'beast' }), f, lvl)
+            matchesTargetFilter(foe('b', { creatureType: 'beast' }), f, lvl, DEFAULT_RULES)
         ).toBe(true);
-        expect(matchesTargetFilter(foe('n', {}), f, lvl)).toBe(true);
+        expect(matchesTargetFilter(foe('n', {}), f, lvl, DEFAULT_RULES)).toBe(true);
     });
 
     it('requiresLineOfSight', () => {
@@ -373,10 +381,13 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
         const f = { requiresLineOfSight: true as const };
 
         expect(
-            matchesTargetFilter(t, f, lvl, undefined, { caster: a, map })
+            matchesTargetFilter(t, f, lvl, DEFAULT_RULES, { caster: a, map })
         ).toBe(false);
         expect(
-            matchesTargetFilter(t, f, lvl, undefined, { caster: a, map: null })
+            matchesTargetFilter(t, f, lvl, DEFAULT_RULES, {
+                caster: a,
+                map: null,
+            })
         ).toBe(true);
     });
 
@@ -385,8 +396,7 @@ describe('matchesTargetFilter: size, state, exclusion, sight', () => {
             matchesTargetFilter(
                 foe('b', { creatureType: 'beast' }),
                 { creatureTypes: ['beast'] },
-                lvl,
-                undefined,
+                lvl, DEFAULT_RULES,
                 { caster }
             )
         ).toBe(true);

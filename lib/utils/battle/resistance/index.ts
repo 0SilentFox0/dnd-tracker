@@ -12,10 +12,10 @@ import type {
 } from './types';
 
 import { BATTLE_CONSTANTS } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
-import type { DamageStep } from '@/types/battle-actions';
+import type { DamageStep } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
 export function immunityNote(targetName: string, steps: DamageStep[]): LogLine {
@@ -63,7 +63,9 @@ function ignoredNote(
 
     if (
         !sources.length ||
-        !allResistances(target, damageType, opts).some((m) => isPartial(m.percent))
+        !allResistances(target, damageType, opts).some((m) =>
+            isPartial(m.percent)
+        )
     )
         return result;
 
@@ -73,7 +75,10 @@ function ignoredNote(
         ...result,
         breakdown: [
             ...result.breakdown,
-            textRef('battleLog.resistance.ignored', { label, type: damageType }),
+            textRef('battleLog.resistance.ignored', {
+                label,
+                type: damageType,
+            }),
         ],
         steps: [
             { label, side: 'attacker', kind: 'flat', value: 0, after: damage },

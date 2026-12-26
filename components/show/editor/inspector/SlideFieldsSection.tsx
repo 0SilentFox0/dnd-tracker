@@ -4,16 +4,16 @@ import { useTranslations } from 'next-intl';
 
 import { PuzzleFields } from './PuzzleFields';
 
-import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
+import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
     SLIDE_CAPTION_MAX,
     SLIDE_TEXT_MAX,
     SLIDE_TITLE_MAX,
-} from '@/lib/constants/show';
+} from '@/lib/constants/media/show';
 import type { Fields } from '@/lib/utils/show/slide-fields';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export function SlideFieldsSection({
     slide,

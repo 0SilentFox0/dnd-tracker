@@ -16,7 +16,7 @@ import {
 } from '@/lib/utils/compendium-import/flow';
 import { reportMediaProgress } from '@/lib/utils/compendium-import/media-loop';
 import { reportKinds } from '@/lib/utils/compendium-import/report-kinds';
-import type { CompendiumOptions } from '@/types/compendium-import';
+import type { CompendiumOptions } from '@/types/content/compendium-import';
 
 interface RunnerContext {
     campaignId: string;

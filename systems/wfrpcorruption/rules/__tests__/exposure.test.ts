@@ -97,7 +97,39 @@ describe('planExposureTest sheet effects', () => {
     it('ignores other groups', () => {
         const mod = { kind: 'wfrpTestMod', test: 'resistMagic', sl: 2 };
 
-        expect(at([mod], rollForSl(0)).test.sl).toBe(at([], rollForSl(0)).test.sl);
+        expect(at([mod], rollForSl(0)).test.sl).toBe(
+            at([], rollForSl(0)).test.sl
+        );
     });
 });
 
+describe('talent test mods', () => {
+    const talent = (effect: object, extra: object = {}) => ({
+        trigger: { event: 'passive' as const },
+        effects: [effect] as never,
+        ...extra,
+    });
+
+    const sl = (abilities: ReturnType<typeof talent>[]) =>
+        planExposureTest({
+            characteristics: {
+                ...DEFAULT_CHARACTERISTICS,
+                base: { ...DEFAULT_CHARACTERISTICS.base, t: 60 },
+            },
+            degree: 'major',
+            skill: 'endurance',
+            rng: () => 0.5,
+            presetRoll: rollForSl(0),
+            abilities,
+        }).test.sl;
+
+    const mod = { kind: 'wfrpTestMod', test: 'corruption', sl: 2 };
+
+    it('adds the SL of a passive talent', () => {
+        expect(sl([talent(mod)])).toBe(2);
+    });
+
+    it('leaves a conditional talent out', () => {
+        expect(sl([talent(mod, { condition: { kind: 'any' } })])).toBe(0);
+    });
+});

@@ -10,29 +10,37 @@ import {
     deadTargetRules,
     isEligibleDeadTarget,
 } from '@/lib/utils/abilities/target-rules';
-import { isHostile, modeTargetHiddenText } from '@/lib/utils/battle/modes/engine';
-import { canInteract } from '@/lib/utils/battle/participant/off-map';
+import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
+import {
+    isHostile,
+    modeTargetHiddenText,
+} from '@/lib/utils/battle/modes/engine';
+import { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { bonusTargetSide, needsBonusTarget } from '@/lib/utils/battle/view';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle-grid';
+import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const abilityMaxTargets = (a: ResolvedAbility): number =>
     a.maxTargets ?? 1;
+
+interface AbilityTargetsCtx {
+    owner?: BattleParticipant;
+    onMap?: boolean;
+    map?: BattleMapConfig | null;
+    rules: Pick<Ruleset, 'system'>;
+}
 
 export function assertAbilityTargets(
     ability: ResolvedAbility,
     ps: BattleParticipant[],
     rawTargetIds: string[],
-    ctx: {
-        owner?: BattleParticipant;
-        onMap?: boolean;
-        map?: BattleMapConfig | null;
-    } = {}
+    ctx: AbilityTargetsCtx
 ): string[] {
-    const { owner, onMap = false, map } = ctx;
+    const { owner, onMap = false, map, rules } = ctx;
 
     const targetIds = [...new Set(rawTargetIds)];
 
@@ -59,6 +67,7 @@ export function assertAbilityTargets(
                   map,
                   owner,
                   targets.filter((t) => !!t),
+                  cellFeetOf(rules),
                   ps
               )
             : null;
@@ -74,9 +83,9 @@ export function assertAbilityTargets(
         );
     }
 
-    const rules = deadTargetRules(ability);
+    const dead = deadTargetRules(ability);
 
-    if (rules.requiresDead) {
+    if (dead.requiresDead) {
         for (const t of targets) {
             if (t && isActive(t))
                 throw new BattleRuleError(
@@ -84,7 +93,7 @@ export function assertAbilityTargets(
                     API_ERRORS.BONUS_TARGET_MUST_BE_DEAD
                 );
 
-            if (t && !isEligibleDeadTarget(rules, t, owner))
+            if (t && !isEligibleDeadTarget(dead, t, owner))
                 throw new BattleRuleError(
                     'invalid_target',
                     API_ERRORS.ABILITY_TARGET_INVALID
@@ -93,7 +102,7 @@ export function assertAbilityTargets(
     }
 
     if (
-        !rules.requiresDead &&
+        !dead.requiresDead &&
         owner &&
         bonusTargetSide(ability) === ParticipantSide.ENEMY &&
         targets.some((t) => t && !isHostile(map, owner, t))
@@ -104,7 +113,7 @@ export function assertAbilityTargets(
         );
     }
 
-    if (!rules.requiresDead && owner && ability.targetSide) {
+    if (!dead.requiresDead && owner && ability.targetSide) {
         for (const t of targets) {
             if (!t) continue;
 
@@ -128,7 +137,7 @@ export function assertAbilityTargets(
         }
     }
 
-    if (!rules.requiresDead && owner) {
+    if (!dead.requiresDead && owner) {
         const selfAimed =
             ability.targetSide === 'allyOrSelf' || ability.targetSide === 'any';
 

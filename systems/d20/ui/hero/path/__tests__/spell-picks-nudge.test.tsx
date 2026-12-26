@@ -6,7 +6,7 @@ import { sheetFixture } from '@/components/character-profile/__tests__/sheet-fix
 import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import { SpellPicksNudge } from '@/systems/d20/ui/hero/path/SpellPicksNudge';
-import type { CharacterSheet } from '@/types/character-sheet';
+import type { CharacterSheet } from '@/types/characters/sheet';
 
 const current = vi.hoisted(() => ({
     sheet: null as unknown as CharacterSheet,

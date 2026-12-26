@@ -1,7 +1,8 @@
 import type { Downed, Rng } from '@/lib/utils/abilities/engine/core/types';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 export interface ManeuverInput {
@@ -22,4 +23,5 @@ export interface ManeuverResult {
     participants: BattleParticipant[];
     messages: LogLine[];
     downed: Downed[];
+    events: AbilityEvent[];
 }

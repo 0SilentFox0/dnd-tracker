@@ -30,7 +30,7 @@ import {
     featherMask,
 } from '@/lib/utils/canvas/fog/mask-canvas';
 import { clamp } from '@/lib/utils/common/clamp';
-import type { GridKind } from '@/types/battle-grid';
+import type { GridKind } from '@/types/battle/grid';
 
 const MAX_DPR = 1.5;
 

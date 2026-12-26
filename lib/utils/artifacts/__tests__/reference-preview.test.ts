@@ -17,7 +17,7 @@ describe('toArtifactReferencePreview', () => {
             name: 'Ring',
             rarity: 'rare',
             slot: 'ring',
-            description: '',
+            description: null,
             icon: null,
             effects: [],
             setName: null,
@@ -33,5 +33,11 @@ describe('toArtifactReferencePreview', () => {
 
         expect(out.setName).toBe('Dragon');
         expect(out.effects).toEqual([]);
+    });
+
+    it('is pure', () => {
+        expect(toArtifactReferencePreview(base, {})).toEqual(
+            toArtifactReferencePreview(base, {})
+        );
     });
 });

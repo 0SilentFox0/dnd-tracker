@@ -85,7 +85,7 @@ vi.mock('@/systems/skilltrees/hooks', async (orig) => ({
     useCharacterProgression: () => ({ view: null }),
     useLevelUpCelebration: () => ({ celebration: null, dismiss: () => {} }),
 }));
-vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
+vi.mock('@/lib/hooks/characters/inventory/useStash', async (orig) => ({
     ...(await orig<object>()),
     useStash: () => ({
         data: { purse: { gp: 0, sp: 0, cp: 0 }, items: [], artifacts: [] },
@@ -96,13 +96,13 @@ vi.mock('@/lib/hooks/characters/useStash', async (orig) => ({
     useInventoryLog: () => ({ data: { pages: [] }, isPending: false }),
     useFreeArtifacts: () => ({ data: [] }),
 }));
-vi.mock('@/lib/hooks/characters/useDmCharacterEditor', () => ({
+vi.mock('@/lib/hooks/characters/editor/useDmCharacterEditor', () => ({
     useDmCharacterEditor: () => h.useDmCharacterEditorStub(),
 }));
 vi.mock('@/lib/hooks/characters/useCharacterRoster', () => ({
     useCharacterRoster: () => ({ data: [], isLoading: false }),
 }));
-vi.mock('@/lib/hooks/characters/useCharacterGoals', () => ({
+vi.mock('@/lib/hooks/characters/editor/useCharacterGoals', () => ({
     useCharacterGoals: () => ({ save: vi.fn(), isPending: false }),
 }));
 vi.mock('@/lib/hooks/characters', async (orig) => ({

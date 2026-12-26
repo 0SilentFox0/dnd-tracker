@@ -11,11 +11,11 @@ import { SearchInput } from '@/components/common/fields/SearchInput';
 import { HudButton } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { PRESET_SLOTS } from '@/lib/constants/soundboard';
+import { PRESET_SLOTS } from '@/lib/constants/media/soundboard';
 import { useSearch } from '@/lib/hooks/common';
 import { usePresetMutations, useSoundLibrary } from '@/lib/hooks/soundboard';
-import { useTranslator } from '@/lib/i18n/use-translator';
-import type { LibrarySound, SoundPreset } from '@/types/soundboard';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import type { LibrarySound, SoundPreset } from '@/types/media/soundboard';
 
 function SoundOption({
     sound,

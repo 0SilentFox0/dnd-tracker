@@ -57,6 +57,9 @@ describe('attack pipeline on a base that is not d20', () => {
     });
 
     it("the system's roll is what the log records", () => {
-        expect(run(5).attackRoll.chosenD20).toBe(5);
+        expect(run(5).battleAction.actionDetails).toMatchObject({
+            attackRoll: 5,
+            totalAttackValue: 5,
+        });
     });
 });

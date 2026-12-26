@@ -5,7 +5,7 @@ import { SectionTrackDialog } from '../dialogs/SectionTrackDialog';
 
 import { Presence } from '@/components/ui/presence';
 import { MarkerPickerDialog } from '@/components/world/nav/MarkerPickerDialog';
-import type { ScenarioMarkerRef } from '@/types/scenario';
+import type { ScenarioMarkerRef } from '@/types/campaign/scenario';
 
 export type SectionPicker = 'track' | 'battle' | 'marker';
 

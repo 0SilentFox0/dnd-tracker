@@ -21,7 +21,7 @@ import { SlideNotesField } from '../inspector/SlideNotesField';
 import type { HudTab } from '@/components/hud/form';
 import type { LayerEditing, useSlideForm } from '@/lib/hooks/show';
 import { isImageSlide } from '@/lib/utils/show/slide-look';
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export type InspectorTab =
     | 'content'

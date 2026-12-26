@@ -1,7 +1,7 @@
 import type { CompendiumBundle, CompendiumBundleDb } from './bundle';
 import { remapCompendiumSection } from './bundle';
 
-import { jsonContentInput } from '@/lib/utils/common/json';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 import { CompendiumError } from '@/lib/utils/compendium-import/parse';
 
 /** Selected native rows only; campaign source lineage and compendium identity remain independent. */

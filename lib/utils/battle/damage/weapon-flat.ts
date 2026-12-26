@@ -1,9 +1,9 @@
 import { ruleRow, totalRow } from './rows';
 
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { parseDice } from '@/lib/utils/common/dice';
 import type { BattleAttack } from '@/types/battle';
-import type { DamageRow, DamageStep } from '@/types/battle-actions';
+import type { DamageRow, DamageStep } from '@/types/battle/actions';
 
 export const WEAPON_FLAT_LABEL = textRef('battleLog.damage.steps.weaponBonus');
 

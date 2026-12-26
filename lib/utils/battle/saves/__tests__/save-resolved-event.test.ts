@@ -7,7 +7,7 @@ import {
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';

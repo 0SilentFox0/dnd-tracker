@@ -5,8 +5,8 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
-import { orphanedImagesOfSubtree } from '@/lib/server/world/map-store';
-import { subtreeTargets } from '@/lib/server/world/map-write';
+import { orphanedImagesOfSubtree } from '@/lib/server/world/map/store';
+import { subtreeTargets } from '@/lib/server/world/map/write';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { parseRules } from '@/lib/utils/rules/schema';
 

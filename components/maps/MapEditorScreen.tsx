@@ -24,9 +24,9 @@ import {
 } from '@/lib/hooks/battle-maps';
 import { useCoarsePointer } from '@/lib/hooks/common';
 import { useBattleTerrain } from '@/lib/hooks/terrain';
-import { useText } from '@/lib/i18n/use-text';
-import type { BattleMapFull } from '@/types/battle-map';
-import type { TerrainScene } from '@/types/terrain';
+import { useText } from '@/lib/i18n/react/use-text';
+import type { BattleMapFull } from '@/types/maps/battle-map';
+import type { TerrainScene } from '@/types/maps/terrain';
 
 const NO_PARTICIPANTS: never[] = [];
 

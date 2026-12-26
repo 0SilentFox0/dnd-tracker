@@ -3,7 +3,7 @@ import type {
     MaterialLook,
     TerrainMaterial,
 } from '@/lib/constants/terrain/types';
-import type { MaterialId } from '@/types/terrain';
+import type { MaterialId } from '@/types/maps/terrain';
 
 const LOC = ['location'] as const;
 

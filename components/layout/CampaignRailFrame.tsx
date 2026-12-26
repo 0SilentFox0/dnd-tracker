@@ -16,10 +16,10 @@ import {
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
-import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/notifications';
-import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/rail';
-import { RAIL_ICONS } from '@/lib/constants/rail-icons';
-import { BRAND, LANDING_PATH } from '@/lib/constants/site';
+import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/campaign/rail';
+import { RAIL_ICONS } from '@/lib/constants/campaign/rail-icons';
+import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/platform/notifications';
+import { BRAND, LANDING_PATH } from '@/lib/constants/platform/site';
 import { useNotifications } from '@/lib/hooks/notifications';
 import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
@@ -30,7 +30,7 @@ import {
     type RailGroup,
 } from '@/lib/utils/campaigns/rail-model';
 import { hasUnread } from '@/lib/utils/notifications/select';
-import type { PlayerNotification } from '@/types/notifications';
+import type { PlayerNotification } from '@/types/platform/notifications';
 
 const persistExpanded = (value: boolean) => {
     document.cookie = `${RAIL_EXPANDED_COOKIE}=${value ? '1' : '0'}; path=/; max-age=31536000; samesite=lax`;

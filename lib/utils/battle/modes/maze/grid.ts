@@ -1,11 +1,10 @@
-import { shapeCells } from './shape';
-
 import { allCells, cellKey } from '@/lib/utils/battle/grid/geometry';
+import { shapeCells } from '@/lib/utils/battle/modes/maze/generation/shape';
 import type {
     BattleMapConfig,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 export type GridSize = {
     cols: number;

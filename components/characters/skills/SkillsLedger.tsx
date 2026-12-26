@@ -4,7 +4,7 @@ import { SkillLevelControl } from './SkillLevelControl';
 
 import { HudSection } from '@/components/hud/form';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
-import { signed } from '@/lib/utils/common/format';
+import { signed } from '@/lib/utils/common/format/format';
 
 interface SkillsLedgerProps {
     view: SkillLedgerView;

@@ -11,7 +11,7 @@ import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { useGeneratedPreview } from '@/lib/hooks/terrain';
 import type { MaskSet } from '@/lib/utils/terrain/mask/layers';
-import type { TerrainGenerator, TerrainScene, TerrainStyle } from '@/types/terrain';
+import type { TerrainGenerator, TerrainScene, TerrainStyle } from '@/types/maps/terrain';
 
 const STYLES: TerrainStyle[] = ['color', 'ink'];
 

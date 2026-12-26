@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SheetEffectsList } from '../SheetEffectsList';
 
 import { ProfileContext } from '@/components/character-profile/ProfileContext';
-import type { CharacterSheet, SheetEffectEntry } from '@/types/character-sheet';
+import type {
+    CharacterSheet,
+    SheetEffectEntry,
+} from '@/types/characters/sheet';
 
 const clock = vi.hoisted(() => ({ gameMinutes: 100 }));
 

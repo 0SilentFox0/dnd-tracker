@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { litLightsOf } from '../lit-lights';
 
 import { cellCenter } from '@/lib/utils/battle/grid/layout';
-import type { MapLight } from '@/types/battle-grid';
+import type { MapLight } from '@/types/battle/grid';
 
 const lamp: MapLight = { x: 2, y: 2, radius: 4, color: '#fff', intensity: 1, flicker: 0 };
 

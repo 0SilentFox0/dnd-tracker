@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { fixedTeleportFeet } from '../effect-queries';
-import { freezeSummonCount } from '../effects';
-import { castTeleportFeet } from '../teleport-feet';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Effect } from '@/lib/utils/abilities/schema';
-import { SummonSchema } from '@/lib/utils/abilities/schema/summon';
+import { SummonSchema } from '@/lib/utils/abilities/schema/effects/summon';
+import { freezeSummonCount } from '@/lib/utils/battle/spell/cast/hit/effects';
+import { castTeleportFeet } from '@/lib/utils/battle/spell/cast/movement/teleport-feet';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';

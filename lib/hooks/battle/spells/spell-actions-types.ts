@@ -1,17 +1,14 @@
 import type { Dispatch } from 'react';
 
 import type { SpellPickBuilder } from '@/lib/hooks/battle/spells/spell-pick-builder';
-import type {
-    BattleSceneData,
-    BattleSceneRun,
-} from '@/lib/hooks/battle/types';
+import type { BattleSceneData, BattleSceneRun } from '@/lib/hooks/battle/types';
 import type {
     SpellFlowAction,
     SpellFlowState,
     spellSourceModel,
 } from '@/lib/utils/battle/flows';
 import type { BattleParticipant } from '@/types/battle';
-import type { BookSpell } from '@/types/spells';
+import type { BookSpell } from '@/types/content/spells';
 
 type Grants = ReturnType<typeof spellSourceModel>;
 
@@ -33,5 +30,7 @@ export interface SpellBookActionsContext {
     bypassCost: boolean;
     dice: { attack?: number; save?: number };
     setFinishLong(value: boolean): void;
+    /** See useSubmitTicket */
+    ticket: () => () => boolean;
     onDone?: () => void;
 }

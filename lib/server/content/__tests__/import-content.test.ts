@@ -13,8 +13,17 @@ import type { ZodType } from 'zod';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { exampleOf } from '@/lib/constants/import-aliases';
-import { createArtifactSchema, createFeatSchema, createRaceSchema, createSpellGroupSchema, createSpellSchema } from '@/lib/schemas';
-import { createUnitSchema, updateUnitSchema } from '@/lib/schemas/units';
+import {
+    createArtifactSchema,
+    createFeatSchema,
+    createRaceSchema,
+    createSpellGroupSchema,
+    createSpellSchema,
+} from '@/lib/schemas';
+import {
+    createUnitSchema,
+    updateUnitSchema,
+} from '@/lib/schemas/content/units';
 import {
     type AnyContentResource,
     defineResource,
@@ -25,7 +34,7 @@ import {
     importContent,
 } from '@/lib/server/content/import/import-content';
 import { runContentWriteContext } from '@/lib/server/content/write-context';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { IMPORT_KINDS, IMPORT_SPECS } from '@/lib/utils/content/import';
 import { createArtifactSetSchema } from '@/systems/artifactsets/server/content/schema';
 import { createBackgroundSchema } from '@/systems/d20/rules/backgrounds/schema';
@@ -34,7 +43,7 @@ import { createMainSkillSchema } from '@/systems/skilltrees/rules/schemas/main-s
 import { createSkillSchema } from '@/systems/skilltrees/rules/schemas/skills';
 import { createCareerSchema } from '@/systems/wfrpcareers/server/content/schema';
 import type { IdName } from '@/types/common';
-import type { ImportKind, ImportMode } from '@/types/content-import';
+import type { ImportKind, ImportMode } from '@/types/content/import';
 
 const actor: Actor = {
     campaignId: 'c1',
@@ -461,7 +470,7 @@ describe('importContent: кожен вид', () => {
             const row = Object.fromEntries(
                 IMPORT_SPECS[kind].fields.map((f) => [
                     f.key,
-                    exampleOf('uk', kind, f.key)[0],
+                    exampleOf('uk', IMPORT_SPECS[kind], f.key)[0],
                 ])
             );
 

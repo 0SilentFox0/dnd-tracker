@@ -7,13 +7,13 @@ import {
     resolveCharacterAbilities,
 } from '@/lib/server/battles/participant/from-character/resources';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
-import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/from-unit';
+import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import type {
     CharacterFromPrisma,
     UnitFromPrisma,
 } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 
 const unitRow = {
     id: 'u1',

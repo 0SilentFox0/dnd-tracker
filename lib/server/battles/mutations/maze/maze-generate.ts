@@ -20,17 +20,17 @@ import {
     scatterFreeStarts,
     seedFrom,
 } from '@/lib/utils/battle/modes/maze';
-import { mazeOpEvent } from '@/lib/utils/battle/modes/maze/illusion';
 import {
     blockedWithShape,
     shapeCells,
-} from '@/lib/utils/battle/modes/maze/shape';
+} from '@/lib/utils/battle/modes/maze/generation/shape';
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
+import { mazeOpEvent } from '@/lib/utils/battle/modes/maze/visibility/illusion';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { rejectAction } from '@/lib/utils/battle/store';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 export const positionsOf = (participants: BattleParticipant[]): GridPoint[] =>
     participants.filter(onMazeField).map((p) => p.battleData.position);

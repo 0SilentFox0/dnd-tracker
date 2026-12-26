@@ -16,7 +16,7 @@ import { ACTION_SLOT } from '@/systems/wfrp/rules/slots';
 import { trait } from '@/systems/wfrp/rules/traits/__tests__/fixtures';
 import { targetHasTag } from '@/systems/wfrp/rules/traits/creature';
 import { WFRP_MAGIC } from '@/systems/wfrpmagic/rules';
-import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute';
+import { wfrpLoreAttribute } from '@/systems/wfrpmagic/rules/attribute/attribute';
 import type { BattleParticipant } from '@/types/battle';
 
 const canon = RulesetSchema.parse({

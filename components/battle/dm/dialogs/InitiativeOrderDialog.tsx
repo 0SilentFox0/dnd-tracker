@@ -31,7 +31,10 @@ export function InitiativeOrderDialog({
             {(open) =>
                 shown && (
                     <InitiativeOrderBody
-                        key={shown.map((p) => p.basicInfo.id).join(',')}
+                        key={shown
+                            .map((p) => p.basicInfo.id)
+                            .sort()
+                            .join(',')}
                         open={open}
                         participants={shown}
                         {...rest}

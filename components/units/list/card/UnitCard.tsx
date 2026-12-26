@@ -16,7 +16,7 @@ import { ActionsMenu } from '@/components/common/entity/ActionsMenu';
 import {
     EntityPortrait,
     LIST_PORTRAIT_CLASS,
-} from '@/components/common/entity/EntityPortrait';
+} from '@/components/common/entity/images/EntityPortrait';
 import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
@@ -25,9 +25,9 @@ import { useConfirm } from '@/lib/hooks/common';
 import type { SpellLookup } from '@/lib/hooks/units';
 import { cn } from '@/lib/utils';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import { unitCardModel } from '@/lib/utils/units/card-model';
 import { UNIT_DRAG_TYPE, unitDragPayload } from '@/lib/utils/units/drag';
-import type { UnitListRow } from '@/lib/utils/units/list-row';
+import { unitCardModel } from '@/lib/utils/units/view/card-model';
+import type { UnitListRow } from '@/lib/utils/units/view/list-row';
 
 interface UnitCardProps {
     unit: UnitListRow;

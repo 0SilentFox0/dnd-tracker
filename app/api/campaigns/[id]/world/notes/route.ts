@@ -1,4 +1,4 @@
-import { createNoteHandler } from '@/lib/server/world/note-handlers';
+import { createNoteHandler } from '@/lib/server/world/map/note-handlers';
 
 type Params = { params: Promise<{ id: string }> };
 

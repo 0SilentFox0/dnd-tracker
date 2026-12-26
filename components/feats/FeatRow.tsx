@@ -11,8 +11,9 @@ import {
 import { ChoicePills } from '@/components/feats/ChoicePills';
 import { HudPill } from '@/components/hud/page';
 import { useCanEditContent } from '@/lib/hooks/common';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
-import type { FeatData } from '@/types/choices';
+import type { FeatEntry } from '@/types/content/feats';
 
 export function FeatRow({
     feat,
@@ -20,12 +21,14 @@ export function FeatRow({
     onDelete,
     leaving,
 }: {
-    feat: FeatData;
+    feat: FeatEntry;
     campaignId: string;
     onDelete?: (featId: string) => void;
     leaving?: boolean;
 }) {
     const t = useTranslations('feats');
+
+    const tr = useTranslator();
 
     const writable = useCanEditContent();
 
@@ -38,7 +41,7 @@ export function FeatRow({
             leaving={leaving}
             icon={<CatalogMedallion src={feat.icon} name={feat.name} />}
             title={feat.name}
-            eyebrow={t(`types.${feat.type}`)}
+            eyebrow={tr(`feats.types.${feat.type}`)}
             description={feat.description || undefined}
             slots={{
                 details: (

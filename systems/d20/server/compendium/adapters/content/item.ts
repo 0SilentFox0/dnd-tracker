@@ -1,12 +1,13 @@
 import { EFFECT_FIELDS, itemEffects } from '../item-effects';
 import { description, unsupported } from '../shared';
 
+import type { WeaponTrait } from '@/lib/constants/content/weapon-traits';
 import {
     type Adapter,
     issue,
     stableJson,
 } from '@/lib/server/systems/kit/compendium';
-import { array, num, object, str } from '@/lib/utils/common/json-read';
+import { array, num, object, str } from '@/lib/utils/common/records/json-read';
 
 const DAMAGE: Record<string, string> = {
     P: 'piercing',
@@ -24,6 +25,46 @@ const DAMAGE: Record<string, string> = {
     I: 'poison',
 };
 
+const PROPERTY_TRAITS: Record<string, WeaponTrait> = {
+    A: 'ammunition',
+    F: 'finesse',
+    L: 'light',
+    R: 'reach',
+    T: 'thrown',
+    '2H': 'twoHanded',
+    V: 'versatile',
+};
+
+const codeOf = (v: unknown): string =>
+    str(typeof v === 'string' ? v : object(v).uid).split('|')[0];
+
+/** Traits, range, training kind and the "Heavy. Mastery: X" text the engine reads */
+function weaponProperties(row: Record<string, unknown>) {
+    const codes = array(row.property).map(codeOf);
+
+    const traits = codes.flatMap((c) => PROPERTY_TRAITS[c] ?? []);
+
+    const mastery = codeOf(array(row.mastery)[0]);
+
+    const properties = [
+        codes.includes('H') ? 'Heavy.' : '',
+        mastery ? `Mastery: ${mastery}` : '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+
+    const category = str(row.weaponCategory);
+
+    return {
+        ...(traits.length > 0 && { traits }),
+        ...(typeof row.range === 'string' && { range: row.range }),
+        ...((category === 'simple' || category === 'martial') && {
+            weaponCategory: category,
+        }),
+        ...(properties && { properties }),
+    };
+}
+
 const CONSUMABLE_TYPES = new Set(['P', 'SC', 'A', 'AF', 'EXP', 'FD']);
 
 const CONSUMABLE_TYPE_NAME =
@@ -35,6 +76,52 @@ const EFFECT_FIELD_SET: ReadonlySet<string> = new Set(EFFECT_FIELDS);
 
 const OTHER_EFFECT_FIELDS =
     /^(?:bonus|modifySpeed$|attachedSpells$|charges$|recharge|grantsProficiency$|conditionImmune$|immune$|vulnerable$|ability$|crit)/;
+
+type AdapterContext = Parameters<Adapter>[1];
+
+const shieldAbilities = (flat: number | undefined, ctx: AdapterContext) =>
+    flat === undefined
+        ? []
+        : [
+              {
+                  id: 'shield-ac',
+                  name: ctx.t('derived.trait.itemBonuses'),
+                  trigger: { event: 'passive' },
+                  effects: [{ kind: 'modifyStat', stat: 'armor', flat }],
+              },
+          ];
+
+/** What the adapter did not turn into fields, for the DM to read */
+const itemNotes = (
+    row: Parameters<Adapter>[0],
+    ctx: AdapterContext,
+    { hasWeapon, manual }: { hasWeapon: boolean; manual: string[] }
+) =>
+    [
+        unsupported(
+            row,
+            [
+                'type',
+                'rarity',
+                'dmg1',
+                'dmg2',
+                'dmgType',
+                'ac',
+                ...(hasWeapon
+                    ? ['property', 'range', 'mastery', 'weaponCategory']
+                    : []),
+                'reqAttune',
+                'miscTags',
+                'wondrous',
+                ...EFFECT_FIELDS,
+                ...Object.keys(row).filter((f) => OTHER_EFFECT_FIELDS.test(f)),
+            ],
+            ctx
+        ),
+        ...manual.map((f) => `${f}: ${stableJson(row[f])}`),
+    ]
+        .filter(Boolean)
+        .join('\n');
 
 export const item: Adapter = (row, ctx) => {
     const type = str(row.type).split('|')[0];
@@ -105,6 +192,7 @@ export const item: Adapter = (row, ctx) => {
             damageType: DAMAGE[str(row.dmgType)] ?? str(row.dmgType),
             attackType: type === 'M' ? 'melee' : 'ranged',
             ...(typeof row.dmg2 === 'string' && { versatileDice: row.dmg2 }),
+            ...weaponProperties(row),
             ...effects.weapon,
         };
 
@@ -116,15 +204,18 @@ export const item: Adapter = (row, ctx) => {
             ...(type === 'HA' && { dexCap: 0 }),
         };
 
-    if (effects.abilities.length > 0) body.abilities = effects.abilities;
+    const abilities = [
+        ...shieldAbilities(type === 'S' ? num(row.ac) : undefined, ctx),
+        ...effects.abilities,
+    ];
+
+    if (abilities.length > 0) body.abilities = abilities;
 
     const manual = [
         ...new Set([
             ...effects.manual,
             ...Object.keys(row).filter(
-                (f) =>
-                    OTHER_EFFECT_FIELDS.test(f) &&
-                    !EFFECT_FIELD_SET.has(f)
+                (f) => OTHER_EFFECT_FIELDS.test(f) && !EFFECT_FIELD_SET.has(f)
             ),
         ]),
     ];
@@ -134,28 +225,7 @@ export const item: Adapter = (row, ctx) => {
             issue('MANUAL_ITEM_EFFECT', `${ctx.path}.${field}`, 'warning')
         );
 
-    const notes = [
-        unsupported(
-            row,
-            [
-                'type',
-                'rarity',
-                'dmg1',
-                'dmg2',
-                'dmgType',
-                'ac',
-                'reqAttune',
-                'miscTags',
-                'wondrous',
-                ...EFFECT_FIELDS,
-                ...Object.keys(row).filter((f) => OTHER_EFFECT_FIELDS.test(f)),
-            ],
-            ctx
-        ),
-        ...manual.map((f) => `${f}: ${stableJson(row[f])}`),
-    ]
-        .filter(Boolean)
-        .join('\n');
+    const notes = itemNotes(row, ctx, { hasWeapon, manual });
 
     return { kind: 'artifacts', body, notes };
 };

@@ -9,25 +9,14 @@ import {
     applyBreakConcentration,
     describeBreakConcentration,
 } from './concentration';
-import { CONTROL_EFFECT_ROWS } from './control-rows';
-import { describeSpellOnly, isSpellOnlyEffect } from './describe-spell-only';
 import { describeEmitLight } from './emit-light';
-import { applyExtraTurn } from './extra-turn';
-import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from './flags';
 import {
     applyForcedAction,
     describeForcedAction,
 } from './forced';
-import { HP_EFFECT_ROWS } from './hp-rows';
-import { applyLeaveMap, describeLeaveMap } from './leave-map';
-import { LEAVE_MAP_FIELDS } from './leave-map-fields';
 import { applyManeuver, describeManeuver } from './maneuver';
-import { MARK_EFFECT_ROWS } from './mark-rows';
 import { MODULE_EFFECT_ROWS } from './module-effect-rows';
-import { describeMovementMode } from './movement-mode';
 import { isEffectInSystem } from './ownership';
-import { applyPush, describePush } from './push';
-import { PUSH_FIELDS } from './push-dot-fields';
 import { applyRandomOf, describeRandomOf, RANDOM_OF_FIELDS } from './random-of';
 import { applyHelp } from './state';
 import {
@@ -46,7 +35,18 @@ import type {
 } from './types';
 import { applyWhen } from './when';
 
-import type { Translator } from '@/lib/i18n/translator';
+import type { Translator } from '@/lib/i18n/translate/translator';
+import { CONTROL_EFFECT_ROWS } from '@/lib/utils/abilities/registry/effects/control/rows';
+import { applyExtraTurn } from '@/lib/utils/abilities/registry/effects/extra-turn';
+import { describeFlag, FLAG_FIELDS, FLAG_KEYS, FLAG_OPTIONS } from '@/lib/utils/abilities/registry/effects/flags/flags';
+import { HP_EFFECT_ROWS } from '@/lib/utils/abilities/registry/effects/hp/hp-rows';
+import { PUSH_FIELDS } from '@/lib/utils/abilities/registry/effects/hp/push-dot-fields';
+import { MARK_EFFECT_ROWS } from '@/lib/utils/abilities/registry/effects/marks/mark-rows';
+import { applyLeaveMap, describeLeaveMap } from '@/lib/utils/abilities/registry/effects/movement/leave-map';
+import { LEAVE_MAP_FIELDS } from '@/lib/utils/abilities/registry/effects/movement/leave-map-fields';
+import { describeMovementMode } from '@/lib/utils/abilities/registry/effects/movement/movement-mode';
+import { applyPush, describePush } from '@/lib/utils/abilities/registry/effects/movement/push';
+import { describeSpellOnly, isSpellOnlyEffect } from '@/lib/utils/abilities/registry/effects/spell-only/describe';
 import { onAbilityInstall } from '@/lib/utils/abilities/registry/install';
 import type {
     Ability,

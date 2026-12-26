@@ -10,7 +10,7 @@ import type { WfrpConditionKey } from '../catalog';
 import { againstMod, selfSlMod, selfTestMod } from '../test-mod';
 
 import { AttackType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';

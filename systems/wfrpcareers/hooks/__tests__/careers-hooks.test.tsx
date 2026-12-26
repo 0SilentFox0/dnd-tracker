@@ -17,6 +17,10 @@ import {
 } from '@/systems/wfrpcareers/hooks';
 import type { CareerData } from '@/systems/wfrpcareers/rules/types';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/lib/hooks/common/confirm/useConfirm', () => ({
+    useConfirm: () => vi.fn(),
+}));
 vi.mock('@/systems/wfrpcareers/api/careers', () => ({
     getCareers: vi.fn(),
     createCareer: vi.fn(),
@@ -100,11 +104,13 @@ describe('career hooks', () => {
             wrapper: wrapper(newClient()),
         });
 
-        await act(() => result.current.save());
-        expect(updateCareer).toHaveBeenCalledWith(
-            'c1',
-            'k1',
-            expect.objectContaining({ name: 'Soldier' })
+        act(() =>
+            result.current.form.set((prev) => ({ ...prev, class: 'Warrior' }))
         );
+        await act(() => result.current.save());
+        expect(updateCareer).toHaveBeenCalledWith('c1', 'k1', {
+            class: 'Warrior',
+            _base: { class: expect.any(String) },
+        });
     });
 });

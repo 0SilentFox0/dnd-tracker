@@ -8,10 +8,10 @@ import {
 import { POST as POST_TICKET } from '@/app/api/account/dice-style/image/ticket/route';
 import { DELETE, GET, PUT } from '@/app/api/account/dice-style/route';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CLASSIC_DICE_STYLE } from '@/lib/constants/dice-style';
+import { CLASSIC_DICE_STYLE } from '@/lib/constants/media/dice-style';
 import * as server from '@/lib/server/users/dice-style';
 import { requireAuth } from '@/lib/utils/api/api-auth';
-import { checkRateLimit } from '@/lib/utils/api/rate-limit';
+import { checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({ requireAuth: vi.fn() }));
 vi.mock('@/lib/server/users/dice-style', () => ({
@@ -22,8 +22,8 @@ vi.mock('@/lib/server/users/dice-style', () => ({
     commitUserDiceImage: vi.fn(),
     removeUserDiceImages: vi.fn(),
 }));
-vi.mock('@/lib/utils/api/rate-limit', async (orig) => ({
-    ...(await orig<typeof import('@/lib/utils/api/rate-limit')>()),
+vi.mock('@/lib/utils/api/request/rate-limit', async (orig) => ({
+    ...(await orig<typeof import('@/lib/utils/api/request/rate-limit')>()),
     checkRateLimit: vi.fn(),
 }));
 

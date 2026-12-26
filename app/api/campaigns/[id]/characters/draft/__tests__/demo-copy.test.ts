@@ -8,7 +8,7 @@ const hoisted = vi.hoisted(() => ({ access: vi.fn(), availability: vi.fn() }));
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireCampaignAccess: hoisted.access,
 }));
-vi.mock('@/lib/ai/dm-model', () => ({
+vi.mock('@/lib/ai/provider/dm-model', () => ({
     readDmAiAvailability: hoisted.availability,
     pickDmTextModel: vi.fn(),
 }));

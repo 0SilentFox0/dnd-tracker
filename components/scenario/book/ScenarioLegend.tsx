@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import type { LegendEntry, LegendKind } from '@/types/scenario';
+import type { LegendEntry, LegendKind } from '@/types/campaign/scenario';
 
 export const LEGEND_SWATCH: Record<
     LegendKind,

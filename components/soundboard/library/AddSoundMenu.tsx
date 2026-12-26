@@ -16,15 +16,18 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { HiddenFileInput } from '@/components/ui/file-button';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { TRACK_FILE_ACCEPT } from '@/lib/constants/music';
-import { MAX_SOUND_SECONDS, SOUND_NAME_MAX } from '@/lib/constants/soundboard';
+import { TRACK_FILE_ACCEPT } from '@/lib/constants/media/music';
+import {
+    MAX_SOUND_SECONDS,
+    SOUND_NAME_MAX,
+} from '@/lib/constants/media/soundboard';
 import { useNotify } from '@/lib/hooks/common';
 import {
     isRecorderSupported,
     useLibraryMutations,
 } from '@/lib/hooks/soundboard';
-import { translateIssue } from '@/lib/i18n/translate-issue';
-import { useTranslator } from '@/lib/i18n/use-translator';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { readAudioDuration } from '@/lib/utils/audio/read-duration';
 
 type Dialog = 'record' | 'link' | null;

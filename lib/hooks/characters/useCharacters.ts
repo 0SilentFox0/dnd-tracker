@@ -16,12 +16,12 @@ import { invalidateCampaignRules } from '@/lib/hooks/campaigns/invalidate';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { moduleQueryKeys } from '@/lib/hooks/systems/module-queries';
 import { ENTITY_STALE_MS } from '@/lib/providers/query-provider';
-import type { CharacterFlatPatch } from '@/types/character-operations';
 import type {
     Character,
     CharacterFormData,
     CharacterListItem,
 } from '@/types/characters';
+import type { CharacterFlatPatch } from '@/types/characters/operations';
 
 export type { Character };
 

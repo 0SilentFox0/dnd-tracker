@@ -7,7 +7,7 @@ import {
 } from './maze-glyphs';
 
 import { cellCenter, cellKey } from '@/lib/utils/battle/grid';
-import type { GridPoint } from '@/types/battle-grid';
+import type { GridPoint } from '@/types/battle/grid';
 
 interface Props {
     cell: GridPoint;

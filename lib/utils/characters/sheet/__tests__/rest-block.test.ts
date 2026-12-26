@@ -5,8 +5,8 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { buildRestBlock } from '@/lib/utils/characters/sheet/rest-block';
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
-import type { GameClassData } from '@/types/classes';
 
 const surge = resolved(
     {
@@ -78,7 +78,6 @@ describe('buildRestBlock', () => {
                     classId: 'fighter',
                     level: 3,
                     class: fighter,
-                    subclass: null,
                 },
             ],
             rules: rules({ persistResources: true }),

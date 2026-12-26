@@ -8,11 +8,11 @@ import {
 import {
     finishRun,
     runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+} from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import {
     absorbEffect,
     newState,
-} from '@/lib/utils/abilities/engine/core/run-state';
+} from '@/lib/utils/abilities/engine/core/run/run-state';
 import type {
     AbilityRunContext,
     AbilityRunResult,

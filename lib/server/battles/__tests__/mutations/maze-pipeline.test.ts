@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { goblin, hero } from './fixtures';
 
 import { textOf } from '@/lib/i18n/test/text';
-import { mazeActionSchema, moveSchema } from '@/lib/schemas/battles';
+import { mazeActionSchema, moveSchema } from '@/lib/schemas/battle/battles';
 import { mazeMutation } from '@/lib/server/battles/mutations/maze/maze-mutation';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import {
@@ -45,7 +45,7 @@ import type {
     BattleMapConfig,
     GridPoint,
     MazeConfig,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const DM = 'dm-user';
 

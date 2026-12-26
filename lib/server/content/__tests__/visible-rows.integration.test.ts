@@ -23,8 +23,8 @@ vi.mock('@/lib/db', () => ({
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { contentPreviewState } from '@/lib/server/assistant/actions/content-preview';
-import { findCustomConditionUsage } from '@/lib/server/campaigns/condition-usage';
+import { contentPreviewState } from '@/lib/server/assistant/actions/content/preview';
+import { findCustomConditionUsage } from '@/lib/server/campaigns/rules/condition-usage';
 import { featInUse } from '@/lib/server/feats/feat-usage';
 import { featUpdateError } from '@/systems/d20/server/content/background-usage';
 

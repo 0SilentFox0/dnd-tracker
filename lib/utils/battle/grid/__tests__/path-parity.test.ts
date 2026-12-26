@@ -1,19 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
 import { cellKey, difficultSet, parseCellKey } from '../geometry';
-import { type PathSearch, pathTo, searchPaths } from '../path';
-import { expandSegments } from '../path-square';
 import { referencePaths } from './helpers/reference-paths';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import {
+    type PathSearch,
+    pathTo,
+    searchPaths,
+} from '@/lib/utils/battle/grid/movement/path';
+import { expandSegments } from '@/lib/utils/battle/grid/movement/path-square';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type {
     BattleMapConfig,
     GridKind,
     SpellZoneRuntime,
     TerrainCell,
-} from '@/types/battle-grid';
+} from '@/types/battle/grid';
 
 const SIDES = {
     square: ['e', 's'],
@@ -50,7 +55,9 @@ function randomCase(seed: number, gridType: GridKind) {
         Array.from({ length: n }, () => cellKey(cell()));
 
     const edges = (n: number) =>
-        keys(n).map((k) => `${k}:${SIDES[gridType][int(SIDES[gridType].length)]}`);
+        keys(n).map(
+            (k) => `${k}:${SIDES[gridType][int(SIDES[gridType].length)]}`
+        );
 
     const terrain: Record<string, TerrainCell> = {};
 
@@ -122,85 +129,94 @@ const listed = ({ cost, parent, preds, anyAngle }: PathSearch) => ({
     anyAngle: !!anyAngle,
 });
 
-describe.each(['square', 'hex'] as const)('path search on a %s grid', (grid) => {
-    it('gives the costs, the parents and their order of the plain search on 400 random maps', () => {
-        let cells = 0;
+describe.each(['square', 'hex'] as const)(
+    'path search on a %s grid',
+    (grid) => {
+        it('gives the costs, the parents and their order of the plain search on 400 random maps', () => {
+            let cells = 0;
 
-        for (let seed = 1; seed <= 400; seed++) {
-            const { map, participants, mover, budget, avoid } = randomCase(
-                seed,
-                grid
-            );
+            for (let seed = 1; seed <= 400; seed++) {
+                const { map, participants, mover, budget, avoid } = randomCase(
+                    seed,
+                    grid
+                );
 
-            const expected = listed(
-                referencePaths(map, participants, mover, budget, { avoid })
-            );
+                const expected = listed(
+                    referencePaths(map, participants, mover, budget, { avoid })
+                );
 
-            cells += expected.cost.length;
+                cells += expected.cost.length;
 
-            expect(
-                listed(searchPaths(map, participants, mover, budget, { avoid })),
-                `seed ${seed}`
-            ).toEqual(expected);
-        }
-
-        expect(cells).toBeGreaterThan(10_000);
-    });
-
-    it('finds a single route exactly when the full search does, over cells it allows', () => {
-        let found = 0;
-
-        for (let seed = 1; seed <= 400; seed++) {
-            const { map, participants, mover, budget, cell, rng } = randomCase(
-                seed,
-                grid
-            );
-
-            const start = mover.battleData.position!;
-
-            const { cost, parent } = referencePaths(
-                map,
-                participants,
-                mover,
-                budget
-            );
-
-            const ends = [...cost.keys()];
-
-            const to =
-                ends.length && rng() < 0.7
-                    ? parseCellKey(ends[Math.floor(rng() * ends.length)])
-                    : cell();
-
-            const path = pathTo(map, participants, mover, to, budget);
-
-            expect(!!path, `seed ${seed}`).toBe(cost.has(cellKey(to)));
-
-            if (!path) continue;
-
-            found++;
-
-            expect(path.at(-1)).toEqual(to);
-
-            for (const c of path)
                 expect(
-                    parent.has(cellKey(c)) || cellKey(c) === cellKey(start)
-                ).toBe(true);
+                    listed(
+                        searchPaths(map, participants, mover, budget, {
+                            avoid,
+                            rules: DEFAULT_RULES,
+                        })
+                    ),
+                    `seed ${seed}`
+                ).toEqual(expected);
+            }
 
-            if (grid === 'square') continue;
+            expect(cells).toBeGreaterThan(10_000);
+        });
 
-            const slow = mover.battleData.movement
-                ? new Set<string>()
-                : difficultSet(map);
+        it('finds a single route exactly when the full search does, over cells it allows', () => {
+            let found = 0;
 
-            expect(
-                path.reduce((sum, c) => sum + (slow.has(cellKey(c)) ? 2 : 1), 0)
-            ).toBe(cost.get(cellKey(to)));
-        }
+            for (let seed = 1; seed <= 400; seed++) {
+                const { map, participants, mover, budget, cell, rng } =
+                    randomCase(seed, grid);
 
-        expect(found).toBeGreaterThan(150);
-    });
-});
+                const start = mover.battleData.position!;
+
+                const { cost, parent } = referencePaths(
+                    map,
+                    participants,
+                    mover,
+                    budget
+                );
+
+                const ends = [...cost.keys()];
+
+                const to =
+                    ends.length && rng() < 0.7
+                        ? parseCellKey(ends[Math.floor(rng() * ends.length)])
+                        : cell();
+
+                const path = pathTo(map, participants, mover, to, budget);
+
+                expect(!!path, `seed ${seed}`).toBe(cost.has(cellKey(to)));
+
+                if (!path) continue;
+
+                found++;
+
+                expect(path.at(-1)).toEqual(to);
+
+                for (const c of path)
+                    expect(
+                        parent.has(cellKey(c)) || cellKey(c) === cellKey(start)
+                    ).toBe(true);
+
+                if (grid === 'square') continue;
+
+                const slow = mover.battleData.movement
+                    ? new Set<string>()
+                    : difficultSet(map);
+
+                expect(
+                    path.reduce(
+                        (sum, c) => sum + (slow.has(cellKey(c)) ? 2 : 1),
+                        0
+                    )
+                ).toBe(cost.get(cellKey(to)));
+            }
+
+            expect(found).toBeGreaterThan(150);
+        });
+    }
+);
 
 describe('straight route', () => {
     it('is the line of cells the full search ends with', () => {

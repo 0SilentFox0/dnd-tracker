@@ -1,17 +1,36 @@
 import type { AssistantIntent, Prisma } from '@prisma/client';
 import type { z } from 'zod';
 
-import type {
-    ASSISTANT_CONFIRMATION_REASONS,
-    ASSISTANT_EFFECT_STATUSES,
-    ASSISTANT_INTENT_STATUSES,
-} from '@/lib/constants/assistant';
 import type { Locale } from '@/lib/i18n/config';
-import type { Actor, ActorNeed } from '@/lib/utils/api/actor';
+import type { Actor, ActorNeed } from '@/lib/utils/api/access/actor';
+import type {
+    ActionPreview,
+    ActionResult,
+    AssistantChannel,
+    HandoffResult,
+    JsonValue,
+} from '@/types/assistant';
 
-export type JsonValue = Prisma.JsonValue;
-export type AssistantChannel = 'chat' | 'mcp';
-export type ExecutionMode = 'review' | 'auto';
+export type {
+    ActionPreview,
+    ActionResult,
+    AssistantChannel,
+    ConfirmationNotice,
+    ConfirmationReason,
+    DispatchResult,
+    EffectDescription,
+    EffectKind,
+    ExecutionMode,
+    FieldChange,
+    HandoffResult,
+    IntentDetail,
+    IntentStatus,
+    IntentSummary,
+    JsonValue,
+    ReceiptDto,
+    TargetRef,
+} from '@/types/assistant';
+
 export type AssistantCaller = {
     actor: Actor;
     channel: AssistantChannel;
@@ -25,55 +44,14 @@ export type ActionRequest = {
     input: unknown;
     requestId: string;
 };
-export type TargetRef = { domain: string; id: string; name: string };
-export type FieldChange = {
-    target: TargetRef;
-    path: string;
-    before: JsonValue;
-    after: JsonValue;
-};
-export type EffectKind =
-    | 'update'
-    | 'create'
-    | 'delete'
-    | 'erase-progress'
-    | 'change-access'
-    | 'publish'
-    | 'paid';
-export type EffectDescription = {
-    kind: EffectKind;
-    targets: TargetRef[];
-    description: string;
-};
 /** `standard` runs at once in `auto`; every other rule always waits for the DM and names the reason. */
 export type ConfirmationRule =
     'standard' | 'always' | 'campaign-settings' | 'new-campaign';
-export type ConfirmationReason =
-    (typeof ASSISTANT_CONFIRMATION_REASONS)[number];
-export type ConfirmationNotice = {
-    reasons: ConfirmationReason[];
-    links: string[];
-    linkCount: number;
-};
-export type ActionPreview = {
-    summary: string;
-    targets: TargetRef[];
-    changes: FieldChange[];
-    warnings: string[];
-    preconditions: JsonValue;
-    effects: EffectDescription[];
-    confirmation?: ConfirmationNotice;
-};
 /** Read by the policy, never stored. `savedLinks`: links the changed records already hold where `changes[].before` does not show them. `newLinks`: set by an action that compared each record itself, replaces the comparison with the input. `changesRules`: the input does not show that campaign rules or settings change. */
 export type PreparedPreview = Omit<ActionPreview, 'confirmation'> & {
     savedLinks?: string[];
     newLinks?: string[];
     changesRules?: boolean;
-};
-export type ActionResult = {
-    data: JsonValue;
-    affected: TargetRef[];
-    warnings: string[];
 };
 export type DurableEffect = {
     key: string;
@@ -93,35 +71,6 @@ export type ActionExecutionContext = {
     afterCommit(effect: DurableEffect): void;
     externalResult?: JsonValue;
 };
-export type IntentStatus = (typeof ASSISTANT_INTENT_STATUSES)[number];
-export type IntentSummary = {
-    id: string;
-    actionId: string;
-    status: IntentStatus;
-    summary: string;
-    targets: TargetRef[];
-    expiresAt: string;
-    channel: AssistantChannel;
-    legacyProposalId?: string | null;
-};
-export type IntentDetail = IntentSummary & { preview: ActionPreview };
-export type ReceiptDto = {
-    id: string;
-    status: IntentStatus;
-    result: ActionResult | null;
-    effectsStatus: (typeof ASSISTANT_EFFECT_STATUSES)[number];
-};
-export type HandoffResult = { href: string; reason: string };
-export type DispatchResult =
-    | { kind: 'result'; result: ActionResult }
-    | {
-          kind: 'pending';
-          intent: IntentSummary;
-          reviewUrl: string;
-          confirmation?: ConfirmationNotice;
-      }
-    | ({ kind: 'handoff' } & HandoffResult);
-
 type ActionBase = {
     id: string;
     title: string;

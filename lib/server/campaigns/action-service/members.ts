@@ -6,16 +6,19 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     CampaignRole,
     type CampaignRoleValue,
-} from '@/lib/constants/campaigns';
+} from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { assertLimit, getUserPlan } from '@/lib/server/billing/entitlements';
 import { removeParticipant } from '@/lib/server/call/livekit';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
-import { afterContentCommit, outsideWriteScope } from '@/lib/server/content/write-context';
+import {
+    afterContentCommit,
+    outsideWriteScope,
+} from '@/lib/server/content/write-context';
 import { terminateUserSockets } from '@/lib/server/pusher/terminate-user';
-import type { Actor } from '@/lib/utils/api/actor';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { logger } from '@/lib/utils/common/logger';
 
 export async function loadCampaignMembers(campaignId: string) {
@@ -44,10 +47,8 @@ function removeMember(actor: Actor, memberId: string) {
             select: { campaignId: true, role: true, userId: true },
         });
 
-        if (!member) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-        if (member.campaignId !== actor.campaignId)
-            throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+        if (!member || member.campaignId !== actor.campaignId)
+            throw new ContentError(API_ERRORS.NOT_FOUND, 404);
 
         if (member.role === CampaignRole.DM)
             throw new ContentError(API_ERRORS.CANNOT_REMOVE_DM, 400);
@@ -68,7 +69,9 @@ function removeMember(actor: Actor, memberId: string) {
         );
 
         afterContentCommit(() =>
-            outsideWriteScope(() => kickFromCall(actor.campaignId, member.userId))
+            outsideWriteScope(() =>
+                kickFromCall(actor.campaignId, member.userId)
+            )
         );
 
         afterContentCommit(() =>
@@ -108,10 +111,8 @@ export async function setCampaignMemberRole(
             select: { campaignId: true, role: true, userId: true },
         });
 
-        if (!member) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-        if (member.campaignId !== actor.campaignId)
-            throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+        if (!member || member.campaignId !== actor.campaignId)
+            throw new ContentError(API_ERRORS.NOT_FOUND, 404);
 
         if (role === CampaignRole.PLAYER) {
             const campaign = await prisma.campaign.findUnique({

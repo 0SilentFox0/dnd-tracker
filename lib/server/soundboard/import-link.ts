@@ -1,8 +1,8 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_SOUND_BYTES } from '@/lib/constants/soundboard';
+import { MAX_SOUND_BYTES } from '@/lib/constants/media/soundboard';
 import { assertLibraryRoom } from '@/lib/server/soundboard/library-store';
-import { uploadSoundBytes } from '@/lib/supabase/soundboard-storage';
+import { uploadSoundBytes } from '@/lib/supabase/storage/soundboard-storage';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { safeFetchBuffer, SafeFetchError } from '@/lib/utils/api/safe-fetch';
 import { sniffAudioFormat } from '@/lib/utils/soundboard/sniff-audio';

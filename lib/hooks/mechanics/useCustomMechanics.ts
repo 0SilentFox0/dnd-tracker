@@ -8,9 +8,9 @@ import {
     type CustomMechanic,
     CustomMechanicSchema,
     MAX_MECHANICS,
-} from '@/lib/utils/rules/custom-mechanics';
-import { mechanicConflicts } from '@/lib/utils/rules/mechanic-conflicts';
-import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanic-templates';
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
+import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanics/mechanic-templates';
 
 function withFreshId(m: CustomMechanic, taken: ReadonlySet<string>) {
     let id = m.id;

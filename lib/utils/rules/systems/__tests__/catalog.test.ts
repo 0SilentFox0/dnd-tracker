@@ -12,7 +12,7 @@ import {
     unknownIds,
     withModule,
 } from '@/lib/utils/rules/systems/catalog';
-import { validateComposition } from '@/lib/utils/rules/systems/compose';
+import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
 import type { SystemMeta } from '@/lib/utils/rules/systems/meta';
 import { RULE_SYSTEM_KEYS } from '@/lib/utils/rules/systems/meta';
 

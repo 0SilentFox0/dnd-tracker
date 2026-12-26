@@ -36,7 +36,7 @@ import {
     useScenarioPage,
 } from '@/lib/hooks/scenario';
 import { sectionNumber } from '@/lib/utils/scenario/numbering';
-import type { ScenarioPage } from '@/types/scenario';
+import type { ScenarioPage } from '@/types/campaign/scenario';
 
 /** Where the page wants the editor's side parts, and what it wants to hear back. */
 export type EditorDesk = {

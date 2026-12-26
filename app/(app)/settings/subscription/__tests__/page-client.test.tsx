@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SubscriptionClient } from '../page-client';
 
-import { PLAN_FEATURES, PLAN_LIMITS } from '@/lib/constants/plans';
+import { PLAN_FEATURES, PLAN_LIMITS } from '@/lib/constants/platform/plans';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import type { BillingState } from '@/types/billing';
+import type { BillingState } from '@/types/platform/billing';
 
 enableRealIntl();
 

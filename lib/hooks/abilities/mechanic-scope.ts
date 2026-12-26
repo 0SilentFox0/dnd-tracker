@@ -2,7 +2,7 @@
 
 import { createContext } from 'react';
 
-import { isForbiddenInMechanic } from '@/lib/utils/rules/mechanic-fields';
+import { isForbiddenInMechanic } from '@/lib/utils/rules/mechanics/mechanic-fields';
 
 /** Set around the editor of a campaign mechanic: its pickers offer only what the mechanic schema takes */
 export const MechanicScopeContext = createContext(false);

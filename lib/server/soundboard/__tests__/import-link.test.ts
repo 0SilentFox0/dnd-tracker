@@ -16,14 +16,14 @@ vi.mock('@/lib/utils/api/safe-fetch', async (orig) => ({
     ...(await orig<typeof import('@/lib/utils/api/safe-fetch')>()),
     safeFetchBuffer: h.fetch,
 }));
-vi.mock('@/lib/supabase/soundboard-storage', () => ({
+vi.mock('@/lib/supabase/storage/soundboard-storage', () => ({
     uploadSoundBytes: h.upload,
 }));
 
 import { importSoundFromLink } from '../import-link';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { MAX_LIBRARY_SOUNDS } from '@/lib/constants/soundboard';
+import { MAX_LIBRARY_SOUNDS } from '@/lib/constants/media/soundboard';
 import { SafeFetchError } from '@/lib/utils/api/safe-fetch';
 
 const ok = (bytes: Uint8Array) => ({

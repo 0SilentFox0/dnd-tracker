@@ -17,8 +17,8 @@ import { battleKeys } from '@/lib/hooks/battles/keys';
 import { invalidateCampaignRules } from '@/lib/hooks/campaigns/invalidate';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
-import type { UnitListRow } from '@/lib/utils/units/list-row';
-import type { Unit } from '@/types/units';
+import type { UnitListRow } from '@/lib/utils/units/view/list-row';
+import type { Unit } from '@/types/content/units';
 
 export type { Unit };
 

@@ -3,7 +3,7 @@ import {
     proficiencyForChallenge,
     xpForChallenge,
 } from '@/systems/d20/constants/challenge';
-import type { Unit } from '@/types/units';
+import type { Unit } from '@/types/content/units';
 
 export const D20_UNIT_RATING: NonNullable<
     RuleSystemDefinition['progression']['unitRating']

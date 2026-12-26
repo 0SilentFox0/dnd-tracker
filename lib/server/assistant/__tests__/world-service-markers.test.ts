@@ -19,7 +19,7 @@ vi.mock('@/lib/db', () => ({
     },
 }));
 vi.mock('@/lib/server/world/lock', () => ({ lockWorldMap: vi.fn() }));
-vi.mock('@/lib/server/world/map-store', () => ({
+vi.mock('@/lib/server/world/map/store', () => ({
     toWorldMarker: (v: unknown) => v,
 }));
 

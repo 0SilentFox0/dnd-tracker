@@ -1,7 +1,7 @@
 import { base64Image } from './image';
 import { UvttImportError } from './import-error';
 
-import { MAP_LIMITS } from '@/lib/constants/map-limits';
+import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 
 const MAX_JSON_CHARS = 96 * 1024 * 1024;
 

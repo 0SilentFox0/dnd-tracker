@@ -8,11 +8,11 @@ import {
     AI_THREAD_MODES,
     API_TOKEN_SCOPES,
     tokenScopeKey,
-} from '@/lib/constants/ai';
+} from '@/lib/constants/platform/ai';
 import {
     ASSISTANT_EFFECT_STATUSES,
     ASSISTANT_INTENT_STATUSES,
-} from '@/lib/constants/assistant';
+} from '@/lib/constants/platform/assistant';
 
 describe('ai label registries have translations', () => {
     expectLabelKeys('ai', 'modes', AI_THREAD_MODES);

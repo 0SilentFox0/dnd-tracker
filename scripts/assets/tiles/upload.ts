@@ -18,7 +18,7 @@ import {
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { ensureBucket } from '@/lib/supabase/buckets';
-import { staticAssetUploadOptions } from '@/lib/supabase/storage-cache';
+import { staticAssetUploadOptions } from '@/lib/supabase/storage/storage-cache';
 
 const BUCKET = 'battle-tiles';
 

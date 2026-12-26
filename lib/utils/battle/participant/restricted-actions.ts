@@ -1,9 +1,9 @@
-import { textRef } from '@/lib/i18n/text-ref';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     RESTRICTED_ACTION_KINDS,
     type RestrictedActionKind,
 } from '@/lib/utils/abilities/schema/kinds';
-import { offMapOf } from '@/lib/utils/battle/participant/off-map';
+import { offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';

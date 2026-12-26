@@ -1,12 +1,12 @@
 import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/server/systems/kit';
-import { fromJson } from '@/lib/utils/common/json';
+import { fromJson } from '@/lib/utils/common/records/json';
 import {
     fullSpellSlots,
     type SpellSlots,
 } from '@/systems/d20/rules/hero/spell-slots';
-import type { SpellSlotProgression } from '@/types/races';
+import type { SpellSlotProgression } from '@/types/content/races';
 
 export const loadRaceProgression = (
     campaignId: string,

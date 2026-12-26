@@ -2,7 +2,7 @@ import { type Amount,removeEffects } from '@/lib/utils/battle/kit';
 import type {
     HeldDie,
     HeldDieRules,
-} from '@/lib/utils/rules/systems/types-combat';
+} from '@/lib/utils/rules/systems/types/combat';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 export const HELD_DIE_EFFECT = 'd20Rider';

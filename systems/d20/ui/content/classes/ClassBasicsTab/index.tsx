@@ -16,7 +16,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { HIT_DICE } from '@/systems/d20/constants/classes';
-import type { ClassFormData, HitDie } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
+import type { HitDie } from '@/systems/d20/types/classes';
 
 interface ClassBasicsTabProps {
     form: {

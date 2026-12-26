@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/utils/common/image-decode', () => ({ loadImage: vi.fn(async (name: string) => ({ name })) }));
+vi.mock('@/lib/utils/common/browser/image-decode', () => ({ loadImage: vi.fn(async (name: string) => ({ name })) }));
 
 import { createTerrainAssetCache, loadTerrainAssets, settlementSpriteFiles } from '../assets';
 import type { TerrainRenderer } from '../renderer';
@@ -9,10 +9,10 @@ import { SETTLEMENT_TEXTURE_FILES } from '@/lib/constants/terrain/settlement';
 import { stampVariants } from '@/lib/constants/terrain/stamps';
 import { WORLD_CHANNELS, WORLD_TEXTURE_FILES } from '@/lib/constants/terrain/world-channels';
 import { emptyScene } from '@/lib/utils/terrain/scene';
-import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/auto-stamps';
-import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/carpet-sets';
-import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/painted-pick';
 import { emptyWorldScene } from '@/lib/utils/terrain/world/scene';
+import { PAINTED_CATEGORIES } from '@/lib/utils/terrain/world/stamps/auto-stamps';
+import { CARPET_CATEGORIES } from '@/lib/utils/terrain/world/stamps/carpet-sets';
+import { WM_NATURE_CATEGORIES } from '@/lib/utils/terrain/world/stamps/painted-pick';
 
 const scene = emptyScene('location', { w: 1024, h: 768 }, 'color', 1, 'grass');
 

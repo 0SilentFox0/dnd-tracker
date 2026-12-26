@@ -14,7 +14,7 @@ const SKIP = [
 ];
 
 // the real role of the session is read once here and drives the player-view flag
-const ALLOWED = new Set(['lib/hooks/battle/scene/useBattleScene.ts']);
+const ALLOWED = new Set(['lib/hooks/battle/scene/context/useBattleScene.ts']);
 
 const DIRECT_READ = /\b(?:battle|battleData|data)\??\.isDM\b/;
 

@@ -1,20 +1,24 @@
 import { z } from 'zod';
 
 import { skillTarget, value } from '../../rules/characteristics/derive';
-import {
-    loseMomentum,
-} from '../../rules/combat/momentum';
+import { loseMomentum } from '../../rules/combat/momentum';
 import {
     armourPenaltyFor,
     participantChars,
 } from '../../rules/combat/participant';
 import { parryTargetOf } from '../../rules/combat/resolve-attack';
-import { withTradeMarker } from '../../rules/combat/trade-markers';
 import { selfSlMod, selfTestMod } from '../../rules/conditions/test-mod';
 import { editionOf } from '../../rules/edition';
 import { resolvePercentileTest } from '../../rules/percentile';
+import { combatTestEdge } from '../../rules/percentile/test-bonus';
+import { skillDef } from '../../rules/skills/catalog';
 import { hasTalent } from '../../rules/traits/talents';
-import { applyChanges, reject, requireCanon, requireOwnTurnActor } from './preamble';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -31,6 +35,7 @@ import {
 } from '@/lib/utils/battle/kit';
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
+import { withTradeMarker } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import type { BattleParticipant } from '@/types/battle';
 
 export const TALENT_ACTIONS = ['distract', 'inFighter'] as const;
@@ -74,6 +79,99 @@ function skillOf(
     return options.reduce((a, b) => (b.target > a.target ? b : a));
 }
 
+/** Distract costs the Move and a near foe, the grip an Action and an adjacent one */
+function assertTalentUsable(
+    ctx: BattleMutationContext,
+    actor: BattleParticipant,
+    target: BattleParticipant,
+    distract: boolean
+) {
+    if (distract) {
+        if ((actor.battleData.movementUsed ?? 0) > 0)
+            throw reject(WFRP_ERRORS.TALENT_ACTION_MOVE_USED);
+
+        const feet = feetBetween(actor, target, ctx.meta.map, ctx.meta.rules);
+
+        if (feet !== null && feet > DISTRACT_RANGE_FT)
+            throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
+    } else {
+        if (actor.actionFlags.hasUsedAction)
+            throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+
+        if (!isAdjacentOnMap(ctx.meta.map, actor, target))
+            throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
+    }
+}
+
+function opposedTest(
+    ctx: BattleMutationContext,
+    body: TalentActionBody,
+    { actor, target }: { actor: BattleParticipant; target: BattleParticipant }
+) {
+    const edition = editionOf(ctx.meta.rules);
+
+    const distract = body.talent === 'distract';
+
+    const own = skillOf(actor, body, edition);
+
+    const rng = rngOf(ctx);
+
+    const geo = { map: ctx.meta.map, rules: ctx.meta.rules };
+
+    const myEdge = combatTestEdge(
+        ctx.participants,
+        actor,
+        {
+            skill: own.key,
+            characteristic: skillDef(own.key)?.characteristic ?? 'ag',
+            opponentId: target.basicInfo.id,
+        },
+        geo
+    );
+
+    const theirEdge = combatTestEdge(
+        ctx.participants,
+        target,
+        {
+            skill: distract ? 'perception' : 'melee',
+            characteristic: distract ? 'i' : 'ws',
+            opponentId: actor.basicInfo.id,
+        },
+        geo
+    );
+
+    const mine = resolvePercentileTest({
+        target: own.target + selfTestMod(actor, 'test', edition),
+        slModifier:
+            selfSlMod(actor, edition) +
+            armourPenaltyFor(actor, own.key) +
+            myEdge.sl,
+        slModel: edition.slModel,
+        mode: myEdge.mode,
+        unitsSl: myEdge.unitsSl,
+        rng,
+        presetRoll: body.serverRoll ? undefined : body.roll,
+    });
+
+    const tChars = participantChars(target);
+
+    const theirs = resolvePercentileTest({
+        target:
+            (distract
+                ? (skillTarget(tChars, 'perception')?.target ??
+                  value(tChars, 'i'))
+                : parryTargetOf(target, edition)) +
+            selfTestMod(target, 'test', edition),
+        slModifier: selfSlMod(target, edition) + theirEdge.sl,
+        slModel: edition.slModel,
+        mode: theirEdge.mode,
+        unitsSl: theirEdge.unitsSl,
+        rng,
+    });
+
+    return { mine, theirs };
+}
+
 /** Distract (Move, Athletics/Performance/Sleight of Hand vs Perception) and the In-Fighter grip (Action, Melee vs Melee), p118 and p121 */
 export function talentActionMutation(
     ctx: BattleMutationContext,
@@ -105,52 +203,12 @@ export function talentActionMutation(
 
     const distract = body.talent === 'distract';
 
-    if (distract) {
-        if ((actor.battleData.movementUsed ?? 0) > 0)
-            throw reject(WFRP_ERRORS.TALENT_ACTION_MOVE_USED);
-
-        const feet = feetBetween(actor, target, ctx.meta.map, ctx.meta.rules);
-
-        if (feet !== null && feet > DISTRACT_RANGE_FT)
-            throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
-    } else {
-        if (actor.actionFlags.hasUsedAction)
-            throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
-
-        if (!isAdjacentOnMap(ctx.meta.map, actor, target))
-            throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
-    }
+    assertTalentUsable(ctx, actor, target, distract);
 
     if (body.roll === undefined && !body.serverRoll)
         throw reject(REJECT.rollsRequired);
 
-    const own = skillOf(actor, body, edition);
-
-    const rng = rngOf(ctx);
-
-    const mine = resolvePercentileTest({
-        target: own.target + selfTestMod(actor, 'test', edition),
-        slModifier:
-            selfSlMod(actor, edition) + armourPenaltyFor(actor, own.key),
-        slModel: edition.slModel,
-        mode: 'normal',
-        rng,
-        presetRoll: body.serverRoll ? undefined : body.roll,
-    });
-
-    const tChars = participantChars(target);
-
-    const theirs = resolvePercentileTest({
-        target:
-            (distract
-                ? (skillTarget(tChars, 'perception')?.target ?? value(tChars, 'i'))
-                : parryTargetOf(target, edition)) +
-            selfTestMod(target, 'test', edition),
-        slModifier: selfSlMod(target, edition),
-        slModel: edition.slModel,
-        mode: 'normal',
-        rng,
-    });
+    const { mine, theirs } = opposedTest(ctx, body, { actor, target });
 
     const passed = mine.outcome === 'success' || mine.outcome === 'critical';
 
@@ -171,7 +229,10 @@ export function talentActionMutation(
                   movementUsed: movementBudget(actor, ctx.meta.rules),
               },
           }
-        : { ...actor, actionFlags: { ...actor.actionFlags, hasUsedAction: true } };
+        : {
+              ...actor,
+              actionFlags: { ...actor.actionFlags, hasUsedAction: true },
+          };
 
     const hit = won
         ? withTradeMarker(

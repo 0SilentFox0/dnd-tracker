@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Network } from 'lucide-react';
 
 import { HudPill } from '@/components/hud/page';
-import type { AdminSecurity } from '@/types/admin';
+import type { AdminSecurity } from '@/types/platform/admin';
 
 export function SharedIpGroups({
     groups,

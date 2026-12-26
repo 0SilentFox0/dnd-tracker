@@ -1,8 +1,8 @@
 import { createCritGate } from './gate';
 import type { CritPicker, CritResume } from './types';
 
-import { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
-import { dmIdsIn } from '@/lib/utils/battle/participant/control-ownership';
+import { critCatalogOf } from '@/lib/utils/battle/attack/crit/rules';
+import { dmIdsIn } from '@/lib/utils/battle/participant/control/control-ownership';
 import type {
     BattleMutationContext,
     MutationResult,

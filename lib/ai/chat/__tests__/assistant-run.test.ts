@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createRunSignal } from '@/lib/ai/chat/run-signal';
 import { toolRequestKey } from '@/lib/ai/tools/request-key';
-import { createAssistantRunStore } from '@/lib/server/assistant/runs';
+import { createAssistantRunStore } from '@/lib/server/assistant/execution/runs';
 import type { AssistantCaller } from '@/lib/server/assistant/types';
 
 const caller: AssistantCaller = {
@@ -20,10 +20,10 @@ const caller: AssistantCaller = {
     locale: 'uk' as const,
 };
 
-vi.mock('@/lib/server/assistant/authorize', () => ({
+vi.mock('@/lib/server/assistant/execution/authorize', () => ({
     revalidateAssistantCaller: vi.fn(async () => caller.actor),
 }));
-vi.mock('@/lib/server/assistant/execute', () => ({
+vi.mock('@/lib/server/assistant/execution/execute', () => ({
     createAssistantExecutor: () => ({ reconcileEffects: vi.fn() }),
 }));
 

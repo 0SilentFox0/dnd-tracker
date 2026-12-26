@@ -3,12 +3,12 @@ import { z } from 'zod';
 import type { Bundle, TemplateDb } from './bundle';
 import { CONTENT_ID_RE } from './ids';
 
-import { SPELL_PROFILE_GALLERY_MAX } from '@/lib/constants/spell-profile';
+import { SPELL_PROFILE_GALLERY_MAX } from '@/lib/constants/spells/profile';
 import {
     bundleProfileFactsSchema,
     bundleProfileLoreSchema,
 } from '@/lib/server/profiles/bundle-schema';
-import { jsonContentInput } from '@/lib/utils/common/json';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 
 export interface BundleSpellProfile {
     spellId: string;

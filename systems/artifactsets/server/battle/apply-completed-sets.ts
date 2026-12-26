@@ -12,7 +12,7 @@ import {
 import type { ArtifactSetRowLike } from '@/lib/utils/systems-kit/abilities';
 import { refArtifactIds } from '@/lib/utils/systems-kit/items';
 import type { EquippedArtifact } from '@/types/battle';
-import type { SetProgress } from '@/types/character-sheet';
+import type { SetProgress } from '@/types/characters/sheet';
 
 export type { SetProgress };
 

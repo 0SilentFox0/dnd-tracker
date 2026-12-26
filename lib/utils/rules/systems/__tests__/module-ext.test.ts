@@ -4,7 +4,7 @@ import { defineModuleExt, participantExt } from '../module-ext';
 import { defineSlot, type SystemData } from '../slot';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { isRecord } from '@/lib/utils/common/is-record';
+import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { BattleParticipant } from '@/types/battle';
 
 const HOST = defineSlot<SystemData>('sys', (raw) =>

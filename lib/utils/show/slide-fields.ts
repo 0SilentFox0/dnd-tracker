@@ -1,4 +1,4 @@
-import type { Slide } from '@/types/show';
+import type { Slide } from '@/types/media/show';
 
 export interface Fields {
     title: string;

@@ -3,16 +3,16 @@ import { z } from 'zod';
 import type { AssistantActionDef, ConfirmationRule } from '../types';
 
 import 'server-only';
-import { getTranslator } from '@/lib/i18n/translator';
-import { aiSettingsSchema } from '@/lib/schemas/ai';
+import { getTranslator } from '@/lib/i18n/translate/translator';
+import { aiSettingsSchema } from '@/lib/schemas/ai/ai';
 import {
     createCampaignSchema,
     updateCampaignSchema,
-} from '@/lib/schemas/campaigns';
+} from '@/lib/schemas/campaign/campaigns';
 import {
     cloneCampaignSchema,
     saveAsTemplateSchema,
-} from '@/lib/schemas/templates';
+} from '@/lib/schemas/content/templates';
 import {
     campaignState,
     campaignWindowSchema,
@@ -22,7 +22,7 @@ import {
 } from '@/lib/server/campaigns/action-service';
 import { withCampaignRuntimeWrite } from '@/lib/server/content/write';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
-import { jsonContent } from '@/lib/utils/common/json';
+import { jsonContent } from '@/lib/utils/common/records/json';
 
 const empty = z.object({});
 
