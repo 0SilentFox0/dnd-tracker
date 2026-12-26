@@ -205,6 +205,22 @@ describe('enforcement', () => {
         expect(csp.nonceCsp('n')).not.toContain('frame-ancestors');
     });
 
+    it('has its own switch for the static policy, which keeps the baseline once enforced', () => {
+        expect(csp.STATIC_CSP_ENFORCED).toBe(false);
+        expect(csp.staticCspHeaderName()).toBe(
+            'Content-Security-Policy-Report-Only'
+        );
+        expect(csp.staticCspHeaderName(true)).toBe('Content-Security-Policy');
+        expect(csp.staticCsp(false)).toBe(csp.STATIC_REPORT_ONLY_CSP);
+
+        const enforced = directives(csp.staticCsp(true));
+
+        for (const [name, sources] of Object.entries(
+            directives(csp.ENFORCED_CSP)
+        ))
+            expect(enforced[name]).toEqual(sources);
+    });
+
     // the proxy header replaces the baseline header of next.config on the same response
     it('keeps every baseline directive once the nonce policy is enforced', () => {
         const enforced = directives(csp.nonceCsp('n', true));

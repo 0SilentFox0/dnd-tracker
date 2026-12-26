@@ -122,7 +122,7 @@ Silence proves nothing until the pipeline is seen working (Chrome delivers repor
 
 **Steps:**
 
-1. Set `NONCE_CSP_ENFORCED = true` and update the test "stays off until production reports are clean". The header name and `frame-ancestors` follow by themselves: the proxy header replaces the baseline one from `next.config.ts` on the same response, so `nonceCsp` repeats the baseline.
+1. Set `NONCE_CSP_ENFORCED = true` (and `STATIC_CSP_ENFORCED = true` for the static pages, which keeps `'unsafe-inline'` scripts) and update the tests "stays off until production reports are clean" and "has its own switch for the static policy". The header name and `frame-ancestors` follow by themselves: the proxy header replaces the baseline one from `next.config.ts` on the same response, so `nonceCsp` repeats the baseline.
 2. On the built app run `pnpm csp:check` with the manifest and, with a signed-in cookie, the screens of the criterion: every route under a prefix must be `ƒ` (a static page has no nonce, so all its scripts would be blocked).
 3. On a preview, hard-reload each screen of the criterion and check the console: no `Refused to ...`. Violations of `vercel.live` come from the preview toolbar and do not exist in production.
 4. Release, watch `[csp-report]` with `disposition=enforce` for a day. Rollback = the flag back to `false`.

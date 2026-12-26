@@ -22,6 +22,9 @@ export const NONCE_PATH_PREFIXES = [
 /** Flip once the report-only nonce policy is clean in production reports. */
 export const NONCE_CSP_ENFORCED = false;
 
+/** The same switch for static pages: their policy keeps `'unsafe-inline'` for scripts either way */
+export const STATIC_CSP_ENFORCED = false;
+
 const isDev = process.env.NODE_ENV !== 'production';
 
 /** Scripts injected by our own code: the YouTube player API and the Pusher HTTP fallback */
@@ -112,11 +115,23 @@ export const ENFORCED_CSP = [
 ].join('; ');
 
 // static pages cannot carry a nonce, hence 'unsafe-inline' for scripts there
-export const STATIC_REPORT_ONLY_CSP = [
-    ...RESOURCES,
-    `script-src 'self' 'unsafe-inline' ${SCRIPT_HOSTS}${isDev ? " 'unsafe-eval'" : ''}`,
-    ...REPORTING,
-].join('; ');
+/** Once enforced it replaces the ENFORCED_CSP header of next.config, so it must repeat the baseline */
+export function staticCsp(enforced = STATIC_CSP_ENFORCED): string {
+    return [
+        ...RESOURCES,
+        ...(enforced ? [FRAME_ANCESTORS] : []),
+        `script-src 'self' 'unsafe-inline' ${SCRIPT_HOSTS}${isDev ? " 'unsafe-eval'" : ''}`,
+        ...REPORTING,
+    ].join('; ');
+}
+
+export const STATIC_REPORT_ONLY_CSP = staticCsp(false);
+
+export function staticCspHeaderName(enforced = STATIC_CSP_ENFORCED): string {
+    return enforced
+        ? 'Content-Security-Policy'
+        : 'Content-Security-Policy-Report-Only';
+}
 
 /** Once enforced it replaces the ENFORCED_CSP header of next.config, so it must repeat the baseline */
 export function nonceCsp(nonce: string, enforced = NONCE_CSP_ENFORCED): string {
