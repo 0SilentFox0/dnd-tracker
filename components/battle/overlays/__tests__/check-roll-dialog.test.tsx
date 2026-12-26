@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CheckRollDialog } from '../CheckRollDialog';
 
+import { SceneSlotsContext } from '@/components/battle/scene/layout/SceneSlots';
+
 const state = vi.hoisted(() => ({
     scene: undefined as unknown,
     mutate: vi.fn(),
@@ -165,5 +167,43 @@ describe('CheckRollDialog', () => {
         press('battle.checkRoll.expand');
 
         expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('puts the folded roll and the waiting line into the dock flow', () => {
+        const dock = document.body.appendChild(document.createElement('div'));
+
+        state.scene = scene(
+            PLAYER,
+            creature('hero', 'u'),
+            creature('orc', 'dm')
+        );
+
+        render(
+            <SceneSlotsContext value={{ dock }}>
+                <CheckRollDialog />
+            </SceneSlotsContext>
+        );
+
+        expect(dock.querySelector('button')).toBeNull();
+
+        press('battle.checkRoll.collapse');
+
+        const bar = dock.querySelector('[data-check-bar]');
+
+        expect(bar?.getAttribute('data-float-bar')).toBe('dock');
+        expect(bar?.querySelector('button')?.textContent).toBe(
+            'battle.checkRoll.expand'
+        );
+        expect(bar?.querySelector('[role="status"]')).toBeTruthy();
+
+        dock.remove();
+    });
+
+    it('leaves no bar marker when there is nothing to show', () => {
+        state.scene = scene(PLAYER);
+
+        render(<CheckRollDialog />);
+
+        expect(document.querySelector('[data-check-bar]')).toBeNull();
     });
 });

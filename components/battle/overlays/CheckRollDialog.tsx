@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { CheckWaitingBanner } from './CheckWaitingBanner';
 
 import { AiRollButton, DamageDice, DiceGrid } from '@/components/battle/hud/DiceInput';
-import { useNoticeStack } from '@/components/battle/scene/layout/MapStrip';
+import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { type RollableCheck, useCheckRoll } from '@/lib/hooks/battle';
@@ -19,7 +19,7 @@ type View = ReturnType<typeof useCheckRoll>;
 export function CheckRollDialog() {
     const view = useCheckRoll();
 
-    const stack = useNoticeStack();
+    const slot = useSceneSlot('dock');
 
     // id of the check the viewer folded away or, for a player's roll, asked to see
     const [toggled, setToggled] = useState<string | null>(null);
@@ -35,16 +35,22 @@ export function CheckRollDialog() {
         setToggled((was) => (was === id ? null : id));
     };
 
-    const banner = (
-        <CheckWaitingBanner
-            names={view.waitingFor}
-            onExpand={first && !open ? flip : undefined}
-        />
+    const expand = first && !open ? flip : undefined;
+
+    // in the dock's flow, so it covers no control; the markers lift toasts and pad the phone list
+    const bar = (view.waitingFor.length > 0 || expand) && (
+        <div
+            data-float-bar="dock"
+            data-check-bar
+            className="pointer-events-auto order-first flex max-w-full flex-col items-end gap-2"
+        >
+            <CheckWaitingBanner names={view.waitingFor} onExpand={expand} />
+        </div>
     );
 
     return (
         <>
-            {stack ? createPortal(banner, stack) : banner}
+            {slot && bar ? createPortal(bar, slot) : bar}
             {open && (
                 <RollWindow
                     key={first.check.id}
