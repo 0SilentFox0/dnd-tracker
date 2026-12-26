@@ -28,7 +28,7 @@ describe('useFxBadgeLabels', () => {
             () =>
                 useFxBadgeLabels({
                     badges: {
-                        raincloud: textRef('battleMorale.fxBadge', {
+                        raincloud: textRef('spells.fx.badges.siphon', {
                             value: 2,
                         }),
                     },
@@ -36,7 +36,7 @@ describe('useFxBadgeLabels', () => {
             { wrapper }
         );
 
-        expect(result.current.raincloud).toBe('-2 morale');
+        expect(result.current.raincloud).toBe('-2% damage');
         expect(result.current.rust).toBe('-2 AC');
     });
 });

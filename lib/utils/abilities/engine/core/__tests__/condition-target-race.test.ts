@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import type { BattleParticipant } from '@/types/battle';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
 
@@ -24,7 +27,7 @@ const hit = {
 const slayer = resolved({
     trigger: { event: 'hit', role: 'attacker' },
     condition: { type: 'targetRace', races: ['Некроманти'] },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const enemy = (race: string): BattleParticipant => {
@@ -34,7 +37,7 @@ const enemy = (race: string): BattleParticipant => {
 };
 
 const moraleAfter = (target: BattleParticipant) =>
-    moraleIn(
+    courageIn(
         runAbilities(
             [makeParticipant({ id: 'a', abilities: [slayer] }), target],
             hit,

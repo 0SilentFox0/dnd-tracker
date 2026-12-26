@@ -31,13 +31,7 @@ describe('dnd5e preset over the bare d20 base', () => {
 
     it('homm adds its own modules to the new ones', () => {
         expect(composition({ key: 'homm' }).modules).toEqual(
-            [
-                'artifactsets',
-                'heroscaling',
-                'morale',
-                'skilltrees',
-                ...NEW,
-            ].sort()
+            ['artifactsets', 'heroscaling', 'skilltrees', ...NEW].sort()
         );
     });
 

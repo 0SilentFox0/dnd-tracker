@@ -24,6 +24,10 @@ import {
     terrainAt,
 } from '@/lib/utils/battle/store/snapshot-state';
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
+import { upgradeStored } from '@/lib/utils/battle/store/upgrade-stored';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import { type BattlePlan, EMPTY_PLAN_STATE } from '@/types/battle/plan';
 
@@ -79,6 +83,29 @@ function restorePlan(
     };
 }
 
+/** A snapshot may be older than the rules' scales and ready mechanics */
+function upgradeRestored(
+    restored: ReturnType<typeof restoreParticipantsAt>,
+    sceneState: SystemSlot | null,
+    rules: Ruleset
+) {
+    let scene = { sceneState: sceneState ?? undefined };
+
+    const upgrade = (p: BattleParticipant) => {
+        const next = upgradeStored(p, scene, rules);
+
+        scene = next.scene;
+
+        return next.participant;
+    };
+
+    return {
+        participants: restored.participants.map(upgrade),
+        pending: restored.pending.map(upgrade),
+        sceneState: scene.sceneState ?? null,
+    };
+}
+
 export function createRollbackMutation(
     load: LoadSnapshots = defaultLoad,
     isActiveEvent: IsActiveEvent = defaultIsActiveEvent
@@ -120,7 +147,11 @@ export function createRollbackMutation(
             );
         }
 
-        const { participants, pending } = restoreParticipantsAt(snapshots, ctx);
+        const { participants, pending, sceneState } = upgradeRestored(
+            restoreParticipantsAt(snapshots, ctx),
+            scene.sceneState ?? null,
+            ctx.meta.rules
+        );
 
         const changed = snapshots.find((s) => s.state.scene.mapStateChanged);
 
@@ -133,7 +164,9 @@ export function createRollbackMutation(
                 isEmptyMapState(ctx.meta.mapState) ? null : ctx.meta.mapState
             );
 
-        const map = ctx.meta.map ? restoreMap(ctx.meta.map, snapshots) : undefined;
+        const map = ctx.meta.map
+            ? restoreMap(ctx.meta.map, snapshots)
+            : undefined;
 
         return {
             participants,
@@ -143,7 +176,7 @@ export function createRollbackMutation(
                 turnIndex: scene.turnIndex,
                 status: scene.status,
                 pendingChoice: null,
-                sceneState: scene.sceneState ?? null,
+                sceneState,
                 ...(scene.status !== BattleStatus.COMPLETED && {
                     completedAt: null,
                 }),

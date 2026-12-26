@@ -79,11 +79,11 @@ describe('morale stored in ext', () => {
         });
     });
 
-    it('unit create writes ext morale 0 too', () => {
+    it('a unit created with no morale stores nothing: the legacy column is never created empty', () => {
         const data = createUnitSchema.parse({ name: 'U' });
 
-        expect(unitCreateData('c1', data, homm).characteristics).toMatchObject({
-            ext: { morale: { value: 0 } },
-        });
+        expect(
+            unitCreateData('c1', data, homm).characteristics ?? {}
+        ).not.toHaveProperty('ext');
     });
 });

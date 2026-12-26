@@ -11,7 +11,7 @@ import type {
     AnyContentResource,
     FindPurpose,
 } from '@/lib/server/content/define-resource';
-import { ContentError, parseInput } from '@/lib/server/content/errors';
+import { ContentError, parseContent } from '@/lib/server/content/errors';
 import {
     assertKindActive,
     isKindActive,
@@ -87,7 +87,7 @@ export async function createContent(
 
     await assertKindActive(r.kind, actor);
 
-    let data = parseInput(r.schemas.create, raw);
+    let data = parseContent(r.schemas.create, raw);
 
     if (r.prepareCreate) data = await r.prepareCreate(actor, data);
 
@@ -141,7 +141,7 @@ export async function updateContent(
         raw = await r.prepareUpdate(
             actor,
             existing,
-            parseInput(r.schemas.update, raw)
+            parseContent(r.schemas.update, raw)
         );
     }
 
@@ -150,7 +150,7 @@ export async function updateContent(
 
         unchanged(existing);
 
-        return r.update(actor, existing, parseInput(r.schemas.update, raw));
+        return r.update(actor, existing, parseContent(r.schemas.update, raw));
     });
 
     invalidate(r, actor);

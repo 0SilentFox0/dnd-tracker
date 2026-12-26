@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -15,9 +15,12 @@ import {
     TriggerSchema,
 } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const hit = (targetId: string, actorId = 'e'): AbilityEvent => ({
     type: 'hit',
@@ -165,7 +168,9 @@ describe('умова actorIsEnemy', () => {
         const burst = resolved({
             trigger: { event: 'hit', role: 'target' },
             condition: { type: 'actorIsEnemy' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const holder = makeParticipant({ id: 'owner', abilities: [burst] });
@@ -184,8 +189,8 @@ describe('умова actorIsEnemy', () => {
             { rules: DEFAULT_RULES, round: 1, rng: seq(0.5) }
         );
 
-        expect(moraleIn(fromEnemy.participants[0])).toBe(1);
-        expect(moraleIn(fromFriend.participants[0])).toBe(0);
+        expect(courageIn(fromEnemy.participants[0])).toBe(1);
+        expect(courageIn(fromFriend.participants[0])).toBe(0);
     });
 
     it('схема приймає умову', () => {

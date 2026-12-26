@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { attackBodySchema, checkRollSchema } from '@/lib/schemas/battle/battles';
+import {
+    attackBodySchema,
+    checkRollSchema,
+} from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
@@ -567,7 +570,11 @@ function scaleRulesFor(
 
     const count = 1 + randInt(rng, 4);
 
-    for (let attempt = 0; attempt < 200 && mechanics.length < count; attempt++) {
+    for (
+        let attempt = 0;
+        attempt < 200 && mechanics.length < count;
+        attempt++
+    ) {
         const scale = pick(rng, SCALE_IDS);
 
         const id = `s${mechanics.length}`;
@@ -693,7 +700,16 @@ describe('checks and switched-off modules', () => {
         const rules = {
             ...SYSTEMS.d20,
             customMechanics: {
-                list: [only([{ kind: 'changeMorale', delta: -1 }])],
+                list: [
+                    only([
+                        {
+                            kind: 'changeScale',
+                            scale: 'courage',
+                            op: 'add',
+                            amount: -1,
+                        },
+                    ]),
+                ],
             },
         };
 
@@ -703,6 +719,9 @@ describe('checks and switched-off modules', () => {
 
         expect(run.participants[0].battleData.system).toEqual(
             before.battleData.system
+        );
+        expect(run.participants[0].battleData.scales).toEqual(
+            before.battleData.scales
         );
         expect(run.participants[0].battleData.activeEffects).toEqual([]);
         expect(run.messages).toEqual([]);

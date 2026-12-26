@@ -15,6 +15,7 @@ import { campaignForViewer } from '@/lib/server/campaigns/viewer-campaign';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { hideScales } from '@/lib/utils/characters/resources/scales';
+import { withOwnStarts } from '@/lib/utils/rules/scales/own-start';
 import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 
 export const getOperation = defineCharacterOperation({
@@ -61,7 +62,9 @@ export const getOperation = defineCharacterOperation({
 
         return {
             ...flattenStoredColumns(
-                isDM ? rest : hideScales(rest, access.campaign.rules)
+                withOwnStarts(
+                    isDM ? rest : hideScales(rest, access.campaign.rules)
+                )
             ),
             campaign: campaignForViewer(campaign, isDM),
             ...(own.has(characterId) && { notes: own.get(characterId) }),

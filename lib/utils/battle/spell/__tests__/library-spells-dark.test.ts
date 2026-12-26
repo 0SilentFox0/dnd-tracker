@@ -5,9 +5,11 @@ import hommSpells from '@/data/templates/heroes-homm/spells.json';
 import hommUnits from '@/data/templates/heroes-homm/units.json';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { updateParticipant } from '@/lib/utils/abilities/engine/core/participants';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/value';
 import { processAttack } from '@/lib/utils/battle/attack';
 import { runAttackPhase } from '@/lib/utils/battle/attack-phase/run-attack-phase';
 import { movementBudget } from '@/lib/utils/battle/grid';
@@ -24,8 +26,6 @@ import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loo
 import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
-import { moraleIn } from '@/systems/morale/__tests__/value';
-import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
 const claw = {
@@ -53,7 +53,7 @@ function hero(id = 'mage'): BattleParticipant {
     const p = makeParticipant({ id, hp: 100, maxHp: 100 });
 
     return {
-        ...p,
+        ...withCourage(p, 0),
         basicInfo: { ...p.basicInfo, controlledBy: 'user-1' },
         spellcasting: { ...p.spellcasting, spellSlots: slots, spellSaveDC: 15 },
         battleData: { ...p.battleData, attacks: [claw] },
@@ -82,7 +82,7 @@ function unit(
             ...p.spellcasting,
             spellSlots: { universal: { max: 5, current: 5 } },
         },
-        battleData: { ...p.battleData, attacks: [claw, bow] },
+        battleData: { ...withCourage(p, 0).battleData, attacks: [claw, bow] },
     };
 }
 
@@ -373,7 +373,7 @@ describe('Темрява — бібліотечні заклинання', () =>
     it('Смуток: −2 до ефективної моралі', () => {
         const ps = cast('sorrow', ['orc'], world()).allParticipantsUpdated;
 
-        expect(effectiveMorale(find(ps, 'orc'), ps).value).toBe(-2);
+        expect(scaleValue(find(ps, 'orc'), 'courage', ps).value).toBe(-2);
     });
 
     describe('Сліпота', () => {
@@ -749,7 +749,7 @@ describe('Темрява — бібліотечні заклинання', () =>
             const p = find(r.allParticipantsUpdated, id);
 
             expect(p.combatStats.currentHp).toBeLessThan(100);
-            expect(moraleIn(p)).toBe(-1);
+            expect(courageIn(p)).toBe(-1);
         }
     });
 

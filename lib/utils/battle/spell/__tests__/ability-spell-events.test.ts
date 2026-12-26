@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -10,7 +11,9 @@ import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+
+const makeParticipant = (o: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(o), 0);
 
 const firebolt: CastableSpell = {
     id: 's1',
@@ -66,7 +69,9 @@ describe('spell ability events', () => {
     it('spellCast after спрацьовує і пише в лог', () => {
         const focus = resolved({
             trigger: { event: 'spellCast', phase: 'after', role: 'caster' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const r = cast(makeParticipant({ id: 'c', abilities: [focus] }), [
@@ -78,20 +83,29 @@ describe('spell ability events', () => {
             }),
         ]);
 
-        expect(moraleIn(r.casterUpdated)).toBe(1);
-        expect(eventTextOf(r.battleAction)).toContain('📊');
+        expect(courageIn(r.casterUpdated)).toBe(1);
+        expect(eventTextOf(r.battleAction)).toContain('0 → 1');
     });
 
     it('смерть від заклинання дає kill: вбивця і союзники загиблого', () => {
         const glory = resolved({
             trigger: { event: 'kill', role: 'killer' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const mourn = resolved(
             {
                 trigger: { event: 'kill', role: 'victimSide' },
-                effects: [{ kind: 'changeMorale', delta: -1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                    },
+                ],
             },
             { id: 'm' }
         );
@@ -105,9 +119,9 @@ describe('spell ability events', () => {
             }),
         ]);
 
-        expect(moraleIn(r.casterUpdated)).toBe(1);
+        expect(courageIn(r.casterUpdated)).toBe(1);
         expect(
-            moraleIn(
+            courageIn(
                 r.allParticipantsUpdated?.find((p) => p.basicInfo.id === 'e2')
             )
         ).toBe(-1);
@@ -116,7 +130,9 @@ describe('spell ability events', () => {
     it('ефект зі своєю ціллю (усі вороги) вбиває не-ціль каста: kill спрацьовує, шкода в підписі', () => {
         const glory = resolved({
             trigger: { event: 'kill', role: 'killer' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const c = makeParticipant({ id: 'c', abilities: [glory] });
@@ -160,7 +176,7 @@ describe('spell ability events', () => {
         });
 
         expect(hpOf(r, 'e')).toBe(0);
-        expect(moraleIn(r.casterUpdated)).toBe(1);
+        expect(courageIn(r.casterUpdated)).toBe(1);
         expect(eventTextOf(r.battleAction)).toContain('шкода: 3');
         expect(r.battleAction.actionDetails.totalDamage).toBe(3);
     });
@@ -168,7 +184,9 @@ describe('spell ability events', () => {
     it('відбита на кастера шкода не входить у підсумок, а його смерть не рахується йому як kill', () => {
         const glory = resolved({
             trigger: { event: 'kill', role: 'killer' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const reflect = resolved(
@@ -203,7 +221,7 @@ describe('spell ability events', () => {
         expect(hpOf(r, 'e')).toBe(45);
         expect(eventTextOf(r.battleAction)).toContain('шкода: 5)');
         expect(r.battleAction.actionDetails.totalDamage).toBe(5);
-        expect(moraleIn(r.casterUpdated)).toBe(0);
+        expect(courageIn(r.casterUpdated)).toBe(0);
     });
 
     it('бонус шкоди з spellCast/before діє на це заклинання', () => {

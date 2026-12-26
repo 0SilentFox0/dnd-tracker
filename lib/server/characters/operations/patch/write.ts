@@ -17,6 +17,7 @@ import {
     levelNotificationEvents,
     spellNotificationEvents,
 } from '@/lib/utils/notifications/events';
+import { withOwnStarts } from '@/lib/utils/rules/scales/own-start';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     columnViewDto,
@@ -109,7 +110,7 @@ export async function assertHeroUnchanged(
             Object.entries(data).filter(([, value]) => value !== undefined)
         ),
         {
-            ...flattenStoredColumns(row),
+            ...flattenStoredColumns(withOwnStarts(row)),
             knownSpells: Array.isArray(row.knownSpells) ? row.knownSpells : [],
         }
     );
@@ -213,8 +214,9 @@ export async function patchCore(gate: Gate, parsed: Parsed) {
         ],
     });
 
-    return columnViewDto(
-        access.isDM ? updated : hideScales(updated, access.campaign.rules),
-        system
-    );
+    const shown = access.isDM
+        ? updated
+        : hideScales(updated, access.campaign.rules);
+
+    return columnViewDto(withOwnStarts(shown), system);
 }

@@ -48,7 +48,7 @@ export async function getCachedUnits(campaignId: string) {
             prisma.unit
                 .findMany({ where: { campaignId }, orderBy: UNIT_LIST_ORDER })
                 .then((units) => units.map(toUnit)),
-        ['units-v2', cacheTags.units(campaignId)],
+        ['units-v3', cacheTags.units(campaignId)],
         {
             tags: [cacheTags.units(campaignId)],
             revalidate: REFERENCE_REVALIDATE_SECONDS,

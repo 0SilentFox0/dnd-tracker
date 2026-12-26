@@ -1,6 +1,5 @@
 export const BATTLE_API_ERRORS = {
     BATTLE_RESERVE_NOT_FOUND: 'errors.battleReserveNotFound',
-    BATTLE_MORALE_DISABLED: 'errors.battleMoraleDisabled',
     BATTLE_MOUNT_REFUSED: 'errors.battleMountRefused',
     BATTLE_AWAITING_DM: 'errors.battleAwaitingDm',
     BATTLE_INITIATIVE_ORDER_INVALID: 'errors.battleInitiativeOrderInvalid',
@@ -30,11 +29,10 @@ export const BATTLE_API_ERRORS = {
     BATTLE_FORCED_FLEE: 'errors.battleForcedFlee',
     BATTLE_ID_REQUIRED: 'errors.battleIdRequired',
     BATTLE_LAIR_DM_ONLY: 'errors.battleLairDmOnly',
-    BATTLE_PARTICIPANT_FEATURE_UNAVAILABLE: 'errors.battleParticipantFeatureUnavailable',
+    BATTLE_PARTICIPANT_FEATURE_UNAVAILABLE:
+        'errors.battleParticipantFeatureUnavailable',
     BATTLE_LEGENDARY_CAST_NO_SLOT: 'errors.battleLegendaryCastNoSlot',
     BATTLE_LEGENDARY_DM_ONLY: 'errors.battleLegendaryDmOnly',
-    BATTLE_MORALE_ALREADY_CHECKED: 'errors.battleMoraleAlreadyChecked',
-    BATTLE_MORALE_EXTRA_TURN: 'errors.battleMoraleExtraTurn',
     BATTLE_MOVE_OWN_TURN: 'errors.battleMoveOwnTurn',
     BATTLE_NOT_FOUND: 'errors.battleNotFound',
     BATTLE_NOT_YOUR_TURN: 'errors.battleNotYourTurn',

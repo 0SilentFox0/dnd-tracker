@@ -249,6 +249,63 @@ describe('d20 dual-writes the columns and characteristics', () => {
         expect(data).toMatchObject(STATS);
     });
 
+    const starts = { ext: { scales: { courage: 2 } } };
+
+    it('create keeps the own starts beside the columns', async () => {
+        await run('create', gate, {
+            name: 'Hero',
+            type: 'npc_hero',
+            controlledBy: 'dm',
+            race: 'Людина',
+            class: 'Воїн',
+            ...STATS,
+            characteristics: starts,
+        });
+
+        const { data } = h.character.create.mock.calls[0][0];
+
+        expect(data.characteristics).toEqual({ ...STATS, ...starts });
+    });
+
+    it('patch keeps the own starts sent with a changed column', async () => {
+        const stored = { strength: 17, speed: 30 };
+
+        h.character.findUnique.mockResolvedValue(row(stored) as never);
+        h.$queryRaw.mockResolvedValue([
+            {
+                id: 'ch1',
+                resources: {},
+                experience: 0,
+                characteristics: stored,
+            },
+        ]);
+
+        await run(
+            'patch',
+            {
+                access: gate.access,
+                character: {
+                    ...row(stored),
+                    campaignId: 'camp',
+                    spellcastingAbility: null,
+                    seenLevel: null,
+                    avatar: null,
+                    type: 'npc_hero',
+                    spellSlots: {},
+                },
+            },
+            { speed: 40, characteristics: starts }
+        );
+
+        const { data } = h.character.update.mock.calls[0][0];
+
+        expect(data.characteristics).toEqual({
+            strength: 17,
+            speed: 40,
+            ...starts,
+        });
+    });
+
     it('patch merges the change into previous characteristics and writes the column', async () => {
         h.character.findUnique.mockResolvedValue(
             row({ strength: 17, speed: 30 }) as never

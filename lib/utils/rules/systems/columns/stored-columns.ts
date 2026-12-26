@@ -9,31 +9,44 @@ export interface StoredColumnPath {
     column: string;
     path: readonly string[];
     module: string;
+    legacy?: true;
 }
 
 export const STORED_COLUMN_ENTRIES: readonly StoredColumnPath[] = [
     ...new Map(
-        (SYSTEM_META as readonly SystemMeta[]).flatMap((m) =>
-            (m.characteristicsColumns ?? []).map(
+        (SYSTEM_META as readonly SystemMeta[]).flatMap((m) => [
+            ...(m.characteristicsColumns ?? []).map(
                 (c): [string, StoredColumnPath] => {
                     const entry =
                         typeof c === 'string' ? { column: c, path: [c] } : c;
 
                     return [entry.column, { ...entry, module: m.module }];
                 }
-            )
-        )
+            ),
+            ...(m.legacyColumns ?? []).map(
+                ({ column, path }): [string, StoredColumnPath] => [
+                    column,
+                    { column, path, module: m.module, legacy: true },
+                ]
+            ),
+        ])
     ).values(),
 ];
 
+type ColumnNameOf<C> = C extends string
+    ? C
+    : C extends { readonly column: infer N extends string }
+      ? N
+      : never;
+
 type StoredColumnName = (typeof SYSTEM_META)[number] extends infer M
-    ? M extends { readonly characteristicsColumns: readonly (infer C)[] }
-        ? C extends string
-            ? C
-            : C extends { readonly column: infer N extends string }
-              ? N
-              : never
-        : never
+    ?
+          | (M extends { readonly characteristicsColumns: readonly (infer C)[] }
+                ? ColumnNameOf<C>
+                : never)
+          | (M extends { readonly legacyColumns: readonly (infer L)[] }
+                ? ColumnNameOf<L>
+                : never)
     : never;
 
 /** Column names owned by modules, typed from the meta so core callers name no module literal */
@@ -163,14 +176,29 @@ export function storedColumnUpdate(
     return characteristics ? { characteristics } : {};
 }
 
-/** `storedColumnUpdate`, except that a zero of a module outside the composition is not written */
+/** A zero is worth writing: the module is in the composition; a legacy column also needs a value to overwrite */
+function takesZero(
+    rules: { system: SystemSelection },
+    row: { characteristics?: unknown },
+    column: string
+): boolean {
+    const entry = STORED_COLUMN_ENTRIES.find((e) => e.column === column);
+
+    return (
+        isStoredColumnActive(rules, column) &&
+        (!entry?.legacy ||
+            getAtPath(row.characteristics, entry.path) !== undefined)
+    );
+}
+
+/** `storedColumnUpdate`, except that an empty zero is not written */
 export const storedColumnWrite = (
     rules: { system: SystemSelection } | undefined,
     row: { characteristics?: unknown },
     column: string,
     value: number | boolean
 ): { characteristics?: Record<string, unknown> } =>
-    value || !rules || isStoredColumnActive(rules, column)
+    value || !rules || takesZero(rules, row, column)
         ? storedColumnUpdate(row, column, value)
         : {};
 

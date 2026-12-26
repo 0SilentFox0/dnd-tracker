@@ -13,16 +13,14 @@ import {
 } from '@/lib/utils/rules/systems/meta';
 
 describe('statsInComposition', () => {
-    it('keeps wfrp stats out of a d20 composition and morale behind its module', () => {
+    it('keeps wfrp stats out of a d20 composition and morale is gone', () => {
         const d20 = statsInComposition(composition({ key: 'dnd5e' }));
 
         expect(d20).not.toContain('wfrpWs');
         expect(d20).toContain('armor');
         expect(d20).not.toContain('morale');
 
-        expect(
-            statsInComposition(composition({ key: 'dnd5e', modules: ['morale'] }))
-        ).toContain('morale');
+        expect(d20).toContain('scale');
     });
 
     it('offers wfrp stats to a wfrp composition without morale', () => {
@@ -30,6 +28,7 @@ describe('statsInComposition', () => {
 
         expect(wfrp).toContain('wfrpWs');
         expect(wfrp).not.toContain('morale');
+        expect(wfrp).toContain('scale');
     });
 
     it('offers no core stat the base says it has no use for', () => {
@@ -55,25 +54,30 @@ describe('statsInComposition', () => {
         ).toEqual([]);
     });
 
-    it.each(['uk', 'en'] as const)('%s: no two offered stats share a name', (locale) => {
-        const texts = catalog(locale) as Record<
-            string,
-            { stats?: Record<string, string> }
-        >;
+    it.each(['uk', 'en'] as const)(
+        '%s: no two offered stats share a name',
+        (locale) => {
+            const texts = catalog(locale) as Record<
+                string,
+                { stats?: Record<string, string> }
+            >;
 
-        const labels = Object.assign(
-            {},
-            ...['abilityRegistry', ...mergedInto('abilityRegistry')].map(
-                (ns) => texts[ns].stats
-            )
-        ) as Record<string, string>;
+            const labels = Object.assign(
+                {},
+                ...['abilityRegistry', ...mergedInto('abilityRegistry')].map(
+                    (ns) => texts[ns].stats
+                )
+            ) as Record<string, string>;
 
-        for (const key of RULE_SYSTEM_KEYS) {
-            const names = statsInComposition(composition({ key })).map((k) =>
-                labels[k].toLowerCase()
-            );
+            for (const key of RULE_SYSTEM_KEYS) {
+                const names = statsInComposition(composition({ key })).map(
+                    (k) => labels[k].toLowerCase()
+                );
 
-            expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+                expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual(
+                    []
+                );
+            }
         }
-    });
+    );
 });

@@ -43,34 +43,33 @@ describe('system ui registry', () => {
         expect(hommRaces?.useSkillCount).toBeDefined();
         expect(dndRaces?.useSkillCount).toBeDefined();
         expect(hommArtifactSets).toBeDefined();
-        expect(hommFx?.dice).toHaveLength(1);
+        expect(hommFx).toBeUndefined();
         expect(dndFx).toBeUndefined();
         expect(Object.keys(dndPages ?? {})).toEqual(['classes', 'backgrounds']);
         expect(Object.keys(hommPages ?? {})).toEqual(
             expect.arrayContaining(['classes', 'skills', 'artifact-sets'])
         );
-        expect(hommBattle.turnStart).toBeDefined();
+        expect(hommBattle.turnStart).toBeUndefined();
         expect(dndBattle.turnStart).toBeUndefined();
         expect(hommBattle.badges?.map((b) => b.name)).toEqual([
             'DeathSaveBadge',
-            'MoraleBadge',
         ]);
         expect(dndBattle.badges?.map((b) => b.name)).toEqual([
             'DeathSaveBadge',
         ]);
-        expect(hommBattle.dialogs).toHaveLength(4);
+        expect(hommBattle.dialogs).toHaveLength(3);
         expect(dndBattle.dialogs).toHaveLength(3);
         expect([
-            hommForms?.fields?.length,
-            hommSheet?.combatRows?.length,
+            hommForms?.fields,
+            hommSheet?.combatRows,
             dndForms,
             dndSheet?.combatRows,
-        ]).toEqual([1, 1, undefined, undefined]);
+        ]).toEqual([undefined, undefined, undefined, undefined]);
         expect(hommSheet?.stateRows).toEqual(dndSheet?.stateRows);
         expect(dndSheet?.stateRows).toHaveLength(1);
         expect(hommSections).toMatchObject(dndSections ?? {});
         expect(Object.keys(hommSections ?? {})).toEqual(
-            expect.arrayContaining(['morale', 'heroScaling'])
+            expect.arrayContaining(['deathSaves', 'heroScaling'])
         );
         expect(Object.keys(dndItems ?? {})).toEqual([
             'outOfCombat.inspiration',

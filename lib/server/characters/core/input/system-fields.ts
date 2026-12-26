@@ -5,6 +5,7 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError, parseInput } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
+import { sentStarts } from '@/lib/utils/rules/scales/own-start';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
@@ -56,8 +57,14 @@ export function normalizeCharacterInput<
 
     const owned = omit(data, foreignColumnsOf(system));
 
-    if (!system.characteristics.persisted)
-        return omit(owned, ['characteristics']);
+    if (!system.characteristics.persisted) {
+        const starts = sentStarts(data.characteristics);
+
+        return {
+            ...omit(owned, ['characteristics']),
+            ...(starts && { characteristics: starts }),
+        } as T;
+    }
 
     if (mode === 'update')
         return {

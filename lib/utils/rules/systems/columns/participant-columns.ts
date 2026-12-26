@@ -14,16 +14,23 @@ interface ParticipantColumn extends ColumnMeta {
     module: string;
     /** Key of the slot `path` is read in: the base the module requires, or the base itself */
     slotKey: string;
+    legacy?: true;
 }
 
+type Columns<C> = readonly { readonly column: C }[];
+
 export type ParticipantColumnName = (typeof SYSTEM_META)[number] extends infer M
-    ? M extends {
-          readonly participantColumns: readonly {
-              readonly column: infer C extends string;
-          }[];
-      }
-        ? C
-        : never
+    ?
+          | (M extends {
+                readonly participantColumns: Columns<infer C extends string>;
+            }
+                ? C
+                : never)
+          | (M extends {
+                readonly legacyColumns: Columns<infer L extends string>;
+            }
+                ? L
+                : never)
     : never;
 
 export type ModuleColumns = Record<ParticipantColumnName, number>;
@@ -32,8 +39,11 @@ type Slot = SystemSlot | undefined;
 
 const COLUMNS: readonly ParticipantColumn[] = (
     SYSTEM_META as readonly SystemMeta[]
-).flatMap(({ module, requires, participantColumns = [] }) =>
-    participantColumns.map((c) => ({
+).flatMap(({ module, requires, participantColumns = [], legacyColumns = [] }) =>
+    [
+        ...participantColumns,
+        ...legacyColumns.map((c) => ({ ...c, legacy: true as const })),
+    ].map((c) => ({
         ...c,
         module,
         slotKey: requires?.[0] ?? module,
@@ -143,7 +153,8 @@ export function columnMirror(rules: {
     const { base, modules } = composition(rules.system);
 
     const active = COLUMNS.filter(
-        ({ module }) => module === base || modules.includes(module)
+        ({ module, legacy }) =>
+            !legacy && (module === base || modules.includes(module))
     );
 
     if (active.length === 0) return (p) => p;

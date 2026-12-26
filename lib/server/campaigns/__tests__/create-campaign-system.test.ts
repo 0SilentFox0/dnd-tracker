@@ -34,12 +34,12 @@ describe('createCampaignForUser with a system selection', () => {
     it('writes the initial rules of the composition', async () => {
         await createCampaignForUser('u1', {
             name: 'N',
-            system: { key: 'dnd5e', modules: ['morale'] },
+            system: { key: 'dnd5e', modules: ['lair'] },
         });
 
         expect(rulesOf().system).toEqual({
             key: 'dnd5e',
-            modules: ['morale'],
+            modules: ['lair'],
         });
         expect(rulesOf().defaultAttacks).toEqual({
             meleeName: 'defaultNames.meleeAttack',
@@ -52,7 +52,7 @@ describe('createCampaignForUser with a system selection', () => {
     it('rejects modules of another base with 422 before creating', async () => {
         const error = await createCampaignForUser('u1', {
             name: 'N',
-            system: { key: 'wfrp', modules: ['morale'] },
+            system: { key: 'wfrp', modules: ['lair'] },
         }).catch((e) => e);
 
         expect(error).toMatchObject({

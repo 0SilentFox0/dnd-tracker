@@ -32,6 +32,7 @@ import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
 import { isModified } from '@/lib/utils/rules/mechanics/ready/seed';
+import { isScaleModified } from '@/lib/utils/rules/scales/ready/section';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { SourceSyncStatus } from '@/types/campaign/campaigns';
 
@@ -281,8 +282,11 @@ function sameSourceAsBefore(
 ): boolean {
     const rules = parseRules(ctx.sourceBundle.rules);
 
-    // a baseline taken before the section existed: nothing in it but the standard ready mechanics
-    if (!base && key === 'scales') return rules.scales.list.length === 0;
+    // a baseline taken before the section existed: nothing in it but the standard ready ones
+    if (!base && key === 'scales')
+        return rules.scales.list.every(
+            (s) => s.ready && s.enabled && !isScaleModified(s)
+        );
 
     if (!base)
         return (

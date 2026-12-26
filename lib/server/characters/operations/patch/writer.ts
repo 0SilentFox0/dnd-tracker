@@ -8,6 +8,10 @@ import { systemLevelResetWriters } from '@/lib/server/systems/registry';
 import type { HeroColumns } from '@/lib/server/systems/types';
 import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { seenLevelOnLevelChange } from '@/lib/utils/characters/seen-level';
+import {
+    settleOwnStarts,
+    withSentStarts,
+} from '@/lib/utils/rules/scales/own-start';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { splitColumnView } from '@/lib/utils/rules/systems/columns/column-view';
 import {
@@ -29,18 +33,25 @@ interface CharacterWrite {
     characteristics: unknown;
 }
 
-function nextCharacteristics(
+function mergedCharacteristics(
     { rules, stored, hero, data, characteristics }: CharacterWrite,
     body: Record<string, unknown>
 ) {
     const kept = (value: unknown) =>
         value === undefined ? undefined : keepStoredColumns(value, stored);
 
-    const next =
+    const system = ruleSystemOf(rules);
+
+    const { persisted } = system.characteristics;
+
+    const built =
         kept(characteristics) ??
-        splitColumnView({ ...body, ...hero }, ruleSystemOf(rules), stored)
-            .characteristics ??
-        kept(data.characteristics);
+        splitColumnView({ ...body, ...hero }, system, stored).characteristics ??
+        (persisted ? kept(data.characteristics) : undefined);
+
+    const next =
+        (!persisted && withSentStarts(built ?? stored, data.characteristics)) ||
+        built;
 
     const column = STORED_COLUMN.morale;
 
@@ -53,6 +64,11 @@ function nextCharacteristics(
             ?.characteristics ?? next
     );
 }
+
+const nextCharacteristics = (
+    input: CharacterWrite,
+    body: Record<string, unknown>
+) => settleOwnStarts(mergedCharacteristics(input, body), input.stored);
 
 export async function writeCharacter(
     tx: Prisma.TransactionClient,

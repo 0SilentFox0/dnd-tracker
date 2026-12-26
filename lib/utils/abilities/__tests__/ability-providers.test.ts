@@ -42,7 +42,7 @@ const input = {
 };
 
 describe('ability variables by owner', () => {
-    it('d20 owns *_mod and prof, morale owns morale', () => {
+    it('d20 owns *_mod and prof; morale is no variable', () => {
         expect(variableNamesOf(BARE).sort()).toEqual([
             'allies_on_field',
             'cells_moved',
@@ -67,11 +67,11 @@ describe('ability variables by owner', () => {
             'wis_mod',
             'wis_score',
         ]);
-        expect(variableNamesOf(HOMM)).toContain('morale');
+        expect(variableNamesOf(HOMM)).not.toContain('morale');
     });
 
     it('registry-wide dictionary still evaluates every name', () => {
-        expect(Object.keys(ABILITY_VARIABLES)).toContain('morale');
+        expect(Object.keys(ABILITY_VARIABLES)).not.toContain('morale');
         expect(ABILITY_VARIABLES.str_mod(createMockParticipant())).toEqual(
             expect.any(Number)
         );
@@ -79,12 +79,12 @@ describe('ability variables by owner', () => {
 });
 
 describe('recipes by owner', () => {
-    it('morale and condition recipes are not core', () => {
+    it('condition recipes are not core, morale is gone', () => {
         expect(CORE_RECIPES.map((r) => r.id)).not.toContain('morale');
         expect(recipesOf(BARE).map((r) => r.id)).toContain('condition');
         expect(recipesOf(BARE).map((r) => r.id)).not.toContain('morale');
-        expect(recipesOf(HOMM).map((r) => r.id)).toContain('morale');
-        expect(RECIPES.map((r) => r.id)).toContain('morale');
+        expect(recipesOf(HOMM).map((r) => r.id)).not.toContain('morale');
+        expect(RECIPES.map((r) => r.id)).not.toContain('morale');
     });
 });
 
@@ -102,7 +102,7 @@ describe('stat options by owner', () => {
         );
         expect(offered('dnd5e')).not.toContain('morale');
         expect(offered('dnd5e')).not.toContain('spellSlots');
-        expect(offered('homm')).toContain('morale');
+        expect(offered('homm')).not.toContain('morale');
         expect(offered('wfrp')).toContain('wfrpWs');
     });
 });

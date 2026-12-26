@@ -5,6 +5,7 @@ import { after } from 'next/server';
 import { CallHost } from '@/components/call/CallHost';
 import { CallProvider } from '@/components/call/CallProvider';
 import { DemoBanner } from '@/components/campaigns/demo';
+import { ScaleNamesProvider } from '@/components/campaigns/ScaleNamesProvider';
 import { ErrorState } from '@/components/common/states';
 import { CampaignRailFrame } from '@/components/layout/CampaignRailFrame';
 import { NotificationsHost } from '@/components/notifications/NotificationsHost';
@@ -154,8 +155,8 @@ export default async function CampaignLayout({
                 <CampaignRailFrame
                     rail={rail}
                     initialExpanded={
-                        (await cookies()).get(RAIL_EXPANDED_COOKIE)
-                            ?.value === '1'
+                        (await cookies()).get(RAIL_EXPANDED_COOKIE)?.value ===
+                        '1'
                     }
                 >
                     {content}
@@ -163,9 +164,7 @@ export default async function CampaignLayout({
             ) : (
                 content
             )}
-            {!isCopy && (
-                <NotificationsHost campaignId={id} userId={userId} />
-            )}
+            {!isCopy && <NotificationsHost campaignId={id} userId={userId} />}
             {!isCopy && member && (
                 <GameSessionHost campaignId={id} isDM={isDM} />
             )}
@@ -174,14 +173,16 @@ export default async function CampaignLayout({
 
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            {!isCopy && member ? (
-                <CallProvider campaignId={id} isDM={isDM}>
-                    {body}
-                    <CallHost campaignId={id} />
-                </CallProvider>
-            ) : (
-                body
-            )}
+            <ScaleNamesProvider campaignId={member ? id : ''}>
+                {!isCopy && member ? (
+                    <CallProvider campaignId={id} isDM={isDM}>
+                        {body}
+                        <CallHost campaignId={id} />
+                    </CallProvider>
+                ) : (
+                    body
+                )}
+            </ScaleNamesProvider>
         </PrefetchedQuery>
     );
 }

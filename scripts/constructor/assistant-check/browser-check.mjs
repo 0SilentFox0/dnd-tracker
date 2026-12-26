@@ -365,7 +365,7 @@ for (const width of [1440, 390]) {
             );
             if (flow === 'rules') {
                 await evaluate(
-                    `document.querySelector('#rules-morale-enabled').click()`
+                    `document.querySelector('#rules-items-enabled').click()`
                 );
             } else {
                 await evaluate(

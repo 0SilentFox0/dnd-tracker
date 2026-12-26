@@ -3,6 +3,7 @@ import {
     damageFilterSegment,
     flatSegment,
     percentSegment,
+    scaleSegment,
     statSegment,
 } from '../labels';
 import { immuneTo } from './each';
@@ -96,7 +97,11 @@ export function applyStatic(
     const owner = findParticipant(input.participants, input.ownerId);
 
     // a scale reads timed changes as numbers only, so a formula is settled here
-    const stripped = frozenOnScale(stripTiming(effect), owner, input.participants);
+    const stripped = frozenOnScale(
+        stripTiming(effect),
+        owner,
+        input.participants
+    );
 
     if (!effect.duration) {
         return {
@@ -143,7 +148,8 @@ export function applyStatic(
 
     const repeated = new Set(targetIds.filter(alreadyApplied));
 
-    const link = 'linkedToCondition' in effect ? effect.linkedToCondition : undefined;
+    const link =
+        'linkedToCondition' in effect ? effect.linkedToCondition : undefined;
 
     const unlinked = new Set<string>();
 
@@ -207,7 +213,9 @@ export function applyStatic(
             ? [
                   textRef('abilityText.log.applied', {
                       ability: abilityLabel(ability),
-                      effect: describe(withScaleNames(effect, ctx.rules.scales.list)),
+                      effect: describe(
+                          withScaleNames(effect, ctx.rules.scales.list)
+                      ),
                       target: participantNames(ps, applied),
                       rounds: durationRef(rounds),
                   }),
@@ -293,7 +301,8 @@ export const modifyStatFields: readonly FieldMeta[] = [
         name: 'roll',
         input: 'text',
         optional: true,
-        visibleWhen: (e) => (ROLL_STATS as readonly string[]).includes(String(e.stat)),
+        visibleWhen: (e) =>
+            (ROLL_STATS as readonly string[]).includes(String(e.stat)),
     },
     TARGET_FIELD,
     DURATION_FIELD,
@@ -329,7 +338,9 @@ function valueSegment(e: {
         e.percent !== undefined ? percentSegment(e.percent) : null,
         e.roll !== undefined
             ? seg('summary.effects.rollBonus', {
-                  dice: e.roll.startsWith('-') ? e.roll : `+${e.roll.replace(/^\+/, '')}`,
+                  dice: e.roll.startsWith('-')
+                      ? e.roll
+                      : `+${e.roll.replace(/^\+/, '')}`,
               })
             : null,
     ].filter((x): x is Segment => !!x);
@@ -340,19 +351,23 @@ function valueSegment(e: {
 export function describeModifyStat(
     e: Extract<Effect, { kind: 'modifyStat' }>
 ): Segment[] {
+    // a change of a scale reads as the scale itself: "Morale +2"
+    const stat =
+        e.stat === 'scale' ? scaleSegment(e.scale) : statSegment(e.stat);
+
     if (e.atLeast !== undefined)
         return [
             seg('summary.effects.statAtLeast', {
-                stat: statSegment(e.stat),
+                stat,
                 n: e.atLeast,
             }),
         ];
 
-    const scope = [e.skill, e.checkAbility, e.scale].filter(Boolean).join(', ');
+    const scope = [e.skill, e.checkAbility].filter(Boolean).join(', ');
 
     return [
         seg('summary.effects.stat', {
-            stat: statSegment(e.stat),
+            stat,
             hasScope: scope ? 'yes' : 'no',
             ...(scope && { scope }),
             hasLevels: e.spellLevels ? 'yes' : 'no',

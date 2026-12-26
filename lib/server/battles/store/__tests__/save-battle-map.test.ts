@@ -239,7 +239,7 @@ describe('saveBattle: правила', () => {
 
         const rules = {
             ...DEFAULT_RULES,
-            morale: { ...DEFAULT_RULES.morale, enabled: false },
+            concentration: { ...DEFAULT_RULES.concentration, enabled: false },
         };
 
         await saveBattle(db, before, {

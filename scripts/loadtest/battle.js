@@ -40,7 +40,7 @@ export const options = {
         'http_req_failed{name:scene}': ['rate>=0'],
         'http_req_failed{name:attack}': ['rate>=0'],
         'http_req_failed{name:next-turn}': ['rate>=0'],
-        'http_req_failed{name:morale-check}': ['rate>=0'],
+        'http_req_failed{name:check-roll}': ['rate>=0'],
         'http_req_duration{name:poll}': ['p(95)>=0'],
         'http_req_duration{name:scene}': ['p(95)>=0'],
         'http_req_duration{name:attack}': ['p(95)>=0'],
@@ -153,11 +153,17 @@ function turnLoop(cookie, battleId, me, side) {
                         }, { name: 'attack' });
                     else res = api(cookie, 'POST', `${base}/next-turn`, {}, { name: 'next-turn' });
 
-                    if (res.status === 422 && String(res.body).includes('moraleLog.rejectFirst')) {
-                        api(cookie, 'POST', `${base}/system/morale-check`, {
-                            participantId: cur.basicInfo.id,
-                            d10Roll: 6,
-                        }, { name: 'morale-check' });
+                    // an open check holds the battle until it is rolled
+                    const rolls = order.flatMap((p) =>
+                        (p.battleData.pendingChecks || []).map((c) => ({
+                            participantId: p.basicInfo.id,
+                            checkId: c.id,
+                            dice: 'auto',
+                        }))
+                    );
+
+                    if (res.status >= 400 && res.status !== 409 && rolls.length) {
+                        api(cookie, 'POST', `${base}/check-roll`, { rolls }, { name: 'check-roll' });
                         res = api(cookie, 'POST', `${base}/next-turn`, {}, { name: 'next-turn' });
                     }
 

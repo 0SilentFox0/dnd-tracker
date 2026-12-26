@@ -11,6 +11,10 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 
 const mutateAsync = vi.fn().mockResolvedValue(DEFAULT_RULES);
 
+const mocks = vi.hoisted(() => ({ data: {} as object }));
+
+mocks.data = { ...DEFAULT_RULES, items: { enabled: true, attunementLimit: 3 } };
+
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
     usePathname: () => '/rules',
@@ -42,23 +46,27 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignModules', () => ({
     }),
 }));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
-    useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
+    useCampaignRules: () => ({ data: mocks.data, isLoading: false }),
     useUpdateCampaignRules: () => ({ mutateAsync, isPending: false }),
 }));
 
 describe('RulesForm', () => {
-    it('disabling morale locks the cap and saves only the morale section', async () => {
+    it('disabling item rules locks the limit and saves only that section', async () => {
         renderWithConfirm(<RulesForm campaignId="c1" title="T" />);
 
-        expect(screen.getByLabelText('rulesMorale.cap')).not.toBeDisabled();
+        expect(
+            screen.getByLabelText('rules.sections.items.attunementLimit')
+        ).not.toBeDisabled();
 
         fireEvent.click(
             screen.getByRole('switch', {
-                name: 'rulesMorale.enabled',
+                name: 'rules.sections.items.enabled',
             })
         );
 
-        expect(screen.getByLabelText('rulesMorale.cap')).toBeDisabled();
+        expect(
+            screen.getByLabelText('rules.sections.items.attunementLimit')
+        ).toBeDisabled();
 
         fireEvent.click(
             screen.getByRole('button', { name: 'common.actions.save' })
@@ -66,8 +74,8 @@ describe('RulesForm', () => {
 
         await vi.waitFor(() =>
             expect(mutateAsync).toHaveBeenCalledWith({
-                morale: { enabled: false, cap: 3 },
-                _base: { morale: expect.any(String) },
+                items: { enabled: false, attunementLimit: 3 },
+                _base: { items: expect.any(String) },
             })
         );
     });

@@ -104,7 +104,7 @@ lib/
   server/             # серверна логіка (battles, content, templates, …)
   utils/<domain>/     # чиста доменна логіка (battle, abilities, spells, …)
   ai/  pusher/  supabase/  schemas/  constants/  onboarding/
-systems/              # рулсистеми: база (d20, wfrp), модулі (morale, skilltrees, …) і пресети (dnd5e, homm); ядро бачить їх лише через реєстри
+systems/              # рулсистеми: база (d20, wfrp), модулі (lair, skilltrees, …) і пресети (dnd5e, homm); ядро бачить їх лише через реєстри
 messages/             # переклади uk/en (next-intl), по неймспейсах
 eslint/               # власні ESLint-правила (raw-controls, ui-layers, кирилиця)
 ratchets/             # baseline-файли ratchet-перевірок (лише скорочуються): винятки, цикли, бюджети пропсів

@@ -78,7 +78,6 @@ export const sheetFixture: CharacterSheet = {
     },
     initiative: 4,
     speed: 30,
-    morale: 1,
     targets: { min: 1, max: 3 },
     immunities: [],
     languages: ['Ельфійська'],

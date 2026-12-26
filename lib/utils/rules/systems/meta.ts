@@ -1,7 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { WhatsNewEntry } from '@/lib/onboarding/types';
 import type { ReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
-import type { ReadyScaleId } from '@/lib/utils/rules/scales/ready/ids';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
 import { ARTIFACTSETS_META } from '@/systems/artifactsets/meta';
@@ -12,7 +11,6 @@ import { HEROSCALING_META } from '@/systems/heroscaling/meta';
 import { HOMM_META } from '@/systems/homm/meta';
 import { INSPIRATION_META } from '@/systems/inspiration/meta';
 import { LAIR_META } from '@/systems/lair/meta';
-import { MORALE_META } from '@/systems/morale/meta';
 import { OFFHAND_META } from '@/systems/offhand/meta';
 import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
@@ -215,32 +213,6 @@ export type SystemVocab = {
     [K in VocabKind]?: readonly VocabShapes[K][];
 };
 
-/** Stored names of a module that a ready scale replaces */
-export interface LegacyScaleNames {
-    /** `modifyStat` stat */
-    stat: string;
-    /** Effect kind with a signed `delta` */
-    change: string;
-    /** Formula variable */
-    variable: string;
-    /** Trigger event fired by the check */
-    trigger: string;
-    flags: Readonly<
-        Record<string, 'scaleFloor' | 'scaleIgnore' | 'scaleChance'>
-    >;
-    /** The own value of a hero or creature in `characteristics` */
-    storedPath: readonly string[];
-}
-
-export interface ScaleTakeover {
-    scale: ReadyScaleId;
-    /** Where the stored rules keep the largest value: the scale runs from minus it to it */
-    bound: readonly string[];
-    names: LegacyScaleNames;
-    /** Fields of a rolled and not yet applied check in the module's scene entry `pending` */
-    pendingCheck: { result: string; extra: string; skip: string };
-}
-
 export interface SystemMeta {
     module: string;
     /** Absent means "base" until every folder declares it */
@@ -280,8 +252,6 @@ export interface SystemMeta {
     provides?: readonly MechanicTag[];
     /** `section.item` of the rule whose `false` silences the module */
     switchedBy?: string;
-    /** The ready scale that does what this module does */
-    scaleTakeover?: ScaleTakeover;
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];
@@ -313,6 +283,15 @@ export interface SystemMeta {
         sqlType: 'int';
         path: readonly string[];
     }[];
+    /**
+     * Values a retired module left: read and written where they are, in `characteristics` and in the
+     * participant column, but never created empty and not copied into responses
+     */
+    legacyColumns?: readonly {
+        column: string;
+        sqlType: 'int';
+        path: readonly string[];
+    }[];
 }
 
 export const SYSTEM_META = [
@@ -325,7 +304,6 @@ export const SYSTEM_META = [
     HOMM_META,
     INSPIRATION_META,
     LAIR_META,
-    MORALE_META,
     OFFHAND_META,
     OPPORTUNITY_META,
     SKILLTREES_META,

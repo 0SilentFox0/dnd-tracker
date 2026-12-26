@@ -8,10 +8,6 @@ import {
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import {
-    pendingMoraleOf,
-    withPendingMorale,
-} from '@/systems/morale/rules/state';
 
 const written = vi.hoisted(() => ({ note: { n: 1 } }));
 
@@ -60,16 +56,7 @@ const attacker = {
 };
 
 it('what the attack writes into the scene state survives the turn it ends', async () => {
-    const sceneState = withPendingMorale(undefined, {
-        participantId: 'hero',
-        d10Roll: 5,
-        moraleResult: {
-            shouldSkipTurn: false,
-            hasExtraTurn: false,
-            moralePositive: false,
-            message: '',
-        },
-    });
+    const sceneState = { key: 'd20', data: { ext: {} } };
 
     const base = context({ participants: [attacker, goblin] });
 
@@ -88,5 +75,4 @@ it('what the attack writes into the scene state survives the turn it ends', asyn
     const after = out.scene?.sceneState ?? undefined;
 
     expect(after?.data).toMatchObject({ ext: written });
-    expect(pendingMoraleOf(after)).toBeNull();
 });

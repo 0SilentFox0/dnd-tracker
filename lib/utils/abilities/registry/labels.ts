@@ -14,7 +14,12 @@ import {
     CONDITION_KEYS,
     isCustomConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
+import {
+    durationSeg,
+    formulaParam,
+    seg,
+    type Segment,
+} from '@/lib/utils/abilities/segments';
 import { signed } from '@/lib/utils/common/format/format';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
 
@@ -31,6 +36,10 @@ export const damageTypeSegment = (type: string): Segment =>
         : seg('summary.text', { value: type });
 
 export const statSegment = (k: StatKey): Segment => seg(`stats.${k}`);
+
+/** `id` is a scale's id, or its name where the caller knows the campaign's scales */
+export const scaleSegment = (id: string | undefined): Segment =>
+    seg('summary.scaleName', { id });
 
 export const targetSegment = (k: AbilityTarget): Segment => seg(`targets.${k}`);
 
@@ -62,7 +71,7 @@ export function flatSegment(flat: Flat | { spellRoll: number }): Segment {
                 });
 
     return 'formula' in flat
-        ? seg('summary.flat.formula', { formula: flat.formula })
+        ? seg('summary.flat.formula', { formula: formulaParam(flat.formula) })
         : seg('summary.flat.scale', { scale: flat.scale });
 }
 
@@ -74,12 +83,14 @@ export function amountSegment(amount: Amount): Segment {
         return seg('summary.amount.scale', { scale: amount.scale });
 
     if ('formula' in amount)
-        return seg('summary.amount.formula', { formula: amount.formula });
+        return seg('summary.amount.formula', {
+            formula: formulaParam(amount.formula),
+        });
 
     if ('spellRoll' in amount) {
         if (typeof amount.spellRoll !== 'number')
             return seg('summary.amount.spellRollFormula', {
-                formula: amount.spellRoll.formula,
+                formula: formulaParam(amount.spellRoll.formula),
             });
 
         return amount.spellRoll === 100
@@ -111,7 +122,12 @@ function perRestSegment(r: NonNullable<Limits['perRest']>): Segment {
         return seg('summary.limits.perRestN', { n: r.uses, rest });
 
     return seg('summary.limits.perRestExpr', {
-        expr: 'formula' in r.uses ? `(${r.uses.formula})` : `[${r.uses.scale}]`,
+        expr:
+            'formula' in r.uses
+                ? seg('summary.amount.formula', {
+                      formula: formulaParam(r.uses.formula),
+                  })
+                : `[${r.uses.scale}]`,
         rest,
     });
 }
@@ -147,6 +163,6 @@ export function percentSegment(p: Flat): Segment {
         return seg('summary.percent.number', { value: signed(p) });
 
     return 'formula' in p
-        ? seg('summary.percent.formula', { formula: p.formula })
+        ? seg('summary.percent.formula', { formula: formulaParam(p.formula) })
         : seg('summary.percent.scale', { scale: p.scale });
 }

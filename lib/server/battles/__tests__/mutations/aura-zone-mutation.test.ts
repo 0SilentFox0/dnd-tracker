@@ -15,12 +15,12 @@ import {
     VEIL,
     withEffect,
 } from '@/lib/server/battles/mutations/spell/__tests__/fog-fixtures';
+import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { processStartOfRound } from '@/lib/utils/battle/turn/round/round-start';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
 
 const aura = resolved(
     {
@@ -103,11 +103,14 @@ describe('aura-zone mutation', () => {
         );
 
         const pick = (id: string, over: Over = {}, there = far) =>
-            auraZoneMutation(contextOf(DEFAULT_RULES, [witch, near, there], over), {
-                participantId: 'hero',
-                auraId: `${curse.key}:nearbyEnemies`,
-                targetIds: ['near', id],
-            });
+            auraZoneMutation(
+                contextOf(DEFAULT_RULES, [witch, near, there], over),
+                {
+                    participantId: 'hero',
+                    auraId: `${curse.key}:nearbyEnemies`,
+                    targetIds: ['near', id],
+                }
+            );
 
         const refused = expect.objectContaining({
             code: 'action_rejected',
@@ -153,20 +156,29 @@ describe('aura-zone mutation', () => {
     });
 
     it('у паніці зону не обрати', () => {
-        const pending = {
-            participantId: 'hero',
-            d10Roll: 1,
-            moraleResult: { shouldSkipTurn: true },
-        };
+        const ctx = context({ participants: [panicked(owner), goblin] });
 
-        const ctx = context({ participants: [owner, goblin] });
+        expect(() =>
+            auraZoneMutation(ctx, {
+                participantId: 'hero',
+                auraId,
+                targetIds: [],
+            })
+        ).toThrow(expect.objectContaining({ code: 'action_used' }));
+    });
+
+    it('after the panic turn the DM may pick the zone again', () => {
+        const later = context({
+            participants: [panicked(owner), goblin],
+            scene: { ...context().scene, turnIndex: 1 },
+        });
 
         expect(() =>
             auraZoneMutation(
-                { ...ctx, scene: { ...ctx.scene, sceneState: pendingSlot(pending) } },
+                { ...later, isDM: true },
                 { participantId: 'hero', auraId, targetIds: [] }
             )
-        ).toThrow(expect.objectContaining({ code: 'action_used' }));
+        ).not.toThrow();
     });
 
     it.each([['speed'], ['initiative'], ['attackBonus']] as const)(
@@ -235,9 +247,7 @@ describe('aura-zone mutation', () => {
                 DEFAULT_RULES
             ).updatedInitiativeOrder;
 
-            expect(
-                next.battleData.activeEffects.map((e) => e.id)
-            ).toEqual([
+            expect(next.battleData.activeEffects.map((e) => e.id)).toEqual([
                 `zone:hero:${statAura.key}:nearbyAllies`,
                 // the timed bonus of one round to speed or initiative still ends here
                 ...(stat === 'attackBonus' ? ['timed'] : []),

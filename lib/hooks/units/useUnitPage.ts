@@ -6,6 +6,7 @@ import { useUnitProfile } from './useUnitProfile';
 import { useUnit } from './useUnits';
 import { useUnitSpellIndex } from './useUnitSpellIndex';
 
+import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { unitPageModel } from '@/lib/utils/units/view/page-model';
@@ -21,9 +22,11 @@ export function useUnitPage(
 
     const rules = ruleSystemOf({ system });
 
+    const scales = useCampaignScales(campaignId);
+
     const model = useMemo(
-        () => (unit ? unitPageModel(unit, rules) : null),
-        [unit, rules]
+        () => (unit ? unitPageModel(unit, rules, scales) : null),
+        [unit, rules, scales]
     );
 
     const profile = useUnitProfile(campaignId, unitId);

@@ -1,4 +1,5 @@
 import type { FieldMeta } from './fields';
+import { scaleSegment } from './labels';
 import {
     ATTACK_KIND,
     id,
@@ -309,7 +310,7 @@ export const CORE_TRIGGER_ROWS: {
             );
         },
         describe: (t) => [
-            seg('summary.triggers.scale', { scale: t.scale }),
+            seg('summary.triggers.scale', { scale: scaleSegment(t.scale) }),
         ],
     },
     lethalDamage: {

@@ -24,32 +24,27 @@ const pick = (system?: { key: string; modules?: string[] }) => {
 };
 
 describe('useAbilityComposition', () => {
-    it('bare dnd5e hides morale kinds, flags and variables', () => {
-        const c = pick({ key: 'dnd5e' });
+    it('a bare base hides the kinds of a module', () => {
+        const c = pick({ key: 'd20' });
 
-        expect(c.kinds({ event: 'roundStart' })).not.toContain('changeMorale');
-        expect(c.flags).not.toContain('moraleChance');
-        expect(c.variables).not.toContain('morale');
+        expect(c.kinds({ event: 'action' })).not.toContain('stabilize');
     });
 
-    it('dnd5e + morale offers them', () => {
-        const c = pick({ key: 'dnd5e', modules: ['morale'] });
+    it('a base with the module offers them', () => {
+        const c = pick({ key: 'd20', modules: ['deathsaves'] });
 
-        expect(c.kinds({ event: 'roundStart' })).toContain('changeMorale');
-        expect(c.flags).toContain('moraleChance');
-        expect(c.variables).toContain('morale');
+        expect(c.kinds({ event: 'action' })).toContain('stabilize');
     });
 
     it('without rules everything is offered', () => {
-        expect(pick(undefined).kinds({ event: 'roundStart' })).toContain(
-            'changeMorale'
+        expect(pick(undefined).kinds({ event: 'action' })).toContain(
+            'stabilize'
         );
         expect([...pick(undefined).foreignLimits]).toEqual([]);
     });
 
     it('a base without temporary hit points offers no effect that gives them', () => {
-        const kinds = (key: string) =>
-            pick({ key }).kinds({ event: 'action' });
+        const kinds = (key: string) => pick({ key }).kinds({ event: 'action' });
 
         expect(kinds('wfrp')).not.toContain('tempHp');
         expect(kinds('wfrp')).toContain('heal');

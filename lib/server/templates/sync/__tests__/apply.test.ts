@@ -212,7 +212,10 @@ describe('applySourceChanges', () => {
     it('applies rules per mechanic and settings', async () => {
         f.patchCampaign(SRC, {
             maxLevel: 10,
-            rules: { system: { key: 'homm' }, morale: { enabled: false } },
+            rules: {
+                system: { key: 'homm' },
+                heroScaling: { hpBaseLevels: 5 },
+            },
         });
 
         const items = await visible();
@@ -226,8 +229,9 @@ describe('applySourceChanges', () => {
 
         expect(tgt.maxLevel).toBe(10);
         expect(
-            (tgt.rules as { morale: { enabled: boolean } }).morale.enabled
-        ).toBe(false);
+            (tgt.rules as { heroScaling: { hpBaseLevels: number } }).heroScaling
+                .hpBaseLevels
+        ).toBe(5);
         expect(await visible()).toEqual([]);
     });
 
@@ -806,7 +810,10 @@ describe('read-only sync selection', () => {
 it('sync preview includes the actual before for rules and settings', async () => {
     f.patchCampaign(SRC, {
         maxLevel: 10,
-        rules: { system: { key: 'homm' }, morale: { enabled: false } },
+        rules: {
+            system: { key: 'homm' },
+            heroScaling: { hpBaseLevels: 5 },
+        },
     });
 
     const selected = (await visible()).filter(
@@ -823,7 +830,10 @@ it('sync preview includes the actual before for rules and settings', async () =>
     ).toMatchObject({ before: { maxLevel: 20 }, after: { maxLevel: 10 } });
     expect(
         preview.items.find(
-            (item) => item.scope === 'rules' && item.key === 'morale'
+            (item) => item.scope === 'rules' && item.key === 'heroScaling'
         )
-    ).toMatchObject({ before: { enabled: true }, after: { enabled: false } });
+    ).toMatchObject({
+        before: { hpBaseLevels: 3 },
+        after: { hpBaseLevels: 5 },
+    });
 });

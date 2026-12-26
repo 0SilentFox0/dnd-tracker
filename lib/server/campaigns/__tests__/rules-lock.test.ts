@@ -79,9 +79,11 @@ describe('rule system lock', () => {
     it('other sections stay editable while locked', async () => {
         content(1);
 
-        const view = await updateCampaignRules(actor, { morale: { cap: 5 } });
+        const view = await updateCampaignRules(actor, {
+            heroScaling: { hpBaseLevels: 5 },
+        });
 
-        expect(view.morale.cap).toBe(5);
+        expect(view.heroScaling.hpBaseLevels).toBe(5);
         expect(view.systemLocked).toBe(true);
     });
 

@@ -3,25 +3,36 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { courageIn, withCourage } from '@/lib/test/courage';
+import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 
 const rally = resolved({
     id: 'r',
     trigger: { event: 'bonusAction' },
     limits: { perBattle: 1 },
-    effects: [{ kind: 'changeMorale', delta: 1, target: 'eventTarget' }],
+    effects: [
+        {
+            kind: 'changeScale',
+            scale: 'courage',
+            op: 'add',
+            amount: 1,
+            target: 'eventTarget',
+        },
+    ],
 });
 
 const hero = participant('hero', { controlledBy: 'user-1' }, {});
 
-const heroWith = {
-    ...hero,
-    battleData: { ...hero.battleData, resolvedAbilities: [rally] },
-};
+const heroWith = withCourage(
+    {
+        ...hero,
+        battleData: { ...hero.battleData, resolvedAbilities: [rally] },
+    },
+    0
+);
 
 describe('bonusActionMutation', () => {
     it('виконує обране вміння, витрачає бонусну дію і ліміт', async () => {
@@ -38,7 +49,7 @@ describe('bonusActionMutation', () => {
 
         if (!h) throw new Error('hero missing');
 
-        expect(moraleIn(h)).toBe(1);
+        expect(courageIn(h)).toBe(1);
         expect(h.actionFlags.hasUsedBonusAction).toBe(true);
         expect(h.battleData.abilityUsage?.[rally.key].battle).toBe(1);
         expect(r.events[0]).toMatchObject({
@@ -144,24 +155,13 @@ describe('bonusActionMutation', () => {
     });
 
     it('учасник у паніці — action_used', async () => {
-        const panic = {
-            participantId: 'hero',
-            d10Roll: 1,
-            moraleResult: {
-                shouldSkipTurn: true,
-                hasExtraTurn: false,
-                moralePositive: false,
-                message: '',
-            },
-        };
-
-        const ctx = context({ participants: [heroWith, goblin] });
+        const ctx = context({ participants: [panicked(heroWith), goblin] });
 
         await expect(
-            bonusActionMutation(
-                { ...ctx, scene: { ...ctx.scene, sceneState: pendingSlot(panic) } },
-                { participantId: 'hero', abilityKey: rally.key }
-            )
+            bonusActionMutation(ctx, {
+                participantId: 'hero',
+                abilityKey: rally.key,
+            })
         ).rejects.toThrow(expect.objectContaining({ code: 'action_used' }));
     });
 });

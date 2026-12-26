@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseRulesCached } from '../schema';
 
 import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
+import { seedReadyScales } from '@/lib/utils/rules/scales/ready/seed';
 import {
     mergeRules,
     parseRules,
@@ -19,7 +20,7 @@ const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
 const SYS = { system: { key: 'homm' } };
 
 /** A homm campaign stored without the section reads with the ready mechanic of its preset */
-const SEEDED = seedReadyMechanics(SYS, DEFAULT_RULES);
+const SEEDED = seedReadyMechanics(SYS, seedReadyScales(SYS, DEFAULT_RULES));
 
 describe('parseRules', () => {
     it('DEFAULT_RULES збігається з RulesetSchema.parse({ system })', () => {
@@ -54,7 +55,6 @@ describe('parseRules', () => {
         });
 
         expect(DEFAULT_RULES).toEqual({
-            morale: { enabled: true, cap: 3 },
             criticals: {
                 critOn: 20,
                 fumbleOn: 1,
@@ -111,11 +111,11 @@ describe('parseRules', () => {
     it('keeps valid sections and falls back only for a broken one', () => {
         const r = parseRules({
             ...SYS,
-            morale: { enabled: false },
+            deathSaves: { enabled: true },
             criticals: { critOn: 99 },
         });
 
-        expect(r.morale).toEqual({ enabled: false, cap: 3 });
+        expect(r.deathSaves).toEqual({ enabled: true, unitsDieAtZero: true });
         expect(r.criticals).toEqual(DEFAULT_RULES.criticals);
     });
 
@@ -170,11 +170,16 @@ describe('RulesetPatchSchema', () => {
 
 describe('mergeRules', () => {
     it('зливає секції й перевіряє refine на злитому значенні', () => {
-        const merged = mergeRules(DEFAULT_RULES, { morale: { cap: 5 } });
+        const merged = mergeRules(DEFAULT_RULES, {
+            heroScaling: { hpBaseLevels: 5 },
+        });
 
         expect(merged).toEqual({
             ok: true,
-            rules: { ...DEFAULT_RULES, morale: { enabled: true, cap: 5 } },
+            rules: {
+                ...DEFAULT_RULES,
+                heroScaling: { ...DEFAULT_RULES.heroScaling, hpBaseLevels: 5 },
+            },
         });
         expect(
             mergeRules(DEFAULT_RULES, { initiative: { heroMin: 20 } }).ok
@@ -185,18 +190,22 @@ describe('mergeRules', () => {
     });
 
     it('частковий патч не скидає сусідні поля секції', () => {
-        const patch = RulesetPatchSchema.parse({ morale: { cap: 5 } });
+        const patch = RulesetPatchSchema.parse({
+            heroScaling: { hpBaseLevels: 5 },
+        });
 
-        expect(patch).toEqual({ morale: { cap: 5 } });
+        expect(patch).toEqual({ heroScaling: { hpBaseLevels: 5 } });
 
         const current = parseRules({
             ...SYS,
-            morale: { enabled: false, cap: 3 },
+            heroScaling: { hpBaseLevels: 3, hpConCoefficient: 0.5 },
         });
 
         expect(mergeRules(current, patch)).toMatchObject({
             ok: true,
-            rules: { morale: { enabled: false, cap: 5 } },
+            rules: {
+                heroScaling: { hpBaseLevels: 5, hpConCoefficient: 0.5 },
+            },
         });
     });
 
@@ -309,7 +318,7 @@ describe('mergeRules removeCustomConditions', () => {
     it('a patch without the field behaves as before', () => {
         const r = mergeRules(
             current,
-            RulesetPatchSchema.parse({ morale: { cap: 5 } })
+            RulesetPatchSchema.parse({ heroScaling: { hpBaseLevels: 5 } })
         );
 
         expect(r.ok && r.rules.conditions.custom).toHaveLength(2);

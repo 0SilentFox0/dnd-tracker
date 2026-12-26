@@ -13,9 +13,9 @@ import { SYSTEM_EFFECT_OWNERSHIP, SYSTEM_EFFECT_ROWS } from '../system-rows';
 const own = ownershipOf(
     [
         { kind: 'wfrpWard', system: 'wfrp' },
-        { kind: 'changeMorale', system: 'morale' },
+        { kind: 'stabilize', system: 'deathsaves' },
     ],
-    { moraleChance: 'morale' }
+    { deathSaveAdvantage: 'deathsaves' }
 );
 
 describe('effect ownership', () => {
@@ -29,13 +29,13 @@ describe('effect ownership', () => {
     });
 
     it('module effects are owned by their modules', () => {
-        expect(SYSTEM_EFFECT_OWNERSHIP.kinds.changeMorale).toBe('morale');
+        expect(SYSTEM_EFFECT_OWNERSHIP.kinds.stabilize).toBe('deathsaves');
+        expect(SYSTEM_EFFECT_OWNERSHIP.kinds.changeScale).toBeUndefined();
     });
 
     it('module flags are owned by their modules', () => {
         expect(SYSTEM_EFFECT_OWNERSHIP.flags).toMatchObject({
-            moraleChance: 'morale',
-            minMorale: 'morale',
+            deathSaveAdvantage: 'deathsaves',
             saveProficiency: 'd20',
             proficiency: 'd20',
         });
@@ -45,8 +45,10 @@ describe('effect ownership', () => {
 
     it('effectKindsOf lists only the owned keys of active modules', () => {
         expect(
-            [...effectKindsOf({ base: 'd20', modules: ['morale'] }, own)].sort()
-        ).toEqual(['changeMorale', 'flag:moraleChance']);
+            [
+                ...effectKindsOf({ base: 'd20', modules: ['deathsaves'] }, own),
+            ].sort()
+        ).toEqual(['flag:deathSaveAdvantage', 'stabilize']);
         expect([...effectKindsOf({ base: 'd20', modules: [] }, own)]).toEqual(
             []
         );
@@ -68,15 +70,15 @@ describe('effect ownership', () => {
         ).toBe(true);
         expect(
             isEffectInComposition(
-                { kind: 'flag', flag: 'moraleChance' },
+                { kind: 'flag', flag: 'deathSaveAdvantage' },
                 bare,
                 own
             )
         ).toBe(false);
         expect(
             isEffectInComposition(
-                { kind: 'flag', flag: 'moraleChance' },
-                { base: 'd20', modules: ['morale'] },
+                { kind: 'flag', flag: 'deathSaveAdvantage' },
+                { base: 'd20', modules: ['deathsaves'] },
                 own
             )
         ).toBe(true);
@@ -88,7 +90,7 @@ describe('effect ownership', () => {
     it('filter drops inactive effects without touching the input', () => {
         const effects = [
             { kind: 'heal' },
-            { kind: 'flag', flag: 'moraleChance' },
+            { kind: 'flag', flag: 'deathSaveAdvantage' },
         ];
 
         expect(
@@ -99,7 +101,7 @@ describe('effect ownership', () => {
             )
         ).toEqual([{ kind: 'heal' }]);
         expect(effects).toHaveLength(2);
-        expect(effectKey(effects[1])).toBe('flag:moraleChance');
+        expect(effectKey(effects[1])).toBe('flag:deathSaveAdvantage');
     });
 });
 

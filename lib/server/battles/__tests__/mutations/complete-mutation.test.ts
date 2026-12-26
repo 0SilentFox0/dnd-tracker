@@ -4,7 +4,7 @@ import { context } from './fixtures';
 
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import { oldPendingCheck } from '@/lib/test/courage';
 
 describe('complete mutation', () => {
     it('завершує бій з вказаним результатом', () => {
@@ -23,15 +23,8 @@ describe('complete mutation', () => {
                 ...ctx,
                 scene: {
                     ...ctx.scene,
-                    sceneState: pendingSlot({
-                        participantId: 'hero',
-                        d10Roll: 1,
-                        moraleResult: {
-                            shouldSkipTurn: true,
-                            hasExtraTurn: false,
-                            moralePositive: false,
-                            message: '',
-                        },
+                    sceneState: oldPendingCheck('hero', {
+                        shouldSkipTurn: true,
                     }),
                 },
             },

@@ -28,19 +28,21 @@ const actor: Actor = {
     scopes: null,
 };
 
-const morale = { kind: 'flag', flag: 'moraleChance', value: 10 };
+const stabilize = { kind: 'stabilize', target: 'self' };
 
 const bare = { rules: { system: { key: 'dnd5e' } } };
+
+const noModules = { rules: { system: { key: 'd20' } } };
 
 describe('spell effects follow the campaign composition', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        db.campaign.findUnique.mockResolvedValue(bare);
+        db.campaign.findUnique.mockResolvedValue(noModules);
     });
 
     it('create rejects an effect owned by an inactive module with 422', async () => {
         await expect(
-            spellsResource.create(actor, { spellEffects: [morale] } as never)
+            spellsResource.create(actor, { spellEffects: [stabilize] } as never)
         ).rejects.toMatchObject({
             message: API_ERRORS.EFFECT_OUTSIDE_COMPOSITION,
             status: 422,
@@ -49,20 +51,20 @@ describe('spell effects follow the campaign composition', () => {
     });
 
     it('update rejects a new foreign effect but keeps one the row already has', async () => {
-        const existing = { id: 's1', spellEffects: [morale] } as never;
+        const existing = { id: 's1', spellEffects: [stabilize] } as never;
 
         await expect(
             spellsResource.update(
                 actor,
                 { id: 's1', spellEffects: [] } as never,
                 {
-                    spellEffects: [morale],
+                    spellEffects: [stabilize],
                 } as never
             )
         ).rejects.toMatchObject({ status: 422 });
 
         await spellsResource.update(actor, existing, {
-            spellEffects: [morale],
+            spellEffects: [stabilize],
         } as never);
         expect(db.spell.update).toHaveBeenCalledTimes(1);
     });
@@ -79,7 +81,11 @@ describe('a spell with a save in a base without saves', () => {
 
     const heal = { kind: 'heal', amount: 1 };
 
-    const resolution = { kind: 'save', ability: 'dexterity', onSuccess: 'half' };
+    const resolution = {
+        kind: 'save',
+        ability: 'dexterity',
+        onSuccess: 'half',
+    };
 
     const targeting = {
         kind: 'template',
@@ -130,7 +136,11 @@ describe('utility-only kinds on partial update', () => {
         await expect(
             spellsResource.update(
                 actor,
-                { id: 's1', executionMode: 'native', spellEffects: [] } as never,
+                {
+                    id: 's1',
+                    executionMode: 'native',
+                    spellEffects: [],
+                } as never,
                 { spellEffects: [sheet] } as never
             )
         ).rejects.toMatchObject({ status: 422 });

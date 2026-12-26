@@ -26,7 +26,7 @@ const ab = (
     rest: Omit<Ability, 'id' | 'name'>
 ): Ability => ({ id, name, ...rest });
 
-const json = (v: unknown) => v as Prisma.InputJsonValue;
+export const json = (v: unknown) => v as Prisma.InputJsonValue;
 
 export const RACES = {
     human: {
@@ -45,7 +45,14 @@ export const RACES = {
             }),
             ab('human-steady', 'Незламність', {
                 trigger: { event: 'passive' },
-                effects: [{ kind: 'flag', flag: 'noNegativeMorale' }],
+                effects: [
+                    {
+                        kind: 'flag',
+                        flag: 'scaleFloor',
+                        scale: 'courage',
+                        value: 0,
+                    },
+                ],
             }),
         ]),
     },
@@ -65,7 +72,9 @@ export const RACES = {
             }),
             ab('elf-calm', 'Ельфійський спокій', {
                 trigger: { event: 'passive' },
-                effects: [{ kind: 'flag', flag: 'ignoreMorale' }],
+                effects: [
+                    { kind: 'flag', flag: 'scaleIgnore', scale: 'courage' },
+                ],
             }),
         ]),
     },
@@ -397,7 +406,7 @@ export const FAIR_WEAPONS = {
 
 export const MECHANICS_CAMPAIGN_NAME = 'SIM: нові механіки вмінь';
 
-const melee = (name: string, bonus = 5, dice = '1d6') =>
+export const melee = (name: string, bonus = 5, dice = '1d6') =>
     json([
         {
             name,
@@ -442,7 +451,14 @@ export const MECHANICS_UNITS = (lightGroupId: string) => [
             ab('hunter-chance', 'Азарт', {
                 trigger: { event: 'hit', role: 'attacker' },
                 limits: { chance: 100 },
-                effects: [{ kind: 'changeMorale', delta: 1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
+                ],
             }),
         ]),
     },
@@ -700,143 +716,5 @@ export const RACIAL_UNITS = [
                 ],
             }),
         ]),
-    },
-];
-
-export const SPELL_MODEL_CAMPAIGN_NAME = 'SIM: нова модель заклинань';
-
-const strike = (name: string, dice = '1d6') => melee(name, 8, dice);
-
-export const SPELL_MODEL_UNITS = (humanRaceId: string) => [
-    {
-        name: 'Архімаг',
-        side: 'ally',
-        level: 6,
-        maxHp: 100,
-        armorClass: 12,
-        initiative: 20,
-        attacks: strike('Посох'),
-        abilities: json([]),
-    },
-    {
-        name: 'Паладин',
-        side: 'ally',
-        level: 4,
-        maxHp: 60,
-        armorClass: 18,
-        initiative: 18,
-        attacks: strike('Молот'),
-        abilities: json([]),
-    },
-    {
-        name: 'Жрець',
-        side: 'ally',
-        level: 5,
-        maxHp: 80,
-        armorClass: 12,
-        initiative: 16,
-        attacks: strike('Булава'),
-        abilities: json([]),
-    },
-    {
-        name: 'Хаотик',
-        side: 'ally',
-        level: 5,
-        maxHp: 100,
-        armorClass: 12,
-        initiative: 15,
-        attacks: strike('Жезл'),
-        abilities: json([]),
-    },
-    {
-        name: 'Друїд',
-        side: 'ally',
-        level: 3,
-        maxHp: 60,
-        armorClass: 12,
-        initiative: 14,
-        attacks: strike('Ціпок'),
-        abilities: json([]),
-    },
-    {
-        name: 'Чорнокнижник',
-        side: 'ally',
-        level: 5,
-        maxHp: 80,
-        armorClass: 12,
-        initiative: 13,
-        attacks: strike('Кинджал'),
-        abilities: json([]),
-    },
-    {
-        name: 'Лялькар',
-        side: 'ally',
-        level: 5,
-        maxHp: 80,
-        armorClass: 12,
-        initiative: 12,
-        attacks: strike('Нитки'),
-        abilities: json([]),
-    },
-    {
-        name: 'Гоблін А',
-        side: 'enemy',
-        level: 1,
-        maxHp: 300,
-        armorClass: 10,
-        initiative: 10,
-        attacks: strike('Ніж'),
-        abilities: json([]),
-    },
-    {
-        name: 'Гоблін Б',
-        side: 'enemy',
-        level: 1,
-        maxHp: 300,
-        armorClass: 10,
-        initiative: 9,
-        attacks: strike('Ніж'),
-        abilities: json([]),
-    },
-    {
-        name: 'Гоблін В',
-        side: 'enemy',
-        level: 1,
-        maxHp: 300,
-        armorClass: 10,
-        initiative: 8,
-        attacks: strike('Ніж'),
-        abilities: json([]),
-    },
-    {
-        name: 'Воїн',
-        side: 'enemy',
-        level: 1,
-        maxHp: 300,
-        armorClass: 10,
-        initiative: 7,
-        attacks: strike('Меч'),
-        abilities: json([]),
-        raceId: humanRaceId,
-    },
-    {
-        name: 'Лиходій',
-        side: 'enemy',
-        level: 2,
-        maxHp: 300,
-        armorClass: 10,
-        initiative: 5,
-        attacks: strike('Сокира', '1d8'),
-        abilities: json([]),
-    },
-    {
-        name: 'Маріонетка',
-        side: 'enemy',
-        level: 2,
-        maxHp: 300,
-        armorClass: 10,
-        initiative: 3,
-        attacks: strike('Кігті'),
-        abilities: json([]),
     },
 ];

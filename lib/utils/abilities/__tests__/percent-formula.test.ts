@@ -7,7 +7,7 @@ import { textOf } from '@/lib/i18n/test/text';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { describeEffect as describeEffectSegments } from '@/lib/utils/abilities/registry/effects';
 import { renderSegments } from '@/lib/utils/abilities/segments';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { withCourage } from '@/lib/test/courage';
 import type { BattleParticipant } from '@/types/battle';
 
 const t = await ukT();
@@ -25,14 +25,14 @@ const hero = (morale: number): BattleParticipant => {
                     {
                         kind: 'damageBonus',
                         filter: { kind: 'physical' },
-                        percent: { formula: '3*morale' },
+                        percent: { formula: '3*scale_courage' },
                     },
                 ],
             }),
         ],
     });
 
-    return MORALE.with(p, { value: morale });
+    return withCourage(p, morale);
 };
 
 describe('formula in percent', () => {
@@ -52,13 +52,13 @@ describe('formula in percent', () => {
                 describeEffect({
                     kind: 'damageBonus',
                     filter: { kind: 'all' },
-                    percent: { formula: '3*morale' },
+                    percent: { formula: '3*scale_courage' },
                 })
             )
-        ).toContain('(3*morale)%');
+        ).toContain('(3*Бойовий дух)%');
     });
 
-    it('morale у формулі враховує власний тимчасовий бонус і прапорець noNegativeMorale', () => {
+    it('morale у формулі враховує власний тимчасовий бонус і прапорець scaleFloor', () => {
         const timed = (
             p: BattleParticipant,
             flat: number
@@ -75,7 +75,12 @@ describe('formula in percent', () => {
                         appliedAt: { round: 1, timestamp: new Date() },
                         effects: [],
                         abilityEffects: [
-                            { kind: 'modifyStat', stat: 'morale', flat },
+                            {
+                                kind: 'modifyStat',
+                                stat: 'scale',
+                                scale: 'courage',
+                                flat,
+                            },
                         ],
                     },
                 ],
@@ -101,7 +106,12 @@ describe('formula in percent', () => {
                         {
                             trigger: { event: 'passive' },
                             effects: [
-                                { kind: 'flag', flag: 'noNegativeMorale' },
+                                {
+                                    kind: 'flag',
+                                    flag: 'scaleFloor',
+                                    scale: 'courage',
+                                    value: 0,
+                                },
                             ],
                         },
                         { id: 's' }
@@ -113,7 +123,7 @@ describe('formula in percent', () => {
         expect(query(steady)).toBe(0);
     });
 
-    it('morale у формулі враховує minMorale власника', () => {
+    it('morale у формулі враховує scaleFloor власника', () => {
         const base = hero(-2);
 
         const withMin = {
@@ -126,7 +136,12 @@ describe('formula in percent', () => {
                         {
                             trigger: { event: 'passive' },
                             effects: [
-                                { kind: 'flag', flag: 'minMorale', value: 1 },
+                                {
+                                    kind: 'flag',
+                                    flag: 'scaleFloor',
+                                    scale: 'courage',
+                                    value: 1,
+                                },
                             ],
                         },
                         { id: 'm' }

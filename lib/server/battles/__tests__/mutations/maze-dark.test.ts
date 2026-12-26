@@ -212,7 +212,6 @@ describe('blockedByMode', () => {
             'condition-test',
             'core-action',
             'crit-choice',
-            'morale-check',
             'system-condition',
         ].map((action) => ({ operation: action, name: action }));
 
@@ -245,7 +244,6 @@ describe('blockedByMode', () => {
             'map-fog',
             'map-walls',
             'maze-mark',
-            'morale-check',
             'sensor-move',
             'spell',
             'swap-gear',

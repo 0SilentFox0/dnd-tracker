@@ -470,10 +470,6 @@
     "yd": "yd"
   },
   "module": {
-    "morale": {
-      "name": "Morale",
-      "summary": "A morale check at the start of a turn: units may lose their turn or fight better depending on spirit."
-    },
     "heroscaling": {
       "name": "Hero scaling",
       "summary": "Hero HP formula, level-based dice, archetypes and multipliers from Heroes."

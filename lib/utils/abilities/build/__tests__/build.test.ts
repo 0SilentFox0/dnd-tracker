@@ -11,8 +11,7 @@ import {
 } from '@/lib/utils/abilities/build/bake';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import { moraleIn } from '@/systems/morale/__tests__/value';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { courageIn, withCourage } from '@/lib/test/courage';
 
 describe('bake', () => {
     it('запікає maxHp, ініціативу, Силу (з модифікатором) і слоти', () => {
@@ -82,7 +81,8 @@ describe('bake', () => {
                 effects: [
                     {
                         kind: 'modifyStat',
-                        stat: 'morale',
+                        stat: 'scale',
+                        scale: 'courage',
                         flat,
                         target: 'allEnemies',
                     },
@@ -97,14 +97,14 @@ describe('bake', () => {
             })
         );
 
-        const hero = MORALE.with(makeParticipant({ id: 'h' }), { value: 0 });
+        const hero = withCourage(makeParticipant({ id: 'h' }), 0);
 
         const baked = applyBakedAuras(
             [hero, ...enemies],
             new Set(['h', 'm1', 'm2', 'm3'])
         );
 
-        expect(moraleIn(baked[0])).toBe(-2);
+        expect(courageIn(baked[0])).toBe(-2);
 
         const another = makeParticipant({
             id: 'm4',
@@ -113,7 +113,7 @@ describe('bake', () => {
         });
 
         expect(
-            moraleIn(applyBakedAuras([...baked, another], new Set(['m4']))[0])
+            courageIn(applyBakedAuras([...baked, another], new Set(['m4']))[0])
         ).toBe(-2);
     });
 });

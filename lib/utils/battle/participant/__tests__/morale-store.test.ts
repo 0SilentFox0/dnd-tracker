@@ -7,7 +7,7 @@ import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { readStoredColumn } from '@/lib/utils/rules/systems/columns/stored-columns';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn } from '@/lib/test/courage';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const rules = parseRules({ system: { key: 'homm' } });
@@ -80,7 +80,7 @@ const context = {
 } as never;
 
 const unitMorale = async (over: object) =>
-    moraleIn(
+    courageIn(
         await createBattleParticipantFromUnit(
             unitRow(over),
             'b1',
@@ -92,7 +92,7 @@ const unitMorale = async (over: object) =>
     );
 
 const heroMorale = async (over: object) =>
-    moraleIn(
+    courageIn(
         await createBattleParticipantFromCharacter(
             heroRow(over) as never,
             'b1',

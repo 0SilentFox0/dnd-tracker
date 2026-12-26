@@ -764,25 +764,6 @@
         "moraleLog.check.noSkip": [
             "roll"
         ],
-        "battleMorale.fxBadge": [
-            "value"
-        ],
-        "battleMorale.detail": [
-            "d10",
-            "morale"
-        ],
-        "battleMorale.extraOn": [
-            "rolls"
-        ],
-        "battleMorale.skipOn": [
-            "rolls"
-        ],
-        "battleMorale.badge": [
-            "value"
-        ],
-        "battleMorale.unchanged": [
-            "d10"
-        ],
         "battleWfrp.log.armourWear": [
             "amount"
         ],

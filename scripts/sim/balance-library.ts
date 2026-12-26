@@ -1,9 +1,8 @@
 #!/usr/bin/env tsx
 import type { Prisma } from '@prisma/client';
-import { z } from 'zod';
 
-import { awaitsMoraleCheck } from './morale-gate';
 import { FAIR_WEAPONS, SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
+import { checkRollAction, openCheckRolls } from './start-check';
 
 import {
     BATTLE_LOG_RECENT_EVENTS,
@@ -26,7 +25,6 @@ import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
@@ -197,7 +195,7 @@ let casts = 0;
 
 let lastBody: Record<string, unknown> = {};
 
-let moraleExtra = 0;
+let courageExtra = 0;
 
 const castLog: Record<string, number> = {};
 
@@ -298,13 +296,6 @@ const START = {
     mutate: createStartMutation(),
 };
 
-const MORALE = {
-    access: 'member' as const,
-    requireStatus: 'active' as const,
-    schema: z.object({ participantId: z.string(), d10Roll: z.number().min(1).max(10) }),
-    mutate: mutateSystemOperation('morale-check', 'morale disabled'),
-};
-
 const NEXT = {
     access: 'currentController' as const,
     requireStatus: 'active' as const,
@@ -348,7 +339,8 @@ const SPELL = {
     schema: castSpellSchema,
     dryRun: (b: { preview?: boolean }) => b.preview === true,
     mutate: createSpellMutation({
-        loadSpell: (id, campaignId) => prisma.spell.findFirst({ where: { id, campaignId } }),
+        loadSpell: (id, campaignId) =>
+            prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,
     }),
 };
@@ -514,49 +506,22 @@ async function playUnitAbilities(
 }
 
 async function playTurn(actor: BattleParticipant, foes: BattleParticipant[]) {
-    if (
-        awaitsMoraleCheck(
-            {
-                participants: state.initiativeOrder,
-                scene: {
-                    turnIndex: state.currentTurnIndex,
-                    sceneState: state.system,
-                },
-            },
-            actor.basicInfo.id
+    const open = openCheckRolls(
+        state.initiativeOrder.filter(
+            (p) => p.basicInfo.id === actor.basicInfo.id
         )
-    ) {
-        const status = await call('morale-check', MORALE, {
-            participantId: actor.basicInfo.id,
-            d10Roll: 1 + Math.floor(rng() * 10),
-        });
+    );
 
-        const result = (lastBody.moraleResult ??
-            (
-                lastBody.response as
-                    | {
-                          moraleResult?: {
-                              hasExtraTurn: boolean;
-                              shouldSkipTurn: boolean;
-                          };
-                      }
-                    | undefined
-            )?.moraleResult) as
-            | { hasExtraTurn: boolean; shouldSkipTurn: boolean }
-            | undefined;
+    if (open) {
+        await call('check-roll', checkRollAction(), open);
 
-        if (
-            status === 200 &&
-            result?.hasExtraTurn &&
-            actor.basicInfo.side === 'ally'
-        )
-            moraleExtra++;
+        const after = state.initiativeOrder[state.currentTurnIndex];
 
-        if (status === 200 && result?.shouldSkipTurn) {
-            await call('next-turn', NEXT);
+        // a failed check passes the turn on by itself
+        if (after?.basicInfo.id !== actor.basicInfo.id) return;
 
-            return;
-        }
+        if (after.actionFlags.hasExtraTurn && actor.basicInfo.side === 'ally')
+            courageExtra++;
     }
 
     if (
@@ -675,7 +640,7 @@ async function fight(
 ): Promise<FightResult> {
     rng = mulberry32(seed);
     casts = 0;
-    moraleExtra = 0;
+    courageExtra = 0;
     dealt = {};
 
     const battle = await prisma.battleScene.create({
@@ -738,7 +703,7 @@ async function fight(
 
     return {
         casts,
-        extras: moraleExtra,
+        extras: courageExtra,
         dealt,
         rounds: state.currentRound,
         completed: state.status === 'completed',
@@ -843,7 +808,8 @@ async function setupCampaign() {
         { locale: 'uk', defer: () => {} }
     );
 
-    if (!created.ok) throw new Error(`Шаблон ${HEROES_PACK}: ${created.status}`);
+    if (!created.ok)
+        throw new Error(`Шаблон ${HEROES_PACK}: ${created.status}`);
 
     const { campaign } = created;
 

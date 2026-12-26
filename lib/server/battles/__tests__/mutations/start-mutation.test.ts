@@ -152,7 +152,7 @@ describe('start mutation', () => {
     it('фіксує правила кампанії в сцені й передає їх у побудову', async () => {
         const rules = {
             ...DEFAULT_RULES,
-            morale: { ...DEFAULT_RULES.morale, enabled: false },
+            concentration: { ...DEFAULT_RULES.concentration, enabled: false },
         };
 
         const build = vi.fn(async () => ({

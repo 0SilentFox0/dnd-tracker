@@ -9,6 +9,10 @@ import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
+const mocks = vi.hoisted(() => ({ data: {} as object }));
+
+mocks.data = { ...DEFAULT_RULES, items: { enabled: true, attunementLimit: 3 } };
+
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
     usePathname: () => '/rules',
@@ -30,7 +34,7 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignModules', () => ({
     }),
 }));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
-    useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
+    useCampaignRules: () => ({ data: mocks.data, isLoading: false }),
     useUpdateCampaignRules: () => ({
         mutateAsync: vi.fn().mockResolvedValue(DEFAULT_RULES),
         isPending: false,
@@ -43,9 +47,9 @@ afterEach(cleanup);
 
 const render = () => renderWithConfirm(<RulesForm campaignId="c1" title="T" />);
 
-const toggleMorale = () =>
+const toggleItems = () =>
     fireEvent.click(
-        screen.getByRole('switch', { name: 'rulesMorale.enabled' })
+        screen.getByRole('switch', { name: 'rules.sections.items.enabled' })
     );
 
 describe('RulesForm book layout', () => {
@@ -65,7 +69,7 @@ describe('RulesForm book layout', () => {
             screen.queryByRole('img', { name: 'rulesBuilder.page.changed' })
         ).toBeNull();
 
-        toggleMorale();
+        toggleItems();
 
         expect(
             screen.getAllByRole('img', { name: 'rulesBuilder.page.changed' })
@@ -83,7 +87,7 @@ describe('RulesForm book layout', () => {
             screen.queryByRole('img', { name: 'rulesBuilder.page.changed' })
         ).toBeNull();
         expect(
-            screen.getByRole('switch', { name: 'rulesMorale.enabled' })
+            screen.getByRole('switch', { name: 'rules.sections.items.enabled' })
         ).toBeChecked();
     });
 
@@ -107,7 +111,9 @@ describe('RulesForm book layout', () => {
                 name: 'rules.mechanics.initiative.label',
             })
         ).toBeTruthy();
-        expect(screen.getByLabelText('rulesMorale.cap')).toBeTruthy();
+        expect(
+            screen.getByLabelText('rulesHeroScaling.hpBaseLevels')
+        ).toBeTruthy();
     });
 
     it('an invalid field in a filtered-out section reveals that section', async () => {
@@ -119,12 +125,12 @@ describe('RulesForm book layout', () => {
 
         await waitFor(() =>
             expect(
-                screen.queryByRole('tab', { name: 'rulesMorale.label' })
+                screen.queryByRole('tab', { name: 'rulesHeroScaling.label' })
             ).toBeNull()
         );
 
         const cap = screen.getByLabelText(
-            'rulesMorale.cap'
+            'rulesHeroScaling.hpBaseLevels'
         ) as HTMLInputElement;
 
         cap.setCustomValidity('bad');

@@ -1,9 +1,7 @@
 #!/usr/bin/env tsx
 import type { Prisma } from '@prisma/client';
-import { z } from 'zod';
 
 import { resultTextOf } from './log-text';
-import { awaitsMoraleCheck, START_CHECK_COLUMN } from './morale-gate';
 import { racePassivesCheck } from './race-passives-check';
 import {
     FAIR_CAMPAIGN_NAME,
@@ -20,10 +18,18 @@ import {
     RACIAL_UNITS,
     SIM_PLAYER,
     SIM_USER,
-    SPELL_MODEL_CAMPAIGN_NAME,
-    SPELL_MODEL_UNITS,
 } from './simulate-battle-scenario';
 import { type Ctx, seed } from './simulate-battle-seed';
+import {
+    SPELL_MODEL_CAMPAIGN_NAME,
+    SPELL_MODEL_UNITS,
+} from './simulate-battle-spell-model';
+import {
+    checkRollAction,
+    courageOf,
+    hasOpenCheck,
+    openCheckRolls,
+} from './start-check';
 
 import {
     BATTLE_LOG_RECENT_EVENTS,
@@ -51,7 +57,6 @@ import {
 } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
@@ -72,7 +77,7 @@ import { PATCHABLE_PARTICIPANT_FIELDS } from '@/lib/utils/battle/store/participa
 import { stableStringify } from '@/lib/utils/battle/store/stable-json';
 import { rollDiceList } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { columnMirror, columnValueOf } from '@/lib/utils/rules/systems/columns/participant-columns';
+import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type {
     BattleMutationResponse,
@@ -267,17 +272,7 @@ const by = (name: string) => {
 
 const current = () => state.initiativeOrder[state.currentTurnIndex];
 
-const awaitsStartCheck = (name: string) =>
-    awaitsMoraleCheck(
-        {
-            participants: state.initiativeOrder,
-            scene: {
-                turnIndex: state.currentTurnIndex,
-                sceneState: state.system,
-            },
-        },
-        by(name).basicInfo.id
-    );
+const awaitsStartCheck = (name: string) => hasOpenCheck(by(name));
 
 const hp = (p: BattleParticipant) => p.combatStats.currentHp;
 
@@ -297,9 +292,7 @@ function printState(title: string) {
     }
 }
 
-const RETALIATION_ACTION = actionTypeVocab().find(
-    (a) => a.blockFlag
-)?.id;
+const RETALIATION_ACTION = actionTypeVocab().find((a) => a.blockFlag)?.id;
 
 const START = {
     access: 'dm' as const,
@@ -350,7 +343,8 @@ const SPELL = {
     schema: castSpellSchema,
     dryRun: (b: { preview?: boolean }) => b.preview === true,
     mutate: createSpellMutation({
-        loadSpell: (id, campaignId) => prisma.spell.findFirst({ where: { id, campaignId } }),
+        loadSpell: (id, campaignId) =>
+            prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,
     }),
 };
@@ -359,16 +353,6 @@ const ROLLBACK = {
     access: 'dm' as const,
     schema: rollbackSchema,
     mutate: createRollbackMutation(),
-};
-
-const START_CHECK = {
-    access: 'member' as const,
-    requireStatus: 'active' as const,
-    schema: z.object({
-        participantId: z.string(),
-        d10Roll: z.number().min(1).max(10),
-    }),
-    mutate: mutateSystemOperation('morale-check', 'morale disabled'),
 };
 
 async function main() {
@@ -417,18 +401,11 @@ const logSince = (from: number) => log.filter((e) => e.actionIndex > from);
 
 const lastIndex = () => log.reduce((m, e) => Math.max(m, e.actionIndex), 0);
 
-/** Rolls the check that opens the turn with the face that changes nothing */
+/** Rolls the check that opens the turn */
 async function settleStartCheck(name: string) {
-    if (!awaitsStartCheck(name)) return;
+    const open = openCheckRolls([by(name)]);
 
-    const start = Number(columnValueOf(by(name), START_CHECK_COLUMN) ?? 0);
-
-    await call(
-        'morale-check',
-        START_CHECK,
-        { participantId: by(name).basicInfo.id, d10Roll: start > 0 ? 1 : 10 },
-        SIM_USER.id
-    );
+    if (open) await call('check-roll', checkRollAction(), open, SIM_USER.id);
 }
 
 async function until(name: string) {
@@ -571,26 +548,9 @@ async function scenario() {
     await until('Ліра');
 
     check(
-        'ignoreMorale: Лірі з моральлю +2 перевірка не потрібна',
+        'scaleIgnore: Лірі з мужністю +2 перевірка не потрібна',
         !awaitsStartCheck('Ліра'),
-        `мораль ${columnValueOf(by('Ліра'), START_CHECK_COLUMN)}`
-    );
-
-    const lyraMorale = await call('morale-check', START_CHECK, {
-        participantId: by('Ліра').basicInfo.id,
-        d10Roll: 10,
-    });
-
-    check(
-        'ignoreMorale: d10 = 10 не дає додаткового ходу',
-        (
-            (lyraMorale.body.response as { moraleResult?: unknown } | undefined)
-                ?.moraleResult as { hasExtraTurn?: boolean } | undefined
-        )?.hasExtraTurn === false,
-        JSON.stringify(lyraMorale.body.response ?? lyraMorale.body).slice(
-            0,
-            200
-        )
+        `мужність ${courageOf(by('Ліра'))}`
     );
 
     const lyraHit = await attack('Ліра', 'Орк-шаман #1', 17, [5]);
@@ -625,29 +585,9 @@ async function scenario() {
     await until('Мирон');
 
     check(
-        'noNegativeMorale: Мирону з моральлю −2 перевірка не потрібна',
+        'scaleFloor: Мирону з мужністю −2 перевірка не потрібна',
         !awaitsStartCheck('Мирон'),
-        `мораль ${columnValueOf(by('Мирон'), START_CHECK_COLUMN)}`
-    );
-
-    const myronMorale = await call('morale-check', START_CHECK, {
-        participantId: by('Мирон').basicInfo.id,
-        d10Roll: 1,
-    });
-
-    check(
-        'noNegativeMorale: d10 = 1 не дає паніки',
-        (
-            (
-                myronMorale.body.response as
-                    | { moraleResult?: unknown }
-                    | undefined
-            )?.moraleResult as { shouldSkipTurn?: boolean } | undefined
-        )?.shouldSkipTurn === false,
-        JSON.stringify(myronMorale.body.response ?? myronMorale.body).slice(
-            0,
-            200
-        )
+        `мужність ${courageOf(by('Мирон'))}`
     );
 
     const golemHpBefore = hp(by("Кам'яний голем #1"));
@@ -968,15 +908,17 @@ async function scenario() {
             )
         );
 
-    const drifted = (reloaded?.participants ?? []).map(columnMirror(DEFAULT_RULES)).filter(
-        (p) =>
-            patchable(p) !==
-            patchable(
-                state.initiativeOrder.find(
-                    (x) => x.basicInfo.id === p.basicInfo.id
+    const drifted = (reloaded?.participants ?? [])
+        .map(columnMirror(DEFAULT_RULES))
+        .filter(
+            (p) =>
+                patchable(p) !==
+                patchable(
+                    state.initiativeOrder.find(
+                        (x) => x.basicInfo.id === p.basicInfo.id
+                    )
                 )
-            )
-    );
+        );
 
     check(
         'Кеш, зібраний із дельт і патчів, збігається з БД (HP, статус, ефекти, прапорці, слоти)',

@@ -79,9 +79,9 @@ describe('useRulesForm', () => {
         expect(link('/elsewhere')).toBe(false);
 
         act(() =>
-            result.current.form.set('morale', {
-                enabled: false,
-                cap: 3,
+            result.current.form.set('heroScaling', {
+                ...DEFAULT_RULES.heroScaling,
+                hpBaseLevels: 5,
             } as never)
         );
 
@@ -97,7 +97,7 @@ describe('useRulesForm', () => {
     });
 
     it('switching the system key away and back keeps explicit modules and stays clean', async () => {
-        const system = { key: 'homm', modules: ['morale'] };
+        const system = { key: 'homm', modules: ['lair'] };
 
         vi.mocked(getCampaignRules).mockResolvedValue({
             ...DEFAULT_RULES,
@@ -118,7 +118,10 @@ describe('useRulesForm', () => {
         const { result } = await setup();
 
         act(() =>
-            result.current.form.set('morale', { enabled: false, cap: 3 })
+            result.current.form.set('heroScaling', {
+                ...DEFAULT_RULES.heroScaling,
+                hpBaseLevels: 5,
+            })
         );
 
         expect(result.current.isDirty).toBe(true);
@@ -126,8 +129,8 @@ describe('useRulesForm', () => {
         await act(() => result.current.save());
 
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
-            morale: { enabled: false, cap: 3 },
-            _base: { morale: expect.any(String) },
+            heroScaling: { ...DEFAULT_RULES.heroScaling, hpBaseLevels: 5 },
+            _base: { heroScaling: expect.any(String) },
         });
         expect(result.current.isDirty).toBe(false);
     });
@@ -136,9 +139,14 @@ describe('useRulesForm', () => {
         const { result } = await setup();
 
         act(() =>
-            result.current.form.set('morale', { enabled: false, cap: 3 })
+            result.current.form.set('heroScaling', {
+                ...DEFAULT_RULES.heroScaling,
+                hpBaseLevels: 5,
+            })
         );
-        act(() => result.current.form.set('morale', DEFAULT_RULES.morale));
+        act(() =>
+            result.current.form.set('heroScaling', DEFAULT_RULES.heroScaling)
+        );
 
         expect(result.current.isDirty).toBe(false);
     });
@@ -217,7 +225,10 @@ describe('useRulesForm', () => {
         const { result } = await setup();
 
         act(() =>
-            result.current.form.set('morale', { enabled: false, cap: 3 })
+            result.current.form.set('heroScaling', {
+                ...DEFAULT_RULES.heroScaling,
+                hpBaseLevels: 5,
+            })
         );
 
         let saving!: Promise<boolean>;
@@ -263,7 +274,10 @@ describe('useRulesForm', () => {
         const { result } = await setup();
 
         act(() =>
-            result.current.form.set('morale', { enabled: false, cap: 3 })
+            result.current.form.set('heroScaling', {
+                ...DEFAULT_RULES.heroScaling,
+                hpBaseLevels: 5,
+            })
         );
         act(() =>
             result.current.form.set('items', {
@@ -272,12 +286,14 @@ describe('useRulesForm', () => {
             })
         );
 
-        expect(result.current.dirtyKeys).toEqual(['morale', 'items']);
+        expect(result.current.dirtyKeys).toEqual(['heroScaling', 'items']);
 
-        act(() => result.current.resetKey('morale'));
+        act(() => result.current.resetKey('heroScaling'));
 
         expect(result.current.dirtyKeys).toEqual(['items']);
-        expect(result.current.form.data.morale).toEqual(DEFAULT_RULES.morale);
+        expect(result.current.form.data.heroScaling).toEqual(
+            DEFAULT_RULES.heroScaling
+        );
     });
 
     it('initial rules skip the request', async () => {
@@ -314,15 +330,15 @@ describe('useRulesForm', () => {
 
         const { result } = await setup();
 
-        const morale = (cap: number) =>
+        const levels = (hpBaseLevels: number) =>
             act(() =>
-                result.current.form.set('morale', {
-                    ...DEFAULT_RULES.morale,
-                    cap,
+                result.current.form.set('heroScaling', {
+                    ...DEFAULT_RULES.heroScaling,
+                    hpBaseLevels,
                 } as never)
             );
 
-        morale(7);
+        levels(7);
 
         let saving = Promise.resolve(true);
 
@@ -330,7 +346,7 @@ describe('useRulesForm', () => {
             saving = result.current.save();
         });
         await waitFor(() => expect(updateCampaignRules).toHaveBeenCalled());
-        morale(9);
+        levels(9);
         await act(async () => {
             land();
             await saving;
@@ -339,8 +355,8 @@ describe('useRulesForm', () => {
 
         const [first, second] = vi.mocked(updateCampaignRules).mock.calls;
 
-        expect(second![1]._base!.morale).toBe(
-            fieldFingerprint(first![1].morale)
+        expect(second![1]._base!.heroScaling).toBe(
+            fieldFingerprint(first![1].heroScaling)
         );
     });
 });

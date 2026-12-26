@@ -13,7 +13,7 @@ const wing = resolved({
     name: 'Wing attack',
     trigger: { event: 'action' },
     limits: { legendaryCost: 2 },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const dragon = (): BattleParticipant => {

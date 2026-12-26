@@ -21,10 +21,9 @@ import {
 import { deathSavesOf, withDeathSaves } from '@/systems/deathsaves/rules/state';
 import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { LAIR, lairStateOf } from '@/systems/lair/rules/state';
-import { moraleCapOf } from '@/systems/morale/rules/cap';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
+import { extOf } from '@/lib/utils/rules/systems/module-ext';
 
 const HOMM = parseRules({ system: { key: 'homm' } });
 
@@ -91,7 +90,8 @@ const read = (p: BattleParticipant) => ({
     inspiration: INSPIRATION.of(p)?.available,
     light: OFFHAND.of(p)?.attackedWithLight,
     lair: lairStateOf(p),
-    cap: moraleCapOf(p),
+    // the entry of the retired module has no reader, but a stored battle keeps it
+    retired: extOf(p.battleData.system?.data as Record<string, unknown>).morale,
     swap: swapUsed(p),
 });
 
@@ -100,7 +100,7 @@ const STARTED = {
     inspiration: true,
     light: true,
     lair: LAIR_STATE,
-    cap: 2,
+    retired: { cap: 2 },
     swap: true,
 };
 
@@ -155,7 +155,6 @@ describe('module writes', () => {
             { attackedWithLight: true },
         ],
         ['lair', (p) => LAIR.with(p, LAIR_STATE), LAIR_STATE],
-        ['morale', (p) => MORALE.with(p, { cap: 2 }), { cap: 2 }],
         ['initiativeSwap', markSwapUsed, { used: true }],
     ];
 

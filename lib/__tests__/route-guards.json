@@ -169,7 +169,6 @@
     "POST /api/campaigns/[id]/battles/[battleId]/system/legendary (d20)": "member",
     "POST /api/campaigns/[id]/battles/[battleId]/system/malignant (wfrpmagic)": "dm",
     "POST /api/campaigns/[id]/battles/[battleId]/system/momentum (wfrp)": "member; checks actor",
-    "POST /api/campaigns/[id]/battles/[battleId]/system/morale-check (morale)": "member; checks actor",
     "POST /api/campaigns/[id]/battles/[battleId]/system/mounted (wfrp)": "dm",
     "POST /api/campaigns/[id]/battles/[battleId]/system/movement (wfrp)": "member; checks actor",
     "POST /api/campaigns/[id]/battles/[battleId]/system/passion (wfrppsychology)": "member; checks actor",

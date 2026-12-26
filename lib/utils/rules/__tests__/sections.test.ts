@@ -33,12 +33,13 @@ const section = (
 ): RulesSection => ({ owner, mechanic: true, items });
 
 describe('sectionsOf', () => {
-    it('dnd5e + morale module sees section morale, without the module it does not', () => {
+    it('dnd5e + heroscaling module sees section heroScaling, without the module it does not', () => {
         expect(
-            sectionsOfSystem({ key: 'dnd5e', modules: ['morale'] }).morale
+            sectionsOfSystem({ key: 'dnd5e', modules: ['heroscaling'] })
+                .heroScaling
         ).toBeDefined();
         expect(
-            sectionsOfSystem({ key: 'dnd5e', modules: [] }).morale
+            sectionsOfSystem({ key: 'dnd5e', modules: [] }).heroScaling
         ).toBeUndefined();
     });
 
@@ -56,11 +57,11 @@ describe('sectionsOf', () => {
         expect(names).not.toContain('criticals');
     });
 
-    it('homm preset gets morale and heroScaling', () => {
+    it('homm preset gets deathSaves and heroScaling', () => {
         const sections = sectionsOfSystem({ key: 'homm' });
 
         expect(Object.keys(sections)).toEqual(
-            expect.arrayContaining(['morale', 'heroScaling'])
+            expect.arrayContaining(['deathSaves', 'heroScaling'])
         );
     });
 
@@ -82,7 +83,6 @@ describe('sectionsOf', () => {
                 'heroScaling',
                 'initiative',
                 'items',
-                'morale',
                 'outOfCombat',
                 'saves',
                 'scales',
@@ -163,26 +163,33 @@ describe('getRule / setRule', () => {
 });
 
 describe('parseSection (per item)', () => {
-    const morale = allSections().morale;
+    const scaling = allSections().heroScaling;
 
-    it('morale { enabled: true } without cap keeps enabled and defaults cap', () => {
-        expect(parseSection(morale, { enabled: true })).toEqual({
-            enabled: true,
-            cap: 3,
+    const defaults = {
+        meleeDiceByLevel: null,
+        rangedDiceByLevel: null,
+        hpBaseLevels: 3,
+        hpConCoefficient: 1.5,
+    };
+
+    it('a section without one of its items keeps the others and defaults it', () => {
+        expect(parseSection(scaling, { hpConCoefficient: 2 })).toEqual({
+            ...defaults,
+            hpConCoefficient: 2,
         });
     });
 
     it('an invalid item falls back to its own default only', () => {
-        expect(parseSection(morale, { enabled: false, cap: 99 })).toEqual({
-            enabled: false,
-            cap: 3,
-        });
+        expect(
+            parseSection(scaling, { hpConCoefficient: 2, hpBaseLevels: 99 })
+        ).toEqual({ ...defaults, hpConCoefficient: 2 });
     });
 
     it('extra sub-keys do not fail the section', () => {
-        expect(
-            parseSection(morale, { enabled: false, cap: 5, bogus: 1 })
-        ).toEqual({ enabled: false, cap: 5 });
+        expect(parseSection(scaling, { hpBaseLevels: 5, bogus: 1 })).toEqual({
+            ...defaults,
+            hpBaseLevels: 5,
+        });
     });
 
     it('a scalar item with upgrade reads the old shape', () => {

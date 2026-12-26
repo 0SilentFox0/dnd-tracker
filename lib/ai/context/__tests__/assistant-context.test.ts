@@ -5,7 +5,7 @@ import { buildInstructions } from '../prompt';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
-import { aiFocusSchema,chatRequestSchema } from '@/lib/schemas/ai/ai';
+import { aiFocusSchema, chatRequestSchema } from '@/lib/schemas/ai/ai';
 import { readCompendiumSummary } from '@/lib/server/assistant/actions/handoff/compendium-reads';
 import { revalidateAssistantCaller } from '@/lib/server/assistant/execution/authorize';
 import { partySummary } from '@/lib/server/assistant/reads/party';
@@ -72,7 +72,7 @@ beforeEach(() => {
         name: 'Кампанія',
         description: 'Опис',
         aiInstructions: 'Поважай стиль',
-        rules: { system: { key: 'homm' }, morale: { enabled: true } },
+        rules: { system: { key: 'homm' }, deathSaves: { enabled: true } },
     } as never);
     vi.mocked(prisma.aiThread.findFirst).mockResolvedValue({
         executionMode: 'review',
@@ -274,16 +274,16 @@ it('sourceNotesOnlySelected', async () => {
 it('liveRulesUseCurrentSnapshot', async () => {
     const first = await buildInstructions({ ...args, mode: 'live' });
 
-    expect(first).toContain('"morale":{"enabled":true');
+    expect(first).toContain('"deathSaves":{"enabled":true');
     vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
         name: 'К',
-        rules: { system: { key: 'homm' }, morale: { enabled: false } },
+        rules: { system: { key: 'homm' }, deathSaves: { enabled: false } },
     } as never);
 
     const second = await buildInstructions({ ...args, mode: 'live' });
 
-    expect(second).toContain('"morale":{"enabled":false');
-    expect(second).not.toContain('"morale":{"enabled":true');
+    expect(second).toContain('"deathSaves":{"enabled":false');
+    expect(second).not.toContain('"deathSaves":{"enabled":true');
     expect(second).toContain('fresh read before writing');
 });
 it('rejects missing, mismatched and revoked callers before loading private content', async () => {
@@ -302,13 +302,13 @@ it('rejects missing, mismatched and revoked callers before loading private conte
 it('active battle uses its current persisted rules snapshot, prepared uses current campaign rules', async () => {
     vi.mocked(prisma.campaign.findUnique).mockResolvedValue({
         name: 'К',
-        rules: { system: { key: 'homm' }, morale: { enabled: false } },
+        rules: { system: { key: 'homm' }, deathSaves: { enabled: false } },
     } as never);
     vi.mocked(prisma.battleScene.findFirst).mockResolvedValue({
         id: 'b',
         name: 'Бій',
         status: 'active',
-        rules: { system: { key: 'homm' }, morale: { enabled: true } },
+        rules: { system: { key: 'homm' }, deathSaves: { enabled: true } },
         version: 7,
     } as never);
 
@@ -323,13 +323,11 @@ it('active battle uses its current persisted rules snapshot, prepared uses curre
             .split('\n\n')
             .find((b) => b.startsWith('Current rules snapshot')) ?? '';
 
-    expect(
-        JSON.parse(ruleBlock.split('\n')[2]).morale.enabled
-    ).toBe(true);
+    expect(JSON.parse(ruleBlock.split('\n')[2]).deathSaves.enabled).toBe(true);
     vi.mocked(prisma.battleScene.findFirst).mockResolvedValue({
         id: 'b',
         status: 'prepared',
-        rules: { system: { key: 'homm' }, morale: { enabled: true } },
+        rules: { system: { key: 'homm' }, deathSaves: { enabled: true } },
     } as never);
 
     const prepared = await buildInstructions({
@@ -343,9 +341,9 @@ it('active battle uses its current persisted rules snapshot, prepared uses curre
             .split('\n\n')
             .find((b) => b.startsWith('Current rules snapshot')) ?? '';
 
-    expect(
-        JSON.parse(preparedRules.split('\n')[2]).morale.enabled
-    ).toBe(false);
+    expect(JSON.parse(preparedRules.split('\n')[2]).deathSaves.enabled).toBe(
+        false
+    );
 });
 it('all assembled blocks fit, summarize large data, redact signed URLs and preserve instructions', async () => {
     const instructions = 'правило '.repeat(900).trim();

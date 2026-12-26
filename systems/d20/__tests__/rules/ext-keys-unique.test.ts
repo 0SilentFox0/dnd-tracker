@@ -49,8 +49,6 @@ describe('module keys in the ext of a system slot', () => {
     it('one module may keep state on the participant and on the scene', () => {
         expect(all).toEqual(
             expect.arrayContaining([
-                'D20_STATE/morale',
-                'D20_SCENE/morale',
                 'D20_STATE/initiativeSwap',
                 'D20_SCENE/initiativeSwap',
             ])

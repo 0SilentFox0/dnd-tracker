@@ -6,6 +6,7 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeEffect,
     makeParticipant,
@@ -18,8 +19,10 @@ import {
 } from '@/lib/utils/battle/attack/__tests__/helpers';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import {
+    CRITICAL_FAIL_EFFECTS,
+    CRITICAL_SUCCESS_EFFECTS,
+} from '@/systems/d20/rules/crit/attack-table';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { CriticalEffect } from '@/types/battle/crits';
@@ -297,17 +300,24 @@ describe('resolveRetaliation', () => {
         const mourn = resolved({
             id: 'mourn',
             trigger: { event: 'kill', role: 'victimSide' },
-            effects: [{ kind: 'changeMorale', delta: -1 }],
+            effects: [
+                {
+                    kind: 'changeScale',
+                    scale: 'courage',
+                    op: 'add',
+                    amount: -1,
+                },
+            ],
         });
 
-        const ally = unit('a2', { abilities: [mourn] });
+        const ally = withCourage(unit('a2', { abilities: [mourn] }), 0);
 
         const r = retaliate(attacker({ hp: 1 }), defender(), {}, [ally]);
 
         expect(find(r?.participants, 'a')?.combatStats.status).not.toBe(
             'active'
         );
-        expect(moraleIn(find(r?.participants, 'a2'))).toBe(-1);
+        expect(courageIn(find(r?.participants, 'a2'))).toBe(-1);
     });
 
     it('вільний текст кубиків («2d6 + STR») кидає дві кістки, а не 0', () => {

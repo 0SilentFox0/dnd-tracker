@@ -73,9 +73,6 @@
     "drainSpellSlot": {
       "label": "Крадіжка слоту заклинань"
     },
-    "changeMorale": {
-      "label": "Змінити мораль"
-    },
     "mark": {
       "label": "Мітка на ціль"
     },
@@ -397,13 +394,6 @@
       },
       "hint": "Спрацьовує до або після заклинання. Приклад: бонус після того, як ви наклали закляття."
     },
-    "moraleCheck": {
-      "label": "Перевірка моралі",
-      "fields": {
-        "whose": "Чия"
-      },
-      "hint": "Спрацьовує після перевірки моралі. Приклад: бонус після провалу моралі союзника."
-    },
     "rest": {
       "label": "Відпочинок",
       "fields": {
@@ -582,7 +572,6 @@
     "initiative": "ініціатива",
     "maxHp": "макс. HP",
     "speed": "швидкість",
-    "morale": "мораль",
     "minTargets": "мін. цілей",
     "maxTargets": "макс. цілей",
     "spellSlots": "слоти заклинань",
@@ -915,6 +904,7 @@
     "nearbyEnemies": "вороги поруч (зона)"
   },
   "summary": {
+    "scaleChance": "{scale}: шанс",
     "durationFormula": "({formula}) раундів",
     "amount": {
       "value": "{value}",
@@ -993,7 +983,6 @@
       "restoreSpellSlotLevels": "відновлює слоти до {level}-го кола за бюджетом кіл на короткому відпочинку",
       "restoreSpellSlot": "Слоти{cast, select, yes { рівня витраченого слота (до {max})} other {}}: +{count}",
       "drainSpellSlot": "Слоти заклинань: −{count}",
-      "changeMorale": "мораль {delta}",
       "mark": "мітка × {rounds}",
       "removeMark": "знімає мітку",
       "repeatSave": "повторює рятунок від {kind, select, grant {станів цього наданого вміння} condition {стану «{value}»} other {мітки «{value}»}}",
@@ -1074,14 +1063,10 @@
       "chainShot": "після влучання постріл перескакує на найближчого ворога ({jumps}×), кожен стрибок — {percent}% шкоди попереднього",
       "lifesteal": "атаки лікують на {percent}% завданої шкоди",
       "deathSaveAdvantage": "кидає порятунки від смерті з перевагою",
-      "moraleChance": "шанс додаткового ходу від моралі +{percent}%",
       "noRetaliation": "атаки без відсічі",
       "strikeAndReturn": "після атаки повертається на стартову клітинку",
       "unlimitedRetaliation": "відповідає на кожну атаку",
       "extraRetaliations": "+{count} відсіч за раунд",
-      "noNegativeMorale": "від'ємна мораль = 0",
-      "ignoreMorale": "мораль не діє",
-      "minMorale": "мораль не нижче {value}",
       "extraSummons": "прикликання{hasIds, select, yes { заклять ({ids})} other {}} дають +{count} істот",
       "piercingShot": "дальня атака влучає в усіх ворогів на лінії за ціллю",
       "fireWave": "влучання обпікає ворогів позаду цілі (конус {size} фт): {percent}% шкоди вогнем",
@@ -1301,7 +1286,8 @@
         "crypt": "склеп",
         "clear": "ясно"
       }
-    }
+    },
+    "scaleName": "{id, select, courage {Бойовий дух} other {{id}}}"
   },
   "damageTypes": {
     "fire": "Вогонь",

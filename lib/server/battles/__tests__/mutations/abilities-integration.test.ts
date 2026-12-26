@@ -8,13 +8,13 @@ import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -214,7 +214,14 @@ describe('abilities through mutations', () => {
     it('смерть ворога знижує мораль його союзників рівно раз', async () => {
         const mourn = resolved({
             trigger: { event: 'kill', role: 'victimSide' },
-            effects: [{ kind: 'changeMorale', delta: -1 }],
+            effects: [
+                {
+                    kind: 'changeScale',
+                    scale: 'courage',
+                    op: 'add',
+                    amount: -1,
+                },
+            ],
         });
 
         const out = await attack(
@@ -222,12 +229,12 @@ describe('abilities through mutations', () => {
                 participants: [
                     makeHero(),
                     makeGoblin('gob', 2),
-                    makeGoblin('gob2', 20, [mourn]),
+                    withCourage(makeGoblin('gob2', 20, [mourn]), 0),
                 ],
             })
         );
 
-        expect(moraleIn(find(out.participants, 'gob2'))).toBe(-1);
+        expect(courageIn(find(out.participants, 'gob2'))).toBe(-1);
     });
 
     it('бонусна дія з perTurn скидається на наступному ході власника', async () => {
@@ -235,7 +242,9 @@ describe('abilities through mutations', () => {
             id: 'r',
             trigger: { event: 'bonusAction' },
             limits: { perTurn: 1 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const used = await bonusActionMutation(

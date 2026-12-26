@@ -88,7 +88,7 @@ async function load(pinned: unknown, used = 1) {
 
     return {
         blows: (data.resolvedAbilities ?? []).filter(
-            (a) => a.source.type === 'mechanic'
+            (a) => a.source.name === 'counterBlow'
         ).length,
         strikeBacks: data.strikeBacks,
     };

@@ -72,7 +72,7 @@ const DECLARED: Record<ConfirmationRule, string[]> = {
              bonus-action complete conditions core-action initiative-reorder
              initiative-roll legendary map-door-toggle map-edge-remove map-fog map-light
              map-look map-motion map-move-color map-terrain map-update map-walls
-             map-weather maze maze-mark morale-check move next-turn
+             map-weather maze maze-mark move next-turn
              participants.patch plan-resolve plan-update refresh-sources
              reveal-participant scale-units sensor-move spell start swap-gear
              unit-control zone-move`

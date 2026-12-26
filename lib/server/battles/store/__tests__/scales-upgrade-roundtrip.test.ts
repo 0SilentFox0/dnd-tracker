@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
@@ -11,12 +11,8 @@ import type {
     StoredParticipant,
 } from '@/lib/utils/battle/store/types';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
-
-vi.mock('@/lib/utils/rules/scales/ready/switch', () => ({
-    TAKEN_OVER: ['courage'],
-}));
+import { oldPendingCheck } from '@/lib/test/courage';
 
 const [HERO] = JSON.parse(
     readFileSync(
@@ -155,16 +151,7 @@ describe('a battle upgraded on load, saved and loaded again', () => {
 
     it('applies a rolled panic once', async () => {
         const battle = oldBattle(
-            pendingSlot({
-                participantId: HERO.columns.id,
-                d10Roll: 9,
-                moraleResult: {
-                    hasExtraTurn: false,
-                    shouldSkipTurn: true,
-                    moralePositive: false,
-                    message: '',
-                },
-            })
+            oldPendingCheck(HERO.columns.id, { shouldSkipTurn: true })
         );
 
         battle.save(await battle.load());

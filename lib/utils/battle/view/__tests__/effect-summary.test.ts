@@ -20,7 +20,14 @@ describe('effectSummary', () => {
         const e = makeEffect('drill', {
             name: 'Вишкіл війська',
             duration: 2,
-            abilityEffects: [{ kind: 'modifyStat', stat: 'morale', flat: 1 }],
+            abilityEffects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'scale',
+                    scale: 'courage',
+                    flat: 1,
+                },
+            ],
             source: {
                 participantId: 'p',
                 name: 'Люди',
@@ -29,7 +36,7 @@ describe('effectSummary', () => {
         });
 
         expect(effectSummary(e, await tPromise).map((l) => textOf(l))).toEqual([
-            'Мораль +1',
+            'Бойовий дух +1',
             'ще 2 раунди',
             'від: Вишкіл війська (Люди)',
         ]);
@@ -84,9 +91,9 @@ describe('effectSummary', () => {
             },
         });
 
-        expect(
-            effectSummary(e, await tPromise).map((l) => textOf(l))[1]
-        ).toBe('2d6 −30% шкоди (fire) щораунду');
+        expect(effectSummary(e, await tPromise).map((l) => textOf(l))[1]).toBe(
+            '2d6 −30% шкоди (fire) щораунду'
+        );
     });
 
     it('ефекти одного вміння з однаковою тривалістю зливаються в один запис', () => {
@@ -117,7 +124,14 @@ describe('effectSummary', () => {
         const drill = makeEffect('drill', {
             name: 'Вишкіл війська',
             duration: 2,
-            abilityEffects: [{ kind: 'modifyStat', stat: 'morale', flat: 1 }],
+            abilityEffects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'scale',
+                    scale: 'courage',
+                    flat: 1,
+                },
+            ],
             source: { ...source, abilityName: 'Люди: Вишкіл війська' },
         });
 
@@ -168,9 +182,7 @@ describe('effectLines with an owner', () => {
 
         owner.abilities.level = 5;
 
-        const [line] = effectLines(e, await ukT(), owner).map((l) =>
-            textOf(l)
-        );
+        const [line] = effectLines(e, await ukT(), owner).map((l) => textOf(l));
 
         expect(line).not.toContain('hero_level');
         expect(line).toContain('+2');

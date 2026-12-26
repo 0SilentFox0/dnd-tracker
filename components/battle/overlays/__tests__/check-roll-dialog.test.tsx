@@ -153,6 +153,50 @@ describe('CheckRollDialog', () => {
         ).toBeTruthy();
     });
 
+    it.each([
+        ['DM', DM, 'dm'],
+        ['player', PLAYER, 'u'],
+    ])(
+        'names the scales in the formula, never their ids (%s)',
+        (_, viewer, owner) => {
+            const roller = creature('o', owner);
+
+            Object.assign(roller.battleData.pendingChecks[0], {
+                scale: 'fear',
+                effectIndex: 0,
+                fallback: {
+                    name: 'Courage',
+                    effects: [
+                        {
+                            bonus: {
+                                formula:
+                                    'scale_fear + floor(scale_fear_chance / 10)',
+                            },
+                        },
+                    ],
+                },
+            });
+            state.scene = {
+                ...scene(viewer, roller),
+                battle: {
+                    status: 'active',
+                    initiativeOrder: [roller],
+                    rules: {
+                        scales: { list: [{ id: 'fear', name: 'Fear' }] },
+                    },
+                },
+            };
+            render(<CheckRollDialog />);
+
+            const dialog = screen.getByRole('dialog').textContent;
+
+            expect(dialog).toContain(
+                String.raw`Fear + floor(battle.checkRoll.chanceOf {\"name\":\"Fear\"}`
+            );
+            expect(dialog).not.toContain('scale_');
+        }
+    );
+
     it('the auto button asks the server to roll', () => {
         state.scene = scene(PLAYER, creature('hero', 'u'));
 

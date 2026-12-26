@@ -301,12 +301,6 @@
     "deathSaveAdvantage": {
       "label": "Advantage on death saves"
     },
-    "moraleChance": {
-      "label": "Extra turn chance from morale",
-      "fields": {
-        "percent": "+% extra turn chance"
-      }
-    },
     "noRetaliation": {
       "label": "No retaliation"
     },
@@ -321,15 +315,6 @@
       "fields": {
         "count": "Extra retaliations"
       }
-    },
-    "noNegativeMorale": {
-      "label": "Morale not below 0"
-    },
-    "ignoreMorale": {
-      "label": "Morale has no effect"
-    },
-    "minMorale": {
-      "label": "Minimum morale"
     },
     "extraSummons": {
       "label": "Extra summoned creatures",
@@ -607,14 +592,6 @@
       "hint": "Removes negative effects",
       "defaultName": "Cleansing",
       "params": {}
-    },
-    "morale": {
-      "label": "Morale",
-      "hint": "Raises or lowers morale",
-      "defaultName": "Inspiration",
-      "params": {
-        "delta": "Morale change"
-      }
     },
     "concentrationBuff": {
       "label": "Concentration buff",

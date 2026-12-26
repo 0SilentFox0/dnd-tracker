@@ -6,10 +6,9 @@ import {
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
-import { moraleIn } from '@/systems/morale/__tests__/value';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 
 const oldAb = resolved(
     { trigger: { event: 'passive' }, effects: [] },
@@ -84,14 +83,12 @@ describe('refreshFromSource', () => {
     it('takes grid size and speed from the library, keeps live morale', () => {
         const base = makeParticipant({ id: 'p', hp: 7 });
 
-        const live = MORALE.with(
+        const live = withCourage(
             { ...base, combatStats: { ...base.combatStats, speed: 30 } },
-            { value: 3 }
+            3
         );
 
-        const fresh = MORALE.with(makeParticipant({ id: 'p', hp: 99 }), {
-            value: 1,
-        });
+        const fresh = withCourage(makeParticipant({ id: 'p', hp: 99 }), 1);
 
         fresh.combatStats = {
             ...fresh.combatStats,
@@ -106,7 +103,7 @@ describe('refreshFromSource', () => {
             speed: 40,
             currentHp: 7,
         });
-        expect(moraleIn(out)).toBe(3);
+        expect(courageIn(out)).toBe(3);
     });
 
     it('keeps the placed footprint when the library size grows (Gargantuan 3 -> 4)', () => {
@@ -126,7 +123,10 @@ describe('refreshFromSource', () => {
         expect(refreshFromSource(live, fresh).combatStats.gridSize).toBe(3);
         expect(
             refreshFromSource(
-                { ...live, battleData: { ...live.battleData, position: undefined } },
+                {
+                    ...live,
+                    battleData: { ...live.battleData, position: undefined },
+                },
                 fresh
             ).combatStats.gridSize
         ).toBe(4);

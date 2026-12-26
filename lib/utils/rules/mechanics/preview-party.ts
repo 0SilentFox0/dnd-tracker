@@ -7,7 +7,11 @@ import type { Trigger } from '@/lib/utils/abilities/schema';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
-export const PREVIEW_IDS = { owner: 'owner', ally: 'ally', foe: 'foe' } as const;
+export const PREVIEW_IDS = {
+    owner: 'owner',
+    ally: 'ally',
+    foe: 'foe',
+} as const;
 
 function participant(
     id: string,
@@ -24,8 +28,7 @@ function participant(
             id,
             battleId: 'preview',
             sourceId: id,
-            sourceType:
-                side === ParticipantSide.ALLY ? 'character' : 'unit',
+            sourceType: side === ParticipantSide.ALLY ? 'character' : 'unit',
             name,
             side,
             controlledBy: 'dm',
@@ -169,7 +172,7 @@ function outcomeEvent(
 
 /** An event that the trigger of the owner's ability answers */
 export function previewEvent(
-    trigger: Trigger,
+    trigger: Exclude<Trigger, { event: 'passive' }>,
     ability: ResolvedAbility
 ): AbilityEvent {
     const { owner, ally, foe } = PREVIEW_IDS;
@@ -273,17 +276,16 @@ export function previewEvent(
                 abilityKey: ability.key,
                 targetIds: [ability.targetSide === 'ally' ? ally : foe],
             };
-        default: {
-            // a module's own event: every field its rows may read
-            const { result } = trigger as { result?: string };
-
+        default:
             return {
                 type: trigger.event,
+                kind:
+                    'kind' in trigger && trigger.kind === 'long'
+                        ? 'long'
+                        : 'short',
                 actorId: subject,
                 targetId: foe,
                 targetIds: [foe],
-                result: result === 'any' ? 'success' : result,
             } as AbilityEvent;
-        }
     }
 }

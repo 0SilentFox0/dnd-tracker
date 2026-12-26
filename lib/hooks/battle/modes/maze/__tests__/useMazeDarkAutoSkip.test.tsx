@@ -11,7 +11,8 @@ import {
     type FakeSceneOptions,
 } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import type { BattleParticipant } from '@/types/battle';
+import type { PendingCheck } from '@/types/battle/checks';
 
 const skip = vi.fn();
 
@@ -29,17 +30,18 @@ vi.mock('@/lib/hooks/battles', async (orig) => ({
 const map = (dark: boolean) => mazeMap({ dark }, 8, 6);
 
 function setup(
-    opts: FakeSceneOptions & { pending?: boolean; moraleCheck?: boolean } = {}
+    opts: FakeSceneOptions & { pending?: boolean; openCheck?: boolean } = {}
 ) {
     const scene = fakeScene({ map: map(true), ...opts });
 
     if (opts.pending)
         (scene.value as { anyPending: boolean }).anyPending = true;
 
-    if (opts.moraleCheck) scene.battle.system = pendingSlot({
-            participantId: 'me',
-            moraleResult: {},
-        });
+    if (opts.openCheck)
+        (scene.battle.initiativeOrder as BattleParticipant[])[0].battleData = {
+            ...scene.me.battleData,
+            pendingChecks: [{ id: 'c1' } as PendingCheck],
+        };
 
     return renderHook(() => useMazeDarkAutoSkip(), { wrapper: scene.wrapper });
 }
@@ -78,10 +80,10 @@ describe('useMazeDarkAutoSkip', () => {
         expect(skip).not.toHaveBeenCalled();
     });
 
-    it('не пропускає, коли бій не активний, є pending або перевірка моралі', () => {
+    it('не пропускає, коли бій не активний, є pending або відкрита перевірка', () => {
         setup({ status: 'completed' });
         setup({ pending: true });
-        setup({ moraleCheck: true });
+        setup({ openCheck: true });
         vi.advanceTimersByTime(5000);
         expect(skip).not.toHaveBeenCalled();
     });

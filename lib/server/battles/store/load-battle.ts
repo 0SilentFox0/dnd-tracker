@@ -26,8 +26,7 @@ import type {
     LoadedBattle,
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
-import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
-import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
+import { upgradeStored } from '@/lib/utils/battle/store/upgrade-stored';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/columns/participant-columns';
@@ -222,14 +221,14 @@ function upgradeRows(
     const all = rows.map((row) => {
         const read = rowToParticipant(row);
 
-        const scaled = upgradeBattleScales(read, at, rules);
+        const upgraded = upgradeStored(read, at, rules);
 
-        at = scaled.scene;
+        at = upgraded.scene;
 
         return {
             isPending: row.isPending,
             read,
-            participant: upgradeReadyMechanics(scaled.participant, rules),
+            participant: upgraded.participant,
         };
     });
 

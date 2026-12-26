@@ -52,6 +52,10 @@ vi.mock('@/components/sessions/GameSessionHost', () => ({
 vi.mock('@/components/notifications/NotificationsHost', () => ({
     NotificationsHost: () => <div data-testid="notifications-host" />,
 }));
+vi.mock('@/components/campaigns/ScaleNamesProvider', () => ({
+    ScaleNamesProvider: ({ children }: { children: React.ReactNode }) =>
+        children,
+}));
 vi.mock('@/components/call/CallProvider', () => ({
     CallProvider: ({ children }: { children: React.ReactNode }) => children,
 }));

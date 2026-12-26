@@ -1,7 +1,6 @@
 import { type Prisma } from '@prisma/client';
 
 import { HEROES } from './heroes-pack';
-import { effectiveMorale, START_CHECK_COLUMN } from './morale-gate';
 import { SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
 
 import '@/lib/server/systems/registry';
@@ -13,14 +12,20 @@ import {
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/value';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { withColumnValue } from '@/lib/utils/rules/systems/columns/participant-columns';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { d20RowData } from '@/scripts/shared/d20-row-data';
 import type { BattleParticipant } from '@/types/battle';
 
 const RACE_PASSIVES_CAMPAIGN_NAME = 'SIM: расові пасивки';
+
+/** The preset of the fixture, with the courage scale seeded */
+const RULES = parseRules(DEFAULT_RULES);
+
+const courage = (p: BattleParticipant) => scaleValue(p, 'courage', [p]).value;
 
 const statBonuses = (abilities: Ability[]): Record<string, number> =>
     Object.fromEntries(
@@ -46,7 +51,7 @@ export async function racePassivesCheck(
             name: RACE_PASSIVES_CAMPAIGN_NAME,
             inviteCode: `SIMR-${Date.now()}`,
             dmUserId: SIM_USER.id,
-            rules: DEFAULT_RULES as Prisma.InputJsonObject,
+            rules: RULES as Prisma.InputJsonObject,
         },
     });
 
@@ -87,7 +92,7 @@ export async function racePassivesCheck(
             ParticipantSide.ALLY,
             undefined,
             undefined,
-            { rules: DEFAULT_RULES }
+            { rules: RULES }
         );
     };
 
@@ -146,10 +151,13 @@ export async function racePassivesCheck(
             check(
                 'Некроманти: мораль завжди 0, імунітет до отрути',
                 hasImmunity(p, 'poison') &&
-                    effectiveMorale(
-                        withColumnValue(p, START_CHECK_COLUMN, -2),
-                        [p]
-                    ).value === 0
+                    courage({
+                        ...p,
+                        battleData: {
+                            ...p.battleData,
+                            scales: { courage: { value: -2, min: -3, max: 3 } },
+                        },
+                    }) === 0
             );
 
         if (race.slug === 'mages')
@@ -171,14 +179,13 @@ export async function racePassivesCheck(
         if (race.slug === 'humans')
             check(
                 'Люди: +1 мораль союзникам на 2 раунди на старті',
-                effectiveMorale(
+                courage(
                     runAbilities(
                         [p],
                         { type: 'battleStart' },
-                        { round: 1, rng: () => 0.5, rules: DEFAULT_RULES }
-                    ).participants[0],
-                    [p]
-                ).value === 1
+                        { round: 1, rng: () => 0.5, rules: RULES }
+                    ).participants[0]
+                ) === 1
             );
     }
 }

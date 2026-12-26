@@ -18,13 +18,16 @@ describe('systemPackScope', () => {
 
     it('adds the battle namespace of every composed module', () => {
         expect(
-            systemPackScope({ key: 'dnd5e', modules: ['morale'] }, 'battle')
-        ).toEqual(['battleD20', 'battleMorale']);
+            systemPackScope(
+                { key: 'dnd5e', modules: ['inspiration'] },
+                'battle'
+            )
+        ).toEqual(['battleD20', 'inspiration']);
         expect(systemPackScope({ key: 'homm' }, 'battle')).toContain(
-            'battleMorale'
+            'inspiration'
         );
-        expect(systemPackScope({ key: 'dnd5e' }, 'battle')).not.toContain(
-            'battleMorale'
+        expect(systemPackScope({ key: 'd20' }, 'battle')).not.toContain(
+            'inspiration'
         );
     });
 

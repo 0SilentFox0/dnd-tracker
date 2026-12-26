@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeParticipant, resolved } from './fixtures';
+import { makeParticipant as bareParticipant, resolved } from './fixtures';
 
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import type { AbilityEvent } from '@/types/abilities';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const trig = (extra: object) =>
     ({ event: 'spellCast', phase: 'after', role: 'caster', ...extra }) as never;
@@ -38,7 +41,14 @@ describe('spellCast filters', () => {
             abilities: [
                 resolved({
                     trigger: trig(filter),
-                    effects: [{ kind: 'changeMorale', delta: 1 }],
+                    effects: [
+                        {
+                            kind: 'changeScale',
+                            scale: 'courage',
+                            op: 'add',
+                            amount: 1,
+                        },
+                    ],
                 }),
             ],
         });
@@ -50,7 +60,7 @@ describe('spellCast filters', () => {
         );
 
         expect(
-            moraleIn(r.participants.find((p) => p.basicInfo.id === 'c')) === 1
+            courageIn(r.participants.find((p) => p.basicInfo.id === 'c')) === 1
         ).toBe(fires);
     });
 

@@ -88,10 +88,6 @@
     "hpBaseLevels": 3,
     "hpConCoefficient": 1.5
   },
-  "morale": {
-    "enabled": false,
-    "cap": 3
-  },
   "advancement": {
     "characteristic": {
       "brackets": [

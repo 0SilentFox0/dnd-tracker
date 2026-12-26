@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
@@ -10,12 +10,11 @@ import {
 } from '@/lib/utils/rules/scales/ready/section';
 import { parseRules } from '@/lib/utils/rules/schema';
 
-vi.mock('@/lib/utils/rules/scales/ready/switch', () => ({
-    TAKEN_OVER: ['courage'],
-}));
-
 const homm = (modules?: string[], over: object = {}) =>
-    parseRules({ system: { key: 'homm', ...(modules && { modules }) }, ...over });
+    parseRules({
+        system: { key: 'homm', ...(modules && { modules }) },
+        ...over,
+    });
 
 const mechanicsOf = (rules: ReturnType<typeof homm>) =>
     rules.customMechanics.list
@@ -131,14 +130,17 @@ describe('the ready group of the Scales tab', () => {
 
         const scale = next.scales.list[0]!;
 
-        expect(isScaleModified(scale, next)).toBe(false);
+        expect(isScaleModified(scale)).toBe(false);
 
         const changed = { ...scale, max: 9, name: 'Nerve', enabled: false };
 
-        expect(isScaleModified(changed, next)).toBe(true);
-        expect(restoreScale(changed, next)).toEqual({
+        expect(isScaleModified(changed)).toBe(true);
+        // the bound is the campaign's own choice and stays
+        expect(restoreScale(changed)).toEqual({
             ...scale,
             enabled: false,
+            min: -9,
+            max: 9,
         });
     });
 });

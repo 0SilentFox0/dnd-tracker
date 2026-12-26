@@ -19,6 +19,8 @@ const spells = BUNDLE_TABLES.find((t) => t.key === 'spells')!;
 
 const SYS = { system: { key: 'homm' } };
 
+const SCALING = { system: { key: 'dnd5e', modules: ['heroscaling'] } };
+
 describe('sync hashes', () => {
     it('rowHash ignores columns outside the bundle', () => {
         const row = { id: 'c' + 'a'.repeat(24), name: 'Fireball' };
@@ -129,14 +131,8 @@ describe('sync hashes', () => {
                 (k) => k in MECHANIC_REGISTRY
             )
         ).toBe(true);
-        expect(
-            rulesHashes({ system: { key: 'dnd5e', modules: ['morale'] } })
-                .morale
-        ).toBe(
-            hashJson(
-                parseRules({ system: { key: 'dnd5e', modules: ['morale'] } })
-                    .morale
-            )
+        expect(rulesHashes(SCALING).heroScaling).toBe(
+            hashJson(parseRules(SCALING).heroScaling)
         );
     });
 
@@ -147,17 +143,10 @@ describe('sync hashes', () => {
     it('rulesHashes keys follow the composition; modules on/off', () => {
         const off = rulesHashes({ system: { key: 'dnd5e', modules: [] } });
 
-        const on = rulesHashes({
-            system: { key: 'dnd5e', modules: ['morale'] },
-        });
+        const on = rulesHashes(SCALING);
 
-        expect(off).not.toHaveProperty('morale');
-        expect(on.morale).toBe(
-            hashJson(
-                parseRules({ system: { key: 'dnd5e', modules: ['morale'] } })
-                    .morale
-            )
-        );
+        expect(off).not.toHaveProperty('heroScaling');
+        expect(on.heroScaling).toBe(hashJson(parseRules(SCALING).heroScaling));
         expect(Object.keys(on)).toEqual(
             expect.arrayContaining(Object.keys(off))
         );
@@ -167,8 +156,8 @@ describe('sync hashes', () => {
         const base = rulesHashes(SYS);
 
         expect(rulesHashes({ ...SYS, unknownSection: { a: 1 } })).toEqual(base);
-        expect(rulesHashes({ ...SYS, morale: { bogusKey: 1 } })).toEqual(
-            rulesHashes({ ...SYS, morale: {} })
+        expect(rulesHashes({ ...SYS, heroScaling: { bogusKey: 1 } })).toEqual(
+            rulesHashes({ ...SYS, heroScaling: {} })
         );
     });
 

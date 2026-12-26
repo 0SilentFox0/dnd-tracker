@@ -8,6 +8,7 @@ import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage
 import { HudButton } from '@/components/hud';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import type { useAbilityPicker } from '@/lib/hooks/battle';
+import { useBattleSceneData } from '@/lib/hooks/battle';
 import { useFormatDuration } from '@/lib/i18n/react/use-duration';
 import { useText } from '@/lib/i18n/react/use-text';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
@@ -56,7 +57,9 @@ export function AbilityTile({
 
     const text = useText();
 
-    const abilityText = useAbilityText();
+    const abilityText = useAbilityText(
+        useBattleSceneData().battle.rules.scales?.list
+    );
 
     const icon = ability.icon ?? ability.source.icon;
 

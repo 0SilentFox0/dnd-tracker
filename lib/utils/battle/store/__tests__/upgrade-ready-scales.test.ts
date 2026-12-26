@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join as joinPath } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { joinParticipant } from '@/lib/utils/battle/store/split-participant';
@@ -9,14 +9,8 @@ import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-me
 import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
-import { moraleCapOf } from '@/systems/morale/rules/cap';
-import { MORALE, moraleOf } from '@/systems/morale/rules/participant-ext';
+import { extOf } from '@/lib/utils/rules/systems/module-ext';
 import type { BattleParticipant } from '@/types/battle';
-
-vi.mock('@/lib/utils/rules/scales/ready/switch', () => ({
-    TAKEN_OVER: ['courage'],
-}));
 
 const ROWS = JSON.parse(
     readFileSync(
@@ -30,6 +24,12 @@ const homm = (over: object = {}) =>
 
 const RULES = homm();
 
+// the retired module's own entry, as a battle stored it
+const moduleState = (p: BattleParticipant) =>
+    extOf(p.battleData.system!.data).morale as
+        | { value?: number; cap?: number }
+        | undefined;
+
 const EMPTY: { sceneState?: SystemSlot } = {};
 
 const joined = () => ROWS.map((row) => joinParticipant(row, 'b1'));
@@ -38,17 +38,26 @@ const upgrade = (p: BattleParticipant, scene = EMPTY, rules = RULES) =>
     upgradeBattleScales(p, scene, rules);
 
 const pending = (id: string, over: object) => ({
-    sceneState: pendingSlot({
-        participantId: id,
-        d10Roll: 9,
-        moraleResult: {
-            hasExtraTurn: false,
-            shouldSkipTurn: false,
-            moralePositive: true,
-            message: '',
-            ...over,
+    sceneState: {
+        key: 'd20',
+        data: {
+            ext: {
+                morale: {
+                    pending: {
+                        participantId: id,
+                        d10Roll: 9,
+                        moraleResult: {
+                            hasExtraTurn: false,
+                            shouldSkipTurn: false,
+                            moralePositive: true,
+                            message: '',
+                            ...over,
+                        },
+                    },
+                },
+            },
         },
-    }),
+    },
 });
 
 describe('a battle started with the morale module', () => {
@@ -57,14 +66,14 @@ describe('a battle started with the morale module', () => {
 
         const { participant } = upgrade(before);
 
-        const cap = moraleCapOf(before);
+        const { value = 0, cap = 3 } = moduleState(before) ?? {};
 
         expect(participant.battleData.scales?.courage).toEqual({
-            value: moraleOf(before),
+            value,
             min: -cap,
             max: cap,
         });
-        expect(MORALE.of(participant)).toBeUndefined();
+        expect(moduleState(participant)).toBeUndefined();
     });
 
     it('is given both mechanics, once', () => {

@@ -7,7 +7,11 @@ import { useTranslations } from 'next-intl';
 import { CheckWaitingBanner } from './CheckWaitingBanner';
 import { StrikeRoll } from './StrikeRoll';
 
-import { AiRollButton, DamageDice, DiceGrid } from '@/components/battle/hud/DiceInput';
+import {
+    AiRollButton,
+    DamageDice,
+    DiceGrid,
+} from '@/components/battle/hud/DiceInput';
 import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { Button } from '@/components/ui/button';
@@ -47,7 +51,8 @@ export function CheckRollDialog() {
     const first = view.mine[0];
 
     const open =
-        !!first && (first.own ? toggled !== first.check.id : toggled === first.check.id);
+        !!first &&
+        (first.own ? toggled !== first.check.id : toggled === first.check.id);
 
     const flip = () => {
         const id = first?.check.id ?? null;
@@ -149,7 +154,15 @@ function RollWindow({
                 ) : (
                     <CheckDice
                         check={check}
-                        formula={scale?.formula}
+                        formula={scale?.formula
+                            ?.map((part) =>
+                                typeof part === 'string'
+                                    ? part
+                                    : part.chance
+                                      ? t('chanceOf', { name: text(part.name) })
+                                      : text(part.name)
+                            )
+                            .join('')}
                         disabled={pending}
                         onRoll={(dice) => actions.submit(check.id, dice)}
                     />

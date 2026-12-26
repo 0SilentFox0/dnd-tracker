@@ -59,27 +59,12 @@ describe('module battle operations own their route settings', () => {
         expect(def).not.toHaveProperty('missing');
     });
 
-    it('channel and morale-check keep their settings', async () => {
+    it('channel keeps its settings', async () => {
         expect(await getBattleOperation('channel', params)).toMatchObject({
             access: 'member',
             blockedByMode: true,
             rateLimitScope: 'attack',
         });
-        expect(await getBattleOperation('morale-check', params)).toMatchObject({
-            access: 'member',
-            blockedByMode: true,
-            allowWhileAwaitingDm: true,
-        });
-    });
-
-    it('morale-check in a battle without the module answers BATTLE_MORALE_DISABLED as before', async () => {
-        const def = await getBattleOperation('morale-check', params);
-
-        const rules = parseRules({ system: { key: 'dnd5e' } });
-
-        await expect(
-            def.mutate({ meta: { rules } } as never, {} as never)
-        ).rejects.toThrow('errors.battleMoraleDisabled');
     });
 
     it('condition-test, system-condition and core-action keep the settings they had in the core table', async () => {

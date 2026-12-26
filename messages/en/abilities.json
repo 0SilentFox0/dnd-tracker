@@ -166,7 +166,6 @@
     "statPassiveOnly": "{stat} can be changed only by a passive",
     "maneuverTrigger": "A maneuver is available only for a bonus action and an action",
     "summonTrigger": "Summoning is available only for a bonus action, an action and a kill",
-    "moraleNeedsDuration": "Temporary morale needs a duration",
     "durationRequired": "A duration is required (without it — only in the before phase)",
     "passiveNoLimits": "A passive has no limits",
     "passiveLimitsKinds": "Limits on a passive are allowed only for effects that support them",

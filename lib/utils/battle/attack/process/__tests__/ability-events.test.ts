@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { processAttack } from '@/lib/utils/battle/attack/process';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+
+const makeParticipant = (o: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(o), 0);
 
 const sword: BattleAttack = {
     id: 'sw',
@@ -147,7 +150,14 @@ describe('ability events in attack', () => {
         const mourn = resolved(
             {
                 trigger: { event: 'kill', role: 'victimSide' },
-                effects: [{ kind: 'changeMorale', delta: -1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                    },
+                ],
             },
             { id: 'm' }
         );
@@ -166,7 +176,7 @@ describe('ability events in attack', () => {
         );
 
         expect(
-            moraleIn(
+            courageIn(
                 r2.allParticipantsUpdated?.find((p) => p.basicInfo.id === 'e2')
             )
         ).toBe(-1);
@@ -183,7 +193,14 @@ describe('ability events in attack', () => {
         const glory = resolved(
             {
                 trigger: { event: 'kill', role: 'killer' },
-                effects: [{ kind: 'changeMorale', delta: 1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
+                ],
             },
             { id: 'g' }
         );
@@ -194,7 +211,7 @@ describe('ability events in attack', () => {
         );
 
         expect(r.damage).toBeUndefined();
-        expect(moraleIn(r.attackerUpdated)).toBe(1);
+        expect(courageIn(r.attackerUpdated)).toBe(1);
     });
 
     it('guaranteedHit влучає попри AC', () => {

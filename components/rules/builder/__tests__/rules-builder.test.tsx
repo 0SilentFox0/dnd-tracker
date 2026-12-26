@@ -66,8 +66,10 @@ const renderBuilder = (ui: React.ReactNode) =>
         <RulesBuilderProvider campaignId="c1">{ui}</RulesBuilderProvider>
     );
 
-const openMorale = () =>
-    fireEvent.click(screen.getByRole('button', { name: 'rulesMorale.label' }));
+const openDeathSaves = () =>
+    fireEvent.click(
+        screen.getByRole('button', { name: 'rulesDeathSaves.label' })
+    );
 
 describe('RulesDashboard', () => {
     it('lists group cards linking to their pages and hides empty groups', () => {
@@ -93,7 +95,7 @@ describe('RulesDashboard', () => {
         renderBuilder(<RulesDashboard />);
 
         fireEvent.change(screen.getByRole('searchbox'), {
-            target: { value: 'morale' },
+            target: { value: 'deathSaves' },
         });
 
         const results = document.querySelector<HTMLElement>(
@@ -183,9 +185,9 @@ describe('RuleGroupPage', () => {
 
         expect(save()).toBeDisabled();
 
-        openMorale();
+        openDeathSaves();
         fireEvent.click(
-            screen.getByRole('switch', { name: 'rulesMorale.enabled' })
+            screen.getByRole('switch', { name: 'rulesDeathSaves.enabled' })
         );
 
         expect(save()).toBeEnabled();
@@ -224,16 +226,16 @@ describe('RuleGroupPage', () => {
     it('save sends the changed section', async () => {
         renderBuilder(<RuleGroupPage group="survival" />);
 
-        openMorale();
+        openDeathSaves();
         fireEvent.click(
-            screen.getByRole('switch', { name: 'rulesMorale.enabled' })
+            screen.getByRole('switch', { name: 'rulesDeathSaves.enabled' })
         );
         fireEvent.click(
             screen.getByRole('button', { name: 'common.actions.save' })
         );
 
         await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-        expect(save.mock.calls[0]?.[0]).toHaveProperty('morale');
+        expect(save.mock.calls[0]?.[0]).toHaveProperty('deathSaves');
     });
 
     it('lists the hit dice of a long rest after what modules add to resources', () => {

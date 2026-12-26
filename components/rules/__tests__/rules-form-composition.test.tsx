@@ -48,7 +48,7 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
 afterEach(cleanup);
 
 const LABELS: Record<string, string> = {
-    morale: 'rulesMorale',
+    deathSaves: 'rulesDeathSaves',
     heroScaling: 'rulesHeroScaling',
 };
 
@@ -64,16 +64,16 @@ describe('RulesForm tabs follow the composition sections', () => {
         mocks.system = { key: 'homm' };
         renderWithConfirm(<RulesForm campaignId="c1" title="T" />);
 
-        expect(tab('morale')).toBeTruthy();
+        expect(tab('deathSaves')).toBeTruthy();
         expect(tab('heroScaling')).toBeTruthy();
         expect(tab('criticals')).toBeTruthy();
     });
 
-    it('without the morale and heroscaling modules those tabs disappear', () => {
-        mocks.system = { key: 'dnd5e', modules: [] };
+    it('without the deathsaves and heroscaling modules those tabs disappear', () => {
+        mocks.system = { key: 'dnd5e', modules: ['-deathsaves'] };
         renderWithConfirm(<RulesForm campaignId="c1" title="T" />);
 
-        expect(tab('morale')).toBeNull();
+        expect(tab('deathSaves')).toBeNull();
         expect(tab('heroScaling')).toBeNull();
         expect(tab('criticals')).toBeTruthy();
     });

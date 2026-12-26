@@ -10,7 +10,10 @@ vi.mock(
 
         return {
             ...original,
-            SYSTEM_EFFECT_OWNERSHIP: { kinds: { heal: 'morale' }, flags: {} },
+            SYSTEM_EFFECT_OWNERSHIP: {
+                kinds: { heal: 'deathsaves' },
+                flags: {},
+            },
         };
     }
 );
@@ -66,7 +69,7 @@ describe('runAbilities skips effects of modules outside the composition', () => 
 
     it('applies it once its module is active', () => {
         expect(
-            run(['morale']).participants[0].combatStats.currentHp
+            run(['deathsaves']).participants[0].combatStats.currentHp
         ).toBeGreaterThan(5);
     });
 });

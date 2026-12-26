@@ -14,7 +14,6 @@ const SYSTEM_ACTIONS = [
     'core-action',
     'crit-choice',
     'legendary',
-    'morale-check',
     'system-condition',
 ];
 
@@ -65,13 +64,12 @@ async function allowing(
 }
 
 describe('allowWhileAwaitingDm', () => {
-    it('лише рішення щодо резерву, адмінка, кидок перевірки та morale-check працюють під час очікування ДМ', async () => {
+    it('лише рішення щодо резерву, адмінка, кидок перевірки працюють під час очікування ДМ', async () => {
         expect(await allowing('allowWhileAwaitingDm')).toEqual([
             'add-participant',
             'check-roll',
             'complete',
             'crit-choice',
-            'morale-check',
             'participants/[participantId]',
             'plan',
             'plan-resolve',

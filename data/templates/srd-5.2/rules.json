@@ -2,10 +2,6 @@
   "scales": {
     "list": []
   },
-  "morale": {
-    "enabled": false,
-    "cap": 3
-  },
   "criticals": {
     "critOn": 20,
     "fumbleOn": 1,

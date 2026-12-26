@@ -6,33 +6,42 @@ import '@/lib/server/systems/registry';
 import { memoryPipeline } from '@/lib/__tests__/helpers/pipeline-memory';
 import { AttackType } from '@/lib/constants/battle';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { withCourage } from '@/lib/test/courage';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { openChecksOf } from '@/lib/utils/battle/checks/queue';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle/grid';
 
 const map = { cols: 10, rows: 5, background: null, opacity: 0.3 };
 
+const rules = parseRules({ system: { key: 'homm' } });
+
 const standing = (
     p: BattleParticipant,
-    morale: number,
+    courage: number,
     position: GridPoint
 ): BattleParticipant =>
-    MORALE.with(
+    withCourage(
         {
             ...p,
             combatStats: { ...p.combatStats, speed: 30 },
-            battleData: { ...p.battleData, position },
+            battleData: {
+                ...p.battleData,
+                position,
+                resolvedAbilities: mechanicAbilities(rules, 'heroes'),
+            },
         },
-        { value: morale }
+        courage
     );
 
 type Role = 'player' | 'dm';
 
-function battle(
-    morale: number,
+async function battle(
+    courage: number,
     over: Partial<BattleParticipant['battleData']> = {}
 ) {
-    const me = standing(hero, morale, { x: 4, y: 2 });
+    const me = standing(hero, courage, { x: 4, y: 2 });
 
     const start = context({
         participants: [
@@ -41,7 +50,12 @@ function battle(
         ],
     });
 
-    const pipe = memoryPipeline({ ...start, meta: { ...start.meta, map } });
+    // the check opens at the start of a turn, so the battle reaches the hero's one
+    const pipe = memoryPipeline({
+        ...start,
+        scene: { ...start.scene, turnIndex: 1 },
+        meta: { ...start.meta, map, rules },
+    });
 
     const send = async (role: Role, operation: string, body: unknown = {}) => {
         const isDM = role === 'dm';
@@ -73,7 +87,20 @@ function battle(
         expect(status, `${args[1]}: ${text}`).toBe(200);
     };
 
-    return { pipe, send, act };
+    await act('dm', 'next-turn');
+
+    const roll = (die: number) =>
+        act('player', 'check-roll', {
+            rolls: [
+                {
+                    participantId: 'hero',
+                    checkId: openChecksOf(pipe.participant('hero')!)[0].id,
+                    dice: [die],
+                },
+            ],
+        });
+
+    return { pipe, send, act, roll };
 }
 
 type Step = [Role, Record<string, unknown>];
@@ -90,8 +117,6 @@ const DRAG_OF_ANOTHER: Step = [
     { participantId: 'gob', to: { x: 8, y: 2 } },
 ];
 
-const FLEEING = { forcedAction: { action: 'flee', sourceId: 'gob' } } as const;
-
 const BOW = {
     id: 'bow',
     name: 'bow',
@@ -102,42 +127,33 @@ const BOW = {
     range: '60 ft',
 };
 
-const checks = (events: { details: unknown }[]) =>
-    events.filter((e) => JSON.stringify(e.details).includes('moraleLog.check'));
-
-describe('the result of a morale check outlives a move', () => {
+describe('the result of a courage check outlives a move', () => {
     it.each<[string, Step, Partial<BattleParticipant['battleData']>?]>([
         ['a walk of the player', WALK],
         ['a free move of the DM', DRAG],
         ['another token moved by the DM', DRAG_OF_ANOTHER],
-        ['a forced move', WALK, FLEEING],
     ])(
         '%s: the extra turn comes at the end of the round',
-        async (_n, [role, body], over) => {
-            const { pipe, act } = battle(2, over);
+        async (_n, [role, body]) => {
+            const { pipe, act, roll } = await battle(2);
 
-            await act('player', 'morale-check', {
-                participantId: 'hero',
-                d10Roll: 10,
-            });
+            await roll(10);
 
-            const checked = JSON.stringify(pipe.state.scene.sceneState);
+            const round = pipe.state.scene.round;
 
             await act(role, 'move', body);
-
-            expect(JSON.stringify(pipe.state.scene.sceneState)).toBe(checked);
-
             await act('player', 'next-turn');
 
-            expect(checks(pipe.events)).toHaveLength(1);
-            expect(pipe.state.scene).toMatchObject({ round: 1, turnIndex: 1 });
+            expect(openChecksOf(pipe.participant('hero')!)).toEqual([]);
+            expect(pipe.state.scene).toMatchObject({ round, turnIndex: 1 });
 
             await act('dm', 'next-turn');
 
-            expect(pipe.state.scene).toMatchObject({ round: 1, turnIndex: 0 });
+            expect(pipe.state.scene).toMatchObject({ round, turnIndex: 0 });
             expect(pipe.participant('hero')?.battleData.extraTurnActive).toBe(
                 true
             );
+            expect(openChecksOf(pipe.participant('hero')!)).toEqual([]);
         }
     );
 
@@ -145,12 +161,11 @@ describe('the result of a morale check outlives a move', () => {
         ['a free move of the DM', DRAG],
         ['another token moved by the DM', DRAG_OF_ANOTHER],
     ])('%s: the lost turn stays lost', async (_n, [role, body]) => {
-        const { pipe, send, act } = battle(-3);
+        const { pipe, send, act, roll } = await battle(-3);
 
-        await act('player', 'morale-check', {
-            participantId: 'hero',
-            d10Roll: 1,
-        });
+        await roll(1);
+        // the lost turn passes by itself
+        expect(pipe.state.scene.turnIndex).toBe(1);
         await act(role, 'move', body);
 
         const refused = await send('player', 'move', {
@@ -158,12 +173,8 @@ describe('the result of a morale check outlives a move', () => {
             to: { x: 5, y: 2 },
         });
 
-        expect(refused.status).toBe(422);
-        expect(refused.text).toContain('action_used');
-
-        await act('player', 'next-turn');
-
-        expect(checks(pipe.events)).toHaveLength(1);
+        expect(refused.status).toBe(403);
+        expect(refused.text).toContain('battleMoveOwnTurn');
         expect(pipe.participant('hero')?.actionFlags.hasUsedReaction).toBe(
             true
         );
@@ -173,12 +184,9 @@ describe('the result of a morale check outlives a move', () => {
         ['the hero placed by the DM', DRAG],
         ['another token placed by the DM', DRAG_OF_ANOTHER],
     ])('%s: the attack asks for no second check', async (_n, [role, body]) => {
-        const { act } = battle(0, { attacks: [BOW] });
+        const { pipe, act, roll } = await battle(1, { attacks: [BOW] });
 
-        await act('player', 'morale-check', {
-            participantId: 'hero',
-            d10Roll: 5,
-        });
+        await roll(1);
         await act(role, 'move', body);
         await act('player', 'attack', {
             attackerId: 'hero',
@@ -187,19 +195,6 @@ describe('the result of a morale check outlives a move', () => {
             d20Roll: 15,
             damageRolls: [3],
         });
-    });
-
-    it('a panicking hero cannot walk even when a condition drives it away', async () => {
-        const { pipe, send, act } = battle(-3, FLEEING);
-
-        await act('player', 'morale-check', {
-            participantId: 'hero',
-            d10Roll: 1,
-        });
-
-        const checked = JSON.stringify(pipe.state.scene.sceneState);
-
-        expect((await send(WALK[0], 'move', WALK[1])).status).toBe(422);
-        expect(JSON.stringify(pipe.state.scene.sceneState)).toBe(checked);
+        expect(openChecksOf(pipe.participant('hero')!)).toEqual([]);
     });
 });

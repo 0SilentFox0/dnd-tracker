@@ -4,7 +4,6 @@ import { D20_SECTIONS } from '@/systems/d20/rules/sections';
 import { DEATHSAVES_SECTIONS } from '@/systems/deathsaves/rules/sections';
 import { HEROSCALING_SECTIONS } from '@/systems/heroscaling/rules/sections';
 import { INSPIRATION_SECTIONS } from '@/systems/inspiration/rules/sections';
-import { MORALE_SECTIONS } from '@/systems/morale/rules/sections';
 import { OPPORTUNITY_SECTIONS } from '@/systems/opportunity/rules/sections';
 import { WFRP_SECTIONS } from '@/systems/wfrp/rules/sections';
 import { WFRPCAREERS_SECTIONS } from '@/systems/wfrpcareers/rules/sections';
@@ -18,7 +17,6 @@ export const SECTION_CONTRIBUTIONS: Readonly<
     deathsaves: DEATHSAVES_SECTIONS,
     heroscaling: HEROSCALING_SECTIONS,
     inspiration: INSPIRATION_SECTIONS,
-    morale: MORALE_SECTIONS,
     opportunity: OPPORTUNITY_SECTIONS,
     wfrp: WFRP_SECTIONS,
     wfrpcareers: WFRPCAREERS_SECTIONS,

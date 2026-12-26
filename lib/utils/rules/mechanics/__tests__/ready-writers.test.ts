@@ -5,7 +5,14 @@ import heroesHomm from '@/data/templates/heroes-homm/rules.json';
 import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
 
-const BLOW = { ready: 'counterBlow', enabled: true };
+const [BLOW, ...COURAGE] = ['counterBlow', 'courage', 'panic'].map((ready) => ({
+    ready,
+    enabled: true,
+}));
+
+const ALL = [BLOW, ...COURAGE];
+
+const SEEDED = ALL.map((m) => m.ready);
 
 const switched = (from: object, system: object) => {
     const result = mergeRules(
@@ -24,18 +31,18 @@ describe('a campaign that takes the homm preset now', () => {
         const stored = initialRules({ key: 'homm' });
 
         expect(parseRules(stored).customMechanics).toMatchObject({
-            list: [BLOW],
-            seeded: ['counterBlow'],
+            list: ALL,
+            seeded: SEEDED,
         });
     });
 
     it.each([
         ['without a module list', { key: 'homm' }],
-        ['with one', { key: 'homm', modules: ['morale'] }],
+        ['with one', { key: 'homm', modules: ['lair'] }],
     ])('gets it on a system change %s', (_, system) => {
         const rules = switched({ system: { key: 'dnd5e' } }, system);
 
-        expect(rules.customMechanics.list).toMatchObject([BLOW]);
+        expect(rules.customMechanics.list).toMatchObject(ALL);
     });
 
     it('leaves a new dnd5e campaign without it', () => {
@@ -45,8 +52,6 @@ describe('a campaign that takes the homm preset now', () => {
     });
 
     it('reads the published pack that still lists the old switch', () => {
-        expect(parseRules(heroesHomm).customMechanics.list).toMatchObject([
-            BLOW,
-        ]);
+        expect(parseRules(heroesHomm).customMechanics.list).toMatchObject(ALL);
     });
 });

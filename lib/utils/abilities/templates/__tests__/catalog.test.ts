@@ -25,7 +25,6 @@ describe('recipe catalog', () => {
             'spellSlots',
             'condition',
             'concentrationBuff',
-            'morale',
         ]);
     });
 

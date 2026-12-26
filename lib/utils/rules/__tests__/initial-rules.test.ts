@@ -64,7 +64,6 @@ describe('initialRules', () => {
                 'heroscaling',
                 'inspiration',
                 'lair',
-                'morale',
                 'offhand',
                 'opportunity',
                 'skilltrees',
@@ -74,12 +73,17 @@ describe('initialRules', () => {
 
     it('a module of a bare base brings its section with defaults', () => {
         const rules = parseRules(
-            initialRules({ key: 'dnd5e', modules: ['morale'] })
+            initialRules({ key: 'dnd5e', modules: ['heroscaling'] })
         );
 
-        expect(rules.system.modules).toEqual(['morale']);
-        expect(sectionsOfSystem(rules.system)).toHaveProperty('morale');
-        expect(rules.morale).toEqual({ enabled: true, cap: 3 });
+        expect(rules.system.modules).toEqual(['heroscaling']);
+        expect(sectionsOfSystem(rules.system)).toHaveProperty('heroScaling');
+        expect(rules.heroScaling).toEqual({
+            meleeDiceByLevel: null,
+            rangedDiceByLevel: null,
+            hpBaseLevels: 3,
+            hpConCoefficient: 1.5,
+        });
     });
 
     it('a builtin module brings its preset, and takes it away when it is off', () => {

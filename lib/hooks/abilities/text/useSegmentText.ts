@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useContext, useEffect, useMemo } from 'react';
+
+import { ScaleNamesContext } from './scale-names';
 
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
@@ -8,6 +10,7 @@ import {
     flowSegments,
     joinSegments,
     linesText,
+    nameScales,
     type Segment,
 } from '@/lib/utils/abilities/segments';
 
@@ -15,16 +18,26 @@ import {
 export function useSegmentText() {
     const t = useTranslator('abilityRegistry');
 
-    return useMemo(
-        () => ({
-            segments: (s: readonly Segment[]) => joinSegments(t, s),
-            flows: (list: readonly AbilityFlowSummary[]) =>
-                linesText(t, list.map(flowSegments)),
+    const { scales, want } = useContext(ScaleNamesContext);
+
+    useEffect(want, [want]);
+
+    return useMemo(() => {
+        const named = (s: readonly Segment[]) => nameScales(s, scales);
+
+        const flows = (list: readonly AbilityFlowSummary[]) =>
+            linesText(
+                t,
+                list.map((f) => named(flowSegments(f)))
+            );
+
+        return {
+            segments: (s: readonly Segment[]) => joinSegments(t, named(s)),
+            flows,
             flowsText: (list: readonly AbilityFlowSummary[]) =>
-                linesText(t, list.map(flowSegments)).join(' · '),
+                flows(list).join(' · '),
             lines: (list: readonly (readonly Segment[])[]) =>
-                linesText(t, list),
-        }),
-        [t]
-    );
+                linesText(t, list.map(named)),
+        };
+    }, [t, scales]);
 }

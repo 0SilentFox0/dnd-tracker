@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -10,17 +11,21 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 
+const makeParticipant = (o: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(o), 0);
+
 const moraleOf = (ps: BattleParticipant[], id: string) =>
-    moraleIn(ps.find((p) => p.basicInfo.id === id));
+    courageIn(ps.find((p) => p.basicInfo.id === id));
 
 describe('executor events outside runOwnerAbilities', () => {
     it('zone damage fires damageTaken on the target once', () => {
         const watcher = resolved({
             trigger: { event: 'damageTaken', role: 'target' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const caster = makeParticipant({ id: 'c' });
@@ -62,7 +67,9 @@ describe('executor events outside runOwnerAbilities', () => {
     it('a healing spell fires healed once', () => {
         const watcher = resolved({
             trigger: { event: 'healed', role: 'target' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const cure: CastableSpell = {

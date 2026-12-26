@@ -10,13 +10,10 @@ import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
-import {
-    diceSlots,
-    parseDice,
-} from '@/lib/utils/common/dice';
+import { diceSlots, parseDice } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
+import { panicked } from '@/lib/test/courage';
 
 const DND5E = parseRules({
     system: { key: 'dnd5e' },
@@ -211,7 +208,9 @@ describe('attack mutation', () => {
                     ...hero,
                     battleData: {
                         ...hero.battleData,
-                        attacks: [{ ...hero.battleData.attacks[0], damageDice }],
+                        attacks: [
+                            { ...hero.battleData.attacks[0], damageDice },
+                        ],
                     },
                 },
                 goblin,
@@ -240,7 +239,10 @@ describe('attack mutation', () => {
         it('an oversized die in a small slot of a mixed formula is refused', async () => {
             const strike = (damageRolls: number[]) =>
                 errorCode(
-                    attackMutation(withWeapon('1d4+1d12'), body({ damageRolls }))
+                    attackMutation(
+                        withWeapon('1d4+1d12'),
+                        body({ damageRolls })
+                    )
                 );
 
             expect(await strike([4, 12])).toBeUndefined();
@@ -319,23 +321,12 @@ describe('attack mutation', () => {
         ).not.toBe('invalid_dice');
     });
 
-    it('атакувальник у паніці (pendingMoraleCheck із пропуском) — action_used', async () => {
-        const panic = {
-            participantId: 'hero',
-            d10Roll: 1,
-            moraleResult: {
-                shouldSkipTurn: true,
-                hasExtraTurn: false,
-                moralePositive: false,
-                message: '',
-            },
-        };
-
+    it('атакувальник у паніці — action_used', async () => {
         await expect(
             attackMutation(
                 {
                     ...ctx,
-                    scene: { ...ctx.scene, sceneState: pendingSlot(panic) },
+                    participants: [panicked(hero), goblin],
                 } as BattleMutationContext,
                 body()
             )

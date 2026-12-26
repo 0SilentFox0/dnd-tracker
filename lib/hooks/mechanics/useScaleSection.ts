@@ -62,11 +62,7 @@ export function useScaleSection(form: RulesFormState) {
             );
         },
         restore: (scale: Scale) =>
-            set(
-                list.map((s) =>
-                    s.id === scale.id ? restoreScale(s, form.data) : s
-                )
-            ),
+            set(list.map((s) => (s.id === scale.id ? restoreScale(s) : s))),
         add: (starter: ScaleStarterId) => {
             if (!canAdd) return;
 
@@ -101,7 +97,7 @@ export function useScaleSection(form: RulesFormState) {
         own,
         ready,
         offered: offeredReadyScales(form.data),
-        isModified: (s: Scale) => isScaleModified(s, form.data),
+        isModified: isScaleModified,
         selected,
         canAdd,
         limit: MAX_SCALES,

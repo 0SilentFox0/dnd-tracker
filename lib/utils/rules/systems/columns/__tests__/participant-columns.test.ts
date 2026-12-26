@@ -130,18 +130,10 @@ describe('columnMirror', () => {
 
     it.each([
         ['homm', rulesOf('homm')],
-        ['dnd5e with the module', rulesOf('dnd5e', ['morale'])],
-    ])('%s: responses keep the copy old tabs read', (_name, rules) => {
-        const mirrored = columnMirror(rules)(p);
-
-        expect(mirrored).toEqual({
-            ...p,
-            combatStats: { ...p.combatStats, morale: 2 },
-        });
+        ['dnd5e with the module', rulesOf('dnd5e', ['lair'])],
+    ])('%s: a legacy column is not copied into responses', (_name, rules) => {
+        expect(columnMirror(rules)(p)).toBe(p);
         expect(p.combatStats).not.toHaveProperty('morale');
-        expect(
-            columnMirror(rules)(createMockParticipant()).combatStats
-        ).toMatchObject({ morale: 0 });
     });
 
     it.each(['dnd5e', 'wfrp'])('%s: the participant stays as it is', (key) => {

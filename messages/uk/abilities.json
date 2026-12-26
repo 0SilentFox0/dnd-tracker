@@ -166,7 +166,6 @@
     "statPassiveOnly": "{stat} змінюється лише пасивкою",
     "maneuverTrigger": "Маневр доступний лише для бонусної дії та дії",
     "summonTrigger": "Прикликання доступне лише для бонусної дії, дії та вбивства",
-    "moraleNeedsDuration": "Тимчасова мораль потребує duration",
     "durationRequired": "Потрібна duration (без неї — лише у фазі before)",
     "passiveNoLimits": "Пасивка без лімітів",
     "passiveLimitsKinds": "Ліміти для пасивки доступні лише для ефектів, що їх підтримують",

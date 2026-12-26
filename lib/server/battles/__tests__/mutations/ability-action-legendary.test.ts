@@ -11,7 +11,7 @@ const wing = resolved({
     name: 'Удар крилами',
     trigger: { event: 'action' },
     limits: { legendaryCost: 1 },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const base = participant('hero', { controlledBy: 'user-1' });

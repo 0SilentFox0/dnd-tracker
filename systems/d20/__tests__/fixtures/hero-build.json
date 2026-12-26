@@ -290,14 +290,16 @@
         "spellGrants": [],
         "pools": {},
         "abilities": [
-            "mechanic:counter-blow:counterBlow"
+            "mechanic:counter-blow:counterBlow",
+            "mechanic:courage:courage",
+            "mechanic:panic:panic"
         ],
         "armour": {
             "armorClass": 15,
             "speed": 30
         },
         "maxHp": 90,
-        "hash": "2cd0cfe6bd69d4caf8008e1751d5a49ba9f6141d"
+        "hash": "55661046a3c72ac210a0430f528c6e2a8e87f115"
     },
     "lostClass": {
         "saves": [],

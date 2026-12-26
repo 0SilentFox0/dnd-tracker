@@ -42,7 +42,9 @@ const caster = (id = 'c', dc = 17): BattleParticipant => {
 
 const ally = (): BattleParticipant => at(makeParticipant({ id: 't' }), 1);
 
-const grant = (over: Partial<Extract<SpellEffect, { kind: 'grantAbility' }>> = {}): SpellEffect => ({
+const grant = (
+    over: Partial<Extract<SpellEffect, { kind: 'grantAbility' }>> = {}
+): SpellEffect => ({
     kind: 'grantAbility',
     target: 'targets',
     duration: { rounds: 5 },
@@ -51,12 +53,17 @@ const grant = (over: Partial<Extract<SpellEffect, { kind: 'grantAbility' }>> = {
         name: 'Granted',
         trigger: { event: 'turnEnd' },
         save: { ability: 'dexterity', dc: 10 },
-        effects: [{ kind: 'changeMorale', delta: 1 }],
+        effects: [
+            { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+        ],
     },
     ...over,
 });
 
-const spellOf = (effects: SpellEffect[], targeting: 'self' | 'ally'): CastableSpell => ({
+const spellOf = (
+    effects: SpellEffect[],
+    targeting: 'self' | 'ally'
+): CastableSpell => ({
     id: 'sp',
     name: 'Ward Spell',
     level: 1,
@@ -125,7 +132,17 @@ describe('grantAbility cast values', () => {
         const t = wfrpPerson(ally(), 22);
 
         const ps = cast(
-            [castGrant([{ kind: 'wfrpArmour', head: { cast: 'wpb' }, body: 1, arm: 1, leg: 1 }])],
+            [
+                castGrant([
+                    {
+                        kind: 'wfrpArmour',
+                        head: { cast: 'wpb' },
+                        body: 1,
+                        arm: 1,
+                        leg: 1,
+                    },
+                ]),
+            ],
             c,
             [c, t],
             ['t']
@@ -140,7 +157,15 @@ describe('grantAbility cast values', () => {
         const c = caster();
 
         const ps = cast(
-            [castGrant([{ kind: 'wfrpPsychology', psychology: 'fear', value: { cast: '1+floor(sl/2)' } }])],
+            [
+                castGrant([
+                    {
+                        kind: 'wfrpPsychology',
+                        psychology: 'fear',
+                        value: { cast: '1+floor(sl/2)' },
+                    },
+                ]),
+            ],
             c,
             [c, ally()],
             ['t']
@@ -155,7 +180,11 @@ describe('grantAbility cast values', () => {
         const c = wfrpPerson(caster(), 42);
 
         const ps = cast(
-            [castGrant([{ kind: 'wfrpTalent', talent: 'x' }], { rounds: { formula: 'wpb' } })],
+            [
+                castGrant([{ kind: 'wfrpTalent', talent: 'x' }], {
+                    rounds: { formula: 'wpb' },
+                }),
+            ],
             c,
             [c, ally()],
             ['t']
@@ -188,7 +217,9 @@ describe('grantAbility granted attacks', () => {
             ['t']
         );
 
-        expect(byId(ps, 't').battleData.activeEffects[0].grantedAttacks).toBeUndefined();
+        expect(
+            byId(ps, 't').battleData.activeEffects[0].grantedAttacks
+        ).toBeUndefined();
     });
 });
 
@@ -223,7 +254,12 @@ describe('grantAbility cast', () => {
     it('useCasterDc copies the cast save DC, otherwise the authored DC stays', () => {
         const c = caster('c', 17);
 
-        const withDc = cast([grant({ useCasterDc: true })], c, [c, ally()], ['t']);
+        const withDc = cast(
+            [grant({ useCasterDc: true })],
+            c,
+            [c, ally()],
+            ['t']
+        );
 
         const without = cast([grant()], c, [c, ally()], ['t']);
 
@@ -260,10 +296,7 @@ describe('grantAbility cast', () => {
 
     describe('save-gated grant on an enemy', () => {
         const foe = (): BattleParticipant =>
-            at(
-                makeParticipant({ id: 'f', side: ParticipantSide.ENEMY }),
-                2
-            );
+            at(makeParticipant({ id: 'f', side: ParticipantSide.ENEMY }), 2);
 
         const run = (roll: number) => {
             const c = caster();

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, hero } from '../../../__tests__/mutations/fixtures';
 import { moveMutation } from '../move-mutation';
 
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 
@@ -17,7 +17,7 @@ const map: BattleMapConfig = {
 
 const watcher = resolved({
     trigger: { event: 'moved', cause: 'voluntary' },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const placed = (
@@ -37,7 +37,7 @@ const placed = (
 const ctx = () => {
     const base = context({
         participants: [
-            placed(hero, { x: 0, y: 0 }, true),
+            withCourage(placed(hero, { x: 0, y: 0 }, true), 0),
             placed(goblin, { x: 9, y: 4 }),
         ],
     });
@@ -46,7 +46,7 @@ const ctx = () => {
 };
 
 const morale = (ps: BattleParticipant[]) =>
-    moraleIn(ps.find((p) => p.basicInfo.id === 'hero'));
+    courageIn(ps.find((p) => p.basicInfo.id === 'hero'));
 
 describe('moved event on a walk', () => {
     it('fires moved forced=false exactly once', () => {

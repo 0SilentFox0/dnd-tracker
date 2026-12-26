@@ -118,7 +118,6 @@ describe('formula variables', () => {
             'int_score',
             'intb',
             'lost_hp_percent',
-            'morale',
             'prof',
             's',
             'sb',

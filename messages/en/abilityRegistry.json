@@ -73,9 +73,6 @@
     "drainSpellSlot": {
       "label": "Steal spell slot"
     },
-    "changeMorale": {
-      "label": "Change morale"
-    },
     "mark": {
       "label": "Mark on target"
     },
@@ -397,13 +394,6 @@
       },
       "hint": "Fires before or after a spell. Example: a bonus after you cast a spell."
     },
-    "moraleCheck": {
-      "label": "Morale check",
-      "fields": {
-        "whose": "Whose"
-      },
-      "hint": "Fires after a morale check. Example: a bonus after an ally fails morale."
-    },
     "rest": {
       "label": "Rest",
       "fields": {
@@ -582,7 +572,6 @@
     "initiative": "initiative",
     "maxHp": "max HP",
     "speed": "speed",
-    "morale": "morale",
     "minTargets": "min targets",
     "maxTargets": "max targets",
     "spellSlots": "spell slots",
@@ -915,6 +904,7 @@
     "nearbyEnemies": "nearby enemies (area)"
   },
   "summary": {
+    "scaleChance": "{scale} chance",
     "durationFormula": "({formula}) rounds",
     "amount": {
       "value": "{value}",
@@ -993,7 +983,6 @@
       "restoreSpellSlotLevels": "restores spell slots up to level {level} by level budget on a short rest",
       "restoreSpellSlot": "+{count} slot{cast, select, yes { of the cast slot's level (up to {max})} other {}}",
       "drainSpellSlot": "−{count} spell slot",
-      "changeMorale": "morale {delta}",
       "mark": "mark × {rounds}",
       "removeMark": "removes the mark",
       "repeatSave": "repeats the end-save of {kind, select, grant {this granted ability's states} condition {condition “{value}”} other {mark “{value}”}}",
@@ -1074,14 +1063,10 @@
       "chainShot": "after a hit the shot jumps to the nearest enemy ({jumps}×), each jump deals {percent}% of the previous damage",
       "lifesteal": "attacks heal for {percent}% of damage dealt",
       "deathSaveAdvantage": "rolls death saves with advantage",
-      "moraleChance": "extra turn chance from morale +{percent}%",
       "noRetaliation": "attacks without retaliation",
       "strikeAndReturn": "returns to the starting cell after attacking",
       "unlimitedRetaliation": "retaliates against every attack",
       "extraRetaliations": "+{count} retaliation per round",
-      "noNegativeMorale": "negative morale = 0",
-      "ignoreMorale": "morale has no effect",
-      "minMorale": "morale at least {value}",
       "extraSummons": "summons{hasIds, select, yes { from spells ({ids})} other {}} give +{count} creatures",
       "piercingShot": "a ranged attack hits all enemies in line behind the target",
       "fireWave": "a hit scorches enemies behind the target (cone {size} ft): {percent}% fire damage",
@@ -1301,7 +1286,8 @@
         "crypt": "crypt",
         "clear": "clear sky"
       }
-    }
+    },
+    "scaleName": "{id, select, courage {Morale} other {{id}}}"
   },
   "damageTypes": {
     "fire": "Fire",

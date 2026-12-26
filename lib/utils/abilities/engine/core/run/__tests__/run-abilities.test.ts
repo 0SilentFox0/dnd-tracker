@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -12,7 +12,10 @@ import {
     runAbilities,
 } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage } from '@/lib/test/courage';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
 
@@ -49,7 +52,9 @@ describe('runAbilities', () => {
         const once = resolved({
             trigger: { event: 'hit', role: 'attacker' },
             limits: { perBattle: 1, chance: 50 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         let ps = [
@@ -62,26 +67,28 @@ describe('runAbilities', () => {
             round: 1,
             rng: seq(0.9),
         }).participants;
-        expect(moraleIn(ps[0])).toBe(0);
+        expect(courageIn(ps[0])).toBe(0);
         ps = runAbilities(ps, hit, {
             rules: DEFAULT_RULES,
             round: 1,
             rng: seq(0.1),
         }).participants;
-        expect(moraleIn(ps[0])).toBe(1);
+        expect(courageIn(ps[0])).toBe(1);
         ps = runAbilities(ps, hit, {
             rules: DEFAULT_RULES,
             round: 1,
             rng: seq(0.1),
         }).participants;
-        expect(moraleIn(ps[0])).toBe(1);
+        expect(courageIn(ps[0])).toBe(1);
     });
 
     it('perRound скидається на roundStart, perTurn — на turnStart власника', () => {
         const ab = resolved({
             trigger: { event: 'hit', role: 'attacker' },
             limits: { perRound: 1 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         let ps = [
@@ -91,10 +98,10 @@ describe('runAbilities', () => {
 
         ps = runAbilities(ps, hit, ctx).participants;
         ps = runAbilities(ps, hit, ctx).participants;
-        expect(moraleIn(ps[0])).toBe(1);
+        expect(courageIn(ps[0])).toBe(1);
         ps = runAbilities(ps, { type: 'roundStart' }, ctx).participants;
         ps = runAbilities(ps, hit, ctx).participants;
-        expect(moraleIn(ps[0])).toBe(2);
+        expect(courageIn(ps[0])).toBe(2);
     });
 
     it('умова перевіряється на поточному стані', () => {
@@ -126,7 +133,14 @@ describe('runAbilities', () => {
         const mourn = resolved(
             {
                 trigger: { event: 'kill', role: 'victimSide' },
-                effects: [{ kind: 'changeMorale', delta: -1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                    },
+                ],
             },
             { id: 'm' }
         );
@@ -156,7 +170,7 @@ describe('runAbilities', () => {
         const r = runAbilities(ps, { type: 'roundStart' }, ctx);
 
         expect(r.participants[2].combatStats.status).toBe('unconscious');
-        expect(moraleIn(r.participants[0])).toBe(-1);
+        expect(courageIn(r.participants[0])).toBe(-1);
         expect(r.participants[0].combatStats).toMatchObject({
             currentHp: 0,
             status: 'unconscious',
@@ -167,13 +181,22 @@ describe('runAbilities', () => {
         const a1 = resolved({
             id: 'x',
             trigger: { event: 'bonusAction' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const a2 = resolved({
             id: 'y',
             trigger: { event: 'bonusAction' },
-            effects: [{ kind: 'changeMorale', delta: -1 }],
+            effects: [
+                {
+                    kind: 'changeScale',
+                    scale: 'courage',
+                    op: 'add',
+                    amount: -1,
+                },
+            ],
         });
 
         const ps = [makeParticipant({ id: 'a', abilities: [a1, a2] })];
@@ -184,7 +207,7 @@ describe('runAbilities', () => {
             ctx
         );
 
-        expect(moraleIn(r.participants[0])).toBe(-1);
+        expect(courageIn(r.participants[0])).toBe(-1);
     });
 
     it('before-фаза повертає actionModifiers по учасниках', () => {
@@ -273,13 +296,22 @@ describe('resolveDowned', () => {
         const lucky = resolved({
             trigger: { event: 'hit', role: 'attacker' },
             limits: { chance: 40 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const plain = resolved(
             {
                 trigger: { event: 'hit', role: 'attacker' },
-                effects: [{ kind: 'changeMorale', delta: 1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
+                ],
             },
             { id: 'p' }
         );
@@ -306,7 +338,9 @@ describe('resolveDowned', () => {
             name: 'Спокуса',
             trigger: { event: 'hit', role: 'attacker' },
             limits: { chance: 15 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const enemyChance = resolved(
@@ -314,7 +348,14 @@ describe('resolveDowned', () => {
                 name: 'Чужий шанс',
                 trigger: { event: 'hit', role: 'target' },
                 limits: { chance: 15 },
-                effects: [{ kind: 'changeMorale', delta: 1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
+                ],
             },
             { id: 'x' }
         );

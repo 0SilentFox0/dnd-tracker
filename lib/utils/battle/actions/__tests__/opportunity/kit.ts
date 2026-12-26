@@ -231,6 +231,12 @@ export class MapFight extends Fight {
     }
 }
 
+interface HpChange {
+    participantId: string;
+    oldHp: number;
+    newHp: number;
+}
+
 export function critOf(
     event: Fight['steps'][number]['events'][number]
 ): { id: number; type: string } | undefined {
@@ -242,7 +248,7 @@ export function critOf(
 }
 
 function line(e: Fight['steps'][number]['events'][number]): string {
-    const hp = (e.hpChanges ?? [])
+    const hp = ((e.hpChanges ?? []) as HpChange[])
         .map((c) => `${c.participantId} ${c.oldHp}->${c.newHp}`)
         .join(', ');
 
@@ -250,7 +256,7 @@ function line(e: Fight['steps'][number]['events'][number]): string {
 
     return [
         e.type,
-        `${e.actorId ?? ''}>${(e.targets ?? []).map((t) => t.participantId).join('+')}`,
+        `${e.actorId ?? ''}>${((e.targets ?? []) as { participantId: string }[]).map((t) => t.participantId).join('+')}`,
         hp,
         crit ? `${crit.type} crit ${crit.id}` : '',
         e.type === 'ability' || !e.actorId ? e.resultText : '',

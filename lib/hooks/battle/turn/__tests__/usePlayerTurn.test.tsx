@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
 
 describe('usePlayerTurn', () => {
     it('після вичерпаної дії — відлік; «Залишитись» — назад до дій', () => {
@@ -27,10 +26,10 @@ describe('usePlayerTurn', () => {
             battleData: { ...me.battleData, position: { x, y: 0 } },
         });
 
-        const { result, rerender } = renderHook(
-            ({ p }) => usePlayerTurn(p),
-            { wrapper, initialProps: { p: at(1) } }
-        );
+        const { result, rerender } = renderHook(({ p }) => usePlayerTurn(p), {
+            wrapper,
+            initialProps: { p: at(1) },
+        });
 
         expect(result.current.phase).toBe('acting');
 
@@ -109,41 +108,11 @@ describe('usePlayerTurn', () => {
         expect(result.current.phase).toBe('acting');
     });
 
-    it('голий dnd5e: навіть з мораллю ≠ 0 хід стартує в acting (M1)', () => {
-        const { me, wrapper } = fakeScene({ morale: 2, system: 'dnd5e' });
+    it('голий dnd5e: навіть зі сміливістю ≠ 0 хід стартує в acting (M1)', () => {
+        const { me, wrapper } = fakeScene({ courage: 2, system: 'dnd5e' });
 
         const { result } = renderHook(() => usePlayerTurn(me), { wrapper });
 
         expect(result.current.phase).toBe('acting');
-    });
-
-    it('результат моралі: без перевірки — undefined; уже перевірена в цьому ході — зі збереженим кидком', () => {
-        const plain = fakeScene();
-
-        expect(
-            renderHook(() => usePlayerTurn(plain.me), {
-                wrapper: plain.wrapper,
-            }).result.current.gateResult
-        ).toBeUndefined();
-
-        const checked = fakeScene({ morale: 2 });
-
-        checked.battle.system = pendingSlot({
-            participantId: 'me',
-            d10Roll: 9,
-            moraleResult: {
-                hasExtraTurn: true,
-                shouldSkipTurn: false,
-                moralePositive: true,
-                message: '',
-            },
-        });
-
-        const { result } = renderHook(() => usePlayerTurn(checked.me), {
-            wrapper: checked.wrapper,
-        });
-
-        expect(result.current.phase).toBe('acting');
-        expect(result.current.gateResult).toBe('extra');
     });
 });

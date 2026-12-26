@@ -6,6 +6,7 @@ export * from './health';
 export * from './personal-effects';
 export * from './queue';
 export * from './queue-fit';
+export * from './scale-reading';
 export * from './scene-maps';
 export * from './slot-layout';
 export * from './statblock';

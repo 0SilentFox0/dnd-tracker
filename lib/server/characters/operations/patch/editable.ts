@@ -35,6 +35,7 @@ export async function editableData({ access, character }: Gate, input: Parsed) {
               avatar: undefined,
               controlledBy: character.controlledBy,
               type: character.type,
+              morale: undefined,
           } as typeof parsed);
 
     if (!isDM && data.knownSpells !== undefined)

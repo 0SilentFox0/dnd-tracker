@@ -4,7 +4,7 @@ import { partsOf, rowViolations } from '@/lib/utils/abilities/ownership-report';
 import { OWNERSHIP_TABLES } from '@/lib/utils/abilities/ownership-report';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 
-const BARE = composition({ key: 'dnd5e' });
+const BARE = composition({ key: 'dnd5e', modules: [] });
 
 const HOMM = composition({ key: 'homm' });
 
@@ -29,20 +29,24 @@ describe('rowViolations', () => {
         );
     });
 
-    it('morale flag and changeMorale need the morale module', () => {
+    it('a module flag and effect need their module', () => {
         const data = {
             abilities: [
                 {
                     ...passive,
                     effects: [
-                        { kind: 'flag', flag: 'moraleChance', percent: 10 },
+                        {
+                            kind: 'flag',
+                            flag: 'deathSaveAdvantage',
+                            percent: 10,
+                        },
                     ],
                 },
                 {
                     id: 'b',
                     name: 'B',
                     trigger: { event: 'action' },
-                    effects: [{ kind: 'changeMorale', delta: 1 }],
+                    effects: [{ kind: 'stabilize' }],
                 },
             ],
         };
@@ -52,8 +56,8 @@ describe('rowViolations', () => {
         expect(
             rowViolations(morale, BARE).map((v) => [v.path, v.kind, v.reason])
         ).toEqual([
-            ['abilities[0].effects[0]', 'flag:moraleChance', 'effect'],
-            ['abilities[1].effects[0]', 'changeMorale', 'effect'],
+            ['abilities[0].effects[0]', 'flag:deathSaveAdvantage', 'effect'],
+            ['abilities[1].effects[0]', 'stabilize', 'effect'],
         ]);
         expect(
             rowViolations(morale, HOMM).filter((v) => v.reason === 'effect')
@@ -65,7 +69,7 @@ describe('rowViolations', () => {
             row([
                 {
                     kind: 'randomOf',
-                    options: [{ kind: 'changeMorale', delta: 1 }],
+                    options: [{ kind: 'stabilize' }],
                 },
             ]),
             BARE
@@ -74,7 +78,7 @@ describe('rowViolations', () => {
         expect(v).toContainEqual(
             expect.objectContaining({
                 path: 'abilities[0].effects[0].options[0]',
-                kind: 'changeMorale',
+                kind: 'stabilize',
                 reason: 'effect',
             })
         );
@@ -85,15 +89,15 @@ describe('rowViolations', () => {
             {
                 kind: 'modifyStat',
                 stat: 'armor',
-                flat: { formula: 'morale + 1' },
+                flat: { formula: 'wsb + 1' },
             },
         ];
 
         expect(rowViolations(row(effects), BARE)).toContainEqual(
-            expect.objectContaining({ kind: 'morale', reason: 'variable' })
+            expect.objectContaining({ kind: 'wsb', reason: 'variable' })
         );
         expect(
-            rowViolations(row(effects), HOMM).filter(
+            rowViolations(row(effects), WFRP).filter(
                 (v) => v.reason === 'variable'
             )
         ).toEqual([]);

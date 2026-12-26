@@ -37,6 +37,7 @@ import {
     resolveObservedTraits,
     statblockOf,
 } from '@/lib/utils/battle/view';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 interface ParticipantDetailsProps {
@@ -56,9 +57,11 @@ export function ParticipantDetails({ participant }: ParticipantDetailsProps) {
 function EffectRow({
     effect: e,
     owner,
+    scales,
 }: {
     effect: ActiveEffect;
     owner: BattleParticipant;
+    scales?: readonly Scale[];
 }) {
     const t = useTranslations('battle.details');
 
@@ -86,7 +89,7 @@ function EffectRow({
                               : t('rounds', { count: e.duration })}
                     </span>
                 </div>
-                {effectLines(e, abilityT, owner)
+                {effectLines(e, abilityT, owner, scales)
                     .map(text)
                     .map((line) => (
                         <p
@@ -110,12 +113,38 @@ function EffectRow({
     );
 }
 
+function ObservedTraits({
+    traits,
+}: {
+    traits: ReturnType<typeof resolveObservedTraits>;
+}) {
+    const t = useTranslations('battle.details');
+
+    const text = useText();
+
+    return (
+        <Section title={t('observed')}>
+            {traits.map((trait) => (
+                <div
+                    key={lineKey(trait.label)}
+                    className="flex min-h-10 items-center justify-between border-b border-white/[.08]"
+                >
+                    <span>{text(trait.label)}</span>
+                    <span className="font-medium text-[var(--ink)]">
+                        {trait.kind === 'immunity'
+                            ? t('immunity')
+                            : `${trait.value}%`}
+                    </span>
+                </div>
+            ))}
+        </Section>
+    );
+}
+
 function ParticipantDetailsBody({
     participant: live,
 }: ParticipantDetailsProps) {
     const t = useTranslations('battle.details');
-
-    const text = useText();
 
     const { battle, viewer, effects: allEffects } = useBattleSceneData();
 
@@ -188,7 +217,11 @@ function ParticipantDetailsBody({
             {ParticipantStats && (
                 <ParticipantStats participant={participant} exact={exact} />
             )}
-            <ScaleDetails participant={participant} rules={battle.rules} />
+            <ScaleDetails
+                participant={participant}
+                order={battle.initiativeOrder}
+                rules={battle.rules}
+            />
             <Section title={t('effects')}>
                 {effects.length === 0 && (
                     <div className="py-2 text-sm text-[var(--hud-muted)]">
@@ -199,6 +232,7 @@ function ParticipantDetailsBody({
                     <EffectRow
                         key={e.id}
                         effect={e}
+                        scales={battle.rules.scales?.list}
                         owner={
                             battle.initiativeOrder.find(
                                 (p) =>
@@ -208,23 +242,7 @@ function ParticipantDetailsBody({
                     />
                 ))}
             </Section>
-            {traits.length > 0 && (
-                <Section title={t('observed')}>
-                    {traits.map((trait) => (
-                        <div
-                            key={lineKey(trait.label)}
-                            className="flex min-h-10 items-center justify-between border-b border-white/[.08]"
-                        >
-                            <span>{text(trait.label)}</span>
-                            <span className="font-medium text-[var(--ink)]">
-                                {trait.kind === 'immunity'
-                                    ? t('immunity')
-                                    : `${trait.value}%`}
-                            </span>
-                        </div>
-                    ))}
-                </Section>
-            )}
+            {traits.length > 0 && <ObservedTraits traits={traits} />}
         </div>
     );
 }

@@ -29,6 +29,10 @@ import { PUBLIC_USER_SELECT } from '@/lib/server/users/db-user';
 import { resolveAvatarForPersistence } from '@/lib/supabase/storage/avatar-storage';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { pickKeys } from '@/lib/utils/common/records/pick-keys';
+import {
+    settleOwnStarts,
+    withSentStarts,
+} from '@/lib/utils/rules/scales/own-start';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
@@ -78,9 +82,16 @@ function characterCreateData({
 
     const split = splitColumnView(values, system);
 
-    const characteristics = (split.characteristics ??
-        data.characteristics ??
-        system.characteristics.defaults()) as Prisma.InputJsonObject;
+    const { persisted, defaults } = system.characteristics;
+
+    const built = (split.characteristics ??
+        (persisted ? data.characteristics : undefined) ??
+        defaults()) as Prisma.InputJsonObject;
+
+    // without persisted characteristics the body holds the own starts only
+    const characteristics = ((!persisted &&
+        withSentStarts(built, data.characteristics)) ||
+        built) as Prisma.InputJsonObject;
 
     const stored = storedColumnsCreate(rules, { characteristics }, values);
 
@@ -94,9 +105,12 @@ function characterCreateData({
         class: data.class ?? '',
         avatar: avatar.avatar ?? undefined,
         initiative,
-        characteristics: (stored?.characteristics ??
-            characteristics) as Prisma.InputJsonObject,
+        characteristics: settleOwnStarts(
+            (stored?.characteristics ??
+                characteristics) as Prisma.InputJsonObject
+        ),
         ...(system.resources?.seed &&
+            persisted &&
             data.characteristics && {
                 resources: system.resources.seed(
                     data.characteristics

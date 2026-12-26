@@ -3,7 +3,12 @@ import { useMemo } from 'react';
 import { useModeView } from '@/lib/hooks/battle/modes/useModeView';
 import { turnStartDue } from '@/lib/hooks/battle/turn/turn-start-check';
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
-import { deriveMapScene, type MapSceneActor, type MapSceneMode } from '@/lib/utils/battle/interaction';
+import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
+import {
+    deriveMapScene,
+    type MapSceneActor,
+    type MapSceneMode,
+} from '@/lib/utils/battle/interaction';
 import { NO_ORDER } from '@/lib/utils/battle/view';
 
 type Input = Pick<
@@ -44,7 +49,12 @@ export function useMapSceneModel({
             current.basicInfo.id
         );
 
-    const canAct = isMyTurn && !anyPending && !!current && !gateDue;
+    const canAct =
+        isMyTurn &&
+        !anyPending &&
+        !!current &&
+        !gateDue &&
+        !hasOpenChecks(order);
 
     const actor = useMemo<MapSceneActor>(
         () => ({ current, viewer, canAct, isMyTurn, isDM, attackReady }),

@@ -1,17 +1,10 @@
-// Plays one battle twice, with the morale module and with the `courage` scale, and collects every difference.
-// The importing test must mock `@/lib/utils/rules/scales/ready/switch` with `{ TAKEN_OVER: [] }`.
+// Plays a battle with the courage scale and compares it with what the morale module did in the same one
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vi } from 'vitest';
 
-import {
-    compare,
-    type Diff,
-    type LateCheck,
-    type RollEvent,
-    type Trace,
-} from './compare';
-import { type Recording, RECORDING } from './recording';
+import { compare, type Diff, type RollEvent, type Trace } from './compare';
+import type { Recording } from './recording';
 
 import '@/lib/test/install-systems';
 import '@/lib/server/systems/registry';
@@ -62,26 +55,16 @@ import {
 import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
 import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
 import { mulberry32, type Rng } from '@/lib/utils/common/rng';
-import type { ReadyScaleId } from '@/lib/utils/rules/scales/ready/ids';
-import { TAKEN_OVER } from '@/lib/utils/rules/scales/ready/switch';
 import {
     type Takeover,
     takeoverOf,
 } from '@/lib/utils/rules/scales/ready/takeover';
 import { upgradeScaleNames } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
-import { composition, storedModules } from '@/lib/utils/rules/systems/catalog';
-import { moralePart } from '@/systems/morale/rules/cap';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
-import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
-import { pendingMoraleOf } from '@/systems/morale/rules/state';
-import { moraleCheckMutation } from '@/systems/morale/server/battle/morale-check-mutation';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
-
-export type Side = 'module' | 'scale';
 
 export const NAMES = (takeoverOf('courage') as Takeover).names;
 
@@ -93,39 +76,12 @@ export const packFile = <T>(name: string): T =>
         )
     ) as T;
 
-export function setSide(side: Side): void {
-    (TAKEN_OVER as ReadyScaleId[]).splice(
-        0,
-        Number.MAX_SAFE_INTEGER,
-        ...(side === 'scale' ? (['courage'] as const) : [])
-    );
-}
-
 /** `heroes-homm` as a campaign stores it, with `patch` over the sections */
-function rulesOf(side: Side, patch: Record<string, unknown>): Ruleset {
-    const rules = parseRules({
+const rulesOf = (patch: Record<string, unknown>): Ruleset =>
+    parseRules({
         ...packFile<Record<string, unknown>>('rules'),
         ...patch,
     });
-
-    if (side === 'module') return rules;
-
-    // the seeding leaves the module in the composition until the step that removes it
-    const kept = storedModules(rules.system).filter((id) => id !== 'morale');
-
-    const stillOn = composition({
-        ...rules.system,
-        modules: kept,
-    }).modules.includes('morale');
-
-    return {
-        ...rules,
-        system: {
-            ...rules.system,
-            modules: stillOn ? [...kept, '-morale'] : kept,
-        },
-    };
-}
 
 export const SWORD: BattleAttack = {
     id: 'sw',
@@ -140,7 +96,7 @@ export interface HeroSpec {
     id: string;
     side?: ParticipantSide;
     morale?: number;
-    /** Written with the module's names; the scale side gets them translated */
+    /** May be written with the module's names; they are translated */
     abilities?: ResolvedAbility[];
     hp?: number;
     initiative?: number;
@@ -182,11 +138,10 @@ export class Battle {
     };
 
     constructor(
-        readonly side: Side,
         readonly seed: number,
         patch: Record<string, unknown> = {}
     ) {
-        this.rules = rulesOf(side, patch);
+        this.rules = rulesOf(patch);
         this.base = mulberry32(seed);
     }
 
@@ -200,12 +155,10 @@ export class Battle {
     };
 
     translate(abilities: ResolvedAbility[]): ResolvedAbility[] {
-        return this.side === 'scale'
-            ? upgradeScaleNames(abilities, NAMES, 'courage')
-            : abilities;
+        return upgradeScaleNames(abilities, NAMES, 'courage');
     }
 
-    /** Puts the own morale of a row on the participant the way its side does */
+    /** Puts the own morale of a row on the participant */
     withOwn(
         p: BattleParticipant,
         morale: number,
@@ -213,9 +166,7 @@ export class Battle {
     ): BattleParticipant {
         const row = { characteristics: { ext: { morale: { value: morale } } } };
 
-        return this.side === 'module'
-            ? moralePart(p, { row, rules: this.rules, refs: {} })
-            : withScales(p, row, this.rules, who);
+        return withScales(p, row, this.rules, who);
     }
 
     hero(spec: HeroSpec): BattleParticipant {
@@ -412,9 +363,7 @@ export class Battle {
     }
 
     value(p: BattleParticipant): number {
-        return this.side === 'module'
-            ? effectiveMorale(p, this.ctx.participants).value
-            : scaleValue(p, 'courage', this.ctx.participants).value;
+        return scaleValue(p, 'courage', this.ctx.participants).value;
     }
 
     private die(face: number | undefined, sides: number): void {
@@ -439,7 +388,7 @@ export class Battle {
         });
     }
 
-    /** The scale side: answers the first open check, false when there is none */
+    /** Answers the first open check, false when there is none */
     private async answerCheck(): Promise<boolean> {
         const holder = this.ctx.participants.find(
             (p) => openChecksOf(p).length > 0
@@ -497,55 +446,10 @@ export class Battle {
         return true;
     }
 
-    /** The module side: what a player does when the morale window opens; true when it asked for one */
-    private async rollMorale(): Promise<boolean> {
-        const actor = this.actor;
-
-        const id = actor.basicInfo.id;
-
-        const { participants, scene } = this.ctx;
-
-        if (!awaitsMoraleCheck({ participants, scene }, id)) return false;
-
-        const { round } = scene;
-
-        const value = this.value(actor);
-
-        this.turnStart.set(`${round}:${id}`, value);
-        this.die(this.forcedDie, 10);
-
-        const die = Math.floor(this.rng() * 10) + 1;
-
-        await this.apply((ctx) =>
-            moraleCheckMutation(ctx, { participantId: id, d10Roll: die })
-        );
-
-        const result = pendingMoraleOf(this.ctx.scene.sceneState)?.moraleResult;
-
-        const outcome = result?.hasExtraTurn
-            ? 'extra'
-            : result?.shouldSkipTurn
-              ? 'skip'
-              : 'none';
-
-        // the scale passes a lost turn on by itself, inside the same call
-        if (outcome === 'skip')
-            await this.apply((ctx) => nextTurnMutation(ctx));
-
-        this.record(id, round, die, outcome, value);
-
-        return true;
-    }
-
     /** Plays up to the next turn somebody acts in; null when the battle is over */
     async turn(): Promise<BattleParticipant | null> {
         for (let i = 0; i < MAX_STEPS && this.active; i++) {
-            const answered =
-                this.side === 'scale'
-                    ? await this.answerCheck()
-                    : await this.rollMorale();
-
-            if (answered) continue;
+            if (await this.answerCheck()) continue;
 
             this.observe();
 
@@ -587,29 +491,6 @@ export class Battle {
                 ])
             ),
         });
-    }
-
-    /** The module can ask for a check after the turn has begun; the scale asks only at its start */
-    recordLate(): void {
-        if (this.side !== 'module') return;
-
-        const actor = this.actor;
-
-        const { participants, scene } = this.ctx;
-
-        if (!awaitsMoraleCheck({ participants, scene }, actor.basicInfo.id))
-            return;
-
-        const late: LateCheck = {
-            type: 'late',
-            round: scene.round,
-            actor: actor.basicInfo.id,
-            startValue:
-                this.turnStart.get(`${scene.round}:${actor.basicInfo.id}`) ?? 0,
-            value: this.value(actor),
-        };
-
-        this.trace.late.push(late);
     }
 
     /** Ends the turn of `actor` unless something has already passed it on */
@@ -716,19 +597,16 @@ export function ability(
 export type Scenario = (battle: Battle) => Promise<void>;
 
 async function traceOf(
-    side: Side,
     seed: number,
     scenario: Scenario,
     patch: Record<string, unknown>
 ): Promise<Trace> {
-    setSide(side);
-
     let battle: Battle | undefined;
 
     const random = vi.spyOn(Math, 'random');
 
     try {
-        battle = new Battle(side, seed, patch);
+        battle = new Battle(seed, patch);
         random.mockImplementation(battle.rng);
 
         await scenario(battle);
@@ -741,7 +619,6 @@ async function traceOf(
         };
     } finally {
         random.mockRestore();
-        setSide('module');
     }
 }
 
@@ -753,12 +630,9 @@ export async function parity(
 ): Promise<{ diffs: Diff[]; module: Trace; scale: Trace }> {
     const n = typeof seed === 'number' ? seed : 1;
 
-    if (RECORDING)
-        record.take(String(seed), await traceOf('module', n, scenario, patch));
-
     const byModule = record.get(String(seed));
 
-    const byScale = await traceOf('scale', n, scenario, patch);
+    const byScale = await traceOf(n, scenario, patch);
 
     return {
         diffs: compare(seed, byModule, byScale),

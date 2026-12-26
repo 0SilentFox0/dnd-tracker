@@ -1,7 +1,7 @@
+import type { LegacyScaleNames } from './catalog';
 import { takenOver } from './takeover';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import type { LegacyScaleNames } from '@/lib/utils/rules/systems/meta';
 
 type Node = Record<string, unknown>;
 
@@ -21,7 +21,13 @@ function renamed(node: Node, { names, scale }: Ctx): Node {
     if (node.kind === names.change) {
         const { delta, ...rest } = node;
 
-        return { ...rest, kind: 'changeScale', scale, op: 'add', amount: delta };
+        return {
+            ...rest,
+            kind: 'changeScale',
+            scale,
+            op: 'add',
+            amount: delta,
+        };
     }
 
     const flag =
@@ -87,7 +93,7 @@ export const upgradeScaleNames = <T>(
         false
     ) as T;
 
-/** What every reader of stored abilities and effects runs; free while no takeover is in force */
+/** What every reader of stored abilities and effects runs */
 export const upgradeLegacyScales = <T>(node: T): T =>
     takenOver().reduce(
         (next, { names, scale }) => upgradeScaleNames(next, names, scale),

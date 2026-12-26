@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -14,9 +14,12 @@ import {
     zoneMembers,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
 import { countDownAtTurnEnd } from '@/lib/utils/battle/turn/effects';
-import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
-import { ownTimedMoraleFlat } from '@/systems/morale/rules/effects';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/reading';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import type { BattleParticipant } from '@/types/battle';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const fear = (id = 'unit-fear-aura') =>
     resolved(
@@ -25,7 +28,8 @@ const fear = (id = 'unit-fear-aura') =>
             effects: [
                 {
                     kind: 'modifyStat',
-                    stat: 'morale',
+                    stat: 'scale',
+                    scale: 'courage',
                     flat: -1,
                     target: 'nearbyEnemies',
                 },
@@ -118,7 +122,7 @@ describe('аури в області', () => {
         const { ps } = setup();
 
         expect(statWithModifiers(ps, 'a', 'armor', 14)).toBe(14);
-        expect(effectiveMorale(ps[1], ps).value).toBe(0);
+        expect(scaleValue(ps[1], 'courage', ps).value).toBe(0);
         expect(pendingAreaAuras(ps, 'n', 1).map((x) => x.target)).toEqual([
             'nearbyEnemies',
         ]);
@@ -133,7 +137,7 @@ describe('аури в області', () => {
 
         expect(statWithModifiers(zoned, 'a', 'armor', 14)).toBe(12);
         expect(statWithModifiers(zoned, 'b', 'armor', 14)).toBe(14);
-        expect(effectiveMorale(zoned[1], zoned).value).toBe(-1);
+        expect(scaleValue(zoned[1], 'courage', zoned).value).toBe(-1);
         expect(pendingAreaAuras(zoned, 'n', 1)).toEqual([]);
         expect(pendingAreaAuras(zoned, 'n', 2)).toHaveLength(1);
 
@@ -183,7 +187,10 @@ describe('аури в області', () => {
         const both = applyAuraZone(zoned, twin, areaAuras(twin)[0], ['a'], 1);
 
         expect(statWithModifiers(both, 'a', 'armor', 14)).toBe(12);
-        expect(ownTimedMoraleFlat(both[1], both)).toBe(-1);
+        expect(
+            scaleValue(both[1], 'courage', both, { own: true }).value -
+                (courageIn(both[1]) ?? 0)
+        ).toBe(-1);
 
         const killed = both.map((p) =>
             p.basicInfo.id === 'n' || p.basicInfo.id === 'n2' ? dead(p) : p

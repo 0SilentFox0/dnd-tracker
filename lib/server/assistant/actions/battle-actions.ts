@@ -26,7 +26,6 @@ export const BATTLE_COMMANDS = [
     'map-weather',
     'maze',
     'maze-mark',
-    'morale-check',
     'move',
     'next-turn',
     'participants.patch',

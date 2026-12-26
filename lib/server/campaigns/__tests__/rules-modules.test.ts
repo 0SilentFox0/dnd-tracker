@@ -96,14 +96,18 @@ beforeEach(() => {
 
 describe('module toggle through updateCampaignRules', () => {
     it('plan scenario: enable, blocked in battle, disable, re-enable', async () => {
-        setup({ system: { key: 'dnd5e' }, morale: { enabled: true, cap: 4 } });
+        setup({ system: { key: 'dnd5e' }, heroScaling: { hpBaseLevels: 4 } });
 
-        const on = await updateCampaignRules(dm, modulesPatch(['morale']));
+        const PAIR = ['heroscaling', 'inspiration'];
 
-        expect(system().modules).toEqual(['morale']);
-        expect(on.composition).toEqual({ base: 'd20', modules: ['morale'] });
-        expect(sectionsOfSystem(on.system)).toHaveProperty('morale');
-        expect(systemServerOf(on).battle).toHaveProperty('morale-check');
+        const on = await updateCampaignRules(dm, modulesPatch(PAIR));
+
+        expect(system().modules).toEqual(PAIR);
+        expect(on.composition).toEqual({ base: 'd20', modules: PAIR });
+        expect(sectionsOfSystem(on.system)).toHaveProperty('heroScaling');
+        expect(systemServerOf(on).routes?.character).toHaveProperty([
+            'inspiration.set',
+        ]);
 
         const afterOn = structuredClone(stored);
 
@@ -121,22 +125,25 @@ describe('module toggle through updateCampaignRules', () => {
 
         const off = await updateCampaignRules(dm, modulesPatch([]));
 
-        expect(sectionsOfSystem(off.system)).not.toHaveProperty('morale');
-        expect(stored.morale).toEqual({ enabled: true, cap: 4 });
+        expect(sectionsOfSystem(off.system)).not.toHaveProperty('heroScaling');
+        expect(systemServerOf(off).routes?.character ?? {}).not.toHaveProperty([
+            'inspiration.set',
+        ]);
+        expect(stored.heroScaling).toEqual({ hpBaseLevels: 4 });
 
         await updateCampaignRules(dm, { outOfCombat: { xp: false } });
 
-        expect(stored.morale).toEqual({ enabled: true, cap: 4 });
+        expect(stored.heroScaling).toEqual({ hpBaseLevels: 4 });
 
-        const again = await updateCampaignRules(dm, modulesPatch(['morale']));
+        const again = await updateCampaignRules(dm, modulesPatch(PAIR));
 
-        expect(again.morale).toEqual(on.morale);
+        expect(again.heroScaling).toEqual(on.heroScaling);
     });
 
     it('a prepared battle is not counted', async () => {
         setup({ system: { key: 'dnd5e' } });
 
-        await updateCampaignRules(dm, modulesPatch(['morale']));
+        await updateCampaignRules(dm, modulesPatch(['lair']));
 
         expect(db.battleScene.count).toHaveBeenCalledWith({
             where: { campaignId: 'c1', status: 'active' },
@@ -144,10 +151,10 @@ describe('module toggle through updateCampaignRules', () => {
     });
 
     it('an unchanged set skips the battle and confirm gates', async () => {
-        setup({ system: { key: 'dnd5e', modules: ['morale'] } }, { battle: 1 });
+        setup({ system: { key: 'dnd5e', modules: ['lair'] } }, { battle: 1 });
 
         await expect(
-            updateCampaignRules(dm, modulesPatch(['morale']))
+            updateCampaignRules(dm, modulesPatch(['lair']))
         ).resolves.toBeTruthy();
     });
 
@@ -157,7 +164,11 @@ describe('module toggle through updateCampaignRules', () => {
                 system: { key: 'homm' },
                 morale: { enabled: true, cap: 6 },
                 heroScaling: { hpBaseLevels: 5 },
-                customMechanics: { list: [], seeded: ['counterBlow'] },
+                customMechanics: {
+                    list: [],
+                    seeded: ['counterBlow', 'courage', 'panic'],
+                },
+                scales: { list: [], seeded: ['courage'] },
             };
 
             setup(structuredClone(initial), { characters: 1 });
@@ -187,7 +198,7 @@ describe('module toggle through updateCampaignRules', () => {
 
         const wrong = await updateCampaignRules(
             dm,
-            modulesPatch(['morale'])
+            modulesPatch(['lair'])
         ).catch((e) => e);
 
         expect(wrong).toMatchObject({
@@ -254,7 +265,7 @@ describe('module toggle through updateCampaignRules', () => {
             setup({ system: { key: 'dnd5e', modules: [] } }, { characters: 1 });
 
             await expect(
-                updateCampaignRules(dm, modulesPatch(['morale']))
+                updateCampaignRules(dm, modulesPatch(['lair']))
             ).resolves.toBeTruthy();
         });
     });
@@ -263,7 +274,7 @@ describe('module toggle through updateCampaignRules', () => {
         setup({ system: { key: 'dnd5e' } });
 
         await expect(
-            updateCampaignRules(player, modulesPatch(['morale']))
+            updateCampaignRules(player, modulesPatch(['lair']))
         ).rejects.toMatchObject({ status: 403 });
     });
 
@@ -271,10 +282,10 @@ describe('module toggle through updateCampaignRules', () => {
         setup({ system: { key: 'homm' } });
 
         await updateCampaignRules(dm, {
-            system: { key: 'dnd5e', modules: ['morale'] },
+            system: { key: 'dnd5e', modules: ['lair'] },
         });
 
-        expect(system()).toEqual({ key: 'dnd5e', modules: ['morale'] });
+        expect(system()).toEqual({ key: 'dnd5e', modules: ['lair'] });
 
         setup({ system: { key: 'homm', modules: FULL } });
 
@@ -297,10 +308,10 @@ describe('module toggle through updateCampaignRules', () => {
     it('the stored JSON never gets the confirm flag', async () => {
         setup({ system: { key: 'dnd5e' } });
 
-        await updateCampaignRules(dm, modulesPatch(['morale'], true));
+        await updateCampaignRules(dm, modulesPatch(['lair'], true));
 
         expect(stored).not.toHaveProperty('confirm');
-        expect(parseRules(stored).system.modules).toEqual(['morale']);
+        expect(parseRules(stored).system.modules).toEqual(['lair']);
     });
 });
 
@@ -403,12 +414,12 @@ describe('builtin modules through updateCampaignRules', () => {
     it('422 for a negated module that is not builtin', async () => {
         setup({ system: { key: 'dnd5e' } });
 
-        expect(await issuesOf(['-morale'])).toMatchObject({
+        expect(await issuesOf(['-lair'])).toMatchObject({
             status: 422,
             issues: [
                 {
                     message: 'rules.validation.composition.unknownModule',
-                    params: { module: '-morale' },
+                    params: { module: '-lair' },
                 },
             ],
         });

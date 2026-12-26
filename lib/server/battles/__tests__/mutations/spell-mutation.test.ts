@@ -10,7 +10,10 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
-import { attackBodySchema, castSpellSchema } from '@/lib/schemas/battle/battles';
+import {
+    attackBodySchema,
+    castSpellSchema,
+} from '@/lib/schemas/battle/battles';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import {
     createSpellMutation,
@@ -21,9 +24,9 @@ import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
+import { panicked } from '@/lib/test/courage';
 
 const spellRow = {
     id: 's1',
@@ -699,28 +702,11 @@ describe('spell mutation', () => {
     });
 
     it('кастер у паніці — action_used', async () => {
-        const panic = {
-            participantId: 'hero',
-            d10Roll: 1,
-            moraleResult: {
-                shouldSkipTurn: true,
-                hasExtraTurn: false,
-                moralePositive: false,
-                message: '',
-            },
-        };
+        const ctx = context({ participants: [panicked(caster), goblin] });
 
-        const ctx = context({ participants: [caster, goblin] });
-
-        await expect(
-            mutation()(
-                {
-                    ...ctx,
-                    scene: { ...ctx.scene, sceneState: pendingSlot(panic) },
-                },
-                body() as never
-            )
-        ).rejects.toMatchObject({ code: 'action_used' });
+        await expect(mutation()(ctx, body() as never)).rejects.toMatchObject({
+            code: 'action_used',
+        });
     });
 
     it('заборона заклинань блокує каст', async () => {
@@ -1071,7 +1057,10 @@ describe('spell mutation', () => {
         });
 
         describe('creature-targeted destination and passenger', () => {
-            const posOf = (out: { participants: BattleParticipant[] }, id: string) =>
+            const posOf = (
+                out: { participants: BattleParticipant[] },
+                id: string
+            ) =>
                 out.participants.find((p) => p.basicInfo.id === id)?.battleData
                     .position;
 

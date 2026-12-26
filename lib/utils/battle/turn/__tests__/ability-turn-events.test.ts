@@ -2,20 +2,24 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
+import { courageIn, withCourage } from '@/lib/test/courage';
+import { oldPendingCheck } from '@/lib/test/courage';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { markGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
+import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { processStartOfRound } from '@/lib/utils/battle/turn/round/round-start';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
 import { processTurnStart as processStartOfTurn } from '@/lib/utils/battle/turn/start/enter-source-turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
-import { applyPendingMoraleCheck } from '@/systems/morale/rules/turn/apply-pending';
+import { parseRules } from '@/lib/utils/rules/schema';
+
+const makeParticipant = (o: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(o), 0);
 
 describe('turn events', () => {
     it('turnStart лікує, perTurn скидається', () => {
@@ -107,7 +111,14 @@ describe('turn events', () => {
 
         const mourn = resolved({
             trigger: { event: 'kill', role: 'victimSide' },
-            effects: [{ kind: 'changeMorale', delta: -1 }],
+            effects: [
+                {
+                    kind: 'changeScale',
+                    scale: 'courage',
+                    op: 'add',
+                    amount: -1,
+                },
+            ],
         });
 
         const ally = makeParticipant({ id: 'b', abilities: [mourn] });
@@ -122,20 +133,29 @@ describe('turn events', () => {
         );
 
         expect(
-            moraleIn(r.participants.find((p) => p.basicInfo.id === 'b'))
+            courageIn(r.participants.find((p) => p.basicInfo.id === 'b'))
         ).toBe(-1);
     });
 
     it('roundStart і roundEnd у циклі ходів', () => {
         const rally = resolved({
             trigger: { event: 'roundStart' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const tired = resolved(
             {
                 trigger: { event: 'roundEnd' },
-                effects: [{ kind: 'changeMorale', delta: -1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                    },
+                ],
             },
             { id: 't' }
         );
@@ -155,52 +175,67 @@ describe('turn events', () => {
         });
 
         expect(
-            moraleIn(
+            courageIn(
                 r.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'a')
             )
         ).toBe(1);
         expect(
-            moraleIn(
+            courageIn(
                 r.updatedInitiativeOrder.find((p) => p.basicInfo.id === 'b')
             )
         ).toBe(-1);
     });
 
-    it('moraleCheck: успіх власника і перевірка союзника', () => {
+    it('перевірка старого бою: успіх власника спрацьовує наприкінці ходу', () => {
         const proud = resolved({
-            trigger: { event: 'moraleCheck', result: 'success', whose: 'self' },
+            trigger: {
+                event: 'checkResolved',
+                scale: 'courage',
+                result: 'success',
+                whose: 'self',
+            },
             effects: [{ kind: 'heal', amount: 2 }],
         });
 
         const a = makeParticipant({ id: 'a', hp: 10, abilities: [proud] });
 
-        const r = applyPendingMoraleCheck({
+        const old = upgradeBattleScales(
+            a,
+            { sceneState: oldPendingCheck('a', {}) },
+            parseRules({ system: { key: 'homm' } })
+        );
+
+        const r = advanceTurn({
+            rules: DEFAULT_RULES,
             participants: [
-                a,
+                old.participant,
                 makeParticipant({ id: 'e', side: ParticipantSide.ENEMY }),
             ],
-            payload: {
-                participantId: 'a',
-                d10Roll: 10,
-                moraleResult: {
-                    shouldSkipTurn: false,
-                    hasExtraTurn: false,
-                    message: 'Мораль тримається',
-                    moralePositive: true,
-                },
+            pending: [],
+            scene: {
+                id: 'b1',
+                campaignId: 'c1',
+                status: 'active',
+                round: 1,
+                turnIndex: 0,
+                version: 1,
+                eventSeq: 0,
+                pendingChoice: null,
+                startedAt: null,
+                completedAt: null,
+                ...old.scene,
             },
-            scene: { round: 1, id: 'b1', eventSeq: 0 },
-            rules: DEFAULT_RULES,
-            run: runAbilities,
         });
 
-        expect(r.updatedInitiativeOrder[0].combatStats.currentHp).toBe(12);
+        expect(r.participants[0].combatStats.currentHp).toBe(12);
     });
 
     it('roundStart лише для новачків у battleStart', () => {
         const rally = resolved({
             trigger: { event: 'battleStart' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const veteran = { ...makeParticipant({ id: 'a', abilities: [rally] }) };
@@ -214,13 +249,20 @@ describe('turn events', () => {
             DEFAULT_RULES
         );
 
-        expect(moraleIn(r.updatedInitiativeOrder[0])).toBe(0);
+        expect(courageIn(r.updatedInitiativeOrder[0])).toBe(0);
     });
 
     it('turnEnd — для того, чий хід закінчився, навіть коли далі екстра-хід', () => {
         const tired = resolved({
             trigger: { event: 'turnEnd' },
-            effects: [{ kind: 'changeMorale', delta: -1 }],
+            effects: [
+                {
+                    kind: 'changeScale',
+                    scale: 'courage',
+                    op: 'add',
+                    amount: -1,
+                },
+            ],
         });
 
         const a = {
@@ -255,10 +297,10 @@ describe('turn events', () => {
 
         expect(r.scene.turnIndex).toBe(0);
         expect(
-            moraleIn(r.participants.find((p) => p.basicInfo.id === 'b'))
+            courageIn(r.participants.find((p) => p.basicInfo.id === 'b'))
         ).toBe(-1);
         expect(
-            moraleIn(r.participants.find((p) => p.basicInfo.id === 'a'))
+            courageIn(r.participants.find((p) => p.basicInfo.id === 'a'))
         ).toBe(0);
     });
 });

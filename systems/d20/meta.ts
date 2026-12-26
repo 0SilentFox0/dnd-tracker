@@ -113,7 +113,12 @@ export const D20_META = {
     distance: { unit: 'ft', perCell: 5 },
     i18n: {
         packs: { battle: ['battleD20'] },
+        log: ['moraleLog'],
         legacyKeys: {
+            // written while the morale module existed
+            'battleLog.morale.': 'moraleLog.check.',
+            'battleLog.reject.moraleFirst': 'moraleLog.rejectFirst',
+            'battleCommon.actionKinds.morale_skip': 'moraleLog.actionKind',
             // written while the retaliation module existed
             'retaliationLog.title': 'battleLog.offTurn.titles.retaliation',
             'retaliationLog.noun': 'battleLog.offTurn.nouns.retaliation',
@@ -163,7 +168,28 @@ export const D20_META = {
         ruleNeeds: RULE_NEEDS,
         abilityLimits: [{ id: 'legendaryCost', needsActionTrigger: true }],
         attackFields: [{ id: 'cunningStrike', field: 'riders' }],
-        logSecrets: LOG_SECRETS,
+        logSecrets: [
+            ...LOG_SECRETS,
+            {
+                id: 'moraleLog.check.detail',
+                hide: ['morale', 'leadership', 'threshold'],
+                whose: { named: 'name' },
+            },
+            own('moraleLog.check.skip', 'morale', 'threshold'),
+            own('moraleLog.check.noSkip', 'morale', 'threshold'),
+        ],
+        combatStats: [
+            {
+                id: 'morale',
+                hidden: true,
+                neutral: 0,
+                legacyPublic: ['moraleCap'],
+            },
+        ],
+        rollKinds: [{ id: 'morale', after: 'heal' }],
+        logFields: [{ id: 'morale', code: 'm', prefix: 'moraleLog.check.' }],
+        actionTypes: [{ id: 'morale_skip', logged: true }],
+        unitImportFields: [{ id: 'morale', type: 'int' }],
         skills: [
             { id: 'acrobatics', ability: 'dexterity' },
             { id: 'animalHandling', ability: 'wisdom' },
@@ -235,5 +261,9 @@ export const D20_META = {
         'armorClass',
         'initiative',
         'speed',
+    ],
+    // the own start value of the courage scale, stored where the morale module kept it
+    legacyColumns: [
+        { column: 'morale', sqlType: 'int', path: ['ext', 'morale', 'value'] },
     ],
 } as const satisfies SystemMeta;

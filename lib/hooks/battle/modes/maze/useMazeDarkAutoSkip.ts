@@ -9,6 +9,7 @@ import {
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { turnStartOutcome } from '@/lib/hooks/battle/turn/turn-start-check';
 import { useNextTurn } from '@/lib/hooks/battles';
+import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 
 export const MAZE_DARK_SKIP_MS = 1500;
 
@@ -35,6 +36,7 @@ export function useMazeDarkAutoSkip(): void {
         !!current &&
         mine &&
         turnStartOutcome(battle, current.basicInfo.id) === undefined &&
+        !hasOpenChecks(battle.initiativeOrder ?? []) &&
         !anyPending;
 
     const { version, currentTurnIndex } = battle;

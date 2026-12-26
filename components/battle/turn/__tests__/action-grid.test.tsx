@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ActionGrid } from '@/components/battle/turn/ActionGrid';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
-import { MoraleLabel } from '@/systems/morale/ui/battle/MoraleLabel';
 
 enableRealIntl();
 
@@ -87,7 +86,7 @@ describe('ActionGrid', () => {
         render(
             <ActionGrid
                 turn={turn(false, 'extra')}
-                gateLabel={<MoraleLabel outcome="extra" />}
+                gateLabel="Бойовий дух"
                 {...props}
             />
         );
@@ -105,7 +104,7 @@ describe('ActionGrid', () => {
         render(
             <ActionGrid
                 turn={turn(true, 'skip')}
-                gateLabel={<MoraleLabel outcome="skip" />}
+                gateLabel="Паніка"
                 {...props}
             />
         );
@@ -115,7 +114,7 @@ describe('ActionGrid', () => {
         render(
             <ActionGrid
                 turn={turn(false, 'none')}
-                gateLabel={<MoraleLabel outcome="none" />}
+                gateLabel="Мораль"
                 {...props}
             />
         );

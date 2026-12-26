@@ -17,16 +17,16 @@ describe('useModuleDraft', () => {
 
         expect(result.current.isChanged).toBe(false);
 
-        act(() => result.current.set('morale', true));
+        act(() => result.current.set('offhand', true));
 
         expect(result.current.draft).toEqual({
             key: 'dnd5e',
-            modules: ['morale'],
+            modules: ['offhand'],
         });
-        expect(result.current.preview?.added).toEqual(['morale']);
+        expect(result.current.preview?.added).toEqual(['offhand']);
         expect(result.current.isChanged).toBe(true);
 
-        act(() => result.current.set('morale', false));
+        act(() => result.current.set('offhand', false));
 
         expect(result.current.isChanged).toBe(false);
     });
@@ -52,13 +52,13 @@ describe('useModuleDraft', () => {
 
             expect(result.current.isChanged).toBe(false);
 
-            act(() => result.current.set('morale', true));
+            act(() => result.current.set('offhand', true));
 
-            expect(result.current.draft.modules).toEqual(['-dtest', 'morale']);
+            expect(result.current.draft.modules).toEqual(['-dtest', 'offhand']);
 
             act(() => result.current.set('dtest', true));
 
-            expect(result.current.draft.modules).toEqual(['morale']);
+            expect(result.current.draft.modules).toEqual(['offhand']);
         } finally {
             metas.splice(metas.indexOf(cut), 1);
         }
@@ -76,21 +76,21 @@ describe('useModuleDraft', () => {
         await install.loadSystems(current);
 
         expect(
-            install.isSystemReady({ key: 'dnd5e', modules: ['morale'] })
+            install.isSystemReady({ key: 'dnd5e', modules: ['offhand'] })
         ).toBe(false);
 
         const { result } = renderHook(() => fresh(current));
 
         expect(result.current.preview).not.toBeNull();
 
-        act(() => result.current.set('morale', true));
+        act(() => result.current.set('offhand', true));
 
         expect(result.current.isLoading).toBe(true);
         expect(result.current.isChanged).toBe(true);
 
         await waitFor(() => expect(result.current.preview).not.toBeNull());
 
-        expect(result.current.preview?.added).toEqual(['morale']);
+        expect(result.current.preview?.added).toEqual(['offhand']);
     });
 
     it('an uninstalled draft after preload exposes error, retry reloads', async () => {

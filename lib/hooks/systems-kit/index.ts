@@ -9,18 +9,7 @@ export {
     useArtifactRefs,
     useArtifactsList,
 } from '@/lib/hooks/artifacts';
-export {
-    isSystemActionPending,
-    type TurnGateControls,
-    useBattleRules,
-    useBattleSceneActions,
-    useBattleSceneChrome,
-    useBattleSceneData,
-    useBattleSceneStatus,
-    useFxEnabled,
-    useSpellBook,
-    useUnseenPlace,
-} from '@/lib/hooks/battle';
+export { isSystemActionPending, useBattleRules, useBattleSceneActions, useBattleSceneData, useBattleSceneStatus, useSpellBook, useUnseenPlace } from '@/lib/hooks/battle';
 export { battleKeys } from '@/lib/hooks/battles';
 export {
     HERO_LEVELS,

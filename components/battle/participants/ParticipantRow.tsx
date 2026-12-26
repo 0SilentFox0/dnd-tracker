@@ -47,7 +47,12 @@ interface ParticipantRowProps {
     onSelect: (id: string) => void;
     /** From the parent, not the scene context, to keep the row's memo */
     badges?: SystemBattleUi['badges'];
-    scales?: readonly Scale[];
+    scales?: RowScales;
+}
+
+export interface RowScales {
+    list: readonly Scale[];
+    states?: BattleParticipant['battleData']['scales'];
 }
 
 const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
@@ -58,14 +63,65 @@ const sameView = (a: ParticipantRowView, b: ParticipantRowView) =>
     a.current === b.current &&
     a.marked === b.marked;
 
+// a new object on every change of the battle, so it is compared by numbers
+const sameNumbers = (a: RowScales['states'], b: RowScales['states']) =>
+    a === b ||
+    Object.keys({ ...a, ...b }).every((k) => a?.[k]?.value === b?.[k]?.value);
+
 const sameProps = (a: ParticipantRowProps, b: ParticipantRowProps) =>
     a.participant === b.participant &&
     a.effects === b.effects &&
     a.impact === b.impact &&
     a.onSelect === b.onSelect &&
     a.badges === b.badges &&
-    a.scales === b.scales &&
+    a.scales?.list === b.scales?.list &&
+    sameNumbers(a.scales?.states, b.scales?.states) &&
     sameView(a.view, b.view);
+
+function RowTitle({
+    participant,
+    view: { exact, hpLabel, marked },
+    down,
+}: {
+    participant: BattleParticipant;
+    view: Pick<ParticipantRowView, 'exact' | 'hpLabel' | 'marked'>;
+    down: boolean;
+}) {
+    // a narrow block wraps the hit points under the name instead of squeezing it out
+    const inSlot = !!useHudSlot();
+
+    return (
+        <div
+            data-row-title={inSlot || undefined}
+            className={cn(
+                'hud-sc flex h-5 items-center text-base font-bold whitespace-nowrap text-[var(--ink)]',
+                down && 'line-through'
+            )}
+        >
+            <span className="truncate">{participant.basicInfo.name}</span>
+            {marked && (
+                <ParticipantModeMark className="ml-1 size-4 shrink-0 text-[var(--hud-muted)]" />
+            )}
+            {exact ? (
+                <span
+                    className={cn(
+                        'ml-auto pl-2 font-sans text-sm font-medium tracking-normal',
+                        hpRatio(participant) <= 0.25
+                            ? 'text-[#e04a35]'
+                            : 'text-hud-text'
+                    )}
+                >
+                    <HpFigure
+                        participant={participant}
+                        prefix={hpLabel.prefix}
+                    />
+                </span>
+            ) : (
+                <HealthLabel participant={participant} />
+            )}
+        </div>
+    );
+}
 
 export const ParticipantRow = memo(function ParticipantRow({
     participant: live,
@@ -125,47 +181,26 @@ export const ParticipantRow = memo(function ParticipantRow({
                         {creatureTypeLabel(participant.abilities.creatureType)}
                     </div>
                 )}
-                <div
-                    data-row-title={inSlot || undefined}
-                    className={cn(
-                        'hud-sc flex h-5 items-center text-base font-bold whitespace-nowrap text-[var(--ink)]',
-                        down && 'line-through'
-                    )}
-                >
-                    <span className="truncate">
-                        {participant.basicInfo.name}
-                    </span>
-                    {marked && (
-                        <ParticipantModeMark className="ml-1 size-4 shrink-0 text-[var(--hud-muted)]" />
-                    )}
-                    {exact ? (
-                        <span
-                            className={cn(
-                                'ml-auto pl-2 font-sans text-sm font-medium tracking-normal',
-                                hpRatio(participant) <= 0.25
-                                    ? 'text-[#e04a35]'
-                                    : 'text-hud-text'
-                            )}
-                        >
-                            <HpFigure
-                                participant={participant}
-                                prefix={hpLabel.prefix}
-                            />
-                        </span>
-                    ) : (
-                        <HealthLabel participant={participant} />
-                    )}
-                </div>
+                <RowTitle
+                    participant={participant}
+                    view={{ exact, hpLabel, marked }}
+                    down={down}
+                />
                 <HealthBar participant={participant} exact={exact} />
                 <OffMapBadge participant={participant} className="mt-1" />
-                <EffectLine effects={effects} hideLevels={!exact} />
+                <EffectLine
+                    effects={effects}
+                    hideLevels={!exact}
+                    scales={scales?.list}
+                />
                 {badges?.map((Badge, i) => (
                     <Badge key={i} participant={participant} place="row" />
                 ))}
                 {scales && (
                     <ScaleBadges
                         participant={participant}
-                        scales={scales}
+                        scales={scales.list}
+                        states={scales.states}
                         className="mt-1"
                     />
                 )}

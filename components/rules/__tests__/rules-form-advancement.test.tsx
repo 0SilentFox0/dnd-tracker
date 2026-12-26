@@ -79,7 +79,7 @@ describe('RulesForm advancement tab', () => {
             screen.queryByRole('tab', { name: 'rules.mechanics.tables.label' })
         ).toBeNull();
         expect(
-            screen.getByRole('tab', { name: 'rulesMorale.label' })
+            screen.getByRole('tab', { name: 'rulesHeroScaling.label' })
         ).toBeTruthy();
     });
 });

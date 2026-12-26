@@ -4,7 +4,6 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { z } from 'zod';
 
 import {
     assertLocalProdcopy,
@@ -20,8 +19,8 @@ import {
     SETS,
 } from './battle-sweep/hero-builds';
 import {
+    courageExpectation,
     modeRuns,
-    moraleExpectation,
     type SweepProfile,
 } from './battle-sweep/profiles';
 import {
@@ -43,14 +42,23 @@ import {
     type SweepRunResult,
 } from './battle-sweep/row-counts';
 import { SEEDED, seededId } from './battle-sweep/seeded-random';
-import { AREA_STATS, CAPPED_STATS, TARGET_STATS } from './battle-sweep/stat-sets';
+import {
+    AREA_STATS,
+    CAPPED_STATS,
+    TARGET_STATS,
+} from './battle-sweep/stat-sets';
 import {
     openTemplateRun,
     snapshotRowCounts,
     type TemplateRun,
 } from './battle-sweep/template-campaign';
 import { resultTextOf } from './log-text';
-import { awaitsMoraleCheck, START_CHECK_COLUMN } from './morale-gate';
+import {
+    checkRollAction,
+    courageOf,
+    hasOpenCheck,
+    openCheckRolls,
+} from './start-check';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -100,7 +108,6 @@ import {
     unitControlMutation,
     unitControlSchema,
 } from '@/lib/server/battles/mutations/unit-control/unit-control-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
@@ -200,15 +207,6 @@ const cappedStatCap = (p: BattleParticipant): number => {
 
     return holder?.cap ?? 3;
 };
-
-const FIRST_REJECT_LEGACY = 'battleLog.reject.moraleFirst';
-
-const FIRST_REJECT_KEY = currentLogKey(FIRST_REJECT_LEGACY);
-
-if (FIRST_REJECT_KEY === FIRST_REJECT_LEGACY)
-    throw new Error(
-        'legacy log key mapping is gone; the first-reject check would pass vacuously'
-    );
 
 try {
     assertLocalProdcopy(process.env.DATABASE_URL);
@@ -432,39 +430,7 @@ function invariants(label: string) {
     }
 }
 
-const moraleStats = {
-    checks: 0,
-    d10Events: 0,
-    moraleFirstRejects: 0,
-    awaited: 0,
-};
-
-const MORALE_GATED = new Set([
-    'move',
-    'attack',
-    'spell',
-    'aura-zone',
-    'ability',
-    'ability-action',
-    'maze-mark',
-]);
-
-const awaitsMorale = (id: string) => {
-    const awaits = awaitsMoraleCheck(
-        {
-            participants: P(),
-            scene: {
-                turnIndex: state.currentTurnIndex,
-                sceneState: state.system,
-            },
-        },
-        id
-    );
-
-    if (awaits) moraleStats.awaited++;
-
-    return awaits;
-};
+let courageChecks = 0;
 
 async function call(
     label: string,
@@ -472,19 +438,10 @@ async function call(
     body: any = {},
     as?: string
 ): Promise<any> {
-    const actorId = body.participantId ?? body.attackerId ?? body.casterId;
+    const open =
+        state && label !== 'check-roll' ? openCheckRolls(P()) : undefined;
 
-    if (
-        MORALE_GATED.has(label) &&
-        !body.free &&
-        actorId &&
-        state &&
-        awaitsMorale(actorId)
-    )
-        await call('morale-check', MORALE, {
-            participantId: actorId,
-            d10Roll: 1 + Math.floor(rng() * 10),
-        });
+    if (open) await call('check-roll', checkRollAction(), open);
 
     actingUser = as ?? dmId;
 
@@ -598,9 +555,6 @@ async function call(
 
         rejections.set(key, (rejections.get(key) ?? 0) + 1);
 
-        if (JSON.stringify(json).includes(FIRST_REJECT_KEY))
-            moraleStats.moraleFirstRejects++;
-
         if (res.status >= 500)
             issue(
                 'error',
@@ -608,12 +562,9 @@ async function call(
             );
     }
 
-    if (label === 'morale-check' && res.status === 200) moraleStats.checks++;
+    if (label === 'check-roll' && res.status === 200) courageChecks++;
 
     for (const e of newLog) {
-        if (typeof e.actionDetails?.d10Roll === 'number')
-            moraleStats.d10Events++;
-
         const t = `[${battleLabel} р${e.round}] ${resultTextOf(e)}`;
 
         fullLog.push(t);
@@ -748,7 +699,8 @@ const SPELL = {
     schema: castSpellSchema,
     dryRun: (b: any) => b.preview === true,
     mutate: createSpellMutation({
-        loadSpell: (id: string, campaignId: string) => prisma.spell.findFirst({ where: { id, campaignId } }),
+        loadSpell: (id: string, campaignId: string) =>
+            prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,
     } as any),
 };
@@ -773,17 +725,6 @@ const AURA_ZONE = {
     blockedByMode: true,
     schema: auraZoneSchema,
     mutate: auraZoneMutation,
-};
-
-const MORALE = {
-    access: 'member',
-    requireStatus: 'active',
-    blockedByMode: true,
-    schema: z.object({
-        participantId: z.string(),
-        d10Roll: z.number().min(1).max(10),
-    }),
-    mutate: mutateSystemOperation('morale-check', 'morale disabled'),
 };
 
 const PATCH = (id: string) => ({
@@ -1300,9 +1241,7 @@ function passiveApplies(p: any, a: any): true | 'baked' | string {
                 (hero[e.stat] ?? CAPPED_STATS.get(e.stat) ?? 1) +
                 expectedBakedFlat(subject, e.stat);
 
-            const expected = capped
-                ? Math.max(-cap, Math.min(cap, raw))
-                : raw;
+            const expected = capped ? Math.max(-cap, Math.min(cap, raw)) : raw;
 
             const actual = capped
                 ? columnValueOf(subject, e.stat)
@@ -1536,7 +1475,7 @@ const snap = (ids: string[]) =>
                           fx: p.battleData.activeEffects.map(
                               (e: any) => `${e.name}:${e.duration ?? ''}`
                           ),
-                          m: columnValueOf(p, START_CHECK_COLUMN),
+                          m: courageOf(p),
                       })
                     : 'gone',
             ];
@@ -1750,11 +1689,9 @@ async function takeTurn(spells: Map<string, any>) {
 
     const id = actor.basicInfo.id;
 
-    if (alive(actor) && awaitsMorale(id))
-        await call('morale-check', MORALE, {
-            participantId: id,
-            d10Roll: 1 + Math.floor(rng() * 10),
-        });
+    const waiting = openCheckRolls(P().filter(hasOpenCheck));
+
+    if (waiting) await call('check-roll', checkRollAction(), waiting);
 
     const me = () => byId(id);
 
@@ -2238,7 +2175,7 @@ async function main() {
             spells
         );
 
-    if (runs('sweep')) moraleModuleChecks();
+    if (runs('sweep')) courageScaleChecks();
 
     if (targetedResults.length)
         report.push(
@@ -2317,28 +2254,17 @@ const tcheck = (name: string, ok: boolean, detail: string) => {
     if (!ok) issue('error', `ЦІЛЬОВИЙ: ${name} — ${detail}`);
 };
 
-function moraleModuleChecks() {
-    const expectation = moraleExpectation(PROFILE);
+function courageScaleChecks() {
+    const expectation = courageExpectation(PROFILE);
 
-    const detail = `morale-check ${moraleStats.checks}, події з d10Roll ${moraleStats.d10Events}, очікувань ${moraleStats.awaited}, moraleFirst ${moraleStats.moraleFirstRejects}`;
+    const detail = `перевірок мужності ${courageChecks}`;
 
-    if (expectation === 'required') {
+    if (expectation === 'required')
+        tcheck('Мужність: ≥ 1 перевірка', courageChecks >= 1, detail);
+    else if (expectation === 'absent')
         tcheck(
-            'Мораль (модуль): ≥ 1 morale-check і подія журналу з d10Roll',
-            moraleStats.checks >= 1 && moraleStats.d10Events >= 1,
-            detail
-        );
-        tcheck(
-            'Мораль (модуль): сценарій не отримує moraleFirst',
-            moraleStats.moraleFirstRejects === 0,
-            detail
-        );
-    } else if (expectation === 'absent')
-        tcheck(
-            'Мораль без модуля: жодного morale-check, awaitsMorale завжди false',
-            moraleStats.checks === 0 &&
-                moraleStats.awaited === 0 &&
-                moraleStats.d10Events === 0,
+            'Мужність без шкали: жодної перевірки',
+            courageChecks === 0,
             detail
         );
 }
@@ -2558,7 +2484,10 @@ async function operationsCheck(spells: Map<string, any>) {
 
     await runBattle(
         'модулі',
-        [await createSweepUnit(ctx.campaignId, 'berserker'), ...units.map((u) => u.id)],
+        [
+            await createSweepUnit(ctx.campaignId, 'berserker'),
+            ...units.map((u) => u.id),
+        ],
         spells,
         1,
         operationsTurn
@@ -2586,9 +2515,7 @@ async function d20ModulesCheck(spells: Map<string, any>) {
             attackWith(
                 actor,
                 foesOf(actor)[0],
-                actor.battleData.attacks.find(
-                    (a: any) => !!a.hand === second
-                ),
+                actor.battleData.attacks.find((a: any) => !!a.hand === second),
                 extra
             );
 
@@ -3794,10 +3721,7 @@ async function level5Check(spells: Map<string, any>) {
     for (const h of heroRows) {
         const race = races.find((r) => r.name === h.race);
 
-        h.slots = fullHeroSlots(
-            9,
-            (race?.spellSlotProgression as any) ?? []
-        );
+        h.slots = fullHeroSlots(9, (race?.spellSlotProgression as any) ?? []);
         await prisma.character.update({
             where: { id: h.id },
             data: { level: 9, spellSlots: h.slots as any },

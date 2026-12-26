@@ -19,7 +19,7 @@ describe('reportRows', () => {
     it('splits empty, partial and full; scenes and active ones apart', () => {
         const report = reportRows([
             row({ key: 'dnd5e', modules: [] }),
-            row({ key: 'homm', modules: ['morale'] }),
+            row({ key: 'homm', modules: ['lair'] }),
             row({ key: 'dnd5e', modules: [...NEW_MODULES] }),
             row(
                 { key: 'dnd5e', modules: [] },

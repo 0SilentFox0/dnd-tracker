@@ -14,6 +14,10 @@ import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
+const mocks = vi.hoisted(() => ({ data: {} as object }));
+
+mocks.data = { ...DEFAULT_RULES, items: { enabled: true, attunementLimit: 3 } };
+
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
     usePathname: () => '/rules',
@@ -45,7 +49,7 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignModules', () => ({
     }),
 }));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
-    useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
+    useCampaignRules: () => ({ data: mocks.data, isLoading: false }),
     useUpdateCampaignRules: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
@@ -54,7 +58,7 @@ describe('RulesForm (en)', () => {
 
     afterEach(cleanup);
 
-    it('renders the morale section in English without raw keys', async () => {
+    it('renders module sections in English without raw keys', async () => {
         await renderWithIntl(
             <ConfirmProvider>
                 <RulesForm campaignId="c1" title="T" />
@@ -65,7 +69,6 @@ describe('RulesForm (en)', () => {
                     'common',
                     'validation',
                     'rules',
-                    'rulesMorale',
                     'rulesHeroScaling',
                     'rulesDeathSaves',
                     'rulesInspiration',
@@ -75,7 +78,7 @@ describe('RulesForm (en)', () => {
             }
         );
 
-        expect(screen.getByLabelText('Cap ±N')).toBeTruthy();
+        expect(screen.getByLabelText('Base HP levels')).toBeTruthy();
         expect(
             screen.getAllByRole('switch', { name: 'Enabled' }).length
         ).toBeGreaterThan(0);

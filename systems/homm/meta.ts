@@ -8,7 +8,6 @@ export const HOMM_META = {
     preset: {
         base: 'd20',
         modules: [
-            'morale',
             'heroscaling',
             'skilltrees',
             'artifactsets',
@@ -19,7 +18,7 @@ export const HOMM_META = {
             'opportunity',
         ],
         percentDamage: true,
-        mechanics: ['counterBlow'],
+        mechanics: ['counterBlow', 'courage', 'panic'],
     },
     i18n: {},
     aiSetting: {

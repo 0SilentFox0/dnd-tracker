@@ -130,7 +130,6 @@ export interface CharacterSheet {
     /** `initiative` is what the battle adds to its die, not a fixed place in the order */
     initiativeRolled?: true;
     speed: number;
-    morale?: number;
     targets: { min: number; max: number; rangedMax?: number };
     immunities: string[];
     languages: string[];

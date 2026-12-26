@@ -301,12 +301,6 @@
     "deathSaveAdvantage": {
       "label": "Перевага на порятунки від смерті"
     },
-    "moraleChance": {
-      "label": "Шанс додаткового ходу від моралі",
-      "fields": {
-        "percent": "+% до шансу додаткового ходу"
-      }
-    },
     "noRetaliation": {
       "label": "Без відповіді"
     },
@@ -321,15 +315,6 @@
       "fields": {
         "count": "Додаткових відсічей"
       }
-    },
-    "noNegativeMorale": {
-      "label": "Мораль не нижче 0"
-    },
-    "ignoreMorale": {
-      "label": "Мораль не діє"
-    },
-    "minMorale": {
-      "label": "Мінімальна мораль"
     },
     "extraSummons": {
       "label": "Додаткові прикликані істоти",
@@ -607,14 +592,6 @@
       "hint": "Знімає негативні ефекти",
       "defaultName": "Очищення",
       "params": {}
-    },
-    "morale": {
-      "label": "Мораль",
-      "hint": "Підвищує або знижує мораль",
-      "defaultName": "Натхнення",
-      "params": {
-        "delta": "Зміна моралі"
-      }
     },
     "concentrationBuff": {
       "label": "Бафф на концентрації",

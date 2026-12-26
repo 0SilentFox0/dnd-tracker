@@ -15,7 +15,6 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { validateComposition } from '@/lib/utils/rules/systems/composition/compose';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 const sword = {
@@ -32,7 +31,7 @@ const CASES: ReadonlyArray<{ name: string; rules: Ruleset }> = [
         name: 'd20 alone',
         rules: { ...DEFAULT_RULES, system: { key: 'dnd5e' } },
     },
-    ...(['morale', 'heroscaling', 'artifactsets'] as const).map((id) => ({
+    ...(['heroscaling', 'artifactsets'] as const).map((id) => ({
         name: `d20 + ${id}`,
         rules: {
             ...DEFAULT_RULES,
@@ -44,13 +43,7 @@ const CASES: ReadonlyArray<{ name: string; rules: Ruleset }> = [
 
 const rulesOf = (name: string) => CASES.find((c) => c.name === name)!.rules;
 
-const hasModule = (rules: Ruleset, id: string) =>
-    (rules.system.modules ?? []).includes(id);
-
-const hasMorale = (rules: Ruleset) =>
-    hasModule(rules, 'morale') || rules.system.key === 'homm';
-
-function fighters(heroMorale = 0): BattleParticipant[] {
+function fighters(): BattleParticipant[] {
     const hero = participant('hero', { controlledBy: 'user-1', name: 'Hero' });
 
     const gob = participant('gob', {
@@ -60,13 +53,10 @@ function fighters(heroMorale = 0): BattleParticipant[] {
     });
 
     return [
-        MORALE.with(
-            {
-                ...hero,
-                battleData: { ...hero.battleData, attacks: [sword] },
-            },
-            heroMorale ? { value: heroMorale } : undefined
-        ),
+        {
+            ...hero,
+            battleData: { ...hero.battleData, attacks: [sword] },
+        },
         {
             ...gob,
             combatStats: { ...gob.combatStats, maxHp: 100, currentHp: 100 },
@@ -75,9 +65,9 @@ function fighters(heroMorale = 0): BattleParticipant[] {
     ];
 }
 
-const ctxOf = (rules: Ruleset, heroMorale = 0): BattleMutationContext => {
+const ctxOf = (rules: Ruleset): BattleMutationContext => {
     const base = context({
-        participants: fighters(heroMorale),
+        participants: fighters(),
         rng: seq(0.85),
     });
 
@@ -113,39 +103,14 @@ describe.each(CASES)('module matrix: $name', ({ rules }) => {
         expect(out.events.map((e) => e.type)[0]).toBe('attack');
         expect(next.scene).toBeDefined();
     });
-
-    it('gates acting on an unresolved morale check only with the morale module (homm bundles it)', async () => {
-        const run = strike(ctxOf(rules, 2));
-
-        if (hasMorale(rules))
-            await expect(run).rejects.toMatchObject({
-                code: 'action_rejected',
-            });
-        else await expect(run).resolves.toBeDefined();
-    });
-
-    it('morale cap comes from the module only', () => {
-        const parts = ruleSystemOf(rules).participant?.fromCharacter ?? [];
-
-        const hero = fighters()[0];
-
-        const built = parts.reduce(
-            (p, part) =>
-                part(p, { row: { level: 1 }, rules, refs: {} } as Parameters<
-                    typeof part
-                >[1]),
-            hero
-        );
-
-        if (hasMorale(rules))
-            expect(MORALE.of(built)?.cap).toBe(rules.morale.cap);
-        else expect(MORALE.of(built)).toBeUndefined();
-    });
 });
 
 describe('a battle pinned with a retired module', () => {
     it('plays by the same definition as the list without it', () => {
-        const rules = rulesOf('d20 + morale');
+        const rules = {
+            ...rulesOf('d20 alone'),
+            system: { key: 'dnd5e', modules: [] },
+        };
 
         expect(
             ruleSystemOf({

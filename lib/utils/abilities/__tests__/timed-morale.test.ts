@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeParticipant, resolved, seq } from './fixtures';
+import { withCourage, withCourageScale } from '@/lib/test/courage';
+import { makeParticipant as bareParticipant, resolved, seq } from './fixtures';
 
 import { textOf } from '@/lib/i18n/test/text';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { AbilityEvent } from '@/types/abilities';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const bonusAction = (key: string) =>
     ({
@@ -22,7 +26,8 @@ const timedMorale = (flat: number) =>
         effects: [
             {
                 kind: 'modifyStat',
-                stat: 'morale',
+                stat: 'scale',
+                scale: 'courage',
                 flat,
                 duration: { rounds: 2 },
                 target: 'eventTarget',
@@ -40,12 +45,19 @@ describe('timed morale', () => {
 
         const bad = AbilitySchema.safeParse({
             ...base,
-            effects: [{ kind: 'modifyStat', stat: 'morale', flat: 1 }],
+            effects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'scale',
+                    scale: 'courage',
+                    flat: 1,
+                },
+            ],
         });
 
         expect(bad.success).toBe(false);
         expect(JSON.stringify(bad.error?.issues)).toContain(
-            'abilities.validation.moraleNeedsDuration'
+            'abilities.validation.scaleNeedsDuration'
         );
     });
 
@@ -70,7 +82,11 @@ describe('timed morale', () => {
             runAbilities(
                 [makeParticipant({ id: 'a', abilities: [ability] }), target],
                 bonusAction(ability.key),
-                { rules: DEFAULT_RULES, round: 1, rng: seq(0) }
+                {
+                    rules: withCourageScale(DEFAULT_RULES),
+                    round: 1,
+                    rng: seq(0),
+                }
             );
 
         const hit = run(makeParticipant({ id: 't' }));

@@ -189,10 +189,6 @@ describe('isIdle', () => {
 });
 
 describe('legacy shapes (Q7 4.2)', () => {
-    const MORALE_SLOT = {
-        system: { key: 'd20', data: { ext: { morale: { cap: 2 } } } },
-    };
-
     const history = (state: unknown): HistoryRow => ({
         battleId: 'b1',
         seq: 1,
@@ -203,81 +199,8 @@ describe('legacy shapes (Q7 4.2)', () => {
     it('lists every registered shape, zero when nothing is legacy', () => {
         const [report] = buildReport([scene()], [plain()], []);
 
-        expect(report.legacyShapes).toEqual({
-            moraleCap: 0,
-            'morale-column': 0,
-            resistSpent: 0,
-        });
-
-        const text = formatReport(report).join('\n');
-
-        expect(text).toContain('moraleCap 0');
-        expect(text).toContain('resistSpent 0');
-    });
-
-    it('counts a cap in snapshot.combatStats or snapshot.abilities until ext.morale exists in state', () => {
-        const rows = [
-            stored(
-                'a',
-                { combatStats: { moraleCap: 3 } },
-                { activeEffects: [] }
-            ),
-            stored('b', { abilities: { moraleCap: 2 } }, { activeEffects: [] }),
-            stored('c', { combatStats: { moraleCap: 3 } }, MORALE_SLOT),
-            plain(),
-        ];
-
-        const [report] = buildReport([scene()], rows, []);
-
-        expect(report.legacyShapes.moraleCap).toBe(2);
-        expect(summarizeReports([report]).legacyShapes.moraleCap).toBe(2);
-    });
-
-    it('counts a morale column the slot does not repeat, in rows and in undo rows', () => {
-        const slotOf = (value: number, key = 'd20') => ({
-            system: { key, data: { ext: { morale: { cap: 3, value } } } },
-        });
-
-        const row = (
-            id: string,
-            morale: number,
-            state: Record<string, unknown>
-        ): StoredRow => ({ ...stored(id, {}, state), columns: { morale } });
-
-        const rows = [
-            row('no-slot', 1, {}),
-            row('other-value', 1, slotOf(2)),
-            row('back-to-zero', 0, slotOf(2)),
-            row('equal', 1, slotOf(1)),
-            row('zero', 0, {}),
-            row('other-base', 1, slotOf(2, 'wfrp')),
-        ];
-
-        const [report] = buildReport([scene()], rows, []);
-
-        expect(report.legacyShapes['morale-column']).toBe(3);
-
-        const [undo] = buildReport(
-            [scene()],
-            [],
-            [
-                history({
-                    participants: [
-                        { columns: { id: 'x', morale: 1 }, state: {} },
-                        { columns: { id: 'y', morale: 1 }, state: slotOf(1) },
-                    ],
-                    removed: [
-                        {
-                            columns: { id: 'z', morale: 2 },
-                            state: {},
-                            snapshot: {},
-                        },
-                    ],
-                }),
-            ]
-        );
-
-        expect(undo.legacyShapes['morale-column']).toBe(2);
+        expect(report.legacyShapes).toEqual({ resistSpent: 0 });
+        expect(formatReport(report).join('\n')).toContain('resistSpent 0');
     });
 
     it('counts a numeric battleData.lair.resistSpent that legendary.resistSpent does not carry', () => {
@@ -304,6 +227,8 @@ describe('legacy shapes (Q7 4.2)', () => {
     it('counts heavy snapshots kept by undo rows of unfinished battles', () => {
         const columns = (id: string) => ({ id });
 
+        const spent = { battleData: { lair: { resistSpent: 1 } } };
+
         const [report] = buildReport(
             [scene()],
             [],
@@ -311,24 +236,30 @@ describe('legacy shapes (Q7 4.2)', () => {
                 history({
                     participants: [
                         { columns: columns('x'), state: {} },
-                        { columns: columns('y'), state: MORALE_SLOT },
+                        { columns: columns('y'), state: {} },
                     ],
                     changedSnapshots: {
-                        x: { combatStats: { moraleCap: 1 } },
-                        y: { combatStats: { moraleCap: 1 } },
+                        x: spent,
+                        y: {
+                            battleData: {
+                                ...spent.battleData,
+                                legendary: { resistSpent: 1 },
+                            },
+                        },
                     },
                     removed: [
                         {
                             columns: columns('z'),
                             state: {},
-                            snapshot: { abilities: { moraleCap: 2 } },
+                            snapshot: spent,
                         },
                     ],
                 }),
             ]
         );
 
-        expect(report.legacyShapes.moraleCap).toBe(2);
+        expect(report.legacyShapes.resistSpent).toBe(2);
+        expect(summarizeReports([report]).legacyShapes.resistSpent).toBe(2);
     });
 });
 

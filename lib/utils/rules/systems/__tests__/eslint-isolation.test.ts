@@ -197,7 +197,7 @@ describe('system requires isolation', () => {
 
 describe('public surface of a base', () => {
     const requires: Record<string, string[]> = {
-        morale: ['d20'],
+        heroscaling: ['d20'],
         wfrpdowntime: ['wfrp', 'wfrpcareers'],
         wfrpcareers: ['wfrp'],
     };
@@ -248,9 +248,9 @@ describe('public surface of a base', () => {
     });
 
     it('d20 opens only rules/public', () => {
-        expect(banned('morale', '@/systems/d20/rules/public')).toBe(false);
-        expect(banned('morale', '@/systems/d20/rules/state')).toBe(true);
-        expect(banned('morale', '@/systems/d20/ui/public')).toBe(true);
+        expect(banned('heroscaling', '@/systems/d20/rules/public')).toBe(false);
+        expect(banned('heroscaling', '@/systems/d20/rules/state')).toBe(true);
+        expect(banned('heroscaling', '@/systems/d20/ui/public')).toBe(true);
     });
 
     it('a system that requires no base has no ban', () => {
@@ -266,7 +266,7 @@ describe('public surface of a base', () => {
     it('the config applies the ban to the addons of d20 and to no base or preset', async () => {
         for (const layer of ['rules', 'server', 'ui', 'hooks'])
             expect(
-                (await restricted(`systems/morale/${layer}/x.ts`)).bans
+                (await restricted(`systems/heroscaling/${layer}/x.ts`)).bans
             ).toEqual([
                 {
                     regex: '^@/systems/d20(?:$|/(?!(?:rules)/public$))',

@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterAll,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import wfrpRules from '../../../../data/templates/grim-d100/rules.json';
 import { battleCalls } from './support/battle-calls';
@@ -83,25 +91,31 @@ describe.skipIf(!isLocalDevDatabaseEnv())('constant rule tables', () => {
         expect(warm.queries.join('\n')).not.toContain('"rules"');
         expect(warm.bytes).toBeLessThan(3_000);
 
-        await campaignRules({ ...tables, morale: { enabled: false } });
+        await campaignRules({ ...tables, concentration: { enabled: false } });
 
         const changed = await loadMembership(ids.campaign, ids.player);
 
         expect(changed?.campaign.rules).toMatchObject({
-            morale: { enabled: false },
+            concentration: { enabled: false },
         });
     });
 
     describe('which rules a battle plays', () => {
-        const off = { system: { key: 'dnd5e' }, morale: { enabled: false } };
+        const off = {
+            system: { key: 'dnd5e' },
+            concentration: { enabled: false },
+        };
 
-        const on = { system: { key: 'dnd5e' }, morale: { enabled: true } };
+        const on = {
+            system: { key: 'dnd5e' },
+            concentration: { enabled: true },
+        };
 
         it('a prepared battle: the live rules of the campaign', async () => {
             await campaignRules(off);
             await battleRules({ status: 'prepared', rules: on });
 
-            expect((await loadedRules()).morale.enabled).toBe(false);
+            expect((await loadedRules()).concentration.enabled).toBe(false);
         });
 
         it('a started battle: its copy, also after the campaign changed', async () => {
@@ -109,28 +123,28 @@ describe.skipIf(!isLocalDevDatabaseEnv())('constant rule tables', () => {
             await loadedRules();
             await campaignRules(off);
 
-            expect((await loadedRules()).morale.enabled).toBe(true);
+            expect((await loadedRules()).concentration.enabled).toBe(true);
 
             await battleRules({ rules: off });
 
-            expect((await loadedRules()).morale.enabled).toBe(false);
+            expect((await loadedRules()).concentration.enabled).toBe(false);
         });
 
         it('a copy from before rules had a system borrows the campaign one', async () => {
             await campaignRules(off);
-            await battleRules({ rules: { morale: { enabled: true } } });
+            await battleRules({ rules: { concentration: { enabled: true } } });
 
             const rules = await loadedRules();
 
             expect(rules.system).toEqual({ key: 'dnd5e' });
-            expect(rules.morale.enabled).toBe(true);
+            expect(rules.concentration.enabled).toBe(true);
         });
 
         it('a started battle without a copy: the campaign', async () => {
             await campaignRules(off);
             await prisma.$executeRaw`UPDATE battle_scenes SET rules = NULL WHERE id = ${ids.battle}`;
 
-            expect((await loadedRules()).morale.enabled).toBe(false);
+            expect((await loadedRules()).concentration.enabled).toBe(false);
         });
     });
 });

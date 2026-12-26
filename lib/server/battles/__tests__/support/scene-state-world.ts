@@ -16,7 +16,6 @@ import { initialRules } from '@/lib/utils/rules/initial-rules';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { withSwapRequests } from '@/systems/d20/rules/initiative/swap-state';
-import { withPendingMorale } from '@/systems/morale/rules/state';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -39,19 +38,9 @@ export const LEGACY = parseRules({
     edition: { preset: 'legacy' },
 });
 
-const D20_STATE = withPendingMorale(
-    withSwapRequests(undefined, [{ actorId: 'mate', allyId: 'late' }]),
-    {
-        participantId: 'hero',
-        d10Roll: 10,
-        moraleResult: {
-            shouldSkipTurn: false,
-            hasExtraTurn: true,
-            moralePositive: true,
-            message: 'extra',
-        },
-    }
-) as SystemSlot;
+const D20_STATE = withSwapRequests(undefined, [
+    { actorId: 'mate', allyId: 'late' },
+]) as SystemSlot;
 
 const WFRP_STATE: SystemSlot = SCENE_SLOT.write({ ally: true });
 

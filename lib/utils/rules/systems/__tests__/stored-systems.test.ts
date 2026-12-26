@@ -11,6 +11,18 @@ import {
 } from '@/lib/utils/rules/systems/catalog';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
+/** Stored forms whose campaign had the morale module on; an unreadable list leaves the preset in force */
+const HAD_MORALE = [
+    'homm without a list',
+    'homm full list as the wizard wrote it',
+    'homm full list without the retired module',
+    'homm from before the d20 split',
+    'homm unsorted with repeats',
+    'homm with the retired module negated',
+    'homm with a free module negated',
+    'homm with a retired and an unknown module',
+];
+
 const attempt = (run: () => unknown): unknown => {
     try {
         return run();
@@ -36,6 +48,26 @@ describe('every stored form of rules.system', () => {
         }).toEqual(pinned);
     });
 });
+
+it.each(stored.filter((s) => s.name !== 'unknown key'))(
+    '$name: the courage scale and its mechanics follow the module',
+    ({ name, system }) => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        const rules = parseRules({ system });
+
+        const had = HAD_MORALE.includes(name);
+
+        expect(rules.scales.list.map((s) => [s.ready, s.enabled])).toEqual(
+            had ? [['courage', true]] : []
+        );
+        expect(
+            rules.customMechanics.list.flatMap((m) =>
+                m.ready === 'courage' || m.ready === 'panic' ? [m.ready] : []
+            )
+        ).toEqual(had ? ['courage', 'panic'] : []);
+    }
+);
 
 it('an imported or published list with a retired id passes the strict schema', () => {
     const issuesOf = (modules: string[]) =>

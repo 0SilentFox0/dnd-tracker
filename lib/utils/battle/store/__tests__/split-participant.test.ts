@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { withCourage } from '@/lib/test/courage';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { buildParticipantPatch } from '@/lib/utils/battle/store';
 import {
@@ -10,11 +11,10 @@ import {
     hashJson,
     stableStringify,
 } from '@/lib/utils/battle/store/stable-json';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
 
 function richParticipant(): BattleParticipant {
-    const base = MORALE.with(createMockParticipant(), { cap: 3, value: -1 });
+    const base = withCourage(createMockParticipant(), -1);
 
     return {
         ...base,
@@ -40,6 +40,8 @@ function richParticipant(): BattleParticipant {
         },
         battleData: {
             ...base.battleData,
+            // the sheet start value of the scale, still kept in the column
+            system: { key: 'd20', data: { ext: { morale: { value: -1 } } } },
             attacks: [
                 {
                     name: 'Меч',
@@ -181,7 +183,7 @@ describe('splitParticipant / joinParticipant', () => {
     });
 
     it('дробові HP/мораль/ініціатива округлюються — колонки INTEGER не мають падати', () => {
-        const p = MORALE.with(richParticipant(), { value: -0.7 });
+        const p = withCourage(richParticipant(), -0.7);
 
         const stored = splitParticipant(
             {

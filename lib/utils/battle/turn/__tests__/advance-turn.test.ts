@@ -2,15 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { oldPendingCheck } from '@/lib/test/courage';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { mapAction } from '@/lib/utils/battle/fx/map-action';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
+import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { pendingMoraleOf, pendingSlot } from '@/systems/morale/__tests__/pending';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleAction } from '@/types/battle/actions';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
@@ -28,6 +30,17 @@ const scene: BattleSceneState = {
 };
 
 const base = createMockParticipant();
+
+/** An old battle with a rolled and not applied check, as it loads */
+const rolled = (
+    p: ReturnType<typeof createMockParticipant>,
+    result: Parameters<typeof oldPendingCheck>[1]
+) =>
+    upgradeBattleScales(
+        p,
+        { ...scene, sceneState: oldPendingCheck(p.basicInfo.id, result) },
+        parseRules({ system: { key: 'homm' } })
+    );
 
 const hero = createMockParticipant({
     basicInfo: { ...base.basicInfo, id: 'hero' },
@@ -171,30 +184,6 @@ describe('advanceTurn', () => {
         expect(out.scene.status).not.toBe('completed');
     });
 
-    it('невикористаний відкладений кидок моралі застосовується і скидається', () => {
-        const out = advanceTurn({
-            rules: DEFAULT_RULES,
-            participants: [hero, goblin],
-            pending: [],
-            scene: {
-                ...scene,
-                sceneState: pendingSlot({
-                    participantId: 'hero',
-                    d10Roll: 1,
-                    moraleResult: {
-                        shouldSkipTurn: true,
-                        hasExtraTurn: false,
-                        message: 'Пропуск',
-                        moralePositive: false,
-                    },
-                }),
-            },
-        });
-
-        expect(pendingMoraleOf(out.scene.sceneState ?? undefined)).toBeNull();
-        expect(out.actions.some((a) => eventTextOf(a).length > 0)).toBe(true);
-    });
-
     it('новий раунд вставляє саммона за ініціативою (саммон не пропускає хід)', () => {
         const deadFirst = {
             ...hero,
@@ -257,17 +246,6 @@ describe('advanceTurn', () => {
     });
 
     describe('додатковий хід від моралі', () => {
-        const moraleExtra = {
-            participantId: 'hero',
-            d10Roll: 10,
-            moraleResult: {
-                shouldSkipTurn: false,
-                hasExtraTurn: true,
-                message: 'Додатковий хід',
-                moralePositive: true,
-            },
-        };
-
         const poisoned = (p: typeof hero) => ({
             ...p,
             battleData: {
@@ -282,16 +260,14 @@ describe('advanceTurn', () => {
             },
         });
 
-        it('мораль не створює клона, а позначає учасника', () => {
+        it('перевірка старого бою не створює клона, а позначає учасника', () => {
+            const old = rolled(hero, { hasExtraTurn: true });
+
             const out = advanceTurn({
                 rules: DEFAULT_RULES,
-                participants: [hero, goblin],
+                participants: [old.participant, goblin],
                 pending: [],
-                scene: {
-                    ...scene,
-                    turnIndex: 0,
-                    sceneState: pendingSlot(moraleExtra),
-                },
+                scene: old.scene,
             });
 
             expect(out.participants).toHaveLength(2);
@@ -470,13 +446,12 @@ describe('advanceTurn', () => {
 
             const out = advanceTurn({
                 rules: DEFAULT_RULES,
-                participants: [inExtra, goblin],
+                participants: [
+                    rolled(inExtra, { hasExtraTurn: true }).participant,
+                    goblin,
+                ],
                 pending: [],
-                scene: {
-                    ...scene,
-                    turnIndex: 0,
-                    sceneState: pendingSlot(moraleExtra),
-                },
+                scene: { ...scene, turnIndex: 0 },
             });
 
             expect(out.scene.round).toBe(2);

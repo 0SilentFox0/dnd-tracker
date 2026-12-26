@@ -81,17 +81,17 @@ describe('loadSystems', () => {
 
         await install.loadSystems({ key: 'wfrp' });
         calls.length = 0;
-        await install.loadSystems({ key: 'dnd5e', modules: ['morale'] });
+        await install.loadSystems({ key: 'dnd5e', modules: ['lair'] });
 
         expect(calls.sort()).toEqual([
             'd20:rules',
             'd20:ui',
-            'morale:rules',
-            'morale:ui',
+            'lair:rules',
+            'lair:ui',
         ]);
-        expect(
-            install.isSystemReady({ key: 'dnd5e', modules: ['morale'] })
-        ).toBe(true);
+        expect(install.isSystemReady({ key: 'dnd5e', modules: ['lair'] })).toBe(
+            true
+        );
         expect(install.isSystemReady({ key: 'wfrp' })).toBe(true);
     });
 
@@ -158,7 +158,7 @@ describe('loadSystems', () => {
         const { install } = await fresh();
 
         expect(
-            install.moduleIdsOf({ key: 'dnd5e', modules: ['morale'] }).sort()
-        ).toEqual(['d20', 'morale']);
+            install.moduleIdsOf({ key: 'dnd5e', modules: ['lair'] }).sort()
+        ).toEqual(['d20', 'lair']);
     });
 });

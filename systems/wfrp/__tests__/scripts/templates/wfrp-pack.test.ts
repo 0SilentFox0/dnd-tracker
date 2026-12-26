@@ -219,7 +219,7 @@ describe('validatePack: wfrp', () => {
     it('rejects invalid rules', () => {
         const data = load();
 
-        data.rules = { ...data.rules, morale: { enabled: 'yes' } } as never;
+        data.rules = { ...data.rules, classes: { enabled: 'yes' } } as never;
         expect(issuesOf(data).some((i) => i.startsWith('rules:'))).toBe(true);
     });
 

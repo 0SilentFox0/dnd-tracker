@@ -15,7 +15,7 @@ const wing = {
     name: 'Удар крилами',
     trigger: { event: 'action' },
     limits: { legendaryCost: 2 },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 };
 
 describe('limits.legendaryCost', () => {
@@ -50,7 +50,9 @@ describe('limits.legendaryCost', () => {
             id: 'hit',
             name: 'Удар',
             trigger: { event: 'action' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const p = makeParticipant({

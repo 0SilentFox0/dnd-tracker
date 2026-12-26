@@ -32,7 +32,6 @@ export const MECHANIC_REGISTRY = {
     classes: true,
     deathSaves: true,
     heroScaling: true,
-    morale: true,
     edition: true,
     tables: true,
     advancement: true,

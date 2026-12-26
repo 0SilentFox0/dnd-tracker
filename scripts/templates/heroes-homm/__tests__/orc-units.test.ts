@@ -9,6 +9,7 @@ import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mut
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
+import { withCourage } from '@/lib/test/courage';
 import {
     makeParticipant,
     resolved,
@@ -20,6 +21,7 @@ import {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { withinLimits } from '@/lib/utils/abilities/engine/core/run/usage';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/reading';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import {
     applyAuraZone,
@@ -40,7 +42,6 @@ import {
 } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import { coreActionCost } from '@/systems/d20/rules/actions/availability';
 import { saveRollMode } from '@/systems/d20/rules/saves/roll-save';
-import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
@@ -1144,7 +1145,9 @@ describe('Interception (warmonger)', () => {
 
 describe('Aura of Dread (executioner)', () => {
     it('applies -1 morale to the enemies chosen at the start of the turn only', () => {
-        const ps = [orc('orcs-executioner', 'k'), foe('f1'), foe('f2')];
+        const ps = [orc('orcs-executioner', 'k'), foe('f1'), foe('f2')].map(
+            (p) => withCourage(p, 0)
+        );
 
         const [aura] = areaAuras(get(ps, 'k'));
 
@@ -1152,9 +1155,12 @@ describe('Aura of Dread (executioner)', () => {
 
         const zoned = applyAuraZone(ps, get(ps, 'k'), aura, ['f1'], 1);
 
-        expect(effectiveMorale(get(zoned, 'f1'), zoned).value).toBe(-1);
-        expect(effectiveMorale(get(zoned, 'f2'), zoned).value).toBe(0);
-        expect(effectiveMorale(get(zoned, 'k'), zoned).value).toBe(0);
+        const courageOf = (id: string) =>
+            scaleValue(get(zoned, id), 'courage', zoned).value;
+
+        expect(courageOf('f1')).toBe(-1);
+        expect(courageOf('f2')).toBe(0);
+        expect(courageOf('k')).toBe(0);
     });
 });
 

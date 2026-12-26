@@ -14,7 +14,10 @@ import {
     scaleStateOf,
     withScale,
 } from '@/lib/utils/abilities/engine/core/scales/state';
-import { amountSegment } from '@/lib/utils/abilities/registry/labels';
+import {
+    amountSegment,
+    scaleSegment,
+} from '@/lib/utils/abilities/registry/labels';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { scaleLabel, scaleVeil } from '@/lib/utils/rules/scales/label';
@@ -91,7 +94,7 @@ export function applyChangeScale(
 
 export const describeChangeScale = (e: ChangeScale): Segment[] => [
     seg('summary.effects.changeScale', {
-        scale: e.scale,
+        scale: scaleSegment(e.scale),
         op: e.op,
         amount:
             typeof e.amount === 'number'

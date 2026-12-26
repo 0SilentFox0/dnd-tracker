@@ -35,7 +35,10 @@ describe('previewComposition', () => {
         ['bare d20', { key: 'dnd5e', modules: [] }],
         ['wfrp', { key: 'wfrp' }],
     ])('equals composeSystem(base, modules) for %s', (_, system) => {
-        const current: SystemSelection = { key: 'dnd5e', modules: ['morale'] };
+        const current: SystemSelection = {
+            key: 'dnd5e',
+            modules: ['heroscaling'],
+        };
 
         const preview = previewComposition(current, system);
 
@@ -61,11 +64,11 @@ describe('previewComposition', () => {
 
     it('lists added and removed modules against the current selection', () => {
         const preview = previewComposition(
-            { key: 'dnd5e', modules: ['morale'] },
+            { key: 'dnd5e', modules: ['heroscaling'] },
             { key: 'dnd5e', modules: ['lair'] }
         );
 
         expect(preview.added).toEqual(['lair']);
-        expect(preview.removed).toEqual(['morale']);
+        expect(preview.removed).toEqual(['heroscaling']);
     });
 });

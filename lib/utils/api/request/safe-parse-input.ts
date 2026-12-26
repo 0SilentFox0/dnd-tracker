@@ -32,12 +32,15 @@ function hasMoreEntries(value: unknown, limit: number): boolean {
     return false;
 }
 
+export const isLargeInput = (value: unknown) =>
+    hasMoreEntries(value, FORM_ENTRIES);
+
 /** A form gets all its errors; a large input stops at the first wrong part, so junk in it cannot fill the memory with errors. */
 export const safeParseInput = <T>(
     schema: ZodType<T>,
     value: unknown
 ): z.ZodSafeParseResult<T> => {
-    const large = hasMoreEntries(value, FORM_ENTRIES);
+    const large = isLargeInput(value);
 
     // an old tab still sends the names of a replaced module; a large input is not walked
     return schema.safeParse(

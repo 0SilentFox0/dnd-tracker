@@ -19,7 +19,6 @@ import {
     turnQueue,
 } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import { sceneOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { SceneMomentum } from '@/systems/wfrp/rules/slots';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -27,6 +26,7 @@ import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 import type { ResultFx } from '@/types/battle/scene';
+import { withCourage } from '@/lib/test/courage';
 
 export interface FakeSceneOptions {
     toastMessage?: string;
@@ -36,7 +36,7 @@ export interface FakeSceneOptions {
     abilities?: ResolvedAbility[];
     result?: ResultFx | null;
     isMyTurn?: boolean;
-    morale?: number;
+    courage?: number;
     confirmAnswer?: boolean;
     isDM?: boolean;
     status?: BattleScene['status'];
@@ -101,10 +101,10 @@ function participant(
 }
 
 export function fakeScene(opts: FakeSceneOptions = {}) {
-    const base = MORALE.with(
-        participant('me', 'Фрейда', ParticipantSide.ALLY),
-        { value: opts.morale }
-    );
+    const plain = participant('me', 'Фрейда', ParticipantSide.ALLY);
+
+    const base =
+        opts.courage === undefined ? plain : withCourage(plain, opts.courage);
 
     const me: BattleParticipant = {
         ...base,
@@ -196,14 +196,7 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         zoneMove: mutation(),
         sensorMove: mutation(),
         nextTurn: mutation(),
-        system: mutation(async () => ({
-            moraleResult: {
-                hasExtraTurn: true,
-                shouldSkipTurn: false,
-                moralePositive: true,
-                message: '',
-            },
-        })),
+        system: mutation(),
         start: mutation(),
         reset: mutation(),
         complete: mutation(),
@@ -367,7 +360,6 @@ export function fakeScene(opts: FakeSceneOptions = {}) {
         abilityAction: actions.abilityAction.mutateAsync,
         nextTurn: actions.nextTurn.mutateAsync,
         move: actions.move.mutate,
-        moraleCheck: actions.system.mutateAsync,
         coreAction: actions.coreAction.mutateAsync,
     };
 }

@@ -154,7 +154,6 @@ export type AbilityEvent =
           attackKind?: AttackType;
           damage?: number;
       }
-    | { type: 'moraleCheck'; actorId: string; result: 'success' | 'fail' }
     | {
           type: 'checkResolved';
           actorId: string;

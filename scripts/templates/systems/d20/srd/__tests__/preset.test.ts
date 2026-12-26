@@ -9,7 +9,7 @@ import { parseRules } from '@/lib/utils/rules/schema';
 describe('SRD rules preset', () => {
     it('matches the spec table and survives parseRules unchanged', () => {
         expect(parseRules(SRD_RULES)).toEqual(SRD_RULES);
-        expect(SRD_RULES.morale.enabled).toBe(false);
+        expect(SRD_RULES.scales.list).toEqual([]);
         expect(SRD_RULES.criticals).toMatchObject({
             critOn: 20,
             fumbleOn: 1,

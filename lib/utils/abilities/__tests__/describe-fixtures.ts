@@ -27,7 +27,13 @@ const duration = { rounds: 2 };
 const BASE_EFFECTS: Record<
     Exclude<
         EffectKind,
-        'help' | 'push' | SystemEffect['kind'] | 'check' | 'extraTurn' | 'strikeBack' | 'changeScale'
+        | 'help'
+        | 'push'
+        | SystemEffect['kind']
+        | 'check'
+        | 'extraTurn'
+        | 'strikeBack'
+        | 'changeScale'
     >,
     Effect
 > = {
@@ -55,7 +61,6 @@ const BASE_EFFECTS: Record<
     },
     restoreSpellSlot: { kind: 'restoreSpellSlot', count: 1 },
     drainSpellSlot: { kind: 'drainSpellSlot', count: 2 },
-    changeMorale: { kind: 'changeMorale', delta: -1 },
     mark: { kind: 'mark', markId: 'prey', duration },
     copySpellBuffs: { kind: 'copySpellBuffs' },
     repeatSave: { kind: 'repeatSave', target: 'self', match: 'grant' },
@@ -198,7 +203,6 @@ const VARIANT_EFFECTS: Effect[] = [
         flag: 'conditionImmunity',
         conditions: ['fear', 'berserk', 'charm', 'stunned'],
     },
-    { kind: 'flag', flag: 'minMorale', value: -2 },
     { kind: 'flag', flag: 'sense', sense: 'darkvision', range: 60 },
     { kind: 'flag', flag: 'sense', sense: 'seeInvisible', range: 30 },
     { kind: 'flag', flag: 'revealed' },
@@ -256,7 +260,6 @@ const VARIANT_EFFECTS: Effect[] = [
     { kind: 'summon', unitId: 'unit-1' },
     { kind: 'summon', unitId: 'unit-1', count: 3 },
     { kind: 'summon', group: 'Inferno', tier: 5 },
-    { kind: 'changeMorale', delta: 2 },
     { kind: 'cleanse', includeConditions: true },
     { kind: 'maneuver', maneuver: 'squall', percentOfAttack: 80 },
     { kind: 'maneuver', maneuver: 'fireBurst', percentOfAttack: 120 },
@@ -283,9 +286,20 @@ const TRAIT_FIXTURES = [
     { kind: 'rollModifier', roll: 'damage', mode: 'floor', min: 3 },
     { kind: 'wfrpTestMod', test: 'lore:law', sl: 1, advantage: 'advantage' },
     { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, target: 'allAllies' },
-    { kind: 'wfrpCastMod', direction: 'incoming', sl: -2, rangeFt: { cast: 'fb*3' } },
+    {
+        kind: 'wfrpCastMod',
+        direction: 'incoming',
+        sl: -2,
+        rangeFt: { cast: 'fb*3' },
+    },
     { kind: 'wfrpFortune', pool: 'fortune', gain: 1, perSl: 2, rounds: 3 },
-    { kind: 'wfrpCleanse', conditions: ['fatigued', 'stunned'], levels: 1, perSl: 2, affects: 'targets' },
+    {
+        kind: 'wfrpCleanse',
+        conditions: ['fatigued', 'stunned'],
+        levels: 1,
+        perSl: 2,
+        affects: 'targets',
+    },
     { kind: 'wfrpCrit', op: 'heal', count: 1, perSl: 2 },
     { kind: 'wfrpCorruption', delta: -1, perSl: 2 },
     { kind: 'wfrpAilment', ailment: 'disease', op: 'cure', when: 'wounded' },
@@ -306,24 +320,58 @@ const TRAIT_FIXTURES = [
     { kind: 'wfrpSuffocate' },
     { kind: 'wfrpChannelGain', perWounds: 2 },
     { kind: 'wfrpDenyAdvantage', attackerTags: ['undead'] },
-    { kind: 'wfrpPassion', passion: 'hatred', group: 'Goblins', slAfterKill: 2 },
+    {
+        kind: 'wfrpPassion',
+        passion: 'hatred',
+        group: 'Goblins',
+        slAfterKill: 2,
+    },
     { kind: 'wfrpPassion', passion: 'frenzy', fury: true },
-    { kind: 'wfrpWeaponQuality', appliesTo: 'melee', onHit: { remove: ['bleeding'], block: ['bleeding'] } },
+    {
+        kind: 'wfrpWeaponQuality',
+        appliesTo: 'melee',
+        onHit: { remove: ['bleeding'], block: ['bleeding'] },
+    },
     { kind: 'wfrpIgnoreConditionMods', scope: 'mental' },
     { kind: 'wfrpAdvantageDrain', rangeFt: { cast: 'wpb*3' } },
     { kind: 'wfrpReroll', on: 'failedTest', mode: 'reroll' },
     { kind: 'wfrpSpellList', spellLists: ['School of Embers'] },
-    { kind: 'wfrpDowntimeMod', endeavour: 'earn', coins: 2, altSkills: ['bribery'] },
-    { kind: 'wfrpConditionGuard', condition: 'stunned', reduce: 1, per: 'encounter' },
+    {
+        kind: 'wfrpDowntimeMod',
+        endeavour: 'earn',
+        coins: 2,
+        altSkills: ['bribery'],
+    },
+    {
+        kind: 'wfrpConditionGuard',
+        condition: 'stunned',
+        reduce: 1,
+        per: 'encounter',
+    },
     { kind: 'wfrpDowntimeMod', endeavour: 'any', healWounds: 2 },
     { kind: 'wfrpFearless', group: '=Beasts' },
     { kind: 'wfrpSpellPick', spellLists: ['Cantrips'], count: 3, xp: 'petty' },
     { kind: 'wfrpSessionPower', power: 'autoPass', test: 'endurance' },
     { kind: 'wfrpFortuneMax', add: 1 },
     { kind: 'wfrpAdvanceMod', skill: 'language', flatCost: 50 },
-    { kind: 'wfrpTestMod', test: 'language', advantage: 'advantage', exceptSpec: ['magick'] },
-    { kind: 'wfrpAttackModFloor', attack: 'ranged', keys: ['range.long'], floor: 0 },
-    { kind: 'wfrpWeaponFlaw', flaw: 'dangerous', ignore: true, groups: ['blackpowder'] },
+    {
+        kind: 'wfrpTestMod',
+        test: 'language',
+        advantage: 'advantage',
+        exceptSpec: ['magick'],
+    },
+    {
+        kind: 'wfrpAttackModFloor',
+        attack: 'ranged',
+        keys: ['range.long'],
+        floor: 0,
+    },
+    {
+        kind: 'wfrpWeaponFlaw',
+        flaw: 'dangerous',
+        ignore: true,
+        groups: ['blackpowder'],
+    },
     { kind: 'wfrpDamageBonus', attack: 'melee', value: 1, when: 'advantage' },
     {
         kind: 'wfrpWeaponQuality',
@@ -356,7 +404,12 @@ const MERGED_EFFECTS: Effect[] = [
         linkedToCondition: true,
     },
     { kind: 'applyCondition', condition: 'grappled', duration, escapeDc: true },
-    { kind: 'applyCondition', condition: 'poisoned', duration, cureSave: 'constitution' },
+    {
+        kind: 'applyCondition',
+        condition: 'poisoned',
+        duration,
+        cureSave: 'constitution',
+    },
     {
         kind: 'dot',
         damagePerRound: '5d10',
@@ -448,7 +501,6 @@ const TRIGGER_BASES: Record<Trigger['event'], Trigger> = {
     saveResolved: { event: 'saveResolved', result: 'fail', role: 'saver' },
     moved: { event: 'moved', cause: 'any' },
     spellCast: { event: 'spellCast', phase: 'after', role: 'caster' },
-    moraleCheck: { event: 'moraleCheck', result: 'fail', whose: 'self' },
     bonusAction: { event: 'bonusAction' },
     rest: { event: 'rest', kind: 'any' },
     action: { event: 'action' },
@@ -471,8 +523,6 @@ const TRIGGER_VARIANTS: Trigger[] = [
         spellLevels: [1, 3],
     },
     { event: 'spellCast', phase: 'after', role: 'target', whose: 'self' },
-    { event: 'moraleCheck', result: 'success', whose: 'ally' },
-    { event: 'moraleCheck', result: 'any', whose: 'self' },
     { event: 'hit', role: 'attacker', source: 'spell' },
     {
         event: 'damageTaken',
@@ -488,9 +538,7 @@ const triggerAbility = (trigger: Trigger, i: number): Ability => ({
     id: `trigger-${i}-${trigger.event}`,
     name: `Тригер ${i}`,
     trigger,
-    effects: [
-        trigger.event === 'rest' ? { kind: 'tempHp', amount: 5 } : NOTE,
-    ],
+    effects: [trigger.event === 'rest' ? { kind: 'tempHp', amount: 5 } : NOTE],
 });
 
 const CONDITION_BASES: Record<Condition['type'], Condition> = {

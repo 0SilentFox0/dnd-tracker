@@ -760,13 +760,7 @@ exports[`what a player gets from fully filled objects > system slots: homm 1`] =
       "key": "d20",
     },
     "battle": {
-      "data": {
-        "ext": {
-          "morale": {
-            "cap": 2,
-          },
-        },
-      },
+      "data": {},
       "key": "d20",
     },
   },
@@ -778,13 +772,7 @@ exports[`what a player gets from fully filled objects > system slots: homm 1`] =
       "key": "d20",
     },
     "battle": {
-      "data": {
-        "ext": {
-          "morale": {
-            "cap": 2,
-          },
-        },
-      },
+      "data": {},
       "key": "d20",
     },
   },

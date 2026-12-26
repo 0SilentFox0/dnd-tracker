@@ -1,5 +1,5 @@
 // 200 battles of `heroes-homm` heroes and creatures, five rounds each, with the module and with the scale
-import { afterAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import {
     ALLOWED,
@@ -28,8 +28,6 @@ import { fromJson } from '@/lib/utils/common/records/json';
 import { mulberry32, pick, randInt, type Rng } from '@/lib/utils/common/rng';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-
-vi.mock('@/lib/utils/rules/scales/ready/switch', () => ({ TAKEN_OVER: [] }));
 
 const SEEDS = 200;
 
@@ -269,10 +267,7 @@ describe('heroes-homm battles with the module and with the scale', () => {
 
     const record = recording('random.recorded');
 
-    afterAll(() => {
-        record.write();
-        writeReport(all);
-    });
+    afterAll(() => writeReport(all));
 
     it(`${SEEDS} battles of ${ROUNDS} rounds are the same`, async () => {
         let rolls = 0;

@@ -81,7 +81,9 @@ describe('diffRules', () => {
             rules({ initiative: { mode } })
         );
 
-        expect(diffRules(roll, fixed)).toEqual([{ section: 'initiative', item: 'mode', kind: 'other' }]);
+        expect(diffRules(roll, fixed)).toEqual([
+            { section: 'initiative', item: 'mode', kind: 'other' },
+        ]);
     });
 
     it('a number that one side lacks is "changed"', () => {
@@ -99,7 +101,10 @@ describe('diffRules', () => {
     it('ignores the section of a module that is off', () => {
         const before = rules();
 
-        const after = { ...before, morale: { cap: 9 } } as unknown as Ruleset;
+        const after = {
+            ...before,
+            heroScaling: { hpBaseLevels: 9 },
+        } as unknown as Ruleset;
 
         expect(diffRules(before, after)).toEqual([]);
     });
@@ -108,31 +113,37 @@ describe('diffRules', () => {
         const before = rules();
 
         const after = rules({
-            system: withModule(base.system, 'morale', true),
+            system: withModule(base.system, 'heroscaling', true),
         });
 
         const changes = diffRules(before, {
             ...after,
-            morale: { ...after.morale, cap: after.morale.cap + 1 },
+            heroScaling: {
+                ...after.heroScaling,
+                hpBaseLevels: after.heroScaling.hpBaseLevels + 1,
+            },
         });
 
         expect(changes[0]).toEqual({
             section: 'system',
             item: 'modules',
             kind: 'list',
-            added: ['morale'],
+            added: ['heroscaling'],
             removed: [],
             edited: [],
         });
         expect(changes).toContainEqual(
-            expect.objectContaining({ section: 'morale', item: 'cap' })
+            expect.objectContaining({
+                section: 'heroScaling',
+                item: 'hpBaseLevels',
+            })
         );
     });
 
     it('marks a change of the system key', () => {
-        expect(diffRules(rules(), rules({ system: { key: 'homm' } }))[0]).toEqual(
-            { section: 'system', item: 'key', kind: 'other' }
-        );
+        expect(
+            diffRules(rules(), rules({ system: { key: 'homm' } }))[0]
+        ).toEqual({ section: 'system', item: 'key', kind: 'other' });
     });
 
     it('does not depend on the order of object keys', () => {
@@ -180,7 +191,9 @@ describe('diffRules', () => {
         expect(
             diffRules(
                 rules(),
-                rules({ customMechanics: { list: [], seeded: ['counterBlow'] } })
+                rules({
+                    customMechanics: { list: [], seeded: ['counterBlow'] },
+                })
             )
         ).toEqual([]);
     });

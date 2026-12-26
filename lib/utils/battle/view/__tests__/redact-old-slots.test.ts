@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -113,11 +113,12 @@ const SHAPES: Array<
 
 const player: Viewer = { ...PLAYER_VIEWER, userId: 'u1' };
 
-const PROJECTED: Array<[string, Viewer, BattleParticipant['basicInfo']['side']]> =
-    [
-        ['a stranger (public delta)', PLAYER_VIEWER, ParticipantSide.ENEMY],
-        ['a player looking at an enemy', player, ParticipantSide.ENEMY],
-    ];
+const PROJECTED: Array<
+    [string, Viewer, BattleParticipant['basicInfo']['side']]
+> = [
+    ['a stranger (public delta)', PLAYER_VIEWER, ParticipantSide.ENEMY],
+    ['a player looking at an enemy', player, ParticipantSide.ENEMY],
+];
 
 const EXACT: Array<[string, Viewer, BattleParticipant['basicInfo']['side']]> = [
     ['the DM', { ...player, isDM: true }, ParticipantSide.ENEMY],
@@ -134,56 +135,64 @@ afterEach(() => vi.restoreAllMocks());
 describe.each([
     ['homm', HOMM],
     ['dnd5e', DND5E],
-])('an old battle is redacted like the same battle in ext (%s)', (_key, rules) => {
-    describe.each(PROJECTED)('%s', (_viewer, viewer, side) => {
-        it.each(SHAPES)('%s', (_shape, old, current) => {
-            const [a, b] = [old, current].map(
-                (data) =>
-                    redactParticipantsForViewer(
-                        viewer,
-                        [foe(data, side)],
-                        rules
-                    )[0]
-            );
-
-            expect(a).toEqual(b);
-            expect(JSON.stringify(a)).not.toMatch(SECRETS);
-        });
-
-        it.each(SHAPES.filter(([, old]) => old.system))(
-            'patch: %s',
-            (_shape, old, current) => {
+])(
+    'an old battle is redacted like the same battle in ext (%s)',
+    (_key, rules) => {
+        describe.each(PROJECTED)('%s', (_viewer, viewer, side) => {
+            it.each(SHAPES)('%s', (_shape, old, current) => {
                 const [a, b] = [old, current].map(
-                    ({ system }) =>
-                        redactPatchesForViewer(
+                    (data) =>
+                        redactParticipantsForViewer(
                             viewer,
-                            [
-                                {
-                                    id: 'foe',
-                                    battleData: {
-                                        system: system as SystemSlot,
-                                    },
-                                },
-                            ],
-                            [foe({ system }, side)],
+                            [foe(data, side)],
                             rules
                         )[0]
                 );
 
                 expect(a).toEqual(b);
                 expect(JSON.stringify(a)).not.toMatch(SECRETS);
+            });
+
+            it.each(SHAPES.filter(([, old]) => old.system))(
+                'patch: %s',
+                (_shape, old, current) => {
+                    const [a, b] = [old, current].map(
+                        ({ system }) =>
+                            redactPatchesForViewer(
+                                viewer,
+                                [
+                                    {
+                                        id: 'foe',
+                                        battleData: {
+                                            system: system as SystemSlot,
+                                        },
+                                    },
+                                ],
+                                [foe({ system }, side)],
+                                rules
+                            )[0]
+                    );
+
+                    expect(a).toEqual(b);
+                    expect(JSON.stringify(a)).not.toMatch(SECRETS);
+                }
+            );
+        });
+
+        describe.each(EXACT)(
+            '%s gets the participant as stored',
+            (_viewer, viewer, side) => {
+                it.each(SHAPES)('%s', (_shape, old) => {
+                    const all = [foe(old, side)];
+
+                    expect(
+                        redactParticipantsForViewer(viewer, all, rules)
+                    ).toBe(all);
+                });
             }
         );
-    });
-
-    describe.each(EXACT)('%s gets the participant as stored', (_viewer, viewer, side) => {
-        it.each(SHAPES)('%s', (_shape, old) => {
-            const all = [foe(old, side)];
-
-            expect(redactParticipantsForViewer(viewer, all, rules)).toBe(all);
-        });
-    });
-});
+    }
+);
 
 describe('a slot with nothing to move', () => {
     const shown = (system: SystemSlot, rules: typeof HOMM) =>
@@ -219,7 +228,10 @@ describe('a slot with nothing to move', () => {
     });
 
     it('everyone sees fear and frenzy, flat or in the ext of their module', () => {
-        const psychology = { fear: { a: { rating: 2, sl: 1, round: 1 } }, frenzy: true };
+        const psychology = {
+            fear: { a: { rating: 2, sl: 1, round: 1 } },
+            frenzy: true,
+        };
 
         const current = {
             key: 'wfrp',
@@ -248,16 +260,22 @@ describe('a slot with nothing to move', () => {
 it('a module hook sees the state of an old and of a new battle in one shape', () => {
     const seen: unknown[] = [];
 
-    const participant = ruleSystemOf(HOMM)
-        .participant as RuleSystemParticipant;
+    const participant = ruleSystemOf(HOMM).participant as RuleSystemParticipant;
 
-    vi.spyOn(participant, 'redactSlot', 'get').mockReturnValue([
+    const before = Object.getOwnPropertyDescriptor(participant, 'redactSlot');
+
+    // no module of homm redacts a slot of its own, so the test lends one
+    participant.redactSlot = [
         (slot, scope, full) => {
             if (scope === 'battle') seen.push([slot, full]);
 
             return slot;
         },
-    ]);
+    ];
+    onTestFinished(() => {
+        if (before) Object.defineProperty(participant, 'redactSlot', before);
+        else delete participant.redactSlot;
+    });
 
     for (const [, old, current] of SHAPES) {
         redactParticipantsForViewer(player, [foe(old), foe(current)], HOMM);

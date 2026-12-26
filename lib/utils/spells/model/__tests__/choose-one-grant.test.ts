@@ -10,7 +10,9 @@ const grant = (id: string) => ({
         id,
         name: id,
         trigger: { event: 'turnEnd' },
-        effects: [{ kind: 'changeMorale', delta: 1 }],
+        effects: [
+            { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+        ],
     },
 });
 

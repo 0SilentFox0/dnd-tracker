@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeEffect, makeParticipant, resolved, seq } from './fixtures';
+import {
+    makeEffect,
+    makeParticipant as bareParticipant,
+    resolved,
+    seq,
+} from './fixtures';
 
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const repeat = (match: EffectMatch) =>
     resolved({
@@ -41,7 +49,11 @@ function run(effects: ActiveEffect[]) {
         abilityKey: a.key,
     } as AbilityEvent;
 
-    return runAbilities(ps, event, { round: 1, rng: seq(0.5), rules: DEFAULT_RULES });
+    return runAbilities(ps, event, {
+        round: 1,
+        rng: seq(0.5),
+        rules: DEFAULT_RULES,
+    });
 }
 
 const ids = (r: { participants: BattleParticipant[] }) =>
@@ -64,8 +76,14 @@ describe('repeatSave', () => {
 
     it('fires saveResolved for the rolled save', () => {
         const watcher = resolved({
-            trigger: { event: 'saveResolved', result: 'success', role: 'saver' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            trigger: {
+                event: 'saveResolved',
+                result: 'success',
+                role: 'saver',
+            },
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const a = repeat({ condition: 'paralyzed' });
@@ -81,10 +99,14 @@ describe('repeatSave', () => {
 
         const r = runAbilities(
             ps,
-            { type: 'bonusAction', actorId: 'h', abilityKey: a.key } as AbilityEvent,
+            {
+                type: 'bonusAction',
+                actorId: 'h',
+                abilityKey: a.key,
+            } as AbilityEvent,
             { round: 1, rng: seq(0.5), rules: DEFAULT_RULES }
         );
 
-        expect(moraleIn(r.participants[0])).toBe(moraleIn(p) + 1);
+        expect(courageIn(r.participants[0])).toBe(courageIn(p) + 1);
     });
 });

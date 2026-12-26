@@ -2,12 +2,10 @@ import { resolveAbilities } from './resolve';
 
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { clamp } from '@/lib/utils/common/clamp';
-import { asRecord } from '@/lib/utils/common/records/json';
 import { readyScaleNameRef } from '@/lib/utils/rules/scales/label';
-import { takenOver } from '@/lib/utils/rules/scales/ready/takeover';
+import { ownStart } from '@/lib/utils/rules/scales/own-start';
 import type { Scale, ScaleThreshold } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { getAtPath } from '@/lib/utils/rules/systems/columns/stored-columns';
 import type { DerivedAbility, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { ScaleState } from '@/types/battle/scales';
@@ -68,19 +66,6 @@ export function scaleAbilities(
     });
 }
 
-/** Where the replaced module kept the own value of a hero or creature */
-export function legacyStart(
-    characteristics: unknown,
-    ready: Scale['ready']
-): unknown {
-    const takeover = takenOver().find((t) => t.scale === ready);
-
-    return takeover && getAtPath(characteristics, takeover.names.storedPath);
-}
-
-const integer = (v: unknown) =>
-    typeof v === 'number' && Number.isInteger(v) ? v : undefined;
-
 /** Puts the scales of the row on the participant; call before `bakePassives` */
 export function withScales(
     p: BattleParticipant,
@@ -94,14 +79,12 @@ export function withScales(
 
     const kept = readResources(row.resources).scales;
 
-    const own = asRecord(asRecord(asRecord(row.characteristics).ext).scales);
+    const states = list.map((scale) => {
+        const { id, min, max, keep } = scale;
 
-    const states = list.map(({ id, min, max, start, keep, ready }) => {
         const value =
             (keep === 'always' ? kept?.[id] : undefined) ??
-            integer(own[id]) ??
-            integer(legacyStart(row.characteristics, ready)) ??
-            start;
+            ownStart(scale, row.characteristics);
 
         const state: ScaleState = { value: clamp(value, min, max), min, max };
 

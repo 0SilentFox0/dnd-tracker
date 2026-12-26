@@ -23,7 +23,7 @@ describe('useChannelAction', () => {
 
         await act(async () => hook.result.current.actions.roll(42));
 
-        expect(scene.moraleCheck).toHaveBeenCalledWith({
+        expect(scene.value.actions.system.mutateAsync).toHaveBeenCalledWith({
             action: 'channel',
             body: { participantId: scene.me.basicInfo.id, roll: 42 },
         });
@@ -36,7 +36,7 @@ describe('useChannelAction', () => {
 
         await act(async () => hook.result.current.actions.auto());
 
-        expect(scene.moraleCheck).toHaveBeenCalledWith({
+        expect(scene.value.actions.system.mutateAsync).toHaveBeenCalledWith({
             action: 'channel',
             body: { participantId: scene.me.basicInfo.id, serverRoll: true },
         });
@@ -45,7 +45,9 @@ describe('useChannelAction', () => {
     it('a failure keeps the dialog open with the error, which the next attempt and close reset', async () => {
         const { scene, handlers, hook } = setup();
 
-        scene.moraleCheck.mockRejectedValueOnce(new Error('nope'));
+        vi.mocked(scene.value.actions.system.mutateAsync).mockRejectedValueOnce(
+            new Error('nope')
+        );
 
         await act(async () => hook.result.current.actions.auto());
 
@@ -56,7 +58,9 @@ describe('useChannelAction', () => {
         await act(async () => hook.result.current.actions.auto());
         expect(hook.result.current.view.error).toBeUndefined();
 
-        scene.moraleCheck.mockRejectedValueOnce(new Error('again'));
+        vi.mocked(scene.value.actions.system.mutateAsync).mockRejectedValueOnce(
+            new Error('again')
+        );
         await act(async () => hook.result.current.actions.auto());
         expect(hook.result.current.view.error).toBe('again');
 
@@ -75,7 +79,7 @@ describe('useChannelAction', () => {
 
         Object.assign(scene.value.actions.system, {
             isPending: true,
-            variables: { action: 'morale-check', body: {} },
+            variables: { action: 'resist', body: {} },
         });
         rerender();
         expect(result.current.view.pending).toBe(false);

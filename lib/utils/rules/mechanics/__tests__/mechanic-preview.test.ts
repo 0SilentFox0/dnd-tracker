@@ -72,8 +72,8 @@ const TRIGGERS: Ability['trigger'][] = [
         spellIds: ['s1'],
     },
     { event: 'spellCast', phase: 'after', role: 'target', whose: 'ally' },
-    { event: 'moraleCheck', result: 'fail', whose: 'ally' },
-    { event: 'moraleCheck', result: 'any', whose: 'self' },
+    { event: 'checkResolved', scale: 'courage', result: 'fail', whose: 'ally' },
+    { event: 'checkResolved', scale: 'courage', result: 'any', whose: 'self' },
     { event: 'reaction', on: 'hitAgainst' },
     { event: 'reaction', on: 'damageTaken', whose: 'ally' },
     { event: 'bonusAction' },
@@ -115,8 +115,7 @@ describe('previewMechanic', () => {
         // the player starts it by hand, there is no event to emit
         const silent = allowedEvents().filter(
             (event) =>
-                event !== 'bonusAction' &&
-                !sources.includes(`type: '${event}'`)
+                event !== 'bonusAction' && !sources.includes(`type: '${event}'`)
         );
 
         expect(silent).toEqual([]);

@@ -13,17 +13,18 @@ import { SaveSection } from '../sections/SaveSection';
 import { sectionId } from '../sections/SectionShell';
 import { TriggerSection } from '../sections/TriggerSection';
 import { AbilityNameRow } from './AbilityNameRow';
-import { useAbilityEditor, useErrorsUnder } from './editor-context';
+import { useErrorsUnder } from './editor-context';
 import { FieldErrors } from './FieldErrors';
 import { RollsToggle } from './RollsToggle';
 
+import { useScaleOptions } from '@/components/abilities/fields/scale-options';
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAbilityText, useRevealOnError } from '@/lib/hooks/abilities';
-import { useCampaignScales } from '@/lib/hooks/campaigns';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { summarizeDraft } from '@/lib/utils/abilities/summary';
+import { withScaleNames } from '@/lib/utils/rules/scales/label';
 
 export interface AbilitySectionProps {
     ability: Ability;
@@ -44,8 +45,36 @@ const HIGHLIGHT_MS = 1200;
 
 const FLOW_PARTS: readonly FlowPart[] = ['when', 'if', 'then', 'limits'];
 
-const useScaledAbilityText = () =>
-    useAbilityText(useCampaignScales(useAbilityEditor().campaignId));
+function IconField({
+    ability,
+    path,
+    onChange,
+}: {
+    ability: Ability;
+    path: string;
+    onChange: (a: Ability) => void;
+}) {
+    const t = useTranslations('abilities.panel');
+
+    const errors = useErrorsUnder(`${path}.icon`);
+
+    return (
+        <div className="space-y-1">
+            <ImageUpload
+                value={ability.icon ?? ''}
+                onChange={(icon) => {
+                    const { icon: _i, ...rest } = ability;
+
+                    onChange(icon ? { ...rest, icon } : rest);
+                }}
+                label={t('icon')}
+                fallbackText={ability.name}
+                allowFile={false}
+            />
+            <FieldErrors errors={errors} testId={`field-errors-${path}.icon`} />
+        </div>
+    );
+}
 
 export function AbilityPanel({
     ability,
@@ -62,9 +91,14 @@ export function AbilityPanel({
 }) {
     const t = useTranslations('abilities.panel');
 
-    const summary = useMemo(() => summarizeDraft(ability), [ability]);
+    const scales = useScaleOptions();
 
-    const text = useScaledAbilityText();
+    const summary = useMemo(
+        () => summarizeDraft(withScaleNames(ability, scales)),
+        [ability, scales]
+    );
+
+    const text = useAbilityText(scales);
 
     const [open, setOpen] = useState<Record<FlowPart, boolean>>(() => ({
         when: true,
@@ -146,8 +180,6 @@ export function AbilityPanel({
 
     const section = { ability, path, onChange: actions.onChange };
 
-    const iconErrors = useErrorsUnder(`${path}.icon`);
-
     return (
         <div className="space-y-3 pt-2">
             {!unnamed && (
@@ -158,23 +190,11 @@ export function AbilityPanel({
                 />
             )}
             {withIcon && (
-                <div className="space-y-1">
-                    <ImageUpload
-                        value={ability.icon ?? ''}
-                        onChange={(icon) => {
-                            const { icon: _i, ...rest } = ability;
-
-                            actions.onChange(icon ? { ...rest, icon } : rest);
-                        }}
-                        label={t('icon')}
-                        fallbackText={ability.name}
-                        allowFile={false}
-                    />
-                    <FieldErrors
-                        errors={iconErrors}
-                        testId={`field-errors-${path}.icon`}
-                    />
-                </div>
+                <IconField
+                    ability={ability}
+                    path={path}
+                    onChange={actions.onChange}
+                />
             )}
             <RollsToggle
                 ability={ability}

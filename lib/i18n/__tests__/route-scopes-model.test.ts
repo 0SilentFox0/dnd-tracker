@@ -154,8 +154,8 @@ describe('route scope model', () => {
         expect(
             routeNamespaces('[id]/battles', {
                 key: 'dnd5e',
-                modules: ['morale'],
+                modules: ['lair'],
             })
-        ).toEqual(expect.arrayContaining(['moraleLog', 'battleMorale']));
+        ).toEqual(expect.arrayContaining(['moraleLog', 'lairLog']));
     });
 });

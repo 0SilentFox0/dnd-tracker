@@ -8,22 +8,27 @@ import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
-import {
-    makeEffect,
-    resolved,
-} from '@/lib/utils/abilities/__tests__/fixtures';
+import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
 
 const strike = resolved({
     id: 'st',
     trigger: { event: 'action' },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const bonus = resolved({
     id: 'bn',
     trigger: { event: 'bonusAction' },
-    effects: [{ kind: 'changeMorale', delta: 1, target: 'eventTarget' }],
+    effects: [
+        {
+            kind: 'changeScale',
+            scale: 'courage',
+            op: 'add',
+            amount: 1,
+            target: 'eventTarget',
+        },
+    ],
 });
 
 const sword = {
@@ -73,10 +78,10 @@ describe('restricted extra action', () => {
 
         expect(
             await code(
-                abilityActionMutation(
-                    context({ participants: [h, goblin] }),
-                    { participantId: 'hero', abilityKey: strike.key }
-                )
+                abilityActionMutation(context({ participants: [h, goblin] }), {
+                    participantId: 'hero',
+                    abilityKey: strike.key,
+                })
             )
         ).toBe('action_rejected');
 

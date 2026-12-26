@@ -31,7 +31,7 @@ export interface SweepProfile {
         /** replaces `system.key` of the stored rules (a base without a preset) */
         systemKey?: string;
     };
-    /** morale column of the seeded heroes: odd ones get it negated, so both an extra turn and a skip occur */
+    /** own courage (the `morale` column) of the seeded heroes: odd ones get it negated, so both an extra turn and a skip occur */
     heroMorale?: number;
     /** server judge: laid over the common characteristics of the seeded heroes, in turn */
     heroCharacteristics?: ReadonlyArray<Record<string, unknown>>;

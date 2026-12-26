@@ -8,14 +8,12 @@ import {
     HOMM,
     LEGACY,
     MAP,
-    PARTY,
     stateOf,
 } from './support/scene-state-world';
 
 import { CORE_BATTLE_OPERATIONS } from '@/lib/server/battles/operations/operations';
 import { systemServerUnion } from '@/lib/server/systems/registry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { pendingMoraleOf } from '@/systems/morale/rules/state';
 
 vi.mock('@/lib/server/battle-maps/library-service', () => ({
     getMap: async (_id: string, version = 2) => ({
@@ -44,7 +42,6 @@ const WRITERS = new Set([
     'complete',
     'initiative-swap',
     'initiative-swap-respond',
-    'morale-check',
     'next-turn',
     'reset',
     'rollback',
@@ -75,47 +72,4 @@ it('every battle operation has a row or writes the state on purpose', () => {
             (name) => !inTable.has(name) && !WRITERS.has(name)
         )
     ).toEqual([]);
-});
-
-describe('the check of a turn an initiative change takes away', () => {
-    const pendingOf = async (request: Parameters<typeof ask>[1]) =>
-        pendingMoraleOf((await ask(HOMM, request)).sceneState);
-
-    const fast = (id: string) =>
-        PARTY.map((p) =>
-            p.basicInfo.id === id
-                ? { ...p, abilities: { ...p.abilities, baseInitiative: 30 } }
-                : p
-        );
-
-    it.each<[string, Parameters<typeof ask>[1], boolean]>([
-        [
-            'a new order hands the turn to somebody else',
-            {
-                operation: 'initiative-reorder',
-                body: { order: ['gob', 'hero', 'mate', 'far'] },
-            },
-            false,
-        ],
-        [
-            'a new order leaves the turn where it was',
-            {
-                operation: 'initiative-reorder',
-                body: { order: ['hero', 'far', 'mate', 'gob'] },
-            },
-            true,
-        ],
-        [
-            'a new roll puts somebody else first',
-            { operation: 'initiative-roll', ps: fast('gob') },
-            false,
-        ],
-        [
-            'a new roll keeps him first',
-            { operation: 'initiative-roll', ps: fast('hero') },
-            true,
-        ],
-    ])('%s', async (_, request, kept) => {
-        expect(!!(await pendingOf(request))).toBe(kept);
-    });
 });

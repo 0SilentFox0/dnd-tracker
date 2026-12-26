@@ -9,7 +9,6 @@ import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { freeScaleId } from '@/lib/utils/rules/scales/free-id';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { composition } from '@/lib/utils/rules/systems/catalog';
 import { getAtPath } from '@/lib/utils/rules/systems/columns/stored-columns';
 
 /** The bound the replaced module had in the first of `sources` that says */
@@ -39,25 +38,20 @@ export function buildReadyScale(
     };
 }
 
-const standardFor = (id: ReadyScaleId, rules: Ruleset) =>
-    buildReadyScale(id, readyBound(id, rules), []);
+/** The bound is the campaign's own choice, so the standard scale is compared and restored at it */
+const standardFor = (id: ReadyScaleId, { max }: Scale) =>
+    buildReadyScale(id, clamp(max, 1, 10), []);
 
-/** Ready scales the campaign may add; none while the module it would double is in the composition */
+/** Ready scales the campaign may add */
 export function offeredReadyScales(
     rules: Ruleset
 ): (Scale & { ready: ReadyScaleId })[] {
-    const { modules } = composition(rules.system);
-
     return READY_SCALE_IDS.flatMap((id) => {
-        const replaced = takeoverOf(id)?.module;
-
-        const stored = rules.scales.list.some((s) => s.ready === id);
-
-        if (stored || (replaced && modules.includes(replaced))) return [];
+        if (rules.scales.list.some((s) => s.ready === id)) return [];
 
         const scale = buildReadyScale(
             id,
-            readyBound(id, rules),
+            DEFAULT_SCALE_BOUND,
             rules.scales.list
         );
 
@@ -113,15 +107,15 @@ const comparable = ({ id: _id, enabled: _enabled, ...rest }: Scale) =>
     stableStringify(rest);
 
 /** A ready scale the DM changed: "restore the standard one" has something to do */
-export const isScaleModified = (scale: Scale, rules: Ruleset): boolean =>
+export const isScaleModified = (scale: Scale): boolean =>
     scale.ready !== undefined &&
-    comparable(scale) !== comparable(standardFor(scale.ready, rules));
+    comparable(scale) !== comparable(standardFor(scale.ready, scale));
 
 /** The standard scale in place of the changed one; its mechanics are left as they are */
-export function restoreScale(current: Scale, rules: Ruleset): Scale {
+export function restoreScale(current: Scale): Scale {
     if (!current.ready) return current;
 
     const { id, enabled } = current;
 
-    return { ...standardFor(current.ready, rules), id, enabled };
+    return { ...standardFor(current.ready, current), id, enabled };
 }

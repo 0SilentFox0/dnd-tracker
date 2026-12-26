@@ -56,7 +56,7 @@ describe('planRestore', () => {
     it('keeps a disabled section and an unknown field of the target', () => {
         const target = {
             system,
-            morale: { cap: 7 },
+            heroScaling: { hpBaseLevels: 7 },
             fromTheFuture: { on: true },
         };
 
@@ -122,7 +122,7 @@ describe('planRestore', () => {
         expect(
             plan(
                 { system },
-                { system: withModule(system, 'morale', true) },
+                { system: withModule(system, 'heroscaling', true) },
                 facts
             ).blocked
         ).toBe('modulesInBattle');
@@ -143,7 +143,7 @@ describe('planRestore', () => {
     });
 
     it('keeps the current modules when the old set is no longer valid', () => {
-        const current = { system: withModule(system, 'morale', true) };
+        const current = { system: withModule(system, 'heroscaling', true) };
 
         const result = plan(current, {
             system: { key: 'dnd5e', modules: ['gone'] },
@@ -195,14 +195,16 @@ describe('planRestore', () => {
                             id: 'a',
                             name: 'Rally',
                             trigger: { event: 'turnStart' },
-                            effects: [{ kind: 'changeMorale', delta: 1 }],
+                            effects: [{ kind: 'stabilize' }],
                         },
                     },
                 ],
             },
         };
 
-        expect(plan({ system }, target).warnings).toEqual([
+        const bare = { key: 'dnd5e', modules: [] };
+
+        expect(plan({ system: bare }, target).warnings).toEqual([
             { code: 'modulesKept' },
             { code: 'mechanicsOff', names: ['Rally'] },
         ]);

@@ -65,15 +65,15 @@ beforeEach(() => {
 
 describe('useCampaignModules', () => {
     it('toggles come from the server data', () => {
-        const { result } = setup(view({ key: 'dnd5e', modules: ['morale'] }));
+        const { result } = setup(view({ key: 'dnd5e', modules: ['offhand'] }));
 
         expect(
-            result.current.toggles.find((t) => t.id === 'morale')?.active
+            result.current.toggles.find((t) => t.id === 'offhand')?.active
         ).toBe(true);
     });
 
     it('a free module: sends the patch, stores the view, refreshes the rest', async () => {
-        const next = view({ key: 'dnd5e', modules: ['morale'] });
+        const next = view({ key: 'dnd5e', modules: ['offhand'] });
 
         vi.mocked(updateCampaignRules).mockResolvedValue(next);
 
@@ -82,11 +82,11 @@ describe('useCampaignModules', () => {
         const invalidate = vi.spyOn(client, 'invalidateQueries');
 
         await act(() =>
-            result.current.apply({ key: 'dnd5e', modules: ['morale'] })
+            result.current.apply({ key: 'dnd5e', modules: ['offhand'] })
         );
 
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
-            system: { modules: ['morale'] },
+            system: { modules: ['offhand'] },
         });
         expect(confirm).not.toHaveBeenCalled();
         expect(client.getQueryData(campaignKeys.rules('c1'))).toEqual(next);
@@ -173,7 +173,7 @@ describe('useCampaignModules', () => {
         const { result } = setup(view({ key: 'dnd5e' }));
 
         await act(() =>
-            result.current.apply({ key: 'dnd5e', modules: ['morale'] })
+            result.current.apply({ key: 'dnd5e', modules: ['offhand'] })
         );
 
         expect(notify).toHaveBeenCalledWith('boom');
@@ -182,7 +182,7 @@ describe('useCampaignModules', () => {
 
     it('apply sends the draft as one PATCH with the full explicit set', async () => {
         vi.mocked(updateCampaignRules).mockResolvedValue(
-            view({ key: 'dnd5e', modules: ['lair', 'morale'] })
+            view({ key: 'dnd5e', modules: ['lair', 'offhand'] })
         );
 
         const { result } = setup(view({ key: 'dnd5e' }));
@@ -190,13 +190,13 @@ describe('useCampaignModules', () => {
         await act(() =>
             result.current.apply({
                 key: 'dnd5e',
-                modules: ['lair', 'morale'],
+                modules: ['lair', 'offhand'],
             })
         );
 
         expect(updateCampaignRules).toHaveBeenCalledTimes(1);
         expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
-            system: { modules: ['lair', 'morale'] },
+            system: { modules: ['lair', 'offhand'] },
         });
         expect(confirm).not.toHaveBeenCalled();
     });
@@ -231,7 +231,7 @@ describe('useCampaignModules', () => {
 
         try {
             vi.mocked(updateCampaignRules).mockResolvedValue(
-                view({ key: 'dnd5e', modules: ['-dtest', 'morale'] })
+                view({ key: 'dnd5e', modules: ['-dtest', 'offhand'] })
             );
 
             const { result } = setup(view({ key: 'dnd5e' }));
@@ -239,12 +239,12 @@ describe('useCampaignModules', () => {
             await act(() =>
                 result.current.apply({
                     key: 'dnd5e',
-                    modules: ['morale', '-dtest'],
+                    modules: ['offhand', '-dtest'],
                 })
             );
 
             expect(updateCampaignRules).toHaveBeenCalledWith('c1', {
-                system: { modules: ['-dtest', 'morale'] },
+                system: { modules: ['-dtest', 'offhand'] },
             });
         } finally {
             metas.pop();

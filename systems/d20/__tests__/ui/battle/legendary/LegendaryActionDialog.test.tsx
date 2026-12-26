@@ -168,7 +168,9 @@ it('offers lair actions independently of legendary budget and sends kind lair', 
             name: 'Туман лігва',
             trigger: { event: 'action' },
             limits: { lair: true },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         }),
     ];
     render(<LegendaryActionDialog participant={dragon} onClose={vi.fn()} />, {

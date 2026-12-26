@@ -20,6 +20,7 @@ import {
     isImportKind,
     nameKey,
 } from '@/lib/utils/content/import';
+import { upgradeLegacyScales } from '@/lib/utils/rules/scales/ready/upgrade-names';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 import { systemIssues } from '@/lib/utils/rules/section-registry';
 import { contentKindsOf } from '@/lib/utils/rules/systems/catalog';
@@ -211,11 +212,8 @@ function rowIssues(kind: PackKind, rows: PackRow[]): PackIssue[] {
             else matches.set(value, String(raw.slug));
         }
 
-        if (!isImportKind(kind)) {
-            for (const message of rowSchemaIssues(kind, raw)) add(message);
-
-            return;
-        }
+        if (!isImportKind(kind))
+            return rowSchemaIssues(kind, raw).forEach((m) => add(m));
 
         const { slug: _slug, origin: _origin, extra: _extra, ...fields } = raw;
 
@@ -244,7 +242,7 @@ function rowIssues(kind: PackKind, rows: PackRow[]): PackIssue[] {
         );
 
         const parsed = CONTENT_RESOURCES[kind].schemas.create.safeParse(
-            spec.toBody ? spec.toBody(resolved, 'create') : resolved
+            upgradeLegacyScales(spec.toBody?.(resolved, 'create') ?? resolved)
         );
 
         if (!parsed.success)

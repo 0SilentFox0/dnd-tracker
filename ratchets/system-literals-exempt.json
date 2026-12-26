@@ -1,12 +1,9 @@
 {
   "app/(app)/dev/fx-spells/page.tsx": 2,
   "lib/server/campaigns/campaign-refs.ts": 1,
-  "scripts/archive/db/backfill-morale-ext.ts": 1,
-  "scripts/archive/db/lib/backfill-morale-ext-plan.ts": 1,
   "scripts/constructor/backfill-content-fields.ts": 1,
   "scripts/constructor/backfill/plan.ts": 2,
   "scripts/db/lib/backfill-rule-modules/plan.ts": 5,
   "scripts/shared/pack-library.ts": 2,
-  "scripts/shared/systems-index-facts.ts": 1,
-  "scripts/sim/morale-gate.ts": 1
+  "scripts/shared/systems-index-facts.ts": 1
 }

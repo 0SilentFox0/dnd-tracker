@@ -5,12 +5,12 @@ import { context, goblin, participant } from './fixtures';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { courageIn, withCourage } from '@/lib/test/courage';
+import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { packAbility } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 
 const angel = resolved({
@@ -34,15 +34,21 @@ const strike = resolved({
     name: 'Удар',
     trigger: { event: 'action' },
     limits: { perBattle: 1 },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const base = participant('hero', { controlledBy: 'user-1' }, {});
 
-const hero: BattleParticipant = {
-    ...base,
-    battleData: { ...base.battleData, resolvedAbilities: [angel, strike] },
-};
+const hero: BattleParticipant = withCourage(
+    {
+        ...base,
+        battleData: {
+            ...base.battleData,
+            resolvedAbilities: [angel, strike],
+        },
+    },
+    0
+);
 
 const fallen = (): BattleParticipant => {
     const p = participant(
@@ -84,7 +90,7 @@ describe('abilityActionMutation', () => {
         );
 
         expect(h.actionFlags.hasUsedAction).toBe(true);
-        expect(moraleIn(h)).toBe(1);
+        expect(courageIn(h)).toBe(1);
         expect(h.battleData.abilityUsage?.[strike.key].battle).toBe(1);
     });
 
@@ -216,7 +222,9 @@ describe('abilityActionMutation', () => {
             name: 'Ривок',
             trigger: { event: 'action' },
             limits: { cooldownRounds: 2 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const cooling = {
@@ -257,7 +265,9 @@ describe('abilityActionMutation', () => {
         const bonus = resolved({
             id: 'b',
             trigger: { event: 'bonusAction' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const h = {
@@ -286,24 +296,13 @@ describe('abilityActionMutation', () => {
     });
 
     it('panicking participant is rejected, non-controller gets 403', async () => {
-        const panic = {
-            participantId: 'hero',
-            d10Roll: 1,
-            moraleResult: {
-                shouldSkipTurn: true,
-                hasExtraTurn: false,
-                moralePositive: false,
-                message: '',
-            },
-        };
-
         const ctx = context({ participants: [hero, goblin] });
 
         const body = { participantId: 'hero', abilityKey: strike.key };
 
         await expect(
             abilityActionMutation(
-                { ...ctx, scene: { ...ctx.scene, sceneState: pendingSlot(panic) } },
+                { ...ctx, participants: [panicked(hero), goblin] },
                 body
             )
         ).rejects.toThrow(expect.objectContaining({ code: 'action_used' }));

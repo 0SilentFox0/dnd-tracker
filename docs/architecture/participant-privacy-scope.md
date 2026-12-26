@@ -46,7 +46,7 @@
 
 ## Що вже закрито на сервері (Ч19)
 
-Єдиний виняток із «приховування лише в UI» — резерв: для гравця сервер віддає заглушки `{ id, side, reserved }` (`reserveStub`/`stubReserve`) у GET/SSR, відповіді мутації й публічній Pusher-дельті, а бій у `PREPARED` прихований повністю (див. «Підготовлений бій»). Поля, які проєкція лишає (`battleData.dying`, `scene.system`, `ext.morale.cap` зі слота), гравець бачить у мережі. Тому система не кладе секретів у слоти стану (`battleData.system`). Джерела учасників (`character`/`unit`) перевіряються на належність кампанії (`assertParticipantSources`).
+Єдиний виняток із «приховування лише в UI» — резерв: для гравця сервер віддає заглушки `{ id, side, reserved }` (`reserveStub`/`stubReserve`) у GET/SSR, відповіді мутації й публічній Pusher-дельті, а бій у `PREPARED` прихований повністю (див. «Підготовлений бій»). Поля, які проєкція лишає (`battleData.dying`, `scene.system`), гравець бачить у мережі. Тому система не кладе секретів у слоти стану (`battleData.system`). Джерела учасників (`character`/`unit`) перевіряються на належність кампанії (`assertParticipantSources`).
 
 ## Підготовлений бій
 
@@ -102,7 +102,7 @@
 Рішення для учасника, який не точний для глядача (`canSeeExactStats` + власні герої за `controlledBy`):
 
 - `currentHp`/`maxHp`: проєкція на відро `healthState` (`maxHp = 100`; 100/75/40/10/0), тож UI грубого стану не змінюється; `tempHp` та `armorClass` = 0;
-- `abilities`: лише `level`, `initiative`, `baseInitiative`, `race(Id)`; бали й модифікатори нейтральні; слот `system` без `ext` (мораль, лігво, d20 death saves);
+- `abilities`: лише `level`, `initiative`, `baseInitiative`, `race(Id)`; бали й модифікатори нейтральні; слот `system` без `ext` (лігво, d20 death saves);
 - `battleData`: без `hpMultiplier`, `damageMultiplier`, `lairResistances`, `senses`, `languages`, `telepathy`, `pendingHits`, `ingredientStock`, `legendary`; слот `system` без `ext`; concealed-ефекти знято;
 - `spellcasting` порожній; `attacks`, `resolvedAbilities`, активні ефекти лишаються (потрібні карті, аурам і досяжності клієнта) — свідомий залишок;
 - патчі (`patched`) проєктуються за `maxHp`/`status` власника, секретні ключі відкидаються.
@@ -112,12 +112,12 @@
 ### Виправлення за рев'ю L8b
 
 - **Журнал**: для цілі, чиї стати глядач не бачить, `change` лишається, а `oldHp`/`newHp` стають відрами `healthState` (`hp-bucket.ts`), `spellAttacks[].ac` знімається. `damageSteps` лишаються свідомо: з них будується «спостережене» (`observedTraits`), а опір і так виводиться з `change`. Рядки (`log`) проходять `withoutSecretNumbers` (`view/log-secrets.ts`): точні HP, КЗ, тимчасові HP, лічильники легендарних дій, мораль і накопичена магія того, чиї стати глядач не бачить, стають `?`, а «Зміна HP (DM)» лишається без чисел. СК ворога ховається, коли проти нього кидає герой; СК героя, проти якого кидає ворог, видно. Кого вже немає в бою, той невідомий, і числа ховаються. Записи старого формату (`resultText` без `log`) чистить `withoutExactNumbers` (`log/legacy.ts`). Відкритими лишаються шкода й лікування, кубики, підсумки, бонуси в рядку кидка, цілі відсоткових тестів, КЗ і HP предметів; повний список — `view/__tests__/fixtures/log-numbers.json`.
-- **Слоти систем**: ядро завжди знімає `slot.ext` (стан модулів), спершу звівши слот бою до поточної форми через `participant.upgradeState`, тож плоскі поля старих боїв ховаються так само, а решту ховає сама система через `RuleSystemParticipant.redactSlot` (список `SlotRedactor(slot, scope)`, `scope` = `abilities` | `battle`). wfrp (`redactWfrpSlot`, `systems/wfrp/rules/redact.ts`) лишає розмір, `flexible` і швидкість ходу; характеристики, `ap`, `ward`, `fortune`, `fortuneTemp`, `fate`, `sin` прибирає. Його модулі повертають зі свого `ext` видиме: `wfrpmagic` — усе, крім пулу `channelledSl` (`redactMagicSlot`), `wfrppsychology` — увесь стан (`redactPsychologySlot`). d20 свого не має: його приховане лежить лише в `ext`; мораль повертає видимий `cap` з `ext` (`redactMoraleSlot`). Редактори отримують `rules` ( `redactParticipantsForViewer(viewer, participants, rules)`).
+- **Слоти систем**: ядро завжди знімає `slot.ext` (стан модулів), спершу звівши слот бою до поточної форми через `participant.upgradeState`, тож плоскі поля старих боїв ховаються так само, а решту ховає сама система через `RuleSystemParticipant.redactSlot` (список `SlotRedactor(slot, scope)`, `scope` = `abilities` | `battle`). wfrp (`redactWfrpSlot`, `systems/wfrp/rules/redact.ts`) лишає розмір, `flexible` і швидкість ходу; характеристики, `ap`, `ward`, `fortune`, `fortuneTemp`, `fate`, `sin` прибирає. Його модулі повертають зі свого `ext` видиме: `wfrpmagic` — усе, крім пулу `channelledSl` (`redactMagicSlot`), `wfrppsychology` — увесь стан (`redactPsychologySlot`). d20 свого не має: його приховане лежить лише в `ext`. Редактори отримують `rules` ( `redactParticipantsForViewer(viewer, participants, rules)`).
 - **Клієнт**: сцена несе `redacted: true`, коли сервер проєктував ворогів; `deriveScene` тоді не вважає дані точними, навіть якщо в героя є `seeEnemyHp`. ДМ без підписаного dm-каналу на `redacted` дельту лише інвалідує сцену, версія перевіряється до інвалідації. Зміна `side`/`controlledBy` шле повного учасника, не патч.
 - **FX**: для ворога-відра число удару береться з `FxImpact.delta` (з `hpChanges[].change`), а удар без зміни відра теж дає зміну.
 ### Хвости L8b (хвиля 2b)
 
-- **Статблок**: для не-точного учасника `attacks` втрачають `attackBonus` (0), `damageDice` (`''`), `damageBonus`, `guaranteedDamage`, `versatileDice`, `damageDistribution`, `extraDamage`; лишаються тип, дальність, `reachCells`, `targetType`, ліміти цілей (карта/досяжність). З `resolvedAbilities` знімаються ефекти `resistance` і `spellAbsorb` (здібність, що лишилась без ефектів, випадає). Те саме в патчах. `combatStats.morale` ворога = 0 (копія для старих вкладок), `ext.morale.value` знімає `redactMoraleSlot` (бейдж моралі ховається); союзники й глядачі з `seeEnemyHp` без змін.
+- **Статблок**: для не-точного учасника `attacks` втрачають `attackBonus` (0), `damageDice` (`''`), `damageBonus`, `guaranteedDamage`, `versatileDice`, `damageDistribution`, `extraDamage`; лишаються тип, дальність, `reachCells`, `targetType`, ліміти цілей (карта/досяжність). З `resolvedAbilities` знімаються ефекти `resistance` і `spellAbsorb` (здібність, що лишилась без ефектів, випадає). Те саме в патчах. числа шкал ворога вирізає `view/redaction/scales.ts` за видимістю шкали; союзники й глядачі з `seeEnemyHp` без змін.
 - **dm-дублікат**: `redactDeltaForPlayers.changed` тепер true лише коли проєкція серіалізується інакше, ніж повна дельта (патч ворога без HP/ефектів/секретів — одне публічне повідомлення без `redacted`).
 - **GET при `redacted`**: відкладений і об'єднаний (400 мс, один GET на серію дельт). Чинні правила — «Коли `redacted` дельта потребує GET».
 - **M3/M4**: власний герой гравця на ворожому боці в публічній дельті проєктується як для `PLAYER_VIEWER` — клієнт це компенсує GET (`controlsNonAlly`). Журнал для глядача зі `seeEnemyHp` лишається редагованим (відра HP, без AC заклинань): публічний канал спільний і серверної точної копії для нього немає — свідомий компроміс.
@@ -125,7 +125,7 @@
 
 ### Виправлення за рев'ю хвилі 2b
 
-- **Власний герой у цій же дельті**: зачарування в `redacted` дельті не лишає гравцю проєктованої копії героя (attackBonus 0, AC 0, morale 0) — перевіряється стан і до, і після дельти.
+- **Власний герой у цій же дельті**: зачарування в `redacted` дельті не лишає гравцю проєктованої копії героя (attackBonus 0, AC 0) — перевіряється стан і до, і після дельти.
 - **Здібності**: якщо з `resolvedAbilities` знято ефект `resistance`/`spellAbsorb`, а здібність лишилась, її `description` і `details` обнуляються (там могли бути числа опорів).
 - **Відомий компроміс (egress)**: у PvP/NEUTRAL кожен гравець зі героєм не на стороні союзників робить повний GET сцени на кожну урізану дельту (debounce 400 мс). Майбутнє рішення: персональний канал Pusher або «точні» патчі власника у відповіді мутації.
 

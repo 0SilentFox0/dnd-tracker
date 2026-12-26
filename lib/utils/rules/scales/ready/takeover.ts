@@ -1,32 +1,15 @@
-import type { ReadyScaleId } from './ids';
-import { TAKEN_OVER } from './switch';
-
-import { ALL_META, type Metas } from '@/lib/utils/rules/systems/catalog';
-import type { ScaleTakeover } from '@/lib/utils/rules/systems/meta';
+import { READY_SCALES, type ScaleTakeover } from './catalog';
+import { READY_SCALE_IDS, type ReadyScaleId } from './ids';
 
 export interface Takeover extends ScaleTakeover {
-    /** The module the ready scale replaces */
-    module: string;
-    /** `section.item` of the stored rules whose `false` had it off */
-    switchedBy?: string;
+    scale: ReadyScaleId;
 }
 
-/** What the meta of a module says about the ready scale that replaces it, taken over or not */
-export function takeoverOf(
-    scale: ReadyScaleId,
-    metas: Metas = ALL_META
-): Takeover | undefined {
-    const meta = metas.find((m) => m.scaleTakeover?.scale === scale);
+export function takeoverOf(scale: ReadyScaleId): Takeover | undefined {
+    const { takeover } = READY_SCALES[scale];
 
-    return (
-        meta?.scaleTakeover && {
-            ...meta.scaleTakeover,
-            module: meta.module,
-            switchedBy: meta.switchedBy,
-        }
-    );
+    return takeover && { ...takeover, scale };
 }
 
-/** The takeovers in force */
 export const takenOver = (): Takeover[] =>
-    TAKEN_OVER.flatMap((id) => takeoverOf(id) ?? []);
+    READY_SCALE_IDS.flatMap((id) => takeoverOf(id) ?? []);

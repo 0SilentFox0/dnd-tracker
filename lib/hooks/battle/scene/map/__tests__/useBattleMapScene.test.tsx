@@ -9,6 +9,7 @@ import { useBattleMapScene } from '@/lib/hooks/battle/scene/map/useBattleMapScen
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import type { MapTerrainData } from '@/types/api';
+import type { PendingCheck } from '@/types/battle/checks';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
 enableRealIntl();
@@ -24,9 +25,12 @@ function setup(
     isDM: boolean,
     mapAim: MapAim | null = null,
     mapPick: MapPick | null = null,
-    morale = 0
+    openCheck = false
 ) {
-    const scene = fakeScene({ isDM, map, mapAim, mapPick, morale });
+    const scene = fakeScene({ isDM, map, mapAim, mapPick });
+
+    if (openCheck)
+        scene.me.battleData.pendingChecks = [{ id: 'c1' } as PendingCheck];
 
     scene.me.battleData.position = { x: 0, y: 0 };
     scene.gob.battleData.position = { x: 1, y: 0 };
@@ -89,8 +93,8 @@ describe('useBattleMapScene', () => {
         });
     });
 
-    it('до перевірки моралі клік по клітинці не рухає героя', () => {
-        const due = setup(false, null, null, 2);
+    it('поки перевірка відкрита клік по клітинці не рухає героя', () => {
+        const due = setup(false, null, null, true);
 
         act(() => due.current().actions.onCellClick?.({ x: 3, y: 0 }));
         expect(due.value.actions.move.mutate).not.toHaveBeenCalled();
@@ -486,7 +490,10 @@ describe('useBattleMapScene', () => {
         });
 
         it('ховер показує превʼю шаблону, а без ховера — обрану точку', () => {
-            const { current, shown } = setup(false, aim({ aim: { x: 0, y: 3 } }));
+            const { current, shown } = setup(
+                false,
+                aim({ aim: { x: 0, y: 3 } })
+            );
 
             expect(shown().aim).toEqual({ x: 0, y: 3 });
             expect(shown().marks?.get('0:4')).toBe('template');
@@ -511,8 +518,8 @@ describe('useBattleMapScene', () => {
 
             act(() => current().actions.onCellHover?.({ x: 4, y: 2 }));
 
-            const template = [...(shown().marks ?? [])].flatMap(
-                ([k, m]) => (m === 'template' ? [k] : [])
+            const template = [...(shown().marks ?? [])].flatMap(([k, m]) =>
+                m === 'template' ? [k] : []
             );
 
             expect(template).toHaveLength(8);
@@ -534,7 +541,10 @@ describe('useBattleMapScene', () => {
         });
 
         it('ховер поза дальністю превʼю не змінює', () => {
-            const { current, shown } = setup(false, aim({ aim: { x: 0, y: 3 } }));
+            const { current, shown } = setup(
+                false,
+                aim({ aim: { x: 0, y: 3 } })
+            );
 
             act(() => current().actions.onCellHover?.({ x: 9, y: 4 }));
             expect(shown().aim).toEqual({ x: 0, y: 3 });

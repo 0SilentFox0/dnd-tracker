@@ -5,6 +5,7 @@ import {
     CombatStatus,
     ParticipantSide,
 } from '@/lib/constants/battle';
+import { courageIn, withCourage, withCourageScale } from '@/lib/test/courage';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { buildParticipantPatch } from '@/lib/utils/battle/store/participant-patch';
 import {
@@ -15,8 +16,6 @@ import {
     redactPendingForViewer,
 } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipantPatch } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingStrike } from '@/types/battle/checks';
@@ -325,9 +324,11 @@ describe('a roll that is no longer pending', () => {
     });
 });
 
+const SCALE_RULES = withCourageScale(DEFAULT_RULES);
+
 describe('statblock numbers (L8b M1/morale)', () => {
     const armed = (): BattleParticipant => {
-        const p = MORALE.with(foe(), { cap: 3, value: 2 });
+        const p = withCourage(foe(), 2);
 
         return {
             ...p,
@@ -376,11 +377,7 @@ describe('statblock numbers (L8b M1/morale)', () => {
     };
 
     it('ворог: опори й бонуси атак знято, дальність лишається', () => {
-        const [p] = redactParticipantsForViewer(
-            player,
-            [armed()],
-            DEFAULT_RULES
-        );
+        const [p] = redactParticipantsForViewer(player, [armed()], SCALE_RULES);
 
         const [atk] = p.battleData.attacks;
 
@@ -431,7 +428,7 @@ describe('statblock numbers (L8b M1/morale)', () => {
         const [p] = redactParticipantsForViewer(
             player,
             [withText],
-            DEFAULT_RULES
+            SCALE_RULES
         );
 
         expect(JSON.stringify(p.battleData.resolvedAbilities)).not.toContain(
@@ -443,11 +440,11 @@ describe('statblock numbers (L8b M1/morale)', () => {
         const [enemy] = redactParticipantsForViewer(
             player,
             [armed()],
-            DEFAULT_RULES
+            SCALE_RULES
         );
 
         expect(enemy.combatStats).toMatchObject({ morale: 0 });
-        expect(MORALE.of(enemy)).toEqual({ cap: 3 });
+        expect(enemy.battleData.scales?.courage).toBeUndefined();
 
         const ally = {
             ...armed(),
@@ -455,8 +452,8 @@ describe('statblock numbers (L8b M1/morale)', () => {
         };
 
         expect(
-            moraleIn(
-                redactParticipantsForViewer(player, [ally], DEFAULT_RULES)[0]
+            courageIn(
+                redactParticipantsForViewer(player, [ally], SCALE_RULES)[0]
             )
         ).toBe(2);
     });
@@ -468,7 +465,7 @@ describe('statblock numbers (L8b M1/morale)', () => {
             redactParticipantsForViewer(
                 { ...player, canSeeEnemyHp: true },
                 all,
-                DEFAULT_RULES
+                SCALE_RULES
             )
         ).toBe(all);
     });
@@ -492,13 +489,13 @@ describe('statblock numbers (L8b M1/morale)', () => {
                 },
             ],
             [owner],
-            DEFAULT_RULES
+            SCALE_RULES
         );
 
         expect(patch.combatStats).not.toHaveProperty('morale');
         expect(patch.battleData?.system).toEqual({
             key: 'd20',
-            data: { ext: { morale: { cap: 3 } } },
+            data: {},
         });
         expect(patch.battleData?.attacks?.[0].attackBonus).toBe(0);
     });

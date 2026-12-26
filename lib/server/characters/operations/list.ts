@@ -21,6 +21,7 @@ import { loadHeroRoles } from '@/lib/server/characters/core/read/hero-roles';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { hideScales } from '@/lib/utils/characters/resources/scales';
+import { withOwnStarts } from '@/lib/utils/rules/scales/own-start';
 import {
     type RuleSystemDefinition,
     ruleSystemOf,
@@ -222,7 +223,11 @@ export const listOperation = defineCharacterOperation({
             shown
         );
 
-        return shown.map(flattenStoredColumns).map((row) => ({
+        const flat = shown.map((row) =>
+            flattenStoredColumns(withOwnStarts(row))
+        );
+
+        return flat.map((row) => ({
             ...row,
             ...listedStats(baked?.get(row.id)),
             ...(roles.has(row.id) && { role: roles.get(row.id) }),

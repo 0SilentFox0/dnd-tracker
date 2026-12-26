@@ -3,19 +3,20 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
+import { withCourageScale } from '@/lib/test/courage';
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/value';
 import { applyResistance, hasImmunity } from '@/lib/utils/battle/resistance';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     HEROES,
     packAbilities,
 } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
-import { effectiveMorale } from '@/systems/morale/rules/effective-morale';
 import type { BattleParticipant } from '@/types/battle';
 
 const ABILITY_KEYS = [
@@ -58,6 +59,8 @@ function raceRow(key: string | null) {
     };
 }
 
+const RULES = withCourageScale(DEFAULT_RULES);
+
 function character(raceName: string, morale = 0) {
     return {
         id: 'ch1',
@@ -87,7 +90,7 @@ function character(raceName: string, morale = 0) {
 
 const context = (race: ReturnType<typeof raceRow>) =>
     ({
-        rules: DEFAULT_RULES,
+        rules: RULES,
         ext: {},
         spells: [],
         allSkills: [],
@@ -200,26 +203,23 @@ describe('race innate passives reach the battle participant', () => {
         const demon = await build('demons');
 
         expect(
-            applyResistance(demon, 20, 'fire', { rules: DEFAULT_RULES })
-                .finalDamage
+            applyResistance(demon, 20, 'fire', { rules: RULES }).finalDamage
         ).toBe(10);
         expect(
-            applyResistance(demon, 20, 'cold', { rules: DEFAULT_RULES })
-                .finalDamage
+            applyResistance(demon, 20, 'cold', { rules: RULES }).finalDamage
         ).toBe(20);
     });
 
     it('Некроманти: morale always 0, immune to poison', async () => {
         const necro = await build('necromancers', -2);
 
-        expect(effectiveMorale(necro, [necro])).toEqual({
+        expect(scaleValue(necro, 'courage', [necro])).toEqual({
             value: 0,
             ignored: true,
         });
         expect(hasImmunity(necro, 'poison')).toBe(true);
         expect(
-            applyResistance(necro, 20, 'poison', { rules: DEFAULT_RULES })
-                .finalDamage
+            applyResistance(necro, 20, 'poison', { rules: RULES }).finalDamage
         ).toBe(0);
 
         const human = await build('humans');
@@ -247,14 +247,14 @@ describe('race innate passives reach the battle participant', () => {
         const { participants } = runAbilities(
             [human, ally, foe],
             { type: 'battleStart' },
-            { rules: DEFAULT_RULES, round: 1, rng: seq(0.5) }
+            { rules: RULES, round: 1, rng: seq(0.5) }
         );
 
         const [h, a, f] = participants;
 
-        expect(effectiveMorale(h, participants).value).toBe(-1);
-        expect(effectiveMorale(a, participants).value).toBe(1);
-        expect(effectiveMorale(f, participants).value).toBe(0);
+        expect(scaleValue(h, 'courage', participants).value).toBe(-1);
+        expect(scaleValue(a, 'courage', participants).value).toBe(1);
+        expect(scaleValue(f, 'courage', participants).value).toBe(0);
         expect(h.battleData.activeEffects[0].duration).toBe(2);
     });
 
@@ -265,13 +265,12 @@ describe('race innate passives reach the battle participant', () => {
 
         expect(
             applyResistance(mage, 20, 'magic', {
-                rules: DEFAULT_RULES,
+                rules: RULES,
                 fromSpell: true,
             }).finalDamage
         ).toBe(17);
         expect(
-            applyResistance(mage, 20, 'fire', { rules: DEFAULT_RULES })
-                .finalDamage
+            applyResistance(mage, 20, 'fire', { rules: RULES }).finalDamage
         ).toBe(20);
         expect(mage.spellcasting.spellSlots).toEqual(
             base.spellcasting.spellSlots
@@ -299,7 +298,7 @@ describe('race innate passives reach the battle participant', () => {
         } as const;
 
         const first = runAbilities([elf, foe], event, {
-            rules: DEFAULT_RULES,
+            rules: RULES,
             round: 1,
             rng: seq(0.5),
         });
@@ -309,7 +308,7 @@ describe('race innate passives reach the battle participant', () => {
         ]);
 
         const second = runAbilities(first.participants, event, {
-            rules: DEFAULT_RULES,
+            rules: RULES,
             round: 1,
             rng: seq(0.5),
         });

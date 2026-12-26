@@ -57,22 +57,36 @@ describe('mergeRules over the raw JSON (D4)', () => {
 
     it('merges deep by items: untouched items of a patched section stay as stored', () => {
         const { stored } = merge(
-            { system: { key: 'homm' }, morale: { enabled: false, cap: 5 } },
-            { morale: { enabled: true } }
+            {
+                system: { key: 'homm' },
+                heroScaling: { hpBaseLevels: 5, hpConCoefficient: 0.5 },
+            },
+            { heroScaling: { hpConCoefficient: 2 } }
         );
 
-        expect(stored?.morale).toEqual({ enabled: true, cap: 5 });
+        expect(stored?.heroScaling).toEqual({
+            hpBaseLevels: 5,
+            hpConCoefficient: 2,
+        });
     });
 
     it('stores what reading seeded, so a later module list cannot lose it', () => {
         const { stored } = merge(
             { system: { key: 'homm' }, actions: { retaliation: false } },
-            { system: { modules: ['morale'] } }
+            { system: { modules: ['lair'] } }
         );
 
         expect(stored?.customMechanics).toMatchObject({
-            list: [{ ready: 'counterBlow', enabled: false }],
-            seeded: ['counterBlow'],
+            list: [
+                { ready: 'counterBlow', enabled: false },
+                { ready: 'courage', enabled: true },
+                { ready: 'panic', enabled: true },
+            ],
+            seeded: ['counterBlow', 'courage', 'panic'],
+        });
+        expect(stored?.scales).toMatchObject({
+            list: [{ ready: 'courage', enabled: true }],
+            seeded: ['courage'],
         });
         expect(parseRules(stored).customMechanics).toEqual(
             stored?.customMechanics
@@ -188,11 +202,14 @@ describe('composition-driven registries', () => {
         expect(dnd5e.safeParse({ criticals: { critOn: 19 } }).success).toBe(
             true
         );
-        expect(dnd5e.safeParse({ morale: { cap: 5 } }).success).toBe(false);
+
+        const patch = { heroScaling: { hpBaseLevels: 5 } };
+
+        expect(dnd5e.safeParse(patch).success).toBe(false);
         expect(
             rulesetPatchSchemaFor(
-                sectionsOfSystem({ key: 'dnd5e', modules: ['morale'] })
-            ).safeParse({ morale: { cap: 5 } }).success
+                sectionsOfSystem({ key: 'dnd5e', modules: ['heroscaling'] })
+            ).safeParse(patch).success
         ).toBe(true);
         expect(
             rulesetPatchSchemaFor(sectionsOfSystem({ key: 'wfrp' })).safeParse({
@@ -217,7 +234,7 @@ describe('composition-driven registries', () => {
         expect(mechanicRegistryOf(allSections())).toEqual(MECHANIC_REGISTRY);
         expect(
             Object.keys(mechanicRegistryOf(sectionsOfSystem({ key: 'wfrp' })))
-        ).not.toContain('morale');
+        ).not.toContain('heroScaling');
     });
 
     it('stripPlayerHiddenRules clears exactly the playerHidden sections', () => {

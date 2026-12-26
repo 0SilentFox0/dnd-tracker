@@ -579,7 +579,8 @@
     "extraText": "{name} gets an extra turn at the end of the round",
     "haltTitle": "Turn lost",
     "haltText": "{name} loses the turn",
-    "toBattle": "To the battle"
+    "toBattle": "To the battle",
+    "chanceOf": "{name} chance"
   },
   "scales": {
     "title": "Scales",

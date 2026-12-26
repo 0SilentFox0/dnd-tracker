@@ -50,6 +50,23 @@ const own = (n: number) => ({
 
 const counterBlow = () => READY_MECHANICS.counterBlow.build(parseRules(homm()));
 
+/** What the homm preset adds next to counterBlow: the mechanics of its courage scale */
+const courage = () => {
+    const rules = parseRules(homm());
+
+    return [
+        READY_MECHANICS.courage.build(rules),
+        READY_MECHANICS.panic.build(rules),
+    ];
+};
+
+const SEEDED = ['counterBlow', 'courage', 'panic'];
+
+const ON = [{ ready: 'courage' }, { ready: 'panic' }].map((m) => ({
+    ...m,
+    enabled: true,
+}));
+
 describe('counterBlow', () => {
     it('answers an attack on the owner with its reaction, without a pause', () => {
         expect(counterBlow()).toMatchObject({
@@ -104,14 +121,17 @@ describe('seedReadyMechanics', () => {
     it('adds the mechanic of the preset, switched on', () => {
         const { list, seeded } = seed(homm());
 
-        expect(list).toEqual([counterBlow()]);
-        expect(seeded).toEqual(['counterBlow']);
+        expect(list).toEqual([counterBlow(), ...courage()]);
+        expect(seeded).toEqual(SEEDED);
     });
 
     it('keeps it off when the old switch was off', () => {
         const { list } = seed(homm({ actions: { retaliation: false } }));
 
-        expect(list).toMatchObject([{ ready: 'counterBlow', enabled: false }]);
+        expect(list).toMatchObject([
+            { ready: 'counterBlow', enabled: false },
+            ...ON,
+        ]);
     });
 
     it('adds nothing where neither the preset nor the list turns it on', () => {
@@ -133,7 +153,7 @@ describe('seedReadyMechanics', () => {
     });
 
     it('adds nothing where the DM had removed the module of the preset', () => {
-        const stored = { system: { key: 'homm', modules: ['morale'] } };
+        const stored = { system: { key: 'homm', modules: ['lair'] } };
 
         expect(seed(stored).list).toEqual([]);
     });
@@ -148,12 +168,12 @@ describe('seedReadyMechanics', () => {
         const saved = homm({ customMechanics: once.customMechanics });
 
         expect(parseRules(saved).customMechanics).toEqual(once.customMechanics);
-        expect(seed(saved).list).toHaveLength(1);
+        expect(seed(saved).list).toHaveLength(SEEDED.length);
     });
 
     it('does not bring back a deleted mechanic', () => {
         const stored = homm({
-            customMechanics: { list: [], seeded: ['counterBlow'] },
+            customMechanics: { list: [], seeded: SEEDED },
         });
 
         expect(seed(stored).list).toEqual([]);
@@ -170,8 +190,11 @@ describe('seedReadyMechanics', () => {
 
         const { list, seeded } = seed(stored);
 
-        expect(list).toMatchObject([{ enabled: true, appliesTo: 'heroes' }]);
-        expect(seeded).toEqual(['counterBlow']);
+        expect(list).toMatchObject([
+            { enabled: true, appliesTo: 'heroes' },
+            ...ON,
+        ]);
+        expect(seeded).toEqual(SEEDED);
     });
 
     it('leaves a stored copy as it is when the old switch was off', () => {
@@ -181,14 +204,14 @@ describe('seedReadyMechanics', () => {
                 customMechanics: { list: [{ ...counterBlow(), enabled }] },
             });
 
-            expect(seed(stored).list).toMatchObject([{ enabled }]);
+            expect(seed(stored).list).toMatchObject([{ enabled }, ...ON]);
         }
     });
 
     it('marks, without adding, where the DM had removed the module', () => {
         const stored = homm({ system: { key: 'homm', modules: [] } });
 
-        expect(seed(stored)).toEqual({ list: [], seeded: ['counterBlow'] });
+        expect(seed(stored)).toEqual({ list: [], seeded: SEEDED });
     });
 
     it('leaves the id of an own mechanic alone', () => {
@@ -199,6 +222,8 @@ describe('seedReadyMechanics', () => {
         expect(seed(stored).list.map((m) => m.id)).toEqual([
             'counter-blow',
             'counter-blow-2',
+            'courage',
+            'panic',
         ]);
     });
 });
@@ -218,13 +243,13 @@ describe('stored section', () => {
             homm({
                 customMechanics: {
                     list: [{ ...own(1), ready: 'gone' }, { id: 'broken' }],
-                    seeded: ['gone', 'counterBlow'],
+                    seeded: ['gone', ...SEEDED],
                 },
             })
         ).customMechanics;
 
         expect(list).toEqual([own(1)]);
-        expect(seeded).toEqual(['counterBlow']);
+        expect(seeded).toEqual(SEEDED);
     });
 
     it('keeps one entry per origin mark', () => {
@@ -236,7 +261,11 @@ describe('stored section', () => {
             })
         ).customMechanics;
 
-        expect(list.map((m) => m.id)).toEqual(['counter-blow']);
+        expect(list.map((m) => m.id)).toEqual([
+            'counter-blow',
+            'courage',
+            'panic',
+        ]);
     });
 
     it('limits only the own mechanics', () => {
@@ -257,7 +286,7 @@ describe('stored section', () => {
                     },
                 })
             ).customMechanics.list
-        ).toHaveLength(MAX_MECHANICS + 1);
+        ).toHaveLength(MAX_MECHANICS + SEEDED.length);
         expect(ownMechanics([own(1), counterBlow()])).toHaveLength(1);
     });
 });

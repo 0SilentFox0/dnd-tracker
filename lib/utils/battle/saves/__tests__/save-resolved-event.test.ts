@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeEffect,
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -13,11 +14,20 @@ import { castSpell } from '@/lib/utils/battle/spell';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
-const morale = (delta: number) => [{ kind: 'changeMorale' as const, delta }];
+const makeParticipant = (o: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(o), 0);
+
+const morale = (amount: number) => [
+    {
+        kind: 'changeScale' as const,
+        scale: 'courage',
+        op: 'add' as const,
+        amount,
+    },
+];
 
 const watcher = (
     result: 'success' | 'fail',
@@ -101,15 +111,15 @@ describe('saveResolved from a spell save', () => {
     it('a failed save fires once with success=false', () => {
         const r = castAt(1);
 
-        expect(moraleIn(r.casterUpdated)).toBe(2);
-        expect(moraleIn(byId(r.allParticipantsUpdated, 'e'))).toBe(3);
+        expect(courageIn(r.casterUpdated)).toBe(2);
+        expect(courageIn(byId(r.allParticipantsUpdated, 'e'))).toBe(3);
     });
 
     it('a passed save fires once with success=true', () => {
         const r = castAt(20);
 
-        expect(moraleIn(r.casterUpdated)).toBe(1);
-        expect(moraleIn(byId(r.allParticipantsUpdated, 'e'))).toBe(0);
+        expect(courageIn(r.casterUpdated)).toBe(1);
+        expect(courageIn(byId(r.allParticipantsUpdated, 'e'))).toBe(0);
     });
 });
 
@@ -117,7 +127,15 @@ describe('saveResolved from an ability save', () => {
     const ability = resolved({
         trigger: { event: 'hit', role: 'attacker' },
         save: { ability: 'constitution', dc: 15 },
-        effects: [{ kind: 'changeMorale', delta: 0, target: 'eventTarget' }],
+        effects: [
+            {
+                kind: 'changeScale',
+                scale: 'courage',
+                op: 'add',
+                amount: 0,
+                target: 'eventTarget',
+            },
+        ],
     });
 
     const hit: AbilityEvent = {
@@ -153,7 +171,7 @@ describe('saveResolved from an ability save', () => {
         );
 
     it.each([0, 0.99])('fires for the ability save (rng %s)', (roll) => {
-        expect(moraleIn(byId(run(roll).participants, 'a'))).toBe(1);
+        expect(courageIn(byId(run(roll).participants, 'a'))).toBe(1);
     });
 });
 
@@ -244,6 +262,6 @@ describe('rollEnds results', () => {
             rng: seq(0.5),
         });
 
-        expect(moraleIn(byId(out.participants, 't'))).toBe(2);
+        expect(courageIn(byId(out.participants, 't'))).toBe(2);
     });
 });

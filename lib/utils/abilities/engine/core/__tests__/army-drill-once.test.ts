@@ -32,7 +32,8 @@ describe('Вишкіл війська', () => {
         for (const p of participants)
             expect(
                 collectModifiers(participants, p.basicInfo.id, {
-                    stat: 'morale',
+                    stat: 'scale',
+                    scale: 'courage',
                 }).flat
             ).toBe(1);
     });

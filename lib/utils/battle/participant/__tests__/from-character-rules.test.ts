@@ -5,8 +5,6 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { moraleCapOf } from '@/systems/morale/rules/cap';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 
 const character = {
     id: 'ch1',
@@ -58,7 +56,7 @@ const context = {
 } as never;
 
 describe('createBattleParticipantFromCharacter: правила бою без повного контексту', () => {
-    it('мораль вимкнена в зафіксованих правилах: moraleCap 0 і ходу ніщо не блокує', async () => {
+    it('мораль вимкнена в зафіксованих правилах: шкали немає і ходу ніщо не блокує', async () => {
         const rules = parseRules({
             system: { key: 'homm' },
             morale: { enabled: false },
@@ -73,29 +71,23 @@ describe('createBattleParticipantFromCharacter: правила бою без п�
             { artifactRows: [], rules }
         );
 
-        expect(moraleCapOf(p)).toBe(0);
+        expect(p.battleData.scales?.courage).toBeUndefined();
         expect(
-            awaitsMoraleCheck(
-                {
-                    participants: [p],
-                    scene: { turnIndex: 0 },
-                },
-                p.basicInfo.id
-            )
-        ).toBe(false);
+            JSON.stringify(p.battleData.resolvedAbilities ?? [])
+        ).not.toContain('"courage"');
     });
 
-    it('без rules лишаються типові: moraleCap 3', async () => {
+    it('без rules лишаються типові: сміливість від -3 до 3', async () => {
         const p = await createBattleParticipantFromCharacter(
             character as never,
             'b1',
             ParticipantSide.ALLY,
             undefined,
             context,
-            { rules: DEFAULT_RULES }
+            { rules: parseRules({ system: { key: 'homm' } }) }
         );
 
-        expect(moraleCapOf(p)).toBe(3);
+        expect(p.battleData.scales?.courage?.max).toBe(3);
     });
 });
 

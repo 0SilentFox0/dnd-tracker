@@ -250,7 +250,6 @@ describe('T11 battle adapters', () => {
             'conditions',
             'initiative-reorder',
             'initiative-roll',
-            'morale-check',
             'move',
             'map-terrain',
             'map-walls',
@@ -514,19 +513,6 @@ describe('T11 battle adapters', () => {
         ).rejects.toMatchObject({ status: 400 });
         expect(fixture.rolls).toBe(0);
         expect(fixture.saves).toEqual([]);
-    });
-    it('morale server dice are deferred; invented d10 is rejected', async () => {
-        await prepareBattleAction(caller, 'morale-check', {
-            battleId: 'b',
-            body: { participantId: 'hero' },
-        });
-        expect(fixture.rolls).toBe(0);
-        await expect(
-            prepareBattleAction(caller, 'morale-check', {
-                battleId: 'b',
-                body: { participantId: 'hero', d10Roll: 10 },
-            })
-        ).rejects.toMatchObject({ status: 400 });
     });
     it('participant removal and control changes always need human confirmation', async () => {
         for (const [operation, body] of [

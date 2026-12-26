@@ -20,6 +20,7 @@ import {
     abilityRegistryOf,
     flowSegments,
     linesText,
+    nameScales,
 } from '@/lib/utils/abilities/segments';
 
 export const referenceKindSchema = z.enum([
@@ -45,14 +46,17 @@ async function listOf(
 
         const registry = abilityRegistryOf(await getTranslator(locale));
 
-        const unitView = systemServerOf(await loadRules(campaignId)).ai
-            ?.unitView;
+        const rules = await loadRules(campaignId);
+
+        const unitView = systemServerOf(rules).ai?.unitView;
 
         return units.map((u) => ({
             ...u,
             abilitySummary: linesText(
                 registry,
-                (u.abilitySummary ?? []).map(flowSegments)
+                (u.abilitySummary ?? []).map((f) =>
+                    nameScales(flowSegments(f), rules.scales.list)
+                )
             ),
             ...(unitView && u.characteristics && unitView(u)),
         }));

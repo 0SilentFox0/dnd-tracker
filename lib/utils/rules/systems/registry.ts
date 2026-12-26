@@ -15,8 +15,6 @@ import { DEATHSAVES_ABILITY_MODULE } from '@/systems/deathsaves/rules/ability-in
 import { HEROSCALING_MODULE } from '@/systems/heroscaling';
 import { INSPIRATION_MODULE } from '@/systems/inspiration';
 import { LAIR_MODULE } from '@/systems/lair';
-import { MORALE_MODULE } from '@/systems/morale';
-import { MORALE_ABILITY_MODULE } from '@/systems/morale/rules/ability-install';
 import { OFFHAND_MODULE } from '@/systems/offhand';
 import { OPPORTUNITY_MODULE } from '@/systems/opportunity';
 import { SKILLTREES_MODULE } from '@/systems/skilltrees';
@@ -38,7 +36,6 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     heroscaling: HEROSCALING_MODULE,
     inspiration: INSPIRATION_MODULE,
     lair: LAIR_MODULE,
-    morale: MORALE_MODULE,
     offhand: OFFHAND_MODULE,
     opportunity: OPPORTUNITY_MODULE,
     skilltrees: SKILLTREES_MODULE,
@@ -56,7 +53,6 @@ export const ABILITY_MODULES: Record<string, AbilityModule> = {
     // <systems:generated>
     d20: D20_ABILITY_MODULE,
     deathsaves: DEATHSAVES_ABILITY_MODULE,
-    morale: MORALE_ABILITY_MODULE,
     wfrp: WFRP_ABILITY_MODULE,
     // </systems:generated>
 };

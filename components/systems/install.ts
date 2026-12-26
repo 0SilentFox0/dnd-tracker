@@ -71,14 +71,6 @@ export const LOADERS: Record<string, Loader> = {
         rules: () => import('@/systems/lair').then((m) => m.LAIR_MODULE),
         ui: () => import('@/systems/lair/ui').then((m) => m.LAIR_MODULE_UI),
     },
-    morale: {
-        rules: () => import('@/systems/morale').then((m) => m.MORALE_MODULE),
-        ui: () => import('@/systems/morale/ui').then((m) => m.MORALE_MODULE_UI),
-        ability: () =>
-            import('@/systems/morale/rules/ability-install').then(
-                (m) => m.MORALE_ABILITY_MODULE
-            ),
-    },
     offhand: {
         rules: () => import('@/systems/offhand').then((m) => m.OFFHAND_MODULE),
     },

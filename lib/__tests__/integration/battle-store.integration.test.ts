@@ -20,7 +20,6 @@ import {
     loadSnapshotsFrom,
     restoreParticipantsAt,
 } from '@/lib/utils/battle/store';
-import { pendingSlot } from '@/systems/morale/__tests__/pending';
 import type { BattleParticipant } from '@/types/battle';
 
 const ids = {
@@ -311,14 +310,10 @@ describe.skipIf(!isLocalDevDatabaseEnv())('battle store (local DB)', () => {
         ).rejects.toBeInstanceOf(BattleConflictError);
     });
 
-    it('сценовий слот зберігається і очищається без колонки pendingMoraleCheck', async () => {
+    it('сценовий слот зберігається і очищається', async () => {
         const before = await mustLoad();
 
-        const slot = pendingSlot({
-            participantId: 'hero',
-            d10Roll: 5,
-            moraleResult: {},
-        });
+        const slot = { key: 'd20', data: { ext: { lair: { round: 5 } } } };
 
         await saveBattle(prisma, before, {
             scene: { sceneState: slot },

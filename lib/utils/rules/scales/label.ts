@@ -40,13 +40,37 @@ export function withScaleNames<T>(
         Object.entries(node).map(([k, v]) => [k, withScaleNames(v, scales)])
     );
 
+    // a lone `{ scale }` is a column of a class table, not a campaign scale
     const found =
-        typeof node.kind === 'string' &&
-        scales.find((s) => s.id === node.scale);
+        Object.keys(node).length > 1 && scales.find((s) => s.id === node.scale);
 
     if (found) out.scale = found.name || (found.ready ?? found.id);
 
     return out as T;
+}
+
+export type FormulaPart = string | { name: LogLine; chance: boolean };
+
+/** A formula split so the variables of scales can read as their names; an unknown id gets `missing` */
+export function formulaParts(
+    formula: string,
+    scales: readonly { id: string; name: string; ready?: ReadyScaleId }[],
+    missing: LogLine
+): FormulaPart[] {
+    return formula
+        .split(/(\bscale_[a-z0-9_]+)/)
+        .filter(Boolean)
+        .map((part) => {
+            if (!part.startsWith('scale_')) return part;
+
+            const chance = part.endsWith('_chance');
+
+            const id = part.slice('scale_'.length, chance ? -7 : undefined);
+
+            const scale = scales.find((s) => s.id === id);
+
+            return { name: scale ? scaleLabel(scale) : missing, chance };
+        });
 }
 
 /** Who may read a scale's numbers in the log; an unknown scale is the DM's only */

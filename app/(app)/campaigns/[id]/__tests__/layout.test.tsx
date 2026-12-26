@@ -93,6 +93,10 @@ vi.mock('@/lib/providers/prefetched-query', () => ({
 vi.mock('@/components/sessions/GameSessionHost', () => ({
     GameSessionHost: () => <div data-testid="session-host" />,
 }));
+vi.mock('@/components/campaigns/ScaleNamesProvider', () => ({
+    ScaleNamesProvider: ({ children }: { children: React.ReactNode }) =>
+        children,
+}));
 vi.mock('@/components/call/CallProvider', () => ({
     CallProvider: ({ children }: { children: React.ReactNode }) => (
         <div data-testid="call-provider">{children}</div>

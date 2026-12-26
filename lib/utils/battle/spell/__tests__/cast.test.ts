@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeParticipant,
     resolved,
@@ -13,7 +14,6 @@ import { resolveSpellTargets } from '@/lib/utils/battle/spell/spell-targeting';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 
 const dmg = (damageType: string): Effect => ({
@@ -151,7 +151,8 @@ describe('targeting kinds', () => {
             c,
             { id: 'sp', groupId: 'chaos', level: 1 },
             targeting,
-            chosen, { map: null, rules: DEFAULT_RULES }
+            chosen,
+            { map: null, rules: DEFAULT_RULES }
         );
 
     it('self ігнорує вибір', () => {
@@ -206,7 +207,8 @@ describe('targeting kinds', () => {
                 c,
                 { id: 'sp', groupId: 'chaos', level: 1 },
                 { kind: 'allAlliesDead' },
-                [], { map: null, rules: DEFAULT_RULES }
+                [],
+                { map: null, rules: DEFAULT_RULES }
             )
         ).toEqual({ ok: true, targetIds: ['d', 'd2'] });
         expect(
@@ -215,7 +217,8 @@ describe('targeting kinds', () => {
                 c,
                 { id: 'sp', groupId: 'chaos', level: 1 },
                 { kind: 'allAlliesDead' },
-                [], { map: null, rules: DEFAULT_RULES }
+                [],
+                { map: null, rules: DEFAULT_RULES }
             ).ok
         ).toBe(false);
     });
@@ -278,7 +281,8 @@ describe('targeting kinds', () => {
             widened,
             { id: 'sp', groupId: 'light', level: 1 },
             { kind: 'ally' },
-            ['a'], { map: null, rules: DEFAULT_RULES }
+            ['a'],
+            { map: null, rules: DEFAULT_RULES }
         );
 
         expect(r.ok && r.targetIds.sort()).toEqual(['a', 'c']);
@@ -924,8 +928,18 @@ describe('castSpell', () => {
             const rnd: Effect = {
                 kind: 'randomOf',
                 options: [
-                    { kind: 'changeMorale', delta: -1 },
-                    { kind: 'changeMorale', delta: -1 },
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                    },
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                    },
                 ],
             };
 
@@ -939,12 +953,12 @@ describe('castSpell', () => {
             const r = cast(
                 spell,
                 ['g', 'h'],
-                [enemy('g'), enemy('h', 'human')],
+                [enemy('g'), enemy('h', 'human')].map((p) => withCourage(p, 0)),
                 { diceRolls: [] }
             );
 
             const morale = (id: string) =>
-                moraleIn(
+                courageIn(
                     r.allParticipantsUpdated.find((p) => p.basicInfo.id === id)
                 );
 

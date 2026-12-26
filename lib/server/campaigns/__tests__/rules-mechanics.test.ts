@@ -32,7 +32,7 @@ const dm = {
     scopes: null,
 } as Actor;
 
-const morale = { kind: 'changeMorale', delta: 1 };
+const stabilize = { kind: 'stabilize' };
 
 const patch = (effect: object) =>
     ({
@@ -55,24 +55,24 @@ const patch = (effect: object) =>
     }) as unknown as RulesetPatch;
 
 const cases = {
-    'at the top': morale,
+    'at the top': stabilize,
     'inside a check': {
         kind: 'check',
         dice: '1d20',
         atLeast: 10,
-        success: [morale],
+        success: [stabilize],
     },
     'inside a condition': {
         kind: 'when',
         if: { type: 'hpBelow', who: 'self', percent: 50 },
-        then: [morale],
+        then: [stabilize],
     },
 };
 
 let rules: unknown;
 
 beforeEach(() => {
-    rules = { system: { key: 'dnd5e' } };
+    rules = { system: { key: 'd20' } };
     db.campaign.findUnique.mockImplementation(async () => ({ rules }));
     db.campaign.update.mockReset();
 });
@@ -81,21 +81,24 @@ describe('updateCampaignRules: effects of mechanics', () => {
     it.each(Object.entries(cases))(
         'rejects an effect of a module that is off %s',
         async (_, effect) => {
-            await expect(updateCampaignRules(dm, patch(effect))).rejects.toMatchObject(
-                { message: API_ERRORS.EFFECT_OUTSIDE_COMPOSITION, status: 422 }
-            );
+            await expect(
+                updateCampaignRules(dm, patch(effect))
+            ).rejects.toMatchObject({
+                message: API_ERRORS.EFFECT_OUTSIDE_COMPOSITION,
+                status: 422,
+            });
             expect(db.campaign.update).not.toHaveBeenCalled();
         }
     );
 
     it('keeps a stored one', async () => {
         rules = {
-            system: { key: 'dnd5e' },
-            ...patch(morale),
+            system: { key: 'd20' },
+            ...patch(stabilize),
         };
 
         await expect(
-            updateCampaignRules(dm, patch(morale))
+            updateCampaignRules(dm, patch(stabilize))
         ).resolves.toBeDefined();
     });
 });
@@ -105,7 +108,7 @@ describe('rules.update from the assistant', () => {
         createContentOperationActions().find((a) => a.id === 'rules.update')!;
 
     it('rejects a patch of the mechanics out loud', () => {
-        const parsed = update().input.safeParse({ body: patch(morale) });
+        const parsed = update().input.safeParse({ body: patch(stabilize) });
 
         expect(parsed.error?.issues[0].code).toBe('unrecognized_keys');
         expect(
@@ -115,7 +118,7 @@ describe('rules.update from the assistant', () => {
     });
 
     it('leaves the stored mechanics as they were', async () => {
-        rules = { system: { key: 'dnd5e' }, ...patch(morale) };
+        rules = { system: { key: 'd20' }, ...patch(stabilize) };
 
         const before = (rules as { customMechanics: unknown }).customMechanics;
 

@@ -13,10 +13,6 @@ import {
     initiativeSwapRequestMutation,
     initiativeSwapRespondMutation,
 } from '@/systems/d20/server/battle/initiative-swap-mutation';
-import {
-    pendingMoraleOf,
-    withPendingMorale,
-} from '@/systems/morale/rules/state';
 import type { BattleParticipant } from '@/types/battle';
 
 const alert = resolved({
@@ -87,7 +83,9 @@ describe('initiative-swap request', () => {
 
         expect(out.participants).toBe(base.participants);
         expect(out.events).toEqual([]);
-        expect(swapRequestsOf(out.scene?.sceneState ?? undefined)).toEqual([ask]);
+        expect(swapRequestsOf(out.scene?.sceneState ?? undefined)).toEqual([
+            ask,
+        ]);
     });
 
     it("someone else's hero: 403", () => {
@@ -111,10 +109,17 @@ describe('initiative-swap respond', () => {
     it('the ally controller accepts: order, current turn and log change; request is gone', () => {
         const ctx = withRequest({ userId: 'u-c' });
 
-        const out = initiativeSwapRespondMutation(ctx, { ...ask, accept: true });
+        const out = initiativeSwapRespondMutation(ctx, {
+            ...ask,
+            accept: true,
+        });
 
         expect(out.reordered).toBe(true);
-        expect(out.participants.map((p) => p.basicInfo.id)).toEqual(['a', 'c', 'b']);
+        expect(out.participants.map((p) => p.basicInfo.id)).toEqual([
+            'a',
+            'c',
+            'b',
+        ]);
         expect(swapRequestsOf(out.scene?.sceneState ?? undefined)).toEqual([]);
         expect(out.events).toHaveLength(1);
         expect(out.scene?.turnIndex).toBeUndefined();
@@ -132,24 +137,27 @@ describe('initiative-swap respond', () => {
                 { actorId: 'b', allyId: 'a' }
             )
         ).toThrow(
-            expect.objectContaining({ message: D20_ERRORS.INITIATIVE_SWAP_USED })
+            expect.objectContaining({
+                message: D20_ERRORS.INITIATIVE_SWAP_USED,
+            })
         );
     });
 
     it('declining removes the request and costs nothing', () => {
         const ctx = withRequest({ userId: 'u-c' });
 
-        const out = initiativeSwapRespondMutation(ctx, { ...ask, accept: false });
+        const out = initiativeSwapRespondMutation(ctx, {
+            ...ask,
+            accept: false,
+        });
 
         expect(out.participants).toBe(ctx.participants);
         expect(out.reordered).toBeUndefined();
         expect(swapRequestsOf(out.scene?.sceneState ?? undefined)).toEqual([]);
-        expect(() =>
-            initiativeSwapRequestMutation(ctxOf(), ask)
-        ).not.toThrow();
+        expect(() => initiativeSwapRequestMutation(ctxOf(), ask)).not.toThrow();
     });
 
-    it("another player cannot answer for the ally: 403; the DM can", () => {
+    it('another player cannot answer for the ally: 403; the DM can', () => {
         expect(() =>
             initiativeSwapRespondMutation(withRequest({ userId: 'u-a' }), {
                 ...ask,
@@ -183,7 +191,10 @@ describe('initiative-swap respond', () => {
 
         const late = { ...ctx, scene: { ...ctx.scene, round: 2 } };
 
-        const out = initiativeSwapRespondMutation(late, { ...ask, accept: true });
+        const out = initiativeSwapRespondMutation(late, {
+            ...ask,
+            accept: true,
+        });
 
         expect(out.participants).toBe(late.participants);
         expect(out.reordered).toBeUndefined();
@@ -198,40 +209,14 @@ describe('initiative-swap respond', () => {
             scene: { ...ctx.scene, turnIndex: 1 },
         };
 
-        const out = initiativeSwapRespondMutation(first, { ...ask, accept: true });
+        const out = initiativeSwapRespondMutation(first, {
+            ...ask,
+            accept: true,
+        });
 
         expect(out.participants[1].basicInfo.id).toBe('c');
         expect(out.scene?.turnIndex ?? 1).toBe(1);
     });
-});
-
-it('the check of the turn the swap takes away goes with it', () => {
-    const ctx = withRequest({ userId: 'u-c' });
-
-    const checked = {
-        ...ctx,
-        scene: {
-            ...ctx.scene,
-            turnIndex: 1,
-            sceneState: withPendingMorale(ctx.scene.sceneState, {
-                participantId: 'b',
-                d10Roll: 1,
-                moraleResult: {
-                    shouldSkipTurn: true,
-                    hasExtraTurn: false,
-                    moralePositive: false,
-                    message: 'panic',
-                },
-            }),
-        },
-    };
-
-    const out = initiativeSwapRespondMutation(checked, {
-        ...ask,
-        accept: true,
-    });
-
-    expect(pendingMoraleOf(out.scene?.sceneState ?? undefined)).toBeNull();
 });
 
 describe('initiative-swap through the pipeline', () => {

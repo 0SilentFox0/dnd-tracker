@@ -14,6 +14,7 @@ import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { type DisplayEffect, effectSummary } from '@/lib/utils/battle/view';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { ActiveEffect } from '@/types/battle';
 
 const tone = (e: ActiveEffect) =>
@@ -22,15 +23,17 @@ const tone = (e: ActiveEffect) =>
 function EffectChip({
     effect,
     hideLevel,
+    scales,
 }: {
     effect: DisplayEffect;
     hideLevel?: boolean;
+    scales?: readonly Scale[];
 }) {
     const t = useTranslator('abilityRegistry');
 
     const text = useText();
 
-    const summary = effectSummary(effect, t).map(text);
+    const summary = effectSummary(effect, t, scales).map(text);
 
     const name = text(effectName(effect));
 
@@ -77,10 +80,12 @@ export function EffectLine({
     effects,
     max = 2,
     hideLevels,
+    scales,
 }: {
     effects: readonly DisplayEffect[];
     max?: number;
     hideLevels?: boolean;
+    scales?: readonly Scale[];
 }) {
     const t = useTranslations('battle.hud.effects');
 
@@ -100,7 +105,12 @@ export function EffectLine({
             )}
         >
             {shown.map((e) => (
-                <EffectChip key={e.id} effect={e} hideLevel={hideLevels} />
+                <EffectChip
+                    key={e.id}
+                    effect={e}
+                    hideLevel={hideLevels}
+                    scales={scales}
+                />
             ))}
             {overflow && (
                 <HudButton

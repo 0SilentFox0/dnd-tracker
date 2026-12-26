@@ -51,7 +51,8 @@ describe('ability schema with module vocab', () => {
     ])('%s', (_name, input, expected) => {
         const r = AbilitySchema.safeParse(input);
 
-        if (expected === null) return void expect(typeof r.success).toBe('boolean');
+        if (expected === null)
+            return void expect(typeof r.success).toBe('boolean');
 
         expect(messages(input)).toEqual(expected);
     });
@@ -79,13 +80,13 @@ describe('ability schema with module vocab', () => {
         expect(Object.keys(parsed.limits ?? {})).toEqual(['chance', 'lair']);
     });
 
-    it('stat lists keep their order with morale in place', () => {
+    it('stat lists keep their order with the scale in place', () => {
         expect(BAKED_STATS.slice(0, 5)).toEqual([
             'initiative',
             'maxHp',
             'speed',
-            'morale',
             'minTargets',
+            'maxTargets',
         ]);
         expect(TIMED_STATS.filter((k) => !k.startsWith('wfrp'))).toEqual([
             'armor',
@@ -93,38 +94,44 @@ describe('ability schema with module vocab', () => {
             'critThreshold',
             'initiative',
             'speed',
-            'morale',
             'actionsPerTurn',
             'savingThrow',
             'checkBonus',
             'scale',
         ]);
         expect(TIMED_STATS).toContain('wfrpWs');
-        expect(STAT_KEYS).toContain('morale');
+        expect(STAT_KEYS).toContain('scale');
     });
 
-    it('stat flags come from the module entry', () => {
-        expect(statFlag('morale', 'needsDuration')).toBe(true);
-        expect(statFlag('morale', 'areaOk')).toBe(true);
-        expect(statFlag('morale', 'fearBlock')).toBe(true);
+    it('the scale stat carries its own flags', () => {
+        expect(statFlag('scale', 'needsDuration')).toBe(true);
+        expect(statFlag('scale', 'areaOk')).toBe(true);
+        // fear immunity is now the scale's own `fear` mark
+        expect(statFlag('scale', 'fearBlock')).toBe(false);
         expect(statFlag('speed', 'needsDuration')).toBe(false);
     });
 
-    it('timed morale needs a duration, an area target is allowed', () => {
+    it('a timed scale bonus needs a duration, an area target is allowed', () => {
         const timed = (extra: Record<string, unknown>) => ({
             ...base,
             trigger: { event: 'bonusAction' },
             effects: [
-                { kind: 'modifyStat', stat: 'morale', flat: 1, ...extra },
+                {
+                    kind: 'modifyStat',
+                    stat: 'scale',
+                    scale: 'courage',
+                    flat: 1,
+                    ...extra,
+                },
             ],
         });
 
         expect(messages(timed({}))).toContain(
-            'abilities.validation.moraleNeedsDuration'
+            'abilities.validation.scaleNeedsDuration'
         );
-        expect(
-            messages(timed({ duration: { rounds: 2 } }))
-        ).not.toContain('abilities.validation.moraleNeedsDuration');
+        expect(messages(timed({ duration: { rounds: 2 } }))).not.toContain(
+            'abilities.validation.scaleNeedsDuration'
+        );
     });
 
     it.each([
@@ -136,7 +143,12 @@ describe('ability schema with module vocab', () => {
                 ...base,
                 trigger: { event: 'passive' },
                 effects: [
-                    { kind: 'modifyStat', stat, flat: 1, target: 'nearbyAllies' },
+                    {
+                        kind: 'modifyStat',
+                        stat,
+                        flat: 1,
+                        target: 'nearbyAllies',
+                    },
                 ],
             }).filter((m) => m === 'abilities.validation.bakedStatArea')
         ).toEqual(expected);

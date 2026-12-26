@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import {
-    makeParticipant,
-    seq,
-} from '@/lib/utils/abilities/__tests__/fixtures';
+import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import {
     grantedAbilitiesOf,
     resolvedAbilitiesOf,
@@ -40,7 +37,14 @@ const spell: CastableSpell = {
                     id: 'g',
                     name: 'Granted',
                     trigger: { event: 'turnEnd' },
-                    effects: [{ kind: 'changeMorale', delta: 1 }],
+                    effects: [
+                        {
+                            kind: 'changeScale',
+                            scale: 'courage',
+                            op: 'add',
+                            amount: 1,
+                        },
+                    ],
                 },
             },
         ],
@@ -78,7 +82,11 @@ describe('grantAbility and concentration', () => {
 
         expect(grantedAbilitiesOf(target as BattleParticipant)).toHaveLength(1);
 
-        const dropped = dropConcentration(cast, 'c', textRef('battleLog.concentration.reasons.newSpell'));
+        const dropped = dropConcentration(
+            cast,
+            'c',
+            textRef('battleLog.concentration.reasons.newSpell')
+        );
 
         const after = dropped.participants.find((p) => p.basicInfo.id === 't');
 

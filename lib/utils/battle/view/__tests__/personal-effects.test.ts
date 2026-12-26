@@ -178,7 +178,14 @@ describe('personalPassiveEffects', () => {
         const fear = makeEffect('fear', {
             name: 'Аура страху',
             zone: { ownerId: 'n', key: 'fear' },
-            abilityEffects: [{ kind: 'modifyStat', stat: 'morale', flat: -1 }],
+            abilityEffects: [
+                {
+                    kind: 'modifyStat',
+                    stat: 'scale',
+                    scale: 'courage',
+                    flat: -1,
+                },
+            ],
         });
 
         const base = makeParticipant({ id: 'h' });

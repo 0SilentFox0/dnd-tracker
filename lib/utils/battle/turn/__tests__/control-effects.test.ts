@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeParticipant,
     resolved,
@@ -15,7 +16,6 @@ import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn';
 import { runAdvanceTurnLoop } from '@/lib/utils/battle/turn/run-advance-turn-loop';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 
 const claw = {
@@ -407,13 +407,18 @@ describe('автоматичний хід шалу', () => {
     it('наприкінці автоходу спрацьовує turnEnd, записи лога мають stateBefore', () => {
         const focus = resolved({
             trigger: { event: 'turnEnd' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
-        const { out } = run(withEffects([], [focus]), seq(0.99, 0.9));
+        const { out } = run(
+            withCourage(withEffects([], [focus]), 0),
+            seq(0.99, 0.9)
+        );
 
         expect(
-            moraleIn(
+            courageIn(
                 out.updatedInitiativeOrder.find(
                     (p) => p.basicInfo.id === 'ogre'
                 )

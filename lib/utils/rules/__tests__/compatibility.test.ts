@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
+import { seedReadyScales } from '@/lib/utils/rules/scales/ready/seed';
 import {
     mergeRules,
     parseRules,
@@ -14,7 +15,7 @@ const DEFAULT_RULES = defaultRulesFor({ key: 'homm' });
 const SYS = { system: { key: 'homm' } };
 
 /** A homm campaign stored without the section reads with the ready mechanic of its preset */
-const SEEDED = seedReadyMechanics(SYS, DEFAULT_RULES);
+const SEEDED = seedReadyMechanics(SYS, seedReadyScales(SYS, DEFAULT_RULES));
 
 describe('rules: сумісність збережених даних і patch', () => {
     it.each([null, undefined, [], 'invalid'])(
@@ -23,11 +24,15 @@ describe('rules: сумісність збережених даних і patch',
             const rules = parseRules({
                 ...SYS,
                 items,
-                morale: { enabled: false, cap: 7 },
+                heroScaling: { hpBaseLevels: 7, hpConCoefficient: 0.5 },
             });
 
             expect(rules.items).toEqual(DEFAULT_RULES.items);
-            expect(rules.morale).toEqual({ enabled: false, cap: 7 });
+            expect(rules.heroScaling).toEqual({
+                ...DEFAULT_RULES.heroScaling,
+                hpBaseLevels: 7,
+                hpConCoefficient: 0.5,
+            });
         }
     );
 
@@ -72,11 +77,16 @@ describe('rules: сумісність збережених даних і patch',
             expect(
                 mergeRules(
                     rules,
-                    RulesetPatchSchema.parse({ morale: { cap: 5 } })
+                    RulesetPatchSchema.parse({
+                        heroScaling: { hpBaseLevels: 5 },
+                    })
                 )
             ).toEqual({
                 ok: true,
-                rules: { ...rules, morale: { enabled: true, cap: 5 } },
+                rules: {
+                    ...rules,
+                    heroScaling: { ...rules.heroScaling, hpBaseLevels: 5 },
+                },
             });
         }
     );
@@ -110,13 +120,13 @@ describe('rules: сумісність збережених даних і patch',
     it('порожні секції patch не отримують defaults і не змінюють поточні параметри', () => {
         const current = parseRules({
             ...SYS,
-            morale: { enabled: false, cap: 7 },
+            heroScaling: { hpBaseLevels: 7 },
             items: { enabled: true, attunementLimit: 5 },
         });
 
-        const patch = RulesetPatchSchema.parse({ morale: {}, items: {} });
+        const patch = RulesetPatchSchema.parse({ heroScaling: {}, items: {} });
 
-        expect(patch).toEqual({ morale: {}, items: {} });
+        expect(patch).toEqual({ heroScaling: {}, items: {} });
         expect(mergeRules(current, patch)).toEqual({
             ok: true,
             rules: current,
@@ -126,14 +136,19 @@ describe('rules: сумісність збережених даних і patch',
     it('явне undefined у полі patch використовує default, відсутнє поле зберігає поточне', () => {
         const current = parseRules({
             ...SYS,
-            morale: { enabled: false, cap: 7 },
+            heroScaling: { hpBaseLevels: 7, hpConCoefficient: 0.5 },
         });
 
-        const patch = RulesetPatchSchema.parse({ morale: { cap: undefined } });
+        const patch = RulesetPatchSchema.parse({
+            heroScaling: { hpBaseLevels: undefined },
+        });
 
         expect(mergeRules(current, patch)).toEqual({
             ok: true,
-            rules: { ...current, morale: { enabled: false, cap: 3 } },
+            rules: {
+                ...current,
+                heroScaling: { ...current.heroScaling, hpBaseLevels: 3 },
+            },
         });
     });
 

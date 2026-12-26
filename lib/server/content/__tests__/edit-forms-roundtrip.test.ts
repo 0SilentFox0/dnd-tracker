@@ -18,6 +18,7 @@ import { FULL_ROWS } from './edit-form-samples';
 import { rowStore } from './row-store';
 
 import type { ContentKind } from '@/lib/constants/content/kinds';
+import { parseContent } from '@/lib/server/content/errors';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
 import { readAbilities } from '@/lib/utils/abilities/read';
 import type { Actor } from '@/lib/utils/api/access/actor';
@@ -216,7 +217,7 @@ async function edited(
     const before = json<Row>(
         await resource.create(
             actor,
-            resource.schemas.create.parse(body) as never
+            parseContent(resource.schemas.create, body) as never
         )
     );
 
@@ -234,7 +235,7 @@ async function edited(
         await resource.update(
             actor,
             before as never,
-            resource.schemas.update!.parse(sent) as never
+            parseContent(resource.schemas.update!, sent) as never
         )
     );
 

@@ -1,5 +1,5 @@
 // The module-against-scale table of the stage 4 spec: every case is played on both sides
-import { afterAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import {
     ability,
@@ -25,18 +25,13 @@ import { buildInlineSummon } from '@/lib/utils/battle/summon/inline-summon';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
-vi.mock('@/lib/utils/rules/scales/ready/switch', () => ({ TAKEN_OVER: [] }));
-
 const { ENEMY } = ParticipantSide;
 
 const all: Diff[] = [];
 
 const record = recording('table.recorded');
 
-afterAll(() => {
-    record.write();
-    writeReport(all, 'table');
-});
+afterAll(() => writeReport(all, 'table'));
 
 async function same(
     name: string,
@@ -361,7 +356,9 @@ describe('changeMorale from every trigger of the template', () => {
     });
 
     it.each(
-        CHANGERS.map((c) => [`${c.slug} ${c.raw.trigger.event} ${c.raw.id}`, c] as const)
+        CHANGERS.map(
+            (c) => [`${c.slug} ${c.raw.trigger.event} ${c.raw.id}`, c] as const
+        )
     )('%s', async (name, c) => {
         await same(name, async (b) => {
             b.forcedDie = 6;
@@ -588,7 +585,7 @@ const skillOf = (slug: string) =>
     );
 
 describe('abilities that answer a morale check', () => {
-    // read on either side: the scale side translates them in `Battle.hero`
+    // read as the template stores them: `Battle.hero` translates the old names
     it.each(['success', 'empathy', 'retribution'])('%s', async (slug) => {
         for (const morale of [-2, 2])
             for (const die of [1, 10])
@@ -618,7 +615,6 @@ describe('decision 2: the number changes mid-turn, before the first action', () 
                     p.basicInfo.id === 'hero' ? b.withOwn(p, 2, 'heroes') : p
                 )
             );
-            b.recordLate();
         });
 
         expect(out.diffs.map((d) => d.cause)).toContain(ALLOWED);

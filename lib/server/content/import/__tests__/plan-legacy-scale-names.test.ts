@@ -1,9 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-
-vi.mock('@/lib/utils/rules/scales/ready/switch', () => ({
-    TAKEN_OVER: ['courage'],
-}));
 
 import '@/lib/test/install-systems';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';

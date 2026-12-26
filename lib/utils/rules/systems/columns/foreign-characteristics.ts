@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { settleOwnStarts } from '@/lib/utils/rules/scales/own-start';
 import { keepStoredColumns } from '@/lib/utils/rules/systems/columns/stored-columns';
 import { extOf } from '@/lib/utils/rules/systems/module-ext';
 import type { SystemData } from '@/lib/utils/rules/systems/slot';
@@ -27,8 +28,10 @@ export function withForeignCharacteristics(
         own ?? (isRecord(stored) ? stored : {})
     );
 
-    return keepStoredColumns(
+    const next = keepStoredColumns(
         Object.keys(ext).length > 0 ? { ...rest, ext } : rest,
         stored
     ) as SystemData;
+
+    return settleOwnStarts(next, stored);
 }

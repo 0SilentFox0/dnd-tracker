@@ -70,18 +70,26 @@ describe('mechanicConflicts', () => {
         expect(mechanicConflicts(rules(list))).toEqual([]);
     });
 
-    it('names the module that already gives an extra turn', () => {
-        expect(mechanicConflicts(rules([named('a')], 'homm'))).toEqual([
-            { code: 'extraTurnTwice', mechanicIds: ['a'], module: 'morale' },
-        ]);
+    const readyCourage = () =>
+        parseRules({ system: { key: 'homm' } }).customMechanics.list.find(
+            (m) => m.ready === 'courage'
+        )!;
+
+    it('names the ready courage mechanic that already gives an extra turn', () => {
+        expect(
+            mechanicConflicts(rules([named('a'), readyCourage()], 'homm'))
+        ).toEqual([{ code: 'extraTurnTwice', mechanicIds: ['a', 'courage'] }]);
     });
 
-    it('is silent about a module switched off in its own section', () => {
-        const off = rules([named('a')], 'homm');
-
-        off.morale = { ...off.morale, enabled: false };
-
-        expect(mechanicConflicts(off)).toEqual([]);
+    it('is silent about the ready mechanic switched off', () => {
+        expect(
+            mechanicConflicts(
+                rules(
+                    [named('a'), { ...readyCourage(), enabled: false }],
+                    'homm'
+                )
+            )
+        ).toEqual([]);
     });
 
     it('marks an effect of a module that is off, nested too', () => {
@@ -90,13 +98,13 @@ describe('mechanicConflicts', () => {
                 kind: 'check',
                 dice: '1d20',
                 atLeast: 10,
-                success: [{ kind: 'changeMorale', delta: 1 }],
+                success: [{ kind: 'stabilize' }],
             },
         ] as unknown as CustomMechanic['ability']['effects'];
 
         const list = [named('a', { ability: { ...courage.ability, effects } })];
 
-        expect(mechanicConflicts(rules(list))).toEqual([
+        expect(mechanicConflicts(rules(list, 'd20'))).toEqual([
             { code: 'effectOff', mechanicIds: ['a'] },
         ]);
         expect(mechanicConflicts(rules(list, 'homm'))).toEqual([]);

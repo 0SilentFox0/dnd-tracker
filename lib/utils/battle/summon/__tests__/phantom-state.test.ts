@@ -4,8 +4,8 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
 import type { BattleParticipant } from '@/types/battle';
+import { withCourage } from '@/lib/test/courage';
 
 const source = makeParticipant({ id: 'knight', side: ParticipantSide.ENEMY });
 
@@ -58,7 +58,7 @@ describe('phantom clone does not inherit the source system state', () => {
 
     it('keeps the module values that used to be combat stats', async () => {
         const phantom = await phantomOf(
-            MORALE.with(
+            withCourage(
                 {
                     ...source,
                     battleData: {
@@ -66,13 +66,14 @@ describe('phantom clone does not inherit the source system state', () => {
                         system: { key: 'd20', data: { inspiration: true } },
                     },
                 },
-                { cap: 2, value: -1 }
+                -1,
+                2
             )
         );
 
-        expect(phantom?.battleData.system).toEqual({
-            key: 'd20',
-            data: { ext: { morale: { value: -1 } } },
+        expect(phantom?.battleData.system).toBeUndefined();
+        expect(phantom?.battleData.scales).toEqual({
+            courage: { value: -1, min: -2, max: 2 },
         });
     });
 });

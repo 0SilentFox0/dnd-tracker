@@ -5,6 +5,7 @@ import { createCharacter } from '@/app/api/campaigns/[id]/characters/create-char
 import { prisma } from '@/lib/db';
 import * as apiAuth from '@/lib/utils/api/api-auth';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
     requireAuth: vi.fn(),
@@ -36,7 +37,7 @@ vi.mock('@/lib/server/content/write', () => ({
     ) => fn({ $queryRaw: async () => [], $executeRaw: async () => 1 }),
 }));
 
-const create = async (system: object) => {
+const create = async (system: object, extra: object = {}) => {
     vi.mocked(apiAuth.requireDM).mockResolvedValue({
         userId: 'dm',
         isDM: true,
@@ -51,6 +52,7 @@ const create = async (system: object) => {
         race: 'Маги',
         level: 1,
         morale: 2,
+        ...extra,
     };
 
     await (createCharacter(
@@ -71,14 +73,17 @@ describe('створення персонажа: мораль', () => {
         }) => ({ id: 'c', ...args.data })) as never);
     });
 
-    it('з модулем morale пишеться в ext.morale.value', async () => {
-        const c = await create({ key: 'd20', modules: ['morale'] });
+    it('у d20 власне значення пишеться туди, де тримав його модуль', async () => {
+        const c = await create({ key: 'd20' });
 
         expect(c?.ext?.morale?.value).toBe(2);
     });
 
-    it('без модуля morale ігнорується', async () => {
-        const c = await create({ key: 'd20' });
+    it('база без цієї колонки ігнорує мораль', async () => {
+        const c = await create(
+            { key: 'wfrp' },
+            { characteristics: DEFAULT_CHARACTERISTICS }
+        );
 
         expect(c?.ext?.morale).toBeUndefined();
     });

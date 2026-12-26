@@ -32,7 +32,6 @@ export const defaultCharacterFormData: CharacterFormData = {
         speed: 30,
         minTargets: 1,
         maxTargets: 1,
-        morale: 0,
     },
     skills: {
         savingThrows: {},

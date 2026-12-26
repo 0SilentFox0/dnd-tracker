@@ -13,10 +13,13 @@ import type { BattleParticipant } from '@/types/battle';
 export function ScaleBadges({
     participant,
     scales,
+    states = participant.battleData.scales,
     className,
 }: {
     participant: BattleParticipant;
     scales: readonly Scale[];
+    /** The effective numbers; the stored ones without it */
+    states?: BattleParticipant['battleData']['scales'];
     className?: string;
 }) {
     const t = useTranslations('battle.scales');
@@ -24,7 +27,7 @@ export function ScaleBadges({
     const text = useText();
 
     const shown = scales.flatMap((scale) => {
-        const state = participant.battleData.scales?.[scale.id];
+        const state = states?.[scale.id];
 
         return scale.enabled &&
             state &&

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import {
     makeEffect,
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -19,9 +19,12 @@ import {
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const ctx = { round: 1, rng: seq(0), rules: DEFAULT_RULES };
 
@@ -62,7 +65,9 @@ describe('resolvedAbilitiesOf with granted abilities', () => {
     it('returns exactly the own abilities when nothing is granted', () => {
         const own = resolved({
             trigger: { event: 'turnEnd' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const p = makeParticipant({ id: 'a', abilities: [own] });
@@ -74,13 +79,22 @@ describe('resolvedAbilitiesOf with granted abilities', () => {
     it('appends the abilities of live effects only', () => {
         const live = grantOf({
             trigger: { event: 'turnEnd' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const dead = grantOf(
             {
                 trigger: { event: 'turnEnd' },
-                effects: [{ kind: 'changeMorale', delta: 1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
+                ],
             },
             'grant:other#0:g'
         );
@@ -107,7 +121,9 @@ describe('resolvedAbilitiesOf with granted abilities', () => {
     it('dedupes by key, the newest effect wins', () => {
         const first = grantOf({
             trigger: { event: 'turnEnd' },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const second = { ...first, name: 'Newer' };
@@ -137,7 +153,9 @@ describe('resolvedAbilitiesOf with granted abilities', () => {
         const ab = grantOf({
             trigger: { event: 'turnEnd' },
             limits: { perRound: 1 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         let ps = [carrying('a', [ab])];
@@ -147,7 +165,7 @@ describe('resolvedAbilitiesOf with granted abilities', () => {
         ps = runAbilities(ps, event, ctx).participants;
         ps = runAbilities(ps, event, ctx).participants;
 
-        expect(moraleIn(ps[0])).toBe(1);
+        expect(courageIn(ps[0])).toBe(1);
     });
 });
 
@@ -158,12 +176,7 @@ describe('granted abilities fire through runAbilities', () => {
             effects: [{ kind: 'heal', amount: 1, revive: true }],
         });
 
-        const holder = carrying(
-            'v',
-            [ward],
-            {},
-            { hp: 5 }
-        );
+        const holder = carrying('v', [ward], {}, { hp: 5 });
 
         const withConsume = {
             ...holder,
@@ -252,7 +265,9 @@ describe('granted abilities fire through runAbilities', () => {
         const blink = grantOf({
             trigger: { event: 'turnEnd' },
             limits: { chance: 50 },
-            effects: [{ kind: 'changeMorale', delta: 1 }],
+            effects: [
+                { kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 },
+            ],
         });
 
         const event: AbilityEvent = { type: 'turnEnd', actorId: 'a' };
@@ -302,9 +317,7 @@ describe('granted abilities fire through runAbilities', () => {
         const hex = grantOf({
             trigger: { event: 'hit', role: 'attacker' },
             condition: { type: 'hasMark', who: 'eventTarget', markId: 'hex' },
-            effects: [
-                { kind: 'dealDamage', amount: 3, target: 'eventTarget' },
-            ],
+            effects: [{ kind: 'dealDamage', amount: 3, target: 'eventTarget' }],
         });
 
         const marked = (id: string): BattleParticipant => {
@@ -372,12 +385,7 @@ describe('granted abilities fire through runAbilities', () => {
             statWithModifiers([carrying('a', [bonus])], 'a', 'attackBonus', 0)
         ).toBe(2);
         expect(
-            statWithModifiers(
-                [carrying('a', [foreign])],
-                'a',
-                'attackBonus',
-                0
-            )
+            statWithModifiers([carrying('a', [foreign])], 'a', 'attackBonus', 0)
         ).toBe(0);
     });
 });
@@ -389,7 +397,14 @@ describe('granted abilities and the snapshot', () => {
         const granted = carrying('a', [
             grantOf({
                 trigger: { event: 'turnEnd' },
-                effects: [{ kind: 'changeMorale', delta: 1 }],
+                effects: [
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
+                ],
             }),
         ]);
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { withCourage } from '@/lib/test/courage';
 import {
     makeParticipant,
     resolved,
@@ -11,11 +12,19 @@ import {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { formulaContext } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
-import { countMarks, markKey } from '@/lib/utils/abilities/engine/effects/marks';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/reading';
+import {
+    countMarks,
+    markKey,
+} from '@/lib/utils/abilities/engine/effects/marks';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { spellDice } from '@/lib/utils/spells/model/dice';
-import { HEROES, packAbilities, packSpell } from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
+import {
+    HEROES,
+    packAbilities,
+    packSpell,
+} from '@/lib/utils/templates/__tests__/fixtures/heroes-pack';
 import type { BattleParticipant } from '@/types/battle';
 
 const LEVELS = ['basic', 'advanced', 'expert'].map(
@@ -41,7 +50,7 @@ const hero = (power: 0 | 1 | 2 | 3, level = 6): BattleParticipant =>
                   ],
     });
 
-const ally = (id: string) => makeParticipant({ id });
+const ally = (id: string) => withCourage(makeParticipant({ id }), 0);
 
 const foe = (id = 'foe', hp = 200) =>
     makeParticipant({ id, side: ParticipantSide.ENEMY, hp, maxHp: hp });
@@ -91,11 +100,15 @@ const rageRounds = (ps: BattleParticipant[], n: number) =>
 
 const turnStartAction = (ps: BattleParticipant[], id: string) =>
     by(
-        runAbilities(ps, { type: 'turnStart', actorId: id }, {
-            rules: DEFAULT_RULES,
-            round: 2,
-            rng: () => 0,
-        }).participants,
+        runAbilities(
+            ps,
+            { type: 'turnStart', actorId: id },
+            {
+                rules: DEFAULT_RULES,
+                round: 2,
+                rng: () => 0,
+            }
+        ).participants,
         id
     ).battleData.forcedAction?.action;
 
@@ -178,9 +191,9 @@ describe('warcry spells', () => {
                     collectModifiers(ps, id, { damage: { kind: 'melee' } })
                         .percent
                 ).toBe(percent);
-                expect(
-                    statWithModifiers(ps, id, 'morale', 0)
-                ).toBe(morale);
+                expect(scaleValue(by(ps, id), 'courage', ps).value).toBe(
+                    morale
+                );
             }
 
             expect(countMarks(by(ps, 'hero'), 'rage-1', 'hero')).toBe(1);
@@ -234,7 +247,12 @@ describe('warcry spells', () => {
     });
 
     it('Word of the Chief hurts the ally, grants an extra attack and initiative', () => {
-        const ps = cast('word-of-the-chief', hero(3), ['a'], [ally('a'), foe()]);
+        const ps = cast(
+            'word-of-the-chief',
+            hero(3),
+            ['a'],
+            [ally('a'), foe()]
+        );
 
         const a = by(ps, 'a');
 

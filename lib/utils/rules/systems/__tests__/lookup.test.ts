@@ -102,14 +102,14 @@ describe('partial install (client loads one composition)', () => {
 
         const { D20_MODULE } = await import('@/systems/d20');
 
-        const { MORALE_MODULE } = await import('@/systems/morale');
+        const { LAIR_MODULE } = await import('@/systems/lair');
 
-        const played = { key: 'd20', modules: ['morale'] };
+        const played = { key: 'd20', modules: ['lair'] };
 
         lookup.installModules({ d20: D20_MODULE });
         expect(lookup.isInstalled(played)).toBe(false);
 
-        lookup.installModules({ morale: MORALE_MODULE });
+        lookup.installModules({ lair: LAIR_MODULE });
         expect(lookup.isInstalled(played)).toBe(true);
         expect(lookup.ruleSystemOf({ system: played }).key).toBe('d20');
         expect(lookup.ruleSystemByKey('d20')?.key).toBe('d20');

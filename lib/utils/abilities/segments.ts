@@ -7,6 +7,8 @@ import {
 } from '@/lib/utils/duration/format';
 import type { LogLine, TextArg } from '@/types/text';
 
+const SCALE_NAME_KEY = 'summary.scaleName';
+
 type SegmentTranslator = (
     key: string,
     values?: Record<string, string | number>
@@ -42,7 +44,8 @@ export const flowSegments = (f: AbilityFlowSummary): Segment[] => [
     ...f.then.flat(),
 ];
 
-export const seg = (key: string, params?: SegmentParams): Segment => (params ? { key, params } : { key });
+export const seg = (key: string, params?: SegmentParams): Segment =>
+    params ? { key, params } : { key };
 
 /** For forms: while a field is empty, its part may have nothing to describe. */
 export function draftSegments(describe: () => Segment[]): Segment[] {
@@ -76,10 +79,75 @@ export function segmentsDealDamage(segs: readonly Segment[]): boolean {
     );
 }
 
+/** A formula whose scale variables read as scale names; the plain string without them */
+export function formulaParam(formula: string): SegmentParam {
+    const parts = formula.split(/(\bscale_[a-z0-9_]+)/).filter(Boolean);
+
+    if (!parts.some((part) => part.startsWith('scale_'))) return formula;
+
+    return {
+        join: '',
+        items: parts.map((part) => {
+            if (!part.startsWith('scale_'))
+                return seg('summary.text', { value: part });
+
+            const chance = part.endsWith('_chance');
+
+            const name = seg(SCALE_NAME_KEY, {
+                id: part.slice('scale_'.length, chance ? -7 : undefined),
+            });
+
+            return chance ? seg('summary.scaleChance', { scale: name }) : name;
+        }),
+    };
+}
+
+type ScaleNames = readonly { id: string; name: string; ready?: string }[];
+
+/** Scale ids of ready segments as the campaign's names; applied on read, so cached summaries keep ids */
+export function nameScales(
+    list: readonly Segment[],
+    scales: ScaleNames
+): readonly Segment[] {
+    if (!scales.length) return list;
+
+    const named = (p: SegmentParam = MISSING): SegmentParam => {
+        if (typeof p === 'string' || typeof p === 'number') return p;
+
+        if (Array.isArray(p)) return p.map(one);
+
+        if (isSegment(p)) return one(p);
+
+        return { join: p.join, items: p.items.map(one) };
+    };
+
+    const one = (s: Segment): Segment => {
+        if (!s.params) return s;
+
+        const scale =
+            s.key === SCALE_NAME_KEY &&
+            scales.find((x) => x.id === s.params?.id);
+
+        if (scale)
+            return seg(s.key, { id: scale.name || scale.ready || scale.id });
+
+        return seg(
+            s.key,
+            Object.fromEntries(
+                Object.entries(s.params).map(([k, v]) => [k, named(v)])
+            )
+        );
+    };
+
+    return list.map(one);
+}
+
 export const durationSeg = (rounds: Rounds): Segment =>
     typeof rounds === 'number'
         ? seg(DURATION_SEGMENT_KEY, durationArgs(rounds))
-        : seg('summary.durationFormula', { formula: rounds.formula });
+        : seg('summary.durationFormula', {
+              formula: formulaParam(rounds.formula),
+          });
 
 export const durationOf = (d?: { rounds: Rounds }): SegmentParam =>
     d ? durationSeg(d.rounds) : MISSING;

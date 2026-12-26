@@ -19,7 +19,11 @@ import {
 import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { offTurnActionsOf } from '@/lib/utils/battle/actions/access';
-import { canSeeExactStats, NO_EFFECTS } from '@/lib/utils/battle/view';
+import {
+    canSeeExactStats,
+    NO_EFFECTS,
+    shownScales,
+} from '@/lib/utils/battle/view';
 
 export const ParticipantList = memo(function ParticipantList({
     side,
@@ -75,6 +79,7 @@ export const ParticipantList = memo(function ParticipantList({
                     exact,
                     acText,
                     poolText: pool && text(pool),
+                    scaleStates: shownScales(p, order),
                 };
             }),
         [list, viewer, order, battleLog, knowledge, defense, offTurn, text]
@@ -82,28 +87,36 @@ export const ParticipantList = memo(function ParticipantList({
 
     return (
         <div className={cn('px-4', className)}>
-            {rows.map(({ participant, exact, acText, poolText }) => (
-                <ParticipantRow
-                    key={participant.basicInfo.id}
-                    participant={participant}
-                    effects={
-                        effects.get(participant.basicInfo.id) ?? NO_EFFECTS
-                    }
-                    view={{
-                        exact,
-                        acText,
-                        poolText,
-                        hpLabel,
-                        current:
-                            current?.basicInfo.id === participant.basicInfo.id,
-                        marked: isMarked(participant.basicInfo.id),
-                    }}
-                    impact={impactFor(participant.basicInfo.id)}
-                    onSelect={clickParticipant}
-                    badges={badges}
-                    scales={rules.scales?.list}
-                />
-            ))}
+            {rows.map(
+                ({ participant, exact, acText, poolText, scaleStates }) => (
+                    <ParticipantRow
+                        key={participant.basicInfo.id}
+                        participant={participant}
+                        effects={
+                            effects.get(participant.basicInfo.id) ?? NO_EFFECTS
+                        }
+                        view={{
+                            exact,
+                            acText,
+                            poolText,
+                            hpLabel,
+                            current:
+                                current?.basicInfo.id ===
+                                participant.basicInfo.id,
+                            marked: isMarked(participant.basicInfo.id),
+                        }}
+                        impact={impactFor(participant.basicInfo.id)}
+                        onSelect={clickParticipant}
+                        badges={badges}
+                        scales={
+                            rules.scales && {
+                                list: rules.scales.list,
+                                states: scaleStates,
+                            }
+                        }
+                    />
+                )
+            )}
             {reserved.map((p) => (
                 <ReserveParticipantRow key={p.basicInfo.id} participant={p} />
             ))}

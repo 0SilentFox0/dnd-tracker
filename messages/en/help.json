@@ -100,7 +100,7 @@
         "heading": "Turns, morale, finishing",
         "b0": {
           "i0": "You take the units' turns; players take theirs from their phones.",
-          "i1": "Morale can grant an extra turn or force a skip; the threshold is visible on the card.",
+          "i1": "With the Morale scale, a hero can gain an extra turn or lose one at the start of a turn; the roll window shows which faces help.",
           "i2": "When one side wins, the battle waits for your confirmation and shows the result screen."
         },
         "b1": "Every action can be rolled back from the battle log.",
@@ -476,7 +476,7 @@
       },
       "s3": {
         "heading": "Morale and conditions",
-        "b0": "High morale can grant an extra turn, low morale can force a skip. Effects on a hero (poison, stun and so on) are visible on their card; they wear off on their own over the rounds."
+        "b0": "Where the campaign has the Morale scale, high morale can grant an extra turn and low morale can force a skip. Effects on a hero (poison, stun and so on) are visible on their card; they wear off on their own over the rounds."
       },
       "s4": {
         "heading": "When a hero falls",
@@ -644,7 +644,7 @@
       },
       "s9": {
         "heading": "Rule modules",
-        "b0": "A system is a base plus modules. D&D 5e is the d20 base with five modules: death saves, inspiration, off-hand attack, lair actions and opportunity attacks. HoMM adds morale, hero scaling, skill trees and artifact sets to them, and its retaliation is a ready mechanic. In Grim d100 (5e) you can switch downtime, corruption and psychology separately, while careers, magic and hero creation are always on. You pick modules in the campaign rules, the System section: switches only edit a draft, and nothing is saved until you review the summary and press Apply. The switches stay disabled while the form has unsaved changes.",
+        "b0": "A system is a base plus modules. D&D 5e is the d20 base with five modules: death saves, inspiration, off-hand attack, lair actions and opportunity attacks. HoMM adds hero scaling, skill trees and artifact sets to them; its retaliation is a ready mechanic, and morale is the ready Morale scale with two mechanics. In Grim d100 (5e) you can switch downtime, corruption and psychology separately, while careers, magic and hero creation are always on. You pick modules in the campaign rules, the System section: switches only edit a draft, and nothing is saved until you review the summary and press Apply. The switches stay disabled while the form has unsaved changes.",
         "b1": "Modules cannot be changed during an active battle. If the campaign already has heroes, Hero scaling and Skill trees ask for confirmation first because they change how heroes are calculated. Nothing is deleted: settings and learned skills stay, and everything returns when you turn the module back on."
       },
       "s10": {
@@ -654,7 +654,7 @@
       },
       "s11": {
         "heading": "Custom mechanics",
-        "b0": "In the campaign rules, the \"Custom mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving.",
+        "b0": "In the campaign rules, the \"Custom mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving. The \"Scales\" tab of the same section keeps your own numbers (fatigue, psyche, morale); its ready Morale scale brings the courage and panic mechanics with it.",
         "b1": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
         "b2": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty hint does not count mechanics yet, and the AI assistant cannot edit them for now."
       }

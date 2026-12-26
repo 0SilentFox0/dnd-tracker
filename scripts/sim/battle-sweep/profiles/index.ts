@@ -3,25 +3,25 @@ import { GRIM_PROFILE } from './grim-d100';
 import { GRIM_CANON_PROFILE } from './grim-d100-canon';
 import { HEROES_HOMM_PROFILE } from './heroes-homm';
 import { SRD_PROFILE } from './srd-5.2';
-import { SRD_MORALE_PROFILE } from './srd-5.2-morale';
+import { SRD_COURAGE_PROFILE } from './srd-5.2-courage';
 import type { SweepMode, SweepProfile } from './types';
 
 export type { SweepMode, SweepProfile } from './types';
 
 export const SWEEP_PROFILES: readonly SweepProfile[] = [
     SRD_PROFILE,
-    SRD_MORALE_PROFILE,
+    SRD_COURAGE_PROFILE,
     D20_BARE_PROFILE,
     HEROES_HOMM_PROFILE,
     GRIM_PROFILE,
     GRIM_CANON_PROFILE,
 ];
 
-/** `required`: the run must resolve morale checks; `absent`: a d20 template without the module must never see one */
-export const moraleExpectation = (
+/** `required`: the run must resolve courage checks; `absent`: a d20 template without the scale must never see one */
+export const courageExpectation = (
     profile: SweepProfile
 ): 'required' | 'absent' | undefined => {
-    if (profile.rules?.modules.includes('morale')) return 'required';
+    if (profile.rules?.patch.scales) return 'required';
 
     return profile.source.kind === 'template' && profile.judge === 'client'
         ? 'absent'

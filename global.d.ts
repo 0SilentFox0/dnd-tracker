@@ -139,7 +139,6 @@ declare module 'next-intl' {
             diceStyle: typeof diceStyle;
             // <systems:generated>
             battleD20: typeof import('./messages/uk/battleD20.json');
-            battleMorale: typeof import('./messages/uk/battleMorale.json');
             battleWfrp: typeof import('./messages/uk/battleWfrp.json');
             heroScalingLog: typeof import('./messages/uk/heroScalingLog.json');
             inspiration: typeof import('./messages/uk/inspiration.json');
@@ -150,7 +149,6 @@ declare module 'next-intl' {
             rulesDeathSaves: typeof import('./messages/uk/rulesDeathSaves.json');
             rulesHeroScaling: typeof import('./messages/uk/rulesHeroScaling.json');
             rulesInspiration: typeof import('./messages/uk/rulesInspiration.json');
-            rulesMorale: typeof import('./messages/uk/rulesMorale.json');
             skillTree: typeof import('./messages/uk/skillTree.json');
             wfrpAdvancement: typeof import('./messages/uk/wfrpAdvancement.json');
             wfrpCareers: typeof import('./messages/uk/wfrpCareers.json');

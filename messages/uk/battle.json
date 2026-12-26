@@ -579,7 +579,8 @@
     "extraText": "{name} отримує додатковий хід наприкінці раунду",
     "haltTitle": "Пропуск ходу",
     "haltText": "{name} втрачає хід",
-    "toBattle": "До бою"
+    "toBattle": "До бою",
+    "chanceOf": "{name} (шанс)"
   },
   "scales": {
     "title": "Шкали",

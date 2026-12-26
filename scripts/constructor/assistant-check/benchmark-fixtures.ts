@@ -233,7 +233,7 @@ export function benchmarkFixtures(
             throw new Error('ASSISTANT_BENCHMARK_SOURCE_FIXTURE');
 
         return {
-            'rules.update': { body: { morale: { cap: 4 } } },
+            'rules.update': { body: { items: { attunementLimit: 4 } } },
             'content.spells.update': {
                 id: spellId,
                 patch: { description: 'Оновлений синтетичний опис' },

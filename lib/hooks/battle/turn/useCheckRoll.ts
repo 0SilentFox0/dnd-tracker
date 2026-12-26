@@ -7,6 +7,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { CheckRollInput } from '@/lib/schemas/battle/battles';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
@@ -15,7 +16,11 @@ import {
     strikeDiceOf,
 } from '@/lib/utils/battle/checks/strike-dice';
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import {
+    type FormulaPart,
+    formulaParts,
+    scaleLabel,
+} from '@/lib/utils/rules/scales/label';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingCheck, PendingEntry } from '@/types/battle/checks';
 import type { LogLine } from '@/types/text';
@@ -25,12 +30,14 @@ export interface RollableCheck {
     check: PendingEntry;
     abilityName: LogLine;
     /** Only of a check of a scale */
-    scale?: { name: LogLine; formula?: string };
+    scale?: { name: LogLine; formula?: FormulaPart[] };
     /** Only of a strike back a person can roll */
     strike?: { target: string; dice: StrikeDice | null };
     /** false: the DM may roll it for a player, but it does not pop up by itself */
     own: boolean;
 }
+
+type SceneBattle = ReturnType<typeof useBattleSceneData>['battle'];
 
 export type RolledDice = CheckRollInput['rolls'][number]['dice'];
 
@@ -69,6 +76,55 @@ const formulaOf = (
         : undefined;
 };
 
+const strikeOf = (
+    battle: SceneBattle,
+    rollers: BattleParticipant[],
+    check: PendingEntry
+): RollableCheck['strike'] => {
+    if (check.kind !== 'strike') return undefined;
+
+    const target = rollers.find((p) => p.basicInfo.id === check.targetId);
+
+    return {
+        target: target?.basicInfo.name ?? '',
+        dice: strikeDiceOf(rollers, check, {
+            rules: battle.rules,
+            round: battle.currentRound,
+            map: battle.map,
+        }),
+    };
+};
+
+const scaleOf = (
+    battle: SceneBattle,
+    roller: BattleParticipant,
+    check: PendingEntry
+): RollableCheck['scale'] => {
+    if (check.kind === 'strike' || !check.scale) return undefined;
+
+    const { scales } = battle.rules;
+
+    const scale = scales?.list.find((s) => s.id === check.scale);
+
+    // a veiled number's formula would name what stays hidden
+    const formula = check.veiled ? undefined : formulaOf(roller, check);
+
+    return (
+        scales &&
+        scale && {
+            name: scaleLabel(scale),
+            formula:
+                formula === undefined
+                    ? undefined
+                    : formulaParts(
+                          formula,
+                          scales.list,
+                          textRef('battle.scales.deleted')
+                      ),
+        }
+    );
+};
+
 export function useCheckRoll(): {
     mine: RollableCheck[];
     waitingFor: string[];
@@ -100,38 +156,6 @@ export function useCheckRoll(): {
         (!!viewer.userId && controlledBy(p) === viewer.userId) ||
         (viewer.isDM && controlledBy(p) === CONTROLLED_BY_DM);
 
-    const strikeOf = (check: PendingEntry) => {
-        if (check.kind !== 'strike') return undefined;
-
-        const target = rollers.find(
-            (p) => p.basicInfo.id === check.targetId
-        );
-
-        return {
-            target: target?.basicInfo.name ?? '',
-            dice: strikeDiceOf(rollers, check, {
-                rules: battle.rules,
-                round: battle.currentRound,
-                map: battle.map,
-            }),
-        };
-    };
-
-    const scaleOf = (roller: BattleParticipant, check: PendingEntry) => {
-        if (check.kind === 'strike' || !check.scale) return undefined;
-
-        const scale = battle.rules.scales?.list.find(
-            (s) => s.id === check.scale
-        );
-
-        return (
-            scale && {
-                name: scaleLabel(scale),
-                formula: formulaOf(roller, check),
-            }
-        );
-    };
-
     const mine = viewer.readOnly
         ? []
         : open
@@ -144,8 +168,8 @@ export function useCheckRoll(): {
                   check,
                   abilityName: abilityNameOf(roller, check),
                   own: isOwn(roller),
-                  strike: strikeOf(check),
-                  scale: scaleOf(roller, check),
+                  strike: strikeOf(battle, rollers, check),
+                  scale: scaleOf(battle, roller, check),
               }))
               .sort((a, b) => Number(b.own) - Number(a.own));
 
@@ -157,10 +181,7 @@ export function useCheckRoll(): {
         ),
     ];
 
-    const send = (
-        entries: readonly RollableCheck[],
-        dice: RolledDice
-    ) => {
+    const send = (entries: readonly RollableCheck[], dice: RolledDice) => {
         if (entries.length === 0) return;
 
         actions.checkRoll.mutate({
@@ -172,7 +193,8 @@ export function useCheckRoll(): {
         });
     };
 
-    const only = (checkId: string) => mine.filter((m) => m.check.id === checkId);
+    const only = (checkId: string) =>
+        mine.filter((m) => m.check.id === checkId);
 
     return {
         mine,

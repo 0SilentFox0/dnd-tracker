@@ -15,27 +15,25 @@ const rulesOf = (key: string) => readPack(key).rules;
 const roundTrip = (value: unknown) => JSON.parse(JSON.stringify(value));
 
 const INERT_SECTIONS = [
-    "criticals",
-    "formulas",
-    "heroScaling",
-    "saves",
-    "concentration",
-    "conditions",
-    "actions",
-    "classes",
-    "deathSaves",
+    'criticals',
+    'formulas',
+    'heroScaling',
+    'saves',
+    'concentration',
+    'conditions',
+    'actions',
+    'classes',
+    'deathSaves',
 ];
 
-const WFRP_PACKS = ["grim-d100", "grim-d100-empty"];
+const WFRP_PACKS = ['grim-d100', 'grim-d100-empty'];
 
-const withoutInert = (rules: object) => ({
-    ...Object.fromEntries(
+const withoutInert = (rules: object) =>
+    Object.fromEntries(
         Object.entries(roundTrip(rules)).filter(
             ([name]) => !INERT_SECTIONS.includes(name)
         )
-    ),
-    morale: { enabled: false },
-});
+    );
 
 const canonOver = <T extends { advancement: object }>(rules: T) => ({
     ...roundTrip(rules),

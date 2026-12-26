@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { fromJson } from '@/lib/utils/common/records/json';
+import { withOwnStarts } from '@/lib/utils/rules/scales/own-start';
 import { flattenStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import { readSaveProficiencies } from '@/lib/utils/units/monster';
 import type { Unit, UnitAttack } from '@/types/content/units';
@@ -13,7 +14,7 @@ export const readUnitSpellcasting = (stored: unknown) =>
     fromJson<Unit['spellcasting']>(stored ?? {});
 
 export function toUnit(stored: Prisma.UnitGetPayload<object>): Unit {
-    const row = flattenStoredColumns(stored);
+    const row = flattenStoredColumns(withOwnStarts(stored));
 
     return {
         id: row.id,

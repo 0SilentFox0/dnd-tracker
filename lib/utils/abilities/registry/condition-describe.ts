@@ -3,6 +3,7 @@ import {
     describeCreatureType,
     describeHasCondition,
 } from './condition-target';
+import { scaleSegment } from './labels';
 
 import type { Condition, ConditionSubject } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -32,7 +33,7 @@ export function describeCondition(c: Condition): Segment[] {
             return [
                 seg('summary.conditions.scaleAtLeast', {
                     who: who(c.who),
-                    scale: c.scale,
+                    scale: scaleSegment(c.scale),
                     value: c.value,
                 }),
             ];

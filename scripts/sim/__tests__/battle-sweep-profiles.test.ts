@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { assertLocalProdcopy, parseTemplateKeys } from '../battle-sweep/args';
 import {
+    courageExpectation,
     modeRuns,
-    moraleExpectation,
     profileOf,
     SWEEP_PROFILES,
 } from '../battle-sweep/profiles';
@@ -25,7 +25,7 @@ describe('battle-sweep template selection', () => {
 
     it('rejects an unknown template listing the valid ones', () => {
         expect(() => parseTemplateKeys(['--template', 'nope'])).toThrow(
-            /srd-5\.2, srd-5\.2\+morale, d20-bare, heroes-homm, grim-d100/
+            /srd-5\.2, srd-5\.2\+courage, d20-bare, heroes-homm, grim-d100/
         );
         expect(() => parseTemplateKeys(['--template'])).toThrow(
             /Unknown template/
@@ -35,7 +35,7 @@ describe('battle-sweep template selection', () => {
     it('has a profile for every sweep template and heroes-homm keeps the full mode set', () => {
         expect(SWEEP_PROFILES.map((p) => p.key)).toEqual([
             'srd-5.2',
-            'srd-5.2+morale',
+            'srd-5.2+courage',
             'd20-bare',
             'heroes-homm',
             'grim-d100',
@@ -76,36 +76,28 @@ describe('d20-bare profile', () => {
             modules: [],
             patch: {},
         });
-        expect(moraleExpectation(profile)).toBe('absent');
+        expect(courageExpectation(profile)).toBe('absent');
     });
 });
 
-describe('srd-5.2+morale profile', () => {
-    it('adds exactly the modules split out of d20 to morale', () => {
-        expect(profileOf('srd-5.2+morale')!.rules!.modules).toEqual(
-            expect.arrayContaining(['morale', ...NEW_MODULES])
-        );
-        expect(profileOf('srd-5.2+morale')!.rules!.modules).toHaveLength(
-            NEW_MODULES.length + 1
+describe('srd-5.2+courage profile', () => {
+    it('adds exactly the modules split out of d20', () => {
+        expect(profileOf('srd-5.2+courage')!.rules!.modules).toEqual(
+            NEW_MODULES
         );
     });
 
-    it('opens the srd-5.2 template with the morale module and mixed-sign hero morale', () => {
-        const profile = profileOf('srd-5.2+morale')!;
+    it('opens the srd-5.2 template with the courage scale and mixed-sign hero starts', () => {
+        const profile = profileOf('srd-5.2+courage')!;
 
         expect(profile.template).toBe('srd-5.2');
-        expect(profile.rules).toEqual({
-            modules: [
-                'morale',
-                'deathsaves',
-                'inspiration',
-                'offhand',
-                'lair',
-                'opportunity',
-            ],
-            patch: { morale: { enabled: true, cap: 3 } },
+        expect(profile.rules!.patch).toMatchObject({
+            scales: { list: [{ ready: 'courage', max: 3 }] },
+            customMechanics: {
+                list: [{ ready: 'courage' }, { ready: 'panic' }],
+            },
         });
-        expect(parseTemplateKeys(['--template', 'srd-5.2+morale'])).toEqual([
+        expect(parseTemplateKeys(['--template', 'srd-5.2+courage'])).toEqual([
             profile,
         ]);
         expect(
@@ -118,12 +110,12 @@ describe('srd-5.2+morale profile', () => {
         );
     });
 
-    it('expects morale checks only with the module; d20 templates without it expect none', () => {
-        expect(moraleExpectation(profileOf('srd-5.2+morale')!)).toBe(
+    it('expects courage checks only with the scale; d20 templates without it expect none', () => {
+        expect(courageExpectation(profileOf('srd-5.2+courage')!)).toBe(
             'required'
         );
-        expect(moraleExpectation(profileOf('srd-5.2')!)).toBe('absent');
-        expect(moraleExpectation(profileOf('grim-d100')!)).toBeUndefined();
+        expect(courageExpectation(profileOf('srd-5.2')!)).toBe('absent');
+        expect(courageExpectation(profileOf('grim-d100')!)).toBeUndefined();
     });
 });
 

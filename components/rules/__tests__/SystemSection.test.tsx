@@ -108,23 +108,23 @@ describe('SystemSection', () => {
 });
 
 describe('SystemSection module switches', () => {
-    it('homm: nine switches, all on', () => {
+    it('homm: eight switches, all on', () => {
         renderWith(forSystem({ key: 'homm' }));
 
         const switches = screen.getAllByRole('switch');
 
-        expect(switches).toHaveLength(9);
+        expect(switches).toHaveLength(8);
         expect(
             switches.every((s) => s.getAttribute('aria-checked') === 'true')
         ).toBe(true);
     });
 
-    it('d20: nine switches, all off and enabled', () => {
+    it('d20: eight switches, all off and enabled', () => {
         renderWith(forSystem({ key: 'd20' }));
 
         const switches = screen.getAllByRole('switch');
 
-        expect(switches).toHaveLength(9);
+        expect(switches).toHaveLength(8);
         expect(
             switches.every(
                 (s) =>
@@ -175,21 +175,21 @@ describe('SystemSection module switches', () => {
     it('toggles edit a local draft and apply sends it once', () => {
         renderWith(forSystem({ key: 'd20' }));
 
-        fireEvent.click(switchOf('morale'));
+        fireEvent.click(switchOf('lair'));
 
         expect(apply).not.toHaveBeenCalled();
 
         fireEvent.click(screen.getByText('rules.system.wizard.next'));
 
         expect(screen.getByTestId('module-summary').textContent).toContain(
-            'gameTerms.module.morale.name'
+            'gameTerms.module.lair.name'
         );
 
         fireEvent.click(screen.getByText('rules.system.wizard.apply'));
 
         expect(apply).toHaveBeenCalledWith({
             key: 'd20',
-            modules: ['morale'],
+            modules: ['lair'],
         });
     });
 

@@ -81,19 +81,124 @@
     "activeEffects": [],
     "equippedArtifacts": [],
     "artifactSets": [],
-    "resolvedAbilities": [],
+    "resolvedAbilities": [
+      {
+        "id": "courage",
+        "name": "courage",
+        "trigger": {
+          "event": "turnStart"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "freeTurn",
+              "unspent": true
+            },
+            {
+              "type": "scaleAtLeast",
+              "who": "self",
+              "scale": "courage",
+              "value": 1
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "check",
+            "dice": "1d10",
+            "bonus": {
+              "formula": "scale_courage + floor(scale_courage_chance / 10)"
+            },
+            "atLeast": 11,
+            "success": [
+              {
+                "kind": "extraTurn"
+              }
+            ],
+            "scale": "courage"
+          }
+        ],
+        "rolls": "player",
+        "label": {
+          "message": "rules.readyMechanics.courage.name"
+        },
+        "source": {
+          "type": "mechanic",
+          "id": "courage",
+          "name": "courage",
+          "label": {
+            "message": "rules.readyMechanics.courage.name"
+          }
+        },
+        "key": "mechanic:courage:courage"
+      },
+      {
+        "id": "panic",
+        "name": "panic",
+        "trigger": {
+          "event": "turnStart"
+        },
+        "condition": {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "freeTurn",
+              "unspent": true
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "scaleAtLeast",
+                "who": "self",
+                "scale": "courage",
+                "value": 0
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "check",
+            "dice": "1d10",
+            "bonus": {
+              "formula": "scale_courage"
+            },
+            "atLeast": 1,
+            "success": [],
+            "failure": [
+              {
+                "kind": "forcedAction",
+                "action": "halt",
+                "spendReaction": true
+              }
+            ],
+            "scale": "courage"
+          }
+        ],
+        "rolls": "player",
+        "label": {
+          "message": "rules.readyMechanics.panic.name"
+        },
+        "source": {
+          "type": "mechanic",
+          "id": "panic",
+          "name": "panic",
+          "label": {
+            "message": "rules.readyMechanics.panic.name"
+          }
+        },
+        "key": "mechanic:panic:panic"
+      }
+    ],
     "schoolMastery": {},
     "abilityUsage": {},
     "pendingExtraActions": 0,
-    "system": {
-      "key": "d20",
-      "data": {
-        "ext": {
-          "morale": {
-            "cap": 3,
-            "value": 1
-          }
-        }
+    "scales": {
+      "courage": {
+        "value": 1,
+        "min": -3,
+        "max": 3
       }
     }
   },

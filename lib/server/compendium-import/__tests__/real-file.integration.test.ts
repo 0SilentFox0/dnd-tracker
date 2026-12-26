@@ -36,7 +36,6 @@ import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation'
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
-import { mutateSystemOperation } from '@/lib/server/battles/operations/system-operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
@@ -58,8 +57,8 @@ import {
 } from '@/lib/utils/compendium-import/flow';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { checkRollAction, openCheckRolls } from '@/scripts/sim/start-check';
 import { D20_COMPENDIUM } from '@/systems/d20/server/compendium';
-import { awaitsMoraleCheck } from '@/systems/morale/rules/check/awaits-check';
 
 // Raw JSON battle state is probed structurally, as before
 type Loose = any;
@@ -423,17 +422,6 @@ describe.skipIf(!FILE)('real file import', () => {
             mutate: moveMutation,
         };
 
-        const MORALE = {
-            access: 'member',
-            requireStatus: 'active',
-            blockedByMode: true,
-            schema: z.object({
-                participantId: z.string(),
-                d10Roll: z.number().min(1).max(10),
-            }),
-            mutate: mutateSystemOperation('morale-check', 'morale disabled'),
-        };
-
         const alive = (p: Loose) =>
             p.combatStats.status === 'active' && p.combatStats.currentHp > 0;
 
@@ -529,22 +517,9 @@ describe.skipIf(!FILE)('real file import', () => {
                 if (alive(actor)) {
                     if (st) st.turns++;
 
-                    if (
-                        awaitsMoraleCheck(
-                            {
-                                participants: P(),
-                                scene: {
-                                    turnIndex: state.currentTurnIndex,
-                                    sceneState: state.system,
-                                },
-                            },
-                            id
-                        )
-                    )
-                        await call('morale-check', MORALE, {
-                            participantId: id,
-                            d10Roll: 1 + Math.floor(rng() * 10),
-                        });
+                    const rolls = openCheckRolls(P());
+
+                    if (rolls) await call('check-roll', checkRollAction(), rolls);
 
                     state = await read();
 

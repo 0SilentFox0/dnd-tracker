@@ -18,6 +18,7 @@ import type {
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertCanAct } from '@/lib/utils/battle/turn';
+import { forcedSkipsTurn } from '@/lib/utils/battle/turn/free-turn';
 import { unseenTargetIds } from '@/lib/utils/battle/validation/unseen-targets';
 
 export type AuraZoneBody = z.infer<typeof auraZoneSchema>;
@@ -41,6 +42,15 @@ export function auraZoneMutation(
         );
 
     assertCanAct(ctx, owner.basicInfo.id);
+
+    const current = ctx.participants[ctx.scene.turnIndex]?.basicInfo.id;
+
+    // the forced action outlives its turn until the owner's next one
+    if (
+        current === owner.basicInfo.id &&
+        forcedSkipsTurn(owner.battleData.forcedAction?.action)
+    )
+        throw new BattleRuleError('action_used', REJECT.panicSkip);
 
     if (!ctx.isDM && owner.battleData.auraZones?.[aura.id] === ctx.scene.round)
         throw new BattleRuleError(

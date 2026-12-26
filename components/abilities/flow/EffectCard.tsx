@@ -10,7 +10,7 @@ import { FlagEditor } from '../effect-renderers/FlagEditor';
 import { ConditionField } from '../fields/ConditionField';
 import { FieldRenderer } from '../fields/FieldRenderer';
 import { ForeignSaveNote } from '../fields/ForeignSaveNote';
-import { useScaleDefaults } from '../fields/scale-options';
+import { useScaleDefaults, useScaleOptions } from '../fields/scale-options';
 import { CheckEditor } from './CheckEditor';
 
 import { localizeField } from '@/components/abilities/fields/registry-labels';
@@ -19,7 +19,6 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
-import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useSpellGroups } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
@@ -180,12 +179,11 @@ export function EffectCard({
 
     const def = EFFECT_REGISTRY[effect.kind as EffectKind];
 
-
     const wideKind = (effect as AnyEffect).kind;
 
     const { campaignId, errorsByPath } = useAbilityEditor();
 
-    const text = useAbilityText(useCampaignScales(campaignId));
+    const text = useAbilityText(useScaleOptions());
 
     const kindErrors = errorsByPath[`${path}.kind`] ?? [];
 

@@ -40,7 +40,7 @@ describe('/dm/rules', () => {
     });
 
     it.each([
-        ['morale', '/campaigns/c1/dm/rules/survival?section=morale'],
+        ['deathSaves', '/campaigns/c1/dm/rules/survival?section=deathSaves'],
         ['system', '/campaigns/c1/dm/rules/advanced?section=system'],
         ['actions', '/campaigns/c1/dm/rules/combat?section=actions'],
     ])('redirects the old ?section=%s', async (section, target) => {
@@ -50,7 +50,9 @@ describe('/dm/rules', () => {
     });
 
     it('also understands ?tab= and ignores unknown sections', async () => {
-        await expect(dashboard({ tab: 'morale' })).rejects.toThrow('redirect:');
+        await expect(dashboard({ tab: 'deathSaves' })).rejects.toThrow(
+            'redirect:'
+        );
         await expect(dashboard({ section: 'nope' })).resolves.toBeTruthy();
     });
 

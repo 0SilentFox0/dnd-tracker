@@ -358,7 +358,12 @@ describe('classify', () => {
 
     it('rules: per mechanic statuses', () => {
         const c = ctx(
-            { rules: { ...HOMM_RULES, morale: { enabled: false } } },
+            {
+                rules: {
+                    ...HOMM_RULES,
+                    heroScaling: { hpBaseLevels: 5 },
+                },
+            },
             [],
             {}
         );
@@ -368,16 +373,21 @@ describe('classify', () => {
         expect(items).toEqual([
             expect.objectContaining({
                 scope: 'rules',
-                key: 'morale',
+                key: 'heroScaling',
                 status: 'updated',
-                name: 'morale',
+                name: 'heroScaling',
             }),
         ]);
     });
 
     it('rules: absent baseline entry is not a conflict', () => {
         const c = ctx(
-            { rules: { ...HOMM_RULES, morale: { enabled: false } } },
+            {
+                rules: {
+                    ...HOMM_RULES,
+                    heroScaling: { hpBaseLevels: 5 },
+                },
+            },
             [],
             {}
         );
@@ -387,7 +397,7 @@ describe('classify', () => {
         expect(visible(c)).toEqual([
             expect.objectContaining({
                 scope: 'rules',
-                key: 'morale',
+                key: 'heroScaling',
                 status: 'updated',
             }),
         ]);
@@ -401,8 +411,8 @@ describe('classify', () => {
         );
 
         c.target.rules = {
-            system: { key: 'dnd5e', modules: ['morale'] },
-            morale: { enabled: false },
+            system: { key: 'dnd5e', modules: ['heroscaling'] },
+            heroScaling: { hpBaseLevels: 5 },
         };
 
         expect(visible(c).filter((i) => i.scope === 'rules')).toEqual([]);

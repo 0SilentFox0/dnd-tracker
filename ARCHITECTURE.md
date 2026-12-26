@@ -46,7 +46,7 @@
 | `api/campaigns/[id]/characters` | CRUD персонажів |
 | `api/campaigns/[id]/characters/[characterId]` | GET/PATCH персонажа, damage-preview, inventory, level-up |
 | `api/campaigns/[id]/battles` | Список боїв, balance |
-| `api/campaigns/[id]/battles/[battleId]` | Старт, next-turn, attack (з `endTurn`), spell, bonus-action, morale-check, complete, rollback, add-participant тощо; мутації відповідають `{ delta, response? }` |
+| `api/campaigns/[id]/battles/[battleId]` | Старт, next-turn, attack (з `endTurn`), spell, bonus-action, check-roll, complete, rollback, add-participant тощо; мутації відповідають `{ delta, response? }` |
 | `api/campaigns/[id]/skills` | CRUD скілів |
 | `api/campaigns/[id]/skills/[skillId]` | GET/PATCH скіла |
 | `api/campaigns/[id]/spells` | Заклинання, групи, імпорт |

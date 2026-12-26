@@ -147,8 +147,9 @@ const add = (template: string) => {
 
 const readyName = 'rules.readyMechanics.counterBlow.name';
 
+// ready mechanics each have their own buttons: the counter blow comes first
 const button = (key: string) =>
-    screen.getByRole('button', { name: new RegExp(`${ns}.${key}`) });
+    screen.getAllByRole('button', { name: new RegExp(`${ns}.${key}`) })[0]!;
 
 const switches = () =>
     screen.getAllByRole('switch', { name: new RegExp(`${ns}.enabledAria`) });

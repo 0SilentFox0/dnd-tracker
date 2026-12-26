@@ -60,7 +60,6 @@ export interface CharacterFormData {
         speed: number;
         minTargets: number;
         maxTargets: number;
-        morale: number;
     };
     skills: {
         savingThrows: Record<string, boolean>;
@@ -122,7 +121,6 @@ export interface Character {
     languages: string[];
     proficiencies: Record<string, string[]>;
     immunities?: string[];
-    morale?: number;
     minTargets: number;
     maxTargets: number;
     personalSkillId?: string | null;

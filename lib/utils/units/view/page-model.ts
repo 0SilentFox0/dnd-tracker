@@ -3,9 +3,16 @@ import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { type AbilityFlowSummary, seg } from '@/lib/utils/abilities/segments';
 import { summarizeAbility } from '@/lib/utils/abilities/summary';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
+import { withScaleNames } from '@/lib/utils/rules/scales/label';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
-import { type UnitCardModel, unitCardModel } from '@/lib/utils/units/view/card-model';
-import { statblockMovement, statblockSenses } from '@/lib/utils/units/view/statblock-lines';
+import {
+    type UnitCardModel,
+    unitCardModel,
+} from '@/lib/utils/units/view/card-model';
+import {
+    statblockMovement,
+    statblockSenses,
+} from '@/lib/utils/units/view/statblock-lines';
 import type { Unit } from '@/types/content/units';
 
 const LEGENDARY_LIMIT_KEY = 'summary.limits.legendary';
@@ -42,7 +49,10 @@ export interface UnitPageModel {
     } | null;
 }
 
-function traitLines(unit: Unit): UnitTraitLine[] {
+function traitLines(
+    unit: Unit,
+    scales: Parameters<typeof withScaleNames>[1]
+): UnitTraitLine[] {
     if (!unit.abilities)
         return (unit.abilitySummary ?? []).map((summary, i) => ({
             id: String(i),
@@ -54,7 +64,7 @@ function traitLines(unit: Unit): UnitTraitLine[] {
     return unit.abilities.flatMap((a) => {
         if (!AbilitySchema.safeParse(a).success) return [];
 
-        const summary = summarizeAbility(a);
+        const summary = summarizeAbility(withScaleNames(a, scales));
 
         const legendaryCost = a.limits?.legendaryCost ?? null;
 
@@ -103,13 +113,14 @@ function magicOf(unit: Unit): UnitPageModel['magic'] {
 
 export function unitPageModel(
     unit: Unit,
-    system?: RuleSystemDefinition
+    system?: RuleSystemDefinition,
+    scales: Parameters<typeof withScaleNames>[1] = []
 ): UnitPageModel {
     const card = unitCardModel(unit, system);
 
     const block = unit.statblock;
 
-    const lines = traitLines(unit);
+    const lines = traitLines(unit, scales);
 
     const legendaryLines = lines.filter((l) => l.legendaryCost !== null);
 

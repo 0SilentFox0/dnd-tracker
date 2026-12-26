@@ -20,13 +20,13 @@ import { dropForeignConditions } from '@/lib/server/content/traits-guard';
 import { ownershipOf } from '@/lib/utils/abilities/registry/effects/ownership';
 import type { Actor } from '@/lib/utils/api/access/actor';
 
-const own = ownershipOf([], { moraleChance: 'morale' });
+const own = ownershipOf([{ kind: 'stabilize', system: 'deathsaves' }]);
 
 const ability = (effect: { kind: string; [k: string]: unknown }) => [
     { effects: [effect] },
 ];
 
-const morale = ability({ kind: 'flag', flag: 'moraleChance', value: 10 });
+const stabilize = ability({ kind: 'stabilize', target: 'self' });
 
 describe('assertEffectsInComposition', () => {
     it('rejects a wfrp effect in dnd5e with 422', () => {
@@ -113,25 +113,20 @@ describe('assertEffectsInComposition', () => {
         ).not.toThrow();
     });
 
-    it('morale flag passes in dnd5e + morale', () => {
+    it('an owned effect passes in d20 + its module', () => {
         expect(() =>
             assertEffectsInComposition(
-                { key: 'dnd5e', modules: ['morale'] },
-                morale,
+                { key: 'd20', modules: ['deathsaves'] },
+                stabilize,
                 [],
                 own
             )
         ).not.toThrow();
     });
 
-    it('morale flag in bare dnd5e → 422', () => {
+    it('an owned effect in bare d20 → 422', () => {
         expect(() =>
-            assertEffectsInComposition(
-                { key: 'dnd5e', modules: [] },
-                morale,
-                [],
-                own
-            )
+            assertEffectsInComposition({ key: 'd20' }, stabilize, [], own)
         ).toThrowError(expect.objectContaining({ status: 422 }));
     });
 
@@ -147,18 +142,18 @@ describe('assertEffectsInComposition', () => {
         ).toThrowError(expect.objectContaining({ status: 422 }));
     });
 
-    it('real registry: morale flag needs the morale module', () => {
+    it('real registry: stabilize needs the deathsaves module', () => {
         expect(() =>
-            assertEffectsInComposition({ key: 'dnd5e' }, morale)
+            assertEffectsInComposition({ key: 'd20' }, stabilize)
         ).toThrowError(expect.objectContaining({ status: 422 }));
         expect(() =>
             assertEffectsInComposition(
-                { key: 'dnd5e', modules: ['morale'] },
-                morale
+                { key: 'd20', modules: ['deathsaves'] },
+                stabilize
             )
         ).not.toThrow();
         expect(() =>
-            assertEffectsInComposition({ key: 'homm' }, morale)
+            assertEffectsInComposition({ key: 'dnd5e' }, stabilize)
         ).not.toThrow();
     });
 
@@ -177,20 +172,17 @@ describe('assertEffectsInComposition', () => {
 });
 
 describe('update keeps legacy effects', () => {
-    const bare = { key: 'dnd5e' };
+    const bare = { key: 'd20' };
 
-    it('existing morale flag: resubmitting it passes, adding a new morale flag fails', () => {
+    it('existing foreign effect: resubmitting it passes, adding a new one fails', () => {
         expect(() =>
-            assertEffectsInComposition(bare, morale, morale)
+            assertEffectsInComposition(bare, stabilize, stabilize)
         ).not.toThrow();
         expect(() =>
             assertEffectsInComposition(
                 bare,
-                [
-                    ...morale,
-                    ...ability({ kind: 'flag', flag: 'minMorale', value: 1 }),
-                ],
-                morale
+                [...stabilize, ...ability({ kind: 'wfrpWard', value: 9 })],
+                stabilize
             )
         ).toThrowError(expect.objectContaining({ status: 422 }));
     });
@@ -219,14 +211,14 @@ describe('assertCampaignEffects', () => {
     });
 
     it('uses the system of the campaign the row is written to', async () => {
-        loadRules.mockResolvedValue(rulesOf('dnd5e'));
+        loadRules.mockResolvedValue(rulesOf('d20'));
         await expect(
-            assertCampaignEffects(mkActor(), morale)
+            assertCampaignEffects(mkActor(), stabilize)
         ).rejects.toMatchObject({ status: 422 });
 
         loadRules.mockResolvedValue(rulesOf('homm'));
         await expect(
-            assertCampaignEffects(mkActor(), morale)
+            assertCampaignEffects(mkActor(), stabilize)
         ).resolves.toBeUndefined();
     });
 
@@ -235,7 +227,7 @@ describe('assertCampaignEffects', () => {
             new ContentError(API_ERRORS.CAMPAIGN_NOT_FOUND, 404)
         );
         await expect(
-            assertCampaignEffects(mkActor('gone'), morale)
+            assertCampaignEffects(mkActor('gone'), stabilize)
         ).rejects.toMatchObject({
             message: API_ERRORS.CAMPAIGN_NOT_FOUND,
             status: 404,
@@ -252,15 +244,15 @@ describe('assertCampaignEffects', () => {
 
         const actor = mkActor();
 
-        await assertCampaignEffects(actor, morale);
-        await assertCampaignEffects(actor, morale);
+        await assertCampaignEffects(actor, stabilize);
+        await assertCampaignEffects(actor, stabilize);
         expect(loadRules).toHaveBeenCalledTimes(1);
     });
 
     it('loads rules per actor for different actors', async () => {
         loadRules.mockResolvedValue(rulesOf('homm'));
-        await assertCampaignEffects(mkActor(), morale);
-        await assertCampaignEffects(mkActor(), morale);
+        await assertCampaignEffects(mkActor(), stabilize);
+        await assertCampaignEffects(mkActor(), stabilize);
         expect(loadRules).toHaveBeenCalledTimes(2);
     });
 });
@@ -396,7 +388,9 @@ describe('assertSavesInSystem', () => {
         }),
         ability({
             kind: 'randomOf',
-            options: [{ kind: 'breakConcentration', save: { ability: 'wisdom' } }],
+            options: [
+                { kind: 'breakConcentration', save: { ability: 'wisdom' } },
+            ],
         }),
     ];
 
@@ -466,10 +460,7 @@ describe('foreignPartsOf', () => {
         name: 'Ogre',
         abilities: [
             {
-                effects: [
-                    { kind: 'restoreSpellSlot' },
-                    { kind: 'tempHp' },
-                ],
+                effects: [{ kind: 'restoreSpellSlot' }, { kind: 'tempHp' }],
                 save: { ability: 'wisdom', dc: 13 },
                 limits: { legendaryCost: 1, perBattle: 1 },
             },
@@ -481,7 +472,12 @@ describe('foreignPartsOf', () => {
             [
                 {
                     name: 'Ogre',
-                    parts: ['legendaryCost', 'save', 'restoreSpellSlot', 'tempHp'],
+                    parts: [
+                        'legendaryCost',
+                        'save',
+                        'restoreSpellSlot',
+                        'tempHp',
+                    ],
                 },
             ]
         );

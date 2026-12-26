@@ -8,7 +8,12 @@ import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { useBattleSceneData } from '@/lib/hooks/battle';
 import { useFormatDuration } from '@/lib/i18n/react/use-duration';
 import type { DisplayEffect } from '@/lib/utils/battle/view';
-import { abilityCharges, NO_EFFECTS, poolViews } from '@/lib/utils/battle/view';
+import {
+    abilityCharges,
+    NO_EFFECTS,
+    poolViews,
+    shownScales,
+} from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
 
 export function HeroStatesPanel({
@@ -28,7 +33,9 @@ export function HeroStatesPanel({
 
     const { heroPanels, ConditionTestPanel } = useSystemBattleUi();
 
-    const scales = useBattleSceneData().battle.rules.scales?.list ?? [];
+    const { battle } = useBattleSceneData();
+
+    const scales = battle.rules.scales?.list ?? [];
 
     const charges = abilityCharges(hero, round);
 
@@ -40,7 +47,7 @@ export function HeroStatesPanel({
             className="flex flex-col gap-2 text-sm text-hud-text"
         >
             {effects.length > 0 ? (
-                <EffectLine effects={effects} />
+                <EffectLine effects={effects} scales={scales} />
             ) : (
                 <span className="text-[var(--hud-muted)] italic">
                     {t('none')}
@@ -63,7 +70,11 @@ export function HeroStatesPanel({
                     ))}
                 </div>
             )}
-            <ScaleBadges participant={hero} scales={scales} />
+            <ScaleBadges
+                participant={hero}
+                scales={scales}
+                states={shownScales(hero, battle.initiativeOrder)}
+            />
             {heroPanels?.map((Panel, i) => (
                 <Panel key={i} hero={hero} />
             ))}

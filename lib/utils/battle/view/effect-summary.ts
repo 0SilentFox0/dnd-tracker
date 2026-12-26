@@ -1,4 +1,8 @@
-import { capitalizeLine, lineKey, textRef } from '@/lib/i18n/translate/text-ref';
+import {
+    capitalizeLine,
+    lineKey,
+    textRef,
+} from '@/lib/i18n/translate/text-ref';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import { legacyActiveEffectModifiers } from '@/lib/utils/abilities/engine/effects/legacy-active-effects';
@@ -7,6 +11,7 @@ import type { AnyEffect, Effect } from '@/lib/utils/abilities/schema';
 import { flowSegments, joinSegments } from '@/lib/utils/abilities/segments';
 import { summarizeAbility } from '@/lib/utils/abilities/summarize-ability';
 import { durationRef } from '@/lib/utils/duration/format';
+import { withScaleNames } from '@/lib/utils/rules/scales/label';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -15,6 +20,8 @@ const uniqueLines = (lines: LogLine[]): LogLine[] =>
         (line, i) =>
             lines.findIndex((other) => lineKey(other) === lineKey(line)) === i
     );
+
+type NamedScales = Parameters<typeof withScaleNames>[1];
 
 function withOwnerValues(x: Effect, owner?: BattleParticipant): Effect {
     if (
@@ -36,7 +43,8 @@ function withOwnerValues(x: Effect, owner?: BattleParticipant): Effect {
 export function effectLines(
     e: ActiveEffect,
     t: Translator,
-    owner?: BattleParticipant
+    owner?: BattleParticipant,
+    scales: NamedScales = []
 ): LogLine[] {
     if (e.description) return [e.description];
 
@@ -53,7 +61,9 @@ export function effectLines(
         capitalizeLine(
             joinSegments(
                 t,
-                describeEffect(withOwnerValues(x as Effect, owner))
+                describeEffect(
+                    withScaleNames(withOwnerValues(x as Effect, owner), scales)
+                )
             )
         );
 
@@ -62,15 +72,24 @@ export function effectLines(
         ...(e.granted?.abilities ?? []).map(
             (a) =>
                 `${a.name}: ${capitalizeLine(
-                    joinSegments(t, flowSegments(summarizeAbility(a)))
+                    joinSegments(
+                        t,
+                        flowSegments(
+                            summarizeAbility(withScaleNames(a, scales))
+                        )
+                    )
                 )}`
         ),
         ...guards,
     ]);
 }
 
-export function effectSummary(e: ActiveEffect, t: Translator): LogLine[] {
-    const what = effectLines(e, t);
+export function effectSummary(
+    e: ActiveEffect,
+    t: Translator,
+    scales?: NamedScales
+): LogLine[] {
+    const what = effectLines(e, t, undefined, scales);
 
     return [
         ...what,

@@ -10,6 +10,7 @@ import {
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { patchParticipantMutation } from '@/lib/server/battles/mutations/participants/patch-participant-mutation';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { textsOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import {
@@ -23,7 +24,6 @@ import { legendaryActionSchema } from '@/systems/d20/rules/legendary/schema';
 import { resolveSave } from '@/systems/d20/rules/saves/legendary';
 import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 
 const a = resolved({
@@ -31,7 +31,7 @@ const a = resolved({
     name: 'Землетрус',
     trigger: { event: 'action' },
     limits: { lair: true },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const b = { ...a, id: 'fog', key: 'unit:dragon:fog', name: 'Туман' };
@@ -60,7 +60,7 @@ const dragon = (): BattleParticipant => {
         },
     };
 
-    return inLair(base, true);
+    return withCourage(inLair(base, true), 0);
 };
 
 const legendaryMutation = createLegendaryMutation({ spell: vi.fn() });
@@ -96,7 +96,7 @@ describe('lair actions', () => {
             usedRound: 1,
             lastKey: a.key,
         });
-        expect(moraleIn(p)).toBe(1);
+        expect(courageIn(p)).toBe(1);
         await expect(
             legendaryMutation(dm(p), body(b.key))
         ).rejects.toMatchObject({ message: API_ERRORS.LAIR_USED });
@@ -151,7 +151,7 @@ describe('lair actions', () => {
         expect(textsOf(out.hookMessages)).toEqual([
             '🏰 Ініціатива 20: дія лігва — Дракон',
         ]);
-        expect(moraleIn(out.updatedInitiativeOrder[0])).toBe(0);
+        expect(courageIn(out.updatedInitiativeOrder[0])).toBe(0);
     });
 });
 

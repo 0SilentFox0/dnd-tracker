@@ -59,7 +59,6 @@ export function characterToFormData(
             speed: character.speed ?? 30,
             minTargets: character.minTargets || 1,
             maxTargets: character.maxTargets || 1,
-            morale: (character as { morale?: number }).morale ?? 0,
         },
         skills: {
             savingThrows:
@@ -194,7 +193,6 @@ export function formDataToCharacter(
         languages: formData.roleplay.languages,
         proficiencies: formData.roleplay.proficiencies,
         immunities: formData.roleplay.immunities,
-        morale: formData.combatStats.morale,
         personalSkillId: formData.abilities.personalSkillId?.trim() || null,
         ...(formData.choices && {
             ...backgroundFields(formData.choices),

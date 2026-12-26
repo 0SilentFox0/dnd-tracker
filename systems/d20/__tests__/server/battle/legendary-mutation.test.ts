@@ -6,12 +6,12 @@ import {
     hero,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { D20_ERRORS } from '@/systems/d20/constants/errors';
 import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
-import { moraleIn } from '@/systems/morale/__tests__/value';
 import type { BattleParticipant } from '@/types/battle';
 
 const spell = vi.fn();
@@ -23,14 +23,14 @@ const wing = resolved({
     name: 'Удар крилами',
     trigger: { event: 'action' },
     limits: { legendaryCost: 2 },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const plain = resolved({
     id: 'bite',
     name: 'Укус',
     trigger: { event: 'action' },
-    effects: [{ kind: 'changeMorale', delta: 1 }],
+    effects: [{ kind: 'changeScale', scale: 'courage', op: 'add', amount: 1 }],
 });
 
 const dragonOf = (
@@ -44,7 +44,7 @@ const dragonOf = (
         sourceType: 'unit',
     });
 
-    return {
+    const dragon: BattleParticipant = {
         ...p,
         combatStats: { ...p.combatStats, ...stats },
         battleData: {
@@ -64,6 +64,8 @@ const dragonOf = (
             ...over,
         },
     };
+
+    return withCourage(dragon, 0);
 };
 
 const dm = (dragon: BattleParticipant, turnIndex = 0) =>
@@ -110,7 +112,7 @@ describe('legendary mutation', () => {
         const d = find(out.participants, 'dragon');
 
         expect(d.battleData.legendary?.actionsLeft).toBe(1);
-        expect(moraleIn(d)).toBe(1);
+        expect(courageIn(d)).toBe(1);
         expect(d.battleData.abilityUsage?.[wing.key].battle).toBe(1);
     });
 

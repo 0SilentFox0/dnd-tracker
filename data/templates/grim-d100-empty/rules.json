@@ -2,9 +2,6 @@
   "scales": {
     "list": []
   },
-  "morale": {
-    "enabled": false
-  },
   "initiative": {
     "heroMin": 10,
     "heroMax": 16,

@@ -16,8 +16,7 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { renderSegments } from '@/lib/utils/abilities/segments';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
+import { courageIn, withCourage } from '@/lib/test/courage';
 
 const t = await ukT();
 
@@ -144,8 +143,8 @@ describe('effects', () => {
         });
     });
 
-    it('changeMorale обмежується ±3, restoreSpellSlot бере найнижчий', () => {
-        const base = MORALE.with(makeParticipant({ id: 'o' }), { value: 2 });
+    it('changeScale обмежується ±3, restoreSpellSlot бере найнижчий', () => {
+        const base = withCourage(makeParticipant({ id: 'o' }), 2);
 
         const p = {
             ...base,
@@ -159,9 +158,17 @@ describe('effects', () => {
         };
 
         expect(
-            moraleIn(
-                run({ kind: 'changeMorale', delta: 5 }, ['o'], [p])
-                    .participants[0]
+            courageIn(
+                run(
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 5,
+                    },
+                    ['o'],
+                    [p]
+                ).participants[0]
             )
         ).toBe(3);
         expect(
@@ -176,13 +183,19 @@ describe('effects', () => {
                 kind: 'randomOf',
                 options: [
                     { kind: 'heal', amount: 1 },
-                    { kind: 'changeMorale', delta: 1 },
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                    },
                 ],
             },
-            ['o']
+            ['o'],
+            [withCourage(makeParticipant({ id: 'o' }), 0)]
         );
 
-        expect(moraleIn(r.participants[0])).toBe(1);
+        expect(courageIn(r.participants[0])).toBe(1);
     });
 
     it('describe', () => {
@@ -230,14 +243,26 @@ describe('counterAttack у редакторі', () => {
 
 describe('прапорці моралі', () => {
     it('мітки й описи', () => {
-        expect(describeEffect({ kind: 'flag', flag: 'noNegativeMorale' })).toBe(
-            "від'ємна мораль = 0"
-        );
-        expect(describeEffect({ kind: 'flag', flag: 'ignoreMorale' })).toBe(
-            'мораль не діє'
-        );
-        expect(FLAG_FIELDS.noNegativeMorale).toEqual([]);
-        expect(FLAG_FIELDS.ignoreMorale).toEqual([]);
+        expect(
+            describeEffect({
+                kind: 'flag',
+                flag: 'scaleFloor',
+                scale: 'courage',
+                value: 0,
+            })
+        ).toBe('шкала Бойовий дух не нижче 0');
+        expect(
+            describeEffect({
+                kind: 'flag',
+                flag: 'scaleIgnore',
+                scale: 'courage',
+            })
+        ).toBe('шкала Бойовий дух не діє');
+        expect(FLAG_FIELDS.scaleFloor.map((f) => f.name)).toEqual([
+            'scale',
+            'value',
+        ]);
+        expect(FLAG_FIELDS.scaleIgnore.map((f) => f.name)).toEqual(['scale']);
     });
 });
 

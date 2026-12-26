@@ -8,8 +8,7 @@ import {
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionMutation } from '@/systems/d20/server/battle/core-action-mutation';
-import { MORALE } from '@/systems/morale/rules/participant-ext';
-import { MORALE_FIRST } from '@/systems/morale/rules/turn/gate';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 
 const on = (over: Parameters<typeof context>[0] = {}) => {
     const base = context(over);
@@ -112,22 +111,12 @@ describe('core-action mutation', () => {
         );
     });
 
-    it('очікувана перевірка моралі блокує дії ядра у свій хід', () => {
-        const base = on();
+    it('відкрита перевірка блокує дії ядра', async () => {
+        const operation = await getBattleOperation('core-action', {
+            id: 'c1',
+            battleId: 'b1',
+        });
 
-        const shaken = {
-            ...base,
-            participants: [
-                MORALE.with(base.participants[0], { value: 3 }),
-                base.participants[1],
-            ],
-        };
-
-        expect(() =>
-            coreActionMutation(shaken, {
-                action: 'dodge',
-                participantId: 'hero',
-            })
-        ).toThrow(expect.objectContaining({ message: MORALE_FIRST }));
+        expect(operation.allowWhileCheckPending).toBeFalsy();
     });
 });

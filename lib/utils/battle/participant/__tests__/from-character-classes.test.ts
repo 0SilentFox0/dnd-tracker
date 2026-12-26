@@ -113,8 +113,9 @@ const build = (
 const enabled = parseRules({
     system: { key: 'homm' },
     classes: { enabled: true },
-    // the fixture compared with has no ready mechanic
-    customMechanics: { list: [], seeded: ['counterBlow'] },
+    // the fixture compared with has no ready scale or mechanic
+    scales: { list: [], seeded: ['courage'] },
+    customMechanics: { list: [], seeded: ['counterBlow', 'courage', 'panic'] },
 });
 
 describe('учасник від класів', () => {

@@ -7,7 +7,7 @@ import type { ScaleState } from '@/types/battle/scales';
 
 type Scales = Record<string, ScaleState>;
 
-const shownScaleIds = (rules: Ruleset, ownSide: boolean) =>
+export const shownScaleIds = (rules: Ruleset, ownSide: boolean) =>
     new Set(
         rules.scales.list
             .filter(
@@ -57,8 +57,7 @@ export function visibleLastCheck(
     reader: { ownSide: boolean; controls: boolean }
 ): LastCheck | undefined {
     const visibility =
-        check.veil ??
-        (check.scale ? scaleVeil(rules, check.scale) : 'allies');
+        check.veil ?? (check.scale ? scaleVeil(rules, check.scale) : 'allies');
 
     const numbers =
         visibility === 'all' || (visibility === 'allies' && reader.ownSide);

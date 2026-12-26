@@ -3,14 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import {
-    makeParticipant,
+    makeParticipant as bareParticipant,
     resolved,
     seq,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { AbilitySchema, type Effect } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { moraleIn } from '@/systems/morale/__tests__/value';
+import { courageIn, withCourage, withCourageScale } from '@/lib/test/courage';
+
+const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
+    withCourage(bareParticipant(opts), 0);
 
 const immune = (flag: Effect) =>
     resolved({ trigger: { event: 'passive' }, effects: [flag] }, { id: 'imm' });
@@ -40,7 +43,11 @@ function apply(
             attackKind: 'melee',
             damage: 5,
         },
-        ctx: { round: 1, rng: seq(0.5), rules: DEFAULT_RULES },
+        ctx: {
+            round: 1,
+            rng: seq(0.5),
+            rules: withCourageScale(DEFAULT_RULES),
+        },
     });
 }
 
@@ -117,17 +124,29 @@ describe('immunities', () => {
         });
 
         expect(
-            moraleIn(
+            courageIn(
                 apply(
-                    { kind: 'changeMorale', delta: -1, target: 'eventTarget' },
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: -1,
+                        target: 'eventTarget',
+                    },
                     t
                 ).participants[1]
             )
         ).toBe(0);
         expect(
-            moraleIn(
+            courageIn(
                 apply(
-                    { kind: 'changeMorale', delta: 1, target: 'eventTarget' },
+                    {
+                        kind: 'changeScale',
+                        scale: 'courage',
+                        op: 'add',
+                        amount: 1,
+                        target: 'eventTarget',
+                    },
                     t
                 ).participants[1]
             )

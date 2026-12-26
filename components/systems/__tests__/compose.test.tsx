@@ -10,7 +10,7 @@ const Section = (() => null) as (props: RulesSectionProps) => null;
 
 const base: SystemUi = {
     ...systemUiOf('wfrp'),
-    rulesSections: { morale: Section },
+    rulesSections: { items: Section },
 };
 
 describe('composeUi', () => {
@@ -22,10 +22,10 @@ describe('composeUi', () => {
         ]);
 
         expect(Object.keys(out.rulesSections ?? {}).sort()).toEqual([
-            'morale',
+            'items',
             'saves',
         ]);
-        expect(out.rulesSections?.morale).toBe(Section);
+        expect(out.rulesSections?.items).toBe(Section);
         expect(out.rulesSections?.saves).toBe(Other);
     });
 
@@ -74,7 +74,7 @@ describe('composeUi', () => {
             composeUi(base, [
                 {
                     id: 'm',
-                    build: () => ({ rulesSections: { morale: Section } }),
+                    build: () => ({ rulesSections: { items: Section } }),
                 },
             ])
         ).toThrow(CompositionError);
