@@ -25,6 +25,25 @@ export const DEFAULT_MAZE_SETUP: MazeSetupForm = {
     placeAll: false,
 };
 
+/** Lamp kind and fog are not readable back from a generated maze */
+function setupOf(map: BattleMapConfig): MazeSetupForm {
+    const { maze } = map;
+
+    if (!maze?.walls) return DEFAULT_MAZE_SETUP;
+
+    return {
+        ...DEFAULT_MAZE_SETUP,
+        size: map.cols,
+        shape: maze.shape ?? DEFAULT_MAZE_SETUP.shape,
+        difficulty: maze.difficulty,
+        teleportPairs: maze.teleports.length,
+        lamps: {
+            ...DEFAULT_MAZE_SETUP.lamps,
+            count: lookOf(maze).lights?.length ?? 0,
+        },
+    };
+}
+
 const randomSeed = () => parseInt(crypto.randomUUID().slice(0, 8), 16);
 
 export function useMazeSetup({
@@ -34,7 +53,7 @@ export function useMazeSetup({
     map: BattleMapConfig;
     onChange(next: BattleMapConfig): void;
 }) {
-    const [form, setForm] = useState(DEFAULT_MAZE_SETUP);
+    const [form, setForm] = useState(() => setupOf(map));
 
     const [error, setError] = useState<TextRef | null>(null);
 

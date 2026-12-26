@@ -28,6 +28,33 @@ describe('useMazeSetup', () => {
         expect(onChange.mock.calls[0][0].maze.placeAll).toBe(true);
     });
 
+    it('opens with the settings of the maze it was given', () => {
+        const map = {
+            ...MAP,
+            cols: 30,
+            rows: 30,
+            maze: {
+                walls: [],
+                shape: 'circle',
+                difficulty: 'hard',
+                teleports: [[{}, {}], [{}, {}], [{}, {}]],
+                look: { lights: [{}, {}] },
+            },
+        } as unknown as BattleMapConfig;
+
+        const { result } = renderHook(() =>
+            useMazeSetup({ map, onChange: vi.fn() })
+        );
+
+        expect(result.current.form).toMatchObject({
+            size: 30,
+            shape: 'circle',
+            difficulty: 'hard',
+            teleportPairs: 3,
+            lamps: { preset: 'torch', count: 2 },
+        });
+    });
+
     it('regenerates with the new size', () => {
         const onChange = vi.fn();
 

@@ -116,7 +116,9 @@ function MemberRow({
                     {tActions('remove')}
                 </Button>
             </div>
+            {/* keyed by hero: the race browsed in the picker must not pass to another row */}
             <MaskPicker
+                key={member.id}
                 campaignId={campaignId}
                 label={t('heroAppearsAs', {
                     group: groupIndex + 1,
