@@ -38,12 +38,17 @@ function createSymbolStroke(kind: SymbolKind) {
 
     let last: TerrainStamp | null = null;
 
+    let placed = 0;
+
     const place = (api: TerrainEditorApi, choice: Choice, point: TerrainPoint, scale: number) => {
         if (!choice || choice.pick === 'brush' || isFull(api)) return;
 
         const p = groundOf(api, point);
 
-        if (last && Math.hypot(p.x - last.x, p.y - last.y) < symbolWidth(api.scene, last)) return;
+        // until the drag is out of a full-size symbol it is still the click, however small the symbol
+        const reach = placed === 1 ? Math.min(scale, 1) : 1;
+
+        if (last && Math.hypot(p.x - last.x, p.y - last.y) < symbolWidth(api.scene, last) / reach) return;
 
         const { stamps } = choice.type;
 
@@ -56,6 +61,7 @@ function createSymbolStroke(kind: SymbolKind) {
         if (!stamp) return;
 
         last = stamp;
+        placed += 1;
         api.updateScene({ stamps: [...api.scene.stamps, stamp] }, { undoable: false });
     };
 
@@ -63,6 +69,7 @@ function createSymbolStroke(kind: SymbolKind) {
         if (phase === 'down') {
             before = api.scene.stamps;
             last = null;
+            placed = 0;
         }
 
         if (!before) return;

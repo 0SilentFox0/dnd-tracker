@@ -423,3 +423,20 @@ describe('Alt erases in brush tools', () => {
         expect(t.at('shallow', 700, 700)).toBeLessThan(10);
     });
 });
+
+describe('a click with the smallest object size', () => {
+    it('places one symbol however the hand trembles, and a drag still places more', () => {
+        const t = setup(createWorldLandStampsTool, { land: { type: 'castle', pick: { t: 'castle', v: 0 } }, objectScale: 0.2 });
+
+        const full = STAMP_CATALOG.color.castle.footprint * SIZE.w;
+
+        const stamps = () => t.hook.result.current.sceneDraft.stamps;
+
+        t.fillLand(255);
+        t.drag([600, 700], [600 + full * 0.5, 700]);
+        expect(stamps()).toHaveLength(1);
+
+        t.drag([600, 900], [600 + full * 1.5, 900]);
+        expect(stamps()).toHaveLength(3);
+    });
+});
