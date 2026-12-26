@@ -13,11 +13,9 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
+import { heroCardFigures } from '@/lib/utils/characters/card-figures';
 import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
-import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
-import { currentHp } from '@/lib/utils/characters/resources/hp';
 import { roleLabel } from '@/lib/utils/characters/role-label';
-import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { signed } from '@/lib/utils/common/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -96,30 +94,12 @@ export function DmCharacterCard({
 
     const ooc = rules?.outOfCombat;
 
-    const maxHp =
-        character.maxHp ??
-        (rules
-            ? characterBaseHp(character, {
-                  entries,
-                  rules,
-                  characteristics: character.characteristics,
-              }).total
-            : null);
-
-    const hp =
-        maxHp !== null && ooc?.persistResources && character.resources
-            ? currentHp(character.resources, maxHp)
-            : maxHp;
-
-    const levelReady =
-        levels &&
-        !!system &&
-        !!ooc?.xp &&
-        levelUpAvailable(
-            system.progression,
-            { level: character.level, experience: character.experience ?? 0 },
-            maxLevel
-        );
+    const { maxHp, hp, levelReady } = heroCardFigures(character, {
+        rules,
+        entries,
+        progression: levels ? system?.progression : undefined,
+        maxLevel,
+    });
 
     const isNpc = character.type === CharacterType.NPC_HERO;
 

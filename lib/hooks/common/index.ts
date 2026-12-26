@@ -74,7 +74,12 @@ export { DESKTOP_QUERY, useIsCompact, useIsMobile } from './useIsMobile';
 export { useLastDefined } from './useLastDefined';
 export { useLeavingIds, whileLeaving } from './useLeavingIds';
 export { useLibraryList } from './useLibraryList';
-export { isConflict, isRefused, type ManualWrite, useManualSave } from './useManualSave';
+export {
+    isConflict,
+    isRefused,
+    type ManualWrite,
+    useManualSave,
+} from './useManualSave';
 export { useMediaQuery } from './useMediaQuery';
 export { useMounted } from './useMounted';
 export { useNavigateFresh } from './useNavigateFresh';
@@ -105,6 +110,7 @@ export {
     usePointerDrag,
 } from './usePointerDrag';
 export { PRESENCE_MS, usePresence } from './usePresence';
+export { usePressDrag } from './usePressDrag';
 export {
     type PusherHandlers,
     usePusherChannel,

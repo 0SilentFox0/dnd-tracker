@@ -247,3 +247,26 @@ export function buildSpellBookView({
             }),
     };
 }
+
+type SpellBookView = ReturnType<typeof buildSpellBookView>;
+
+/** The spell cannot be cast now: cast by hand, out of slots or actions, silenced, or over a limit */
+export const castBlocked = (view: SpellBookView, spell: BookSpell) =>
+    spell.executionMode === 'manual' ||
+    (spell.level > 0 &&
+        !view.grantLabel(spell) &&
+        (view.noSlot(spell) ||
+            (!view.slot.options.length && view.slotLeft(spell.level) === 0))) ||
+    view.costUsed(spell) ||
+    view.verbalBlocked(spell) ||
+    !!view.limitBlock(spell);
+
+/** A long cast with rounds still to go: the button prepares instead of casting */
+export const preparingCast = (
+    view: SpellBookView,
+    spell: BookSpell,
+    pendingRounds: number | undefined
+) =>
+    !view.free &&
+    spell.cost === 'long' &&
+    (pendingRounds ?? view.timing?.rounds ?? 0) > 1;

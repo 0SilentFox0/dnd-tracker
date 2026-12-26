@@ -199,6 +199,7 @@ export { type SceneDrawerKey, useSceneDrawers } from './scene/useSceneDrawers';
 export { useStageLight } from './scene/useStageLight';
 export { useUnseenPlace } from './scene/useUnseenPlace';
 export { useZoneMoveAim } from './scene/useZoneMove';
+export { castBlocked, preparingCast } from './spells/spellBookView';
 export {
     useBattleSpellLibrary,
     useKnownSpells,
