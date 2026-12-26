@@ -32,6 +32,7 @@ import {
 } from '@/lib/hooks/battle';
 import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
 import { useCallDockSlot } from '@/lib/hooks/call';
+import { battleChannelName } from '@/lib/pusher/channels';
 import { myTurnKey } from '@/lib/utils/battle/view';
 
 const ActionResultCard = dynamic(
@@ -68,7 +69,7 @@ export const MobileBattleLayout = memo(function MobileBattleLayout({
 
     const onReorder = useTrackReorder();
 
-    useUiLayoutSync(campaignId, battleId);
+    useUiLayoutSync(campaignId, battleChannelName(battleId));
 
     const hasMap = !!battle.map;
 

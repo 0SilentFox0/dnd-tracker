@@ -2,21 +2,13 @@ import { battleHud } from './instance';
 
 import { logger } from '@/lib/utils/common/logger';
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { worldHud } from '@/lib/utils/world/hud-layout';
 import type { UiLayout } from '@/types/battle/interface';
 
-/** Never throws: a broken layout must not keep a battle from opening */
-export function readUiLayout(raw: unknown): UiLayout | null {
-    if (raw === null || raw === undefined) return null;
+function readBattle(raw: unknown): UiLayout['battle'] {
+    if (!isRecord(raw)) return undefined;
 
-    if (!isRecord(raw) || raw.v !== 1) {
-        logger.warn('Unreadable battle interface layout');
-
-        return null;
-    }
-
-    if (!isRecord(raw.battle)) return { v: 1 };
-
-    const { blocks, actions } = raw.battle;
+    const { blocks, actions } = raw;
 
     const battle: NonNullable<UiLayout['battle']> = {};
 
@@ -27,7 +19,27 @@ export function readUiLayout(raw: unknown): UiLayout | null {
             (id): id is string => typeof id === 'string'
         );
 
-    return battle.blocks || battle.actions?.length
-        ? { v: 1, battle }
-        : { v: 1 };
+    return battle.blocks || battle.actions?.length ? battle : undefined;
+}
+
+const readWorld = (raw: unknown): UiLayout['world'] =>
+    isRecord(raw) && isRecord(raw.blocks)
+        ? { blocks: worldHud.readBlocks(raw.blocks) }
+        : undefined;
+
+/** Never throws: a broken layout must not keep a screen from opening */
+export function readUiLayout(raw: unknown): UiLayout | null {
+    if (raw === null || raw === undefined) return null;
+
+    if (!isRecord(raw) || raw.v !== 1) {
+        logger.warn('Unreadable interface layout');
+
+        return null;
+    }
+
+    const battle = readBattle(raw.battle);
+
+    const world = readWorld(raw.world);
+
+    return { v: 1, ...(battle && { battle }), ...(world && { world }) };
 }

@@ -7,7 +7,7 @@ import { PREVIEW_CONTENT } from './preview-content';
 
 import '@/components/battle/hud/battle-hud.css';
 import '@/components/battle/hud/hud-grid.css';
-import { HudSlot } from '@/components/battle/scene/layout/grid/HudSlot';
+import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
 import { useHudBlock } from '@/lib/hooks/battle';
 import type { HudBlockId, HudZone } from '@/types/battle/interface';

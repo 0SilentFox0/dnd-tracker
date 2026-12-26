@@ -26,16 +26,17 @@ export const draftOf = (layout: UiLayout | null): LayoutDraft => ({
     actions: orderedActions(layout?.battle?.actions),
 });
 
-export function layoutOf({ blocks, actions }: LayoutDraft): UiLayout | null {
+/** The battle part of the stored layout, null = «standard» */
+export function layoutOf({
+    blocks,
+    actions,
+}: LayoutDraft): NonNullable<UiLayout['battle']> | null {
     const reordered = !jsonEqual(actions, ORDERABLE_ACTIONS);
 
     if (!blocks && !reordered) return null;
 
     return {
-        v: 1,
-        battle: {
-            ...(blocks && { blocks }),
-            ...(reordered && { actions: [...actions] }),
-        },
+        ...(blocks && { blocks }),
+        ...(reordered && { actions: [...actions] }),
     };
 }

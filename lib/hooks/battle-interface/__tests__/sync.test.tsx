@@ -34,7 +34,7 @@ function setup(seed?: number) {
 
     const hook = renderHook(
         () => {
-            useUiLayoutSync('c1', 'b1');
+            useUiLayoutSync('c1', 'private-battle-b1');
 
             return useUiLayout('c1');
         },

@@ -33,6 +33,7 @@ import {
     useTrackReorder,
 } from '@/lib/hooks/battle';
 import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
+import { battleChannelName } from '@/lib/pusher/channels';
 
 const ActionResultCard = dynamic(
     () =>
@@ -152,7 +153,7 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
     const { rootRef, bindColumn, drawers, sideOpen, sideWidth, dmWidth } =
         useDesktopHud(log, reserve.length, dmActive);
 
-    useUiLayoutSync(campaignId, battleId);
+    useUiLayoutSync(campaignId, battleChannelName(battleId));
 
     const onMap = !!battle.map && viewMode === 'map';
 

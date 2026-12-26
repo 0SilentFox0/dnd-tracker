@@ -77,7 +77,7 @@ const answer = async (name: RegExp) => {
 beforeEach(() => {
     m.saveUiLayout.mockImplementation(async (_, body) => ({
         version: body.baseVersion + 1,
-        layout: body.layout,
+        layout: body.layout && { v: 1, battle: body.layout },
     }));
 });
 
@@ -178,6 +178,7 @@ describe('useLayoutEditor', () => {
         await startSave(result)();
 
         expect(m.saveUiLayout).toHaveBeenCalledWith('c1', {
+            screen: 'battle',
             baseVersion: 3,
             layout: null,
         });
@@ -194,8 +195,9 @@ describe('useLayoutEditor', () => {
         await startSave(result)();
 
         expect(m.saveUiLayout).toHaveBeenCalledWith('c1', {
+            screen: 'battle',
             baseVersion: 3,
-            layout: { v: 1, battle: { actions: reversed } },
+            layout: { actions: reversed },
         });
         expect(client.getQueryData(uiLayoutKeys.view('c1'))).toMatchObject({
             version: 4,
@@ -227,8 +229,9 @@ describe('useLayoutEditor', () => {
             await settle();
 
             expect(m.saveUiLayout).toHaveBeenLastCalledWith('c1', {
+                screen: 'battle',
                 baseVersion: 7,
-                layout: { v: 1, battle: { blocks: HUD_PRESETS.video } },
+                layout: { blocks: HUD_PRESETS.video },
             });
             expect(result.current.save.dirty).toBe(false);
         });

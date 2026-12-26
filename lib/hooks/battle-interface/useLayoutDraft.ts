@@ -54,7 +54,7 @@ export function useLayoutDraft(campaignId: string) {
             show(next);
         },
         /** edits made while the save was on its way stay, now on top of it */
-        saved(view: UiLayoutView, sent: UiLayout | null) {
+        saved(view: UiLayoutView, sent: UiLayout['battle'] | null) {
             setEdited((draft) =>
                 draft && !jsonEqual(layoutOf(draft), sent)
                     ? { ...draft, base: view.version }

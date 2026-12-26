@@ -12,12 +12,12 @@ import { HudGrid } from './HudGrid';
 import { LogBlock } from './LogBlock';
 import { PartyBlock } from './PartyBlock';
 import { PublishSlot } from './PublishSlot';
-import { SlotHost } from './SlotHost';
 import { TimerBlock } from './TimerBlock';
 
 import { AudioDock } from '@/components/audio/AudioDock';
 import { HeroCluster } from '@/components/battle/participants/hero/HeroCluster';
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
+import { SlotHost } from '@/components/common/hud-grid/SlotHost';
 import {
     type SceneDrawerKey,
     toggleHudBlock,

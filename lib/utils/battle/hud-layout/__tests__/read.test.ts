@@ -75,4 +75,18 @@ describe('readUiLayout', () => {
         expect(blocks?.menu?.z).toBe('tr');
         expect(overlapsOf(blocks ?? {})).toEqual([]);
     });
+
+    it('reads each screen on its own', () => {
+        const read = readUiLayout({
+            v: 1,
+            battle: { actions: ['magic'] },
+            world: { blocks: {} },
+        });
+
+        expect(read?.battle).toEqual({ actions: ['magic'] });
+        expect(read?.world?.blocks?.crumbs).toBeTruthy();
+        expect(
+            readUiLayout({ v: 1, battle: { actions: ['magic'] }, world: 5 })
+        ).toEqual({ v: 1, battle: { actions: ['magic'] } });
+    });
 });

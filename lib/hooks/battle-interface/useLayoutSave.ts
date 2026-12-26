@@ -14,11 +14,13 @@ import { errorMessage } from '@/lib/utils/common/error-message';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { UiLayout, UiLayoutView } from '@/types/battle/interface';
 
-/** Writes the layout over the version the edits started from */
+type BattlePart = NonNullable<UiLayout['battle']> | null;
+
+/** Writes the battle layout over the version the edits started from */
 export function useLayoutSave(
     campaignId: string,
     on: {
-        saved(view: UiLayoutView, sent: UiLayout | null): void;
+        saved(view: UiLayoutView, sent: BattlePart): void;
         /** the user took the stored version over their own */
         dropped(): void;
     }
@@ -34,15 +36,17 @@ export function useLayoutSave(
     const accept = (view: UiLayoutView) =>
         queryClient.setQueryData(uiLayoutKeys.view(campaignId), view);
 
-    const write = useDocumentSave<UiLayout | null, UiLayoutView>({
+    const write = useDocumentSave<BattlePart, UiLayoutView>({
         send: (layout, expected) =>
             saveUiLayout(campaignId, {
+                screen: 'battle',
                 baseVersion: Number(expected),
                 layout,
             }),
         read: () => getUiLayout(campaignId),
         versionOf: (view) => String(view?.version ?? 0),
-        holds: (view, sent) => jsonEqual(view.layout, sent),
+        holds: (view, sent) =>
+            jsonEqual(view.layout?.battle ?? null, sent),
         accept: (view, sent) => {
             accept(view);
             on.saved(view, sent);
@@ -62,7 +66,7 @@ export function useLayoutSave(
 
     const once = useSingleFlight();
 
-    const run = async (layout: UiLayout | null, base: number) => {
+    const run = async (layout: BattlePart, base: number) => {
         await once(async () => {
             setPending(true);
 

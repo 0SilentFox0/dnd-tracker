@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
@@ -44,10 +45,24 @@ const put = (body: unknown) =>
         params
     );
 
-const layout = {
-    v: 1,
-    battle: { blocks: { dock: { z: 'br', w: 11, h: 3 } } },
-};
+const battle = { blocks: { dock: { z: 'br', w: 11, h: 3 } } };
+
+/** Unrepaired on purpose: a save of the other screen must not touch it */
+const world = { blocks: { radar: 'junk' }, extra: 1 };
+
+const layout = { v: 1, battle };
+
+const save = (body: object) => ({
+    screen: 'battle',
+    baseVersion: 3,
+    layout: battle,
+    ...body,
+});
+
+const stored = (uiLayout: unknown) =>
+    m.findUnique.mockResolvedValue({ uiLayout, uiVersion: 3 });
+
+const written = () => m.updateMany.mock.calls[0][0].data.uiLayout;
 
 const flush = () => Promise.all(m.after.splice(0).map((run) => run()));
 
@@ -92,7 +107,7 @@ describe('campaign interface route', () => {
     it('a player cannot save', async () => {
         m.requireDM.mockResolvedValue(errorResponse(API_ERRORS.FORBIDDEN, 403));
 
-        expect((await put({ baseVersion: 3, layout })).status).toBe(403);
+        expect((await put(save({}))).status).toBe(403);
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 
@@ -107,25 +122,84 @@ describe('campaign interface route', () => {
         ['a required block switched off', { dock: null }],
         ['an unknown zone', { dock: { z: 'xx', w: 11, h: 3 } }],
     ])('rejects %s with 400', async (_, blocks) => {
-        const res = await put({
-            baseVersion: 3,
-            layout: { v: 1, battle: { blocks } },
-        });
+        const res = await put(save({ layout: { blocks } }));
 
         expect(res.status).toBe(400);
         expect(m.updateMany).not.toHaveBeenCalled();
     });
 
-    it('answers a stale version with 409 and announces nothing', async () => {
-        m.updateMany.mockResolvedValue({ count: 0 });
+    it.each([
+        ['crumbs switched off', 'world', { crumbs: null }],
+        [
+            'a world overlap',
+            'world',
+            {
+                places: { z: 'l1', w: 9, h: 12 },
+                work: { z: 'l1', w: 10, h: 11 },
+            },
+        ],
+        ['a battle block on the world screen', 'world', { dock: null }],
+        ['a world block on the battle screen', 'battle', { crumbs: null }],
+    ])('rejects %s with 400', async (_, screen, blocks) => {
+        const res = await put(save({ screen, layout: { blocks } }));
 
-        expect((await put({ baseVersion: 2, layout })).status).toBe(409);
+        expect(res.status).toBe(400);
+        expect(m.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('a battle save carries the world part over as it is', async () => {
+        stored({ v: 1, world });
+
+        const res = await put(save({}));
+
+        expect(res.status).toBe(200);
+        expect(written()).toEqual({ v: 1, battle, world });
+    });
+
+    it('a world save carries the battle part over as it is', async () => {
+        const broken = { blocks: { radar: 'junk' } };
+
+        stored({ v: 1, battle: broken });
+
+        await put(save({ screen: 'world', layout: { blocks: {} } }));
+
+        expect(written()).toEqual({
+            v: 1,
+            battle: broken,
+            world: { blocks: {} },
+        });
+    });
+
+    it('«standard» on one screen leaves the other', async () => {
+        stored({ v: 1, battle, world });
+
+        await put(save({ layout: null }));
+
+        expect(written()).toEqual({ v: 1, world });
+    });
+
+    it('a world save tells only the show channel', async () => {
+        await put(save({ screen: 'world', layout: null }));
+        await flush();
+
+        expect(m.findMany).not.toHaveBeenCalled();
+        expect(
+            m.trigger.mock.calls.map(([, channel, event]) => [channel, event])
+        ).toEqual([['private-show-c1', 'battle-ui']]);
+    });
+
+    it('answers a stale version with 409 and announces nothing', async () => {
+        expect((await put(save({ baseVersion: 2 }))).status).toBe(409);
+        expect(m.updateMany).not.toHaveBeenCalled();
+
+        m.updateMany.mockResolvedValue({ count: 0 });
+        expect((await put(save({}))).status).toBe(409);
         await flush();
         expect(m.trigger).not.toHaveBeenCalled();
     });
 
     it('saves over the base version and tells every unfinished battle', async () => {
-        const res = await put({ baseVersion: 3, layout });
+        const res = await put(save({}));
 
         expect((await res.json()).version).toBe(4);
         expect(m.updateMany).toHaveBeenCalledWith(
@@ -144,8 +218,9 @@ describe('campaign interface route', () => {
     });
 
     it('stores «standard» as no layout', async () => {
-        const res = await put({ baseVersion: 3, layout: null });
+        const res = await put(save({ layout: null }));
 
         expect((await res.json()).layout).toBeNull();
+        expect(written()).toBe(Prisma.DbNull);
     });
 });

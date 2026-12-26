@@ -11,7 +11,7 @@ import {
     usePusherChannel,
     usePusherConnection,
 } from '@/lib/hooks/common/usePusherChannel';
-import { BATTLE_UI_EVENT, battleChannelName } from '@/lib/pusher/channels';
+import { BATTLE_UI_EVENT } from '@/lib/pusher/channels';
 import type { UiLayoutView } from '@/types/battle/interface';
 
 const isView = (data: unknown): data is UiLayoutView =>
@@ -19,7 +19,8 @@ const isView = (data: unknown): data is UiLayoutView =>
     typeof data === 'object' &&
     typeof (data as UiLayoutView).version === 'number';
 
-export function useUiLayoutSync(campaignId: string, battleId: string): void {
+/** `channel` is the screen's own: a battle's or the campaign show's */
+export function useUiLayoutSync(campaignId: string, channel: string): void {
     const queryClient = useQueryClient();
 
     // an older or repeated view must not roll the screen back
@@ -40,7 +41,7 @@ export function useUiLayoutSync(campaignId: string, battleId: string): void {
         getUiLayout(campaignId).then(apply, () => {});
     };
 
-    usePusherChannel(battleChannelName(battleId), {
+    usePusherChannel(channel, {
         [BATTLE_UI_EVENT]: apply,
     });
     usePusherConnection(() => {}, resync);
