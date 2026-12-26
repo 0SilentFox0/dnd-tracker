@@ -4,10 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     type HudHost,
+    HudSlotContext,
     HudTargetsContext,
 } from '@/components/common/hud-grid/hud-slot-context';
 import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { render } from '@/components/ui/__tests__/uk-intl';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { ModeSwitch } from '@/components/world/editor/ModeSwitch';
 import { MapOverlay } from '@/components/world/map/view/MapOverlay';
 import type { WorldMapGeometry } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -59,5 +62,24 @@ describe('world blocks in the grid', () => {
 
         expect(strip?.className).toContain('flex-col');
         expect(strip?.className).not.toContain('absolute');
+    });
+});
+
+describe('the mode switch in a slot', () => {
+    it.each([
+        ['col', 'flex-col'],
+        ['row', 'hud-tool-col-h'],
+    ] as const)('follows a %s slot', (flow, cls) => {
+        render(
+            <TooltipProvider>
+                <HudSlotContext
+                    value={{ side: 'right', flow, px: { w: 66, h: 300 } }}
+                >
+                    <ModeSwitch value="build" onChange={vi.fn()} />
+                </HudSlotContext>
+            </TooltipProvider>
+        );
+
+        expect(screen.getByRole('group').className).toContain(cls);
     });
 });

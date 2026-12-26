@@ -88,7 +88,7 @@ export function ThresholdRow({
             <NestedEffectsEditor
                 effects={threshold.effects}
                 path={`thresholds.${index}.effects`}
-                className=""
+                className="max-sm:[&_.grid-cols-6>*]:col-span-6"
                 limits={{ min: 0, max: MAX_THRESHOLD_EFFECTS }}
                 labels={{
                     heading: t('effects'),

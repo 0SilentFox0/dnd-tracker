@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Hammer, type LucideIcon, Play } from 'lucide-react';
 
+import { useHudSlot } from '@/components/common/hud-grid/hud-slot-context';
 import { ToolButton } from '@/components/world/nav/ToolButton';
 import { VIEW_HOTKEYS, type WorldMode } from '@/lib/hooks/world';
 
@@ -22,12 +23,18 @@ export function ModeSwitch({
 
     const tips = useTranslations('worldEditor.viewControls.tips');
 
+    const column = useHudSlot()?.flow === 'col';
+
     return (
         <div
             data-slot="world-mode-switch"
             role="group"
             aria-label={t('label')}
-            className="hud-tool-col-h flex"
+            className={
+                column
+                    ? 'hud-tool-col-v flex flex-col items-center'
+                    : 'hud-tool-col-h flex'
+            }
         >
             {MODES.map(({ key, Icon }) => (
                 <ToolButton

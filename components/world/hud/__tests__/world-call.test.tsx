@@ -2,6 +2,7 @@
 import { cleanup, renderHook, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { HudSlotContext } from '@/components/common/hud-grid/hud-slot-context';
 import { render } from '@/components/ui/__tests__/uk-intl';
 import { WorldCallBlock, WorldCallPill } from '@/components/world/hud/WorldCallBlock';
 import { useHasCallEntryPoint } from '@/lib/hooks/call/use-call-entry-point';
@@ -39,6 +40,25 @@ describe('the call over a world grid', () => {
             expect(entry()).toBe(true);
         }
     );
+
+    it.each([
+        [286, ''],
+        [416, 'call.join'],
+    ])('words the pill only in a wide path slot, %ipx', (w, text) => {
+        render(
+            <HudSlotContext
+                value={{ side: 'top', flow: 'row', px: { w, h: 36 } }}
+            >
+                <WorldCallPill />
+            </HudSlotContext>
+        );
+
+        const pill = screen.getByRole('button', {
+            name: 'call.join',
+        });
+
+        expect(pill.textContent).toBe(text);
+    });
 
     it('leaves a joined call without a block to the floating dock', () => {
         call.status = 'connected';
