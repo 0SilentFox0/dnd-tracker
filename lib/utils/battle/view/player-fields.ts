@@ -319,6 +319,7 @@ export const MAP_FIELDS = publicFields<BattleMapConfig>({
     opacity: 'public',
     // players must not learn where the DM planned the starts
     startZones: 'hidden',
+    drawnStartZones: 'hidden',
     blocked: 'projected',
     sightBlocked: 'projected',
     terrain: 'projected',

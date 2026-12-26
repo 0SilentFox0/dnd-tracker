@@ -85,6 +85,7 @@ export const SENT_WHOLE: Record<
     source: true,
     opacity: true,
     startZones: true,
+    drawnStartZones: true,
     backgroundCols: true,
     backgroundRows: true,
     artBaked: true,

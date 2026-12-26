@@ -192,7 +192,13 @@ describe('start mutation', () => {
             meta: { ...ctx.meta, map },
         } as never);
 
-        expect(out.scene?.map).toEqual({ cols: 4, rows: 4, background: null, opacity: 1 });
+        expect(out.scene?.map).toEqual({
+            cols: 4,
+            rows: 4,
+            background: null,
+            opacity: 1,
+            drawnStartZones: zones,
+        });
 
         const plain = await createStartMutation(build)(ctx);
 

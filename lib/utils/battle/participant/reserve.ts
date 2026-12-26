@@ -1,5 +1,6 @@
 import { fromJson } from '@/lib/utils/common/json';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 
 export const isReserved = (p: BattleParticipant): boolean =>
     p.battleData.reserved === true;
@@ -62,13 +63,21 @@ export const stubReserve = (
         ? pending.map((p) => (isReserved(p) ? reserveStub(p) : p))
         : pending;
 
-/** The zones only serve the placement at the start of the battle */
+/** The zones only serve the placement at the start of the battle; kept aside for a reset */
 export function withoutStartZones<
     T extends { startZones?: unknown } | null | undefined,
 >(map: T): T {
     if (!map || !map.startZones) return map;
 
-    const { startZones: _startZones, ...rest } = map;
+    const { startZones, ...rest } = map;
 
-    return rest as T;
+    return { ...rest, drawnStartZones: startZones } as unknown as T;
+}
+
+export function withDrawnStartZones(map: BattleMapConfig): BattleMapConfig {
+    if (!map.drawnStartZones) return map;
+
+    const { drawnStartZones, ...rest } = map;
+
+    return { ...rest, startZones: drawnStartZones };
 }

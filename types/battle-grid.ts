@@ -140,6 +140,8 @@ export interface BattleMapConfig {
     };
     opacity: number;
     startZones?: { ally: StartRect[]; enemy: StartRect[] };
+    /** `startZones` of a running battle, given back by a reset */
+    drawnStartZones?: { ally: StartRect[]; enemy: StartRect[] };
     blocked?: string[];
     sightBlocked?: string[];
     terrain?: Record<string, TerrainCell>;

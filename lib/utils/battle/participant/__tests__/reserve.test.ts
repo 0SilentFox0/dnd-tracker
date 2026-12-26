@@ -52,6 +52,7 @@ describe('withoutStartZones: початкові позиції', () => {
             cols: 4,
             rows: 4,
             opacity: 1,
+            drawnStartZones: map.startZones,
         });
         expect(withoutStartZones(null)).toBeNull();
 
