@@ -65,8 +65,8 @@ describe('editors of saved content', () => {
     });
 
     it.each(editors)('%s asks before leaving', (file) => {
-        expect(read(SPLIT[file]?.guard ?? file)).toContain(
-            'useUnsavedChangesGuard('
+        expect(read(SPLIT[file]?.guard ?? file)).toMatch(
+            /use(UnsavedChangesGuard|FormGuard)\(/
         );
     });
 

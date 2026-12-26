@@ -212,7 +212,7 @@ describe('forms that save on a button', () => {
 
     it.each(guards)('%s asks before the text is left', (_form, guard) => {
         expect(read(guard)).toMatch(
-            /use(UnsavedChangesGuard|GuardedClose|DraftLeaveGuard|QuizLeaveGuard)\(/
+            /use(UnsavedChangesGuard|FormGuard|GuardedClose|DraftLeaveGuard|QuizLeaveGuard)\(/
         );
     });
 });
