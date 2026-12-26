@@ -2,6 +2,7 @@
 
 import { skipToken, useQuery } from '@tanstack/react-query';
 
+import { getCampaignRules } from '@/lib/api/rules';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import type { CampaignRulesView } from '@/types/campaign/campaigns';
@@ -12,7 +13,9 @@ export function useCampaignSystemSelection(
 ): SystemSelection | undefined {
     const rules = useQuery<CampaignRulesView>({
         queryKey: campaignKeys.rules(campaignId),
-        queryFn: skipToken,
+        // options are shared per key: a skipToken here would break every refetch of the rules
+        queryFn: () => getCampaignRules(campaignId),
+        enabled: false,
         staleTime: Infinity,
     }).data;
 

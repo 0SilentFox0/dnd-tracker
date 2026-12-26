@@ -92,6 +92,7 @@ export function useRulesHistory(
             if (!isStaleError(error)) return;
 
             await Promise.all([
+                list.refetch(),
                 preview.refetch(),
                 invalidateCampaignRules(queryClient, campaignId),
             ]);
