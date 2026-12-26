@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { creature, entry, withData, world } from './world';
+import { creature, effect, entry, withData, world } from './world';
 
 import '@/lib/server/systems/registry';
-import { CombatStatus } from '@/lib/constants/battle';
+import { AttackType, CombatStatus } from '@/lib/constants/battle';
 import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { getBattleOperation } from '@/lib/server/battles/operations';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -235,12 +235,43 @@ describe('the pause', () => {
     });
 
     it('passes the turn only after the answer when the action had ended it', async () => {
+        const sword = {
+            id: 'sw',
+            name: 'sword',
+            type: AttackType.MELEE,
+            attackBonus: 30,
+            damageDice: '1d4',
+            damageType: 'slashing',
+        };
+
+        const dodge = resolved({
+            trigger: { event: 'attack', phase: 'after', role: 'target' },
+            effects: [effect()],
+        });
+
         const w = world([
-            withData(hero(), { turnResume: 'advance' }),
-            goblin(['c1']),
+            withData(hero(), { attacks: [sword] }),
+            withData(goblin(), { resolvedAbilities: [dodge] }),
         ]);
 
-        await w.roll([['goblin', 'c1', [9]]]);
+        const attack = await w.send(
+            'attack',
+            {
+                attackerId: 'hero',
+                targetId: 'goblin',
+                attackId: 'sw',
+                d20Roll: 10,
+                damageRolls: [1],
+                endTurn: true,
+            },
+            'u1'
+        );
+
+        expect(attack.status).toBe(200);
+        expect(openChecksOf(w.get('goblin'))).toHaveLength(1);
+        expect(w.scene().turnIndex).toBe(0);
+
+        await w.roll([['goblin', openChecksOf(w.get('goblin'))[0].id, [9]]]);
 
         expect(w.scene().turnIndex).toBe(1);
     });
@@ -274,15 +305,19 @@ describe('the pause', () => {
     });
 
     it('holds the next participant until they answer', async () => {
-        const w = world([hero(), goblin(['c1']), other()]);
+        const w = world([hero(), goblin(), other()]);
 
-        const loose = world([hero(), goblin(), other()]);
+        await w.send('next-turn');
 
-        await loose.send('next-turn');
-        expect(loose.scene().turnIndex).toBe(1);
+        const [check] = openChecksOf(w.get('goblin'));
 
-        await w.roll([['goblin', 'c1', [9]]]);
+        expect((await w.send('next-turn')).status).toBe(422);
+        expect(w.scene().turnIndex).toBe(1);
+
+        await w.roll([['goblin', check.id, [9]]]);
+
         expect((await w.send('next-turn')).status).toBe(200);
+        expect(w.scene().turnIndex).toBe(2);
     });
 });
 

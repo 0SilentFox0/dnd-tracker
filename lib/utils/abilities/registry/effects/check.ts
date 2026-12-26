@@ -19,6 +19,13 @@ import type { PendingCheck } from '@/types/battle-checks';
 
 type Apply = (input: EffectApplyInput) => EffectApplyResult;
 
+// random, not the key and a counter: a key has no length limit, a counter gives an answered id again;
+// not `ctx.rng` (a check must not shift the dice), not `randomUUID` (absent over plain http)
+const newCheckId = () =>
+    Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) =>
+        n.toString(36)
+    ).join('');
+
 function newCheck(
     i: EffectApplyInput<CheckEffect>,
     roller: BattleParticipant,
@@ -26,18 +33,10 @@ function newCheck(
 ): PendingCheck {
     const { ability, effect, ctx } = i;
 
-    const queue = roller.battleData.pendingChecks ?? [];
-
-    const prefix = `${ability.key}:${i.effectIndex}:${ctx.round}:`;
-
-    let n = queue.length;
-
-    while (queue.some((c) => c.id === prefix + n)) n++;
-
     const mayVanish = ability.source.type === 'effect' || !!ability.grantedBy;
 
     return {
-        id: prefix + n,
+        id: newCheckId(),
         ownerId: i.ownerId,
         abilityKey: ability.key,
         ...(mayVanish && { fallback: ability }),
