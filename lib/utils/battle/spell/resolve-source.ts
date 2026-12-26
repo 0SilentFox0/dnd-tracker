@@ -24,10 +24,10 @@ export type SpellSourceRequest = {
     castLevel?: number;
 };
 
-export function resolveSpellSource(
+/** The legendary or lair action the spell is cast by, if the request names one */
+function legendarySource(
     ctx: BattleMutationContext,
     caster: BattleParticipant,
-    spell: CastableSpell,
     data: SpellSourceRequest
 ) {
     const lair = lairOf(ctx.meta.rules);
@@ -72,8 +72,16 @@ export function resolveSpellSource(
             );
     }
 
-    const free = ctx.isDM && data.free === true;
+    return legendaryAbility;
+}
 
+/** The grant the cast is paid from: the named one, or the only one there is */
+function pickGrant(
+    ctx: BattleMutationContext,
+    caster: BattleParticipant,
+    data: SpellSourceRequest,
+    free: boolean
+) {
     const ownGrants = free
         ? []
         : (caster.spellcasting.grants ?? []).filter(
@@ -126,6 +134,16 @@ export function resolveSpellSource(
             API_ERRORS.BATTLE_SPELL_SLOT_OR_SOURCE
         );
 
+    return grant;
+}
+
+/** A cast at a higher level than the grant's own costs more of it */
+function atCastLevel(
+    picked: ReturnType<typeof pickGrant>,
+    data: SpellSourceRequest
+) {
+    let grant = picked;
+
     if (
         grant &&
         data.castLevel !== undefined &&
@@ -146,6 +164,21 @@ export function resolveSpellSource(
                 (data.castLevel - (grant.castLevel ?? 0)) *
                     grant.upcast.extraCost,
         };
+
+    return grant;
+}
+
+export function resolveSpellSource(
+    ctx: BattleMutationContext,
+    caster: BattleParticipant,
+    spell: CastableSpell,
+    data: SpellSourceRequest
+) {
+    const legendaryAbility = legendarySource(ctx, caster, data);
+
+    const free = ctx.isDM && data.free === true;
+
+    const grant = atCastLevel(pickGrant(ctx, caster, data, free), data);
 
     if (
         !free &&

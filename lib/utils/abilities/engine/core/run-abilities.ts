@@ -147,6 +147,57 @@ function mergeModifiers(
         (into[id] ??= []).push(...list);
 }
 
+interface AbilityScope {
+    ability: ResolvedAbility;
+    owner: BattleParticipant;
+    ownerId: string;
+    event: AbilityEvent;
+    ps: BattleParticipant[];
+    ctx: AbilityRunContext;
+}
+
+/** True without a condition; `seen` is the event the condition looks at */
+const conditionHolds = (
+    { ability, owner, ps, ctx }: AbilityScope,
+    seen: AbilityEvent
+): boolean =>
+    !ability.condition ||
+    evaluateCondition(ability.condition, {
+        owner,
+        event: seen,
+        participants: ps,
+        sourceId: ability.source.id,
+        grantSourceId: ability.grantedBy?.casterId,
+        adjacent: adjacencyOf(ctx.map),
+        ...lightContext(ability.condition, ps, ctx),
+    });
+
+/** The effects of the ability that exist in this system, each with the targets it would reach now */
+function plannedEffects(scope: AbilityScope, perTarget: boolean) {
+    const { ability, ownerId, event, ps, ctx } = scope;
+
+    return ability.effects
+        .map((effect, effectIndex) => ({ effect, effectIndex }))
+        .filter(({ effect }) =>
+            isEffectInSystem(effect, ctx.rules.system, SYSTEM_EFFECT_OWNERSHIP)
+        )
+        .map(({ effect, effectIndex }) => ({
+            effect,
+            effectIndex,
+            targetIds: resolveTargetIds(
+                'target' in effect ? effect.target : undefined,
+                ownerId,
+                event,
+                ps,
+                { ...ctx, ability }
+            ).filter(
+                (id) =>
+                    !perTarget ||
+                    conditionHolds(scope, perTargetEvent(event, id, ownerId))
+            ),
+        }));
+}
+
 function runOwnerAbilities(
     state: RunState,
     ownerId: string,
@@ -194,54 +245,11 @@ function runOwnerAbilities(
 
         const perTarget = hasCreatureTypeCondition(ability.condition);
 
-        if (
-            ability.condition &&
-            !perTarget &&
-            !evaluateCondition(ability.condition, {
-                owner,
-                event,
-                participants: ps,
-                sourceId: ability.source.id,
-                grantSourceId: ability.grantedBy?.casterId,
-                adjacent: adjacencyOf(ctx.map),
-                ...lightContext(ability.condition, ps, ctx),
-            })
-        )
-            continue;
+        const scope = { ability, owner, ownerId, event, ps, ctx };
 
-        const effects = ability.effects
-            .map((effect, effectIndex) => ({ effect, effectIndex }))
-            .filter(({ effect }) =>
-                isEffectInSystem(
-                    effect,
-                    ctx.rules.system,
-                    SYSTEM_EFFECT_OWNERSHIP
-                )
-            )
-            .map(({ effect, effectIndex }) => ({
-                effect,
-                effectIndex,
-                targetIds: resolveTargetIds(
-                    'target' in effect ? effect.target : undefined,
-                    ownerId,
-                    event,
-                    ps,
-                    { ...ctx, ability }
-                ).filter(
-                    (id) =>
-                        !perTarget ||
-                        !ability.condition ||
-                        evaluateCondition(ability.condition, {
-                            owner,
-                            event: perTargetEvent(event, id, ownerId),
-                            participants: ps,
-                            sourceId: ability.source.id,
-                            grantSourceId: ability.grantedBy?.casterId,
-                            adjacent: adjacencyOf(ctx.map),
-                            ...lightContext(ability.condition, ps, ctx),
-                        })
-                ),
-            }));
+        if (!perTarget && !conditionHolds(scope, event)) continue;
+
+        const effects = plannedEffects(scope, perTarget);
 
         if (effects.length === 0 && ability.effects.length > 0) continue;
 
