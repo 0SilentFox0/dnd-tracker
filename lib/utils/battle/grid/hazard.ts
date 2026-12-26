@@ -16,6 +16,7 @@ import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences'
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunity';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -187,13 +188,19 @@ export function hazardHit(
 
     const raw = hazard.dice ? rollDice(hazard.dice, rng) : (hazard.amount ?? 0);
 
-    const damage = applyResistance(p, raw, hazard.type, {
+    const resisted = applyResistance(p, raw, hazard.type, {
         participants,
         fromSpell: !!hazard.spellId,
         rules,
-    }).finalDamage;
+        rng,
+    });
 
-    const hurt = applyRawDamage(p, damage);
+    const damage = resisted.finalDamage;
+
+    const hurt = applyRawDamage(
+        resisted.perTurnSpent ? markPerTurnSpent(p) : p,
+        damage
+    );
 
     const c = applyDamageConsequences({
         before: p,

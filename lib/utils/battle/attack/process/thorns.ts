@@ -12,6 +12,7 @@ import {
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { BattleAttack } from '@/types/battle';
 
 export function applyThorns(
@@ -42,9 +43,11 @@ export function applyThorns(
             rules: flow.ctx.rules,
         });
 
+        if (resisted.perTurnSpent) put(flow, markPerTurnSpent(attacker));
+
         if (resisted.finalDamage <= 0) continue;
 
-        put(flow, applyRawDamage(attacker, resisted.finalDamage));
+        put(flow, applyRawDamage(getP(flow, a.attackerId), resisted.finalDamage));
         applyFlowDamage(
             flow,
             attacker,

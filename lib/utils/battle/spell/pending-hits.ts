@@ -9,6 +9,7 @@ import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { applyResistance } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -59,7 +60,7 @@ export function resolvePendingHits(
             continue;
         }
 
-        const { finalDamage } = applyResistance(
+        const { finalDamage, perTurnSpent } = applyResistance(
             target,
             hit.amount,
             hit.damageType,
@@ -71,7 +72,13 @@ export function resolvePendingHits(
             }
         );
 
-        next = replaceParticipant(next, applyRawDamage(target, finalDamage));
+        next = replaceParticipant(
+            next,
+            applyRawDamage(
+                perTurnSpent ? markPerTurnSpent(target) : target,
+                finalDamage
+            )
+        );
         messages.push(
             textRef('battleLog.spellFx.pendingHit', {
                 spell: hit.spellName,

@@ -17,6 +17,9 @@ export interface ResistanceOptions {
     attacker?: BattleParticipant;
 }
 
+/** What turns matches into a number needs the rules: without them percents would be summed. */
+export type RuledResistanceOptions = ResistanceOptions & { rules: Ruleset };
+
 export interface ResistanceResult {
     finalDamage: number;
     perTurnSpent?: boolean;

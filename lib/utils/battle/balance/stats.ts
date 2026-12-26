@@ -151,7 +151,7 @@ export function getCharacterStats({
         weaponDpr,
         damageKey: damageKey(attackKindOf(best.type), best.damageType),
         saves: savesOf(rules).modifiers(participant),
-        spellResist: spellResistances(participant),
+        spellResist: spellResistances(participant, rules),
         dprBreakdown: {
             physicalDpr,
             meleeAvg,

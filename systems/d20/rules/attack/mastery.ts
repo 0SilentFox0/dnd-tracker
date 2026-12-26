@@ -23,7 +23,10 @@ import type {
     MasteryStrikeCtx,
 } from '@/lib/utils/rules/systems/types';
 import { applyEffect } from '@/lib/utils/systems-kit/abilities';
-import { applyResistance } from '@/lib/utils/systems-kit/battle';
+import {
+    applyResistance,
+    markPerTurnSpent,
+} from '@/lib/utils/systems-kit/battle';
 import type { WeaponMastery } from '@/systems/d20/constants/weapon-mastery';
 import { activeMastery } from '@/systems/d20/rules/attack/weapon-mastery/mastery';
 import {
@@ -87,9 +90,11 @@ function graze({ flow, attackerId, targetId, attack }: MasteryStrikeCtx) {
         }
     );
 
+    if (resisted.perTurnSpent) put(flow, markPerTurnSpent(target));
+
     if (resisted.finalDamage <= 0) return;
 
-    put(flow, applyRawDamage(target, resisted.finalDamage));
+    put(flow, applyRawDamage(getP(flow, targetId), resisted.finalDamage));
     applyFlowDamage(
         flow,
         target,

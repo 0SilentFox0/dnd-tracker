@@ -4,6 +4,7 @@ import {
     areaAuras,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
 import { getCombinedResistancePercent } from '@/lib/utils/battle/resistance';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 export const SPELL_DAMAGE_KEY = 'spell';
@@ -20,7 +21,8 @@ export const damageKey = (attackKind: string, damageType: string | undefined) =>
 
 /** Non-zero resistance percents (negative = vulnerability) as the engine reads them: `melee:piercing`, `ranged:fire`, …, and `spell` for spell damage. */
 export function unitResistances(
-    unit: BattleParticipant
+    unit: BattleParticipant,
+    rules: Ruleset
 ): Record<string, number> {
     const p = areaAuras(unit)
         .filter((a) => a.target === 'nearbyAllies')
@@ -35,6 +37,7 @@ export function unitResistances(
         for (const type of DAMAGE_TYPES) {
             const percent = getCombinedResistancePercent(p, type, {
                 attackKind: kind,
+                rules,
             });
 
             if (percent !== 0) out[damageKey(kind, type)] = percent;
@@ -43,6 +46,7 @@ export function unitResistances(
 
     const spell = getCombinedResistancePercent(p, SPELL_DAMAGE_KEY, {
         fromSpell: true,
+        rules,
     });
 
     if (spell !== 0) out[SPELL_DAMAGE_KEY] = spell;
@@ -50,12 +54,16 @@ export function unitResistances(
     return out;
 }
 
-export function spellResistances(p: BattleParticipant): Record<string, number> {
+export function spellResistances(
+    p: BattleParticipant,
+    rules: Ruleset
+): Record<string, number> {
     const out: Record<string, number> = {};
 
     for (const type of [...DAMAGE_TYPES, 'magic']) {
         const percent = getCombinedResistancePercent(p, type, {
             fromSpell: true,
+            rules,
         });
 
         if (percent !== 0) out[type] = percent;

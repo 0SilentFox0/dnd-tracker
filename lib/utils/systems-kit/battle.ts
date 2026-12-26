@@ -21,6 +21,7 @@ export type { EquippedArtifactRow } from '@/lib/utils/battle/participant/extract
 export type { SkillRowEntry } from '@/lib/utils/battle/participant/extract-skills';
 export { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 export { applyResistance } from '@/lib/utils/battle/resistance';
+export { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 export { effectCover } from '@/lib/utils/battle/saves/cover';
 export type { CheckRollInput, CheckRollResult, CheckSubject, D20Mode, EffectEndsResult, RuleSystemProficiency, RuleSystemSaves, SaveEndsEntry, SaveEndsResult, SaveRollInput, SaveRollMode, SaveRollResult, SaveSource } from '@/lib/utils/battle/saves/types';
 export { noMagic } from '@/lib/utils/battle/spell/none';

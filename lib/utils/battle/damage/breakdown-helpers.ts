@@ -52,9 +52,9 @@ export function getDefenderResistanceBreakdown(
     target: BattleParticipant,
     damageType: string,
     incomingDamage: number,
-    participants: BattleParticipant[] = [target],
-    attackKind?: AttackKind,
-    rules?: Ruleset,
+    participants: BattleParticipant[] | undefined,
+    attackKind: AttackKind | undefined,
+    rules: Ruleset,
     attacker?: BattleParticipant
 ): {
     targetBreakdown: LogLine[];
@@ -65,10 +65,12 @@ export function getDefenderResistanceBreakdown(
 
     const targetName = target.basicInfo.name;
 
+    const everyone = participants ?? [target];
+
     const resistanceSkills = getResistanceSkillsHighestOnly(
         target,
         damageType,
-        participants,
+        everyone,
         attackKind
     );
 
@@ -92,13 +94,13 @@ export function getDefenderResistanceBreakdown(
         target,
         incomingDamage,
         damageType,
-        { participants, attackKind, rules, attacker }
+        { participants: everyone, attackKind, rules, attacker }
     );
 
     const finalDamage = resistanceResult.finalDamage;
 
     const resistPercent = getCombinedResistancePercent(target, damageType, {
-        participants,
+        participants: everyone,
         attackKind,
         rules,
         attacker,

@@ -169,7 +169,7 @@ export async function loadUnitLibraryStats(
         const base = unitRowStats(
             { ...u, xp: unitXp(u, system) },
             spellsById,
-            built && unitResistances(built),
+            built && unitResistances(built, rules),
             saveDcBaseOf(rules),
             system.participant?.unitStatblock?.(u as UnitFromPrisma) ??
                 false

@@ -6,6 +6,8 @@ import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { weakenedAmount } from '@/lib/utils/battle/spell/weaken';
 import { rollDice } from '@/lib/utils/common/dice';
+import type { Rng } from '@/lib/utils/common/rng';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -14,16 +16,22 @@ const weakenTick = (damage: number, percent: number | undefined) =>
 
 export function applyDOTEffects(
     participant: BattleParticipant,
-    participants: BattleParticipant[] = [participant],
-    rng: () => number = Math.random,
+    {
+        rules,
+        rng = Math.random,
+        participants = [participant],
+    }: { rules: Ruleset; rng?: Rng; participants?: BattleParticipant[] },
     pick: (e: ActiveEffect) => boolean = (e) => !e.dotDamage?.tick
 ): {
     damage: number;
     damageTypes: string[];
     sourceId: string | null;
     damageMessages: LogLine[];
+    perTurnSpent: boolean;
 } {
     let damage = 0;
+
+    let perTurnSpent = false;
 
     const dealt: ActiveEffect[] = [];
 
@@ -39,13 +47,16 @@ export function applyDOTEffects(
                 ? weakenTick(rollDice(dice, rng), weakenPercent)
                 : effect.dotDamage.damagePerRound;
 
-            const { finalDamage } = applyResistance(
+            const resisted = applyResistance(
                 participant,
                 damagePerRound,
                 damageType,
-                { participants, fromSpell }
+                { participants, fromSpell, rules, rng, perTurnSpent }
             );
 
+            const { finalDamage } = resisted;
+
+            perTurnSpent ||= !!resisted.perTurnSpent;
             damage += finalDamage;
 
             if (finalDamage > 0) dealt.push(effect);
@@ -76,6 +87,7 @@ export function applyDOTEffects(
         ],
         sourceId: dealt[0]?.source?.participantId ?? null,
         damageMessages,
+        perTurnSpent,
     };
 }
 

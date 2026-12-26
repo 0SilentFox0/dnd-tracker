@@ -5,7 +5,11 @@ import {
     matchingResistances,
 } from './match';
 import { damageThreshold, reductionStep } from './reductions';
-import type { ResistanceOptions, ResistanceResult } from './types';
+import type {
+    ResistanceOptions,
+    ResistanceResult,
+    RuledResistanceOptions,
+} from './types';
 
 import { BATTLE_CONSTANTS } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
@@ -33,16 +37,15 @@ const clampPercent = (n: number) =>
 
 function netPercent(
     matches: { percent: number }[],
-    opts: ResistanceOptions = {}
+    opts: RuledResistanceOptions
 ): number {
     const percents = matches.map((m) => m.percent);
 
-    const combine =
-        opts.rules && ruleSystemOf(opts.rules).combat.combineResistance;
+    const { combineResistance } = ruleSystemOf(opts.rules).combat;
 
     return clampPercent(
-        opts.rules && combine
-            ? combine(percents, opts.rules)
+        combineResistance
+            ? combineResistance(percents, opts.rules)
             : percents.reduce((sum, percent) => sum + percent, 0)
     );
 }
@@ -92,7 +95,7 @@ export function hasImmunity(
 export function getCombinedResistancePercent(
     target: BattleParticipant,
     damageType: string,
-    opts?: ResistanceOptions
+    opts: RuledResistanceOptions
 ): number {
     return netPercent(matchingResistances(target, damageType, opts), opts);
 }
@@ -101,7 +104,7 @@ export function applyResistance(
     target: BattleParticipant,
     damage: number,
     damageType: string,
-    opts?: ResistanceOptions
+    opts: RuledResistanceOptions
 ): ResistanceResult {
     const result = reductionStep(
         target,
@@ -154,7 +157,7 @@ function applyPercentResistance(
     target: BattleParticipant,
     damage: number,
     damageType: string,
-    opts?: ResistanceOptions
+    opts: RuledResistanceOptions
 ): ResistanceResult {
     const breakdown: LogLine[] = [];
 

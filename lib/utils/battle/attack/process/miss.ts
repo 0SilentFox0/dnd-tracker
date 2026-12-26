@@ -13,6 +13,7 @@ import {
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { applyResistance } from '@/lib/utils/battle/resistance';
+import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -62,7 +63,7 @@ export function handleMiss(
     let actualGuaranteedDamage = 0;
 
     if (guaranteedDamage > 0) {
-        actualGuaranteedDamage = applyResistance(
+        const resisted = applyResistance(
             target,
             guaranteedDamage,
             attack.damageType ?? 'physical',
@@ -72,10 +73,12 @@ export function handleMiss(
                 rules: flow.ctx.rules,
                 attacker: getP(flow, attackerId),
             }
-        ).finalDamage;
+        );
+
+        actualGuaranteedDamage = resisted.finalDamage;
 
         put(flow, applyDamageToTarget(
-            target,
+            resisted.perTurnSpent ? markPerTurnSpent(target) : target,
             actualGuaranteedDamage,
             flow.ctx.rules
         ));
