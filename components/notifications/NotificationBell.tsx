@@ -2,26 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Bell, Images, Swords } from 'lucide-react';
 
-import { QueryState } from '@/components/common/states';
 import { HudButton, HudIconButton } from '@/components/hud';
-import { NOTIFICATION_ICONS } from '@/components/notifications/notification-icons';
+import {
+    NOTIFICATION_ROW as ROW,
+    NotificationList,
+} from '@/components/notifications/NotificationList';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useJoinBattle, useWatchShow } from '@/lib/hooks/campaigns';
 import { useMarkMyRead, useMyNotifications } from '@/lib/hooks/notifications';
-import { formatRelative } from '@/lib/utils/common/relative-time';
-
-const ROW =
-    'ds-interactive flex items-center gap-3 rounded-lg px-2 py-2 text-left text-sm text-hud-ink';
 
 export function NotificationBell() {
     const t = useTranslations('common.notificationCenter');
-
-    const tType = useTranslations('common.notifications');
-
-    const locale = useLocale();
 
     const [open, setOpen] = useState(false);
 
@@ -110,49 +104,14 @@ export function NotificationBell() {
                                 </HudButton>
                             )}
                         </div>
-                        <QueryState
+                        <NotificationList
                             query={query}
-                            empty={
-                                <p className="py-2 text-sm text-hud-muted">
-                                    {t('empty')}
-                                </p>
-                            }
-                        >
-                            {(list) => (
-                                <ul>
-                                    {list.map((n) => (
-                                        <li key={n.id}>
-                                            <Link
-                                                href={n.href}
-                                                className={ROW}
-                                                onClick={() => {
-                                                    void markRead({
-                                                        ids: [n.id],
-                                                    });
-                                                    setOpen(false);
-                                                }}
-                                            >
-                                                {NOTIFICATION_ICONS[n.type]}
-                                                <span className="min-w-0 flex-1">
-                                                    <span className="block">
-                                                        {tType(n.type)}
-                                                    </span>
-                                                    <span className="block truncate text-xs text-hud-muted">
-                                                        {n.campaignName}
-                                                        {' · '}
-                                                        {formatRelative(
-                                                            n.createdAt,
-                                                            locale,
-                                                            now
-                                                        )}
-                                                    </span>
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </QueryState>
+                            now={now}
+                            onOpen={(id) => {
+                                void markRead({ ids: [id] });
+                                setOpen(false);
+                            }}
+                        />
                     </section>
                 </div>
             </ResponsiveDialog>

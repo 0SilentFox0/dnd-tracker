@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
+import { ItemChargeRows } from './ItemChargeRows';
+import { resourcesEditBody } from './resources-edit-body';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { systemUiOf } from '@/components/systems';
@@ -14,7 +16,6 @@ import { useCampaignSystemSelection } from '@/lib/hooks/campaigns';
 import { useEditResources } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { useText } from '@/lib/i18n/use-text';
-import { changedFields } from '@/lib/utils/common/changed-fields';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ResourcesEditBody } from '@/types/character-operations';
@@ -64,42 +65,19 @@ export function ResourcesDialog({
 
     const [spent, setSpent] = useState<Record<string, string>>(opened.spent);
 
-    const changedCharges = Object.fromEntries(
-        Object.entries(changedFields(opened.spent, spent)).flatMap(
-            ([key, value]) =>
-                value?.trim() ? [[key, Number(value)]] : []
-        )
-    );
-
     const send = (body: ResourcesEditBody) =>
         void edit.mutateOk(body).then((ok) => ok && onOpenChange(false));
 
     const filled = [hp, ...Object.values(extra)].every((v) => v.trim() !== '');
 
-    const poolKeys = new Set(Ui.resourcePoolKeys);
-
-    const changed = changedFields(opened.extra, extra);
-
-    const extraBy = (isPool: boolean) =>
-        Object.fromEntries(
-            Object.entries(changed)
-                .filter(([key]) => poolKeys.has(key) === isPool)
-                .map(([key, value]) => [key, Number(value)])
-        );
-
     const save = () => {
         if (!filled) return;
 
-        const pools = extraBy(true);
-
-        const body: ResourcesEditBody = {
-            ...(hp !== opened.hp && { hp: Number(hp) }),
-            ...extraBy(false),
-            ...(Object.keys(pools).length > 0 && { pools }),
-            ...(Object.keys(changedCharges).length > 0 && {
-                charges: changedCharges,
-            }),
-        };
+        const body = resourcesEditBody(
+            opened,
+            { hp, extra, spent },
+            new Set(Ui.resourcePoolKeys)
+        );
 
         if (Object.keys(body).length === 0) return onOpenChange(false);
 
@@ -166,30 +144,11 @@ export function ResourcesDialog({
                     }
                 />
             )}
-            {itemCharges.map((c) => (
-                <div
-                    key={c.key}
-                    className="col-span-3 grid grid-cols-[1fr_6rem] items-center gap-2"
-                >
-                    <Label htmlFor={`res-charge-${c.key}`}>
-                        {t('charge', { name: c.name, uses: c.uses })}
-                    </Label>
-                    <Input
-                        id={`res-charge-${c.key}`}
-                        aria-label={t('chargeSpent', { name: c.name })}
-                        type="number"
-                        min={0}
-                        max={c.uses}
-                        value={spent[c.key] ?? ''}
-                        onChange={(e) =>
-                            setSpent((s) => ({
-                                ...s,
-                                [c.key]: e.target.value,
-                            }))
-                        }
-                    />
-                </div>
-            ))}
+            <ItemChargeRows
+                charges={itemCharges}
+                spent={spent}
+                onChange={setSpent}
+            />
         </FormDialog>
     );
 }

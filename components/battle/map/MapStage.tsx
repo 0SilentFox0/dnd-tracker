@@ -3,7 +3,7 @@
 import { memo, useMemo, useState } from 'react';
 
 import { LightingCanvas } from './art/LightingCanvas';
-import { DoorMenu } from './edges/DoorMenu';
+import { StageDoorMenu } from './edges/StageDoorMenu';
 import { FogWindowContext } from './fog/fog-window-context';
 import { MapFogLayer } from './fog/MapFogLayer';
 import { HazardFxCanvas } from './hazard-fx/HazardFxCanvas';
@@ -67,8 +67,6 @@ function MapStageImpl({
         showDefaultBackground = true,
         art,
     } = editing;
-
-    const menuDoor = doorsTool?.menu ? map.doors?.[doorsTool.menu] : undefined;
 
     const [fxLive, setFxLive] = useState(false);
 
@@ -187,15 +185,12 @@ function MapStageImpl({
                     <MapFogLayer map={map} cellPx={cellPx} {...fog} />
                 </FogWindowContext.Provider>
             )}
-            {doorsTool?.menu && menuDoor && (
-                <DoorMenu
-                    edge={doorsTool.menu}
-                    grid={grid}
-                    door={menuDoor}
-                    layout={layout}
-                    tool={doorsTool}
-                />
-            )}
+            <StageDoorMenu
+                doors={map.doors}
+                grid={grid}
+                layout={layout}
+                tool={doorsTool}
+            />
             <MapTokensLayer
                 placed={placed}
                 view={view}

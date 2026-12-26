@@ -1,10 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { InitiativeOrderDialog } from './dialogs/InitiativeOrderDialog';
 import { DmConditionsDialog } from './DmConditionsDialog';
+import { DmPlanDialog } from './DmPlanDialog';
 
 import { AddParticipantDialog } from '@/components/battle/dm/dialogs/AddParticipantDialog';
 import { AwaitingDmDialog } from '@/components/battle/dm/dialogs/AwaitingDmDialog';
@@ -15,10 +15,8 @@ import {
     type DmToolsDrawerProps,
 } from '@/components/battle/dm/tools/DmToolsDrawer';
 import { ParticipantToolDialog } from '@/components/battle/dm/tools/ParticipantToolDialog';
-import { BattlePlanEditor } from '@/components/battle/plan/BattlePlanEditor';
 import { DialogBoundary } from '@/components/battle/scene/BattleBoundaries';
 import { SpellBook } from '@/components/battle/wizards/SpellBook';
-import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattlePageDialogs,
@@ -31,7 +29,6 @@ import {
     useModeDmPlace,
     useSpellBook,
 } from '@/lib/hooks/battle';
-import type { LeaveRef } from '@/lib/hooks/battles';
 
 type DmPanelProps = Pick<
     DmToolsDrawerProps,
@@ -39,8 +36,6 @@ type DmPanelProps = Pick<
 >;
 
 export function DmPanel(drawerProps: DmPanelProps) {
-    const t = useTranslations('battleDm');
-
     const { battle, campaignId } = useBattleSceneData();
 
     const { actions } = useBattleSceneActions();
@@ -56,15 +51,6 @@ export function DmPanel(drawerProps: DmPanelProps) {
     const [pickCaster, setPickCaster] = useState(false);
 
     const [planOpen, setPlanOpen] = useState(false);
-
-    const planLeave: LeaveRef = useRef(null);
-
-    const closePlan = async (then?: () => void) => {
-        if (!((await planLeave.current?.()) ?? true)) return;
-
-        setPlanOpen(false);
-        then?.();
-    };
 
     const { caster, select } = useDmCaster();
 
@@ -118,7 +104,8 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     }}
                     onAdd={(data) =>
                         actions.addParticipant.mutate(data, {
-                            onSuccess: () => dialogs.addParticipant.setOpen(false),
+                            onSuccess: () =>
+                                dialogs.addParticipant.setOpen(false),
                         })
                     }
                     onPlace={onPlace}
@@ -140,26 +127,11 @@ export function DmPanel(drawerProps: DmPanelProps) {
                     }}
                 />
             </DialogBoundary>
-            <DialogBoundary open={planOpen} onClose={() => setPlanOpen(false)}>
-                <ResponsiveDialog
-                    open={planOpen}
-                    onOpenChange={(open) =>
-                        open ? setPlanOpen(true) : void closePlan()
-                    }
-                    hud
-                    size="lg"
-                    title={t('panel.plan')}
-                >
-                    <BattlePlanEditor
-                        campaignId={campaignId}
-                        battleId={battle.id}
-                        leaveRef={planLeave}
-                        addToReserve={() =>
-                            void closePlan(dialogs.addParticipant.showReserved)
-                        }
-                    />
-                </ResponsiveDialog>
-            </DialogBoundary>
+            <DmPlanDialog
+                open={planOpen}
+                onOpenChange={setPlanOpen}
+                onAddToReserve={dialogs.addParticipant.showReserved}
+            />
             <DialogBoundary
                 open={awaitingDm.open}
                 onClose={() => awaitingDm.setOpen(false)}

@@ -5,12 +5,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Download, ExternalLink } from 'lucide-react';
 
-import { LibraryMapTile } from './LibraryMapTile';
+import { LibraryMapList } from './LibraryMapList';
 
 import { BattleMap } from '@/components/battle/map';
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import { QueryState } from '@/components/common/states';
-import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { MapCatalogDialog } from '@/components/maps/MapCatalogDialog';
 import { Button } from '@/components/ui/button';
 import { useBattleMap } from '@/lib/hooks/battle-maps';
@@ -88,12 +86,6 @@ export function LibraryMapGrid({
 
     const wide = useMediaQuery('(min-width: 1280px)');
 
-    const needle = search.trim().toLowerCase();
-
-    const maps = library.maps.filter((m) =>
-        m.name.toLowerCase().includes(needle)
-    );
-
     const chosen = library.maps.find((m) => m.id === library.selectedId);
 
     const anyTooLarge = library.maps.some(
@@ -162,30 +154,11 @@ export function LibraryMapGrid({
                 )}
             >
                 <div className="min-w-0">
-                    {library.mapsQuery && !library.mapsQuery.data ? (
-                        <QueryState query={library.mapsQuery}>
-                            {() => null}
-                        </QueryState>
-                    ) : !library.maps.length ? (
-                        <p className="text-sm text-hud-muted">{t('empty')}</p>
-                    ) : !maps.length ? (
-                        <SearchEmptyState
-                            query={search}
-                            onClear={() => setSearch('')}
-                        />
-                    ) : (
-                        <ul className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
-                            {maps.map((m) => (
-                                <li key={m.id}>
-                                    <LibraryMapTile
-                                        library={library}
-                                        map={m}
-                                        onPick={pick}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-                    )}
+                    <LibraryMapList
+                        library={library}
+                        onPick={pick}
+                        search={{ value: search, set: setSearch }}
+                    />
                 </div>
                 {wide && chosen ? (
                     <div className="space-y-2">

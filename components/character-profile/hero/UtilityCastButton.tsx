@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
+import { CastDestination, CastHeroTargets } from './CastTargetFields';
 
-import { ErrorState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -53,13 +53,6 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
 
     const picksLevel = spell.level > 0 && !ritual && levels.length > 0;
 
-    const places = (destinations.data?.maps ?? []).flatMap((m) =>
-        m.markers.map((k) => ({
-            value: k.id,
-            label: `${m.name} · ${k.name}`,
-        }))
-    );
-
     if (
         !castableOutOfCombat(spell) ||
         !(sheet.viewer.isOwner || sheet.viewer.isDM)
@@ -90,43 +83,12 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     {t('castRitual')}
                 </Label>
             )}
-            {targets.travels && destinations.isError && (
-                <ErrorState
-                    error={destinations.error}
-                    onRetry={() => void destinations.refetch()}
-                />
-            )}
-            {targets.travels &&
-                !destinations.isError &&
-                !destinations.isPending &&
-                (places.length ? (
-                    <SelectField
-                        aria-label={t('travelTo')}
-                        value={markerId}
-                        onValueChange={setMarkerId}
-                        placeholder={t('travelTo')}
-                        options={places}
-                    />
-                ) : (
-                    <span className="text-sm">{t('travelNoDestinations')}</span>
-                ))}
-            {targets.picks && (
-                <fieldset className="flex w-full flex-wrap items-center gap-3">
-                    <legend className="sr-only">{t('castTargets')}</legend>
-                    {targets.heroes.map((hero) => (
-                        <Label
-                            key={hero.id}
-                            className="flex items-center gap-2 text-sm"
-                        >
-                            <Checkbox
-                                checked={targets.selected.includes(hero.id)}
-                                onCheckedChange={() => targets.toggle(hero.id)}
-                            />
-                            {hero.name}
-                        </Label>
-                    ))}
-                </fieldset>
-            )}
+            <CastDestination
+                targets={targets}
+                destinations={destinations}
+                marker={{ id: markerId, set: setMarkerId }}
+            />
+            <CastHeroTargets targets={targets} />
             {targets.asksDm && (
                 <Textarea
                     aria-label={t('dmQuestion')}
