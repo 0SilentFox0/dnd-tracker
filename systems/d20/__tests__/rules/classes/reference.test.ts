@@ -1,58 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeT } from '@/lib/i18n/test/mock-t';
 import type { Translator } from '@/lib/i18n/translator';
-import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import {
-    classSearchText,
     classSummaryText,
-    formatMechanicsSkill,
-    formatMechanicsSpell,
-    skillSearchText,
     toClassForReference,
-} from '@/lib/utils/campaigns/info-reference';
+} from '@/systems/d20/rules/classes/reference';
 import type { GameClassData } from '@/types/classes';
-import type { SkillForReference } from '@/types/info-reference';
-
-const t = makeT();
-
-const line = (value: string): AbilityFlowSummary => ({
-    when: [{ key: 'summary.text', params: { value } }],
-    if: [],
-    then: [],
-    limits: [],
-});
-
-const skill = (abilitySummary: AbilityFlowSummary[]): SkillForReference => ({
-    id: 's',
-    name: 'Лють',
-    description: null,
-    appearanceDescription: null,
-    abilitySummary,
-    mainSkillId: null,
-    mainSkillName: 'Бій',
-    mainSkillIcon: null,
-    mainSkillColor: null,
-    grantedSpellName: null,
-    icon: null,
-    image: null,
-});
-
-describe('довідка скілів', () => {
-    it('механіка скіла — з опису умінь', () => {
-        expect(
-            formatMechanicsSkill(skill([line('шкода ближня +10%')]), t)
-        ).toBe(
-            'reference.mechanics.branch {"name":"Бій"}. reference.mechanics.abilities {"list":"abilityRegistry.summary.text {\\"value\\":\\"шкода ближня +10%\\"}"}'
-        );
-    });
-
-    it('пошук знаходить за текстом умінь', () => {
-        expect(
-            skillSearchText(skill([line('шкода ближня +10%')]), t)
-        ).toContain('ближня');
-    });
-});
 
 describe('toClassForReference', () => {
     const base = {
@@ -94,7 +47,6 @@ describe('toClassForReference', () => {
             { key: 'skills', params: { count: 2, list: 'Медицина' } },
         ]);
         expect(c.features.map((f) => f.level)).toEqual([1, 3, 3]);
-        expect(classSearchText(c, t)).toContain('медицина');
     });
 
     it('carries ability and subclass icons into the reference', () => {
@@ -177,40 +129,5 @@ describe('toClassForReference', () => {
             'Обладунки: Легкі',
             'Навички: 2 з Медицина',
         ]);
-        expect(
-            formatMechanicsSpell(
-                {
-                    level: 3,
-                    targeting: { kind: 'enemy' },
-                    dice: 2,
-                    resolution: { kind: 'attack' },
-                    cost: 'action',
-                } as never,
-                real
-            )
-        ).toBe(
-            'Третє коло, ворог. Кубики: 2к. Перевірка: атака заклинанням. Вартість: дія'
-        );
-    });
-
-    it('в en-каталозі фасети заклинання англійською', async () => {
-        const { getTranslator } = await vi.importActual<
-            typeof import('@/lib/i18n/translator')
-        >('@/lib/i18n/translator');
-
-        const en: Translator = await getTranslator('en');
-
-        const text = formatMechanicsSpell(
-            {
-                level: 1,
-                targeting: { kind: 'area', side: 'enemy', maxTargets: 3 },
-                dice: 0,
-                resolution: { kind: 'attack' },
-                cost: 'bonusAction',
-            } as never,
-            en
-        );
-
-        expect(text).not.toMatch(/[А-Яа-яІіЇїЄє]/);
     });
 });
