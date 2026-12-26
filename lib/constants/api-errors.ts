@@ -284,6 +284,8 @@ export const API_ERRORS = {
     IMAGE_URL_TOO_LONG: 'errors.imageUrlTooLong',
     MEDIA_CLEANUP_FAILED: 'errors.mediaCleanupFailed',
     TEMPLATE_LEAK: 'errors.templateLeak',
+    UI_LAYOUT_CONFLICT: 'errors.uiLayoutConflict',
+    UI_LAYOUT_INVALID: 'errors.uiLayoutInvalid',
 } as const;
 
 export type ApiErrorKey = (typeof API_ERRORS)[keyof typeof API_ERRORS];

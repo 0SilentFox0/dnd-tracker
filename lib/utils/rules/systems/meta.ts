@@ -56,6 +56,7 @@ export type PackKey =
     | 'characterQuiz'
     | 'battle'
     | 'battlePlan'
+    | 'battleInterface'
     | 'ai'
     | 'units'
     | 'reference'

@@ -1,0 +1,2 @@
+ALTER TABLE "campaigns" ADD COLUMN "uiLayout" JSONB,
+ADD COLUMN "uiVersion" INTEGER NOT NULL DEFAULT 0;

@@ -702,5 +702,7 @@
   "checkPending": "An open roll has to be made first",
   "checkStale": "This roll has already been made",
   "checkForbidden": "Only the DM or the owner of the participant can roll",
-  "checkDiceInvalid": "The result does not match the dice of the check"
+  "checkDiceInvalid": "The result does not match the dice of the check",
+  "uiLayoutConflict": "The battle interface was changed in another window",
+  "uiLayoutInvalid": "This layout is not possible"
 }

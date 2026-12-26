@@ -96,6 +96,7 @@ export const PACKS = {
     characterQuiz: ['characterQuiz'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
+    battleInterface: ['battleInterface'],
     ai: ['ai'],
     units: ['units'],
     reference: ['reference'],

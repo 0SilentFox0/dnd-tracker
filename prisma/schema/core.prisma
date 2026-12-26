@@ -71,6 +71,8 @@ model Campaign {
   locale               String?
   gameMinutes          Int                     @default(0)
   templateKey          String?
+  uiLayout             Json?
+  uiVersion            Int                     @default(0)
   artifacts            Artifact[]
   battles              BattleScene[]
   battleMaps           BattleMap[]
