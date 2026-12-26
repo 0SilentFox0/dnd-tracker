@@ -83,24 +83,28 @@ export function meleeContextOf(s: AttackSetup): MeleeContext {
     };
 }
 
-export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRolls) {
-    const { attacker, target, attack, participants, rng } = s.ctx;
+/** The defender's tests with their talent bonuses, feint included */
+function defenceTests(s: AttackSetup, m: MeleeContext) {
+    const { attacker, target, participants } = s.ctx;
 
-    const { edition, attackMods, attackSl, canonMods } = s;
-
-    const { personal, spent, held, defence } = m;
+    const { defence } = m;
 
     const geo = { map: s.ctx.map, rules: s.ctx.rules };
 
-    const parryBonus = wfrpTestBonus(participants, target.basicInfo.id, {
-        skill: 'melee',
-        ...(defence?.weapon && {
-            spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
-        }),
-        characteristic: 'ws',
-        opponentId: attacker.basicInfo.id,
-        groups: ['inCombat'],
-    }, geo);
+    const parryBonus = wfrpTestBonus(
+        participants,
+        target.basicInfo.id,
+        {
+            skill: 'melee',
+            ...(defence?.weapon && {
+                spec: ATTACK_SLOT.read(defence.weapon.system)?.group,
+            }),
+            characteristic: 'ws',
+            opponentId: attacker.basicInfo.id,
+            groups: ['inCombat'],
+        },
+        geo
+    );
 
     const dodgeBonus = wfrpTestBonus(
         participants,
@@ -141,14 +145,83 @@ export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRo
         intuition: bonusSl.intuition,
     };
 
+    return {
+        bonuses: {
+            parry: parryBonus,
+            dodge: dodgeBonus,
+            intuition: intuitionBonus,
+        },
+        feint,
+        bonusSl,
+        slByKind,
+    };
+}
+
+/** Advantage and disadvantage of both sides where momentum is each fighter's own */
+function personalModes(
+    s: AttackSetup,
+    m: MeleeContext,
+    bonuses: ReturnType<typeof defenceTests>['bonuses']
+) {
+    const { attacker, target } = s.ctx;
+
+    const { edition, attackMods, canonMods } = s;
+
+    const { dodge, parry, intuition } = bonuses;
+
+    return {
+        attackerModes: {
+            advantage: s.advantageDenied
+                ? 0
+                : (m.spent ? 1 : 0) +
+                  (s.testBonus.modes.advantage ?? 0) +
+                  s.fortuneAdvantage +
+                  m.meleeAgainst.advantage +
+                  (attackMods?.advantage ?? 0) +
+                  (isBeaten(target) ? 1 : 0) +
+                  sumOf(wfrpExt(s.ctx.rules).combat?.meleeAdvantage, s.ctx),
+            disadvantage:
+                (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
+                (s.testBonus.modes.disadvantage ?? 0) +
+                (attackMods?.disadvantage ?? 0),
+        },
+        defenderModes: {
+            ...(intuition && { intuition: intuition.modes }),
+            parry: mergeModes(
+                { advantage: hasMomentum(target) ? 1 : 0 },
+                parry.modes
+            ),
+            dodge: canonMods
+                ? mergeModes(mountedDodgeModes(target), dodge.modes)
+                : dodge.modes,
+        },
+    };
+}
+
+export function meleeTest(
+    s: AttackSetup,
+    m: MeleeContext,
+    presetRolls: PresetRolls
+) {
+    const { attacker, target, attack, participants, rng } = s.ctx;
+
+    const { edition, attackMods, attackSl, canonMods } = s;
+
+    const { personal, spent, held, defence } = m;
+
+    const { bonuses, feint, bonusSl, slByKind } = defenceTests(s, m);
+
+    const { parry: parryBonus, dodge: dodgeBonus } = bonuses;
+
+    const intuitionBonus = bonuses.intuition;
+
     const defenders: { kind: DefenseKind; target: number }[] = feint
         ? [feint]
         : [
               {
                   kind: 'parry',
                   target:
-                      (defence?.parryTarget ??
-                          parryTargetOf(target, edition)) +
+                      (defence?.parryTarget ?? parryTargetOf(target, edition)) +
                       selfTestMod(target, 'test', edition),
               },
               {
@@ -187,45 +260,14 @@ export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRo
             dodge: dodgeBonus.unitsSl,
             intuition: intuitionBonus?.unitsSl,
         },
-        ...((defence || bonusSl.parry || bonusSl.dodge || bonusSl.intuition) && {
+        ...((defence ||
+            bonusSl.parry ||
+            bonusSl.dodge ||
+            bonusSl.intuition) && {
             defenderSlByKind: slByKind,
         }),
         ...(m.unopposed && { unopposed: m.unopposed }),
-        ...(personal && {
-            attackerModes: {
-                advantage: s.advantageDenied
-                    ? 0
-                    : (spent ? 1 : 0) +
-                      (s.testBonus.modes.advantage ?? 0) +
-                      s.fortuneAdvantage +
-                      m.meleeAgainst.advantage +
-                      (attackMods?.advantage ?? 0) +
-                      (isBeaten(target) ? 1 : 0) +
-                      sumOf(
-                          wfrpExt(s.ctx.rules).combat?.meleeAdvantage,
-                          s.ctx
-                      ),
-                disadvantage:
-                    (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
-                    (s.testBonus.modes.disadvantage ?? 0) +
-                    (attackMods?.disadvantage ?? 0),
-            },
-            defenderModes: {
-                ...(intuitionBonus && { intuition: intuitionBonus.modes }),
-                parry: mergeModes(
-                    { advantage: hasMomentum(target) ? 1 : 0 },
-                    parryBonus.modes
-                ),
-                ...(canonMods
-                    ? {
-                          dodge: mergeModes(
-                              mountedDodgeModes(target),
-                              dodgeBonus.modes
-                          ),
-                      }
-                    : { dodge: dodgeBonus.modes }),
-            },
-        }),
+        ...(personal && personalModes(s, m, bonuses)),
         edition,
         attackerForced: s.forced,
         defenderDoubles: edition.woundModel === 'critical',

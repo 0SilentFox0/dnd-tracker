@@ -1,9 +1,7 @@
 import { z } from 'zod';
 
 import { skillTarget, value } from '../../rules/characteristics/derive';
-import {
-    loseMomentum,
-} from '../../rules/combat/momentum';
+import { loseMomentum } from '../../rules/combat/momentum';
 import {
     armourPenaltyFor,
     participantChars,
@@ -16,7 +14,12 @@ import { resolvePercentileTest } from '../../rules/percentile';
 import { combatTestEdge } from '../../rules/percentile/test-bonus';
 import { skillDef } from '../../rules/skills/catalog';
 import { hasTalent } from '../../rules/traits/talents';
-import { applyChanges, reject, requireCanon, requireOwnTurnActor } from './preamble';
+import {
+    applyChanges,
+    reject,
+    requireCanon,
+    requireOwnTurnActor,
+} from './preamble';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -76,37 +79,13 @@ function skillOf(
     return options.reduce((a, b) => (b.target > a.target ? b : a));
 }
 
-/** Distract (Move, Athletics/Performance/Sleight of Hand vs Perception) and the In-Fighter grip (Action, Melee vs Melee), p118 and p121 */
-export function talentActionMutation(
+/** Distract costs the Move and a near foe, the grip an Action and an adjacent one */
+function assertTalentUsable(
     ctx: BattleMutationContext,
-    body: TalentActionBody
-): MutationResult {
-    requireCanon(ctx);
-
-    const edition = editionOf(ctx.meta.rules);
-
-    const actor = requireOwnTurnActor(ctx, body.participantId);
-
-    if (!hasTalent(actor, body.talent))
-        throw reject(WFRP_ERRORS.TALENT_ACTION_NO_TALENT);
-
-    const target = ctx.participants.find(
-        (p) => p.basicInfo.id === body.targetId
-    );
-
-    if (
-        !target ||
-        target.basicInfo.id === actor.basicInfo.id ||
-        !inPlay(target) ||
-        !isHostile(ctx.meta.map, actor, target)
-    )
-        throw new BattleRuleError(
-            'invalid_target',
-            API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE
-        );
-
-    const distract = body.talent === 'distract';
-
+    actor: BattleParticipant,
+    target: BattleParticipant,
+    distract: boolean
+) {
     if (distract) {
         if ((actor.battleData.movementUsed ?? 0) > 0)
             throw reject(WFRP_ERRORS.TALENT_ACTION_MOVE_USED);
@@ -122,9 +101,16 @@ export function talentActionMutation(
         if (!isAdjacentOnMap(ctx.meta.map, actor, target))
             throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
     }
+}
 
-    if (body.roll === undefined && !body.serverRoll)
-        throw reject(REJECT.rollsRequired);
+function opposedTest(
+    ctx: BattleMutationContext,
+    body: TalentActionBody,
+    { actor, target }: { actor: BattleParticipant; target: BattleParticipant }
+) {
+    const edition = editionOf(ctx.meta.rules);
+
+    const distract = body.talent === 'distract';
 
     const own = skillOf(actor, body, edition);
 
@@ -172,7 +158,8 @@ export function talentActionMutation(
     const theirs = resolvePercentileTest({
         target:
             (distract
-                ? (skillTarget(tChars, 'perception')?.target ?? value(tChars, 'i'))
+                ? (skillTarget(tChars, 'perception')?.target ??
+                  value(tChars, 'i'))
                 : parryTargetOf(target, edition)) +
             selfTestMod(target, 'test', edition),
         slModifier: selfSlMod(target, edition) + theirEdge.sl,
@@ -181,6 +168,47 @@ export function talentActionMutation(
         unitsSl: theirEdge.unitsSl,
         rng,
     });
+
+    return { mine, theirs };
+}
+
+/** Distract (Move, Athletics/Performance/Sleight of Hand vs Perception) and the In-Fighter grip (Action, Melee vs Melee), p118 and p121 */
+export function talentActionMutation(
+    ctx: BattleMutationContext,
+    body: TalentActionBody
+): MutationResult {
+    requireCanon(ctx);
+
+    const edition = editionOf(ctx.meta.rules);
+
+    const actor = requireOwnTurnActor(ctx, body.participantId);
+
+    if (!hasTalent(actor, body.talent))
+        throw reject(WFRP_ERRORS.TALENT_ACTION_NO_TALENT);
+
+    const target = ctx.participants.find(
+        (p) => p.basicInfo.id === body.targetId
+    );
+
+    if (
+        !target ||
+        target.basicInfo.id === actor.basicInfo.id ||
+        !inPlay(target) ||
+        !isHostile(ctx.meta.map, actor, target)
+    )
+        throw new BattleRuleError(
+            'invalid_target',
+            API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE
+        );
+
+    const distract = body.talent === 'distract';
+
+    assertTalentUsable(ctx, actor, target, distract);
+
+    if (body.roll === undefined && !body.serverRoll)
+        throw reject(REJECT.rollsRequired);
+
+    const { mine, theirs } = opposedTest(ctx, body, { actor, target });
 
     const passed = mine.outcome === 'success' || mine.outcome === 'critical';
 
@@ -201,7 +229,10 @@ export function talentActionMutation(
                   movementUsed: movementBudget(actor, ctx.meta.rules),
               },
           }
-        : { ...actor, actionFlags: { ...actor.actionFlags, hasUsedAction: true } };
+        : {
+              ...actor,
+              actionFlags: { ...actor.actionFlags, hasUsedAction: true },
+          };
 
     const hit = won
         ? withTradeMarker(

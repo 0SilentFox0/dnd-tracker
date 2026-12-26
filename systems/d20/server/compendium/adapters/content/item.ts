@@ -77,6 +77,52 @@ const EFFECT_FIELD_SET: ReadonlySet<string> = new Set(EFFECT_FIELDS);
 const OTHER_EFFECT_FIELDS =
     /^(?:bonus|modifySpeed$|attachedSpells$|charges$|recharge|grantsProficiency$|conditionImmune$|immune$|vulnerable$|ability$|crit)/;
 
+type AdapterContext = Parameters<Adapter>[1];
+
+const shieldAbilities = (flat: number | undefined, ctx: AdapterContext) =>
+    flat === undefined
+        ? []
+        : [
+              {
+                  id: 'shield-ac',
+                  name: ctx.t('derived.trait.itemBonuses'),
+                  trigger: { event: 'passive' },
+                  effects: [{ kind: 'modifyStat', stat: 'armor', flat }],
+              },
+          ];
+
+/** What the adapter did not turn into fields, for the DM to read */
+const itemNotes = (
+    row: Parameters<Adapter>[0],
+    ctx: AdapterContext,
+    { hasWeapon, manual }: { hasWeapon: boolean; manual: string[] }
+) =>
+    [
+        unsupported(
+            row,
+            [
+                'type',
+                'rarity',
+                'dmg1',
+                'dmg2',
+                'dmgType',
+                'ac',
+                ...(hasWeapon
+                    ? ['property', 'range', 'mastery', 'weaponCategory']
+                    : []),
+                'reqAttune',
+                'miscTags',
+                'wondrous',
+                ...EFFECT_FIELDS,
+                ...Object.keys(row).filter((f) => OTHER_EFFECT_FIELDS.test(f)),
+            ],
+            ctx
+        ),
+        ...manual.map((f) => `${f}: ${stableJson(row[f])}`),
+    ]
+        .filter(Boolean)
+        .join('\n');
+
 export const item: Adapter = (row, ctx) => {
     const type = str(row.type).split('|')[0];
 
@@ -158,25 +204,8 @@ export const item: Adapter = (row, ctx) => {
             ...(type === 'HA' && { dexCap: 0 }),
         };
 
-    const shieldAc = type === 'S' ? num(row.ac) : undefined;
-
     const abilities = [
-        ...(shieldAc === undefined
-            ? []
-            : [
-                  {
-                      id: 'shield-ac',
-                      name: ctx.t('derived.trait.itemBonuses'),
-                      trigger: { event: 'passive' },
-                      effects: [
-                          {
-                              kind: 'modifyStat',
-                              stat: 'armor',
-                              flat: shieldAc,
-                          },
-                      ],
-                  },
-              ]),
+        ...shieldAbilities(type === 'S' ? num(row.ac) : undefined, ctx),
         ...effects.abilities,
     ];
 
@@ -186,9 +215,7 @@ export const item: Adapter = (row, ctx) => {
         ...new Set([
             ...effects.manual,
             ...Object.keys(row).filter(
-                (f) =>
-                    OTHER_EFFECT_FIELDS.test(f) &&
-                    !EFFECT_FIELD_SET.has(f)
+                (f) => OTHER_EFFECT_FIELDS.test(f) && !EFFECT_FIELD_SET.has(f)
             ),
         ]),
     ];
@@ -198,31 +225,7 @@ export const item: Adapter = (row, ctx) => {
             issue('MANUAL_ITEM_EFFECT', `${ctx.path}.${field}`, 'warning')
         );
 
-    const notes = [
-        unsupported(
-            row,
-            [
-                'type',
-                'rarity',
-                'dmg1',
-                'dmg2',
-                'dmgType',
-                'ac',
-                ...(hasWeapon
-                    ? ['property', 'range', 'mastery', 'weaponCategory']
-                    : []),
-                'reqAttune',
-                'miscTags',
-                'wondrous',
-                ...EFFECT_FIELDS,
-                ...Object.keys(row).filter((f) => OTHER_EFFECT_FIELDS.test(f)),
-            ],
-            ctx
-        ),
-        ...manual.map((f) => `${f}: ${stableJson(row[f])}`),
-    ]
-        .filter(Boolean)
-        .join('\n');
+    const notes = itemNotes(row, ctx, { hasWeapon, manual });
 
     return { kind: 'artifacts', body, notes };
 };
