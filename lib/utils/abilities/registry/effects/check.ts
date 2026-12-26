@@ -16,6 +16,7 @@ import type { CheckEffect, Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { MAX_PENDING_CHECKS } from '@/lib/utils/battle/checks/queue';
 import { parseDice, rollDiceList } from '@/lib/utils/common/dice';
+import { scaleVeil } from '@/lib/utils/rules/scales/label';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingCheck } from '@/types/battle/checks';
 
@@ -100,6 +101,7 @@ export function settleCheck(
                 total,
                 atLeast: check.atLeast,
                 auto: roll.auto ? 'yes' : '',
+                ...(scale && { veil: scaleVeil(i.ctx.rules, scale) }),
             }),
         ],
     };

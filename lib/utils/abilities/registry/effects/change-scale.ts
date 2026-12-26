@@ -17,7 +17,7 @@ import {
 import { amountSegment } from '@/lib/utils/abilities/registry/labels';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
-import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import { scaleLabel, scaleVeil } from '@/lib/utils/rules/scales/label';
 
 type ChangeScale = Extract<Effect, { kind: 'changeScale' }>;
 
@@ -73,6 +73,7 @@ export function applyChangeScale(
                 scale: scale ? scaleLabel(scale) : effect.scale,
                 from: state.value,
                 to: scaleStateOf(next, effect.scale)?.value ?? 0,
+                veil: scaleVeil(ctx.rules, effect.scale),
             })
         );
     }

@@ -325,3 +325,62 @@ describe('spendReaction', () => {
         expect(next.participants[0].actionFlags.hasUsedReaction).toBe(true);
     });
 });
+
+describe('log lines with a scale number', () => {
+    const veils = (
+        effect: AnyEffect,
+        visibleTo?: 'all' | 'allies' | 'dm'
+    ): unknown[] => {
+        const ability = byButton([effect]);
+
+        const p = me();
+
+        const list = visibleTo
+            ? [{ ...rules.scales.list[0], visibleTo }]
+            : [];
+
+        const r = runAbilities(
+            [
+                {
+                    ...p,
+                    battleData: {
+                        ...p.battleData,
+                        resolvedAbilities: [{ ...ability, rolls: 'auto' }],
+                    },
+                },
+            ],
+            {
+                type: 'bonusAction',
+                actorId: 'p',
+                abilityKey: ability.key,
+                targetIds: [],
+            },
+            { ...ctx, rules: { ...rules, scales: { list } } }
+        );
+
+        return r.messages.map(
+            (m) => (m as { params?: { veil?: unknown } }).params?.veil
+        );
+    };
+
+    it.each(['all', 'allies', 'dm'] as const)(
+        'carries the visibility %s',
+        (visibleTo) => {
+            expect(veils(change('add', 1), visibleTo)).toEqual([visibleTo]);
+            expect(veils(check([]), visibleTo)).toEqual([visibleTo]);
+        }
+    );
+
+    it('veils an unknown scale for the DM, and no check without a scale', () => {
+        expect(veils(change('add', 1))).toEqual(['dm']);
+        expect(veils(check([]))).toEqual(['dm']);
+        expect(
+            veils({
+                kind: 'check',
+                dice: '1d10',
+                atLeast: 11,
+                success: [],
+            } as AnyEffect)
+        ).toEqual([undefined]);
+    });
+});
