@@ -12,6 +12,7 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import { lineKey, textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
@@ -152,7 +153,7 @@ export function applyStatic(
             for (const e of removed)
                 cancelled.push(
                     textRef('abilityText.log.cancelsEffect', {
-                        ability: ability.name,
+                        ability: abilityLabel(ability),
                         effect: effectName(e),
                         target: target.basicInfo.name,
                     })
@@ -171,7 +172,7 @@ export function applyStatic(
         ...(applied.length
             ? [
                   textRef('abilityText.log.applied', {
-                      ability: ability.name,
+                      ability: abilityLabel(ability),
                       effect: describe(effect),
                       target: participantNames(ps, applied),
                       rounds: durationRef(rounds),
@@ -183,7 +184,7 @@ export function applyStatic(
     if (blocked.length)
         messages.push(
             textRef('abilityText.log.immune', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: participantNames(ps, blocked),
             })
         );

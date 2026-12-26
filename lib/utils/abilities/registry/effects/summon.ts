@@ -4,6 +4,7 @@ import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { SUMMON_COUNT_BOUNDS } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { castValueOr } from '@/lib/utils/abilities/engine/core/formula/cast-values';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
@@ -193,7 +194,7 @@ export function applyRaiseDead(
     const messages: LogLine[] = raised.length
         ? [
               textRef('abilityText.log.raisedDead', {
-                  ability: ability.name,
+                  ability: abilityLabel(ability),
                   target: participantNames(ps, raised),
                   percent: effect.hpPercent,
               }),
@@ -203,7 +204,7 @@ export function applyRaiseDead(
     if (refused.length)
         messages.push(
             textRef('abilityText.log.raiseRefused', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: participantNames(ps, refused),
             })
         );

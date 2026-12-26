@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
@@ -76,7 +77,7 @@ export function applyMark(
         },
         (names) =>
             textRef('abilityText.log.mark', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
                 hasCount: String(counts.length === 1),
                 count: counts[0] ?? '',
@@ -101,7 +102,7 @@ export function applyRemoveMark(
         },
         (names) =>
             textRef('abilityText.log.removeMark', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
             })
     );

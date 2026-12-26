@@ -1,5 +1,6 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
@@ -47,7 +48,7 @@ export function applyBerserk(
         ) {
             messages.push(
                 textRef('abilityText.log.notOnHeroes', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                 })
             );
@@ -57,7 +58,7 @@ export function applyBerserk(
         if (immuneTo(ps, id, 'berserk')) {
             messages.push(
                 textRef('abilityText.log.immune', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                 })
             );
@@ -84,7 +85,7 @@ export function applyBerserk(
         );
         messages.push(
             textRef('abilityText.log.berserk', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: t.basicInfo.name,
                 rounds: durationRef(roundsTotal),
             })
@@ -120,7 +121,7 @@ export function applyCharm(
         ) {
             messages.push(
                 textRef('abilityText.log.notOnHeroes', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                 })
             );
@@ -130,7 +131,7 @@ export function applyCharm(
         if (immuneTo(ps, id, 'charm') || immuneTo(ps, id, 'charmed')) {
             messages.push(
                 textRef('abilityText.log.immune', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                 })
             );
@@ -181,7 +182,7 @@ export function applyCharm(
         });
         messages.push(
             textRef('abilityText.log.charm', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: t.basicInfo.name,
                 owner: owner.basicInfo.name,
                 rounds: durationRef(roundsTotal),

@@ -287,6 +287,26 @@ describe('a roll that is no longer pending', () => {
         ]);
     });
 
+    it('keeps the label an unnamed mechanic is named by', () => {
+        const label = { message: 'rules.readyMechanics.counterBlow.name' };
+
+        const owner = waiting();
+
+        owner.battleData.pendingChecks = [
+            { ...strike, ability: { ...strike.ability, label } },
+        ];
+
+        const [seen] = redactParticipantsForViewer(
+            player,
+            [owner],
+            DEFAULT_RULES
+        );
+
+        expect(seen.battleData.pendingChecks?.[0]).toMatchObject({
+            ability: { label },
+        });
+    });
+
     it('shows a pending strike with no numbers, target or flags', () => {
         const [seen] = redactParticipantsForViewer(
             player,

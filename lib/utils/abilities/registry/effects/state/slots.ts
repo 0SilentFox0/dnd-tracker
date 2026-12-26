@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     findParticipant,
     updateParticipant,
@@ -8,6 +9,7 @@ import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import { slotLevel, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
+import type { ResolvedAbility } from '@/types/abilities';
 import type { LogLine } from '@/types/text';
 
 const flag = (value: unknown): string => String(!!value);
@@ -15,12 +17,12 @@ const flag = (value: unknown): string => String(!!value);
 type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
 
 const noSlots = (input: {
-    ability: { name: string };
+    ability: Pick<ResolvedAbility, 'name' | 'label'>;
     participants: EffectApplyResult['participants'];
 }): EffectApplyResult => ({
     participants: input.participants,
     messages: [
-        textRef('abilityText.log.noSlots', { ability: input.ability.name }),
+        textRef('abilityText.log.noSlots', { ability: abilityLabel(input.ability) }),
     ],
 });
 
@@ -88,7 +90,7 @@ export function applyRestoreSpellSlot(
         },
         (names) =>
             textRef('abilityText.log.restoreSlot', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
                 count: effect.count,
             })

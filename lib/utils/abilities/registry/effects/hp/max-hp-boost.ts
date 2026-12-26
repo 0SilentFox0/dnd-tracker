@@ -1,5 +1,6 @@
 import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import { maxHpLocked } from '@/lib/utils/abilities/engine/core/heal-flags';
@@ -98,7 +99,7 @@ export function applyMaxHpBoost(
             });
             messages.push(
                 textRef('abilityText.log.maxHpReduced', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                     amount: cut,
                 })
@@ -116,7 +117,7 @@ export function applyMaxHpBoost(
         });
         messages.push(
             textRef('abilityText.log.maxHpBoost', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: t.basicInfo.name,
                 amount,
             })

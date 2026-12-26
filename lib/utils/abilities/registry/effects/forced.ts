@@ -1,6 +1,7 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     findParticipant,
     participantNames,
@@ -61,7 +62,7 @@ export function applyForcedAction(
         if (event.type !== 'turnStart' || event.actorId !== id) {
             messages.push(
                 textRef('abilityText.log.forcedActionIgnored', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                 })
             );
 
@@ -112,7 +113,7 @@ export function applyForcedAction(
 
         messages.push(
             textRef('abilityText.log.forcedAction', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: participantNames(ps, [id]),
                 action: textRef(`abilityRegistry.options.action.${action}`),
                 hasSource: sourceId ? 'yes' : 'no',

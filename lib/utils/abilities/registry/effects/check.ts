@@ -2,6 +2,7 @@ import { runBranch } from './branch';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import {
     findParticipant,
@@ -73,7 +74,7 @@ export function settleCheck(
         participants: i.participants,
         messages: [
             textRef(`abilityText.log.${key}`, {
-                ability: i.ability.name,
+                ability: abilityLabel(i.ability),
                 name:
                     findParticipant(i.participants, roll.rollerId)?.basicInfo
                         .name ?? roll.rollerId,
@@ -142,7 +143,7 @@ export function applyCheck(
         if (queue.length >= MAX_PENDING_CHECKS) {
             result.messages.push(
                 textRef('abilityText.log.checkQueueFull', {
-                    ability: i.ability.name,
+                    ability: abilityLabel(i.ability),
                     name: roller.basicInfo.name,
                 })
             );

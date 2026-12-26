@@ -161,7 +161,11 @@ const redactStrike = ({
     ownerId,
     abilityKey,
     round,
-    ability: { key: ability.key, name: ability.name },
+    ability: {
+        key: ability.key,
+        name: ability.name,
+        label: ability.label,
+    },
     targetId: '',
     attackKind: AttackType.MELEE,
     usesReaction: false,

@@ -1,6 +1,7 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
@@ -49,7 +50,7 @@ export function each(
     if (blocked.length)
         messages.push(
             textRef('abilityText.log.immune', {
-                ability: input.ability.name,
+                ability: abilityLabel(input.ability),
                 target: participantNames(ps, blocked),
             })
         );

@@ -1,6 +1,7 @@
 import type { Of } from './conditions';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
     findParticipant,
@@ -90,7 +91,7 @@ export function applyGrantAction(
         },
         (names) =>
             textRef('abilityText.log.grantAction', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
                 text: segmentsLine(describeGrantAction(effect)),
             })
@@ -117,7 +118,7 @@ export function applyHelp(
             ),
         (names) =>
             textRef('abilityText.log.help', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
             })
     );
@@ -163,7 +164,7 @@ export function applyCleanse(
                     ? 'abilityText.log.cleanseFiltered'
                     : 'abilityText.log.cleanse',
                 {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: names,
                     conditions: flag(effect.includeConditions),
                 }
@@ -234,7 +235,7 @@ export function applyGuard(
             ),
         (names) =>
             textRef('abilityText.log.guard', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
                 percent: effect.percent,
                 rounds: durationRef(roundsTotal),

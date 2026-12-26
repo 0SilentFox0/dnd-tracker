@@ -3,6 +3,7 @@ import { pickWeighted } from './forced';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/run/targets';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -94,7 +95,7 @@ function applyPicked(
               ...r,
               messages: [
                   textRef('abilityText.log.randomOfRoll', {
-                      ability: i.ability.name,
+                      ability: abilityLabel(i.ability),
                       roll,
                       sides,
                   }),

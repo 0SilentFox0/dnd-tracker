@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
@@ -116,7 +117,7 @@ export function applyLeaveMap(
         ) {
             messages.push(
                 textRef('abilityText.log.leaveMap.full', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: target.basicInfo.name,
                 })
             );
@@ -203,7 +204,7 @@ export function applyLeaveMap(
 
         messages.push(
             textRef(`abilityText.log.leaveMap.${effect.mode}`, {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: target.basicInfo.name,
                 rounds: durationRef(roundsTotal),
             })

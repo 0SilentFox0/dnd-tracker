@@ -1,5 +1,6 @@
 import { EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import {
@@ -247,7 +248,7 @@ export function applyCondition(
         },
         (names) =>
             textRef('abilityText.log.condition', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: names,
                 condition: dynamicTextRef(
                     `abilityRegistry.options.condition.${condition}`

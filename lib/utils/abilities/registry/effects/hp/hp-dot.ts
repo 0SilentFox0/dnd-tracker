@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
 import {
@@ -57,7 +58,7 @@ export function applyDot(
         ) {
             messages.push(
                 textRef('abilityText.log.immuneTo', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                     type: effect.damageType,
                 })
@@ -125,7 +126,7 @@ export function applyDot(
         );
         messages.push(
             textRef('abilityText.log.dot', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 type: effect.damageType,
                 amount: dmg,
                 target: t.basicInfo.name,
@@ -197,7 +198,7 @@ export function applyHot(
                     ? 'abilityText.log.hotTemp'
                     : 'abilityText.log.hot',
                 {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     amount: heal,
                     target: t.basicInfo.name,
                     rounds: durationRef(roundsTotal),

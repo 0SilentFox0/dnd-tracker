@@ -1,6 +1,7 @@
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     findParticipant,
     replaceParticipant,
@@ -102,7 +103,7 @@ export function applyBreakConcentration(
             ps,
             id,
             textRef('abilityText.log.concentrationBroken', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
             })
         );
 

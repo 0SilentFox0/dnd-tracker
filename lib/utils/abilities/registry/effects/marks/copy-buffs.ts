@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     findParticipant,
     updateParticipant,
@@ -76,7 +77,7 @@ export function applyCopySpellBuffs(
                 textRef('abilityText.log.gainsEffect', {
                     target: p.basicInfo.name,
                     effect: e.name,
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                 })
             );
 

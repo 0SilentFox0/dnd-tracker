@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import {
     findParticipant,
@@ -185,7 +186,7 @@ export function applyDealDamage(
         if (dealt <= 0) {
             messages.push(
                 textRef('abilityText.log.immuneTo', {
-                    ability: ability.name,
+                    ability: abilityLabel(ability),
                     target: t.basicInfo.name,
                     type: damageType ?? '',
                 })
@@ -213,7 +214,7 @@ export function applyDealDamage(
         ps = replaceParticipant(c.participants, updated);
         messages.push(
             textRef('abilityText.log.damage', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: t.basicInfo.name,
                 amount: dealt,
             }),

@@ -3,6 +3,7 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { AttackType } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useCheckRoll } from '@/lib/hooks/battle/turn/useCheckRoll';
 import type { PendingCheck } from '@/types/battle/checks';
@@ -36,6 +37,38 @@ describe('useCheckRoll', () => {
 
         expect(mine.length).toBeGreaterThan(0);
         expect(waitingFor.length).toBeGreaterThan(0);
+    });
+
+    it('names an unnamed ready mechanic by its label, never by its id', () => {
+        const label = { message: 'rules.readyMechanics.counterBlow.name' };
+
+        const { wrapper, battle } = fakeScene({ status: 'active' });
+
+        const [first] = battle.initiativeOrder;
+
+        first.battleData.pendingChecks = [
+            {
+                kind: 'strike',
+                id: 's1',
+                ownerId: first.basicInfo.id,
+                abilityKey: 'mechanic:counter-blow:counterBlow',
+                ability: {
+                    key: 'mechanic:counter-blow:counterBlow',
+                    name: 'counterBlow',
+                    label,
+                },
+                targetId: 'x',
+                attackKind: AttackType.MELEE,
+                usesReaction: true,
+                refundable: true,
+                round: 1,
+            },
+        ];
+
+        const { mine } = renderHook(() => useCheckRoll(), { wrapper }).result
+            .current;
+
+        expect(mine[0]?.abilityName).toEqual(label);
     });
 
     it('shows nothing for a queue left in a finished battle', () => {

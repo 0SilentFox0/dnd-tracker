@@ -8,6 +8,7 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import type { CheckRollInput } from '@/lib/schemas/battle/battles';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import {
     type StrikeDice,
@@ -15,11 +16,12 @@ import {
 } from '@/lib/utils/battle/checks/strike-dice';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingEntry } from '@/types/battle/checks';
+import type { LogLine } from '@/types/text';
 
 export interface RollableCheck {
     roller: BattleParticipant;
     check: PendingEntry;
-    abilityName: string;
+    abilityName: LogLine;
     /** Only of a strike back a person can roll */
     strike?: { target: string; dice: StrikeDice | null };
     /** false: the DM may roll it for a player, but it does not pop up by itself */
@@ -32,10 +34,13 @@ export type RolledDice = CheckRollInput['rolls'][number]['dice'];
 const visible = (c: PendingEntry): boolean =>
     c.kind === 'strike' ? !!c.targetId : !!c.dice;
 
-const abilityNameOf = (p: BattleParticipant, c: PendingEntry): string =>
-    (c.kind === 'strike' ? c.ability.name : c.fallback?.name) ??
-    p.battleData.resolvedAbilities?.find((a) => a.key === c.abilityKey)?.name ??
-    '';
+const abilityNameOf = (p: BattleParticipant, c: PendingEntry): LogLine => {
+    const ability =
+        (c.kind === 'strike' ? c.ability : c.fallback) ??
+        p.battleData.resolvedAbilities?.find((a) => a.key === c.abilityKey);
+
+    return ability ? abilityLabel(ability) : '';
+};
 
 export function useCheckRoll(): {
     mine: RollableCheck[];

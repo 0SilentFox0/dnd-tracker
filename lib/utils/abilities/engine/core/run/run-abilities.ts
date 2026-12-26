@@ -10,6 +10,7 @@ import { resolveTargetIds } from './targets';
 import { recordUse, resetUsage, withinLimits } from './usage';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     findParticipant,
     inPlay,
@@ -238,7 +239,7 @@ function runOwnerAbilities(
             if ('actorId' in event && event.actorId === ownerId)
                 messages.push(
                     textRef('abilityText.log.chanceMissed', {
-                        ability: ability.name,
+                        ability: abilityLabel(ability),
                         chance: ability.limits.chance,
                     })
                 );

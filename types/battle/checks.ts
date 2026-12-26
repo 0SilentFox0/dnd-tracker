@@ -34,7 +34,7 @@ export interface PendingStrike {
     id: string;
     ownerId: string;
     abilityKey: string;
-    ability: Pick<ResolvedAbility, 'key' | 'name' | 'limits' | 'rolls'>;
+    ability: Pick<ResolvedAbility, 'key' | 'name' | 'label' | 'limits' | 'rolls'>;
     /** Whom to strike */
     targetId: string;
     attackKind: AttackType;

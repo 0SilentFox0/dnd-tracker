@@ -17,6 +17,7 @@ import {
     useHudAllHidden,
 } from '@/lib/hooks/battle';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { diceSlots } from '@/lib/utils/common/dice';
 import { signed } from '@/lib/utils/common/format/format';
@@ -96,6 +97,8 @@ function RollWindow({
 
     const { check, roller, abilityName, strike } = entry;
 
+    const text = useText();
+
     const { actions, pending, mine } = view;
 
     const own = mine.filter((m) => m.own).length;
@@ -106,7 +109,7 @@ function RollWindow({
             onOpenChange={() => onCollapse()}
             dismissible={false}
             hud
-            title={t('title', { name: abilityName })}
+            title={t('title', { name: text(abilityName) })}
             description={t('roller', { name: roller.basicInfo.name })}
             footer={
                 <>

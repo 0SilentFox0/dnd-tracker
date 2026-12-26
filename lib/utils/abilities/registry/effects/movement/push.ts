@@ -1,4 +1,5 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import {
     findParticipant,
     isActive,
@@ -86,7 +87,7 @@ export function applyPush(
         return {
             participants: ps,
             messages: [
-                textRef('abilityText.log.pushNoMap', { ability: ability.name }),
+                textRef('abilityText.log.pushNoMap', { ability: abilityLabel(ability) }),
             ],
         };
 
@@ -164,7 +165,7 @@ export function applyPush(
         ps = replaceParticipant(ps, moved);
         messages.push(
             textRef(`abilityText.log.${logKeyOf(effect)}`, {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: target.basicInfo.name,
                 feet: steps * cellFeet,
             })

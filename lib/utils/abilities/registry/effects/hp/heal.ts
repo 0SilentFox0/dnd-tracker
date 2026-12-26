@@ -3,6 +3,7 @@ import type { Of } from './hp';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import {
@@ -189,7 +190,7 @@ export function applyTempHp(
         });
         messages.push(
             textRef('abilityText.log.tempHp', {
-                ability: ability.name,
+                ability: abilityLabel(ability),
                 target: t.basicInfo.name,
                 amount,
             })
