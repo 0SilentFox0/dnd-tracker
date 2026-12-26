@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CheckRollDialog } from '../CheckRollDialog';
 
+import '@/lib/test/install-systems';
 import { SceneSlotsContext } from '@/components/battle/scene/layout/SceneSlots';
 
 const state = vi.hoisted(() => ({
@@ -259,5 +260,63 @@ describe('CheckRollDialog', () => {
         render(<CheckRollDialog />);
 
         expect(document.querySelector('[data-check-bar]')).toBeNull();
+    });
+
+    const withStrike = (targetId: string) => {
+        const orc = creature('orc', 'dm');
+
+        return {
+            ...orc,
+            battleData: {
+                pendingChecks: [
+                    {
+                        kind: 'strike',
+                        id: 's1',
+                        ownerId: 'orc',
+                        abilityKey: 'a',
+                        ability: {
+                            key: 'a',
+                            name: 'counterBlow',
+                            label: {
+                                message:
+                                    'rules.readyMechanics.counterBlow.name',
+                            },
+                        },
+                        targetId,
+                        attackKind: 'melee',
+                    },
+                ],
+            },
+        };
+    };
+
+    it('shows a player only the wait for the strike of a monster', () => {
+        // the redacted form: no target
+        state.scene = scene(PLAYER, withStrike(''));
+
+        render(<CheckRollDialog />);
+
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(document.body.textContent).toContain('battle.checkRoll.waiting');
+        expect(document.body.textContent).not.toContain('counterBlow');
+    });
+
+    it('asks the server to roll a strike, titled by the label', () => {
+        const dm = scene(DM, withStrike('hero'));
+
+        state.scene = {
+            ...dm,
+            battle: { ...dm.battle, rules: { system: { key: 'dnd5e' } } },
+        };
+
+        render(<CheckRollDialog />);
+
+        expect(screen.getByRole('heading').textContent).toContain(
+            'rules.readyMechanics.counterBlow.name'
+        );
+
+        press('battle.checkRoll.auto');
+
+        expect(state.mutate.mock.calls[0]?.[0].rolls[0].dice).toBe('auto');
     });
 });
