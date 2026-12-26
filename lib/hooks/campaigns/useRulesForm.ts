@@ -8,6 +8,7 @@ import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useNotify } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
+import { CustomMechanicSchema } from '@/lib/utils/rules/custom-mechanics';
 import type { CampaignRulesView } from '@/types/campaigns';
 
 export const HERO_LEVELS = Array.from(
@@ -98,8 +99,16 @@ export function useRulesForm(
               }
             : null;
 
+    const invalid =
+        dirtyKeys.includes('customMechanics') &&
+        !data?.customMechanics.list.every(
+            (m) => CustomMechanicSchema.safeParse(m).success
+        );
+
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;
+
+        if (invalid) return false;
 
         const patch = await rulesPatch(data, dirtyKeys);
 
@@ -132,6 +141,7 @@ export function useRulesForm(
         save,
         isSaving: update.isPending,
         isDirty: dirtyKeys.length > 0,
+        isInvalid: invalid,
         systemLocked: query.data?.systemLocked ?? false,
         isLoading: query.isLoading,
         loadError: query.isError ? query.error : null,

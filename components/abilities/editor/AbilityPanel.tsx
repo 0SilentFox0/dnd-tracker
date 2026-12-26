@@ -15,6 +15,7 @@ import { sectionId } from '../sections/SectionShell';
 import { TriggerSection } from '../sections/TriggerSection';
 import { useErrorsUnder } from './editor-context';
 import { FieldErrors } from './FieldErrors';
+import { RollsToggle } from './RollsToggle';
 
 import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { Button } from '@/components/ui/button';
@@ -49,11 +50,13 @@ export function AbilityPanel({
     path,
     actions,
     withIcon = false,
+    unnamed = false,
 }: {
     ability: Ability;
     path: string;
     actions: { onChange: (a: Ability) => void; onRemove?: () => void };
     withIcon?: boolean;
+    unnamed?: boolean;
 }) {
     const t = useTranslations('abilities.panel');
 
@@ -147,42 +150,44 @@ export function AbilityPanel({
 
     return (
         <div className="space-y-3 pt-2">
-            <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1 space-y-1">
-                    <Label
-                        htmlFor={`${path}.name`}
-                        className="text-xs text-muted-foreground"
-                    >
-                        {t('name')}
-                    </Label>
-                    <Input
-                        id={`${path}.name`}
-                        value={ability.name}
-                        onChange={(e) =>
-                            actions.onChange({
-                                ...ability,
-                                name: e.target.value,
-                            })
-                        }
-                    />
-                    <FieldErrors
-                        errors={nameErrors}
-                        testId={`field-errors-${path}.name`}
-                    />
+            {!unnamed && (
+                <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1 space-y-1">
+                        <Label
+                            htmlFor={`${path}.name`}
+                            className="text-xs text-muted-foreground"
+                        >
+                            {t('name')}
+                        </Label>
+                        <Input
+                            id={`${path}.name`}
+                            value={ability.name}
+                            onChange={(e) =>
+                                actions.onChange({
+                                    ...ability,
+                                    name: e.target.value,
+                                })
+                            }
+                        />
+                        <FieldErrors
+                            errors={nameErrors}
+                            testId={`field-errors-${path}.name`}
+                        />
+                    </div>
+                    {actions.onRemove && (
+                        <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="mt-5 text-hud-danger"
+                            aria-label={t('delete', { name: ability.name })}
+                            onClick={actions.onRemove}
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
-                {actions.onRemove && (
-                    <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="mt-5 text-hud-danger"
-                        aria-label={t('delete', { name: ability.name })}
-                        onClick={actions.onRemove}
-                    >
-                        <X className="h-4 w-4" />
-                    </Button>
-                )}
-            </div>
+            )}
             {withIcon && (
                 <div className="space-y-1">
                     <ImageUpload
@@ -202,6 +207,11 @@ export function AbilityPanel({
                     />
                 </div>
             )}
+            <RollsToggle
+                ability={ability}
+                path={path}
+                onChange={actions.onChange}
+            />
             <AbilityFlow
                 summary={summary}
                 variant="editor"

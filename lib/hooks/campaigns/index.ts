@@ -23,6 +23,7 @@ export {
     useCampaignSettingsForm,
 } from './useCampaignSettingsForm';
 export { useCampaignSystemSelection } from './useCampaignSystemSelection';
+export { useCustomMechanics } from './useCustomMechanics';
 export { useDeleteCampaignCard } from './useDeleteCampaignCard';
 export { useAnswerDmRequest, useDmRequests } from './useDmRequests';
 export { useAdvanceClock, useGameClock } from './useGameClock';

@@ -21,6 +21,7 @@ export function RulesSide({
         formId: string;
         canSave: boolean;
         isSaving: boolean;
+        isInvalid?: boolean;
         onCancel: () => void;
     };
 }) {
@@ -71,7 +72,11 @@ export function RulesSide({
                     <Button
                         type="submit"
                         form={actions.formId}
-                        disabled={!actions.canSave || actions.isSaving}
+                        disabled={
+                            !actions.canSave ||
+                            actions.isSaving ||
+                            actions.isInvalid
+                        }
                     >
                         {tc('actions.save')}
                     </Button>

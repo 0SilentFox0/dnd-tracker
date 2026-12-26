@@ -69,6 +69,7 @@ export function RulesSaveActions({
                     type="button"
                     status={saveStatus.status}
                     dirty={rules.isDirty}
+                    disabled={rules.isInvalid}
                     onClick={() => void saveStatus.track(rules.save)}
                 />
             </span>

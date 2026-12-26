@@ -10,6 +10,7 @@ import { FlagEditor } from '../effect-renderers/FlagEditor';
 import { ConditionField } from '../fields/ConditionField';
 import { FieldRenderer } from '../fields/FieldRenderer';
 import { ForeignSaveNote } from '../fields/ForeignSaveNote';
+import { CheckEditor } from './CheckEditor';
 
 import { localizeField } from '@/components/abilities/fields/registry-labels';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,13 @@ import { newEffect } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import type { FieldMeta } from '@/lib/utils/abilities/registry/fields';
-import type { Effect, EffectKind, Trigger } from '@/lib/utils/abilities/schema';
+import type {
+    AnyEffect,
+    CheckEffect,
+    Effect,
+    EffectKind,
+    Trigger,
+} from '@/lib/utils/abilities/schema';
 
 interface EffectCardProps {
     effect: Effect;
@@ -166,6 +173,16 @@ export function EffectCard({
                 trigger={trigger}
                 path={path}
                 onChange={actions.onChange}
+            />
+        ) : (effect as AnyEffect).kind === 'check' ? (
+            <CheckEditor
+                effect={effect as unknown as CheckEffect}
+                trigger={trigger}
+                path={path}
+                onChange={actions.onChange}
+                renderCard={({ effect: child, ...rest }) => (
+                    <EffectCard effect={child} trigger={trigger} {...rest} />
+                )}
             />
         ) : effect.kind === 'randomOf' ? (
             <RandomOfEditor

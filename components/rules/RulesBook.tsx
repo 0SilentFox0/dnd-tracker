@@ -178,6 +178,7 @@ export function RulesBook({
                                             formId: FORM_ID,
                                             canSave: isDirty,
                                             isSaving,
+                                            isInvalid: rules.isInvalid,
                                             onCancel: reset,
                                         }}
                                     />

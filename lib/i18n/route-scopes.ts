@@ -257,7 +257,13 @@ export const ROUTE_SCOPES = {
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],
     '[id]/dm/assistant': ['ai'],
-    '[id]/dm/rules': ['rules', 'rulesBuilder', 'abilityDisplay'],
+    '[id]/dm/rules': [
+        'rules',
+        'rulesBuilder',
+        'abilityDisplay',
+        'abilityEditor',
+        'characterSheet',
+    ],
     '[id]/dm/print': [...CONSERVATIVE, 'reference'],
     '[id]/dm/system': [...CONSERVATIVE, 'reference'],
 } as const satisfies Record<string, readonly PackKey[]>;
@@ -351,7 +357,7 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/artifacts': CLASSES_DROP,
     '[id]/dm/artifacts/[artifactId]': CLASSES_DROP,
     '[id]/dm/artifacts/new': CLASSES_DROP,
-    '[id]/dm/rules': ['abilityText'],
+    '[id]/dm/rules': [...FORM_UNREAD, 'choices'],
     '[id]/dm/graph': GRAPH_DROP,
     '[id]/dm/maps': MAPS_DROP,
     '[id]/dm/maps/[mapId]': MAP_EDITOR_DROP,

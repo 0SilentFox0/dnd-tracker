@@ -19,7 +19,8 @@ import type { ClassColumn } from '@/types/classes';
 interface AbilityListEditorProps {
     classColumns?: readonly ClassColumn[];
     itemCharges?: boolean;
-    display?: { withIcon?: boolean; single?: boolean };
+    /** `unnamed`: the owner of the single ability edits its name */
+    display?: { withIcon?: boolean; single?: boolean; unnamed?: boolean };
     performChoices?: {
         attacks: readonly { name: string }[];
         spells: readonly { id: string; name: string }[];
@@ -42,7 +43,7 @@ export function AbilityListEditor({
     performChoices,
     display,
 }: AbilityListEditorProps) {
-    const { withIcon, single } = display ?? {};
+    const { withIcon, single, unnamed } = display ?? {};
 
     const t = useTranslations('abilities.editor');
 
@@ -153,6 +154,7 @@ export function AbilityListEditor({
                         ability={current}
                         path={String(index)}
                         withIcon={withIcon}
+                        unnamed={unnamed}
                         actions={{
                             onChange: (next) =>
                                 onChange(
