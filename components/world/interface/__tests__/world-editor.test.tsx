@@ -88,6 +88,8 @@ describe('WorldInterfaceEditor', () => {
     it('swaps two blocks', () => {
         renderEditor();
 
+        // the default places are too tall to stand above the zoom buttons
+        click(/presets\.moreMap/, 'radio');
         pick('places');
         click(/zones\.r1\..*swap/);
 

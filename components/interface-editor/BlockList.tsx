@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Lock } from 'lucide-react';
+import { Lock, type LucideIcon } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { Switch } from '@/components/ui/switch';
@@ -34,7 +34,7 @@ export function BlockList<Id extends string>({
             <h2 className="hud-label">{t('editor.blockList')}</h2>
             <ul className="space-y-1">
                 {ids.map((id) => {
-                    const Icon = def.icons[id];
+                    const Icon: LucideIcon = def.icons[id];
 
                     const { required, warnOff } = registry.blocks[id];
 

@@ -68,7 +68,10 @@ export function HudGrid<Id extends string>({
     useEscape(!!open, close);
 
     const context = useMemo(
-        () => ({ listed: panels.listed, open: setPicked }),
+        () => ({
+            listed: panels.listed,
+            open: (id: string) => setPicked(id as Id),
+        }),
         [panels.listed]
     );
 

@@ -96,10 +96,10 @@ export function WorldToolbar({
                     role="group"
                     aria-label={t('group')}
                     className={cn(
-                        'flex min-w-0 flex-wrap items-center',
                         slot?.flow === 'col'
                             ? 'hud-tool-col-v flex-col'
-                            : 'hud-tool-col-h'
+                            : 'hud-tool-col-h',
+                        'flex min-w-0 flex-wrap items-center'
                     )}
                 >
                     {TOOLS.filter(({ key }) =>

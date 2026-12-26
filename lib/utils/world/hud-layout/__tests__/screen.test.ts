@@ -57,7 +57,9 @@ describe('the world map grid', () => {
 });
 
 describe('the call in the world grid', () => {
-    const withCall = worldHud.toggleBlock(worldHud.defaults, 'call', true);
+    const withCall =
+        worldHud.toggleBlock(worldHud.defaults, 'call', true) ??
+        worldHud.defaults;
 
     it('keeps the full height when its block has a place', () => {
         const { hud, lift } = resolveWorldHud(withCall, 'dm', box, 200);

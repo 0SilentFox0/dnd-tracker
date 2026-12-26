@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EditorBuildHud } from '../EditorBuildHud';
-import type { EditorPage } from '../types';
+import type { EditorHud, EditorPage } from '../types';
 
 import type { WorldMapDetail } from '@/types/campaign/world';
 
@@ -68,7 +68,16 @@ function Editor() {
             <button onClick={() => setEnemy({ id: 'e1' })}>enemy</button>
             <button onClick={() => setD(MAP_2)}>map 2</button>
             <button onClick={() => setD(MAP_1)}>map 1</button>
-            <EditorBuildHud page={page} d={d} />
+            <EditorBuildHud
+                page={page}
+                d={d}
+                hud={
+                    {
+                        listsShown: false,
+                        lists: { tree: { set: vi.fn() } },
+                    } as unknown as EditorHud
+                }
+            />
         </>
     );
 }

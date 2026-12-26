@@ -16,6 +16,7 @@ import terrain from '@/messages/uk/terrain.json';
 import validation from '@/messages/uk/validation.json';
 import world from '@/messages/uk/world.json';
 import worldEditor from '@/messages/uk/worldEditor.json';
+import worldInterface from '@/messages/uk/worldInterface.json';
 
 const messages = {
     common,
@@ -28,6 +29,7 @@ const messages = {
     validation,
     world,
     worldEditor,
+    worldInterface,
 };
 
 export const IntlWrapper = ({ children }: { children: ReactNode }) => (
