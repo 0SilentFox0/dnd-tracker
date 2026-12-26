@@ -1,5 +1,5 @@
-import { columnValueAt } from '@/lib/utils/characters/choices';
 import { classPoolKey } from '@/lib/utils/systems-kit/items';
+import { columnValueAt } from '@/systems/d20/rules/classes/column-value';
 import type { AbilityPool } from '@/types/battle';
 import type { ResolvedClassEntry } from '@/types/classes';
 

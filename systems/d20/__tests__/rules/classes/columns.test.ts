@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { columnValueAt, parseColumnValue } from '@/lib/utils/characters/choices';
+import { columnValueAt, parseColumnValue } from '@/systems/d20/rules/classes/column-value';
 import {
     classColumnIssues,
     classTableText,

@@ -17,8 +17,8 @@ import {
 import { SPELLCASTING_ABILITY } from '../overrides/classes';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
-import { choiceSlug } from '@/lib/utils/characters/choices/slug';
 import { capitalize } from '@/lib/utils/common/text';
+import { choiceSlug } from '@/systems/d20/rules/choices/slug';
 import type { Choice, ChoiceOption, StartingKit } from '@/types/choices';
 
 const tailOf = (abilityId: string) => abilityId.replace(/-\d+$/, '');

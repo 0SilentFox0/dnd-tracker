@@ -14,8 +14,8 @@ import {
 } from '../overrides/race-choices';
 
 import type { Ability } from '@/lib/utils/abilities/schema';
-import { choiceSlug } from '@/lib/utils/characters/choices/slug';
 import { capitalize } from '@/lib/utils/common/text';
+import { choiceSlug } from '@/systems/d20/rules/choices/slug';
 import type { Choice, ChoiceOption } from '@/types/choices';
 
 interface Parsed {

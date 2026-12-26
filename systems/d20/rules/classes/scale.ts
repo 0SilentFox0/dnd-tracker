@@ -1,7 +1,7 @@
 import type { Ability, Effect } from '@/lib/utils/battle/kit';
-import { columnValueAt } from '@/lib/utils/characters/choices';
 import { abilityColumnRefs, AMOUNT_KEYS, FLAT_KEYS, isScaleRef } from '@/lib/utils/systems-kit/abilities';
 import { classPoolKey } from '@/lib/utils/systems-kit/items';
+import { columnValueAt } from '@/systems/d20/rules/classes/column-value';
 import type { ClassColumn } from '@/types/classes';
 
 export interface ScaleContext {
