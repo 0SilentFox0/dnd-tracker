@@ -1,7 +1,8 @@
 import type { GenCtx } from '@/lib/utils/terrain/generate/settlement/context';
 import { parkTrees } from '@/lib/utils/terrain/generate/settlement/wards';
+import { cathedralShape } from '@/lib/utils/terrain/settlement/cathedral-shape';
 import { area, bbox, centroid, insetConvex, longestEdge, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
-import type { Pt, RoofKind, SBuilding, SPart } from '@/types/terrain';
+import type { Pt, RoofKind, SBuilding } from '@/types/terrain';
 
 const edgeAngle = (p: Pt[]): number => {
     const ei = longestEdge(p);
@@ -43,10 +44,6 @@ export function specialCathedral(g: GenCtx, cell: Pt[]): void {
 
     const a = edgeAngle(p);
 
-    const ca = Math.cos(a);
-
-    const sa = Math.sin(a);
-
     const sc = g.isC ? 1 : 0.85;
 
     const rk = pick(['slate', 'lead', 'slate'] as RoofKind[]);
@@ -57,53 +54,7 @@ export function specialCathedral(g: GenCtx, cell: Pt[]): void {
 
     const b = g.mkB(c[0], c[1], NL, NH, a, 'cathedral', rk, { hip: false, ht: 1.8, chim: false, tone: 1 });
 
-    const nave: SPart = { x: c[0] - ca * 6 * sc, y: c[1] - sa * 6 * sc, w: NL, h: NH, a, hip: false, rk };
-
-    const trans: SPart[] = [1, -1].map((sd) => {
-        const px = c[0] + ca * (NL * 0.08);
-
-        const py = c[1] + sa * (NL * 0.08);
-
-        const aa = a + (sd * Math.PI) / 2;
-
-        const wl = NH / 2 + NL * 0.2;
-
-        return { x: px + (Math.cos(aa) * wl) / 2, y: py + (Math.sin(aa) * wl) / 2, w: wl, h: NH * 0.82, a: aa, cut: true, hip: false, rk };
-    });
-
-    const tower: SPart = {
-        x: c[0] - ca * (NL / 2 + 6 * sc) + ca * (-6 * sc),
-        y: c[1] - sa * (NL / 2 + 6 * sc) + sa * (-6 * sc),
-        w: 19 * sc,
-        h: 19 * sc,
-        a,
-        hip: true,
-        pyr: true,
-        rk: 'lead',
-        ht: 3,
-    };
-
-    b.parts = [nave, ...trans, tower];
-    b.post = [
-        { t: 'apse', x: c[0] - ca * 6 * sc + (ca * NL) / 2, y: c[1] - sa * 6 * sc + (sa * NL) / 2, a, r: NH / 2, rk },
-        { t: 'cone', x: tower.x + Math.cos(a + 2.4) * 10 * sc, y: tower.y + Math.sin(a + 2.4) * 10 * sc, r: 4.5 * sc, rk: 'slate' },
-    ];
-    b.pre = [];
-
-    for (const sd of [1, -1]) {
-        for (let k = -3; k <= 3; k++) {
-            if (k === 0) continue;
-
-            b.pre.push({
-                t: 'butt',
-                x: nave.x + ca * k * NL * 0.12 - Math.sin(a) * sd * (NH / 2 + 1.5),
-                y: nave.y + sa * k * NL * 0.12 + Math.cos(a) * sd * (NH / 2 + 1.5),
-                a,
-                w: 3.4,
-                h: 5,
-            });
-        }
-    }
+    Object.assign(b, cathedralShape(c[0], c[1], a, sc, rk));
 
     M.houses.push(b);
 

@@ -1,3 +1,4 @@
+import { cathedralShape } from '@/lib/utils/terrain/settlement/cathedral-shape';
 import {
     type Factory,
     type FactoryCtx,
@@ -171,93 +172,7 @@ export const cathedral: Factory = (c, x, y, a, s) => {
         tone: 1,
     });
 
-    const nave = {
-        x: x - ca * 6 * sc,
-        y: y - sa * 6 * sc,
-        w: NL,
-        h: NH,
-        a,
-        hip: false,
-        rk,
-    };
-
-    const trans = ([1, -1] as const).map((sd) => {
-        const px = x + ca * (NL * 0.08);
-
-        const py = y + sa * (NL * 0.08);
-
-        const aa = a + (sd * Math.PI) / 2;
-
-        const wl = NH / 2 + NL * 0.2;
-
-        return {
-            x: px + (Math.cos(aa) * wl) / 2,
-            y: py + (Math.sin(aa) * wl) / 2,
-            w: wl,
-            h: NH * 0.82,
-            a: aa,
-            cut: true as const,
-            hip: false,
-            rk,
-        };
-    });
-
-    const tower = {
-        x: x - ca * (NL / 2 + 6 * sc) + ca * (-6 * sc),
-        y: y - sa * (NL / 2 + 6 * sc) + sa * (-6 * sc),
-        w: 19 * sc,
-        h: 19 * sc,
-        a,
-        hip: true,
-        pyr: true as const,
-        rk: 'lead' as const,
-        ht: 3,
-    };
-
-    const apse = {
-        t: 'apse' as const,
-        x: x - ca * 6 * sc + (ca * NL) / 2,
-        y: y - sa * 6 * sc + (sa * NL) / 2,
-        a,
-        r: NH / 2,
-        rk,
-    };
-
-    b.parts = [nave, ...trans, tower];
-
-    b.post = [
-        apse,
-        {
-            t: 'cone',
-            x: tower.x + Math.cos(a + 2.4) * 10 * sc,
-            y: tower.y + Math.sin(a + 2.4) * 10 * sc,
-            r: 4.5 * sc,
-            rk: 'slate',
-        },
-    ];
-
-    b.pre = [];
-
-    for (const sd of [1, -1]) {
-        for (let k = -3; k <= 3; k++) {
-            if (k === 0) continue;
-
-            b.pre.push({
-                t: 'butt',
-                x:
-                    nave.x +
-                    ca * k * NL * 0.12 -
-                    Math.sin(a) * sd * (NH / 2 + 1.5),
-                y:
-                    nave.y +
-                    sa * k * NL * 0.12 +
-                    Math.cos(a) * sd * (NH / 2 + 1.5),
-                a,
-                w: 3.4,
-                h: 5,
-            });
-        }
-    }
+    Object.assign(b, cathedralShape(x, y, a, sc, rk));
 
     add.houses.push(b);
 
