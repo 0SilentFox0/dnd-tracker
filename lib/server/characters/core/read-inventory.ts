@@ -29,7 +29,7 @@ export async function readInventory(
             where: { id: characterId },
             select: { campaignId: true, controlledBy: true, inventory: true },
         }),
-        { actor, notFound: API_ERRORS.NOT_FOUND, foreign404: true }
+        { actor, notFound: API_ERRORS.NOT_FOUND }
     );
 
     return gate instanceof NextResponse

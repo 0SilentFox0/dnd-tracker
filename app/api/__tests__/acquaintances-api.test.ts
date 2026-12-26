@@ -240,7 +240,7 @@ describe('POST /acquaintances', () => {
         ).toBe(400);
     });
 
-    it('403s for a character of another campaign', async () => {
+    it('404s for a character of another campaign', async () => {
         vi.mocked(prisma.scenarioPage.findUnique).mockResolvedValue(
             pageRow as never
         );
@@ -262,7 +262,7 @@ describe('POST /acquaintances', () => {
                     ctx()
                 )
             ).status
-        ).toBe(403);
+        ).toBe(404);
     });
 
     it('creates with the campaign and the fixed source and returns the DM view', async () => {
@@ -404,14 +404,14 @@ describe('PATCH/DELETE /acquaintances/[id]', () => {
         });
     });
 
-    it('403s for an acquaintance of another campaign and 404s for an unknown one', async () => {
+    it('404s for an acquaintance of another campaign and 404s for an unknown one', async () => {
         vi.mocked(prisma.acquaintance.findUnique).mockResolvedValueOnce(
             row({ campaignId: 'other' }) as never
         );
 
         expect(
             (await (await single()).DELETE(json('DELETE'), params)).status
-        ).toBe(403);
+        ).toBe(404);
 
         vi.mocked(prisma.acquaintance.findUnique).mockResolvedValueOnce(null);
 
@@ -455,7 +455,7 @@ describe('acquaintance entries', () => {
         ).toBe(403);
     });
 
-    it("403s for an entry on another campaign's acquaintance", async () => {
+    it("404s for an entry on another campaign's acquaintance", async () => {
         vi.mocked(prisma.acquaintance.findUnique).mockResolvedValue(
             row({ campaignId: 'other' }) as never
         );
@@ -469,7 +469,7 @@ describe('acquaintance entries', () => {
                     params
                 )
             ).status
-        ).toBe(403);
+        ).toBe(404);
     });
 
     it('404s for an unknown section', async () => {
@@ -838,7 +838,7 @@ describe('acquaintances: dedup, egress, PATCH consistency', () => {
         ).toMatchObject({ kind: 'micro', characterId: null });
     });
 
-    it('403s PATCH with a character of another campaign', async () => {
+    it('404s PATCH with a character of another campaign', async () => {
         vi.mocked(prisma.acquaintance.findUnique).mockResolvedValue(
             charRow as never
         );
@@ -853,6 +853,6 @@ describe('acquaintances: dedup, egress, PATCH consistency', () => {
                     await single()
                 ).PATCH(json('PATCH', { characterId: 'foreign' }), params)
             ).status
-        ).toBe(403);
+        ).toBe(404);
     });
 });

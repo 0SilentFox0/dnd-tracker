@@ -32,7 +32,6 @@ export type GateOptions = {
     actor?: Actor;
     access?: CampaignAccessResult;
     notFound?: string;
-    foreign404?: boolean;
 };
 
 export const loadCharacterWithInventory = (characterId: string) =>
@@ -55,8 +54,7 @@ export async function gateCharacter<
     dmOnly: boolean,
     actor?: Actor,
     preloaded?: CampaignAccessResult,
-    notFound: string = API_ERRORS.CHARACTER_NOT_FOUND,
-    foreign404 = false
+    notFound: string = API_ERRORS.CHARACTER_NOT_FOUND
 ): Promise<CharacterGate<T> | NextResponse> {
     const access =
         preloaded ?? (await operationAccess(campaignId, dmOnly, actor));
@@ -66,13 +64,7 @@ export async function gateCharacter<
     if (preloaded && dmOnly && !access.isDM)
         return errorResponse(API_ERRORS.FORBIDDEN, 403);
 
-    const found = foreign404 ? await query : null;
-
-    const character = foreign404
-        ? found && found.campaignId === campaignId
-            ? found
-            : errorResponse(notFound, 404)
-        : await loadOwned(query, campaignId, notFound);
+    const character = await loadOwned(query, campaignId, notFound);
 
     if (character instanceof NextResponse) return character;
 
@@ -99,8 +91,7 @@ export const requireCharacterOf = <
         !!opts.dmOnly,
         opts.actor,
         opts.access,
-        opts.notFound,
-        opts.foreign404
+        opts.notFound
     );
 
 export const requireCharacterAccess = (

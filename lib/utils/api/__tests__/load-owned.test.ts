@@ -28,13 +28,13 @@ describe('loadOwned', () => {
         });
     });
 
-    it('запис іншої кампанії — 403', async () => {
+    it('запис іншої кампанії — 404', async () => {
         const res = await loadOwned(
             Promise.resolve({ campaignId: 'c2' }),
             'c1'
         );
 
-        expect((res as NextResponse).status).toBe(403);
+        expect((res as NextResponse).status).toBe(404);
     });
 
     it('запис цієї кампанії — повертає його', async () => {

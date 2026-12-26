@@ -52,10 +52,8 @@ export const findMarker = (markerId: string, db: Db = prisma) =>
 async function parentMarkerOf(db: Db, campaignId: string, markerId: string) {
     const marker = await findMarker(markerId, db);
 
-    if (!marker) throw new ContentError(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
-
-    if (marker.campaignId !== campaignId)
-        throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+    if (!marker || marker.campaignId !== campaignId)
+        throw new ContentError(API_ERRORS.WORLD_MARKER_NOT_FOUND, 404);
 
     return marker;
 }

@@ -193,7 +193,7 @@ describe('scenario pages API', () => {
         expect(prisma.scenarioPage.create).not.toHaveBeenCalled();
     });
 
-    it('GET сторінки іншої кампанії — 403', async () => {
+    it('GET сторінки іншої кампанії — 404', async () => {
         vi.mocked(prisma.scenarioPage.findUnique).mockResolvedValue(
             row({ campaignId: 'camp2' }) as never
         );
@@ -201,7 +201,7 @@ describe('scenario pages API', () => {
         const { GET } = await pageRoute();
 
         expect((await GET(req('GET'), params({ pageId: 'p1' }))).status).toBe(
-            403
+            404
         );
     });
 

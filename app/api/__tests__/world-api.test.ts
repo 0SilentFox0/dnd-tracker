@@ -216,14 +216,14 @@ describe('world API', () => {
         expect(results.map((r) => r.status)).toEqual(Array(8).fill(403));
     });
 
-    it('карта іншої кампанії — 403, неіснуюча — 404', async () => {
+    it('карта іншої кампанії — 404, неіснуюча — 404', async () => {
         const mi = await mapById();
 
         vi.mocked(prisma.worldMap.findUnique).mockResolvedValueOnce(
             mapRow({ campaignId: 'other', markers: [] }) as never
         );
         expect((await mi.GET(json('GET'), ctx({ mapId: 'm1' }))).status).toBe(
-            403
+            404
         );
 
         vi.mocked(prisma.worldMap.findUnique).mockResolvedValueOnce(null);
@@ -346,7 +346,7 @@ describe('world API', () => {
             ).toBe(409);
         });
 
-        it('вкладена до маркера чужої кампанії — 403', async () => {
+        it('вкладена до маркера чужої кампанії — 404', async () => {
             vi.mocked(prisma.worldMarker.findUnique).mockResolvedValue(
                 markerRow({ map: { campaignId: 'other' } }) as never
             );
@@ -357,7 +357,7 @@ describe('world API', () => {
                         await maps()
                     ).POST(json('POST', body({ parentMarkerId: 'k1' })), ctx())
                 ).status
-            ).toBe(403);
+            ).toBe(404);
         });
 
         it('вкладена: 201, гонка P2002 — 409', async () => {
@@ -693,7 +693,7 @@ describe('world API', () => {
             ).toBe(409);
         });
 
-        it('карта чужої кампанії — 403', async () => {
+        it('карта чужої кампанії — 404', async () => {
             vi.mocked(prisma.worldMap.findUnique).mockResolvedValue(
                 mapRow({ campaignId: 'other' }) as never
             );
@@ -713,7 +713,7 @@ describe('world API', () => {
                         ctx()
                     )
                 ).status
-            ).toBe(403);
+            ).toBe(404);
         });
     });
 
@@ -768,7 +768,7 @@ describe('world API', () => {
             expect(prisma.worldMarker.update).not.toHaveBeenCalled();
         });
 
-        it('маркер іншої кампанії — 403', async () => {
+        it('маркер іншої кампанії — 404', async () => {
             vi.mocked(prisma.worldMarker.findUnique).mockResolvedValue(
                 markerRow({ map: { campaignId: 'other' } }) as never
             );
@@ -782,7 +782,7 @@ describe('world API', () => {
                         ctx({ markerId: 'k1' })
                     )
                 ).status
-            ).toBe(403);
+            ).toBe(404);
         });
     });
 

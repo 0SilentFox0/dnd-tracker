@@ -170,12 +170,12 @@ describe('stash API', () => {
         ).toBe(403);
     });
 
-    it('персонаж з іншої кампанії — 403', async () => {
+    it('персонаж з іншої кампанії — 404', async () => {
         setChar({ campaignId: 'other' });
 
         expect(
             (await post({ action: 'gain', amount: 1, coin: 'gp' })).status
-        ).toBe(403);
+        ).toBe(404);
     });
 
     it('власник чернетки (pending) не діє у сховку — 403', async () => {

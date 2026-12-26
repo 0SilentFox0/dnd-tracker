@@ -100,14 +100,14 @@ describe('DELETE /campaigns/:id/members/:memberId', () => {
         expect(db.campaignMember.deleteMany).not.toHaveBeenCalled();
     });
 
-    it('учасник іншої кампанії — 403', async () => {
+    it('учасник іншої кампанії — 404', async () => {
         db.campaignMember.findUnique.mockResolvedValue({
             id: 'm1',
             campaignId: 'c2',
             role: CampaignRole.PLAYER,
         });
 
-        expect((await removeMember()).status).toBe(403);
+        expect((await removeMember()).status).toBe(404);
         expect(db.campaignMember.deleteMany).not.toHaveBeenCalled();
     });
 
@@ -162,14 +162,14 @@ describe('PATCH /campaigns/:id/members/:memberId', () => {
         expect(db.campaignMember.updateMany).not.toHaveBeenCalled();
     });
 
-    it('учасник іншої кампанії — 403', async () => {
+    it('учасник іншої кампанії — 404', async () => {
         db.campaignMember.findUnique.mockResolvedValue({
             id: 'm1',
             campaignId: 'c2',
             userId: 'p1',
         });
 
-        expect((await promote()).status).toBe(403);
+        expect((await promote()).status).toBe(404);
         expect(db.campaignMember.updateMany).not.toHaveBeenCalled();
     });
 

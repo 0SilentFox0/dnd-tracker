@@ -103,10 +103,10 @@ describe('tile chunk API', () => {
         expect(playerTiles.getPlayerTiles).not.toHaveBeenCalled();
     });
 
-    it('tiles of another campaign map are 403', async () => {
+    it('tiles of another campaign map are 404', async () => {
         library.getMapMeta.mockResolvedValueOnce({ ...meta, campaignId: 'x' });
 
-        expect((await GET(request('GET'), ctx)).status).toBe(403);
+        expect((await GET(request('GET'), ctx)).status).toBe(404);
         expect(service.getTileChunks).not.toHaveBeenCalled();
     });
 

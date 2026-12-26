@@ -32,7 +32,7 @@ vi.mock('@/lib/server/billing/entitlements', async () =>
 vi.mock('@/lib/db', () => ({
     prisma: {
         character: { findUnique: vi.fn(), update: vi.fn(), count: vi.fn() },
-        race: { findFirst: vi.fn(async () => null) },
+        race: { findFirst: vi.fn(async () => ({ name: 'Ельф' })) },
         campaign: { findUnique: vi.fn() },
         $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
     },

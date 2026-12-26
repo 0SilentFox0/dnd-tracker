@@ -93,14 +93,14 @@ describe('unit profile handlers', () => {
         expect((await call({ expectedVersion: 0 })).status).toBe(403);
     });
 
-    it('returns 404 for a missing unit and 403 for another campaign', async () => {
+    it('returns 404 for a missing unit and 404 for another campaign', async () => {
         m.findUnit.mockResolvedValueOnce(null);
 
         expect((await call({ expectedVersion: 0 })).status).toBe(404);
 
         m.findUnit.mockResolvedValueOnce({ campaignId: 'other' });
 
-        expect((await call({ expectedVersion: 0 })).status).toBe(403);
+        expect((await call({ expectedVersion: 0 })).status).toBe(404);
     });
 
     it('returns 400 with issues for an invalid body', async () => {

@@ -170,12 +170,12 @@ describe('generateSummaryHandler', () => {
         );
     });
 
-    it('page of another campaign gets 403', async () => {
+    it('page of another campaign gets 404', async () => {
         vi.mocked(prisma.scenarioPage.findUnique).mockResolvedValue(
             page({ campaignId: 'other' }) as never
         );
 
-        expect((await post()).status).toBe(403);
+        expect((await post()).status).toBe(404);
     });
 
     it('missing page gets 404', async () => {

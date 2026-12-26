@@ -80,7 +80,7 @@ describe('battle terrain routes', () => {
     it('rejects a map of another campaign', async () => {
         library.getMapMeta.mockResolvedValueOnce({ campaignId: 'other' });
 
-        expect((await GET(req('GET'), ctx)).status).toBe(403);
+        expect((await GET(req('GET'), ctx)).status).toBe(404);
         expect(svc.getTerrain).not.toHaveBeenCalled();
     });
 

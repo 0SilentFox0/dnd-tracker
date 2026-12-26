@@ -28,7 +28,7 @@ export const tokensCreateOperation = defineCharacterOperation({
                 where: { id: ctx.characterId },
                 select: { id: true, campaignId: true },
             }),
-            { access, notFound: API_ERRORS.NOT_FOUND, foreign404: true }
+            { access, notFound: API_ERRORS.NOT_FOUND }
         );
 
         return gate instanceof NextResponse

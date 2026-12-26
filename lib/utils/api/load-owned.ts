@@ -3,6 +3,7 @@ import type { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { errorResponse } from '@/lib/utils/api/api-response';
 
+/** A row of another campaign answers like a missing one, so ids cannot be probed */
 export async function loadOwned<T extends { campaignId: string }>(
     query: PromiseLike<T | null>,
     campaignId: string,
@@ -10,10 +11,8 @@ export async function loadOwned<T extends { campaignId: string }>(
 ): Promise<T | NextResponse> {
     const item = await query;
 
-    if (!item) return errorResponse(notFoundMessage, 404);
-
-    if (item.campaignId !== campaignId)
-        return errorResponse(API_ERRORS.FORBIDDEN, 403);
+    if (!item || item.campaignId !== campaignId)
+        return errorResponse(notFoundMessage, 404);
 
     return item;
 }

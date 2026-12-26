@@ -241,7 +241,7 @@ describe('sessions', () => {
     it('rejects a session of another campaign and an unknown one', async () => {
         m.findUnique.mockResolvedValue(row({ campaignId: 'other' }));
 
-        expect((await sessionDeleteHandler('c1', 's1')).status).toBe(403);
+        expect((await sessionDeleteHandler('c1', 's1')).status).toBe(404);
 
         m.findUnique.mockResolvedValue(null);
 

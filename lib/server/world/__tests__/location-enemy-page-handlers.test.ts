@@ -121,7 +121,7 @@ describe('GET enemy page', () => {
 
         const res = await getEnemyPageHandler('c1', 'e1');
 
-        expect(res.status).toBe(403);
+        expect(res.status).toBe(404);
         expect(m.findPage).not.toHaveBeenCalled();
     });
 
@@ -218,7 +218,7 @@ describe('PUT enemy page', () => {
             'e1'
         );
 
-        expect(res.status).toBe(403);
+        expect(res.status).toBe(404);
         expect(m.createPage).not.toHaveBeenCalled();
     });
 });

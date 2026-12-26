@@ -100,12 +100,12 @@ describe('patchWfrpDraft', () => {
         expect(prisma.character.update).not.toHaveBeenCalled();
     });
 
-    it('403 for a hero of another campaign', async () => {
+    it('404 for a hero of another campaign', async () => {
         vi.mocked(prisma.character.findUnique).mockResolvedValue({
             ...stored,
             campaignId: 'other',
         } as never);
 
-        expect((await patch({ name: 'Lia' })).status).toBe(403);
+        expect((await patch({ name: 'Lia' })).status).toBe(404);
     });
 });

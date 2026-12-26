@@ -219,12 +219,12 @@ describe('decks API', () => {
         expect(res.status).toBe(403);
     });
 
-    it('PUT: чужий набір — 403', async () => {
+    it('PUT: чужий набір — 404', async () => {
         vi.mocked(prisma.slideDeck.findUnique).mockResolvedValue(
             row([], { campaignId: 'c2' }) as never
         );
 
-        expect((await put({ title: 'a', slides: [] })).status).toBe(403);
+        expect((await put({ title: 'a', slides: [] })).status).toBe(404);
     });
 
     it('PUT: зовнішнє посилання дзеркалиться; зниклі файли стираються після відповіді, крім поточного слайда показу і картинок інших наборів', async () => {

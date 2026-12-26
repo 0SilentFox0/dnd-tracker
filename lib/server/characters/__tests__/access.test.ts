@@ -41,14 +41,14 @@ describe('requireCharacterAccess', () => {
         expect(status(await requireCharacterAccess('camp', 'ch'))).toBe(403);
     });
 
-    it('character of another campaign → 403, missing → 404', async () => {
+    it('character of another campaign → 404, missing → 404', async () => {
         as('dm', true);
         vi.mocked(prisma.character.findUnique).mockResolvedValueOnce({
             id: 'ch',
             campaignId: 'elsewhere',
             controlledBy: 'owner',
         } as never);
-        expect(status(await requireCharacterAccess('camp', 'ch'))).toBe(403);
+        expect(status(await requireCharacterAccess('camp', 'ch'))).toBe(404);
 
         vi.mocked(prisma.character.findUnique).mockResolvedValueOnce(null);
         expect(status(await requireCharacterAccess('camp', 'ch'))).toBe(404);

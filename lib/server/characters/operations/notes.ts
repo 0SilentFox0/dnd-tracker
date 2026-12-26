@@ -28,7 +28,6 @@ export const notesOperation = defineCharacterOperation({
             {
                 ...gateOptions(ctx),
                 notFound: API_ERRORS.NOT_FOUND,
-                foreign404: true,
             }
         );
 

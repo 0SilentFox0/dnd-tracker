@@ -44,10 +44,8 @@ function removeMember(actor: Actor, memberId: string) {
             select: { campaignId: true, role: true, userId: true },
         });
 
-        if (!member) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-        if (member.campaignId !== actor.campaignId)
-            throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+        if (!member || member.campaignId !== actor.campaignId)
+            throw new ContentError(API_ERRORS.NOT_FOUND, 404);
 
         if (member.role === CampaignRole.DM)
             throw new ContentError(API_ERRORS.CANNOT_REMOVE_DM, 400);
@@ -108,10 +106,8 @@ export async function setCampaignMemberRole(
             select: { campaignId: true, role: true, userId: true },
         });
 
-        if (!member) throw new ContentError(API_ERRORS.NOT_FOUND, 404);
-
-        if (member.campaignId !== actor.campaignId)
-            throw new ContentError(API_ERRORS.FORBIDDEN, 403);
+        if (!member || member.campaignId !== actor.campaignId)
+            throw new ContentError(API_ERRORS.NOT_FOUND, 404);
 
         if (role === CampaignRole.PLAYER) {
             const campaign = await prisma.campaign.findUnique({

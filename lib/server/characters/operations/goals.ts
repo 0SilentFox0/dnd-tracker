@@ -32,7 +32,6 @@ export const goalsOperation = defineCharacterOperation({
             {
                 ...gateOptions(ctx),
                 notFound: API_ERRORS.NOT_FOUND,
-                foreign404: true,
             }
         ),
     run: async ({ access, character }, parsed) =>
