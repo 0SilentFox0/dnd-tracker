@@ -23,7 +23,6 @@ import { CounterWindowBanner } from '@/components/battle/counter/CounterWindowBa
 import { CounterWindowDialog } from '@/components/battle/counter/CounterWindowDialog';
 import { ReactionWindowDialog } from '@/components/battle/counter/ReactionWindowDialog';
 import { BattlePreparationView } from '@/components/battle/overlays/BattlePreparationView';
-import { CheckRollDialog } from '@/components/battle/overlays/CheckRollDialog';
 import {
     useSystemBattleUi,
     useSystemFx,
@@ -154,7 +153,6 @@ function BattlePrompts({ system = [] }: { system?: readonly ComponentType[] }) {
             {[
                 CounterWindowDialog,
                 ReactionWindowDialog,
-                CheckRollDialog,
                 ...system,
             ].map((Dialog, i) => (
                 <PromptBoundary key={i}>

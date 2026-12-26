@@ -3,6 +3,8 @@
 import { DockWaiting } from './DockWaiting';
 import { HeroExtras } from './HeroExtras';
 
+import { CheckRollDialog } from '@/components/battle/overlays/CheckRollDialog';
+import { PromptBoundary } from '@/components/battle/scene/BattleBoundaries';
 import { MyTurnControls } from '@/components/battle/turn/MyTurnControls';
 import { BattleStatus } from '@/lib/constants/battle';
 import { useBattleSceneData } from '@/lib/hooks/battle';
@@ -18,6 +20,9 @@ export function TurnDock() {
 
     return (
         <>
+            <PromptBoundary>
+                <CheckRollDialog />
+            </PromptBoundary>
             {hero &&
                 showDock(hero, readOnly) &&
                 battle.status === BattleStatus.ACTIVE && (
