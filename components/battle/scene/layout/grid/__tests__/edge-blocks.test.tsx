@@ -86,6 +86,7 @@ describe('edge blocks in the grid', () => {
                     id: 'draw',
                     label: 'Малювати',
                     icon: () => null,
+                    active: false,
                     items: [],
                 }}
                 phone={false}

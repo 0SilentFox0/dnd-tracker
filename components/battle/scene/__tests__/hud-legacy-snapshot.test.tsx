@@ -44,7 +44,7 @@ const map = { cols: 20, rows: 12 } as BattleScene['map'];
 const html = (opts: FakeSceneOptions, noHero = false) => {
     const scene = fakeScene({ map, ...opts });
 
-    if (noHero) scene.value.roster.hero = undefined;
+    if (noHero) scene.value.roster.hero = null;
 
     return render(<DesktopBattleLayout onComplete={vi.fn()} />, {
         wrapper: scene.wrapper,
