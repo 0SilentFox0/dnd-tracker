@@ -1,0 +1,170 @@
+'use client';
+
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslations } from 'next-intl';
+
+import { CheckWaitingBanner } from './CheckWaitingBanner';
+
+import { AiRollButton, DamageDice, DiceGrid } from '@/components/battle/hud/DiceInput';
+import { useNoticeStack } from '@/components/battle/scene/layout/MapStrip';
+import { Button } from '@/components/ui/button';
+import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
+import { type RollableCheck, useCheckRoll } from '@/lib/hooks/battle';
+import { diceSlots } from '@/lib/utils/common/dice';
+
+type View = ReturnType<typeof useCheckRoll>;
+
+/** Also owns the banner: folding the window and unfolding it share one state */
+export function CheckRollDialog() {
+    const view = useCheckRoll();
+
+    const stack = useNoticeStack();
+
+    // id of the check the viewer folded away or, for a player's roll, asked to see
+    const [toggled, setToggled] = useState<string | null>(null);
+
+    const first = view.mine[0];
+
+    const open =
+        !!first && (first.own ? toggled !== first.check.id : toggled === first.check.id);
+
+    const flip = () => {
+        const id = first?.check.id ?? null;
+
+        setToggled((was) => (was === id ? null : id));
+    };
+
+    const banner = (
+        <CheckWaitingBanner
+            names={view.waitingFor}
+            onExpand={first && !open ? flip : undefined}
+        />
+    );
+
+    return (
+        <>
+            {stack ? createPortal(banner, stack) : banner}
+            {open && (
+                <RollWindow
+                    key={first.check.id}
+                    entry={first}
+                    view={view}
+                    onCollapse={flip}
+                />
+            )}
+        </>
+    );
+}
+
+function RollWindow({
+    entry,
+    view,
+    onCollapse,
+}: {
+    entry: RollableCheck;
+    view: View;
+    onCollapse: () => void;
+}) {
+    const t = useTranslations('battle.checkRoll');
+
+    const { check, roller, abilityName } = entry;
+
+    const { actions, pending, mine } = view;
+
+    const slots = diceSlots(check.dice);
+
+    const [values, setValues] = useState<(number | undefined)[]>([]);
+
+    const single = slots.length === 1 && slots[0] <= 20;
+
+    const filled = slots.every((_, i) => values[i] !== undefined);
+
+    const own = mine.filter((m) => m.own).length;
+
+    const winning = Array.from(
+        { length: slots[0] ?? 0 },
+        (_, i) => i + 1
+    ).filter((n) => n + check.bonus >= check.atLeast);
+
+    return (
+        <ResponsiveDialog
+            open
+            onOpenChange={() => onCollapse()}
+            dismissible={false}
+            hud
+            title={t('title', { name: abilityName })}
+            description={t('roller', { name: roller.basicInfo.name })}
+            footer={
+                <>
+                    <Button variant="ghost" onClick={onCollapse}>
+                        {t('collapse')}
+                    </Button>
+                    {own > 1 && (
+                        <Button
+                            variant="outline"
+                            disabled={pending}
+                            onClick={actions.autoAll}
+                        >
+                            {t('autoAll')}
+                        </Button>
+                    )}
+                </>
+            }
+        >
+            <div className="space-y-3 py-2">
+                <p className="text-center text-lg">
+                    {t('need', { target: check.atLeast })}
+                    {check.bonus !== 0 && (
+                        <span className="ml-2 text-[var(--hud-muted)]">
+                            {t('bonus', { bonus: check.bonus })}
+                        </span>
+                    )}
+                </p>
+                {single ? (
+                    <DiceGrid
+                        sides={slots[0]}
+                        disabled={pending}
+                        highlight={{ rolls: winning, tone: 'gold' }}
+                        onPick={(n) => actions.submit(check.id, [n])}
+                    />
+                ) : (
+                    <>
+                        <DamageDice
+                            slots={slots}
+                            values={values}
+                            onChange={(i, v) =>
+                                setValues((prev) => {
+                                    const next = [...prev];
+
+                                    next[i] = v;
+
+                                    return next;
+                                })
+                            }
+                        />
+                        <Button
+                            className="w-full"
+                            disabled={pending || !filled}
+                            onClick={() =>
+                                actions.submit(check.id, values as number[])
+                            }
+                        >
+                            {t('submit')}
+                        </Button>
+                    </>
+                )}
+                <AiRollButton
+                    label={t('auto')}
+                    disabled={pending}
+                    onClick={() => actions.auto(check.id)}
+                />
+                {mine.length > 1 && (
+                    <p className="text-center text-sm text-[var(--hud-muted)]">
+                        {t('more', { count: mine.length - 1 })}
+                    </p>
+                )}
+            </div>
+        </ResponsiveDialog>
+    );
+}

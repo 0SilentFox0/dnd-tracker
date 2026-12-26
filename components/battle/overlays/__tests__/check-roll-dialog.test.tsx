@@ -1,0 +1,171 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { CheckRollDialog } from '../CheckRollDialog';
+
+const state = vi.hoisted(() => ({
+    scene: undefined as unknown,
+    mutate: vi.fn(),
+}));
+
+vi.mock('@/components/ui/responsive-dialog', () => ({
+    ResponsiveDialog: ({
+        title,
+        children,
+        footer,
+    }: {
+        title: React.ReactNode;
+        children: React.ReactNode;
+        footer?: React.ReactNode;
+    }) => (
+        <div role="dialog">
+            <h2>{title}</h2>
+            {children}
+            {footer}
+        </div>
+    ),
+}));
+vi.mock('@/lib/hooks/battle', async () => ({
+    ...(await vi.importActual('@/lib/hooks/battle/turn/useCheckRoll')),
+}));
+vi.mock('@/lib/hooks/battle/scene/useBattleScene', () => ({
+    useBattleSceneData: () => state.scene,
+    useBattleSceneActions: () => ({
+        actions: { checkRoll: { mutate: state.mutate } },
+    }),
+    useBattleSceneStatus: () => ({ pending: new Set() }),
+}));
+
+const creature = (id: string, controlledBy: string, dice = '1d20') => ({
+    basicInfo: { id, name: id, controlledBy },
+    combatStats: { status: 'active', currentHp: 5 },
+    battleData: {
+        pendingChecks: [
+            {
+                id: `k-${id}`,
+                abilityKey: 'a',
+                dice,
+                bonus: 2,
+                atLeast: 15,
+                fallback: { name: 'Courage' },
+            },
+        ],
+    },
+});
+
+const scene = (
+    viewer: { isDM: boolean; userId: string },
+    ...initiativeOrder: ReturnType<typeof creature>[]
+) => ({ viewer, battle: { initiativeOrder } });
+
+const PLAYER = { isDM: false, userId: 'u' };
+
+const DM = { isDM: true, userId: 'dm-user' };
+
+const press = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }));
+
+beforeEach(() => state.mutate.mockReset());
+
+afterEach(cleanup);
+
+describe('CheckRollDialog', () => {
+    it('sends the picked number', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u'));
+
+        render(<CheckRollDialog />);
+        press('17');
+
+        expect(state.mutate).toHaveBeenCalledWith({
+            rolls: [
+                { participantId: 'hero', checkId: 'k-hero', dice: [17] },
+            ],
+        });
+    });
+
+    it('the auto button asks the server to roll', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u'));
+
+        render(<CheckRollDialog />);
+        press('battle.checkRoll.auto');
+
+        expect(state.mutate.mock.calls[0]?.[0].rolls[0].dice).toBe('auto');
+    });
+
+    it('takes several dice through fields and a confirm button', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u', '2d6'));
+
+        render(<CheckRollDialog />);
+
+        const [first, second] = screen.getAllByRole('textbox');
+
+        fireEvent.change(first!, { target: { value: '3' } });
+        fireEvent.change(second!, { target: { value: '5' } });
+        press('battle.checkRoll.submit');
+
+        expect(state.mutate.mock.calls[0]?.[0].rolls[0].dice).toEqual([3, 5]);
+    });
+
+    it('sends nothing without a click', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u'));
+
+        render(<CheckRollDialog />);
+
+        expect(state.mutate).not.toHaveBeenCalled();
+    });
+
+    it('"all of mine" skips the rolls of players', () => {
+        state.scene = scene(
+            DM,
+            creature('orc', 'dm'),
+            creature('hero', 'u'),
+            creature('wolf', 'dm')
+        );
+
+        render(<CheckRollDialog />);
+        press('battle.checkRoll.autoAll');
+
+        expect(
+            state.mutate.mock.calls[0]?.[0].rolls.map(
+                (r: { participantId: string }) => r.participantId
+            )
+        ).toEqual(['orc', 'wolf']);
+    });
+
+    it('shows a banner and no window to a viewer without the right', () => {
+        state.scene = scene(PLAYER, creature('orc', 'dm'));
+
+        render(<CheckRollDialog />);
+
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(screen.getByRole('status').textContent).toContain(
+            'battle.checkRoll.waiting'
+        );
+    });
+
+    it('folds into the banner and opens again', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u'));
+
+        render(<CheckRollDialog />);
+        press('battle.checkRoll.collapse');
+
+        expect(screen.queryByRole('dialog')).toBeNull();
+
+        press('battle.checkRoll.expand');
+
+        expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+
+    it('does not pop up for the DM over a roll a player is making', () => {
+        state.scene = scene(DM, creature('hero', 'u'));
+
+        render(<CheckRollDialog />);
+
+        expect(screen.queryByRole('dialog')).toBeNull();
+
+        press('battle.checkRoll.expand');
+
+        expect(screen.getByRole('dialog')).toBeTruthy();
+    });
+});

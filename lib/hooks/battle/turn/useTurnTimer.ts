@@ -10,6 +10,8 @@ import {
 } from '@/lib/hooks/battle/scene/useBattleScene';
 import { useNextTurn } from '@/lib/hooks/battles';
 import { useNow } from '@/lib/hooks/common';
+import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
+import { clamp } from '@/lib/utils/common/clamp';
 
 const TICK_MS = 500;
 
@@ -32,15 +34,19 @@ export function useTurnCountdown(): {
         !!turnStartedAt &&
         !!turn.current;
 
-    const now = useNow(TICK_MS, running);
+    // the server moves turnStartedAt by the wait, so the shown time just stands
+    const waiting = hasOpenChecks(battle.initiativeOrder ?? []);
+
+    const now = useNow(TICK_MS, running && !waiting);
 
     const secondsLeft = running
-        ? Math.max(
-              0,
+        ? clamp(
               Math.ceil(
                   (seconds * 1000 - (now - new Date(turnStartedAt).getTime())) /
                       1000
-              )
+              ),
+              0,
+              seconds
           )
         : null;
 
@@ -61,7 +67,10 @@ export function useTurnTimer(): { secondsLeft: number | null } {
         (!!viewer.userId &&
             turn.current?.basicInfo.controlledBy === viewer.userId);
 
-    const paused = !!battle.pendingChoice || anyPending;
+    const paused =
+        !!battle.pendingChoice ||
+        anyPending ||
+        hasOpenChecks(battle.initiativeOrder ?? []);
 
     const expired = secondsLeft === 0 && mine && !paused;
 

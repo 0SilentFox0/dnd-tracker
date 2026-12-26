@@ -63,6 +63,23 @@ describe('useTurnTimer', () => {
         expect(mutate).toHaveBeenCalledTimes(1);
     });
 
+    it('does not end the turn while a check waits for a roll', () => {
+        scene = makeScene({
+            initiativeOrder: [
+                {
+                    basicInfo: { id: 'p', controlledBy: 'u' },
+                    combatStats: { status: 'active', currentHp: 5 },
+                    battleData: { pendingChecks: [{ id: 'k' }] },
+                },
+            ],
+        });
+
+        const hook = renderHook(() => useTurnTimer());
+
+        expect(mutate).not.toHaveBeenCalled();
+        expect(hook.result.current.secondsLeft).toBe(0);
+    });
+
     it('sends again for the next expired turn', () => {
         const hook = renderHook(() => useTurnTimer());
 
