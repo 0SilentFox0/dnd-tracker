@@ -1,6 +1,7 @@
 import type { Scale, ScaleThreshold } from './schema';
 
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
+import { freeScaleId } from '@/lib/utils/rules/scales/free-id';
 
 export const SCALE_STARTER_IDS = [
     'fatigue',
@@ -130,9 +131,5 @@ export function buildStarter(
 ): Scale {
     const scale = BUILDERS[starter](translate);
 
-    let id = scale.id;
-
-    for (let n = 2; taken.has(id); n++) id = `${scale.id.slice(0, 21)}_${n}`;
-
-    return { ...scale, id };
+    return { ...scale, id: freeScaleId(scale.id, taken) };
 }

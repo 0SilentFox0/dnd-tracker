@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useAbilityText } from '@/lib/hooks/abilities';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
+import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useSpellGroups } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
@@ -179,11 +180,12 @@ export function EffectCard({
 
     const def = EFFECT_REGISTRY[effect.kind as EffectKind];
 
-    const text = useAbilityText();
 
     const wideKind = (effect as AnyEffect).kind;
 
     const { campaignId, errorsByPath } = useAbilityEditor();
+
+    const text = useAbilityText(useCampaignScales(campaignId));
 
     const kindErrors = errorsByPath[`${path}.kind`] ?? [];
 

@@ -265,7 +265,7 @@
     "changeScale": {
       "label": "Change a scale",
       "fields": {
-        "amount": "By how much (number, dice, formula)"
+        "amount": "By how much (number, dice, formula; a formula never goes below zero)"
       }
     }
   },

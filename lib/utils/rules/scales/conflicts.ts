@@ -61,6 +61,25 @@ function collect(node: unknown, uses: Uses): void {
     for (const value of Object.values(node)) collect(value, uses);
 }
 
+/** The first enabled mechanic that reads or writes the scale */
+export const mechanicOfScale = (
+    rules: Pick<Ruleset, 'customMechanics'>,
+    scaleId: string
+) =>
+    rules.customMechanics.list.find((m) => {
+        if (!m.enabled) return false;
+
+        const uses: Uses = {
+            referenced: new Set(),
+            changed: new Set(),
+            extraTurn: false,
+        };
+
+        collect(m.ability, uses);
+
+        return uses.referenced.has(scaleId);
+    });
+
 /** Warnings about the scales of a ruleset; saving is never blocked */
 export function scaleConflicts(rules: Ruleset): ScaleConflict[] {
     const { list } = rules.scales;

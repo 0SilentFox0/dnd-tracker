@@ -4,7 +4,9 @@ import { takeoverOf } from './takeover';
 
 import { clamp } from '@/lib/utils/common/clamp';
 import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
+import { withFreshId } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
+import { freeScaleId } from '@/lib/utils/rules/scales/free-id';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
@@ -31,13 +33,10 @@ export function buildReadyScale(
 ): Scale {
     const scale = READY_SCALES[id].build(bound);
 
-    const taken = new Set(list.map((s) => s.id));
-
-    let free = scale.id;
-
-    for (let n = 2; taken.has(free); n++) free = `${scale.id}_${n}`;
-
-    return { ...scale, id: free };
+    return {
+        ...scale,
+        id: freeScaleId(scale.id, new Set(list.map((s) => s.id))),
+    };
 }
 
 const standardFor = (id: ReadyScaleId, rules: Ruleset) =>
@@ -98,16 +97,7 @@ export function addReadyScale(
             scales: next,
         });
 
-        let free = built.id;
-
-        for (let n = 2; list.some((m) => m.id === free); n++)
-            free = `${built.id}-${n}`;
-
-        list.push({
-            ...built,
-            id: free,
-            ability: { ...built.ability, id: free },
-        });
+        list.push(withFreshId(built, new Set(list.map((m) => m.id))));
     }
 
     return {

@@ -14,7 +14,11 @@ import { Button } from '@/components/ui/button';
 import { SwitchField } from '@/components/ui/switch-field';
 import { useConfirm } from '@/lib/hooks/common';
 import type { ScaleSectionState } from '@/lib/hooks/mechanics';
-import { SCALE_APPLIES_TO,  SCALE_KEEP,  SCALE_VISIBILITY } from '@/lib/utils/rules/scales/constants';
+import {
+    SCALE_APPLIES_TO,
+    SCALE_KEEP,
+    SCALE_VISIBILITY,
+} from '@/lib/utils/rules/scales/constants';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 
 export function ScaleEditor({

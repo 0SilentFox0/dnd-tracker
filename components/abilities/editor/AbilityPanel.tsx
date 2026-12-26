@@ -13,7 +13,7 @@ import { SaveSection } from '../sections/SaveSection';
 import { sectionId } from '../sections/SectionShell';
 import { TriggerSection } from '../sections/TriggerSection';
 import { AbilityNameRow } from './AbilityNameRow';
-import { useErrorsUnder } from './editor-context';
+import { useAbilityEditor, useErrorsUnder } from './editor-context';
 import { FieldErrors } from './FieldErrors';
 import { RollsToggle } from './RollsToggle';
 
@@ -21,6 +21,7 @@ import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useAbilityText, useRevealOnError } from '@/lib/hooks/abilities';
+import { useCampaignScales } from '@/lib/hooks/campaigns';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { summarizeDraft } from '@/lib/utils/abilities/summary';
 
@@ -60,7 +61,9 @@ export function AbilityPanel({
 
     const summary = useMemo(() => summarizeDraft(ability), [ability]);
 
-    const text = useAbilityText();
+    const text = useAbilityText(
+        useCampaignScales(useAbilityEditor().campaignId)
+    );
 
     const [open, setOpen] = useState<Record<FlowPart, boolean>>(() => ({
         when: true,

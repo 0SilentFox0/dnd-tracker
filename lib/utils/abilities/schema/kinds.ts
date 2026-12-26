@@ -13,7 +13,8 @@ import {
 
 export const DICE_RE = DICE_PATTERN;
 
-export const SCALE_ID_RE = /^[a-z][a-z0-9_]{0,23}$/;
+// `scale_<id>_chance` is the chance of a scale, so no id may end that way
+export const SCALE_ID_RE = /^(?![a-z0-9_]*_chance$)[a-z][a-z0-9_]{0,23}$/;
 
 export const SAVE_SOURCE_TAGS = ['breath', 'concentration'] as const;
 

@@ -7,7 +7,9 @@ import { useTranslations } from 'next-intl';
 import { LoadingState } from '@/components/common/states';
 import { Slider } from '@/components/ui/slider';
 import { clamp } from '@/lib/utils/common/clamp';
-import { activeThresholds } from '@/lib/utils/rules/scales/conflicts';
+import { activeThresholds,
+    mechanicOfScale,
+} from '@/lib/utils/rules/scales/conflicts';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
@@ -18,18 +20,6 @@ const MechanicPreviewPanel = dynamic(
         ),
     { loading: () => <LoadingState /> }
 );
-
-/** The first mechanic that checks the scale, reads it or names it in a formula */
-const mechanicOf = (rules: Ruleset, scaleId: string) =>
-    rules.customMechanics.list.find((m) => {
-        const text = JSON.stringify(m.ability);
-
-        return (
-            m.enabled &&
-            (text.includes(`"scale":"${scaleId}"`) ||
-                new RegExp(`\\bscale_${scaleId}(_chance)?\\b`).test(text))
-        );
-    });
 
 export function ScalePreview({
     scale,
@@ -53,7 +43,7 @@ export function ScalePreview({
 
     const active = activeThresholds(scale.thresholds, value);
 
-    const mechanic = mechanicOf(rules, scale.id);
+    const mechanic = mechanicOfScale(rules, scale.id);
 
     return (
         <aside className="min-w-0 space-y-3 rounded-lg border border-hud-accent/15 p-3 text-sm">

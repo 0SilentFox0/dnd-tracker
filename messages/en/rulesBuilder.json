@@ -251,7 +251,7 @@
     "conflicts": {
       "unknownScale": "Something refers to a scale that does not exist",
       "disabledScale": "Something refers to the disabled scale \"{name}\": the effect will not work",
-      "nothingChanges": "Nothing changes the scale \"{name}\"",
+      "nothingChanges": "No mechanic or threshold changes the scale \"{name}\" (a spell, item or ability still may)",
       "thresholdOutOfRange": "Threshold \"{threshold}\" of the scale \"{name}\" is outside the bounds",
       "courageExtraTurn": "\"{name}\" together with another extra turn: a participant may act twice"
     },
