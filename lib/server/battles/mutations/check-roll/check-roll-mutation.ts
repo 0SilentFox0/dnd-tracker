@@ -2,6 +2,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { CheckRollInput } from '@/lib/schemas/battles';
 import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
+import { ContentError } from '@/lib/utils/api/content-error';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import { resolveCheck } from '@/lib/utils/battle/checks/resolve';
 import { controls } from '@/lib/utils/battle/common/control';
@@ -38,7 +39,7 @@ function rollsOf(
         given.length !== slots.length ||
         given.some((value, i) => value > slots[i])
     )
-        throw new BattleAccessError(400, API_ERRORS.CHECK_DICE_INVALID);
+        throw new ContentError(API_ERRORS.CHECK_DICE_INVALID, 400);
 
     return given;
 }

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
+import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { getBattleOperation } from '@/lib/server/battles/operations';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';
@@ -20,7 +21,7 @@ import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import type { BattleData,BattleParticipant } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { PendingCheck } from '@/types/battle-checks';
 
 vi.mock('@/lib/i18n/request-locale', () => ({
@@ -88,7 +89,7 @@ function creature(
 
 const withData = (
     p: BattleParticipant,
-    data: Partial<BattleData>
+    data: Partial<BattleParticipant['battleData']>
 ): BattleParticipant => ({
     ...p,
     battleData: { ...p.battleData, ...data },
@@ -315,6 +316,65 @@ describe('check-roll', () => {
         expect(w.get('goblin').combatStats.currentHp).toBe(7);
     });
 
+    it('applies the summon that a resolved check leads to', async () => {
+        const raise = resolved(
+            {
+                trigger: { event: 'kill', role: 'killer' },
+                effects: [{ kind: 'summon', unitId: 'u-1' }],
+            },
+            { id: 's2' }
+        );
+
+        const owner = goblin();
+
+        const w = world([
+            withData(hero(['c1']), {
+                pendingChecks: [
+                    entry('c1', 'goblin', owner.battleData.resolvedAbilities![0].key),
+                ],
+            }),
+            {
+                ...owner,
+                battleData: {
+                    ...owner.battleData,
+                    resolvedAbilities: [
+                        ...owner.battleData.resolvedAbilities!,
+                        raise,
+                    ],
+                },
+            },
+        ]);
+
+        const loadPool = vi.fn(async () => ({ units: [], races: [] }));
+
+        const { scene, meta, participants, pending } = w.loaded();
+
+        await checkRollMutation(
+            {
+                scene,
+                meta,
+                participants: participants.map((p) =>
+                    p.basicInfo.id === 'hero'
+                        ? {
+                              ...p,
+                              combatStats: { ...p.combatStats, currentHp: 3 },
+                          }
+                        : p
+                ),
+                pending,
+                userId: 'dm',
+                isDM: true,
+            },
+            { rolls: [{ participantId: 'hero', checkId: 'c1', dice: [1] }] },
+            { loadPool }
+        );
+
+        expect(loadPool).toHaveBeenCalledWith(
+            'c1',
+            expect.objectContaining({ unitIds: ['u-1'] })
+        );
+    });
+
     it('can be answered while the battle waits for the DM', async () => {
         const downed = goblin();
 
@@ -474,7 +534,7 @@ describe('turn timer', () => {
 describe('privacy', () => {
     it('tells a player who waits for which ability, without the numbers', () => {
         const [seen] = redactParticipantsForViewer(
-            { userId: 'u1', isDM: false },
+            { userId: 'u1', isDM: false, readOnly: false, canSeeEnemyHp: false },
             [goblin(['c1'])],
             DEFAULT_RULES
         );

@@ -230,7 +230,7 @@ describe('check effect', () => {
     it('a branch event reaches damageTaken but opens no second check', () => {
         const onDamage = resolved(
             {
-                trigger: { event: 'damageTaken' },
+                trigger: { event: 'damageTaken', role: 'target' },
                 effects: [checkEffect()],
             },
             { id: 's2' }
@@ -238,7 +238,7 @@ describe('check effect', () => {
 
         const note = resolved(
             {
-                trigger: { event: 'damageTaken' },
+                trigger: { event: 'damageTaken', role: 'target' },
                 effects: [{ kind: 'heal', amount: 1 }],
             },
             { id: 's3' }
@@ -283,7 +283,7 @@ describe('check effect', () => {
                     id: 'a',
                     abilities: [
                         hurt,
-                        ability({}, { trigger: { event: 'damageTaken' } }),
+                        ability({}, { trigger: { event: 'damageTaken', role: 'target' } }),
                     ],
                 }),
             ],

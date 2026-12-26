@@ -40,6 +40,8 @@ export async function loadCharacterBalanceStats(
         []
     );
 
+    if (!context) return [];
+
     const campaignContext = {
         ...context,
         rules: withoutMechanics(context.rules ?? rules),

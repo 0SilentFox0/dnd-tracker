@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
-import type { Effect } from '@/lib/utils/abilities/schema';
+import type { CheckEffect, Effect } from '@/lib/utils/abilities/schema';
 import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
 import { enterChangedTurn } from '@/lib/utils/battle/turn/enter-turn';
 import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/first-turn';
@@ -121,7 +121,10 @@ describe('the first turn after a reorder', () => {
     });
 });
 
-const courage = (rolls: 'player' | 'auto', failure?: Effect) =>
+const courage = (
+    rolls: 'player' | 'auto',
+    failure?: CheckEffect['success'][number]
+) =>
     resolved(
         {
             trigger: { event: 'turnStart' },
@@ -133,7 +136,7 @@ const courage = (rolls: 'player' | 'auto', failure?: Effect) =>
                     atLeast: 15,
                     success: [temp],
                     ...(failure && { failure: [failure] }),
-                } as Effect,
+                } satisfies CheckEffect as unknown as Effect,
             ],
         },
         { type: 'mechanic', id: 'courage' }
