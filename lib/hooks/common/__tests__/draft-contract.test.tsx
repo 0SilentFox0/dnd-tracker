@@ -10,13 +10,36 @@ import { useVersionedDraft } from '../useVersionedDraft';
 
 import { ApiError } from '@/lib/api/client';
 import * as scenarioApi from '@/lib/api/scenario';
+import * as spellApi from '@/lib/api/spell-profile';
+import * as unitApi from '@/lib/api/unit-profile';
+import * as worldApi from '@/lib/api/world';
 import { useScenarioDraft } from '@/lib/hooks/scenario';
-import type { ScenarioContent, ScenarioPage } from '@/types/scenario';
+import { useSpellProfileDraft } from '@/lib/hooks/spells/useSpellProfileDraft';
+import { useUnitProfileDraft } from '@/lib/hooks/units/useUnitProfileDraft';
+import { useLocationPageDraft } from '@/lib/hooks/world/location-page/useLocationPageDraft';
+import type { RichDoc, ScenarioContent, ScenarioPage } from '@/types/scenario';
+import type { SpellProfileResponse } from '@/types/spell-profile';
+import type { UnitProfileResponse } from '@/types/unit-profile';
+import type { LocationPageSaveResponse } from '@/types/world-location';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/scenario', () => ({
     saveScenarioContent: vi.fn(),
     getScenarioPage: vi.fn(),
+}));
+vi.mock('@/lib/api/unit-profile', () => ({
+    saveUnitProfile: vi.fn(),
+    getUnitProfile: vi.fn(),
+}));
+vi.mock('@/lib/api/spell-profile', () => ({
+    saveSpellProfile: vi.fn(),
+    getSpellProfile: vi.fn(),
+}));
+vi.mock('@/lib/api/world', () => ({
+    saveLocationPage: vi.fn(),
+    getLocationPage: vi.fn(),
+    saveEnemyPage: vi.fn(),
+    getEnemyPage: vi.fn(),
 }));
 
 const AUTOSAVE_MS = 1500;
@@ -104,6 +127,103 @@ function useVersionedRig(): Draft {
     };
 }
 
+const docOf = (text: string): RichDoc => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+});
+
+const loreText = (lore: RichDoc) => lore.content[0]?.content?.[0]?.text ?? '';
+
+const richOf = ({ text }: Doc) => ({
+    lore: docOf(text),
+    facts: { tags: [], fields: [], text: docOf('') },
+    gallery: [],
+});
+
+const profileOf = (doc: Doc) => ({
+    profile: { ...richOf(doc), version: doc.version },
+    canEdit: true,
+});
+
+const locationOf = (doc: Doc) =>
+    ({
+        page: {
+            ...richOf(doc),
+            bannerUrl: null,
+            kind: null,
+            inside: docOf(''),
+            battleIds: [],
+            trackIds: [],
+            version: doc.version,
+        },
+        canEdit: true,
+    }) as unknown as LocationPageSaveResponse;
+
+const START = { text: 'start', version: 1 };
+
+const UNIT = { ...profileOf(START) } as unknown as UnitProfileResponse;
+
+const SPELL = { ...profileOf(START) } as unknown as SpellProfileResponse;
+
+const LOCATION = locationOf(START);
+
+type RichDraft =
+    | ReturnType<typeof useUnitProfileDraft>
+    | ReturnType<typeof useLocationPageDraft>;
+
+const richRig = (draft: RichDraft): Draft => ({
+    text: loreText(draft.values.lore),
+    state: draft.status.state,
+    error: draft.status.error,
+    edit: (text) => draft.edit({ lore: docOf(text) }),
+    ...draft.actions,
+});
+
+function useUnitRig() {
+    return richRig(
+        useUnitProfileDraft({ campaignId: 'c', unitId: 'u', response: UNIT })
+    );
+}
+
+function useSpellRig() {
+    return richRig(
+        useSpellProfileDraft({ campaignId: 'c', spellId: 's', response: SPELL })
+    );
+}
+
+function useLocationRig() {
+    return richRig(
+        useLocationPageDraft({
+            campaignId: 'c',
+            subject: { kind: 'marker', id: 'm' },
+            response: LOCATION,
+        })
+    );
+}
+
+/** Wires the api of a rich-page editor to the fake server. */
+const serveRich = <R,>(
+    save: (
+        ...args: [string, string, { expectedVersion: number; lore?: RichDoc }]
+    ) => Promise<R>,
+    get: (...args: [string, string]) => Promise<R>,
+    responseOf: (doc: Doc) => unknown
+) => {
+    vi.mocked(save).mockImplementation(async (_c, _id, body) => {
+        const text = body.lore ? loreText(body.lore) : '';
+
+        const { version } = await server.write({
+            text,
+            version: body.expectedVersion,
+        });
+
+        return responseOf({ text, version }) as R;
+    });
+    vi.mocked(get).mockImplementation(
+        async () => responseOf(await server.read()) as R
+    );
+};
+
 const confirm = vi.fn(async () => false);
 
 const mount = (useRig: () => Draft) => {
@@ -171,9 +291,12 @@ const leaveByLink = async (during = () => {}) => {
 };
 
 describe.each([
-    ['useScenarioDraft', useScenarioRig],
-    ['useVersionedDraft', useVersionedRig],
-])('draft contract: %s', (_name, useRig) => {
+    ['useScenarioDraft', useScenarioRig, 'scenario.draft'],
+    ['useVersionedDraft', useVersionedRig, 'scenario.draft'],
+    ['useUnitProfileDraft', useUnitRig, 'richPage.draft'],
+    ['useSpellProfileDraft', useSpellRig, 'richPage.draft'],
+    ['useLocationPageDraft', useLocationRig, 'richPage.draft'],
+])('draft contract: %s', (_name, useRig, ns) => {
     beforeEach(() => {
         vi.useFakeTimers();
         server.write.mockImplementation(async ({ version }) => ({
@@ -189,6 +312,17 @@ describe.each([
         );
         vi.mocked(scenarioApi.getScenarioPage).mockImplementation(async () =>
             pageOf(await server.read())
+        );
+        serveRich(unitApi.saveUnitProfile, unitApi.getUnitProfile, profileOf);
+        serveRich(
+            spellApi.saveSpellProfile,
+            spellApi.getSpellProfile,
+            profileOf
+        );
+        serveRich(
+            worldApi.saveLocationPage,
+            worldApi.getLocationPage,
+            locationOf
         );
     });
 
@@ -341,7 +475,7 @@ describe.each([
         expect(result.current).toMatchObject({
             text: 'mine',
             state: 'conflict',
-            error: 'scenario.draft.reloadFailed',
+            error: `${ns}.reloadFailed`,
         });
     });
 
@@ -365,7 +499,7 @@ describe.each([
         await wait();
         expect(result.current).toMatchObject({
             state: 'error',
-            error: 'scenario.draft.notSaved',
+            error: `${ns}.notSaved`,
         });
 
         act(() => result.current.edit('ab'));
@@ -553,5 +687,186 @@ describe.each([
 
         expect(server.write).toHaveBeenCalledOnce();
         expect(result.current.state).toBe('error');
+    });
+
+    describe('a write whose answer got lost', () => {
+        let stored: Doc;
+
+        const take = ({ text, version }: Doc) => {
+            if (version !== stored.version) throw conflict();
+
+            stored = { text, version: version + 1 };
+
+            return { version: stored.version };
+        };
+
+        /** The next write is committed; its answer does not come. */
+        const loseAnswer = (failure: () => Error) =>
+            server.write.mockImplementationOnce(async (sent) => {
+                take(sent);
+                throw failure();
+            });
+
+        const offline = () => new TypeError('Failed to fetch');
+
+        const failures: [string, () => Error][] = [
+            ['the network', offline],
+            ['a 500', () => new ApiError('x', 500, '/x')],
+            ['a 504', () => new ApiError('x', 504, '/x')],
+        ];
+
+        beforeEach(() => {
+            stored = { ...START };
+            server.write.mockImplementation(async (sent) => take(sent));
+            server.read.mockImplementation(async () => stored);
+        });
+
+        it('is taken as saved by the repeat', async () => {
+            loseAnswer(offline);
+
+            const { result } = mount(useRig);
+
+            act(() => result.current.edit('a'));
+            await wait();
+            await wait(DRAFT_RETRY_MS);
+
+            expect(result.current).toMatchObject({
+                text: 'a',
+                state: 'saved',
+                error: null,
+            });
+            expect(stored.text).toBe('a');
+
+            act(() => result.current.edit('ab'));
+            await wait();
+            expect(stored.text).toBe('ab');
+            expect(result.current.state).toBe('saved');
+        });
+
+        it.each(failures)(
+            'keeps the text typed after %s failed',
+            async (_n, failure) => {
+                loseAnswer(failure);
+
+                const { result } = mount(useRig);
+
+                act(() => result.current.edit('a'));
+                await wait();
+                act(() => result.current.edit('a and more'));
+                await wait();
+
+                expect(result.current).toMatchObject({
+                    text: 'a and more',
+                    state: 'saved',
+                });
+                expect(stored.text).toBe('a and more');
+            }
+        );
+
+        it('is remembered through later writes that never arrived', async () => {
+            loseAnswer(offline);
+            server.write
+                .mockRejectedValueOnce(offline())
+                .mockRejectedValueOnce(offline());
+
+            const { result } = mount(useRig);
+
+            act(() => result.current.edit('a'));
+            await wait();
+            act(() => result.current.edit('ab'));
+            await wait();
+            await wait(DRAFT_RETRY_MS);
+            act(() => result.current.edit('abc'));
+            await wait();
+
+            expect(result.current).toMatchObject({
+                text: 'abc',
+                state: 'saved',
+            });
+            expect(stored.text).toBe('abc');
+        });
+
+        it.each(failures)(
+            'does not hide a change made on top of it (%s)',
+            async (_n, failure) => {
+                loseAnswer(failure);
+
+                const { result } = mount(useRig);
+
+                act(() => result.current.edit('a'));
+                await wait();
+                stored = { text: 'theirs', version: 3 };
+                act(() => result.current.edit('ab'));
+                await wait(DRAFT_RETRY_MS);
+
+                expect(result.current).toMatchObject({
+                    text: 'ab',
+                    state: 'conflict',
+                });
+                expect(stored.text).toBe('theirs');
+            }
+        );
+
+        it('does not take the write of another person for its own', async () => {
+            server.write.mockRejectedValueOnce(offline());
+
+            const { result } = mount(useRig);
+
+            act(() => result.current.edit('a'));
+            await wait();
+            stored = { text: 'theirs', version: 2 };
+            await wait(DRAFT_RETRY_MS);
+
+            expect(result.current).toMatchObject({
+                text: 'a',
+                state: 'conflict',
+            });
+            expect(stored.text).toBe('theirs');
+        });
+
+        it('asks again when the stored document cannot be read', async () => {
+            loseAnswer(offline);
+            server.read.mockRejectedValueOnce(offline());
+
+            const { result } = mount(useRig);
+
+            act(() => result.current.edit('a'));
+            await wait();
+            await wait(DRAFT_RETRY_MS);
+            expect(result.current.state).toBe('error');
+
+            act(() => result.current.edit('ab'));
+            await wait();
+            expect(result.current).toMatchObject({
+                text: 'ab',
+                state: 'saved',
+            });
+            expect(stored.text).toBe('ab');
+        });
+
+        it('does not stop the last write of a page being left', async () => {
+            loseAnswer(() => new ApiError('x', 504, '/x'));
+
+            const { result, unmount } = mount(useRig);
+
+            act(() => result.current.edit('a'));
+            await wait();
+            act(() => result.current.edit('last'));
+            unmount();
+            await wait(0);
+
+            expect(stored.text).toBe('last');
+        });
+
+        it('reads nothing while every answer arrives', async () => {
+            const { result } = mount(useRig);
+
+            act(() => result.current.edit('a'));
+            await wait();
+            act(() => result.current.edit('ab'));
+            await wait();
+
+            expect(server.read).not.toHaveBeenCalled();
+        });
     });
 });

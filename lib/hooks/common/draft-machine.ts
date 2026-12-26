@@ -1,6 +1,7 @@
 import { createExternalStore } from './external-store';
 
 import { ApiError } from '@/lib/api/client';
+import { storedAs } from '@/lib/utils/common/stored-as';
 
 export const DRAFT_RETRY_MS = 5000;
 
@@ -58,7 +59,10 @@ function createDraftDocument<V extends object>(initial: VersionedValues<V>) {
         error: null,
     });
 
-    let { version } = initial;
+    let { version, values: stored } = initial;
+
+    // writes of `version` whose answer got lost: the server may have taken one of them
+    let lost: Partial<V>[] = [];
 
     let unsaved = new Set<keyof V>();
 
@@ -72,17 +76,41 @@ function createDraftDocument<V extends object>(initial: VersionedValues<V>) {
         store,
         show,
         version: () => version,
-        moveTo: (next: number) => {
+        /** The server has `next`: the version it had before, changed by `change`. */
+        moveTo: (next: number, change: (values: V) => V) => {
             version = next;
+            stored = change(stored);
+            lost = [];
+        },
+        lose: (patch: Partial<V>) => {
+            lost.push(patch);
+        },
+        hasLost: () => lost.length > 0,
+        /** True when `found` is one lost write and nothing else: then it is ours, and the draft goes on from it. */
+        cameThrough: (found: VersionedValues<V>) => {
+            const ours =
+                found.version === version + 1 &&
+                lost.some((patch) =>
+                    storedAs({ ...stored, ...patch }, found.values)
+                );
+
+            if (ours) {
+                ({ version, values: stored } = found);
+                lost = [];
+            }
+
+            return ours;
         },
         hasUnsaved: () => unsaved.size > 0,
         inConflict: () => conflict,
         enterConflict: () => {
             conflict = true;
+            lost = [];
             show({ state: 'conflict' });
         },
         adopt: (fresh: VersionedValues<V>) => {
-            version = fresh.version;
+            ({ version, values: stored } = fresh);
+            lost = [];
             unsaved = new Set();
             conflict = false;
             show({ values: fresh.values, state: 'saved', error: null });
@@ -151,7 +179,11 @@ export function createDraftMachine<V extends object, R>(
 
         if (!remote || inFlight || remote.version <= draft.version()) return;
 
-        if (draft.hasUnsaved()) enterConflict();
+        if (draft.cameThrough(remote)) {
+            show({ state: 'dirty', error: null });
+
+            if (!abandoned) flushIn(options.autosaveMs);
+        } else if (draft.hasUnsaved()) enterConflict();
         else draft.adopt(remote);
     };
 
@@ -176,16 +208,18 @@ export function createDraftMachine<V extends object, R>(
         }
     };
 
-    const save = async () => {
+    const save = async (): Promise<void> => {
         const { values } = store.get();
 
         const sent = draft.take();
+
+        const patch = pick(values, sent.keys);
 
         show({ state: 'saving', error: null });
 
         try {
             const response = await options.io.write({
-                patch: pick(values, sent.keys),
+                patch,
                 values,
                 expectedVersion: draft.version(),
             });
@@ -199,11 +233,31 @@ export function createDraftMachine<V extends object, R>(
                 return;
             }
 
-            draft.moveTo(next);
+            draft.moveTo(next, (before) => ({ ...before, ...patch }));
             options.io.onSaved(response, values);
             show({ state: draft.hasUnsaved() ? 'dirty' : 'saved' });
         } catch (e) {
             sent.putBack();
+
+            const status = statusOf(e);
+
+            if (status === 409 && draft.hasLost()) {
+                let found: VersionedValues<V>;
+
+                try {
+                    found = await options.io.read();
+                } catch (unread) {
+                    // says nothing about who wrote: asked again with the next write
+                    fail(unread);
+
+                    return;
+                }
+
+                if (draft.cameThrough(found)) return save();
+            }
+
+            if (status === null || status >= 500) draft.lose(patch);
+
             fail(e);
         }
     };
@@ -277,6 +331,9 @@ export function createDraftMachine<V extends object, R>(
         hold: async <T>(
             task: (now: VersionedValues<V>) => Promise<T>
         ): Promise<T> => {
+            // the task moves the version on: a lost write is settled before it
+            if (draft.hasLost()) await flush();
+
             while (inFlight) await inFlight;
 
             let release = () => {};
@@ -298,7 +355,7 @@ export function createDraftMachine<V extends object, R>(
         },
         /** Takes over a version our own write produced, with what it changed. */
         rebase: (next: number, change: (values: V) => V) => {
-            draft.moveTo(next);
+            draft.moveTo(next, change);
             show({ values: change(store.get().values) });
         },
     };
