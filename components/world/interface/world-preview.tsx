@@ -8,6 +8,7 @@ import '@/components/world/world-atlas.css';
 import '@/components/world/world-atlas-tools.css';
 import '@/components/world/hud/world-hud-grid.css';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
+import { BlockFrame } from '@/components/interface-editor/BlockFrame';
 import { ZoomControls } from '@/components/world/map/view/ZoomControls';
 import { JourneyPlaces } from '@/components/world/nav/JourneyPlaces';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
@@ -52,14 +53,7 @@ const markerOf = (id: string, name: string): WorldMarker => ({
 function Frame({ id }: { id: WorldBlockId }) {
     const t = useTranslations('worldInterface.blocks');
 
-    const Icon = WORLD_SCREEN.icons[id];
-
-    return (
-        <div className="flex size-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-hud-rule bg-hud-panel text-hud-muted">
-            <Icon className="size-7" aria-hidden />
-            <span className="max-w-full truncate px-1 text-lg">{t(id)}</span>
-        </div>
-    );
+    return <BlockFrame icon={WORLD_SCREEN.icons[id]} name={t(id)} />;
 }
 
 function Content({ id }: { id: WorldBlockId }) {

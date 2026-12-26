@@ -8,8 +8,7 @@ import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { WorldPlayScene } from '@/components/world/play/WorldPlayScene';
 import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
-import { useWorldPlayView } from '@/lib/hooks/world';
-import { KeptStateContext, useKeptStore } from '@/lib/hooks/world';
+import { KeptStateContext, useKeptStore,useWorldPlayView } from '@/lib/hooks/world';
 import { showChannelName } from '@/lib/pusher/channels';
 
 export function WorldPlayClient({

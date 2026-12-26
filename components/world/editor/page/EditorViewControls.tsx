@@ -12,13 +12,7 @@ import { CornerControl } from '@/components/world/editor/CornerControl';
 import { ModeSwitch } from '@/components/world/editor/ModeSwitch';
 import { HeroEyesSelect } from '@/components/world/editor/panels/HeroEyesSelect';
 import { ToolButton } from '@/components/world/nav/ToolButton';
-import type { useWorldLists } from '@/lib/hooks/world';
-import {
-    modeOfHotkey,
-    useViewHotkeys,
-    VIEW_HOTKEYS,
-    type ViewHotkey,
-} from '@/lib/hooks/world';
+import { modeOfHotkey, useViewHotkeys, type useWorldLists, VIEW_HOTKEYS, type ViewHotkey } from '@/lib/hooks/world';
 import { cn } from '@/lib/utils';
 
 export function EditorViewControls({

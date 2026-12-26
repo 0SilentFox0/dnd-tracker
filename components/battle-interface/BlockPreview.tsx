@@ -9,20 +9,14 @@ import '@/components/battle/hud/battle-hud.css';
 import '@/components/battle/hud/hud-grid.css';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
+import { BlockFrame } from '@/components/interface-editor/BlockFrame';
 import { useHudBlock } from '@/lib/hooks/battle';
 import type { HudBlockId, HudZone } from '@/types/battle/interface';
 
 function Frame({ id }: { id: HudBlockId }) {
     const t = useTranslations('battleInterface.blocks');
 
-    const Icon = BLOCK_ICONS[id];
-
-    return (
-        <div className="flex size-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border border-hud-rule bg-hud-panel text-hud-muted">
-            <Icon className="size-7" aria-hidden />
-            <span className="max-w-full truncate px-1 text-lg">{t(id)}</span>
-        </div>
-    );
+    return <BlockFrame icon={BLOCK_ICONS[id]} name={t(id)} />;
 }
 
 // these draw their own folded form

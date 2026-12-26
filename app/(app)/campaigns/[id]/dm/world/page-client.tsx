@@ -18,15 +18,7 @@ import {
     TerrainEntryHostProvider,
     useTerrainEntryHost,
 } from '@/lib/hooks/terrain-location';
-import {
-    useHeroSelection,
-    useTrailView,
-    useWorldEditorPage,
-    useWorldSessions,
-    useWorldTrail,
-    useWorldTravel,
-} from '@/lib/hooks/world';
-import { KeptStateContext, useKeptStore } from '@/lib/hooks/world';
+import { KeptStateContext, useHeroSelection, useKeptStore,useTrailView, useWorldEditorPage, useWorldSessions, useWorldTrail, useWorldTravel } from '@/lib/hooks/world';
 import { showChannelName } from '@/lib/pusher/channels';
 
 function WorldEmptyView({
