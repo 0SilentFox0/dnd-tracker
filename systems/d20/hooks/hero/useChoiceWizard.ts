@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useCharacterChoices } from './useCharacterChoices';
 import type { ChoiceRefsView } from './useChoiceRefs';
 
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
 import { choicesBodyOf } from '@/systems/d20/rules/choices/state';
 import { prunePicks } from '@/systems/d20/rules/choices/walk';
 import {
@@ -12,7 +13,7 @@ import {
     wizardSteps,
 } from '@/systems/d20/rules/choices/wizard';
 import type { Character } from '@/types/characters';
-import type { ChoiceHero, ChoicesState } from '@/types/choices';
+import type { ChoicesState } from '@/types/choices';
 
 interface ChoiceWizardOptions {
     campaignId: string;

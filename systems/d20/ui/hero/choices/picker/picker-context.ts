@@ -4,6 +4,7 @@ import {
     abilityPicksOf,
     abilityScoreDelta,
 } from '@/systems/d20/rules/choices/ability';
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
 import type { PickerContext } from '@/systems/d20/rules/choices/pick-rows';
 import {
     countFeats,
@@ -14,7 +15,7 @@ import {
 } from '@/systems/d20/rules/choices/walk';
 import type { WizardStep } from '@/systems/d20/rules/choices/wizard';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
-import type { ChoiceHero, ChoiceIssue, ChoicesState } from '@/types/choices';
+import type { ChoiceIssue, ChoicesState } from '@/types/choices';
 import type { CharacterClassEntry, GameClassData } from '@/types/classes';
 
 export const issueFor = (issues: ChoiceIssue[] | undefined, path: string) =>

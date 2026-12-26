@@ -16,12 +16,7 @@ import {
     rowItems,
     subclassPreview,
 } from '@/systems/d20/rules/classes/path';
-import type {
-    ClassProgression,
-    ProgressionItem,
-    ProgressionPick,
-    ProgressionRow,
-} from '@/types/classes';
+import type { ClassProgression, ProgressionItem, ProgressionPick, ProgressionRow } from '@/systems/d20/rules/classes/types';
 
 interface PathRowCardProps {
     row: ProgressionRow;

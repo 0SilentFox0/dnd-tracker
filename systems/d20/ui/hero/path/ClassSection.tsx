@@ -10,7 +10,7 @@ import {
     chosenSubclassId,
     pathSummary,
 } from '@/systems/d20/rules/classes/path';
-import type { ClassProgression } from '@/types/classes';
+import type { ClassProgression } from '@/systems/d20/rules/classes/types';
 
 interface ClassSectionProps {
     progression: ClassProgression;

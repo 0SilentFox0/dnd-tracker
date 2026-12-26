@@ -6,7 +6,7 @@ import {
     buildClassBody,
     useClassForm,
 } from '@/systems/d20/hooks/classes/useClassForm';
-import type { ClassFormData } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 
 const mutate = vi.fn();
 

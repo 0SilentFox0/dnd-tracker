@@ -8,8 +8,8 @@ import {
     pickOption,
 } from '@/components/ui/__tests__/radix-select';
 import { makeClass } from '@/systems/d20/__tests__/rules/classes/class-fixtures';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 import { ClassBasicsTab } from '@/systems/d20/ui/content/classes/ClassBasicsTab';
-import type { ClassFormData } from '@/types/classes';
 
 vi.mock('@/systems/d20/ui/content/classes/SpellListHint', () => ({
     SpellListHint: ({ tag }: { tag: string }) => <p>{`hint:${tag}`}</p>,

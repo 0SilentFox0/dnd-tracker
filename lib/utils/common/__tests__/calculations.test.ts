@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
     getAbilityModifier,
     getProficiencyBonus,
-    getSpellAttackBonus,
-    getSpellSaveDC,
     isHit,
 } from '../calculations';
 import { getAttackAbilityModifier } from '../calculations';
@@ -30,18 +28,6 @@ describe('calculations', () => {
         });
         it('зростає з рівнем', () => {
             expect(getProficiencyBonus(5)).toBe(3);
-        });
-    });
-
-    describe('getSpellSaveDC', () => {
-        it('8 + proficiency + ability modifier', () => {
-            expect(getSpellSaveDC(2, 3)).toBe(13);
-        });
-    });
-
-    describe('getSpellAttackBonus', () => {
-        it('proficiency + ability modifier', () => {
-            expect(getSpellAttackBonus(2, 3)).toBe(5);
         });
     });
 

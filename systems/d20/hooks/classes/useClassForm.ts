@@ -16,7 +16,7 @@ import {
 } from '@/lib/hooks/systems-kit';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
-import type { ClassFormData } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 
 export function buildClassBody(data: ClassFormData): ClassFormData {
     return {

@@ -224,10 +224,3 @@ export interface ChoiceSelections {
     options: Array<{ owner: string; label: string; names: string[] }>;
     lineage: string | null;
 }
-
-export interface ChoiceHero {
-    level: number;
-    scores: Record<AbilityKey, number>;
-    skills: unknown;
-    classMode: boolean;
-}

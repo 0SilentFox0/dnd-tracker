@@ -12,7 +12,8 @@ import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useErrorTotals } from '@/lib/hooks/common';
 import { shortId } from '@/lib/utils/common/short-id';
 import { DEFAULT_SUBCLASS_LEVEL } from '@/systems/d20/constants/classes';
-import type { ClassFormData, Subclass } from '@/types/classes';
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
+import type { Subclass } from '@/types/classes';
 
 interface SubclassesEditorProps {
     campaignId: string;

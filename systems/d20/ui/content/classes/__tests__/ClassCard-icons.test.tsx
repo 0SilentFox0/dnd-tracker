@@ -2,10 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { Items } from '@/systems/d20/ui/content/classes/progression/ProgressionRowView';
 import { SubclassesEditor } from '@/systems/d20/ui/content/classes/SubclassesEditor';
-import type { ClassFormData, GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/types/classes';
 
 vi.mock('@/components/common/fields/ImageUpload', () => ({
     ImageUpload: ({

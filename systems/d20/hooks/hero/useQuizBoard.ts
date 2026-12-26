@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import type { ChoiceRefsView } from './useChoiceRefs';
 
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
 import {
     boardError,
     type BoardItem,
@@ -13,12 +14,7 @@ import {
     scoresWithPicks,
     withBoardPicks,
 } from '@/systems/d20/rules/quiz/board';
-import type {
-    ChoiceHero,
-    ChoiceIssue,
-    ChoicePick,
-    ChoicesState,
-} from '@/types/choices';
+import type { ChoiceIssue, ChoicePick, ChoicesState } from '@/types/choices';
 
 interface UseQuizBoardInput {
     refs: ChoiceRefsView;

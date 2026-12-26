@@ -7,6 +7,7 @@ import {
 import { CLASS_SKILLS_PATH } from '@/systems/d20/rules/choices/class-skills';
 import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
+import type { ChoiceHero } from '@/systems/d20/rules/choices/hero';
 import { pendingIssues, resolvedPickCount } from '@/systems/d20/rules/choices/pending';
 import {
     countFeats,
@@ -19,14 +20,7 @@ import {
     withStepPicks,
     type WizardStep,
 } from '@/systems/d20/rules/choices/wizard';
-import type {
-    Choice,
-    ChoiceHero,
-    ChoiceIssue,
-    ChoicePick,
-    ChoicesState,
-    FeatData,
-} from '@/types/choices';
+import type { Choice, ChoiceIssue, ChoicePick, ChoicesState, FeatData } from '@/types/choices';
 
 export type BoardKind = 'kit' | 'style' | 'mastery' | 'choice';
 
