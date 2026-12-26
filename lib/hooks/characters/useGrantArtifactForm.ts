@@ -128,6 +128,8 @@ export function useGrantArtifactForm({
     return {
         artifacts,
         isLoading: free.isLoading,
+        loadError: free.isError ? free.error : null,
+        reload: () => void free.refetch(),
         isPending: action.isPending,
         picked,
         detail,

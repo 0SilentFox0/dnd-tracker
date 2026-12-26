@@ -3,7 +3,11 @@
 import { useProfile } from '../ProfileContext';
 import { ArtifactRow, GrantDetails } from './GrantDetails';
 
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useGrantArtifactForm } from '@/lib/hooks/characters';
@@ -81,6 +85,8 @@ export function GrantArtifactDialog({
                 <LoadingState count={3} />
             ) : picked && form.detail ? (
                 <GrantDetails form={form} picked={picked} />
+            ) : form.loadError && artifacts.length === 0 ? (
+                <ErrorState error={form.loadError} onRetry={form.reload} />
             ) : artifacts.length === 0 ? (
                 <EmptyState title={t('inventory.grant.noArtifacts')} />
             ) : (

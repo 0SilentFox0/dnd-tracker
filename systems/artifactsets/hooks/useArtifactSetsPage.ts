@@ -10,9 +10,17 @@ const EMPTY_SETS: ArtifactSetRow[] = [];
 const setFields = (set: ArtifactSetRow) => [set.name];
 
 export function useArtifactSetsPage(campaignId: string) {
-    const { data: sets = EMPTY_SETS } = useArtifactSetsList(campaignId);
+    const query = useArtifactSetsList(campaignId);
+
+    const sets = query.data ?? EMPTY_SETS;
 
     const search = useSearch(sets, setFields);
 
-    return { sets: search.items, total: sets.length, search };
+    return {
+        sets: search.items,
+        total: sets.length,
+        search,
+        loadError: query.isError && !query.data ? query.error : null,
+        reload: () => void query.refetch(),
+    };
 }

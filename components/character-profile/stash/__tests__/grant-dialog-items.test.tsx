@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { pickOption } from '@/components/ui/__tests__/radix-select';
 
-const h = vi.hoisted(() => ({ mutateAsync: vi.fn(async () => ({})) }));
+const h = vi.hoisted(() => ({
+    mutateAsync: vi.fn(async () => ({})),
+    failed: { on: false },
+}));
 
 vi.mock('../../ProfileContext', () => ({
     useProfile: () => ({ campaignId: 'c', characterId: 'h' }),
@@ -14,7 +17,9 @@ vi.mock('@/lib/hooks/characters/useStash', () => ({
     useStashAction: () => ({ mutateAsync: h.mutateAsync, isPending: false }),
     useFreeArtifacts: () => ({
         isLoading: false,
-        data: [
+        ...(h.failed.on && { error: new Error('offline'), isError: true }),
+        refetch: vi.fn(),
+        data: h.failed.on ? undefined : [
             {
                 id: 'ls',
                 name: 'Longsword',
@@ -183,5 +188,16 @@ describe('GrantArtifactDialog: magic items', () => {
                 artifactId: 'ls',
             })
         );
+    });
+});
+
+describe('GrantArtifactDialog: the list did not load', () => {
+    it('says so instead of "no artifacts"', () => {
+        h.failed.on = true;
+        open();
+        h.failed.on = false;
+
+        expect(screen.getByRole('alert')).toBeTruthy();
+        expect(screen.queryByText('inventory.grant.noArtifacts')).toBeNull();
     });
 });

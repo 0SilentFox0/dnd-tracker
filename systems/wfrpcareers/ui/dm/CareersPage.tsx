@@ -8,7 +8,11 @@ import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentCopyButton } from '@/components/content-copy/ContentCopyButton';
 import { Button } from '@/components/ui/button';
@@ -134,7 +138,9 @@ export function CareersPage({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.isLoading && !hasCareers ? (
+            {list.loadError && !hasCareers ? (
+                <ErrorState error={list.loadError} onRetry={list.reload} />
+            ) : list.isLoading && !hasCareers ? (
                 <LoadingState count={6} label={t('page.loading')} />
             ) : !hasCareers ? (
                 <EmptyState

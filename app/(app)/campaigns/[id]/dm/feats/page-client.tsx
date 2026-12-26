@@ -8,7 +8,11 @@ import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { BlankTome } from '@/components/common/illustrations';
 import { GroupRail } from '@/components/common/rail/GroupRail';
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { CreateFeatDialog } from '@/components/feats/CreateFeatDialog';
@@ -109,7 +113,9 @@ export function DMFeatsPageClient({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.isLoading && !hasFeats ? (
+            {list.loadError && !hasFeats ? (
+                <ErrorState error={list.loadError} onRetry={list.reload} />
+            ) : list.isLoading && !hasFeats ? (
                 <LoadingState count={6} label={t('page.loading')} />
             ) : !hasFeats ? (
                 <EmptyState

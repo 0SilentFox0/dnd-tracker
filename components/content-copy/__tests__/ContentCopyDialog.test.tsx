@@ -191,3 +191,26 @@ describe('ContentCopyButton', () => {
         await waitFor(() => expect(screen.getByText('DIALOG')).toBeTruthy());
     });
 });
+
+describe('ContentCopyDialog: the options did not load', () => {
+    it('says so instead of loading for ever', async () => {
+        mocks.options = {
+            data: undefined,
+            isError: true,
+            error: new Error('offline'),
+            refetch: vi.fn(),
+        } as never;
+
+        await renderWithIntl(
+            <ContentCopyDialog
+                campaignId="c1"
+                kind="units"
+                open
+                onOpenChange={vi.fn()}
+            />,
+            { namespaces: NAMESPACES }
+        );
+
+        expect(screen.getByRole('alert')).toBeTruthy();
+    });
+});

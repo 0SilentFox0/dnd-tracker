@@ -7,7 +7,11 @@ import { CatalogArt } from '@/components/common/catalog/CatalogArt';
 import { CatalogShell } from '@/components/common/catalog/CatalogShell';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { GroupRail, type RailItem } from '@/components/common/rail/GroupRail';
-import { EmptyState, LoadingState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+    LoadingState,
+} from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { ContentTransferButtons } from '@/components/content-import/shared/ContentTransferButtons';
 import { Button } from '@/components/ui/button';
@@ -110,7 +114,9 @@ export function ClassesList({ campaignId }: { campaignId: string }) {
                     : undefined
             }
         >
-            {list.isLoading && !hasClasses ? (
+            {list.loadError && !hasClasses ? (
+                <ErrorState error={list.loadError} onRetry={list.reload} />
+            ) : list.isLoading && !hasClasses ? (
                 <LoadingState count={6} label={t('page.loading')} />
             ) : !hasClasses ? (
                 <EmptyState

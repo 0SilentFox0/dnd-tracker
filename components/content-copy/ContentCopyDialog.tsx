@@ -7,6 +7,7 @@ import { type CopySelection, PickStep } from './PickStep';
 import { PreviewStep } from './PreviewStep';
 import { ResultStep } from './ResultStep';
 
+import { ErrorState } from '@/components/common/states/ErrorState';
 import { LoadingState } from '@/components/common/states/LoadingState';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -132,6 +133,11 @@ export function ContentCopyDialog({
                         campaigns={options.data.campaigns}
                         selection={selection}
                         onChange={setSelection}
+                    />
+                ) : options.isError ? (
+                    <ErrorState
+                        error={options.error}
+                        onRetry={() => void options.refetch()}
                     />
                 ) : (
                     <LoadingState />

@@ -58,6 +58,8 @@ export function useClassesList(campaignId: string) {
         rail,
         search,
         isLoading: list.isLoading,
+        loadError: list.loadError,
+        reload: list.reload,
         createDialog: list.createDialog,
         actions: {
             createClass: (data: ClassFormData) => list.create(data),

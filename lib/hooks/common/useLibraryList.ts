@@ -23,7 +23,13 @@ interface LibraryMutation<TVars> {
 }
 
 interface UseLibraryListArgs<T, TCreate> {
-    query: { data: T[] | undefined; isLoading: boolean };
+    query: {
+        data: T[] | undefined;
+        isLoading: boolean;
+        isError?: boolean;
+        error?: Error | null;
+        refetch?: () => unknown;
+    };
     create: LibraryMutation<TCreate>;
     remove: LibraryMutation<string>;
     texts: LibraryListTexts;
@@ -51,6 +57,8 @@ export function useLibraryList<T, TCreate>({
         leavingIds: leaving.ids,
         items: query.data ?? (NO_ITEMS as T[]),
         isLoading: query.isLoading,
+        loadError: query.isError ? query.error : null,
+        reload: () => void query.refetch?.(),
         createDialog: { open: createOpen, setOpen: setCreateOpen },
         create: (data: TCreate) =>
             create.mutate(data, {

@@ -18,6 +18,8 @@ export function useShowMediaSearch(
 ): {
     options: ShowMediaOption[];
     loading: boolean;
+    loadError: Error | null;
+    reload(): void;
     lookup(ref: {
         type: OverlayRefType;
         id: string;
@@ -27,7 +29,7 @@ export function useShowMediaSearch(
 
     const debounced = useDebouncedValue(q.trim(), SEARCH_DEBOUNCE_MS);
 
-    const { data, isFetching } = useQuery({
+    const { data, isFetching, error, refetch } = useQuery({
         queryKey: showKeys.media(campaignId, debounced),
         queryFn: () => searchShowMedia(campaignId, { q: debounced }),
         enabled,
@@ -49,5 +51,11 @@ export function useShowMediaSearch(
         [campaignId, queryClient]
     );
 
-    return { options: data ?? [], loading: enabled && isFetching, lookup };
+    return {
+        options: data ?? [],
+        loading: enabled && isFetching,
+        loadError: data ? null : error,
+        reload: () => void refetch(),
+        lookup,
+    };
 }

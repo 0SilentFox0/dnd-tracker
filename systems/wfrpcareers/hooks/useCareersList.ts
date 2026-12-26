@@ -75,6 +75,8 @@ export function useCareersList(campaignId: string) {
         rail,
         search,
         isLoading: query.isLoading,
+        loadError: query.isError ? query.error : null,
+        reload: () => void query.refetch(),
         actions: { deleteCareer },
     };
 }

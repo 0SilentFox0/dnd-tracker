@@ -6,7 +6,10 @@ import { ImageOff } from 'lucide-react';
 
 import { OptimizedImage } from '@/components/common/entity/OptimizedImage';
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import { EmptyState } from '@/components/common/states';
+import {
+    EmptyState,
+    ErrorState,
+} from '@/components/common/states';
 import { HudButton } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form';
 import { FileButton } from '@/components/ui/file-button';
@@ -39,7 +42,11 @@ function CampaignTab({
 
     const [q, setQ] = useState('');
 
-    const { options, loading } = useShowMediaSearch(campaignId, q, true);
+    const { options, loading, loadError, reload } = useShowMediaSearch(
+        campaignId,
+        q,
+        true
+    );
 
     return (
         <div className="flex flex-col gap-3">
@@ -48,7 +55,9 @@ function CampaignTab({
                 onChange={setQ}
                 label={te('overlay.searchLabel')}
             />
-            {options.length === 0 && !loading ? (
+            {loadError ? (
+                <ErrorState error={loadError} onRetry={reload} />
+            ) : options.length === 0 && !loading ? (
                 <EmptyState icon={ImageOff} title={te('overlay.empty')} />
             ) : (
                 <ul className="grid grid-cols-3 gap-2">

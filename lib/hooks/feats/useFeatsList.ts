@@ -48,6 +48,8 @@ export function useFeatsList(campaignId: string) {
         groups,
         rail,
         isLoading: list.isLoading,
+        loadError: list.loadError,
+        reload: list.reload,
         leavingIds: list.leavingIds,
         createDialog: list.createDialog,
         actions: {
