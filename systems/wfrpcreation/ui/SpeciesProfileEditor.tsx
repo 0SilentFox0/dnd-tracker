@@ -13,7 +13,9 @@ import {
 import { ProfileTables } from './SpeciesProfileTables';
 import { TalentChoicesEditor } from './TalentChoicesEditor';
 
+import { useUnsavedChangesGuard } from '@/lib/hooks/common';
 import { useFeats } from '@/lib/hooks/systems-kit';
+import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import {
     parseProfile,
     SpeciesProfileSchema,
@@ -61,6 +63,8 @@ export function SpeciesProfileEditor({
             ),
         [profiles.data, raceId]
     );
+
+    useUnsavedChangesGuard(!!draft && !saved && !jsonEqual(draft, stored));
 
     if (profiles.isPending)
         return (

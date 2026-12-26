@@ -43,6 +43,13 @@ const mutate = vi.hoisted(() => vi.fn());
 
 const failed = vi.hoisted(() => ({ on: false }));
 
+const guard = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/hooks/common', async (orig) => ({
+    ...(await orig<object>()),
+    useUnsavedChangesGuard: guard,
+}));
+
 vi.mock('@/systems/wfrpcareers/hooks', () => ({
     useCareers: () => ({
         data: [
@@ -99,6 +106,20 @@ afterEach(() => {
 });
 
 describe('SpeciesProfileEditor', () => {
+    it('asks before unsaved profile changes are left, and only then', () => {
+        mount();
+
+        expect(guard).toHaveBeenLastCalledWith(false);
+
+        fireEvent.click(
+            screen.getAllByRole('button', {
+                name: 'wfrpCreation.editor.addRow',
+            })[0]
+        );
+
+        expect(guard).toHaveBeenLastCalledWith(true);
+    });
+
     it('saves a valid profile through useSaveRaceProfile', () => {
         mount();
 
