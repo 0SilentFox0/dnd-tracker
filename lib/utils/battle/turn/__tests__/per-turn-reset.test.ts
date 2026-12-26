@@ -132,3 +132,47 @@ describe('a limit that lasts until the own turn', () => {
         });
     });
 });
+
+describe('a limit of an ability lent by an effect', () => {
+    it("waits for the holder's own turn too", () => {
+        const b = named('b');
+
+        const holder: BattleParticipant = {
+            ...b,
+            battleData: {
+                ...b.battleData,
+                activeEffects: [
+                    {
+                        id: 'g',
+                        name: 'g',
+                        type: 'buff',
+                        duration: 3,
+                        effects: [],
+                        granted: {
+                            casterId: 'c',
+                            abilities: [
+                                limited('lent', {
+                                    perTurn: 1,
+                                    untilOwnTurn: true,
+                                }),
+                            ],
+                        },
+                    } as never,
+                ],
+                abilityUsage: { lent: { battle: 1, round: 1, turn: 1 } },
+            },
+        };
+
+        const out = advanceTurn({
+            participants: [named('a'), named('c'), holder],
+            pending: [],
+            scene: { turnIndex: 0, round: 1, status: 'active', eventSeq: 0 },
+            rules: DEFAULT_RULES,
+            rng: () => 0.5,
+        } as never);
+
+        const after = out.participants.find((p) => p.basicInfo.id === 'b')!;
+
+        expect(after.battleData.abilityUsage?.lent.turn).toBe(1);
+    });
+});

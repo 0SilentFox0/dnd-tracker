@@ -5,7 +5,10 @@ import { applyVictoryCompletion } from './turn-helpers';
 import { resetTurnState } from './turn-state';
 
 import { textRef } from '@/lib/i18n/text-ref';
-import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
+import {
+    resolvedAbilitiesOf,
+    takesTurn,
+} from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
@@ -93,8 +96,8 @@ function clearDamageReductionUsed(
 /** Legendary actions, `untilOwnTurn` and spells ("available from your turn") wait for `turnStart` */
 function heldUntilOwnTurn(p: BattleParticipant): (key: string) => boolean {
     const held = new Set(
-        p.battleData.resolvedAbilities
-            ?.filter((a) => a.limits?.legendaryCost || a.limits?.untilOwnTurn)
+        resolvedAbilitiesOf(p)
+            .filter((a) => a.limits?.legendaryCost || a.limits?.untilOwnTurn)
             .map((a) => a.key)
     );
 
