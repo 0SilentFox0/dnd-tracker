@@ -175,6 +175,20 @@ function resolveHazardHit(
 
     const messages = [hit.message, ...hit.consequences];
 
+    for (const event of hit.events) {
+        const r = emitAndSettle(next, event, {
+            round: ctx.scene.round,
+            rng: rngOf(ctx),
+            map: ctx.meta.map,
+            rules: ctx.meta.rules,
+        });
+
+        if (!r) continue;
+
+        next = r.participants;
+        messages.push(...r.messages);
+    }
+
     if (!isActive(hit.participant)) {
         const downed = resolveDowned(
             next,

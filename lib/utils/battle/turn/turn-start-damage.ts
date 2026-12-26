@@ -10,10 +10,9 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import {
-    damageTakenEvent,
     healedEvent,
 } from '@/lib/utils/battle/common/emit-events';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { applyAnsweredDamage } from '@/lib/utils/battle/damage/answered-damage';
 import {
     hazardHit,
     hazardLabel,
@@ -136,6 +135,8 @@ function landPendingHits(
         { round, rng, rules, map }
     );
 
+    for (const event of hits.events) pushEvent(run, event);
+
     takeOver(run, hits.participants);
     run.damageMessages.push(...hits.messages);
 }
@@ -143,7 +144,8 @@ function landPendingHits(
 function tickDot(run: StartOfTurnDamage, ctx: TurnStartCtx): void {
     const taken = takeDots(run.participant, run.others, ctx);
 
-    pushEvent(run, taken.event);
+    for (const event of taken.events) pushEvent(run, event);
+
     run.participant = taken.participant;
     run.others = taken.participants;
     run.killedByRules = isDead(run.participant);
@@ -164,7 +166,7 @@ function runStartHooks(
         round,
         rng,
         rules,
-        applyDamage: applyDamageConsequences,
+        applyDamage: applyAnsweredDamage,
     });
 
     takeOver(run, ticks.participants);
@@ -199,15 +201,8 @@ function hurtByHazard(
         label: hazardLabel(hazard.label),
         damageType: hazard.damage?.type ?? '',
     };
-    pushEvent(
-        run,
-        damageTakenEvent({
-            actorId: hazard.damage?.casterId ?? null,
-            targetId: before.basicInfo.id,
-            amount: hit.damage,
-            damageType: hazard.damage?.type,
-        })
-    );
+    for (const event of hit.events) pushEvent(run, event);
+
     run.participant = hit.participant;
     run.others = hit.participants;
     run.killedByRules = isDead(run.participant);

@@ -205,6 +205,7 @@ export type {
     RiderOffer,
     RiderPicker,
 } from '@/lib/utils/battle/crit-choice/types';
+export { applyAnsweredDamage } from '@/lib/utils/battle/damage/answered-damage';
 export {
     applyDamageConsequences,
     type DamageConsequencesResult,

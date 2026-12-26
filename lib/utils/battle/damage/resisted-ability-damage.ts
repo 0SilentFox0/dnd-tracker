@@ -6,10 +6,12 @@ import {
 import type { Downed } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -24,6 +26,8 @@ export interface ResistedHitsResult {
     results: { targetId: string; dealt: number }[];
     downed: Downed[];
     messages: LogLine[];
+    /** Not fired yet: the maneuvers run inside an ability and cannot reach the engine */
+    events: AbilityEvent[];
 }
 
 export interface ResistedDamageOptions {
@@ -45,6 +49,7 @@ export function dealResistedDamage(
     dealt: number;
     downed: boolean;
     messages: LogLine[];
+    events: AbilityEvent[];
 } | null {
     const target = findParticipant(ps, targetId);
 
@@ -90,6 +95,10 @@ export function dealResistedDamage(
         dealt: finalDamage,
         downed: isActive(target) && !isActive(c.participant),
         messages: c.messages,
+        events: damageEvents({ before: target, after: hurt }, c, {
+            actorId: opts.actorId ?? null,
+            damageType,
+        }),
     };
 }
 
@@ -120,8 +129,9 @@ export function dealResistedHits(
                       ]
                     : acc.downed,
                 messages: [...acc.messages, ...r.messages],
+                events: [...acc.events, ...r.events],
             };
         },
-        { participants: ps, results: [], downed: [], messages: [] }
+        { participants: ps, results: [], downed: [], messages: [], events: [] }
     );
 }

@@ -3,7 +3,7 @@ import { engagedFoes, engagementJournal } from './engagement';
 import { participantStats } from './participant';
 
 import {
-    applyDamageConsequences,
+    applyAnsweredDamage,
     applyRawDamage,
     replaceParticipant,
     textRef,
@@ -46,7 +46,8 @@ export const wfrpCorrosiveBlood: DamagedHook = (ctx, result) => {
 
         const hurt = applyRawDamage(victim, amount);
 
-        const c = applyDamageConsequences({
+        const c = applyAnsweredDamage({
+            actorId: bearer.basicInfo.id,
             before: victim,
             after: hurt,
             amount,

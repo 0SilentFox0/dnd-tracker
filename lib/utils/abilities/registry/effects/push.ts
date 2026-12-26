@@ -169,6 +169,7 @@ export function applyPush(
 
         ps = replaceParticipant(hit.participants, hit.participant);
         messages.push(hit.message, ...hit.consequences);
+        events.push(...hit.events);
 
         if (!isActive(hit.participant))
             downed.push({ victimId: id, actorId: input.ownerId });

@@ -8,9 +8,11 @@ import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -26,16 +28,22 @@ export function resolvePendingHits(
     ps: BattleParticipant[],
     casterId: string,
     ctx: PendingCtx
-): { participants: BattleParticipant[]; messages: LogLine[] } {
+): {
+    participants: BattleParticipant[];
+    messages: LogLine[];
+    events: AbilityEvent[];
+} {
+    const events: AbilityEvent[] = [];
+
     const caster = findParticipant(ps, casterId);
 
     const hits = caster?.battleData.pendingHits;
 
-    if (!caster || !hits?.length) return { participants: ps, messages: [] };
+    if (!caster || !hits?.length) return { participants: ps, messages: [], events };
 
     const due = hits.filter((h) => h.atRound <= ctx.round);
 
-    if (due.length === 0) return { participants: ps, messages: [] };
+    if (due.length === 0) return { participants: ps, messages: [], events };
 
     const rest = hits.filter((h) => h.atRound > ctx.round);
 
@@ -89,9 +97,11 @@ export function resolvePendingHits(
             })
         );
 
+        const hurt = findParticipant(next, hit.targetId) ?? target;
+
         const c = applyDamageConsequences({
             before: target,
-            after: findParticipant(next, hit.targetId) ?? target,
+            after: hurt,
             amount: finalDamage,
             damageType: hit.damageType,
             rules: ctx.rules,
@@ -103,6 +113,12 @@ export function resolvePendingHits(
         });
 
         next = c.participants;
+        events.push(
+            ...damageEvents({ before: target, after: hurt }, c, {
+                actorId: casterId,
+                damageType: hit.damageType,
+            })
+        );
         messages.push(...c.messages);
 
         const after = findParticipant(next, hit.targetId);
@@ -119,5 +135,5 @@ export function resolvePendingHits(
         }
     }
 
-    return { participants: next, messages };
+    return { participants: next, messages, events };
 }

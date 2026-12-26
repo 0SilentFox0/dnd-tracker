@@ -1,4 +1,4 @@
-import { type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import { applyAnsweredDamage, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDice } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { SystemConditionResult } from '@/lib/utils/rules/systems/types';
@@ -34,6 +34,7 @@ export function applyWfrpBackfire(
             rules: ctx.rules,
             rng: ctx.rng,
             round: ctx.round,
+            applyDamage: applyAnsweredDamage,
         });
 
         participants = r.participants;

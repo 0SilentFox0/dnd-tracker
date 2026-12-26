@@ -4,10 +4,6 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 import { textRef } from '@/lib/i18n/text-ref';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import {
-    damageTakenEvent,
-    hpPool,
-} from '@/lib/utils/abilities/engine/core/event-builders';
-import {
     eventDamage,
     eventSpellRoll,
 } from '@/lib/utils/abilities/engine/core/events';
@@ -26,6 +22,7 @@ import {
     doubledDice,
 } from '@/lib/utils/battle/attack/crit-dice';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
@@ -180,9 +177,11 @@ export function applyDealDamage(
             continue;
         }
 
+        const after = applyRawDamage(t, dealt);
+
         const c = applyDamageConsequences({
             before: t,
-            after: applyRawDamage(t, dealt),
+            after,
             amount: dealt,
             damageType,
             crit: hitEvent?.crit,
@@ -206,14 +205,12 @@ export function applyDealDamage(
         if (!isActive(updated))
             downed.push({ victimId: id, actorId: input.ownerId });
 
-        const ev = damageTakenEvent({
-            actorId: input.ownerId,
-            targetId: id,
-            amount: hpPool(t) - hpPool(updated),
-            damageType,
-        });
-
-        if (ev) events.push(ev);
+        events.push(
+            ...damageEvents({ before: t, after }, c, {
+                actorId: input.ownerId,
+                damageType,
+            })
+        );
     }
 
     return { participants: ps, messages, downed, events };

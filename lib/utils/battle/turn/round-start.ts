@@ -7,7 +7,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { applyAnsweredDamage } from '@/lib/utils/battle/damage/answered-damage';
 import { summonsOf } from '@/lib/utils/battle/participant/reserve';
 import { liftExpiredSuppression } from '@/lib/utils/battle/spell/suppress';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -79,7 +79,7 @@ export function processStartOfRound(
               rng,
               map,
               rules,
-              applyDamage: applyDamageConsequences,
+              applyDamage: applyAnsweredDamage,
           })
         : { participants: round.participants, messages: [] };
 

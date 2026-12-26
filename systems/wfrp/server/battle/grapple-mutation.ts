@@ -31,6 +31,7 @@ import {
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     appendHpChanges,
+    applyAnsweredDamage,
     applyMainActionUsed,
     battleActionToEvent,
     type BattleMutationContext,
@@ -159,7 +160,14 @@ function grappleDamage(
         replaceParticipant(ctx.participants, used),
         foe,
         amount,
-        { rules: ctx.meta.rules, rng, round, location }
+        {
+            rules: ctx.meta.rules,
+            rng,
+            round,
+            location,
+            applyDamage: applyAnsweredDamage,
+            actorId: actor.basicInfo.id,
+        }
     );
 
     const after = findParticipant(participants, foe.basicInfo.id);

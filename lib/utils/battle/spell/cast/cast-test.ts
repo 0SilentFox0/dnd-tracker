@@ -1,5 +1,5 @@
 import { getP, put } from '@/lib/utils/battle/common/action-flow';
-import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { applyAnsweredDamage } from '@/lib/utils/battle/damage/answered-damage';
 import type { SpellCastState } from '@/lib/utils/battle/spell/cast/state';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import type {
@@ -87,7 +87,7 @@ export function settleCastTest(
         round: state.flow.ctx.round,
         rng: state.rng,
         rules: state.flow.ctx.rules,
-        applyDamage: applyDamageConsequences,
+        applyDamage: applyAnsweredDamage,
     });
 
     state.flow.ps = r.participants;

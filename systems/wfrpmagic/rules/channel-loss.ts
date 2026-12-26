@@ -1,4 +1,4 @@
-import { applyDamageConsequences, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
+import { applyAnsweredDamage, findParticipant, replaceParticipant, type Ruleset, textRef } from '@/lib/utils/battle/kit';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Rng } from '@/lib/utils/common/rng';
 import type {
@@ -91,7 +91,7 @@ export function channelShock(
         cleared,
         id,
         magicState(p).malignant ? 'major' : 'minor',
-        { ...ctx, applyDamage: applyDamageConsequences }
+        { ...ctx, applyDamage: applyAnsweredDamage }
     );
 
     const after = findParticipant(miscast.participants, id);

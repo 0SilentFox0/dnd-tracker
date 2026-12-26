@@ -22,6 +22,7 @@ export function loseWounds(
         round?: number;
         location?: string;
         applyDamage?: ApplyDamageConsequences;
+        actorId?: string;
     }
 ) {
     const after = dropBreakOnDamage(
@@ -39,6 +40,7 @@ export function loseWounds(
         before,
         after,
         amount,
+        actorId: ctx.actorId,
         rules: ctx.rules,
         rng: ctx.rng,
         participants: replaceParticipant(participants, after),

@@ -8,6 +8,7 @@ import {
 import {
     type ActionFlow,
     getP,
+    fireNested,
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import { dealResistedHits } from '@/lib/utils/battle/damage/resisted-ability-damage';
@@ -120,6 +121,8 @@ export function applyFireWave(
             ({ targetId: id, dealt }) =>
                 `${getP(flow, id).basicInfo.name} (−${dealt})`
         );
+
+        for (const event of r.events) fireNested(flow, event);
 
         for (const d of r.downed) settleDowned(flow, d.victimId, attackerId);
 

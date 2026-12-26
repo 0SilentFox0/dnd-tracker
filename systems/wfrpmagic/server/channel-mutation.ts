@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     appendHpChanges,
-    applyDamageConsequences,
+    applyAnsweredDamage,
     applyMainActionUsed,
     assertCanAct,
     battleActionToEvent,
@@ -87,7 +87,7 @@ export function channelMutation(
                 round,
                 rng,
                 rules: ctx.meta.rules,
-                applyDamage: applyDamageConsequences,
+                applyDamage: applyAnsweredDamage,
             }
         );
 

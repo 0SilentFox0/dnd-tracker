@@ -3,6 +3,7 @@ import {
     findParticipant,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { hpPool } from '@/lib/utils/abilities/engine/core/event-builders';
 import { splitGuardedDamage } from '@/lib/utils/battle/attack/process/guard';
 import { applyDamageToTarget } from '@/lib/utils/battle/attack/process/damage';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
@@ -30,6 +31,8 @@ export interface DamageConsequencesInput {
     map: BattleMapConfig | null | undefined;
     /** The guardian's share is already taken off `amount`, or this blow is that share */
     guardSettled?: boolean;
+    /** Read only by those who fire `damageTaken` */
+    actorId?: string | null;
 }
 
 export interface DamageConsequencesResult {
@@ -38,6 +41,7 @@ export interface DamageConsequencesResult {
     messages: LogLine[];
     /** What the target itself took of the blow, when a guardian took the rest */
     taken?: number;
+    guard?: { id: string; lost: number };
 }
 
 /** A guardian takes its share of whatever hurts the one it guards, and nobody guards that share */
@@ -84,6 +88,7 @@ export function applyDamageConsequences(
         participant: own.participant,
         participants: shared.participants,
         taken: targetDamage,
+        guard: { id: guardianId, lost: hpPool(guardian) - hpPool(hurt) },
         messages: [
             ...own.messages,
             textRef('battleLog.attack.guard', {

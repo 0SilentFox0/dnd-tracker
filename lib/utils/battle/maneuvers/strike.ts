@@ -20,7 +20,7 @@ import type { LogLine } from '@/types/text';
 export const maneuverResult = (
     participants: BattleParticipant[],
     messages: LogLine[] = []
-): ManeuverResult => ({ participants, messages, downed: [] });
+): ManeuverResult => ({ participants, messages, downed: [], events: [] });
 
 export function attackShare(
     owner: BattleParticipant,
@@ -86,6 +86,7 @@ export function strikeAll(
         participants: r.participants,
         messages: [...acc.messages, ...lines, ...r.messages],
         downed: [...acc.downed, ...r.downed],
+        events: [...acc.events, ...r.events],
     };
 }
 

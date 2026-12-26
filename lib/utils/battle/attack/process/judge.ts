@@ -3,16 +3,23 @@ import type { AttackRun, Modifiers, SecondRoll } from './attack-run';
 
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/usage';
 import {
+    type ActionFlow,
     appendHpChanges,
+    fireNested,
     getP,
     put,
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
+import {
+    damageTakenEvent,
+    hpPool,
+} from '@/lib/utils/battle/common/emit-events';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ResolveAttackCtx } from '@/lib/utils/rules/systems/types';
+import type { BattleParticipant } from '@/types/battle';
 
 interface Judged {
     second: SecondRoll;
@@ -79,6 +86,27 @@ function abortedRoll(run: AttackRun): AttackRollResult {
     return ruleSystemOf(run.flow.ctx.rules).combat.abortedRoll(attackCtx(run));
 }
 
+/** A rule system's own update may wound (a riposte, a fumble): that is damage like any other */
+function putAnswered(
+    flow: ActionFlow,
+    id: string,
+    update: (p: BattleParticipant) => BattleParticipant
+): void {
+    const before = getP(flow, id);
+
+    const after = update(before);
+
+    put(flow, after);
+
+    const event = damageTakenEvent({
+        actorId: null,
+        targetId: id,
+        amount: hpPool(before) - hpPool(after),
+    });
+
+    fireNested(flow, event);
+}
+
 export function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
     const { flow, attackerId } = run;
 
@@ -112,14 +140,15 @@ export function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
             )
         );
 
-    if (r.attackerUpdate) put(flow, r.attackerUpdate(getP(flow, attackerId)));
+    if (r.attackerUpdate)
+        putAnswered(flow, attackerId, r.attackerUpdate);
 
     if (r.targetUpdate) put(flow, r.targetUpdate(getP(flow, run.targetId)));
 
     if (r.guardianUpdate) {
         const { id, apply } = r.guardianUpdate;
 
-        put(flow, apply(getP(flow, id)));
+        putAnswered(flow, id, apply);
         settleDowned(flow, id, run.targetId);
     }
 

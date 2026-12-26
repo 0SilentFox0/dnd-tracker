@@ -190,6 +190,15 @@ export function processStartOfTurn(
         participants = landed.participants;
         abilityMessages.push(...landed.messages);
 
+        for (const event of landed.events) {
+            const r = emitAndSettle(participants, event, ctx);
+
+            if (!r) continue;
+
+            participants = r.participants;
+            abilityMessages.push(...r.messages);
+        }
+
         for (const d of landed.downed) {
             const r = resolveDowned(participants, d, ctx);
 
@@ -206,15 +215,14 @@ export function processStartOfTurn(
             })
         );
 
-    if (!statusChanged && isActive(updatedParticipant)) {
-        for (const event of damage.events) {
-            const r = emitAndSettle(participants, event, ctx);
+    // Also for a bearer the blow dropped: its guardian and the dealer still answer
+    for (const event of damage.events) {
+        const r = emitAndSettle(participants, event, ctx);
 
-            if (!r) continue;
+        if (!r) continue;
 
-            participants = r.participants;
-            abilityMessages.push(...r.messages);
-        }
+        participants = r.participants;
+        abilityMessages.push(...r.messages);
     }
 
     if (statusChanged) {

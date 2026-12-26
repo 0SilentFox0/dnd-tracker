@@ -13,6 +13,7 @@ import { textRef } from '@/lib/i18n/text-ref';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
+import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { isOffMap } from '@/lib/utils/battle/participant/off-map';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
@@ -21,6 +22,7 @@ import { participantImmuneToSpell } from '@/lib/utils/battle/spell/spell-immunit
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -148,6 +150,7 @@ export function hazardHit(
     message: LogLine;
     damage: number;
     consequences: LogLine[];
+    events: AbilityEvent[];
 } | null {
     const hazard = cell.damage;
 
@@ -184,6 +187,7 @@ export function hazardHit(
             }),
             damage: 0,
             consequences: [],
+            events: [],
         };
     }
 
@@ -230,5 +234,9 @@ export function hazardHit(
         }),
         damage,
         consequences: c.messages,
+        events: damageEvents({ before: p, after: hurt }, c, {
+            actorId: hazard.casterId ?? null,
+            damageType: hazard.type,
+        }),
     };
 }

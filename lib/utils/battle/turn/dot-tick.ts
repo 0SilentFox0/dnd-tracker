@@ -51,9 +51,11 @@ export function tickDots(
 
     const messages = [...taken.messages];
 
-    const fired = emitAndSettle(participants, taken.event, ctx);
+    for (const event of taken.events) {
+        const fired = emitAndSettle(participants, event, ctx);
 
-    if (fired) {
+        if (!fired) continue;
+
         participants = fired.participants;
         messages.push(...fired.messages);
     }
