@@ -51,7 +51,7 @@ import { planUndo } from '@/systems/wfrpdowntime/server/undo-period';
 import type { Purse } from '@/types/inventory';
 
 function assertDowntimeSupported(access: CampaignAccessResult) {
-    if (!ruleSystemOf(access.campaign.rules).downtime)
+    if (!ruleSystemOf(access.campaign.rules).ext?.downtime)
         throw new ContentError(WFRP_ERRORS.DOWNTIME_UNSUPPORTED, 409);
 }
 

@@ -41,7 +41,7 @@ import type {
 } from '@/systems/wfrpcorruption/server/schemas';
 
 function prepare(gate: CharacterGate) {
-    const corruption = ruleSystemOf(gate.access.campaign.rules).corruption;
+    const corruption = ruleSystemOf(gate.access.campaign.rules).ext?.corruption;
 
     if (!corruption)
         throw new ContentError(WFRP_ERRORS.CORRUPTION_UNSUPPORTED, 409);

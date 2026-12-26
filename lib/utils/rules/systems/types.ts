@@ -245,9 +245,6 @@ export interface RuleSystemDefinition {
             data: Record<string, unknown>
         ) => LogLine | null)[];
     };
-    /** Presence flags: the UI shows the tab; the handlers live in the system */
-    downtime?: true;
-    corruption?: true;
     /** `role` captions what `SystemServer.heroRoles` names; absent when the class columns say it. `archetypes` are what the `archetype` column may hold; absent means a hero has none */
     identity?: {
         alignments?: true;
@@ -276,8 +273,6 @@ export interface BurdenLoad {
 export interface ArmourGear {
     ap: Record<string, number>;
     armourOnly?: Record<string, number>;
-    /** AP of metal armour per location */
-    metalAp?: Record<string, number>;
     flexible?: boolean;
     /** AP of the worn pieces that carry a system-defined mark, per mark and location */
     marks?: Record<string, Record<string, number>>;

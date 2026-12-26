@@ -40,7 +40,7 @@ describe('wfrpdowntime module composition', () => {
     ])('is on for a campaign with %s', (_, modules) => {
         const on = layersOf(modules);
 
-        expect(on.rules.downtime).toBe(true);
+        expect(on.rules.ext?.downtime).toBe(true);
         expect(on.rules.ext?.wfrp?.purchaseDiscount).toBeDefined();
         expect(on.ui.DowntimeTab).toBeDefined();
         expect(on.ui.DowntimePeriodPanel).toBeDefined();
@@ -58,7 +58,7 @@ describe('wfrpdowntime module composition', () => {
         const without = (list: string[], gone: string[]) =>
             list.filter((id) => !gone.includes(id));
 
-        expect(off.rules.downtime).toBeUndefined();
+        expect(off.rules.ext?.downtime).toBeUndefined();
         expect(off.rules.ext?.wfrp?.purchaseDiscount).toBeUndefined();
         expect(off.ui.DowntimeTab).toBeUndefined();
         expect(off.ui.DowntimePeriodPanel).toBeUndefined();

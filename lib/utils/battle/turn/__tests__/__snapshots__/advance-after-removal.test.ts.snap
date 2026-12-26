@@ -13,7 +13,7 @@ exports[`removal зберігає death-save event, participants, turn/round і 
         "actorSide": "ally",
         "battleId": "b1",
         "hpChanges": [],
-        "id": "death-saves-1-1793102400000-1",
+        "id": "turn-end-1-1793102400000-1",
         "isCancelled": false,
         "log": [
           {

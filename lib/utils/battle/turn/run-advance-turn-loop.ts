@@ -311,7 +311,7 @@ function leaveTurn(st: LoopState, env: LoopEnv): boolean {
                 env,
                 st.round,
                 lineText(left.messages, '; '),
-                'death-saves'
+                'turn-end'
             )
         );
 
@@ -345,7 +345,7 @@ function survivesSkippedTurn(st: LoopState, env: LoopEnv): boolean {
             env,
             st.round,
             lineText(skipped.messages, '; '),
-            'death-saves'
+            'turn-skipped'
         )
     );
 

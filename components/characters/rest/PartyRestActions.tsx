@@ -71,8 +71,8 @@ export function PartyRestActions({
     const kinds = system?.rest.kinds ?? [];
 
     const Panel =
-        key && system?.downtime && ooc?.persistResources
-            ? systemUiOf(key).DowntimePeriodPanel
+        key && ooc?.persistResources
+            ? systemUiOf(key, rules?.system.modules).DowntimePeriodPanel
             : undefined;
 
     if (!ooc || characters.length === 0 || (!ooc.persistResources && !ooc.xp))

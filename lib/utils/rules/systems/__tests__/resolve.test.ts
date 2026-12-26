@@ -20,10 +20,10 @@ describe('ruleSystemOf composition', () => {
 
     it('different module sets do not share a cache entry', () => {
         MODULES['t-a'] = defineAddon<RuleSystemDefinition>(() => ({
-            downtime: true,
+            ext: { downtime: true },
         }));
         MODULES['t-b'] = defineAddon<RuleSystemDefinition>(() => ({
-            corruption: true,
+            ext: { corruption: true },
         }));
 
         const a = ruleSystemOf(sel(['t-a']));
@@ -32,9 +32,9 @@ describe('ruleSystemOf composition', () => {
 
         const plain = ruleSystemOf(sel());
 
-        expect([a.downtime, a.corruption]).toEqual([true, undefined]);
-        expect([b.downtime, b.corruption]).toEqual([undefined, true]);
-        expect([plain.downtime, plain.corruption]).toEqual([
+        expect([a.ext?.downtime, a.ext?.corruption]).toEqual([true, undefined]);
+        expect([b.ext?.downtime, b.ext?.corruption]).toEqual([undefined, true]);
+        expect([plain.ext?.downtime, plain.ext?.corruption]).toEqual([
             undefined,
             undefined,
         ]);

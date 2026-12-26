@@ -5,8 +5,15 @@ import { TRAINING_DISCOUNT } from './rules/training';
 import { defineAddon } from '@/lib/utils/rules/systems/compose';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 
+declare module '@/lib/utils/rules/systems/types' {
+    interface SystemExtensions {
+        downtime?: true;
+    }
+}
+
 export const WFRPDOWNTIME_MODULE = defineAddon<RuleSystemDefinition>(() => ({
     ext: {
+        downtime: true,
         wfrp: {
             characteristicReaders: [DOWNTIME_READER],
             participantStats: [downtimeStats],
@@ -16,5 +23,4 @@ export const WFRPDOWNTIME_MODULE = defineAddon<RuleSystemDefinition>(() => ({
         },
     },
     characterLog: { describe: [describeDowntimeLog] },
-    downtime: true,
 }));

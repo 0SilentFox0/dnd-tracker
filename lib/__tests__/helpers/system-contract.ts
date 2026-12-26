@@ -167,7 +167,7 @@ export function assertSystemContract(
     ])
         expect(typeof component).toBe('function');
 
-    if (definition.downtime) expect(ui.DowntimeTab).toBeDefined();
+    if (definition.ext?.downtime) expect(ui.DowntimeTab).toBeDefined();
 
     if (definition.creation || server.drafts)
         expect(ui.DraftForm).toBeDefined();
