@@ -143,12 +143,12 @@ export function revealReserve(
                     participantName: p.basicInfo.name,
                 }))
             ),
-            ...(joined.psychology.lines.length > 0
+            ...(joined.joinTests.lines.length > 0
                 ? [
                       dmEvent(
                           input.round,
-                          joined.psychology.lines,
-                          joined.psychology.targets
+                          joined.joinTests.lines,
+                          joined.joinTests.targets
                       ),
                   ]
                 : []),

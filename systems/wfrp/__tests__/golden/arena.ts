@@ -22,7 +22,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import { BattleRuleError, dmEvent } from '@/lib/utils/battle/store';
-import { runPsychology } from '@/lib/utils/battle/turn/join-triggers';
+import { runJoinTests } from '@/lib/utils/battle/turn/join-triggers';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { mulberry32 } from '@/lib/utils/common/rng';
 import { stableStringify } from '@/lib/utils/common/stable-stringify';
@@ -166,7 +166,7 @@ export class Arena {
         return this.step('the sides meet', () => {
             const { participants, meta, scene, rng } = this.ctx;
 
-            const { psychology, ...met } = runPsychology(participants, {
+            const { joinTests, ...met } = runJoinTests(participants, {
                 round: scene.round,
                 rng: rng!,
                 rules: meta.rules,
@@ -176,7 +176,7 @@ export class Arena {
                 ...met,
                 pending: this.ctx.pending,
                 events: [
-                    dmEvent(scene.round, lineText(psychology.lines, ' | ')),
+                    dmEvent(scene.round, lineText(joinTests.lines, ' | ')),
                 ],
             };
         });

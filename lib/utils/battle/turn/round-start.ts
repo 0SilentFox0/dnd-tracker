@@ -29,7 +29,7 @@ export function processStartOfRound(
     message: LogLine;
     triggerMessages: LogLine[];
     hookMessages: LogLine[];
-    psychology: { lines: LogLine[]; targets: BattleAction['targets'] };
+    joinTests: { lines: LogLine[]; targets: BattleAction['targets'] };
 } {
     const baseOrder = (initiativeOrder || []).filter(
         (p) => !p.basicInfo?.isExtraTurnSlot
@@ -51,7 +51,7 @@ export function processStartOfRound(
 
     let order = updatedOrder;
 
-    let psychology: { lines: LogLine[]; targets: BattleAction['targets'] } = {
+    let joinTests: { lines: LogLine[]; targets: BattleAction['targets'] } = {
         lines: [],
         targets: [],
     };
@@ -63,7 +63,7 @@ export function processStartOfRound(
 
         order = joined.participants;
         messages.push(...joined.messages);
-        psychology = joined.psychology;
+        joinTests = joined.joinTests;
     }
 
     const round = runAbilities(order, { type: 'roundStart' }, ctx);
@@ -91,7 +91,7 @@ export function processStartOfRound(
         ),
         message: textRef('battleLog.round.start', { round: currentRound }),
         triggerMessages: messages,
-        psychology,
+        joinTests,
         hookMessages: hooked.messages,
     };
 }

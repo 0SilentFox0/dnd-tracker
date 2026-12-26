@@ -733,7 +733,7 @@ it('processStartOfRound: призваний із Fear тестує наявни�
         WFRP_RULES
     );
 
-    expect(out.psychology.targets).toEqual([
+    expect(out.joinTests.targets).toEqual([
         { participantId: 'hero', participantName: hero.basicInfo.name },
     ]);
     expect(
@@ -743,6 +743,6 @@ it('processStartOfRound: призваний із Fear тестує наявни�
     ).toEqual({ fear: 1 });
     expect(
         processStartOfRound([hero], 2, [], () => 0.5, undefined, WFRP_RULES)
-            .psychology.lines
+            .joinTests.lines
     ).toEqual([]);
 });

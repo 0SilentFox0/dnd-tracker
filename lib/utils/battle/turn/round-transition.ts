@@ -77,15 +77,15 @@ export function roundTransition(
         );
     }
 
-    if (roundResult.psychology.lines.length > 0)
+    if (roundResult.joinTests.lines.length > 0)
         st.log.push(
             systemEntry(
                 st,
                 env,
                 st.round,
-                roundResult.psychology.lines,
-                'psychology-round',
-                roundResult.psychology.targets
+                roundResult.joinTests.lines,
+                'join-tests-round',
+                roundResult.joinTests.targets
             )
         );
 }

@@ -29,7 +29,7 @@ import {
     compareInitiative,
     initiativeSlot,
 } from '@/lib/utils/battle/turn/initiative';
-import { runPsychology } from '@/lib/utils/battle/turn/join-triggers';
+import { runJoinTests } from '@/lib/utils/battle/turn/join-triggers';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { BattleParticipant } from '@/types/battle';
@@ -268,7 +268,7 @@ export function createAddParticipantMutation(
 
         const { order, turnIndex } = insertNewcomers(ctx, baked);
 
-        const { participants, psychology } = runPsychology(
+        const { participants, joinTests } = runJoinTests(
             order,
             {
                 round: ctx.scene.round,
@@ -294,12 +294,12 @@ export function createAddParticipantMutation(
                         participantName: p.basicInfo.name,
                     }))
                 ),
-                ...(psychology.lines.length > 0
+                ...(joinTests.lines.length > 0
                     ? [
                           dmEvent(
                               ctx.scene.round,
-                              psychology.lines,
-                              psychology.targets
+                              joinTests.lines,
+                              joinTests.targets
                           ),
                       ]
                     : []),

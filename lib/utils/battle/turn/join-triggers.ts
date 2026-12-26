@@ -12,7 +12,7 @@ import type { LogLine } from '@/types/text';
 export interface JoinTriggersResult {
     participants: BattleParticipant[];
     messages: LogLine[];
-    psychology: { lines: LogLine[]; targets: BattleAction['targets'] };
+    joinTests: { lines: LogLine[]; targets: BattleAction['targets'] };
 }
 
 interface PsychologyCtx {
@@ -22,17 +22,17 @@ interface PsychologyCtx {
     map?: BattleMapConfig | null;
 }
 
-export function runPsychology(
+export function runJoinTests(
     participants: BattleParticipant[],
     ctx: PsychologyCtx,
     newcomerIds?: readonly string[]
 ): {
     participants: BattleParticipant[];
-    psychology: JoinTriggersResult['psychology'];
+    joinTests: JoinTriggersResult['joinTests'];
 } {
     const hooks = ruleSystemOf(ctx.rules).combat.turn?.onJoin;
 
-    if (!hooks) return { participants, psychology: { lines: [], targets: [] } };
+    if (!hooks) return { participants, joinTests: { lines: [], targets: [] } };
 
     const tested = runTurnHooks(hooks, {
         participants,
@@ -53,7 +53,7 @@ export function runPsychology(
 
     return {
         participants: tested.participants,
-        psychology: { lines: tested.messages, targets },
+        joinTests: { lines: tested.messages, targets },
     };
 }
 
@@ -77,7 +77,7 @@ export function runJoinTriggers(
     );
 
     return {
-        ...runPsychology(joined.participants, ctx, newcomerIds),
+        ...runJoinTests(joined.participants, ctx, newcomerIds),
         messages: joined.messages,
     };
 }

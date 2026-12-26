@@ -82,7 +82,7 @@ describe('buildStartOrder: психологія wfrp', () => {
         );
 
         const entry = out.triggerLogEntries.find((e) =>
-            e.id.startsWith('psychology-start')
+            e.id.startsWith('join-tests-start')
         );
 
         expect(entry?.targets).toEqual([

@@ -333,12 +333,12 @@ function applyStartOfBattleAndSort(
             )
         );
 
-    if (battleStart.psychology.lines.length > 0)
+    if (battleStart.joinTests.lines.length > 0)
         triggerLogEntries.push(
             entry(
-                'psychology-start',
-                battleStart.psychology.lines,
-                battleStart.psychology.targets
+                'join-tests-start',
+                battleStart.joinTests.lines,
+                battleStart.joinTests.targets
             )
         );
 

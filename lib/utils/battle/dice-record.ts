@@ -27,10 +27,10 @@ export function attackDiceRolls(input: {
 
     const { sides } = input;
 
-    const d20s: RolledDie[] = [];
+    const thrown: RolledDie[] = [];
 
     if (isSides(sides)) {
-        d20s.push({
+        thrown.push({
             sides,
             value: input.d20,
             ...(firstChosen && { chosen: true }),
@@ -38,7 +38,7 @@ export function attackDiceRolls(input: {
         });
 
         if (second)
-            d20s.push({
+            thrown.push({
                 sides,
                 value: second.value,
                 ...(!firstChosen && { chosen: true }),
@@ -68,8 +68,8 @@ export function attackDiceRolls(input: {
     });
 
     return [
-        ...(d20s.length > 0
-            ? [{ kind: 'attack' as const, rollerId, targetId, dice: d20s }]
+        ...(thrown.length > 0
+            ? [{ kind: 'attack' as const, rollerId, targetId, dice: thrown }]
             : []),
         ...(damage.length > 0
             ? [{ kind: 'damage' as const, rollerId, targetId, dice: damage }]

@@ -40,10 +40,10 @@ describe('runJoinTriggers', () => {
             rules: WFRP_RULES,
         });
 
-        expect(r.psychology.targets).toEqual([
+        expect(r.joinTests.targets).toEqual([
             { participantId: 'h', participantName: 'h' },
         ]);
-        expect(r.psychology.lines).not.toHaveLength(0);
+        expect(r.joinTests.lines).not.toHaveLength(0);
     });
 
     it('does nothing extra for d20 rules', () => {
@@ -54,7 +54,7 @@ describe('runJoinTriggers', () => {
             rules: DEFAULT_RULES,
         });
 
-        expect(r.psychology).toEqual({ lines: [], targets: [] });
+        expect(r.joinTests).toEqual({ lines: [], targets: [] });
         expect(
             r.participants.every(
                 (p) => psychologyState(p).psychologyTested === undefined

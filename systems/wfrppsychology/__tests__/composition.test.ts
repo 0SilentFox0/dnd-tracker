@@ -82,7 +82,7 @@ describe('wfrppsychology module composition', () => {
         expect(on.hooks.leadershipGained).toHaveLength(1);
         expect(on.hooks.psychologyCleansed).toHaveLength(1);
         expect(on.routes).toEqual(expect.arrayContaining(ROUTES));
-        expect(join(modules).psychology.targets).toHaveLength(1);
+        expect(join(modules).joinTests.targets).toHaveLength(1);
     });
 
     it('takes its hooks, actions and panel away when switched off', () => {
@@ -98,7 +98,7 @@ describe('wfrppsychology module composition', () => {
             on.routes.filter((key) => !ROUTES.includes(key))
         );
         expect(off.panels).toHaveLength(on.panels.length - 1);
-        expect(join(OFF).psychology).toEqual({ lines: [], targets: [] });
+        expect(join(OFF).joinTests).toEqual({ lines: [], targets: [] });
     });
 
     it.each(ROUTES)('%s is refused in a battle without the module', async (key) => {

@@ -120,7 +120,9 @@ export function resolveUnitProficiency(
     u: { proficiencyBonus?: number | null; cr?: number | null; level: number },
     system?: RatingRules
 ): number {
-    if (u.proficiencyBonus) return u.proficiencyBonus;
+    const given = u.proficiencyBonus;
+
+    if (given) return given;
 
     const rating = system?.progression.unitRating;
 
@@ -128,5 +130,5 @@ export function resolveUnitProficiency(
 
     if (system && !system.progression.proficiency) return 0;
 
-    return u.proficiencyBonus === 0 ? getProficiencyBonus(u.level) : 2;
+    return given === 0 ? getProficiencyBonus(u.level) : 2;
 }
