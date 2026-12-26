@@ -40,6 +40,7 @@ export function ArtActions({
 
     return (
         <div
+            data-float-bar="page"
             className="sticky bottom-0 z-10 bg-hud-panel pt-1"
             data-testid="art-actions"
         >

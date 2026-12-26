@@ -98,7 +98,11 @@ export function HudFormPage({
                     {children}
                 </div>
                 {actions && !actionsInHead && (
-                    <div className="hud-form-actions">{actions}
+                    <div
+                        className="hud-form-actions"
+                        data-float-bar={wide ? 'form' : undefined}
+                    >
+                        {actions}
                     </div>
                 )}
                 {wide && side && <HudFormAside>{side}</HudFormAside>}

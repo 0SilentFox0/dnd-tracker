@@ -27,6 +27,7 @@ export function MapAimPanel({
         <div
             role="region"
             aria-label={ariaLabel}
+            data-float-bar={slot ? undefined : 'panel'}
             className={cn(
                 HUD_SURFACE,
                 'text-[var(--ink)]',

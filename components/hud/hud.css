@@ -181,6 +181,11 @@ body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 /* the form ActionBar is sticky only below sm, and stacks its buttons there */
 @media (max-width: 639.98px) { html:root:has([data-float-bar="action"]) { --float-bottom: calc(var(--rail-bottom-h) + 4rem); } }
 @media (max-width: 639.98px) { html:root:has([data-float-bar="action"] > * ~ *) { --float-bottom: calc(var(--rail-bottom-h) + 6rem); } }
+/* the wide form bar is sticky below lg; the rail is under it only below md */
+@media (max-width: 767.98px) { html:root:has([data-float-bar="form"]):not(:has([data-read-only] [data-float-bar="form"])) { --float-bottom: calc(var(--rail-bottom-h) + 4rem); } }
+@media (min-width: 768px) and (max-width: 1023.98px) { html:root:has([data-float-bar="form"]):not(:has([data-read-only] [data-float-bar="form"])) { --float-bottom: 4rem; } }
+/* a panel pinned to the screen bottom: title, hint and its buttons */
+@media (max-width: 1023.98px) { html:root:has([data-float-bar="panel"]) { --float-bottom: calc(10rem + env(safe-area-inset-bottom, 0px)); } }
 :root { --shell-header-h: 49px; --rail-top: 49px; --side-rail-w: 4rem; --rail-bottom-h: calc(3.5rem + env(safe-area-inset-bottom, 0px)); --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }
 
 /* wide monitors: widen the game shell, then scale it up (layout stays that of a 1800px screen) */
