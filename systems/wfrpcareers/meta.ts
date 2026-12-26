@@ -38,6 +38,7 @@ export const WFRPCAREERS_META = {
             audience: 'all',
         },
     ],
+    idKeyedRecords: ['talents'],
     dmSections: ['careers'],
     contentKinds: ['careers'],
     contentTables: [

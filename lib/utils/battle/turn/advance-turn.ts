@@ -9,6 +9,7 @@ import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
 import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
 import { isSpellUsageKey } from '@/lib/utils/battle/spell/limits';
+import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
@@ -105,17 +106,7 @@ function restorePerTurnUses(order: BattleParticipant[]): BattleParticipant[] {
     return order.map((p) => {
         const restored = resetUsage(p, 'turn', heldUntilOwnTurn(p));
 
-        const { activeEffects } = restored.battleData;
-
-        if (!activeEffects.some((e) => e.turnUse)) return restored;
-
-        return {
-            ...restored,
-            battleData: {
-                ...restored.battleData,
-                activeEffects: activeEffects.filter((e) => !e.turnUse),
-            },
-        };
+        return removeEffects(restored, (e) => !!e.turnUse).participant;
     });
 }
 

@@ -241,6 +241,8 @@ export interface SystemMeta {
     whatsNew?: readonly WhatsNewEntry[];
     dmSections?: readonly string[];
     contentKinds?: readonly string[];
+    /** Names of records in content rows whose keys are content ids, renamed with them in a copy */
+    idKeyedRecords?: readonly string[];
     contentTables?: readonly ContentTableMeta[];
     detachRefs?: readonly DetachRefMeta[];
     columnRefs?: readonly ColumnRefMeta[];

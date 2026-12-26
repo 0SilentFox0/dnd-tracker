@@ -1,8 +1,12 @@
 import { isRecord } from '@/lib/utils/common/is-record';
 import { itemRef, parseItemRef, refArtifactIds } from '@/lib/utils/items/ref';
+import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
-/** Records of content rows whose keys are content ids: the talents of a unit are keyed by feat id */
-const ID_KEYED = new Set(['talents']);
+const ID_KEYED = new Set(
+    (SYSTEM_META as readonly SystemMeta[]).flatMap(
+        (m) => m.idKeyedRecords ?? []
+    )
+);
 
 const renameKeys = (value: unknown, idMap: ReadonlyMap<string, string>) =>
     isRecord(value)
