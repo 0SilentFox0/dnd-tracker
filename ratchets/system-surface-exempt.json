@@ -134,6 +134,8 @@
     "lib/utils/rules/systems/types-hit.ts": 1,
     "lib/utils/rules/systems/types-participant.ts": 1,
     "lib/utils/rules/systems/types.ts": 1,
+    "lib/utils/systems-kit/abilities.ts": 1,
+    "lib/utils/systems-kit/schemas.ts": 1,
     "lib/utils/templates/manifest.ts": 2,
     "lib/utils/units/unit-create-data.ts": 2,
     "scripts/archive/db/backfill-inspiration-ext.ts": 16,
