@@ -57,7 +57,7 @@ const creature = (id: string, controlledBy: string, dice = '1d20') => ({
 const scene = (
     viewer: { isDM: boolean; userId: string },
     ...initiativeOrder: ReturnType<typeof creature>[]
-) => ({ viewer, battle: { initiativeOrder } });
+) => ({ viewer, battle: { status: 'active', initiativeOrder } });
 
 const PLAYER = { isDM: false, userId: 'u' };
 
@@ -78,9 +78,7 @@ describe('CheckRollDialog', () => {
         press('17');
 
         expect(state.mutate).toHaveBeenCalledWith({
-            rolls: [
-                { participantId: 'hero', checkId: 'k-hero', dice: [17] },
-            ],
+            rolls: [{ participantId: 'hero', checkId: 'k-hero', dice: [17] }],
         });
     });
 
