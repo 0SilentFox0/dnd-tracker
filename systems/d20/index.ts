@@ -5,6 +5,7 @@ import {
     resolveD20Attack,
 } from './rules/attack';
 import { D20_REACH, d20AttackAbility } from './rules/attack/ability';
+import { predictD20Roll } from './rules/attack/predict';
 import { d20RejudgeHit } from './rules/attack/rejudge';
 import { d20EncounterBudget, d20HitModel } from './rules/balance';
 import { readD20Columns, writeD20Columns } from './rules/characteristics/codec';
@@ -127,6 +128,8 @@ export const D20_MODULE: RuleSystemDefinition = {
         dice: 20,
         actionEconomy: { bonusAction: true, reaction: true },
         resolveAttack: resolveD20Attack,
+        predictRoll: predictD20Roll,
+        secondDie: true,
         rejudgeHit: d20RejudgeHit,
         damage: d20Damage,
         combineResistance: d20CombineResistance,

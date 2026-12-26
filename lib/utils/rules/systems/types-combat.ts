@@ -31,6 +31,7 @@ import type { ActionDetailsView } from './types-sheet';
 import type { RuleSystemTurn } from './types-turn';
 
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
+import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
 import type { DamageConsequencesResult } from '@/lib/utils/battle/damage/consequences';
 import type { DieFx } from '@/lib/utils/battle/fx/dice/types';
 import type {
@@ -131,6 +132,20 @@ export type ActionAssertCtx =
           rules?: Ruleset;
       };
 
+export type RollVerdict = 'hit' | 'crit' | 'miss' | 'critFail';
+
+/** A roll made on the client, to be judged before the server answers */
+export interface RollPrediction {
+    attacker: BattleParticipant;
+    target: BattleParticipant;
+    attack: BattleAttack;
+    order: BattleParticipant[];
+    round: number;
+    map?: BattleMapConfig | null;
+    rules: Ruleset;
+    roll: { die: number; second?: number; mode: RollMode };
+}
+
 export interface RuleSystemCombat {
     /** Critical-hit thresholds and effects of the campaign rules; absent means the neutral defaults */
     crit?(rules: Ruleset): CritRules;
@@ -177,6 +192,10 @@ export interface RuleSystemCombat {
     rerollToken?: InspirationRules;
     /** Who judges an attack: the client rolls and the server checks vs AC, or the server resolves the whole test */
     judge: 'client' | 'server';
+    /** What a client-judged roll comes to; every base with `judge: 'client'` has it */
+    predictRoll?(input: RollPrediction): RollVerdict;
+    /** Advantage and disadvantage roll a second die; absent = one die decides */
+    secondDie?: true;
     attack?: RuleSystemAttackHooks;
     /** Attack roll of a zone trigger against one target; absent means a zone attack hits without a roll */
     zoneAttack?(ctx: { rng: () => number; bonus: number; ac: number }): {

@@ -28,6 +28,8 @@ let castSpell: typeof import('@/lib/utils/battle/spell').castSpell;
 
 let placed: typeof import('@/lib/utils/battle/__tests__/fixtures/placed').placed;
 
+let rollOutcomeOf: typeof import('@/lib/utils/battle/flows/roll-outcome').rollOutcomeOf;
+
 // the global setup already loaded the lookup modules; the mocks below only reach a fresh graph
 beforeAll(async () => {
     vi.resetModules();
@@ -47,6 +49,9 @@ beforeAll(async () => {
     ));
     ({ castSpell } = await import('@/lib/utils/battle/spell'));
     ({ placed } = await import('@/lib/utils/battle/__tests__/fixtures/placed'));
+    ({ rollOutcomeOf } = await import(
+        '@/lib/utils/battle/flows/roll-outcome'
+    ));
 });
 
 vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => ({
@@ -179,6 +184,39 @@ describe('start, attack and next-turn on a d6pool base', () => {
 
         expect(hpOf(out.participants ?? [], 't')).toBe(2);
     });
+});
+
+describe('the client of a d6pool base', () => {
+    it.each([1, 2, 3, 4, 5, 6])(
+        'predicts for a roll of %i what the server judges',
+        (face) => {
+            const attacker = placed('a', { side: ParticipantSide.ALLY });
+
+            const target = placed('t', { side: ParticipantSide.ENEMY });
+
+            const order = [attacker, target];
+
+            const server = D6POOL_RESOLVED.combat.resolveAttack({
+                attacker,
+                target,
+                attack: SPEAR,
+                participants: order,
+                rules: DEFAULT_RULES,
+                rng: () => 0,
+                manualRoll: face,
+            });
+
+            expect(
+                rollOutcomeOf(
+                    attacker,
+                    target,
+                    SPEAR,
+                    { order, round: 1, rules: DEFAULT_RULES },
+                    { d20: face, mode: 'normal' }
+                )
+            ).toBe(server.isHit ? 'hit' : 'miss');
+        }
+    );
 });
 
 describe('core actions of a base without them', () => {

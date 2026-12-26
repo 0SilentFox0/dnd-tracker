@@ -120,6 +120,7 @@ export const D6POOL_SYSTEM: RuleSystemDefinition = {
         participantFields: ({ characteristics }) =>
             D6POOL_SLOT.write(poolOf(characteristics) ?? { pool: 1 }),
         resolveAttack: d6Attack,
+        predictRoll: ({ roll }) => (roll.die >= 4 ? 'hit' : 'miss'),
         damage: () => ({}),
         onZeroHp: (ctx) => ({
             participant: ctx.after,

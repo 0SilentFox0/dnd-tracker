@@ -49,7 +49,7 @@ function rollStrike(
         ? chosenTargets.findIndex((t) => t.basicInfo.id === target.basicInfo.id)
         : i;
 
-    const sides = ruleSystemOf(input.rules).combat.dice;
+    const { dice: sides, secondDie } = ruleSystemOf(input.rules).combat;
 
     const serverD20 = input.serverRolls || opts.serverRolled || data.serverRoll;
 
@@ -74,7 +74,7 @@ function rollStrike(
         : ctx.dice.next();
 
     const second =
-        serverD20 || sides !== 20
+        serverD20 || !secondDie
             ? undefined
             : (data.secondRolls?.[chosenAt] ??
               data.advantageRoll ??

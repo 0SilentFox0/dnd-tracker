@@ -3,7 +3,10 @@ export { legendaryKindOf } from '@/lib/utils/battle/actions/access';
 export { emptyAmmo } from '@/lib/utils/battle/ammo';
 export { autoCritsAdjacent } from '@/lib/utils/battle/attack/adjacent-crit';
 export { assertAttackAllowed } from '@/lib/utils/battle/attack/assert-allowed';
-export { calculateAttackBonus } from '@/lib/utils/battle/attack/bonus';
+export {
+    calculateAttackBonus,
+    predictAttack,
+} from '@/lib/utils/battle/attack/bonus';
 export type {
     AttackMathSystem,
     RollMode,
@@ -13,11 +16,15 @@ export {
     attackDiceOf,
 } from '@/lib/utils/battle/attack/bonus-math';
 export { cancelCritIfImmune } from '@/lib/utils/battle/attack/crit-immunity';
-export { critCatalogOf } from '@/lib/utils/battle/attack/crit-rules';
+export {
+    critCatalogOf,
+    critRulesOf,
+} from '@/lib/utils/battle/attack/crit-rules';
 export { defaultAttackAbility } from '@/lib/utils/battle/attack/default-ability';
 export { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
 export { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 export { hitChance } from '@/lib/utils/battle/balance/hit-chance';
+export { resolveAttackRoll } from '@/lib/utils/battle/common/attack-roll-helpers';
 export { rollAttackDamage } from '@/lib/utils/battle/damage/roll-attack';
 export { lineOfFire } from '@/lib/utils/battle/grid/line-of-fire';
 export { pushAway } from '@/lib/utils/battle/grid/push';
