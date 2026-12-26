@@ -67,7 +67,7 @@ const updateRules = (
 ): Promise<{ text: string }[]> =>
     table === 'campaigns'
         ? tx.$queryRaw(
-              Prisma.sql`UPDATE campaigns SET rules = ${next}::jsonb WHERE id = ${id} AND rules::text = ${expected} RETURNING rules::text AS text`
+              Prisma.sql`UPDATE campaigns SET rules = ${next}::jsonb, "updatedAt" = now() WHERE id = ${id} AND rules::text = ${expected} RETURNING rules::text AS text`
           )
         : tx.$queryRaw(
               Prisma.sql`UPDATE battle_scenes SET rules = ${next}::jsonb WHERE id = ${id} AND rules::text = ${expected} RETURNING rules::text AS text`

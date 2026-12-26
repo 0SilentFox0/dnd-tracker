@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { createClient } from '@/lib/supabase/server';
 import { errorResponse } from '@/lib/utils/api/api-response';
 import type { Ruleset } from '@/lib/utils/rules';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { parseRulesCached } from '@/lib/utils/rules/schema';
 
 export interface AuthResult {
     userId: string;
@@ -71,6 +71,42 @@ export async function requireAuthUser(): Promise<
     };
 }
 
+const RULES_KEPT = 50;
+
+/** Rules with critical tables are tens of KB: read again only after the campaign row changed */
+const knownRules = new Map<string, { at: number; rules: unknown }>();
+
+async function storedRules(
+    campaignId: string,
+    row: { rules?: unknown; updatedAt?: Date }
+): Promise<unknown> {
+    let { rules, updatedAt } = row;
+
+    if (rules === undefined) {
+        const known = knownRules.get(campaignId);
+
+        if (known && known.at === updatedAt?.getTime()) return known.rules;
+
+        const fresh = await prisma.campaign.findUnique({
+            where: { id: campaignId },
+            select: { rules: true, updatedAt: true },
+        });
+
+        ({ rules, updatedAt } = fresh ?? {});
+    }
+
+    knownRules.delete(campaignId);
+
+    if (updatedAt) {
+        knownRules.set(campaignId, { at: updatedAt.getTime(), rules });
+
+        if (knownRules.size > RULES_KEPT)
+            knownRules.delete(knownRules.keys().next().value as string);
+    }
+
+    return rules;
+}
+
 /** The one read of a campaign together with the caller's own membership; `role` is absent for a stranger */
 export async function loadMembership(campaignId: string, userId: string) {
     const row = await prisma.campaign.findUnique({
@@ -79,7 +115,8 @@ export async function loadMembership(campaignId: string, userId: string) {
             id: true,
             kind: true,
             maxLevel: true,
-            rules: true,
+            rules: !knownRules.has(campaignId),
+            updatedAt: true,
             allowPlayerEdit: true,
             demoOwnerId: true,
             members: {
@@ -91,9 +128,15 @@ export async function loadMembership(campaignId: string, userId: string) {
 
     if (!row) return null;
 
-    const { members, ...campaign } = row;
+    const { members, updatedAt, rules, ...campaign } = row;
 
-    return { campaign, role: members[0]?.role };
+    return {
+        campaign: {
+            ...campaign,
+            rules: await storedRules(campaignId, { rules, updatedAt }),
+        },
+        role: members[0]?.role,
+    };
 }
 
 /** Rules are parsed only for a caller who is let in */
@@ -104,7 +147,7 @@ export const accessCampaign = ({
     Awaited<ReturnType<typeof loadMembership>>
 >['campaign']): CampaignAccessResult['campaign'] => ({
     ...campaign,
-    rules: parseRules(rules),
+    rules: parseRulesCached(rules),
 });
 
 export async function membershipAccess(

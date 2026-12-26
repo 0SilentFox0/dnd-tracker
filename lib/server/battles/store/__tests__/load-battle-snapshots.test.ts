@@ -85,7 +85,12 @@ function fakeDb(rows = stored) {
         db: {
             battleScene: { findFirst },
             battleParticipant: { findMany },
-            $queryRaw: vi.fn(async () => []),
+            $queryRaw: vi.fn(async () => [
+                {
+                    rulesHash: 'rules',
+                    rulesJson: JSON.stringify({ system: { key: 'homm' } }),
+                },
+            ]),
         } as unknown as BattleDb,
         findFirst,
         findMany,

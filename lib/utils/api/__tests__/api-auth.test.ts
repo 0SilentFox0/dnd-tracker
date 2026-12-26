@@ -117,6 +117,7 @@ describe('api-auth', () => {
                     kind: true,
                     maxLevel: true,
                     rules: true,
+                    updatedAt: true,
                     allowPlayerEdit: true,
                     demoOwnerId: true,
                     members: {

@@ -62,7 +62,7 @@ const sceneRow = (extra: Record<string, unknown>) => ({
     ...extra,
 });
 
-/** What `readSceneMap` gets for the scene row */
+/** What `readSceneDocs` gets for the scene row */
 const sceneMapRow = (row: ReturnType<typeof sceneRow>) => {
     const { map, mapState } = row as {
         map: BattleMapConfig | null;
@@ -73,6 +73,8 @@ const sceneMapRow = (row: ReturnType<typeof sceneRow>) => {
         hash: map && JSON.stringify(map),
         json: map && JSON.stringify(map),
         hasState: Boolean(mapState),
+        rulesHash: 'rules',
+        rulesJson: JSON.stringify(row.rules),
         ...mapState,
     };
 };
