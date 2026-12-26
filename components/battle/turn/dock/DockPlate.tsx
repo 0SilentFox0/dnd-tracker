@@ -58,33 +58,33 @@ const dockCells = (
     status: DockStatus,
     economy: { bonusAction: boolean; reaction: boolean }
 ) => [
-        {
-            key: 'action',
-            icon: actionIcon.attack,
-            label: t('action'),
-            spent: status.actionUsed,
-        },
-        ...(economy.bonusAction
-            ? [
-                  {
-                      key: 'bonus',
-                      icon: actionIcon.bonus,
-                      label: t('bonus'),
-                      spent: !status.bonusAvailable,
-                  },
-              ]
-            : []),
-        ...(economy.reaction && status.reactionAvailable !== null
-            ? [
-                  {
-                      key: 'reaction',
-                      icon: Shield,
-                      label: t('reaction'),
-                      spent: !status.reactionAvailable,
-                  },
-              ]
-            : []),
-    ];
+    {
+        key: 'action',
+        icon: actionIcon.attack,
+        label: t('action'),
+        spent: status.actionUsed,
+    },
+    ...(economy.bonusAction
+        ? [
+              {
+                  key: 'bonus',
+                  icon: actionIcon.bonus,
+                  label: t('bonus'),
+                  spent: !status.bonusAvailable,
+              },
+          ]
+        : []),
+    ...(economy.reaction && status.reactionAvailable !== null
+        ? [
+              {
+                  key: 'reaction',
+                  icon: Shield,
+                  label: t('reaction'),
+                  spent: !status.reactionAvailable,
+              },
+          ]
+        : []),
+];
 
 export function DockPlate({
     status,
@@ -109,7 +109,9 @@ export function DockPlate({
 
     const cells = dockCells(t, status, economy);
 
-    const left = move ? Math.max(0, Math.floor(move.max - move.used + 1e-6)) : 0;
+    const left = move
+        ? Math.max(0, Math.floor(move.max - move.used + 1e-6))
+        : 0;
 
     const actionsButton = (
         <HudButton
@@ -144,6 +146,7 @@ export function DockPlate({
     return (
         <div
             className="hud-dock"
+            data-float-bar="dock"
             data-compact={compact || undefined}
         >
             {compact ? (

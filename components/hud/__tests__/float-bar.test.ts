@@ -49,6 +49,26 @@ describe('bars stuck to the bottom of a phone page', () => {
         expect(rules.every((l) => l.includes('[data-read-only]'))).toBe(true);
     });
 
+    it('raise the battle prompts above the dock, one over another', () => {
+        expect(read('components/battle/turn/dock/DockPlate.tsx')).toContain(
+            'data-float-bar="dock"'
+        );
+        expect(
+            read('components/hud/hud.css')
+                .split('\n')
+                .filter((l) => l.includes('[data-float-bar="dock"]'))
+        ).toHaveLength(2);
+        expect(read('components/battle/scene/BattleScreen.tsx')).toContain(
+            'bottom-[calc(1rem+var(--float-bottom,0px))]'
+        );
+
+        for (const prompt of [
+            'components/battle/dm/DmRevivePrompt.tsx',
+            'components/battle/plan/PlanPendingCard.tsx',
+        ])
+            expect(read(prompt)).not.toMatch(/\bfixed\b/);
+    });
+
     it('lack no mark', () => {
         const unmarked = ['app', 'components', 'systems']
             .flatMap(walk)
