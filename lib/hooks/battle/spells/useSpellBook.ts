@@ -15,6 +15,7 @@ import { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import { useSpellAutoPick } from '@/lib/hooks/battle/spells/useSpellAutoPick';
 import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
+import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
 import { useText } from '@/lib/i18n/use-text';
 import {
@@ -113,7 +114,11 @@ export function useSpellBook(
 
     const targeting = useSpellBookTargets(caster, flow, dispatch);
 
-    const { state, onMap, view: { targets, inRange } } = targeting;
+    const {
+        state,
+        onMap,
+        view: { targets, inRange },
+    } = targeting;
 
     const saveTargets = spellSaveTargets(targets, state, scene.viewer);
 
@@ -138,6 +143,8 @@ export function useSpellBook(
         state.useIngredient ?? false
     );
 
+    const ticket = useSubmitTicket(state.step);
+
     useSpellCastSubmit({
         caster,
         selected,
@@ -156,7 +163,14 @@ export function useSpellBook(
         spells,
         byLevel,
         selected,
-        flags: { magic, attackDice, free, special: !!special, bypassCost, universalSlot },
+        flags: {
+            magic,
+            attackDice,
+            free,
+            special: !!special,
+            bypassCost,
+            universalSlot,
+        },
         targeting,
         saveTargets,
         source,
@@ -166,6 +180,7 @@ export function useSpellBook(
     });
 
     const actions = spellBookActions({
+        ticket,
         caster,
         selected,
         levels,

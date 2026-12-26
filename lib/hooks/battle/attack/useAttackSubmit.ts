@@ -3,6 +3,7 @@
 import { type Dispatch, useEffect, useEffectEvent } from 'react';
 
 import { useCritPause } from '@/lib/hooks/battle/attack/useCritPause';
+import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import {
     useBattleSceneActions,
     useBattleSceneChrome,
@@ -46,7 +47,7 @@ export function useAttackSubmit({
 
     const order = scene.battle.initiativeOrder;
 
-    const finish = (attackerId: string, seen: Set<number>) => {
+    const finish = (attackerId: string, seen: Set<number>, live: boolean) => {
         const current = scene.readBattle();
 
         const log = current?.battleLog ?? [];
@@ -59,7 +60,7 @@ export function useAttackSubmit({
             state.strikes
         );
 
-        dispatch({ type: 'SUCCESS', results });
+        if (live) dispatch({ type: 'SUCCESS', results });
 
         const strike = state.strikes[0];
 
@@ -88,14 +89,19 @@ export function useAttackSubmit({
         onDone?.();
     };
 
-    const settle = (attackerId: string, seen: Set<number>) => {
+    const settle = (
+        attackerId: string,
+        seen: Set<number>,
+        live: boolean = true
+    ) => {
         try {
-            finish(attackerId, seen);
+            finish(attackerId, seen, live);
         } catch (e) {
-            dispatch({
-                type: 'FAIL',
-                error: e instanceof Error ? e.message : FAIL_TEXT,
-            });
+            if (live)
+                dispatch({
+                    type: 'FAIL',
+                    error: e instanceof Error ? e.message : FAIL_TEXT,
+                });
         }
     };
 
@@ -110,8 +116,12 @@ export function useAttackSubmit({
             }),
     });
 
+    const ticket = useSubmitTicket(state.step);
+
     const send = useEffectEvent(async () => {
         if (!attacker) return;
+
+        const current = ticket();
 
         const seen = new Set(
             (scene.battle.battleLog ?? []).map((e) => e.actionIndex)
@@ -124,22 +134,25 @@ export function useAttackSubmit({
                 attackPayload(state, attacker.basicInfo.id)
             );
         } catch (e) {
-            dispatch({
-                type: 'FAIL',
-                error: e instanceof Error ? e.message : FAIL_TEXT,
-            });
+            if (current())
+                dispatch({
+                    type: 'FAIL',
+                    error: e instanceof Error ? e.message : FAIL_TEXT,
+                });
 
             return;
         }
 
         if (res?.pendingChoice) {
+            if (!current()) return;
+
             pauseCrit(seen);
             dispatch({ type: 'WAIT_CRIT' });
 
             return;
         }
 
-        settle(attacker.basicInfo.id, seen);
+        settle(attacker.basicInfo.id, seen, current());
     });
 
     useEffect(() => {

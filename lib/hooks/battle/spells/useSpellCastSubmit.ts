@@ -4,6 +4,7 @@ import { type Dispatch, useEffect, useEffectEvent } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useCritPause } from '@/lib/hooks/battle/attack/useCritPause';
+import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import {
     useBattleSceneActions,
     useBattleSceneChrome,
@@ -48,8 +49,9 @@ export function useSpellCastSubmit({
 
     const t = useTranslations('battleWizards.spell');
 
-    const finish = (changes: HpChanges, seen: Set<number>) => {
-        dispatch({ type: 'SUCCESS' });
+    const finish = (changes: HpChanges, seen: Set<number>, live = true) => {
+        if (live) dispatch({ type: 'SUCCESS' });
+
         result.show(
             buildSpellResultFx(
                 selected?.name ?? t('fallbackName'),
@@ -97,8 +99,12 @@ export function useSpellCastSubmit({
             }),
     });
 
+    const ticket = useSubmitTicket(state.step);
+
     const send = useEffectEvent(async () => {
         if (!caster) return;
+
+        const current = ticket();
 
         const seen = new Set(
             (scene.battle.battleLog ?? []).map((e) => e.actionIndex)
@@ -119,14 +125,18 @@ export function useSpellCastSubmit({
             });
 
             if (res?.pendingChoice) {
+                if (!current()) return;
+
                 pauseCrit(seen);
                 dispatch({ type: 'WAIT_CRIT' });
 
                 return;
             }
 
-            finish(res?.hpChanges ?? [], seen);
+            finish(res?.hpChanges ?? [], seen, current());
         } catch (e) {
+            if (!current()) return;
+
             dispatch({
                 type: 'FAIL',
                 error:

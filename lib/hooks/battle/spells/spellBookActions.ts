@@ -84,7 +84,14 @@ function declaredCast(
             .filter(
                 (p) =>
                     state.targetIds.includes(p.basicInfo.id) &&
-                    !spellTargetInRange(map, caster, p, pick.range, rules, order)
+                    !spellTargetInRange(
+                        map,
+                        caster,
+                        p,
+                        pick.range,
+                        rules,
+                        order
+                    )
             )
             .map((p) => p.basicInfo.id),
     };
@@ -101,6 +108,7 @@ export function spellBookActions(context: SpellBookActionsContext) {
         ops,
         inRange,
         setFinishLong,
+        ticket,
         onDone,
     } = context;
 
@@ -143,6 +151,8 @@ export function spellBookActions(context: SpellBookActionsContext) {
         prepareCast: async (cancel = false) => {
             if (!caster || !selected) return;
 
+            const current = ticket();
+
             try {
                 await ops.castSpell.mutateAsync({
                     ...spellPayload(state),
@@ -154,9 +164,12 @@ export function spellBookActions(context: SpellBookActionsContext) {
                     diceRolls: [],
                     ...(cancel && { cancelCasting: true }),
                 });
-                dispatch({ type: 'CLOSE' });
+                if (current()) dispatch({ type: 'CLOSE' });
+
                 onDone?.();
             } catch (e) {
+                if (!current()) return;
+
                 dispatch({
                     type: 'FAIL',
                     error:
