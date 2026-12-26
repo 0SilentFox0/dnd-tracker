@@ -3,7 +3,7 @@ import { drawBuilding } from '@/lib/utils/canvas/terrain/settlement/buildings';
 import { compassCenter, drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawDecorItem, drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
 import { blurInto, SHADOW_SIGMA, shadowCanvases, shadowMargin } from '@/lib/utils/canvas/terrain/settlement/filter';
-import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower, riverCrossings, wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { drawBaileyWall, drawGatehouse, drawWallRun, drawWallTower } from '@/lib/utils/canvas/terrain/settlement/fortif';
 import { drawGroundItems, drawUserFortif } from '@/lib/utils/canvas/terrain/settlement/ground-items';
 import { drawRoad } from '@/lib/utils/canvas/terrain/settlement/roads';
 import { type PaintCtx, polyPath, TAU } from '@/lib/utils/canvas/terrain/settlement/style';
@@ -11,6 +11,7 @@ import { drawTree } from '@/lib/utils/canvas/terrain/settlement/trees';
 import { rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import { itemRnd } from '@/lib/utils/terrain/settlement/rng';
+import { riverCrossings, wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
 import type { Pt, Settlement } from '@/types/terrain';
 
 export function drawGateRoads(p: PaintCtx, s: Settlement): void {
@@ -66,13 +67,9 @@ function drawWallSystem(p: PaintCtx, s: Settlement, runs: Pt[][]): void {
     }
 }
 
-/** `mul` stretches cast shadows (the painted look has taller walls). */
-export function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingContext2D, ac: CanvasRenderingContext2D, runs: Pt[][], mul = 1): void {
-    const { st } = p;
+type Ctx = CanvasRenderingContext2D;
 
-    sc.fillStyle = st === 'c' ? 'rgba(22,14,6,.36)' : 'rgba(69,48,26,.2)';
-    ac.fillStyle = st === 'c' ? 'rgba(12,6,0,.5)' : 'rgba(69,48,26,.2)';
-
+function houseShadows(s: Settlement, sc: Ctx, ac: Ctx, mul: number): void {
     for (const b of s.houses) {
         if (b.kind === 'dome') {
             const r = b.r ?? 17;
@@ -124,7 +121,10 @@ export function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingCont
             }
         }
     }
+}
 
+/** Towers, stalls, trees and windmills. */
+function propShadows(s: Settlement, sc: Ctx): void {
     for (const t of s.towers.concat(s.utowers)) {
         sc.beginPath();
         sc.arc(t.x + 4, t.y + 5.5, t.r + 1, 0, TAU);
@@ -153,7 +153,9 @@ export function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingCont
         sc.ellipse(d.x + 5 * k, d.y + 7 * k, 12 * k, 10 * k, 0, 0, TAU);
         sc.fill();
     }
+}
 
+function wallShadows(s: Settlement, sc: Ctx, runs: Pt[][]): void {
     if (runs.length) {
         sc.strokeStyle = sc.fillStyle;
         sc.lineWidth = 11;
@@ -183,6 +185,18 @@ export function shadowLayers(p: PaintCtx, s: Settlement, sc: CanvasRenderingCont
         w.run.forEach((q, i) => (i ? sc.lineTo(q[0] + 4.5, q[1] + 6) : sc.moveTo(q[0] + 4.5, q[1] + 6)));
         sc.stroke();
     }
+}
+
+/** `mul` stretches cast shadows (the painted look has taller walls). */
+export function shadowLayers(p: PaintCtx, s: Settlement, sc: Ctx, ac: Ctx, runs: Pt[][], mul = 1): void {
+    const { st } = p;
+
+    sc.fillStyle = st === 'c' ? 'rgba(22,14,6,.36)' : 'rgba(69,48,26,.2)';
+    ac.fillStyle = st === 'c' ? 'rgba(12,6,0,.5)' : 'rgba(69,48,26,.2)';
+
+    houseShadows(s, sc, ac, mul);
+    propShadows(s, sc);
+    wallShadows(s, sc, runs);
 }
 
 /** The ground on the canvas, ready for what stands on it. */

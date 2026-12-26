@@ -1,7 +1,7 @@
 import { itemsIn, meets, wallBox } from '@/lib/utils/canvas/terrain/settlement/bounds';
 import { compassCenter, drawCompass, drawTitle } from '@/lib/utils/canvas/terrain/settlement/cartouche';
 import { drawStall } from '@/lib/utils/canvas/terrain/settlement/decor';
-import { riverCrossings, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { riverCrossings, wallRuns } from '@/lib/utils/terrain/settlement/walls';
 import { drawGroundFlat } from '@/lib/utils/canvas/terrain/settlement/ground-items';
 import { castShadows, clearRiverCrossings, drawGateRoads, startTop } from '@/lib/utils/canvas/terrain/settlement/paint-top';
 import { drawBoatStanding, drawDockStanding } from '@/lib/utils/canvas/terrain/settlement/painted/boats';

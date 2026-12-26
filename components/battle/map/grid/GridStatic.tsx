@@ -7,18 +7,16 @@ import {
     BLOCKED_HATCH_ID,
     DIFFICULT_HATCH_ID,
     FLAME_ID,
-    FLAME_SIZE,
     GRID_COLORS,
     HATCH_ID,
     HAZARD_GRADIENT_ID,
     inWindow,
     TERRAIN_FILL,
-    ZONE_FILL,
 } from './grid-style';
+import { HazardGround, HazardLayer } from './GridHazards';
 
 import { BLOCKED_LOOK } from '@/lib/constants/map-art/blocked-look';
 import {
-    cellCenter,
     gridOf,
     type GridWindow,
     isDamagingCell,
@@ -172,21 +170,12 @@ interface GridStaticProps {
 
 const NO_EMITTERS: readonly LightEmitter[] = [];
 
-export const GridStatic = memo(function GridStatic({
-    map,
-    blocked,
-    window,
-    rotated,
-    showBlocked,
-    hazardFx,
-    light,
-}: GridStaticProps) {
-    const g = useMemo(
-        () => groupTerrain(map.terrain, blocked),
-        [map.terrain, blocked]
-    );
-
-    const shade = useMemo(
+function useLightShade(
+    map: BattleMapConfig,
+    light: GridStaticProps['light'],
+    window: GridWindow | null
+) {
+    return useMemo(
         () =>
             lightShade(
                 {
@@ -211,6 +200,23 @@ export const GridStatic = memo(function GridStatic({
             window,
         ]
     );
+}
+
+export const GridStatic = memo(function GridStatic({
+    map,
+    blocked,
+    window,
+    rotated,
+    showBlocked,
+    hazardFx,
+    light,
+}: GridStaticProps) {
+    const g = useMemo(
+        () => groupTerrain(map.terrain, blocked),
+        [map.terrain, blocked]
+    );
+
+    const shade = useLightShade(map, light, window);
 
     const grid = gridOf(map);
 
@@ -264,35 +270,7 @@ export const GridStatic = memo(function GridStatic({
                     <path d={paths.difficultKind} fill="transparent" />
                 </g>
             )}
-            {(g.damaging.length > 0 ||
-                g.timed.length > 0 ||
-                g.zone.length > 0) && (
-                <g data-terrain="hazard">
-                    {g.zone.length > 0 && (
-                        <path d={paths.zone} fill={ZONE_FILL} />
-                    )}
-                    {!hazardFx && g.damaging.length > 0 && (
-                        <path d={paths.damaging} fill={TERRAIN_FILL.hazard} />
-                    )}
-                    {!hazardFx && g.timed.length > 0 && (
-                        <path
-                            data-hazard-timed=""
-                            d={paths.timed}
-                            fill={TERRAIN_FILL.hazard}
-                        />
-                    )}
-                    {!hazardFx && hazardKeys.length > 0 && (
-                        <path
-                            d={paths.hazardOutline}
-                            fill="none"
-                            stroke={GRID_COLORS.hazardOutline}
-                            strokeOpacity={0.9}
-                            strokeWidth={1.5}
-                            vectorEffect="non-scaling-stroke"
-                        />
-                    )}
-                </g>
-            )}
+            <HazardGround groups={g} paths={paths} flat={!hazardFx} />
             {g.difficult.length > 0 && (
                 <path
                     data-difficult=""
@@ -318,43 +296,12 @@ export const GridStatic = memo(function GridStatic({
                 />
             )}
             {layerKeys.length > 0 && (
-                <g data-hazard-layer="">
-                    <g className="battle-map-ember">
-                        <path
-                            d={paths.hazardFill}
-                            fill={GRID_COLORS.hazardEmber}
-                        />
-                        <path
-                            d={paths.hazardOutline}
-                            fill="none"
-                            stroke={GRID_COLORS.hazardEmberOutline}
-                            strokeWidth={2}
-                            vectorEffect="non-scaling-stroke"
-                        />
-                    </g>
-                    <g className="battle-map-flame">
-                        {flames.map((k) => {
-                            const c = cellCenter(parseCellKey(k), grid);
-
-                            return (
-                                <use
-                                    key={k}
-                                    data-hazard-flame={k}
-                                    href={`#${FLAME_ID}`}
-                                    x={c.x - FLAME_SIZE / 2}
-                                    y={c.y - FLAME_SIZE / 2}
-                                    width={FLAME_SIZE}
-                                    height={FLAME_SIZE}
-                                    transform={
-                                        rotated
-                                            ? `rotate(-90 ${c.x} ${c.y})`
-                                            : undefined
-                                    }
-                                />
-                            );
-                        })}
-                    </g>
-                </g>
+                <HazardLayer
+                    paths={paths}
+                    flames={flames}
+                    grid={grid}
+                    rotated={rotated}
+                />
             )}
             {paths.blocked && (
                 <>

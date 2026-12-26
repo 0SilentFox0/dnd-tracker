@@ -1,5 +1,5 @@
 import { HT_SU, OBLIQUE_LIFT, WALL_SEGMENT_SU } from '@/lib/constants/terrain/settlement';
-import { wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
 import { area, oct, pip, rectCorners } from '@/lib/utils/terrain/settlement/geometry';
 import { partsOf } from '@/lib/utils/terrain/settlement/parts';
 import type { Pt, SBuilding, SDecor, Settlement, SGate, SPart, SStall, STower, STree } from '@/types/terrain';

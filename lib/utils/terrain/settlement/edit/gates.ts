@@ -1,4 +1,4 @@
-import { GATE_CLEAR, wallRuns } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { GATE_CLEAR, wallRuns } from '@/lib/utils/terrain/settlement/walls';
 import { clamp } from '@/lib/utils/common/clamp';
 import { commitBundle } from '@/lib/utils/terrain/settlement/edit/commit';
 import { type Factory, tempIds } from '@/lib/utils/terrain/settlement/edit/factory-kit';

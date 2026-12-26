@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { riverCrossings, wallRuns, wallTowers } from '@/lib/utils/canvas/terrain/settlement/fortif';
+import { riverCrossings, wallRuns, wallTowers } from '@/lib/utils/terrain/settlement/walls';
 import { generateSettlement } from '@/lib/utils/terrain/generate/settlement';
 import { coastFns } from '@/lib/utils/terrain/settlement/scene';
 
