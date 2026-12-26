@@ -347,6 +347,7 @@ function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
             roll,
             crit: !!outcome.attack?.crit,
             ownShare: own ? outcome.factor * (outcome.halfMiss ? 0.5 : 1) : 1,
+            ownMultiplier: own ? outcome.raceMultiplier : 1,
         });
     else runEffect(state, effect, effectIndex, [id], roll);
 }

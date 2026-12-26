@@ -415,3 +415,41 @@ describe('separate hits stay separate', () => {
         expect(r.failures).toBe(2);
     });
 });
+
+describe('a part with its own dice on a critical attack', () => {
+    const attack = spellOf([fire, part('radiant', '2d6')], {
+        resolution: { kind: 'attack' },
+    });
+
+    const hpLost = (d20: number) =>
+        100 -
+        cast(attack, foe({ currentHp: 100, maxHp: 100 }), { d20 }).stats
+            .currentHp;
+
+    // spell roll 7 doubled to 7 + 2d20, own 2d6 at rng 0.5 is 8 and 4d6 is 16
+    it('doubles them like the spell roll', () => {
+        expect(hpLost(20) - hpLost(19)).toBe(22 + 8);
+    });
+});
+
+describe('a part with its own dice and the race modifier of the spell', () => {
+    const vulnerable = spellOf([part('radiant', '2d6')], {
+        resolution: { kind: 'attack' },
+        raceModifiers: [{ raceId: 'orc', percent: 100 }],
+    });
+
+    const hpLost = (raceId?: string) => {
+        const p = foe({ currentHp: 100, maxHp: 100 });
+
+        return (
+            100 -
+            cast(vulnerable, { ...p, abilities: { ...p.abilities, raceId } }, {
+                d20: 19,
+            }).stats.currentHp
+        );
+    };
+
+    it('scales them like the spell roll', () => {
+        expect(hpLost('orc')).toBe(2 * hpLost());
+    });
+});

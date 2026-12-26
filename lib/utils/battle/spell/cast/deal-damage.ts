@@ -3,6 +3,10 @@ import { resolveAmount } from '@/lib/utils/abilities/engine/core/amount';
 import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
 import type { Effect } from '@/lib/utils/abilities/schema';
+import {
+    critDoublesDice,
+    doubledDice,
+} from '@/lib/utils/battle/attack/crit-dice';
 import { getP, put } from '@/lib/utils/battle/common/action-flow';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
@@ -93,15 +97,22 @@ interface SpellDamageAt {
     crit: boolean;
     /** Share of the effect's own dice the target takes; the spell roll comes in already scaled */
     ownShare: number;
+    ownMultiplier: number;
 }
 
 function plannedDamage(
     state: SpellCastState,
     effect: Extract<Effect, { kind: 'dealDamage' }>,
     target: BattleParticipant,
-    { roll, index, ownShare }: SpellDamageAt
+    { roll, index, ownShare, ownMultiplier, crit }: SpellDamageAt
 ) {
     const { flow, spell } = state;
+
+    const amount =
+        typeof effect.amount === 'string' &&
+        critDoublesDice(flow.ctx.rules, crit)
+            ? doubledDice(effect.amount)
+            : effect.amount;
 
     const rolls = spell.definition.perObjectFeet
         ? objectsNear(
@@ -118,7 +129,7 @@ function plannedDamage(
     const rolled = Array.from({ length: rolls }).reduce<number>(
         (sum) =>
             sum +
-            resolveAmount(effect.amount, {
+            resolveAmount(amount, {
                 owner: getP(flow, casterIdOf(state)),
                 target,
                 spellRoll: roll,
@@ -129,7 +140,7 @@ function plannedDamage(
         0
     );
 
-    const raw = Math.floor(rolled * ownShare);
+    const raw = Math.floor(rolled * ownShare * ownMultiplier);
 
     const share = effect.falloff
         ? effect.falloff[Math.min(index, effect.falloff.length - 1)]
