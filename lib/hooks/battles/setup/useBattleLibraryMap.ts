@@ -91,6 +91,7 @@ export function useBattleLibraryMap(
     return {
         visible: isEdit ? linkedId !== null || (!locked && enabled) : enabled,
         maps,
+        mapsQuery: query,
         maxSide: battleMapMaxSide({ mapLibraryEnabled: enabled }),
         isLinked: linkedId !== null && !changed,
         wasLinked: linkedId !== null,

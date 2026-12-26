@@ -9,6 +9,7 @@ import { LibraryMapTile } from './LibraryMapTile';
 
 import { BattleMap } from '@/components/battle/map';
 import { SearchInput } from '@/components/common/fields/SearchInput';
+import { QueryState } from '@/components/common/states';
 import { SearchEmptyState } from '@/components/common/states/SearchEmptyState';
 import { MapCatalogDialog } from '@/components/maps/MapCatalogDialog';
 import { Button } from '@/components/ui/button';
@@ -161,7 +162,11 @@ export function LibraryMapGrid({
                 )}
             >
                 <div className="min-w-0">
-                    {!library.maps.length ? (
+                    {library.mapsQuery && !library.mapsQuery.data ? (
+                        <QueryState query={library.mapsQuery}>
+                            {() => null}
+                        </QueryState>
+                    ) : !library.maps.length ? (
                         <p className="text-sm text-hud-muted">{t('empty')}</p>
                     ) : !maps.length ? (
                         <SearchEmptyState
