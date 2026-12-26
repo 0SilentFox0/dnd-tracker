@@ -97,7 +97,11 @@ describe('MazeSetupPanel', () => {
 
         const map = {
             ...PLAIN,
-            maze: { walls: [1], look: { floor: 2, wall: 'a', zones: [{}] } },
+            maze: {
+                walls: [1],
+                teleports: [],
+                look: { floor: 2, wall: 'a', zones: [{}] },
+            },
         } as unknown as BattleMapConfig;
 
         render(<MazeSetupPanel map={map} onChange={onChange} />);

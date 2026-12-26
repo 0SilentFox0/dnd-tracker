@@ -193,7 +193,12 @@ describe('POST level-up (classes)', () => {
     });
 
     it('мультиклас: новий клас додається', async () => {
-        withClasses([{ classId: 'c1', level: 2 }]);
+        vi.mocked(prisma.character.findUnique).mockResolvedValue({
+            ...base,
+            strength: 13,
+            intelligence: 13,
+            classes: [{ classId: 'c1', level: 2 }],
+        } as never);
 
         await post({ classId: 'c2' });
 
