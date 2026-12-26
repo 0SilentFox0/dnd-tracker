@@ -55,6 +55,14 @@ function logData(
     };
 }
 
+async function lockOutOfBattle(
+    tx: Prisma.TransactionClient,
+    { id, campaignId }: { id: string; campaignId: string }
+) {
+    await lockCharacters(tx, [id]);
+    await assertNotInActiveBattle(campaignId, [id], undefined, tx);
+}
+
 export async function rollForSheet(
     { access, character }: CharacterGate,
     body: SheetRollInput
@@ -124,15 +132,8 @@ export async function rollForSheet(
     const before = readResources(character.resources);
 
     const logged = await prisma.$transaction(async (tx) => {
-        if (spends.length > 0 || inspired) {
-            await lockCharacters(tx, [character.id]);
-            await assertNotInActiveBattle(
-                character.campaignId,
-                [character.id],
-                undefined,
-                tx
-            );
-        }
+        if (spends.length > 0 || inspired)
+            await lockOutOfBattle(tx, character);
 
         if (resourcesAfter) {
             const row = (await lockCharacters(tx, [character.id])).get(
