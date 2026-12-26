@@ -4,7 +4,11 @@ import { describe, expect, it } from 'vitest';
 
 import logNumbers from './fixtures/log-numbers.json';
 
-import { DM_ACTOR, ParticipantSide, SYSTEM_ACTOR } from '@/lib/constants/battle';
+import {
+    DM_ACTOR,
+    ParticipantSide,
+    SYSTEM_ACTOR,
+} from '@/lib/constants/battle';
 import { currentLogKey } from '@/lib/i18n/legacy-log-keys';
 import { dynamicTextRef, joinLines } from '@/lib/i18n/text-ref';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -12,6 +16,7 @@ import { PLAYER_VIEWER, sanitizeLogEntry } from '@/lib/utils/battle/view';
 import { LOG_SECRETS } from '@/lib/utils/battle/view/log-secrets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
+import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems/lookup';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle-actions';
 import type { LogLine, TextArg } from '@/types/text';
@@ -151,11 +156,31 @@ describe('exact numbers of an enemy in the lines of the log', () => {
             JSON.stringify(read([SAVE(name)], over).log).includes('15');
 
         it.each<[string, string, Partial<BattleAction> | undefined, boolean]>([
-            ['a hero saves from the spell of an enemy', 'Freyda', by(FOE), false],
-            ['a hero saves at the start of the turn', 'Freyda', undefined, false],
+            [
+                'a hero saves from the spell of an enemy',
+                'Freyda',
+                by(FOE),
+                false,
+            ],
+            [
+                'a hero saves at the start of the turn',
+                'Freyda',
+                undefined,
+                false,
+            ],
             ['a hero saves on the own turn', 'Freyda', by(HERO), false],
-            ['an enemy saves from the spell of a hero', 'Goblin', by(HERO), true],
-            ['an enemy saves at the start of the turn', 'Goblin', undefined, true],
+            [
+                'an enemy saves from the spell of a hero',
+                'Goblin',
+                by(HERO),
+                true,
+            ],
+            [
+                'an enemy saves at the start of the turn',
+                'Goblin',
+                undefined,
+                true,
+            ],
             ['an enemy saves on the own turn', 'Goblin', by(FOE), true],
         ])('%s', (_name, who, over, expected) => {
             expect(told(who, over)).toBe(expected);
@@ -242,7 +267,9 @@ describe('exact numbers of an enemy in the lines of the log', () => {
                     text
                         .split(`'${id}'`)
                         .slice(1)
-                        .filter((after) => !/\bdcOf\b/.test(after.slice(0, 400)))
+                        .filter(
+                            (after) => !/\bdcOf\b/.test(after.slice(0, 400))
+                        )
                         .map(() => `${file} ${id}`)
                 )
             );
@@ -350,8 +377,11 @@ describe('plain text written before the structured log', () => {
     });
 
     const readText = (resultText: string, over: Partial<BattleAction>) =>
-        sanitizeLogEntry(entryOf(undefined, { resultText, ...over }), PLAYER_VIEWER, ctx)
-            .resultText;
+        sanitizeLogEntry(
+            entryOf(undefined, { resultText, ...over }),
+            PLAYER_VIEWER,
+            ctx
+        ).resultText;
 
     it.each([
         ['Зміна HP (DM): Орк, 2 → 10', 'Зміна HP (DM): Орк'],
@@ -365,7 +395,10 @@ describe('plain text written before the structured log', () => {
             '🎲 Орк: рятівний кидок Мудрість 14 — успіх',
         ],
         ['Перемога · Досвід: 120 кожному', 'Перемога · Досвід: 120 кожному'],
-        ['🎲 Орк: кидок смерті 12 — успіх (2/3)', '🎲 Орк: кидок смерті 12 — успіх (2/3)'],
+        [
+            '🎲 Орк: кидок смерті 12 — успіх (2/3)',
+            '🎲 Орк: кидок смерті 12 — успіх (2/3)',
+        ],
     ])('%s', (text, told) => {
         expect(readText(text, about(FOE))).toBe(told);
         expect(readText(text, about(HERO))).toBe(text);
@@ -404,7 +437,10 @@ const texts = NAMESPACES.flatMap((ns) => {
     return ['uk', 'en'].flatMap((locale) =>
         walk(
             JSON.parse(
-                readFileSync(`${process.cwd()}/messages/${locale}/${ns}.json`, 'utf8')
+                readFileSync(
+                    `${process.cwd()}/messages/${locale}/${ns}.json`,
+                    'utf8'
+                )
             ),
             ns
         ).map(([key, text]) => ({ key, text }))
@@ -449,8 +485,30 @@ describe('every number in the texts of the log is known to be open or hidden', (
     /** Taken out by `redactLine` and `concealLine` of the system */
     const bySystem = logNumbers.bySystem as Record<string, string[]>;
 
+    /** A base renames a line for its own words at display, after the line was redacted */
+    const renamed = new Map(
+        Object.values(RULE_SYSTEM_REGISTRY).flatMap((system) =>
+            Object.entries(system.progression.hpLabel.logLines ?? {}).map(
+                ([source, variant]) => [variant, source] as const
+            )
+        )
+    );
+
+    it('a renamed line has no number its source does not have', () => {
+        const extra = [...renamed].flatMap(([variant, source]) =>
+            [...(numbersOf.get(variant) ?? [])]
+                .filter((param) => !numbersOf.get(source)?.has(param))
+                .map((param) => `${variant} {${param}}`)
+        );
+
+        expect(renamed.size).toBeGreaterThan(0);
+        expect(extra).toEqual([]);
+    });
+
     it('a new number is either in `logSecrets` or in the list of the open ones', () => {
         const unsorted = [...numbersOf].flatMap(([key, params]) => {
+            if (renamed.has(key)) return [];
+
             const known = new Set([
                 ...(LOG_SECRETS.get(key)?.hide ?? []),
                 ...(open[key] ?? []),
@@ -466,15 +524,17 @@ describe('every number in the texts of the log is known to be open or hidden', (
     });
 
     it('the lists of the test hold nothing else', () => {
-        const stale = [open, bySystem].flatMap(Object.entries).flatMap(([key, params]) =>
-            (params as string[])
-                .filter(
-                    (param) =>
-                        !numbersOf.get(key)?.has(param) ||
-                        LOG_SECRETS.get(key)?.hide.includes(param)
-                )
-                .map((param) => `${key} {${param}}`)
-        );
+        const stale = [open, bySystem]
+            .flatMap(Object.entries)
+            .flatMap(([key, params]) =>
+                (params as string[])
+                    .filter(
+                        (param) =>
+                            !numbersOf.get(key)?.has(param) ||
+                            LOG_SECRETS.get(key)?.hide.includes(param)
+                    )
+                    .map((param) => `${key} {${param}}`)
+            );
 
         expect(stale).toEqual([]);
     });
