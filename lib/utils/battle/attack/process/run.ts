@@ -143,6 +143,7 @@ export function processAttack(
 
     const branch = {
         critFlavor,
+        landed: judged.landed,
         flow,
         attackerId,
         targetId,

@@ -116,14 +116,16 @@ function AttackBody({ fx }: { fx: AttackFx }) {
                             {fx.targetName}
                             {fx.downed ? ` · ${t('downed')}` : ''}
                         </span>
-                        <span
-                            className={cn(
-                                'hud-sc shrink-0 text-2xl font-extrabold',
-                                TONE[fx.kind]
-                            )}
-                        >
-                            −{fx.damage}
-                        </span>
+                        {fx.damage > 0 && (
+                            <span
+                                className={cn(
+                                    'hud-sc shrink-0 text-2xl font-extrabold',
+                                    TONE[fx.kind]
+                                )}
+                            >
+                                −{fx.damage}
+                            </span>
+                        )}
                     </div>
                     <SystemLines system={fx.system} hit exact={!!fx.exact} />
                 </>

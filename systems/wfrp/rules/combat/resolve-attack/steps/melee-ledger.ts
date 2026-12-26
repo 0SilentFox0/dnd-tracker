@@ -50,6 +50,7 @@ export function withMeleeLedger(
         ...r,
         ...(grapple && {
             isHit: false,
+            landed: true as const,
             attackRoll: { ...r.attackRoll, isHit: false },
             lines: [
                 ...r.lines,

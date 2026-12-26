@@ -45,6 +45,7 @@ export function offerTrade(s: AttackSetup, r: ResolvedAttack): ResolvedAttack {
     return {
         ...r,
         isHit: false,
+        landed: true,
         lines: [
             ...r.lines,
             textRef(`battleWfrp.log.trade.${talent}`, {

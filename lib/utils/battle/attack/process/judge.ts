@@ -155,6 +155,7 @@ export function judge(run: AttackRun, actionModifiers: Modifiers): Judged {
         second: r.attackRoll.secondRoll,
         targetAC: r.defenseValue ?? 0,
         isHit: r.isHit,
+        landed: r.landed,
         attackRoll: r.attackRoll,
         modifiers,
     };

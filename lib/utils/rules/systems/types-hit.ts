@@ -63,6 +63,8 @@ export interface ResolveAttackCtx {
 
 export interface ResolvedAttack {
     isHit: boolean;
+    /** With isHit false: the attack succeeded, the system only gave up its damage (a grapple) */
+    landed?: true;
     /** margin, location and system carry the test details */
     attackRoll: AttackRollResult;
     /** Written to actionDetails.targetAC (0 when there is no defence value) */

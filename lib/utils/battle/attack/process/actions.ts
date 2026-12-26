@@ -122,6 +122,7 @@ export function buildBattleActionForCriticalFail(
 export interface BuildMissActionParams extends AttackActionBase {
     targetAfter: BattleParticipant;
     guaranteedDamage: number;
+    landed?: true;
 }
 
 export function buildBattleActionForMiss(
@@ -136,17 +137,24 @@ export function buildBattleActionForMiss(
         {
             actionDetails: {
                 ...rollDetails(p.attack, p.d20Roll, p.attackRoll, p.targetAC),
-                isHit: false,
+                isHit: !!p.landed,
                 isCritical: false,
                 isCriticalFail: p.attackRoll.isCriticalFail,
             },
             ...logFields(
                 lineText(
                     [
-                        textRef('battleLog.attack.miss', {
-                            attacker: attacker.basicInfo.name,
-                            target: target.basicInfo.name,
-                        }),
+                        p.landed
+                            ? textRef('battleLog.attack.hit', {
+                                  attacker: attacker.basicInfo.name,
+                                  target: target.basicInfo.name,
+                                  damage: guaranteedDamage,
+                                  crit: '',
+                              })
+                            : textRef('battleLog.attack.miss', {
+                                  attacker: attacker.basicInfo.name,
+                                  target: target.basicInfo.name,
+                              }),
                         ...((p.attack.guaranteedDamage ?? 0) > 0
                             ? [
                                   textRef('battleLog.attack.guaranteed', {

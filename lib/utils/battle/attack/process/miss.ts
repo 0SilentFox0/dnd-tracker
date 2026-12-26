@@ -29,6 +29,7 @@ export interface HandleMissParams {
     targetAC: number;
     currentRound: number;
     battleId: string;
+    landed?: true;
 }
 
 export function handleMiss(
@@ -124,6 +125,7 @@ export function handleMiss(
         targetAC,
         guaranteedDamage: actualGuaranteedDamage,
         messages: flow.messages,
+        landed: params.landed,
         battleId,
         currentRound,
     });

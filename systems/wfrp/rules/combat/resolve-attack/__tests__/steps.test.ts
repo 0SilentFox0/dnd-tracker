@@ -207,6 +207,7 @@ describe('withMeleeLedger', () => {
         const out = withMeleeLedger(ctx, baseResult());
 
         expect(out.isHit).toBe(false);
+        expect(out.landed).toBe(true);
         expect(out.attackRoll.isHit).toBe(false);
         expect(out.lines).toHaveLength(1);
 
