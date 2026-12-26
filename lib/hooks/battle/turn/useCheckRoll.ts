@@ -15,7 +15,7 @@ import {
     strikeDiceOf,
 } from '@/lib/utils/battle/checks/strike-dice';
 import { isRecord } from '@/lib/utils/common/records/is-record';
-import { scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingCheck, PendingEntry } from '@/types/battle/checks';
 import type { LogLine } from '@/types/text';

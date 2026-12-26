@@ -377,7 +377,6 @@
     "value": "{value} з {max}",
     "start": "Щобою починається з {value}",
     "thresholds": "Пороги: {names}",
-    "hidden": "Приховано ДМом",
-    "rowAria": "{name}: {value} з {max}"
+    "hidden": "Приховано ДМом"
   }
 }

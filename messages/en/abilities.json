@@ -217,8 +217,7 @@
     "checkAutoOnly": "At the end of a turn or round only \"Auto at once\" is available",
     "checkSummon": "Summoning is not available inside a check",
     "strikeBackTrigger": "A strike back is available only for \"after an attack\", \"hit\" or \"miss\" against the owner",
-    "scaleRequired": "Pick a scale",
-    "scaleNeedsDuration": "A temporary change of a scale needs a duration"
+    "scaleRequired": "Pick a scale"
   },
   "read": {
     "partialInvalid": "Some of the stored abilities have invalid data — fix or remove them before saving",

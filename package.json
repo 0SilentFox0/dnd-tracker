@@ -7,7 +7,8 @@
     "**/systems/registry.ts",
     "**/systems/install.ts",
     "**/lib/zod/jitless.ts",
-    "**/lib/zod/locale.ts"
+    "**/lib/zod/locale.ts",
+    "**/lib/utils/abilities/engine/core/collect-modifiers.ts"
   ],
   "scripts": {
     "dev": "pnpm db:local && next dev",

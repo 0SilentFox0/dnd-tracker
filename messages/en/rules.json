@@ -341,11 +341,5 @@
       "name": "Panic",
       "description": "With negative morale a d10 is rolled at the start of the turn: failure takes away the turn and the reaction."
     }
-  },
-  "readyScales": {
-    "courage": {
-      "name": "Morale",
-      "description": "From −3 to +3, starts at zero every battle. The \"Courage\" and \"Panic\" mechanics roll a check against it at the start of a turn."
-    }
   }
 }

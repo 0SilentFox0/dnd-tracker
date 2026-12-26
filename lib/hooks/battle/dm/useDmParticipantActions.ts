@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { numberEdits } from './number-edits';
+
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     type UnitControlRow,
@@ -124,16 +126,7 @@ export function useDmParticipantActions({ onDone }: Options = {}) {
         ) => updateParticipant({ participantId: p.basicInfo.id, data });
 
         return {
-            onSetHp: (p, currentHp) =>
-                updateParticipant({
-                    participantId: p.basicInfo.id,
-                    data: { currentHp },
-                }),
-            onSetScale: (p, scaleId, value) =>
-                updateParticipant({
-                    participantId: p.basicInfo.id,
-                    data: { scales: { [scaleId]: value } },
-                }),
+            ...numberEdits(updateParticipant),
             onTakeControl: (p) => control(p?.basicInfo.id ?? null),
             onRemove: (p) => update(p, { removeFromBattle: true }),
             onToReserve: isActive

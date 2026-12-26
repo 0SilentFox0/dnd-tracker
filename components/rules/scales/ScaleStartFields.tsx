@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { LabeledNumberInput } from '@/components/ui/labeled-input';
 import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useText } from '@/lib/i18n/react/use-text';
-import { scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import {
     getAtPath,
     omitAtPath,
@@ -24,11 +24,7 @@ export function ScaleStartFields<T extends Record<string, unknown>>({
     characteristics: T | undefined;
     onChange: (next: T) => void;
 }) {
-    const tc = useTranslations('characters.form.scales');
-
-    const tu = useTranslations('units.basic.scales');
-
-    const t = who === 'heroes' ? tc : tu;
+    const t = useTranslations('gameTerms.scaleStart');
 
     const text = useText();
 
@@ -64,7 +60,10 @@ export function ScaleStartFields<T extends Record<string, unknown>>({
                             key={scale.id}
                             id={`scale-start-${scale.id}`}
                             label={text(scaleLabel(scale))}
-                            description={t('hint', { start: scale.start })}
+                            description={t(
+                                who === 'heroes' ? 'heroHint' : 'creatureHint',
+                                { start: scale.start }
+                            )}
                             min={scale.min}
                             max={scale.max}
                             placeholder={String(scale.start)}

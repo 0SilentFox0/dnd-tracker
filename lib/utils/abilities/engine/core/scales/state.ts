@@ -1,5 +1,6 @@
 import { clamp } from '@/lib/utils/common/clamp';
-import type { BattleParticipant, ScaleState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { ScaleState } from '@/types/battle/scales';
 
 export const scaleStateOf = (
     p: BattleParticipant,

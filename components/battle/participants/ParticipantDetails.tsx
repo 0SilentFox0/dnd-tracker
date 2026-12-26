@@ -188,10 +188,7 @@ function ParticipantDetailsBody({
             {ParticipantStats && (
                 <ParticipantStats participant={participant} exact={exact} />
             )}
-            <ScaleDetails
-                participant={participant}
-                scales={battle.rules.scales?.list ?? []}
-            />
+            <ScaleDetails participant={participant} rules={battle.rules} />
             <Section title={t('effects')}>
                 {effects.length === 0 && (
                     <div className="py-2 text-sm text-[var(--hud-muted)]">

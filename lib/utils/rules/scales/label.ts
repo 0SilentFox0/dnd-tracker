@@ -5,7 +5,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { LogLine } from '@/types/text';
 
 export const readyScaleNameRef = (ready: ReadyScaleId) =>
-    textRef(`rules.readyScales.${ready}.name`);
+    textRef(`gameTerms.readyScales.${ready}`);
 
 /** The name to show; an unnamed ready scale is translated where it is rendered */
 export function scaleLabel({

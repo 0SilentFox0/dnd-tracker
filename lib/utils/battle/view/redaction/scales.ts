@@ -1,6 +1,7 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BattleParticipant, ScaleState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { LastCheck } from '@/types/battle/checks';
+import type { ScaleState } from '@/types/battle/scales';
 
 type Scales = Record<string, ScaleState>;
 

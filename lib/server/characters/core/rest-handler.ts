@@ -44,6 +44,7 @@ import {
     restDenial,
 } from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
 import type { CharacterResources } from '@/types/characters/state';
@@ -54,6 +55,71 @@ const LOG_KIND = {
     close: CharacterLogKind.REST_CLOSED,
     session: CharacterLogKind.SESSION,
 } as const;
+
+/** Adds what the party's rest abilities give to `rested`; returns the gains by character */
+function grantRestAbilities(
+    rested: RestedHero[],
+    members: Awaited<ReturnType<typeof buildRestingParty>>['members'],
+    denied: Map<string, SheetEffectEntry[]>,
+    kind: RestInput['kind'],
+    rules: Ruleset
+) {
+    const gains = new Map<string, RestAbilityGain[]>();
+
+    if ((kind !== 'short' && kind !== 'long') || !members.length) return gains;
+
+    const out = restAbilityOutcome({
+        kind,
+        party: members
+            .filter((m) => !denied.has(m.participant.basicInfo.sourceId ?? ''))
+            .map((m) => ({
+                ...m,
+                resources: rested.find(
+                    (u) => u.id === m.participant.basicInfo.sourceId
+                )?.resources as CharacterResources,
+            })),
+        rng: Math.random,
+        rules,
+    });
+
+    for (const u of rested)
+        u.resources = out.resources.get(u.id) ?? u.resources;
+
+    for (const g of out.gains)
+        gains.set(g.targetId, [...(gains.get(g.targetId) ?? []), g]);
+
+    return gains;
+}
+
+const SCALE_EVENTS = {
+    short: 'shortRest',
+    long: 'longRest',
+    session: 'session',
+} as const;
+
+function recoverRestedScales(
+    rested: RestedHero[],
+    locked: Awaited<ReturnType<typeof lockCharacters>>,
+    denied: Map<string, SheetEffectEntry[]>,
+    kind: RestInput['kind'],
+    rules: Ruleset
+) {
+    const event = SCALE_EVENTS[kind as keyof typeof SCALE_EVENTS];
+
+    if (!event) return;
+
+    for (const u of rested) {
+        if (denied.has(u.id)) continue;
+
+        u.resources = recoverScales(
+            u.resources,
+            rules,
+            event,
+            1,
+            locked.get(u.id)?.characteristics
+        );
+    }
+}
 
 /** Heroes whose sheet effects turn this rest into nothing, with the effects that stay after it. */
 async function deniedHeroes(
@@ -180,49 +246,15 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
             };
         });
 
-        const gains = new Map<string, RestAbilityGain[]>();
+        const gains = grantRestAbilities(
+            rested,
+            members,
+            denied,
+            body.kind,
+            campaign.rules
+        );
 
-        if ((body.kind === 'short' || body.kind === 'long') && members.length) {
-            const out = restAbilityOutcome({
-                kind: body.kind,
-                party: members
-                    .filter(
-                        (m) =>
-                            !denied.has(m.participant.basicInfo.sourceId ?? '')
-                    )
-                    .map((m) => ({
-                        ...m,
-                        resources: rested.find(
-                            (u) => u.id === m.participant.basicInfo.sourceId
-                        )?.resources as CharacterResources,
-                    })),
-                rng: Math.random,
-                rules: campaign.rules,
-            });
-
-            for (const u of rested)
-                u.resources = out.resources.get(u.id) ?? u.resources;
-
-            for (const g of out.gains)
-                gains.set(g.targetId, [...(gains.get(g.targetId) ?? []), g]);
-        }
-
-        const event = (
-            { short: 'shortRest', long: 'longRest', session: 'session' } as const
-        )[body.kind as 'short' | 'long' | 'session'];
-
-        if (event)
-            for (const u of rested) {
-                if (denied.has(u.id)) continue;
-
-                u.resources = recoverScales(
-                    u.resources,
-                    campaign.rules,
-                    event,
-                    1,
-                    locked.get(u.id)?.characteristics
-                );
-            }
+        recoverRestedScales(rested, locked, denied, body.kind, campaign.rules);
 
         await writeRested(tx, campaign.id, rested, denied);
 

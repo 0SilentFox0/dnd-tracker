@@ -133,6 +133,30 @@ function sheetIdentity(
     };
 }
 
+const artifactGrid = (artifacts: SheetInput['artifacts']) =>
+    Object.fromEntries(
+        ARTIFACT_GRID_9.map((cell) => [
+            cell.key,
+            artifacts.find((a) => a.slot === cell.key) ?? null,
+        ])
+    );
+
+function sheetScales(
+    { battleData }: BattleParticipant,
+    rules: Ruleset,
+    viewer: SheetInput['viewer']
+): Pick<CharacterSheet, 'scales'> {
+    const { scales } = battleData;
+
+    return scales
+        ? {
+              scales: viewer.isDM
+                  ? scales
+                  : visibleScales(scales, rules, true),
+          }
+        : {};
+}
+
 export function buildCharacterSheet(input: SheetInput): CharacterSheet {
     const { participant: p, character: c } = input;
 
@@ -181,12 +205,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         ...(system.sheet?.blocks ?? []).map((block) => block(blockCtx))
     );
 
-    const grid = Object.fromEntries(
-        ARTIFACT_GRID_9.map((cell) => [
-            cell.key,
-            input.artifacts.find((a) => a.slot === cell.key) ?? null,
-        ])
-    );
+    const grid = artifactGrid(input.artifacts);
 
     return {
         system: system.key,
@@ -225,11 +244,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         },
         ...sheetInitiative(p, rules),
         speed: p.combatStats.speed,
-        ...(p.battleData.scales && {
-            scales: input.viewer.isDM
-                ? p.battleData.scales
-                : visibleScales(p.battleData.scales, rules, true),
-        }),
+        ...sheetScales(p, rules, input.viewer),
         targets: targetsOf(p),
         immunities: input.immunities,
         languages: strings(c.languages),

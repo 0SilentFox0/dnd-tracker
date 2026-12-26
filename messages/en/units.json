@@ -99,10 +99,6 @@
       "proficiencyBonus": "Proficiency bonus",
       "minTargets": "Min. targets",
       "maxTargets": "Max. targets"
-    },
-    "scales": {
-      "title": "Scales",
-      "hint": "The starting value of the creature. Empty means the value of the scale ({start})."
     }
   },
   "fiveE": {

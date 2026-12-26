@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type Dispatch, type SetStateAction, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
@@ -141,31 +141,61 @@ export function ResourcesDialog({
             }}
         >
             {rest.persist && (
-                <HpField
-                    system={sheet.system}
-                    max={rest.hp?.max}
-                    value={hp}
-                    onChange={setHp}
-                />
-            )}
-            {rest.persist && Ui.ResourceFields && (
-                <Ui.ResourceFields
-                    sheet={sheet}
-                    values={extra}
-                    onChange={(key, value) =>
-                        setExtra((prev) => ({ ...prev, [key]: value }))
-                    }
-                />
-            )}
-            {rest.persist && (
-                <ItemChargeRows
-                    charges={itemCharges}
-                    spent={spent}
-                    onChange={setSpent}
+                <PersistedFields
+                    rest={rest}
+                    hp={{ value: hp, onChange: setHp }}
+                    extra={{ value: extra, onChange: setExtra }}
+                    spent={{ value: spent, onChange: setSpent }}
+                    itemCharges={itemCharges}
                 />
             )}
             <ScaleFields scales={scales} values={marks} onChange={setMarks} />
         </FormDialog>
+    );
+}
+
+type Field<T> = { value: T; onChange: Dispatch<SetStateAction<T>> };
+
+function PersistedFields({
+    rest,
+    hp,
+    extra,
+    spent,
+    itemCharges,
+}: {
+    rest: SheetRest;
+    hp: Field<string>;
+    extra: Field<Record<string, string>>;
+    spent: Field<Record<string, string>>;
+    itemCharges: SheetRest['charges'];
+}) {
+    const { sheet } = useProfile();
+
+    const Ui = systemUiOf(sheet.system);
+
+    return (
+        <>
+            <HpField
+                system={sheet.system}
+                max={rest.hp?.max}
+                value={hp.value}
+                onChange={hp.onChange}
+            />
+            {Ui.ResourceFields && (
+                <Ui.ResourceFields
+                    sheet={sheet}
+                    values={extra.value}
+                    onChange={(key, value) =>
+                        extra.onChange((prev) => ({ ...prev, [key]: value }))
+                    }
+                />
+            )}
+            <ItemChargeRows
+                charges={itemCharges}
+                spent={spent.value}
+                onChange={spent.onChange}
+            />
+        </>
     );
 }
 

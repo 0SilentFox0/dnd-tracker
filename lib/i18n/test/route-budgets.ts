@@ -4,7 +4,8 @@ import type { RouteKey } from '@/lib/i18n/scopes/route-scopes';
 export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]': 34,
     '[id]/acquaintances': 47,
-    '[id]/battles': 117,
+    // the scale rows, effects and result card of stage 4
+    '[id]/battles': 121,
     '[id]/character': 73,
     '[id]/character/draft': 76,
     '[id]/character/edit': 73,
@@ -34,8 +35,8 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/races/[raceId]': 83,
     // the block previews are real battle components
     '[id]/dm/interface': 90,
-    // the campaign mechanics builder embeds the ability editor
-    '[id]/dm/rules': 64,
+    // the campaign mechanics builder embeds the ability editor; its scales section edits them
+    '[id]/dm/rules': 68,
     // screen-reader texts of section drag and drop (scenarioDesk.sections.sort)
     '[id]/dm/scenario': 59,
     '[id]/dm/show': 50,

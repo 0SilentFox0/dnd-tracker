@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { normalizeItems } from '@/lib/utils/inventory/items';
 import type { TakenItem } from '@/lib/utils/items/consumables';
 import type { Purse } from '@/types/characters/inventory';
@@ -44,11 +46,10 @@ const settledCharacterSchema = z.object({
         .catch(undefined),
     coins: z.object({ gp: coin, sp: coin, cp: coin }).optional().catch(undefined),
     xp: z.number().int().positive().optional().catch(undefined),
-    scales: z
-        .record(
-            z.string(),
-            z.object({ before: coin.nullable(), after: coin })
-        )
+    scales: boundedRecord(
+        z.object({ before: coin.nullable(), after: coin }),
+        LIST_LIMITS.keys
+    )
         .optional()
         .catch(undefined),
     system: z.record(z.string(), z.unknown()).optional().catch(undefined),

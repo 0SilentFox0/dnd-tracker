@@ -41,6 +41,20 @@ function stripTiming(effect: StaticEffect): StaticEffect {
     return rest as StaticEffect;
 }
 
+// a scale says itself whether fear immunity stops its losses
+function isFearLoss(effect: StaticEffect, rules: Ruleset): boolean {
+    return (
+        effect.kind === 'modifyStat' &&
+        (statFlag(effect.stat, 'fearBlock') ||
+            (effect.stat === 'scale' &&
+                rules.scales.list.some(
+                    (s) => s.id === effect.scale && s.fear
+                ))) &&
+        typeof effect.flat === 'number' &&
+        effect.flat < 0
+    );
+}
+
 export function applyStatic(
     input: EffectApplyInput<StaticEffect>,
     describe: (e: Effect) => LogLine
@@ -84,17 +98,6 @@ export function applyStatic(
                 e.source?.participantId !== input.ownerId
         );
 
-    // a scale says itself whether fear immunity stops its losses
-    const fearBlocked =
-        effect.kind === 'modifyStat' &&
-        (statFlag(effect.stat, 'fearBlock') ||
-            (effect.stat === 'scale' &&
-                ctx.rules.scales.list.some(
-                    (s) => s.id === effect.scale && s.fear
-                ))) &&
-        typeof effect.flat === 'number' &&
-        effect.flat < 0;
-
     const consumeOn =
         effect.kind === 'flag' && 'consumeOn' in effect
             ? effect.consumeOn
@@ -108,7 +111,7 @@ export function applyStatic(
 
     const nature = abilityNature(ability.effects);
 
-    const blocked = fearBlocked
+    const blocked = isFearLoss(effect, ctx.rules)
         ? targetIds.filter((id) => immuneTo(input.participants, id, 'fear'))
         : [];
 

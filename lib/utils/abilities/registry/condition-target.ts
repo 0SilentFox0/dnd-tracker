@@ -31,6 +31,20 @@ export function describeHasCondition(c: Of<'targetHasCondition'>): Segment[] {
     ];
 }
 
+export function describeArmorWorn(c: Of<'armorWorn'>): Segment[] {
+            return [
+                seg('summary.conditions.armorWorn', {
+                    categories: {
+                        join: ', ',
+                        items: c.categories.map((k) =>
+                            seg(`summary.conditions.armorKinds.${k}`)
+                        ),
+                    },
+                    shield: c.shield ?? 'any',
+                }),
+            ];
+}
+
 // bySelf: the state was put on the target by the condition's owner (`source`)
 export function hasConditionFrom(
     p: BattleParticipant,

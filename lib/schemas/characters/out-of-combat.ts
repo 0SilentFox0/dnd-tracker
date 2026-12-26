@@ -6,7 +6,7 @@ import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
-import { SCALE_LIMIT } from '@/lib/utils/rules/scales/schema';
+import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);

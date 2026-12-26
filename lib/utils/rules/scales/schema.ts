@@ -1,51 +1,29 @@
 import { z } from 'zod';
 
 import { READY_SCALE_IDS } from './ready/ids';
+import {
+    MAX_SCALE_RECOVERY,
+    MAX_SCALE_THRESHOLDS,
+    MAX_SCALES,
+    MAX_THRESHOLD_EFFECTS,
+    SCALE_APPLIES_TO,
+    SCALE_COLORS,
+    SCALE_KEEP,
+    SCALE_LIMIT,
+    SCALE_RECOVERY_EVENTS,
+    SCALE_THRESHOLD_WHEN,
+    SCALE_VISIBILITY,
+    THRESHOLD_STATS,
+} from './constants';
 
-import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
 import {
     type StaticEffect,
     StaticEffectSchema,
 } from '@/lib/utils/abilities/schema/effects/effects';
-import { DYNAMIC_STATS, SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
+import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 
+export * from './constants';
 export { readyScaleNameRef, scaleLabel } from './label';
-export { SCALE_ID_RE };
-
-export const MAX_SCALES = 8;
-
-export const MAX_SCALE_THRESHOLDS = 6;
-
-export const MAX_THRESHOLD_EFFECTS = 4;
-
-export const MAX_SCALE_RECOVERY = 4;
-
-export const SCALE_LIMIT = 100;
-
-export const SCALE_APPLIES_TO = ['all', 'heroes', 'units'] as const;
-
-export const SCALE_VISIBILITY = ['all', 'allies', 'dm'] as const;
-
-export const SCALE_KEEP = ['battle', 'always'] as const;
-
-export const SCALE_RECOVERY_EVENTS = [
-    'shortRest',
-    'longRest',
-    'session',
-    'day',
-    'battleEnd',
-] as const;
-
-export const SCALE_THRESHOLD_WHEN = ['atLeast', 'atMost'] as const;
-
-export const SCALE_COLORS = WORLD_SESSION_COLORS;
-
-/** Stats a threshold may change: the others are baked in at the start of a battle */
-export const THRESHOLD_STATS: ReadonlySet<string> = new Set([
-    ...DYNAMIC_STATS,
-    'speed',
-    'scale',
-]);
 
 const value = z.number().int().min(-SCALE_LIMIT).max(SCALE_LIMIT);
 
@@ -146,11 +124,6 @@ export const ScaleSchema = z
     });
 
 export type Scale = z.output<typeof ScaleSchema>;
-
-/** The DM's own scales, the only ones `MAX_SCALES` counts */
-export const ownScales = <T extends { ready?: string }>(
-    list: readonly T[]
-): T[] => list.filter((s) => !s.ready);
 
 /** Keeps the valid entries of a stored list, the first of each id and origin mark; `undefined` when it is not a list */
 export function salvageScales(raw: unknown): Scale[] | undefined {

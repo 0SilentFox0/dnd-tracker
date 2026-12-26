@@ -1,4 +1,8 @@
-import { describeCreatureType, describeHasCondition } from './condition-target';
+import {
+    describeArmorWorn,
+    describeCreatureType,
+    describeHasCondition,
+} from './condition-target';
 
 import type { Condition, ConditionSubject } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
@@ -100,17 +104,7 @@ export function describeCondition(c: Condition): Segment[] {
                 }),
             ];
         case 'armorWorn':
-            return [
-                seg('summary.conditions.armorWorn', {
-                    categories: {
-                        join: ', ',
-                        items: c.categories.map((k) =>
-                            seg(`summary.conditions.armorKinds.${k}`)
-                        ),
-                    },
-                    shield: c.shield ?? 'any',
-                }),
-            ];
+            return describeArmorWorn(c);
         case 'attackRollMode':
             return [
                 seg('summary.conditions.attackRollMode', {

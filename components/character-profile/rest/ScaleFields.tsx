@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useText } from '@/lib/i18n/react/use-text';
-import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 
 /** The hero's scales that live between battles */
 export function useKeptScales(): Scale[] {

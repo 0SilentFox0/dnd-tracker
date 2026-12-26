@@ -3,9 +3,6 @@
     "file": "components/abilities/recipes/RecipeForm.tsx"
   },
   {
-    "file": "components/battle/dm/tools/HpInline.tsx"
-  },
-  {
     "file": "components/battle/map/art/ArtCanvas.tsx"
   },
   {

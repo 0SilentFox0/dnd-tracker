@@ -15,7 +15,8 @@ import { BattleToast } from './banners/BattleToast';
 import { BattleStartIntro } from './intro/BattleStartIntro';
 import { NoticeStackContext } from './layout/MapStrip';
 import { MobileBattleLayout } from './layout/MobileBattleLayout';
-import { DialogBoundary, FxBoundary, PromptBoundary } from './BattleBoundaries';
+import { DialogBoundary, PromptBoundary } from './BattleBoundaries';
+import { BattleFxStack } from './BattleFxStack';
 import { BattlePlayerViewToggle } from './BattlePlayerViewToggle';
 
 import { BattleAudioProvider } from '@/components/battle/audio/BattleAudioProvider';
@@ -23,7 +24,6 @@ import { CounterWindowBanner } from '@/components/battle/counter/CounterWindowBa
 import { CounterWindowDialog } from '@/components/battle/counter/CounterWindowDialog';
 import { ReactionWindowDialog } from '@/components/battle/counter/ReactionWindowDialog';
 import { BattlePreparationView } from '@/components/battle/overlays/BattlePreparationView';
-import { CheckResultCard } from '@/components/battle/overlays/CheckResultCard';
 import {
     useSystemBattleUi,
     useSystemFx,
@@ -112,10 +112,6 @@ const PlanPendingCard = dynamic(
     { ssr: false }
 );
 
-const BattleFxLayer = dynamic(
-    () => import('@/components/fx/BattleFxLayer').then((m) => m.BattleFxLayer),
-    { ssr: false }
-);
 
 const sideCount = (
     participants: BattlePreparationParticipant[],
@@ -331,12 +327,7 @@ export const BattleScreen = memo(function BattleScreen() {
                             />
                         </DialogBoundary>
                     )}
-                    <FxBoundary>
-                        <CheckResultCard />
-                    </FxBoundary>
-                    <FxBoundary>
-                        <BattleFxLayer fx={fx} />
-                    </FxBoundary>
+                    <BattleFxStack fx={fx} />
                     {intro.playing && (
                         <BattleStartIntro
                             finish={intro.finish}

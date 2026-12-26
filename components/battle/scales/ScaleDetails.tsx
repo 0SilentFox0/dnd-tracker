@@ -5,15 +5,16 @@ import { useTranslations } from 'next-intl';
 import { Section } from '@/components/battle/participants/Section';
 import { useText } from '@/lib/i18n/react/use-text';
 import { activeThresholds } from '@/lib/utils/rules/scales/conflicts';
-import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 export function ScaleDetails({
     participant,
-    scales,
+    rules,
 }: {
     participant: BattleParticipant;
-    scales: readonly Scale[];
+    rules: Pick<Ruleset, 'scales'>;
 }) {
     const t = useTranslations('battle.scales');
 
@@ -22,7 +23,7 @@ export function ScaleDetails({
     // the server has already dropped what this viewer may not see
     const rows = Object.entries(participant.battleData.scales ?? {}).flatMap(
         ([id, state]) => {
-            const scale = scales.find((s) => s.id === id);
+            const scale = rules.scales?.list.find((s) => s.id === id);
 
             return scale && !scale.enabled ? [] : [{ id, state, scale }];
         }

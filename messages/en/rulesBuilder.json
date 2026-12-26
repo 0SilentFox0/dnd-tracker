@@ -236,8 +236,7 @@
       "value": "Value",
       "effects": "Effects",
       "addEffect": "Add effect",
-      "removeEffect": "Remove effect",
-      "statHint": "A threshold does not change max HP, initiative or ability scores: they are counted only when a battle starts"
+      "removeEffect": "Remove effect"
     },
     "preview": {
       "title": "How it works",

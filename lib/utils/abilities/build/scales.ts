@@ -3,14 +3,12 @@ import { resolveAbilities } from './resolve';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { clamp } from '@/lib/utils/common/clamp';
 import { asRecord } from '@/lib/utils/common/records/json';
-import {
-    readyScaleNameRef,
-    type Scale,
-    type ScaleThreshold,
-} from '@/lib/utils/rules/scales/schema';
+import { readyScaleNameRef } from '@/lib/utils/rules/scales/label';
+import type { Scale, ScaleThreshold } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { DerivedAbility, ResolvedAbility } from '@/types/abilities';
-import type { BattleParticipant, ScaleState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { ScaleState } from '@/types/battle/scales';
 
 export type ScaleOwner = 'heroes' | 'units';
 

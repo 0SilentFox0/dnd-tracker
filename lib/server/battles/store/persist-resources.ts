@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
-import { lockCharacters } from '@/lib/server/characters/lock';
+import { lockCharacters,type LockedCharacter } from '@/lib/server/characters/lock';
 import {
     type CharacterLogInput,
     writeCharacterLog,
@@ -98,6 +98,48 @@ function scaleChanges(
     });
 
     return changes.length ? Object.fromEntries(changes) : undefined;
+}
+
+async function clearRerollToken(
+    tx: Pick<Prisma.TransactionClient, 'character'>,
+    rules: Ruleset,
+    row: LockedCharacter
+) {
+    const token = ruleSystemOf(rules).combat.rerollToken;
+
+    if (
+        !token ||
+        !readStoredColumn(rules, row, STORED_COLUMN.inspiration, 'boolean')
+    )
+        return;
+
+    await tx.character.update({
+        where: { id: row.id },
+        data: storedColumnUpdate(
+            row,
+            STORED_COLUMN.inspiration,
+            false
+        ) as Prisma.CharacterUpdateInput,
+    });
+}
+
+function resultLog(
+    battle: { campaignId: string; battleId: string },
+    characterId: string,
+    before: CharacterResources,
+    after: CharacterResources,
+    hero: BattleParticipant
+): { entry: CharacterLogInput; unchanged: boolean } {
+    return {
+        entry: {
+            campaignId: battle.campaignId,
+            characterId,
+            actorUserId: null,
+            kind: CharacterLogKind.BATTLE_RESULT,
+            data: battleResultLogData(before, after, hero, battle.battleId),
+        },
+        unchanged: isDeepStrictEqual(after, compactResources(before)),
+    };
 }
 
 /** `undone` is the settlement a rollback left: gains that are on the sheets already */
@@ -195,46 +237,13 @@ export async function persistCharacterResources(
             };
         else delete settled[row.id];
 
-        const token = ruleSystemOf(battle.rules).combat.rerollToken;
-
-        if (
-            outcome.clearInspiration &&
-            token &&
-            readStoredColumn(
-                battle.rules,
-                row,
-                STORED_COLUMN.inspiration,
-                'boolean'
-            )
-        )
-            await tx.character.update({
-                where: { id: row.id },
-                data: storedColumnUpdate(
-                    row,
-                    STORED_COLUMN.inspiration,
-                    false
-                ) as Prisma.CharacterUpdateInput,
-            });
+        if (outcome.clearInspiration)
+            await clearRerollToken(tx, battle.rules, row);
 
         if (persistResources)
-            logs.push({
-                entry: {
-                    campaignId: battle.campaignId,
-                    characterId: row.id,
-                    actorUserId: null,
-                    kind: CharacterLogKind.BATTLE_RESULT,
-                    data: battleResultLogData(
-                        before,
-                        outcome.resources,
-                        hero,
-                        battle.battleId
-                    ),
-                },
-                unchanged: isDeepStrictEqual(
-                    outcome.resources,
-                    compactResources(before)
-                ),
-            });
+            logs.push(
+                resultLog(battle, row.id, before, outcome.resources, hero)
+            );
     }
 
     await writeCharacterLog(

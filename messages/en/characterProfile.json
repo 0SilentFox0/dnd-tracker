@@ -377,7 +377,6 @@
     "value": "{value} of {max}",
     "start": "Every battle starts at {value}",
     "thresholds": "Thresholds: {names}",
-    "hidden": "Hidden by the DM",
-    "rowAria": "{name}: {value} of {max}"
+    "hidden": "Hidden by the DM"
   }
 }

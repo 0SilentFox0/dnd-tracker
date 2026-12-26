@@ -30,7 +30,7 @@ import { advanceAfterRemoval } from '@/lib/utils/battle/turn';
 import { reanchorTurnIndex } from '@/lib/utils/battle/turn/reanchor-turn-index';
 import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
 import { rngOf } from '@/lib/utils/common/rng';
-import { scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { PatchParticipantData } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';

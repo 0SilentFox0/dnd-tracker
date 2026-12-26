@@ -11,13 +11,11 @@ import {
 
 import { UNIT_FORM_TAB, type UnitFormTabId } from './unit-form-tabs';
 import { UnitBasicTab } from './UnitBasicTab';
-import { UnitImmunities } from './UnitImmunities';
+import { UnitCombatTab } from './UnitCombatTab';
 import { UnitLoreTab } from './UnitLoreTab';
-import { UnitStatblockFields } from './UnitStatblockFields';
 
 import { AbilityListEditor } from '@/components/abilities';
 import { type HudTab } from '@/components/hud/form';
-import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import { systemUiOf } from '@/components/systems';
 import { UnitAttacks } from '@/components/units/form/attacks/UnitAttacks';
 import { UnitKnownSpells } from '@/components/units/form/spellcasting/UnitKnownSpells';
@@ -43,7 +41,7 @@ export function unitFormTabs({
 }: UnitFormFieldsProps): HudTab<UnitFormTabId>[] {
     const { data: formData, change } = editor.form;
 
-    const { spells, monsterStats, system, modules } = editor.options;
+    const { spells, system, modules } = editor.options;
 
     const Ui = system ? systemUiOf(system, modules) : undefined;
 
@@ -58,41 +56,7 @@ export function unitFormTabs({
             id: UNIT_FORM_TAB.combat,
             label: t('units.form.tabs.combat'),
             icon: <Swords />,
-            content: (
-                <>
-                    {Ui && (
-                        <Ui.UnitStatsFields
-                            formData={formData}
-                            onChange={change}
-                            monsterStats={monsterStats}
-                        />
-                    )}
-                    <UnitImmunities formData={formData} onChange={change} />
-                    <ScaleStartFields
-                        campaignId={campaignId}
-                        who="units"
-                        characteristics={formData.characteristics ?? undefined}
-                        onChange={(characteristics) =>
-                            change({ characteristics })
-                        }
-                    />
-                    {formData.cr != null && (
-                        <UnitStatblockFields
-                            part="combat"
-                            formData={formData}
-                            onChange={change}
-                        >
-                            {Ui?.unitCombatFields?.map((Field, i) => (
-                                <Field
-                                    key={i}
-                                    formData={formData}
-                                    onChange={change}
-                                />
-                            ))}
-                        </UnitStatblockFields>
-                    )}
-                </>
-            ),
+            content: <UnitCombatTab campaignId={campaignId} editor={editor} />,
         },
         {
             id: UNIT_FORM_TAB.actions,

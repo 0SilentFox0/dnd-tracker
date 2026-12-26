@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { HudPill } from '@/components/hud/page';
 import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
-import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 /** A number shows once it is not zero, or always for a scale kept between battles */

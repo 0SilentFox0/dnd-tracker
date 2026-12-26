@@ -11,7 +11,8 @@ import { PLAYER_VIEWER } from '@/lib/utils/battle/view/redaction/visibility';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SCALE_COLORS, ScaleSchema } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BattleParticipant, ScaleState } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { ScaleState } from '@/types/battle/scales';
 
 const slot = { key: 'd20', data: {} };
 

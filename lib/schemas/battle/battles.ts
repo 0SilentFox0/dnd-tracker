@@ -26,7 +26,7 @@ import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
-import { SCALE_LIMIT } from '@/lib/utils/rules/scales/schema';
+import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
 
 export { attackBodyInputSchema, attackBodySchema } from '@/lib/schemas/battle/attack-body';
 export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/maps/grid-keys';

@@ -79,7 +79,10 @@ export function scaleConflicts(rules: Ruleset): ScaleConflict[] {
         uses.extraTurn = false;
         collect(mechanic.ability, uses);
 
-        if (uses.extraTurn && mechanic.ready !== 'courage')
+        // Widened: the courage mechanic has no ready id yet
+        const ready: string | undefined = mechanic.ready;
+
+        if (uses.extraTurn && ready !== 'courage')
             otherExtraTurn = true;
     }
 

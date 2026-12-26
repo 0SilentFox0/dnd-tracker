@@ -25,11 +25,6 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
-import {
-    type CheckQueueState,
-    type LastCheck,
-    type SettledCheck,
-} from '@/types/battle/checks';
 import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
@@ -46,6 +41,7 @@ import type {
     SummonLife,
     TransformState,
 } from '@/types/battle/participant-state';
+import type { ScaleBattleState } from '@/types/battle/scales';
 import type { AbilityKey } from '@/types/characters';
 import type { SetProgress } from '@/types/characters/sheet';
 import type { LogLine } from '@/types/text';
@@ -381,17 +377,7 @@ export interface AbilityPool {
     recharge?: 4 | 5 | 6;
 }
 
-export interface ScaleState {
-    value: number;
-    min: number;
-    max: number;
-}
-
-export interface BattleParticipantBattleData extends CheckQueueState {
-    scales?: Record<string, ScaleState>;
-    settledChecks?: SettledCheck[];
-    /** Written on the roller; the next such roll overwrites it, nothing else clears it */
-    lastCheck?: LastCheck;
+export interface BattleParticipantBattleData extends ScaleBattleState {
     ingredientStock?: IngredientStock;
     /** attack id → shots left; seeded at battle start from the weapon capacity, never persisted between battles */
     ammo?: Record<string, number>;

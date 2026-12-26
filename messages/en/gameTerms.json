@@ -573,5 +573,13 @@
       "name": "Chaotic Evil",
       "short": "CE"
     }
+  },
+  "readyScales": {
+    "courage": "Morale"
+  },
+  "scaleStart": {
+    "title": "Scales",
+    "heroHint": "The starting value of the hero. Empty means the value of the scale ({start}).",
+    "creatureHint": "The starting value of the creature. Empty means the value of the scale ({start})."
   }
 }

@@ -158,6 +158,16 @@ function inLight(c: ConditionOf<'inLight'>, ctx: ConditionContext) {
     );
 }
 
+function attacksWithSource({ event: e, owner, sourceId }: ConditionContext) {
+    return (
+        !!sourceId &&
+        !!e &&
+        (e.type === 'attack' || e.type === 'hit') &&
+        e.actorId === owner.basicInfo.id &&
+        e.attackSourceId === sourceId
+    );
+}
+
 export function evaluateCondition(
     c: Condition,
     ctx: ConditionContext
@@ -247,17 +257,8 @@ export function evaluateCondition(
             return allyNextToTarget(ctx);
         case 'notMoved':
             return !ctx.owner.battleData.movementUsed;
-        case 'withThisItem': {
-            const e = ctx.event;
-
-            return (
-                !!ctx.sourceId &&
-                !!e &&
-                (e.type === 'attack' || e.type === 'hit') &&
-                e.actorId === ctx.owner.basicInfo.id &&
-                e.attackSourceId === ctx.sourceId
-            );
-        }
+        case 'withThisItem':
+            return attacksWithSource(ctx);
         case 'scaleAtLeast':
             return subjects(c.who, ctx).some(
                 (p) =>

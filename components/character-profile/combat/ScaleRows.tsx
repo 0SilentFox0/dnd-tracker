@@ -10,7 +10,7 @@ import { HudSheetHeading } from '@/components/hud/page';
 import { useCampaignScales } from '@/lib/hooks/campaigns';
 import { useText } from '@/lib/i18n/react/use-text';
 import { activeThresholds } from '@/lib/utils/rules/scales/conflicts';
-import { scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 
 export function ScaleRows() {
     const { campaignId, sheet } = useProfile();

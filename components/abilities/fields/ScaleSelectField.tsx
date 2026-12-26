@@ -7,7 +7,7 @@ import { useScaleOptions } from './scale-options';
 
 import { SelectField } from '@/components/ui/select-field';
 import { useText } from '@/lib/i18n/react/use-text';
-import { scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 
 export function ScaleSelectField({
     id,

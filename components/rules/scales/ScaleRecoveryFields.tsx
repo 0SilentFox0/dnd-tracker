@@ -6,13 +6,8 @@ import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
-import {
-    MAX_SCALE_RECOVERY,
-    type RecoveryEvent,
-    type Scale,
-    SCALE_RECOVERY_EVENTS,
-    type ScaleRecovery,
-} from '@/lib/utils/rules/scales/schema';
+import { MAX_SCALE_RECOVERY, SCALE_RECOVERY_EVENTS } from '@/lib/utils/rules/scales/constants';
+import type { RecoveryEvent, Scale, ScaleRecovery } from '@/lib/utils/rules/scales/schema';
 
 const REST_EVENTS: readonly RecoveryEvent[] = [
     'shortRest',

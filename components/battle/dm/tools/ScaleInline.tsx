@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { StepperInline } from './StepperInline';
 
 import { useText } from '@/lib/i18n/react/use-text';
-import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 /** The DM's hand edit of the participant's scales */

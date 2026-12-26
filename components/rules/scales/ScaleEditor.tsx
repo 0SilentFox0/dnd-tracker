@@ -3,31 +3,19 @@
 import { useTranslations } from 'next-intl';
 import { Trash2 } from 'lucide-react';
 
+import { ScaleBoundFields } from './ScaleBoundFields';
+import { ScaleIdentityFields } from './ScaleIdentityFields';
 import { ScaleRecoveryFields } from './ScaleRecoveryFields';
 import { ThresholdEditor } from './ThresholdEditor';
 
 import { HudSegmented } from '@/components/hud';
 import { useIssueText } from '@/components/rules/mechanics/use-issue-text';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { NumberInput } from '@/components/ui/number-input';
 import { SwitchField } from '@/components/ui/switch-field';
-import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/lib/hooks/common';
 import type { ScaleSectionState } from '@/lib/hooks/mechanics';
-import { useText } from '@/lib/i18n/react/use-text';
-import {
-    type Scale,
-    SCALE_APPLIES_TO,
-    SCALE_COLORS,
-    SCALE_KEEP,
-    SCALE_LIMIT,
-    SCALE_VISIBILITY,
-    scaleLabel,
-} from '@/lib/utils/rules/scales/schema';
-
-const BOUNDS = ['min', 'max', 'start'] as const;
+import { SCALE_APPLIES_TO,  SCALE_KEEP,  SCALE_VISIBILITY } from '@/lib/utils/rules/scales/constants';
+import type { Scale } from '@/lib/utils/rules/scales/schema';
 
 export function ScaleEditor({
     campaignId,
@@ -44,8 +32,6 @@ export function ScaleEditor({
 
     const ts = useTranslations('rulesBuilder.scales');
 
-    const text = useText();
-
     const confirm = useConfirm();
 
     const issueText = useIssueText();
@@ -55,8 +41,6 @@ export function ScaleEditor({
     const id = `scale-${scale.id}`;
 
     const issues = scales.issuesOf(scale);
-
-    const shown = text(scaleLabel(scale));
 
     const patch = (next: Partial<Scale>) =>
         actions.update({ ...scale, ...next });
@@ -92,72 +76,14 @@ export function ScaleEditor({
                     {issueText(issues)}
                 </p>
             )}
-            <div className="space-y-1">
-                <Label htmlFor={`${id}-name`}>{t('name')}</Label>
-                <Input
-                    id={`${id}-name`}
-                    maxLength={40}
-                    value={scale.name}
-                    placeholder={scale.ready ? shown : t('namePlaceholder')}
-                    aria-invalid={
-                        (!scale.ready && !scale.name.trim()) || undefined
-                    }
-                    onChange={(e) => patch({ name: e.target.value })}
-                />
-            </div>
-            <div className="space-y-1">
-                <Label htmlFor={`${id}-description`}>{t('description')}</Label>
-                <Textarea
-                    id={`${id}-description`}
-                    maxLength={500}
-                    value={scale.description ?? ''}
-                    placeholder={t('descriptionPlaceholder')}
-                    onChange={(e) =>
-                        patch({ description: e.target.value || undefined })
-                    }
-                />
-            </div>
-            <div className="space-y-1">
-                <p className="text-sm text-hud-muted">{t('color')}</p>
-                <HudSegmented
-                    id={`${id}-color`}
-                    label={t('color')}
-                    value={scale.color}
-                    options={SCALE_COLORS.map((color, i) => ({
-                        value: color,
-                        label: t('colorOption', { n: i + 1 }),
-                        icon: (
-                            <span
-                                className="block size-4 rounded-full"
-                                style={{ backgroundColor: color }}
-                            />
-                        ),
-                    }))}
-                    onValueChange={(color) => patch({ color })}
-                />
-            </div>
+            <ScaleIdentityFields id={id} scale={scale} onChange={patch} />
             <div className="space-y-1">
                 <p className="text-sm text-hud-muted">{t('appliesTo')}</p>
                 {choice('appliesTo', SCALE_APPLIES_TO, (v) =>
                     t(`appliesToOptions.${v}`)
                 )}
             </div>
-            <div className="grid grid-cols-3 gap-2">
-                {BOUNDS.map((bound) => (
-                    <div key={bound} className="min-w-0 space-y-1">
-                        <Label htmlFor={`${id}-${bound}`}>{t(bound)}</Label>
-                        <NumberInput
-                            id={`${id}-${bound}`}
-                            min={-SCALE_LIMIT}
-                            max={SCALE_LIMIT}
-                            emptyValue={0}
-                            value={scale[bound]}
-                            onChange={(value) => patch({ [bound]: value })}
-                        />
-                    </div>
-                ))}
-            </div>
-            <p className="text-xs text-hud-muted">{t('startHint')}</p>
+            <ScaleBoundFields id={id} scale={scale} onChange={patch} />
             <div className="space-y-1">
                 <p className="text-sm text-hud-muted">{t('visibleTo')}</p>
                 {choice('visibleTo', SCALE_VISIBILITY, (v) =>

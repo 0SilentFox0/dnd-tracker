@@ -4,7 +4,7 @@ import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
-import { SCALE_LIMIT } from '@/lib/utils/rules/scales/schema';
+import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
 import type { CharacterResources } from '@/types/characters/state';
 
 const count = z.number().int().min(0).max(999);
