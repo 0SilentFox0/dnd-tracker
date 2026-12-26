@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    renderHook,
+    screen,
+} from '@testing-library/react';
+import { expect } from 'vitest';
 
 import { db, type Row, type StoredForm, writeRow } from './harness';
 
@@ -15,7 +23,12 @@ import { parseRules } from '@/lib/utils/rules/schema';
 import { draftFields } from '@/systems/d20/server/draft/draft-data';
 import { draftInitial } from '@/systems/d20/server/draft/draft-initial';
 import { draftSchema } from '@/systems/d20/server/draft/draft-schema';
-import { SpeciesProfileSchema } from '@/systems/wfrp/rules/public';
+import type { SpeciesProfile } from '@/systems/wfrp/rules/public';
+import {
+    listRaceProfiles,
+    saveRaceProfile,
+} from '@/systems/wfrpcreation/server/race-profile';
+import { raceProfileSaveHandler } from '@/systems/wfrpcreation/server/race-profile-routes';
 import { SpeciesProfileEditor } from '@/systems/wfrpcreation/ui/SpeciesProfileEditor';
 
 /** What the mocked campaign and profile mutations of the open form were given */
@@ -70,7 +83,13 @@ const settingsForm: StoredForm = {
         db.row = row;
 
         await updateCampaignSettings(
-            { campaignId: 'c1', userId: 'dm', isDM: true, via: 'session', scopes: null },
+            {
+                campaignId: 'c1',
+                userId: 'dm',
+                isDM: true,
+                via: 'session',
+                scopes: null,
+            },
             body
         );
 
@@ -161,7 +180,8 @@ const profile = {
 
 async function saveProfile(row: Row, edit?: boolean) {
     campaignSent.length = 0;
-    loadedProfile.data = [{ raceId: 'r1', profile: row.profile }];
+    db.row = { id: 'r1', profile: row.profile };
+    loadedProfile.data = await listRaceProfiles('c1');
 
     render(<SpeciesProfileEditor campaignId="c1" raceId="r1" />);
 
@@ -202,10 +222,24 @@ const speciesForm: StoredForm = {
             },
         };
     },
-    store: (row, body) => {
-        const { profile: sent } = body as { profile: unknown };
+    store: async (row, body) => {
+        db.row = row;
 
-        return writeRow(row, { profile: SpeciesProfileSchema.parse(sent) });
+        const { raceId, profile: sent } = body as {
+            raceId: string;
+            profile: unknown;
+        };
+
+        const { _base, ...next } = raceProfileSaveHandler.schema!.parse(
+            sent
+        ) as SpeciesProfile & { _base?: Record<string, string> };
+
+        // a save with nobody else editing must not be refused as a conflict
+        expect(_base).toBeDefined();
+
+        await saveRaceProfile('c1', raceId, next, _base);
+
+        return db.row;
     },
     edit: (row) => ({
         profile: { ...(row.profile as Row), move: 6 },

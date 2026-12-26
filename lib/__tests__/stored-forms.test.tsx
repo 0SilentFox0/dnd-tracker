@@ -119,7 +119,11 @@ vi.mock('@/systems/wfrpcreation/hooks/useRaceProfiles', () => ({
     useRaceProfiles: () => ({ data: loadedProfile.data, isPending: false }),
     useSaveRaceProfile: () => ({
         isPending: false,
-        mutate: (body: unknown) => campaignSent.push(body),
+        mutateAsync: async (body: unknown) => {
+            campaignSent.push(body);
+
+            return body;
+        },
     }),
 }));
 vi.mock('@/systems/wfrpcareers/hooks/useCareers', async (orig) => ({

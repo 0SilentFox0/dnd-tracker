@@ -11,12 +11,10 @@ import {
     withCampaignContentWrite,
 } from '@/lib/server/systems/kit';
 import { assertUnchanged } from '@/lib/server/systems/kit/content';
+import { isRecord } from '@/lib/utils/common/is-record';
 import { jsonContentInput } from '@/lib/utils/common/json';
 import { parseProfile, WFRP_ERRORS } from '@/systems/wfrp/rules/public';
-import {
-    parseSpeciesProfile,
-    profileRefIds,
-} from '@/systems/wfrp/server/public';
+import { profileRefIds } from '@/systems/wfrp/server/public';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 const CAREER_REF: RefKindSpec = {
@@ -35,11 +33,12 @@ export async function listRaceProfiles(
         select: { id: true, profile: true },
     });
 
-    return rows.flatMap(({ id, profile }) => {
-        const parsed = parseSpeciesProfile(profile);
-
-        return parsed ? [{ raceId: id, profile: parsed }] : [];
-    });
+    // field by field: a row left out reads as the defaults, and a save writes them over it
+    return rows.flatMap(({ id, profile }) =>
+        isRecord(profile)
+            ? [{ raceId: id, profile: parseProfile(profile) }]
+            : []
+    );
 }
 
 export async function saveRaceProfile(
@@ -72,15 +71,11 @@ export async function saveRaceProfile(
                 select: { profile: true },
             });
 
-            // compared as the list shows it: an unreadable row reads as the defaults
+            // compared as the list shows it
             assertUnchanged(
                 base,
                 { profile },
-                {
-                    profile: parseProfile(
-                        parseSpeciesProfile(stored?.profile) ?? undefined
-                    ),
-                }
+                { profile: parseProfile(stored?.profile) }
             );
         }
 

@@ -82,7 +82,9 @@ const delegate = {
     findUniqueOrThrow: async () => db.row,
     findFirst: async () => db.row,
     findMany: async () => [db.row],
-    count: async () => 0,
+    // every id a save names exists in the campaign
+    count: async (args?: { where?: { id?: { in?: string[] } } }) =>
+        args?.where?.id?.in?.length ?? 0,
     update,
     updateMany: async (args: { data: Row }) => {
         await update(args);

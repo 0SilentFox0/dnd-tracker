@@ -11,7 +11,10 @@ vi.mock('@/lib/hooks/characters/useStash', () => ({
         isPending: false,
     }),
 }));
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => vi.fn() }));
+vi.mock('@/lib/hooks/common', async () => ({
+    ...(await import('@/lib/hooks/common/load-state')),
+    useNotify: () => vi.fn(),
+}));
 
 import { ITEM_LIMITS } from '@/lib/constants/artifacts';
 import {

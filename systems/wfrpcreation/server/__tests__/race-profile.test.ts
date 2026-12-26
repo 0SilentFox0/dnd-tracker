@@ -121,16 +121,17 @@ describe('saveRaceProfile over the profile the editor saw', () => {
 });
 
 describe('listRaceProfiles', () => {
-    it('scopes to the campaign and skips invalid rows', async () => {
+    it('scopes to the campaign, keeps what a row can give and skips rows without a profile', async () => {
         vi.mocked(prisma.race.findMany).mockResolvedValue([
             { id: 'a', profile: profile() },
             { id: 'b', profile: { move: 99 } },
             { id: 'c', profile: null },
         ] as never);
 
-        expect((await listRaceProfiles('camp')).map((i) => i.raceId)).toEqual([
-            'a',
-        ]);
+        const list = await listRaceProfiles('camp');
+
+        expect(list.map((i) => i.raceId)).toEqual(['a', 'b']);
+        expect(list[1].profile.move).toBe(4);
         expect(prisma.race.findMany).toHaveBeenCalledWith({
             where: { campaignId: 'camp' },
             select: { id: true, profile: true },
