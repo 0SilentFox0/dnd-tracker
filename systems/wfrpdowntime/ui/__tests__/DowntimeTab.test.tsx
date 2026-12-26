@@ -19,7 +19,7 @@ enableRealIntl();
 
 const mocks = vi.hoisted(() => ({
     character: { data: undefined as unknown },
-    save: vi.fn(async () => true),
+    save: vi.fn<(body: object) => Promise<boolean>>(async () => true),
     rules: undefined as unknown,
 }));
 

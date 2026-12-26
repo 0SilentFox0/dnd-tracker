@@ -8,7 +8,7 @@ import type { BattleMapConfig } from '@/types/battle-grid';
 interface StageDoorMenuProps
     extends Pick<Parameters<typeof DoorMenu>[0], 'grid' | 'layout'> {
     doors: BattleMapConfig['doors'];
-    tool?: MapDoorsTool;
+    tool?: MapDoorsTool | null;
 }
 
 /** The menu of the door the DM has picked, if it is still there */
