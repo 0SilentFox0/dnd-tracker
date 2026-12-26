@@ -87,6 +87,14 @@ describe('MazeEdgeEditor', () => {
         expect(stroke.end).toHaveBeenCalledTimes(1);
     });
 
+    it('ends the stroke the browser cancels, as the cell painter does', () => {
+        const { stroke } = editor();
+
+        fireEvent.pointerCancel(window);
+
+        expect(stroke.end).toHaveBeenCalledTimes(1);
+    });
+
     it('ребра штриха підсвічені', () => {
         const { container } = editor();
 
