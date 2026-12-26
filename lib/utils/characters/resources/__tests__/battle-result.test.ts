@@ -121,14 +121,14 @@ describe('applyBattleResult', () => {
 
     it('exhaustion level from effects', () => {
         expect(
-            applyBattleResult({}, hero({ exhaustion: 2 }), WFRP_RULES)
+            applyBattleResult({}, hero({ exhaustion: 2 }), DEFAULT_RULES)
                 .exhaustion
         ).toBe(2);
     });
 
     it('log data: HP before/after', () => {
         expect(
-            battleResultLogData({ hp: 15 }, hero({ hp: 7 }), 'b1')
+            battleResultLogData({ hp: 15 }, {}, hero({ hp: 7 }), 'b1')
         ).toMatchObject({
             battleId: 'b1',
             hpBefore: 15,

@@ -19,6 +19,11 @@ import { D20_HERO_BUILD } from './rules/hero/build';
 import { d20Initiative, d20TieBreak } from './rules/initiative';
 import { D20_OFF_TURN_ACTIONS } from './rules/legendary';
 import { D20_MAGIC } from './rules/magic';
+import {
+    d20PersistSettlement,
+    d20RestoreExhaustion,
+    d20RestoreSlots,
+} from './rules/participant/settlement';
 import { d20UnitCaster } from './rules/participant/unit-caster';
 import { d20UnitSpellDc } from './rules/participant/unit-spell-dc';
 import { d20UnitCr, isStatblockUnit } from './rules/participant/unit-statblock';
@@ -143,6 +148,8 @@ export const D20_MODULE: RuleSystemDefinition = {
         fromCharacter: [sheetScores],
         unitStatblock: isStatblockUnit,
         fromUnit: [d20UnitCr, d20UnitCaster, d20UnitSpellDc],
+        restore: [d20RestoreExhaustion, d20RestoreSlots],
+        persist: [d20PersistSettlement],
     },
     conditionSet: D20_CONDITION_SET,
     magic: D20_MAGIC,

@@ -173,7 +173,12 @@ export async function persistCharacterResources(
                     characterId: row.id,
                     actorUserId: null,
                     kind: CharacterLogKind.BATTLE_RESULT,
-                    data: battleResultLogData(before, hero, battle.battleId),
+                    data: battleResultLogData(
+                        before,
+                        outcome.resources,
+                        hero,
+                        battle.battleId
+                    ),
                 },
                 unchanged: isDeepStrictEqual(
                     outcome.resources,

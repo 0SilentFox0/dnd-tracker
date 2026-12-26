@@ -119,6 +119,8 @@ export interface RuleSystemParticipant {
     /** True for a unit row carrying this base's statblock; absent means no unit has one */
     unitStatblock?: (unit: Pick<UnitPartRow, 'cr'>) => boolean;
     fromUnit?: readonly ParticipantPart<UnitPartRow>[];
+    /** Stored resources this base alone keeps; run before charges and hit points are put back */
+    restore?: readonly StoredPart[];
     fromStored?: readonly StoredPart[];
     persist?: readonly PersistPart[];
     /** Run also when the campaign's `persistResources` is off; they may only touch keys that must survive the battle */
