@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useRulesForm } from '@/lib/hooks/campaigns/useRulesForm';
+import { useRulesForm } from '@/lib/hooks/rules-form/useRulesForm';
 
 const mutateAsync = vi.fn(async () => ({}));
 

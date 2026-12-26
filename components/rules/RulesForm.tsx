@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { RulesBook } from './RulesBook';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
-import { useRulesForm } from '@/lib/hooks/campaigns';
+import { useRulesForm } from '@/lib/hooks/rules-form';
 import type { CampaignRulesView } from '@/types/campaigns';
 
 export function RulesForm({

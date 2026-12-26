@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 
 import { db, type Row, type StoredForm, writeRow } from './harness';
 
-import { useRulesForm } from '@/lib/hooks/campaigns/useRulesForm';
+import { useRulesForm } from '@/lib/hooks/rules-form/useRulesForm';
 import { updateCampaignRules } from '@/lib/server/campaigns/rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 

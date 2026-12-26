@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { useCustomMechanics } from '@/lib/hooks/campaigns/useCustomMechanics';
+import { useCustomMechanics } from '@/lib/hooks/mechanics/useCustomMechanics';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const added = (key: string) => {

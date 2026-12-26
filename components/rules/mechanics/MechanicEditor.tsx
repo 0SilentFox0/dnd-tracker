@@ -8,8 +8,8 @@ import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { useCustomMechanics } from '@/lib/hooks/campaigns';
 import { useConfirm } from '@/lib/hooks/common';
+import type { useCustomMechanics } from '@/lib/hooks/mechanics';
 import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
 
 const AUDIENCES = ['all', 'heroes', 'units'] as const;

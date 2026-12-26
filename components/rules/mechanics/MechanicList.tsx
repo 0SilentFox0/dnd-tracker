@@ -8,7 +8,7 @@ import { useConflictText } from './ConflictNotes';
 
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import type { useCustomMechanics } from '@/lib/hooks/campaigns';
+import type { useCustomMechanics } from '@/lib/hooks/mechanics';
 import { cn } from '@/lib/utils';
 
 export function MechanicList({
@@ -91,7 +91,7 @@ export function MechanicList({
                             key={id}
                             type="button"
                             variant="outline"
-                            className="h-auto flex-col items-start gap-0.5 py-2 text-left whitespace-normal"
+                            size="tile"
                             onClick={() => {
                                 actions.add(id);
                                 setPicking(false);

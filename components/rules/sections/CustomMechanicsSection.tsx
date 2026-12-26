@@ -8,7 +8,8 @@ import { MechanicList } from '../mechanics/MechanicList';
 import { RulesSection } from '../RulesSection';
 
 import { LoadingState } from '@/components/common/states';
-import { type RulesFormState, useCustomMechanics } from '@/lib/hooks/campaigns';
+import type { RulesFormState } from '@/lib/hooks/campaigns';
+import { useCustomMechanics } from '@/lib/hooks/mechanics';
 
 const loading = () => <LoadingState />;
 

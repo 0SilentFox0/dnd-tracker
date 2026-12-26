@@ -11,7 +11,7 @@ import { BuilderContext, type RulesBuilder } from './builder-context';
 import { ErrorState } from '@/components/common/states';
 import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
 import { systemUiOf } from '@/components/systems';
-import { type RulesFormState, useRulesForm } from '@/lib/hooks/campaigns';
+import { type RulesFormState, useRulesForm } from '@/lib/hooks/rules-form';
 import { useTranslator } from '@/lib/i18n/use-translator';
 import type { MechanicKey } from '@/lib/utils/rules';
 import { buildGroupViews } from '@/lib/utils/rules/group-view';

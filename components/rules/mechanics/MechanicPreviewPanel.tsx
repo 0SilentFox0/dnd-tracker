@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
     PREVIEW_RUNS,
     useMechanicPreview,
-} from '@/lib/hooks/mechanic-preview';
+} from '@/lib/hooks/mechanics';
 import { useText } from '@/lib/i18n/use-text';
 import type { CustomMechanic } from '@/lib/utils/rules/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';

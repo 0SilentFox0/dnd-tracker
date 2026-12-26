@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import type { RulesFormState } from './useRulesForm';
-
+import type { RulesFormState } from '@/lib/hooks/campaigns';
 import {
     type CustomMechanic,
     MAX_MECHANICS,

@@ -2,19 +2,15 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useCampaignRules, useUpdateCampaignRules } from './useCampaignRules';
-
-import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
+import {
+    useCampaignRules,
+    useUpdateCampaignRules,
+} from '@/lib/hooks/campaigns';
 import { useNotify } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { CustomMechanicSchema } from '@/lib/utils/rules/custom-mechanics';
 import type { CampaignRulesView } from '@/types/campaigns';
-
-export const HERO_LEVELS = Array.from(
-    { length: MAX_CLASS_LEVEL },
-    (_, i) => i + 1
-);
 
 export interface RulesFormState {
     campaignId: string;
