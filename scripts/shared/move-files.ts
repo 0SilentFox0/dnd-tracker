@@ -24,7 +24,7 @@ const FROZEN =
     /^(\.superpowers|docs\/archive|docs\/superpowers|prisma\/migrations)\//;
 
 const PATH_TEXT =
-    /^(ratchets\/.*\.json|\.github\/|\.claude\/rules\/|docs\/architecture\/|docs\/STATUS\.md$|scripts\/.*\.sh$|scripts\/git-hooks\/|[^/]*\.json$|CLAUDE\.md$)/;
+    /^(ratchets\/.*\.json|\.github\/|\.claude\/rules\/|docs\/architecture\/|docs\/STATUS\.md$|scripts\/.*\.sh$|scripts\/git-hooks\/|[^/]*\.json$|(CLAUDE|ARCHITECTURE|README)\.md$)/;
 
 export type Move = { from: string; to: string };
 
@@ -118,7 +118,9 @@ const snapshotMoves = (moves: Move[], tracked: Set<string>): Move[] => {
 
     return moves
         .map((m) => ({ from: snap(m.from), to: snap(m.to) }))
-        .filter((m) => tracked.has(m.from));
+        .filter(
+            (m) => tracked.has(m.from) && !moves.some((o) => o.from === m.from)
+        );
 };
 
 /** Root configs and what they import by relative paths run without the `@/` alias. */
@@ -222,7 +224,10 @@ function findLeftovers(
     const names = moves.map(({ from }) => {
         const file = posix.basename(from);
 
+        const to = tree.moves.get(from) ?? from;
+
         return {
+            renamed: posix.basename(to) !== file,
             file,
             stem: file.replace(CODE_FILE, ''),
             parent: posix.basename(posix.dirname(from)),
@@ -251,11 +256,14 @@ function findLeftovers(
                         )
                 );
 
-                if (
-                    old &&
-                    !tree.files.has(value.replace(/^@\//, '')) &&
-                    resolvesNowhere(value, file, tree)
-                )
+                // a bare file name in a text is still right; a leading "/" is a URL
+                const stillRight =
+                    value.startsWith('/') ||
+                    (file.endsWith('.md') &&
+                        value === old?.file &&
+                        !old.renamed);
+
+                if (old && !stillRight && resolvesNowhere(value, file, tree))
                     leftovers.push(`${at}  ${value}  (was ${old.from})`);
             }
 
@@ -278,8 +286,15 @@ function findLeftovers(
     return { leftovers, globs };
 }
 
+const isNameOf = (value: string, file: string) =>
+    value === file || value === file.replace(CODE_FILE, '');
+
 // a string that still points at an existing file is not a leftover
 function resolvesNowhere(value: string, file: string, tree: Tree) {
+    const bare = value.replace(/^@\//, '');
+
+    if ([...tree.origins.keys()].some((to) => isNameOf(bare, to))) return false;
+
     const target = resolveSpec(value, { from: file, to: file }, tree);
 
     return !target || tree.moves.has(target);
@@ -374,9 +389,7 @@ export function moveFiles(
 
     const touched = new Set([...writes.keys(), ...moved.map((m) => m.from)]);
 
-    report.rewritten = [...writes.keys()].map(
-        (f) => tree.moves.get(f) ?? f
-    );
+    report.rewritten = [...writes.keys()].map((f) => tree.moves.get(f) ?? f);
     report.errors = [...touched]
         .filter((f) => dirty.has(f))
         .map((f) => `uncommitted changes: ${f}`);
@@ -426,7 +439,9 @@ function print(report: Report, dryRun: boolean) {
     section(dryRun ? 'would rewrite' : 'rewritten', report.rewritten);
     section('leftover strings, check by hand', report.leftovers);
     section('globs over folders that lost files', report.globs);
-    console.log('\nimport order: run `pnpm exec eslint --fix` on the rewritten files');
+    console.log(
+        '\nimport order: run `pnpm exec eslint --fix` on the rewritten files'
+    );
 }
 
 function main(argv: string[]) {

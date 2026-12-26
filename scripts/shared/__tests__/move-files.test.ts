@@ -71,11 +71,11 @@ const FILES = {
         "export type T = import('@/zz/a/two').T;\nconst u = new URL('./a/two.ts', import.meta.url);\n",
     'zz/style.css': "@import './a/x.css';\n",
     'zz/a/x.css': '',
-    'ratchets/list.json':
-        '{\n    "zz/a/two.ts": 1,\n    "zz/b.ts": 2\n}\n',
+    'ratchets/list.json': '{\n    "zz/a/two.ts": 1,\n    "zz/b.ts": 2\n}\n',
     'CLAUDE.md': 'see `zz/a/two.ts`, not xzz/a/two.ts or zz/a/*.ts\n',
     'docs/archive/old.md': 'zz/a/two.ts\n',
     'tool.mjs': "import './zz/a/two.ts';\n",
+    'zz/a/__tests__/__snapshots__/two.test.ts.snap': 'snap\n',
 };
 
 const MOVES: [string, string][] = [
@@ -88,7 +88,16 @@ describe('moveFiles', () => {
     it('moves and rewrites specifiers and written paths', () => {
         const root = repo(FILES);
 
-        const report = moveFiles(root, list(MOVES));
+        const report = moveFiles(
+            root,
+            list([
+                ...MOVES,
+                [
+                    'zz/a/__tests__/__snapshots__/two.test.ts.snap',
+                    'zz/c/__tests__/__snapshots__/two.test.ts.snap',
+                ],
+            ])
+        );
 
         expect(report.errors).toEqual([]);
         expect(read(root, 'zz/a/one.ts')).toBe(

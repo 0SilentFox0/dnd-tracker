@@ -82,7 +82,9 @@ export function resolveSpec(spec: string, at: Importer, tree: Tree) {
 
     const ordered = tree.moves.has(at.from) && at.from !== at.to;
 
-    for (const dir of ordered && tree.files.has(at.to) ? dirs : dirs.reverse()) {
+    for (const dir of ordered && tree.files.has(at.to)
+        ? dirs
+        : dirs.reverse()) {
         const found = resolveBase(posix.join(dir, bare), tree.files);
 
         if (found) return found;
@@ -121,11 +123,26 @@ const writtenForm = (spec: string, oldTarget: string, newTarget: string) => {
     return stem.replace(/\/index$/, '');
 };
 
+// `new URL('../../', import.meta.url)` in a moved file
+const nextFolderSpec = (spec: string, at: Importer, tree: Tree) => {
+    if (!isRelative(spec) || at.from === at.to) return undefined;
+
+    const target = posix.join(posix.dirname(at.from), spec).replace(/\/$/, '');
+
+    if (target !== '.' && !tree.dirs.has(target)) return undefined;
+
+    const rel = posix.relative(posix.dirname(at.to), target) || '.';
+
+    const next = spec.endsWith('/') ? `${rel}/` : rel;
+
+    return next === spec ? undefined : next;
+};
+
 /** The new specifier, or undefined when the old one still works. */
 export function nextSpec(spec: string, at: Importer, tree: Tree) {
     const oldTarget = resolveSpec(spec, at, tree);
 
-    if (!oldTarget) return undefined;
+    if (!oldTarget) return nextFolderSpec(spec, at, tree);
 
     const newTarget = tree.moves.get(oldTarget) ?? oldTarget;
 
@@ -225,16 +242,26 @@ const dirCall = (node: ts.Node, sf: ts.SourceFile): DirCall | undefined => {
 
     const [first, ...rest] = node.arguments;
 
-    if (!first || !/^(__dirname|import\.meta\.dirname)$/.test(first.getText(sf)))
+    if (
+        !first ||
+        !/^(__dirname|import\.meta\.dirname)$/.test(first.getText(sf))
+    )
         return undefined;
 
-    const parts = rest.flatMap((a) => (ts.isStringLiteralLike(a) ? a.text : []));
+    // only the leading literals name a place; a variable tail keeps its meaning
+    const end = rest.findIndex((a) => !ts.isStringLiteralLike(a));
 
-    if (!rest.length || parts.length !== rest.length) return undefined;
+    const literals = end < 0 ? rest : rest.slice(0, end);
+
+    const parts = literals.flatMap((a) =>
+        ts.isStringLiteralLike(a) ? a.text : []
+    );
+
+    if (!literals.length) return undefined;
 
     return {
-        start: rest[0]!.getStart(sf),
-        end: rest[rest.length - 1]!.getEnd(),
+        start: literals[0]!.getStart(sf),
+        end: literals[literals.length - 1]!.getEnd(),
         parts,
     };
 };
@@ -327,10 +354,7 @@ export function pathRewriter(moves: Map<string, string>) {
         table.set(from, to);
 
         if (CODE_FILE.test(from))
-            table.set(
-                from.replace(CODE_FILE, ''),
-                to.replace(CODE_FILE, '')
-            );
+            table.set(from.replace(CODE_FILE, ''), to.replace(CODE_FILE, ''));
     }
 
     if (!table.size) return (text: string) => text;
