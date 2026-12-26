@@ -2,6 +2,7 @@ import { isRecord } from '@/lib/utils/common/records/is-record';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { sectionsOfComposition } from '@/lib/utils/rules/section-registry';
 import type { Ruleset } from '@/lib/utils/rules/section-shapes';
+import { getRule } from '@/lib/utils/rules/sections';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import type { RuleChange } from '@/types/rules-history';
 
@@ -125,16 +126,11 @@ export function diffRules(before: Ruleset, after: Ruleset): RuleChange[] {
 
     const changes = systemChanges(before, after);
 
-    const read = (rules: Ruleset, section: string, item: string) =>
-        (rules as unknown as Record<string, Record<string, unknown>>)[
-            section
-        ]?.[item];
-
     for (const [section, names] of items)
         for (const item of names) {
             const change = itemChange(
-                read(before, section, item),
-                read(after, section, item)
+                getRule(before, `${section}.${item}`),
+                getRule(after, `${section}.${item}`)
             );
 
             if (change)

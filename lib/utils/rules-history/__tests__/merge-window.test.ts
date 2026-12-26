@@ -6,15 +6,15 @@ const now = new Date('2026-12-26T12:00:00Z');
 
 const ago = (ms: number) => new Date(now.getTime() - ms);
 
-const last = {
+const last: Parameters<typeof canMergeVersion>[0] = {
     source: 'dm',
     authorId: 'u1',
     createdAt: ago(60_000),
     changed: ['criticals.critOn'],
 };
 
-const next = {
-    source: 'dm' as const,
+const next: Parameters<typeof canMergeVersion>[1] = {
+    source: 'dm',
     authorId: 'u1',
     changed: ['criticals.effects'],
 };

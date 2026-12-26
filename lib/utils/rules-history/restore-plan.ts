@@ -3,6 +3,7 @@ import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflict
 import { type Ruleset, safeParseRules } from '@/lib/utils/rules/schema';
 import { systemIssues } from '@/lib/utils/rules/section-registry';
 import { sectionSchemas } from '@/lib/utils/rules/section-shapes';
+import { getRule, setRule } from '@/lib/utils/rules/sections';
 import { missingFixed, moduleChange } from '@/lib/utils/rules/systems/catalog';
 import { diffRules } from '@/lib/utils/rules-history/diff';
 import type {
@@ -20,6 +21,9 @@ const customOf = (raw: unknown): unknown[] => {
     return Array.isArray(list) ? list : [];
 };
 
+const conditionsOf = (rules: Ruleset): Ruleset['conditions']['custom'] =>
+    getRule(rules, 'conditions.custom') as Ruleset['conditions']['custom'];
+
 export function vanishingConditions(
     current: unknown,
     target: unknown
@@ -30,9 +34,9 @@ export function vanishingConditions(
 
     if (!now.ok || !then.ok) return [];
 
-    const stays = new Set(then.rules.conditions.custom?.map((c) => c.key));
+    const stays = new Set(conditionsOf(then.rules)?.map((c) => c.key));
 
-    return (now.rules.conditions.custom ?? [])
+    return (conditionsOf(now.rules) ?? [])
         .filter((c) => !stays.has(c.key))
         .map(({ key, name }) => ({ key, name }));
 }
@@ -102,7 +106,7 @@ export function planRestore({
         const keys = new Set<unknown>(kept.map((c) => c.key));
 
         // an unreadable list of the target is already lost to every reader
-        const base = then.rules.conditions.custom ? customOf(target) : [];
+        const base = conditionsOf(then.rules) ? customOf(target) : [];
 
         const custom = [
             ...base,
@@ -146,18 +150,12 @@ export function planRestore({
     // over the limit the parsed list is empty, which would show every condition as removed
     const shown =
         blocked === 'conditionsLimit'
-            ? {
-                  ...after.rules,
-                  conditions: {
-                      ...after.rules.conditions,
-                      custom: [
-                          ...(then.rules.conditions.custom ?? []),
-                          ...(now.rules.conditions.custom ?? []).filter((c) =>
-                              usedConditions.has(c.key)
-                          ),
-                      ],
-                  },
-              }
+            ? setRule(after.rules, 'conditions.custom', [
+                  ...(conditionsOf(then.rules) ?? []),
+                  ...(conditionsOf(now.rules) ?? []).filter((c) =>
+                      usedConditions.has(c.key)
+                  ),
+              ])
             : after.rules;
 
     return {

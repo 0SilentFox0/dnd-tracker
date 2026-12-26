@@ -130,7 +130,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('sources of rules versions', () => {
     });
 
     it('the compendium import leaves import', async () => {
-        await prismaImportRepository.applyRules(actor(), patch);
+        await prismaImportRepository.applyRules?.(actor(), patch);
 
         expect(await lastVersion()).toEqual({ source: 'import', authorId: dm });
     });
