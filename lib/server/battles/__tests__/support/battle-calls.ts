@@ -163,3 +163,4 @@ export function battleCalls(world: BattleWorld) {
 
     return { send, run, attack, spell, misses, get, holdLock };
 }
+export type BattleCalls = ReturnType<typeof battleCalls>;

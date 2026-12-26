@@ -157,9 +157,21 @@ const worldFog = {
     revealed: Array.from({ length: 20 }, (_, y) => [y, 0, 20]),
 };
 
+/** Another rule system for the same campaign and map */
+export interface WorldSetting {
+    rules: Prisma.InputJsonObject;
+    participants: (ids: WorldIds) => Promise<BattleParticipant[]>;
+}
+
 /** `library`: a campaign with some hundred spells and units instead of the one spell the fighters cast */
-export function battleWorld(key: string, library?: LibraryKind) {
+export function battleWorld(
+    key: string,
+    library?: LibraryKind,
+    setting?: WorldSetting
+) {
     const ids = worldIds(key);
+
+    const rules = setting?.rules ?? worldRules;
 
     const args = (userId: string) => ({
         battleId: ids.battle,
@@ -198,7 +210,7 @@ export function battleWorld(key: string, library?: LibraryKind) {
                 name: key,
                 inviteCode: `${key}-code`,
                 dmUserId: ids.dm,
-                rules: worldRules,
+                rules,
                 members: {
                     create: [
                         { userId: ids.player, role: 'player' },
@@ -225,7 +237,7 @@ export function battleWorld(key: string, library?: LibraryKind) {
                 name: key,
                 status: 'active',
                 startedAt: new Date(),
-                rules: worldRules,
+                rules,
                 map: toInputJson(worldMap()),
                 mapState: {
                     create: {
@@ -238,10 +250,9 @@ export function battleWorld(key: string, library?: LibraryKind) {
             },
         });
         await saveBattle(prisma, await current(), {
-            participants: worldParticipants(
-                ids,
-                library && libraryKnownSpells(ids)
-            ),
+            participants: setting
+                ? await setting.participants(ids)
+                : worldParticipants(ids, library && libraryKnownSpells(ids)),
             pending: [],
             events: [],
         });
