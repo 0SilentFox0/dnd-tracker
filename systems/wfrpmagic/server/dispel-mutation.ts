@@ -18,6 +18,7 @@ import {
 import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import {
+    canDispel,
     isCanonDispel,
     wfrpDispelPersistent,
 } from '@/systems/wfrpmagic/rules/dispel';
@@ -65,6 +66,8 @@ export function dispelMutation(
         forbidden: API_ERRORS.FORBIDDEN,
         inactive: { code: 'action_rejected', message: API_ERRORS.ACTION_USED },
     });
+
+    if (!canDispel(dispeller)) throw reject(WFRP_ERRORS.TALENT_ACTION_SKILL_MISSING);
 
     const target = findParticipant(ctx.participants, body.targetId);
 

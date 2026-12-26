@@ -134,6 +134,7 @@ const CASES: [string, Case][] = [
             rules: CANON,
             operation: 'dispel',
             body: { mode: 'persistent', serverRoll: true },
+            actor: () => armed(at(casterOf(WFRP_RULES), 1)),
         },
     ],
     ...['distract', 'inFighter'].map((talent): [string, Case] => [
