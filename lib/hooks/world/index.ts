@@ -76,3 +76,4 @@ export { useWorldSessions } from './useWorldSessions';
 export { useWorldTrail } from './useWorldTrail';
 export { useWorldTravel } from './useWorldTravel';
 export { useWorldView } from './useWorldView';
+export { useZoneVertexDrag } from './useZoneVertexDrag';

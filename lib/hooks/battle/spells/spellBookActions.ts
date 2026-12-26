@@ -97,19 +97,58 @@ function declaredCast(
     };
 }
 
+/** Starts a long casting, or gives up the one in progress */
+async function prepareCast(
+    {
+        caster,
+        selected,
+        flow: { state, dispatch },
+        ops,
+        ticket,
+        onDone,
+    }: SpellBookActionsContext,
+    cancel: boolean
+) {
+    if (!caster || !selected) return;
+
+    const current = ticket();
+
+    try {
+        await ops.castSpell.mutateAsync({
+            ...spellPayload(state),
+            spellId: cancel
+                ? (caster.battleData.pendingCast?.spellId ?? selected.id)
+                : selected.id,
+            targetIds: [],
+            diceRolls: [],
+            ...(cancel && { cancelCasting: true }),
+        });
+
+        if (current()) dispatch({ type: 'CLOSE' });
+
+        onDone?.();
+    } catch (e) {
+        if (!current()) return;
+
+        dispatch({
+            type: 'FAIL',
+            error:
+                e instanceof Error
+                    ? e.message
+                    : textRef('battleWizards.spell.continueFailed'),
+        });
+    }
+}
+
 export function spellBookActions(context: SpellBookActionsContext) {
     const {
         caster,
-        selected,
         levels,
         flow: { state, dispatch },
         root: flow,
         scene,
-        ops,
         inRange,
         setFinishLong,
-        ticket,
-        onDone,
     } = context;
 
     const order = scene.battle.initiativeOrder;
@@ -148,37 +187,7 @@ export function spellBookActions(context: SpellBookActionsContext) {
             dispatch({ type: 'SET_INPUT', count }),
         setAttack: (id: string, v: number | undefined) =>
             dispatch({ type: 'SET_ATTACK', id, value: v }),
-        prepareCast: async (cancel = false) => {
-            if (!caster || !selected) return;
-
-            const current = ticket();
-
-            try {
-                await ops.castSpell.mutateAsync({
-                    ...spellPayload(state),
-                    spellId: cancel
-                        ? (caster.battleData.pendingCast?.spellId ??
-                          selected.id)
-                        : selected.id,
-                    targetIds: [],
-                    diceRolls: [],
-                    ...(cancel && { cancelCasting: true }),
-                });
-                if (current()) dispatch({ type: 'CLOSE' });
-
-                onDone?.();
-            } catch (e) {
-                if (!current()) return;
-
-                dispatch({
-                    type: 'FAIL',
-                    error:
-                        e instanceof Error
-                            ? e.message
-                            : textRef('battleWizards.spell.continueFailed'),
-                });
-            }
-        },
+        prepareCast: (cancel = false) => prepareCast(context, cancel),
         completeLong: () => {
             setFinishLong(true);
             dispatch({ type: 'TO_TARGETS' });

@@ -51,6 +51,52 @@ export interface PlanDraft {
     unsubmit: () => void;
 }
 
+type SetTriggers = (
+    next: PlanTrigger[] | ((list: PlanTrigger[]) => PlanTrigger[])
+) => void;
+
+function usePlanDraftEdits(setTriggers: SetTriggers): PlanDraft['set'] {
+    const add = useCallback(
+        (kind: PlanEvent['type']) =>
+            setTriggers((list) => [...list, newPlanTrigger(kind)]),
+        [setTriggers]
+    );
+
+    const update = useCallback(
+        (id: string, patch: Partial<PlanTrigger>) =>
+            setTriggers((list) =>
+                list.map((t) => (t.id === id ? { ...t, ...patch } : t))
+            ),
+        [setTriggers]
+    );
+
+    const remove = useCallback(
+        (id: string) => setTriggers((list) => list.filter((t) => t.id !== id)),
+        [setTriggers]
+    );
+
+    const move = useCallback(
+        (id: string, dir: -1 | 1) => {
+            setTriggers((list) => {
+                const from = list.findIndex((t) => t.id === id);
+
+                const to = from + dir;
+
+                if (from < 0 || to < 0 || to >= list.length) return list;
+
+                const next = [...list];
+
+                [next[from], next[to]] = [next[to], next[from]];
+
+                return next;
+            });
+        },
+        [setTriggers]
+    );
+
+    return { add, update, remove, move };
+}
+
 export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
     const [state, setState] = useState({
         triggers: initial,
@@ -64,8 +110,8 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
 
     const { triggers } = state;
 
-    const setTriggers = useCallback(
-        (next: PlanTrigger[] | ((list: PlanTrigger[]) => PlanTrigger[])) =>
+    const setTriggers = useCallback<SetTriggers>(
+        (next) =>
             setState((s) => ({
                 ...s,
                 triggers: typeof next === 'function' ? next(s.triggers) : next,
@@ -89,40 +135,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
         });
     }
 
-    const add = useCallback(
-        (kind: PlanEvent['type']) =>
-            setTriggers((list) => [...list, newPlanTrigger(kind)]),
-        [setTriggers]
-    );
-
-    const update = useCallback(
-        (id: string, patch: Partial<PlanTrigger>) =>
-            setTriggers((list) =>
-                list.map((t) => (t.id === id ? { ...t, ...patch } : t))
-            ),
-        [setTriggers]
-    );
-
-    const remove = useCallback(
-        (id: string) => setTriggers((list) => list.filter((t) => t.id !== id)),
-        [setTriggers]
-    );
-
-    const move = useCallback((id: string, dir: -1 | 1) => {
-        setTriggers((list) => {
-            const from = list.findIndex((t) => t.id === id);
-
-            const to = from + dir;
-
-            if (from < 0 || to < 0 || to >= list.length) return list;
-
-            const next = [...list];
-
-            [next[from], next[to]] = [next[to], next[from]];
-
-            return next;
-        });
-    }, [setTriggers]);
+    const edits = usePlanDraftEdits(setTriggers);
 
     const reset = useCallback(
         () =>
@@ -170,7 +183,7 @@ export function usePlanDraft(initial: PlanTrigger[]): PlanDraft {
 
     return {
         triggers,
-        set: { add, update, remove, move },
+        set: edits,
         over: state.over,
         dirty,
         serverChanged: state.stale && dirty,

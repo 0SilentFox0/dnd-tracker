@@ -6,17 +6,16 @@ import { useTranslations } from 'next-intl';
 import {
     canSubmit,
     type Fields,
-    FORM_ID,
     payload,
     type Section,
     sectionTitle,
 } from './acquaintance-fields';
 import type { AcquaintanceDialogTarget } from './acquaintance-target';
+import { AcquaintanceEditFooter } from './AcquaintanceEditFooter';
 import { AcquaintanceForm } from './AcquaintanceForm';
 import { AcquaintanceJournal } from './AcquaintanceJournal';
 
 import { LoadingState } from '@/components/common/states';
-import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
     useAcquaintanceActions,
@@ -111,27 +110,11 @@ export function AcquaintanceEditBody({
             onOpenChange={(o) => !o && void close()}
             title={t('title')}
             footer={
-                <>
-                    <Button
-                        type="button"
-                        variant="destructive"
-                        onClick={() => void destroy()}
-                    >
-                        {t('delete')}
-                    </Button>
-                    <Button type="button" variant="outline" onClick={onClose}>
-                        {tActions('cancel')}
-                    </Button>
-                    <Button
-                        type="submit"
-                        form={FORM_ID}
-                        disabled={
-                            !item || !canSubmit(fields) || update.isPending
-                        }
-                    >
-                        {tActions('save')}
-                    </Button>
-                </>
+                <AcquaintanceEditFooter
+                    onDelete={() => void destroy()}
+                    onCancel={onClose}
+                    canSave={!!item && canSubmit(fields) && !update.isPending}
+                />
             }
         >
             {isPending && !item ? (

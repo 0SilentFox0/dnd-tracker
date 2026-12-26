@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { AfterSectionPicker } from './AfterSectionPicker';
+
 import { HudButton } from '@/components/hud';
 import { SelectField } from '@/components/ui/select-field';
 import { useScenarioPage, useScenarioPages } from '@/lib/hooks/scenario';
@@ -99,35 +101,19 @@ export function RevealSettings({
                 className="w-auto min-w-48"
             />
             {local.mode === 'afterSection' && (
-                <>
-                    <SelectField
-                        aria-label={t('scene')}
-                        value={pageId}
-                        onValueChange={changeScene}
-                        options={scenes.map((s) => ({
-                            value: s.id,
-                            label: s.title,
-                        }))}
-                        placeholder={t('scene')}
-                        className="w-auto min-w-40"
-                    />
-                    <SelectField
-                        aria-label={t('sceneSection')}
-                        value={sectionId}
-                        onValueChange={(v) =>
-                            onChange({
-                                mode: 'afterSection',
-                                pageId,
-                                sectionId: v,
-                            })
-                        }
-                        options={(targetPage?.content.sections ?? []).map(
-                            (s) => ({ value: s.id, label: s.title })
-                        )}
-                        placeholder={t('pickSection')}
-                        className="w-auto min-w-40"
-                    />
-                </>
+                <AfterSectionPicker
+                    scenes={scenes}
+                    sections={targetPage?.content.sections ?? []}
+                    value={{ pageId, sectionId }}
+                    onScene={changeScene}
+                    onSection={(v) =>
+                        onChange({
+                            mode: 'afterSection',
+                            pageId,
+                            sectionId: v,
+                        })
+                    }
+                />
             )}
             <HudButton
                 type="button"

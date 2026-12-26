@@ -47,6 +47,41 @@ export function useAttackSubmit({
 
     const order = scene.battle.initiativeOrder;
 
+    const resultFx = ({
+        results,
+        log,
+        seen,
+        attackerId,
+    }: {
+        results: ReturnType<typeof attackResultsOf>;
+        log: NonNullable<ReturnType<typeof scene.readBattle>>['battleLog'];
+        seen: Set<number>;
+        attackerId: string;
+    }) => {
+        const current = scene.readBattle();
+
+        const strike = state.strikes[0];
+
+        return buildAttackResultFx({
+            results,
+            log: log ?? [],
+            seen,
+            attackerId,
+            d20: effectiveD20(strike, strikeMode(state, strike)),
+            weapon: attack?.name,
+            nameOf: (id) =>
+                order.find((p) => p.basicInfo.id === id)?.basicInfo.name ?? '',
+            exactOf: (id) => {
+                const target = (current?.initiativeOrder ?? order).find(
+                    (p) => p.basicInfo.id === id
+                );
+
+                return !!target && canSeeExactStats(target, scene.viewer);
+            },
+            knowledge: current?.knowledge,
+        });
+    };
+
     const finish = (attackerId: string, seen: Set<number>, live: boolean) => {
         const current = scene.readBattle();
 
@@ -62,29 +97,7 @@ export function useAttackSubmit({
 
         if (live) dispatch({ type: 'SUCCESS', results });
 
-        const strike = state.strikes[0];
-
-        result.show(
-            buildAttackResultFx({
-                results,
-                log,
-                seen,
-                attackerId,
-                d20: effectiveD20(strike, strikeMode(state, strike)),
-                weapon: attack?.name,
-                nameOf: (id) =>
-                    order.find((p) => p.basicInfo.id === id)?.basicInfo.name ??
-                    '',
-                exactOf: (id) => {
-                    const target = (current?.initiativeOrder ?? order).find(
-                        (p) => p.basicInfo.id === id
-                    );
-
-                    return !!target && canSeeExactStats(target, scene.viewer);
-                },
-                knowledge: current?.knowledge,
-            })
-        );
+        result.show(resultFx({ results, log, seen, attackerId }));
 
         onDone?.();
     };

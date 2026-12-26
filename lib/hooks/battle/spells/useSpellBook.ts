@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useReducer, useState } from 'react';
+import { useReducer, useState } from 'react';
 
+import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import {
     useBattleSceneActions,
@@ -10,12 +11,11 @@ import {
 import { spellPickBuilder } from '@/lib/hooks/battle/spells/spell-pick-builder';
 import { spellBookActions } from '@/lib/hooks/battle/spells/spellBookActions';
 import { buildSpellBookView } from '@/lib/hooks/battle/spells/spellBookView';
-import { useBattleSpellLibrary } from '@/lib/hooks/battle/spells/useBattleSpellLibrary';
+import { useBookSpells } from '@/lib/hooks/battle/spells/useBookSpells';
 import { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import { useSpellAutoPick } from '@/lib/hooks/battle/spells/useSpellAutoPick';
 import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
-import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
 import { useText } from '@/lib/i18n/use-text';
 import {
@@ -26,10 +26,6 @@ import {
     spellSourceModel,
     spellWidening,
 } from '@/lib/utils/battle/flows';
-import {
-    groupSpellsByLevel,
-    levelsWithSpells,
-} from '@/lib/utils/spells/group-by-level';
 import type { BattleParticipant } from '@/types/battle';
 import type { BookSpell } from '@/types/spells';
 
@@ -72,29 +68,15 @@ export function useSpellBook(
 
     const bypassCost = costFree || magic;
 
-    const spells = useBattleSpellLibrary(caster, {
-        isOpen,
-        free,
-        specialSpellId: special?.spellId,
-        reactionsOnly: options.reactionsOnly,
-    });
-
-    const byLevel = useMemo(() => groupSpellsByLevel(spells), [spells]);
-
-    const levels = useMemo(() => levelsWithSpells(byLevel), [byLevel]);
-
-    if (
-        flow.step === 'book' &&
-        !flow.levelPinned &&
-        levels.length > 0 &&
-        !levels.includes(flow.level)
-    ) {
-        dispatch({ type: 'SPELLS_LOADED', levels });
-    }
-
-    const selected = useMemo(
-        () => spells.find((s) => s.id === flow.pick?.spellId) ?? null,
-        [spells, flow.pick?.spellId]
+    const { spells, byLevel, levels, selected } = useBookSpells(
+        caster,
+        {
+            isOpen,
+            free,
+            specialSpellId: special?.spellId,
+            reactionsOnly: options.reactionsOnly,
+        },
+        { flow, dispatch }
     );
 
     const order = scene.battle.initiativeOrder;
