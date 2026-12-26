@@ -1,13 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { getBattleVersion } from '@/lib/api/battles';
 import { battleKeys } from '@/lib/hooks/battles/keys';
+import {
+    RESYNC_AFTER_HIDDEN_MS,
+    useReturnAfterHidden,
+} from '@/lib/hooks/common/device/useReturnAfterHidden';
 import type { BattleScene } from '@/types/api';
 
-export const RESYNC_AFTER_HIDDEN_MS = 15_000;
+export { RESYNC_AFTER_HIDDEN_MS };
 
 export function useBattleResync(
     campaignId: string,
@@ -64,32 +68,7 @@ export function useBattleResync(
         return entry.promise;
     }, [campaignId, battleId, queryClient]);
 
-    useEffect(() => {
-        if (typeof document === 'undefined') return;
-
-        let hiddenAt: number | null = null;
-
-        const onVisibility = () => {
-            if (document.visibilityState === 'hidden') {
-                hiddenAt = Date.now();
-
-                return;
-            }
-
-            if (
-                hiddenAt !== null &&
-                Date.now() - hiddenAt > RESYNC_AFTER_HIDDEN_MS
-            )
-                void resync();
-
-            hiddenAt = null;
-        };
-
-        document.addEventListener('visibilitychange', onVisibility);
-
-        return () =>
-            document.removeEventListener('visibilitychange', onVisibility);
-    }, [resync]);
+    useReturnAfterHidden(() => void resync());
 
     return resync;
 }

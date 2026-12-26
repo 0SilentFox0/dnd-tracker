@@ -1,4 +1,4 @@
-import { type Rect,rectsOverlap, sharesScreen, zoneRect } from './rect';
+import { type Rect, rectsOverlap, sharesScreen, zoneRect } from './rect';
 
 import {
     HUD_BLOCKS,
@@ -167,7 +167,9 @@ export function resolveHud(
         };
     }
 
-    result.openShare = Math.round(100 - (covered * 100) / (HUD_COLS * HUD_ROWS));
+    result.openShare = Math.round(
+        100 - (covered * 100) / (HUD_COLS * HUD_ROWS)
+    );
 
     return result;
 }

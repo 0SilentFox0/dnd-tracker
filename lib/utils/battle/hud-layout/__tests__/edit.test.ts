@@ -8,9 +8,9 @@ import {
 
 describe('planMove', () => {
     it('moves into a free zone', () => {
-        expect(planMove({ dock: { z: 'br', w: 11, h: 3 } }, 'dock', 'bl')).toEqual(
-            { blocks: { dock: { z: 'bl', w: 11, h: 3 } } }
-        );
+        expect(
+            planMove({ dock: { z: 'br', w: 11, h: 3 } }, 'dock', 'bl')
+        ).toEqual({ blocks: { dock: { z: 'bl', w: 11, h: 3 } } });
     });
 
     it('swaps with the only block in the way', () => {
@@ -76,9 +76,11 @@ describe('resizeBlock', () => {
     });
 
     it('keeps the block limits', () => {
-        expect(
-            resizeBlock(blocks, 'topbar', { w: 40, h: 0 }).topbar
-        ).toEqual({ z: 'tl', w: 9, h: 1 });
+        expect(resizeBlock(blocks, 'topbar', { w: 40, h: 0 }).topbar).toEqual({
+            z: 'tl',
+            w: 9,
+            h: 1,
+        });
     });
 });
 

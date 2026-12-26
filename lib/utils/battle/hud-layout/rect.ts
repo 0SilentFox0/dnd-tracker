@@ -32,10 +32,7 @@ export function zoneRect({ z, w, h }: HudPlace): Rect {
 }
 
 export const rectsOverlap = (a: Rect, b: Rect) =>
-    a.x < b.x + b.w &&
-    b.x < a.x + a.w &&
-    a.y < b.y + b.h &&
-    b.y < a.y + a.h;
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 export function sharesScreen(a: HudBlockId, b: HudBlockId): boolean {
     const first = HUD_BLOCKS[a].audience;

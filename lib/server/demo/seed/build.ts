@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { seedBattles } from './battles';
 import { seedExtras } from './extras';
 import { demoSeedHooks } from './hooks';
@@ -30,6 +32,8 @@ export async function buildDemoCampaign({
             allowPlayerEdit: false,
             mapLibraryEnabled: false,
             coverImage: null,
+            uiLayout: Prisma.DbNull,
+            uiVersion: { increment: 1 },
             xpMultiplier: 2.5,
             friendlyFire: false,
             critChoiceByDm: false,

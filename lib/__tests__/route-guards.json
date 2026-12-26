@@ -300,6 +300,8 @@
     "DELETE /api/campaigns/[id]/feats/[featId]": "dm|token content:write",
     "GET /api/campaigns/[id]/feats/[featId]": "member|token content:read",
     "PATCH /api/campaigns/[id]/feats/[featId]": "dm|token content:write",
+    "GET /api/campaigns/[id]/interface": "member",
+    "PUT /api/campaigns/[id]/interface": "dm",
     "POST /api/campaigns/[id]/invite-code": "dm",
     "DELETE /api/campaigns/[id]/main-skills (skilltrees)": "dm",
     "GET /api/campaigns/[id]/main-skills (skilltrees)": "member|token content:read",

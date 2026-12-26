@@ -2,6 +2,7 @@ import { BattlePageClient } from './page-client';
 
 import { PlayerViewGuard } from '@/components/common/shell/PlayerViewGuard';
 import { getSessionUserId } from '@/lib/auth';
+import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
 import { battleMapKeys } from '@/lib/hooks/battle-maps';
 import { battleQueryKey } from '@/lib/hooks/battles';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
@@ -9,6 +10,7 @@ import { getMap } from '@/lib/server/battle-maps/library-service';
 import { getSceneTiles } from '@/lib/server/battle-maps/player-tiles';
 import { readBattleScene } from '@/lib/server/battles/read/battle';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
+import { uiViewOf } from '@/lib/server/campaigns/ui-layout';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import { isMapComposed } from '@/lib/utils/battle/fog/participant-visibility';
 import type { BattleScene } from '@/types/api';
@@ -20,7 +22,7 @@ export default async function BattlePage({
 }) {
     const { id, battleId } = await params;
 
-    const [userId, { isDM }] = await Promise.all([
+    const [userId, { isDM, campaign }] = await Promise.all([
         getSessionUserId(),
         requireCampaignMember(id),
     ]);
@@ -56,26 +58,34 @@ export default async function BattlePage({
     );
 
     return (
-        <PrefetchedQuery queryKey={battleQueryKey(id, battleId)} data={battle}>
-            {ref ? (
-                <PrefetchedQuery
-                    queryKey={battleMapKeys.edges(id, ref)}
-                    data={edges}
-                >
+        <PrefetchedQuery
+            queryKey={uiLayoutKeys.view(id)}
+            data={uiViewOf(campaign)}
+        >
+            <PrefetchedQuery
+                queryKey={battleQueryKey(id, battleId)}
+                data={battle}
+            >
+                {ref ? (
                     <PrefetchedQuery
-                        queryKey={battleMapKeys.tiles(
-                            id,
-                            ref.mapId,
-                            ref.version
-                        )}
-                        data={tiles}
+                        queryKey={battleMapKeys.edges(id, ref)}
+                        data={edges}
                     >
-                        {client}
+                        <PrefetchedQuery
+                            queryKey={battleMapKeys.tiles(
+                                id,
+                                ref.mapId,
+                                ref.version
+                            )}
+                            data={tiles}
+                        >
+                            {client}
+                        </PrefetchedQuery>
                     </PrefetchedQuery>
-                </PrefetchedQuery>
-            ) : (
-                client
-            )}
+                ) : (
+                    client
+                )}
+            </PrefetchedQuery>
         </PrefetchedQuery>
     );
 }

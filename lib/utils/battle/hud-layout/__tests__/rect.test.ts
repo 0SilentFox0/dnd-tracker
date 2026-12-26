@@ -68,8 +68,8 @@ describe('overlaps', () => {
     });
 
     it('ignores blocks that are off', () => {
-        expect(
-            overlapsOf({ log: null, dm: { z: 'r1', w: 7, h: 12 } })
-        ).toEqual([]);
+        expect(overlapsOf({ log: null, dm: { z: 'r1', w: 7, h: 12 } })).toEqual(
+            []
+        );
     });
 });
