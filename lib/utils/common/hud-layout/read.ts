@@ -1,0 +1,85 @@
+import { blockersOf } from './rect';
+import type { HudBlocksOf, HudPlace, HudRegistry, HudZone } from './types';
+import { HUD_ZONES } from './zones';
+
+import { clamp } from '@/lib/utils/common/clamp';
+import { isRecord } from '@/lib/utils/common/records/is-record';
+
+const isZone = (value: unknown): value is HudZone =>
+    typeof value === 'string' && Object.hasOwn(HUD_ZONES, value);
+
+function placeOf<Id extends string>(
+    registry: HudRegistry<Id>,
+    id: Id,
+    raw: unknown
+): HudPlace {
+    const { zones, min, max, default: base } = registry.blocks[id];
+
+    const stored = isRecord(raw) ? raw : {};
+
+    const side = (key: 'w' | 'h') => {
+        const value = stored[key];
+
+        return typeof value === 'number' && Number.isFinite(value)
+            ? clamp(Math.round(value), min[key], max[key])
+            : base[key];
+    };
+
+    return {
+        z: isZone(stored.z) && zones.includes(stored.z) ? stored.z : base.z,
+        w: side('w'),
+        h: side('h'),
+    };
+}
+
+/** A required block cannot be dropped: it looks for another free zone */
+function freeSeat<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
+    place: HudPlace
+): HudPlace {
+    const { zones, min } = registry.blocks[id];
+
+    for (const size of [place, min])
+        for (const z of [place.z, ...zones]) {
+            const next = { z, w: size.w, h: size.h };
+
+            if (!blockersOf(registry, blocks, id, next).length) return next;
+        }
+
+    return place;
+}
+
+export function readBlocks<Id extends string>(
+    registry: HudRegistry<Id>,
+    raw: Record<string, unknown>
+): HudBlocksOf<Id> {
+    const blocks: HudBlocksOf<Id> = {};
+
+    // stored blocks take their places first, new ones only get what is left
+    const known = registry.priority.filter((id) => Object.hasOwn(raw, id));
+
+    const added = registry.priority.filter((id) => !Object.hasOwn(raw, id));
+
+    for (const id of [...known, ...added]) {
+        const { required, defaultOff, default: base } = registry.blocks[id];
+
+        const stored = Object.hasOwn(raw, id);
+
+        if (!required && (stored ? raw[id] === null : defaultOff)) {
+            blocks[id] = null;
+            continue;
+        }
+
+        const place = stored ? placeOf(registry, id, raw[id]) : base;
+
+        if (!blockersOf(registry, blocks, id, place).length) blocks[id] = place;
+        else
+            blocks[id] = required
+                ? freeSeat(registry, blocks, id, place)
+                : null;
+    }
+
+    return blocks;
+}

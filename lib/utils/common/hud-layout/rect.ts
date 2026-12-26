@@ -1,12 +1,7 @@
-import {
-    HUD_BLOCKS,
-    HUD_COLS,
-    HUD_PRIORITY,
-    HUD_ROWS,
-    HUD_ZONES,
-} from '@/lib/constants/battle/hud';
+import type { HudBlocksOf, HudPlace, HudRegistry } from './types';
+import { HUD_COLS, HUD_ROWS, HUD_ZONES } from './zones';
+
 import { clamp } from '@/lib/utils/common/clamp';
-import type { HudBlockId, HudBlocks, HudPlace } from '@/types/battle/interface';
 
 export interface Rect {
     x: number;
@@ -34,42 +29,52 @@ export function zoneRect({ z, w, h }: HudPlace): Rect {
 export const rectsOverlap = (a: Rect, b: Rect) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-export function sharesScreen(a: HudBlockId, b: HudBlockId): boolean {
-    const first = HUD_BLOCKS[a].audience;
+export function sharesScreen<Id extends string>(
+    { blocks }: HudRegistry<Id>,
+    a: Id,
+    b: Id
+): boolean {
+    const first = blocks[a].audience;
 
-    const second = HUD_BLOCKS[b].audience;
+    const second = blocks[b].audience;
 
     return first === 'all' || second === 'all' || first === second;
 }
 
 /** Saved blocks sharing a screen with `id` that the place would cover */
-export function blockersOf(
-    blocks: HudBlocks,
-    id: HudBlockId,
+export function blockersOf<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
     place: HudPlace
-): HudBlockId[] {
+): Id[] {
     const rect = zoneRect(place);
 
-    return HUD_PRIORITY.filter((other) => {
+    return registry.priority.filter((other) => {
         const at = blocks[other];
 
         return (
             other !== id &&
             !!at &&
-            sharesScreen(id, other) &&
+            sharesScreen(registry, id, other) &&
             rectsOverlap(rect, zoneRect(at))
         );
     });
 }
 
-export function overlapsOf(blocks: HudBlocks): [HudBlockId, HudBlockId][] {
-    return HUD_PRIORITY.flatMap((id, i) => {
+export function overlapsOf<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>
+): [Id, Id][] {
+    const { priority } = registry;
+
+    return priority.flatMap((id, i) => {
         const place = blocks[id];
 
         if (!place) return [];
 
-        return blockersOf(blocks, id, place)
-            .filter((other) => HUD_PRIORITY.indexOf(other) > i)
-            .map((other): [HudBlockId, HudBlockId] => [id, other]);
+        return blockersOf(registry, blocks, id, place)
+            .filter((other) => priority.indexOf(other) > i)
+            .map((other): [Id, Id] => [id, other]);
     });
 }

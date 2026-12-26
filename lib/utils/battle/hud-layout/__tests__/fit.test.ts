@@ -18,7 +18,10 @@ const DOCK_PX = { full: 148, short: 114, low: 92 };
 
 describe('dockForm', () => {
     it('keeps the turn block inside its slot on every preset and screen', () => {
-        for (const blocks of [HUD_DEFAULT_BLOCKS, ...Object.values(HUD_PRESETS)])
+        for (const blocks of [
+            HUD_DEFAULT_BLOCKS,
+            ...Object.values(HUD_PRESETS),
+        ])
             for (const screen of SCREENS)
                 for (const viewer of ['dm', 'player'] as const) {
                     const px = resolveHud(blocks, viewer, screen)?.placed.dock
@@ -27,9 +30,9 @@ describe('dockForm', () => {
                     expect(px).toBeDefined();
 
                     if (px)
-                        expect(DOCK_PX[dockForm(px).height]).toBeLessThanOrEqual(
-                            px.h
-                        );
+                        expect(
+                            DOCK_PX[dockForm(px).height]
+                        ).toBeLessThanOrEqual(px.h);
                 }
     });
 
@@ -74,7 +77,9 @@ describe('heroForm', () => {
             for (const timer of [true, false]) {
                 const { zoom } = heroForm({ w: 600, h }, timer);
 
-                expect(160 * zoom + 8 + (timer ? 30 : 0)).toBeLessThanOrEqual(h);
+                expect(160 * zoom + 8 + (timer ? 30 : 0)).toBeLessThanOrEqual(
+                    h
+                );
             }
     });
 });
