@@ -17,21 +17,26 @@ import {
     EXTRA_COLUMNS,
     FEATURE_LEVELS,
     type FeatureOption,
-    HALF_PROFICIENCY_CLASSES,
     KEEP_SPELL_LISTS,
-    MULTICLASS_PROFICIENCIES,
     POOL_COLUMNS,
     SAVING_THROW_FIXES,
     SINGLE_LEVEL_FEATURES,
     SPELLCASTING_ABILITY,
     TYPO_FIXES,
 } from '../overrides/classes';
+import {
+    HALF_PROFICIENCY_CLASSES,
+    MULTICLASS_PROFICIENCIES,
+} from '../overrides/multiclass';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { groupBy } from '@/lib/utils/common/collections';
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 import type { ClassCaster, ClassColumn } from '@/types/classes';
 
 const DROP_TYPES = new Set([

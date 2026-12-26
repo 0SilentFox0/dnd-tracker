@@ -6,15 +6,18 @@ import {
 } from '../labels';
 import {
     ABILITY_OPTIONS,
+    ATTACK_KIND_ALL,
     type FlagDefinition,
     flagSeg,
+    forAttackers,
     LINKABLE_FLAGS,
     LINKED_FIELD,
     listParams,
+    MELEE_RANGED,
     plain,
     SAVE_ABILITY_OPTIONS,
     SAVE_TAG_OPTIONS,
-    SKILL_OPTIONS,
+    SKILL_OR_ALL_OPTIONS,
 } from './flag-kit';
 import { EXTRA_FLAG_ROWS } from './flag-rows';
 import { SYSTEM_FLAG_ROWS } from './system-flag-rows';
@@ -29,34 +32,6 @@ import {
 } from '@/lib/utils/abilities/schema/kinds';
 import type { SystemFlagKey } from '@/lib/utils/abilities/schema/system-flags';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
-
-const ATTACK_KIND_ALL = [
-    { value: 'all' },
-    { value: AttackType.MELEE },
-    { value: AttackType.RANGED },
-] as const;
-
-const MELEE_RANGED = [
-    { value: AttackType.MELEE },
-    { value: AttackType.RANGED },
-];
-
-const SKILL_OR_ALL_OPTIONS = [{ value: 'all' }, ...SKILL_OPTIONS];
-
-const forAttackers = (
-    key: 'advantageForAttackers' | 'disadvantageForAttackers'
-) => ({
-    fields: [
-        { name: 'vsCreatureTypes', input: 'strings', optional: true },
-    ] as readonly FieldMeta[],
-    defaults: {} as Record<string, unknown>,
-    describe: (e: { vsCreatureTypes?: string[] }) => [
-        flagSeg(key, {
-            hasTypes: e.vsCreatureTypes ? 'yes' : 'no',
-            ...(e.vsCreatureTypes && { types: e.vsCreatureTypes.join(', ') }),
-        }),
-    ],
-});
 
 const BASE_FLAG_REGISTRY: {
     [K in Exclude<FlagKey, SystemFlagKey>]: FlagDefinition<K>;

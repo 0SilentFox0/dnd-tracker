@@ -2,6 +2,7 @@ import type { FieldMeta } from '../fields';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PROFICIENCY_KINDS } from '@/lib/constants/artifacts';
+import { AttackType } from '@/lib/constants/battle';
 import type { FlagEffect, FlagKey } from '@/lib/utils/abilities/schema';
 import { SAVE_SOURCE_TAGS } from '@/lib/utils/abilities/schema/kinds';
 import {
@@ -65,3 +66,31 @@ export const LINKABLE_FLAGS = new Set<FlagKey>([
     'checkDisadvantage',
     'spellFailure',
 ]);
+
+export const ATTACK_KIND_ALL = [
+    { value: 'all' },
+    { value: AttackType.MELEE },
+    { value: AttackType.RANGED },
+] as const;
+
+export const MELEE_RANGED = [
+    { value: AttackType.MELEE },
+    { value: AttackType.RANGED },
+];
+
+export const SKILL_OR_ALL_OPTIONS = [{ value: 'all' }, ...SKILL_OPTIONS];
+
+export const forAttackers = (
+    key: 'advantageForAttackers' | 'disadvantageForAttackers'
+) => ({
+    fields: [
+        { name: 'vsCreatureTypes', input: 'strings', optional: true },
+    ] as readonly FieldMeta[],
+    defaults: {} as Record<string, unknown>,
+    describe: (e: { vsCreatureTypes?: string[] }) => [
+        flagSeg(key, {
+            hasTypes: e.vsCreatureTypes ? 'yes' : 'no',
+            ...(e.vsCreatureTypes && { types: e.vsCreatureTypes.join(', ') }),
+        }),
+    ],
+});

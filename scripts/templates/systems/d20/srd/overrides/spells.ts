@@ -1,19 +1,41 @@
 import type { SpellRow } from '../lib/types';
 import { HOUR, MINUTE, rounds, SPELL_DURATION, TEN_MINUTES } from './durations';
 import { endsOnOwnAction, repeatSaveOnDamage } from './grants';
+import {
+    abilityChecks,
+    areaSave,
+    cube,
+    CURSE_SPELLS,
+    damageChoice,
+    dominateEffects,
+    FIGHTING_ADVANTAGE_SAVE,
+    fireShield,
+    gp,
+    houndBite,
+    NO_DAMAGE,
+    noCasting,
+    pronePerSave,
+    repeatDamage,
+    resist,
+    RESISTANCE_TYPES,
+    restrain,
+    saveRestrained,
+    sizeShift,
+    sleetStormTrigger,
+    smite,
+    sphere,
+    strengthGrab,
+    strike,
+    suggestionOrders,
+    timed,
+    vampiricHeal,
+    wall,
+} from './spell-helpers';
 import { SPELL_RIDER_OVERRIDES } from './spells-riders';
 import { UTILITY_SPELL_OVERRIDES } from './spells-utility';
 
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
-import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import type {
-    ChooseOneOption,
-    InlineCast,
-    SpellEffect,
-    SpellTargeting,
-    SpellZone,
-    ZoneTrigger,
-} from '@/lib/utils/spells/model/schema';
+import type { ChooseOneOption } from '@/lib/utils/spells/model/schema';
 
 export type SpellOverride = Partial<
     Omit<SpellRow, 'slug' | 'name' | 'level' | 'groupId' | 'description'>
@@ -64,340 +86,6 @@ export const FRIENDLY_FIRE_SPELLS: ReadonlySet<string> = new Set(
         'wind-wall',
     ].map((slug) => `srd-2024_${slug}`)
 );
-
-const suggestionOrders = (n: number): SpellEffect => ({
-    kind: 'chooseOne',
-    options: (['halt', 'flee', 'approach'] as const).map(
-        (action): ChooseOneOption => ({
-            kind: 'grantAbility',
-            target: 'targets',
-            duration: rounds(n),
-            linkedToCondition: 'charmed',
-            ability: {
-                id: `suggestion-${action}`,
-                name: `Suggestion: ${action}`,
-                trigger: { event: 'turnStart' },
-                effects: [{ kind: 'forcedAction', action, target: 'self' }],
-            },
-        })
-    ),
-});
-
-const FIGHTING_ADVANTAGE_SAVE: SpellOverride['resolution'] = {
-    kind: 'save',
-    ability: 'wisdom',
-    onSuccess: 'none',
-    saveModeIf: [{ if: { type: 'actorIsEnemy' }, mode: 'advantage' }],
-};
-
-const NO_DAMAGE: SpellOverride = {
-    dice: 0,
-    dieSides: undefined,
-    upcastDice: undefined,
-    spellEffects: [],
-};
-
-const CURSE_SPELLS = ['srd-2024_bestow-curse', 'srd-2024_hex'];
-
-const sizeShift = (
-    id: 'enlarge' | 'reduce',
-    roll: '+1d4' | '-1d4',
-    enlarged: boolean
-): ChooseOneOption => ({
-    kind: 'grantAbility',
-    target: 'targets',
-    duration: rounds(SPELL_DURATION),
-    modifiers: [
-        { kind: 'damageBonus', filter: { kind: 'physical' }, roll },
-        enlarged
-            ? { kind: 'flag', flag: 'saveAdvantage', abilities: ['strength'] }
-            : {
-                  kind: 'flag',
-                  flag: 'saveDisadvantage',
-                  abilities: ['strength'],
-              },
-        enlarged
-            ? { kind: 'flag', flag: 'checkAdvantage', skills: ['athletics'] }
-            : {
-                  kind: 'flag',
-                  flag: 'checkDisadvantage',
-                  skills: ['athletics'],
-              },
-    ],
-    ability: {
-        id: `${id}-size`,
-        name: enlarged ? 'Enlarge' : 'Reduce',
-        trigger: { event: 'passive' },
-        effects: [
-            {
-                kind: 'note',
-                text: enlarged
-                    ? 'Size increases by one category.'
-                    : 'Size decreases by one category.',
-            },
-        ],
-    },
-});
-
-const dominateEffects = (): SpellEffect[] => [
-    {
-        kind: 'applyCondition',
-        condition: 'charmed',
-        duration: rounds(SPELL_DURATION),
-        saveEnds: { ability: 'wisdom', when: 'trigger' },
-    },
-    {
-        kind: 'charm',
-        duration: rounds(SPELL_DURATION),
-        affectsHeroes: true,
-        linkedToCondition: 'charmed',
-    },
-    repeatSaveOnDamage(),
-];
-
-const resist = (
-    damageType: string,
-    percent = 50,
-    n = SPELL_DURATION
-): NonRandomEffect => ({
-    kind: 'flag',
-    flag: 'resistance',
-    damageType,
-    percent,
-    duration: rounds(n),
-});
-
-const RESISTANCE_TYPES = [
-    'acid',
-    'bludgeoning',
-    'cold',
-    'fire',
-    'lightning',
-    'necrotic',
-    'piercing',
-    'poison',
-    'radiant',
-    'slashing',
-    'thunder',
-];
-
-const damageChoice = (types: string[]): SpellEffect => ({
-    kind: 'chooseOne',
-    options: types.map(
-        (damageType): NonRandomEffect => ({
-            kind: 'dealDamage',
-            amount: { spellRoll: 100 },
-            damageType,
-        })
-    ),
-});
-
-const smite = (
-    extraDice: string,
-    damageType: string,
-    upcast: { upcastDice: number; maxDice?: number },
-    more: Partial<Extract<SpellEffect, { kind: 'hitRider' }>> = {}
-): SpellEffect => ({
-    kind: 'hitRider',
-    attackKind: 'melee',
-    extraDice,
-    ...upcast,
-    ...more,
-    damageType,
-    charges: 1,
-    duration: rounds(1),
-    expireAtTurnEnd: true,
-});
-
-const sphere = (
-    radius: number,
-    range: number,
-    zone: SpellZone
-): SpellTargeting => ({
-    kind: 'template',
-    shape: 'circle',
-    size: radius,
-    side: 'all',
-    maxTargets: 20,
-    exact: true,
-    range,
-    zone,
-});
-
-const restrain: NonRandomEffect = {
-    kind: 'applyCondition',
-    condition: 'restrained',
-    duration: rounds(SPELL_DURATION),
-    escapeDc: true,
-};
-
-const noCasting: ZoneTrigger = {
-    effects: [
-        {
-            kind: 'applyCondition',
-            condition: 'disable_spell_casting',
-            duration: rounds(1),
-        },
-    ],
-};
-
-const areaSave = (
-    ability: NonNullable<ZoneTrigger['save']>['ability'],
-    damageType: string
-): ZoneTrigger => ({
-    save: { ability },
-    saveHalf: true,
-    effects: [{ kind: 'dealDamage', amount: { spellRoll: 100 }, damageType }],
-});
-
-const CHECK_SKILLS: Record<string, SkillKey[]> = {
-    strength: ['athletics'],
-    dexterity: ['acrobatics', 'sleightOfHand', 'stealth'],
-    intelligence: ['arcana', 'history', 'investigation', 'nature', 'religion'],
-    wisdom: ['animalHandling', 'insight', 'medicine', 'perception', 'survival'],
-    charisma: ['deception', 'intimidation', 'performance', 'persuasion'],
-};
-
-const abilityChecks = (
-    flag: 'checkAdvantage' | 'checkDisadvantage'
-): SpellEffect => ({
-    kind: 'chooseOne',
-    options: Object.values(CHECK_SKILLS).map(
-        (skills): NonRandomEffect => ({
-            kind: 'flag',
-            flag,
-            skills,
-            duration: rounds(SPELL_DURATION),
-        })
-    ),
-});
-
-const cube = (
-    size: number,
-    range: number,
-    zone: SpellZone
-): SpellTargeting => ({
-    kind: 'template',
-    shape: 'cube',
-    size,
-    side: 'all',
-    maxTargets: 20,
-    range,
-    zone,
-});
-
-const wall = (
-    size: number,
-    range: number,
-    zone: SpellZone
-): SpellTargeting => ({
-    kind: 'template',
-    shape: 'line',
-    size,
-    side: 'all',
-    maxTargets: 20,
-    range,
-    zone,
-});
-
-const saveRestrained = (ability: 'strength' | 'dexterity'): ZoneTrigger => ({
-    save: { ability },
-    effects: [restrain],
-});
-
-const repeatDamage = (
-    label: string,
-    cost: 'action' | 'bonusAction',
-    cast: InlineCast
-): SpellEffect => ({
-    kind: 'grantCast',
-    label,
-    cost,
-    duration: rounds(SPELL_DURATION),
-    cast,
-});
-
-const fireShield = (
-    shield: string,
-    resisted: string,
-    retaliation: string
-): ChooseOneOption => ({
-    kind: 'grantAbility',
-    target: 'self',
-    duration: rounds(SPELL_DURATION),
-    ability: {
-        id: `fire-shield-${shield}`,
-        name: `Fire Shield (${shield})`,
-        trigger: { event: 'passive' },
-        effects: [
-            {
-                kind: 'flag',
-                flag: 'resistance',
-                damageType: resisted,
-                percent: 50,
-            },
-            {
-                kind: 'flag',
-                flag: 'thorns',
-                damage: 9,
-                damageType: retaliation,
-                attackKinds: ['melee'],
-            },
-        ],
-    },
-});
-
-const strike = (damageType: string): NonRandomEffect => ({
-    kind: 'dealDamage',
-    amount: { spellRoll: 100 },
-    damageType,
-});
-
-const gp = (
-    name: string,
-    minGp: number,
-    consumed: boolean,
-    qty = 1
-): NonNullable<SpellOverride['ingredients']>[number] => ({
-    name,
-    qty,
-    minGp,
-    consumed,
-    focus: false,
-});
-
-const vampiricHeal: NonRandomEffect = {
-    kind: 'heal',
-    amount: { percentOf: 'eventDamage', value: 50 },
-    target: 'self',
-};
-
-// sides/targets of popular spells and timed buffs (flat approximations of 1d4 bonuses), checked by hand against SRD 5.2
-const timed = (condition: string): NonRandomEffect => ({
-    kind: 'applyCondition',
-    condition,
-    duration: rounds(1),
-});
-
-const pronePerSave: ZoneTrigger = {
-    save: { ability: 'dexterity' },
-    effects: [timed('prone')],
-};
-
-const sleetStormTrigger: ZoneTrigger = {
-    save: { ability: 'dexterity' },
-    effects: [timed('prone'), { kind: 'breakConcentration' }],
-};
-
-const strengthGrab: ZoneTrigger = {
-    save: { ability: 'strength' },
-    effects: [strike('bludgeoning'), restrain],
-};
-
-const houndBite: ZoneTrigger = {
-    save: { ability: 'dexterity' },
-    effects: [strike('force')],
-};
 
 const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
     'srd-2024_hellish-rebuke': {
@@ -603,9 +291,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
             projectiles: true,
         },
         resolution: { kind: 'auto' },
-        spellEffects: [
-            strike('force'),
-        ],
+        spellEffects: [strike('force')],
         upcastTargets: 1,
         fixedDice: true,
         damageBonus: 1,
@@ -615,7 +301,10 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
         resolution: { kind: 'auto' },
         spellEffects: [
             { kind: 'heal', amount: 70, upcastAmount: 10 },
-            { kind: 'cleanse', conditions: ['blinded', 'deafened', 'poisoned'] },
+            {
+                kind: 'cleanse',
+                conditions: ['blinded', 'deafened', 'poisoned'],
+            },
         ],
     },
     // Short Rest benefits (without Hit Dice) + 2d8 HP once per Long Rest; the day-long sheet entry is the repeat guard
@@ -1390,7 +1079,11 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 ability: {
                     id: 'holy-aura-retribution',
                     name: 'Holy Aura',
-                    trigger: { event: 'hit', role: 'target', attackKind: 'melee' },
+                    trigger: {
+                        event: 'hit',
+                        role: 'target',
+                        attackKind: 'melee',
+                    },
                     condition: {
                         type: 'targetCreatureType',
                         who: 'eventActor',
@@ -1955,9 +1648,7 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 upcastDice: 1,
                 trigger: {
                     save: { ability: 'dexterity' },
-                    effects: [
-                        strike('cold'),
-                    ],
+                    effects: [strike('cold')],
                 },
             },
         ],
@@ -2562,8 +2253,14 @@ const BASE_SPELL_OVERRIDES: Record<string, SpellOverride> = {
                 ability: {
                     id: 'ends-when-targeted',
                     name: 'Ends when targeted by a spell',
-                    trigger: { event: 'spellCast', phase: 'after', role: 'target' },
-                    effects: [{ kind: 'endEffect', target: 'self', match: 'grant' }],
+                    trigger: {
+                        event: 'spellCast',
+                        phase: 'after',
+                        role: 'target',
+                    },
+                    effects: [
+                        { kind: 'endEffect', target: 'self', match: 'grant' },
+                    ],
                 },
             },
             {

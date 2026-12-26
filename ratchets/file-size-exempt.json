@@ -13,11 +13,11 @@
     "scripts/templates/systems/d20/srd/convert/class-choices.ts": 512,
     "scripts/templates/systems/d20/srd/convert/magic-items.ts": 655,
     "scripts/templates/systems/d20/srd/convert/units.ts": 659,
-    "scripts/templates/systems/d20/srd/overrides/classes.ts": 897,
+    "scripts/templates/systems/d20/srd/overrides/classes.ts": 857,
     "scripts/templates/systems/d20/srd/overrides/feats.ts": 540,
     "scripts/templates/systems/d20/srd/overrides/spells-riders.ts": 1114,
     "scripts/templates/systems/d20/srd/overrides/spells-utility.ts": 2159,
-    "scripts/templates/systems/d20/srd/overrides/spells.ts": 2556,
+    "scripts/templates/systems/d20/srd/overrides/spells.ts": 2285,
     "scripts/templates/systems/wfrp/spells.ts": 920,
     "scripts/templates/systems/wfrp/units.ts": 564
 }
