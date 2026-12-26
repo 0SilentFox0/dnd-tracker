@@ -55,6 +55,7 @@ function endurancePasses(
         target: skillTarget(c, 'endurance')?.target ?? value(c, 't'),
         slModifier: selfSlMod(p, edition) + edge.sl,
         mode: edge.mode,
+        unitsSl: edge.unitsSl,
         slModel: edition.slModel,
         rng: ctx.rng,
     });

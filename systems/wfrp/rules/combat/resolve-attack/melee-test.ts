@@ -33,6 +33,7 @@ import {
 import { qualityParry } from '@/systems/wfrp/rules/equipment/quality-effects';
 import { wfrpExt } from '@/systems/wfrp/rules/extensions';
 import {
+    bonusSlOf,
     DODGE_REF,
     mergeModes,
     wfrpTestBonus,
@@ -98,23 +99,47 @@ export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRo
         }),
         characteristic: 'ws',
         opponentId: attacker.basicInfo.id,
+        groups: ['inCombat'],
     }, geo);
 
     const dodgeBonus = wfrpTestBonus(
         participants,
         target.basicInfo.id,
-        { ...DODGE_REF, opponentId: attacker.basicInfo.id },
+        {
+            ...DODGE_REF,
+            opponentId: attacker.basicInfo.id,
+            groups: ['inCombat'],
+        },
         geo
     );
 
-    const bonusSl = { parry: parryBonus.sl, dodge: dodgeBonus.sl };
+    const feint = feintDefence(s);
+
+    const intuitionBonus = feint
+        ? wfrpTestBonus(
+              participants,
+              target.basicInfo.id,
+              {
+                  skill: 'intuition',
+                  characteristic: 'i',
+                  opponentId: attacker.basicInfo.id,
+                  groups: ['inCombat'],
+              },
+              geo
+          )
+        : undefined;
+
+    const bonusSl = {
+        parry: bonusSlOf(parryBonus),
+        dodge: bonusSlOf(dodgeBonus),
+        intuition: intuitionBonus ? bonusSlOf(intuitionBonus) : 0,
+    };
 
     const slByKind = {
         parry: (defence?.sl.parry ?? 0) + bonusSl.parry,
         dodge: (defence?.sl.dodge ?? 0) + bonusSl.dodge,
+        intuition: bonusSl.intuition,
     };
-
-    const feint = feintDefence(s);
 
     const defenders: { kind: DefenseKind; target: number }[] = feint
         ? [feint]
@@ -156,7 +181,13 @@ export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRo
         defenderSlMod:
             (held.defender && !personal ? MOMENTUM_SL_BONUS : 0) +
             selfSlMod(target, edition),
-        ...((defence || bonusSl.parry || bonusSl.dodge) && {
+        attackerUnitsSl: s.testBonus.unitsSl,
+        defenderUnitsSl: {
+            parry: parryBonus.unitsSl,
+            dodge: dodgeBonus.unitsSl,
+            intuition: intuitionBonus?.unitsSl,
+        },
+        ...((defence || bonusSl.parry || bonusSl.dodge || bonusSl.intuition) && {
             defenderSlByKind: slByKind,
         }),
         ...(m.unopposed && { unopposed: m.unopposed }),
@@ -165,6 +196,7 @@ export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRo
                 advantage: s.advantageDenied
                     ? 0
                     : (spent ? 1 : 0) +
+                      (s.testBonus.modes.advantage ?? 0) +
                       s.fortuneAdvantage +
                       m.meleeAgainst.advantage +
                       (attackMods?.advantage ?? 0) +
@@ -175,9 +207,11 @@ export function meleeTest(s: AttackSetup, m: MeleeContext, presetRolls: PresetRo
                       ),
                 disadvantage:
                     (selfModes(attacker, 'attack', edition).disadvantage ?? 0) +
+                    (s.testBonus.modes.disadvantage ?? 0) +
                     (attackMods?.disadvantage ?? 0),
             },
             defenderModes: {
+                ...(intuitionBonus && { intuition: intuitionBonus.modes }),
                 parry: mergeModes(
                     { advantage: hasMomentum(target) ? 1 : 0 },
                     parryBonus.modes

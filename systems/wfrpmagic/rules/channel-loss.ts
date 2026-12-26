@@ -39,7 +39,7 @@ const testOf = (
     const edge = combatTestEdge(
         ps,
         p,
-        { skill, characteristic: fallback },
+        { skill, characteristic: fallback, difficulty },
         { rules: ctx.rules }
     );
 
@@ -50,6 +50,7 @@ const testOf = (
         slModifier:
             DIFFICULTY_SL[difficulty] + selfSlMod(p, edition) + edge.sl,
         mode: edge.mode,
+        unitsSl: edge.unitsSl,
         slModel: edition.slModel,
         rng: ctx.rng,
     });

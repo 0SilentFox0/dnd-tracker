@@ -153,7 +153,7 @@ function sprintMove(
     const edge = combatTestEdge(
         ctx.participants,
         actor,
-        { skill: 'athletics', characteristic: 'ag' },
+        { skill: 'athletics', characteristic: 'ag', difficulty: 'average' },
         { map: ctx.meta.map, rules: ctx.meta.rules },
         selfModes(actor, 'test', edition)
     );
@@ -168,6 +168,7 @@ function sprintMove(
             DIFFICULTY_SL.average,
         slModel: edition.slModel,
         mode: edge.mode,
+        unitsSl: edge.unitsSl,
         rng: rngOf(ctx),
         presetRoll: body.serverRoll ? undefined : body.roll,
     });

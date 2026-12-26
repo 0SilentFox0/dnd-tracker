@@ -24,6 +24,7 @@ import {
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile/resolve';
 import {
     WFRP_TEST_GROUPS,
+    bonusSlOf,
     wfrpTestBonus,
     type WfrpTestRef,
 } from '@/systems/wfrp/rules/percentile/test-bonus';
@@ -115,7 +116,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
     const slModifier =
         DIFFICULTY_SL[difficulty as DifficultyKey] -
         slPenalty +
-        bonus.sl +
+        bonusSlOf(bonus, difficulty as DifficultyKey) +
         selfSlMod(target, edition) +
         modeOf.slMod;
 
@@ -125,6 +126,7 @@ export function wfrpResistTest(ctx: ResistTestCtx): ResistTestResult {
         doubles: false,
         slModel: edition.slModel,
         mode: modeOf.mode,
+        unitsSl: bonus.unitsSl,
         rng: ctx.rng,
         presetRoll: ctx.presetRoll,
     });

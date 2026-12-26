@@ -185,11 +185,17 @@ export function wfrpTestBonus(
     return out;
 }
 
+/** SL a test modifier is worth on a test of the given difficulty */
+export const bonusSlOf = (
+    bonus: Pick<WfrpTestBonus, 'sl' | 'difficultyStep'>,
+    base: DifficultyKey = 'challenging'
+): number => bonus.sl + difficultyStepSl(base, bonus.difficultyStep);
+
 /** What talents, spells and auras give a combat test made outside an attack, merged with the tester's own modes */
 export function combatTestEdge(
     ps: BattleParticipant[],
     p: BattleParticipant,
-    ref: WfrpTestRef,
+    ref: WfrpTestRef & { difficulty?: DifficultyKey },
     geo: TestBonusGeo,
     own: ModeSources = {}
 ) {
@@ -202,7 +208,11 @@ export function combatTestEdge(
 
     const { mode, slMod } = resolveModeSources(mergeModes(own, bonus.modes));
 
-    return { mode, sl: bonus.sl + slMod };
+    return {
+        mode,
+        sl: bonusSlOf(bonus, ref.difficulty) + slMod,
+        ...(bonus.unitsSl && { unitsSl: true as const }),
+    };
 }
 
 /** SL delta of moving the difficulty `step` rungs easier (positive) or harder, clamped to the scale */

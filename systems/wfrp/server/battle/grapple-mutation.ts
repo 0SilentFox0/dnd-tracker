@@ -89,6 +89,7 @@ function strengthContest(
             slModifier: selfSlMod(p, edition) + edge.sl,
             slModel: edition.slModel,
             mode: edge.mode,
+            unitsSl: edge.unitsSl,
             rng,
             presetRoll: preset,
         });

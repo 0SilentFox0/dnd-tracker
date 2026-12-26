@@ -52,6 +52,7 @@ import { applyFortune } from '@/systems/wfrp/rules/percentile/fortune';
 import { freeRerollOf } from '@/systems/wfrp/rules/percentile/free-reroll';
 import { isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
 import {
+    bonusSlOf,
     DODGE_REF,
     mergeModes,
     wfrpTestBonus,
@@ -114,6 +115,21 @@ const deniedAt = (s: AttackSetup): boolean =>
     s.advantageDenied &&
     isAdjacentOnMap(s.ctx.map, s.ctx.attacker, s.ctx.target);
 
+const attackerModesOf = (
+    s: AttackSetup,
+    blind: ReturnType<typeof selfModes>
+) => ({
+    advantage: deniedAt(s)
+        ? 0
+        : s.fortuneAdvantage +
+          (s.attackMods?.advantage ?? 0) +
+          (s.testBonus.modes.advantage ?? 0),
+    disadvantage:
+        (blind.disadvantage ?? 0) +
+        (s.attackMods?.disadvantage ?? 0) +
+        (s.testBonus.modes.disadvantage ?? 0),
+});
+
 function shotOf(s: AttackSetup): RangedShot {
     const { attacker, target, attack } = s.ctx;
 
@@ -127,13 +143,7 @@ function shotOf(s: AttackSetup): RangedShot {
 
     return {
         blind,
-        mode: resolveModeSources({
-            advantage: deniedAt(s)
-                ? 0
-                : s.fortuneAdvantage + (s.attackMods?.advantage ?? 0),
-            disadvantage:
-                (blind.disadvantage ?? 0) + (s.attackMods?.disadvantage ?? 0),
-        }),
+        mode: resolveModeSources(attackerModesOf(s, blind)),
         target:
             attackerTargetOf(attacker, attack, s.edition, groupTarget) +
             againstMod(target, 'ranged', s.edition) +
@@ -156,12 +166,28 @@ function rangedOpposed(
 ): RangedOnce {
     const { target, rng } = s.ctx;
 
-    const { edition, canonMods, attackMods, attackSl } = s;
+    const { edition, canonMods, attackSl } = s;
+
+    const parryBonus = wfrpTestBonus(
+        s.ctx.participants,
+        target.basicInfo.id,
+        {
+            skill: 'melee',
+            characteristic: 'ws',
+            opponentId: s.ctx.attacker.basicInfo.id,
+            groups: ['inCombat'],
+        },
+        { map: s.ctx.map, rules: s.ctx.rules }
+    );
 
     const dodgeBonus = wfrpTestBonus(
         s.ctx.participants,
         target.basicInfo.id,
-        { ...DODGE_REF, opponentId: s.ctx.attacker.basicInfo.id },
+        {
+            ...DODGE_REF,
+            opponentId: s.ctx.attacker.basicInfo.id,
+            groups: ['inCombat'],
+        },
         { map: s.ctx.map, rules: s.ctx.rules }
     );
 
@@ -174,21 +200,20 @@ function rangedOpposed(
         defenderSlMod: selfSlMod(target, edition),
         ...(canonMods && {
             defenderSlByKind: {
-                ...defensiveSl(target),
-                dodge: defensiveSl(target).dodge + dodgeBonus.sl,
+                parry: defensiveSl(target).parry + bonusSlOf(parryBonus),
+                dodge: defensiveSl(target).dodge + bonusSlOf(dodgeBonus),
             },
             defenderModes: {
+                parry: parryBonus.modes,
                 dodge: mergeModes(mountedDodgeModes(target), dodgeBonus.modes),
             },
         }),
-        attackerModes: {
-            advantage: deniedAt(s)
-                ? 0
-                : s.fortuneAdvantage + (attackMods?.advantage ?? 0),
-            disadvantage:
-                (shot.blind.disadvantage ?? 0) +
-                (attackMods?.disadvantage ?? 0),
+        attackerUnitsSl: s.testBonus.unitsSl,
+        defenderUnitsSl: {
+            parry: parryBonus.unitsSl,
+            dodge: dodgeBonus.unitsSl,
         },
+        attackerModes: attackerModesOf(s, shot.blind),
         edition,
         attackerForced: s.forced,
         defenderDoubles: edition.woundModel === 'critical',
@@ -251,6 +276,7 @@ function rangedUnopposed(
         rng: s.ctx.rng,
         presetRoll,
         forced: s.forced,
+        unitsSl: s.testBonus.unitsSl,
     });
 
     const isHit =

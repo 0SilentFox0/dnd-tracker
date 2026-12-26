@@ -144,6 +144,7 @@ export {
 } from '@/systems/wfrp/rules/percentile/resolve';
 export {
     COOL_REF,
+    bonusSlOf,
     combatTestEdge,
     difficultyStepSl,
     FEAR_REF,

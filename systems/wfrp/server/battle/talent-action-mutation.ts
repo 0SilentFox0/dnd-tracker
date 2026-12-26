@@ -162,6 +162,7 @@ export function talentActionMutation(
             myEdge.sl,
         slModel: edition.slModel,
         mode: myEdge.mode,
+        unitsSl: myEdge.unitsSl,
         rng,
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
@@ -177,6 +178,7 @@ export function talentActionMutation(
         slModifier: selfSlMod(target, edition) + theirEdge.sl,
         slModel: edition.slModel,
         mode: theirEdge.mode,
+        unitsSl: theirEdge.unitsSl,
         rng,
     });
 

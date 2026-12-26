@@ -127,6 +127,7 @@ function rollIntimidate(
             edge.sl,
         slModel: edition.slModel,
         mode: edge.mode,
+        unitsSl: edge.unitsSl,
         rng,
         presetRoll: body.serverRoll ? undefined : body.roll,
     });

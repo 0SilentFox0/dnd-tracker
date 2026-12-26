@@ -194,6 +194,7 @@ function rollDisengage(
             edge.sl,
         slModel: edition.slModel,
         mode: edge.mode,
+        unitsSl: edge.unitsSl,
         rng,
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
@@ -215,6 +216,7 @@ function rollDisengage(
         slModifier: selfSlMod(best, edition) + foeEdge.sl,
         slModel: edition.slModel,
         mode: foeEdge.mode,
+        unitsSl: foeEdge.unitsSl,
         rng,
     });
 

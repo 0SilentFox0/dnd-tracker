@@ -251,6 +251,8 @@ describe('canon: Trap Blade and Unbreakable (p305)', () => {
             attacker: fighter('a', [incoming]),
             incoming,
             parrySl: 0,
+            participants: [defender],
+            rules: RULES,
             rng: () => fraction(roll),
         });
 

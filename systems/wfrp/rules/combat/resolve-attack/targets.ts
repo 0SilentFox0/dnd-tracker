@@ -98,6 +98,7 @@ export const attackTestRef = (attack: BattleAttack): WfrpTestRef => {
         skill: characteristic === 'bs' ? 'ranged' : 'melee',
         ...(spec && { spec }),
         characteristic,
+        groups: ['inCombat'],
     };
 };
 

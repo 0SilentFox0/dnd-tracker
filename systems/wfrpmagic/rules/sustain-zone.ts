@@ -6,6 +6,7 @@ import {
     resolvePercentileTest,
     selfSlMod,
     WFRP_TEST_GROUPS,
+    bonusSlOf,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
 import { channelTargetOf } from '@/systems/wfrpmagic/rules/channel';
@@ -31,7 +32,8 @@ export function wfrpSustainTest(
 
     const test = resolvePercentileTest({
         target: channelTargetOf(p, ctx.rules),
-        slModifier: selfSlMod(p, edition) + bonus.sl + modeOf.slMod,
+        slModifier: selfSlMod(p, edition) + bonusSlOf(bonus) + modeOf.slMod,
+        unitsSl: bonus.unitsSl,
         mode: modeOf.mode,
         slModel: edition.slModel,
         doubles: edition.magicModel === 'canon5e',

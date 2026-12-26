@@ -5,6 +5,7 @@ import {
     resolveModeSources,
     selfSlMod,
     WFRP_TEST_GROUPS,
+    bonusSlOf,
     wfrpTestBonus,
 } from '@/systems/wfrp/rules/public';
 import { armourSl } from '@/systems/wfrpmagic/rules/armour';
@@ -74,7 +75,7 @@ export function castSetup(ctx: CastTestCtx) {
         selfSlMod(caster, edition) +
         (edge && !reverse ? 1 : 0) +
         modeOf.slMod +
-        bonus.sl +
+        bonusSlOf(bonus) +
         wfrpCastModSl(ps, casterId, 'outgoing') +
         incomingCastSl(ps, {
             occupants: ctx.occupants,
@@ -96,6 +97,7 @@ export function castSetup(ctx: CastTestCtx) {
         reverse,
         modeOf,
         slModifier,
+        unitsSl: bonus.unitsSl,
     };
 }
 

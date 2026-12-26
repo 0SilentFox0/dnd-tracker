@@ -135,7 +135,9 @@ export function tryEnterFrenzy(
         editionOf(ctx.rules),
         ctx.rng,
         willTarget(me),
-        ctx.presetRoll
+        ctx.presetRoll,
+        { characteristic: 'wp' },
+        ps
     );
 
     const args = { name: me.basicInfo.name, roll: t.roll, target };
@@ -257,7 +259,15 @@ export function wfrpPassionsJoin(
 
             if (!source) continue;
 
-            const { t, target, passed } = selfTest(current, edition, ctx.rng);
+            const { t, target, passed } = selfTest(
+                current,
+                edition,
+                ctx.rng,
+                undefined,
+                undefined,
+                undefined,
+                participants
+            );
 
             testerIds.push(id);
             result.messages.push(
@@ -349,7 +359,15 @@ export function wfrpPassionsRoundStart(
                 t,
                 target,
                 passed: calmed,
-            } = selfTest(current, edition, ctx.rng);
+            } = selfTest(
+                current,
+                edition,
+                ctx.rng,
+                undefined,
+                undefined,
+                undefined,
+                participants
+            );
 
             if (calmed) delete kept[key];
 

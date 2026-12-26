@@ -41,7 +41,11 @@ import {
 import {
     withoutFreeReroll,
 } from '@/systems/wfrp/rules/percentile/free-reroll';
-import { wfrpTestBonus } from '@/systems/wfrp/rules/percentile/test-bonus';
+import {
+    bonusSlOf,
+    type WfrpTestBonus,
+    wfrpTestBonus,
+} from '@/systems/wfrp/rules/percentile/test-bonus';
 import { ACTION_SLOT, ATTACK_SLOT } from '@/systems/wfrp/rules/slots';
 import { withWfrpState } from '@/systems/wfrp/rules/state';
 import { sizeHitMod } from '@/systems/wfrp/rules/traits/size';
@@ -64,6 +68,8 @@ export interface AttackSetup {
     canonMods: boolean;
     calledLocation?: string;
     slBonus: number;
+    /** What test modifiers give the attacker's own test beyond the SL in `slBonus` */
+    testBonus: WfrpTestBonus;
     advantageDenied: boolean;
     fortuneAdvantage: number;
     reverse: boolean;
@@ -109,7 +115,8 @@ function slBonusOf(
     ctx: ResolveAttackCtx,
     edition: EditionProfile,
     fortuneEdge: boolean,
-    attackSl: AttackSetup['attackSl']
+    attackSl: AttackSetup['attackSl'],
+    testBonus: WfrpTestBonus
 ) {
     const { attacker, target, attack, participants } = ctx;
 
@@ -128,17 +135,10 @@ function slBonusOf(
             ? OFFHAND_SL_PENALTY
             : 0;
 
-    const auraSl = wfrpTestBonus(
-        withSelf(participants, attacker),
-        attacker.basicInfo.id,
-        { ...attackTestRef(attack), opponentId: target.basicInfo.id },
-        { map: ctx.map, rules: ctx.rules }
-    ).sl;
-
     return (
         (fortuneEdge && !reverse ? 1 : 0) +
         talentSl +
-        auraSl +
+        bonusSlOf(testBonus) +
         sumOf(wfrpExt(ctx.rules).combat?.attackSl, ctx) -
         offHandPenalty +
         attackSl.penalty
@@ -181,6 +181,13 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
 
     const canonMods = edition.combatModsModel === 'canon';
 
+    const testBonus = wfrpTestBonus(
+        withSelf(ctx.participants, attacker),
+        attacker.basicInfo.id,
+        { ...attackTestRef(attack), opponentId: target.basicInfo.id },
+        { map: ctx.map, rules: ctx.rules }
+    );
+
     const attackMods = canonMods
         ? collectAttackMods({
               ctx,
@@ -207,7 +214,8 @@ export function buildAttackSetup(ctx: ResolveAttackCtx): AttackSetup {
         split,
         canonMods,
         calledLocation,
-        slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl),
+        slBonus: slBonusOf(ctx, edition, fortuneEdge, attackSl, testBonus),
+        testBonus,
         advantageDenied:
             deniesAdvantage(ctx.target, ctx.attacker) ||
             isDistracted(ctx.attacker),

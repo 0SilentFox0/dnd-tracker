@@ -202,6 +202,9 @@ function settleTrap(s: AttackSetup, r: MeleeOnce): ResolvedAttack {
         attacker,
         incoming: attack,
         parrySl: r.trap.parrySl,
+        participants: s.ctx.participants,
+        map: s.ctx.map,
+        rules: s.ctx.rules,
         rng,
     });
 
