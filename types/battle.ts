@@ -25,7 +25,7 @@ import type {
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
-import { type PendingEntry } from '@/types/battle/checks';
+import { type CheckQueueState } from '@/types/battle/checks';
 import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
@@ -377,7 +377,7 @@ export interface AbilityPool {
     recharge?: 4 | 5 | 6;
 }
 
-export interface BattleParticipantBattleData {
+export interface BattleParticipantBattleData extends CheckQueueState {
     ingredientStock?: IngredientStock;
     /** attack id → shots left; seeded at battle start from the weapon capacity, never persisted between battles */
     ammo?: Record<string, number>;
@@ -416,10 +416,6 @@ export interface BattleParticipantBattleData {
     extraTurnActive?: boolean;
     /** The round of the last extra turn taken: one per round */
     extraTurnRound?: number;
-    /** Checks waiting for a person to roll them */
-    pendingChecks?: PendingEntry[];
-    /** Strike backs the reaction paid for since the owner's turn began */
-    strikeBacks?: number;
     /** What the server resumes once the open checks are answered */
     turnResume?: 'advance' | 'forced';
     /** On the current participant while checks are open: the turn timer gets this time back */

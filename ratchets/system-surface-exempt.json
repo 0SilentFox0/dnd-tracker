@@ -92,6 +92,7 @@
     "lib/utils/battle/actions/access.ts": 3,
     "lib/utils/battle/actions/none.ts": 3,
     "lib/utils/battle/attack-phase/request.ts": 3,
+    "lib/utils/battle/attack-phase/strike-back.ts": 4,
     "lib/utils/battle/attack-phase/strike.ts": 1,
     "lib/utils/battle/attack/bonus-math.ts": 2,
     "lib/utils/battle/attack/bonus.ts": 3,

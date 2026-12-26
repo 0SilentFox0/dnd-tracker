@@ -107,7 +107,9 @@ const answers = (
     ctx: AbilityRunContext
 ): boolean =>
     !grantedByThisAct(ability, event, ctx) &&
-    triggerMatches(ability.trigger, event, owner, ps);
+    triggerMatches(ability.trigger, event, owner, ps) &&
+    // a strike back answers only an attack that collects it, so it can never chain
+    (!!ctx.onStrikeBack || !hasStrikeBack(ability.effects));
 
 // A self-targeted effect must test the creature type of the event's target, not the owner's own
 function perTargetEvent(
@@ -206,9 +208,6 @@ function runOwnerAbilities(
             continue;
 
         if (!answers(ability, event, owner, state.ps, ctx)) continue;
-
-        // a strike back answers only an attack that collects it, so it can never chain
-        if (!ctx.onStrikeBack && hasStrikeBack(ability.effects)) continue;
 
         const perTarget = hasCreatureTypeCondition(ability.condition);
 

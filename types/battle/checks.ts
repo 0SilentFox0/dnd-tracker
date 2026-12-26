@@ -48,3 +48,10 @@ export interface PendingStrike {
 
 /** An entry of the queue a battle waits on */
 export type PendingEntry = PendingCheck | PendingStrike;
+
+export interface CheckQueueState {
+    /** Checks waiting for a person to roll them */
+    pendingChecks?: PendingEntry[];
+    /** Strike backs the reaction paid for since the owner's turn began */
+    strikeBacks?: number;
+}

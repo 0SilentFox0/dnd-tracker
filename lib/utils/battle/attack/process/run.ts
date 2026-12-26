@@ -15,6 +15,7 @@ import {
     isAttackable,
     withSelf,
 } from '@/lib/utils/abilities/engine/core/participants';
+import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types';
 import { activeEffectIds } from '@/lib/utils/battle/attack/consume-effects';
 import { critFlavorOf } from '@/lib/utils/battle/attack/crit/critical';
 import { hitResult } from '@/lib/utils/battle/attack/process/hit/result';
@@ -41,6 +42,15 @@ import type { BattleAction } from '@/types/battle/actions';
 
 export type { ProcessAttackParams, ProcessAttackResult };
 
+const runContext = (params: ProcessAttackParams): AbilityRunContext => ({
+    round: params.currentRound,
+    rng: rngOf(params),
+    map: params.map,
+    rules: params.rules,
+    crit: params.crit,
+    onStrikeBack: params.onStrikeBack,
+});
+
 export function processAttack(
     params: ProcessAttackParams
 ): ProcessAttackResult {
@@ -57,14 +67,7 @@ export function processAttack(
         ps: before,
         messages: [],
         summons: [],
-        ctx: {
-            round: currentRound,
-            rng: rngOf(params),
-            map: params.map,
-            rules: params.rules,
-            crit: params.crit,
-            onStrikeBack: params.onStrikeBack,
-        },
+        ctx: runContext(params),
         sceneState: params.sceneState,
     };
 
