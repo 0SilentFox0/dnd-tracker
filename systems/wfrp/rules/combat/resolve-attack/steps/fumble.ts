@@ -17,6 +17,7 @@ function woundAttacker(
     return loseWounds(ctx.participants, before, wounds, {
         rules: ctx.rules,
         rng: ctx.rng,
+        round: ctx.round,
     });
 }
 
@@ -49,6 +50,7 @@ export function withFumble(
                 attack: ctx.attack,
                 participants: ctx.participants,
                 map: ctx.map,
+                round: ctx.round,
             },
         });
 

@@ -1,5 +1,5 @@
 import { AttackType } from '@/lib/constants/battle';
-import { attackKindOf,textRef } from '@/lib/utils/battle/kit';
+import { attackKindOf, textRef } from '@/lib/utils/battle/kit';
 import type {
     ResolveAttackCtx,
     ResolvedAttack,
@@ -68,7 +68,7 @@ export function withMeleeLedger(
                 return grapple
                     ? applyWfrpConditionTo(prior, {
                           key: 'entangled',
-                          round: 0,
+                          round: ctx.round ?? 0,
                           edition,
                           sourceName: attacker.basicInfo.name,
                           rng: ctx.rng,

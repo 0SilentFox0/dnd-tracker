@@ -13,7 +13,10 @@ import { type EditionProfile } from '@/systems/wfrp/rules/edition';
 import { qualityBlackpowder } from '@/systems/wfrp/rules/equipment/quality-effects';
 import { resolvePercentileTest } from '@/systems/wfrp/rules/percentile';
 import { DIFFICULTY_SL } from '@/systems/wfrp/rules/percentile/difficulty';
-import { coolTarget, isSuccess } from '@/systems/wfrp/rules/percentile/psych-test';
+import {
+    coolTarget,
+    isSuccess,
+} from '@/systems/wfrp/rules/percentile/psych-test';
 import {
     combatTestEdge,
     COOL_REF,
@@ -65,7 +68,7 @@ export function withBlackpowder(
         applyWfrpConditionTo(p, {
             rng: ctx.rng,
             key: 'broken',
-            round: 0,
+            round: ctx.round ?? 0,
             edition,
             sourceName: attacker.basicInfo.name,
         });

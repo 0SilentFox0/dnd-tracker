@@ -45,6 +45,8 @@ export interface FumbleScene {
     attack?: BattleAttack;
     participants?: BattleParticipant[];
     map?: BattleMapConfig | null;
+    /** 0 outside a battle */
+    round?: number;
 }
 
 export interface FumbleOutcome {
@@ -86,7 +88,8 @@ const timed = (
     kind: string,
     rounds: number,
     effects: { type: string; value: number }[],
-    abilityEffects?: Parameters<typeof upsertLabeled>[1]['abilityEffects']
+    abilityEffects?: Parameters<typeof upsertLabeled>[1]['abilityEffects'],
+    round = 0
 ) =>
     upsertLabeled(
         p,
@@ -100,7 +103,7 @@ const timed = (
             effects,
             ...(abilityEffects && { abilityEffects }),
         },
-        0
+        round
     );
 
 function applyEffect(
@@ -113,6 +116,7 @@ function applyEffect(
         /** Oops only: the damaged weapon, canon gear */
         wear?: { key: string; qualities?: QualityRef[] };
         attack?: BattleAttack;
+        round?: number;
     }
 ): BattleParticipant {
     if (e.type === 'condition')
@@ -120,7 +124,7 @@ function applyEffect(
             rng: ctx.rng,
             key: e.key,
             levels: e.levels,
-            round: 0,
+            round: ctx.round ?? 0,
             edition: ctx.edition,
             sourceName: ctx.text,
         }).participant;
@@ -128,14 +132,24 @@ function applyEffect(
     if (e.type !== 'fumble') return p;
 
     if (e.kind === 'loseAction')
-        return timed(p, 'loseAction', 1, [
-            { type: EffectMarker.SKIP_ACTION, value: 100 },
-        ]);
+        return timed(
+            p,
+            'loseAction',
+            1,
+            [{ type: EffectMarker.SKIP_ACTION, value: 100 }],
+            undefined,
+            ctx.round
+        );
 
     if (e.kind === 'loseMove')
-        return timed(p, 'loseMove', 1, [
-            { type: EffectMarker.IMMOBILIZED, value: 1 },
-        ]);
+        return timed(
+            p,
+            'loseMove',
+            1,
+            [{ type: EffectMarker.IMMOBILIZED, value: 1 }],
+            undefined,
+            ctx.round
+        );
 
     if (e.kind === 'slPenalty' && ctx.edition.conditionModel === 'sl')
         return withWfrpState(p, { oopsPenalty: 'next' });
@@ -154,7 +168,8 @@ function applyEffect(
             'slPenalty',
             SL_PENALTY_ROUNDS,
             [],
-            [{ kind: 'modifyStat', stat: 'attackBonus', flat: -1 }]
+            [{ kind: 'modifyStat', stat: 'attackBonus', flat: -1 }],
+            ctx.round
         );
 
     if (e.kind === 'legPenalty') {
@@ -171,7 +186,8 @@ function applyEffect(
             death: false,
         };
 
-        return applyWfrpCrit(p, crit, 0, ctx.edition, undefined).participant;
+        return applyWfrpCrit(p, crit, ctx.round ?? 0, ctx.edition, undefined)
+            .participant;
     }
 
     return p;
@@ -269,7 +285,7 @@ function tableOutcome(
                 ? applyEffect(
                       p,
                       { type: 'condition', key: 'stunned', levels: 1 },
-                      { edition, rng, text }
+                      { edition, rng, text, round: scene.round }
                   )
                 : row.effects.reduce(
                       (acc, e) =>
@@ -279,6 +295,7 @@ function tableOutcome(
                               text,
                               wear,
                               attack: scene.attack,
+                              round: scene.round,
                           }),
                       p
                   ),
@@ -356,7 +373,7 @@ export function fumbleOutcome(input: {
             applyEffect(
                 p,
                 { type: 'fumble', kind: 'loseAction' },
-                { edition, rng, text: '' }
+                { edition, rng, text: '', round: scene.round }
             ),
         wounds: 0,
         lines: [
