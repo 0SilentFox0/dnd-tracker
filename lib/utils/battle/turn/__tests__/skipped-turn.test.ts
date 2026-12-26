@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { skippedTurnAt } from '../skipped-turn';
+import { processEndOfTurn } from '../turn-end';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
@@ -135,6 +136,26 @@ describe('skippedTurnAt', () => {
         expect(bleeding?.messages[0]).toMatchObject({
             message: 'battleLog.turn.skipUnconscious',
         });
+    });
+
+    it('the turn end keeps the skip line when the skip changes nobody', () => {
+        const standing = downed(CombatStatus.ACTIVE);
+
+        const ally: BattleParticipant = {
+            ...downed(CombatStatus.UNCONSCIOUS),
+            basicInfo: { ...standing.basicInfo, id: 'b' },
+        };
+
+        const ended = processEndOfTurn(0, [standing, ally], 2, {
+            rules: WFRP_RULES,
+            rng: () => 0.5,
+        });
+
+        expect(ended.messages).toEqual([
+            expect.objectContaining({
+                message: 'battleLog.turn.skipUnconscious',
+            }),
+        ]);
     });
 
     it('wfrp active and dead: null', () => {

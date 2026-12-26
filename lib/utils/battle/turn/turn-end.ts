@@ -102,7 +102,9 @@ export function processEndOfTurn(
         nextTurnIndex,
         nextRound,
         sitOuts,
-        ...(order.some((p, i) => p !== initiativeOrder[i]) && {
+        // a line may come with nobody changed
+        ...((messages.length > 0 ||
+            order.some((p, i) => p !== initiativeOrder[i])) && {
             participants: order,
             messages,
         }),
