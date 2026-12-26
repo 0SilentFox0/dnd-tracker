@@ -6,6 +6,7 @@ import { useRemoveMarker } from './useRemoveMarker';
 
 import { DEFAULT_ZONE_COLOR } from '@/lib/constants/campaign/world';
 import { useDebouncedCommit } from '@/lib/hooks/common';
+import { useKeptState } from '@/lib/hooks/world/interface/useKeptState';
 import { useCommittedName } from '@/lib/hooks/world/useCommittedName';
 import type { useWorldEditor } from '@/lib/hooks/world/useWorldEditor';
 import type {
@@ -21,13 +22,19 @@ interface Options {
 }
 
 export function useMarkerFields({ marker, editor, select }: Options) {
-    const [note, setNote] = useState(marker.dmNote ?? '');
+    const [note, setNote] = useKeptState(
+        `marker:${marker.id}:note`,
+        marker.dmNote ?? ''
+    );
 
     const [color, setColor] = useState<string | null>(marker.color);
 
     const savedNote = useRef(marker.dmNote ?? '');
 
-    const [description, setDescription] = useState(marker.description ?? '');
+    const [description, setDescription] = useKeptState(
+        `marker:${marker.id}:description`,
+        marker.description ?? ''
+    );
 
     const savedDescription = useRef(marker.description ?? '');
 
@@ -36,7 +43,8 @@ export function useMarkerFields({ marker, editor, select }: Options) {
 
     const { name, setName, commitName } = useCommittedName(
         marker.name,
-        (next) => save({ name: next })
+        (next) => save({ name: next }),
+        `marker:${marker.id}:name`
     );
 
     const colorCommit = useDebouncedCommit((value: string | null) =>

@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useWorldNotes } from './useWorldNotes';
 
 import { WORLD_NOTE_MAX } from '@/lib/constants/campaign/world';
 import { useConfirm, useUnsavedChangesGuard } from '@/lib/hooks/common';
+import { useKeptState } from '@/lib/hooks/world/interface/useKeptState';
 import type { RosterHero } from '@/lib/hooks/world/travel/useWorldHeroes';
 import type { WorldNote } from '@/types/campaign/world';
 
@@ -63,25 +63,28 @@ export function useNotesPanel({
 
     const removeNote = useRemoveNote(remove.mutateOk);
 
-    const [tab, setTab] = useState<NotesTab>('public');
+    const [tab, setTab] = useKeptState<NotesTab>('notes:tab', 'public');
 
     const activeTab: NotesTab = isDM ? 'public' : tab;
 
     // one draft per marker: the panel stays mounted while the marker changes
-    const [drafts, setDrafts] = useState<Record<string, string>>({});
+    const [drafts, setDrafts] = useKeptState<Record<string, string>>(
+        'notes:drafts',
+        {}
+    );
 
     const text = drafts[markerId] ?? '';
 
     const setText = (value: string) =>
         setDrafts((d) => ({ ...d, [markerId]: value }));
 
-    const [characterId, setCharacterId] = useState('');
+    const [characterId, setCharacterId] = useKeptState('notes:hero', '');
 
-    const [editing, setEditing] = useState<{
+    const [editing, setEditing] = useKeptState<{
         id: string;
         text: string;
         from: string;
-    } | null>(null);
+    } | null>('notes:editing', null);
 
     useNoteLeaveGuard(drafts, editing);
 

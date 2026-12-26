@@ -10,6 +10,7 @@ import type { EditorFlags, EditorPage, EditorParts } from './types';
 import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { Button } from '@/components/ui/button';
 import { OrnatePanel } from '@/components/world/OrnatePanel';
+import { useWorldHudGrid, useWorldLists } from '@/lib/hooks/world';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
 import type { WorldMapDetail } from '@/types/campaign/world';
 
@@ -32,11 +33,40 @@ export function EditorBody({
 
     const { treeShown, layersShown, detailsOpen } = flags;
 
-    const leftPanels = isDesktop
-        ? [treeShown && 'tree', layersShown && 'layers']
-              .filter(Boolean)
-              .join('-') || undefined
-        : undefined;
+    const { drawing, eyes } = editor.tools;
+
+    const travelling = drawing.tool === 'move' && !eyes.asHeroId;
+
+    const { areaRef, grid } = useWorldHudGrid({
+        campaignId: page.campaignId,
+        viewer: 'dm',
+        active: isDesktop,
+        open: {
+            lists: treeShown || layersShown,
+            work: detailsOpen ? 'details' : travelling ? 'travel' : null,
+            filters: false,
+        },
+    });
+
+    const lists = useWorldLists(editor, !!grid);
+
+    // the grid shows one list at a time
+    const treeAside = treeShown && !(grid && layersShown);
+
+    const leftPanels =
+        isDesktop && !grid
+            ? [treeShown && 'tree', layersShown && 'layers']
+                  .filter(Boolean)
+                  .join('-') || undefined
+            : undefined;
+
+    const closeDemanded = (id: 'places' | 'work') => {
+        if (id === 'work') editor.selected.close();
+        else {
+            lists.tree.set(false);
+            lists.layers.set(false);
+        }
+    };
 
     return (
         <div className="world-game-editor-body" data-left-panels={leftPanels}>
@@ -45,8 +75,15 @@ export function EditorBody({
                 d={d}
                 card={card}
                 treeShown={treeShown}
+                hud={{
+                    areaRef,
+                    grid,
+                    lists,
+                    listsShown: !!grid && (treeShown || layersShown),
+                    onDemandClose: closeDemanded,
+                }}
             >
-                {isDesktop && treeShown ? (
+                {isDesktop && treeAside ? (
                     <InHudHost id="places">
                         <aside className="world-glass world-game-side-panel world-game-tree p-2">
                             {parts.mapTree}
@@ -80,8 +117,7 @@ export function EditorBody({
                         </OrnatePanel>
                     </InHudHost>
                 ) : null}
-                {editor.tools.drawing.tool === 'move' &&
-                !editor.tools.eyes.asHeroId ? (
+                {travelling ? (
                     <EditorTravelPanel page={page} d={d} />
                 ) : null}
             </EditorViewport>

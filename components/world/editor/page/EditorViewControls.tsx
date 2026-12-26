@@ -12,6 +12,7 @@ import { CornerControl } from '@/components/world/editor/CornerControl';
 import { ModeSwitch } from '@/components/world/editor/ModeSwitch';
 import { HeroEyesSelect } from '@/components/world/editor/panels/HeroEyesSelect';
 import { ToolButton } from '@/components/world/nav/ToolButton';
+import type { useWorldLists } from '@/lib/hooks/world';
 import {
     modeOfHotkey,
     useViewHotkeys,
@@ -23,10 +24,12 @@ import { cn } from '@/lib/utils';
 export function EditorViewControls({
     page,
     treeShown,
+    lists,
     layout,
 }: {
     page: EditorPage;
     treeShown: boolean;
+    lists: ReturnType<typeof useWorldLists>;
     layout: { open: boolean; set(open: boolean): void };
 }) {
     const t = useTranslations('world');
@@ -35,7 +38,7 @@ export function EditorViewControls({
 
     const { eyes, mode } = editor.tools;
 
-    const { layers, dialogs } = editor;
+    const { layers } = editor;
 
     const tc = useTranslations('worldEditor.viewControls');
 
@@ -50,9 +53,9 @@ export function EditorViewControls({
             const next = modeOfHotkey(key);
 
             if (next) mode.set(next);
-            else if (key === 'tree') dialogs.tree.set(!dialogs.tree.open);
+            else if (key === 'tree') lists.tree.set(!lists.tree.open);
             else if (key === 'layers') {
-                if (canLayers) layers.panel.set(!layers.panel.open);
+                if (canLayers) lists.layers.set(!lists.layers.open);
             } else if (heroes.length) {
                 const ids = [null, ...heroes.map((h) => h.id)];
 
@@ -61,8 +64,7 @@ export function EditorViewControls({
         },
         [
             mode,
-            dialogs.tree,
-            layers.panel,
+            lists,
             canLayers,
             heroes,
             changeEyes,
@@ -101,7 +103,7 @@ export function EditorViewControls({
                         tour="world.places"
                         hint={{ hotkey: VIEW_HOTKEYS.tree, tip: tc('tips.tree') }}
                         state={{ active: treeShown }}
-                        onClick={() => dialogs.tree.set(!treeShown)}
+                        onClick={() => lists.tree.set(!treeShown)}
                     />
                     {canLayers ? (
                         <ToolButton
@@ -112,7 +114,7 @@ export function EditorViewControls({
                                 tip: tc('tips.layers'),
                             }}
                             state={{ active: layers.panel.open }}
-                            onClick={() => layers.panel.set(!layers.panel.open)}
+                            onClick={() => lists.layers.set(!layers.panel.open)}
                         />
                     ) : null}
                     <ModeSwitch value={mode.value} onChange={mode.set} />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import { type HeroSelection, useHeroSelection } from './useHeroSelection';
 import type { RosterHero } from './useWorldHeroes';
@@ -8,6 +8,7 @@ import { useWorldTravel } from './useWorldTravel';
 
 import { MAX_CLOCK_STEP } from '@/lib/constants/campaign/game-clock';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
+import { useKeptState } from '@/lib/hooks/world/interface/useKeptState';
 import { useWorldMaps } from '@/lib/hooks/world/useWorldMaps';
 import type { MapPoint, TravelRest, WorldMarker } from '@/types/campaign/world';
 
@@ -43,9 +44,9 @@ export function useTravelPanel({
     const { selected, toggle, allSelected, selectAll } =
         selection ?? ownSelection;
 
-    const [rest, setRest] = useState<TravelRest>('none');
+    const [rest, setRest] = useKeptState<TravelRest>('travel:rest', 'none');
 
-    const [hours, setHours] = useState('');
+    const [hours, setHours] = useKeptState('travel:hours', '');
 
     const minutes = Math.min(
         MAX_CLOCK_STEP,

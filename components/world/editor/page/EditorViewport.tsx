@@ -8,11 +8,12 @@ import { EditorBuildHud } from './EditorBuildHud';
 import { EditorBuildMap } from './EditorBuildMap';
 import { EditorHeroEyesMap } from './EditorHeroEyesMap';
 import { EditorViewControls } from './EditorViewControls';
-import type { EditorPage } from './types';
+import type { EditorHud, EditorPage } from './types';
 
 import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { Button } from '@/components/ui/button';
 import { WorldToolbar } from '@/components/world/editor/WorldToolbar';
+import { WorldHud } from '@/components/world/hud/WorldHud';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
 import { WorldSceneHeading } from '@/components/world/nav/WorldJourneyHud';
 import { useWorldControlsLayout } from '@/lib/hooks/world';
@@ -24,12 +25,14 @@ export function EditorViewport({
     d,
     card,
     treeShown,
+    hud,
     children,
 }: {
     page: EditorPage;
     d: WorldMapDetail;
     card: PickedCard | undefined;
     treeShown: boolean;
+    hud: EditorHud;
     /** Side panels: inside the layer that goes full screen, or it would cover them */
     children?: ReactNode;
 }) {
@@ -45,6 +48,8 @@ export function EditorViewport({
 
     const layout = useWorldControlsLayout(isDesktop, !isDesktop);
 
+    const { areaRef, grid, lists, onDemandClose } = hud;
+
     const { full } = editor.view.fullscreen;
 
     const crumbMaps = eyes.asHeroId
@@ -53,6 +58,7 @@ export function EditorViewport({
 
     return (
         <div
+            ref={areaRef}
             className={
                 full
                     ? 'fixed inset-0 z-50 h-dvh bg-black'
@@ -62,61 +68,64 @@ export function EditorViewport({
             role={full ? 'region' : undefined}
             aria-label={full ? t('zoom.fullscreen') : undefined}
         >
-            <InHudHost id="crumbs">
-                <WorldSceneHeading>
-                    <span data-tour="world.crumbs">
-                        <WorldCrumbs
-                            maps={crumbMaps}
-                            mapId={d.map.id}
-                            onOpen={editor.actions.openMap}
-                        />
-                    </span>
-                </WorldSceneHeading>
-            </InHudHost>
-            {eyes.asHeroId ? (
-                <EditorHeroEyesMap page={page} />
-            ) : (
-                <EditorBuildMap page={page} d={d} card={card} />
-            )}
-            <InHudHost id="tools">
-                <WorldToolbar
-                    drawing={drawing}
-                    mode={mode.value}
-                    snap={snap}
-                    readOnly={!!eyes.asHeroId}
-                    filters={editorFilters(page)}
-                    layout={layout.tools}
-                    onSettings={() => {
-                        editor.selected.select(null);
-                        dialogs.details.set(true);
-                    }}
-                />
-            </InHudHost>
-            <InHudHost id="view">
-                <EditorViewControls
-                    page={page}
-                    treeShown={treeShown}
-                    layout={layout.view}
-                />
-            </InHudHost>
-            {!eyes.asHeroId && <EditorBuildHud page={page} d={d} />}
-            {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
-                <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
-                    <Button
-                        disabled={drawing.draft.length < 3}
-                        onClick={drawing.finish}
-                    >
-                        {t('toolbar.done')}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        onClick={drawing.cancel}
-                    >
-                        {tc('cancel')}
-                    </Button>
-                </div>
-            ) : null}
-            {children}
+            <WorldHud grid={grid} onDemandClose={onDemandClose}>
+                <InHudHost id="crumbs">
+                    <WorldSceneHeading>
+                        <span data-tour="world.crumbs">
+                            <WorldCrumbs
+                                maps={crumbMaps}
+                                mapId={d.map.id}
+                                onOpen={editor.actions.openMap}
+                            />
+                        </span>
+                    </WorldSceneHeading>
+                </InHudHost>
+                {eyes.asHeroId ? (
+                    <EditorHeroEyesMap page={page} hud={hud} />
+                ) : (
+                    <EditorBuildMap page={page} d={d} card={card} />
+                )}
+                <InHudHost id="tools">
+                    <WorldToolbar
+                        drawing={drawing}
+                        mode={mode.value}
+                        snap={snap}
+                        readOnly={!!eyes.asHeroId}
+                        filters={editorFilters(page)}
+                        layout={layout.tools}
+                        onSettings={() => {
+                            editor.selected.select(null);
+                            dialogs.details.set(true);
+                        }}
+                    />
+                </InHudHost>
+                <InHudHost id="view">
+                    <EditorViewControls
+                        page={page}
+                        treeShown={treeShown}
+                        lists={lists}
+                        layout={layout.view}
+                    />
+                </InHudHost>
+                {!eyes.asHeroId && <EditorBuildHud page={page} d={d} hud={hud} />}
+                {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
+                    <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
+                        <Button
+                            disabled={drawing.draft.length < 3}
+                            onClick={drawing.finish}
+                        >
+                            {t('toolbar.done')}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            onClick={drawing.cancel}
+                        >
+                            {tc('cancel')}
+                        </Button>
+                    </div>
+                ) : null}
+                {children}
+            </WorldHud>
         </div>
     );
 }

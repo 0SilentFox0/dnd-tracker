@@ -7,6 +7,7 @@ import type {
     useWorldSessions,
     useWorldTravel,
 } from '@/lib/hooks/world';
+import type { useWorldHudGrid, useWorldLists } from '@/lib/hooks/world';
 
 export interface EditorPage {
     campaignId: string;
@@ -36,3 +37,11 @@ export interface EditorFlags {
     layersShown: boolean;
     detailsOpen: boolean;
 }
+
+/** The map area's grid and what the screen shares with it */
+export type EditorHud = ReturnType<typeof useWorldHudGrid> & {
+    lists: ReturnType<typeof useWorldLists>;
+    /** in the grid an open list takes the place of «Where to next» */
+    listsShown: boolean;
+    onDemandClose(id: 'places' | 'work'): void;
+};

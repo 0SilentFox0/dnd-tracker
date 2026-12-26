@@ -10,6 +10,7 @@ import { PlayDialogs } from '@/components/world/play/PlayDialogs';
 import { PlayerMarkerBubble } from '@/components/world/play/PlayerMarkerBubble';
 import { PlayMapStage } from '@/components/world/play/PlayMapStage';
 import type { WorldPlayView } from '@/lib/hooks/world';
+import { useWorldHudGrid } from '@/lib/hooks/world';
 import { applyLayerStyle } from '@/lib/utils/world/marker-style';
 import type { WorldView } from '@/types/campaign/world';
 
@@ -29,6 +30,17 @@ export function WorldPlayScene({
     const t = useTranslations('world');
 
     const marker = play.selectedMarker;
+
+    const hud = useWorldHudGrid({
+        campaignId,
+        viewer: 'player',
+        active: isDesktop,
+        open: {
+            lists: false,
+            work: marker && play.details.open ? 'details' : null,
+            filters: play.layers.items.length > 0 || trail.trails.length > 0,
+        },
+    });
 
     const bubble =
         marker && !play.details.open ? (
@@ -72,6 +84,7 @@ export function WorldPlayScene({
                     <PlayMapStage
                         view={view}
                         state={state}
+                        hud={hud}
                         bubbles={{ marker: bubble, trail: trailBubble }}
                     >
                         {isDesktop && marker && play.details.open ? (

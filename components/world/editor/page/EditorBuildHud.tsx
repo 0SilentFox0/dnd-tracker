@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Route } from 'lucide-react';
 
 import { DmLocationPage } from '../DmLocationPage';
-import type { EditorPage } from './types';
+import type { EditorHud, EditorPage } from './types';
 
 import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { HudButton } from '@/components/hud';
@@ -20,9 +20,11 @@ import type { WorldMapDetail } from '@/types/campaign/world';
 export function EditorBuildHud({
     page,
     d,
+    hud,
 }: {
     page: EditorPage;
     d: WorldMapDetail;
+    hud: EditorHud;
 }) {
     const t = useTranslations('world');
 
@@ -44,7 +46,7 @@ export function EditorBuildHud({
 
     return (
         <>
-            {(tool === 'select' || tool === 'move') && (
+            {(tool === 'select' || tool === 'move') && !hud.listsShown && (
                 <InHudHost id="places">
                     <WorldJourneyHud
                         places={{
@@ -79,7 +81,7 @@ export function EditorBuildHud({
                             },
                             openTree: () => {
                                 editor.view.fullscreen.exit();
-                                editor.dialogs.tree.set(true);
+                                hud.lists.tree.set(true);
                             },
                         }}
                     />

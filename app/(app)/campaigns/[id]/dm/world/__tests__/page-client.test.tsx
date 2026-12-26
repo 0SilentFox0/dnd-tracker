@@ -18,6 +18,10 @@ const detail = {
     enemies: [],
 };
 
+vi.mock('@/lib/hooks/battle-interface', () => ({
+    useUiLayout: () => ({ version: 0, layout: null }),
+    useUiLayoutSync: () => undefined,
+}));
 vi.mock('@/lib/hooks/world/useWorldMaps', () => ({
     useWorldMaps: () => ({
         data: [

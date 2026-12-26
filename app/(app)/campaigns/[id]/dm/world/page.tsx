@@ -2,9 +2,11 @@ import { WorldEditorPageClient } from './page-client';
 
 import { CampaignGameShell } from '@/app/(app)/campaigns/[id]/campaign-game-shell';
 import { prisma } from '@/lib/db';
+import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
 import { worldKeys } from '@/lib/hooks/world';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignDM } from '@/lib/server/campaigns/access';
+import { uiViewOf } from '@/lib/server/campaigns/ui-layout';
 import {
     getWorldMapHandler,
     listWorldMapsHandler,
@@ -56,15 +58,20 @@ export default async function DMWorldPage({
 
     return (
         <CampaignGameShell campaign={campaign} viewer={{ isDM: true, userId }} active="world" hasWorld>
-            {maps ? (
-                <PrefetchedQuery queryKey={worldKeys.maps(id)} data={maps}>
-                    {mapId && detail ? (
-                        <PrefetchedQuery queryKey={worldKeys.map(id, mapId)} data={detail}>
-                            {client}
-                        </PrefetchedQuery>
-                    ) : client}
-                </PrefetchedQuery>
-            ) : client}
+            <PrefetchedQuery
+                queryKey={uiLayoutKeys.view(id)}
+                data={uiViewOf(campaign)}
+            >
+                {maps ? (
+                    <PrefetchedQuery queryKey={worldKeys.maps(id)} data={maps}>
+                        {mapId && detail ? (
+                            <PrefetchedQuery queryKey={worldKeys.map(id, mapId)} data={detail}>
+                                {client}
+                            </PrefetchedQuery>
+                        ) : client}
+                    </PrefetchedQuery>
+                ) : client}
+            </PrefetchedQuery>
         </CampaignGameShell>
     );
 }

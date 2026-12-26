@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Pencil, Plus, Square, Trash2 } from 'lucide-react';
@@ -13,6 +12,7 @@ import { HudPanel, HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useConfirm } from '@/lib/hooks/common';
 import { useWorldSessions } from '@/lib/hooks/world';
+import { useKeptState } from '@/lib/hooks/world';
 import type { WorldSession } from '@/types/campaign/world';
 
 function SessionTitle({
@@ -61,7 +61,10 @@ export function SessionsPanel({ campaignId }: { campaignId: string }) {
 
     const { list, update, remove } = useWorldSessions(campaignId);
 
-    const [form, setForm] = useState<{ session?: WorldSession } | null>(null);
+    const [form, setForm] = useKeptState<{ session?: WorldSession } | null>(
+        'sessions:form',
+        null
+    );
 
     const sessions = list.data ?? [];
 

@@ -23,6 +23,11 @@ vi.mock('@/lib/hooks/show', async (orig) => ({
 
 const push = vi.fn();
 
+vi.mock('@/lib/hooks/battle-interface', () => ({
+    useUiLayout: () => ({ version: 0, layout: null }),
+    useUiLayoutSync: () => undefined,
+}));
+
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push }),
     usePathname: () => '/campaigns/c1/world',

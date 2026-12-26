@@ -7,7 +7,10 @@ import { EmptyState, QueryState } from '@/components/common/states';
 import { HudPage, HudPageHeader } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { WorldPlayScene } from '@/components/world/play/WorldPlayScene';
+import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
 import { useWorldPlayView } from '@/lib/hooks/world';
+import { KeptStateContext, useKeptStore } from '@/lib/hooks/world';
+import { showChannelName } from '@/lib/pusher/channels';
 
 export function WorldPlayClient({
     campaignId,
@@ -23,6 +26,10 @@ export function WorldPlayClient({
     const state = useWorldPlayView(campaignId, mapId, markerId);
 
     const t = useTranslations('world');
+
+    useUiLayoutSync(campaignId, showChannelName(campaignId));
+
+    const kept = useKeptStore();
 
     if (!mapId) {
         return (
@@ -40,15 +47,17 @@ export function WorldPlayClient({
     return (
         <HudPage width="wide" className="world-game-page">
             <OnboardingHint id="player.world" />
-            <QueryState query={state.play.view}>
-                {(view) => (
-                    <WorldPlayScene
-                        campaignId={campaignId}
-                        view={view}
-                        state={state}
-                    />
-                )}
-            </QueryState>
+            <KeptStateContext value={kept}>
+                <QueryState query={state.play.view}>
+                    {(view) => (
+                        <WorldPlayScene
+                            campaignId={campaignId}
+                            view={view}
+                            state={state}
+                        />
+                    )}
+                </QueryState>
+            </KeptStateContext>
         </HudPage>
     );
 }

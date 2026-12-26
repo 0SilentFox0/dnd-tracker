@@ -4,11 +4,13 @@ import { WorldPageClient } from './page-client';
 
 import { CampaignGameShell } from '@/app/(app)/campaigns/[id]/campaign-game-shell';
 import { ErrorState } from '@/components/common/states';
+import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
 import { worldKeys } from '@/lib/hooks/world';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { PrefetchedQuery } from '@/lib/providers/prefetched-query';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
+import { uiViewOf } from '@/lib/server/campaigns/ui-layout';
 import { viewHandler } from '@/lib/server/world/map/view-handlers';
 import { readOkJson } from '@/lib/utils/api/read-json';
 import type { WorldView } from '@/types/campaign/world';
@@ -85,11 +87,16 @@ export default async function WorldPage({
 
     return (
         <CampaignGameShell campaign={campaign} viewer={{ isDM, userId }} active="world" hasWorld>
-            {view ? (
-                <PrefetchedQuery queryKey={worldKeys.view(id, view.map.id)} data={view}>
-                    {client}
-                </PrefetchedQuery>
-            ) : client}
+            <PrefetchedQuery
+                queryKey={uiLayoutKeys.view(id)}
+                data={uiViewOf(campaign)}
+            >
+                {view ? (
+                    <PrefetchedQuery queryKey={worldKeys.view(id, view.map.id)} data={view}>
+                        {client}
+                    </PrefetchedQuery>
+                ) : client}
+            </PrefetchedQuery>
         </CampaignGameShell>
     );
 }

@@ -17,6 +17,10 @@ enableRealIntl();
 const eyes = vi.hoisted(() => ({ heroId: null as string | null }));
 
 vi.mock('@/lib/api/world');
+vi.mock('@/lib/hooks/battle-interface', () => ({
+    useUiLayout: () => ({ version: 0, layout: null }),
+    useUiLayoutSync: () => undefined,
+}));
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
     usePathname: () => '/campaigns/c1/world',

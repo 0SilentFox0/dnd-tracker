@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import type { EditorPage } from './types';
+import type { EditorHud, EditorPage } from './types';
 
 import { InHudHost } from '@/components/common/hud-grid/InHudHost';
 import { QueryState } from '@/components/common/states';
@@ -15,7 +15,13 @@ import { applyLayerStyle } from '@/lib/utils/world/marker-style';
 import { parentMapOf } from '@/lib/utils/world/parent-map';
 import { viewToMapProps } from '@/lib/utils/world/visibility/view-props';
 
-export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
+export function EditorHeroEyesMap({
+    page,
+    hud,
+}: {
+    page: EditorPage;
+    hud: EditorHud;
+}) {
     const t = useTranslations('world');
 
     const { editor, isDesktop } = page;
@@ -33,27 +39,29 @@ export function EditorHeroEyesMap({ page }: { page: EditorPage }) {
 
                 return (
                     <>
-                        <InHudHost id="places">
-                            <WorldJourneyHud
-                                places={{
-                                    markers: applyLayerStyle(
-                                        v.markers,
-                                        eyes.layers.items
-                                    ),
-                                    maps: v.maps,
-                                    hidden: eyes.layers.hidden,
-                                    parent: parentMapOf(v.map, v.maps),
-                                }}
-                                actions={{
-                                    pickMarker: editor.actions.focusMarker,
-                                    openMap: editor.actions.openMap,
-                                    openTree: () => {
-                                        fullscreen.exit();
-                                        editor.dialogs.tree.set(true);
-                                    },
-                                }}
-                            />
-                        </InHudHost>
+                        {!hud.listsShown && (
+                            <InHudHost id="places">
+                                <WorldJourneyHud
+                                    places={{
+                                        markers: applyLayerStyle(
+                                            v.markers,
+                                            eyes.layers.items
+                                        ),
+                                        maps: v.maps,
+                                        hidden: eyes.layers.hidden,
+                                        parent: parentMapOf(v.map, v.maps),
+                                    }}
+                                    actions={{
+                                        pickMarker: editor.actions.focusMarker,
+                                        openMap: editor.actions.openMap,
+                                        openTree: () => {
+                                            fullscreen.exit();
+                                            hud.lists.tree.set(true);
+                                        },
+                                    }}
+                                />
+                            </InHudHost>
+                        )}
                         <InHudHost id="legend">
                             <WorldMapLegend fog={v.fog} />
                         </InHudHost>

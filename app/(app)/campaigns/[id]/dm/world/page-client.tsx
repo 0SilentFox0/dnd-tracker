@@ -12,6 +12,7 @@ import { EditorEmptyView } from '@/components/world/editor/page/EditorEmptyView'
 import { EditorFrame } from '@/components/world/editor/page/EditorFrame';
 import type { EditorPage } from '@/components/world/editor/page/types';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
+import { useUiLayoutSync } from '@/lib/hooks/battle-interface';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
 import {
     TerrainEntryHostProvider,
@@ -25,6 +26,8 @@ import {
     useWorldTrail,
     useWorldTravel,
 } from '@/lib/hooks/world';
+import { KeptStateContext, useKeptStore } from '@/lib/hooks/world';
+import { showChannelName } from '@/lib/pusher/channels';
 
 function WorldEmptyView({
     campaignId,
@@ -81,6 +84,10 @@ export function WorldEditorPageClient({
 
     const [travelPanelOpen, setTravelPanelOpen] = useState(false);
 
+    useUiLayoutSync(campaignId, showChannelName(campaignId));
+
+    const kept = useKeptStore();
+
     const editor = useWorldEditorPage({ campaignId, mapId, initialSelectedId });
 
     const { maps, detail, roster } = editor.data;
@@ -104,6 +111,7 @@ export function WorldEditorPageClient({
     };
 
     return (
+        <KeptStateContext value={kept}>
         <WorldEditorContext.Provider value={editor.ctx}>
             <TerrainEntryHostProvider>
                 <HudPage width="wide" className="world-game-page">
@@ -144,5 +152,6 @@ export function WorldEditorPageClient({
                 <TerrainEntryOutlet />
             </TerrainEntryHostProvider>
         </WorldEditorContext.Provider>
+        </KeptStateContext>
     );
 }

@@ -56,8 +56,10 @@ export function useMapFields({
         data: Parameters<typeof editor.map.update.mutateOk>[0]['data']
     ) => editor.map.update.mutateOk({ id: map.id, data });
 
-    const { name, setName, commitName } = useCommittedName(map.name, (next) =>
-        save({ name: next })
+    const { name, setName, commitName } = useCommittedName(
+        map.name,
+        (next) => save({ name: next }),
+        `map:${map.id}:name`
     );
 
     const commitRadius = () => {
