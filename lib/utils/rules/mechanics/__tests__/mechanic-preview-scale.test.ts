@@ -55,3 +55,64 @@ describe('preview of a mechanic at a scale value', () => {
         expect(line(7)).toContain('"bonus":7');
     });
 });
+
+describe('preview of a morale-like mechanic', () => {
+    const morale: CustomMechanic = {
+        ...mechanic,
+        ability: {
+            ...mechanic.ability,
+            // no roll exactly at zero
+            condition: {
+                type: 'any',
+                conditions: [
+                    {
+                        type: 'scaleAtLeast',
+                        who: 'self',
+                        scale: 'scale',
+                        value: 1,
+                    },
+                    {
+                        type: 'not',
+                        condition: {
+                            type: 'scaleAtLeast',
+                            who: 'self',
+                            scale: 'scale',
+                            value: 0,
+                        },
+                    },
+                ],
+            },
+            effects: [
+                EffectSchema.parse({
+                    kind: 'check',
+                    scale: 'scale',
+                    dice: '1d10',
+                    bonus: { formula: 'scale_scale' },
+                    atLeast: 6,
+                    success: [{ kind: 'extraTurn' }],
+                }),
+            ],
+        } as CustomMechanic['ability'],
+    };
+
+    const signed = {
+        ...rules,
+        scales: { list: [{ ...rules.scales.list[0], min: -3, max: 3 }] },
+    };
+
+    const at = (value: number) =>
+        previewOdds(morale, signed, 200, { id: 'scale', value });
+
+    it('rolls below and above zero, not at it, with different odds', () => {
+        const [below, zero, above] = [-3, 0, 3].map(at);
+
+        expect(zero.fired).toBe(0);
+        expect(
+            previewMechanic(morale, signed, 1, { id: 'scale', value: 0 }).fired
+        ).toBe(false);
+        expect(below.fired).toBe(1);
+        expect(above.fired).toBe(1);
+        expect(below.extraTurn).toBeLessThan(0.35);
+        expect(above.extraTurn).toBeGreaterThan(0.65);
+    });
+});
