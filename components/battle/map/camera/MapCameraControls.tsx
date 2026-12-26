@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import { LocateFixed, Minus, Plus } from 'lucide-react';
 
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_GLASS } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { useHudBlock } from '@/lib/hooks/battle';
@@ -32,15 +33,24 @@ export const MapCameraControls = memo(function MapCameraControls({
 
     const { hidden } = useHudBlock('tools');
 
+    const slot = useHudSlot();
+
     return (
         <div
             hidden={!phone && hidden}
             className={cn(
                 HUD_GLASS,
-                'absolute z-50 flex items-center rounded-xl',
-                phone
-                    ? 'top-[3.5rem] right-2 z-30 h-9 rounded-xl'
-                    : 'top-2 right-[calc(0.75rem+max(var(--hud-side-w,0px),var(--hud-top-w,0px)+0.5rem))]'
+                'z-50 flex items-center rounded-xl',
+                slot
+                    ? cn(
+                          'pointer-events-auto relative shrink-0',
+                          slot.flow === 'col' && 'flex-col'
+                      )
+                    : 'absolute',
+                !slot &&
+                    (phone
+                        ? 'top-[3.5rem] right-2 z-30 h-9 rounded-xl'
+                        : 'top-2 right-[calc(0.75rem+max(var(--hud-side-w,0px),var(--hud-top-w,0px)+0.5rem))]')
             )}
         >
             <Button

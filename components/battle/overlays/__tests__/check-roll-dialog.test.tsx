@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CheckRollDialog } from '../CheckRollDialog';
 
 import '@/lib/test/install-systems';
+import { HudSlotTargetsContext } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { SceneSlotsContext } from '@/components/battle/scene/layout/SceneSlots';
 
 const state = vi.hoisted(() => ({
@@ -252,6 +253,30 @@ describe('CheckRollDialog', () => {
         expect(screen.getByRole('dialog')).toBeTruthy();
 
         dock.remove();
+    });
+
+    it('stays in the grid host while the HUD is hidden', () => {
+        const host = document.body.appendChild(document.createElement('div'));
+
+        state.hidden = true;
+        state.scene = scene(PLAYER, creature('hero', 'u'));
+
+        render(
+            <HudSlotTargetsContext value={{ check: host }}>
+                <SceneSlotsContext value={{ dock: host }}>
+                    <CheckRollDialog />
+                </SceneSlotsContext>
+            </HudSlotTargetsContext>
+        );
+        press('battle.checkRoll.collapse');
+
+        const bars = document.querySelectorAll('[data-check-bar]');
+
+        expect(bars).toHaveLength(1);
+        expect(host.contains(bars[0]!)).toBe(true);
+        expect(bars[0]!.className).not.toContain('absolute');
+
+        host.remove();
     });
 
     it('leaves no bar marker when there is nothing to show', () => {

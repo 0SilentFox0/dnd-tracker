@@ -4,6 +4,7 @@ import {
     createContext,
     memo,
     type PointerEvent,
+    type ReactNode,
     useContext,
     useId,
     useMemo,
@@ -12,7 +13,13 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Map as MapIcon } from 'lucide-react';
 
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { Button } from '@/components/ui/button';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
 import { DEFAULT_MAP_BACKGROUND } from '@/lib/constants/battle';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useLoadedAspect } from '@/lib/hooks/battle';
@@ -37,6 +44,8 @@ import type { BattleMapConfig, GridKind } from '@/types/battle/grid';
 const phoneOpen = createStorageFlag('battle-map-minimap-phone', false);
 
 const desktopOpen = createStorageFlag('battle-map-minimap-desktop', true);
+
+const MINIMAP_MIN_SLOT_H = 214;
 
 interface Viewport {
     x: number;
@@ -215,6 +224,66 @@ function MinimapScene({
     );
 }
 
+const SHELL_AT = {
+    slot: 'pointer-events-auto relative shrink-0',
+    phone: 'absolute top-[7rem] right-2',
+    desktop: 'absolute top-2 right-2',
+};
+
+/** Where the map sits: inline, folded to its button, or behind a popup in a low block */
+function MinimapShell({
+    popup,
+    placed,
+    expanded,
+    onExpand,
+    children,
+}: {
+    popup: boolean;
+    placed: keyof typeof SHELL_AT;
+    expanded: boolean;
+    onExpand: () => void;
+    children: ReactNode;
+}) {
+    const t = useTranslations('battle.map.camera');
+
+    if (popup)
+        return (
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label={t('minimapShow')}
+                        className="pointer-events-auto shrink-0 border border-white/20 bg-black/75 shadow-lg"
+                    >
+                        <MapIcon />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0">{children}</PopoverContent>
+            </Popover>
+        );
+
+    return (
+        <div className={cn('z-30', SHELL_AT[placed])}>
+            {!expanded ? (
+                <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t('minimapShow')}
+                    onClick={onExpand}
+                    className="border border-white/20 bg-black/75 shadow-lg"
+                >
+                    <MapIcon />
+                </Button>
+            ) : (
+                children
+            )}
+        </div>
+    );
+}
+
 const MinimapPanel = memo(function MinimapPanel({
     map,
     win: cellWin,
@@ -243,6 +312,11 @@ const MinimapPanel = memo(function MinimapPanel({
     const store = phone ? phoneOpen : desktopOpen;
 
     const expanded = useStorageValue(store, phone ? false : true);
+
+    const slot = useHudSlot();
+
+    // below this height the zoom buttons and the map do not fit the block together
+    const popup = !!slot && slot.px.h < MINIMAP_MIN_SLOT_H;
 
     const maxSide = phone ? 120 : 160;
 
@@ -277,24 +351,12 @@ const MinimapPanel = memo(function MinimapPanel({
     };
 
     return (
-        <div
-            className={cn(
-                'absolute z-30',
-                phone ? 'top-[7rem] right-2' : 'top-2 right-2'
-            )}
+        <MinimapShell
+            popup={popup}
+            placed={slot ? 'slot' : phone ? 'phone' : 'desktop'}
+            expanded={expanded}
+            onExpand={() => store.set(true)}
         >
-            {!expanded ? (
-                <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label={t('minimapShow')}
-                    onClick={() => store.set(true)}
-                    className="border border-white/20 bg-black/75 shadow-lg"
-                >
-                    <MapIcon />
-                </Button>
-            ) : (
                 <div className="relative overflow-hidden rounded-lg border border-white/30 bg-black/80 p-1 shadow-lg">
                     <Image
                         src={src}
@@ -304,16 +366,18 @@ const MinimapPanel = memo(function MinimapPanel({
                         className="hidden"
                         {...imgProps}
                     />
-                    <Button
-                        type="button"
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label={t('minimapHide')}
-                        onClick={() => store.set(false)}
-                        className="absolute top-1 right-1 z-10 bg-black/70"
-                    >
-                        <MapIcon />
-                    </Button>
+                    {!popup && (
+                        <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={t('minimapHide')}
+                            onClick={() => store.set(false)}
+                            className="absolute top-1 right-1 z-10 bg-black/70"
+                        >
+                            <MapIcon />
+                        </Button>
+                    )}
                     <svg
                         data-map-minimap
                         role="img"
@@ -338,7 +402,6 @@ const MinimapPanel = memo(function MinimapPanel({
                         <MinimapViewportRect cols={vbW} rows={vbH} />
                     </svg>
                 </div>
-            )}
-        </div>
+        </MinimapShell>
     );
 });

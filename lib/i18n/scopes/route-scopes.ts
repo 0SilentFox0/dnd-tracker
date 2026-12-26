@@ -96,6 +96,7 @@ export const PACKS = {
     characterQuiz: ['characterQuiz'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
+    battleInterface: ['battleInterface'],
     ai: ['ai'],
     units: ['units'],
     reference: ['reference'],
@@ -185,6 +186,7 @@ export const ROUTE_SCOPES = {
         'characterSheet',
         'rules',
         'mapStamps',
+        'battleInterface',
     ],
     '[id]/journal': ['story'],
     '[id]/world': ['story', 'worldLocation', 'richPage'],
@@ -259,6 +261,12 @@ export const ROUTE_SCOPES = {
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],
     '[id]/dm/assistant': ['ai'],
+    '[id]/dm/interface': [
+        'battleInterface',
+        'battle',
+        'abilityDisplay',
+        'characterSheet',
+    ],
     '[id]/dm/rules': [
         'rules',
         'rulesBuilder',
@@ -359,6 +367,13 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
     '[id]/dm/artifacts': CLASSES_DROP,
     '[id]/dm/artifacts/[artifactId]': CLASSES_DROP,
     '[id]/dm/artifacts/new': CLASSES_DROP,
+    // the block previews reach the system's battle slot, which reads only spells and characterProfile of the sheet
+    '[id]/dm/interface': [
+        'music',
+        ...PACKS.characterSheet.filter(
+            (ns) => ns !== 'spells' && ns !== 'characterProfile'
+        ),
+    ],
     '[id]/dm/rules': [...FORM_UNREAD, 'choices'],
     '[id]/dm/graph': GRAPH_DROP,
     '[id]/dm/maps': MAPS_DROP,

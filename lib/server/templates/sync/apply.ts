@@ -131,7 +131,8 @@ async function applySelection(
     db: SyncDb,
     ctx: SyncContext,
     all: Map<string, SyncItem>,
-    body: SourceSyncApplyInput
+    body: SourceSyncApplyInput,
+    authorId: string | null
 ): Promise<SourceApplyResult> {
     const { selected, autoAdded, items, ignored } = sourceSelection(all, body);
 
@@ -149,7 +150,7 @@ async function applySelection(
         (i) => !profiles.skipped.has(`${i.scope}:${i.key}`)
     );
 
-    await writeCampaign(db, ctx, written);
+    await writeCampaign(db, ctx, written, authorId);
 
     await saveState(db, ctx, written, ignored);
 
@@ -178,7 +179,7 @@ export async function applySourceChanges(
 
     const { ctx, all } = await loadClassified(db, campaignId, access);
 
-    return applySelection(db, ctx, all, body);
+    return applySelection(db, ctx, all, body, access?.userId ?? null);
 }
 
 export async function applySafeSourceChanges(
@@ -193,5 +194,11 @@ export async function applySafeSourceChanges(
 
     const { ctx, all } = await loadClassified(db, campaignId, access);
 
-    return applySelection(db, ctx, all, safeSelection(all));
+    return applySelection(
+        db,
+        ctx,
+        all,
+        safeSelection(all),
+        access?.userId ?? null
+    );
 }

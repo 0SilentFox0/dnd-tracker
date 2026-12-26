@@ -22,6 +22,7 @@ import { type BattleMapFrame, useBattleMapFrame } from './useBattleMapFrame';
 
 import './battle-map.css';
 import { modeUiOf } from '@/components/battle/modes';
+import { InHudHost } from '@/components/battle/scene/layout/grid/InHudHost';
 import {
     useMapHover,
     useMapPainting,
@@ -65,6 +66,17 @@ const touchClass = (
     !cameraMode && scrolls && idle
         ? cn(scrollsX && 'touch-pan-x', scrollsY && 'touch-pan-y')
         : 'touch-none';
+
+const viewportClass = (
+    touch: string,
+    attackCursor: keyof typeof ATTACK_CURSOR | undefined
+) =>
+    cn(
+        'relative shrink-0 overflow-hidden bg-black select-none',
+        touch,
+        // the weapon cursor must beat the inline cursor: pointer on cells and tokens
+        attackCursor && 'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
+    );
 
 const viewportStyle = (
     { box }: BattleMapFrame,
@@ -196,12 +208,9 @@ export function BattleMap({
                 ref={containerRef}
                 data-fx-clip
                 data-attack-cursor={attackCursor}
-                className={cn(
-                    'relative shrink-0 overflow-hidden bg-black select-none',
+                className={viewportClass(
                     touchClass(mapFrame, zoom === 1 && !drawing),
-                    // the weapon cursor must beat the inline cursor: pointer on cells and tokens
-                    attackCursor &&
-                        'cursor-(--attack-cursor)! **:cursor-(--attack-cursor)!'
+                    attackCursor
                 )}
                 style={viewportStyle(mapFrame, map, attackCursor)}
                 {...bind}
@@ -235,28 +244,30 @@ export function BattleMap({
                 )}
                 <WeatherLayer weather={map.weather} phone={phone} />
             </div>
-            {frame && !hideCameraControls && !locked && (
-                <MapCameraControls
-                    onZoomIn={zoomIn}
-                    onZoomOut={zoomOut}
-                    onRecenter={camera.recenter}
-                    zoom={zoom}
-                    canRecenter={canRecenter}
-                    userMoved={userMoved}
-                    phone={phone}
-                />
-            )}
-            {cameraMode && frame && !locked && (
-                <MapMinimap
-                    map={map}
-                    win={win}
-                    participants={drawn}
-                    viewport={minimapViewport(camera.camera, frame)}
-                    onPick={camera.flyToMinimap}
-                    hiddenCells={hiddenCells}
-                    layout={minimapLayout}
-                />
-            )}
+            <InHudHost id="tools" phone={phone}>
+                {frame && !hideCameraControls && !locked && (
+                    <MapCameraControls
+                        onZoomIn={zoomIn}
+                        onZoomOut={zoomOut}
+                        onRecenter={camera.recenter}
+                        zoom={zoom}
+                        canRecenter={canRecenter}
+                        userMoved={userMoved}
+                        phone={phone}
+                    />
+                )}
+                {cameraMode && frame && !locked && (
+                    <MapMinimap
+                        map={map}
+                        win={win}
+                        participants={drawn}
+                        viewport={minimapViewport(camera.camera, frame)}
+                        onPick={camera.flyToMinimap}
+                        hiddenCells={hiddenCells}
+                        layout={minimapLayout}
+                    />
+                )}
+            </InHudHost>
         </div>
     );
 }

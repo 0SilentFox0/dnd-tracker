@@ -13,6 +13,7 @@ import {
     useBattleSceneStatus,
     type useMyTurn,
 } from '@/lib/hooks/battle';
+import { useUiLayout } from '@/lib/hooks/battle-interface';
 import { coreActionsOn } from '@/lib/utils/battle/actions/access';
 
 export function MyTurnActionGrid({
@@ -26,7 +27,9 @@ export function MyTurnActionGrid({
 }) {
     const t = useTranslations('battle.actions');
 
-    const { battle } = useBattleSceneData();
+    const { battle, campaignId } = useBattleSceneData();
+
+    const order = useUiLayout(campaignId).layout?.battle?.actions;
 
     const { anyPending } = useBattleSceneStatus();
 
@@ -75,6 +78,7 @@ export function MyTurnActionGrid({
             hotkeys={{
                 enabled: actionsOpen && !intents.mapAim && !intents.mapPick,
                 close: () => dialogs.actions.set(false),
+                order,
             }}
             available={{
                 channel: !!systemUi.ChannelDialog && tested && hasMagic,

@@ -43,6 +43,61 @@
     "presets": "Presets",
     "ruleSystem": "Rule system",
     "change": "Change",
-    "effects": "Effects"
+    "effects": "Effects",
+    "battleInterface": "Battle interface"
+  },
+  "history": {
+    "button": "History",
+    "title": "Rules history",
+    "empty": "No changes yet. Versions appear after the first change to the rules.",
+    "current": "Current",
+    "view": "View",
+    "versionOf": "Version from {date}",
+    "deletedUser": "Deleted user",
+    "source": {
+      "initial": "State before the history began",
+      "external": "Changed outside the app",
+      "assistant": "Assistant",
+      "api": "API",
+      "template": "Template update",
+      "import": "Compendium import",
+      "rollback": "Rollback"
+    },
+    "rollbackFrom": "Rollback to version {number}",
+    "more": "and {count} more",
+    "made": "What this version changed",
+    "initial": "These are the rules before the first recorded change.",
+    "previousRemoved": "The previous version is already removed. Changed sections:",
+    "noChanges": "No changes",
+    "disabledOnly": "Changes in switched-off modules",
+    "ifRestored": "If you restore it",
+    "same": "Matches the current rules",
+    "note": "Only the rules come back. Heroes, their resources and started battles do not change.",
+    "cancel": "Cancel",
+    "restore": "Restore",
+    "unsaved": "Save or discard your changes first",
+    "stale": "The rules have just been changed. Check again",
+    "on": "on",
+    "off": "off",
+    "changed": "changed",
+    "added": "added: {names}",
+    "removed": "removed: {names}",
+    "edited": "edited: {names}",
+    "items": {
+      "modules": "Modules",
+      "key": "Rule set"
+    },
+    "warnings": {
+      "conditionsKept": "Kept because they are in use: {names}",
+      "modulesKept": "The module set of that version is no longer valid: the current one stays",
+      "heroesRecalculated": "Heroes will be recalculated: {names}",
+      "mechanicsOff": "Effects of these mechanics will not work because the module is off: {names}"
+    },
+    "blocked": {
+      "unreadable": "This version can no longer be restored",
+      "systemLocked": "The rule system cannot be changed: the campaign has heroes or creatures",
+      "modulesInBattle": "The set of modules cannot be changed during an active battle",
+      "conditionsLimit": "With the conditions that stay there would be more than 50: remove some first"
+    }
   }
 }

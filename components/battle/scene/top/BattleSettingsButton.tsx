@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { EyeOff, Settings, Sparkles } from 'lucide-react';
 
 import { BattlePlayerViewToggle } from '../BattlePlayerViewToggle';
+import { FogViewRows } from './FogViewRows';
+import { ViewModeSections } from './ViewModeSections';
 
 import {
     HUD_BRONZE_TILE,
@@ -13,25 +15,19 @@ import {
     HudButton,
     HudIconButton,
 } from '@/components/hud';
-import { HudChipTabs } from '@/components/hud/page/HudChipTabs';
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
 } from '@/components/ui/popover';
-import { ParticipantSide } from '@/lib/constants/battle';
 import {
     type BattleViewMode,
-    MAP_TAB,
     type MobileBattleTab,
     toggleHudAll,
     useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
-
-const SECTION =
-    'hud-sc text-sm tracking-[.1em] text-[color-mix(in_srgb,var(--hud-accent-fg)_75%,var(--hud-muted))]';
 
 const LINK =
     'flex min-h-10 w-full items-center rounded-sm px-2 text-base text-hud-text hover:bg-hud-accent/15 hover:text-hud-ink';
@@ -49,16 +45,15 @@ export function BattleSettingsButton({
 }: BattleSettingsButtonProps) {
     const t = useTranslations('battle.topBar');
 
-    const ts = useTranslations('battle.scene');
-
-    const tSides = useTranslations('battle.sides');
-
     const td = useTranslations('battle.drawers');
 
     const {
         battle,
-        roster: { allies, enemies, reserve },
+        roster: { reserve },
+        viewer: { isDM, readOnly },
     } = useBattleSceneData();
+
+    const tInterface = useTranslations('battleInterface');
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
 
@@ -88,64 +83,8 @@ export function BattleSettingsButton({
                     'motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=open]:fade-in'
                 )}
             >
-                {view && hasMap && (
-                    <section className="flex flex-col gap-1.5">
-                        <h3 className={SECTION}>{td('view')}</h3>
-                        <HudChipTabs
-                            ariaLabel={ts('viewMode')}
-                            items={[
-                                {
-                                    key: 'map',
-                                    label: ts('viewMap'),
-                                    active: view.mode === 'map',
-                                    onSelect: () => view.set('map'),
-                                },
-                                {
-                                    key: 'columns',
-                                    label: ts('viewColumns'),
-                                    active: view.mode === 'columns',
-                                    onSelect: () => view.set('columns'),
-                                },
-                            ]}
-                        />
-                    </section>
-                )}
-                {tabs && (
-                    <section className="flex flex-col gap-1.5">
-                        <h3 className={SECTION}>{td('view')}</h3>
-                        <HudChipTabs
-                            wrap
-                            ariaLabel={ts('viewMode')}
-                            items={[
-                                ...(hasMap
-                                    ? [
-                                          {
-                                              key: MAP_TAB,
-                                              label: ts('viewMap'),
-                                              active: tabs.value === MAP_TAB,
-                                              onSelect: () => tabs.set(MAP_TAB),
-                                          },
-                                      ]
-                                    : []),
-                                {
-                                    key: ParticipantSide.ALLY,
-                                    label: `${tSides('allies')} ${allies.length}`,
-                                    active: tabs.value === ParticipantSide.ALLY,
-                                    onSelect: () =>
-                                        tabs.set(ParticipantSide.ALLY),
-                                },
-                                {
-                                    key: ParticipantSide.ENEMY,
-                                    label: `${tSides('enemies')} ${enemies.length}`,
-                                    active:
-                                        tabs.value === ParticipantSide.ENEMY,
-                                    onSelect: () =>
-                                        tabs.set(ParticipantSide.ENEMY),
-                                },
-                            ]}
-                        />
-                    </section>
-                )}
+                <ViewModeSections view={view} tabs={tabs} />
+                <FogViewRows />
                 <section className="flex items-center gap-2">
                     <HudIconButton
                         size="md"
@@ -195,6 +134,15 @@ export function BattleSettingsButton({
                     >
                         {t('toCampaign')}
                     </Link>
+                    {isDM && !readOnly && (
+                        <Link
+                            href={`/campaigns/${battle.campaignId}/dm/interface`}
+                            target="_blank"
+                            className={LINK}
+                        >
+                            {tInterface('title')}
+                        </Link>
+                    )}
                     <Link
                         href="/help/player-battle"
                         target="_blank"

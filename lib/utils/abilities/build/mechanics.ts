@@ -1,7 +1,9 @@
 import { resolveAbilities } from './resolve';
 
-import { textRef } from '@/lib/i18n/translate/text-ref';
-import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import {
+    type CustomMechanic,
+    readyNameRef,
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 
@@ -9,10 +11,7 @@ import type { ResolvedAbility } from '@/types/abilities';
 function namesOf({ name, ready }: CustomMechanic) {
     if (name || !ready) return { name };
 
-    return {
-        name: ready,
-        label: textRef(`rules.readyMechanics.${ready}.name`),
-    };
+    return { name: ready, label: readyNameRef(ready) };
 }
 
 /** The enabled mechanics of the campaign as abilities of a hero or a unit */

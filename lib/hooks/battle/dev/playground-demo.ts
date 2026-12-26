@@ -1,5 +1,5 @@
-import { buildMockParticipants } from '@/lib/hooks/battle/dev/mock-participants';
 import { placeParticipants } from '@/lib/utils/battle/grid';
+import { buildMockParticipants } from '@/lib/utils/battle/preview/mock-participants';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, SpellTemplate } from '@/types/battle/grid';
 

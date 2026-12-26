@@ -16,6 +16,8 @@ import { PartyBlock } from './PartyBlock';
 import { MusicBlock, SoundboardBlock } from './SoundBlock';
 
 import { BattleDrawer } from '@/components/battle/scene/drawers/BattleDrawer';
+import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
+import { InHudHost } from '@/components/battle/scene/layout/grid/InHudHost';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HUD_FRAME_PANEL } from '@/components/hud';
@@ -154,6 +156,8 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
     const hud = useHudBlock('dm');
 
+    const inGrid = !!useHudSlotTargets();
+
     const { phone, covered } = props;
 
     if (!viewer.isDM || viewer.readOnly) return null;
@@ -173,34 +177,37 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
     const open = !covered;
 
     return (
-        <HudBlock
-            block="dm"
-            edge="top"
-            detachedButton="-top-2 -left-3"
-            className={cn(
-                'absolute top-14 right-3 z-40 max-h-[max(16rem,calc(100%-5.25rem-var(--hud-dock-h,0px)))] max-w-[calc(100%-1.5rem)]',
-                'w-[392px]',
-                hud.collapsed && 'hidden',
-                'motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200',
-                !open && 'invisible translate-x-4 opacity-0'
-            )}
-        >
-            <section
-                data-slot="dm-tools-drawer"
-                aria-label={t('title')}
-                inert={!open}
-                onKeyDown={(e) => {
-                    if (e.key !== 'Escape' || e.defaultPrevented) return;
-
-                    if (!hud.collapsed) hud.toggle();
-                }}
+        <InHudHost id="dm">
+            <HudBlock
+                block="dm"
+                edge="top"
+                detachedButton="-top-2 -left-3"
                 className={cn(
-                    HUD_FRAME_PANEL,
-                    'pointer-events-auto flex min-h-0 flex-col overflow-y-auto p-[11px] pb-4'
+                    inGrid
+                        ? 'relative max-h-full min-h-0 w-full'
+                        : 'absolute top-14 right-3 z-40 max-h-[max(16rem,calc(100%-5.25rem-var(--hud-dock-h,0px)))] w-[392px] max-w-[calc(100%-1.5rem)]',
+                    hud.collapsed && 'hidden',
+                    'motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-200',
+                    !open && 'invisible translate-x-4 opacity-0'
                 )}
             >
-                <DmToolsTabs {...props} />
-            </section>
-        </HudBlock>
+                <section
+                    data-slot="dm-tools-drawer"
+                    aria-label={t('title')}
+                    inert={!open}
+                    onKeyDown={(e) => {
+                        if (e.key !== 'Escape' || e.defaultPrevented) return;
+
+                        if (!hud.collapsed) hud.toggle();
+                    }}
+                    className={cn(
+                        HUD_FRAME_PANEL,
+                        'pointer-events-auto flex min-h-0 flex-col overflow-y-auto p-[11px] pb-4'
+                    )}
+                >
+                    <DmToolsTabs {...props} />
+                </section>
+            </HudBlock>
+        </InHudHost>
     );
 }

@@ -34,6 +34,7 @@ export {
 } from '@/lib/hooks/campaigns/rules/useCampaignRules';
 export { useCampaignSystemSelection } from '@/lib/hooks/campaigns/rules/useCampaignSystemSelection';
 export { useRemoveCustomCondition } from '@/lib/hooks/campaigns/rules/useRemoveCustomCondition';
+export { useRulesHistory } from '@/lib/hooks/campaigns/rules/useRulesHistory';
 export { useCampaignExportUrl } from '@/lib/hooks/campaigns/templates/useCampaignExportUrl';
 export {
     useBundleFilePicker,

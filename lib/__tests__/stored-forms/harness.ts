@@ -93,6 +93,13 @@ const delegate = {
     },
 };
 
+// the history of rules is written beside the row under test, not into it
+const history = {
+    findFirst: async () => null,
+    findMany: async () => [],
+    create: async () => undefined,
+};
+
 export const fakePrisma: unknown = new Proxy(
     {},
     {
@@ -105,7 +112,7 @@ export const fakePrisma: unknown = new Proxy(
             if (key === '$executeRaw' || key === '$queryRaw')
                 return async () => [];
 
-            return delegate;
+            return key === 'campaignRulesVersion' ? history : delegate;
         },
     }
 );

@@ -35,6 +35,7 @@ model User {
   access              UserAccess[]
   activityDays        UserActivityDay[]
   feedback            Feedback[]
+  rulesVersions       CampaignRulesVersion[]
   billingCustomer     BillingCustomer?
   subscriptions       Subscription[]
   planGrant           PlanGrant?
@@ -71,6 +72,8 @@ model Campaign {
   locale               String?
   gameMinutes          Int                     @default(0)
   templateKey          String?
+  uiLayout             Json?
+  uiVersion            Int                     @default(0)
   artifacts            Artifact[]
   battles              BattleScene[]
   battleMaps           BattleMap[]
@@ -109,6 +112,7 @@ model Campaign {
   worldSessions        WorldSession[]
   playerNotifications  PlayerNotification[]
   acquaintances        Acquaintance[]
+  rulesVersions        CampaignRulesVersion[]
 
   baseSourceId String?
   baseVersion  Int?
@@ -121,6 +125,26 @@ model Campaign {
   @@index([kind, visibility])
   @@index([createdFromId])
   @@map("campaigns")
+}
+
+model CampaignRulesVersion {
+  campaignId   String
+  number       Int
+  rules        Json
+  rulesHash    String
+  size         Int
+  changed      Json     @default("[]")
+  source       String
+  restoredFrom Int?
+  authorId     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  campaign     Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  author       User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@id([campaignId, number])
+  @@index([authorId])
+  @@map("campaign_rules_versions")
 }
 
 model Feedback {

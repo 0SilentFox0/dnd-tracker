@@ -30,6 +30,7 @@ import {
 export type SyncDb = TemplateDb &
     Pick<
         Prisma.TransactionClient,
+        | 'campaignRulesVersion'
         | 'campaignSourceSync'
         | 'character'
         | 'characterInventory'

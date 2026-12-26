@@ -1,0 +1,42 @@
+[data-hud-grid] { position: absolute; inset: 0; pointer-events: none; }
+
+.hud-slot-cell {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  container: hud-slot / size;
+}
+
+.hud-slot-cell:has([data-flyout-open], [data-hud-raised]) { z-index: 40; }
+.hud-slot-cell[data-overlay] { z-index: 45; }
+
+[data-hud-grid] [data-hud-block="initiative"] > button[aria-expanded="true"] { position: absolute; top: 0; right: 0; width: 1.75rem; height: 1.75rem; }
+
+[data-hud-check] { position: absolute; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; pointer-events: none; }
+
+[data-hud-grid] .hud-ribbon[data-tight] .hud-ribbon-cards > :nth-child(n+4) { display: none; }
+
+[data-hud-grid] .hud-dock :is(.hud-dock-count, .hud-dock-move-num) { white-space: nowrap; }
+
+[data-hud-grid] .hud-dock[data-tight] :is(.hud-dock-label, .hud-dock-move-head > span) { display: none; }
+[data-hud-grid] .hud-dock[data-tight] .hud-dock-cell { width: 38px; }
+[data-hud-grid] .hud-dock[data-tight] .hud-dock-count { letter-spacing: 0; }
+[data-hud-grid] .hud-dock[data-tight] .hud-dock-move { width: 96px; }
+
+/* the turn block fits the height of its slot; heights per form are in hud-layout/fit.ts */
+[data-hud-grid] .hud-dock[data-height] :is(.hud-dock-label, .hud-dock-move-head) { display: none; }
+[data-hud-grid] .hud-dock[data-height="short"] .hud-dock-plate { padding-block: 8px; }
+[data-hud-grid] .hud-dock[data-height="short"]:not([data-compact]) .hud-act { zoom: .75; }
+[data-hud-grid] .hud-dock[data-height="low"] .hud-dock-count { display: none; }
+[data-hud-grid] .hud-dock[data-height="low"] .hud-dock-plate { padding-block: 6px; }
+[data-hud-grid] .hud-dock[data-height="low"] .hud-dock-end { height: 32px; }
+[data-hud-grid] .hud-dock[data-height="low"]:not([data-compact]) .hud-act { zoom: .62; }
+
+[data-hud-grid] .hud-medal { zoom: var(--medal-zoom); }
+
+[data-hud-grid] [data-row-title] { flex-wrap: wrap; height: auto; }
+[data-hud-grid] [data-row-title] > span:first-child { flex: 1 0 auto; max-width: 100%; }
+
+[data-hud-grid] [data-hud-call] .call-frame { width: auto; height: auto; flex: 1 1 8rem; aspect-ratio: 16 / 9; }

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { Phone } from 'lucide-react';
 
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { CallJoinPill } from '@/components/call/CallJoinPill';
 import { HUD_FRAME_PANEL, HudIconButton } from '@/components/hud';
 import { useHudBlock } from '@/lib/hooks/battle';
@@ -20,6 +21,14 @@ import {
 } from '@/lib/hooks/call';
 import { useActiveSession } from '@/lib/hooks/sessions';
 import { cn } from '@/lib/utils';
+
+// towards the middle of the screen
+const POPUP_AT = {
+    left: 'top-0 left-[calc(100%+0.375rem)]',
+    right: 'top-0 right-[calc(100%+0.375rem)]',
+    top: 'top-[calc(100%+0.375rem)] left-0',
+    bottom: 'bottom-[calc(100%+0.375rem)] left-0',
+};
 
 function CallButton({
     open,
@@ -38,7 +47,35 @@ function CallButton({
 
     const idle = status === 'idle' || status === 'connecting';
 
-    const bindSlot = useCallDockSlot(open && !idle ? 'battle' : 'none');
+    const box = useHudSlot();
+
+    // a block large enough holds the room itself instead of a button
+    const room = !!box && box.px.w >= 220 && box.px.h >= 120;
+
+    const bindSlot = useCallDockSlot(
+        (room || open) && !idle ? 'battle' : 'none'
+    );
+
+    const content = idle ? (
+        <CallJoinPill isDM={isDM} />
+    ) : (
+        <div ref={bindSlot} />
+    );
+
+    if (room)
+        return (
+            <div
+                role="group"
+                aria-label={t('tile.label')}
+                data-hud-call=""
+                className={cn(
+                    HUD_FRAME_PANEL,
+                    'pointer-events-auto flex size-full flex-col gap-2 overflow-auto p-2'
+                )}
+            >
+                {content}
+            </div>
+        );
 
     return (
         <span className="relative">
@@ -71,10 +108,11 @@ function CallButton({
                     aria-label={t('tile.label')}
                     className={cn(
                         HUD_FRAME_PANEL,
-                        'pointer-events-auto absolute top-0 left-[calc(100%+0.375rem)] z-30 flex w-max flex-col gap-2 p-2'
+                        'pointer-events-auto absolute z-30 flex w-max flex-col gap-2 p-2',
+                        POPUP_AT[box?.side ?? 'left']
                     )}
                 >
-                    {idle ? <CallJoinPill isDM={isDM} /> : <div ref={bindSlot} />}
+                    {content}
                 </div>
             )}
         </span>
@@ -94,6 +132,8 @@ export function BattleCallBlock() {
 
     const [open, setOpen] = useState(false);
 
+    const inGrid = !!useHudSlot();
+
     const { available } = useTokenCams();
 
     useTokenCamsHotkey(available);
@@ -107,6 +147,18 @@ export function BattleCallBlock() {
     const button = (
         <CallButton open={open} onToggle={() => setOpen((v) => !v)} />
     );
+
+    if (inGrid)
+        return (
+            <div
+                className={cn(
+                    'pointer-events-auto flex size-full items-start',
+                    allHidden && 'hidden'
+                )}
+            >
+                {button}
+            </div>
+        );
 
     // `hidden` loses to `flex`, so the class does the hiding
     if (toolbar)

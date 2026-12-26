@@ -301,6 +301,7 @@ export const everyParticipant = (slots: {
         movement: { fly: 60 },
         languages: 'Abyssal',
         telepathy: 120,
+        strikeBacks: 1,
     },
     actionFlags: {
         hasUsedAction: true,

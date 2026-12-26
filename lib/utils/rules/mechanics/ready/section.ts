@@ -27,7 +27,7 @@ const fitsBase = (module: string, rules: Ruleset) =>
 export function readyEntries(rules: Ruleset): ReadyEntry[] {
     const { list } = rules.customMechanics;
 
-    return READY_MECHANIC_IDS.flatMap((id) => {
+    return READY_MECHANIC_IDS.flatMap((id): ReadyEntry[] => {
         const stored = list.find((m) => m.ready === id);
 
         if (stored)

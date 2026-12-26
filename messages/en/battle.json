@@ -521,8 +521,8 @@
       "hero": "Hero",
       "dock": "Turn",
       "initiative": "Initiative",
-      "tools": "Tools",
-      "palette": "Palette",
+      "tools": "Map zoom",
+      "palette": "Map tools",
       "dm": "DM panel",
       "call": "Call"
     },

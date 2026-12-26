@@ -7,12 +7,17 @@ import { RecommendedSpells } from './RecommendedSpells';
 import { SpellSlotRow } from './SpellSlotRow';
 
 import { TurnTimerBar } from '@/components/battle/hud';
+import {
+    useHudSlot,
+    useHudSlotTargets,
+} from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HUD_FRAME_PANEL } from '@/components/hud';
 import {
     useBattleSceneData,
     useBattleSpellLibrary,
     useHudBlock,
 } from '@/lib/hooks/battle';
+import { heroForm } from '@/lib/utils/battle/hud-layout';
 import {
     defaultSlotLevel,
     heroSlotViews,
@@ -35,14 +40,25 @@ export const HeroCluster = memo(function HeroCluster({
 
     const { collapsed } = useHudBlock('hero');
 
-    const small = phone || collapsed;
+    const slot = useHudSlot();
+
+    const timerElsewhere = !!useHudSlotTargets()?.timer;
+
+    // the grid sizes the cluster by its block, not by the window
+    const fit = slot && heroForm(slot.px, !timerElsewhere);
+
+    const small = phone || collapsed || !!fit?.small;
 
     const spells = useBattleSpellLibrary(hero, {
         isOpen: !small && !viewer.readOnly,
         free: false,
     });
 
-    const showRibbon = !small && !viewer.readOnly && spells.length > 0;
+    const showRibbon =
+        !small &&
+        !viewer.readOnly &&
+        spells.length > 0 &&
+        (!fit || fit.ribbon);
 
     const slots = useMemo(
         () => (showRibbon ? heroSlotViews(hero) : []),
@@ -58,15 +74,25 @@ export const HeroCluster = memo(function HeroCluster({
         <div
             data-tour="battle.hero"
             className="pointer-events-auto relative flex items-center"
+            style={
+                fit
+                    ? ({ '--medal-zoom': fit.zoom } as React.CSSProperties)
+                    : undefined
+            }
         >
             <div className="flex flex-col">
                 <HeroMedallion hero={hero} small={small} />
-                <div className="px-3 empty:hidden">
-                    <TurnTimerBar />
-                </div>
+                {!timerElsewhere && (
+                    <div className="px-3 empty:hidden">
+                        <TurnTimerBar />
+                    </div>
+                )}
             </div>
             {showRibbon && (
-                <div className="hud-ribbon">
+                <div
+                    className="hud-ribbon"
+                    data-tight={(!!fit && !fit.slotRow) || undefined}
+                >
                     <div
                         aria-hidden
                         className={`${HUD_FRAME_PANEL} hud-ribbon-frame`}
@@ -78,12 +104,16 @@ export const HeroCluster = memo(function HeroCluster({
                             actionLeft={!hero.actionFlags.hasUsedAction}
                         />
                     )}
-                    <SpellSlotRow
-                        slots={slots}
-                        selected={level}
-                        onSelect={(next) => setPicked({ heroId, level: next })}
-                        layout="column"
-                    />
+                    {(!fit || fit.slotRow) && (
+                        <SpellSlotRow
+                            slots={slots}
+                            selected={level}
+                            onSelect={(next) =>
+                                setPicked({ heroId, level: next })
+                            }
+                            layout="column"
+                        />
+                    )}
                 </div>
             )}
         </div>

@@ -9,6 +9,7 @@ import {
     type DockStatus,
 } from './DockPlate';
 
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import {
     ActionButtonDefs,
     HUD_FRAME_PANEL,
@@ -50,6 +51,8 @@ export function ActionDock({
 
     const { collapsed, toggle } = useHudBlock('dock');
 
+    const inSlot = !!useHudSlot();
+
     // the countdown ends the turn by itself, so it must stay in sight
     const folded = collapsed && phase !== 'countdown';
 
@@ -83,6 +86,7 @@ export function ActionDock({
                     economy={economy}
                     move={move}
                     compact={collapsed}
+                    keepEnd={inSlot}
                     on={on}
                     panel={panel}
                 />

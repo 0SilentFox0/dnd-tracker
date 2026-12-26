@@ -8,6 +8,7 @@ import { CheckWaitingBanner } from './CheckWaitingBanner';
 import { StrikeRoll } from './StrikeRoll';
 
 import { AiRollButton, DamageDice, DiceGrid } from '@/components/battle/hud/DiceInput';
+import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
@@ -31,12 +32,14 @@ export function CheckRollDialog() {
 
     const slot = useSceneSlot('dock');
 
-    // the desktop dock is hidden by H, the battle still waits for the roll (the phone dock ignores H)
+    // H hides today's desktop dock while the battle still waits for the roll; the grid has its own host
+    const inGrid = !!useHudSlotTargets();
+
     const hudHidden = useHudAllHidden();
 
     const wide = useMediaQuery(DESKTOP_QUERY);
 
-    const loose = hudHidden && wide;
+    const loose = hudHidden && wide && !inGrid;
 
     // id of the check the viewer folded away or, for a player's roll, asked to see
     const [toggled, setToggled] = useState<string | null>(null);

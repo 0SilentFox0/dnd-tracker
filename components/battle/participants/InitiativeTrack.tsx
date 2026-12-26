@@ -7,6 +7,7 @@ import { ChevronsRight } from 'lucide-react';
 import { RoundDivider } from './RoundDivider';
 
 import { Portrait } from '@/components/battle/hud';
+import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { HudButton, HudIconButton } from '@/components/hud';
 import {
     useBattleSceneData,
@@ -62,10 +63,35 @@ const NextRoundToggle = memo(function NextRoundToggle({
     );
 });
 
+function currentKeyOf(
+    queue: Parameters<typeof queueKeys>[0],
+    keys: ReturnType<typeof queueKeys>
+) {
+    const index = queue.findIndex((e) => e.kind !== 'round' && e.current);
+
+    return index < 0 ? null : keys[index];
+}
+
+/** Inside a grid slot the block decides the direction and the size of the chips */
+function useTrackLayout(
+    vertical: boolean | undefined,
+    compact: boolean | undefined,
+    wrap: boolean
+) {
+    const slot = useHudSlot();
+
+    const column = vertical ?? slot?.flow === 'col';
+
+    const narrow =
+        compact ?? (!!slot && (column ? slot.px.w : slot.px.h) < 84);
+
+    return { vertical: column, compact: narrow, wrap } satisfies QueueLayout;
+}
+
 export const InitiativeTrack = memo(function InitiativeTrack({
     onReorder,
-    compact = false,
-    vertical = false,
+    compact: compactProp,
+    vertical: verticalProp,
     wrap = false,
 }: {
     onReorder?: (order: string[]) => void;
@@ -80,7 +106,9 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         openParticipant: open,
     } = useBattleSceneData();
 
-    const layout: QueueLayout = { compact, vertical, wrap };
+    const layout = useTrackLayout(verticalProp, compactProp, wrap);
+
+    const { vertical, compact } = layout;
 
     const [showNext, setShowNext] = useState(false);
 
@@ -110,16 +138,13 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         onReorder
     );
 
-    const currentIndex = queue.findIndex(
-        (e) => e.kind !== 'round' && e.current
-    );
 
     const wrapSize = useMemo(
         () => wrapItemSize(queue, wrap ? trackSize.width : 0),
         [wrap, trackSize.width, queue]
     );
 
-    const currentKey = currentIndex < 0 ? null : keys[currentIndex];
+    const currentKey = currentKeyOf(queue, keys);
 
     useScrollToCurrentChip(track, currentKey, {
         vertical,
@@ -137,7 +162,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
             className={cn(
                 'pointer-events-auto relative flex [scrollbar-width:none]',
                 vertical
-                    ? 'max-h-full w-fit flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-0.5 py-1'
+                    ? 'max-h-full min-h-0 w-fit flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-0.5 py-1'
                     : wrap
                       ? 'w-full flex-wrap items-center justify-center gap-1 px-2 py-1.5'
                       : 'w-full items-center overflow-x-auto overflow-y-hidden',

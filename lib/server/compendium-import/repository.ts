@@ -338,7 +338,7 @@ export const prismaImportRepository: ImportRepository = {
         afterContentCommit(() => invalidateAllReference(actor.campaignId));
     },
     applyRules: async (actor, patch) => {
-        await updateCampaignRules(actor, patch);
+        await updateCampaignRules(actor, patch, 'import');
     },
 };
 

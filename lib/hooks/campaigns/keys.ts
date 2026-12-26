@@ -3,6 +3,10 @@ export const campaignKeys = {
     detail: (campaignId: string) => ['campaign', campaignId] as const,
     rules: (campaignId: string) => ['campaign-rules', campaignId] as const,
     system: (campaignId: string) => ['campaign-system', campaignId] as const,
+    rulesHistory: (campaignId: string) =>
+        ['campaign-rules-history', campaignId] as const,
+    rulesVersion: (campaignId: string, number: number) =>
+        ['campaign-rules-version', campaignId, number] as const,
     conditionUsage: (campaignId: string, key: string) =>
         ['campaign-condition-usage', campaignId, key] as const,
     clock: (campaignId: string) => ['campaign-clock', campaignId] as const,

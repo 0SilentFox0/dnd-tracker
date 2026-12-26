@@ -139,6 +139,7 @@ describe('check-roll of a strike back', () => {
                             actorId: 'goblin',
                             targetId: 'hero',
                             attackKind: AttackType.MELEE,
+                            damage: 3,
                         },
                     },
                 ],

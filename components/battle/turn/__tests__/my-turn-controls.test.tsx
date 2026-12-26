@@ -39,6 +39,9 @@ vi.mock('next/dynamic', () => ({
     },
 }));
 
+vi.mock('@/lib/hooks/battle-interface', () => ({
+    useUiLayout: () => ({ version: 0, layout: null }),
+}));
 vi.mock('@/components/battle/wizards/AttackWizard', () => ({
     AttackWizard: () => null,
 }));

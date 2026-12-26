@@ -93,7 +93,7 @@ function SideSheet({
             inert={!open}
             className={cn(
                 HUD_FRAME_PANEL,
-                'absolute top-14 right-3 bottom-3 z-40 flex w-[min(340px,calc(100%-1.5rem))] flex-col p-[11px]',
+                'absolute top-[var(--hud-sheet-top,3.5rem)] right-3 bottom-[var(--hud-sheet-bottom,0.75rem)] z-40 flex w-[min(340px,calc(100%-1.5rem))] flex-col p-[11px]',
                 !present && 'invisible'
             )}
         >

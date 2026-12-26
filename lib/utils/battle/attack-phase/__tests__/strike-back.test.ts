@@ -33,7 +33,7 @@ const STRIKE = { kind: 'strikeBack', usesReaction: false } as AnyEffect;
 
 const REACT = { kind: 'strikeBack', usesReaction: true } as AnyEffect;
 
-type Over = Partial<Ability> & { effects?: AnyEffect[] };
+type Over = Partial<Omit<Ability, 'effects'>> & { effects?: AnyEffect[] };
 
 const blow = ({ effects = [STRIKE], ...over }: Over = {}) =>
     resolved({
@@ -384,7 +384,12 @@ describe('strikeBack waiting for a person', () => {
         const r = waiting();
 
         const [, seen] = redactParticipantsForViewer(
-            { userId: 'somebody', isDM: false },
+            {
+                userId: 'somebody',
+                isDM: false,
+                readOnly: false,
+                canSeeEnemyHp: false,
+            },
             r.order,
             BARE
         );

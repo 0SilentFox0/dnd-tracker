@@ -9,11 +9,14 @@ export function applyStrikeBack(
 ): EffectApplyResult {
     const { key, name, limits, rolls, effects } = i.ability;
 
+    // `Effect` is spell-compatible, so it does not list this kind
+    const kinds: string[] = effects.map((e) => e.kind);
+
     i.ctx.onStrikeBack?.({
         ownerId: i.ownerId,
         ability: { key, name, limits, rolls },
         usesReaction: i.effect.usesReaction,
-        refundable: effects.length === 1 && effects[0].kind === i.effect.kind,
+        refundable: kinds.length === 1 && kinds[0] === i.effect.kind,
     });
 
     return { participants: i.participants, messages: [] };

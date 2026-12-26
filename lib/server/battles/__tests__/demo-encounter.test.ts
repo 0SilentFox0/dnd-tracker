@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { buildMockParticipants } from '@/lib/hooks/battle/dev/mock-participants';
+import { buildMockParticipants } from '@/lib/utils/battle/preview/mock-participants';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleScene } from '@/types/api';
 

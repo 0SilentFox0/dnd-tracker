@@ -19,6 +19,20 @@ import {
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 
+// the blocks battle.hudBlocks names; the rest are named by the layout editor's texts
+const NAMED = [
+    'hero',
+    'dock',
+    'initiative',
+    'tools',
+    'palette',
+    'dm',
+    'call',
+] as const;
+
+const isNamed = (block: HudBlockKey): block is (typeof NAMED)[number] =>
+    (NAMED as readonly string[]).includes(block);
+
 export function HudBlock({
     block,
     edge,
@@ -39,12 +53,14 @@ export function HudBlock({
 }) {
     const t = useTranslations('battle.hudBlocks');
 
+    const tBlocks = useTranslations('battleInterface.blocks');
+
     const { collapsed, hidden, allHidden, toggle } = useHudBlock(
         block,
         ignoreAll
     );
 
-    const name = t(`names.${block}`);
+    const name = isNamed(block) ? t(`names.${block}`) : tBlocks(block);
 
     const row = edge === 'left' || edge === 'right';
 

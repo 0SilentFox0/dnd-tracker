@@ -144,6 +144,10 @@
       "map-generator": {
         "title": "Terrain generator",
         "body": "Pick the terrain, size and density, regenerate until you like it, then accept: the result is a regular Art map you can keep editing."
+      },
+      "battle-interface": {
+        "title": "One layout for the campaign",
+        "body": "Pick a ready layout or move the blocks. It is saved for every player; \"Standard\" brings back the current screen."
       }
     },
     "player": {

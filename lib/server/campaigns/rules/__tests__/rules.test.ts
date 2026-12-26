@@ -1,31 +1,38 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({
-    rules: { system: { key: 'homm' } } as Record<string, unknown>,
-    usage: vi.fn(),
-    update: vi.fn(),
-}));
-
-vi.mock('@/lib/db', () => ({
-    prisma: {
+const h = vi.hoisted(() => {
+    const state = {
+        rules: { system: { key: 'homm' } } as Record<string, unknown>,
+        usage: vi.fn(),
+        update: vi.fn(),
         campaign: {
-            findUnique: vi.fn(async () => ({ rules: h.rules })),
+            findUnique: vi.fn(async () => ({ rules: state.rules })),
             update: vi.fn(
                 async ({
                     data,
                 }: {
                     data: { rules: Record<string, unknown> };
                 }) => {
-                    h.rules = data.rules;
-                    h.update(data);
+                    state.rules = data.rules;
+                    state.update(data);
                 }
             ),
         },
-    },
-}));
+    };
+
+    return state;
+});
+
+vi.mock('@/lib/db', () => ({ prisma: { campaign: h.campaign } }));
 vi.mock('@/lib/server/content/write', () => ({
     withCampaignContentWrite: (_id: string, fn: (tx: unknown) => unknown) =>
         fn({
+            campaign: h.campaign,
+            campaignRulesVersion: {
+                findFirst: async () => null,
+                findMany: async () => [],
+                create: async () => undefined,
+            },
             character: { count: async () => 0 },
             unit: { count: async () => 0 },
         }),

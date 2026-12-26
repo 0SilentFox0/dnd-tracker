@@ -121,6 +121,10 @@ export const API_ERRORS = {
     CHARACTERISTICS_REQUIRED: 'errors.characteristicsRequired',
     RULES_CUSTOM_CONDITION_IN_USE: 'errors.rulesCustomConditionInUse',
     RULES_CUSTOM_CONDITION_NOT_FOUND: 'errors.rulesCustomConditionNotFound',
+    RULES_CHANGED: 'validation.rulesChanged',
+    RULES_CONDITIONS_LIMIT: 'errors.rulesConditionsLimit',
+    RULES_VERSION_NOT_FOUND: 'errors.rulesVersionNotFound',
+    RULES_VERSION_UNREADABLE: 'errors.rulesVersionUnreadable',
     INVALID_SKILL_TREE: 'errors.invalidSkillTree',
     SKILL_TREE_PROGRESS_CHANGED: 'errors.skillTreeProgressChanged',
     INVALID_JSON: 'errors.invalidJson',
@@ -284,6 +288,8 @@ export const API_ERRORS = {
     IMAGE_URL_TOO_LONG: 'errors.imageUrlTooLong',
     MEDIA_CLEANUP_FAILED: 'errors.mediaCleanupFailed',
     TEMPLATE_LEAK: 'errors.templateLeak',
+    UI_LAYOUT_CONFLICT: 'errors.uiLayoutConflict',
+    UI_LAYOUT_INVALID: 'errors.uiLayoutInvalid',
 } as const;
 
 export type ApiErrorKey = (typeof API_ERRORS)[keyof typeof API_ERRORS];

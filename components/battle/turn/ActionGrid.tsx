@@ -9,6 +9,7 @@ import { HudButton } from '@/components/hud';
 import { actionIcon, type ActionIconKey } from '@/components/hud/icons/battle';
 import { useActionHotkeys } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
+import { orderTiles } from '@/lib/utils/battle/hud-layout';
 
 const Tile = ({
     icon,
@@ -61,7 +62,12 @@ const Tile = ({
 };
 
 interface ActionGridProps extends ActionGridModel {
-    hotkeys?: { enabled: boolean; close(): void };
+    hotkeys?: {
+        enabled: boolean;
+        close(): void;
+        /** tile ids in the DM's order; the digits follow it */
+        order?: readonly string[];
+    };
 }
 
 export function ActionGrid({ hotkeys, ...model }: ActionGridProps) {
@@ -69,7 +75,7 @@ export function ActionGrid({ hotkeys, ...model }: ActionGridProps) {
 
     const t = useTranslations('battle.actions');
 
-    const tiles = actionTiles(model, t);
+    const tiles = orderTiles(actionTiles(model, t), hotkeys?.order);
 
     const keyed = tiles.filter((tile) => tile.run);
 

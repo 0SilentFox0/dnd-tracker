@@ -35,6 +35,9 @@ export const PUSHER_USER_AUTH_ENDPOINT = '/api/pusher/user-auth';
 /** Separate from battle-delta: music does not bump the battle version. */
 export const BATTLE_AUDIO_EVENT = 'battle-audio';
 
+/** The campaign's battle layout, sent to every unfinished battle; no version bump. */
+export const BATTLE_UI_EVENT = 'battle-ui';
+
 export const SHOW_CHANNEL_PREFIX = 'private-show-';
 
 export const showChannelName = (campaignId: string): string =>

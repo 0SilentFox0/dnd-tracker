@@ -6,15 +6,9 @@ import { createStorageValue, useStorageValue } from '@/lib/hooks/common';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { isTerrainEditorOpen } from '@/lib/utils/terrain/editor-open';
 import { isTyping } from '@/lib/utils/world/is-typing';
+import type { HudBlockId } from '@/types/battle/interface';
 
-export type HudBlockKey =
-    | 'hero'
-    | 'dock'
-    | 'initiative'
-    | 'tools'
-    | 'palette'
-    | 'dm'
-    | 'call';
+export type HudBlockKey = HudBlockId;
 
 interface HudVisibility {
     all: boolean;

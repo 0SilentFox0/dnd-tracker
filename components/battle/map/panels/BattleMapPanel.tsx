@@ -34,6 +34,28 @@ export const BattleMapPanel = memo(function BattleMapPanel({
     );
 });
 
+function usePublishBattleMapTools(
+    { followTurn, fogTool }: NonNullable<ReturnType<typeof useBattleMapScene>>,
+    { showRemember, mode, memory, share }: ReturnType<typeof useBattleMapFog>
+) {
+    const fogView = useMemo(
+        () => ({
+            remember: showRemember
+                ? { on: memory.remember, set: memory.set }
+                : null,
+            share: mode === 'vision' ? { on: share.on, set: share.set } : null,
+        }),
+        [showRemember, memory.remember, memory.set, mode, share.on, share.set]
+    );
+
+    const mapTools = useMemo(
+        () => ({ followTurn, fogTool, fogView }),
+        [followTurn, fogTool, fogView]
+    );
+
+    usePublishMapTools(mapTools);
+}
+
 function BattleMapPanelContent({
     phone,
     scene,
@@ -55,13 +77,6 @@ function BattleMapPanelContent({
         lookTool?.active
     );
 
-    const mapTools = useMemo(
-        () => ({ followTurn: scene.followTurn, fogTool }),
-        [scene.followTurn, fogTool]
-    );
-
-    usePublishMapTools(mapTools);
-
     useEffect(() => {
         onBusyChange?.(busy);
 
@@ -71,6 +86,8 @@ function BattleMapPanelContent({
     const hasDoors = Object.keys(scene.map.doors ?? {}).length > 0;
 
     const fog = useBattleMapFog(scene);
+
+    usePublishBattleMapTools(scene, fog);
 
     const fogControls = (
         <MapFogControls

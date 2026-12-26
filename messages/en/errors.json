@@ -177,6 +177,9 @@
   "invalidRules": "Invalid campaign rules",
   "rulesCustomConditionInUse": "The condition “{name}” is in use — remove it from battles and spells first",
   "rulesCustomConditionNotFound": "Custom condition not found",
+  "rulesConditionsLimit": "Together with the custom conditions that stay there would be more than 50 — remove some first",
+  "rulesVersionNotFound": "Rules version not found",
+  "rulesVersionUnreadable": "This version of the rules can no longer be restored",
   "invalidSkillTree": "Invalid skill tree",
   "skillTreeProgressChanged": "Character progress changed while saving, try again",
   "invalidJson": "Invalid JSON in the request body",
@@ -702,5 +705,7 @@
   "checkPending": "An open roll has to be made first",
   "checkStale": "This roll has already been made",
   "checkForbidden": "Only the DM or the owner of the participant can roll",
-  "checkDiceInvalid": "The result does not match the dice of the check"
+  "checkDiceInvalid": "The result does not match the dice of the check",
+  "uiLayoutConflict": "The battle interface was changed in another window",
+  "uiLayoutInvalid": "This layout is not possible"
 }

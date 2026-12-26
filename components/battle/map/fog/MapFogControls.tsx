@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { usePreviewSlot } from '../panels/MapToolsSlot';
 
+import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
@@ -35,6 +36,8 @@ export function MapFogControls({
     const t = useTranslations('battle.map.fog');
 
     const slot = usePreviewSlot();
+
+    const inGrid = !!useHudSlotTargets();
 
     const previewable = participants
         .filter(
@@ -78,6 +81,7 @@ export function MapFogControls({
                     slot
                 )}
             <div
+                hidden={inGrid}
                 className={cn(
                     'z-20 flex max-w-full flex-wrap items-center gap-1.5 text-xs',
                     phone
