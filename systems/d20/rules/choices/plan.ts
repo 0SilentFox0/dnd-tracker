@@ -184,13 +184,7 @@ export function planChoices(input: PlanInput): PlanResult {
 
     const visits = visitPicks(after, refs, opts);
 
-    const featCounts = countFeats(visits, after, classMode);
-
-    if (background?.originFeatId)
-        featCounts.set(
-            background.originFeatId,
-            (featCounts.get(background.originFeatId) ?? 0) + 1
-        );
+    const featCounts = countFeats(visits, after, classMode, refs);
 
     const base: BaseContext = {
         totalLevel: level,

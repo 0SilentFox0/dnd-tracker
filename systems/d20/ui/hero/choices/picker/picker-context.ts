@@ -59,7 +59,7 @@ export function pickerBase(
         scoreAfter: Object.fromEntries(
             ABILITY_KEYS.map((k) => [k, hero.scores[k] + (delta[k] ?? 0)])
         ) as Record<AbilityKey, number>,
-        featCounts: countFeats(visits, data, hero.classMode),
+        featCounts: countFeats(visits, data, hero.classMode, refs),
     };
 }
 

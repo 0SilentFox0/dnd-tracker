@@ -118,7 +118,7 @@ export function usePlayerDraftSubmit({
                   ...refs,
                   hero: { totalLevel: 1, scores: scoresOf(values) },
                   takenFeatIds: new Set(
-                      countFeats(visits, state, classMode).keys()
+                      countFeats(visits, state, classMode, refs).keys()
                   ),
               })
             : [];

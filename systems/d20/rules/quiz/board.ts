@@ -300,7 +300,7 @@ export function boardDone(
         ...refs,
         hero: { totalLevel: hero.level, scores: hero.scores },
         takenFeatIds: new Set(
-            countFeats(visits, state, hero.classMode).keys()
+            countFeats(visits, state, hero.classMode, refs).keys()
         ),
     });
 

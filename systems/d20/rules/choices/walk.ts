@@ -158,7 +158,8 @@ export const visitPicks = (
 export function countFeats(
     visits: readonly PickVisit[],
     state: ChoicesState,
-    classMode: boolean
+    classMode: boolean,
+    refs: Pick<WalkRefs, 'backgroundsById'>
 ): Map<string, number> {
     const counts = new Map<string, number>();
 
@@ -167,7 +168,15 @@ export function countFeats(
     for (const v of visits)
         if (v.choice.kind === 'feat') v.picks.forEach((p) => add(p.id));
 
-    if (classMode) state.feats.forEach((f) => add(f.id));
+    if (classMode) {
+        state.feats.forEach((f) => add(f.id));
+
+        const origin =
+            state.backgroundId &&
+            refs.backgroundsById?.[state.backgroundId]?.originFeatId;
+
+        if (origin) add(origin);
+    }
 
     return counts;
 }
