@@ -76,18 +76,27 @@ function isFearLoss(effect: StaticEffect, rules: Ruleset): boolean {
     );
 }
 
+const consumeOnOf = (effect: StaticEffect) =>
+    effect.kind === 'flag' && 'consumeOn' in effect
+        ? effect.consumeOn
+        : undefined;
+
+const untilOf = (effect: StaticEffect) =>
+    (effect.kind === 'flag' && effect.flag === 'advantage') ||
+    effect.kind === 'modifyStat'
+        ? effect.until
+        : undefined;
+
 export function applyStatic(
     input: EffectApplyInput<StaticEffect>,
     describe: (e: Effect) => LogLine
 ): EffectApplyResult {
     const { effect, ability, targetIds, ctx } = input;
 
+    const owner = findParticipant(input.participants, input.ownerId);
+
     // a scale reads timed changes as numbers only, so a formula is settled here
-    const stripped = frozenOnScale(
-        stripTiming(effect),
-        findParticipant(input.participants, input.ownerId),
-        input.participants
-    );
+    const stripped = frozenOnScale(stripTiming(effect), owner, input.participants);
 
     if (!effect.duration) {
         return {
@@ -99,8 +108,6 @@ export function applyStatic(
             })),
         };
     }
-
-    const owner = findParticipant(input.participants, input.ownerId);
 
     const rounds = durationRounds(effect.duration, owner, ctx.rng);
 
@@ -124,16 +131,9 @@ export function applyStatic(
                 e.source?.participantId !== input.ownerId
         );
 
-    const consumeOn =
-        effect.kind === 'flag' && 'consumeOn' in effect
-            ? effect.consumeOn
-            : undefined;
+    const consumeOn = consumeOnOf(effect);
 
-    const until =
-        (effect.kind === 'flag' && effect.flag === 'advantage') ||
-        effect.kind === 'modifyStat'
-            ? effect.until
-            : undefined;
+    const until = untilOf(effect);
 
     const nature = abilityNature(ability.effects);
 

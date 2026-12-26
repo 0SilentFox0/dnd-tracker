@@ -160,6 +160,30 @@ const entriesOf = (
     byId: Record<string, HeroClassRow>
 ) => system.heroBuild?.classEntries?.(stored, byId) ?? [];
 
+/** The clock tick locks the campaign before the heroes: a rest that crosses a day must take them in the same order */
+async function lockClockFirst(
+    tx: Prisma.TransactionClient,
+    campaign: { id: string; rules: Ruleset },
+    kind: RestInput['kind']
+) {
+    if (restMinutesOf(kind) > 0 && hasDayScale(campaign.rules))
+        await lockCampaignRow(tx, campaign.id, 'no-key-update');
+}
+
+type HeroResources = Pick<RestedHero, 'id' | 'resources'>;
+
+function latestResources(
+    rested: HeroResources[],
+    recovered: HeroResources[]
+): HeroResources[] {
+    const latest = new Map(recovered.map((h) => [h.id, h.resources]));
+
+    return rested.map(({ id, resources }) => ({
+        id,
+        resources: latest.get(id) ?? resources,
+    }));
+}
+
 export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const { campaign } = access;
 
@@ -211,9 +235,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
         : { members: [], classesById: {} };
 
     const updated = await prisma.$transaction(async (tx) => {
-        // the clock tick locks the campaign before the heroes: a rest that crosses a day must take them in the same order
-        if (restMinutesOf(body.kind) > 0 && hasDayScale(campaign.rules))
-            await lockCampaignRow(tx, campaign.id, 'no-key-update');
+        await lockClockFirst(tx, campaign, body.kind);
 
         const locked = await lockCharacters(tx, ids);
 
@@ -289,24 +311,14 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
 
         const gameMinutes = await advanceGameClock(tx, campaign.id, minutes);
 
-        const afterDays = new Map(
-            (
-                await recoverScaleDays(
-                    tx,
-                    campaign.id,
-                    campaign.rules,
-                    daysCrossed(gameMinutes - minutes, gameMinutes)
-                )
-            ).map((h) => [h.id, h.resources])
+        const recovered = await recoverScaleDays(
+            tx,
+            campaign.id,
+            campaign.rules,
+            daysCrossed(gameMinutes - minutes, gameMinutes)
         );
 
-        return {
-            characters: rested.map(({ id, resources }) => ({
-                id,
-                resources: afterDays.get(id) ?? resources,
-            })),
-            gameMinutes,
-        };
+        return { characters: latestResources(rested, recovered), gameMinutes };
     });
 
     if (restMinutesOf(body.kind) > 0)

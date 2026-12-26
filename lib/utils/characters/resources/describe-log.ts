@@ -112,6 +112,20 @@ function scaleChanges(
     });
 }
 
+function resourcesEditLog(
+    d: Record<string, unknown>,
+    rules: Ruleset
+): DescribedLog {
+    const changes = scaleChanges(d, rules);
+
+    return changes.length
+        ? {
+              key: 'rest.log.resourcesEditScales',
+              textParams: { changes: joinLines(changes, ', ') },
+          }
+        : { key: 'rest.log.resourcesEdit' };
+}
+
 /** A line written before a builtin module was switched off keeps its describer */
 const describersOf = ({ system }: Ruleset) =>
     [system, { key: system.key, modules: [] }].flatMap(
@@ -195,16 +209,8 @@ export function describeCharacterLog(
                     cost: num('cost'),
                 },
             };
-        case 'resources_edit': {
-            const changes = scaleChanges(d, rules);
-
-            return changes.length
-                ? {
-                      key: 'rest.log.resourcesEditScales',
-                      textParams: { changes: joinLines(changes, ', ') },
-                  }
-                : { key: 'rest.log.resourcesEdit' };
-        }
+        case 'resources_edit':
+            return resourcesEditLog(d, rules);
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
         case 'spell_cast': {

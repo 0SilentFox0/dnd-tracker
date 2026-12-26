@@ -44,6 +44,9 @@ const HIGHLIGHT_MS = 1200;
 
 const FLOW_PARTS: readonly FlowPart[] = ['when', 'if', 'then', 'limits'];
 
+const useScaledAbilityText = () =>
+    useAbilityText(useCampaignScales(useAbilityEditor().campaignId));
+
 export function AbilityPanel({
     ability,
     path,
@@ -61,9 +64,7 @@ export function AbilityPanel({
 
     const summary = useMemo(() => summarizeDraft(ability), [ability]);
 
-    const text = useAbilityText(
-        useCampaignScales(useAbilityEditor().campaignId)
-    );
+    const text = useScaledAbilityText();
 
     const [open, setOpen] = useState<Record<FlowPart, boolean>>(() => ({
         when: true,

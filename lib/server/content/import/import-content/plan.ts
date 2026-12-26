@@ -25,6 +25,13 @@ export type PlanCtx = {
     claimed: Set<string>;
 };
 
+// cells are parsed to objects only here, so the names of a replaced module are translated here too
+const bodyOf = (
+    { spec }: PlanCtx,
+    record: Parameters<NonNullable<PlanCtx['spec']['toBody']>>[0],
+    op: 'create' | 'update'
+) => upgradeLegacyScales(spec.toBody ? spec.toBody(record, op) : record);
+
 export function planRow(
     raw: Record<string, unknown>,
     row: number,
@@ -137,10 +144,7 @@ export function planRow(
 
     if (hasError(issues)) return { row, name, status: 'error', issues };
 
-    // cells are parsed to objects only here, so the names of a replaced module are translated here too
-    const body = upgradeLegacyScales(
-        ctx.spec.toBody ? ctx.spec.toBody(record, op) : record
-    );
+    const body = bodyOf(ctx, record, op);
 
     const parsed = (
         op === 'create'

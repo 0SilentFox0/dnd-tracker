@@ -29,6 +29,7 @@ import type {
 import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
 import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { MODULE_COLUMN_SELECT } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
@@ -210,6 +211,42 @@ const campaignSelectFor = (userId: string) =>
         },
     }) satisfies Prisma.CampaignSelect;
 
+/** `stored`: the rows as they were read, only when an upgrade changed something */
+function upgradeRows(
+    rows: Awaited<ReturnType<typeof withSnapshots>>,
+    scene: BattleSceneState,
+    rules: Ruleset
+) {
+    let at = scene;
+
+    const all = rows.map((row) => {
+        const read = rowToParticipant(row);
+
+        const scaled = upgradeBattleScales(read, at, rules);
+
+        at = scaled.scene;
+
+        return {
+            isPending: row.isPending,
+            read,
+            participant: upgradeReadyMechanics(scaled.participant, rules),
+        };
+    });
+
+    const split = (key: 'read' | 'participant') => ({
+        participants: all.filter((p) => !p.isPending).map((p) => p[key]),
+        pending: all.filter((p) => p.isPending).map((p) => p[key]),
+    });
+
+    const changed = at !== scene || all.some((p) => p.participant !== p.read);
+
+    return {
+        scene: at,
+        rows: split('participant'),
+        stored: changed ? split('read') : undefined,
+    };
+}
+
 export async function loadBattle(
     db: BattleDb,
     args: { battleId: string; campaignId: string; userId: string }
@@ -287,27 +324,10 @@ export async function loadBattle(
         effectiveMapOf(stored, mapRef, mapState),
     ]);
 
-    let upgradedScene = scene;
-
-    const all = withSnap.map((p) => {
-        const read = rowToParticipant(p);
-
-        const scaled = upgradeBattleScales(read, upgradedScene, docs.rules);
-
-        upgradedScene = scaled.scene;
-
-        return {
-            isPending: p.isPending,
-            read,
-            participant: upgradeReadyMechanics(scaled.participant, docs.rules),
-        };
-    });
-
-    const upgraded =
-        upgradedScene !== scene || all.some((p) => p.participant !== p.read);
+    const upgraded = upgradeRows(withSnap, scene, docs.rules);
 
     return {
-        scene: upgradedScene,
+        scene: upgraded.scene,
         meta: {
             name: row.name,
             description: row.description,
@@ -327,12 +347,10 @@ export async function loadBattle(
             turnTimerSeconds: row.turnTimerSeconds,
             createdAt: row.createdAt,
         },
-        participants: all.filter((p) => !p.isPending).map((p) => p.participant),
-        pending: all.filter((p) => p.isPending).map((p) => p.participant),
-        ...(upgraded && {
+        ...upgraded.rows,
+        ...(upgraded.stored && {
             stored: {
-                participants: all.filter((p) => !p.isPending).map((p) => p.read),
-                pending: all.filter((p) => p.isPending).map((p) => p.read),
+                ...upgraded.stored,
                 ...(storedSceneState && { sceneState: storedSceneState }),
             },
         }),

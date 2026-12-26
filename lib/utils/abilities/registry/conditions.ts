@@ -168,6 +168,14 @@ function attacksWithSource({ event: e, owner, sourceId }: ConditionContext) {
     );
 }
 
+const hasFreeTurn = (p: BattleParticipant, unspent?: true): boolean =>
+    !losesTurn(p) &&
+    !actsOnItsOwn(p) &&
+    !(
+        unspent &&
+        (p.actionFlags.hasUsedAction || p.actionFlags.hasUsedBonusAction)
+    );
+
 export function evaluateCondition(
     c: Condition,
     ctx: ConditionContext
@@ -270,15 +278,7 @@ export function evaluateCondition(
                     ).value >= c.value
             );
         case 'freeTurn':
-            return (
-                !losesTurn(ctx.owner) &&
-                !actsOnItsOwn(ctx.owner) &&
-                !(
-                    c.unspent &&
-                    (ctx.owner.actionFlags.hasUsedAction ||
-                        ctx.owner.actionFlags.hasUsedBonusAction)
-                )
-            );
+            return hasFreeTurn(ctx.owner, c.unspent);
         case 'critical':
             return ctx.event?.type === 'hit' && !!ctx.event.crit;
         case 'not':
