@@ -6,7 +6,6 @@ export {
     REFERENCE_REVALIDATE_SECONDS,
     referenceCache,
 } from '@/lib/cache/reference-data';
-export { getCachedCareers } from '@/lib/cache/reference-data';
 export {
     cacheTags,
     invalidateReference,

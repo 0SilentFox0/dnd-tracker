@@ -31,7 +31,7 @@ vi.mock('@/lib/db', () => ({
         $transaction: (fn: (db: typeof h) => Promise<unknown>) => fn(h),
     },
 }));
-vi.mock('@/lib/cache/reference-data', () => ({
+vi.mock('@/systems/wfrpcareers/server/content/cache', () => ({
     getCachedCareers: vi.fn(async () => []),
 }));
 

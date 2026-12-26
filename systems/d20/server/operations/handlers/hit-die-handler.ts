@@ -14,12 +14,12 @@ import {
 import { buildCharacterParticipant } from '@/lib/server/systems/kit/hero';
 import { rollDie } from '@/lib/utils/common/dice';
 import { readResources } from '@/lib/utils/systems-kit/hero';
-import type { HitDieInput } from '@/lib/utils/systems-kit/schemas';
 import {
     hitDicePool,
     spendHitDie,
     type SpendHitDieError,
 } from '@/systems/d20/rules/rest/hit-dice';
+import type { HitDieInput } from '@/systems/d20/server/operations/schemas';
 import type { HitDieResult } from '@/types/sheet-rolls';
 
 const ERRORS: Record<SpendHitDieError, string> = {

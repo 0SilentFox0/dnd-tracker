@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as converter from '../convert/race-choices';
 import { FIXTURE_4F4_DIR, loadOpen5e } from '../lib/open5e';
 
-import { spellDice5e } from '@/lib/utils/spells/model/dice';
+import { spellDice5e } from '@/systems/d20/rules/magic/spell-dice';
 
 describe('Breath Weapon domain spells', () => {
     it('generates both shapes for each damage type with DEX/half and 1/2/3/4d10', () => {

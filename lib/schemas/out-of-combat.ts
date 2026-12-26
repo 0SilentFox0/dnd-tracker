@@ -18,20 +18,6 @@ export const restSchema = z.object({
 
 export type RestInput = z.infer<typeof restSchema>;
 
-export const hitDieSchema = z.object({ classId: z.string().min(1).max(100) });
-
-export const arcaneRecoverySchema = z.object({
-    picks: boundedRecord(
-        z.number().int().min(1).max(9),
-        10,
-        z.string().regex(/^\d$/)
-    ),
-});
-
-export type ArcaneRecoveryInput = z.infer<typeof arcaneRecoverySchema>;
-
-export type HitDieInput = z.infer<typeof hitDieSchema>;
-
 const difficulty = z.string().max(40).optional();
 
 const extra = boundedRecord(z.unknown(), LIST_LIMITS.parts).optional();

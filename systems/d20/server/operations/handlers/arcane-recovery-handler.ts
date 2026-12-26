@@ -12,13 +12,13 @@ import {
 } from '@/lib/server/systems/kit';
 import { buildCharacterParticipant } from '@/lib/server/systems/kit/hero';
 import { readResources } from '@/lib/utils/systems-kit/hero';
-import type { ArcaneRecoveryInput } from '@/lib/utils/systems-kit/schemas';
 import {
     applyArcaneRecovery,
     type ArcaneRecoveryFailure,
     arcaneRecoveryOffer,
 } from '@/systems/d20/rules/rest/arcane-recovery';
 import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
+import type { ArcaneRecoveryInput } from '@/systems/d20/server/operations/schemas';
 import type { CharacterResources } from '@/types/character-state';
 
 const ERRORS: Record<ArcaneRecoveryFailure, string> = {

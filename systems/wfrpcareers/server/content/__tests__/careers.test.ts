@@ -15,7 +15,7 @@ const db = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: db }));
-vi.mock('@/lib/cache/reference-data', () => ({
+vi.mock('@/systems/wfrpcareers/server/content/cache', () => ({
     getCachedCareers: vi.fn(async () => [
         {
             id: 'k',

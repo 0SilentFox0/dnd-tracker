@@ -2,7 +2,6 @@ import type { Career } from '@prisma/client';
 import type { z } from 'zod';
 
 import 'server-only';
-import { getCachedCareers } from '@/lib/server/systems/kit';
 import {
     assertCampaignRefs,
     ContentError,
@@ -13,6 +12,7 @@ import {
 import { toInputJson } from '@/lib/utils/common/json';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import type { CareerTierDef } from '@/systems/wfrpcareers/rules/types';
+import { getCachedCareers } from '@/systems/wfrpcareers/server/content/cache';
 import { careerNameTaken } from '@/systems/wfrpcareers/server/content/career-name';
 import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
 import {
