@@ -25,7 +25,7 @@ const hazardHit = (
     round: number,
     ps: Parameters<typeof hit>[3],
     rng: () => number
-) => hit(p, cell, round, ps, rng, DEFAULT_RULES);
+) => hit(p, cell, round, ps, rng, DEFAULT_RULES, null);
 
 const fire: TerrainCell = {
     kind: 'hazard',

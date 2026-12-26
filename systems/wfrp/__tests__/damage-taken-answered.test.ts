@@ -47,7 +47,7 @@ describe('damage from Corrosive Blood', () => {
             }
         );
 
-        const usage = r.participants.find((p) => p.basicInfo.id === 'a')!
+        const usage = r!.participants.find((p) => p.basicInfo.id === 'a')!
             .battleData.abilityUsage?.[lashBack.key]?.battle;
 
         expect(usage).toBe(1);

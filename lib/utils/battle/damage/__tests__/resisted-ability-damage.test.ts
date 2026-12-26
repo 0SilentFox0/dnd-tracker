@@ -89,7 +89,7 @@ describe('dealResistedHits', () => {
                 { targetId: 't1', amount: 10 },
                 { targetId: 'nope', amount: 5 },
             ],
-            { actorId: 'a', damageType: 'fire', round: 1, map: null }
+            { actorId: 'a', damageType: 'fire' }
         );
 
         expect(r.results).toEqual([{ targetId: 't1', dealt: 5 }]);
@@ -100,8 +100,6 @@ describe('dealResistedHits', () => {
         const r = dealResistedHits(setup(), [{ targetId: 't1', amount: 999 }], {
             actorId: 'a',
             damageType: 'fire',
-            round: 1,
-            map: null,
         });
 
         expect(r.downed).toEqual([{ victimId: 't1', actorId: 'a' }]);

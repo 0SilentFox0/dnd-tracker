@@ -68,4 +68,5 @@ export const viewOf = (
         participants,
         userId: role === 'dm' ? 'dm' : 'u',
         isDM: role === 'dm',
+        cellFeet: 5,
     });

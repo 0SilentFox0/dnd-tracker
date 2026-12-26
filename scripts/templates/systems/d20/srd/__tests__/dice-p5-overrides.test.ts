@@ -19,6 +19,7 @@ interface Row {
     casting?: Record<string, unknown>;
     spellEffects?: Effect[];
     targeting: Record<string, unknown>;
+    resolution?: { onSuccessEffects?: Effect[] };
 }
 
 const spells: Row[] = JSON.parse(

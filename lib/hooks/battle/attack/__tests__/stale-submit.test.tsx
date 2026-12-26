@@ -74,7 +74,6 @@ describe('an answer of an old submit', () => {
         const sending: SpellFlowState = {
             ...initialSpellFlow,
             step: 'submitting',
-            spellId: 'ray',
         };
 
         const hook = renderHook(

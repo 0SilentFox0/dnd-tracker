@@ -98,7 +98,7 @@ describe('useTurnTimer', () => {
     it('does not repeat a turn the server has already passed', () => {
         vi.useFakeTimers();
         mutate.mockImplementation((_, opts) =>
-            opts.onError(new ApiError('conflict', 409))
+            opts.onError(new ApiError('conflict', 409, '/turn'))
         );
 
         renderHook(() => useTurnTimer());

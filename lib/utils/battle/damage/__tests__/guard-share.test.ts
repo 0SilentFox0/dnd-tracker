@@ -45,8 +45,8 @@ describe('the guardian takes its share of any damage', () => {
             opts
         );
 
-        expect(hpOf(r.participants, 't')).toBe(25);
-        expect(hpOf(r.participants, 'g')).toBe(25);
+        expect(hpOf(r!.participants, 't')).toBe(25);
+        expect(hpOf(r!.participants, 'g')).toBe(25);
     });
 
     it('temporary HP go first, what is given back returns to HP', () => {
@@ -58,7 +58,7 @@ describe('the guardian takes its share of any damage', () => {
             opts
         );
 
-        const target = r.participants[0].combatStats;
+        const target = r!.participants[0].combatStats;
 
         expect([target.tempHp, target.currentHp]).toEqual([0, 29]);
     });
@@ -94,7 +94,7 @@ describe('the guardian takes its share of any damage', () => {
             opts
         );
 
-        expect(hpOf(r.participants, 't')).toBe(25);
-        expect(hpOf(r.participants, 'g')).toBe(25);
+        expect(hpOf(r!.participants, 't')).toBe(25);
+        expect(hpOf(r!.participants, 'g')).toBe(25);
     });
 });

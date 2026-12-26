@@ -61,6 +61,7 @@ const lent: ResolvedAbility = {
 
 export const everyEffect: EveryField<Omit<ActiveEffect, 'concealed'>> = {
     id: 'eff',
+    turnUse: true,
     name: 'Curse',
     label: 'Curse',
     type: 'debuff',
@@ -312,6 +313,7 @@ export const everyMapField: EveryField<BattleMapConfig> = {
     source: { url: 'u', attribution: 'a', license: 'CC-BY-SA-4.0' },
     opacity: 0.3,
     startZones: { ally: [], enemy: [] },
+    drawnStartZones: { ally: [], enemy: [] },
     blocked: ['1,1'],
     sightBlocked: ['1,2'],
     terrain: { '2,2': { kind: 'hazard' } },

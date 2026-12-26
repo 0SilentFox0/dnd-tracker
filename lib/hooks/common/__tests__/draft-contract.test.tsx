@@ -20,7 +20,7 @@ import { useLocationPageDraft } from '@/lib/hooks/world/location-page/useLocatio
 import type { RichDoc, ScenarioContent, ScenarioPage } from '@/types/scenario';
 import type { SpellProfileResponse } from '@/types/spell-profile';
 import type { UnitProfileResponse } from '@/types/unit-profile';
-import type { LocationPageSaveResponse } from '@/types/world-location';
+import type { LocationPageResponse } from '@/types/world-location';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('@/lib/api/scenario', () => ({
@@ -157,7 +157,7 @@ const locationOf = (doc: Doc) =>
             version: doc.version,
         },
         canEdit: true,
-    }) as unknown as LocationPageSaveResponse;
+    }) as unknown as LocationPageResponse;
 
 const START = { text: 'start', version: 1 };
 

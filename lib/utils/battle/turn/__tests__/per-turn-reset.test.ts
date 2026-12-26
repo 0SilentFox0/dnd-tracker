@@ -102,7 +102,7 @@ const holdingAfter = (turns: number) => {
         } as never);
 
         order = out.participants;
-        turnIndex = out.scene.turnIndex;
+        turnIndex = out.scene.turnIndex ?? turnIndex;
     }
 
     const usage = order.find((p) => p.basicInfo.id === 'b')!.battleData

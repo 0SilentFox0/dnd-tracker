@@ -197,7 +197,7 @@ describe('what a player gets from fully filled objects', () => {
     });
 
     it('the fields of the delta', () => {
-        const ctx = { map: everyMapField, dmUserIds: null };
+        const ctx = { map: everyMapField, dmUserIds: null, cellFeet: 5 };
 
         const {
             upserted: _upserted,

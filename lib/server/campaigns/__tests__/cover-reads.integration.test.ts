@@ -74,7 +74,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     tokenActorOf({
                         campaignId: tag,
                         userId: tag,
-                        scopes: ['read'],
+                        scopes: ['characters:read'],
                     })
                 );
 

@@ -43,7 +43,7 @@ const hiddenUnder = (rules: typeof DEFAULT_RULES | typeof WFRP_RULES) =>
         fogContextOf({
             map: testMap(30, 3, { ambientLight: 'darkness' }),
             mapState: null,
-            dmUserIds: null,
+            dmUserIds: [],
             rules,
         }),
         [hero, foe]

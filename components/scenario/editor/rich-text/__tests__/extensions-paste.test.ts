@@ -9,9 +9,9 @@ let editor: Editor | null = null;
 
 afterEach(() => editor?.destroy());
 
-const text = (t: string) => [{ type: 'text', text: t }];
+const text = (t: string): RichNode[] => [{ type: 'text', text: t }];
 
-const paragraph = { type: 'paragraph', content: text('p') };
+const paragraph: RichNode = { type: 'paragraph', content: text('p') };
 
 // cut and paste go through the editor's own HTML, so whatever it does not parse back is lost
 const roundTrip = (block: RichNode) => {

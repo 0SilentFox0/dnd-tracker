@@ -432,7 +432,10 @@ describe('Not One Step Back', () => {
 
         const mode = (conditions?: string[]) =>
             saveRollMode(get(ps, 'w'), 'wisdom', ps, {
-                source: conditions ? { conditions } : undefined,
+                source: conditions && {
+                    creatureType: undefined,
+                    conditions,
+                },
             }).mode;
 
         expect(mode(['frightened'])).toBe('advantage');

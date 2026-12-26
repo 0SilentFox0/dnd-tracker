@@ -15,7 +15,6 @@ import { matchesTargetFilter } from '@/lib/utils/battle/spell/target-filter';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SpellTargetingSchema } from '@/lib/utils/spells/model/schema';
 
 const foe = (

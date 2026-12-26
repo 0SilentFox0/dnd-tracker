@@ -4,7 +4,7 @@ import { targetingOf } from '../targeting-of';
 
 describe('targetingOf', () => {
     it('carries the target filter between the kinds that show it', () => {
-        const filter = { types: ['humanoid'] };
+        const filter = { creatureTypes: ['humanoid'] };
 
         const ally = { kind: 'ally' as const, filter };
 

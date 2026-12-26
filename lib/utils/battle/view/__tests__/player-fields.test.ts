@@ -171,7 +171,11 @@ describe('projectFields', () => {
             stateDelta
         );
 
-        const { startZones: _zones, ...open } = everyMapField;
+        const {
+            startZones: _zones,
+            drawnStartZones: _drawn,
+            ...open
+        } = everyMapField;
 
         expect(playerMap(open, STRANGER)).toBe(open);
     });

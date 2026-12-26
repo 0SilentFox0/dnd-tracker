@@ -823,6 +823,7 @@ describe('server-side fog', () => {
             map: fogMeta.map,
             fog: fogMeta.mapState.fog,
             dmUserIds: null,
+            cellFeet: 5,
         };
 
         const out = redactDeltaForPlayers(
@@ -887,6 +888,7 @@ describe('server-side fog', () => {
         map: fogMeta.map,
         fog: fogMeta.mapState.fog,
         dmUserIds: null,
+        cellFeet: 5,
     };
 
     const fog = (beforeParticipants: (typeof mine)[]) => ({
@@ -1011,7 +1013,7 @@ describe('server-side fog', () => {
 
         const d = delta({ upserted: [far] });
 
-        const off = { map: fogMeta.map, dmUserIds: null };
+        const off = { map: fogMeta.map, dmUserIds: null, cellFeet: 5 };
 
         const out = redactDeltaForPlayers(
             d,
@@ -1295,7 +1297,7 @@ describe('початкові позиції: видимість', () => {
     } as unknown as ClientBattleDelta;
 
     it('дельта для гравця (Pusher і відповідь мутації): без startZones', () => {
-        const ctx = { map: planned.map, dmUserIds: null };
+        const ctx = { map: planned.map, dmUserIds: null, cellFeet: 5 };
 
         const out = redactDeltaForPlayers(
             delta,

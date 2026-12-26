@@ -32,6 +32,7 @@ const CHANGED: Record<keyof BattleMapConfig, unknown> = {
     source: { url: 'u', attribution: 'a', license: 'CC-BY-SA-4.0' },
     opacity: 0.5,
     startZones: { ally: [], enemy: [] },
+    drawnStartZones: { ally: [], enemy: [] },
     blocked: ['1:1'],
     sightBlocked: ['1:1'],
     terrain: { '1:1': { kind: 'difficult' } },

@@ -136,11 +136,13 @@ function step(
             map: before.map,
             fog: meta.mapState.fog,
             dmUserIds: null,
+            cellFeet: 5,
         },
         after: {
             map: after.map,
             fog: meta.mapState.fog,
             dmUserIds: null,
+            cellFeet: 5,
         },
         beforeParticipants: before.ps,
     };

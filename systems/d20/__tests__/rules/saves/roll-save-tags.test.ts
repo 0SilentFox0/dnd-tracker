@@ -34,7 +34,9 @@ const wearer = (): BattleParticipant => {
     };
 };
 
-const modeVs = (source?: Parameters<typeof rollSave>[0]['source']) => {
+const modeVs = (
+    source?: Partial<Parameters<typeof rollSave>[0]['source']>
+) => {
     const t = wearer();
 
     return rollSave({
@@ -45,7 +47,7 @@ const modeVs = (source?: Parameters<typeof rollSave>[0]['source']) => {
         rules: DEFAULT_RULES,
         rng: seq(0.5, 0.7),
         vsSpell: true,
-        source,
+        source: { creatureType: undefined, conditions: [], ...source },
     }).mode;
 };
 
