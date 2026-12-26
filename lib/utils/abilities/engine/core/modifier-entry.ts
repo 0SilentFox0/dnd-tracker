@@ -171,10 +171,10 @@ export function modifierEntryOf(
     }
 
     // a formula that changes a scale counts only once frozen, else reading the scale would ask for itself
-    const frozen =
-        staticEffect.kind !== 'modifyStat' ||
-        staticEffect.stat !== 'scale' ||
-        typeof staticEffect.flat === 'number';
+    const onScale =
+        staticEffect.kind === 'modifyStat' && staticEffect.stat === 'scale';
+
+    const frozen = !onScale || typeof staticEffect.flat === 'number';
 
     const resolve = (value: Flat | { spellRoll: number }) =>
         resolveFlat(value, owner, usesScale(value) ? participants : undefined);
@@ -185,7 +185,7 @@ export function modifierEntryOf(
             : 0) * multiplier;
 
     const percent =
-        (staticEffect.percent !== undefined
+        (staticEffect.percent !== undefined && !onScale
             ? resolve(staticEffect.percent)
             : 0) * multiplier;
 

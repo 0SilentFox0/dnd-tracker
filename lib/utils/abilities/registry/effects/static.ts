@@ -14,6 +14,7 @@ import { AttackType } from '@/lib/constants/battle';
 import { lineKey, textRef } from '@/lib/i18n/translate/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
+import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/flat';
 import {
     findParticipant,
     participantNames,
@@ -32,14 +33,33 @@ import {
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { durationRef } from '@/lib/utils/duration/format';
+import { withScaleNames } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 function stripTiming(effect: StaticEffect): StaticEffect {
     const { duration: _d, target: _t, ...rest } = effect;
 
     return rest as StaticEffect;
+}
+
+function frozenOnScale(
+    effect: StaticEffect,
+    owner: BattleParticipant | undefined,
+    participants: BattleParticipant[]
+): StaticEffect {
+    if (
+        !owner ||
+        effect.kind !== 'modifyStat' ||
+        effect.stat !== 'scale' ||
+        effect.flat === undefined ||
+        typeof effect.flat === 'number'
+    )
+        return effect;
+
+    return { ...effect, flat: resolveFlat(effect.flat, owner, participants) };
 }
 
 // a scale says itself whether fear immunity stops its losses
@@ -62,7 +82,12 @@ export function applyStatic(
 ): EffectApplyResult {
     const { effect, ability, targetIds, ctx } = input;
 
-    const stripped = stripTiming(effect);
+    // a scale reads timed changes as numbers only, so a formula is settled here
+    const stripped = frozenOnScale(
+        stripTiming(effect),
+        findParticipant(input.participants, input.ownerId),
+        input.participants
+    );
 
     if (!effect.duration) {
         return {
@@ -112,7 +137,7 @@ export function applyStatic(
 
     const nature = abilityNature(ability.effects);
 
-    const blocked = isFearLoss(effect, ctx.rules)
+    const blocked = isFearLoss(stripped, ctx.rules)
         ? targetIds.filter((id) => immuneTo(input.participants, id, 'fear'))
         : [];
 
@@ -182,7 +207,7 @@ export function applyStatic(
             ? [
                   textRef('abilityText.log.applied', {
                       ability: abilityLabel(ability),
-                      effect: describe(effect),
+                      effect: describe(withScaleNames(effect, ctx.rules.scales.list)),
                       target: participantNames(ps, applied),
                       rounds: durationRef(rounds),
                   }),
@@ -203,7 +228,12 @@ export function applyStatic(
 
 const VALUE_FIELDS: readonly FieldMeta[] = [
     { name: 'flat', input: 'flat', optional: true },
-    { name: 'percent', input: 'flat', optional: true },
+    {
+        name: 'percent',
+        input: 'flat',
+        optional: true,
+        visibleWhen: (e) => e.stat !== 'scale',
+    },
 ];
 
 export const modifyStatFields: readonly FieldMeta[] = [

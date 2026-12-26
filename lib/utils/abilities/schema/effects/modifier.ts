@@ -93,6 +93,10 @@ export const ModifyStatSchema = z
         message: 'abilities.validation.scaleRequired',
         path: ['scale'],
     })
+    .refine((e) => e.stat !== 'scale' || e.percent === undefined, {
+        message: 'abilities.validation.scaleNoPercent',
+        path: ['percent'],
+    })
     .refine(
         (e) =>
             e.stat === 'checkBonus' ||

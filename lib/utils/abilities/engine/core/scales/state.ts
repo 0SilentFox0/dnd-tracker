@@ -7,7 +7,7 @@ export const scaleStateOf = (
     id: string
 ): ScaleState | undefined => p.battleData.scales?.[id];
 
-/** Clamped to the bounds; a participant without the scale is returned as is */
+/** Rounded (kept scales are integers) and clamped to the bounds; a participant without the scale is returned as is */
 export function withScale(
     p: BattleParticipant,
     id: string,
@@ -17,7 +17,7 @@ export function withScale(
 
     if (!state) return p;
 
-    const next = clamp(value, state.min, state.max);
+    const next = clamp(Math.round(value), state.min, state.max);
 
     return next === state.value
         ? p
