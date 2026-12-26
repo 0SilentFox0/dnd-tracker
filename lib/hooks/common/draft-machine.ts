@@ -136,6 +136,99 @@ function createDraftDocument<V extends object>(initial: VersionedValues<V>) {
     };
 }
 
+/** What one machine knows about its writes; the writer below changes it */
+interface DraftRun<V extends object, R> {
+    draft: ReturnType<typeof createDraftDocument<V>>;
+    options: DraftOptions<V, R>;
+    // one repeat per edit: a longer outage waits for the DM
+    repeated: boolean;
+    // the user chose to leave without this text: only a new edit or an explicit flush writes it
+    abandoned: boolean;
+    flushIn: (ms: number) => void;
+    enterConflict: () => void;
+}
+
+function failWrite<V extends object, R>(run: DraftRun<V, R>, e: unknown) {
+    const status = statusOf(e);
+
+    if (status === 409) {
+        run.enterConflict();
+        run.options.io.onRejectedVersion?.();
+
+        return;
+    }
+
+    run.draft.show({
+        state: 'error',
+        error: draftErrorOf(e, run.options.text.notSaved),
+    });
+
+    if (status === null && !run.repeated && !run.abandoned) {
+        run.repeated = true;
+        run.flushIn(DRAFT_RETRY_MS);
+    }
+}
+
+async function writeDraft<V extends object, R>(
+    run: DraftRun<V, R>
+): Promise<void> {
+    const { draft } = run;
+
+    const { show } = draft;
+
+    const { values } = draft.store.get();
+
+    const sent = draft.take();
+
+    const patch = pick(values, sent.keys);
+
+    show({ state: 'saving', error: null });
+
+    try {
+        const response = await run.options.io.write({
+            patch,
+            values,
+            expectedVersion: draft.version(),
+        });
+
+        const next = run.options.io.versionOf(response);
+
+        if ((run.options.io.remote?.()?.version ?? next) > next) {
+            sent.putBack();
+            run.enterConflict();
+
+            return;
+        }
+
+        draft.moveTo(next, (before) => ({ ...before, ...patch }));
+        run.options.io.onSaved(response, values);
+        show({ state: draft.hasUnsaved() ? 'dirty' : 'saved' });
+    } catch (e) {
+        sent.putBack();
+
+        const status = statusOf(e);
+
+        if (status === 409 && draft.hasLost()) {
+            let found: VersionedValues<V>;
+
+            try {
+                found = await run.options.io.read();
+            } catch (unread) {
+                // says nothing about who wrote: asked again with the next write
+                failWrite(run, unread);
+
+                return;
+            }
+
+            if (draft.cameThrough(found)) return writeDraft(run);
+        }
+
+        if (status === null || status >= 500) draft.lose(patch);
+
+        failWrite(run, e);
+    }
+}
+
 /** Autosaved draft of a server document guarded by an optimistic `expectedVersion`. */
 export function createDraftMachine<V extends object, R>(
     initial: VersionedValues<V>,
@@ -145,17 +238,9 @@ export function createDraftMachine<V extends object, R>(
 
     const { store, show } = draft;
 
-    let options = initialOptions;
-
     let inFlight: Promise<void> | null = null;
 
     let timer: ReturnType<typeof setTimeout> | null = null;
-
-    // one repeat per edit: a longer outage waits for the DM
-    let repeated = false;
-
-    // the user chose to leave without this text: only a new edit or an explicit flush writes it
-    let abandoned = false;
 
     const cancelTimer = () => {
         if (timer) clearTimeout(timer);
@@ -173,93 +258,27 @@ export function createDraftMachine<V extends object, R>(
         draft.enterConflict();
     };
 
+    const run: DraftRun<V, R> = {
+        draft,
+        options: initialOptions,
+        repeated: false,
+        abandoned: false,
+        flushIn,
+        enterConflict,
+    };
+
     // a write under way may be the author of the newer version: judged when it ends
     const sync = () => {
-        const remote = options.io.remote?.();
+        const remote = run.options.io.remote?.();
 
         if (!remote || inFlight || remote.version <= draft.version()) return;
 
         if (draft.cameThrough(remote)) {
             show({ state: 'dirty', error: null });
 
-            if (!abandoned) flushIn(options.autosaveMs);
+            if (!run.abandoned) flushIn(run.options.autosaveMs);
         } else if (draft.hasUnsaved()) enterConflict();
         else draft.adopt(remote);
-    };
-
-    const fail = (e: unknown) => {
-        const status = statusOf(e);
-
-        if (status === 409) {
-            enterConflict();
-            options.io.onRejectedVersion?.();
-
-            return;
-        }
-
-        show({
-            state: 'error',
-            error: draftErrorOf(e, options.text.notSaved),
-        });
-
-        if (status === null && !repeated && !abandoned) {
-            repeated = true;
-            flushIn(DRAFT_RETRY_MS);
-        }
-    };
-
-    const save = async (): Promise<void> => {
-        const { values } = store.get();
-
-        const sent = draft.take();
-
-        const patch = pick(values, sent.keys);
-
-        show({ state: 'saving', error: null });
-
-        try {
-            const response = await options.io.write({
-                patch,
-                values,
-                expectedVersion: draft.version(),
-            });
-
-            const next = options.io.versionOf(response);
-
-            if ((options.io.remote?.()?.version ?? next) > next) {
-                sent.putBack();
-                enterConflict();
-
-                return;
-            }
-
-            draft.moveTo(next, (before) => ({ ...before, ...patch }));
-            options.io.onSaved(response, values);
-            show({ state: draft.hasUnsaved() ? 'dirty' : 'saved' });
-        } catch (e) {
-            sent.putBack();
-
-            const status = statusOf(e);
-
-            if (status === 409 && draft.hasLost()) {
-                let found: VersionedValues<V>;
-
-                try {
-                    found = await options.io.read();
-                } catch (unread) {
-                    // says nothing about who wrote: asked again with the next write
-                    fail(unread);
-
-                    return;
-                }
-
-                if (draft.cameThrough(found)) return save();
-            }
-
-            if (status === null || status >= 500) draft.lose(patch);
-
-            fail(e);
-        }
     };
 
     const settle = async () => {
@@ -275,7 +294,7 @@ export function createDraftMachine<V extends object, R>(
         while (inFlight) await inFlight;
 
         if (draft.hasUnsaved() && !draft.inConflict()) {
-            inFlight = save().finally(() => {
+            inFlight = writeDraft(run).finally(() => {
                 inFlight = null;
                 sync();
             });
@@ -288,17 +307,17 @@ export function createDraftMachine<V extends object, R>(
     return {
         store,
         configure: (next: DraftOptions<V, R>) => {
-            options = next;
+            run.options = next;
         },
         flush,
         sync,
         abandon: () => {
-            abandoned = true;
+            run.abandoned = true;
             cancelTimer();
         },
         /** The last write of a draft that is going away. */
         leave: () => {
-            if (!abandoned) void flush();
+            if (!run.abandoned) void flush();
         },
         hasUnsaved: () => draft.hasUnsaved() || !!inFlight,
         edit: (patch: Partial<V>) => {
@@ -307,19 +326,19 @@ export function createDraftMachine<V extends object, R>(
             if (draft.inConflict()) return;
 
             show({ state: 'dirty' });
-            repeated = false;
-            abandoned = false;
-            flushIn(options.autosaveMs);
+            run.repeated = false;
+            run.abandoned = false;
+            flushIn(run.options.autosaveMs);
         },
         reload: async () => {
             await settle();
 
             try {
-                draft.adopt(await options.io.read());
+                draft.adopt(await run.options.io.read());
             } catch {
                 show({
                     error: {
-                        message: options.text.reloadFailed,
+                        message: run.options.text.reloadFailed,
                         retryable: false,
                     },
                 });
