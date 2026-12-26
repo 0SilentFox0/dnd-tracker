@@ -3,7 +3,7 @@
 import { type ReactNode, type Ref, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { WorldCallBlock } from './WorldCallBlock';
+import { WorldCallBlock, WorldCallPill } from './WorldCallBlock';
 
 import './world-hud-grid.css';
 import {
@@ -77,6 +77,15 @@ export function WorldHud({
             ),
         ])
     );
+
+    // the join pill never floats over a grid: without its own block it sits beside the map path
+    if (!drawn.includes('call'))
+        blocks.crumbs = (
+            <>
+                {blocks.crumbs}
+                <WorldCallPill />
+            </>
+        );
 
     // blocks move in one step, once every slot has its host: a gap would drop what they hold
     const [live, setLive] = useState(false);

@@ -1,34 +1,65 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { CallJoinPill } from '@/components/call/CallJoinPill';
+import { CallRoomBox } from '@/components/call/CallRoomBox';
+import {
+    useCall,
+    useCallDockSlot,
+    useCallEntryPoint,
+    useCallSession,
+} from '@/lib/hooks/call';
+import { useActiveSession } from '@/lib/hooks/sessions';
 
-import { HUD_FRAME_PANEL } from '@/components/hud';
-import { useCall, useCallDockSlot } from '@/lib/hooks/call';
-import { cn } from '@/lib/utils';
+/** What the grid draws instead of the floating join pill */
+function useWorldJoin() {
+    const { status, availability } = useCall();
+
+    const { campaignId, isDM } = useCallSession();
+
+    const session = useActiveSession(campaignId).data?.session;
+
+    const idle = status === 'idle' || status === 'connecting';
+
+    const offered =
+        idle &&
+        !(status === 'idle' && !(session && availability?.configured));
+
+    return { idle, offered, isDM };
+}
 
 function CallRoom() {
-    const t = useTranslations('call');
-
     const bind = useCallDockSlot('battle');
 
     return (
-        <div
-            role="group"
-            aria-label={t('tile.label')}
-            data-hud-call=""
-            className={cn(
-                HUD_FRAME_PANEL,
-                'pointer-events-auto flex size-full flex-col gap-2 overflow-auto p-2'
-            )}
-        >
+        <CallRoomBox>
             <div ref={bind} />
-        </div>
+        </CallRoomBox>
     );
 }
 
-/** Empty outside a call: joining stays where it is today */
-export function WorldCallBlock() {
-    const { status } = useCall();
+function JoinPill({ isDM }: { isDM: boolean }) {
+    return (
+        <span className="pointer-events-auto shrink-0">
+            <CallJoinPill isDM={isDM} />
+        </span>
+    );
+}
 
-    return status === 'idle' || status === 'connecting' ? null : <CallRoom />;
+export function WorldCallBlock() {
+    const { idle, offered, isDM } = useWorldJoin();
+
+    useCallEntryPoint(offered || !idle);
+
+    if (!idle) return <CallRoom />;
+
+    return offered ? <JoinPill isDM={isDM} /> : null;
+}
+
+/** For a grid without the call block: a call the user is in still floats */
+export function WorldCallPill() {
+    const { offered, isDM } = useWorldJoin();
+
+    useCallEntryPoint(offered);
+
+    return offered ? <JoinPill isDM={isDM} /> : null;
 }

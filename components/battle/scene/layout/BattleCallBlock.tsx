@@ -7,6 +7,7 @@ import { Phone } from 'lucide-react';
 
 import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { CallJoinPill } from '@/components/call/CallJoinPill';
+import { CallRoomBox } from '@/components/call/CallRoomBox';
 import { HUD_FRAME_PANEL, HudIconButton } from '@/components/hud';
 import { useHudBlock } from '@/lib/hooks/battle';
 import {
@@ -63,19 +64,7 @@ function CallButton({
     );
 
     if (room)
-        return (
-            <div
-                role="group"
-                aria-label={t('tile.label')}
-                data-hud-call=""
-                className={cn(
-                    HUD_FRAME_PANEL,
-                    'pointer-events-auto flex size-full flex-col gap-2 overflow-auto p-2'
-                )}
-            >
-                {content}
-            </div>
-        );
+        return <CallRoomBox>{content}</CallRoomBox>;
 
     return (
         <span className="relative">
