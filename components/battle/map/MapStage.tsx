@@ -43,7 +43,16 @@ function MapStageImpl({
     layout,
     interaction,
 }: MapStageProps) {
-    const { win, size, pxPerUnit, detail, rotated, phone, tiles, window: gridWindow } = layout;
+    const {
+        win,
+        size,
+        pxPerUnit,
+        detail,
+        rotated,
+        phone,
+        tiles,
+        window: gridWindow,
+    } = layout;
 
     const { painting, svgRef, wasDragged } = interaction;
 
@@ -87,16 +96,15 @@ function MapStageImpl({
 
     const gridScene = useGridScene({ view, layout, editing, emitters });
 
-    const { placed, onTokenClick, onTokenHover, movingId } =
-        useMapStageTokens({
-            map,
-            participants: drawn,
-            view,
-            actions,
-            size,
-            pxPerUnit: pxPerUnit * detail,
-            wasDragged,
-        });
+    const { placed, onTokenClick, onTokenHover, movingId } = useMapStageTokens({
+        map,
+        participants: drawn,
+        view,
+        actions,
+        size,
+        pxPerUnit: pxPerUnit * detail,
+        wasDragged,
+    });
 
     const cellActions = useCellActions({
         actions,
@@ -111,7 +119,13 @@ function MapStageImpl({
         detail,
         rotated,
         painting,
-        passAll: !!(painting || edges || look || modeTools?.toolActive || fogActive),
+        passAll: !!(
+            painting ||
+            edges ||
+            look ||
+            modeTools?.toolActive ||
+            fogActive
+        ),
         movingId,
     };
 
@@ -195,6 +209,7 @@ function MapStageImpl({
                     window={gridWindow}
                     map={map}
                     cellPx={cellPx}
+                    seen={[seenCellsOf(editing), view?.mode?.cells]}
                 />
             )}
         </div>
