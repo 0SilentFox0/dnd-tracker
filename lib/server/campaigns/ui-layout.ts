@@ -9,8 +9,9 @@ import { BATTLE_UI_EVENT, battleChannelName } from '@/lib/pusher/channels';
 import { safePusherTrigger } from '@/lib/pusher/safe-trigger';
 import { pusherServer } from '@/lib/pusher/server';
 import { ContentError } from '@/lib/utils/api/content-error';
-import { layoutIssues, readUiLayout } from '@/lib/utils/battle/hud-layout';
-import { toInputJson } from '@/lib/utils/common/records/json';
+import { layoutIssues } from '@/lib/utils/battle/hud-layout';
+import { readUiLayout } from '@/lib/utils/battle/hud-layout/read';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 import type { UiLayoutSave, UiLayoutView } from '@/types/battle/interface';
 
 export const uiViewOf = (row: {
@@ -65,7 +66,7 @@ export async function saveCampaignUi(
     const { count } = await prisma.campaign.updateMany({
         where: { id: campaignId, uiVersion: baseVersion },
         data: {
-            uiLayout: layout ? toInputJson(layout) : Prisma.DbNull,
+            uiLayout: layout ? jsonContentInput(layout) : Prisma.DbNull,
             uiVersion: { increment: 1 },
         },
     });

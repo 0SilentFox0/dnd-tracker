@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { HUD_DEFAULT_BLOCKS } from '@/lib/constants/battle/hud';
-import { overlapsOf, readUiLayout } from '@/lib/utils/battle/hud-layout';
+import { overlapsOf } from '@/lib/utils/battle/hud-layout';
+import { readUiLayout } from '@/lib/utils/battle/hud-layout/read';
 import { logger } from '@/lib/utils/common/logger';
 
 const blocksOf = (blocks: unknown) =>

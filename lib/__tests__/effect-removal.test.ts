@@ -19,6 +19,7 @@ const ALLOWED: Record<string, string> = {
         'new participant',
     'lib/utils/battle/participant/sources/from-unit.ts': 'new participant',
     'lib/utils/battle/summon/phantom-summon.ts': 'new participant',
+    'lib/utils/battle/preview/mock-participants.ts': 'made-up participant',
     'lib/utils/battle/store/split-participant.ts': 'storage shape',
     'lib/utils/battle/modes/maze/visibility/illusion-mask.ts': 'player view',
     'lib/utils/battle/view/redaction/redact-participants.ts': 'player view',
