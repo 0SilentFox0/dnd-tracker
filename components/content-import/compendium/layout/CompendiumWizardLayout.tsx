@@ -27,6 +27,7 @@ export function CompendiumWizardLayout({
                 </div>
                 <div className="@container min-w-0">{step}</div>
                 <div
+                    data-float-bar="page"
                     className={cn(
                         'sticky bottom-[var(--rail-bottom-active,0px)] z-10',
                         !embedded &&

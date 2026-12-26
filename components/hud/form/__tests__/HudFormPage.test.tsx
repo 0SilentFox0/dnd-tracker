@@ -124,6 +124,22 @@ describe('HudFormPage', () => {
         expect(bar?.parentElement).toBe(container.firstElementChild);
     });
 
+    it('marks only the sticky bar of a wide form for what floats above it', () => {
+        const bar = (width: 'narrow' | 'wide') =>
+            render(
+                <HudFormPage
+                    width={width}
+                    header={{ title: 'T' }}
+                    actions={<button type="submit">save</button>}
+                >
+                    body
+                </HudFormPage>
+            ).container.querySelector('.hud-form-actions');
+
+        expect(bar('wide')?.getAttribute('data-float-bar')).toBe('form');
+        expect(bar('narrow')?.hasAttribute('data-float-bar')).toBe(false);
+    });
+
     it('renders the back link', () => {
         render(
             <HudFormPage

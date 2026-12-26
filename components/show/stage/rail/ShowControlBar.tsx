@@ -40,6 +40,7 @@ export function ShowControlBar({
         return (
             <div
                 data-show-console
+                data-float-bar="page"
                 className="sticky bottom-[var(--rail-bottom-active,0px)] z-20 -mx-3 -mb-3 flex items-center justify-between gap-1 border-t border-hud-rule bg-[var(--palette-panel)] px-1 py-0.5 [--hud-cell:44px]"
             >
                 <ShowTransport
