@@ -126,5 +126,7 @@ export function resolveUnitProficiency(
 
     if (hasChallenge(u) && rating) return rating.bonus(u.cr);
 
+    if (system && !system.progression.proficiency) return 0;
+
     return u.proficiencyBonus === 0 ? getProficiencyBonus(u.level) : 2;
 }
