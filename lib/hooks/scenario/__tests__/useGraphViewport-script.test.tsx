@@ -96,3 +96,33 @@ describe('useGraphViewport: the numbers of every gesture', () => {
         expect(seen).toMatchSnapshot();
     });
 });
+
+describe('useGraphViewport: two fingers', () => {
+    it('moving together drags the view with them', () => {
+        rectOf(600, 450);
+
+        const svg = render(<Graph focus={null} />).getByTestId('svg');
+
+        // away from both zoom limits
+        act(() => view.zoomAt(1.6));
+        act(() => {
+            fireEvent.pointerDown(svg, finger(1, 100, 100));
+            fireEvent.pointerDown(svg, finger(2, 200, 100));
+            // the first move of two fingers only takes their measure
+            fireEvent.pointerMove(svg, finger(2, 200, 100));
+        });
+
+        const before = view.box;
+
+        act(() => {
+            // one at a time, as a touch screen reports them
+            fireEvent.pointerMove(svg, finger(2, 240, 100));
+            fireEvent.pointerMove(svg, finger(1, 140, 100));
+        });
+
+        expect(view.box.w).toBeCloseTo(before.w, 6);
+        // 40 px of the 600 px element
+        expect(view.box.x).toBeCloseTo(before.x - (40 * before.w) / 600, 6);
+        expect(view.box.y).toBeCloseTo(before.y, 6);
+    });
+});

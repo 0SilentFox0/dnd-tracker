@@ -86,7 +86,8 @@ export function useGraphViewport(
                     ? { x: clientX - rect.left, y: clientY - rect.top }
                     : undefined;
 
-            setBox(zoomBox(b, factor, frame, at));
+            // over the box as it will be: a pan of the same gesture may not be rendered yet
+            setBox((now) => zoomBox(now, factor, frame, at));
         },
         [frameOf]
     );
@@ -102,7 +103,10 @@ export function useGraphViewport(
         resumePanAfterPinch: true,
         containerRef: svgRef,
         onPan: panBy,
-        onPinch: ({ factor, mx, my }, rect) => {
+        // the view follows the middle of the fingers and zooms around it
+        onPinch: ({ factor, mx, my, dmx, dmy }, rect) => {
+            panBy(dmx, dmy);
+
             if (factor > 0)
                 zoomAt(1 / factor, rect.left + mx, rect.top + my);
         },
