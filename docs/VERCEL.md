@@ -57,6 +57,11 @@
 - **Site URL**: `https://<твій-домен>.vercel.app` (або кастомний домен).
 - **Redirect URLs**: той самий базовий URL + шляхи callback, які використовує додаток.
 
+## Перед релізом (push у `main`)
+
+1. `pnpm build`, потім `pnpm route-js --check` — бюджет JS кожного маршруту (`ratchets/route-js-budgets.json`). Тільки тут: CI застосунок не збирає, а окрема збірка в CI коштує грошей. Перевищення або зменшують, або дозволяють явно: `pnpm route-js --write --allow-growth "<причина>"`.
+2. Решта перевірок (`tsc`, тести) — CI і pre-push.
+
 ## Команди
 
 ```bash
