@@ -82,6 +82,11 @@ function critEffectOf(
     );
 }
 
+export type D20AttackRoll = AttackRollResult &
+    Required<
+        Pick<AttackRollResult, 'isCriticalFail' | 'advantageUsed' | 'chosenD20'>
+    >;
+
 export function calculateAttackRoll(
     attacker: BattleParticipant,
     attack: BattleAttack,
@@ -89,7 +94,7 @@ export function calculateAttackRoll(
     advantageRoll: number | undefined,
     disadvantageRoll: number | undefined,
     opts: AttackRollOpts
-): AttackRollResult {
+): D20AttackRoll {
     const c = opts.rules.criticals;
 
     const participants = withSelf(opts.participants ?? [], attacker);

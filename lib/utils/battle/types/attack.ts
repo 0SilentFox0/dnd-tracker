@@ -7,12 +7,12 @@ import type { LogLine } from '@/types/text';
 export interface AttackRollResult {
     isHit: boolean;
     isCritical: boolean;
-    isCriticalFail: boolean;
+    isCriticalFail?: boolean;
     totalAttackValue: number;
     attackBonus: number;
     criticalEffect?: CriticalEffect;
-    advantageUsed: boolean;
-    chosenD20: number;
+    advantageUsed?: boolean;
+    chosenD20?: number;
     bonusDice?: BonusDieRoll[];
     secondRoll?: {
         mode: 'advantage' | 'disadvantage';

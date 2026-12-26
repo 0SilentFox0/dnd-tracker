@@ -341,7 +341,7 @@ export function buildOffTurnAction(p: BuildOffTurnParams): BattleAction {
               summary: critSummary(
                   crit,
                   p.critFlavor,
-                  attackRoll.isCriticalFail
+                  !!attackRoll.isCriticalFail
               ),
           })
         : '';

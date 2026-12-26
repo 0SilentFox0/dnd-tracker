@@ -44,11 +44,8 @@ const d6Attack = (ctx: ResolveAttackCtx): ResolvedAttack => {
         attackRoll: {
             isHit,
             isCritical: false,
-            isCriticalFail: false,
             totalAttackValue: roll,
             attackBonus: 0,
-            advantageUsed: false,
-            chosenD20: roll,
         },
     };
 };

@@ -16,6 +16,7 @@ import {
     foreignKeys,
     KNOWN_5E_LEAKS,
     LEAK_SECTIONS,
+    LEAKS_WAITING,
     leaksOf,
 } from './helpers/known-5e-leaks';
 
@@ -367,7 +368,10 @@ describe('KNOWN_5E_LEAKS', () => {
     });
 
     it('lists the 5e slots the contract demands', () => {
-        const stubs = Object.entries(D6POOL_CONTRACT).flatMap(([part, slots]) =>
+        const contract: Record<string, Record<string, 'own' | 'stub'>> =
+            D6POOL_CONTRACT;
+
+        const stubs = Object.entries(contract).flatMap(([part, slots]) =>
             Object.entries(slots)
                 .filter(([, kind]) => kind === 'stub')
                 .map(([slot]) => `${part}.${slot}`)
@@ -383,6 +387,7 @@ describe('KNOWN_5E_LEAKS', () => {
         expect(Object.keys(LEAK_SECTIONS).sort()).toEqual([
             'behaviour',
             'storage',
+            'waiting',
         ]);
         expect(groups('storage')).toEqual([
             'heroDefaults',
@@ -397,6 +402,17 @@ describe('KNOWN_5E_LEAKS', () => {
             'sheet',
             'ui',
         ]);
+    });
+
+    it('dates the reason of every behaviour leak that is left', () => {
+        const left = Object.entries(LEAK_SECTIONS.behaviour)
+            .filter(([, group]) => Object.keys(group).length)
+            .map(([name]) => name);
+
+        expect(Object.keys(LEAKS_WAITING).sort()).toEqual(left.sort());
+
+        for (const reason of Object.values(LEAKS_WAITING))
+            expect(reason).toMatch(/^\d{4}-\d{2}-\d{2}: \S/);
     });
 
     it('points at code that exists', () => {

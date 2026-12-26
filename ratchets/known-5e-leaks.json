@@ -70,11 +70,10 @@
             "rollMode": "lib/schemas/attack-body.ts#rollMode: z",
             "secondRolls": "lib/schemas/attack-body.ts#secondRolls: z"
         },
-        "contract": {
-            "attackRoll.advantageUsed": "lib/utils/battle/types/attack.ts#advantageUsed: boolean",
-            "attackRoll.chosenD20": "lib/utils/battle/types/attack.ts#chosenD20: number",
-            "attackRoll.isCriticalFail": "lib/utils/battle/types/attack.ts#isCriticalFail: boolean"
-        },
+        "contract": {},
         "ui": {}
+    },
+    "waiting": {
+        "attackBody": "2026-12-26: wire names that tabs of the previous release and stored assistant intents still send; release 1 sends attackRoll/secondRoll(s) and accepts both, release 2 drops these (advantage becomes the system's own input)"
     }
 }

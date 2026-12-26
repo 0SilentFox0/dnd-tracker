@@ -106,7 +106,7 @@ export function processAttack(
             attackKind: attackKindOf(attack.type),
             total: attackRoll.totalAttackValue,
             defense: targetAC,
-            fumble: attackRoll.isCriticalFail,
+            fumble: !!attackRoll.isCriticalFail,
             attackerExtra: judged.modifiers[attackerId],
             targetExtra: judged.modifiers[targetId],
         });

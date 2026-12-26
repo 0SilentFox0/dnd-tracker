@@ -47,11 +47,8 @@ export const D6POOL_CONTRACT = {
     attackRoll: {
         isHit: 'own',
         isCritical: 'own',
-        isCriticalFail: 'stub',
         totalAttackValue: 'own',
         attackBonus: 'own',
-        advantageUsed: 'stub',
-        chosenD20: 'stub',
     } satisfies Slots<AttackRollResult>,
     server: { schemas: 'own' } satisfies Slots<SystemServer>,
     ui: {

@@ -1,5 +1,5 @@
 import { d20MissileBlocked } from './missile';
-import { calculateAttackRoll } from './roll';
+import { calculateAttackRoll, type D20AttackRoll } from './roll';
 
 import {
     type AttackRollResult,
@@ -111,7 +111,7 @@ const missileStopped = (
     uses: [],
 });
 
-const secondRollLine = (rolled: AttackRollResult): LogLine[] => {
+const secondRollLine = (rolled: D20AttackRoll): LogLine[] => {
     const second = rolled.secondRoll;
 
     if (!second) return [];
