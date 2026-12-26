@@ -18,10 +18,10 @@ describe('loseWounds', () => {
         expect(r.participants[0].combatStats.currentHp).toBe(0);
     });
 
-    it('works without a round (fumble variant)', () => {
+    it('works before the first round (fumble variant)', () => {
         const a = makeParticipant({ id: 'a', hp: 10, maxHp: 20 });
 
-        const r = loseWounds([a], a, 3, base);
+        const r = loseWounds([a], a, 3, { ...base, round: 0 });
 
         expect(r.participant.combatStats.currentHp).toBe(7);
     });
