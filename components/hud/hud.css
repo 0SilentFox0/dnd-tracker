@@ -187,8 +187,9 @@ body:has(.game-shell-header) .shell-header-placeholder { display: none; }
 /* the battle dock: its prompts and the toasts stand above it */
 html:root:has([data-float-bar="dock"]) { --float-bottom: 7rem; }
 @media (min-width: 1024px) { html:root:has([data-float-bar="dock"]) { --float-bottom: 9rem; } }
-/* the folded check roll sits over the phone participant list: its last rows must scroll above it */
+/* the folded check roll sits over the participant list: its last rows must scroll above it */
 @media (max-width: 1023.98px) { html:has([data-check-bar]) [data-participant-scroll] { padding-bottom: calc(var(--float-bottom) + 3rem); } }
+@media (min-width: 1024px) { html:has([data-check-bar]) [data-participant-scroll] { padding-bottom: calc(var(--float-bottom) + 5rem); } }
 /* a panel pinned to the screen bottom: title, hint and its buttons */
 @media (max-width: 1023.98px) { html:root:has([data-float-bar="panel"]) { --float-bottom: calc(10rem + env(safe-area-inset-bottom, 0px)); } }
 :root { --shell-header-h: 49px; --rail-top: 49px; --side-rail-w: 4rem; --rail-bottom-h: calc(3.5rem + env(safe-area-inset-bottom, 0px)); --rail-w: 200px; --aside-w: 280px; --aside-w-md: 360px; }

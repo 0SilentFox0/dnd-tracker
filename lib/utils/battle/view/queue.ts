@@ -38,8 +38,12 @@ export function turnQueue(
     const extraActive = current?.battleData.extraTurnActive === true;
 
     const extras = order
+        // the current one has a slot too when earned on the regular turn
         .filter(
-            (p) => p !== current && p.actionFlags.hasExtraTurn && !isDown(p)
+            (p) =>
+                !(extraActive && p === current) &&
+                p.actionFlags.hasExtraTurn &&
+                !isDown(p)
         )
         .map((p) => item('extra', p));
 

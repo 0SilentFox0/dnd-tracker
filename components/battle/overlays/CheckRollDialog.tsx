@@ -10,8 +10,15 @@ import { AiRollButton, DamageDice, DiceGrid } from '@/components/battle/hud/Dice
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
-import { type RollableCheck, useCheckRoll } from '@/lib/hooks/battle';
+import {
+    type RollableCheck,
+    useCheckRoll,
+    useHudAllHidden,
+} from '@/lib/hooks/battle';
+import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 import { diceSlots } from '@/lib/utils/common/dice';
+import { signed } from '@/lib/utils/common/format/format';
 
 type View = ReturnType<typeof useCheckRoll>;
 
@@ -20,6 +27,13 @@ export function CheckRollDialog() {
     const view = useCheckRoll();
 
     const slot = useSceneSlot('dock');
+
+    // the desktop dock is hidden by H, the battle still waits for the roll (the phone dock ignores H)
+    const hudHidden = useHudAllHidden();
+
+    const wide = useMediaQuery(DESKTOP_QUERY);
+
+    const loose = hudHidden && wide;
 
     // id of the check the viewer folded away or, for a player's roll, asked to see
     const [toggled, setToggled] = useState<string | null>(null);
@@ -42,7 +56,11 @@ export function CheckRollDialog() {
         <div
             data-float-bar="dock"
             data-check-bar
-            className="pointer-events-auto order-first flex max-w-full flex-col items-end gap-2"
+            className={cn(
+                'pointer-events-auto order-first flex max-w-full flex-col items-end gap-2',
+                // above the button that brings the HUD back
+                loose && 'absolute right-3 bottom-16 z-30'
+            )}
         >
             <CheckWaitingBanner names={view.waitingFor} onExpand={expand} />
         </div>
@@ -50,7 +68,7 @@ export function CheckRollDialog() {
 
     return (
         <>
-            {slot && bar ? createPortal(bar, slot) : bar}
+            {slot && bar && !loose ? createPortal(bar, slot) : bar}
             {open && (
                 <RollWindow
                     key={first.check.id}
@@ -123,7 +141,7 @@ function RollWindow({
                     {t('need', { target: check.atLeast })}
                     {check.bonus !== 0 && (
                         <span className="ml-2 text-[var(--hud-muted)]">
-                            {t('bonus', { bonus: check.bonus })}
+                            {t('bonus', { bonus: signed(check.bonus) })}
                         </span>
                     )}
                 </p>

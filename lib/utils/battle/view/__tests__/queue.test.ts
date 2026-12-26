@@ -84,6 +84,13 @@ describe('turnQueue', () => {
         ]);
     });
 
+    it('the current creature sees the extra turn it has just earned', () => {
+        const q = turnQueue([p('a', { extra: true }), p('b')], 0, 1);
+
+        expect(shape(q)).toEqual(['a*', 'b', '+a', '|2', 'a', 'b']);
+        expect(queueKeys(q).slice(0, 3)).toEqual(['a#0', 'b#0', 'a#1']);
+    });
+
     it('повалений не отримує додаткового ходу', () => {
         expect(
             shape(

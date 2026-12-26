@@ -9,6 +9,8 @@ import { SceneSlotsContext } from '@/components/battle/scene/layout/SceneSlots';
 const state = vi.hoisted(() => ({
     scene: undefined as unknown,
     mutate: vi.fn(),
+    hidden: false,
+    wide: true,
 }));
 
 vi.mock('@/components/ui/responsive-dialog', () => ({
@@ -30,6 +32,11 @@ vi.mock('@/components/ui/responsive-dialog', () => ({
 }));
 vi.mock('@/lib/hooks/battle', async () => ({
     ...(await vi.importActual('@/lib/hooks/battle/turn/useCheckRoll')),
+    useHudAllHidden: () => state.hidden,
+}));
+vi.mock('@/lib/hooks/common', async (original) => ({
+    ...(await original<object>()),
+    useMediaQuery: () => state.wide,
 }));
 vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     useBattleSceneData: () => state.scene,
@@ -39,7 +46,12 @@ vi.mock('@/lib/hooks/battle/scene/context/useBattleScene', () => ({
     useBattleSceneStatus: () => ({ pending: new Set() }),
 }));
 
-const creature = (id: string, controlledBy: string, dice = '1d20') => ({
+const creature = (
+    id: string,
+    controlledBy: string,
+    dice = '1d20',
+    bonus = 2
+) => ({
     basicInfo: { id, name: id, controlledBy },
     combatStats: { status: 'active', currentHp: 5 },
     battleData: {
@@ -48,7 +60,7 @@ const creature = (id: string, controlledBy: string, dice = '1d20') => ({
                 id: `k-${id}`,
                 abilityKey: 'a',
                 dice,
-                bonus: 2,
+                bonus,
                 atLeast: 15,
                 fallback: { name: 'Courage' },
             },
@@ -68,7 +80,11 @@ const DM = { isDM: true, userId: 'dm-user' };
 const press = (name: string) =>
     fireEvent.click(screen.getByRole('button', { name }));
 
-beforeEach(() => state.mutate.mockReset());
+beforeEach(() => {
+    state.mutate.mockReset();
+    state.hidden = false;
+    state.wide = true;
+});
 
 afterEach(cleanup);
 
@@ -82,6 +98,16 @@ describe('CheckRollDialog', () => {
         expect(state.mutate).toHaveBeenCalledWith({
             rolls: [{ participantId: 'hero', checkId: 'k-hero', dice: [17] }],
         });
+    });
+
+    it('keeps the sign of a negative bonus in the window', () => {
+        state.scene = scene(PLAYER, creature('hero', 'u', '1d20', -1));
+
+        render(<CheckRollDialog />);
+
+        expect(
+            screen.getByText('battle.checkRoll.bonus {"bonus":"-1"}')
+        ).toBeTruthy();
     });
 
     it('the auto button asks the server to roll', () => {
@@ -195,6 +221,34 @@ describe('CheckRollDialog', () => {
             'battle.checkRoll.expand'
         );
         expect(bar?.querySelector('[role="status"]')).toBeTruthy();
+
+        dock.remove();
+    });
+
+    it.each([
+        ['desktop', true, false],
+        ['phone', false, true],
+    ])('with the HUD hidden on %s', (_, wide, inDock) => {
+        const dock = document.body.appendChild(document.createElement('div'));
+
+        state.hidden = true;
+        state.wide = wide;
+        state.scene = scene(PLAYER, creature('hero', 'u'));
+
+        render(
+            <SceneSlotsContext value={{ dock }}>
+                <CheckRollDialog />
+            </SceneSlotsContext>
+        );
+        press('battle.checkRoll.collapse');
+
+        const bar = document.querySelector('[data-check-bar]');
+
+        expect(dock.contains(bar)).toBe(inDock);
+
+        press('battle.checkRoll.expand');
+
+        expect(screen.getByRole('dialog')).toBeTruthy();
 
         dock.remove();
     });

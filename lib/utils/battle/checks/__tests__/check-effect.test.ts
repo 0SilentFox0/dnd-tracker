@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { CombatStatus } from '@/lib/constants/battle';
+import { runtimeTranslator } from '@/lib/i18n/translate/runtime-translator';
+import { formatText } from '@/lib/i18n/translate/text-ref';
 import {
     makeParticipant,
     resolved,
@@ -18,8 +20,14 @@ import {
     openChecksOf,
 } from '@/lib/utils/battle/checks/queue';
 import { resolveCheck } from '@/lib/utils/battle/checks/resolve';
+import { signed } from '@/lib/utils/common/format/format';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SpellDefinitionSchema } from '@/lib/utils/spells/model/schema';
+import enLog from '@/messages/en/abilityText.json';
+import enBattle from '@/messages/en/battle.json';
+import ukLog from '@/messages/uk/abilityText.json';
+import ukBattle from '@/messages/uk/battle.json';
+import type { TextRef } from '@/types/text';
 
 type CheckOver = Record<string, unknown>;
 
@@ -387,5 +395,33 @@ describe('check schema', () => {
         const parsed = SpellDefinitionSchema.shape.effects.safeParse([effect]);
 
         expect(parsed.success).toBe(false);
+    });
+});
+
+describe('check line with a negative bonus', () => {
+    it.each([
+        ['en', enLog, enBattle, '1 - 1 = 0 against 11', 'Bonus -1'],
+        ['uk', ukLog, ukBattle, '1 - 1 = 0 проти 11', 'Бонус -1'],
+    ] as const)('%s', (locale, logText, battleText, line, inWindow) => {
+        const t = runtimeTranslator({
+            locale,
+            messages: { abilityText: logText, battle: battleText },
+        });
+
+        const ref = answer(queued(ability({ bonus: -1 })), 1)
+            .messages[0] as TextRef;
+
+        expect(ref.message).toBe('abilityText.log.checkFailMinus');
+        expect(formatText(t, ref)).toContain(line);
+        // entries written before keep their key and their number
+        expect(
+            formatText(t, {
+                message: 'abilityText.log.checkFail',
+                params: { ...ref.params, bonus: -1 },
+            })
+        ).toContain('1 + -1 = 0');
+        expect(t('battle.checkRoll.bonus', { bonus: signed(-1) })).toBe(
+            inWindow
+        );
     });
 });

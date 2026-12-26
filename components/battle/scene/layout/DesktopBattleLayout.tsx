@@ -340,7 +340,10 @@ export const DesktopBattleLayout = memo(function DesktopBattleLayout({
                             </MapPreviewSlotContext.Provider>
                         </main>
                     ) : (
-                        <main className="absolute inset-0 grid grid-cols-2 content-start gap-6 overflow-y-auto pt-28 pr-6 pb-40 pl-6 [&:has(~[data-call-corner])]:pl-20">
+                        <main
+                            data-participant-scroll
+                            className="absolute inset-0 grid grid-cols-2 content-start gap-6 overflow-y-auto pt-28 pr-6 pb-40 pl-6 [&:has(~[data-call-corner])]:pl-20"
+                        >
                             <BattleColumns />
                         </main>
                     )}
