@@ -1,4 +1,5 @@
 import type { HudBlocksOf } from '@/lib/utils/common/hud-layout/types';
+import type { WorldBlocks } from '@/types/campaign/world-interface';
 
 export type {
     HudBlockSpec,
@@ -31,6 +32,7 @@ export type HudPresetKey = 'standard' | 'moreMap' | 'video';
 export interface UiLayout {
     v: 1;
     battle?: { blocks?: HudBlocks; actions?: string[] };
+    world?: { blocks?: WorldBlocks };
 }
 
 export interface UiLayoutView {

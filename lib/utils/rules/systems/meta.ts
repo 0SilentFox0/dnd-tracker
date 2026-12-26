@@ -58,6 +58,7 @@ export type PackKey =
     | 'battle'
     | 'battlePlan'
     | 'battleInterface'
+    | 'worldInterface'
     | 'ai'
     | 'units'
     | 'reference'

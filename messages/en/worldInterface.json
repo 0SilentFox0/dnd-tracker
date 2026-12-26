@@ -1,0 +1,24 @@
+{
+  "title": "World map interface",
+  "tabs": {
+    "label": "Screen",
+    "battle": "Battle",
+    "world": "World map"
+  },
+  "blocks": {
+    "view": "View",
+    "tools": "Tools",
+    "crumbs": "Map path",
+    "places": "Where to next",
+    "work": "Work panel",
+    "zoom": "Zoom",
+    "call": "Call",
+    "filters": "Filters",
+    "legend": "Legend"
+  },
+  "panels": {
+    "button": "Panels",
+    "close": "Close panel"
+  },
+  "warnOff": "The map is awkward to use without this block"
+}
