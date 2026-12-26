@@ -57,7 +57,7 @@ const EXEMPT: Record<
         reason: 'takes the Zod schemas of the resources, no query',
     },
     'scripts/templates/systems/wfrp/after-import.ts': {
-        reason: 'the afterImport hook runs only inside import-pack.ts, which calls the guard',
+        reason: 'the afterImport hook runs only inside lib/import/pack.ts, which calls the guard',
     },
 };
 

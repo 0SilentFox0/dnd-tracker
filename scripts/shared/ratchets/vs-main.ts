@@ -359,4 +359,4 @@ function main() {
     process.exit(1);
 }
 
-if (process.argv[1]?.endsWith('ratchet-vs-main.ts')) main();
+if (process.argv[1]?.endsWith('vs-main.ts')) main();
