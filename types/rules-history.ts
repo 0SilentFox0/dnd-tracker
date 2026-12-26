@@ -1,10 +1,11 @@
 import type { RulesVersionSource } from '@/lib/constants/rules-history';
 import type { PublicUser } from '@/types/campaign/campaigns';
+import type { LogLine } from '@/types/text';
 
 export type RuleChange = { section: string; item: string } & (
     | { kind: 'toggle'; before: boolean; after: boolean }
     | { kind: 'number'; before: number; after: number }
-    | { kind: 'list'; added: string[]; removed: string[]; edited: string[] }
+    | { kind: 'list'; added: LogLine[]; removed: LogLine[]; edited: LogLine[] }
     | { kind: 'other' }
 );
 
@@ -14,7 +15,7 @@ export type RestoreWarning =
     | { code: 'modulesKept' }
     | { code: 'heroesRecalculated'; modules: string[] }
     /** Custom mechanics with an effect of a module the result does not play; kept, inert */
-    | { code: 'mechanicsOff'; names: string[] };
+    | { code: 'mechanicsOff'; names: LogLine[] };
 
 export type RestoreBlock =
     | 'unreadable'

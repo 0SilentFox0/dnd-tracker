@@ -1,14 +1,20 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
+import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { isReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
 import { sectionsOfComposition } from '@/lib/utils/rules/section-registry';
 import type { Ruleset } from '@/lib/utils/rules/section-shapes';
 import { getRule } from '@/lib/utils/rules/sections';
 import { composition } from '@/lib/utils/rules/systems/catalog';
 import type { RuleChange } from '@/types/rules-history';
+import type { LogLine } from '@/types/text';
+
+/** Stored marks the DM never edits */
+const BOOKKEEPING: ReadonlySet<string> = new Set(['customMechanics.seeded']);
 
 interface NamedEntry {
     id: string;
-    name: string;
+    name: LogLine;
     value: unknown;
 }
 
@@ -26,7 +32,11 @@ function namedEntries(value: unknown): NamedEntry[] | null {
 
         if (typeof id !== 'string') return null;
 
-        entries.push({ id, name: entry.name, value: entry });
+        const ready = isReadyMechanicId(entry.ready) ? entry.ready : undefined;
+
+        const name = mechanicLabel({ name: entry.name, ready });
+
+        entries.push({ id, name, value: entry });
     }
 
     return entries;
@@ -118,7 +128,8 @@ export function diffRules(before: Ruleset, after: Ruleset): RuleChange[] {
 
             const known = items.get(name) ?? new Set<string>();
 
-            for (const item of Object.keys(section.items)) known.add(item);
+            for (const item of Object.keys(section.items))
+                if (!BOOKKEEPING.has(`${name}.${item}`)) known.add(item);
 
             items.set(name, known);
         }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { withModule } from '@/lib/utils/rules/systems/catalog';
 import { changedPaths, diffRules } from '@/lib/utils/rules-history/diff';
@@ -148,5 +149,39 @@ describe('diffRules', () => {
                 diffRules(rules(), rules({ criticals: { critOn: 19 } }))
             )
         ).toEqual(['criticals.critOn']);
+    });
+
+    it('names an unnamed ready mechanic by its translation key', () => {
+        const counter = READY_MECHANICS.counterBlow.build(rules());
+
+        expect(
+            diffRules(
+                rules(),
+                rules({
+                    customMechanics: {
+                        list: [counter],
+                        seeded: ['counterBlow'],
+                    },
+                })
+            )
+        ).toEqual([
+            {
+                section: 'customMechanics',
+                item: 'list',
+                kind: 'list',
+                added: [{ message: 'rules.readyMechanics.counterBlow.name' }],
+                removed: [],
+                edited: [],
+            },
+        ]);
+    });
+
+    it('ignores the marks of the mechanics already given', () => {
+        expect(
+            diffRules(
+                rules(),
+                rules({ customMechanics: { list: [], seeded: ['counterBlow'] } })
+            )
+        ).toEqual([]);
     });
 });

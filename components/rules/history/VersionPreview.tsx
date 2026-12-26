@@ -6,6 +6,7 @@ import { ChangeRow } from './ChangeRow';
 import { type SectionLabel, useVersionLabels } from './useVersionLabels';
 
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { formatText } from '@/lib/i18n/translate/text-ref';
 import type {
     RestoreWarning,
     RuleChange,
@@ -77,12 +78,19 @@ function useWarningText() {
 
     const terms = useTranslator('gameTerms');
 
+    const root = useTranslator();
+
     return (warning: RestoreWarning): string => {
         switch (warning.code) {
             case 'conditionsKept':
-            case 'mechanicsOff':
-                return t(`history.warnings.${warning.code}`, {
+                return t('history.warnings.conditionsKept', {
                     names: warning.names.join(', '),
+                });
+            case 'mechanicsOff':
+                return t('history.warnings.mechanicsOff', {
+                    names: warning.names
+                        .map((name) => formatText(root, name))
+                        .join(', '),
                 });
             case 'heroesRecalculated':
                 return t('history.warnings.heroesRecalculated', {

@@ -3,12 +3,15 @@
 import type { SectionLabel } from './useVersionLabels';
 
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { formatText } from '@/lib/i18n/translate/text-ref';
 import type { RuleChange } from '@/types/rules-history';
 
 function useChangeValue() {
     const t = useTranslator('rulesBuilder');
 
     const terms = useTranslator('gameTerms');
+
+    const root = useTranslator();
 
     return (change: RuleChange): string => {
         switch (change.kind) {
@@ -29,9 +32,9 @@ function useChangeValue() {
                         t(`history.${part}`, {
                             names: change[part]
                                 .map((name) =>
-                                    isModules
+                                    isModules && typeof name === 'string'
                                         ? terms(`module.${name}.name`)
-                                        : name
+                                        : formatText(root, name)
                                 )
                                 .join(', '),
                         })

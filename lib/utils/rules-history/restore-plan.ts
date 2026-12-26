@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 import { type Ruleset, safeParseRules } from '@/lib/utils/rules/schema';
 import { systemIssues } from '@/lib/utils/rules/section-registry';
@@ -11,6 +12,7 @@ import type {
     RestorePlan,
     RestoreWarning,
 } from '@/types/rules-history';
+import type { LogLine } from '@/types/text';
 
 const customOf = (raw: unknown): unknown[] => {
     const list =
@@ -41,14 +43,14 @@ export function vanishingConditions(
         .map(({ key, name }) => ({ key, name }));
 }
 
-function mechanicsOff(rules: Ruleset): string[] {
+function mechanicsOff(rules: Ruleset): LogLine[] {
     const ids = mechanicConflicts(rules).find(
         (c) => c.code === 'effectOff'
     )?.mechanicIds;
 
     return rules.customMechanics.list
         .filter((m) => ids?.includes(m.id))
-        .map((m) => m.name);
+        .map(mechanicLabel);
 }
 
 const UNREADABLE: RestorePlan = {
