@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
 import { LayoutPanelLeft } from 'lucide-react';
 
 import {
@@ -16,19 +15,20 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import type { HudBlockId } from '@/types/battle/interface';
 
-export function FoldedPanels({
+export function FoldedPanels<Id extends string>({
     ids,
     open,
     onPick,
+    nameOf,
+    label,
 }: {
-    ids: readonly HudBlockId[];
-    open: HudBlockId | null;
-    onPick: (id: HudBlockId | null) => void;
+    ids: readonly Id[];
+    open: Id | null;
+    onPick: (id: Id | null) => void;
+    nameOf: (id: Id) => string;
+    label: string;
 }) {
-    const t = useTranslations('battleInterface');
-
     const [menu, setMenu] = useState(false);
 
     return (
@@ -37,8 +37,8 @@ export function FoldedPanels({
                 <HudIconButton
                     size="md"
                     data-hud-panels=""
-                    aria-label={t('panels.button')}
-                    title={t('panels.button')}
+                    aria-label={label}
+                    title={label}
                     className={cn(HUD_TOP_TILE, 'pointer-events-auto')}
                 >
                     <LayoutPanelLeft className="size-6" aria-hidden />
@@ -58,7 +58,7 @@ export function FoldedPanels({
                         }}
                         className="flex min-h-10 w-full items-center rounded-sm px-2 text-base text-hud-text hover:bg-hud-accent/15 aria-pressed:text-hud-accent-fg"
                     >
-                        {t(`blocks.${id}`)}
+                        {nameOf(id)}
                     </HudButton>
                 ))}
             </PopoverContent>

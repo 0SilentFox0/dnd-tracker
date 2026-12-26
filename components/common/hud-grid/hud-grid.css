@@ -1,0 +1,15 @@
+[data-hud-grid] { position: absolute; inset: 0; pointer-events: none; }
+
+.hud-slot-cell {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  container: hud-slot / size;
+}
+
+.hud-slot-cell:has([data-flyout-open], [data-hud-raised]) { z-index: 40; }
+.hud-slot-cell[data-overlay] { z-index: 45; }
+
+[data-hud-grid] [data-hud-call] .call-frame { width: auto; height: auto; flex: 1 1 8rem; aspect-ratio: 16 / 9; }

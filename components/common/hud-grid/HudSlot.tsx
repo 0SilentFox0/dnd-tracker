@@ -5,9 +5,12 @@ import { useMemo } from 'react';
 
 import { HudSlotContext, type HudSlotValue } from './hud-slot-context';
 
-import { HUD_ZONES } from '@/lib/constants/battle/hud';
-import type { Rect } from '@/lib/utils/battle/hud-layout';
-import type { HudBlockId, HudZone } from '@/types/battle/interface';
+import './hud-grid.css';
+import {
+    HUD_ZONES,
+    type HudZone,
+    type Rect,
+} from '@/lib/utils/common/hud-layout';
 
 const SIDES = { l: 'left', r: 'right', t: 'top', b: 'bottom' } as const;
 
@@ -22,7 +25,7 @@ export function HudSlot({
     overlay,
     children,
 }: {
-    id: HudBlockId;
+    id: string;
     zone: HudZone;
     px: Rect;
     hidden?: boolean;

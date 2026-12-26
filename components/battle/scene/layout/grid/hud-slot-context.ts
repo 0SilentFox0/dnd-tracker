@@ -1,24 +1,22 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { type Context, useContext } from 'react';
 
-import type { HudBlockId, HudSize } from '@/types/battle/interface';
+import {
+    type HudHost,
+    type HudPanels as AnyHudPanels,
+    type HudSlotValue,
+    HudTargetsContext,
+    useHudPanels as useAnyHudPanels,
+} from '@/components/common/hud-grid/hud-slot-context';
+import type { HudBlockId } from '@/types/battle/interface';
 
-export interface HudSlotValue {
-    side: 'left' | 'right' | 'top' | 'bottom';
-    flow: 'row' | 'col';
-    px: HudSize;
-}
-
-export const HudSlotContext = createContext<HudSlotValue | null>(null);
-
-/** null outside the grid */
-export const useHudSlot = () => useContext(HudSlotContext);
-
-export interface HudHost {
-    el: HTMLElement;
-    value: HudSlotValue;
-}
+export {
+    type HudHost,
+    HudSlotContext,
+    type HudSlotValue,
+    useHudSlot,
+} from '@/components/common/hud-grid/hud-slot-context';
 
 /** Hosts for what lives elsewhere in the tree; null = no grid, an empty entry = host not mounted yet */
 export interface HudSlotTargets {
@@ -34,16 +32,11 @@ export interface HudSlotTargets {
 
 export type HudHostId = 'tools' | 'palette' | 'dm';
 
-export const HudSlotTargetsContext = createContext<HudSlotTargets | null>(null);
+export const HudSlotTargetsContext =
+    HudTargetsContext as Context<HudSlotTargets | null>;
 
 export const useHudSlotTargets = () => useContext(HudSlotTargetsContext);
 
-export interface HudPanels {
-    /** blocks without a place that open from the menu */
-    listed: readonly HudBlockId[];
-    open: (id: HudBlockId) => void;
-}
+export type HudPanels = AnyHudPanels<HudBlockId>;
 
-export const HudPanelsContext = createContext<HudPanels | null>(null);
-
-export const useHudPanels = () => useContext(HudPanelsContext);
+export const useHudPanels = () => useAnyHudPanels() as HudPanels | null;
