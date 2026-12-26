@@ -2,21 +2,16 @@ import type { Prisma } from '@prisma/client';
 
 import type { BundleUnitProfile } from './unit-profiles';
 
-import { hashJson } from '@/lib/utils/battle/store/stable-json';
+import {
+    applyProfileDiff,
+    diffProfiles,
+    type ProfileReleasePlan,
+} from '@/lib/server/profiles/release';
 import { jsonContentInput } from '@/lib/utils/common/json';
 
-const CHUNK = 200;
+export { profileHash } from '@/lib/server/profiles/release';
 
-export const profileHash = (
-    p: Pick<BundleUnitProfile, 'lore' | 'facts' | 'gallery'>
-): string => hashJson({ lore: p.lore, facts: p.facts, gallery: p.gallery });
-
-export interface ProfileReleasePlan {
-    inserts: BundleUnitProfile[];
-    closes: string[];
-    /** Newest validFrom among the open rows. */
-    latest: number;
-}
+export type ProfileReleasePlan = ProfileReleasePlan<BundleUnitProfile>;
 
 export async function planProfileRelease(
     db: Prisma.TransactionClient,
@@ -25,58 +20,48 @@ export async function planProfileRelease(
 ): Promise<ProfileReleasePlan> {
     const open = await db.unitProfileRelease.findMany({
         where: { sourceCampaignId: templateId, validTo: null },
-        select: { unitId: true, validFrom: true, lore: true, facts: true, gallery: true },
+        select: {
+            unitId: true,
+            validFrom: true,
+            lore: true,
+            facts: true,
+            gallery: true,
+        },
     });
 
-    const openHashes = new Map(
-        open.map((row) => [
-            row.unitId,
-            profileHash({
-                lore: row.lore,
-                facts: row.facts,
-                gallery: row.gallery as string[],
-            }),
-        ])
+    return diffProfiles(
+        open.map((row) => ({ ...row, id: row.unitId })),
+        current,
+        (p) => p.unitId
     );
-
-    const now = new Map(current.map((p) => [p.unitId, profileHash(p)]));
-
-    return {
-        latest: open.reduce((max, row) => Math.max(max, row.validFrom), 0),
-        inserts: current.filter(
-            (p) => openHashes.get(p.unitId) !== now.get(p.unitId)
-        ),
-        closes: [...openHashes]
-            .filter(([unitId, hash]) => now.get(unitId) !== hash)
-            .map(([unitId]) => unitId),
-    };
 }
 
-export async function applyProfileRelease(
+export function applyProfileRelease(
     db: Prisma.TransactionClient,
     templateId: string,
     plan: ProfileReleasePlan,
     version: number
 ): Promise<void> {
-    for (let i = 0; i < plan.closes.length; i += CHUNK)
-        await db.unitProfileRelease.updateMany({
-            where: {
-                sourceCampaignId: templateId,
-                validTo: null,
-                unitId: { in: plan.closes.slice(i, i + CHUNK) },
-            },
-            data: { validTo: version },
-        });
-
-    for (let i = 0; i < plan.inserts.length; i += CHUNK)
-        await db.unitProfileRelease.createMany({
-            data: plan.inserts.slice(i, i + CHUNK).map((p) => ({
-                sourceCampaignId: templateId,
-                unitId: p.unitId,
-                lore: jsonContentInput(p.lore),
-                facts: jsonContentInput(p.facts),
-                gallery: jsonContentInput(p.gallery),
-                validFrom: version,
-            })),
-        });
+    return applyProfileDiff(plan, {
+        close: (ids) =>
+            db.unitProfileRelease.updateMany({
+                where: {
+                    sourceCampaignId: templateId,
+                    validTo: null,
+                    unitId: { in: ids },
+                },
+                data: { validTo: version },
+            }),
+        insert: (profiles) =>
+            db.unitProfileRelease.createMany({
+                data: profiles.map((p) => ({
+                    sourceCampaignId: templateId,
+                    unitId: p.unitId,
+                    lore: jsonContentInput(p.lore),
+                    facts: jsonContentInput(p.facts),
+                    gallery: jsonContentInput(p.gallery),
+                    validFrom: version,
+                })),
+            }),
+    });
 }

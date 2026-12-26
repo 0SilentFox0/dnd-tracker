@@ -1,27 +1,18 @@
-import { LOCATION_ORPHAN_MIN_AGE_MS } from '@/lib/constants/world';
 import { prisma } from '@/lib/db';
-import { sweepEach } from '@/lib/server/cron/sweep-each';
-import { pickOrphanLocationFiles } from '@/lib/server/world/location-file-sweep';
+import { profileFileSweep } from '@/lib/server/profiles/file-sweep';
 import {
     listSpellProfileFiles,
     removeSpellProfileObjects,
 } from '@/lib/supabase/world-map-storage';
 
-/** Removes spell profile uploads that no profile references; copies and published templates point at the source campaign's storage, so references are searched across all campaigns. */
-export async function sweepOrphanSpellProfileFiles(
-    campaignId: string,
-    {
-        olderThanMs = LOCATION_ORPHAN_MIN_AGE_MS,
-        signal,
-    }: { olderThanMs?: number; signal?: AbortSignal } = {}
-): Promise<{ deleted: number }> {
-    const files = await listSpellProfileFiles(campaignId);
-
-    if (files.length === 0) return { deleted: 0 };
-
-    const names = files.map((f) => f.name);
-
-    const referenced = await prisma.$queryRaw<{ name: string }[]>`
+export const {
+    sweep: sweepOrphanSpellProfileFiles,
+    sweepAll: sweepAllOrphanSpellProfileFiles,
+} = profileFileSweep({
+    log: '[spells] profile file',
+    list: listSpellProfileFiles,
+    remove: removeSpellProfileObjects,
+    referenced: (names) => prisma.$queryRaw<{ name: string }[]>`
         SELECT n.name FROM unnest(${names}::text[]) AS n(name)
         WHERE EXISTS (
             SELECT 1 FROM spell_profiles p
@@ -32,47 +23,27 @@ export async function sweepOrphanSpellProfileFiles(
             SELECT 1 FROM spell_profiles_base b
             WHERE position(n.name in b.gallery::text) > 0
                OR position(n.name in b.lore::text) > 0
-               OR position(n.name in b.facts::text) > 0)`;
+               OR position(n.name in b.facts::text) > 0)`,
+    holders: async () => {
+        const [spells, profiles, released] = await Promise.all([
+            prisma.spell.findMany({
+                select: { campaignId: true },
+                distinct: ['campaignId'],
+            }),
+            prisma.spellProfile.findMany({
+                select: { campaignId: true },
+                distinct: ['campaignId'],
+            }),
+            prisma.spellProfileRelease.findMany({
+                select: { sourceCampaignId: true },
+                distinct: ['sourceCampaignId'],
+            }),
+        ]);
 
-    const orphans = pickOrphanLocationFiles(
-        files,
-        referenced.map((r) => r.name),
-        Date.now(),
-        olderThanMs
-    );
-
-    signal?.throwIfAborted();
-    await removeSpellProfileObjects(campaignId, orphans);
-
-    return { deleted: orphans.length };
-}
-
-export async function sweepAllOrphanSpellProfileFiles(signal?: AbortSignal) {
-    const [spells, profiles, released] = await Promise.all([
-        prisma.spell.findMany({
-            select: { campaignId: true },
-            distinct: ['campaignId'],
-        }),
-        prisma.spellProfile.findMany({
-            select: { campaignId: true },
-            distinct: ['campaignId'],
-        }),
-        prisma.spellProfileRelease.findMany({
-            select: { sourceCampaignId: true },
-            distinct: ['sourceCampaignId'],
-        }),
-    ]);
-
-    const campaignIds = new Set([
-        ...spells.map((r) => r.campaignId),
-        ...profiles.map((r) => r.campaignId),
-        ...released.map((r) => r.sourceCampaignId),
-    ]);
-
-    return sweepEach(
-        campaignIds,
-        sweepOrphanSpellProfileFiles,
-        '[spells] profile file',
-        signal
-    );
-}
+        return [
+            spells.map((r) => r.campaignId),
+            profiles.map((r) => r.campaignId),
+            released.map((r) => r.sourceCampaignId),
+        ];
+    },
+});
