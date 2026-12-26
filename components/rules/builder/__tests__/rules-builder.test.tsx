@@ -126,6 +126,19 @@ describe('RulesDashboard', () => {
         }
     });
 
+    it('sizes art cards by a spacer, so the text is never squeezed', () => {
+        renderBuilder(<RulesDashboard />);
+
+        const card = screen.getByRole('link', {
+            name: /rulesBuilder\.groups\.combat/,
+        });
+
+        expect(
+            card.querySelector('[data-slot="rule-group-ratio"]')
+        ).not.toBeNull();
+        expect(card.className).not.toContain('aspect-');
+    });
+
     it('finds the ready mechanic by the word of the module it replaces', () => {
         renderBuilder(<RulesDashboard />);
 

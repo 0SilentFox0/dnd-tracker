@@ -8,6 +8,8 @@ export function OpportunityItem({ form }: { form: RulesFormState }) {
 
     const actions = form.data.actions;
 
+    if (!actions.enabled) return null;
+
     return (
         <SwitchField
             id="rules-actions-oa"

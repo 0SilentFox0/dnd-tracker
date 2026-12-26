@@ -21,9 +21,9 @@ export function ActionsSection({ form }: { form: RulesFormState }) {
                         form.set('actions', { ...actions, enabled: v })
                     }
                 />
+                {/* a module may work without the core actions, so each item decides for itself */}
+                <RulesItems section="actions" form={form} />
                 {actions.enabled && (
-                    <>
-                        <RulesItems section="actions" form={form} />
                         <SwitchField
                             id="rules-actions-variant"
                             label={t('sections.actions.variant')}
@@ -35,7 +35,6 @@ export function ActionsSection({ form }: { form: RulesFormState }) {
                                 })
                             }
                         />
-                    </>
                 )}
             </div>
         </RulesSection>

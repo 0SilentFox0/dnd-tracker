@@ -6,6 +6,9 @@ import '@/lib/test/install-systems';
 import { AttackType } from '@/lib/constants/battle';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { useCheckRoll } from '@/lib/hooks/battle/turn/useCheckRoll';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import type { PendingCheck } from '@/types/battle/checks';
 
 const check: PendingCheck = {
@@ -69,6 +72,33 @@ describe('useCheckRoll', () => {
             .current;
 
         expect(mine[0]?.abilityName).toEqual(label);
+    });
+
+    it('labels a check of an unnamed ready mechanic the same way', () => {
+        const { wrapper, battle } = fakeScene({ status: 'active' });
+
+        const [first] = battle.initiativeOrder;
+
+        const [ability] = mechanicAbilities(
+            {
+                customMechanics: {
+                    list: [READY_MECHANICS.counterBlow.build(DEFAULT_RULES)],
+                },
+            },
+            'heroes'
+        );
+
+        first.battleData.resolvedAbilities = [ability];
+        first.battleData.pendingChecks = [
+            { ...check, ownerId: first.basicInfo.id, abilityKey: ability.key },
+        ];
+
+        const { mine } = renderHook(() => useCheckRoll(), { wrapper }).result
+            .current;
+
+        expect(mine[0]?.abilityName).toEqual({
+            message: 'rules.readyMechanics.counterBlow.name',
+        });
     });
 
     it('shows nothing for a queue left in a finished battle', () => {

@@ -3,6 +3,10 @@ import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ParticipantRow } from '@/components/battle/participants/ParticipantRow';
+import {
+    HudSlotContext,
+    type HudSlotValue,
+} from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
@@ -15,7 +19,7 @@ enableRealIntl();
 
 afterEach(cleanup);
 
-const renderRow = (marked: boolean) => {
+const renderRow = (marked: boolean, slot: HudSlotValue | null = null) => {
     const { wrapper: Scene } = fakeScene({
         map: marked ? mazeMap({}, 8, 6) : undefined,
     });
@@ -23,6 +27,7 @@ const renderRow = (marked: boolean) => {
     return renderWithConfirm(
         <Scene>
             <TooltipProvider>
+                <HudSlotContext value={slot}>
                 <ParticipantRow
                     participant={createMockParticipant()}
                     effects={[]}
@@ -37,6 +42,7 @@ const renderRow = (marked: boolean) => {
                     impact={null}
                     onSelect={vi.fn()}
                 />
+                </HudSlotContext>
             </TooltipProvider>
         </Scene>
     );
@@ -53,5 +59,19 @@ describe('позначка маски у списку учасників', () =>
         renderRow(false);
 
         expect(screen.queryByLabelText('Підміна')).toBeNull();
+    });
+});
+
+describe('participant row in a narrow HUD block', () => {
+    it('marks armour class as secondary, so the block can give its room to the name', () => {
+        renderRow(false, {
+            side: 'left',
+            flow: 'col',
+            px: { w: 200, h: 120 },
+        });
+
+        expect(
+            document.querySelector('[data-row-secondary]')?.textContent
+        ).toBe('12');
     });
 });

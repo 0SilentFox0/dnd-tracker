@@ -15,6 +15,8 @@
 [data-hud-grid] [data-hud-block="initiative"] > button[aria-expanded="true"] { position: absolute; top: 0; right: 0; width: 1.75rem; height: 1.75rem; }
 
 [data-hud-check] { position: absolute; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; pointer-events: none; }
+/* the folded roll stays clickable above the side sheet (z 40) */
+[data-hud-check]:has([data-check-bar]) { z-index: 41; }
 
 [data-hud-grid] .hud-ribbon[data-tight] .hud-ribbon-cards > :nth-child(n+4) { display: none; }
 
@@ -38,5 +40,7 @@
 
 [data-hud-grid] [data-row-title] { flex-wrap: wrap; height: auto; }
 [data-hud-grid] [data-row-title] > span:first-child { flex: 1 0 auto; max-width: 100%; }
+/* a narrow block keeps the name readable; armour class stays in the details */
+@container hud-slot (max-width: 280px) { [data-hud-grid] [data-row-secondary] { display: none; } }
 
 [data-hud-grid] [data-hud-call] .call-frame { width: auto; height: auto; flex: 1 1 8rem; aspect-ratio: 16 / 9; }

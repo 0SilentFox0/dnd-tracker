@@ -164,7 +164,10 @@ export const ParticipantRow = memo(function ParticipantRow({
                 )}
             </div>
             {acText !== null && (
-                <span className="mt-3.5 flex w-16 shrink-0 items-center justify-end gap-1.5 self-start text-sm text-hud-soft">
+                <span
+                    data-row-secondary={inSlot || undefined}
+                    className="mt-3.5 flex w-16 shrink-0 items-center justify-end gap-1.5 self-start text-sm text-hud-soft"
+                >
                     {acText}
                     <Shield className="size-4 text-[var(--hud-muted)]" />
                 </span>

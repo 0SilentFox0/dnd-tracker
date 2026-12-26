@@ -31,7 +31,7 @@ export function RulesDashboard() {
 
     return (
         <HudPage width="wide" className={RULES_PAGE_CLASS}>
-            <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
                 <div className="min-w-0">
                     <h1 className={cn(RULES_TITLE_CLASS, 'text-4xl')}>
                         {t('page.title')}
@@ -40,7 +40,7 @@ export function RulesDashboard() {
                         {t('builder.subtitle')}
                     </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <RulesTocFilter value={query} onChange={setQuery} />
                     <RulesHistoryDialog
                         campaignId={campaignId}

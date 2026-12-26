@@ -54,10 +54,8 @@ export function GroupCard({ view, wide }: { view: GroupView; wide?: boolean }) {
             data-group={group}
             className={cn(
                 RULES_FRAME_CLASS,
-                'ds-interactive group flex h-full gap-4 transition-colors hover:border-hud-accent/60',
-                wide
-                    ? 'items-center px-4 py-3'
-                    : 'aspect-[9/4]'
+                'ds-interactive group flex h-full transition-colors hover:border-hud-accent/60',
+                wide && 'items-center gap-4 px-4 py-3'
             )}
         >
             {wide ? (
@@ -65,7 +63,15 @@ export function GroupCard({ view, wide }: { view: GroupView; wide?: boolean }) {
                     <Icon aria-hidden className="size-6" />
                 </span>
             ) : (
-                <RuleGroupArt group={group} className="w-[46%]" />
+                <>
+                    <RuleGroupArt group={group} className="w-[46%]" />
+                    {/* a minimum height that, unlike aspect-ratio, never squeezes the text */}
+                    <span
+                        aria-hidden
+                        data-slot="rule-group-ratio"
+                        className="w-0 shrink-0 pt-[44.444%]"
+                    />
+                </>
             )}
             <span
                 className={cn(
