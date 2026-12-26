@@ -28,7 +28,7 @@
 | `lib/utils/characters/resources/{schema,battle}.ts`, `lib/server/characters/core/{rest-handler,resources-handler}.ts`, `store/persist-resources.ts` | задача 5 етапу 4 | задача 5 після неї |
 | `ResourcesDialog.tsx`, блок `hero` у HUD | задача 6 етапу 4 | задача 8 після неї |
 
-Якщо етап 4 затримується, задачі 2, 3 і 6 йдуть без нього; задача 11 (оплата шкалою) чекає завжди. Задача 13 чекає перехід дня із задачі 5 етапу 4. Якщо 3б усе ж дійшла до `rest.ts` першою, вона створює `KEPT_ON_REST = ['copies']`, а етап 4 додає `tracks`.
+Якщо етап 4 затримується, задачі 2, 3 і 6 йдуть без нього; задача 11 (оплата шкалою) чекає завжди. Якщо 3б усе ж дійшла до `rest.ts` першою, вона створює `KEPT_ON_REST = ['copies']`, а етап 4 додає `tracks`.
 
 ## Review Focus
 
@@ -80,11 +80,12 @@ export const isMagicPool = (key: string): boolean;
 // slotKey: /^([1-9]|pact|(pay|hp):[1-9])$/ ; ефект: changeMana { op: 'add' | 'subtract', amount, target? }
 ```
 
+- Типові значення `roll`, коли ДМ його вмикає: `onFail.cost = 'full'` (норма 5e: слот іде повністю й за невдалої атаки). `testFail = 'half'` з'являється окремо, у задачі 13.
 - Слоти зі здоров'ям при нестачі теж потребують мітки, але `spellSlots` тоді лишаються, а основну оплату робить ресурс системи. `pay: 'system'` у мітці буває лише в цьому випадку.
 - `regenRound` = `hidden` у `player-fields.ts` і входить у список `participant-patch.ts`. `spellcasting` і `pools` чужих уже приховані.
 - `magicLayers` виключити з `AI_RULE_SECTIONS`; рядок реєстру `changeMana` поки що з порожнім `apply`.
 
-- [ ] Тести: кожен пункт рятується окремо; 8 або 10 цін, ціна 100, `healthPrices` з нулем → відхилено; порожній розділ = типовий; золоті знімки правил отримують лише новий розділ; старий `slotKey` проходить.
+- [ ] Тести: `roll` без `onFail.cost` читається як `'full'`; кожен пункт рятується окремо; 8 або 10 цін, ціна 100, `healthPrices` з нулем → відхилено; порожній розділ = типовий; золоті знімки правил отримують лише новий розділ; старий `slotKey` проходить.
 - [ ] Commit `feat(rules): contracts of the magic layers`
 
 ### Task 2: Оплата — смуга А
@@ -268,17 +269,19 @@ export function paymentChanged(before: unknown, after: unknown): boolean;
 
 ## Зріз W: Warhammer
 
-Починається після задачі 12 і відповідей на два нові питання специфікації. Рекомендовані значення нижче; інша відповідь міняє лише `testFail` або умову дня.
+Починається після задачі 12. Рішення власника 7 і 8 внесено: провал = половина, мана повертається за відпочинок.
 
-### Task 13: Ціна за складністю — один виконавець
+### Task 13: Ціна за складністю й відпочинок — один виконавець
 
-**Files:** Create `systems/wfrpmagic/rules/spell-weight.ts`; Modify `rules/systems/types/magic.ts`, `rules/magic-layers/{schema,defaults}.ts`, `battle/spell/pay/{choice,build,mana,health}.ts`, `spell/cast/steps/{complete-cast,fizzle,finish}.ts`, `systems/wfrpmagic/rules/index.ts`, `lib/server/battles/mutations/start/start-build-context.ts`, `utility-cast/{plan,commit}.ts`, `rest-handler.ts`, `game-clock.ts`
+**Files:** Create `systems/wfrpmagic/rules/spell-weight.ts`, `lib/utils/rules/rest-kinds.ts`; Modify `rules/systems/types/magic.ts`, `rules/magic-layers/{schema,defaults}.ts`, `battle/spell/pay/{choice,build,mana,health}.ts`, `spell/cast/steps/{complete-cast,fizzle,finish}.ts`, `systems/wfrpmagic/rules/index.ts`, `lib/server/battles/mutations/start/start-build-context.ts`, `utility-cast/{plan,commit}.ts`, `characters/resources/{rest,magic}.ts`, `lib/server/characters/core/rest-handler.ts`, `lib/server/world/travel/rest.ts`
 
 ```ts
 interface RuleSystemMagic { spellWeight?: { of(spell, rules): number; label: AppMessageKey; defaultMax: Formula } }
 interface CastResourceChoice { /* + */ weight?: number }                        // заповнює лише castChoice
 interface CastLayer { /* + */ weight?: { perUnit: number; healthPerUnit: number }; testFail?: 'full' | 'half' | 'none' }
 export const wfrpSpellWeight = (spell, rules) => spellCnOf(spell.casting?.magic, rules) ?? 0;
+export function restKindsOf(rules: Ruleset): { kinds: readonly RestKind[]; shared: boolean };   // shared: ['long'] бази без власних kinds
+export const restoreMana = (r: CharacterResources): CharacterResources;                       // прибирає лише MANA_KEY із charges
 // weight: perUnit 0.25..10 (1), healthPerUnit 0.25..10 (0.5), testFail 'half'; defaultMax '(intb + wpb) * 3'
 ```
 
@@ -287,24 +290,29 @@ export const wfrpSpellWeight = (spell, rules) => spellCnOf(spell.casting?.magic,
 - Провал проби: `fizzleCast` отримує частку за `testFail`; розсіяне (`cancelledBy`) і «провал жестів» платять повністю. Перевірка запасу стоїть до проби.
 - Вікно розсіяння: пробний прогін плати не зберігає, справжній повторює те саме зерно й платить раз.
 - Накопичення, надлишок, побічні ефекти, реагент, благословення й дива, істоти: код не змінюється.
-- Відновлення: `sessionCharges` уже повертає пули з `rest`. Новий день: база без `rest.kinds` і шар із маною → пули `isMagicPool` повні, у тому самому `UPDATE`, що й шкали з `day`. Інша база або вимкнений `persistResources` → нічого.
+- `restKindsOf`: власні `kinds` → вони, `shared: false`; інакше оплата `mana`, `persistResources` і `recovery.start: 'full'` → `['long']`, `shared: true`; інакше порожньо.
+- `restParty`: вид не з `restKindsOf` → наявна 409 `REST_KIND_UNSUPPORTED`, `close` лише за власних `kinds`. Гілка `shared` кличе `restoreMana` замість `applyRest` (там без `rest.apply` ресурси не міняються), мертвих пропускає, `restAbilityOutcome` не запускає; `deniedHeroes`, замок бою, журнал, годинник і відновлення шкал із `longRest` спільні.
+- `sessionCharges` лишає `isMagicPool`: «Нова сесія» мани не повертає. Без мани її результат той самий, що зараз.
+- `applyWorldRest`: `restParty` лише для виду, що є в `restKindsOf`, інакше сам годинник.
+- `foreignLimits` і далі дивиться на власні `rest.kinds`: спільний відпочинок не повертає лімітів умінь.
 
 - [ ] Тести ціни: складність 0, 1, 4, 6, 12, 18 × `perUnit` 0.5, 1, 1.5; дрібне, диво, відунське 0 → безкоштовно; Інт 40 / СВ 40 → 24; 65 / 78 → 39; дива й дрібні без інших заклять → запасу немає.
 - [ ] Тести касту: успіх, провал × `testFail`, критична проба зі SL менше складності, `fumble`, розсіяне, друге закляття War Wizard; 5 мани на складність 6 → відмова **до** проби, `rng` не зрушено, накопичене ціле; нестача здоров'ям; накопичення мани не міняє; поза боєм ті самі ціни.
-- [ ] Тести відновлення: нова сесія; день; три дні за раз; герой у бою; `dnd5e` на новий день нічого не отримує.
+- [ ] Тести відпочинку: мана 4/24 → 24/24, рани, удача, стани, `sessionUsed` і заряди вмінь ті самі; нова сесія й перехід дня ману не міняють, удачу сесія повертає; `short` → 409; без мани, без `persistResources` або «щобою з нуля» → 409, як зараз; гравець → 403; герой у бою → відмова, нічого не записано; мертвий; ефект заборони; шкала з `longRest`; подорож `long` і `short`; запис у журналі, +480 хвилин; `dnd5e` і `homm` без змін.
 - [ ] Типова кампанія Warhammer: 100 боїв із тими самими зернами до й після, нуль відмінностей.
 - [ ] Commit `feat(magic): a base may price a spell by its own weight`
 
 ### Task 14: Екрани й приймання — після 13
 
-**Files:** Create `components/rules/magic/WeightFields.tsx`; Modify `MagicLayersSection.tsx`, `rules/magic-layers/{cards,conflicts}.ts`, `systems/wfrpmagic/ui/{MagicTab,battle/CastTestBody}.tsx`, `messages/{uk,en}`, `docs/architecture/rule-systems.md`
+**Files:** Create `components/rules/magic/WeightFields.tsx`; Modify `components/characters/rest/{PartyRestActions,RestDialog}.tsx`, `MagicLayersSection.tsx`, `rules/magic-layers/{cards,conflicts}.ts`, `systems/wfrpmagic/ui/{MagicTab,battle/CastTestBody}.tsx`, `messages/{uk,en}`, `docs/architecture/rule-systems.md`
 
 - `cards.ts`: база зі `spellWeight` → лише «Як у системі» й «Мана»; база з `magic.tested` без ваги лишається для читання. Назва ваги з `label`. Поля й тексти за специфікацією, «Що бачить ДМ».
+- `PartyRestActions` бере види з `restKindsOf`, а не з `system.rest.kinds`. `RestDialog`: один вид → без ряду кнопок вибору; для `shared` напис про ману з ядра замість `DialogNote` системи. «Нова сесія» стоїть поруч, як зараз. Форма шкал (етап 4) теж питає `restKindsOf`, коли каже, що відпочинок недоступний.
 - Книга: «Складність 6 · 6 мани (лишиться 18)». Крок проби: «Провал коштує 3 мани». Вкладка магії: `MagicPool` і ціна біля складності.
 
-- [ ] Тести: склад карток для кожної бази; рядок-приклад 4/6/12; жодної назви системи в ядрі (`system-literals`); вікно без мани не змінилося; 390 px.
+- [ ] Тести: кнопка відпочинку є в базі без власного відпочинку лише на мані; діалог без вибору виду; d20 з двома видами без змін; склад карток для кожної бази; рядок-приклад 4/6/12; жодної назви системи в ядрі (`system-literals`); вікно без мани не змінилося; 390 px.
 - [ ] Повний прогін, `tsc`, lint, `/simplify` на зріз, одне рев'ю Opus, «що нового».
-- [ ] Наживо, нова кампанія Warhammer: закляття складності 4 вдалося й провалилося, накопичення, нестача здоров'ям, диво безкоштовне, нова сесія, новий день.
+- [ ] Наживо, нова кампанія Warhammer: закляття складності 4 вдалося й провалилося, накопичення, нестача здоров'ям, диво безкоштовне. Після бою: «Нова сесія» ману не повернула, «Відпочинок» повернув усю, рани й удача ті самі, у журналі є запис; відпочинок під час бою відмовлено; гравець кнопки не бачить.
 - [ ] Commit `feat(magic): mana on the screens of a casting-test base`
 
 ## Порядок і смуги
@@ -317,10 +325,10 @@ export const wfrpSpellWeight = (spell, rules) => spellCnOf(spell.casting?.magic,
 | 4 | 6, потім 7 (А) · 8 (В) | Sonnet ×2 |
 | 5 | 11 | Sonnet |
 | 6 | 12 | Sonnet, рев'ю Opus |
-| **частина d20 готова** | два нові питання власнику | — |
+| **частина d20 готова** | можна зливати без зрізу W | — |
 | 7 | 13, потім 14 (зріз W) | Sonnet, рев'ю Opus |
 
-Обсяг проти першої версії плану: замок (10) і відсотки істот (у 7 і 8) додають разом приблизно одну середню задачу; зріз W ще дві: 13 велика, 14 середня.
+Обсяг проти першої версії плану: замок (10) і відсотки істот (у 7 і 8) додають разом приблизно одну середню задачу; зріз W ще дві: 13 велика (з відпочинком, приблизно +чверть), 14 середня.
 
 | Смуга | Файли лише цієї смуги |
 |---|---|
