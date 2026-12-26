@@ -16,7 +16,7 @@ import {
     parseArmorProficiency,
 } from '@/systems/d20/rules/proficiency/trained';
 import type { BattleParticipant } from '@/types/battle';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const srd = (name: string) => {
     const c = classes.find((x) => x.name === name)!;

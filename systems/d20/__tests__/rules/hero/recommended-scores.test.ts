@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultCharacterFormData } from '@/lib/utils/characters/form/defaults';
 import { withRecommendedScores } from '@/systems/d20/rules/hero/recommended-scores';
 import type { CharacterFormData } from '@/types/characters';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const wizard = {
     id: 'w',

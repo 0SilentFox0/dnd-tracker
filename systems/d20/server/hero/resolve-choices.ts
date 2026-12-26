@@ -13,7 +13,7 @@ import type { Ruleset } from '@/lib/utils/battle/kit';
 import { toInputJson } from '@/lib/utils/common/json';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 export type ChoiceFields = {
     raceChoices: Prisma.InputJsonValue;

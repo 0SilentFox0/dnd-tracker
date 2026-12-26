@@ -4,7 +4,7 @@ import { keptAbilities } from '@/lib/utils/systems-kit/ability-sources';
 import { CHOICE_KINDS } from '@/systems/d20/constants/choices';
 import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
 import type { Ability } from '@/types/abilities';
-import type { ClassFeature } from '@/types/classes';
+import type { ClassFeature } from '@/systems/d20/types/classes';
 
 const KINDS = new Set<string>(CHOICE_KINDS);
 
@@ -79,7 +79,6 @@ export function choiceSpellIds(
 export const hasSpellChoice = (
     lists: readonly (readonly Choice[] | undefined)[]
 ): boolean => lists.some((choices) => choices?.some((c) => c.kind === 'spell'));
-
 
 /** `keepBroken` is for an editor: an ability it is not given is dropped by its save */
 export function readChoiceList(

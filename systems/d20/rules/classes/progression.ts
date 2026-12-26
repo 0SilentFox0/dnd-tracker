@@ -15,7 +15,7 @@ import type {
     CharacterClassEntry,
     ClassFeature,
     GameClassData,
-} from '@/types/classes';
+} from '@/systems/d20/types/classes';
 
 const itemsOf = (feature: ClassFeature): ProgressionItem[] =>
     feature.abilities.map((a) => ({

@@ -11,7 +11,7 @@ import type {
     SheetRest,
 } from '@/types/character-sheet';
 import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { HeroClassEntry } from '@/types/hero-classes';
 import type { TextRef } from '@/types/text';
 
 export type LevelResetColumns = Prisma.CharacterUncheckedUpdateInput;
@@ -58,7 +58,7 @@ export interface SheetBlockCtx {
     };
     rules: Ruleset;
     attacks?: readonly SheetAttack[];
-    classes?: ResolvedClassEntry[] | null;
+    classes?: HeroClassEntry[] | null;
     choices?: {
         skills: ReadonlySet<string>;
         expertise: ReadonlySet<string>;
@@ -91,7 +91,7 @@ export type AttackParts = (input: AttackPartsInput) => {
 
 export interface SheetRestCtx {
     participant: BattleParticipant;
-    classes: ResolvedClassEntry[];
+    classes: HeroClassEntry[];
     /** Empty while the campaign does not keep resources between battles */
     resources: CharacterResources;
     persist: boolean;

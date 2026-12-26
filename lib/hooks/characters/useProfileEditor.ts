@@ -9,7 +9,7 @@ import { GOAL_DRAFT, useGoalEditor } from './useGoalEditor';
 
 import { useHasKeptDrafts, useUnsavedChangesGuard } from '@/lib/hooks/common';
 import type { CharacterSheet } from '@/types/character-sheet';
-import type { HeroClassMode } from '@/types/classes';
+import type { HeroClassMode } from '@/types/hero-classes';
 
 export function useProfileEditor({
     campaignId,

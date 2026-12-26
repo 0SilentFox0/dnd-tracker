@@ -7,7 +7,7 @@ import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules, RulesSystemError } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const base = {
     id: 'ch1',

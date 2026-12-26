@@ -10,7 +10,7 @@ import { ImageUpload } from '@/components/common/fields/ImageUpload';
 import { HudSection } from '@/components/hud/form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { ClassColumn, Subclass } from '@/types/classes';
+import type { ClassColumn, Subclass } from '@/systems/d20/types/classes';
 
 interface SubclassSectionProps {
     campaignId: string;

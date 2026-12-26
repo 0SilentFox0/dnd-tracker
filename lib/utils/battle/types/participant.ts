@@ -4,7 +4,7 @@ import type { AttackType } from '@/lib/constants/battle';
 import type { WeaponTrait } from '@/lib/constants/weapon-traits';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleAttack } from '@/types/battle';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/hero-classes';
 import type { FeatEntry } from '@/types/feats';
 
 export type ArtifactModifier = {
@@ -62,7 +62,7 @@ export interface CampaignSpellContext {
         dmUserIds?: string[];
     };
     rules: Ruleset;
-    classesById?: Record<string, GameClassData>;
+    classesById?: Record<string, HeroClassRow>;
     featsById?: Record<string, FeatEntry>;
     backgroundsById?: Record<string, unknown>;
     skillsById?: Record<string, Prisma.SkillGetPayload<object>>;

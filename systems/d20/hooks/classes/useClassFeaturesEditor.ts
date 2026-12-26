@@ -4,7 +4,7 @@ import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { useErrorTotals } from '@/lib/hooks/common';
 import type { Choice } from '@/systems/d20/types/choices';
 import type { Ability } from '@/types/abilities';
-import type { ClassFeature } from '@/types/classes';
+import type { ClassFeature } from '@/systems/d20/types/classes';
 
 export function useClassFeaturesEditor(
     value: ClassFeature[],

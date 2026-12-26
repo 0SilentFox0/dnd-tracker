@@ -11,8 +11,12 @@ import { ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { useErrorTotals, useRowKeys } from '@/lib/hooks/common';
 import { CHOICE_KINDS } from '@/systems/d20/constants/choices';
 import { choiceSlug } from '@/systems/d20/rules/choices/slug';
-import type { Choice, ChoiceKind, ChoiceOwner } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type {
+    Choice,
+    ChoiceKind,
+    ChoiceOwner,
+} from '@/systems/d20/types/choices';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 interface ChoiceListEditorProps {
     campaignId: string;

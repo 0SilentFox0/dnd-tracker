@@ -4,7 +4,7 @@ import { calculateSpellSlotsForLevel } from './spell-slots';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/kit';
 import { fromJson } from '@/lib/utils/common/json';
 import type { HeroBuild, HeroRaceRow } from '@/lib/utils/rules/systems/types';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 import type { SpellSlotProgression } from '@/types/races';
 
 const progressionOf = (race: HeroRaceRow | null): SpellSlotProgression[] =>

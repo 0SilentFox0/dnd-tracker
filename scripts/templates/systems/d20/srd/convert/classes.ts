@@ -37,7 +37,7 @@ import {
     SKILL_KEYS,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
-import type { ClassCaster, ClassColumn } from '@/types/classes';
+import type { ClassCaster, ClassColumn } from '@/systems/d20/types/classes';
 
 const DROP_TYPES = new Set([
     'PROFICIENCY_BONUS',

@@ -1,5 +1,5 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 export function classSaveKeys(
     entries: readonly Pick<ResolvedClassEntry, 'class'>[]

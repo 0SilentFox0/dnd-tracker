@@ -6,13 +6,16 @@ import { ClassEntryRow } from './ClassEntryRow';
 
 import { Button } from '@/components/ui/button';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import {
     classTotalLevel,
     hitDiceLabel,
 } from '@/systems/d20/rules/classes/derive';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 
 interface CharacterClassesFieldProps {
     value: CharacterClassEntry[];

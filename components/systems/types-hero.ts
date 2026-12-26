@@ -3,14 +3,14 @@ import type { ComponentType, Dispatch, SetStateAction } from 'react';
 import type { AbilityKey } from '@/lib/constants/abilities';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { CharacterClassEntry, HeroClassMode } from '@/types/classes';
+import type { StoredClassEntry, HeroClassMode } from '@/types/hero-classes';
 import type { Race, RaceFormData } from '@/types/races';
 import type { FeatEntryForm, FeatEntryPrerequisite } from '@/types/feats';
 
 export interface LevelUpCharacter {
     campaignId: string;
     id: string;
-    entries: CharacterClassEntry[];
+    entries: StoredClassEntry[];
     hero?: {
         race: string;
         level: number;

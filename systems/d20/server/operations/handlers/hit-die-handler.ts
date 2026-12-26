@@ -5,12 +5,15 @@ import { CharacterLogKind } from '@/lib/constants/character-log';
 import {
     assertNotInActiveBattle,
     type CharacterGate,
-    classEntriesOf,
     ContentError,
     lockCharacters,
     prisma,
     writeCharacterLog,
 } from '@/lib/server/systems/kit';
+import {
+    classEntriesOf,
+    d20ClassTable,
+} from '@/systems/d20/rules/classes/entries';
 import { buildCharacterParticipant } from '@/lib/server/systems/kit/hero';
 import { rollDie } from '@/lib/utils/common/dice';
 import { readResources } from '@/lib/utils/systems-kit/hero';
@@ -45,7 +48,10 @@ export async function spendHitDieFor(
 
     const pool = rules.classes.enabled
         ? hitDicePool(
-              classEntriesOf(character.classes, context.classesById ?? {})
+              classEntriesOf(
+                  character.classes,
+                  d20ClassTable(context.classesById ?? {})
+              )
           )
         : [];
 

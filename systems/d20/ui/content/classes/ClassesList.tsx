@@ -19,7 +19,7 @@ import { useCanEditContent } from '@/lib/hooks/common';
 import { useClassesList } from '@/systems/d20/hooks/classes/useClassesList';
 import { ClassRow } from '@/systems/d20/ui/content/classes/ClassRow';
 import { CreateClassDialog } from '@/systems/d20/ui/content/classes/CreateClassDialog';
-import type { ClassCaster } from '@/types/classes';
+import type { ClassCaster } from '@/systems/d20/types/classes';
 
 const classesBanner = (
     stats: ReturnType<typeof useClassesList>['stats'],

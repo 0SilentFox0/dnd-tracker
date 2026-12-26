@@ -13,7 +13,7 @@ import { heroChoiceOwners, prunePicks } from '@/systems/d20/rules/choices/walk';
 import { wizardSteps } from '@/systems/d20/rules/choices/wizard';
 import { boardDone, boardItems } from '@/systems/d20/rules/quiz/board';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { ClassFeature, GameClassData } from '@/types/classes';
+import type { ClassFeature, GameClassData } from '@/systems/d20/types/classes';
 import type { ChoicePick } from '@/types/picks';
 
 const STYLE = 'fighting-style-2';
@@ -83,7 +83,10 @@ const plan = (
     known: Parameters<typeof planChoices>[0]['refs'] = refs,
     before: ChoicesState = {
         ...empty,
-        classes: after.classes.map(({ classId, level }) => ({ classId, level })),
+        classes: after.classes.map(({ classId, level }) => ({
+            classId,
+            level,
+        })),
     }
 ) =>
     planChoices({
@@ -160,9 +163,9 @@ describe('fighting styles that teach cantrips', () => {
     });
 
     it('the server takes only cantrips of that list, two at most', () => {
-        expect(codeOf(plan(withStyle(blessed('sp-guidance', 'sp-flame'))))).toBe(
-            null
-        );
+        expect(
+            codeOf(plan(withStyle(blessed('sp-guidance', 'sp-flame'))))
+        ).toBe(null);
         expect(
             codeOf(plan(withStyle(druidic('sp-guidance', 'sp-wisp'), 'ranger')))
         ).toBe(null);
@@ -182,7 +185,9 @@ describe('fighting styles that teach cantrips', () => {
             at,
         ]);
         expect(
-            codeOf(plan(withStyle(blessed('sp-flame', 'sp-guidance', 'sp-flame'))))
+            codeOf(
+                plan(withStyle(blessed('sp-flame', 'sp-guidance', 'sp-flame')))
+            )
         ).toEqual(['CHOICE_COUNT', at]);
     });
 
@@ -192,9 +197,7 @@ describe('fighting styles that teach cantrips', () => {
         const out = choiceSelections({
             ...state,
             race: null,
-            classes: [
-                { ...state.classes[0], class: paladin, subclass: null },
-            ],
+            classes: [{ ...state.classes[0], class: paladin, subclass: null }],
             featsById: refs.featsById,
             level: 2,
         });
@@ -237,23 +240,26 @@ describe('fighting styles that teach cantrips', () => {
     it.each([
         ['blessed-warrior', 'paladin', blessed('uk-flame', 'uk-light')],
         ['druidic-warrior', 'ranger', druidic('uk-wisp', 'uk-thorn')],
-    ])('a stored %s of a Ukrainian campaign can close both choices', (id, classId, full) => {
-        const stored = withStyle({ id }, classId);
+    ])(
+        'a stored %s of a Ukrainian campaign can close both choices',
+        (id, classId, full) => {
+            const stored = withStyle({ id }, classId);
 
-        const done = withStyle(full, classId);
+            const done = withStyle(full, classId);
 
-        const open = (s: ChoicesState) =>
-            pendingCount(
-                walkOwners(
-                    heroChoiceOwners(s, localized, hero),
+            const open = (s: ChoicesState) =>
+                pendingCount(
+                    walkOwners(
+                        heroChoiceOwners(s, localized, hero),
+                        localized
+                    ).filter((v) => v.path.includes(STYLE)),
                     localized
-                ).filter((v) => v.path.includes(STYLE)),
-                localized
-            );
+                );
 
-        expect([open(stored), open(done)]).toEqual([2, 0]);
-        expect(codeOf(plan(done, false, localized, stored))).toBeNull();
-    });
+            expect([open(stored), open(done)]).toEqual([2, 0]);
+            expect(codeOf(plan(done, false, localized, stored))).toBeNull();
+        }
+    );
 
     it('cleaning the picks keeps the cantrips and drops unknown ones', () => {
         const { state, dropped } = prunePicks(
@@ -286,7 +292,10 @@ describe('fighting styles that teach cantrips', () => {
 });
 
 it('a feat whose own choices are open keeps its step in the wizard', () => {
-    const initiate = { ...base.featsById['f-mi'], type: 'fightingStyle' as const };
+    const initiate = {
+        ...base.featsById['f-mi'],
+        type: 'fightingStyle' as const,
+    };
 
     const own = { ...refs, featsById: { 'f-mi': initiate } };
 

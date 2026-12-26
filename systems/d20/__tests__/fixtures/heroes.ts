@@ -10,7 +10,7 @@ import {
 } from '@/systems/d20/__tests__/rules/choices/fixtures';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { FeatData } from '@/systems/d20/types/choices';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const byId = <T extends { id: string }>(rows: T[]) =>
     Object.fromEntries(rows.map((r) => [r.id, r]));

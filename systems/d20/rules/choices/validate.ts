@@ -1,12 +1,25 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { isChoiceOpen, resolveChoiceCount } from '@/systems/d20/rules/choices/count';
+import {
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
+import {
+    isChoiceOpen,
+    resolveChoiceCount,
+} from '@/systems/d20/rules/choices/count';
 import { broughtBy } from '@/systems/d20/rules/choices/engine';
-import { isUnmet, requirementsOf } from '@/systems/d20/rules/choices/requirements';
+import {
+    isUnmet,
+    requirementsOf,
+} from '@/systems/d20/rules/choices/requirements';
 import type { ChoiceErrorCode, ChoiceIssue } from '@/systems/d20/types/choices';
-import type { Choice, ChoiceOwner, FeatData } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type {
+    Choice,
+    ChoiceOwner,
+    FeatData,
+} from '@/systems/d20/types/choices';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 import type { ChoicePick, Picks } from '@/types/picks';
 import type { SpellRef } from '@/types/spells';
 

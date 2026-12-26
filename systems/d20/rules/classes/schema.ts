@@ -17,7 +17,7 @@ import {
 } from '@/systems/d20/constants/classes';
 import { ClassChoicesSchema } from '@/systems/d20/rules/choices/definitions-schema';
 import type { Choice } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 export function choiceColumnIssues(
     choices: readonly Choice[] | undefined,

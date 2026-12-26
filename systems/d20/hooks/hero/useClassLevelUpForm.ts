@@ -7,6 +7,7 @@ import { useClassLevelUp } from './useClassLevelUp';
 import type { LevelUpCharacter } from '@/components/systems/types';
 import { useClasses } from '@/systems/d20/hooks/classes';
 import { levelUpChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
+import { d20StoredEntries } from '@/systems/d20/rules/classes/entries';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import {
     type MulticlassReason,
@@ -15,7 +16,10 @@ import {
 import { buildClassProgression } from '@/systems/d20/rules/classes/progression';
 import type { ProgressionRow } from '@/systems/d20/rules/classes/types';
 import type { Character } from '@/types/characters';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 import type { Picks } from '@/types/picks';
 
 interface UseClassLevelUpFormArgs {
@@ -42,7 +46,7 @@ export function useClassLevelUpForm({
     onClose,
     startNew,
 }: UseClassLevelUpFormArgs) {
-    const { entries } = character;
+    const entries = d20StoredEntries(character.entries);
 
     const { data: classes = NO_CLASSES } = useClasses(character.campaignId, {
         enabled: open,

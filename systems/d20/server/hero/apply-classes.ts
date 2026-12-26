@@ -10,7 +10,7 @@ import {
 } from '@/systems/d20/rules/classes/application';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 export {
     type ClassesApplied,

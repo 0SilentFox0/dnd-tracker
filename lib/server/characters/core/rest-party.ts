@@ -8,13 +8,13 @@ import { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import type { RestAbilityMember } from '@/lib/utils/characters/resources/rest-abilities';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/hero-classes';
 
 type HeroRow = Prisma.CharacterGetPayload<{ include: { inventory: true } }>;
 
 export interface RestingParty {
     members: Omit<RestAbilityMember, 'resources'>[];
-    classesById: Record<string, GameClassData>;
+    classesById: Record<string, HeroClassRow>;
 }
 
 /** Feats of the whole party at once: without them every hero loads the table. */

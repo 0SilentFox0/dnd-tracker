@@ -27,7 +27,11 @@ import {
     updateClassSchema,
 } from '@/systems/d20/rules/classes/schema';
 import { classNameTaken } from '@/systems/d20/server/content/class-name';
-import type { ClassFeature, GameClassData, Subclass } from '@/types/classes';
+import type {
+    ClassFeature,
+    GameClassData,
+    Subclass,
+} from '@/systems/d20/types/classes';
 
 type CreateInput = z.infer<typeof createClassSchema>;
 type UpdateInput = z.infer<typeof updateClassSchema>;

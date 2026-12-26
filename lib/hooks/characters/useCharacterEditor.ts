@@ -10,7 +10,7 @@ import {
     useCampaignMembers,
     useCampaignSystemSelection,
 } from '@/lib/hooks/campaigns';
-import { isConflict,useContentSave } from '@/lib/hooks/common';
+import { isConflict, useContentSave } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
 import {
     changedCharacterFields,
@@ -22,14 +22,14 @@ import { editBaseOf } from '@/lib/utils/content/edit-patch';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { Character, CharacterFormData } from '@/types/characters';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/hero-classes';
 import type { EquippedItems } from '@/types/inventory';
 
 export interface CharacterEditorOptions {
     campaignId: string;
     characterId: string;
     /** Class rows of the campaign; absent when its system has no class mode */
-    classesById?: Record<string, GameClassData>;
+    classesById?: Record<string, HeroClassRow>;
     onSaved: () => void;
 }
 
@@ -86,8 +86,7 @@ export function useCharacterEditor({
         requireClass: system ? statColumnsOf(system).has('classes') : undefined,
         onSubmit: async (data) => {
             const saved = await send(data).catch(async (e: unknown) => {
-                if (isConflict(e))
-                    await rebaseOnFresh();
+                if (isConflict(e)) await rebaseOnFresh();
 
                 throw e;
             });

@@ -11,7 +11,7 @@ import type {
     GameClassData,
     HitDie,
     Subclass,
-} from '@/types/classes';
+} from '@/systems/d20/types/classes';
 
 const asObject = (v: unknown): Record<string, unknown> =>
     isRecord(v) ? v : {};

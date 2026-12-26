@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useCharacterForm } from '@/lib/hooks/characters';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 describe('useCharacterForm', () => {
     it("без мертвих прив'язок: roleplay, мови, known spells", () => {

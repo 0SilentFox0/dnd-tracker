@@ -9,7 +9,7 @@ import {
 import { choiceIssue } from '@/systems/d20/rules/choices/validate';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import type { WalkRefs } from '@/systems/d20/types/owners';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import type { Picks } from '@/types/picks';
 
 type SkillGrant = Pick<GameClassData, 'skillChoices'>;

@@ -10,7 +10,7 @@ import { d20Feats, featureChoices } from '@/systems/d20/rules/choices/rows';
 import { classesById } from '@/systems/d20/rules/classes/lookup';
 import type { Choice, FeatData } from '@/systems/d20/types/choices';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import type { SpellRef } from '@/types/spells';
 
 const NO_SPELLS: SpellRef[] = [];
@@ -88,9 +88,7 @@ export function useChoiceRefs(
                       }
                     : null,
             classesById: classesById(classes.data ?? []),
-            featsById: Object.fromEntries(
-                featRows.map((f) => [f.id, f])
-            ),
+            featsById: Object.fromEntries(featRows.map((f) => [f.id, f])),
             spellsById: Object.fromEntries(spellRefs.map((s) => [s.id, s])),
             feats: [...featRows],
             spells: spellRefs,

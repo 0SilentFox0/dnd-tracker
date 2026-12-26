@@ -9,7 +9,7 @@ import { useLibraryList, useRailGroups, useSearch } from '@/lib/hooks/common';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import { classCatalogStats } from '@/systems/d20/rules/classes/catalog-stats';
 import type { ClassFormData } from '@/systems/d20/rules/classes/types';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const searchFields = (c: GameClassData) => [
     c.name,

@@ -73,7 +73,13 @@ const show = (enabled = false) =>
     render(
         <BasicEditTab
             editor={editor}
-            classMode={{ enabled, byId: {}, classes: [], pending: false }}
+            classMode={{
+                enabled,
+                byId: {},
+                entriesOf: () => [],
+                classes: [],
+                pending: false,
+            }}
         />
     );
 

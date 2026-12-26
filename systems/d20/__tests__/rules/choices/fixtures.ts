@@ -2,7 +2,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { Ability } from '@/types/abilities';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import type { SpellRef } from '@/types/spells';
 
 export const note = (id: string): Ability => ({

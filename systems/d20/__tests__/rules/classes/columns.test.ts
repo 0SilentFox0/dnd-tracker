@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { columnValueAt, parseColumnValue } from '@/systems/d20/rules/classes/column-value';
+import {
+    columnValueAt,
+    parseColumnValue,
+} from '@/systems/d20/rules/classes/column-value';
 import {
     classColumnIssues,
     classTableText,
     parseColumnValuesText,
 } from '@/systems/d20/rules/classes/columns';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 const levels = (f: (l: number) => string) =>
     Array.from({ length: 20 }, (_, i) => f(i + 1));

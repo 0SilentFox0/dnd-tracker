@@ -1,3 +1,4 @@
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { d20HalfProficiency } from './half-proficiency';
 import { abilityLines, armorTotal, checkBonus } from './lines';
 
@@ -47,7 +48,9 @@ function sheetMagic({
 }
 
 export const d20SheetBlock: SheetBlock = (ctx) => {
-    const { participant: p, character: c, attacks, classes, choices } = ctx;
+    const { participant: p, character: c, attacks, choices } = ctx;
+
+    const classes = ctx.classes && [...d20Entries(ctx.classes)];
 
     const prof = p.abilities.proficiencyBonus;
 

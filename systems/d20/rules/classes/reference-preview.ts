@@ -1,5 +1,5 @@
 import { toClassForReference } from '@/systems/d20/rules/classes/reference';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 import type { ClassForReference } from '@/types/info-reference';
 
 export function toClassReferencePreview(

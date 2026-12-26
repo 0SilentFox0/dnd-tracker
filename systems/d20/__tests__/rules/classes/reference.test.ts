@@ -5,7 +5,7 @@ import {
     classSummaryText,
     toClassForReference,
 } from '@/systems/d20/rules/classes/reference';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 describe('toClassForReference', () => {
     const base = {

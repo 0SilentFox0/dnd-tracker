@@ -33,7 +33,7 @@ import type { AbilityGroup } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { PoolValues, ResourcesStored } from '@/types/character-operations';
 import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { HeroClassEntry } from '@/types/hero-classes';
 import type { SheetRollBody, SheetRollResult } from '@/types/sheet-rolls';
 import type { FeatEntry } from '@/types/feats';
 import type { LogLine, TextRef } from '@/types/text';
@@ -141,7 +141,7 @@ export interface RuleSystemDefinition {
         xpFor?(level: number): number | null;
         maxHp(input: {
             character: CharacterHpInput;
-            entries?: readonly ResolvedClassEntry[] | null;
+            entries?: readonly HeroClassEntry[] | null;
             characteristics: unknown;
             rules: Ruleset;
         }): { total: number; breakdown: HpBreakdownLine[] };
@@ -178,7 +178,7 @@ export interface RuleSystemDefinition {
         /** Skills a hero is trained in and rolls, in the order of the sheet; absent means the sheet has no skill section */
         skills?: readonly SystemSkill[];
         /** Whether the classes halve the proficiency bonus on unproficient checks */
-        halfProficiency?(classes: readonly ResolvedClassEntry[]): boolean;
+        halfProficiency?(classes: readonly HeroClassEntry[]): boolean;
         attackParts?: AttackParts;
     };
     characteristics: {

@@ -1,5 +1,9 @@
 'use client';
 
+import {
+    d20ClassMode,
+    d20StoredEntries,
+} from '@/systems/d20/rules/classes/entries';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 
@@ -12,14 +16,16 @@ import { useClassEntriesField } from '@/systems/d20/hooks/hero';
 import { CharacterClassesField } from '@/systems/d20/ui/hero/class-field/CharacterClassesField';
 
 /** Level and subclass of the picked class; several classes get the rows of the character form */
-export function QuizClassRows({ basicInfo, classMode }: HeroClassFieldProps) {
+export function QuizClassRows({ basicInfo, ...props }: HeroClassFieldProps) {
+    const classMode = d20ClassMode(props.classMode);
+
     const t = useTranslations('characters.form.classes');
 
     const tq = useTranslations('characterQuiz.level');
 
     const setClasses = useClassEntriesField(basicInfo, classMode.byId);
 
-    const entries = basicInfo.data.classes ?? [];
+    const entries = d20StoredEntries(basicInfo.data.classes ?? []);
 
     if (entries.length > 1)
         return (

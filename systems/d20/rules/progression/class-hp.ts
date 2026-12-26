@@ -1,5 +1,5 @@
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 export function classHp(
     entries: ResolvedClassEntry[],

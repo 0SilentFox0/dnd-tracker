@@ -31,7 +31,7 @@ import {
 } from '@/systems/d20/rules/hero/ability-methods';
 import { generateCharacter } from '@/systems/d20/rules/hero/generate-character';
 import type { DraftInput } from '@/types/characters';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 export interface PlayerDraftGenerateOptions {
     campaignId: string;

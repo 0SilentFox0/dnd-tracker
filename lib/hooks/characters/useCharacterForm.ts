@@ -10,11 +10,11 @@ import {
     type InitialFormOptions,
 } from '@/lib/utils/characters/form/initial';
 import type { CharacterFormData } from '@/types/characters';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/hero-classes';
 
 interface UseCharacterFormOptions extends InitialFormOptions {
-    recommendScores?: Record<string, GameClassData>;
-    classesById?: Record<string, GameClassData>;
+    recommendScores?: Record<string, HeroClassRow>;
+    classesById?: Record<string, HeroClassRow>;
     requireRace?: boolean;
     requireClass?: boolean;
     onSubmit: (data: CharacterFormData) => Promise<CharacterFormData | void>;

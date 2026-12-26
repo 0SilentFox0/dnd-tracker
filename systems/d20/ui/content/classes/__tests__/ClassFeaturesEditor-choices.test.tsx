@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ClassFeaturesEditor } from '@/systems/d20/ui/content/classes/ClassFeaturesEditor';
-import type { ClassFeature } from '@/types/classes';
+import type { ClassFeature } from '@/systems/d20/types/classes';
 
 vi.mock('@/components/abilities', () => ({
     AbilityListEditor: () => <div data-testid="ability-editor" />,

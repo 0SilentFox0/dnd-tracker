@@ -9,7 +9,7 @@ import type {
     CharacterClassEntry,
     ClassColumn,
     GameClassData,
-} from '@/types/classes';
+} from '@/systems/d20/types/classes';
 import type { CharacterFeat, ChoicePick, Picks } from '@/types/picks';
 import type { SpellRef } from '@/types/spells';
 

@@ -10,7 +10,7 @@ import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import type { Choice } from '@/systems/d20/types/choices';
 import { ChoiceListEditor } from '@/systems/d20/ui/hero/choices/editor/ChoiceListEditor';
 import type { Ability } from '@/types/abilities';
-import type { ClassColumn, ClassFeature } from '@/types/classes';
+import type { ClassColumn, ClassFeature } from '@/systems/d20/types/classes';
 
 interface ClassFeatureLevelSectionProps {
     campaignId: string;

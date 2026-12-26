@@ -6,7 +6,7 @@ import { createBattleParticipantFromCharacter } from '@/lib/server/battles/parti
 import { type Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const levels = (f: (l: number) => string) =>
     Array.from({ length: 20 }, (_, i) => f(i + 1));

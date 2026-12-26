@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterClassesField } from '../CharacterClassesField';
 
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const base: Omit<GameClassData, 'id' | 'name' | 'hitDie' | 'subclassLevel'> = {
     icon: null,

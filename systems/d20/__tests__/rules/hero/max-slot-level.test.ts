@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import type {
+    GameClassData,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 const cls = (caster: GameClassData['caster']): GameClassData => ({
     id: caster,

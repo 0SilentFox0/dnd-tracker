@@ -1,3 +1,4 @@
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import { hitDicePool, restoreHitDice } from './hit-dice';
 
 import type { RuleSystemRest } from '@/lib/utils/rules/systems/types-rest';
@@ -21,7 +22,7 @@ export const d20Rest: RuleSystemRest = {
         return {
             hitDiceSpent: restoreHitDice(
                 r.hitDiceSpent,
-                hitDicePool([...classes]),
+                hitDicePool([...d20Entries(classes)]),
                 rules.outOfCombat.longRestHitDice
             ),
             exhaustion: Math.max(0, (r.exhaustion ?? 0) - 1),

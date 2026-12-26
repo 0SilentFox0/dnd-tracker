@@ -1,6 +1,9 @@
 import { classChoiceDefs } from './class-choices';
 
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 import type { StartingKit } from '@/types/picks';
 
 /** Only the first class carries a starting package; the pick stays on the entry as history. */

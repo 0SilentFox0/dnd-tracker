@@ -12,7 +12,7 @@ import {
     updateClass,
 } from '@/systems/d20/api/classes';
 import type { ClassFormData } from '@/systems/d20/rules/classes/types';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const classDependentKeys = (campaignId: string) => [
     classKeys.list(campaignId),

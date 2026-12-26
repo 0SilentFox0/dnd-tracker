@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { CHARACTER_OPERATIONS } from '@/lib/server/characters/operations/registry';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const h = vi.hoisted(() => ({
     character: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },

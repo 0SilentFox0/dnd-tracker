@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { elf, rogue } from './fixtures';
 
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 import {
     classSkillChoice,
     classSkillIssues,
@@ -12,7 +15,7 @@ import {
     withClassSkills,
 } from '@/systems/d20/rules/choices/class-skills';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const cls = {
     skillChoices: { count: 2, from: ['athletics', 'perception', 'survival'] },

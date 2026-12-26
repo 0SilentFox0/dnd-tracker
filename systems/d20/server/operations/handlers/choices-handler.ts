@@ -27,7 +27,7 @@ import {
     columnViewDto,
     withColumnView,
 } from '@/lib/utils/rules/systems/column-view';
-import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
 import { mergeBackground } from '@/systems/d20/rules/backgrounds/selection';
 import {
     choicesBodyOf,
@@ -38,7 +38,7 @@ import { subclassesLabel } from '@/systems/d20/rules/classes/derive';
 import { characteristicsPatch } from '@/systems/d20/server/operations/characteristics-patch';
 import type { ChoicesBody } from '@/systems/d20/types/choices';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 /** Class entries with the picks and new subclasses of the body; `label` is set only when a subclass was added */
 function classesAfter(

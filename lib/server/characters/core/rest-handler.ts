@@ -24,7 +24,6 @@ import {
     currentContentWrite,
 } from '@/lib/server/content/write-context';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { classEntriesOf } from '@/lib/utils/characters/class-entries';
 import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
@@ -43,6 +42,7 @@ import {
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { CharacterResources } from '@/types/character-state';
+import type { HeroClassRow } from '@/types/hero-classes';
 
 const LOG_KIND = {
     short: CharacterLogKind.SHORT_REST,
@@ -110,6 +110,12 @@ const publishRestClock = async (campaignId: string, gameMinutes: number) => {
     if (currentContentWrite()) afterContentCommit(publish);
     else await publish();
 };
+
+const entriesOf = (
+    system: ReturnType<typeof ruleSystemOf>,
+    stored: unknown,
+    byId: Record<string, HeroClassRow>
+) => system.heroBuild?.classEntries?.(stored, byId) ?? [];
 
 export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const { campaign } = access;
@@ -194,7 +200,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 resources: applyRest(body.kind as RestAction, current, {
                     rest: system.rest,
                     rules: campaign.rules,
-                    classes: classEntriesOf(c.classes, classesById),
+                    classes: entriesOf(system, c.classes, classesById),
                     pools: poolsOf(campaign.rules),
                 }),
                 dead: !!current.dead,

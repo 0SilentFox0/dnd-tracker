@@ -12,13 +12,19 @@ import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { ChoiceRace, FeatData } from '@/systems/d20/types/choices';
-import type { ChoiceOwnerVisit, ChoiceRefs, ChoiceWalkState, PickVisit, WalkRefs } from '@/systems/d20/types/owners';
+import type {
+    ChoiceOwnerVisit,
+    ChoiceRefs,
+    ChoiceWalkState,
+    PickVisit,
+    WalkRefs,
+} from '@/systems/d20/types/owners';
 import type {
     CharacterClassEntry,
     GameClassData,
     ResolvedClassEntry,
     Subclass,
-} from '@/types/classes';
+} from '@/systems/d20/types/classes';
 import type { CharacterFeat, Picks } from '@/types/picks';
 
 export type ChoiceOwnerRef =

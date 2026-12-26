@@ -19,7 +19,7 @@ import {
 } from '@/systems/d20/rules/choices/class-skills';
 import { choicesStateOf } from '@/systems/d20/rules/choices/state';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 export async function draftChoiceFields(input: {
     campaignId: string;

@@ -5,10 +5,21 @@ import {
     ABILITY_SCORE_CAP,
     type AbilityKey,
 } from '@/lib/constants/abilities';
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
-import { isUnmet, type Requirement, requirementsOf } from '@/systems/d20/rules/choices/requirements';
-import type { Choice, ChoiceOption, FeatData } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import {
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
+import {
+    isUnmet,
+    type Requirement,
+    requirementsOf,
+} from '@/systems/d20/rules/choices/requirements';
+import type {
+    Choice,
+    ChoiceOption,
+    FeatData,
+} from '@/systems/d20/types/choices';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 import type { ChoicePick } from '@/types/picks';
 import type { SpellRef } from '@/types/spells';
 
@@ -66,9 +77,10 @@ export interface OptionRow extends PickRow {
     option: ChoiceOption;
 }
 
-const NO_SCORES = Object.fromEntries(
-    ABILITY_KEYS.map((k) => [k, 0])
-) as Record<AbilityKey, number>;
+const NO_SCORES = Object.fromEntries(ABILITY_KEYS.map((k) => [k, 0])) as Record<
+    AbilityKey,
+    number
+>;
 
 export function optionRows(
     choice: Choice,
@@ -122,11 +134,15 @@ export function featRows(
         const pick = value.find((p) => p.id === feat.id);
 
         const taken =
-            !feat.repeatable && !pick && (ctx.featCounts?.get(feat.id) ?? 0) > 0;
+            !feat.repeatable &&
+            !pick &&
+            (ctx.featCounts?.get(feat.id) ?? 0) > 0;
 
         const list = featSpellList(feat);
 
-        const isNamesake = feats.some((o) => o !== feat && o.name === feat.name);
+        const isNamesake = feats.some(
+            (o) => o !== feat && o.name === feat.name
+        );
 
         return {
             feat,
@@ -150,7 +166,10 @@ export interface SkillRow {
 export function skillRows(
     choice: Choice,
     value: readonly ChoicePick[],
-    { proficient, skillCounts }: Pick<PickerContext, 'proficient' | 'skillCounts'>
+    {
+        proficient,
+        skillCounts,
+    }: Pick<PickerContext, 'proficient' | 'skillCounts'>
 ): SkillRow[] {
     const isExpertise = choice.kind === 'expertise';
 
@@ -243,7 +262,8 @@ export function abilityRaise(
 
             const atMax = after >= max;
 
-            const isFull = maxPerAbility !== undefined && added >= maxPerAbility;
+            const isFull =
+                maxPerAbility !== undefined && added >= maxPerAbility;
 
             return {
                 ability,

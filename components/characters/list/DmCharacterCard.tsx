@@ -14,7 +14,6 @@ import { useRuleSystem } from '@/lib/hooks/systems';
 import { useText } from '@/lib/i18n/use-text';
 import { cn } from '@/lib/utils';
 import { heroCardFigures } from '@/lib/utils/characters/card-figures';
-import { resolveClassEntries } from '@/lib/utils/characters/class-entries';
 import { roleLabel } from '@/lib/utils/characters/role-label';
 import { signed } from '@/lib/utils/common/format';
 import { rerollTokenOn } from '@/lib/utils/rules/reroll-token-on';
@@ -84,7 +83,7 @@ export function DmCharacterCard({
 
     const entries =
         classMode.enabled && character.classes?.length
-            ? resolveClassEntries(character.classes, classMode.byId)
+            ? classMode.entriesOf(character.classes)
             : null;
 
     const topClass = entries?.reduce<(typeof entries)[number] | null>(

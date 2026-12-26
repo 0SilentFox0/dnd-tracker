@@ -1,5 +1,5 @@
 import type { Translator } from '@/lib/utils/battle/kit';
-import type { ClassFeature, GameClassData } from '@/types/classes';
+import type { ClassFeature, GameClassData } from '@/systems/d20/types/classes';
 import type {
     ClassFeatureForReference,
     ClassForReference,

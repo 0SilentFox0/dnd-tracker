@@ -73,7 +73,6 @@ export { parseBody } from '@/lib/utils/api/parse-body';
 export { readLimitedBody } from '@/lib/utils/api/read-limited-body';
 export { localeOrRequest } from '@/lib/utils/api/translate-error';
 export { loadFeatsById } from '@/lib/utils/battle/participant/load-feats';
-export { classEntriesOf } from '@/lib/utils/characters/class-entries';
 export { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
 export { sheetActiveEffects } from '@/lib/utils/characters/sheet-effects/to-active';
 export { classesEnabled } from '@/lib/utils/rules/classes-enabled';

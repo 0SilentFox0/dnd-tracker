@@ -12,7 +12,7 @@ import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { skillCards } from '@/lib/utils/systems-kit/hero';
 import { classSkillChoice } from '@/systems/d20/rules/choices/class-skills';
 import { classSaveKeys } from '@/systems/d20/rules/classes/saves';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 /** The boards of combat, choices and class skills of a hero being created */
 export function usePlayerQuizBoards({

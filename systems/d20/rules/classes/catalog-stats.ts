@@ -1,4 +1,4 @@
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 export interface ClassCatalogStats {
     classes: number;

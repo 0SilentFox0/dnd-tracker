@@ -8,8 +8,10 @@ import '@/components/systems/registry';
 import { DmCharacterCard } from '@/components/characters/list/DmCharacterCard';
 import { defaultRulesFor } from '@/lib/utils/rules/section-registry';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
+import { resolveClassEntries } from '@/systems/d20/rules/classes/entries';
+import type { StoredClassEntry } from '@/types/hero-classes';
 import type { CharacterListItem } from '@/types/characters';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const mocks = vi.hoisted(() => ({
     rules: vi.fn(),
@@ -74,7 +76,11 @@ describe('DmCharacterCard initiative', () => {
         mocks.rules.mockReturnValue({
             data: defaultRulesFor({ key: 'dnd5e' }),
         });
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         mocks.system.mockReturnValue({
             key: 'dnd5e',
             system: RULE_SYSTEM_REGISTRY.dnd5e,
@@ -121,6 +127,8 @@ describe('DmCharacterCard HP', () => {
         mocks.classMode.mockReturnValue({
             enabled: true,
             byId: { f: fighter },
+            entriesOf: (stored: StoredClassEntry[]) =>
+                resolveClassEntries(stored, { f: fighter } as never),
         });
         renderCard({ ...character, classes: [{ classId: 'f', level: 3 }] });
 
@@ -131,6 +139,8 @@ describe('DmCharacterCard HP', () => {
         mocks.classMode.mockReturnValue({
             enabled: true,
             byId: { f: fighter },
+            entriesOf: (stored: StoredClassEntry[]) =>
+                resolveClassEntries(stored, { f: fighter } as never),
         });
         renderCard(character);
 
@@ -138,7 +148,11 @@ describe('DmCharacterCard HP', () => {
     });
 
     it('класи вимкнені в правилах — формула героя навіть із записами', () => {
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         renderCard({ ...character, classes: [{ classId: 'f', level: 3 }] });
 
         expect(screen.queryByText('28')).toBeNull();
@@ -157,7 +171,11 @@ describe('DmCharacterCard baked max HP', () => {
             system: RULE_SYSTEM_REGISTRY.dnd5e,
             ready: true,
         });
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         renderCard({ ...character, maxHp: 77 });
 
         expect(screen.getByText('77')).toBeTruthy();
@@ -174,7 +192,11 @@ describe('DmCharacterCard before the rules load', () => {
             ready: false,
         });
         mocks.rules.mockReturnValue({ data: undefined });
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         renderCard(character);
 
         expect(screen.queryByText('HP')).toBeNull();
@@ -192,7 +214,11 @@ describe('DmCharacterCard HP before the ruleset loads', () => {
             ready: true,
         });
         mocks.rules.mockReturnValue({ data: undefined });
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         renderCard(character);
 
         expect(screen.getByText('—')).toBeTruthy();
@@ -210,7 +236,11 @@ describe('DmCharacterCard class line', () => {
         over: Partial<CharacterListItem> = {}
     ) => {
         mocks.rules.mockReturnValue({ data: undefined });
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         mocks.system.mockReturnValue(
             key
                 ? { key, system: RULE_SYSTEM_REGISTRY[key], ready: true }
@@ -252,7 +282,11 @@ describe('DmCharacterCard XP', () => {
         mocks.rules.mockReturnValue({
             data: { ...rules, outOfCombat: { ...rules.outOfCombat, xp: true } },
         });
-        mocks.classMode.mockReturnValue({ enabled: false, byId: {} });
+        mocks.classMode.mockReturnValue({
+            enabled: false,
+            byId: {},
+            entriesOf: () => [],
+        });
         mocks.system.mockReturnValue({
             key,
             system: RULE_SYSTEM_REGISTRY[key],
@@ -301,6 +335,7 @@ describe('DmCharacterCard level-up menu', () => {
         mocks.classMode.mockReturnValue({
             enabled: false,
             byId: {},
+            entriesOf: () => [],
             isPending: false,
         });
         withLevelUp(character);
@@ -312,6 +347,8 @@ describe('DmCharacterCard level-up menu', () => {
         mocks.classMode.mockReturnValue({
             enabled: true,
             byId: { f: fighter },
+            entriesOf: (stored: StoredClassEntry[]) =>
+                resolveClassEntries(stored, { f: fighter } as never),
             isPending: false,
         });
         withLevelUp({

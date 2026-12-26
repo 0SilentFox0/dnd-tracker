@@ -1,6 +1,6 @@
 import { currentHp, withHp } from '@/lib/utils/battle/kit';
 import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 export interface HitDiceEntry {
     classId: string;

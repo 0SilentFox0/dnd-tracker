@@ -1,3 +1,4 @@
+import { d20Entries } from '@/systems/d20/rules/classes/entries';
 import type {
     SheetRestCtx,
     SheetRestPart,
@@ -16,7 +17,7 @@ export function d20SheetRest({
     return {
         exhaustion: r.exhaustion ?? 0,
         hitDice: persist
-            ? hitDicePool(classes).map((e) => ({
+            ? hitDicePool([...d20Entries(classes)]).map((e) => ({
                   classId: e.classId,
                   name: e.name,
                   die: e.die,

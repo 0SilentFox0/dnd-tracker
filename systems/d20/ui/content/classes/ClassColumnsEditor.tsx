@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { MAX_CLASS_COLUMNS } from '@/systems/d20/constants/classes';
 import { useClassColumnsActions } from '@/systems/d20/hooks/classes/useClassColumnsActions';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 const PASTE_SEPARATORS = /[,\t\n]/;
 

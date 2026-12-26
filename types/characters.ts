@@ -1,7 +1,7 @@
 import type { PublicUser } from './campaigns';
 import type { ShownInitiative } from './character-sheet';
 import type { CharacterGoal, CharacterResources } from './character-state';
-import type { CharacterClassEntry } from './classes';
+import type { StoredClassEntry } from '@/types/hero-classes';
 import type { EquippedItems, InventoryItem } from './inventory';
 
 import type {
@@ -29,7 +29,7 @@ export interface CharacterFormData {
         level: number;
         class: string;
         subclass?: string;
-        classes?: CharacterClassEntry[];
+        classes?: StoredClassEntry[];
         archetype?: string;
         race: string;
         subrace?: string;
@@ -91,7 +91,7 @@ export interface Character {
     subclass?: string;
     raceChoices?: Picks;
     feats?: CharacterFeat[];
-    classes?: CharacterClassEntry[];
+    classes?: StoredClassEntry[];
     race: string;
     subrace?: string;
     alignment?: string;

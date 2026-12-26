@@ -17,7 +17,7 @@ import type { ChoiceRefsView } from '@/systems/d20/hooks/hero';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
 import { ChoicesEditor } from '@/systems/d20/ui/hero/choices/editor/ChoicesEditor';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const view = { ...refs, ready: true, feats: Object.values(featsById), spells };
 
@@ -187,7 +187,9 @@ describe('ChoicesEditor', () => {
             'A scholargameTerms.dndSkills.arcana, gameTerms.dndSkills.historyInk, QuillA bookchoices.editor.originFirst'
         );
         expect(
-            screen.getByText('choices.editor.backgroundFeat {"name":"Magic Initiate"}')
+            screen.getByText(
+                'choices.editor.backgroundFeat {"name":"Magic Initiate"}'
+            )
         ).toBeTruthy();
         expect(screen.getByText('Cantrips')).toBeTruthy();
         expect(

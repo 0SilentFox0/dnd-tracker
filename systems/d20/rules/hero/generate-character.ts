@@ -17,7 +17,7 @@ import {
     generateBackstory,
     generateName,
 } from '@/lib/utils/systems-kit/hero-generate';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 export type GeneratorClass = Pick<
     GameClassData,

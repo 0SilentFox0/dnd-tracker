@@ -1,7 +1,10 @@
 import { applyClassScale } from '../classes/scale';
 
 import type { AbilityGroup } from '@/types/abilities';
-import type { ClassFeature, ResolvedClassEntry } from '@/types/classes';
+import type {
+    ClassFeature,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 const upTo = (features: readonly ClassFeature[], level: number) =>
     features.filter((f) => f.level <= level).flatMap((f) => f.abilities);

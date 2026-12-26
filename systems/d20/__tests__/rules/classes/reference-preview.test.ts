@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { toClassReferencePreview } from '@/systems/d20/rules/classes/reference-preview';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const data: Omit<GameClassData, 'id'> = {
     name: 'Rogue',

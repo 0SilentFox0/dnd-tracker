@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useRowKeys } from '@/lib/hooks/common';
 import { choiceSlug } from '@/systems/d20/rules/choices/slug';
 import type { ChoiceOption, ChoiceOwner } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 interface ChoiceOptionsEditorProps {
     campaignId: string;

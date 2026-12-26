@@ -1,7 +1,7 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { TextRef } from '@/types/text';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { HeroClassEntry } from '@/types/hero-classes';
 
 export interface HpBreakdownLine {
     label: string;
@@ -11,7 +11,7 @@ export interface HpBreakdownLine {
 export function characterBaseHp(
     c: { level: number; constitution: number; archetype?: string | null },
     opts: {
-        entries?: readonly ResolvedClassEntry[] | null;
+        entries?: readonly HeroClassEntry[] | null;
         rules: Ruleset;
         characteristics?: unknown;
     }

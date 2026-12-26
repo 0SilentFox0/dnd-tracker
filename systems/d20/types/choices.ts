@@ -3,7 +3,7 @@ import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { CHOICE_KINDS, FEAT_TYPES } from '@/systems/d20/constants/choices';
 import type { SpellGrantPolicy } from '@/systems/d20/types/selections';
 import type { Ability } from '@/types/abilities';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 import type { FeatEntry } from '@/types/feats';
 import type { StartingKit } from '@/types/picks';
 import type { CharacterFeat, Picks } from '@/types/picks';

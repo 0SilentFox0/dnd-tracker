@@ -1,7 +1,7 @@
 import { MAX_CLASS_LEVEL } from '@/lib/constants/classes';
 import { clamp } from '@/lib/utils/common/clamp';
 import { DICE_TERM_PATTERN } from '@/lib/utils/common/dice';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 export type ColumnValue = number | string;
 

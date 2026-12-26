@@ -7,7 +7,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
-import type { GameClassData } from '@/types/classes';
+import type { HeroClassRow } from '@/types/hero-classes';
 import type { LogLine } from '@/types/text';
 
 export type D20Mode = 'advantage' | 'disadvantage' | 'normal';
@@ -163,11 +163,7 @@ export interface RuleSystemSaves {
 /** Armour/weapon lists a participant is trained in, built from classes and granted flags */
 export interface RuleSystemProficiency {
     fromClasses(
-        classes: readonly (
-            | Pick<GameClassData, 'proficiencies' | 'multiclassProficiencies'>
-            | null
-            | undefined
-        )[]
+        classes: readonly (HeroClassRow | null | undefined)[]
     ): { armor: string[]; weapons: string[] } | undefined;
     withGranted(p: BattleParticipant): BattleParticipant;
     /** Proficiency bonus of a participant; a system without one reports 0 */

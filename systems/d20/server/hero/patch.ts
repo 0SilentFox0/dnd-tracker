@@ -23,7 +23,7 @@ import {
 import type { ClassesApplied } from '@/systems/d20/rules/classes/application';
 import { keepSpentSlots } from '@/systems/d20/rules/hero/class-slots';
 import type { SpellSlots } from '@/systems/d20/rules/hero/spell-slots';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 async function classesOf(
     { campaign, data, current, db }: HeroPatchInput,

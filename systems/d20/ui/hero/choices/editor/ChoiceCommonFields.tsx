@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { hasMarkdownTable } from '@/lib/utils/systems-kit/text';
 import { CHOICE_LIMITS } from '@/systems/d20/constants/choices';
 import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 interface ChoiceFieldProps {
     index: number;

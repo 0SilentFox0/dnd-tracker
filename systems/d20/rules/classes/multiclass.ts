@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { CLASS_NAMES_UK } from '@/lib/constants/import-aliases/class-names-uk';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 export const MULTICLASS_MIN_SCORE = 13;
 

@@ -20,7 +20,7 @@ import {
 } from '@/systems/d20/rules/quiz/board';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
 import type { Choice } from '@/systems/d20/types/choices';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const option = (id: string, extra: Partial<Choice> = {}): Choice => ({
     id,
@@ -254,7 +254,9 @@ describe('boardError', () => {
         const path = `${styleItem.step.key}.0.weapon`;
 
         expect(boardError([issue(path)], styleItem)).toBe(path);
-        expect(boardError([issue('classes.other.x')], styleItem)).toBeUndefined();
+        expect(
+            boardError([issue('classes.other.x')], styleItem)
+        ).toBeUndefined();
     });
 });
 

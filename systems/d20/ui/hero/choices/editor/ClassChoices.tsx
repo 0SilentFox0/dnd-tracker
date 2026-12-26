@@ -7,7 +7,7 @@ import { classChoiceDefs } from '@/systems/d20/rules/choices/class-choices';
 import { isChoiceOpen } from '@/systems/d20/rules/choices/count';
 import type { Choice } from '@/systems/d20/types/choices';
 import { classPickerContext } from '@/systems/d20/ui/hero/choices/picker/picker-context';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 /** A level-up shows the choices of its level and those whose count grows with the class */
 const isLevelUpChoice = (c: Choice, level: number) =>

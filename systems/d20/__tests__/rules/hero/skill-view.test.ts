@@ -5,7 +5,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { skillLedgerView } from '@/systems/d20/rules/hero/skill-view';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const scores = {
     strength: 10,

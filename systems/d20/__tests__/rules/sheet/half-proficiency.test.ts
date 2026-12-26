@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { halfProficiencyOf } from '@/lib/utils/characters/skills/half';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { d20HalfProficiency } from '@/systems/d20/rules/sheet/half-proficiency';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import type {
+    GameClassData,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 const entry = (half?: boolean, level = 2): ResolvedClassEntry =>
     ({

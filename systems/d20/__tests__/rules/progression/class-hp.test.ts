@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { classHp } from '@/systems/d20/rules/progression/class-hp';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import type {
+    GameClassData,
+    ResolvedClassEntry,
+} from '@/systems/d20/types/classes';
 
 const cls = (over: Partial<GameClassData> = {}): GameClassData => ({
     id: 'c',

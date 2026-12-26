@@ -13,7 +13,11 @@ import type {
     HeroBuildInput,
     RuleSystemHeroBuild,
 } from '@/lib/utils/rules/systems/types';
-import { resolveClassEntries } from '@/lib/utils/systems-kit/hero';
+import {
+    classEntriesOf,
+    d20ClassTable,
+    resolveClassEntries,
+} from '@/systems/d20/rules/classes/entries';
 import { describeFeatPicks } from '@/systems/d20/rules/choices/describe';
 import { walkOwners } from '@/systems/d20/rules/choices/engine';
 import {
@@ -33,7 +37,7 @@ import { classSaveKeys, classSaves } from '@/systems/d20/rules/classes/saves';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
 import type { ChoiceOwnerVisit } from '@/systems/d20/types/owners';
 import type { ChoiceSelections } from '@/systems/d20/types/selections';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 function picksOf(
     { character, race, refs }: HeroBuildInput,
@@ -78,6 +82,8 @@ function picksOf(
 }
 
 export const D20_HERO_BUILD: RuleSystemHeroBuild = {
+    classEntries: (stored, classesById) =>
+        classEntriesOf(stored, d20ClassTable(classesById)),
     pendingChoices(owners, refs) {
         const rows = d20BuildRefs({ classesById: {}, ...refs });
 
@@ -101,7 +107,7 @@ export const D20_HERO_BUILD: RuleSystemHeroBuild = {
 
         const entries = resolveClassEntries(
             heroClassEntries(character, rules),
-            refs.classesById
+            d20ClassTable(refs.classesById)
         );
 
         // rows whose class is gone from the library leave the hero on the flat columns

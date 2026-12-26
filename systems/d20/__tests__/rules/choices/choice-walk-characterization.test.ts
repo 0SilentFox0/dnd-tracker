@@ -6,7 +6,7 @@ import { choiceSelections } from '@/systems/d20/rules/choices/selections';
 import { prunePicks, visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { BackgroundData } from '@/systems/d20/types/backgrounds';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 const background: BackgroundData = {
     id: 'bg',

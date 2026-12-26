@@ -10,7 +10,7 @@ import { useTranslator } from '@/lib/hooks/systems-kit';
 import { CLASS_CASTERS } from '@/systems/d20/constants/classes';
 import type { ClassFormData } from '@/systems/d20/rules/classes/types';
 import { SpellListHint } from '@/systems/d20/ui/content/classes/SpellListHint';
-import type { ClassCaster } from '@/types/classes';
+import type { ClassCaster } from '@/systems/d20/types/classes';
 
 interface Props {
     data: ClassFormData;

@@ -17,8 +17,12 @@ import type {
     SpellResolution,
     SpellTargeting,
 } from '@/lib/utils/spells/model/schema';
-import type { Choice, FeatPrerequisite, FeatType } from '@/systems/d20/types/choices';
-import type { ClassCaster, ClassColumn } from '@/types/classes';
+import type {
+    Choice,
+    FeatPrerequisite,
+    FeatType,
+} from '@/systems/d20/types/choices';
+import type { ClassCaster, ClassColumn } from '@/systems/d20/types/classes';
 import type { UnitSpellcasting, UnitStatblock } from '@/types/units';
 
 export const SRD_KINDS = [

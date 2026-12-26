@@ -21,7 +21,7 @@ import type { ChoicesState } from '@/systems/d20/types/choices';
 import type { FeatData } from '@/systems/d20/types/choices';
 import { ChoiceWizard } from '@/systems/d20/ui/hero/choices/picker/ChoiceWizard';
 import { SubclassCard } from '@/systems/d20/ui/hero/choices/picker/SubclassCard';
-import type { GameClassData } from '@/types/classes';
+import type { GameClassData } from '@/systems/d20/types/classes';
 
 const mocks = vi.hoisted(() => ({
     save: vi.fn(),

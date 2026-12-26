@@ -19,7 +19,7 @@ import { toggleItem } from '@/lib/utils/common/collections';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { CHOICE_LIMITS, FEAT_TYPES } from '@/systems/d20/constants/choices';
 import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
-import type { ClassColumn } from '@/types/classes';
+import type { ClassColumn } from '@/systems/d20/types/classes';
 
 interface KindFieldsProps {
     choice: Choice;

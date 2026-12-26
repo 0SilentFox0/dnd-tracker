@@ -1,12 +1,12 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { PoolValues } from '@/types/character-operations';
 import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { HeroClassEntry } from '@/types/hero-classes';
 
 export type RestKind = 'short' | 'long';
 
 export interface RestCtx {
-    classes: readonly ResolvedClassEntry[];
+    classes: readonly HeroClassEntry[];
     /** Pool values a rest leaves as they are */
     kept: PoolValues;
     rules: Ruleset;

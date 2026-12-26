@@ -16,7 +16,10 @@ import {
 import type { WizardStep } from '@/systems/d20/rules/choices/wizard';
 import { maxSlotLevelFor } from '@/systems/d20/rules/hero/class-slots';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
-import type { CharacterClassEntry, GameClassData } from '@/types/classes';
+import type {
+    CharacterClassEntry,
+    GameClassData,
+} from '@/systems/d20/types/classes';
 
 export const issueFor = (issues: ChoiceIssue[] | undefined, path: string) =>
     issues?.find(

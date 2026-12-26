@@ -10,7 +10,7 @@ import type {
     SpellGrant,
 } from '@/types/battle';
 import type { CharacterFormData } from '@/types/characters';
-import type { GameClassData, ResolvedClassEntry } from '@/types/classes';
+import type { HeroClassRow, HeroClassEntry } from '@/types/hero-classes';
 import type { FeatEntry } from '@/types/feats';
 import type { HeroSelections } from '@/types/hero-picks';
 import type { Picks } from '@/types/picks';
@@ -20,7 +20,7 @@ import type { TextRef } from '@/types/text';
 
 /** Library rows the picks of a hero point at; a system reads its own shapes of them */
 export interface HeroBuildRefs {
-    classesById: Readonly<Record<string, GameClassData>>;
+    classesById: Readonly<Record<string, HeroClassRow>>;
     featsById: Readonly<Record<string, FeatEntry>>;
     backgroundsById?: Readonly<Record<string, unknown>>;
 }
@@ -38,7 +38,7 @@ export interface HeroBuildInput {
 /** What the stored picks make of a hero, before gear, module sources and battle state */
 export interface HeroBuild {
     /** Empty = the hero lives by the flat columns of the sheet */
-    classes: readonly ResolvedClassEntry[];
+    classes: readonly HeroClassEntry[];
     /** What the picks give to the sheet and the spellbook; null when nothing offers a choice */
     selections: HeroSelections | null;
     /** Who offers picks to this hero, in walking order; only the system reads it, for `pendingChoices` */
@@ -58,7 +58,7 @@ export interface HeroBuild {
 /** What a character form shows before the server derives the same from the saved row */
 export interface HeroFormRules {
     /** Saves the picked classes give; the ones set by hand stay with the form */
-    saves(classes: readonly Pick<ResolvedClassEntry, 'class'>[]): AbilityKey[];
+    saves(classes: readonly Pick<HeroClassEntry, 'class'>[]): AbilityKey[];
     /** Full slot table of a hero that has none stored */
     slots(
         level: number,
@@ -70,7 +70,7 @@ export interface HeroFormRules {
     suggestScores?(
         prev: CharacterFormData,
         next: CharacterFormData,
-        classesById: Record<string, GameClassData>
+        classesById: Record<string, HeroClassRow>
     ): CharacterFormData;
 }
 
@@ -93,6 +93,11 @@ export interface PendingChoices {
 }
 
 export interface RuleSystemHeroBuild {
+    /** Entries of the stored `classes` column; unreadable means none */
+    classEntries?(
+        stored: unknown,
+        classesById: Record<string, HeroClassRow>
+    ): HeroClassEntry[];
     form: HeroFormRules;
     resolve(input: HeroBuildInput): HeroBuild;
     /** Picks the hero still has to make, all of them and those of the background */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { rebaseChoices } from '@/systems/d20/rules/choices/rebase';
 import type { ChoicesState } from '@/systems/d20/types/choices';
-import type { CharacterClassEntry } from '@/types/classes';
+import type { CharacterClassEntry } from '@/systems/d20/types/classes';
 
 const state = (
     level: number,

@@ -6,7 +6,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 import { d20Rest } from '@/systems/d20/rules/rest/rules';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import type { CharacterResources } from '@/types/character-state';
-import type { ResolvedClassEntry } from '@/types/classes';
+import type { ResolvedClassEntry } from '@/systems/d20/types/classes';
 
 const classes = [
     {
