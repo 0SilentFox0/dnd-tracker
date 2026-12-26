@@ -7,7 +7,7 @@ import type { CharacterResources } from '@/types/character-state';
 import type { Purse } from '@/types/inventory';
 
 export type DowntimeSetBody = {
-    endeavour: Endeavour | null;
+    endeavour?: Endeavour | null;
     endeavours?: Endeavour[];
     ailments?: (Omit<Ailment, 'id'> & { id?: string })[];
 };

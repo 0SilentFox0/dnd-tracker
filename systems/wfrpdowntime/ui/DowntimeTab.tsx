@@ -119,16 +119,7 @@ export function DowntimeTab() {
                 pending={save.isPending}
                 onChange={(a) => setDraft((d) => ({ ...d, ailments: a }))}
                 onSave={() =>
-                    send(
-                        {
-                            endeavour: state.endeavour ?? null,
-                            ...(state.endeavours
-                                ? { endeavours: state.endeavours }
-                                : {}),
-                            ailments: draft.ailments,
-                        },
-                        ['ailments']
-                    )
+                    send({ ailments: draft.ailments }, ['ailments'])
                 }
             />
             <SummarySection summary={state.lastPeriod?.summary} />

@@ -152,6 +152,25 @@ describe('DowntimeTab', () => {
         });
     });
 
+    it('a DM saving ailments does not send the endeavour of the hero', () => {
+        mount({
+            isDM: true,
+            downtime: {
+                endeavour: { kind: 'rest', params: {} },
+                ailments: [ailment],
+            },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Додати недугу' }));
+        fireEvent.change(screen.getAllByPlaceholderText('Назва')[1], {
+            target: { value: 'Віспа' },
+        });
+        fireEvent.click(screen.getAllByRole('button', { name: 'Зберегти' })[1]);
+
+        expect(mocks.save).toHaveBeenCalledTimes(1);
+        expect(mocks.save.mock.calls[0][0]).not.toHaveProperty('endeavour');
+        expect(mocks.save.mock.calls[0][0]).not.toHaveProperty('endeavours');
+    });
+
     it('training endeavour shows the target fields; credit row shows the discount', () => {
         mount({
             downtime: {

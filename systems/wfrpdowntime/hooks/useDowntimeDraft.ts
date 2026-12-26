@@ -21,7 +21,7 @@ export function useDowntimeDraft(save: ReturnType<typeof useDowntime>) {
 
     const send = (
         body: {
-            endeavour: Endeavour | null;
+            endeavour?: Endeavour | null;
             endeavours?: Endeavour[];
             ailments?: Draft['ailments'];
         },

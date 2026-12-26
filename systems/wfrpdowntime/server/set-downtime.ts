@@ -22,6 +22,9 @@ export function nextDowntimeState(
     list: Endeavour[],
     canon: boolean
 ): DowntimeState {
+    const keeps =
+        input.endeavour === undefined && input.endeavours === undefined;
+
     const { endeavour: _old, endeavours: _oldList, ...rest } = prev;
 
     const known = new Set(prev.ailments.map((a) => a.id));
@@ -34,6 +37,8 @@ export function nextDowntimeState(
         : prev.ailments;
 
     const endeavour = list[0];
+
+    if (keeps) return { ...prev, ailments };
 
     return {
         ...rest,

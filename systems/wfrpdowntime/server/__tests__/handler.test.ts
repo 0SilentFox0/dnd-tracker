@@ -164,6 +164,23 @@ describe('setDowntime', () => {
         ).rejects.toMatchObject({ message: API_ERRORS.FORBIDDEN, status: 403 });
     });
 
+    it('keeps the stored endeavour when a save names only ailments', async () => {
+        lockWith(
+            locked('c1', {
+                characteristics: {
+                    downtime: { endeavour: rest, ailments: [] },
+                },
+            })
+        );
+
+        const result = await setDowntime(makeGate(), {
+            ailments: [{ kind: 'disease', label: 'Pox', daysLeft: 3 }],
+        });
+
+        expect(result.downtime.endeavour).toEqual(rest);
+        expect(result.downtime.ailments).toMatchObject([{ label: 'Pox' }]);
+    });
+
     it('propagates the active-battle guard with the downtime error', async () => {
         vi.mocked(assertNotInActiveBattle).mockRejectedValue(
             new ContentError(WFRP_ERRORS.DOWNTIME_IN_BATTLE, 409)
