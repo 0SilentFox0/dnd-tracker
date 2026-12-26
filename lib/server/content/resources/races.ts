@@ -1,6 +1,7 @@
 import { Prisma, type Race as RaceRow } from '@prisma/client';
 import type { z } from 'zod';
 
+import '@/lib/server/systems/registry';
 import 'server-only';
 import { getCachedRaces } from '@/lib/cache/reference-data';
 import { ReferenceKind } from '@/lib/cache/tags';

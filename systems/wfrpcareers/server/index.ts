@@ -1,3 +1,4 @@
+import { prisma } from '@/lib/server/systems/kit';
 import {
     asSystemOperation,
     characterIdSchema,
@@ -58,7 +59,8 @@ export const WFRPCAREERS_MODULE_SERVER = defineAddon<SystemServer>(() => ({
     contentKinds: {
         careers: {
             resource: careersResource,
-            toImportRecord: careerToImportRecord,
+            exportRows: async (query) =>
+                (await prisma.career.findMany(query)).map(careerToImportRecord),
             sharedSchemas: [
                 [careerTierSchema, 'CareerTier'],
                 ...WFRP_SHARED_SCHEMAS,

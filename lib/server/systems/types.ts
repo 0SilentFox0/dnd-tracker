@@ -37,7 +37,6 @@ import type {
 } from '@/types/battle';
 import type { HeroRole } from '@/types/character-roster';
 import type { SetProgress } from '@/types/character-sheet';
-import type { ImportRecord } from '@/types/content-import';
 
 export interface SystemSchemas {
     characteristics?: ZodType;
@@ -239,10 +238,23 @@ export interface SystemParticipantServer {
 }
 
 /** A content kind a module owns: its CRUD resource, an export mapper and the schemas it adds to the OpenAPI components */
+/** The rows an export of a kind reads */
+export interface ExportQuery {
+    where: { campaignId: string };
+    orderBy: ({ createdAt: 'asc' } | { id: 'asc' })[];
+}
+
 export interface ContentKindServer {
     resource: AnyContentResource;
     count?(campaignId: string): Promise<number>;
-    toImportRecord?(row: object): ImportRecord;
+    /** Records of the CSV export of this kind, in the shape of its import fields */
+    exportRows?(query: ExportQuery): Promise<object[]>;
+    /** A name under which core content refers to rows of this kind, and how foreign ids are counted */
+    ref?: {
+        name: string;
+        message: string;
+        count(campaignId: string, ids: string[]): Promise<number>;
+    };
     sharedSchemas?: readonly (readonly [ZodType, string])[];
 }
 
