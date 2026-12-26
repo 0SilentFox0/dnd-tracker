@@ -590,7 +590,9 @@
     "wfrpDex": "Моторика",
     "wfrpInt": "Інтелект",
     "wfrpWp": "Воля",
-    "wfrpFel": "Чарівність"
+    "wfrpFel": "Чарівність",
+    "armor": "Броня",
+    "maxHp": "макс. Ран"
   },
   "options": {
     "wfrpSkills": {

@@ -590,7 +590,9 @@
     "wfrpDex": "Dexterity",
     "wfrpInt": "Intelligence",
     "wfrpWp": "Willpower",
-    "wfrpFel": "Fellowship"
+    "wfrpFel": "Fellowship",
+    "armor": "Armour",
+    "maxHp": "max Wounds"
   },
   "options": {
     "wfrpSkills": {
