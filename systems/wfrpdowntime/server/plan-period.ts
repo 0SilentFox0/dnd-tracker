@@ -12,7 +12,7 @@ import {
     loadTalentFeats,
     talentAbilitiesOf,
 } from '@/systems/wfrp/server/public';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
+import { toCareerData } from '@/systems/wfrpcareers/server/public';
 import type { PeriodCareer } from '@/systems/wfrpdowntime/rules/career-duty';
 import type { PeriodHero } from '@/systems/wfrpdowntime/rules/plan-period';
 import { planPeriod } from '@/systems/wfrpdowntime/rules/plan-period';

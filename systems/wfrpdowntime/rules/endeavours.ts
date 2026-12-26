@@ -29,7 +29,7 @@ import {
     type CoinAmount,
     parseStatus,
     STATUS_COIN,
-} from '@/systems/wfrpcareers/rules/status';
+} from '@/systems/wfrpcareers/rules/public';
 import type { Ability } from '@/types/abilities';
 
 export type EndeavourCtx = {

@@ -28,7 +28,7 @@ import {
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
 import { withStoredTalentStats } from '@/systems/wfrp/server/public';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
+import { toCareerData } from '@/systems/wfrpcareers/server/public';
 import {
     type CanonCtx,
     isUsableProfile,

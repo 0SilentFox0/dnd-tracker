@@ -19,7 +19,7 @@ import {
     readCharacteristics,
     WFRP_ERRORS,
 } from '@/systems/wfrp/rules/public';
-import { toCareerData } from '@/systems/wfrpcareers/server/content/row';
+import { toCareerData } from '@/systems/wfrpcareers/server/public';
 import type { Income } from '@/systems/wfrpdowntime/server/types';
 import type { CharacterResources } from '@/types/character-state';
 

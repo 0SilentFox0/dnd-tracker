@@ -11,7 +11,7 @@ import {
     SKILL_ADVANCE_KEY_RE,
     SPEC_RE,
 } from '@/systems/wfrp/rules/public';
-import { type CoinAmount } from '@/systems/wfrpcareers/rules/status';
+import { type CoinAmount } from '@/systems/wfrpcareers/rules/public';
 
 const AILMENT_KINDS: readonly unknown[] = ['festering', 'disease', 'injury'];
 

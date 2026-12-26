@@ -7,7 +7,7 @@ import {
     useUpdateCharacter,
 } from '@/lib/hooks/systems-kit';
 import { readCharacteristics } from '@/systems/wfrp/rules/public';
-import { useAdvance } from '@/systems/wfrpcareers/hooks/useAdvance';
+import { useAdvance } from '@/systems/wfrpcareers/hooks/public';
 import {
     allocatePicks,
     inPool,

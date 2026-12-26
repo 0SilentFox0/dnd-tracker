@@ -5,7 +5,7 @@ import {
     parseStatus,
     type Status,
     STATUS_COIN,
-} from '@/systems/wfrpcareers/rules/status';
+} from '@/systems/wfrpcareers/rules/public';
 
 /** Named in the `wfrpTrappings` texts: the rules do not know the campaign language */
 export const TRAPPING_KEYS = [

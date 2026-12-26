@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { useRaceProfiles } from './useRaceProfiles';
 
 import { useFeats, useRaces } from '@/lib/hooks/systems-kit';
-import { useCareers } from '@/systems/wfrpcareers/hooks';
+import { useCareers } from '@/systems/wfrpcareers/hooks/public';
 import type { CanonCtx } from '@/systems/wfrpcreation/rules';
 
 export function useWfrpDraftCatalog({

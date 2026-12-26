@@ -18,7 +18,7 @@ import {
     parseProfile,
     SpeciesProfileSchema,
 } from '@/systems/wfrp/rules/public';
-import { useCareers } from '@/systems/wfrpcareers/hooks';
+import { useCareers } from '@/systems/wfrpcareers/hooks/public';
 import {
     useRaceProfiles,
     useSaveRaceProfile,

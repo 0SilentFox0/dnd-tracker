@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'eslint/config';
 import { builtinRules } from 'eslint/use-at-your-own-risk';
@@ -233,6 +233,10 @@ const requiresOf = (id) => readRequires(SYSTEMS_DIR, id);
 
 const isBase = (id) => readKind(SYSTEMS_DIR, id) === 'base';
 
+// A base, or a module that states what others may take from it
+const hasSurface = (id) =>
+    isBase(id) || existsSync(new URL(`${id}/rules/public.ts`, SYSTEMS_DIR));
+
 // Presets compose d20 directly and may use its internals; keep in sync with new presets
 const D20_PRESETS = [
     // <systems:generated>
@@ -245,7 +249,7 @@ const D20_PRESETS = [
 const SYSTEM_SELF_PATTERNS = (id) => [
     ...(D20_PRESETS.includes(id)
         ? []
-        : baseSurfaces(id, requiresOf, isBase).map(({ base, open, regex }) => ({
+        : baseSurfaces(id, requiresOf, hasSurface).map(({ base, open, regex }) => ({
               regex,
               message: `Аддон бере з ${base} лише публічну поверхню: ${open.join(', ')}.`,
           }))),
