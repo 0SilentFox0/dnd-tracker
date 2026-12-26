@@ -39,6 +39,9 @@ export function useSoundRecorder(): {
 
     const timers = useRef<{ tick?: number; cap?: number }>({});
 
+    // a permission answered after leaving must not start the microphone
+    const attempt = useRef(0);
+
     const clearTimers = () => {
         window.clearInterval(timers.current.tick);
         window.clearTimeout(timers.current.cap);
@@ -57,6 +60,7 @@ export function useSoundRecorder(): {
     }, []);
 
     const reset = useCallback(() => {
+        attempt.current++;
         clearTimers();
 
         if (recorder.current) {
@@ -76,16 +80,26 @@ export function useSoundRecorder(): {
     const start = useCallback(async () => {
         if (!isRecorderSupported()) return;
 
+        const mine = ++attempt.current;
+
         let media: MediaStream;
 
         try {
             media = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (error) {
+            if (mine !== attempt.current) return;
+
             setState(
                 error instanceof Error && error.name === 'NotAllowedError'
                     ? 'denied'
                     : 'error'
             );
+
+            return;
+        }
+
+        if (mine !== attempt.current) {
+            media.getTracks().forEach((track) => track.stop());
 
             return;
         }
@@ -135,6 +149,7 @@ export function useSoundRecorder(): {
 
     useEffect(
         () => () => {
+            attempt.current++;
             window.clearInterval(timers.current.tick);
             window.clearTimeout(timers.current.cap);
 
