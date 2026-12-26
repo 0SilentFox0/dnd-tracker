@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { AttackRow } from '../combat/AttackRow';
 import { CombatRow } from '../combat/CombatRow';
+import { ScaleRows } from '../combat/ScaleRows';
 import { useProfile } from '../ProfileContext';
 import { combatParts } from './combat-parts';
 
@@ -104,6 +105,7 @@ export function CombatTab() {
                     )}
                 </HudSection>
             )}
+            <ScaleRows />
             {rest && state && (
                 <HudSection
                     panel

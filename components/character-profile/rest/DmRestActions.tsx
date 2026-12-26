@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 import { ResourcesDialog } from './ResourcesDialog';
+import { useKeptScales } from './ScaleFields';
 
 import { systemUiOf } from '@/components/systems';
 import { Button } from '@/components/ui/button';
@@ -31,9 +32,11 @@ function DmRestControls({ rest }: { rest: SheetRest }) {
 
     const [open, setOpen] = useState(false);
 
+    const hasScales = useKeptScales().length > 0;
+
     return (
         <>
-            {rest.persist && (
+            {(rest.persist || hasScales) && (
                 <Button
                     type="button"
                     size="sm"

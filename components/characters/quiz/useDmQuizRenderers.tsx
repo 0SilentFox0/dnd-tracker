@@ -11,6 +11,7 @@ import { CharacterAbilitiesSection } from '@/components/characters/abilities/Cha
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
+import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import { systemUiOf } from '@/components/systems';
 import { Input } from '@/components/ui/input';
 import { SelectField } from '@/components/ui/select-field';
@@ -38,10 +39,22 @@ function QuizStats({
             mode="create"
             part={part}
             extraFields={
-                <SystemFormFields
-                    campaignId={campaignId}
-                    combatStats={form.combatStats}
-                />
+                <>
+                    <SystemFormFields
+                        campaignId={campaignId}
+                        combatStats={form.combatStats}
+                    />
+                    {part === 'second' && (
+                        <ScaleStartFields
+                            campaignId={campaignId}
+                            who="heroes"
+                            characteristics={form.characteristics.data}
+                            onChange={(next) =>
+                                form.characteristics.update(() => next)
+                            }
+                        />
+                    )}
+                </>
             }
             classArmor={classArmor}
         />

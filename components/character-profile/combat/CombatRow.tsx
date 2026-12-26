@@ -18,11 +18,14 @@ export function CombatRow({
     value,
     lines,
     hint,
+    note,
 }: {
     label: string;
     value: string;
     lines?: SheetLine[];
     hint?: string;
+    /** A small second line under the row */
+    note?: string;
 }) {
     const [open, setOpen] = useState(false);
 
@@ -53,6 +56,7 @@ export function CombatRow({
                 )}
                 <span className="hud-num text-lg text-hud-ink">{value}</span>
             </HudButton>
+            {note && <p className="px-1 pb-1.5 text-sm text-hud-muted">{note}</p>}
             {open && lines && <Breakdown lines={lines} />}
         </div>
     );

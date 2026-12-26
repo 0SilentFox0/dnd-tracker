@@ -17,6 +17,7 @@ import { UnitStatblockFields } from './UnitStatblockFields';
 
 import { AbilityListEditor } from '@/components/abilities';
 import { type HudTab } from '@/components/hud/form';
+import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import { systemUiOf } from '@/components/systems';
 import { UnitAttacks } from '@/components/units/form/attacks/UnitAttacks';
 import { UnitKnownSpells } from '@/components/units/form/spellcasting/UnitKnownSpells';
@@ -67,6 +68,14 @@ export function unitFormTabs({
                         />
                     )}
                     <UnitImmunities formData={formData} onChange={change} />
+                    <ScaleStartFields
+                        campaignId={campaignId}
+                        who="units"
+                        characteristics={formData.characteristics ?? undefined}
+                        onChange={(characteristics) =>
+                            change({ characteristics })
+                        }
+                    />
                     {formData.cr != null && (
                         <UnitStatblockFields
                             part="combat"

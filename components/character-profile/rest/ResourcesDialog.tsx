@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '../ProfileContext';
 import { ItemChargeRows } from './ItemChargeRows';
 import { resourcesEditBody } from './resources-edit-body';
+import { ScaleFields, useKeptScales } from './ScaleFields';
 
 import { FormDialog } from '@/components/common/dialogs/FormDialog';
 import { systemUiOf } from '@/components/systems';
@@ -44,6 +45,8 @@ export function ResourcesDialog({
 
     const Ui = systemUiOf(sheet.system);
 
+    const scales = useKeptScales();
+
     const itemCharges = rest.charges.filter(
         (c) =>
             c.key.startsWith(ITEM_POOL_PREFIX) ||
@@ -57,6 +60,12 @@ export function ResourcesDialog({
         spent: Object.fromEntries(
             itemCharges.map((c) => [c.key, String(c.used)])
         ),
+        scales: Object.fromEntries(
+            Object.entries(sheet.scales ?? {}).map(([id, s]) => [
+                id,
+                String(s.value),
+            ])
+        ),
     }));
 
     const [hp, setHp] = useState(opened.hp);
@@ -64,6 +73,8 @@ export function ResourcesDialog({
     const [extra, setExtra] = useState(opened.extra);
 
     const [spent, setSpent] = useState<Record<string, string>>(opened.spent);
+
+    const [marks, setMarks] = useState<Record<string, string>>(opened.scales);
 
     const send = (body: ResourcesEditBody) =>
         void edit.mutateOk(body).then((ok) => ok && onOpenChange(false));
@@ -75,7 +86,7 @@ export function ResourcesDialog({
 
         const body = resourcesEditBody(
             opened,
-            { hp, extra, spent },
+            { hp, extra, spent, scales: marks },
             new Set(Ui.resourcePoolKeys)
         );
 
@@ -107,7 +118,7 @@ export function ResourcesDialog({
             form={{ id: FORM_ID, className: 'grid grid-cols-3 gap-3' }}
             onSubmit={save}
             slots={{
-                footer: (
+                footer: rest.persist && (
                     <>
                         <Button
                             type="button"
@@ -129,13 +140,15 @@ export function ResourcesDialog({
                 ),
             }}
         >
-            <HpField
-                system={sheet.system}
-                max={rest.hp?.max}
-                value={hp}
-                onChange={setHp}
-            />
-            {Ui.ResourceFields && (
+            {rest.persist && (
+                <HpField
+                    system={sheet.system}
+                    max={rest.hp?.max}
+                    value={hp}
+                    onChange={setHp}
+                />
+            )}
+            {rest.persist && Ui.ResourceFields && (
                 <Ui.ResourceFields
                     sheet={sheet}
                     values={extra}
@@ -144,11 +157,14 @@ export function ResourcesDialog({
                     }
                 />
             )}
-            <ItemChargeRows
-                charges={itemCharges}
-                spent={spent}
-                onChange={setSpent}
-            />
+            {rest.persist && (
+                <ItemChargeRows
+                    charges={itemCharges}
+                    spent={spent}
+                    onChange={setSpent}
+                />
+            )}
+            <ScaleFields scales={scales} values={marks} onChange={setMarks} />
         </FormDialog>
     );
 }

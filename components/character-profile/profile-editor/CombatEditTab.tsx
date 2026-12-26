@@ -2,6 +2,7 @@ import type { EditorState, SystemUi } from './types';
 
 import { CharacterSkillsSection } from '@/components/characters/skills/CharacterSkillsSection';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
+import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { SheetTotal } from '@/types/characters/sheet';
 
@@ -35,6 +36,12 @@ export function CombatEditTab({
                     />
                 }
                 classArmor={hasClasses ? armorClass : undefined}
+            />
+            <ScaleStartFields
+                campaignId={campaignId}
+                who="heroes"
+                characteristics={form.characteristics.data}
+                onChange={(next) => form.characteristics.update(() => next)}
             />
             {def.progression.levels &&
                 (Ui.hero?.SkillsSection ? (

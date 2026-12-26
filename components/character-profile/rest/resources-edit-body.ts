@@ -5,6 +5,7 @@ interface ResourceValues {
     hp: string;
     extra: Record<string, string>;
     spent: Record<string, string>;
+    scales?: Record<string, string>;
 }
 
 /** Only what differs from the opening values: play goes on behind the dialog */
@@ -16,6 +17,14 @@ export function resourcesEditBody(
     const charges = Object.fromEntries(
         Object.entries(changedFields(opened.spent, now.spent)).flatMap(
             ([key, value]) => (value?.trim() ? [[key, Number(value)]] : [])
+        )
+    );
+
+    const scales = Object.fromEntries(
+        Object.entries(
+            changedFields(opened.scales ?? {}, now.scales ?? {})
+        ).flatMap(([id, value]) =>
+            value?.trim() ? [[id, Number(value)]] : []
         )
     );
 
@@ -35,5 +44,6 @@ export function resourcesEditBody(
         ...extraBy(false),
         ...(Object.keys(pools).length > 0 && { pools }),
         ...(Object.keys(charges).length > 0 && { charges }),
+        ...(Object.keys(scales).length > 0 && { scales }),
     };
 }
