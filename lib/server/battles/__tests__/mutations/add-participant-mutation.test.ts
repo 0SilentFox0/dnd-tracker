@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { context, goblin, hero, participant } from './fixtures';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createAddParticipantMutation } from '@/lib/server/battles/mutations/add-participant/add-participant-mutation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -36,6 +37,62 @@ function deps(over = {}) {
         ...over,
     };
 }
+
+describe('add-participant mutation: a hero enters a battle once', () => {
+    const sheet = () =>
+        participant('a', { sourceId: 'ch1', sourceType: 'character' });
+
+    const dead = () => {
+        const p = sheet();
+
+        return {
+            ...p,
+            combatStats: {
+                ...p.combatStats,
+                currentHp: 0,
+                status: 'dead' as const,
+            },
+        };
+    };
+
+    it.each([
+        ['on the field', () => ({ participants: [sheet()] }), 'BATTLE_HERO_ALREADY_IN'],
+        ['dead', () => ({ participants: [dead()] }), 'BATTLE_HERO_ALREADY_IN'],
+        [
+            'in the reserve',
+            () => ({ participants: [goblin], pending: [toReserve(sheet())] }),
+            'BATTLE_HERO_IN_RESERVE',
+        ],
+    ] as const)('refuses a hero who is %s', async (_name, state, key) => {
+        for (const reserved of [false, true]) {
+            const d = deps();
+
+            await expect(
+                createAddParticipantMutation(d)(context(state()), {
+                    sourceId: 'ch1',
+                    type: 'character',
+                    side: 'ally',
+                    quantity: 1,
+                    reserved,
+                })
+            ).rejects.toThrow(API_ERRORS[key]);
+            expect(d.fromCharacter).not.toHaveBeenCalled();
+        }
+    });
+
+    it('a unit of one source may repeat', async () => {
+        const out = await createAddParticipantMutation(deps())(
+            context({
+                participants: [
+                    participant('a', { sourceId: 'u1', sourceType: 'unit' }),
+                ],
+            }),
+            { sourceId: 'u1', type: 'unit', side: 'enemy', quantity: 1 }
+        );
+
+        expect(out.participants).toHaveLength(2);
+    });
+});
 
 describe('add-participant mutation', () => {
     const withInit = (id: string, initiative: number) => {

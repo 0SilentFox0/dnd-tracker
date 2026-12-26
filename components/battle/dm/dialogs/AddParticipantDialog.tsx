@@ -22,6 +22,7 @@ import {
 } from '@/lib/constants/battle';
 import { UNIT_QUANTITY as QUANTITY } from '@/lib/constants/battle-units';
 import { useAddParticipantForm } from '@/lib/hooks/battle';
+import type { BattleParticipant } from '@/types/battle';
 import type { AddParticipantData } from '@/types/battle-actions';
 
 const FORM_ID = 'add-participant-form';
@@ -35,6 +36,7 @@ interface AddParticipantDialogProps {
     /** map mode: the unit is not added right away but waits for a cell click */
     onPlace?: (data: AddParticipantData) => void;
     defaultReserved?: boolean;
+    inBattle?: BattleParticipant[];
 }
 
 export function AddParticipantDialog({
@@ -45,6 +47,7 @@ export function AddParticipantDialog({
     status,
     onPlace,
     defaultReserved,
+    inBattle,
 }: AddParticipantDialogProps) {
     const t = useTranslations('battleDm.addParticipant');
 
@@ -64,6 +67,7 @@ export function AddParticipantDialog({
         onPlace,
         isError: status?.isError,
         defaultReserved,
+        inBattle,
     });
 
     const { unitId } = picker;
@@ -135,7 +139,13 @@ export function AddParticipantDialog({
                     <Label>{t('hero')}</Label>
                     <Select value={characterId} onValueChange={set.characterId}>
                         <SelectTrigger aria-label={t('hero')} className="w-full">
-                            <SelectValue placeholder={t('pickHero')} />
+                            <SelectValue
+                                placeholder={
+                                    characters.length > 0
+                                        ? t('pickHero')
+                                        : t('noHeroLeft')
+                                }
+                            />
                         </SelectTrigger>
                         <SelectContent>
                             {characters.map((c) => (

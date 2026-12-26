@@ -468,6 +468,8 @@
   "battleCasterUnknownSpell": "The caster does not know this spell",
   "battleCellBlocked": "The cell is occupied, unplayable or off the map",
   "battleChangedPreviewAgain": "The battle changed; prepare a new preview",
+  "battleHeroAlreadyIn": "This hero is already in the battle",
+  "battleHeroInReserve": "This hero is in the reserve of this battle: bring them in from the reserve",
   "battleCoreActionsDisabled": "5e actions are disabled in the campaign rules",
   "battleFrightenedNoApproach": "A frightened creature cannot move closer to the source of fear",
   "battleIdRequired": "battleId is required",

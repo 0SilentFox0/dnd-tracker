@@ -48,6 +48,7 @@ export function placed(
 
     return {
         ...p,
+        basicInfo: { ...p.basicInfo, sourceId: id },
         combatStats: {
             ...p.combatStats,
             ...(opts.size && { gridSize: opts.size }),

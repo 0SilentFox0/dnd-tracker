@@ -14,6 +14,7 @@ import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/sta
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { modeEnter, modePlaceOne } from '@/lib/utils/battle/modes/server';
+import { heroIdsIn } from '@/lib/utils/battle/participant/heroes-in-battle';
 import { reserveOf, toReserve } from '@/lib/utils/battle/participant/reserve';
 import type {
     BattleMutationContext,
@@ -127,6 +128,16 @@ function enterMap(
     });
 }
 
+function assertHeroAbsent(ctx: BattleMutationContext, sourceId: string) {
+    const refusal = heroIdsIn(ctx.participants).has(sourceId)
+        ? API_ERRORS.BATTLE_HERO_ALREADY_IN
+        : heroIdsIn(reserveOf(ctx.pending)).has(sourceId)
+          ? API_ERRORS.BATTLE_HERO_IN_RESERVE
+          : null;
+
+    if (refusal) throw new BattleRuleError('action_rejected', refusal);
+}
+
 async function buildAdded(
     deps: AddParticipantDeps,
     ctx: BattleMutationContext,
@@ -139,6 +150,8 @@ async function buildAdded(
     const added: BattleParticipant[] = [];
 
     if (data.type === ParticipantSourceType.CHARACTER) {
+        assertHeroAbsent(ctx, data.sourceId);
+
         const character = await deps.loadCharacter(data.sourceId);
 
         if (!character || character.campaignId !== ctx.scene.campaignId) {

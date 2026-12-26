@@ -468,6 +468,8 @@
   "battleCasterUnknownSpell": "Кастер не знає цього заклинання",
   "battleCellBlocked": "Клітинка зайнята, неігрова або поза картою",
   "battleChangedPreviewAgain": "Бій змінився; підготуйте новий перегляд",
+  "battleHeroAlreadyIn": "Цей герой уже в бою",
+  "battleHeroInReserve": "Цей герой уже в резерві цього бою: введіть його з резерву",
   "battleCoreActionsDisabled": "Дії 5e вимкнені в правилах кампанії",
   "battleFrightenedNoApproach": "Наляканий не може наблизитись до джерела страху",
   "battleIdRequired": "Потрібен battleId",

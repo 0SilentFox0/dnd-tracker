@@ -17,6 +17,8 @@ export const BATTLE_API_ERRORS = {
     BATTLE_CASTER_UNKNOWN_SPELL: 'errors.battleCasterUnknownSpell',
     BATTLE_CELL_BLOCKED: 'errors.battleCellBlocked',
     BATTLE_CHANGED_PREVIEW_AGAIN: 'errors.battleChangedPreviewAgain',
+    BATTLE_HERO_ALREADY_IN: 'errors.battleHeroAlreadyIn',
+    BATTLE_HERO_IN_RESERVE: 'errors.battleHeroInReserve',
     BATTLE_CORE_ACTIONS_DISABLED: 'errors.battleCoreActionsDisabled',
     BATTLE_FRIGHTENED_NO_APPROACH: 'errors.battleFrightenedNoApproach',
     BATTLE_FORCED_APPROACH: 'errors.battleForcedApproach',

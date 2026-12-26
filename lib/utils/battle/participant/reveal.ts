@@ -4,12 +4,14 @@ import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { parseKey } from '@/lib/utils/battle/map-ops/scene-ops';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
+import { hasHeroOf } from '@/lib/utils/battle/participant/heroes-in-battle';
 import {
     dropBattleFlag,
     isReserved,
 } from '@/lib/utils/battle/participant/reserve';
 import {
     BattleAccessError,
+    BattleRuleError,
     dmEvent,
     type NewBattleEvent,
 } from '@/lib/utils/battle/store';
@@ -73,6 +75,17 @@ export function revealReserve(
                 throw new BattleAccessError(
                     404,
                     API_ERRORS.BATTLE_RESERVE_NOT_FOUND
+                );
+
+            missing.push(id);
+            continue;
+        }
+
+        if (hasHeroOf(order, found)) {
+            if (opts.strict)
+                throw new BattleRuleError(
+                    'action_rejected',
+                    API_ERRORS.BATTLE_HERO_ALREADY_IN
                 );
 
             missing.push(id);

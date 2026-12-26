@@ -12,7 +12,13 @@ export function participant(
     rest: Partial<BattleParticipant> = {}
 ) {
     return createMockParticipant({
-        basicInfo: { ...base.basicInfo, id, battleId: 'b1', ...over },
+        basicInfo: {
+            ...base.basicInfo,
+            id,
+            sourceId: id,
+            battleId: 'b1',
+            ...over,
+        },
         ...rest,
     });
 }

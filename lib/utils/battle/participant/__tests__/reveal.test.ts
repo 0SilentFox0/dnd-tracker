@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { placeAtCells, revealReserve } from '../reveal';
 
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -124,5 +125,50 @@ describe('placeAtCells', () => {
         });
 
         expect(new Set(keys).size).toBe(3);
+    });
+});
+
+describe('revealReserve: an old second copy of a hero', () => {
+    const copy = (id: string): BattleParticipant => {
+        const p = reserved(id);
+
+        return {
+            ...p,
+            basicInfo: {
+                ...p.basicInfo,
+                sourceId: 'ch1',
+                sourceType: 'character',
+            },
+        };
+    };
+
+    const onField = () => {
+        const p = copy('first');
+
+        return { ...p, battleData: { ...p.battleData, reserved: undefined } };
+    };
+
+    it('is refused to the DM and left in the reserve by the plan', () => {
+        const state = input({ participants: [onField()], pending: [copy('a')] });
+
+        expect(() => revealReserve(state, ['a'], { strict: true })).toThrow(
+            API_ERRORS.BATTLE_HERO_ALREADY_IN
+        );
+
+        const out = revealReserve(state, ['a'], { strict: false });
+
+        expect(idsOf(out.participants)).toEqual(['first']);
+        expect(out.missing).toEqual(['a']);
+    });
+
+    it('two reserved copies of one hero enter once', () => {
+        const out = revealReserve(
+            input({ pending: [copy('a'), copy('b')] }),
+            ['a', 'b'],
+            { strict: false }
+        );
+
+        expect(out.revealed).toEqual(['a']);
+        expect(idsOf(out.pending)).toEqual(['b']);
     });
 });
