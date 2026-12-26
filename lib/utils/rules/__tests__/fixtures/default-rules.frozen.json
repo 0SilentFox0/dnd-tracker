@@ -1,8 +1,4 @@
 {
-  "morale": {
-    "enabled": true,
-    "cap": 3
-  },
   "criticals": {
     "critOn": 20,
     "fumbleOn": 1,
