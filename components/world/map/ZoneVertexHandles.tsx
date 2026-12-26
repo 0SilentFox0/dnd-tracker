@@ -22,7 +22,12 @@ interface ZoneVertexHandlesProps {
 
 const toRing = (pts: MapPoint[]): Polygon | null => closePolygon(pts);
 
-export function ZoneVertexHandles({
+// keyed: an unfinished drag or nudge belongs to the zone it started on
+export function ZoneVertexHandles(props: ZoneVertexHandlesProps) {
+    return <Handles key={props.markerId} {...props} />;
+}
+
+function Handles({
     markerId,
     polygon,
     zoom,
