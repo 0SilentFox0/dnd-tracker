@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { MAP_LIMITS } from '@/lib/constants/map-limits';
 import { validateTileIdsForLayer } from '@/lib/constants/tilesets/catalog';
 import { prisma } from '@/lib/db';
+import { memoTiles } from '@/lib/server/battle-maps/assemble';
 import { pruneMapVersions } from '@/lib/server/battle-maps/library-service';
 import {
     isSavedBy,
@@ -11,6 +12,7 @@ import {
 } from '@/lib/server/battle-maps/library-service/version-payload';
 import { ContentError } from '@/lib/server/content/errors';
 import { chunkKey } from '@/lib/utils/battle/map-storage/chunk-key';
+import { decodeTileLayers } from '@/lib/utils/battle/tiles/decode-layers';
 import {
     type ExistingTileChunk,
     planTileChunkWrites,
@@ -92,7 +94,13 @@ export async function getTileChunks(mapId: string, version: number) {
     return splitTileSnapshot(payload.tileLayers);
 }
 
-export const getPinnedTileChunks = getTileChunks;
+/** The decoded layers of a version a battle pinned: immutable, so read from the database once. */
+export const getPinnedTileChunks = (mapId: string, version: number) =>
+    memoTiles(mapId, version, async () => {
+        const encoded = await getTileChunks(mapId, version);
+
+        return encoded && decodeTileLayers(encoded);
+    });
 
 function assertPatches(patches: readonly TileChunkPatch[]) {
     if (patches.length > 512) throw new ContentError('errors.invalidBody', 400);

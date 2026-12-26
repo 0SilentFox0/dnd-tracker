@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { dmIdsOf } from './dm-ids';
+import { readSceneMap } from './scene-map';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { CampaignRole } from '@/lib/constants/campaigns';
@@ -25,9 +26,6 @@ import type {
     LoadedBattle,
     ParticipantColumns,
 } from '@/lib/utils/battle/store/types';
-import {
-    decodeTileLayers,
-} from '@/lib/utils/battle/tiles/decode-layers';
 import { deriveTileCells } from '@/lib/utils/battle/tiles/derive';
 import { isRecord } from '@/lib/utils/common/is-record';
 import { parseRulesCached } from '@/lib/utils/rules/schema';
@@ -191,15 +189,13 @@ async function effectiveMapOf(
             },
         };
 
-    const [library, encodedTiles] = await Promise.all([
+    const [library, chunks] = await Promise.all([
         getPinnedGeometry(ref.mapId, ref.version),
         getPinnedTileChunks(ref.mapId, ref.version),
     ]);
 
-    if (!library || encodedTiles === null)
+    if (!library || !chunks)
         throw new BattleMapVersionMissingError(ref.mapId, ref.version);
-
-    const chunks = decodeTileLayers(encodedTiles);
 
     const derived = deriveTileCells(
         {
@@ -258,12 +254,8 @@ export async function loadBattle(
             eventSeq: true,
             pendingCritChoice: true,
             systemState: true,
-            map: true,
             mapId: true,
             mapVersion: true,
-            mapState: {
-                select: { removedEdges: true, doors: true, fog: true },
-            },
             audio: true,
             plan: true,
             rules: true,
@@ -284,6 +276,8 @@ export async function loadBattle(
     });
 
     if (!row) return null;
+
+    const sceneMap = await readSceneMap(db, args.battleId);
 
     const storedSceneState = sceneStateOf(row.systemState);
 
@@ -311,9 +305,9 @@ export async function loadBattle(
             ? { mapId: row.mapId, version: row.mapVersion }
             : null;
 
-    const mapState = rowToMapState(row.mapState);
+    const mapState = rowToMapState(sceneMap.mapState);
 
-    const stored = (row.map ?? null) as BattleMapConfig | null;
+    const stored = sceneMap.map;
 
     const [rawRules, withSnap, { map, mapBase }] = await Promise.all([
         row.status !== BattleStatus.PREPARED && row.rules

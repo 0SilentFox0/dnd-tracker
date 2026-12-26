@@ -49,6 +49,7 @@ function fakeDb(row: {
     return {
         battleScene: { findFirst },
         battleParticipant: { findMany: vi.fn(async () => []) },
+        $queryRaw: vi.fn(async () => []),
     } as unknown as BattleDb & {
         battleScene: { findFirst: typeof findFirst };
     };

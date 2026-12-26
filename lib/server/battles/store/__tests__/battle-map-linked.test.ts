@@ -30,7 +30,6 @@ import { BattleConflictError } from '@/lib/utils/battle/store/errors';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import type { BattleDb } from '@/lib/utils/battle/store/types';
 import type { LoadedBattle } from '@/lib/utils/battle/store/types';
-import { encodeTileChunk } from '@/lib/utils/battle/tiles/rle';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle-grid';
 
@@ -63,11 +62,27 @@ const sceneRow = (extra: Record<string, unknown>) => ({
     ...extra,
 });
 
+/** What `readSceneMap` gets for the scene row */
+const sceneMapRow = (row: ReturnType<typeof sceneRow>) => {
+    const { map, mapState } = row as {
+        map: BattleMapConfig | null;
+        mapState?: Partial<BattleMapState> | null;
+    };
+
+    return {
+        hash: map && JSON.stringify(map),
+        json: map && JSON.stringify(map),
+        hasState: Boolean(mapState),
+        ...mapState,
+    };
+};
+
 const loadWith = (extra: Record<string, unknown>) =>
     loadBattle(
         {
             battleScene: { findFirst: vi.fn(async () => sceneRow(extra)) },
             battleParticipant: { findMany: vi.fn(async () => []) },
+            $queryRaw: vi.fn(async () => [sceneMapRow(sceneRow(extra))]),
         } as unknown as BattleDb,
         { battleId: 'b1', campaignId: 'c1', userId: 'dm' }
     );
@@ -107,7 +122,7 @@ describe('loadBattle: карта бібліотеки', () => {
         cells[3 * 16 + 2] = 5;
 
         mocks.getPinnedTiles.mockResolvedValue({
-            objects: { '0:0': encodeTileChunk(cells) },
+            objects: { '0:0': cells },
         });
 
         const loaded = await loadWith({ mapId: 'm1', mapVersion: 3 });
@@ -222,10 +237,10 @@ describe('loadBattle: карта бібліотеки', () => {
         expect(loaded?.meta.mapRef).toBeNull();
     });
 
-    it('inline без стану: карта без змін (те саме посилання)', async () => {
+    it('inline без стану: карта без змін', async () => {
         const loaded = await loadWith({});
 
-        expect(loaded?.meta.map).toBe(header);
+        expect(loaded?.meta.map).toStrictEqual(header);
         expect(loaded?.meta.mapState).toBeNull();
     });
 });
