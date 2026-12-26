@@ -7,10 +7,12 @@ import { showKeys } from './keys';
 import { writeShowSnapshot } from './show-snapshot';
 
 import { SOUNDBOARD_PLAY_EVENT } from '@/lib/constants/soundboard';
-import { usePusherChannel } from '@/lib/hooks/common';
+import { useSessionUser } from '@/lib/hooks/auth';
+import { type PusherHandlers, usePusherChannel } from '@/lib/hooks/common';
 import { armUnlock, handleSoundPlayEvent } from '@/lib/hooks/soundboard';
 import { useWorldSync } from '@/lib/hooks/world/useWorldSync';
 import {
+    notifyChannelName,
     SHOW_EPHEMERAL_EVENT,
     SHOW_STATE_EVENT,
     showChannelName,
@@ -31,6 +33,24 @@ export function usePusherShowSync(
     const world = useWorldSync(campaignId, enabled);
 
     useEffect(armUnlock, []);
+
+    const user = useSessionUser();
+
+    const ephemeral: PusherHandlers = onEphemeral
+        ? {
+              [SHOW_EPHEMERAL_EVENT]: (data) => {
+                  const parsed = showEphemeralSchema.safeParse(data);
+
+                  if (parsed.success) onEphemeral(parsed.data);
+              },
+          }
+        : {};
+
+    // a slide shown to some of the players has its ink sent to each of them alone
+    usePusherChannel(
+        enabled && onEphemeral && user ? notifyChannelName(user.id) : null,
+        ephemeral
+    );
 
     usePusherChannel(
         enabled ? showChannelName(campaignId) : null,
@@ -56,13 +76,7 @@ export function usePusherShowSync(
                         queryKey: showKeys.state(campaignId),
                     });
             },
-            ...(onEphemeral && {
-                [SHOW_EPHEMERAL_EVENT]: (data: unknown) => {
-                    const parsed = showEphemeralSchema.safeParse(data);
-
-                    if (parsed.success) onEphemeral(parsed.data);
-                },
-            }),
+            ...ephemeral,
             [SOUNDBOARD_PLAY_EVENT]: (data) =>
                 handleSoundPlayEvent(campaignId, data),
             [WORLD_CHANGED_EVENT]: world.onSharedEvent,

@@ -5,7 +5,11 @@ const mocks = vi.hoisted(() => ({
     requireDM: vi.fn(),
     checkRateLimit: vi.fn(),
     safePusherTrigger: vi.fn(async () => undefined),
-    prisma: {},
+    prisma: {
+        $queryRaw: vi.fn(),
+        campaignMember: { findMany: vi.fn() },
+        character: { findMany: vi.fn() },
+    },
 }));
 
 vi.mock('@/lib/server/show/ephemeral-access', () => ({
@@ -37,7 +41,17 @@ beforeEach(() => {
     vi.clearAllMocks();
     mocks.requireDM.mockResolvedValue({ userId: 'u1', isDM: true });
     mocks.checkRateLimit.mockResolvedValue({ allowed: true });
+    mocks.prisma.$queryRaw.mockResolvedValue([
+        { id: 'slide-0001', audience: null, curtain: false },
+    ]);
+    mocks.prisma.campaignMember.findMany.mockResolvedValue([{ userId: 'u1' }]);
+    mocks.prisma.character.findMany.mockResolvedValue([
+        { id: 'h1', controlledBy: 'u-in' },
+    ]);
 });
+
+const channels = () =>
+    mocks.safePusherTrigger.mock.calls.map((c) => (c as unknown[])[1]);
 
 describe('relayShowEphemeral', () => {
     it('rejects a player', async () => {
@@ -69,7 +83,34 @@ describe('relayShowEphemeral', () => {
         expect(mocks.safePusherTrigger).not.toHaveBeenCalled();
     });
 
-    it('relays a valid strike on the show channel without touching the db', async () => {
+    it.each([
+        [
+            'a slide of some players: the DM and them alone',
+            { id: 'slide-0002', audience: ['h1'], curtain: false },
+            'slide-0002',
+            ['private-notify-u1', 'private-notify-u-in'],
+        ],
+        [
+            'a slide behind the curtain: the DM alone',
+            { id: 'slide-0003', audience: null, curtain: true },
+            'slide-0003',
+            ['private-notify-u1'],
+        ],
+        [
+            'a slide that is not the shown one: the DM alone',
+            { id: 'slide-9999', audience: null, curtain: false },
+            'slide-0004',
+            ['private-notify-u1'],
+        ],
+    ])('%s', async (_, row, slideId, expected) => {
+        mocks.prisma.$queryRaw.mockResolvedValue([row]);
+
+        await send({ ...strike, slideId });
+
+        expect(channels()).toEqual(expected);
+    });
+
+    it('relays a valid strike on a slide of everybody on the show channel', async () => {
         const res = await send(strike);
 
         expect(res.status).toBe(200);
