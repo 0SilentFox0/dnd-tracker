@@ -39,6 +39,12 @@ export function SaveEndsField({
 
     const tally = value?.tally;
 
+    const withoutTally = (v: SaveEndsValue): SaveEndsValue => {
+        const { tally: _tally, ...rest } = v;
+
+        return rest;
+    };
+
     const patchTally = (next: Partial<SaveTally>) =>
         value &&
         onChange({ ...value, tally: { ...DEFAULT_TALLY, ...tally, ...next } });
@@ -81,7 +87,7 @@ export function SaveEndsField({
                             onChange(
                                 c
                                     ? { ...value, tally: DEFAULT_TALLY }
-                                    : { ability: value.ability }
+                                    : withoutTally(value)
                             )
                         }
                     />
