@@ -154,8 +154,18 @@ function redactChecks(
     });
 }
 
-const nameOnly = ({ key, name, label, source, trigger }: ResolvedAbility) =>
-    ({ key, name, label, source, trigger, effects: [] }) as unknown as ResolvedAbility;
+function nameOnly({ key, name, label, source, trigger }: ResolvedAbility) {
+    const view: Partial<ResolvedAbility> = {
+        key,
+        name,
+        label,
+        source,
+        trigger,
+        effects: [],
+    };
+
+    return view as ResolvedAbility;
+}
 
 const redactEffects = (effects: ActiveEffect[]) =>
     effects.filter((e) => !e.concealed).map(redactEffect);

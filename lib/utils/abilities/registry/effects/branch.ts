@@ -2,11 +2,14 @@ import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { resolveTargetIds } from '@/lib/utils/abilities/engine/core/targets';
 import { narrowEventTarget } from '@/lib/utils/abilities/engine/core/when';
-import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
+import type {
+    AnyEffect,
+    NonRandomEffect,
+} from '@/lib/utils/abilities/schema';
 
 /** Runs the effects of one branch over `ids`, adding to `result` */
 export function runBranch(
-    i: EffectApplyInput,
+    i: EffectApplyInput<AnyEffect>,
     branch: readonly NonRandomEffect[],
     ids: string[],
     result: EffectApplyResult,

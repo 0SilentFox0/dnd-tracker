@@ -85,6 +85,15 @@ const scene = () => context().scene;
 
 const heroOf = (ps: BattleParticipant[]) => ps[1];
 
+const merged = (
+    at: ReturnType<typeof scene>,
+    patch: Partial<NonNullable<ReturnType<typeof advanceTurn>['scene']>> = {}
+): ReturnType<typeof scene> => {
+    const next = { ...at, ...patch };
+
+    return { ...next, sceneState: next.sceneState ?? undefined };
+};
+
 const advance = (
     participants: BattleParticipant[],
     at: ReturnType<typeof scene>,
@@ -98,7 +107,7 @@ const advance = (
         rng: () => 0.5,
     });
 
-    return { participants: out.participants, scene: { ...at, ...out.scene } };
+    return { participants: out.participants, scene: merged(at, out.scene) };
 };
 
 /** Turns the hero still takes in round 1, starting from the one now open */
@@ -144,7 +153,7 @@ function byModule(morale: number, d10Roll: number) {
 
     // a panicking actor keeps the turn but the module's gate refuses every act in it
     const panics = !!moraleGate(
-        { participants: rolled.participants, scene: rolled.scene },
+        { participants: rolled.participants, scene: rolled.scene, rules },
         'hero',
         { phase: 'act', skipCheck: true }
     );
@@ -197,7 +206,7 @@ function byMechanic(morale: number, d10Roll: number, modules: string[]) {
 
     const after = {
         participants: settled.participants,
-        scene: { ...start.scene, ...settled.scene },
+        scene: merged(start.scene, settled.scene),
     };
 
     return {

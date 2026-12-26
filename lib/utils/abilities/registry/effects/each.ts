@@ -7,12 +7,15 @@ import {
     participantNames,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import type { ConditionImmunityKey } from '@/lib/utils/abilities/schema';
+import type {
+    AnyEffect,
+    ConditionImmunityKey,
+} from '@/lib/utils/abilities/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export function each(
-    input: EffectApplyInput,
+    input: EffectApplyInput<AnyEffect>,
     fn: (p: BattleParticipant) => BattleParticipant | null,
     message: (names: string) => LogLine,
     immune?: (p: BattleParticipant) => boolean

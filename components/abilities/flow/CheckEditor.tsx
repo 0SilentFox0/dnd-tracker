@@ -12,6 +12,7 @@ import { newEffect } from '@/lib/utils/abilities/editor';
 import { getAtPath, setAtPath } from '@/lib/utils/abilities/editor-paths';
 import { EFFECT_REGISTRY } from '@/lib/utils/abilities/registry/effects';
 import type {
+    AnyEffect,
     CheckEffect,
     Effect,
     EffectKind,
@@ -53,6 +54,9 @@ export function CheckEditor({
         (f) => f.input !== 'effects'
     );
 
+    // the editors are typed by the spell-compatible `Effect`
+    const change = (next: AnyEffect) => onChange(next as Effect);
+
     const branch = (key: 'success' | 'failure') => (
         <NestedEffectsEditor
             effects={(effect[key] ?? []) as Effect[]}
@@ -66,13 +70,13 @@ export function CheckEditor({
             }}
             create={() => newEffect('heal', trigger)}
             onChange={(next) =>
-                onChange({
+                change({
                     ...effect,
                     [key]:
                         next.length || key === 'success'
                             ? (next as Branch)
                             : undefined,
-                } as unknown as Effect)
+                })
             }
             renderCard={(args) => renderCard({ ...args, kinds })}
         />
@@ -87,15 +91,7 @@ export function CheckEditor({
                     owner="effects.check"
                     path={`${path}.${f.name}`}
                     value={getAtPath(effect, f.name)}
-                    onChange={(v) =>
-                        onChange(
-                            setAtPath(
-                                effect as unknown as Effect,
-                                f.name,
-                                v
-                            )
-                        )
-                    }
+                    onChange={(v) => change(setAtPath(effect, f.name, v))}
                 />
             ))}
             {branch('success')}

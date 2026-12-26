@@ -327,7 +327,7 @@ async function play(rules: Ruleset, seed: number): Promise<Tally> {
                 await checkRollMutation(
                     ctx,
                     { rolls: [open[0]] },
-                    { loadPool: async () => [] }
+                    { loadPool: async () => ({ units: [], races: [] }) }
                 )
             );
             countExtraTurn(before, ctx, tally);

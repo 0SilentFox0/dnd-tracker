@@ -84,7 +84,7 @@ export function settleCheck(
     };
 
     runBranch(
-        i as unknown as EffectApplyInput,
+        i,
         passed ? i.effect.success : (i.effect.failure ?? []),
         [roll.rollerId],
         result,

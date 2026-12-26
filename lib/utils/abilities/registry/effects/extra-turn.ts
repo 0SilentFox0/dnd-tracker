@@ -10,7 +10,7 @@ export function applyExtraTurn(
     i: EffectApplyInput<ExtraTurnEffect>
 ): EffectApplyResult {
     return each(
-        i as unknown as EffectApplyInput,
+        i,
         (p) =>
             !inPlay(p) ||
             p.actionFlags.hasExtraTurn ||
