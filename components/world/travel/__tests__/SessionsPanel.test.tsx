@@ -56,6 +56,20 @@ describe('SessionsPanel', () => {
         expect(await screen.findByText('Сесій ще немає')).toBeTruthy();
     });
 
+    it('does not call a loading or a failed list empty', async () => {
+        vi.mocked(api.getSessions).mockReturnValue(new Promise(() => {}));
+        renderPanel();
+
+        expect(screen.queryByText('Сесій ще немає')).toBeNull();
+        cleanup();
+
+        vi.mocked(api.getSessions).mockRejectedValue(new Error('Нема звʼязку'));
+        renderPanel();
+
+        expect(await screen.findByText('Нема звʼязку')).toBeTruthy();
+        expect(screen.queryByText('Сесій ще немає')).toBeNull();
+    });
+
     it('starts a new session with the form data', async () => {
         vi.mocked(api.startSession).mockResolvedValue(session());
 
