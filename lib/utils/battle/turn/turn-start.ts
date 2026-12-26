@@ -1,3 +1,4 @@
+import { losesTurn, runTurnStartAbilities } from './mechanic-turn';
 import { resetTurnFlags } from './turn-flags';
 import {
     applyStartOfTurnDamage,
@@ -12,21 +13,13 @@ import {
     replaceParticipant,
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import {
-    resolveDowned,
-    runAbilities,
-} from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resolveDowned } from '@/lib/utils/abilities/engine/core/run-abilities';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { forcedSkipsTurn } from '@/lib/utils/abilities/registry/effects/forced';
 import { dropHelpFrom } from '@/lib/utils/battle/actions/effects';
 import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import { landDive } from '@/lib/utils/battle/maneuvers';
-import { offMapOf } from '@/lib/utils/battle/participant/off-map';
-import {
-    autoUnconscious,
-    hasEffectMarker,
-} from '@/lib/utils/battle/participant/state';
+import { autoUnconscious } from '@/lib/utils/battle/participant/state';
 import { pruneDeadInlineGrants } from '@/lib/utils/battle/spell/inline-grant';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -222,11 +215,7 @@ export function processStartOfTurn(
         participants = r.participants;
         abilityMessages.push(...r.messages);
     } else if (isActive(updatedParticipant)) {
-        const r = runAbilities(
-            participants,
-            { type: 'turnStart', actorId: id },
-            ctx
-        );
+        const r = runTurnStartAbilities(participants, id, ctx);
 
         participants = r.participants;
         abilityMessages.push(...r.messages);
@@ -240,21 +229,6 @@ export function processStartOfTurn(
         findParticipant(participants, id) ??
         clearGuardedDamage(updatedParticipant);
 
-    const unableToUseAnyAttackOrSpell =
-        isActive(finalParticipant) &&
-        hasEffectMarker(finalParticipant, 'disable_melee_attacks') &&
-        hasEffectMarker(finalParticipant, 'disable_ranged_attacks') &&
-        hasEffectMarker(finalParticipant, 'disable_spell_casting');
-
-    const forcedSkip =
-        isActive(finalParticipant) &&
-        forcedSkipsTurn(finalParticipant.battleData.forcedAction?.action);
-
-    const banished =
-        isActive(finalParticipant) &&
-        offMapOf(finalParticipant)?.mode === 'banish' &&
-        !offMapOf(finalParticipant)?.escape;
-
     return {
         participant: finalParticipant,
         participants,
@@ -264,10 +238,7 @@ export function processStartOfTurn(
         rechargeMessages,
         statusChanged,
         ...(damage.hazard && { hazard: damage.hazard }),
-        ...((damage.systemSkip ||
-            unableToUseAnyAttackOrSpell ||
-            forcedSkip ||
-            banished) && {
+        ...((damage.systemSkip || losesTurn(finalParticipant)) && {
             skipTurn: true as const,
         }),
         ...(damage.systemPending && { pending: true as const }),

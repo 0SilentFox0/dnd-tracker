@@ -87,7 +87,13 @@ export const sectionSchemas = {
         attunementLimit: z.number().int().min(1).max(10),
     }),
     customMechanics: z.strictObject({
-        list: z.array(CustomMechanicSchema).max(MAX_MECHANICS),
+        // on the item, so a stored list with a repeated id is salvaged instead of dropped
+        list: z
+            .array(CustomMechanicSchema)
+            .max(MAX_MECHANICS)
+            .refine((list) => new Set(list.map((m) => m.id)).size === list.length, {
+                message: MECHANIC_IDS_MESSAGE,
+            }),
     }),
     spellIngredients: z.strictObject({
         enabled: z.boolean(),

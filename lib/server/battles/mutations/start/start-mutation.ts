@@ -3,6 +3,7 @@ import { buildStartOrder } from './start-battle-handler';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/text-ref';
+import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { modeStart } from '@/lib/utils/battle/modes/server';
 import { withoutStartZones } from '@/lib/utils/battle/participant/reserve';
 import type {
@@ -15,6 +16,25 @@ import {
     BattleRuleError,
     dmEvent,
 } from '@/lib/utils/battle/store';
+import {
+    advanceTurn,
+    type AdvanceTurnInput,
+} from '@/lib/utils/battle/turn/advance-turn';
+import { losesTurn } from '@/lib/utils/battle/turn/mechanic-turn';
+
+/** A mechanic that downs or halts the first to act in the same call passes the turn on */
+function passLostFirstTurn(input: AdvanceTurnInput) {
+    const first = input.participants[input.scene.turnIndex];
+
+    if (
+        first?.battleData.mechanicsTurnRound !== 1 ||
+        first.battleData.pendingChecks?.length ||
+        (takesTurn(first, 1) && !losesTurn(first))
+    )
+        return null;
+
+    return advanceTurn(input);
+}
 
 export function createStartMutation(build = buildStartOrder) {
     return async (ctx: BattleMutationContext): Promise<MutationResult> => {
@@ -48,6 +68,21 @@ export function createStartMutation(build = buildStartOrder) {
 
         const turnIndex = started?.turnIndex ?? 0;
 
+        const opening = {
+            ...ctx.scene,
+            status: BattleStatus.ACTIVE,
+            round: 1,
+            turnIndex,
+        };
+
+        const passed = passLostFirstTurn({
+            participants,
+            pending: reserve,
+            scene: opening,
+            map,
+            rules: ctx.meta.rules,
+        });
+
         const bound = ctx.meta.plan
             ? bindPlanRefs(ctx.meta.plan, [...participants, ...reserve])
             : null;
@@ -68,8 +103,8 @@ export function createStartMutation(build = buildStartOrder) {
         );
 
         return {
-            participants,
-            pending: reserve,
+            participants: passed?.participants ?? participants,
+            pending: passed?.pending ?? reserve,
             scene: {
                 status: BattleStatus.ACTIVE,
                 startedAt: new Date(),
@@ -82,10 +117,12 @@ export function createStartMutation(build = buildStartOrder) {
                 rules: ctx.meta.rules,
                 ...(map?.startZones && { map: withoutStartZones(map) }),
                 ...(bound && { plan: bound.plan }),
+                ...passed?.scene,
             },
             events: [
                 ...triggerLogEntries.map(battleActionToEvent),
                 ...unboundEvents,
+                ...(passed?.actions.map(battleActionToEvent) ?? []),
             ],
             history: { clear: true },
         };

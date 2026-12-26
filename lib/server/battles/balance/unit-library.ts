@@ -80,6 +80,9 @@ async function builtUnitsById(
         races.map((r) => [r.id, r as RaceRow])
     );
 
+    // the difficulty hint says it does not count campaign mechanics
+    const plain = { ...rules, customMechanics: { list: [] } };
+
     const built = await Promise.all(
         units.map((u) =>
             createBattleParticipantFromUnit(
@@ -88,7 +91,7 @@ async function builtUnitsById(
                 ParticipantSide.ENEMY,
                 1,
                 racesById,
-                rules
+                plain
             )
         )
     );

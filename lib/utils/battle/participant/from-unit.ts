@@ -15,6 +15,7 @@ import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { collectUnitAbilities } from '@/lib/utils/abilities/build/collect';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { fromJson } from '@/lib/utils/common/json';
 import { getUnitImmunities } from '@/lib/utils/races/race-effects';
@@ -166,6 +167,7 @@ export async function createBattleParticipantFromUnit(
             type: 'unit',
             id: unit.id,
         }),
+        ...mechanicAbilities(rules, 'units'),
     ];
 
     const traits = system.traits?.unitBuild(

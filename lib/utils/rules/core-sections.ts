@@ -1,6 +1,5 @@
 import { salvageMechanics } from './custom-mechanics';
 import { sectionItems } from './section-items';
-import { MECHANIC_IDS_MESSAGE } from './section-shapes';
 import type { RulesSection, SectionsContribution } from './sections';
 
 import { isRecord } from '@/lib/utils/common/is-record';
@@ -61,12 +60,6 @@ export const CORE_SECTIONS: SectionsContribution = {
             last: true,
             mechanic: true,
             items: mechanicsItems(),
-            refine: (value) => {
-                const list = value.list as { id: string }[] | undefined;
-
-                return new Set(list?.map((m) => m.id)).size === (list?.length ?? 0);
-            },
-            refineMessage: MECHANIC_IDS_MESSAGE,
         },
         spellIngredients: {
             owner: 'core',

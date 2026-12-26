@@ -18,6 +18,7 @@ import {
     isCustomConditionKey,
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
+import { nestedEffects } from '@/lib/utils/abilities/schema/nested-effects';
 import type { Actor } from '@/lib/utils/api/actor';
 import { hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
@@ -39,10 +40,7 @@ interface EffectNode {
 type EffectOwner = { effects: readonly EffectNode[]; limits?: object };
 
 const flatten = (effects: readonly EffectNode[]): EffectNode[] =>
-    effects.flatMap((e) => [
-        e,
-        ...(Array.isArray(e.options) ? flatten(e.options) : []),
-    ]);
+    effects.flatMap((e) => [e, ...flatten(nestedEffects(e) ?? [])]);
 
 /** Rows saved before a module was dropped keep their effects: an update rejects only keys the stored row does not already carry. */
 export const storedEffectOwners = (json: unknown): EffectOwner[] =>

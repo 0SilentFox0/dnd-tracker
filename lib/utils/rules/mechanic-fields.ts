@@ -1,0 +1,37 @@
+import { isRecord } from '@/lib/utils/common/is-record';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
+
+// a mechanic has no sheet behind it (pools, rests, class columns) and nobody to roll hidden dice for it
+const FORBIDDEN_KEYS = ['perform', 'save', 'saveEnds'];
+
+const FORBIDDEN_KINDS = ['randomOf', 'repeatSave'];
+
+const FORBIDDEN_LIMITS = [
+    'pool',
+    'perRest',
+    'legendaryCost',
+    'chance',
+    ...moduleVocab('abilityLimitFlags').map((f) => f.id),
+];
+
+const isScale = (node: Record<string, unknown>) =>
+    typeof node.scale === 'string' && Object.keys(node).length === 1;
+
+const hasForbiddenLimit = (limits: unknown) =>
+    isRecord(limits) &&
+    FORBIDDEN_LIMITS.some((key) => limits[key] !== undefined);
+
+export function isForbiddenInMechanic(node: unknown): boolean {
+    if (Array.isArray(node)) return node.some(isForbiddenInMechanic);
+
+    if (!isRecord(node)) return false;
+
+    return (
+        isScale(node) ||
+        node.event === 'rest' ||
+        FORBIDDEN_KINDS.includes(node.kind as string) ||
+        FORBIDDEN_KEYS.some((key) => node[key] !== undefined) ||
+        hasForbiddenLimit(node.limits) ||
+        Object.values(node).some(isForbiddenInMechanic)
+    );
+}

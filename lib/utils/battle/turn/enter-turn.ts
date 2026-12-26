@@ -1,4 +1,6 @@
 import { processTurnStart } from './enter-source-turn';
+import { fireFirstTurnMechanics } from './first-turn';
+import { losesTurn } from './mechanic-turn';
 
 import {
     isActive,
@@ -47,14 +49,32 @@ export function enterChangedTurn({
     if (before[fromIndex]?.basicInfo.id === after[toIndex]?.basicInfo.id)
         return unchanged;
 
-    // the very first turn of a battle never runs start-of-turn either (battle start only fires round triggers)
-    if (round === 1 && fromIndex === 0 && toIndex === 0) return unchanged;
-
     let order = after;
+
+    let fallback: EnterTurnResult = unchanged;
+
+    let from = toIndex;
 
     const messages: LogLine[] = [];
 
-    for (let i = toIndex; i < order.length; i++) {
+    // the very first turn of a battle runs no start-of-turn (battle start only fires round triggers), only mechanics
+    if (round === 1 && fromIndex === 0 && toIndex === 0) {
+        const first = fireFirstTurnMechanics(after, { round, rng, map, rules });
+
+        if (first.participants === after) return unchanged;
+
+        order = first.participants;
+        messages.push(...first.messages);
+        fallback = { ...unchanged, participants: order, messages: [...messages] };
+
+        const newcomer = order[toIndex];
+
+        if (isActive(newcomer) && !losesTurn(newcomer)) return fallback;
+
+        from = toIndex + 1;
+    }
+
+    for (let i = from; i < order.length; i++) {
         if (sitsOutTurn(order[i], round)) continue;
 
         const turn = processTurnStart(
@@ -79,5 +99,5 @@ export function enterChangedTurn({
             return { participants: order, turnIndex: i, messages };
     }
 
-    return unchanged;
+    return fallback;
 }

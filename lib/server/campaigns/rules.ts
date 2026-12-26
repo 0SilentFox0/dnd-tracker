@@ -11,6 +11,7 @@ import {
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations';
+import { assertEffectsInComposition } from '@/lib/server/content/traits-guard';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import {
     CUSTOM_CONDITION_KEY_RE,
@@ -156,6 +157,13 @@ export async function updateCampaignRules(
                 API_ERRORS.INVALID_RULES,
                 400,
                 merged.issues
+            );
+
+        if (patch.customMechanics?.list)
+            assertEffectsInComposition(
+                merged.rules.system,
+                merged.rules.customMechanics.list.map((m) => m.ability),
+                current.customMechanics.list.map((m) => m.ability)
             );
 
         await prisma.campaign.update({

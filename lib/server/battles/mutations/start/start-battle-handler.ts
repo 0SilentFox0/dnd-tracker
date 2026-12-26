@@ -21,6 +21,7 @@ import { logFields } from '@/lib/utils/battle/log/lines';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import { instancesAbove } from '@/lib/utils/battle/participant/setup-instances';
+import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/first-turn';
 import {
     calculateInitiative,
     sortByInitiative,
@@ -297,7 +298,14 @@ function applyStartOfBattleAndSort(
         };
     });
 
-    const order = sortByInitiative(withCalculatedInitiative, rules);
+    const firstTurn = fireFirstTurnMechanics(
+        sortByInitiative(withCalculatedInitiative, rules),
+        ctx
+    );
+
+    const order = firstTurn.participants;
+
+    allTriggerMessages.push(...firstTurn.messages);
 
     const triggerLogEntries: BattleAction[] = [];
 
