@@ -42,6 +42,8 @@ export interface SheetDamageRollResult {
 export interface SheetD20RollResult {
     kind: 'check';
     label: string;
+    /** The die the system rolled */
+    sides: number;
     rolls: number[];
     roll: number;
     mod: number;

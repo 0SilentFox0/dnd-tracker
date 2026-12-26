@@ -11,6 +11,8 @@ const isSides = (n: number): n is DieSides => SIDES.has(n);
 export function attackDiceRolls(input: {
     attackerId: string;
     targetId: string;
+    /** The attack die of the system */
+    sides: number;
     d20: number;
     d20Server?: boolean;
     second?: { value: number; serverRolled: boolean };
@@ -23,22 +25,26 @@ export function attackDiceRolls(input: {
 
     const firstChosen = !!second && input.chosenD20 === input.d20;
 
-    const d20s: RolledDie[] = [
-        {
-            sides: 20,
+    const { sides } = input;
+
+    const d20s: RolledDie[] = [];
+
+    if (isSides(sides)) {
+        d20s.push({
+            sides,
             value: input.d20,
             ...(firstChosen && { chosen: true }),
             ...(input.d20Server && { server: true }),
-        },
-    ];
-
-    if (second)
-        d20s.push({
-            sides: 20,
-            value: second.value,
-            ...(!firstChosen && { chosen: true }),
-            ...(second.serverRolled && { server: true }),
         });
+
+        if (second)
+            d20s.push({
+                sides,
+                value: second.value,
+                ...(!firstChosen && { chosen: true }),
+                ...(second.serverRolled && { server: true }),
+            });
+    }
 
     const damage = input.damage.flatMap((value, i): RolledDie[] => {
         const sides = input.slots[i];
@@ -62,7 +68,9 @@ export function attackDiceRolls(input: {
     });
 
     return [
-        { kind: 'attack', rollerId, targetId, dice: d20s },
+        ...(d20s.length > 0
+            ? [{ kind: 'attack' as const, rollerId, targetId, dice: d20s }]
+            : []),
         ...(damage.length > 0
             ? [{ kind: 'damage' as const, rollerId, targetId, dice: damage }]
             : []),
@@ -74,10 +82,12 @@ export function spellDiceRolls(input: {
     sides: number;
     rolls: number[];
     heal: boolean;
+    /** The save die of the system */
+    saveSides: number;
     saves: Array<{ participantId: string; roll: number; autoFail?: boolean }>;
     presetSaveIds: ReadonlySet<string>;
 }): DiceRollGroup[] {
-    const { sides } = input;
+    const { sides, saveSides } = input;
 
     const power: DiceRollGroup[] =
         isSides(sides) && input.rolls.length > 0
@@ -90,23 +100,25 @@ export function spellDiceRolls(input: {
               ]
             : [];
 
-    const saves = input.saves
-        .filter((s) => !s.autoFail)
-        .map(
-            (s): DiceRollGroup => ({
-                kind: 'save',
-                rollerId: s.participantId,
-                dice: [
-                    {
-                        sides: 20,
-                        value: s.roll,
-                        ...(!input.presetSaveIds.has(s.participantId) && {
-                            server: true,
-                        }),
-                    },
-                ],
-            })
-        );
+    const saves = isSides(saveSides)
+        ? input.saves
+              .filter((s) => !s.autoFail)
+              .map(
+                  (s): DiceRollGroup => ({
+                      kind: 'save',
+                      rollerId: s.participantId,
+                      dice: [
+                          {
+                              sides: saveSides,
+                              value: s.roll,
+                              ...(!input.presetSaveIds.has(s.participantId) && {
+                                  server: true,
+                              }),
+                          },
+                      ],
+                  })
+              )
+        : [];
 
     return [...power, ...saves];
 }

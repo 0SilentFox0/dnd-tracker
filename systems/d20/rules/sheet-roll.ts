@@ -41,6 +41,7 @@ export function rollFromSheet(
 ): SheetD20RollResult | SheetDamageRollResult {
     const base = {
         kind: 'check' as const,
+        sides: 20,
         label: sheetRollLabel(subject, opts.t),
         inspirationUsed: opts.inspiration,
     };

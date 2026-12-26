@@ -152,6 +152,9 @@ export async function executeCast(
         sides: expected.sides,
         rolls: diceRolls,
         heal: healsByDefinition(spell.definition.effects),
+        saveSides:
+            ruleSystemOf(ctx.meta.rules).magic.saveDice ??
+            ruleSystemOf(ctx.meta.rules).combat.dice,
         saves: result.battleAction.actionDetails.savingThrows ?? [],
         presetSaveIds: new Set(trusted.map((s) => s.participantId)),
     });

@@ -36,6 +36,7 @@ import type {
     ProcessAttackResult,
 } from '@/lib/utils/battle/types/attack-process';
 import { rngOf } from '@/lib/utils/common/rng';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleAction } from '@/types/battle-actions';
 
 export type { ProcessAttackParams, ProcessAttackResult };
@@ -211,6 +212,7 @@ function withRollDetails<
     action.actionDetails.diceRolls = attackDiceRolls({
         attackerId,
         targetId,
+        sides: ruleSystemOf(params.rules).combat.dice,
         d20: params.d20Roll,
         d20Server: params.serverRolled?.d20,
         ...(second && { second, chosenD20: attackRoll.chosenD20 }),

@@ -11,6 +11,7 @@ describe('attackDiceRolls', () => {
             attackDiceRolls({
                 attackerId: 'a',
                 targetId: 't',
+                sides: 20,
                 d20: 14,
                 damage: [5, 3],
                 slots: [6, 8],
@@ -38,6 +39,7 @@ describe('attackDiceRolls', () => {
         const [atk] = attackDiceRolls({
             attackerId: 'a',
             targetId: 't',
+                sides: 20,
             d20: 7,
             second: { value: 7, serverRolled: true },
             chosenD20: 7,
@@ -55,6 +57,7 @@ describe('attackDiceRolls', () => {
         const [atk] = attackDiceRolls({
             attackerId: 'a',
             targetId: 't',
+                sides: 20,
             d20: 4,
             second: { value: 18, serverRolled: false },
             chosenD20: 18,
@@ -73,6 +76,7 @@ describe('attackDiceRolls', () => {
             attackDiceRolls({
                 attackerId: 'a',
                 targetId: 't',
+                sides: 20,
                 d20: 2,
                 damage: [],
                 slots: [6, 6],
@@ -82,6 +86,7 @@ describe('attackDiceRolls', () => {
             attackDiceRolls({
                 attackerId: 'a',
                 targetId: 't',
+                sides: 20,
                 d20: 12,
                 damage: [4],
                 slots: [6, 6, 8],
@@ -94,6 +99,7 @@ describe('attackDiceRolls', () => {
             attackDiceRolls({
                 attackerId: 'a',
                 targetId: 't',
+                sides: 20,
                 d20: 12,
                 damage: [2, 5],
                 slots: [3, 6],
@@ -107,6 +113,7 @@ describe('attackDiceRolls: server flags and bounds', () => {
         const [atk, dmg] = attackDiceRolls({
             attackerId: 'a',
             targetId: 't',
+                sides: 20,
             d20: 9,
             d20Server: true,
             damage: [2, 5],
@@ -126,11 +133,42 @@ describe('attackDiceRolls: server flags and bounds', () => {
             attackDiceRolls({
                 attackerId: 'a',
                 targetId: 't',
+                sides: 20,
                 d20: 9,
                 damage: [9, 0, 4],
                 slots: [6, 6, 6],
             })[1].dice
         ).toEqual([{ sides: 6, value: 4 }]);
+    });
+});
+
+describe('the die of the system', () => {
+    const input = { attackerId: 'a', targetId: 't', damage: [], slots: [] };
+
+    it('records the attack die the system states', () => {
+        const [atk] = attackDiceRolls({ ...input, sides: 6, d20: 4 });
+
+        expect(atk.dice).toEqual([{ sides: 6, value: 4 }]);
+    });
+
+    it('records no attack die that the stored form cannot hold', () => {
+        expect(attackDiceRolls({ ...input, sides: 100, d20: 42 })).toEqual([]);
+    });
+
+    it('records the save die of the system, and none it cannot hold', () => {
+        const spell = {
+            casterId: 'c',
+            sides: 6,
+            rolls: [],
+            heal: false,
+            saves: [{ participantId: 'x', roll: 3 }],
+            presetSaveIds: new Set(['x']),
+        };
+
+        expect(spellDiceRolls({ ...spell, saveSides: 6 })[0].dice).toEqual([
+            { sides: 6, value: 3 },
+        ]);
+        expect(spellDiceRolls({ ...spell, saveSides: 100 })).toEqual([]);
     });
 });
 
@@ -146,6 +184,7 @@ describe('spellDiceRolls', () => {
                     { participantId: 'x', roll: 11 },
                     { participantId: 'y', roll: 4 },
                 ],
+                saveSides: 20,
                 presetSaveIds: new Set(['x']),
             })
         ).toEqual([
@@ -177,6 +216,7 @@ describe('spellDiceRolls', () => {
                     { participantId: 'x', roll: 0, autoFail: true },
                     { participantId: 'y', roll: 7 },
                 ],
+                saveSides: 20,
                 presetSaveIds: new Set(),
             })
         ).toEqual([
@@ -196,6 +236,7 @@ describe('spellDiceRolls', () => {
                 rolls: [7],
                 heal: true,
                 saves: [],
+                saveSides: 20,
                 presetSaveIds: new Set(),
             })[0].kind
         ).toBe('heal');
@@ -206,6 +247,7 @@ describe('spellDiceRolls', () => {
                 rolls: [],
                 heal: false,
                 saves: [],
+                saveSides: 20,
                 presetSaveIds: new Set(),
             })
         ).toEqual([]);
