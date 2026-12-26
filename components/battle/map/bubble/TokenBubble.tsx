@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BubbleDmActions } from './BubbleDmActions';
@@ -68,13 +68,22 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
 
     const open = !!participant && !fallen && !blocked;
 
-    useEffect(() => {
-        if (selectedId && (fallen || blocked)) select(null);
-    }, [selectedId, fallen, blocked, select]);
-
     const { attackReady } = intents;
 
     const anchor = useTokenAnchor(open && desktop ? selectedId : null);
+
+    const anchored = useRef<string | null>(null);
+
+    // a token the player has watched and no longer has left their sight
+    const lost = !isDM && !!selectedId && anchor === null && anchored.current === selectedId;
+
+    useEffect(() => {
+        if (anchor) anchored.current = selectedId;
+    }, [anchor, selectedId]);
+
+    useEffect(() => {
+        if (selectedId && (fallen || blocked || lost)) select(null);
+    }, [selectedId, fallen, blocked, lost, select]);
 
     const virtualRef = useMemo(() => {
         if (!anchor) return null;
@@ -108,7 +117,7 @@ export function TokenBubble({ mapBusy = false }: { mapBusy?: boolean }) {
         return () => document.removeEventListener('click', onClick, true);
     }, [open, selectedId, anchor, attackReady, select]);
 
-    if (!open || !participant || !selectedId) return null;
+    if (!open || lost || !participant || !selectedId) return null;
 
     const isOwnHero = hero?.basicInfo.id === selectedId;
 

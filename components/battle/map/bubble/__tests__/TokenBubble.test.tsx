@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import type { ReactNode } from 'react';
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
@@ -129,6 +129,22 @@ describe('TokenBubble', () => {
         render(<TokenBubble />, { wrapper: Wrapper });
 
         expect(document.body.textContent).not.toMatch(/40\s*\/\s*50/);
+    });
+
+    it('a player loses the selection when the token leaves their sight, not a dialog about it', async () => {
+        const token = document.body.appendChild(document.createElement('div'));
+
+        token.setAttribute('data-map-hud', 'orc');
+
+        const { Wrapper, select } = setup();
+
+        render(<TokenBubble />, { wrapper: Wrapper });
+
+        await waitFor(() => expect(document.querySelector('[data-token-bubble]')).toBeTruthy());
+
+        token.remove();
+
+        await waitFor(() => expect(select).toHaveBeenCalledWith(null));
     });
 
     it('a fallen token closes the bubble', () => {
