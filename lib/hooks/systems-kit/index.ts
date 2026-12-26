@@ -38,7 +38,6 @@ export {
     levelUpInvalidateKeys,
     type RollStep,
     type SendHero,
-    useAbilityMethod,
     useAlignmentLabel,
     useArchetypeOptions,
     useCharacter,

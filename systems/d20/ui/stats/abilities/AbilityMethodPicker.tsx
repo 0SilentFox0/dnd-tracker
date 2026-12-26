@@ -5,7 +5,6 @@ import { AbilityScoreCell } from './AbilityScoreCell';
 import { HudChipTabs } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
-import type { AbilityMethodModel } from '@/lib/hooks/characters';
 import { useEscape } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import {
@@ -13,7 +12,8 @@ import {
     type AbilityScores,
     POINT_BUY_BUDGET,
     STANDARD_ARRAY,
-} from '@/lib/utils/characters/generate';
+} from '@/lib/utils/systems-kit/hero-generate';
+import type { AbilityMethodModel } from '@/systems/d20/hooks/hero/useAbilityMethod';
 
 interface RevealView {
     rolling: boolean;

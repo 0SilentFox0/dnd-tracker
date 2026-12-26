@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { useAbilityMethod } from '@/lib/hooks/characters/useAbilityMethod';
+import { useAbilityMethod } from '@/systems/d20/hooks/hero/useAbilityMethod';
 import {
     type AbilityScores,
     recommendedScores,

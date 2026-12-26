@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import type { RollStep } from './useRollReveal';
-
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
+import type { RollStep } from '@/lib/hooks/systems-kit';
 import {
     type AbilityMethod,
     type AbilityRoll,
@@ -14,7 +13,7 @@ import {
     ROLLED_MIN,
     rolledScores,
     validateAbilityScores,
-} from '@/lib/utils/characters/generate';
+} from '@/lib/utils/systems-kit/hero-generate';
 
 export interface UseAbilityMethodArgs {
     scores: AbilityScores;

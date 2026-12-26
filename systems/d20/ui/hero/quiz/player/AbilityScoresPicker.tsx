@@ -1,4 +1,4 @@
-import { AbilityMethodPicker } from '@/components/characters/abilities/AbilityMethodPicker';
+import { AbilityMethodPicker } from '@/systems/d20/ui/stats/abilities/AbilityMethodPicker';
 import type { AbilityScores } from '@/lib/utils/systems-kit/hero-generate';
 import type { usePlayerDraftForm } from '@/systems/d20/hooks/hero';
 

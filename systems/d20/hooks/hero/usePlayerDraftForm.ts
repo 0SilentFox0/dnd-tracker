@@ -7,10 +7,10 @@ import { usePlayerDraftGenerate } from './usePlayerDraftGenerate';
 import { usePlayerDraftSubmit } from './usePlayerDraftSubmit';
 
 import {
-    useAbilityMethod,
     useRaces,
     useRollReveal,
 } from '@/lib/hooks/systems-kit';
+import { useAbilityMethod } from '@/systems/d20/hooks/hero/useAbilityMethod';
 import type { Locale } from '@/lib/utils/battle/kit';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { recommendedPriority, rerecommendScores } from '@/lib/utils/systems-kit/hero-generate';

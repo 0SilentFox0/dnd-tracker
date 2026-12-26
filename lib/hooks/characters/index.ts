@@ -1,7 +1,6 @@
 export { choiceIssuesOf } from './choice-issues';
 export { characterKeys } from './keys';
 export { characterWriteKeys } from './keys';
-export { type AbilityMethodModel, useAbilityMethod } from './useAbilityMethod';
 export { useAlignmentLabel } from './useAlignmentLabel';
 export { useArchetypeOptions } from './useArchetypeOptions';
 export { useCastTargets } from './useCastTargets';

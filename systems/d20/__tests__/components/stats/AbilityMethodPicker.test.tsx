@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AbilityMethodPicker } from '../AbilityMethodPicker';
+import { AbilityMethodPicker } from '@/systems/d20/ui/stats/abilities/AbilityMethodPicker';
 
 const model = (over: object = {}) => ({
     method: 'rolled' as const,
