@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import {
+    makeEffect,
     makeParticipant,
     resolved,
     seq,
@@ -77,7 +78,12 @@ function target(over: { conMod?: number; gridSize?: number } = {}) {
 function strike(
     mastery: string,
     hit: boolean,
-    opts: { kinds?: string[]; t?: BattleParticipant; roll?: number } = {}
+    opts: {
+        kinds?: string[];
+        t?: BattleParticipant;
+        roll?: number;
+        rng?: () => number;
+    } = {}
 ) {
     const a = attacker(opts.kinds);
 
@@ -85,7 +91,7 @@ function strike(
         ps: [a, opts.t ?? target()],
         messages: [] as LogLine[],
         summons: [],
-        ctx: { round: 1, rng: seq(opts.roll ?? 0.5), rules: DEFAULT_RULES },
+        ctx: { round: 1, rng: opts.rng ?? seq(opts.roll ?? 0.5), rules: DEFAULT_RULES },
     };
 
     D20_MASTERIES.onStrike({
@@ -202,6 +208,30 @@ describe('weapon mastery riders', () => {
         });
 
         expect(findEffectMarker(saved.t, 'prone')).toBeUndefined();
+    });
+
+    it('a ward against falling prone gives advantage on the Topple save', () => {
+        const warded = target({ conMod: 2 });
+
+        warded.battleData.activeEffects = [
+            makeEffect('ward', {
+                abilityEffects: [
+                    {
+                        kind: 'flag',
+                        flag: 'saveAdvantage',
+                        abilities: 'all',
+                        vsConditions: ['prone'],
+                    },
+                ],
+            }),
+        ];
+
+        const r = strike('topple', true, {
+            rng: seq(0.1, 0.9),
+            t: warded,
+        });
+
+        expect(findEffectMarker(r.t, 'prone')).toBeUndefined();
     });
 
     it('Push leaves a Huge target in place', () => {

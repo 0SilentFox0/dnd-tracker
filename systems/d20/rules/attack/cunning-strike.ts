@@ -157,10 +157,17 @@ export function applyCunningStrikeEffects(
 
         const dc = cunningStrikeDc(attacker);
 
+        const condition = effect === 'poison' ? 'poisoned' : 'prone';
+
         const save = D20_SAVES.roll({
             target,
             ability,
             dc,
+            vsSpell: false,
+            source: {
+                creatureType: attacker.abilities.creatureType,
+                conditions: [condition],
+            },
             cover: effectCover(flow.ctx, attacker, target),
             participants: flow.ps,
             rules: flow.ctx.rules,
@@ -198,7 +205,7 @@ export function applyCunningStrikeEffects(
             flow.ps,
             targetId,
             {
-                key: effect === 'poison' ? 'poisoned' : 'prone',
+                key: condition,
                 rounds: CONDITION_ROUNDS,
                 permanent: effect === 'trip',
                 ...(effect === 'poison' && { saveEnds: { ability, dc } }),

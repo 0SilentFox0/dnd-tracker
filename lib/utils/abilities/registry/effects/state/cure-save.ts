@@ -28,7 +28,13 @@ export function failedCureSaves(
             rules: ctx.rules,
             rng: ctx.rng,
             round: ctx.round,
-            source: { conditions: e.effects.map((m) => m.type) },
+            vsSpell: !!e.saveEnds?.vsSpell,
+            source: {
+                creatureType: input.participants.find(
+                    (o) => o.basicInfo.id === e.source?.participantId
+                )?.abilities.creatureType,
+                conditions: e.effects.map((m) => m.type),
+            },
         });
 
         if (r.success) continue;

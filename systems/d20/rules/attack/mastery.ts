@@ -236,6 +236,11 @@ function topple(ctx: MasteryStrikeCtx) {
         target,
         ability: 'constitution',
         dc,
+        vsSpell: false,
+        source: {
+            creatureType: attacker.abilities.creatureType,
+            conditions: ['prone'],
+        },
         participants: flow.ps,
         rules: flow.ctx.rules,
         rng: flow.ctx.rng,

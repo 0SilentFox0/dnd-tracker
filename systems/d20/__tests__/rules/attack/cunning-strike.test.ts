@@ -6,6 +6,7 @@ import {
     ParticipantSide,
 } from '@/lib/constants/battle';
 import {
+    makeEffect,
     makeParticipant,
     resolved,
     seq,
@@ -105,13 +106,14 @@ function foe(conMod: number, dexMod = conMod): BattleParticipant {
 
 function strike(
     ps: BattleParticipant[],
-    riders?: StrikeRiderEffect[]
+    riders?: StrikeRiderEffect[],
+    rng = seq(0.5)
 ) {
     const flow = {
         ps,
         messages: [] as string[],
         summons: [],
-        ctx: { round: 1, rng: seq(0.5), rules: DEFAULT_RULES },
+        ctx: { round: 1, rng, rules: DEFAULT_RULES },
     };
 
     resolveHit({
@@ -310,6 +312,27 @@ describe('Підступний удар у влучанні', () => {
         const paid = strike([rogue(), foe(10)], ['trip']);
 
         expect(plain.lost - paid.lost).toBe(4);
+    });
+
+    it('a ward against being poisoned gives advantage on the save', () => {
+        const warded = foe(2);
+
+        warded.battleData.activeEffects = [
+            makeEffect('ward', {
+                abilityEffects: [
+                    {
+                        kind: 'flag',
+                        flag: 'saveAdvantage',
+                        abilities: 'all',
+                        vsConditions: ['poisoned'],
+                    },
+                ],
+            }),
+        ];
+
+        const r = strike([rogue(), warded], ['poison'], seq(0.1, 0.9));
+
+        expect(hasEffectMarker(r.target, 'poisoned')).toBe(false);
     });
 
     it('отрута: СК = 8 + DEX + майстерність; провал — poisoned зі збереженням щоходу', () => {
