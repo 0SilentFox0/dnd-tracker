@@ -1,7 +1,14 @@
 import type { Prisma, Spell } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { ally, data, DM_IDS, foeAt, loadedOf, wire } from './support/unseen-world';
+import {
+    ally,
+    data,
+    DM_IDS,
+    foeAt,
+    loadedOf,
+    wire,
+} from './support/unseen-world';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
@@ -58,7 +65,13 @@ const EYE = spell({
     executionMode: 'utility',
     targeting: point(),
     spellEffects: [
-        { kind: 'remoteSensor', radiusFeet: 30, rounds: 2, at: 'aim', move: { feet: 30, by: 'action' } },
+        {
+            kind: 'remoteSensor',
+            radiusFeet: 30,
+            rounds: 2,
+            at: 'aim',
+            move: { feet: 30, by: 'action' },
+        },
     ],
 });
 
@@ -196,8 +209,16 @@ const LATER: [string, (b: Battle, casterId: string) => Promise<unknown>][] = [
                 const [id] = laidOn(b);
 
                 return ctx.meta.map?.sensors
-                    ? sensorMoveMutation(ctx, { sensorId: id, to: ELSEWHERE })
-                    : zoneMoveMutation(ctx, { zoneId: id, to: ELSEWHERE });
+                    ? sensorMoveMutation(ctx, {
+                          sensorId: id,
+                          to: ELSEWHERE,
+                          free: true,
+                      })
+                    : zoneMoveMutation(ctx, {
+                          zoneId: id,
+                          to: ELSEWHERE,
+                          free: true,
+                      });
             }),
     ],
     [
@@ -292,7 +313,9 @@ describe('the place of a cast that lays a secret', () => {
         ['an eye', EYE],
         ['a glyph', GLYPH],
     ])("the frame of the DM's hero with %s", async (_, row) => {
-        const { frame, dm, reply } = await battleOf().send(castOf(row, 'guide'));
+        const { frame, dm, reply } = await battleOf().send(
+            castOf(row, 'guide')
+        );
 
         expect(aimIn(frame.log)).toBeUndefined();
         expect(aimIn(dm.log)).toEqual(AIM);
