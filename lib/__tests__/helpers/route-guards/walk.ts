@@ -420,8 +420,15 @@ export class Walker {
     private insideMutation(args: (() => Value)[]) {
         const mutate = mutationOf(args, this.ev);
 
-        if (mutate?.k === 'fn' && this.matters(mutate.node, mutate.env.mod, this.owners))
+        if (mutate && this.checksActor(mutate))
             this.seen.plan.add('checks actor');
+    }
+
+    checksActor(mutate: Value): boolean {
+        return (
+            mutate.k === 'fn' &&
+            this.matters(mutate.node, mutate.env.mod, this.owners)
+        );
     }
 
     /** A function given to a library: a transaction or an async context runs it, `map` and the like may not. */

@@ -154,7 +154,20 @@ export class ModuleRoutes {
         const { ev } = this.walker;
 
         for (const action of ev.keys(actions)) {
-            const settings = ev.prop(ev.prop(actions, action), 'settings');
+            const operation = ev.prop(actions, action);
+
+            const settings = ev.prop(operation, 'settings');
+
+            const load = ev.prop(operation, 'load');
+
+            const checks =
+                load.k === 'fn' &&
+                this.walker.checksActor(
+                    ev.prop(
+                        ev.result(load, [() => ({ k: '?' })]),
+                        'mutate'
+                    )
+                );
 
             this.add(
                 id,
@@ -162,7 +175,7 @@ export class ModuleRoutes {
                 'POST',
                 {
                     level: battleLevel(ev.prop(settings, 'access')),
-                    plan: new Set(),
+                    plan: new Set(checks ? ['checks actor'] : []),
                     creates: new Set(),
                 }
             );

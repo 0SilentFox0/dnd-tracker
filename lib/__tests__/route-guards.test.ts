@@ -47,6 +47,16 @@ const UNLIMITED: Record<string, string> = {
         'a template is not a campaign of the plan; the feature is checked',
 };
 
+const OWN_COMPARISON =
+    'compares the owners of the pending entry itself, which the walk does not read';
+
+/** Member operations of modules with no call of a check of the actor to find */
+const UNCHECKED_ACTOR: Record<string, string> = {
+    'crit-choice (d20)': OWN_COMPARISON,
+    'fate-reaction (wfrp)': OWN_COMPARISON,
+    'legendary (d20)': 'its mutation refuses whoever is not the DM',
+};
+
 const DEMO_SEEDS = [
     'lib/server/demo/seed/extras.ts',
     'lib/server/demo/seed/scenario.ts',
@@ -75,6 +85,18 @@ describe('route guards', () => {
     it('nothing under a campaign answers somebody who is not in it', () => {
         // the campaign may be gone: the receipt of its deletion is looked up by the user
         expect(outsiders(guards.routes)).toEqual([RECEIPT]);
+    });
+
+    it('a member operation of a module checks whose creature acts, or says here why not', () => {
+        const unchecked = Object.entries(code)
+            .filter(
+                ([route, row]) =>
+                    / \/api\/.*\/battles\/.*\/system\/.* \(/.test(route) &&
+                    row === 'member'
+            )
+            .map(([route]) => route.replace(/.*\/system\//, ''));
+
+        expect(unchecked.sort()).toEqual(Object.keys(UNCHECKED_ACTOR).sort());
     });
 
     it('only these answer everybody', () => {
