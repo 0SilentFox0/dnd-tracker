@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useCommitOnUnmount } from '@/lib/hooks/world/interface/useCommitOnUnmount';
 import { useKeptState } from '@/lib/hooks/world/interface/useKeptState';
 
 /** `keepAs` keeps the typed text when the form moves into a grid slot */
@@ -19,14 +20,23 @@ export function useCommittedName(
         setName(current);
     }
 
+    const sent = useRef(current);
+
     const commitName = () => {
         if (name === current) return;
 
         const next = name.trim();
 
         if (!next) setName(current);
-        else if (next !== current) void save(next);
+        else if (next !== current) {
+            sent.current = next;
+            void save(next);
+        }
     };
+
+    useCommitOnUnmount(() => {
+        if (keepAs && name.trim() !== sent.current) commitName();
+    });
 
     return { name, setName, commitName };
 }

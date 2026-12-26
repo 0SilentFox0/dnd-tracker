@@ -6,6 +6,7 @@ import { useRemoveMarker } from './useRemoveMarker';
 
 import { DEFAULT_ZONE_COLOR } from '@/lib/constants/campaign/world';
 import { useDebouncedCommit } from '@/lib/hooks/common';
+import { useCommitOnUnmount } from '@/lib/hooks/world/interface/useCommitOnUnmount';
 import { useKeptState } from '@/lib/hooks/world/interface/useKeptState';
 import { useCommittedName } from '@/lib/hooks/world/useCommittedName';
 import type { useWorldEditor } from '@/lib/hooks/world/useWorldEditor';
@@ -15,24 +16,33 @@ import type {
     ZoneLabelMode,
 } from '@/types/campaign/world';
 
+export type MarkerTextField = 'name' | 'note' | 'description';
+
 interface Options {
+    /** the text fields this copy shows: only those are kept and committed by it */
+    shows?: readonly MarkerTextField[];
     marker: WorldMarker;
     editor: ReturnType<typeof useWorldEditor>;
     select(id: string | null): void;
 }
 
-export function useMarkerFields({ marker, editor, select }: Options) {
-    const [note, setNote] = useKeptState(
-        `marker:${marker.id}:note`,
-        marker.dmNote ?? ''
-    );
+export function useMarkerFields({
+    marker,
+    editor,
+    select,
+    shows = [],
+}: Options) {
+    const keyOf = (field: MarkerTextField) =>
+        shows.includes(field) ? `marker:${marker.id}:${field}` : null;
+
+    const [note, setNote] = useKeptState(keyOf('note'), marker.dmNote ?? '');
 
     const [color, setColor] = useState<string | null>(marker.color);
 
     const savedNote = useRef(marker.dmNote ?? '');
 
     const [description, setDescription] = useKeptState(
-        `marker:${marker.id}:description`,
+        keyOf('description'),
         marker.description ?? ''
     );
 
@@ -44,7 +54,7 @@ export function useMarkerFields({ marker, editor, select }: Options) {
     const { name, setName, commitName } = useCommittedName(
         marker.name,
         (next) => save({ name: next }),
-        `marker:${marker.id}:name`
+        keyOf('name')
     );
 
     const colorCommit = useDebouncedCommit((value: string | null) =>
@@ -90,6 +100,13 @@ export function useMarkerFields({ marker, editor, select }: Options) {
         void commitText(description, savedDescription, (value) => ({
             description: value,
         }));
+
+    // an untouched text is skipped by `commitText` itself
+    useCommitOnUnmount(() => {
+        if (shows.includes('note')) commitNote();
+
+        if (shows.includes('description')) commitDescription();
+    });
 
     const pickColor = (c: string | null) => {
         setColor(c);

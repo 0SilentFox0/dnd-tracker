@@ -34,7 +34,7 @@ export function MarkerBasicSection({ marker }: SectionProps) {
 
     const t = useTranslations('world');
 
-    const m = useEditorMarkerFields(marker);
+    const m = useEditorMarkerFields(marker, ['name', 'description']);
 
     const layer = detail?.layers?.find((l) => l.id === marker.layerId);
 

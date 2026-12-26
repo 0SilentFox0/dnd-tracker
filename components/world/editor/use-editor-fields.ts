@@ -1,6 +1,11 @@
 import { useWorldEditorContext } from './WorldEditorContext';
 
-import { useMapFields, useMarkerFields, useRemoveMap } from '@/lib/hooks/world';
+import {
+    type MarkerTextField,
+    useMapFields,
+    useMarkerFields,
+    useRemoveMap,
+} from '@/lib/hooks/world';
 import type { WorldMapDetail, WorldMarker } from '@/types/campaign/world';
 
 export function useEditorMapFields(detail: WorldMapDetail) {
@@ -12,11 +17,14 @@ export function useEditorMapFields(detail: WorldMapDetail) {
     return { ...fields, openMap, tool, setTool };
 }
 
-export function useEditorMarkerFields(marker: WorldMarker) {
+export function useEditorMarkerFields(
+    marker: WorldMarker,
+    shows?: readonly MarkerTextField[]
+) {
     const { maps, editor, select, openMap, redraw, redrawId } =
         useWorldEditorContext();
 
-    const fields = useMarkerFields({ marker, editor, select });
+    const fields = useMarkerFields({ marker, editor, select, shows });
 
     const removeMap = useRemoveMap(maps, editor);
 

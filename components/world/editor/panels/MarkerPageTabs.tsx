@@ -22,7 +22,7 @@ export function MarkerNotesTab({ marker }: { marker: WorldMarker }) {
 
     const t = useTranslations('world');
 
-    const m = useEditorMarkerFields(marker);
+    const m = useEditorMarkerFields(marker, ['note']);
 
     return (
         <div>

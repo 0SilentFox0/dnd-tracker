@@ -63,7 +63,10 @@ export {
 export { useRemoveMap } from '@/lib/hooks/world/maps/useRemoveMap';
 export { useWorldMapUpload } from '@/lib/hooks/world/maps/useWorldMapUpload';
 export { useMarkerBubblePosition } from '@/lib/hooks/world/markers/useMarkerBubblePosition';
-export { useMarkerFields } from '@/lib/hooks/world/markers/useMarkerFields';
+export {
+    type MarkerTextField,
+    useMarkerFields,
+} from '@/lib/hooks/world/markers/useMarkerFields';
 export { useOpenMarkerDetails } from '@/lib/hooks/world/markers/useOpenMarkerDetails';
 export {
     type PinBind,

@@ -10,6 +10,7 @@ import {
 } from '@/lib/hooks/world/interface/useKeptState';
 import { useWorldHudGrid } from '@/lib/hooks/world/interface/useWorldHudGrid';
 import { useWorldLists } from '@/lib/hooks/world/interface/useWorldLists';
+import { HudSlotContext } from '@/lib/utils/common/hud-layout/slot-context';
 
 afterEach(cleanup);
 
@@ -60,13 +61,19 @@ describe('useKeptState', () => {
         );
     }
 
+    const slot = {
+        side: 'left',
+        flow: 'row',
+        px: { w: 100, h: 50 },
+    } as const;
+
     const tree = (place: 'inline' | 'slot' | 'closed'): ReactNode => (
         <KeptStateContext value={store}>
             {place === 'inline' && <Field />}
             {place === 'slot' && (
-                <div>
+                <HudSlotContext value={slot}>
                     <Field />
-                </div>
+                </HudSlotContext>
             )}
         </KeptStateContext>
     );
@@ -86,6 +93,23 @@ describe('useKeptState', () => {
 
         expect(field().value).toBe('');
     });
+
+    it('starts clean after a key remount in the same place', () => {
+        const tree = (key: string) => (
+            <KeptStateContext value={store}>
+                <Field key={key} />
+            </KeptStateContext>
+        );
+
+        const view = render(tree('a'));
+
+        const field = () => view.getByLabelText('draft') as HTMLInputElement;
+
+        fireEvent.change(field(), { target: { value: 'old' } });
+        view.rerender(tree('b'));
+
+        expect(field().value).toBe('');
+    });
 });
 
 describe('useWorldHudGrid', () => {
@@ -100,7 +124,12 @@ describe('useWorldHudGrid', () => {
                     campaignId: 'c1',
                     viewer: 'dm',
                     active: true,
-                    open: { lists: false, work: null, filters: false },
+                    open: {
+                        lists: false,
+                        places: true,
+                        work: null,
+                        filters: false,
+                    },
                 }),
             {
                 wrapper: ({ children }) => (

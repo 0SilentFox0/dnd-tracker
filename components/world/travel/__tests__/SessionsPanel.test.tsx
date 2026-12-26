@@ -8,6 +8,7 @@ import { SessionsPanel } from '../SessionsPanel';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
 import * as api from '@/lib/api/world';
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
+import { KeptStateContext } from '@/lib/hooks/world/interface/useKeptState';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import type { WorldSession } from '@/types/campaign/world';
 
@@ -99,6 +100,37 @@ describe('SessionsPanel', () => {
                 color: WORLD_SESSION_COLORS[1],
             })
         );
+    });
+
+    it('reopens an empty form where the grid keeps typed text', async () => {
+        renderWithConfirm(
+            <QueryClientProvider client={new QueryClient()}>
+                <KeptStateContext value={new Map()}>
+                    <SessionsPanel campaignId="c1" />
+                </KeptStateContext>
+            </QueryClientProvider>
+        );
+
+        const openForm = async () => {
+            fireEvent.click(
+                await screen.findByRole('button', { name: /Нова сесія/ })
+            );
+
+            return (await screen.findByLabelText(/Назва/)) as HTMLInputElement;
+        };
+
+        fireEvent.change(await openForm(), { target: { value: 'Похід' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Скасувати' }));
+
+        fireEvent.click(
+            await screen.findByRole('button', { name: 'Вийти' })
+        );
+
+        await waitFor(() =>
+            expect(screen.queryByLabelText(/Назва/)).toBeNull()
+        );
+
+        expect((await openForm()).value).toBe('');
     });
 
     it('ends the active session', async () => {

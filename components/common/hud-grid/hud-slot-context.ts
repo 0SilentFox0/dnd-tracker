@@ -2,18 +2,13 @@
 
 import { createContext, useContext } from 'react';
 
-import type { HudSize } from '@/lib/utils/common/hud-layout';
+import type { HudSlotValue } from '@/lib/utils/common/hud-layout/slot-context';
 
-export interface HudSlotValue {
-    side: 'left' | 'right' | 'top' | 'bottom';
-    flow: 'row' | 'col';
-    px: HudSize;
-}
-
-export const HudSlotContext = createContext<HudSlotValue | null>(null);
-
-/** null outside the grid */
-export const useHudSlot = () => useContext(HudSlotContext);
+export {
+    HudSlotContext,
+    type HudSlotValue,
+    useHudSlot,
+} from '@/lib/utils/common/hud-layout/slot-context';
 
 export interface HudHost {
     el: HTMLElement;

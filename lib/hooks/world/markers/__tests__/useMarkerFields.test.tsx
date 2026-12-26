@@ -70,3 +70,42 @@ describe('useMarkerFields text after a failed save', () => {
         expect(mutateOk).toHaveBeenLastCalledWith({ id: 'm1', data });
     });
 });
+
+describe('useMarkerFields text on unmount', () => {
+    const mount = () => {
+        const mutateOk = vi.fn().mockResolvedValue(true);
+
+        const hook = renderHook(() =>
+            useMarkerFields({
+                marker: { id: 'm1', name: 'Town' } as WorldMarker,
+                editor: {
+                    marker: { update: { mutateOk }, remove: {} },
+                } as never,
+                select: vi.fn(),
+                shows: ['note'],
+            })
+        );
+
+        return { hook, mutateOk };
+    };
+
+    it('saves what was typed and never blurred', () => {
+        const { hook, mutateOk } = mount();
+
+        act(() => hook.result.current.setNote('secret'));
+        hook.unmount();
+
+        expect(mutateOk).toHaveBeenCalledWith({
+            id: 'm1',
+            data: { dmNote: 'secret' },
+        });
+    });
+
+    it('saves nothing for an untouched field', () => {
+        const { hook, mutateOk } = mount();
+
+        hook.unmount();
+
+        expect(mutateOk).not.toHaveBeenCalled();
+    });
+});
