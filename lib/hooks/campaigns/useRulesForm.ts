@@ -11,7 +11,10 @@ import {
     useUnsavedChangesGuard,
 } from '@/lib/hooks/common';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
-import { type EditBase, fieldFingerprint } from '@/lib/utils/content/edit-patch';
+import {
+    type EditBase,
+    fieldFingerprint,
+} from '@/lib/utils/content/edit-patch';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { editViewOf } from '@/lib/utils/rules/edit-view';
 import type { CampaignRulesView } from '@/types/campaigns';
@@ -53,6 +56,50 @@ async function rulesPatch(
     ) as RulesetPatch;
 }
 
+/** The draft over the stored rules; custom conditions are written apart and stay theirs */
+function shownRules(server: Ruleset, changes: Partial<Ruleset>): Ruleset {
+    const merged = { ...server, ...changes };
+
+    return {
+        ...merged,
+        conditions: {
+            ...merged.conditions,
+            custom: server.conditions.custom,
+        },
+    };
+}
+
+/** A base picked back without add-ons is the stored one again */
+function draftValue<K extends keyof Ruleset>(
+    key: K,
+    value: Ruleset[K],
+    server: Ruleset
+) {
+    const system = value as Ruleset['system'];
+
+    return key === 'system' &&
+        system.key === server.system.key &&
+        !system.modules
+        ? server.system
+        : value;
+}
+
+/** What was edited while the request was on its way stays unsaved */
+const editedSince = (now: Partial<Ruleset>, sent: Partial<Ruleset>) =>
+    Object.fromEntries(
+        Object.entries(now).filter(
+            ([key, value]) => sent[key as keyof Ruleset] !== value
+        )
+    );
+
+const withoutKey = (changes: Partial<Ruleset>, key: keyof Ruleset) => {
+    const next = { ...changes };
+
+    delete next[key];
+
+    return next;
+};
+
 export function useRulesForm(
     campaignId: string,
     opts?: {
@@ -80,15 +127,7 @@ export function useRulesForm(
 
     const server = query.data;
 
-    const merged = server && { ...server, ...changes };
-
-    const data: Ruleset | undefined = merged && {
-        ...merged,
-        conditions: {
-            ...merged.conditions,
-            custom: server.conditions.custom,
-        },
-    };
+    const data: Ruleset | undefined = server && shownRules(server, changes);
 
     const dirtyKeys = server
         ? (Object.keys(changes) as (keyof Ruleset)[]).filter(
@@ -112,13 +151,7 @@ export function useRulesForm(
 
                       setChanges((prev) => ({
                           ...prev,
-                          [key]:
-                              key === 'system' &&
-                              (value as Ruleset['system']).key ===
-                                  server.system.key &&
-                              !(value as Ruleset['system']).modules
-                                  ? server.system
-                                  : value,
+                          [key]: draftValue(key, value, server),
                       }));
                   },
               }
@@ -150,15 +183,7 @@ export function useRulesForm(
 
             if (!result) return false;
 
-            // what was edited while the request was on its way stays unsaved
-            setChanges((prev) =>
-                Object.fromEntries(
-                    Object.entries(prev).filter(
-                        ([key, value]) =>
-                            sent[key as keyof Ruleset] !== value
-                    )
-                )
-            );
+            setChanges((prev) => editedSince(prev, sent));
 
             return true;
         } catch (error) {
@@ -182,12 +207,6 @@ export function useRulesForm(
         reset: () => setChanges({}),
         dirtyKeys,
         resetKey: (key: keyof Ruleset) =>
-            setChanges((prev) => {
-                const next = { ...prev };
-
-                delete next[key];
-
-                return next;
-            }),
+            setChanges((prev) => withoutKey(prev, key)),
     };
 }

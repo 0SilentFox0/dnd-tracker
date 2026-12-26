@@ -122,15 +122,51 @@ function hitTraitsOf(e: AbilityEvent | null): readonly string[] {
     return e?.type === 'hit' ? (e.attackTraits ?? []) : [];
 }
 
+type ConditionOf<T extends Condition['type']> = Extract<Condition, { type: T }>;
+
+function onTerrain(c: ConditionOf<'onTerrain'>, ctx: ConditionContext) {
+    const terrain = ctx.map?.terrain;
+
+    if (!terrain) return false;
+
+    const grid = gridOf(ctx.map);
+
+    return subjects(c.who, ctx).some((p) =>
+        cellsOf(p, grid).some((cell) => terrain[cellKey(cell)]?.kind === c.kind)
+    );
+}
+
+function inLight(c: ConditionOf<'inLight'>, ctx: ConditionContext) {
+    const map = ctx.map;
+
+    if (!map || !ctx.rules) return false;
+
+    const grid = gridOf(map);
+
+    const feet = cellFeetOf(ctx.rules);
+
+    return subjects(c.who, ctx).some((p) =>
+        cellsOf(p, grid).some(
+            (cell) =>
+                lightAt(map, ctx.emitters ?? [], cellKey(cell), feet).level ===
+                c.level
+        )
+    );
+}
+
 export function evaluateCondition(
     c: Condition,
     ctx: ConditionContext
 ): boolean {
     switch (c.type) {
         case 'hpBelow':
-            return hpSubjects(c.who, ctx).some((p) => hpPercent(p) <= c.percent);
+            return hpSubjects(c.who, ctx).some(
+                (p) => hpPercent(p) <= c.percent
+            );
         case 'hpAbove':
-            return hpSubjects(c.who, ctx).some((p) => hpPercent(p) >= c.percent);
+            return hpSubjects(c.who, ctx).some(
+                (p) => hpPercent(p) >= c.percent
+            );
         case 'hpAtMost':
             return hpSubjects(c.who, ctx).some(
                 (p) => p.combatStats.currentHp <= c.amount
@@ -175,36 +211,10 @@ export function evaluateCondition(
 
             return s.success && s.margin >= (c.byAtLeast ?? 0);
         }
-        case 'onTerrain': {
-            const terrain = ctx.map?.terrain;
-
-            if (!terrain) return false;
-
-            const grid = gridOf(ctx.map);
-
-            return subjects(c.who, ctx).some((p) =>
-                cellsOf(p, grid).some(
-                    (cell) => terrain[cellKey(cell)]?.kind === c.kind
-                )
-            );
-        }
-        case 'inLight': {
-            const map = ctx.map;
-
-            if (!map || !ctx.rules) return false;
-
-            const grid = gridOf(map);
-
-            const feet = cellFeetOf(ctx.rules);
-
-            return subjects(c.who, ctx).some((p) =>
-                cellsOf(p, grid).some(
-                    (cell) =>
-                        lightAt(map, ctx.emitters ?? [], cellKey(cell), feet)
-                            .level === c.level
-                )
-            );
-        }
+        case 'onTerrain':
+            return onTerrain(c, ctx);
+        case 'inLight':
+            return inLight(c, ctx);
         case 'weaponTrait':
             return hitTraitsOf(ctx.event).some((t) => c.traits.includes(t));
         case 'targetDead':

@@ -118,6 +118,29 @@ const OBSCURED_TARGET_LABEL = textRef('battleLog.rollMode.obscuredTarget');
 
 const labels = (entries: { label: LogLine }[]) => entries.map((e) => e.label);
 
+/** Fear hinders while its source, or any foe for a sourceless one, is in sight */
+function frightenedLabelsOf(
+    attacker: BattleParticipant,
+    ps: BattleParticipant[],
+    env: ReturnType<typeof sightEnvOf>,
+    map: SourceOpts['map']
+) {
+    return attacker.battleData.activeEffects
+        .filter(
+            (e) =>
+                e.effects.some((m) => m.type === 'frightened') &&
+                ps.some(
+                    (p) =>
+                        isActive(p) &&
+                        (e.source
+                            ? p.basicInfo.id === e.source.participantId &&
+                              seesFrightSource(map, attacker, p, ps, env)
+                            : p.basicInfo.side !== attacker.basicInfo.side)
+                )
+        )
+        .map(effectName);
+}
+
 export function rollModeReasonsOf(
     sys: AttackMathSystem,
     attacker: BattleParticipant,
@@ -180,13 +203,12 @@ export function rollModeReasonsOf(
 
     const env = sightEnvOf(opts.map, ps, cellFeetOf(opts.rules));
 
-    const attackerBlindSees = hasSenseOf(env, attacker, target, [
-        'blindsight',
-    ]);
+    const attackerBlindSees = hasSenseOf(env, attacker, target, ['blindsight']);
 
     const attackerSeesInvisible = seesInvisible(env, attacker, target);
 
-    const targetSeesInvisible = !!target && seesInvisible(env, target, attacker);
+    const targetSeesInvisible =
+        !!target && seesInvisible(env, target, attacker);
 
     const attackerRevealed = isRevealed(ps, attacker, target);
 
@@ -203,25 +225,11 @@ export function rollModeReasonsOf(
         proneDefense.length > 0 &&
         isAdjacentAttack(attacker, target, attack, opts.map);
 
-    const frightenedLabels = attacker.battleData.activeEffects
-        .filter(
-            (e) =>
-                e.effects.some((m) => m.type === 'frightened') &&
-                ps.some(
-                    (p) =>
-                        isActive(p) &&
-                        (e.source
-                            ? p.basicInfo.id === e.source.participantId &&
-                              seesFrightSource(opts.map, attacker, p, ps, env)
-                            : p.basicInfo.side !== attacker.basicInfo.side)
-                )
-        )
-        .map(effectName);
+    const frightenedLabels = frightenedLabelsOf(attacker, ps, env, opts.map);
 
     const attackerBlind = sightBlocked(env, attacker, target, attacker);
 
-    const targetBlind =
-        !!target && sightBlocked(env, target, attacker, target);
+    const targetBlind = !!target && sightBlocked(env, target, attacker, target);
 
     const rerollToken = ruleSystemOf(opts.rules).combat.rerollToken;
 
@@ -287,9 +295,7 @@ export function rollModeReasonsOf(
         ...(adjacent ? [] : proneDefense),
         ...frightenedLabels,
         ...(attackerBlind ? [OBSCURED_ATTACKER_LABEL] : []),
-        ...[
-            sys.training.armorHindrance?.(attacker, abilityKey) ?? [],
-        ].flat(),
+        ...[sys.training.armorHindrance?.(attacker, abilityKey) ?? []].flat(),
         ...(target
             ? reachCheck.rangeDisadvantageReasons(
                   opts.map,

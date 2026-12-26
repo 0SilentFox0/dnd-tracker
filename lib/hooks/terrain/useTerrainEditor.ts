@@ -1,8 +1,14 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 
-import type { MaskEdit, TerrainEditorApi, TerrainPoint, TerrainPointerPhase, TerrainToolDef } from './editor-types';
+import type {
+    MaskEdit,
+    TerrainEditorApi,
+    TerrainPoint,
+    TerrainPointerPhase,
+    TerrainToolDef,
+} from './editor-types';
 import { useTerrainBrush } from './useTerrainBrush';
 import { type TerrainDraft, useTerrainDraft } from './useTerrainDraft';
 import { useTerrainHistory } from './useTerrainHistory';
@@ -21,14 +27,21 @@ interface Args {
     extraTools?: TerrainToolDef[];
     initialTool?: string;
     stampTypes?: readonly string[];
-    onMasksChanged?: (dirty?: DirtyRect | null, masks?: readonly number[]) => void;
+    onMasksChanged?: (
+        dirty?: DirtyRect | null,
+        masks?: readonly number[]
+    ) => void;
     /** Stamps of a stroke still being drawn: the picture shows them, React gets the scene with the release. */
     onStampsChanged?: (scene: TerrainScene) => void;
     groundOf?: (p: TerrainPoint) => TerrainPoint;
 }
 
 /** Writes of a mode's tool to the masks; `commit` makes them one step. */
-function createMaskEdit(draft: TerrainDraft, record: (step: HistoryStep) => void, onMasksChanged: Args['onMasksChanged']): MaskEdit {
+function createMaskEdit(
+    draft: TerrainDraft,
+    record: (step: HistoryStep) => void,
+    onMasksChanged: Args['onMasksChanged']
+): MaskEdit {
     const { maskSet } = draft;
 
     const tiles = createTileLog(maskSet);
@@ -56,6 +69,59 @@ function createMaskEdit(draft: TerrainDraft, record: (step: HistoryStep) => void
     };
 }
 
+/** One gesture of the picked tool is one step of the history */
+function toolPointer({
+    custom,
+    api,
+    stroke,
+    drawing,
+    history,
+    catchUp,
+}: {
+    custom: TerrainToolDef | undefined;
+    api: TerrainEditorApi;
+    stroke: ReturnType<typeof useTerrainStroke>;
+    drawing: RefObject<boolean>;
+    history: Pick<
+        ReturnType<typeof useTerrainHistory>,
+        'beginStroke' | 'endStroke' | 'cancelStroke'
+    >;
+    catchUp: () => void;
+}) {
+    const send = (phase: TerrainPointerPhase, p: TerrainPoint) => {
+        if (custom) custom.onPointer(phase, p, api);
+        else stroke[phase](p);
+    };
+
+    const route = (phase: TerrainPointerPhase) => (p: TerrainPoint) => {
+        if (phase === 'down') {
+            drawing.current = true;
+            history.beginStroke();
+        }
+
+        send(phase, p);
+
+        if (phase !== 'up') return;
+
+        drawing.current = false;
+        history.endStroke();
+        catchUp();
+    };
+
+    return {
+        down: route('down'),
+        move: route('move'),
+        up: route('up'),
+        // the tool ends its gesture as usual, then everything it recorded is taken back
+        cancel: (p: TerrainPoint) => {
+            send('up', p);
+            drawing.current = false;
+            history.cancelStroke();
+        },
+        hover: (p: TerrainPoint | null) => custom?.onHover?.(p, api),
+    };
+}
+
 // Pointer coordinates are in scene units.
 export function useTerrainEditor({
     scene,
@@ -70,13 +136,22 @@ export function useTerrainEditor({
 }: Args) {
     const draft = useTerrainDraft(scene, masks);
 
-    const { sceneDraft, maskSet, dirty, dirtyMasks, revision, markSaved, forgetSaved } = draft;
+    const {
+        sceneDraft,
+        maskSet,
+        dirty,
+        dirtyMasks,
+        revision,
+        markSaved,
+        forgetSaved,
+    } = draft;
 
     const [tool, setTool] = useState<string>(initialTool);
 
     const settings = useTerrainBrush({ scene, mode, stampTypes, draft });
 
-    const { record, beginStroke, endStroke, cancelStroke, ...history } = useTerrainHistory(draft, onMasksChanged);
+    const { record, beginStroke, endStroke, cancelStroke, ...history } =
+        useTerrainHistory(draft, onMasksChanged);
 
     const drawing = useRef(false);
 
@@ -105,7 +180,8 @@ export function useTerrainEditor({
 
         const stampsOnly = !!patch.stamps && Object.keys(patch).length === 1;
 
-        if (opts?.undoable === false && drawing.current && stampsOnly) return drawStamps({ ...current, ...patch });
+        if (opts?.undoable === false && drawing.current && stampsOnly)
+            return drawStamps({ ...current, ...patch });
 
         const before: Partial<TerrainScene> = {};
 
@@ -115,7 +191,12 @@ export function useTerrainEditor({
         draft.commitScene({ ...current, ...patch });
 
         if (opts?.undoable === false) draft.markChanged();
-        else record({ kind: 'scene', before: opts?.before ?? before, after: patch });
+        else
+            record({
+                kind: 'scene',
+                before: opts?.before ?? before,
+                after: patch,
+            });
     };
 
     const api: TerrainEditorApi = {
@@ -133,44 +214,20 @@ export function useTerrainEditor({
 
     const custom = extraTools.find((t) => t.id === tool);
 
-    const send = (phase: TerrainPointerPhase, p: TerrainPoint) => {
-        if (custom) custom.onPointer(phase, p, api);
-        else stroke[phase](p);
-    };
-
-    const route = (phase: TerrainPointerPhase) => (p: TerrainPoint) => {
-        if (phase === 'down') {
-            drawing.current = true;
-            beginStroke();
-        }
-
-        send(phase, p);
-
-        if (phase !== 'up') return;
-
-        drawing.current = false;
-        endStroke();
-        draft.catchUp();
-    };
-
-    // the tool ends its gesture as usual, then everything it recorded is taken back
-    const cancel = (p: TerrainPoint) => {
-        send('up', p);
-        drawing.current = false;
-        cancelStroke();
-    };
+    const pointer = toolPointer({
+        custom,
+        api,
+        stroke,
+        drawing,
+        history: { beginStroke, endStroke, cancelStroke },
+        catchUp: draft.catchUp,
+    });
 
     return {
         tool,
         setTool: pickTool,
         ...settings,
-        pointer: {
-            down: route('down'),
-            move: route('move'),
-            up: route('up'),
-            cancel,
-            hover: (p: TerrainPoint | null) => custom?.onHover?.(p, api),
-        },
+        pointer,
         ...history,
         dirty,
         api,

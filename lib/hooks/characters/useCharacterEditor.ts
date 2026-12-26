@@ -35,6 +35,22 @@ export interface CharacterEditorOptions {
     onSaved: () => void;
 }
 
+/** `row`: the stored hero `data` was made from, what an edit is compared with */
+interface HeroSeed {
+    id: string;
+    data: CharacterFormData;
+    row: object;
+}
+
+function heroEdit(seed: HeroSeed, data: CharacterFormData) {
+    const body = changedCharacterFields(seed.data, data);
+
+    // the server merges the ledger of paid advances itself
+    const { characteristics: _c, systemBaseline: _b, ...compared } = body;
+
+    return { body, _base: editBaseOf(seed.row, compared) };
+}
+
 export function useCharacterEditor({
     campaignId,
     characterId,
@@ -60,12 +76,7 @@ export function useCharacterEditor({
 
     const system = selection && ruleSystemOf({ system: selection });
 
-    // `row`: the stored hero `data` was made from, what an edit is compared with
-    const [seed, setSeed] = useState<{
-        id: string;
-        data: CharacterFormData;
-        row: object;
-    } | null>(null);
+    const [seed, setSeed] = useState<HeroSeed | null>(null);
 
     const contentSave = useContentSave();
 
@@ -106,13 +117,10 @@ export function useCharacterEditor({
     const send = async (data: CharacterFormData) => {
         if (!seed) return update.mutateAsync(data);
 
-        const body = changedCharacterFields(seed.data, data);
-
-        // the server merges the ledger of paid advances itself
-        const { characteristics: _c, systemBaseline: _b, ...compared } = body;
+        const { body, _base } = heroEdit(seed, data);
 
         const result = await contentSave(
-            { ...body, _base: editBaseOf(seed.row, compared) },
+            { ...body, _base },
             (patch) => update.mutateAsync(patch),
             characterBodyGroups(data)
         );

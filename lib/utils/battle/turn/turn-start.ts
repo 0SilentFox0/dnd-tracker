@@ -98,6 +98,49 @@ function rechargePools(
     return { participant: updated, messages };
 }
 
+/** A diver who took off in an earlier round comes down at the start of its turn */
+function landAirborne(
+    order: BattleParticipant[],
+    id: string,
+    ctx: {
+        round: number;
+        rng: Rng;
+        map: BattleMapConfig | null | undefined;
+        rules: Ruleset;
+    }
+) {
+    const airborne = findParticipant(order, id)?.battleData.airborne;
+
+    const messages: LogLine[] = [];
+
+    if (!airborne || airborne.since >= ctx.round)
+        return { participants: order, messages };
+
+    const landed = landDive(order, id, ctx);
+
+    let participants = landed.participants;
+
+    messages.push(...landed.messages);
+
+    for (const event of landed.events) {
+        const r = emitAndSettle(participants, event, ctx);
+
+        if (!r) continue;
+
+        participants = r.participants;
+        messages.push(...r.messages);
+    }
+
+    for (const d of landed.downed) {
+        const r = resolveDowned(participants, d, ctx);
+
+        participants = r.participants;
+        messages.push(...r.messages);
+    }
+
+    return { participants, messages };
+}
+
 /** `map`: a hazard cell under the participant damages after DoT. */
 export function processStartOfTurn(
     participant: BattleParticipant,
@@ -176,36 +219,10 @@ export function processStartOfTurn(
 
     const abilityMessages: LogLine[] = [...healMessages];
 
-    if (
-        updatedParticipant.battleData.airborne &&
-        updatedParticipant.battleData.airborne.since < currentRound
-    ) {
-        const landed = landDive(participants, id, {
-            map,
-            rng,
-            rules,
-            round: currentRound,
-        });
+    const landing = landAirborne(participants, id, ctx);
 
-        participants = landed.participants;
-        abilityMessages.push(...landed.messages);
-
-        for (const event of landed.events) {
-            const r = emitAndSettle(participants, event, ctx);
-
-            if (!r) continue;
-
-            participants = r.participants;
-            abilityMessages.push(...r.messages);
-        }
-
-        for (const d of landed.downed) {
-            const r = resolveDowned(participants, d, ctx);
-
-            participants = r.participants;
-            abilityMessages.push(...r.messages);
-        }
-    }
+    participants = landing.participants;
+    abilityMessages.push(...landing.messages);
 
     if (skippedBy)
         abilityMessages.push(

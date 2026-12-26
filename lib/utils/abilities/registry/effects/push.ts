@@ -45,6 +45,23 @@ export const describePush = (e: PushEffect): Segment[] => [
     ),
 ];
 
+/** The hazard of the cell the pushed one lands on */
+function arrivalHit(
+    { ctx }: EffectApplyInput<PushEffect>,
+    map: NonNullable<EffectApplyInput<PushEffect>['ctx']['map']>,
+    ps: EffectApplyInput<PushEffect>['participants'],
+    moved: EffectApplyInput<PushEffect>['participants'][number]
+) {
+    const cell = hazardUnder(map, moved, undefined, {
+        participants: ps,
+        rules: ctx.rules,
+    });
+
+    return (
+        cell && hazardHit(moved, cell, ctx.round, ps, ctx.rng, ctx.rules, map)
+    );
+}
+
 export function applyPush(
     input: EffectApplyInput<PushEffect>
 ): EffectApplyResult {
@@ -156,14 +173,7 @@ export function applyPush(
             })
         );
 
-        const cell = hazardUnder(map, moved, undefined, {
-            participants: ps,
-            rules: ctx.rules,
-        });
-
-        const hit =
-            cell &&
-            hazardHit(moved, cell, ctx.round, ps, ctx.rng, ctx.rules, map);
+        const hit = arrivalHit(input, map, ps, moved);
 
         if (!hit) continue;
 
