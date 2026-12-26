@@ -87,6 +87,7 @@ export type AbilityEvent =
           damageType?: string;
           attackTraits?: string[];
           spellId?: string;
+          targetHpBefore?: number;
       }
     | {
           type: 'miss';
