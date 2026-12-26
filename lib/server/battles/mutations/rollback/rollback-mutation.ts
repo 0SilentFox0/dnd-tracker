@@ -18,6 +18,7 @@ import {
     loadSnapshotsFrom,
     restoreParticipantsAt,
 } from '@/lib/utils/battle/store';
+import { openUpgradeCheck } from '@/lib/utils/battle/store/open-upgrade-check';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import {
     isEmptyMapState,
@@ -26,7 +27,6 @@ import {
 import { jsonEqual } from '@/lib/utils/battle/store/stable-json';
 import { upgradeStored } from '@/lib/utils/battle/store/upgrade-stored';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import { type BattlePlan, EMPTY_PLAN_STATE } from '@/types/battle/plan';
@@ -86,10 +86,10 @@ function restorePlan(
 /** A snapshot may be older than the rules' scales and ready mechanics */
 function upgradeRestored(
     restored: ReturnType<typeof restoreParticipantsAt>,
-    sceneState: SystemSlot | null,
+    at: SnapshotState['scene'],
     rules: Ruleset
 ) {
-    let scene = { sceneState: sceneState ?? undefined };
+    let scene = { sceneState: at.sceneState };
 
     const upgrade = (p: BattleParticipant) => {
         const next = upgradeStored(p, scene, rules);
@@ -100,7 +100,12 @@ function upgradeRestored(
     };
 
     return {
-        participants: restored.participants.map(upgrade),
+        participants: openUpgradeCheck(
+            restored.participants.map(upgrade),
+            restored.participants,
+            at,
+            rules
+        ),
         pending: restored.pending.map(upgrade),
         sceneState: scene.sceneState ?? null,
     };
@@ -149,7 +154,7 @@ export function createRollbackMutation(
 
         const { participants, pending, sceneState } = upgradeRestored(
             restoreParticipantsAt(snapshots, ctx),
-            scene.sceneState ?? null,
+            scene,
             ctx.meta.rules
         );
 

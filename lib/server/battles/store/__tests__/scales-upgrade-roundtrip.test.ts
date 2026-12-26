@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/test/install-systems';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';
+import { oldPendingCheck } from '@/lib/test/courage';
 import type {
     BattleDb,
     LoadedBattle,
@@ -12,7 +13,6 @@ import type {
 } from '@/lib/utils/battle/store/types';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
-import { oldPendingCheck } from '@/lib/test/courage';
 
 const [HERO] = JSON.parse(
     readFileSync(
@@ -31,12 +31,21 @@ const RULES_JSON = JSON.stringify(
 let battles = 0;
 
 /** An old row in memory: a save is applied to it the way the SQL does, the snapshot only when it changed */
-function oldBattle(sceneState: unknown = null) {
+interface OldBattle {
+    state?: Partial<StoredParticipant['state']>;
+    columns?: Partial<StoredParticipant['columns']>;
+    morale?: number;
+    status?: string;
+    rules?: string;
+}
+
+function oldBattle(sceneState: unknown = null, over: OldBattle = {}) {
     const system = HERO.state.system;
 
     const row = {
         ...HERO.columns,
-        morale: 3,
+        ...over.columns,
+        morale: over.morale ?? 3,
         battleId: 'b1',
         state: {
             ...HERO.state,
@@ -44,9 +53,10 @@ function oldBattle(sceneState: unknown = null) {
                 key: 'd20',
                 data: {
                     ...(system?.data as object),
-                    ext: { morale: { value: 3, cap: 5 } },
+                    ext: { morale: { value: over.morale ?? 3, cap: 5 } },
                 },
             },
+            ...over.state,
         } as StoredParticipant['state'],
         snapshotHash: `old-${++battles}`,
     };
@@ -60,7 +70,7 @@ function oldBattle(sceneState: unknown = null) {
             findFirst: async () => ({
                 id,
                 campaignId: 'c1',
-                status: 'active',
+                status: over.status ?? 'active',
                 currentRound: 1,
                 currentTurnIndex: 0,
                 version: 1,
@@ -88,8 +98,8 @@ function oldBattle(sceneState: unknown = null) {
                 hash: null,
                 json: null,
                 hasState: false,
-                rulesHash: RULES_JSON,
-                rulesJson: RULES_JSON,
+                rulesHash: over.rules ?? RULES_JSON,
+                rulesJson: over.rules ?? RULES_JSON,
             },
         ],
     } as unknown as BattleDb;
@@ -165,5 +175,107 @@ describe('a battle upgraded on load, saved and loaded again', () => {
             'pending'
         );
         expect(again.stored).toBeUndefined();
+    });
+});
+
+const checksOf = (loaded: LoadedBattle) =>
+    loaded.participants[0].battleData.pendingChecks ?? [];
+
+describe('a check nobody rolled before the update', () => {
+    // the hero's stored effect adds 1 to the number, as the module counted it
+    it('waits for the current participant under one id', async () => {
+        const battle = oldBattle();
+
+        const shown = await battle.load();
+
+        expect(checksOf(shown)).toMatchObject([
+            {
+                abilityKey: expect.stringContaining('courage'),
+                scale: 'courage',
+                bonus: 4,
+                round: 1,
+            },
+        ]);
+        expect(checksOf(await battle.load())).toEqual(checksOf(shown));
+    });
+
+    it('is stored by the next save and not opened again', async () => {
+        const battle = oldBattle();
+
+        const shown = await battle.load();
+
+        battle.save(shown);
+
+        const again = await battle.load();
+
+        expect(checksOf(again)).toEqual(checksOf(shown));
+        expect(again.stored).toBeUndefined();
+
+        battle.save(again, (p) => ({
+            ...p,
+            battleData: { ...p.battleData, pendingChecks: undefined },
+        }));
+
+        expect(checksOf(await battle.load())).toEqual([]);
+    });
+
+    it('is the panic one below zero', async () => {
+        const battle = oldBattle(null, { morale: -2 });
+
+        expect(checksOf(await battle.load())).toMatchObject([
+            { abilityKey: expect.stringContaining('panic'), bonus: -1 },
+        ]);
+    });
+
+    const scaleOff = parseRules({
+        system: { key: 'homm', modules: ['morale'] },
+        morale: { enabled: false, cap: 3 },
+    });
+
+    it.each<[string, OldBattle, unknown?]>([
+        ['has acted', { columns: { hasUsedAction: true } }],
+        ['used the bonus action', { columns: { hasUsedBonusAction: true } }],
+        ['has moved', { state: { movementUsed: 5 } }],
+        ['came back', { state: { returnedThisTurn: true } }],
+        ['has a zero number', { morale: 0, state: { activeEffects: [] } }],
+        ['has the scale off', { rules: JSON.stringify(scaleOff) }],
+        ['is in a battle not active', { status: 'prepared' }],
+        [
+            'has rolled already',
+            {},
+            oldPendingCheck(HERO.columns.id, { hasExtraTurn: true }),
+        ],
+    ])('is not opened for one who %s', async (_, over, sceneState) => {
+        const battle = oldBattle(sceneState ?? null, over);
+
+        expect(checksOf(await battle.load())).toEqual([]);
+    });
+
+    it('is not opened in an extra turn', async () => {
+        const battle = oldBattle();
+
+        battle.stored.snapshot = {
+            ...battle.stored.snapshot,
+            battleData: {
+                ...(battle.stored.snapshot.battleData as object),
+                extraTurnActive: true,
+            },
+        };
+
+        expect(checksOf(await battle.load())).toEqual([]);
+    });
+
+    it('is not opened in a battle started on the new build', async () => {
+        const battle = oldBattle();
+
+        battle.save(await battle.load(), (p) => ({
+            ...p,
+            battleData: { ...p.battleData, pendingChecks: undefined },
+        }));
+
+        const fresh = await battle.load();
+
+        expect(fresh.participants[0].battleData.scales?.courage.value).toBe(3);
+        expect(checksOf(fresh)).toEqual([]);
     });
 });

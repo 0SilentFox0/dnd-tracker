@@ -13,7 +13,7 @@ import type { BattleParticipant } from '@/types/battle';
 
 type BattleData = BattleParticipant['battleData'];
 
-const moduleEntry = (slot: SystemSlot | undefined, module: string) => {
+export const moduleEntry = (slot: SystemSlot | undefined, module: string) => {
     const entry = slot && extOf(slot.data)[module];
 
     return isRecord(entry) ? entry : undefined;
@@ -21,11 +21,7 @@ const moduleEntry = (slot: SystemSlot | undefined, module: string) => {
 
 const withoutEntry = (slot: SystemSlot, module: string): SystemSlot => ({
     ...slot,
-    data: withExtEntry(
-        slot.data as Record<string, unknown>,
-        module,
-        undefined
-    ),
+    data: withExtEntry(slot.data as Record<string, unknown>, module, undefined),
 });
 
 /** The number and bound the module kept become the participant's scale; its entry goes */
@@ -125,8 +121,7 @@ export function upgradeBattleScales<
 
         if (!scale) continue;
 
-        const who =
-            p.basicInfo.sourceType === 'character' ? 'heroes' : 'units';
+        const who = p.basicInfo.sourceType === 'character' ? 'heroes' : 'units';
 
         const applies =
             scale.enabled &&
@@ -154,10 +149,12 @@ export function upgradeBattleScales<
 
         const result = pending[takeover.pendingCheck.result];
 
-        if (isRecord(result))
-            p = applyRolled(p, result, takeover, scale.id);
+        if (isRecord(result)) p = applyRolled(p, result, takeover, scale.id);
 
-        at = { ...at, sceneState: withoutEntry(at.sceneState, takeover.module) };
+        at = {
+            ...at,
+            sceneState: withoutEntry(at.sceneState, takeover.module),
+        };
     }
 
     return { participant: p, scene: at };

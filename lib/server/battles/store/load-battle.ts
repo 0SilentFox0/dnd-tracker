@@ -13,6 +13,7 @@ import { getPinnedTileChunks } from '@/lib/server/battle-maps/tiles-service';
 import { pendingFromStored } from '@/lib/utils/battle/crit-choice/pending';
 import { composeEffectiveMap } from '@/lib/utils/battle/map-storage/effective-map';
 import { BattleMapVersionMissingError } from '@/lib/utils/battle/store/errors';
+import { openUpgradeCheck } from '@/lib/utils/battle/store/open-upgrade-check';
 import { snapshotCache } from '@/lib/utils/battle/store/snapshot-cache';
 import {
     participantSnapshotSchema,
@@ -237,12 +238,23 @@ function upgradeRows(
         pending: all.filter((p) => p.isPending).map((p) => p[key]),
     });
 
+    const upgraded = split('participant');
+
+    const stored = split('read');
+
+    upgraded.participants = openUpgradeCheck(
+        upgraded.participants,
+        stored.participants,
+        scene,
+        rules
+    );
+
     const changed = at !== scene || all.some((p) => p.participant !== p.read);
 
     return {
         scene: at,
-        rows: split('participant'),
-        stored: changed ? split('read') : undefined,
+        rows: upgraded,
+        stored: changed ? stored : undefined,
     };
 }
 
