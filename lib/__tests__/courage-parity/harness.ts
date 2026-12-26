@@ -11,6 +11,7 @@ import {
     type RollEvent,
     type Trace,
 } from './compare';
+import { type Recording, RECORDING } from './recording';
 
 import '@/lib/test/install-systems';
 import '@/lib/server/systems/registry';
@@ -745,13 +746,17 @@ async function traceOf(
 }
 
 export async function parity(
+    record: Recording,
     seed: number | string,
     scenario: Scenario,
     patch: Record<string, unknown> = {}
 ): Promise<{ diffs: Diff[]; module: Trace; scale: Trace }> {
     const n = typeof seed === 'number' ? seed : 1;
 
-    const byModule = await traceOf('module', n, scenario, patch);
+    if (RECORDING)
+        record.take(String(seed), await traceOf('module', n, scenario, patch));
+
+    const byModule = record.get(String(seed));
 
     const byScale = await traceOf('scale', n, scenario, patch);
 

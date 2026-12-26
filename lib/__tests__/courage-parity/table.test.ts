@@ -12,7 +12,8 @@ import {
     SWORD,
     unexpected,
     writeReport,
-} from '../parity/harness';
+} from './harness';
+import { recording } from './recording';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
@@ -30,14 +31,19 @@ const { ENEMY } = ParticipantSide;
 
 const all: Diff[] = [];
 
-afterAll(() => writeReport(all, 'table'));
+const record = recording('table.recorded');
+
+afterAll(() => {
+    record.write();
+    writeReport(all, 'table');
+});
 
 async function same(
     name: string,
     scenario: Scenario,
     patch: Record<string, unknown> = {}
 ) {
-    const out = await parity(name, scenario, patch);
+    const out = await parity(record, name, scenario, patch);
 
     all.push(...out.diffs);
 
@@ -355,7 +361,7 @@ describe('changeMorale from every trigger of the template', () => {
     });
 
     it.each(
-        CHANGERS.map((c) => [`${c.slug} ${c.raw.trigger.event}`, c] as const)
+        CHANGERS.map((c) => [`${c.slug} ${c.raw.trigger.event} ${c.raw.id}`, c] as const)
     )('%s', async (name, c) => {
         await same(name, async (b) => {
             b.forcedDie = 6;
@@ -560,7 +566,7 @@ describe('newcomers', () => {
     });
 
     it('an object keeps no number and nothing else differs', async () => {
-        const { diffs } = await parity('an object', summon(null));
+        const { diffs } = await parity(record, 'an object', summon(null));
 
         all.push(...diffs);
         expect(new Set(diffs.map((d) => d.field))).toEqual(

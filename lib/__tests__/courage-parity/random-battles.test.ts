@@ -12,6 +12,7 @@ import {
     unexpected,
     writeReport,
 } from './harness';
+import { recording } from './recording';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { resolveAbilities } from '@/lib/utils/abilities/build/resolve';
@@ -266,7 +267,12 @@ async function act(b: Battle, rng: Rng, actor: BattleParticipant) {
 describe('heroes-homm battles with the module and with the scale', () => {
     const all: Diff[] = [];
 
-    afterAll(() => writeReport(all));
+    const record = recording('random.recorded');
+
+    afterAll(() => {
+        record.write();
+        writeReport(all);
+    });
 
     it(`${SEEDS} battles of ${ROUNDS} rounds are the same`, async () => {
         let rolls = 0;
@@ -276,7 +282,7 @@ describe('heroes-homm battles with the module and with the scale', () => {
         let extras = 0;
 
         for (let seed = 1; seed <= SEEDS; seed++) {
-            const out = await parity(seed, skirmish(seed));
+            const out = await parity(record, seed, skirmish(seed));
 
             all.push(...out.diffs);
 
