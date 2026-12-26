@@ -4,6 +4,12 @@ import 'server-only';
 import { prisma } from '@/lib/db';
 import { lockCharacters } from '@/lib/server/characters/lock';
 
+/** For a query that takes the rest of a hero row: the notes stay in the database */
+export const WITHOUT_NOTES = {
+    notes: true,
+    notesAuthorId: true,
+} satisfies Prisma.CharacterOmit;
+
 /**
  * Hero notes are read by their author, and only while the author controls the hero: nobody else, the DM included.
  * A row without an author belongs to its controller. Notes another writer replaced stay in `keptNotes` for their author.

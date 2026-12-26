@@ -7,6 +7,7 @@ import { BattleStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { bakedStatsFor } from '@/lib/server/characters/operations/list-baked-stats';
+import { WITHOUT_NOTES } from '@/lib/server/characters/private-notes';
 import { latestPublishedVersion } from '@/lib/server/templates/publish';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
 import { heroFigures } from '@/lib/utils/characters/hero-figures';
@@ -57,8 +58,7 @@ function withFigures<Row extends Parameters<typeof heroFigures>[0]>(
 /** What no figure is computed from stays in the database */
 const BUILD_ROW = {
     omit: {
-        notes: true,
-        notesAuthorId: true,
+        ...WITHOUT_NOTES,
         goals: true,
         reviewNote: true,
         seenLevel: true,
