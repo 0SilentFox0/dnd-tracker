@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { reachableSources, walkSources } from '../test/import-graph';
+import { readSource, walkSources } from '../test/import-graph';
+import { reach } from '../test/route-namespaces';
 
 import { ROOT_NAMESPACES } from '@/lib/i18n/scopes/scopes';
 
@@ -19,14 +20,12 @@ describe('server components', () => {
                 !USE_CLIENT.test(f)
         );
 
-        const graph = reachableSources(roots, (_file, text) =>
-            USE_CLIENT.test(text)
-        );
-
         const bad: string[] = [];
 
-        for (const [file, text] of graph) {
-            for (const [, ns] of text.matchAll(SYNC_HOOK))
+        for (const [file, modes] of reach(roots, false)) {
+            if (!modes.has('server')) continue;
+
+            for (const [, ns] of readSource(file).matchAll(SYNC_HOOK))
                 if (!REQUEST_NAMESPACES.includes(ns))
                     bad.push(`${file}: ${ns}`);
         }
@@ -37,18 +36,17 @@ describe('server components', () => {
 
 describe('app header', () => {
     it('reads only namespaces delivered by the root layout (it renders outside every scope)', () => {
-        const graph = reachableSources(
-            ['components/layout/header/HeaderGate.tsx'],
-            () => false
-        );
+        const graph = reach(['components/layout/header/HeaderGate.tsx'], false);
 
         const hook =
             /\b(?:useTranslations|useTranslator)\(\s*["'`]([A-Za-z]+)/g;
 
         const bad: string[] = [];
 
-        for (const [file, text] of graph) {
-            for (const [, ns] of text.matchAll(hook))
+        expect(graph.size).toBeGreaterThan(20);
+
+        for (const file of graph.keys()) {
+            for (const [, ns] of readSource(file).matchAll(hook))
                 if (!(ROOT_NAMESPACES as readonly string[]).includes(ns))
                     bad.push(`${file}: ${ns}`);
         }
