@@ -37,7 +37,7 @@ export function EditorBody({
 
     const travelling = drawing.tool === 'move' && !eyes.asHeroId;
 
-    const { areaRef, grid } = useWorldHudGrid({
+    const { areaRef, probeRef, grid } = useWorldHudGrid({
         campaignId: page.campaignId,
         viewer: 'dm',
         active: isDesktop,
@@ -77,6 +77,7 @@ export function EditorBody({
                 treeShown={treeShown}
                 hud={{
                     areaRef,
+                    probeRef,
                     grid,
                     lists,
                     listsShown: !!grid && (treeShown || layersShown),

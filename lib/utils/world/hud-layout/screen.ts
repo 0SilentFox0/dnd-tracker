@@ -27,13 +27,37 @@ export interface WorldGrid {
 // what stays reachable from the menu when switched off
 const OFF_PANELS: readonly WorldBlockId[] = ['places', 'work'];
 
+/**
+ * The call is decided on the full height, so the grid never flips back and forth:
+ * with no place for its block it floats and the grid stops above it.
+ */
+export function resolveWorldHud(
+    blocks: WorldBlocks,
+    viewer: HudViewer,
+    box: HudSize,
+    dockH: number
+) {
+    const full = worldHud.resolveHud(blocks, viewer, box);
+
+    if (full?.placed.call || (!dockH && full)) return { hud: full, lift: 0 };
+
+    const lifted = { ...box, h: box.h - dockH };
+
+    return {
+        hud: worldHud.resolveHud({ ...blocks, call: null }, viewer, lifted),
+        lift: dockH,
+    };
+}
+
 export function worldGridFor(
     blocks: WorldBlocks,
     viewer: HudViewer,
     box: HudSize,
-    open: WorldOpen
+    open: WorldOpen,
+    /** height of the floating call */
+    dockH = 0
 ): WorldGrid | null {
-    const hud = worldHud.resolveHud(blocks, viewer, box);
+    const { hud, lift } = resolveWorldHud(blocks, viewer, box, dockH);
 
     if (!hud) return null;
 
@@ -55,13 +79,13 @@ export function worldGridFor(
 
     const w = Math.min(464, box.w - 24);
 
-    const h = Math.min(560, box.h - 120);
+    const h = Math.min(560, box.h - lift - 120);
 
     return {
         placed: hud.placed,
         listed,
         demand,
-        lift: 0,
-        overlay: { x: (box.w - w) / 2, y: (box.h - h) / 2, w, h },
+        lift,
+        overlay: { x: (box.w - w) / 2, y: (box.h - lift - h) / 2, w, h },
     };
 }

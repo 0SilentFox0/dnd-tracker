@@ -1,7 +1,9 @@
 'use client';
 
-import { type ReactNode, useMemo, useState } from 'react';
+import { type ReactNode, type Ref, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+
+import { WorldCallBlock } from './WorldCallBlock';
 
 import './world-hud-grid.css';
 import {
@@ -24,10 +26,12 @@ type Hosts = Partial<Record<WorldBlockId, HudHost | null>>;
  */
 export function WorldHud({
     grid,
+    probeRef,
     onDemandClose,
     children,
 }: {
     grid: WorldGrid | null;
+    probeRef: Ref<HTMLDivElement> | null;
     onDemandClose(id: 'places' | 'work'): void;
     children: ReactNode;
 }) {
@@ -60,14 +64,24 @@ export function WorldHud({
         [grid]
     );
 
+    // the call draws itself in its slot; the rest is portaled in from the screen
+    const hosted = drawn.filter((id) => id !== 'call');
+
     const blocks = Object.fromEntries(
-        drawn.map((id) => [id, <SlotHost key={id} bind={binds[id]} />])
+        drawn.map((id) => [
+            id,
+            id === 'call' ? (
+                <WorldCallBlock key={id} />
+            ) : (
+                <SlotHost key={id} bind={binds[id]} />
+            ),
+        ])
     );
 
     // blocks move in one step, once every slot has its host: a gap would drop what they hold
     const [live, setLive] = useState(false);
 
-    const ready = drawn.length > 0 && drawn.every((id) => hosts[id]);
+    const ready = hosted.length > 0 && hosted.every((id) => hosts[id]);
 
     if (grid && ready && !live) setLive(true);
 
@@ -77,6 +91,13 @@ export function WorldHud({
 
     return (
         <HudTargetsContext value={grid && (live || ready) ? hosts : null}>
+            {probeRef && (
+                <div
+                    ref={probeRef}
+                    aria-hidden
+                    className="pointer-events-none invisible absolute top-0 bottom-[var(--call-dock-h,0px)] left-0 w-px"
+                />
+            )}
             {children}
             {grid && (
                 <HudGrid<WorldBlockId>

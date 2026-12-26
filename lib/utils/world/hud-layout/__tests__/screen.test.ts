@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { worldHud } from '@/lib/utils/world/hud-layout';
-import { worldGridFor, type WorldOpen } from '@/lib/utils/world/hud-layout/screen';
+import {
+    resolveWorldHud,
+    worldGridFor,
+    type WorldOpen,
+} from '@/lib/utils/world/hud-layout/screen';
 
 const box = { w: 1368, h: 851 };
 
@@ -49,5 +53,33 @@ describe('the world map grid', () => {
 
         expect(grid?.placed.view).toBeUndefined();
         expect(grid?.placed.tools).toBeUndefined();
+    });
+});
+
+describe('the call in the world grid', () => {
+    const withCall = worldHud.toggleBlock(worldHud.defaults, 'call', true);
+
+    it('keeps the full height when its block has a place', () => {
+        const { hud, lift } = resolveWorldHud(withCall, 'dm', box, 200);
+
+        expect(hud?.placed.call).toBeDefined();
+        expect(lift).toBe(0);
+    });
+
+    it('floats and shortens the grid when switched off', () => {
+        const tall = resolveWorldHud(worldHud.defaults, 'dm', box, 0);
+
+        const short = resolveWorldHud(worldHud.defaults, 'dm', box, 120);
+
+        expect(short.lift).toBe(120);
+
+        const foot = (r: typeof tall) => {
+            const zoom = r.hud?.placed.zoom?.px;
+
+            return zoom ? zoom.y + zoom.h : 0;
+        };
+
+        expect(foot(short)).toBeLessThanOrEqual(box.h - 120);
+        expect(foot(tall)).toBeGreaterThan(box.h - 120);
     });
 });

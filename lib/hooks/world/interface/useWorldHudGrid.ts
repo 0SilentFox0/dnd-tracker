@@ -22,9 +22,16 @@ export function useWorldHudGrid({
 }) {
     const blocks = useUiLayout(campaignId).layout?.world?.blocks;
 
-    const { ref: areaRef, size } = useElementSize<HTMLDivElement>({
-        enabled: active && !!blocks,
-    });
+    const enabled = active && !!blocks;
+
+    const { ref: areaRef, size } = useElementSize<HTMLDivElement>({ enabled });
+
+    // an element ending where the floating call begins: CSS alone knows its height
+    const probe = useElementSize<HTMLDivElement>({ enabled });
+
+    const dockH = probe.size.height
+        ? Math.max(0, size.height - probe.size.height)
+        : 0;
 
     const { lists, work, filters } = open;
 
@@ -35,11 +42,22 @@ export function useWorldHudGrid({
                       blocks,
                       viewer,
                       { w: size.width, h: size.height },
-                      { lists, work, filters }
+                      { lists, work, filters },
+                      dockH
                   )
                 : null,
-        [active, blocks, viewer, size.width, size.height, lists, work, filters]
+        [
+            active,
+            blocks,
+            viewer,
+            size.width,
+            size.height,
+            lists,
+            work,
+            filters,
+            dockH,
+        ]
     );
 
-    return { areaRef, grid };
+    return { areaRef, probeRef: enabled ? probe.ref : null, grid };
 }

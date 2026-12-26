@@ -48,7 +48,7 @@ export function EditorViewport({
 
     const layout = useWorldControlsLayout(isDesktop, !isDesktop);
 
-    const { areaRef, grid, lists, onDemandClose } = hud;
+    const { areaRef, probeRef, grid, lists, onDemandClose } = hud;
 
     const { full } = editor.view.fullscreen;
 
@@ -68,7 +68,11 @@ export function EditorViewport({
             role={full ? 'region' : undefined}
             aria-label={full ? t('zoom.fullscreen') : undefined}
         >
-            <WorldHud grid={grid} onDemandClose={onDemandClose}>
+            <WorldHud
+                grid={grid}
+                probeRef={probeRef}
+                onDemandClose={onDemandClose}
+            >
                 <InHudHost id="crumbs">
                     <WorldSceneHeading>
                         <span data-tour="world.crumbs">

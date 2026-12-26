@@ -48,7 +48,7 @@ export function PlayMapStage({
 
     const marker = play.selectedMarker;
 
-    const { areaRef, grid } = hud;
+    const { areaRef, probeRef, grid } = hud;
 
     return (
         <div
@@ -62,7 +62,7 @@ export function PlayMapStage({
             aria-label={play.fullscreen.full ? t('zoom.fullscreen') : undefined}
             data-tour="world.map"
         >
-            <WorldHud grid={grid} onDemandClose={() => play.details.set(false)}>
+            <WorldHud grid={grid} probeRef={probeRef} onDemandClose={() => play.details.set(false)}>
                 {(play.layers.items.length > 0 || trail.trails.length > 0) && (
                     <InHudHost id="filters">
                         <WorldFilterLegend>
