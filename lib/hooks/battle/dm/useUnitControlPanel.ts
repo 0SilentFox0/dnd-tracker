@@ -58,26 +58,33 @@ export function useUnitControlPanel() {
 
     const isPending = pending.has('unitControl');
 
+    // the order changes with every delta, the options seldom do
+    const optionsKey = JSON.stringify(options);
+
+    const row = useMemo(
+        (): UnitControlRow => ({
+            options: JSON.parse(optionsKey),
+            isAssignable: (p) => viewer.isDM && isAssignableUnit(p),
+            valueOf: (p) =>
+                controlledByDm(p, dmIds)
+                    ? CONTROLLED_BY_DM
+                    : p.basicInfo.controlledBy,
+            assign: (p, controlledBy) =>
+                mutate({
+                    mode: 'assign',
+                    participantId: p.basicInfo.id,
+                    controlledBy,
+                }),
+        }),
+        [optionsKey, viewer.isDM, dmIds, mutate]
+    );
+
     return {
         random: {
             can: canRandomize,
             run: () => mutate({ mode: 'random' }),
             isPending,
         },
-        row: {
-            options,
-            isAssignable: (p: BattleParticipant) =>
-                viewer.isDM && isAssignableUnit(p),
-            valueOf: (p: BattleParticipant) =>
-                controlledByDm(p, dmIds)
-                    ? CONTROLLED_BY_DM
-                    : p.basicInfo.controlledBy,
-            assign: (p: BattleParticipant, controlledBy: string) =>
-                mutate({
-                    mode: 'assign',
-                    participantId: p.basicInfo.id,
-                    controlledBy,
-                }),
-        } satisfies UnitControlRow,
+        row,
     };
 }

@@ -1,9 +1,10 @@
 'use client';
 
-import { memo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { HpInline } from './HpInline';
+import { useModuleTools } from './ModuleTools';
 import { ParticipantToolbar } from './ParticipantToolbar';
 
 import { HealthBar, Portrait } from '@/components/battle/hud';
@@ -133,9 +134,12 @@ export function ParticipantActions({
 
     const [hpOpen, setHpOpen] = useState(false);
 
-    const shown = new Set(
-        visibleTools('party', mode, inUse).map((tool) => tool.id)
+    const shown = useMemo(
+        () => new Set(visibleTools('party', mode, inUse).map((t) => t.id)),
+        [mode, inUse]
     );
+
+    const moduleTools = useModuleTools(participant);
 
     const controlled = dmControl.id === participant.basicInfo.id;
 
@@ -145,9 +149,10 @@ export function ParticipantActions({
             handlers={handlers}
             shown={shown}
             controlled={controlled}
-            hpToggle={
-                layout === 'row' ? { open: hpOpen, set: setHpOpen } : undefined
-            }
+            hpLabel={hpLabel}
+            moduleTools={moduleTools}
+            hpOpen={layout === 'row' ? hpOpen : undefined}
+            setHpOpen={setHpOpen}
         />
     );
 

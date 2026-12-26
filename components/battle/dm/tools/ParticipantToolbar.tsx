@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import {
     EyeOff,
     Heart,
@@ -11,13 +11,13 @@ import {
     Trash2,
 } from 'lucide-react';
 
-import { ModuleTools, useModuleTools } from './ModuleTools';
+import { ModuleTools } from './ModuleTools';
 import { ToolTile } from './ToolTile';
 
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
-import { useBattleRules } from '@/lib/hooks/battle';
 import {
     type DmParticipantActions,
+    type useBattleRules,
     useParticipantRemoval,
 } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/use-text';
@@ -30,16 +30,23 @@ interface ParticipantToolbarProps {
     handlers: DmParticipantActions;
     shown: ReadonlySet<DmToolId>;
     controlled: boolean;
+    hpLabel: ReturnType<typeof useBattleRules>['hpLabel'];
+    moduleTools: Parameters<typeof ModuleTools>[0]['tools'];
     /** The HP toggle of a row; a popover shows the HP editor all the time */
-    hpToggle?: { open: boolean; set(open: boolean): void };
+    hpOpen?: boolean;
+    setHpOpen(open: boolean): void;
 }
 
-export function ParticipantToolbar({
+// memoised and free of battle contexts: a row re-renders its tiles only for its own participant
+export const ParticipantToolbar = memo(function ParticipantToolbar({
     participant,
     handlers,
     shown,
     controlled,
-    hpToggle,
+    hpLabel,
+    moduleTools,
+    hpOpen,
+    setHpOpen,
 }: ParticipantToolbarProps) {
     const {
         onTakeControl,
@@ -49,13 +56,9 @@ export function ParticipantToolbar({
         conditionsEnabled,
     } = handlers;
 
-    const { hpLabel } = useBattleRules();
-
     const text = useText();
 
     const removal = useParticipantRemoval(participant, handlers);
-
-    const moduleTools = useModuleTools(participant);
 
     const canKill =
         !!onKill &&
@@ -87,12 +90,12 @@ export function ParticipantToolbar({
         <div
             className={cn(
                 'flex flex-wrap items-center gap-0.5',
-                hpToggle && 'pl-[3.25rem] [--hud-cell:36px]'
+                hpOpen !== undefined && 'pl-[3.25rem] [--hud-cell:36px]'
             )}
         >
-            {hpToggle &&
-                tile('pHp', Heart, () => hpToggle.set(!hpToggle.open), {
-                    active: hpToggle.open,
+            {hpOpen !== undefined &&
+                tile('pHp', Heart, () => setHpOpen(!hpOpen), {
+                    active: hpOpen,
                     hint: {
                         name: text(hpLabel.chip),
                         hint: text(hpLabel.edit.hint),
@@ -125,4 +128,4 @@ export function ParticipantToolbar({
             })}
         </div>
     );
-}
+});

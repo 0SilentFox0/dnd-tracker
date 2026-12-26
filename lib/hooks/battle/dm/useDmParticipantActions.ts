@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BattleStatus } from '@/lib/constants/battle';
@@ -72,19 +72,6 @@ export function useDmParticipantActions({ onDone }: Options = {}) {
 
     const isActive = battle.status === BattleStatus.ACTIVE;
 
-    const update = (
-        p: BattleParticipant,
-        data:
-            | { removeFromBattle: true }
-            | { returnToReserve: true }
-            | { kill: true }
-            | SystemStatePatch
-    ) =>
-        actions.updateParticipant.mutate({
-            participantId: p.basicInfo.id,
-            data,
-        });
-
     const [orderOpen, setOrderOpen] = useState(false);
 
     const tInit = useTranslations('battleDm.initiative');
@@ -109,37 +96,64 @@ export function useDmParticipantActions({ onDone }: Options = {}) {
         if (ok) actions.refreshSources.mutate({});
     };
 
-    const row: DmParticipantActions = {
-        onSetHp: (p, currentHp) =>
-            actions.updateParticipant.mutate({
-                participantId: p.basicInfo.id,
-                data: { currentHp },
-            }),
-        onTakeControl: (p) => dmControl.set(p?.basicInfo.id ?? null),
-        onRemove: (p) => update(p, { removeFromBattle: true }),
-        onToReserve: isActive
-            ? (p) => update(p, { returnToReserve: true })
-            : undefined,
-        onConditions: isActive
-            ? (p) => setConditionsId(p.basicInfo.id)
-            : undefined,
-        onSystemState: isActive ? update : undefined,
-        onToolDialog: isActive
-            ? (p, toolId) =>
-                  setOpenTool({ toolId, participantId: p.basicInfo.id })
-            : undefined,
-        conditionsEnabled:
-            (battle.rules
-                ? (ruleSystemOf(battle.rules).conditionSet.enabled?.(
-                      battle.rules
-                  ) ?? false)
-                : false) ||
-            !!(battle.rules && ruleSystemOf(battle.rules).conditions) ||
-            (battle.initiativeOrder ?? []).some(hasAnyStandardCondition),
-        onKill: isActive ? (p) => update(p, { kill: true }) : undefined,
+    const conditionsEnabled =
+        (battle.rules
+            ? (ruleSystemOf(battle.rules).conditionSet.enabled?.(
+                  battle.rules
+              ) ?? false)
+            : false) ||
+        !!(battle.rules && ruleSystemOf(battle.rules).conditions) ||
+        (battle.initiativeOrder ?? []).some(hasAnyStandardCondition);
+
+    const { mutate: updateParticipant } = actions.updateParticipant;
+
+    const { set: control } = dmControl;
+
+    const { row: unitRow } = unitControl;
+
+    // the rows of the DM panel are memoised on it: it must not change with every battle delta
+    const row = useMemo((): DmParticipantActions => {
+        const update = (
+            p: BattleParticipant,
+            data:
+                | { removeFromBattle: true }
+                | { returnToReserve: true }
+                | { kill: true }
+                | SystemStatePatch
+        ) => updateParticipant({ participantId: p.basicInfo.id, data });
+
+        return {
+            onSetHp: (p, currentHp) =>
+                updateParticipant({
+                    participantId: p.basicInfo.id,
+                    data: { currentHp },
+                }),
+            onTakeControl: (p) => control(p?.basicInfo.id ?? null),
+            onRemove: (p) => update(p, { removeFromBattle: true }),
+            onToReserve: isActive
+                ? (p) => update(p, { returnToReserve: true })
+                : undefined,
+            onConditions: isActive
+                ? (p) => setConditionsId(p.basicInfo.id)
+                : undefined,
+            onSystemState: isActive ? update : undefined,
+            onToolDialog: isActive
+                ? (p, toolId) =>
+                      setOpenTool({ toolId, participantId: p.basicInfo.id })
+                : undefined,
+            conditionsEnabled,
+            onKill: isActive ? (p) => update(p, { kill: true }) : undefined,
+            onDone,
+            unitControl: unitRow,
+        };
+    }, [
+        updateParticipant,
+        control,
+        isActive,
+        conditionsEnabled,
         onDone,
-        unitControl: unitControl.row,
-    };
+        unitRow,
+    ]);
 
     return {
         row,

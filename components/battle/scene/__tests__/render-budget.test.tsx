@@ -298,7 +298,7 @@ describe.each([
 
         check(`${role}: hp delta`, report, {
             commits: 2,
-            components: isDM ? 1950 : 400,
+            components: isDM ? 1150 : 360,
             idle: ['GridStatic'],
         });
     });
@@ -403,8 +403,9 @@ describe.each([
 
         const budget = {
             commits: isDM ? 2 : 1,
-            components: isDM ? 1750 : 220,
+            components: isDM ? 900 : 190,
             idle: [
+                'ParticipantToolbar',
                 'BattleScreen',
                 'DesktopBattleLayout',
                 'InitiativeTrack',
