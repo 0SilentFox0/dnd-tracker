@@ -12,16 +12,18 @@ import {
 import { useUpdateRace } from '@/lib/hooks/races/useRaces';
 import { jsonEqual } from '@/lib/utils/common/stable-stringify';
 import { editPatch } from '@/lib/utils/content/edit-patch';
+import { rebaseForm } from '@/lib/utils/content/rebase-form';
 import {
     buildRacePayload,
     getInitialRaceFormData,
 } from '@/lib/utils/races/race-form';
+import { toRace } from '@/lib/utils/races/to-race';
 import type { Race, RaceFormData } from '@/types/races';
 
 export function useRaceForm(campaignId: string, race: Race) {
     const raceId = race.id;
 
-    const [seed] = useState(() => ({
+    const [seed, setSeed] = useState(() => ({
         form: getInitialRaceFormData(race),
         stored: race,
     }));
@@ -62,7 +64,19 @@ export function useRaceForm(campaignId: string, race: Race) {
                 update.mutateAsync({ raceId, data: body })
             );
 
-            if (written) navigateFresh(listHref);
+            if (!written) return;
+
+            // the answer is the stored row: an edit is compared with its view
+            const row = toRace(
+                written.saved,
+                written.saved
+            );
+
+            const next = getInitialRaceFormData(row);
+
+            setSeed({ form: next, stored: row });
+            setFormData((current) => rebaseForm(current, formData, next));
+            navigateFresh(listHref);
         } catch {
             // the mutation holds the error
         }

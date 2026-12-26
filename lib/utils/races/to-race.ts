@@ -4,7 +4,7 @@ import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/con
 import type { Race, RaceRow } from '@/types/races';
 
 export function toRace(
-    row: Omit<RaceRow, 'abilities'>,
+    row: Omit<RaceRow, 'abilities'> | Race,
     extra: { abilities?: Ability[]; abilityIssues?: ConversionIssue[] } = {}
 ): Race {
     const passive = row.passiveAbility;

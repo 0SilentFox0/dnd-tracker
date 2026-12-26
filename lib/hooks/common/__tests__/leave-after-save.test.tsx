@@ -44,6 +44,7 @@ vi.mock('@/lib/hooks/units/form/useUnitFormFields', async () => {
                     dirty,
                     set: () => {},
                     change: () => setDirty(true),
+                    rebase: () => {},
                 },
                 abilities: { valid: true },
             };

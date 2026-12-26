@@ -48,8 +48,16 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
 
     const [syncedUnit, setSyncedUnit] = useState<Unit | undefined>(undefined);
 
+    // the query still holds it for a render or so after a save
+    const [outdated, setOutdated] = useState<Unit>();
+
     // Follow fresh server snapshots until the DM starts editing
-    if (unit && unit !== syncedUnit && !fields.form.dirty) {
+    if (
+        unit &&
+        unit !== syncedUnit &&
+        unit !== outdated &&
+        !fields.form.dirty
+    ) {
         setSyncedUnit(unit);
         fields.form.set(buildUnitFormData(unit));
     }
@@ -84,7 +92,12 @@ export function useUnitEditForm(campaignId: string, unitId: string) {
                 [['minTargets', 'maxTargets']]
             );
 
-            if (written) navigateFresh(hrefs.view);
+            if (!written) return;
+
+            setOutdated(unit);
+            setSyncedUnit(written.saved);
+            fields.form.rebase(buildUnitFormData(written.saved));
+            navigateFresh(hrefs.view);
         } catch {
             // the mutation holds the error
         }

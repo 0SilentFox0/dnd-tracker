@@ -104,7 +104,7 @@ export function SpellEditForm({
         try {
             const written = await saveContent(
                 spellEditPatch(form.seed, form.data, form.stored),
-                (body) => updateSpellMutation.mutateAsync(body),
+                form.rebasing(updateSpellMutation.mutateAsync),
                 spellGroupsOf(form.seed, form.data)
             );
 
