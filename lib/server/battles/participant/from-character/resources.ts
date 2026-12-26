@@ -8,6 +8,7 @@ import type { ArtifactSetRowLike } from '@/lib/utils/abilities/build/collect';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { scaleAbilities } from '@/lib/utils/abilities/build/scales';
 import {
     type DmIds,
     isDmOwner,
@@ -156,6 +157,7 @@ export function resolveCharacterAbilities(
             id: character.id,
         }),
         ...mechanicAbilities(rules, 'heroes'),
+        ...scaleAbilities(rules, 'heroes'),
     ];
 }
 

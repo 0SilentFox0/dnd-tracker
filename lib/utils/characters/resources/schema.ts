@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
+import { SCALE_LIMIT } from '@/lib/utils/rules/scales/schema';
 import type { CharacterResources } from '@/types/characters/state';
 
 const count = z.number().int().min(0).max(999);
@@ -31,6 +33,11 @@ const shape = {
         z.string().min(1).max(300)
     ).optional(),
     exhaustion: z.number().int().min(0).max(CONDITION_LIMITS.levels).optional(),
+    scales: boundedRecord(
+        z.number().int().min(-SCALE_LIMIT).max(SCALE_LIMIT),
+        LIST_LIMITS.parts,
+        z.string().regex(SCALE_ID_RE)
+    ).optional(),
     shortRestOpen: z.boolean().optional(),
     /** Once-per-session powers spent, keyed by ability key (long, unlike the pending queue's keys) */
     sessionUsed: boundedRecord(

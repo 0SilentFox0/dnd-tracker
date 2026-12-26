@@ -13,6 +13,7 @@ import {
     PATCH_FIELDS,
 } from './player-fields';
 import { hideDcs, withoutDcs, zeroDcs } from './redact-dcs';
+import { visibleScales, withShownScales } from './scales';
 import { canSeeExactStats, type Viewer } from './visibility';
 
 import { AttackType } from '@/lib/constants/battle';
@@ -275,7 +276,8 @@ function projectHp(p: BattleParticipant) {
 
 function redactOne(
     p: BattleParticipant,
-    redact: SlotRedact
+    redact: SlotRedact,
+    rules: Ruleset
 ): BattleParticipant {
     const { attacks, activeEffects, resolvedAbilities } = p.battleData;
 
@@ -301,6 +303,9 @@ function redactOne(
         battleData: {
             ...projectFields(p.battleData, BATTLE_DATA_FIELDS),
             activeEffects: redactEffects(activeEffects),
+            ...(p.battleData.scales && {
+                scales: visibleScales(p.battleData.scales, rules, false),
+            }),
             attacks: (attacks ?? []).map(redactAttack),
             equippedArtifacts: [],
             resolvedAbilities: redactAbilities(resolvedAbilities ?? []),
@@ -327,7 +332,9 @@ export function redactParticipantsForViewer(
     const redact = slotRedactor(rules);
 
     const redacted = participants.map((p) =>
-        isExact(p, viewer) ? withHiddenDcs(p) : redactOne(p, redact)
+        isExact(p, viewer)
+            ? withShownScales(withHiddenDcs(p), rules)
+            : redactOne(p, redact, rules)
     );
 
     return redacted.some((p, i) => p !== participants[i])
@@ -384,7 +391,8 @@ function redactStatsPatch(
 function redactPatch(
     patch: BattleParticipantPatch,
     owner: BattleParticipant,
-    redact: SlotRedact
+    redact: SlotRedact,
+    rules: Ruleset
 ): BattleParticipantPatch {
     const { basicInfo, abilities, combatStats, battleData, actionFlags } =
         patch;
@@ -410,6 +418,9 @@ function redactPatch(
                     activeEffects:
                         battleData.activeEffects &&
                         redactEffects(battleData.activeEffects),
+                    scales:
+                        battleData.scales &&
+                        visibleScales(battleData.scales, rules, false),
                     resolvedAbilities:
                         battleData.resolvedAbilities &&
                         redactAbilities(battleData.resolvedAbilities),
@@ -448,8 +459,8 @@ export function redactPatchesForViewer(
         const owner = byId.get(patch.id);
 
         return owner && !isExact(owner, viewer)
-            ? redactPatch(patch, owner, redact)
-            : withHiddenDcs(patch);
+            ? redactPatch(patch, owner, redact, rules)
+            : withShownScales(withHiddenDcs(patch), rules);
     });
 
     return redacted.some((p, i) => p !== patches[i]) ? redacted : patches;

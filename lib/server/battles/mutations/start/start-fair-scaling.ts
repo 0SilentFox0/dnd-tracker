@@ -30,7 +30,7 @@ export type StartSlot =
           side: ParticipantSide;
       };
 
-/** The heroes as the difficulty counts them: without campaign mechanics, which stay on those who fight */
+/** The heroes as the difficulty counts them: without campaign mechanics and scales, which stay on those who fight */
 async function heroesForPower(
     slots: StartSlot[],
     built: BattleParticipant[],
@@ -86,7 +86,7 @@ export async function scaleEnemiesForFairBattle(
     };
 
     const counted =
-        rules.customMechanics.list.length === 0
+        plain === rules
             ? built
             : await heroesForPower(slots, built, heroContext, plain);
 

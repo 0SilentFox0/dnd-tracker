@@ -200,7 +200,11 @@ function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
 
     const secret = LOG_SECRETS.get(currentLogKey(line.message));
 
-    const hidden = !!secret && isHidden(secret, scope, reader);
+    // `veil`: the visibility of the scale the numbers come from
+    const hidden =
+        !!secret &&
+        scope.veil !== 'all' &&
+        (scope.veil === 'dm' || isHidden(secret, scope, reader));
 
     const open = hidden ? masked(given, secret.hide) : given;
 

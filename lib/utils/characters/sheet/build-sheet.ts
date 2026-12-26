@@ -5,6 +5,7 @@ import { CharacterStatus } from '@/lib/constants/characters';
 import { ARTIFACT_GRID_9 } from '@/lib/constants/content/artifacts';
 import { parseGoals } from '@/lib/schemas/characters/goals';
 import { sheetInitiative } from '@/lib/utils/battle/turn/initiative/initiative';
+import { visibleScales } from '@/lib/utils/battle/view/redaction/scales';
 import { characterBaseHp } from '@/lib/utils/characters/hero-hp';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetLineKey } from '@/lib/utils/characters/sheet/line-key';
@@ -224,6 +225,11 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         },
         ...sheetInitiative(p, rules),
         speed: p.combatStats.speed,
+        ...(p.battleData.scales && {
+            scales: input.viewer.isDM
+                ? p.battleData.scales
+                : visibleScales(p.battleData.scales, rules, true),
+        }),
         targets: targetsOf(p),
         immunities: input.immunities,
         languages: strings(c.languages),

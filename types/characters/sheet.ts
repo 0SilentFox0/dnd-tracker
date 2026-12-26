@@ -7,6 +7,7 @@ import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
+import type { ScaleState } from '@/types/battle';
 import type { StoryChapter } from '@/types/campaign/scenario';
 import type { SheetChoices } from '@/types/characters/hero-picks';
 import type { HeroRole } from '@/types/characters/roster';
@@ -98,6 +99,8 @@ export interface SetProgress {
 }
 
 export interface CharacterSheet {
+    /** The campaign scales of the hero by id; a player never gets the DM's ones */
+    scales?: Record<string, ScaleState>;
     system: string;
     systemSlot?: SystemSlot;
     viewer: { isDM: boolean; isOwner: boolean };

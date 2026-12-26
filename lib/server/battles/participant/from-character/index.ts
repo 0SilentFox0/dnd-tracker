@@ -10,6 +10,7 @@ import { assembleParticipant } from './stats';
 import { type ParticipantSide } from '@/lib/constants/battle';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
+import { withScales } from '@/lib/utils/abilities/build/scales';
 import { runParticipantParts } from '@/lib/utils/battle/participant/sources/parts';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type {
@@ -35,12 +36,14 @@ function finalizeCharacter(
 ): BattleParticipant {
     const system = ruleSystemOf(rules);
 
+    const assembled = runParticipantParts(
+        system.participant?.fromCharacter,
+        participant,
+        { row: character, rules, refs: {} }
+    );
+
     const baked = bakePassives(
-        runParticipantParts(system.participant?.fromCharacter, participant, {
-            row: character,
-            rules,
-            refs: {},
-        })
+        withScales(assembled, character, rules, 'heroes')
     );
 
     const armored = proficiencyOf(rules).withGranted(

@@ -15,6 +15,7 @@ import { collectUnitAbilities } from '@/lib/utils/abilities/build/collect';
 import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { scaleAbilities, withScales } from '@/lib/utils/abilities/build/scales';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { fromJson } from '@/lib/utils/common/records/json';
@@ -168,6 +169,7 @@ export async function createBattleParticipantFromUnit(
             id: unit.id,
         }),
         ...mechanicAbilities(rules, 'units'),
+        ...scaleAbilities(rules, 'units'),
     ];
 
     const traits = system.traits?.unitBuild(
@@ -218,13 +220,13 @@ export async function createBattleParticipantFromUnit(
         },
     };
 
+    const assembled = runParticipantParts(
+        system.participant?.fromUnit,
+        participant,
+        { row: unit, rules, refs: {} }
+    );
+
     return resolveLimitFormulas(
-        bakePassives(
-            runParticipantParts(
-                system.participant?.fromUnit,
-                participant,
-                { row: unit, rules, refs: {} }
-            )
-        )
+        bakePassives(withScales(assembled, unit, rules, 'units'))
     );
 }
