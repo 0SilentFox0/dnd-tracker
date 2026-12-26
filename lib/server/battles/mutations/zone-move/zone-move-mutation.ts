@@ -42,10 +42,10 @@ export function zoneMoveMutation(
     if (!ctx.isDM && !controls(ctx, actor))
         throw new BattleAccessError(403, API_ERRORS.FORBIDDEN);
 
-    if (actor) assertCanAct(ctx, actor.basicInfo.id);
+    if (actor && !ctx.isDM) assertCanAct(ctx, actor.basicInfo.id);
 
     const blocked =
-        actor && zone?.move?.by === 'action'
+        actor && !ctx.isDM && zone?.move?.by === 'action'
             ? restrictedActionBlock(actor, 'spell')
             : null;
 

@@ -74,7 +74,8 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     if (!actor) return fail(API_ERRORS.BATTLE_PARTICIPANT_NOT_IN_BATTLE);
 
-    if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+    // the DM corrects a zone: nothing is asked of the caster and nothing is spent, as for a sensor
+    if (!isDM && !isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     const used =
         by === 'free'
@@ -83,7 +84,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
               ? actor.actionFlags.hasUsedAction
               : actor.actionFlags.hasUsedBonusAction;
 
-    if (used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+    if (!isDM && used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     if (!inBounds(map, to)) return fail(API_ERRORS.ZONE_MOVE_OFF_MAP);
 
@@ -93,7 +94,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (feet > zone.move.feet) return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
 
     const spent =
-        by === 'free'
+        isDM || by === 'free'
             ? actor
             : by === 'action'
               ? applyMainActionUsed(actor)
@@ -108,7 +109,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     let next = shifted.map;
 
-    if (by === 'free' && actorId === zone.casterId)
+    if (!isDM && by === 'free')
         next = markZoneMoved(next, zoneId, round);
 
     const messages: LogLine[] = [
@@ -152,7 +153,8 @@ function steerZone(input: MoveZoneInput, zone: SpellZoneRuntime): MoveZoneResult
     if (!isDM && (actorId !== zone.casterId || !input.onTurn))
         return fail(API_ERRORS.FORBIDDEN);
 
-    if (zone.movedRound === round) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+    if (!isDM && zone.movedRound === round)
+        return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
     if (!zone.centre) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
@@ -164,7 +166,7 @@ function steerZone(input: MoveZoneInput, zone: SpellZoneRuntime): MoveZoneResult
 
     if (dx === 0 && dy === 0) return fail(API_ERRORS.ZONE_MOVE_NOT_MOVABLE);
 
-    const steered = markZoneMoved(map, zoneId, round);
+    const steered = isDM ? map : markZoneMoved(map, zoneId, round);
 
     const live = steered.spellZones?.[zoneId];
 

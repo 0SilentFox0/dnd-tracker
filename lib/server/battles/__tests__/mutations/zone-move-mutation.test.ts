@@ -113,4 +113,34 @@ describe('zone-move mutation', () => {
             y: 4,
         });
     });
+
+    it('lets the DM correct the zone of a caster who has used the action, and spends nothing', () => {
+        const spent = {
+            ...hero,
+            actionFlags: { ...hero.actionFlags, hasUsedBonusAction: true },
+        };
+
+        const out = zoneMoveMutation(
+            ctx({ isDM: true, userId: 'dm', participants: [spent, goblin] }),
+            { zoneId, to: { x: 8, y: 4 } }
+        );
+
+        expect(out.scene?.map?.spellZones?.[zoneId].centre).toEqual({
+            x: 8,
+            y: 4,
+        });
+        expect(out.participants[0]).toEqual(spent);
+    });
+
+    it('does not spend the action of the caster when the DM moves the zone', () => {
+        const out = zoneMoveMutation(ctx({ isDM: true, userId: 'dm' }), {
+            zoneId,
+            to: { x: 8, y: 4 },
+        });
+
+        expect(
+            (out.participants[0] as BattleParticipant).actionFlags
+                .hasUsedBonusAction
+        ).toBe(false);
+    });
 });
