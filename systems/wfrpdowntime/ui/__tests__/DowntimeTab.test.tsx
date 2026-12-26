@@ -270,7 +270,6 @@ describe('DowntimeTab', () => {
         });
 
         expect(mocks.save).toHaveBeenCalledExactlyOnceWith({
-            endeavour: null,
             ailments: [{ ...ailment, label: 'Гарячка' }],
         });
         expect(screen.getByText(/1 з 3/)).toBeTruthy();
