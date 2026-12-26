@@ -188,6 +188,8 @@ export function applyDealDamage(
             rules: ctx.rules,
             rng: ctx.rng,
             participants: ps,
+            round: ctx.round,
+            map: ctx.map,
         });
 
         const updated = c.participant;

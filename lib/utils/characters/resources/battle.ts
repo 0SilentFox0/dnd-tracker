@@ -157,6 +157,9 @@ function withHpState(
         rng: () => 0,
         participants: [after],
         manual: true,
+        crit: undefined,
+        round: 0,
+        map: undefined,
     }).participant;
 }
 

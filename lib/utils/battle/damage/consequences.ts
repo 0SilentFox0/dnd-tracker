@@ -197,5 +197,8 @@ export function settleStatusChange(
         rng: () => 0,
         participants,
         manual: true,
+        crit: undefined,
+        round: 0,
+        map: undefined,
     });
 }

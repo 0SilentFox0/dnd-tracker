@@ -42,7 +42,7 @@ export function applyCasterCost(
     casterId: string | undefined,
     cost: CasterCost | undefined,
     removed: number,
-    ctx: { rules?: Ruleset; rng?: Rng; round?: number }
+    ctx: { rules?: Ruleset; rng?: Rng; round: number }
 ): SystemConditionResult {
     const caster = ps.find((p) => p.basicInfo.id === casterId);
 

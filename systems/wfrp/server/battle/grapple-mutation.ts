@@ -164,6 +164,7 @@ function grappleDamage(
             rules: ctx.meta.rules,
             rng,
             round,
+            map: ctx.meta.map,
             location,
             applyDamage: applyAnsweredDamage,
             actorId: actor.basicInfo.id,

@@ -42,7 +42,7 @@ export function tickDots(
     )
         return { participants: order, messages: [] };
 
-    const taken = takeDots(holder, order, ctx, pick);
+    const taken = takeDots(holder, order, { ...ctx, map: ctx.map }, pick);
 
     let participants = replaceParticipant(
         taken.participants,

@@ -9,6 +9,7 @@ import {
 import type { Rng } from '@/lib/utils/common/rng';
 import type { ApplyDamageConsequences } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 /** Removes `amount` HP from `before` (no armour or Toughness) and runs the damage consequences; no activity check */
@@ -19,7 +20,8 @@ export function loseWounds(
     ctx: {
         rules: Ruleset;
         rng: Rng;
-        round?: number;
+        round: number;
+        map?: BattleMapConfig | null;
         location?: string;
         applyDamage?: ApplyDamageConsequences;
         actorId?: string;
@@ -46,6 +48,8 @@ export function loseWounds(
         participants: replaceParticipant(participants, after),
         round: ctx.round,
         location: ctx.location,
+        map: ctx.map,
+        crit: undefined,
     });
 }
 

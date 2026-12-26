@@ -17,7 +17,8 @@ function woundAttacker(
     return loseWounds(ctx.participants, before, wounds, {
         rules: ctx.rules,
         rng: ctx.rng,
-        round: ctx.round,
+        round: ctx.round ?? 0,
+        map: ctx.map,
     });
 }
 

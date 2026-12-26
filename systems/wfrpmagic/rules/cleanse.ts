@@ -199,7 +199,10 @@ export function applyWfrpCleanse(
 
         removed += cut;
 
-        const paid = applyCasterCost(participants, ctx.casterId, effect.casterCost, cut, ctx);
+        const paid = applyCasterCost(participants, ctx.casterId, effect.casterCost, cut, {
+            ...ctx,
+            round: ctx.round ?? 0,
+        });
 
         participants = paid.participants;
         messages.push(...paid.messages);
