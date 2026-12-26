@@ -382,6 +382,7 @@ const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
         ),
     ],
     '[id]/dm/rules': [...FORM_UNREAD, 'choices'],
+    '[id]/dm/world/interface': PACKS.story.filter((ns) => ns !== 'world'),
     '[id]/dm/graph': GRAPH_DROP,
     '[id]/dm/maps': MAPS_DROP,
     '[id]/dm/maps/[mapId]': MAP_EDITOR_DROP,
