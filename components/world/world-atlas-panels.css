@@ -1,4 +1,6 @@
 /* the call dock floats over the corner of the page; full screen covers it */
+.world-game-play-grid,
+.world-game-editor-body,
 .world-game-viewport {
   --map-lift: var(--call-dock-h, 0px);
   position: relative;

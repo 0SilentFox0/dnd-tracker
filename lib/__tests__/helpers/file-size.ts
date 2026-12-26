@@ -13,7 +13,7 @@ export const countLines = (text: string): number =>
         ? 0
         : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
 
-const listStylesheets = () =>
+export const listStylesheets = () =>
     listSourceFiles(['lib', 'components', 'app', 'systems'], /\.css$/);
 
 export const collectOversize = async (): Promise<Record<string, number>> => {

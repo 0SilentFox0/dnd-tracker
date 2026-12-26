@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
 import {
     collectOversize,
     countLines,
     fileSizeProblems,
+    listStylesheets,
 } from './helpers/file-size';
 import { formattedForLimit } from './helpers/formatted';
 import { listSourceFiles } from './helpers/type-escapes';
@@ -41,6 +43,20 @@ describe('file-size', () => {
         const css = listSourceFiles(['app'], /\.css$/);
 
         expect(css).toContain('app/globals.css');
+    });
+
+    it('every stylesheet parses on its own, so a cut cannot split a rule', () => {
+        const broken = listStylesheets().flatMap((file) => {
+            try {
+                postcss.parse(fs.readFileSync(file, 'utf8'), { from: file });
+
+                return [];
+            } catch (error) {
+                return [`${file}: ${(error as Error).message}`];
+            }
+        });
+
+        expect(broken).toEqual([]);
     });
 
     it('counts lines, ignoring a trailing newline', () => {
