@@ -138,24 +138,37 @@ export function withAbilityIssues<R extends OwnerRow, B extends object = R>(
     return { ...base, abilities, abilityIssues };
 }
 
-export function readChoiceList(raw: unknown): Choice[] {
+const optionAbilities = (id: string, abilities: unknown, keep: boolean) =>
+    keep
+        ? readAbilities(OwnerKind.FEAT, { id, abilities }).abilities
+        : read({ id, abilities });
+
+/** `keepBroken` is for an editor: an ability it is not given is dropped by its save */
+export function readChoiceList(
+    raw: unknown,
+    { keepBroken = false }: { keepBroken?: boolean } = {}
+): Choice[] {
     return readChoices(raw).map((c) =>
         c.options
             ? {
                   ...c,
                   options: c.options.map((o) => ({
                       ...o,
-                      abilities: read({
-                          id: `choice-option@${c.id}.${o.id}`,
-                          abilities: o.abilities,
-                      }),
+                      abilities: optionAbilities(
+                          `choice-option@${c.id}.${o.id}`,
+                          o.abilities,
+                          keepBroken
+                      ),
                   })),
               }
             : c
     );
 }
 
-export function classFeatureAbilities(features: unknown): ClassFeature[] {
+export function classFeatureAbilities(
+    features: unknown,
+    { keepBroken = false }: { keepBroken?: boolean } = {}
+): ClassFeature[] {
     if (!Array.isArray(features)) return [];
 
     return features.flatMap((f): ClassFeature[] => {
@@ -176,13 +189,17 @@ export function classFeatureAbilities(features: unknown): ClassFeature[] {
         )
             return [];
 
-        const list = readChoiceList(choices);
+        const list = readChoiceList(choices, { keepBroken });
 
         return [
             {
                 level,
                 ...(typeof description === 'string' && { description }),
-                abilities: read({ id: `class-feature@${level}`, abilities }),
+                abilities: optionAbilities(
+                    `class-feature@${level}`,
+                    abilities,
+                    keepBroken
+                ),
                 ...(list.length > 0 && { choices: list }),
             },
         ];

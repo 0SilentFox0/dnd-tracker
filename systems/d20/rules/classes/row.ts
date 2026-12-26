@@ -21,7 +21,7 @@ const strings = (v: unknown): string[] =>
 
 const abilityKey = (v: unknown) => (isAbilityKey(v) ? v : null);
 
-function subclassesOf(v: unknown): Subclass[] {
+function subclassesOf(v: unknown, keepBroken = false): Subclass[] {
     if (!Array.isArray(v)) return [];
 
     return v.flatMap((s) => {
@@ -33,7 +33,9 @@ function subclassesOf(v: unknown): Subclass[] {
                       id: o.id,
                       name: o.name,
                       icon: typeof o.icon === 'string' ? o.icon : null,
-                      features: classFeatureAbilities(o.features),
+                      features: classFeatureAbilities(o.features, {
+                          keepBroken,
+                      }),
                   },
               ]
             : [];
@@ -105,5 +107,14 @@ export function toGameClassData(row: GameClass): GameClassData {
         subclasses: subclassesOf(row.subclasses),
         columns: columnsOf(row.columns),
         ...(row.spellList && { spellList: row.spellList }),
+    };
+}
+
+/** As the editor takes it: with the abilities no reader can parse */
+export function toGameClassEditData(row: GameClass): GameClassData {
+    return {
+        ...toGameClassData(row),
+        features: classFeatureAbilities(row.features, { keepBroken: true }),
+        subclasses: subclassesOf(row.subclasses, true),
     };
 }

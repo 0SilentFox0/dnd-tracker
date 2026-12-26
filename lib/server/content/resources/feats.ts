@@ -23,7 +23,7 @@ import { systemContent } from '@/lib/server/systems/registry';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
 import { choiceSpellIds, readChoices } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
-import { toFeatData } from '@/lib/utils/feats/row';
+import { toFeatData, toFeatEditData } from '@/lib/utils/feats/row';
 
 type CreateInput = z.infer<typeof createFeatSchema>;
 
@@ -56,6 +56,7 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
     list: async (actor) =>
         (await getCachedFeats(actor.campaignId)).map(toFeatData),
     toItem: toFeatData,
+    editView: toFeatEditData,
     find: (actor, id) =>
         prisma.feat.findFirst({ where: { id, campaignId: actor.campaignId } }),
     async create(actor, data) {

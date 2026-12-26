@@ -4,7 +4,7 @@ import { ReadOnlyContent } from '@/components/common/shell/ReadOnlyContent';
 import { FeatForm } from '@/components/feats/FeatForm';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { findFeatRow } from '@/lib/server/content/page-rows';
-import { toFeatData } from '@/lib/utils/feats/row';
+import { toFeatEditData } from '@/lib/utils/feats/row';
 
 export default async function EditFeatPage({
     params,
@@ -21,7 +21,7 @@ export default async function EditFeatPage({
 
     return (
         <ReadOnlyContent>
-            <FeatForm campaignId={id} feat={toFeatData(row)} />
+            <FeatForm campaignId={id} feat={toFeatEditData(row)} />
         </ReadOnlyContent>
     );
 }

@@ -2,7 +2,12 @@ import type { Feat } from '@prisma/client';
 
 import { isAbilityKey } from '@/lib/constants/abilities';
 import { FEAT_TYPES } from '@/lib/constants/choices';
-import { featAbilities, readChoiceList } from '@/lib/utils/abilities/read';
+import {
+    featAbilities,
+    OwnerKind,
+    readAbilities,
+    readChoiceList,
+} from '@/lib/utils/abilities/read';
 import { isRecord } from '@/lib/utils/common/is-record';
 import type { FeatData, FeatPrerequisite, FeatType } from '@/types/choices';
 
@@ -49,5 +54,17 @@ export function toFeatData(row: Feat): FeatData {
         choices: readChoiceList(row.choices),
         xpCost: row.xpCost,
         maxRank: row.maxRank,
+    };
+}
+
+/** As the editor takes it: with the abilities no reader can parse, and why */
+export function toFeatEditData(row: Feat) {
+    const { abilities, issues } = readAbilities(OwnerKind.FEAT, row);
+
+    return {
+        ...toFeatData(row),
+        abilities,
+        abilityIssues: issues,
+        choices: readChoiceList(row.choices, { keepBroken: true }),
     };
 }

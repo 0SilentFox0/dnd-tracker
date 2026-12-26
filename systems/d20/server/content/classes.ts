@@ -16,7 +16,10 @@ import {
 import { choiceSpellIds } from '@/lib/utils/characters/choices';
 import { toInputJson } from '@/lib/utils/common/json';
 import { columnRefIssues } from '@/lib/utils/systems-kit/abilities';
-import { toGameClassData } from '@/systems/d20/rules/classes/row';
+import {
+    toGameClassData,
+    toGameClassEditData,
+} from '@/systems/d20/rules/classes/row';
 import {
     choiceColumnIssues,
     createClassSchema,
@@ -108,6 +111,7 @@ export const classesResource = defineResource<
     list: async (actor) =>
         (await getCachedClasses(actor.campaignId)).map(toGameClassData),
     toItem: toGameClassData,
+    editView: toGameClassEditData,
     find: (actor, id) =>
         prisma.gameClass.findFirst({
             where: { id, campaignId: actor.campaignId },
