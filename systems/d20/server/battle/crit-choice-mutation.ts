@@ -31,7 +31,7 @@ export function createCritChoiceMutation(deps: CritChoiceDeps) {
 
         const riders = pending.shown.riders ?? [];
 
-        const holdersControlled = riders.every(
+        const holdersControlled = riders.length > 0 && riders.every(
             (r) =>
                 ctx.participants.find((p) => p.basicInfo.id === r.holderId)
                     ?.basicInfo.controlledBy === ctx.userId
