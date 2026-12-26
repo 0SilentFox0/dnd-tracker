@@ -111,6 +111,8 @@ export interface ActiveEffect {
     breakOnDamageFrom?: 'sourceSide';
     consumeOn?: 'ownAttack' | 'ownHit' | 'attackAgainst';
     expireAtTurnEnd?: boolean;
+    /** Gone when any participant's turn ends */
+    turnUse?: true;
     countdownAtTurnStart?: boolean;
     armed?: boolean;
     charmOrigin?: { side: ParticipantSide; controlledBy: string };

@@ -216,6 +216,7 @@ export const EFFECT_FIELDS = publicFields<ActiveEffect>({
     breakOnDamage: 'public',
     breakOnDamageFrom: 'public',
     consumeOn: 'public',
+    turnUse: 'public',
     expireAtTurnEnd: 'public',
     countdownAtTurnStart: 'public',
     armed: 'public',

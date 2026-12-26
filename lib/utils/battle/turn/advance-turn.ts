@@ -7,6 +7,7 @@ import { resetTurnState } from './turn-state';
 import { textRef } from '@/lib/i18n/text-ref';
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { resetUsage } from '@/lib/utils/abilities/engine/core/usage';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
@@ -84,6 +85,25 @@ function clearDamageReductionUsed(
     );
 }
 
+/** "Once per turn" limits used off the own turn are free again as soon as any turn ends */
+function restorePerTurnUses(order: BattleParticipant[]): BattleParticipant[] {
+    return order.map((p) => {
+        const restored = resetUsage(p, 'turn');
+
+        const { activeEffects } = restored.battleData;
+
+        if (!activeEffects.some((e) => e.turnUse)) return restored;
+
+        return {
+            ...restored,
+            battleData: {
+                ...restored.battleData,
+                activeEffects: activeEffects.filter((e) => !e.turnUse),
+            },
+        };
+    });
+}
+
 function advanceFrom(
     input: AdvanceTurnInput,
     skipEnding: boolean,
@@ -137,7 +157,11 @@ function advanceFrom(
 
     actions.push(...ended.actions);
 
-    const extra = findExtraTurn(ended.participants, scene, skipEnding);
+    const extra = findExtraTurn(
+        restorePerTurnUses(ended.participants),
+        scene,
+        skipEnding
+    );
 
     const next = extra.taker
         ? takeExtraTurn(extra.participants, extra.taker, scene, rules)
