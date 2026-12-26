@@ -43,6 +43,9 @@ const hit = (target: BattleParticipant, amount: number, type = 'slashing') => {
         rules: DEFAULT_RULES,
         rng: () => 0.5,
         participants: [target],
+        crit: undefined,
+        round: 1,
+        map: null,
     });
 
     return {

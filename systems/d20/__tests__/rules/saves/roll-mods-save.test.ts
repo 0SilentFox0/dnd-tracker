@@ -49,6 +49,8 @@ const save = (ps: ReturnType<typeof holder>[], over: object = {}) =>
         rng: seq(0.99),
         presetRoll: 10,
         round: 1,
+        vsSpell: false,
+        source: { creatureType: undefined, conditions: [] },
         ...over,
     });
 
@@ -163,9 +165,8 @@ describe('save-ends with an ally Improve Fate', () => {
         const after = applyRollUses(ps, r.uses, 1);
 
         expect(
-            after.find((p) => p.basicInfo.id === 'o')?.battleData.abilityUsage?.[
-                fate().key
-            ]?.battle
+            after.find((p) => p.basicInfo.id === 'o')?.battleData
+                .abilityUsage?.[fate().key]?.battle
         ).toBe(1);
     });
 });

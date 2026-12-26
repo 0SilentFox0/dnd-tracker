@@ -70,6 +70,8 @@ const hit = (
         rules,
         rng: () => 0.5,
         participants: [before],
+        round: 1,
+        map: null,
     });
 
 const dying = (id = 'hero') => startDying(hero({ currentHp: 0 }, id), on);

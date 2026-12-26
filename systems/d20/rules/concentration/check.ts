@@ -44,7 +44,11 @@ export function concentrationCheck(input: {
     )
         return dropConcentration(ps, id, '');
 
-    const dc = clamp(Math.floor(damage / 2), 10, rules.concentration.dcCap ?? Infinity);
+    const dc = clamp(
+        Math.floor(damage / 2),
+        10,
+        rules.concentration.dcCap ?? Infinity
+    );
 
     const rolled = rollSave({
         target: caster,
@@ -54,7 +58,12 @@ export function concentrationCheck(input: {
         rules,
         rng,
         rider,
-        source: { tags: ['concentration'] },
+        vsSpell: false,
+        source: {
+            tags: ['concentration'],
+            creatureType: undefined,
+            conditions: [],
+        },
     });
 
     const {

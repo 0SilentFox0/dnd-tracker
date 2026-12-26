@@ -1,6 +1,6 @@
 import { amountSegment } from '../labels';
 import { canBeHealed, healPoolShares } from './heal-pool';
-import { isSpellAbility, type Of } from './hp';
+import type { Of } from './hp';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
 import { CombatStatus } from '@/lib/constants/battle';
@@ -17,6 +17,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { isSpellAbility } from '@/lib/utils/abilities/engine/core/spell-ability';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import { regenSuppressed } from '@/lib/utils/battle/damage/regen-guard';
 import { keepsDown } from '@/lib/utils/battle/participant/state';

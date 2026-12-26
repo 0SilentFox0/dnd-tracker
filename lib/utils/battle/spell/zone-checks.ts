@@ -51,7 +51,11 @@ export function rollZoneSave(
         rules: ctx.rules,
         rng: ctx.rng,
         vsSpell: true,
-        source: { conditions: conditionKeysOf(trigger.effects) },
+        source: {
+            creatureType: findParticipant(run.participants, src.casterId)
+                ?.abilities.creatureType,
+            conditions: conditionKeysOf(trigger.effects),
+        },
         round: ctx.round,
         map: ctx.map,
     });

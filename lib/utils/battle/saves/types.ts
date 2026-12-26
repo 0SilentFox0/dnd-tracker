@@ -16,8 +16,8 @@ export type SaveRollMode = D20Mode;
 
 export interface SaveSource {
     tags?: readonly SaveSourceTag[];
-    creatureType?: string | null;
-    conditions?: readonly string[];
+    creatureType: string | null | undefined;
+    conditions: readonly string[];
 }
 
 export interface SaveRollInput {
@@ -28,8 +28,8 @@ export interface SaveRollInput {
     rules: Ruleset;
     rng: () => number;
     presetRoll?: number;
-    vsSpell?: boolean;
-    source?: SaveSource;
+    vsSpell: boolean;
+    source: SaveSource;
     advantage?: boolean;
     disadvantage?: boolean;
     autoFail?: boolean;

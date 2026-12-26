@@ -58,8 +58,13 @@ const disarmedBy = (side: 'left' | 'right' | undefined) => {
         markers: ['disarmed'],
     };
 
-    return applyWfrpCrit(makeParticipant({ id: 't' }), crit, 1, CANON)
-        .participant;
+    return applyWfrpCrit(
+        makeParticipant({ id: 't' }),
+        crit,
+        1,
+        CANON,
+        undefined
+    ).participant;
 };
 
 describe('canon: left and right hit locations (p164)', () => {

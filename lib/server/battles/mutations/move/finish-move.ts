@@ -69,7 +69,8 @@ export function finishMove(
             ctx.scene.round,
             participants,
             rngOf(ctx),
-            ctx.meta.rules
+            ctx.meta.rules,
+            ctx.meta.map
         );
 
     const hazardHitResult =

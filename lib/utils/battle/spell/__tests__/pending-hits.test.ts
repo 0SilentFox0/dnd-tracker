@@ -178,6 +178,7 @@ describe('resolvePendingHits', () => {
             rules: DEFAULT_RULES,
             round: 2,
             rng,
+            map: null,
         });
 
         expect(hp(early.participants)).toBe(200);
@@ -190,6 +191,7 @@ describe('resolvePendingHits', () => {
             rules: DEFAULT_RULES,
             round: 3,
             rng,
+            map: null,
         });
 
         expect(hp(hit.participants)).toBe(176);
@@ -204,6 +206,7 @@ describe('resolvePendingHits', () => {
                     rules: DEFAULT_RULES,
                     round: 4,
                     rng,
+                    map: null,
                 }).participants
             )
         ).toBe(176);
@@ -227,6 +230,7 @@ describe('resolvePendingHits', () => {
             rules: DEFAULT_RULES,
             round: 3,
             rng,
+            map: null,
         });
 
         expect(hp(r.participants)).toBe(0);

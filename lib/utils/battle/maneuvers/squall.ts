@@ -56,6 +56,8 @@ export function squall(
         name: input.name,
         rules: input.rules,
         rng: input.rng,
+        round: input.round,
+        map: input.map,
     };
 
     const amount = attackShare(

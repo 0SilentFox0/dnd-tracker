@@ -65,6 +65,8 @@ export function strikeAll(
         name: string;
         note?: (id: string) => LogLine;
         rules: Ruleset;
+        round: number;
+        map: BattleMapConfig | null | undefined;
         rng?: Rng;
     }
 ): ManeuverResult {

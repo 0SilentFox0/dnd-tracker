@@ -45,6 +45,9 @@ const ctx = (after: BattleParticipant, damageType?: string) => ({
     rules: DEFAULT_RULES,
     rng: () => 0.5,
     participants: [after],
+    crit: undefined,
+    round: 1,
+    map: null,
 });
 
 const downed = (): BattleParticipant => {

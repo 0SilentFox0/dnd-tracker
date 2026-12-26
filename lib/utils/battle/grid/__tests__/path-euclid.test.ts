@@ -3,20 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { pathTo, reachable } from '../path';
 
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const mover = placed('m', { at: { x: 10, y: 10 }, side: 'ally' });
 
 const open = testMap(21, 21);
 
 const cost = (m: typeof open, ps = [mover], budget = 6) =>
-    reachable(m, ps, mover, budget);
+    reachable(m, ps, mover, budget, { rules: DEFAULT_RULES });
 
 describe('рух: евклідова відстань на квадратній сітці', () => {
     it('відкрита місцевість: клітинка досяжна, якщо відстань центрів <= рух', () => {
         const r = cost(open);
 
-        const has = (dx: number, dy: number) =>
-            r.has(`${10 + dx}:${10 + dy}`);
+        const has = (dx: number, dy: number) => r.has(`${10 + dx}:${10 + dy}`);
 
         expect(has(6, 0)).toBe(true);
         expect(has(4, 4)).toBe(true);

@@ -33,7 +33,12 @@ const run = (p: BattleParticipant, effect: Effect, rng: number) =>
         ownerId: 't',
         effect,
         targetIds: ['t'],
-        event: { type: 'spellCast', phase: 'after', actorId: 't', targetIds: ['t'] },
+        event: {
+            type: 'spellCast',
+            phase: 'after',
+            actorId: 't',
+            targetIds: ['t'],
+        },
         ctx: { round: 1, rng: seq(rng), rules: DEFAULT_RULES },
     });
 
@@ -44,7 +49,15 @@ const cure = { ability: 'constitution' as const, dc: 15 };
 
 describe('cureSave', () => {
     it('a state without cureSave is cleansed as before', () => {
-        expect(ids(run(holder([poisoned()]), { kind: 'cleanse', conditions: ['poisoned'] }, 0))).toEqual([]);
+        expect(
+            ids(
+                run(
+                    holder([poisoned()]),
+                    { kind: 'cleanse', conditions: ['poisoned'] },
+                    0
+                )
+            )
+        ).toEqual([]);
     });
 
     it('a failed save keeps the state, a passed one lets the cure through', () => {
@@ -152,7 +165,11 @@ describe('saveAdvantage vsConditions', () => {
             participants: [p],
             rules: DEFAULT_RULES,
             rng: seq(0.5),
-            source: conditions ? { conditions } : undefined,
+            source: {
+                creatureType: undefined,
+                conditions: conditions ?? [],
+            },
+            vsSpell: false,
         }).mode;
 
     it('applies only to a save that applies the listed state', () => {
@@ -180,6 +197,8 @@ describe('saveAdvantage vsConditions', () => {
                 throw new Error('rng used');
             },
             autoFail: true,
+            vsSpell: false,
+            source: { creatureType: undefined, conditions: [] },
         });
 
         expect(r).toMatchObject({ autoFail: true, success: false });

@@ -53,6 +53,9 @@ describe('applyDamageConsequences', () => {
             rules: DEFAULT_RULES,
             rng,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant).toBe(after);
@@ -70,6 +73,9 @@ describe('applyDamageConsequences', () => {
             rules: withRules({ enabled: true }),
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.combatStats.status).toBe(CombatStatus.DEAD);
@@ -86,6 +92,9 @@ describe('applyDamageConsequences', () => {
             rules: withRules({ enabled: true, unitsDieAtZero: false }),
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.combatStats.status).toBe(CombatStatus.UNCONSCIOUS);
@@ -101,6 +110,9 @@ describe('applyDamageConsequences', () => {
             rules: withRules({ enabled: true }),
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.combatStats.status).toBe(CombatStatus.UNCONSCIOUS);
@@ -125,6 +137,8 @@ describe('dealResistedDamage with rules', () => {
         const r = dealResistedDamage([unit], unit.basicInfo.id, 999, 'fire', {
             rules: withRules({ enabled: true }),
             rng: () => 0.5,
+            round: 1,
+            map: null,
         });
 
         expect(r?.participants[0].combatStats.status).toBe(CombatStatus.DEAD);
@@ -141,6 +155,8 @@ describe('dealResistedDamage with rules', () => {
 
         const r = dealResistedDamage([unit], unit.basicInfo.id, 999, 'fire', {
             rules: DEFAULT_RULES,
+            round: 1,
+            map: null,
         });
 
         expect(r?.participants[0].combatStats.status).toBe(
@@ -172,6 +188,9 @@ describe('applyDamageConsequences: channelled SL', () => {
         amount,
         rules,
         rng: () => 0.5,
+        crit: undefined,
+        round: 1,
+        map: null,
     });
 
     it('a wounded WFRP caster loses channelled SL', () => {

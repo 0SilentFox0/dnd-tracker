@@ -13,6 +13,7 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 interface DotsTaken {
@@ -27,7 +28,17 @@ interface DotsTaken {
 export function takeDots(
     bearer: BattleParticipant,
     participants: BattleParticipant[],
-    { rng, rules }: { rng: Rng; rules: Ruleset },
+    {
+        rng,
+        rules,
+        round,
+        map,
+    }: {
+        rng: Rng;
+        rules: Ruleset;
+        round: number;
+        map: BattleMapConfig | null | undefined;
+    },
     pick?: (e: ActiveEffect) => boolean
 ): DotsTaken {
     const dot = applyDOTEffects(bearer, { rules, rng, participants }, pick);
@@ -63,6 +74,9 @@ export function takeDots(
         rules,
         rng,
         participants,
+        round,
+        map,
+        crit: undefined,
     });
 
     return {

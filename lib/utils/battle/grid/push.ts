@@ -47,7 +47,7 @@ export interface ForceMoveOpts {
     teleport?: boolean;
     /** A teleport onto a taken cell lands on the nearest free one instead of failing */
     nearest?: boolean;
-    rules?: Ruleset;
+    rules: Ruleset;
 }
 
 export function forceMove(
@@ -141,5 +141,5 @@ export const pushAway = (
     from: GridPoint,
     target: BattleParticipant,
     cells: number,
-    rules?: Ruleset
+    rules: Ruleset
 ) => forceMove(map, participants, target, { mode: 'away', from, cells, rules });

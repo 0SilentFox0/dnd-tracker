@@ -61,6 +61,9 @@ const input = {
     rules: DEFAULT_RULES,
     rng: () => 0.5,
     participants: [target],
+    crit: undefined,
+    round: 1,
+    map: null,
 };
 
 describe('applyDamageConsequences goes through the system hooks', () => {

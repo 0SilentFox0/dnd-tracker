@@ -277,6 +277,9 @@ describe('transform: відкат', () => {
             rules,
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.battleData.transform).toBeUndefined();
@@ -336,6 +339,9 @@ describe('transform: відкат', () => {
             rules,
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.combatStats).toMatchObject({
@@ -363,6 +369,9 @@ describe('transform: відкат', () => {
             rules,
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.combatStats).toMatchObject({
@@ -387,6 +396,9 @@ describe('transform: відкат', () => {
             rules,
             rng: () => 0.5,
             participants: [after],
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(r.participant.battleData.transform).toBeDefined();

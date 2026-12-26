@@ -32,7 +32,7 @@ export function reachable(
     participants: BattleParticipant[],
     mover: BattleParticipant,
     budget: number,
-    opts: { avoid?: ReadonlySet<string> } = {}
+    opts: { avoid?: ReadonlySet<string>; rules: Ruleset }
 ): Map<string, number> {
     return searchPaths(map, participants, mover, budget, opts).cost;
 }
@@ -283,7 +283,7 @@ export function searchPaths(
     participants: BattleParticipant[],
     mover: BattleParticipant,
     budget: number,
-    opts: { avoid?: ReadonlySet<string>; rules?: Ruleset } = {}
+    opts: { avoid?: ReadonlySet<string>; rules: Ruleset }
 ): PathSearch {
     const rules = pathRules(map, participants, mover, opts);
 

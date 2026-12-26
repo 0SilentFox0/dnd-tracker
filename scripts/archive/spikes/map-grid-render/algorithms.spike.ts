@@ -118,12 +118,21 @@ it('grid algorithms on synthetic maps', () => {
             dmReachable: dmMarks.size,
             'searchPaths DM (ms)': ms(
                 time(
-                    () => searchPaths(map, participants, dmMover, budget),
+                    () =>
+                        searchPaths(map, participants, dmMover, budget, {
+                            rules: DEFAULT_RULES,
+                        }),
                     RUNS
                 ).median
             ),
             'searchPaths hero 6 (ms)': ms(
-                time(() => searchPaths(map, participants, hero, 6), RUNS).median
+                time(
+                    () =>
+                        searchPaths(map, participants, hero, 6, {
+                            rules: DEFAULT_RULES,
+                        }),
+                    RUNS
+                ).median
             ),
             'moveZoneMarks DM (ms)': ms(
                 time(

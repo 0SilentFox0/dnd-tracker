@@ -58,7 +58,9 @@ export function trackSwallowDamage(
 
 /** The window of "damage in a single turn" restarts when the swallower's own turn begins. */
 export const resetSwallowDamage = (p: BattleParticipant): BattleParticipant =>
-    p.battleData.swallowDamage === undefined ? p : withSwallowDamage(p, undefined);
+    p.battleData.swallowDamage === undefined
+        ? p
+        : withSwallowDamage(p, undefined);
 
 export interface SwallowCtx {
     round: number;
@@ -85,8 +87,8 @@ export function regurgitateAtTurnEnd(
 
         const cfg = held
             .flatMap((p) => p.battleData.activeEffects)
-            .find((e) => heldEffect(hostId)(e) && e.offMap?.regurgitate)?.offMap
-            ?.regurgitate;
+            .find((e) => heldEffect(hostId)(e) && e.offMap?.regurgitate)
+            ?.offMap?.regurgitate;
 
         const amount = host.battleData.swallowDamage;
 
@@ -113,6 +115,11 @@ export function regurgitateAtTurnEnd(
             rng: ctx.rng,
             round: ctx.round,
             map: ctx.map,
+            vsSpell: false,
+            source: {
+                creatureType: host.abilities.creatureType,
+                conditions: [],
+            },
         });
 
         ps = applyRollUses(ps, res.uses, ctx.round);

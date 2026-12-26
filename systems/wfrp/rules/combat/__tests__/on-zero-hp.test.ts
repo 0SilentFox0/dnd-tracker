@@ -37,6 +37,8 @@ const run = (
         participants: [after],
         rules: WFRP_RULES,
         round: 1,
+        crit: undefined,
+        map: null,
     });
 };
 
@@ -74,6 +76,8 @@ describe('wfrpOnZeroHp', () => {
             participants: [after],
             rules: CANON_RULES,
             round: 1,
+            crit: undefined,
+            map: null,
         });
 
         expect(r.messages.length).toBeGreaterThan(0);

@@ -145,7 +145,7 @@ export function runShove(
 
     const pushed =
         mode === 'push' && from && at && map
-            ? pushAway(map, participants, from, target, 1)
+            ? pushAway(map, participants, from, target, 1, rules)
             : null;
 
     if (pushed && pushed.steps > 0) {

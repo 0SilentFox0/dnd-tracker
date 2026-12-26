@@ -280,7 +280,8 @@ describe('pacified: шкода', () => {
             1,
             [makeParticipant({ id: 'c' })],
             () => 0,
-            DEFAULT_RULES
+            DEFAULT_RULES,
+            null
         );
 
         const calm = hazardHit(
@@ -289,7 +290,8 @@ describe('pacified: шкода', () => {
             1,
             [pacify(makeParticipant({ id: 'c' }))],
             () => 0,
-            DEFAULT_RULES
+            DEFAULT_RULES,
+            null
         );
 
         expect(live?.damage).toBe(5);

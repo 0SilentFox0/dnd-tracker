@@ -16,6 +16,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { isSpellAbility } from '@/lib/utils/abilities/engine/core/spell-ability';
 import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import type { Effect } from '@/lib/utils/abilities/schema';
@@ -35,9 +36,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export type Of<K extends Effect['kind']> = Extract<Effect, { kind: K }>;
-
-export const isSpellAbility = (ability: EffectApplyInput['ability']) =>
-    ability.key.startsWith('spell:');
 
 const abilityDamageResisted = ({
     rules,
@@ -67,8 +65,7 @@ function resistAbilityDamage(
 ): { amount: number; perTurnSpent?: boolean } {
     const { target, attacker, participants, amount, damageType, lethal } = hit;
 
-    if (lethal || !damageType || !abilityDamageResisted(ctx))
-        return { amount };
+    if (lethal || !damageType || !abilityDamageResisted(ctx)) return { amount };
 
     const { finalDamage, perTurnSpent } = applyResistance(
         target,
@@ -210,11 +207,11 @@ export function applyDealDamage(
             downed.push({ victimId: id, actorId: input.ownerId });
 
         const ev = damageTakenEvent({
-                actorId: input.ownerId,
-                targetId: id,
-                amount: hpPool(t) - hpPool(updated),
-                damageType,
-            });
+            actorId: input.ownerId,
+            targetId: id,
+            amount: hpPool(t) - hpPool(updated),
+            damageType,
+        });
 
         if (ev) events.push(ev);
     }

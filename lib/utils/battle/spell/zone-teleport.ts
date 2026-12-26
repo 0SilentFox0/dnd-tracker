@@ -100,7 +100,12 @@ export function teleportBlocked(
                 rules: gate.rules,
                 rng: gate.rng,
                 vsSpell: true,
-                source: { conditions: [] },
+                source: {
+                    creatureType: ps.find(
+                        (q) => q.basicInfo.id === zone.casterId
+                    )?.abilities.creatureType,
+                    conditions: [],
+                },
                 round: gate.round,
                 map,
             });

@@ -397,7 +397,9 @@ describe('pathTo', () => {
 
         const ps = [mover, ...wall, mk('ally', 'ally', 3, 3)];
 
-        const cost = reachable(map, ps, mover, 8).get('4:3');
+        const cost = reachable(map, ps, mover, 8, { rules: DEFAULT_RULES }).get(
+            '4:3'
+        );
 
         const path = pathTo(map, ps, mover, { x: 4, y: 3 }, 8);
 

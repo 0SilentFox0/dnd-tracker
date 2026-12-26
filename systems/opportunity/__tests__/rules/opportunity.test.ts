@@ -103,7 +103,11 @@ describe('pathTo', () => {
         const to = { x: 4, y: 2 };
 
         expect(pathTo(map, ps, m, to, 10)!.length).toBeLessThanOrEqual(
-            Math.ceil(reachable(map, ps, m, 10).get(cellKey(to))!)
+            Math.ceil(
+                reachable(map, ps, m, 10, { rules: DEFAULT_RULES }).get(
+                    cellKey(to)
+                )!
+            )
         );
         expect(pathTo(map, ps, m, to, 10)!.at(-1)).toEqual(to);
     });
@@ -182,7 +186,7 @@ describe('resolveOpportunityAttacks', () => {
         ).toHaveLength(0);
     });
 
-    it('маркер no_free_attacks — ворог не б\'є, без нього б\'є', () => {
+    it("маркер no_free_attacks — ворог не б'є, без нього б'є", () => {
         const e = mk('e', 'enemy', 0, 1, [sword]);
 
         const marked = upsertTimedEffect(

@@ -1,8 +1,4 @@
-import {
-    applyHOTEffects,
-    armEffects,
-    countDownAtTurnStart,
-} from './effects';
+import { applyHOTEffects, armEffects, countDownAtTurnStart } from './effects';
 import { runTurnHooks } from './hooks';
 import { takeDots } from './take-dots';
 
@@ -130,25 +126,22 @@ function pushEvent(run: StartOfTurnDamage, event: AbilityEvent | null): void {
 
 function landPendingHits(
     run: StartOfTurnDamage,
-    { round, rng, rules }: TurnStartCtx
+    { round, rng, rules, map }: TurnStartCtx
 ): void {
     if (!run.participant.battleData.pendingHits?.length) return;
 
     const hits = resolvePendingHits(
         everyone(run),
         run.participant.basicInfo.id,
-        { round, rng, rules }
+        { round, rng, rules, map }
     );
 
     takeOver(run, hits.participants);
     run.damageMessages.push(...hits.messages);
 }
 
-function tickDot(
-    run: StartOfTurnDamage,
-    { rng, rules }: TurnStartCtx
-): void {
-    const taken = takeDots(run.participant, run.others, { rng, rules });
+function tickDot(run: StartOfTurnDamage, ctx: TurnStartCtx): void {
+    const taken = takeDots(run.participant, run.others, ctx);
 
     pushEvent(run, taken.event);
     run.participant = taken.participant;
@@ -195,7 +188,7 @@ function hurtByHazard(
     });
 
     const hit =
-        hazard && hazardHit(before, hazard, round, run.others, rng, rules);
+        hazard && hazardHit(before, hazard, round, run.others, rng, rules, map);
 
     if (!hit) return;
 

@@ -20,7 +20,12 @@ import { rollSaveEnds } from '@/systems/d20/rules/saves/save-ends';
 import type { BattleParticipant } from '@/types/battle';
 
 const spell = resolved(
-    { id: 'sp', name: 'Spell', trigger: { event: 'spellCast' }, effects: [] } as never,
+    {
+        id: 'sp',
+        name: 'Spell',
+        trigger: { event: 'spellCast' },
+        effects: [],
+    } as never,
     { type: 'effect', id: 'sp1', name: 'Spell' }
 );
 
@@ -72,7 +77,11 @@ describe('grantAbility carrier with saveEnds and markers', () => {
         const [effect] = h.battleData.activeEffects;
 
         expect(effect.type).toBe('debuff');
-        expect(effect.saveEnds).toEqual({ ability: 'wisdom', dc: 14 });
+        expect(effect.saveEnds).toEqual({
+            ability: 'wisdom',
+            dc: 14,
+            vsSpell: true,
+        });
         expect(hasEffectMarker(h, 'no_bonus_action')).toBe(true);
         expect(hasEffectMarker(h, 'no_reaction')).toBe(true);
     });

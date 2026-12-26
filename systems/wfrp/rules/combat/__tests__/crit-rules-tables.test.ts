@@ -51,7 +51,9 @@ describe('rollCrit with rules.tables', () => {
         const r = applyWfrpCrit(
             makeParticipant({ id: 't', hp: 20, maxHp: 20 }),
             crit,
-            1
+            1,
+            undefined,
+            undefined
         );
 
         expect(conditionLevel(r.participant, 'stunned')).toBe(2);
@@ -85,7 +87,9 @@ describe('rollCrit with rules.tables', () => {
                 effect: applyWfrpCrit(
                     makeParticipant({ id: 't', hp: 20, maxHp: 20 }),
                     crit,
-                    1
+                    1,
+                    undefined,
+                    undefined
                 ).participant.battleData.activeEffects[0],
             };
         };
@@ -151,7 +155,9 @@ describe('rollCrit with rules.tables', () => {
             applyWfrpCrit(
                 makeParticipant({ id: 't', hp: 20, maxHp: 20 }),
                 crit,
-                1
+                1,
+                undefined,
+                undefined
             ).message
         ).toMatchObject({ message: 'battleWfrp.log.critHit' });
     });

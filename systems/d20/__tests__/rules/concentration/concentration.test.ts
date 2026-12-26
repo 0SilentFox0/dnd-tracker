@@ -492,6 +492,9 @@ describe('перевірка концентрації', () => {
             rules: rulesOn(),
             rng: () => 0,
             participants: ps,
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(effectsOf(failed.participants, 'e1')).toEqual([]);
@@ -511,6 +514,9 @@ describe('перевірка концентрації', () => {
             rules: rulesOn(),
             rng: () => 0.99,
             participants: ps,
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(effectsOf(downed.participants, 'e1')).toEqual([]);
@@ -527,6 +533,9 @@ describe('перевірка концентрації', () => {
             rules: DEFAULT_RULES,
             rng: () => 0,
             participants: ps,
+            crit: undefined,
+            round: 1,
+            map: null,
         });
 
         expect(textsOf(r.messages)).toEqual([]);
@@ -597,7 +606,8 @@ describe('зона', () => {
                 1,
                 ps,
                 () => 0,
-                DEFAULT_RULES
+                DEFAULT_RULES,
+                null
             )?.damage
         ).toBe(5);
     });
@@ -619,7 +629,8 @@ describe('зона', () => {
                 1,
                 ps,
                 () => 0,
-                DEFAULT_RULES
+                DEFAULT_RULES,
+                null
             )
         ).toBeNull();
     });

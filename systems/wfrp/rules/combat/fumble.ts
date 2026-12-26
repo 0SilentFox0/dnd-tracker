@@ -171,7 +171,7 @@ function applyEffect(
             death: false,
         };
 
-        return applyWfrpCrit(p, crit, 0, ctx.edition).participant;
+        return applyWfrpCrit(p, crit, 0, ctx.edition, undefined).participant;
     }
 
     return p;

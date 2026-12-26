@@ -14,7 +14,9 @@ export const wfrpLoseChannelled: DamagedHook = (ctx, result) => {
     if (ctx.amount <= 0 || !magicState(participant).channelledSl) return result;
 
     if (editionOf(ctx.rules).magicModel !== 'canon5e') {
-        const dropped = withMagicState(participant, { channelledSl: undefined });
+        const dropped = withMagicState(participant, {
+            channelledSl: undefined,
+        });
 
         return {
             ...result,
@@ -28,7 +30,7 @@ export const wfrpLoseChannelled: DamagedHook = (ctx, result) => {
     const shock = channelShock(result.participants, id, {
         rules: ctx.rules,
         rng: ctx.rng,
-        round: ctx.round ?? 0,
+        round: ctx.round,
     });
 
     return {

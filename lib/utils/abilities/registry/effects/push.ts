@@ -162,7 +162,8 @@ export function applyPush(
         });
 
         const hit =
-            cell && hazardHit(moved, cell, ctx.round, ps, ctx.rng, ctx.rules);
+            cell &&
+            hazardHit(moved, cell, ctx.round, ps, ctx.rng, ctx.rules, map);
 
         if (!hit) continue;
 

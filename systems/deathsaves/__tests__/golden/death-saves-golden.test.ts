@@ -35,7 +35,12 @@ const mock = (
 
     let p: BattleParticipant = createMockParticipant({
         basicInfo: { ...base.basicInfo, sourceType: kind },
-        combatStats: { ...base.combatStats, currentHp: hp, maxHp: 20, tempHp: 0 },
+        combatStats: {
+            ...base.combatStats,
+            currentHp: hp,
+            maxHp: 20,
+            tempHp: 0,
+        },
     });
 
     if (opts.dying) {
@@ -217,6 +222,8 @@ const zeroTable = (rules: Ruleset, skipStateful: boolean) => {
                         rules,
                         rng: () => 0.5,
                         participants: [c.before],
+                        round: 1,
+                        map: null,
                     })
                 ),
             ])

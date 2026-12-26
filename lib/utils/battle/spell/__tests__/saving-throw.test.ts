@@ -19,6 +19,8 @@ const rollSavingThrow = (
         rules: DEFAULT_RULES,
         rng,
         presetRoll,
+        vsSpell: false,
+        source: { creatureType: undefined, conditions: [] },
     });
 
     return { roll, mod, total, success };

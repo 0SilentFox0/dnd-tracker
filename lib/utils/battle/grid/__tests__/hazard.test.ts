@@ -211,11 +211,16 @@ describe('reachable з avoid', () => {
 
         const wall: BattleMapConfig = { ...map({}), blocked: ['1:0', '1:2'] };
 
-        expect(reachable(wall, [mover], mover, 2).get('2:1')).toBe(2);
         expect(
-            reachable(wall, [mover], mover, 2, { avoid: new Set(['1:1']) }).get(
+            reachable(wall, [mover], mover, 2, { rules: DEFAULT_RULES }).get(
                 '2:1'
             )
+        ).toBe(2);
+        expect(
+            reachable(wall, [mover], mover, 2, {
+                avoid: new Set(['1:1']),
+                rules: DEFAULT_RULES,
+            }).get('2:1')
         ).toBeUndefined();
     });
 });

@@ -86,7 +86,12 @@ function victimOf(
 export function landDive(
     ps: BattleParticipant[],
     actorId: string,
-    ctx: { map?: BattleMapConfig | null; rng: Rng; rules: Ruleset }
+    ctx: {
+        map: BattleMapConfig | null | undefined;
+        rng: Rng;
+        rules: Ruleset;
+        round: number;
+    }
 ): ManeuverResult {
     const actor = findParticipant(ps, actorId);
 
@@ -146,6 +151,8 @@ export function landDive(
             name: airborne.name,
             rules: ctx.rules,
             rng: ctx.rng,
+            round: ctx.round,
+            map: ctx.map,
         }
     );
 }

@@ -48,6 +48,8 @@ const hit = (rules: typeof CANON_RULES, hp: number, amount: number, tb = 3) => {
         participants: [after],
         rules,
         round: 1,
+        crit: undefined,
+        map: null,
     });
 };
 

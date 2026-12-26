@@ -33,10 +33,12 @@ export function applyWfrpCrit(
     crit: CritResult,
     round: number,
     /** Canon5e counts Critical Wounds and can die from them (p172) */
-    edition?: Pick<EditionProfile, 'woundModel' | 'conditionModel'> &
-        Partial<Pick<EditionProfile, 'traitModel'>>,
+    edition:
+        | (Pick<EditionProfile, 'woundModel' | 'conditionModel'> &
+              Partial<Pick<EditionProfile, 'traitModel'>>)
+        | undefined,
     /** Lets a `wfrpOnCritTaken` ability of the target roll its test */
-    react?: { rng: Rng; rules: Ruleset }
+    react: { rng: Rng; rules: Ruleset } | undefined
 ): { participant: BattleParticipant; message: LogLine } {
     const counted = edition?.woundModel === 'critical';
 
@@ -122,7 +124,10 @@ export function applyWfrpCrit(
     return {
         participant: reaction?.participant ?? final,
         message: reaction
-            ? textRef('battleWfrp.log.critReacted', { crit: line, note: reaction.note })
+            ? textRef('battleWfrp.log.critReacted', {
+                  crit: line,
+                  note: reaction.note,
+              })
             : line,
     };
 }

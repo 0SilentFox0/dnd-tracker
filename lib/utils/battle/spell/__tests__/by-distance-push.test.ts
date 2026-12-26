@@ -200,11 +200,15 @@ describe('pushAway / push effect', () => {
             terrain: { '5:5': { kind: 'wall' } },
         };
 
-        expect(pushAway(map, [], { x: 0, y: 5 }, foe(2), 2)).toEqual({
+        expect(
+            pushAway(map, [], { x: 0, y: 5 }, foe(2), 2, DEFAULT_RULES)
+        ).toEqual({
             position: { x: 4, y: 5 },
             steps: 2,
         });
-        expect(pushAway(wall, [], { x: 0, y: 5 }, foe(2), 5)).toEqual({
+        expect(
+            pushAway(wall, [], { x: 0, y: 5 }, foe(2), 5, DEFAULT_RULES)
+        ).toEqual({
             position: { x: 4, y: 5 },
             steps: 2,
         });

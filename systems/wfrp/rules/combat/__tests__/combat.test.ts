@@ -399,14 +399,21 @@ describe('resolveWfrpAttack conditions', () => {
             const r = applyWfrpCrit(
                 fighter('t'),
                 crit('head.2', 'bleeding'),
-                1
+                1,
+                undefined,
+                undefined
             ).participant;
 
             expect(conditionLevel(r, 'bleeding')).toBe(1);
             expect(crits(r)).toHaveLength(0);
             expect(
-                applyWfrpCrit(fighter('t'), crit('leg.3', 'prone'), 1)
-                    .participant
+                applyWfrpCrit(
+                    fighter('t'),
+                    crit('leg.3', 'prone'),
+                    1,
+                    undefined,
+                    undefined
+                ).participant
             ).toSatisfy(
                 (p: BattleParticipant) => conditionLevel(p, 'prone') === 1
             );
@@ -414,8 +421,13 @@ describe('resolveWfrpAttack conditions', () => {
 
         it('unconscious marker sets the status', () => {
             expect(
-                applyWfrpCrit(fighter('t'), crit('head.5', 'unconscious'), 1)
-                    .participant.combatStats.status
+                applyWfrpCrit(
+                    fighter('t'),
+                    crit('head.5', 'unconscious'),
+                    1,
+                    undefined,
+                    undefined
+                ).participant.combatStats.status
             ).toBe(CombatStatus.UNCONSCIOUS);
         });
 
@@ -423,10 +435,18 @@ describe('resolveWfrpAttack conditions', () => {
             const down = applyWfrpCrit(
                 fighter('t'),
                 crit('head.5', 'unconscious'),
-                1
+                1,
+                undefined,
+                undefined
             ).participant;
 
-            const again = applyWfrpCrit(down, crit('head.5', 'unconscious'), 2);
+            const again = applyWfrpCrit(
+                down,
+                crit('head.5', 'unconscious'),
+                2,
+                undefined,
+                undefined
+            );
 
             expect(again.participant.combatStats.status).toBe(
                 CombatStatus.UNCONSCIOUS
@@ -438,7 +458,9 @@ describe('resolveWfrpAttack conditions', () => {
             const r = applyWfrpCrit(
                 fighter('t'),
                 crit('arm.3', 'disarmed'),
-                1
+                1,
+                undefined,
+                undefined
             ).participant;
 
             expect(crits(r).map((e) => e.name)).toEqual([

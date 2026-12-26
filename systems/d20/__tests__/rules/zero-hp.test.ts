@@ -42,6 +42,9 @@ const ctx = (
     rng: () => 0.5,
     participants: [after],
     ...over,
+    crit: undefined,
+    round: 1,
+    map: null,
 });
 
 describe('dropBrokenConcentration', () => {

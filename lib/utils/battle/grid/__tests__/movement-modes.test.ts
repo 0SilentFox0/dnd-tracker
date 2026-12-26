@@ -18,10 +18,7 @@ const grant = (effect: Effect) =>
         effects: [effect],
     });
 
-const withMode = (
-    p: BattleParticipant,
-    effect: Effect
-): BattleParticipant => ({
+const withMode = (p: BattleParticipant, effect: Effect): BattleParticipant => ({
     ...p,
     battleData: {
         ...p.battleData,
@@ -95,8 +92,16 @@ describe('flying paths', () => {
 
         const flyer = withFly(base(), 30);
 
-        expect(reachable(map, [walker], walker, 5).get('1:0')).toBe(2);
-        expect(reachable(map, [flyer], flyer, 5).get('1:0')).toBe(1);
+        expect(
+            reachable(map, [walker], walker, 5, { rules: DEFAULT_RULES }).get(
+                '1:0'
+            )
+        ).toBe(2);
+        expect(
+            reachable(map, [flyer], flyer, 5, { rules: DEFAULT_RULES }).get(
+                '1:0'
+            )
+        ).toBe(1);
     });
 
     it('IMMOBILIZED still gives 0 budget to a flyer', () => {
@@ -126,7 +131,11 @@ describe('target filter movement fly', () => {
 
         const flying = withMode(base(), { kind: 'movementMode', mode: 'fly' });
 
-        expect(matchesTargetFilter(grounded, filter, { spellLevel: 1 })).toBe(false);
-        expect(matchesTargetFilter(flying, filter, { spellLevel: 1 })).toBe(true);
+        expect(matchesTargetFilter(grounded, filter, { spellLevel: 1 })).toBe(
+            false
+        );
+        expect(matchesTargetFilter(flying, filter, { spellLevel: 1 })).toBe(
+            true
+        );
     });
 });

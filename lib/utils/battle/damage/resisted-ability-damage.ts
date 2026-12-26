@@ -11,6 +11,7 @@ import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 export interface ResistedHit {
@@ -27,6 +28,8 @@ export interface ResistedHitsResult {
 
 export interface ResistedDamageOptions {
     rules: Ruleset;
+    round: number;
+    map: BattleMapConfig | null | undefined;
     rng?: () => number;
     actorId?: string;
 }
@@ -63,7 +66,9 @@ export function dealResistedDamage(
     const spentTarget = perTurnSpent ? markPerTurnSpent(target) : target;
 
     const hurt =
-        finalDamage > 0 ? applyRawDamage(spentTarget, finalDamage) : spentTarget;
+        finalDamage > 0
+            ? applyRawDamage(spentTarget, finalDamage)
+            : spentTarget;
 
     const after = replaceParticipant(ps, hurt);
 
@@ -75,6 +80,9 @@ export function dealResistedDamage(
         rules: opts.rules,
         rng: rngOf(opts),
         participants: after,
+        round: opts.round,
+        map: opts.map,
+        crit: undefined,
     });
 
     return {

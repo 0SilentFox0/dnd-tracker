@@ -170,6 +170,8 @@ describe('noSaves', () => {
                 rules: DEFAULT_RULES,
                 rng: seq(0.9),
                 presetRoll: 20,
+                vsSpell: false,
+                source: { creatureType: undefined, conditions: [] },
             })
         ).toMatchObject({ success: true, autoFail: false });
         expect(

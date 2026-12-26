@@ -43,6 +43,7 @@ describe('combat.saves of a d20 base is the same as the direct calls', () => {
             rules: DEFAULT_RULES,
             rng: seq(0.1, 0.9),
             vsSpell: true,
+            source: { creatureType: undefined, conditions: [] },
         };
 
         expect(saves.roll({ ...input, rng: seq(0.1, 0.9) })).toEqual(

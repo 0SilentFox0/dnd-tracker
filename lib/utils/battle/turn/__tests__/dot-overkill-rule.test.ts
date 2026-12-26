@@ -70,6 +70,8 @@ const tick = (key: string) => {
     takeDots(hero, [hero], {
         rng: () => 0.5,
         rules: { ...DEFAULT_RULES, system: { key } },
+        round: 1,
+        map: null,
     });
 
     return seen.amounts;

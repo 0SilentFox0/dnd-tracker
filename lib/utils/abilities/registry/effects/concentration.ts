@@ -64,6 +64,10 @@ export function applyBreakConcentration(
                 rules: ctx.rules,
                 rng: ctx.rng,
                 vsSpell: true,
+                source: {
+                    creatureType: owner?.abilities.creatureType,
+                    conditions: [],
+                },
                 round: ctx.round,
                 map: ctx.map,
             });

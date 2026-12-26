@@ -117,13 +117,17 @@ describe('canon: temporary injury duration 1d10 - TB (p174)', () => {
         expect(row('nope')).toBe(false);
     });
 
-    bookExample(174, 'duration is the roll minus TB, at least one round', () => {
-        const rolled = rollRoundsFormula('1d10 - TB', () => 0.55);
+    bookExample(
+        174,
+        'duration is the roll minus TB, at least one round',
+        () => {
+            const rolled = rollRoundsFormula('1d10 - TB', () => 0.55);
 
-        expect(rolled).toEqual({ base: 6, tb: -1 });
-        expect(resolveRounds(rolled, 3)).toBe(3);
-        expect(resolveRounds(rolled, 9)).toBe(1);
-    });
+            expect(rolled).toEqual({ base: 6, tb: -1 });
+            expect(resolveRounds(rolled, 3)).toBe(3);
+            expect(resolveRounds(rolled, 9)).toBe(1);
+        }
+    );
 
     bookExample(174, 'a rolled marker lands with the resolved duration', () => {
         const target = heroAt(1);
@@ -139,7 +143,9 @@ describe('canon: temporary injury duration 1d10 - TB (p174)', () => {
                 markerRoundsRolled: { winded: { base: 8, tb: -1 } },
                 death: false,
             },
-            1
+            1,
+            undefined,
+            undefined
         ).participant;
 
         const winded = out.battleData.activeEffects.find((e) =>

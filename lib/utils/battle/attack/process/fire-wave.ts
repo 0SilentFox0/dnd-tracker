@@ -108,6 +108,8 @@ export function applyFireWave(
                 damageType: 'fire',
                 rules: flow.ctx.rules,
                 rng: flow.ctx.rng,
+                round: flow.ctx.round,
+                map: flow.ctx.map,
             }
         );
 

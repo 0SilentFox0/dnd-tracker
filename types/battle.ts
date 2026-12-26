@@ -135,6 +135,8 @@ export interface ActiveEffect {
         tally?: SaveTally;
         when?: 'noSightOfSource' | 'trigger' | 'sourceTurnStart';
         by?: 'action';
+        /** Put by a spell: repeated saves keep the advantage against spells */
+        vsSpell?: boolean;
     };
     cureSave?: { ability: AbilityKey; dc: number };
     saveTally?: { s: number; f: number };

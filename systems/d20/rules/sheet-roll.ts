@@ -110,6 +110,8 @@ export function rollFromSheet(
             target: p,
             ability: subject.ability,
             dc: 0,
+            vsSpell: false,
+            source: { creatureType: undefined, conditions: [] },
             ...shared,
         });
 

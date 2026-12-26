@@ -110,7 +110,8 @@ describe('breakOnDamage', () => {
 
     it('знімається шкодою від атаки і від ефекту', () => {
         expect(
-            applyDamageToTarget(blind(), 3).battleData.activeEffects
+            applyDamageToTarget(blind(), 3, DEFAULT_RULES).battleData
+                .activeEffects
         ).toHaveLength(0);
         expect(
             applyRawDamage(blind(), 3).battleData.activeEffects
@@ -119,7 +120,8 @@ describe('breakOnDamage', () => {
 
     it('нульова шкода не знімає', () => {
         expect(
-            applyDamageToTarget(blind(), 0).battleData.activeEffects
+            applyDamageToTarget(blind(), 0, DEFAULT_RULES).battleData
+                .activeEffects
         ).toHaveLength(1);
     });
 

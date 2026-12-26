@@ -9,7 +9,10 @@ import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
-import { critDoublesDice, doubledDice } from '@/lib/utils/battle/attack/crit-dice';
+import {
+    critDoublesDice,
+    doubledDice,
+} from '@/lib/utils/battle/attack/crit-dice';
 import {
     type ActionFlow,
     applyFlowDamage,
@@ -21,7 +24,10 @@ import {
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
-import { creatureTypeIn, creatureTypeOf } from '@/lib/utils/battle/participant/creature-type';
+import {
+    creatureTypeIn,
+    creatureTypeOf,
+} from '@/lib/utils/battle/participant/creature-type';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
@@ -150,7 +156,8 @@ function riderSave(
         return;
     }
 
-    const owner = findParticipant(flow.ps, state.casterId) ?? getP(flow, attackerId);
+    const owner =
+        findParticipant(flow.ps, state.casterId) ?? getP(flow, attackerId);
 
     const modes = (state.save.saveModeIf ?? []).filter((e) =>
         evaluateCondition(e.if, {
@@ -170,7 +177,10 @@ function riderSave(
         rules: flow.ctx.rules,
         rng: flow.ctx.rng,
         vsSpell: true,
-        source: { conditions: conditionKeysOf(state.save.onFail) },
+        source: {
+            creatureType: owner.abilities.creatureType,
+            conditions: conditionKeysOf(state.save.onFail),
+        },
         ...(modes.some((m) => m.mode === 'advantage') && { advantage: true }),
         ...(modes.some((m) => m.mode === 'disadvantage') && {
             disadvantage: true,

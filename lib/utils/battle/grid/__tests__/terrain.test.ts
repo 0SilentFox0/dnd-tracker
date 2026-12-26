@@ -16,6 +16,7 @@ import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const base: BattleMapConfig = {
     cols: 10,
@@ -136,8 +137,12 @@ describe('isPlayable з місцевістю', () => {
         const hero = p('h', ParticipantSide.ALLY, { x: 0, y: 0 });
 
         expect(canStand(map, [hero], hero, { x: 1, y: 1 })).toBe(false);
-        expect(reachable(map, [hero], hero, 6).has('1:1')).toBe(false);
-        expect(reachable(map, [hero], hero, 6).has('2:1')).toBe(true);
+        expect(
+            reachable(map, [hero], hero, 6, { rules: DEFAULT_RULES }).has('1:1')
+        ).toBe(false);
+        expect(
+            reachable(map, [hero], hero, 6, { rules: DEFAULT_RULES }).has('2:1')
+        ).toBe(true);
     });
 });
 

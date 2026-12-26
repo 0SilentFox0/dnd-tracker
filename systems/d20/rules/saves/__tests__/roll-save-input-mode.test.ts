@@ -20,6 +20,8 @@ const roll = (
         participants: [t],
         rules: DEFAULT_RULES,
         rng: () => 0.5,
+        vsSpell: false,
+        source: { creatureType: undefined, conditions: [] },
         ...extra,
     });
 

@@ -117,7 +117,11 @@ describe('wall segments', () => {
             },
         };
 
-        expect(reachable(weak, [mover], mover, 1).has('2:5')).toBe(false);
+        expect(
+            reachable(weak, [mover], mover, 1, { rules: DEFAULT_RULES }).has(
+                '2:5'
+            )
+        ).toBe(false);
 
         const out = attackSegment({
             map: weak,
@@ -133,7 +137,11 @@ describe('wall segments', () => {
         expect(out.map.wallSegments?.[id]).toBeUndefined();
         expect(out.map.terrain?.['2:5']).toBeUndefined();
         expect(out.map.terrain?.['4:5']).toBeDefined();
-        expect(reachable(out.map, [mover], mover, 1).has('2:5')).toBe(true);
+        expect(
+            reachable(out.map, [mover], mover, 1, { rules: DEFAULT_RULES }).has(
+                '2:5'
+            )
+        ).toBe(true);
     });
 
     it('a miss leaves the segment untouched', () => {

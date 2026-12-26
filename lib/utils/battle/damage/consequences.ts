@@ -14,14 +14,15 @@ export interface DamageConsequencesInput {
     after: BattleParticipant;
     amount: number;
     damageType?: string;
-    crit?: boolean;
+    /** Undefined: damage that was no attack roll */
+    crit: boolean | undefined;
     rules: Ruleset;
     rng: () => number;
     participants: BattleParticipant[];
     location?: string;
-    round?: number;
+    round: number;
     rider?: RiderPicker;
-    map?: BattleMapConfig | null;
+    map: BattleMapConfig | null | undefined;
 }
 
 export interface DamageConsequencesResult {

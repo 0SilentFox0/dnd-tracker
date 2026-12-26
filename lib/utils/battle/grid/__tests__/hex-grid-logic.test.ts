@@ -28,24 +28,35 @@ const squareMap = testMap(12, 12);
 const keys = (cells: GridPoint[]) => cells.map(cellKey).sort();
 
 describe('hex path and reach', () => {
-    const hero = placed('h', { side: ParticipantSide.ALLY, at: { x: 5, y: 5 } });
+    const hero = placed('h', {
+        side: ParticipantSide.ALLY,
+        at: { x: 5, y: 5 },
+    });
 
     it('gives six neighbours at cost 1', () => {
-        const cost = reachable(hexMap, [hero], hero, 1);
+        const cost = reachable(hexMap, [hero], hero, 1, {
+            rules: DEFAULT_RULES,
+        });
 
-        expect([...cost.keys()].sort()).toEqual(keys(hexNeighbors({ x: 5, y: 5 })));
+        expect([...cost.keys()].sort()).toEqual(
+            keys(hexNeighbors({ x: 5, y: 5 }))
+        );
         expect([...cost.values()].every((c) => c === 1)).toBe(true);
     });
 
     it('covers a hex disk within the budget', () => {
-        const cost = reachable(hexMap, [hero], hero, 2);
+        const cost = reachable(hexMap, [hero], hero, 2, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(cost.size).toBe(18);
-        expect([...cost.keys()].every((k) => {
-            const [x, y] = k.split(':').map(Number);
+        expect(
+            [...cost.keys()].every((k) => {
+                const [x, y] = k.split(':').map(Number);
 
-            return hexDistance({ x, y }, { x: 5, y: 5 }) <= 2;
-        })).toBe(true);
+                return hexDistance({ x, y }, { x: 5, y: 5 }) <= 2;
+            })
+        ).toBe(true);
     });
 
     it('treats a size-4 token as one cell', () => {
@@ -55,7 +66,9 @@ describe('hex path and reach', () => {
             size: 4,
         });
 
-        expect(reachable(hexMap, [big], big, 1).size).toBe(6);
+        expect(
+            reachable(hexMap, [big], big, 1, { rules: DEFAULT_RULES }).size
+        ).toBe(6);
     });
 
     it('is blocked by an enemy cell', () => {
@@ -63,7 +76,11 @@ describe('hex path and reach', () => {
 
         const foe = placed('f', { at: n });
 
-        expect(reachable(hexMap, [hero, foe], hero, 1).has(cellKey(n))).toBe(false);
+        expect(
+            reachable(hexMap, [hero, foe], hero, 1, {
+                rules: DEFAULT_RULES,
+            }).has(cellKey(n))
+        ).toBe(false);
     });
 });
 
@@ -138,13 +155,18 @@ describe('hex templates', () => {
         expect(out).toHaveLength(6);
         expect(out[0]).not.toBe(cellKey(origin[0]));
 
-        const chain = [origin[0], ...out.map((k) => {
-            const [x, y] = k.split(':').map(Number);
+        const chain = [
+            origin[0],
+            ...out.map((k) => {
+                const [x, y] = k.split(':').map(Number);
 
-            return { x, y };
-        })];
+                return { x, y };
+            }),
+        ];
 
-        expect(chain.slice(1).every((c, i) => hexDistance(chain[i], c) === 1)).toBe(true);
+        expect(
+            chain.slice(1).every((c, i) => hexDistance(chain[i], c) === 1)
+        ).toBe(true);
         expect(keys(chain.slice(1))).toEqual(
             keys(hexLine(origin[0], { x: 8, y: 6 }).slice(1, 7))
         );
@@ -189,7 +211,9 @@ describe('hex templates', () => {
 
         const target = { x: 1, y: 1 };
 
-        expect(aimInRange(origin, target, 5, DEFAULT_RULES, 'square')).toBe(true);
+        expect(aimInRange(origin, target, 5, DEFAULT_RULES, 'square')).toBe(
+            true
+        );
         expect(aimInRange(origin, target, 5, DEFAULT_RULES, 'hex')).toBe(false);
         expect(aimInRange(origin, target, 10, DEFAULT_RULES, 'hex')).toBe(true);
     });
@@ -202,7 +226,9 @@ describe('hex templates', () => {
         const set = keys(hexDisk(aim, 2));
 
         expect(
-            participantsInCells([far, near], set, aim, 'hex').map((p) => p.basicInfo.id)
+            participantsInCells([far, near], set, aim, 'hex').map(
+                (p) => p.basicInfo.id
+            )
         ).toEqual(['n', 'f']);
     });
 });
@@ -226,7 +252,7 @@ describe('hex push', () => {
 
         const target = placed('t', { at });
 
-        const out = pushAway(hexMap, [target], from, target, 3);
+        const out = pushAway(hexMap, [target], from, target, 3, DEFAULT_RULES);
 
         expect(out.steps).toBe(3);
         expect(hexDistance(from, out.position)).toBe(4);
@@ -234,12 +260,17 @@ describe('hex push', () => {
 });
 
 describe('hex line of fire', () => {
-    const shooter = placed('s', { side: ParticipantSide.ALLY, at: { x: 1, y: 6 } });
+    const shooter = placed('s', {
+        side: ParticipantSide.ALLY,
+        at: { x: 1, y: 6 },
+    });
 
     const target = placed('t', { at: { x: 7, y: 6 } });
 
     it('is clear on an empty line', () => {
-        expect(lineOfFire(hexMap, [shooter, target], shooter, target).blocked).toBe(false);
+        expect(
+            lineOfFire(hexMap, [shooter, target], shooter, target).blocked
+        ).toBe(false);
     });
 
     it('is blocked by a creature on the hex line', () => {
@@ -247,7 +278,12 @@ describe('hex line of fire', () => {
 
         const blocker = placed('b', { at: line[3] });
 
-        const result = lineOfFire(hexMap, [shooter, target, blocker], shooter, target);
+        const result = lineOfFire(
+            hexMap,
+            [shooter, target, blocker],
+            shooter,
+            target
+        );
 
         expect(result.blocked).toBe(true);
         expect(result.cells).toEqual([cellKey(line[3])]);
@@ -278,7 +314,9 @@ describe('rangeWindow', () => {
     });
 
     it('square window stays a plain rectangle', () => {
-        expect(rangeWindow(squareMap, [{ x: 5, y: 5 }], 10, DEFAULT_RULES)).toEqual({
+        expect(
+            rangeWindow(squareMap, [{ x: 5, y: 5 }], 10, DEFAULT_RULES)
+        ).toEqual({
             x: 3,
             y: 3,
             cols: 5,

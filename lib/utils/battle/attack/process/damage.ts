@@ -12,7 +12,7 @@ import type { LogLine } from '@/types/text';
 export function applyDamageToTarget(
     target: BattleParticipant,
     totalFinalDamage: number,
-    rules?: Ruleset
+    rules: Ruleset
 ): BattleParticipant {
     const fromTemp = clamp(totalFinalDamage, 0, target.combatStats.tempHp);
 

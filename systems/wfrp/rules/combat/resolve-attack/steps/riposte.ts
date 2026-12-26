@@ -67,6 +67,7 @@ export function withRiposte(
             amount: hit.amount,
             rules,
             rng,
+            crit: undefined,
             participants: replaceParticipant(participants, hurt),
             location,
             round: at,

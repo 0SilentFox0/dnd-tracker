@@ -53,6 +53,7 @@ export const wfrpCorrosiveBlood: DamagedHook = (ctx, result) => {
             damageType: CORROSIVE_TYPE,
             rules: ctx.rules,
             rng: ctx.rng,
+            crit: undefined,
             participants: replaceParticipant(participants, hurt),
             map: ctx.map,
             round: ctx.round,

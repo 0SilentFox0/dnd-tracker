@@ -7,6 +7,7 @@ import { diffTerrain } from '../terrain';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { TerrainCell } from '@/types/battle-grid';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const mover = placed('m', { at: { x: 0, y: 0 } });
 
@@ -17,7 +18,9 @@ describe('складна місцевість', () => {
     it('клітинка difficult коштує 2, але прохідна', () => {
         const map = withTerrain({ '1:0': { kind: 'difficult' } });
 
-        const reach = reachable(map, [mover], mover, 5);
+        const reach = reachable(map, [mover], mover, 5, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(isPlayable(map, { x: 1, y: 0 })).toBe(true);
         expect(reach.get('1:0')).toBe(2);
@@ -28,7 +31,11 @@ describe('складна місцевість', () => {
     it('прапорець difficult на небезпеці теж подвоює вартість', () => {
         const map = withTerrain({ '1:0': { kind: 'hazard', difficult: true } });
 
-        expect(reachable(map, [mover], mover, 5).get('2:0')).toBe(3);
+        expect(
+            reachable(map, [mover], mover, 5, { rules: DEFAULT_RULES }).get(
+                '2:0'
+            )
+        ).toBe(3);
     });
 
     it('reachable і pathTo дають один і той самий кінцевий набір', () => {
@@ -40,7 +47,9 @@ describe('складна місцевість', () => {
             },
         });
 
-        const reach = reachable(map, [mover], mover, 5);
+        const reach = reachable(map, [mover], mover, 5, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(reach.has('4:0')).toBe(true);
 
@@ -70,7 +79,9 @@ describe('складна місцевість', () => {
     it('мапа без difficult не змінюється', () => {
         const map = testMap(4, 1);
 
-        expect([...reachable(map, [mover], mover, 3)]).toEqual([
+        expect([
+            ...reachable(map, [mover], mover, 3, { rules: DEFAULT_RULES }),
+        ]).toEqual([
             ['1:0', 1],
             ['2:0', 2],
             ['3:0', 3],
@@ -101,6 +112,8 @@ describe('ignoreDifficultTerrain', () => {
             ],
         });
 
-        expect(reachable(map, [free], free, 5).get('2:0')).toBe(2);
+        expect(
+            reachable(map, [free], free, 5, { rules: DEFAULT_RULES }).get('2:0')
+        ).toBe(2);
     });
 });

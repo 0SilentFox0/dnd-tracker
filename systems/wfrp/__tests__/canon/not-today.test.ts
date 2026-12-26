@@ -68,7 +68,13 @@ describe('canon: Not Today (p133)', () => {
         () => {
             const crit = rollCrit('body', WFRP_RULES, () => 0, 95, 30);
 
-            const r = applyWfrpCrit(hero(1), crit, 1, EDITION_PROFILES.canon5e);
+            const r = applyWfrpCrit(
+                hero(1),
+                crit,
+                1,
+                EDITION_PROFILES.canon5e,
+                undefined
+            );
 
             expect(r.message).toMatchObject({
                 message: 'battleWfrp.log.fateNotToday',
@@ -110,6 +116,8 @@ describe('canon: Not Today (p133)', () => {
                 participants: [before],
                 rules: CANON_RULES,
                 round: 1,
+                crit: undefined,
+                map: null,
             });
 
             expect(r.messages).toEqual([]);

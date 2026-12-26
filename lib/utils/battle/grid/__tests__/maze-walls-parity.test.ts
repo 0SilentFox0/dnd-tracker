@@ -9,6 +9,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { canStep, wallSet } from '@/lib/utils/battle/modes/maze/walls';
 import type { GridPoint } from '@/types/battle-grid';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 // Server maze moves go through mazeMove/canStep; the client preview uses the generic grid path, so the two must agree.
 const COLS = 4;
@@ -60,7 +61,9 @@ describe('maze walls vs generic grid', () => {
             battleData: { ...p.battleData, position: { x: 0, y: 0 } },
         };
 
-        const { cost } = searchPaths(map, [hero], hero, 30);
+        const { cost } = searchPaths(map, [hero], hero, 30, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(cost.has(cellKey({ x: 2, y: 0 }))).toBe(true);
         expect(cost.has(cellKey({ x: 3, y: 0 }))).toBe(false);

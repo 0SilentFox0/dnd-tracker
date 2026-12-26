@@ -112,7 +112,7 @@ export function hazardOnMove(
 
     if (
         avoid.size === 0 ||
-        (reachable(map, participants, mover, cost, { avoid }).get(
+        (reachable(map, participants, mover, cost, { avoid, rules }).get(
             cellKey(to)
         ) ?? Infinity) <=
             cost + MOVE_EPS
@@ -140,7 +140,8 @@ export function hazardHit(
     round: number,
     participants: BattleParticipant[],
     rng: Rng,
-    rules: Ruleset
+    rules: Ruleset,
+    map: BattleMapConfig | null | undefined
 ): {
     participant: BattleParticipant;
     participants: BattleParticipant[];
@@ -210,6 +211,9 @@ export function hazardHit(
         rules,
         rng,
         participants,
+        round,
+        map,
+        crit: undefined,
     });
 
     return {

@@ -156,6 +156,8 @@ describe('володіння зброєю й бронею (5e)', () => {
                 participants: [p],
                 rules: DEFAULT_RULES,
                 rng: () => 0.5,
+                vsSpell: false,
+                source: { creatureType: undefined, conditions: [] },
             }).mode;
 
         expect(save(wizard, 'strength')).toBe('disadvantage');

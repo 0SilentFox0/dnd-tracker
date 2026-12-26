@@ -427,7 +427,10 @@ describe.skipIf(!FILE)('real file import', () => {
             access: 'member',
             requireStatus: 'active',
             blockedByMode: true,
-            schema: z.object({ participantId: z.string(), d10Roll: z.number().min(1).max(10) }),
+            schema: z.object({
+                participantId: z.string(),
+                d10Roll: z.number().min(1).max(10),
+            }),
             mutate: mutateSystemOperation('morale-check', 'morale disabled'),
         };
 
@@ -584,7 +587,8 @@ describe.skipIf(!FILE)('real file import', () => {
                                     state.map ?? { cols: 20, rows: 14 },
                                     P(),
                                     me(),
-                                    remainingMovement(me(), DEFAULT_RULES)
+                                    remainingMovement(me(), DEFAULT_RULES),
+                                    { rules: DEFAULT_RULES }
                                 );
 
                                 const best = [...cells.keys()]

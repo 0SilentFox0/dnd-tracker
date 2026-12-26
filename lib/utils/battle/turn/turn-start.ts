@@ -180,7 +180,12 @@ export function processStartOfTurn(
         updatedParticipant.battleData.airborne &&
         updatedParticipant.battleData.airborne.since < currentRound
     ) {
-        const landed = landDive(participants, id, { map, rng, rules });
+        const landed = landDive(participants, id, {
+            map,
+            rng,
+            rules,
+            round: currentRound,
+        });
 
         participants = landed.participants;
         abilityMessages.push(...landed.messages);

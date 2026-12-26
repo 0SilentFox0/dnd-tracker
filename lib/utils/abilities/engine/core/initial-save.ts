@@ -65,7 +65,10 @@ export function rollInitialSaves(
             rng: ctx.rng,
             cover: effectCover(ctx, owner, target),
             vsSpell: false,
-            source: { conditions: conditionKeysOf(ability.effects) },
+            source: {
+                creatureType: owner.abilities.creatureType,
+                conditions: conditionKeysOf(ability.effects),
+            },
             round: ctx.round,
             map: ctx.map,
         });

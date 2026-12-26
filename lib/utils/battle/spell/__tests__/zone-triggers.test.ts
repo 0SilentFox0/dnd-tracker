@@ -411,7 +411,9 @@ describe('spellTerrainEffects', () => {
 
         const mover = foe({ x: 6, y: 0 });
 
-        const cost = reachable(map, [casterAt, mover], mover, 6);
+        const cost = reachable(map, [casterAt, mover], mover, 6, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(cost.has('3:0')).toBe(false);
         expect(

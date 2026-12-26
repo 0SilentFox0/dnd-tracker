@@ -10,6 +10,7 @@ import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/moc
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 function hero(position: GridPoint, gridSize = 1): BattleParticipant {
     const p = createMockParticipant();
@@ -23,7 +24,7 @@ function hero(position: GridPoint, gridSize = 1): BattleParticipant {
 }
 
 const cost = (map: BattleMapConfig, p: BattleParticipant, budget = 10) =>
-    reachable(map, [p], p, budget);
+    reachable(map, [p], p, budget, { rules: DEFAULT_RULES });
 
 const key = (x: number, y: number) => cellKey({ x, y });
 

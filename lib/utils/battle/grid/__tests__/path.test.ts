@@ -65,13 +65,17 @@ describe('рух по сітці', () => {
             at(`e${y}`, { x: 2, y }, ParticipantSide.ENEMY)
         );
 
-        const reach = reachable(map, [hero, ...wall], hero, 6);
+        const reach = reachable(map, [hero, ...wall], hero, 6, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(reach.has('3:1')).toBe(false);
 
         const ally = at('a', { x: 1, y: 1 });
 
-        const reach2 = reachable(map, [hero, ally], hero, 6);
+        const reach2 = reachable(map, [hero, ally], hero, 6, {
+            rules: DEFAULT_RULES,
+        });
 
         expect(reach2.get('2:1')).toBe(2);
         expect(reach2.has('1:1')).toBe(false);
@@ -128,7 +132,7 @@ describe('рух по сітці', () => {
             speed: 30,
         });
 
-        const marks = reachable(map, [ogre], ogre, 1);
+        const marks = reachable(map, [ogre], ogre, 1, { rules: DEFAULT_RULES });
 
         expect(marks.get('2:0')).toBe(1);
         expect(marks.get('1:1')).toBe(1);
@@ -194,7 +198,8 @@ describe('вибір маршруту', () => {
 
         const ally = at('a', { x: 3, y: 4 });
 
-        const around = pathTo(wide, [hero, ally], hero, { x: 6, y: 4 }, 6) ?? [];
+        const around =
+            pathTo(wide, [hero, ally], hero, { x: 6, y: 4 }, 6) ?? [];
 
         expect(around).toHaveLength(6);
         expect(around.at(-1)).toEqual({ x: 6, y: 4 });

@@ -47,7 +47,9 @@ const saveEndsAt = (
     ability: NonNullable<ActiveEffect['saveEnds']>['ability'] | undefined,
     dc: number | undefined
 ): Pick<ActiveEffect, 'saveEnds'> =>
-    ability && dc !== undefined ? { saveEnds: { ability, dc } } : {};
+    ability && dc !== undefined
+        ? { saveEnds: { ability, dc, vsSpell: true } }
+        : {};
 
 export function applyGrantAbilities({
     flow,
@@ -96,9 +98,7 @@ export function applyGrantAbilities({
             : undefined;
 
         const frozenAbility = freezeSpellRoll(
-            frozen
-                ? freezeCastValues(effect.ability, frozen)
-                : effect.ability,
+            frozen ? freezeCastValues(effect.ability, frozen) : effect.ability,
             spellDice
         );
 
@@ -143,11 +143,9 @@ export function applyGrantAbilities({
 
             if (anchor === null) continue;
 
-            const attacks = ruleSystemOf(flow.ctx.rules).traits?.grantedAttacks?.(
-                [granted],
-                holder,
+            const attacks = ruleSystemOf(
                 flow.ctx.rules
-            );
+            ).traits?.grantedAttacks?.([granted], holder, flow.ctx.rules);
 
             const next = upsertTimedEffect(
                 holder,

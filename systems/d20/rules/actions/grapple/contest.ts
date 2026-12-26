@@ -66,6 +66,11 @@ export function contest(
             participants,
             rules,
             rng,
+            vsSpell: false,
+            source: {
+                creatureType: attacker.abilities.creatureType,
+                conditions: [],
+            },
         });
 
         const { result, participant, message } = resolveSave(target, rolled);

@@ -12,12 +12,14 @@ import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
 
 interface PendingCtx {
     round: number;
     rng: Rng;
     rules: Ruleset;
+    map: BattleMapConfig | null | undefined;
 }
 
 export function resolvePendingHits(
@@ -95,6 +97,9 @@ export function resolvePendingHits(
             rules: ctx.rules,
             rng: ctx.rng,
             participants: next,
+            round: ctx.round,
+            map: ctx.map,
+            crit: undefined,
         });
 
         next = c.participants;

@@ -92,6 +92,11 @@ export function fireBurst(
             participants: ps,
             rules: input.rules,
             rng: input.rng,
+            vsSpell: false,
+            source: {
+                creatureType: actor.abilities.creatureType,
+                conditions: [],
+            },
         });
 
         const { result, participant, message } = saves.resolve(t, rolled);
@@ -135,6 +140,8 @@ export function fireBurst(
         name: input.name,
         rules: input.rules,
         rng: input.rng,
+        round: input.round,
+        map: input.map,
         note: (id) => notes.get(id) ?? '',
     });
 }

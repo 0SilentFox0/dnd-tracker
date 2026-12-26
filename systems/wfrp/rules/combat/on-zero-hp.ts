@@ -69,7 +69,7 @@ function criticalOnZeroHp(ctx: ZeroHpCtx): DamageConsequencesResult {
                 sideOf(spot),
                 participantStats(next)?.tb ?? 0
             ),
-            ctx.round ?? 0,
+            ctx.round,
             editionOf(ctx.rules),
             { rng: ctx.rng, rules: ctx.rules }
         );
@@ -132,7 +132,9 @@ export function wfrpOnZeroHp(ctx: ZeroHpCtx): DamageConsequencesResult {
                 ),
                 bonusDamage: 0,
             },
-            ctx.round ?? 0
+            ctx.round,
+            editionOf(ctx.rules),
+            { rng: ctx.rng, rules: ctx.rules }
         );
 
         next = applied.participant;

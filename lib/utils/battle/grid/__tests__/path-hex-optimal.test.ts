@@ -8,6 +8,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle-grid';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 function at(
     id: string,
@@ -150,7 +151,9 @@ describe('hex optimal paths', () => {
 
             const expected = oracle(map, start, enemyCells, budget);
 
-            const search = searchPaths(map, [hero, ...foes], hero, budget);
+            const search = searchPaths(map, [hero, ...foes], hero, budget, {
+                rules: DEFAULT_RULES,
+            });
 
             for (const k of search.cost.keys())
                 expect(search.cost.get(k), `seed ${seed} ${k}`).toBe(

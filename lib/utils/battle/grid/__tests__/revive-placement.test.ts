@@ -15,6 +15,7 @@ import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import { clearFallenEffects } from '@/lib/utils/battle/participant/fallen';
 import { displayEffects } from '@/lib/utils/battle/view/personal-effects';
 import type { BattleParticipant } from '@/types/battle';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 const fall = (
     p: BattleParticipant,
@@ -71,7 +72,11 @@ describe('полеглий на карті', () => {
         const map = testMap(4, 1);
 
         expect(canStand(map, [mover, dead], mover, { x: 1, y: 0 })).toBe(true);
-        expect(reachable(map, [mover, dead], mover, 3).has('2:0')).toBe(true);
+        expect(
+            reachable(map, [mover, dead], mover, 3, {
+                rules: DEFAULT_RULES,
+            }).has('2:0')
+        ).toBe(true);
     });
 
     it('при смерті баффи й дебаффи зникають, живі не чіпаються', () => {

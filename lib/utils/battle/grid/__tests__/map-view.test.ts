@@ -63,7 +63,8 @@ describe('підсвітка карти', () => {
         );
 
         expect(search.cost).toEqual(
-            searchPaths(map, [hero], hero, budget).cost
+            searchPaths(map, [hero], hero, budget, { rules: DEFAULT_RULES })
+                .cost
         );
         expect(search.cost).toEqual(moveMarks(map, [hero], hero, opts));
         expect(steps).toEqual(moveSteps(map, [hero], hero, opts));

@@ -15,13 +15,18 @@ const dealResistedDamage = (
     id: string,
     amount: number,
     type: string
-) => dealDamage(ps, id, amount, type, { rules: DEFAULT_RULES });
+) =>
+    dealDamage(ps, id, amount, type, {
+        rules: DEFAULT_RULES,
+        round: 1,
+        map: null,
+    });
 
 const dealResistedHits = (
     ps: Parameters<typeof dealHits>[0],
     hits: Parameters<typeof dealHits>[1],
     opts: { actorId: string; damageType: string }
-) => dealHits(ps, hits, { ...opts, rules: DEFAULT_RULES });
+) => dealHits(ps, hits, { ...opts, rules: DEFAULT_RULES, round: 1, map: null });
 
 function setup(percent?: number) {
     const target = createMockParticipant({
@@ -84,7 +89,7 @@ describe('dealResistedHits', () => {
                 { targetId: 't1', amount: 10 },
                 { targetId: 'nope', amount: 5 },
             ],
-            { actorId: 'a', damageType: 'fire' }
+            { actorId: 'a', damageType: 'fire', round: 1, map: null }
         );
 
         expect(r.results).toEqual([{ targetId: 't1', dealt: 5 }]);
@@ -95,6 +100,8 @@ describe('dealResistedHits', () => {
         const r = dealResistedHits(setup(), [{ targetId: 't1', amount: 999 }], {
             actorId: 'a',
             damageType: 'fire',
+            round: 1,
+            map: null,
         });
 
         expect(r.downed).toEqual([{ victimId: 't1', actorId: 'a' }]);

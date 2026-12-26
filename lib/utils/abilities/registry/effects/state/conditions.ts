@@ -7,6 +7,7 @@ import {
     updateParticipant,
     withActiveEffects,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { isSpellAbility } from '@/lib/utils/abilities/engine/core/spell-ability';
 import {
     effectSource,
     upsertTimedEffect,
@@ -85,6 +86,7 @@ function applyConditionToTargets(
                 effect.saveEnds && saveDc !== undefined
                     ? {
                           ability: effect.saveEnds.ability,
+                          vsSpell: isSpellAbility(ability),
                           dc: saveDc,
                           ...(effect.saveEnds.tally && {
                               tally: effect.saveEnds.tally,

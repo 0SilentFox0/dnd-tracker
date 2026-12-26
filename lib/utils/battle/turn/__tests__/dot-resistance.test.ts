@@ -53,7 +53,7 @@ function burning(
 }
 
 const tick = (p: BattleParticipant, rules = FIVE_E) =>
-    takeDots(p, [p], { rng: () => 0, rules }).participant;
+    takeDots(p, [p], { rng: () => 0, rules, round: 1, map: null }).participant;
 
 const lost = (p: BattleParticipant, rules = FIVE_E) =>
     40 - tick(p, rules).combatStats.currentHp;

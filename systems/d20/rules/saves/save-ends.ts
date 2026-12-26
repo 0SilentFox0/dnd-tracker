@@ -15,7 +15,11 @@ import {
     textRef,
     withSelf,
 } from '@/lib/utils/battle/kit';
-import type { EffectEndsResult, SaveEndsEntry, SaveEndsResult } from '@/lib/utils/systems-kit/battle';
+import type {
+    EffectEndsResult,
+    SaveEndsEntry,
+    SaveEndsResult,
+} from '@/lib/utils/systems-kit/battle';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle-grid';
 import type { LogLine } from '@/types/text';
@@ -39,6 +43,9 @@ function rollOne(
 ): Rolled {
     const { ability, dc } = saveEnds;
 
+    const source =
+        e.source && findParticipant(participants, e.source.participantId);
+
     const rolled = rollSave({
         target: current,
         ability,
@@ -47,15 +54,22 @@ function rollOne(
         rules,
         rng,
         round,
-        source: { conditions: e.effects.map((m) => m.type) },
+        vsSpell: !!saveEnds.vsSpell,
+        source: {
+            creatureType: source?.abilities.creatureType,
+            conditions: e.effects.map((m) => m.type),
+        },
     });
 
     const resolved = resolveSave(current, rolled);
 
     const { result, message } = resolved;
 
-    const participant =
-        applyRollUses([resolved.participant], rolled.uses, round ?? 0)[0];
+    const participant = applyRollUses(
+        [resolved.participant],
+        rolled.uses,
+        round ?? 0
+    )[0];
 
     const head = textRef('battleLog.saves.head', {
         name: current.basicInfo.name,
