@@ -69,6 +69,12 @@ describe('bars stuck to the bottom of a phone page', () => {
             expect(read(prompt)).not.toMatch(/\bfixed\b/);
     });
 
+    it('raise the prompts over the phone hero cluster and the waiting label', () => {
+        expect(
+            read('components/battle/scene/layout/MobileBattleLayout.tsx')
+        ).toContain("data-float-bar={hero ? 'dock' : undefined}");
+    });
+
     it('lack no mark', () => {
         const unmarked = ['app', 'components', 'systems']
             .flatMap(walk)
