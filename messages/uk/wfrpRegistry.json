@@ -578,6 +578,20 @@
           "metalAp": "Металеву броню"
         }
       }
+    },
+    "maxHpBoost": {
+      "label": "Підвищення максимуму Ран"
+    },
+    "tempHp": {
+      "label": "Тимчасові Рани"
+    },
+    "applyCondition": {
+      "fields": {
+        "breakable": {
+          "ac": "Руйнівний: броня",
+          "hp": "Руйнівний: Рани"
+        }
+      }
     }
   },
   "stats": {
@@ -725,7 +739,51 @@
       "wfrpAdvanceMod": "Розвиток {skill}{inCareer, select, yes { як кар'єрної} other {}}{hasFlat, select, yes { за {flat} XP за крок} other {}}",
       "wfrpSessionPower": "Раз на сесію: {power, select, ignoreNegatives {ігнорувати негативні модифікатори} other {автоматичний успіх}}{hasTest, select, yes { у тесті {test}} other {}}",
       "wfrpFortuneMax": "Максимум Удачі +{add}",
-      "wfrpCastVariant": "Варіант лору{hasBonus, select, yes {: +{bonus} шкоди} other {}}{metal, select, yes {, ігнорує металеву броню} other {}}{noDamage, select, yes {, без шкоди} other {}}"
+      "wfrpCastVariant": "Варіант лору{hasBonus, select, yes {: +{bonus} шкоди} other {}}{metal, select, yes {, ігнорує металеву броню} other {}}{noDamage, select, yes {, без шкоди} other {}}",
+      "hotTemp": "тимчасові Рани {amount}/раунд × {rounds}",
+      "maxHpBoost": "максимум Ран +{amount}",
+      "tempHp": "тимчасові Рани {amount}",
+      "raiseDead": "підняти мертвих юнітів (Рани {percent}%)"
+    },
+    "amount": {
+      "percentOfMaxHp": "{value}% від макс. Ран"
+    },
+    "flags": {
+      "seeEnemyHp": "бачить Рани ворогів",
+      "maxHpLock": "максимум Ран не знижується"
+    },
+    "conditions": {
+      "hpBelow": "Рани ≤ {percent}% ({who})",
+      "hpAbove": "Рани ≥ {percent}% ({who})",
+      "hpAtMost": "{who}: Рани ≤ {amount}"
+    },
+    "spellOnly": {
+      "hp": "Рани: {hp}"
+    }
+  },
+  "triggers": {
+    "passive": {
+      "hint": "Діє постійно, без події. Приклад: +2 до броні."
+    },
+    "battleStart": {
+      "hint": "Спрацьовує один раз на початку бою. Приклад: тимчасові Рани на старті."
+    },
+    "lethalDamage": {
+      "hint": "Спрацьовує, коли вам завдано смертельної шкоди. Приклад: лишитися з 1 Раною."
+    }
+  },
+  "conditionTypes": {
+    "hpBelow": {
+      "label": "Рани ≤ %"
+    },
+    "hpAbove": {
+      "label": "Рани ≥ %"
+    },
+    "hpAtMost": {
+      "label": "Рани ≤ (абсолютні)",
+      "fields": {
+        "amount": "Рани"
+      }
     }
   }
 }

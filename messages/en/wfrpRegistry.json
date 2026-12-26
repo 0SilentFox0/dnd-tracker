@@ -578,6 +578,20 @@
           "metalAp": "Metal armour"
         }
       }
+    },
+    "maxHpBoost": {
+      "label": "Max Wounds boost"
+    },
+    "tempHp": {
+      "label": "Temporary Wounds"
+    },
+    "applyCondition": {
+      "fields": {
+        "breakable": {
+          "ac": "Destructible: Armour",
+          "hp": "Destructible: Wounds"
+        }
+      }
     }
   },
   "stats": {
@@ -725,7 +739,51 @@
       "wfrpAdvanceMod": "Advance {skill}{inCareer, select, yes { as in-career} other {}}{hasFlat, select, yes { for {flat} XP per step} other {}}",
       "wfrpSessionPower": "Once per session: {power, select, ignoreNegatives {ignore negative modifiers} other {automatic success}}{hasTest, select, yes { on a {test} test} other {}}",
       "wfrpFortuneMax": "Maximum Fortune +{add}",
-      "wfrpCastVariant": "Lore variant{hasBonus, select, yes {: +{bonus} damage} other {}}{metal, select, yes {, ignores metal armour} other {}}{noDamage, select, yes {, no damage} other {}}"
+      "wfrpCastVariant": "Lore variant{hasBonus, select, yes {: +{bonus} damage} other {}}{metal, select, yes {, ignores metal armour} other {}}{noDamage, select, yes {, no damage} other {}}",
+      "hotTemp": "temp Wounds {amount}/round × {rounds}",
+      "maxHpBoost": "max Wounds +{amount}",
+      "tempHp": "temporary Wounds {amount}",
+      "raiseDead": "raise dead units at {percent}% Wounds"
+    },
+    "amount": {
+      "percentOfMaxHp": "{value}% of max Wounds"
+    },
+    "flags": {
+      "seeEnemyHp": "sees enemy Wounds",
+      "maxHpLock": "maximum Wounds cannot be lowered"
+    },
+    "conditions": {
+      "hpBelow": "Wounds ≤ {percent}% ({who})",
+      "hpAbove": "Wounds ≥ {percent}% ({who})",
+      "hpAtMost": "{who}: Wounds ≤ {amount}"
+    },
+    "spellOnly": {
+      "hp": "Wounds {hp}"
+    }
+  },
+  "triggers": {
+    "passive": {
+      "hint": "Always on, no event needed. Example: +2 Armour."
+    },
+    "battleStart": {
+      "hint": "Fires once when the battle starts. Example: temporary Wounds at the start."
+    },
+    "lethalDamage": {
+      "hint": "Fires when you take lethal damage. Example: stay at 1 Wound."
+    }
+  },
+  "conditionTypes": {
+    "hpBelow": {
+      "label": "Wounds ≤ %"
+    },
+    "hpAbove": {
+      "label": "Wounds ≥ %"
+    },
+    "hpAtMost": {
+      "label": "Wounds ≤ (absolute)",
+      "fields": {
+        "amount": "Wounds"
+      }
     }
   }
 }

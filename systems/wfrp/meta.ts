@@ -62,7 +62,8 @@ export const WFRP_META = {
                 battle: 10.47,
                 characterSheet: 11.4,
                 contentLibrary: 10.1,
-                abilityDisplay: 7.8,
+                // raised from 7.8 for the editor words of WFRP: owner's yes 2026-12-26
+                abilityDisplay: 8.25,
             },
             pages: { character: 4.3, dmCharacter: 4, dmCharacters: 2 },
         },
