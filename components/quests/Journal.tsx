@@ -1,13 +1,12 @@
 'use client';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, ScrollText } from 'lucide-react';
 
 import { QuestDetails } from './QuestDetails';
 import { QuestEditor } from './QuestEditor';
-import { QuestListItem } from './QuestListItem';
+import { QuestSidebar } from './QuestSidebar';
 
-import { SearchInput } from '@/components/common/fields/SearchInput';
 import { EmptyState, ErrorState, QueryState } from '@/components/common/states';
 import {
     HudChipTabs,
@@ -27,6 +26,30 @@ const fieldsOf = (q: QuestView) => [
     q.description,
     q.marker?.name ?? '',
 ];
+
+function detailActions(
+    quest: QuestView,
+    actions: ReturnType<typeof useQuestActions>,
+    edit: () => void
+): ComponentProps<typeof QuestDetails>['actions'] {
+    return {
+        edit,
+        track: () =>
+            actions.track.mutate({ id: quest.id, tracked: !quest.tracked }),
+        setStatus: (status) =>
+            actions.setStatus.mutate({ id: quest.id, status }),
+        setObjective: (objectiveId, state) =>
+            actions.setObjectiveStatus.mutate({
+                questId: quest.id,
+                objectiveId,
+                state,
+            }),
+        pending:
+            actions.track.isPending ||
+            actions.setStatus.isPending ||
+            actions.setObjectiveStatus.isPending,
+    };
+}
 
 function JournalBook({
     items,
@@ -123,81 +146,19 @@ function JournalBook({
             ) : (
                 <HudPanel className="overflow-hidden !p-0">
                     <div className="grid min-w-0 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
-                        <aside className="space-y-5 border-b border-hud-line p-3 lg:border-r lg:border-b-0">
-                            <SearchInput
-                                value={search.query.value}
-                                onChange={search.query.set}
-                                label={t('search')}
-                                placeholder={t('search')}
-                                className="[&_input]:min-h-10"
-                            />
-                            {(['main', 'side'] as const).map((kind) => {
-                                const group = filtered.filter(
-                                    (q) => q.kind === kind
-                                );
-
-                                return (
-                                    group.length > 0 && (
-                                        <section
-                                            key={kind}
-                                            className="space-y-2"
-                                        >
-                                            <h2 className="hud-sc flex justify-between px-2 text-xs tracking-widest text-hud-ink">
-                                                {t(kind)}
-                                                <span className="text-hud-muted">
-                                                    {group.length}
-                                                </span>
-                                            </h2>
-                                            {group.map((q) => (
-                                                <QuestListItem
-                                                    key={q.id}
-                                                    quest={q}
-                                                    selected={
-                                                        quest?.id === q.id
-                                                    }
-                                                    onSelect={() =>
-                                                        setSelected(q.id)
-                                                    }
-                                                />
-                                            ))}
-                                        </section>
-                                    )
-                                );
-                            })}
-                            {!filtered.length && (
-                                <p className="p-3 text-sm text-hud-muted">
-                                    {t('noResults')}
-                                </p>
-                            )}
-                        </aside>
+                        <QuestSidebar
+                            search={search.query}
+                            quests={filtered}
+                            selection={{ id: quest?.id, set: setSelected }}
+                        />
                         {quest ? (
                             <QuestDetails
                                 quest={quest}
                                 campaignId={campaignId}
                                 isDM={isDM}
-                                actions={{
-                                    edit: () => setEditing(quest),
-                                    track: () =>
-                                        actions.track.mutate({
-                                            id: quest.id,
-                                            tracked: !quest.tracked,
-                                        }),
-                                    setStatus: (status) =>
-                                        actions.setStatus.mutate({
-                                            id: quest.id,
-                                            status,
-                                        }),
-                                    setObjective: (objectiveId, state) =>
-                                        actions.setObjectiveStatus.mutate({
-                                            questId: quest.id,
-                                            objectiveId,
-                                            state,
-                                        }),
-                                    pending:
-                                        actions.track.isPending ||
-                                        actions.setStatus.isPending ||
-                                        actions.setObjectiveStatus.isPending,
-                                }}
+                                actions={detailActions(quest, actions, () =>
+                                    setEditing(quest)
+                                )}
                             />
                         ) : (
                             <p className="p-6 text-hud-muted">{t('select')}</p>

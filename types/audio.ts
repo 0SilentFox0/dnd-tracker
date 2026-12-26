@@ -81,3 +81,8 @@ export interface TrackPlaylist {
     sortOrder: number;
     trackIds: string[];
 }
+
+export interface AudioDockView {
+    track: { title: string; locked: boolean } | null;
+    expansion: { expanded: boolean; set: (expanded: boolean) => void };
+}
