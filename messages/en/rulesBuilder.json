@@ -86,7 +86,7 @@
       "conditionsKept": "Kept because they are in use: {names}",
       "modulesKept": "The module set of that version is no longer valid: the current one stays",
       "heroesRecalculated": "Heroes will be recalculated: {names}",
-      "mechanicsOff": "Kept, but their effects will not work because the module is off: {names}"
+      "mechanicsOff": "Effects of these mechanics will not work because the module is off: {names}"
     },
     "blocked": {
       "unreadable": "This version can no longer be restored",
