@@ -58,6 +58,44 @@ describe('folded action dock', () => {
         expect(panel()?.classList.contains('hidden')).toBe(false);
     });
 
+    it('announces the waiting check from a live region', () => {
+        render(
+            <ActionDock {...base} turn={{ phase: 'gate', notice: 'Чекає перевірка' }}>
+                <p>check body</p>
+            </ActionDock>,
+            { wrapper: fakeScene().wrapper }
+        );
+
+        const live = screen.getByRole('status');
+
+        act(() => toggleHudBlock('dock'));
+
+        const button = screen.getByRole('button', { name: 'Чекає перевірка' });
+
+        expect(live.contains(button)).toBe(true);
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('keeps the turn restrictions and mode controls in sight when folded', () => {
+        render(
+            <ActionDock
+                {...base}
+                turn={{ phase: 'acting', pinned: <p>pinned line</p> }}
+            >
+                <p>check body</p>
+            </ActionDock>,
+            { wrapper: fakeScene().wrapper }
+        );
+
+        expect(screen.queryByText('pinned line')).toBeNull();
+
+        act(() => toggleHudBlock('dock'));
+
+        expect(
+            screen.getByText('pinned line').closest('.hidden')
+        ).toBeNull();
+    });
+
     it('never folds away the end-turn countdown', () => {
         act(() => toggleHudBlock('dock'));
 
@@ -85,11 +123,18 @@ describe('folded action dock', () => {
 
         act(() => toggleHudBlock('dock'));
 
-        expect(screen.queryByText('Хід: Орк')).toBeNull();
+        const live = screen.getByRole('status');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Хід: Орк' }));
+        const button = screen.getByRole('button', { name: 'Хід: Орк' });
 
-        expect(screen.getByText('Хід: Орк')).toBeTruthy();
+        expect(live.contains(button)).toBe(true);
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+
+        fireEvent.click(button);
+
+        expect(screen.queryByRole('button', { name: 'Хід: Орк' })).toBeNull();
+        expect(screen.getByRole('status')).toBe(live);
+        expect(live.textContent).toBe('Хід: Орк');
         slot.remove();
     });
 });

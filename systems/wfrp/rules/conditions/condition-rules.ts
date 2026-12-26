@@ -14,6 +14,17 @@ export const conditionRuleOf = (
 export const conditionLocked = (p: BattleParticipant, key: string): boolean =>
     conditionRuleOf(p, key)?.lock === true;
 
+/** A rule's own end test stands even on a locked condition; the catalog one does not */
+export function conditionTestable(
+    p: BattleParticipant,
+    key: string,
+    catalogEndTest: unknown
+): boolean {
+    const rule = conditionRuleOf(p, key);
+
+    return !!rule?.endTest || (!!catalogEndTest && !rule?.lock);
+}
+
 /** `undefined` erases the rule; an emptied map is dropped from the state */
 export function withConditionRule(
     p: BattleParticipant,

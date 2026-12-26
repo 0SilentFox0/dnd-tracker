@@ -10,7 +10,11 @@ import { dynamicTextRef } from '@/lib/utils/battle/kit';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { conditionTestOp, fortuneConditionOp } from '@/systems/wfrp/api/battle';
 import { fateSpendsOn } from '@/systems/wfrp/rules/combat/fate';
-import { conditionRuleOf } from '@/systems/wfrp/rules/conditions/condition-rules';
+import {
+    conditionLocked,
+    conditionRuleOf,
+    conditionTestable,
+} from '@/systems/wfrp/rules/conditions/condition-rules';
 import { conditionEndPowers } from '@/systems/wfrp/rules/conditions/end-test';
 import { wfrpState } from '@/systems/wfrp/rules/state';
 import type { BattleParticipant } from '@/types/battle';
@@ -21,6 +25,7 @@ export interface ConditionTestItem {
     label: LogLine;
     stand: boolean;
     testable: boolean;
+    fortune: boolean;
     powers: { key: string; source: string }[];
 }
 
@@ -28,7 +33,6 @@ export interface ConditionTestPanel {
     items: ConditionTestItem[];
     attempt(key: string, roll?: number, power?: string): void;
     removeWithFortune(key: string): void;
-    canRemoveWithFortune: boolean;
     isPending: boolean;
 }
 
@@ -57,19 +61,25 @@ export function useConditionTestPanel(
         .flatMap(({ key }): ConditionTestItem[] => {
             const info = conditions.catalog.find((c) => c.key === key);
 
-            const ruleTest = conditionRuleOf(hero, key)?.endTest;
+            if (!info) return [];
 
             const testable =
-                (!!info?.endTest || !!ruleTest) && !tried.includes(key);
+                conditionTestable(hero, key, info.endTest) &&
+                !tried.includes(key);
 
-            if (!info || (!testable && !canRemoveWithFortune)) return [];
+            const fortune = canRemoveWithFortune && !conditionLocked(hero, key);
+
+            if (!testable && !fortune) return [];
 
             return [
                 {
                     key,
                     label: dynamicTextRef(info.label),
-                    stand: info.endTest === 'stand' && !ruleTest,
+                    stand:
+                        info.endTest === 'stand' &&
+                        !conditionRuleOf(hero, key)?.endTest,
                     testable,
+                    fortune,
                     powers: testable
                         ? conditionEndPowers(hero, key).map(({ key: id, source }) => ({
                               key: id,
@@ -95,7 +105,6 @@ export function useConditionTestPanel(
             ),
         removeWithFortune: (key) =>
             actions.system.mutate(fortuneConditionOp(hero.basicInfo.id, key)),
-        canRemoveWithFortune,
         isPending:
             isSystemActionPending(status, 'condition-test') ||
             isSystemActionPending(status, 'fortune-condition'),

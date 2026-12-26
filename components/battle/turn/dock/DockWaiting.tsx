@@ -7,6 +7,7 @@ import { Hourglass } from 'lucide-react';
 import { useSceneSlot } from '@/components/battle/scene/layout/SceneSlots';
 import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import { useHudBlock } from '@/lib/hooks/battle';
+import { cn } from '@/lib/utils';
 
 export function DockWaiting({ name }: { name: string }) {
     const t = useTranslations('battle.dock');
@@ -19,28 +20,30 @@ export function DockWaiting({ name }: { name: string }) {
 
     const label = t('waiting', { name });
 
-    if (collapsed)
-        return createPortal(
-            <HudButton
-                type="button"
-                aria-label={label}
-                title={label}
-                onClick={toggle}
-                className={`${HUD_FRAME_PANEL} pointer-events-auto flex size-12 items-center justify-center self-end`}
-            >
-                <Hourglass className="size-5" aria-hidden />
-            </HudButton>,
-            slot
-        );
-
     return createPortal(
         <div
             role="status"
-            className={`${HUD_FRAME_PANEL} pointer-events-auto self-end px-6 py-3`}
+            className={cn(
+                'pointer-events-auto self-end',
+                !collapsed && `${HUD_FRAME_PANEL} px-6 py-3`
+            )}
         >
-            <span className="hud-sc text-base tracking-[.08em]">
-                {label}
-            </span>
+            {collapsed ? (
+                <HudButton
+                    type="button"
+                    aria-expanded={false}
+                    title={label}
+                    onClick={toggle}
+                    className={`${HUD_FRAME_PANEL} flex size-12 items-center justify-center`}
+                >
+                    <Hourglass className="size-5" aria-hidden />
+                    <span className="sr-only">{label}</span>
+                </HudButton>
+            ) : (
+                <span className="hud-sc text-base tracking-[.08em]">
+                    {label}
+                </span>
+            )}
         </div>,
         slot
     );

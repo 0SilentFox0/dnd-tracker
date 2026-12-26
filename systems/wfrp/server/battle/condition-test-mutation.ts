@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { engagedFoes, engagementJournal } from '../../rules/combat/engagement';
-import { conditionRuleOf } from '../../rules/conditions/condition-rules';
+import { conditionTestable } from '../../rules/conditions/condition-rules';
 import { attemptWfrpConditionEnd } from '../../rules/conditions/end-test';
 import { editionOf } from '../../rules/edition';
 import { wfrpState, withWfrpState } from '../../rules/state';
@@ -62,11 +62,9 @@ export function conditionTestMutation(
 
     const info = conditions.catalog.find((c) => c.key === body.condition);
 
-    const rule = conditionRuleOf(actor, body.condition);
-
     if (
         !info ||
-        (!rule?.endTest && (info.endTest === null || rule?.lock)) ||
+        !conditionTestable(actor, body.condition, info.endTest) ||
         !conditions.list(actor).some((c) => c.key === body.condition) ||
         (wfrpState(actor).conditionTests ?? []).includes(body.condition)
     )

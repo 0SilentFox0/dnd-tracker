@@ -18,6 +18,11 @@ import { useHudBlock } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
 import type { TurnFlowState } from '@/lib/utils/battle/flows';
 
+const FRAME = cn(
+    HUD_FRAME_PANEL,
+    'mb-2 w-[460px] max-w-full self-end overflow-hidden px-6 pt-3 pb-6 text-base break-words empty:hidden'
+);
+
 export function ActionDock({
     status,
     economy,
@@ -34,12 +39,14 @@ export function ActionDock({
         phase: TurnFlowState['phase'];
         /** what waits for the player inside the folded panel */
         notice?: string;
+        /** shown apart while the dock is folded */
+        pinned?: ReactNode;
     };
     on: DockActions;
     panel?: DockPanel;
     children?: ReactNode;
 }) {
-    const { phase, notice } = turn;
+    const { phase, notice, pinned } = turn;
 
     const { collapsed, toggle } = useHudBlock('dock');
 
@@ -53,25 +60,23 @@ export function ActionDock({
         >
             <ActionButtonDefs />
             {children && (
-                <div
-                    className={cn(
-                        HUD_FRAME_PANEL,
-                        'mb-2 w-[460px] max-w-full self-end overflow-hidden px-6 pt-3 pb-6 text-base break-words empty:hidden',
-                        folded && 'hidden'
-                    )}
-                >
+                <div className={cn(FRAME, folded && 'hidden')}>
                     {children}
                 </div>
             )}
-            {folded && notice && (
-                <HudButton
-                    type="button"
-                    onClick={toggle}
-                    className={`${HUD_FRAME_PANEL} hud-sc mb-2 min-h-10 self-end px-4 py-2 text-base tracking-[.08em]`}
-                >
-                    {notice}
-                </HudButton>
-            )}
+            {folded && pinned && <div className={FRAME}>{pinned}</div>}
+            <div role="status" className="self-end">
+                {folded && notice && (
+                    <HudButton
+                        type="button"
+                        aria-expanded={false}
+                        onClick={toggle}
+                        className={`${HUD_FRAME_PANEL} hud-sc mb-2 min-h-10 px-4 py-2 text-base tracking-[.08em]`}
+                    >
+                        {notice}
+                    </HudButton>
+                )}
+            </div>
             {phase === 'acting' && (
                 <DockPlate
                     status={status}

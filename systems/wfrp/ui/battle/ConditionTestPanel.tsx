@@ -46,7 +46,7 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
 
     return (
         <div className="mt-2 space-y-1.5">
-            {panel.items.map(({ key, label, stand, testable, powers }) => (
+            {panel.items.map(({ key, label, stand, testable, fortune, powers }) => (
                 <div key={key}>
                     {testable && (
                         <HudButton
@@ -65,7 +65,7 @@ export function ConditionTestPanel({ hero }: ConditionTestPanelProps) {
                                 : t('attempt', { condition: text(label) })}
                         </HudButton>
                     )}
-                    {panel.canRemoveWithFortune && (
+                    {fortune && (
                         <HudButton
                             type="button"
                             disabled={panel.isPending}

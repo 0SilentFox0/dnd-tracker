@@ -21,18 +21,18 @@ const hero = {} as unknown as ConditionTestPanelProps['hero'];
 
 const panel = (over: Partial<Panel> = {}): Panel => ({
     items: [
-        { key: 'prone', label: 'Збитий', stand: true, testable: true, powers: [] },
+        { key: 'prone', label: 'Збитий', stand: true, testable: true, fortune: false, powers: [] },
         {
             key: 'stunned',
             label: 'Приголомшений',
             stand: false,
             testable: true,
+            fortune: false,
             powers: [],
         },
     ],
     attempt: vi.fn(),
     removeWithFortune: vi.fn(),
-    canRemoveWithFortune: false,
     isPending: false,
     ...over,
 });
@@ -84,6 +84,7 @@ describe('ConditionTestPanel', () => {
                     label: 'Отруєний',
                     stand: false,
                     testable: true,
+                    fortune: false,
                     powers: [{ key: 'k1', source: 'Загартований' }],
                 },
             ],

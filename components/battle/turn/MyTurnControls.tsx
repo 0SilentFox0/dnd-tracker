@@ -64,7 +64,7 @@ export function MyTurnControls({
     );
 
     const restrictions = turn.phase !== 'gate' && (
-        <TurnRestrictionNotice lines={turn.restrictions} />
+        <TurnRestrictionNotice key="restrictions" lines={turn.restrictions} />
     );
 
     const zonePicker = turn.phase === 'acting' && zone && (
@@ -74,7 +74,7 @@ export function MyTurnControls({
     );
 
     const modeControls = turn.phase === 'acting' && ui?.TurnControls && (
-        <ui.TurnControls hero={hero} />
+        <ui.TurnControls key="mode" hero={hero} />
     );
 
     const countdown = turn.phase === 'countdown' && (
@@ -108,6 +108,7 @@ export function MyTurnControls({
             slot={dockSlot}
             grid={grid}
             above={quickCard}
+            pinned={[restrictions, modeControls]}
         >
             {gatePanel}
             {restrictions}

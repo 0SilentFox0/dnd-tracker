@@ -22,6 +22,8 @@ interface MyTurnDockProps {
     grid: ReactNode;
     /** Stands above the dock in the scene slot */
     above: ReactNode;
+    /** Stays in sight when the dock is folded */
+    pinned: ReactNode;
     children: ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function MyTurnDock({
     slot,
     grid,
     above,
+    pinned,
     children,
 }: MyTurnDockProps) {
     const t = useTranslations('battle.actions');
@@ -72,7 +75,7 @@ export function MyTurnDock({
                 move={
                     battle.map && !ui ? movementOf(hero, battle.rules) : undefined
                 }
-                turn={{ phase: turn.phase, notice }}
+                turn={{ phase: turn.phase, notice, pinned }}
                 on={{
                     actions: () => setOpen(true),
                     end: () => void turn.actions.endTurn(),
