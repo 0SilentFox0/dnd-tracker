@@ -63,6 +63,31 @@ const isThrownMelee = (attack: BattleAttack, rules: Ruleset) =>
     hasTrait(attack, 'thrown') &&
     rangeBands(attack.range, rules) !== null;
 
+/** A thrown melee weapon used beyond the reach is a ranged attack */
+export function isThrownAtRange(
+    attacker: BattleParticipant,
+    attack: BattleAttack,
+    target: BattleParticipant,
+    ctx: {
+        map: BattleMapConfig | null | undefined;
+        rules: Ruleset;
+        reach: ReachRules | undefined;
+    }
+): boolean {
+    if (
+        !ctx.map ||
+        !attacker.battleData.position ||
+        !target.battleData.position ||
+        !isThrownMelee(attack, ctx.rules)
+    )
+        return false;
+
+    return (
+        participantDistance(attacker, target, gridOf(ctx.map)) >
+        meleeReachCells(attacker, attack, ctx.reach)
+    );
+}
+
 export function rangeDisadvantageReasons(
     map: BattleMapConfig | null | undefined,
     participants: BattleParticipant[],
@@ -84,9 +109,11 @@ export function rangeDisadvantageReasons(
 
     const distance = participantDistance(attacker, target, grid);
 
-    const thrown =
-        isThrownMelee(attack, rules) &&
-        distance > meleeReachCells(attacker, attack, reachRules);
+    const thrown = isThrownAtRange(attacker, attack, target, {
+        map,
+        rules,
+        reach: reachRules,
+    });
 
     if (attackKindOf(attack.type) !== AttackType.RANGED && !thrown) return [];
 

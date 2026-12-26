@@ -26,6 +26,7 @@ import {
     initialAttackFlow,
     strikeMode,
 } from '@/lib/utils/battle/flows';
+import { isThrownAtRange } from '@/lib/utils/battle/grid/reach-check';
 import { weaponPreview } from '@/lib/utils/battle/view';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -132,6 +133,18 @@ export function useAttackWizard(
         ]
     );
 
+    const aimed = byId(currentStrike?.targetId ?? state.targetIds[0] ?? '');
+
+    const thrownAtRange =
+        !!attacker &&
+        !!attack &&
+        !!aimed &&
+        isThrownAtRange(attacker, attack, aimed, {
+            map,
+            rules: scene.battle.rules,
+            reach: ruleSystemOf(scene.battle.rules).reach,
+        });
+
     const view = {
         rules: scene.battle.rules,
         cunning: riderView(cunningOffer, state.cunningStrike),
@@ -156,7 +169,7 @@ export function useAttackWizard(
             weaponTargets,
         },
         attackKind: attack
-            ? attackKindOf(attack.type) === AttackType.RANGED
+            ? attackKindOf(attack.type) === AttackType.RANGED || thrownAtRange
                 ? ('ranged' as const)
                 : ('melee' as const)
             : null,
