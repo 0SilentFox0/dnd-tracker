@@ -11,13 +11,13 @@ import { jsonContentInput } from '@/lib/utils/common/json';
 
 export { profileHash } from '@/lib/server/profiles/release';
 
-export type ProfileReleasePlan = ProfileReleasePlan<BundleUnitProfile>;
+export type UnitProfileReleasePlan = ProfileReleasePlan<BundleUnitProfile>;
 
 export async function planProfileRelease(
     db: Prisma.TransactionClient,
     templateId: string,
     current: BundleUnitProfile[]
-): Promise<ProfileReleasePlan> {
+): Promise<UnitProfileReleasePlan> {
     const open = await db.unitProfileRelease.findMany({
         where: { sourceCampaignId: templateId, validTo: null },
         select: {
@@ -39,7 +39,7 @@ export async function planProfileRelease(
 export function applyProfileRelease(
     db: Prisma.TransactionClient,
     templateId: string,
-    plan: ProfileReleasePlan,
+    plan: UnitProfileReleasePlan,
     version: number
 ): Promise<void> {
     return applyProfileDiff(plan, {

@@ -117,7 +117,7 @@ export function applyFlowDamage(
 
     const dealt =
         events.find(
-            (e) =>
+            (e): e is Extract<AbilityEvent, { type: 'damageTaken' }> =>
                 e.type === 'damageTaken' && e.targetId === before.basicInfo.id
         )?.amount ?? 0;
 

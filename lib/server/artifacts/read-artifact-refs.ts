@@ -45,7 +45,7 @@ export async function readArtifactRefs({
 
         const where = { campaignId: id, slug: { not: null } };
 
-        const select = { slug: true, name: true, icon: true };
+        const select = { slug: true, name: true, icon: true } as const;
 
         const refs = access.isDM
             ? await prisma.artifact.findMany({ where, select })

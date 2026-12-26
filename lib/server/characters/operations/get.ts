@@ -43,8 +43,7 @@ export const getOperation = defineCharacterOperation({
                 false,
                 undefined,
                 access,
-                API_ERRORS.NOT_FOUND,
-                true
+                API_ERRORS.NOT_FOUND
             )
         );
 
