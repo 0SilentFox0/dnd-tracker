@@ -1,5 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { CheckRollInput } from '@/lib/schemas/battles';
+import { loadSummonPool } from '@/lib/server/battles/summon-pool';
+import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import { resolveCheck } from '@/lib/utils/battle/checks/resolve';
 import { controls } from '@/lib/utils/battle/common/control';
@@ -13,6 +15,10 @@ import {
     BattleRuleError,
     systemEvent,
 } from '@/lib/utils/battle/store';
+import {
+    applyAbilitySummons,
+    type SummonDeps,
+} from '@/lib/utils/battle/summon/ability-summons';
 import { diceSlots, rollDiceList } from '@/lib/utils/common/dice';
 import { rngOf } from '@/lib/utils/common/rng';
 import type { LogLine } from '@/types/text';
@@ -37,15 +43,20 @@ function rollsOf(
     return given;
 }
 
-export function checkRollMutation(
+const defaultDeps: SummonDeps = { loadPool: loadSummonPool };
+
+export async function checkRollMutation(
     ctx: BattleMutationContext,
-    { rolls }: CheckRollInput
-): MutationResult {
+    { rolls }: CheckRollInput,
+    deps: SummonDeps = defaultDeps
+): Promise<MutationResult> {
     const rng = rngOf(ctx);
 
     let participants = ctx.participants;
 
     const messages: LogLine[] = [];
+
+    const summons: SummonRequest[] = [];
 
     for (const { participantId, checkId, dice } of rolls) {
         const roller = participants.find(
@@ -77,10 +88,21 @@ export function checkRollMutation(
 
         participants = result.participants;
         messages.push(...result.messages);
+        summons.push(...result.summons);
     }
 
+    const summoned = await applyAbilitySummons(summons, participants, {
+        campaignId: ctx.scene.campaignId,
+        battleId: ctx.scene.id,
+        rng,
+        rules: ctx.meta.rules,
+        deps,
+    });
+
+    messages.push(...summoned.messages);
+
     return {
-        participants,
+        participants: summoned.order,
         pending: ctx.pending,
         events: messages.length
             ? [systemEvent(ctx.scene.round, lineText(messages, ' | '))]

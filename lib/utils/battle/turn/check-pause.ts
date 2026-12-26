@@ -2,6 +2,29 @@ import type { BattleParticipant } from '@/types/battle';
 
 type TurnResume = BattleParticipant['battleData']['turnResume'];
 
+/** Stamps the one at `index` and drops the stamp of everybody else; no `at` drops all. */
+export function withTurnPause(
+    participants: BattleParticipant[],
+    index: number,
+    at?: number
+): BattleParticipant[] {
+    return participants.map((p, i) => {
+        const next = i === index ? at : undefined;
+
+        if (p.battleData.turnPausedAt === next) return p;
+
+        const { turnPausedAt: _old, ...battleData } = p.battleData;
+
+        return {
+            ...p,
+            battleData: {
+                ...battleData,
+                ...(next !== undefined && { turnPausedAt: next }),
+            },
+        };
+    });
+}
+
 /** Sets or (with undefined) drops the mark of what the server still owes the turn of one participant. */
 export function withTurnResume(
     participants: BattleParticipant[],

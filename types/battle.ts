@@ -414,6 +414,8 @@ export interface BattleParticipantBattleData {
     pendingChecks?: PendingCheck[];
     /** What the server resumes once the open checks are answered */
     turnResume?: 'advance' | 'forced';
+    /** On the current participant while checks are open: the turn timer gets this time back */
+    turnPausedAt?: number;
     /** The round in which the turn-start mechanics of the participant have run */
     mechanicsTurnRound?: number;
     reserved?: boolean;

@@ -11,7 +11,11 @@ import {
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
-import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import type {
+    MutationResult,
+    PipelineDeps,
+} from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { settleCheckPause } from '@/lib/utils/battle/pipeline/run-battle-mutation/check-pause';
 import type { LoadedBattle } from '@/lib/utils/battle/store';
 import { advanceTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { redactParticipantsForViewer } from '@/lib/utils/battle/view/redact-participants';
@@ -202,6 +206,7 @@ function world(
         send,
         roll,
         events,
+        loaded: () => state,
         get: (id: string) =>
             state.participants.find((p) => p.basicInfo.id === id)!,
         scene: () => state.scene,
@@ -223,6 +228,20 @@ const turnInput = (participants: BattleParticipant[]) => ({
     scene: world(participants).scene(),
     rules: DEFAULT_RULES,
 });
+
+/** The pause step alone: the battle before a mutation and what the mutation left */
+function settle(
+    before: BattleParticipant[],
+    after: BattleParticipant[],
+    over: Partial<MutationResult> = {},
+    scene: Partial<LoadedBattle['scene']> = {}
+) {
+    return settleCheckPause(
+        world(before, scene).loaded(),
+        { participants: after, pending: [], events: [], ...over },
+        Math.random
+    );
+}
 
 describe('check-roll', () => {
     it('counts the own roll and empties the queue', async () => {
@@ -402,18 +421,53 @@ describe('the pause', () => {
 });
 
 describe('turn timer', () => {
-    it('does not count the time the battle waited for a roll', async () => {
-        const startedAt = new Date(Date.now() - 600_000);
+    const ago = (seconds: number) => Date.now() - seconds * 1000;
 
-        const w = world([hero(['c1']), goblin()], {
-            turnStartedAt: startedAt,
-        });
+    it('stamps the moment the pause began on the current participant', () => {
+        const out = settle([hero(), goblin()], [hero(), goblin(['c1'])]);
+
+        expect(out.participants[0].battleData.turnPausedAt).toBeGreaterThan(
+            ago(5)
+        );
+    });
+
+    it('gives back only the time the battle waited for a roll', async () => {
+        const startedAt = new Date(ago(600));
+
+        const w = world(
+            [withData(hero(['c1']), { turnPausedAt: ago(540) }), goblin()],
+            { turnStartedAt: startedAt }
+        );
 
         await w.roll([['hero', 'c1', [9]]], 'u1');
 
-        expect(w.scene().turnStartedAt!.getTime()).toBeGreaterThan(
-            startedAt.getTime()
+        const elapsed = Date.now() - w.scene().turnStartedAt!.getTime();
+
+        expect(elapsed).toBeGreaterThanOrEqual(60_000);
+        expect(elapsed).toBeLessThan(65_000);
+        expect(w.get('hero').battleData.turnPausedAt).toBeUndefined();
+    });
+
+    it.each([
+        ['rollback', { history: { cancelFromSeq: 1 } }],
+        ['complete', { scene: { status: 'completed' as const } }],
+    ])('forgets the stamp on %s', (_name, over) => {
+        const paused = [withData(hero(), { turnPausedAt: ago(60) }), goblin()];
+
+        const out = settle(paused, paused, over);
+
+        expect(out.participants[0].battleData.turnPausedAt).toBeUndefined();
+    });
+
+    it('holds the first turn of a battle that starts with a check', () => {
+        const out = settle(
+            [],
+            [hero(['c1']), goblin()],
+            { history: { clear: true }, scene: { status: 'active' } },
+            { status: 'prepared' }
         );
+
+        expect(out.participants[0].battleData.turnResume).toBe('forced');
     });
 });
 
@@ -478,7 +532,9 @@ describe('turns of the server wait', () => {
     });
 
     it('sends only the queue of a participant whose queue changed', async () => {
-        const w = world([hero(['c1', 'c2']), goblin()]);
+        const paused = withData(hero(['c1', 'c2']), { turnPausedAt: 1 });
+
+        const w = world([paused, goblin()]);
 
         const res = await w.roll([['hero', 'c1', [9]]], 'u1');
 

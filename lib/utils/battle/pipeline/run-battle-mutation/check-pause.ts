@@ -3,15 +3,22 @@ import type { MutationResult } from './types';
 import { BattleStatus } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { forcedSkipsTurn } from '@/lib/utils/abilities/registry/effects/forced';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
-import { battleActionToEvent, type LoadedBattle } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    type BattleSceneState,
+    type LoadedBattle,
+} from '@/lib/utils/battle/store';
 import { currentMapOf } from '@/lib/utils/battle/store/current-map';
 import { advanceTurn, resumeForcedTurn } from '@/lib/utils/battle/turn/advance-turn';
 import { berserkBonusOf } from '@/lib/utils/battle/turn/berserk';
-import { withTurnResume } from '@/lib/utils/battle/turn/check-pause';
+import {
+    withTurnPause,
+    withTurnResume,
+} from '@/lib/utils/battle/turn/check-pause';
+import { losesTurn } from '@/lib/utils/battle/turn/mechanic-turn';
 import {
     checkVictoryConditions,
     planHolds,
@@ -30,46 +37,96 @@ export function settleCheckPause(
 ): MutationResult {
     const scene = applyScenePatch(loaded.scene, mutated.scene ?? {});
 
-    if (scene.status !== BattleStatus.ACTIVE || mutated.history) return mutated;
+    const starts =
+        loaded.scene.status === BattleStatus.PREPARED &&
+        scene.status === BattleStatus.ACTIVE;
 
-    const { participants, pending } = mutated;
+    // rollback and reset bring back or empty the state: an old stamp means nothing
+    const restored = !!mutated.history && !starts;
 
-    const current = participants[scene.turnIndex];
+    if (scene.status !== BattleStatus.ACTIVE || restored)
+        return {
+            ...mutated,
+            participants: withTurnPause(mutated.participants, -1),
+        };
 
     const moved =
         scene.round !== loaded.scene.round ||
         scene.turnIndex !== loaded.scene.turnIndex ||
         scene.status !== loaded.scene.status;
 
-    if (hasOpenChecks(participants)) {
-        // a turn that began outside the loop (battle start) is held the same way
-        return moved && current && !current.battleData.turnResume
-            ? {
-                  ...mutated,
-                  participants: withTurnResume(
-                      participants,
-                      scene.turnIndex,
-                      'forced'
-                  ),
-              }
-            : mutated;
-    }
+    return hasOpenChecks(mutated.participants)
+        ? pauseTurn(mutated, scene.turnIndex, moved)
+        : releaseTurn(loaded, mutated, { scene, moved, rng });
+}
 
-    const held = current?.battleData.turnResume;
+function pauseTurn(
+    mutated: MutationResult,
+    turnIndex: number,
+    moved: boolean
+): MutationResult {
+    const current = mutated.participants[turnIndex];
 
-    // the turn timer does not run while people roll: the turn that stays gets its time again
+    const at =
+        (moved ? undefined : current?.battleData.turnPausedAt) ?? Date.now();
+
+    const participants = withTurnPause(mutated.participants, turnIndex, at);
+
+    // a turn that began outside the loop (battle start) is held the same way
+    return {
+        ...mutated,
+        participants:
+            moved && current && !current.battleData.turnResume
+                ? withTurnResume(participants, turnIndex, 'forced')
+                : participants,
+    };
+}
+
+/** The turn that stays gets back the time its timer ran while people rolled. */
+function withTimerBack(
+    loaded: LoadedBattle,
+    mutated: MutationResult,
+    pausedAt: number | undefined
+): MutationResult {
+    const startedAt = loaded.scene.turnStartedAt?.getTime();
+
+    const now = Date.now();
+
+    const turnStartedAt = new Date(
+        startedAt === undefined || pausedAt === undefined
+            ? now
+            : Math.min(now, startedAt + now - pausedAt)
+    );
+
+    return { ...mutated, scene: { ...mutated.scene, turnStartedAt } };
+}
+
+function releaseTurn(
+    loaded: LoadedBattle,
+    mutated: MutationResult,
+    now: { scene: BattleSceneState; moved: boolean; rng: Rng }
+): MutationResult {
+    const { scene, moved, rng } = now;
+
+    const { pending } = mutated;
+
+    const current = mutated.participants[scene.turnIndex];
+
+    const unstamped = withTurnPause(mutated.participants, -1);
+
+    const cleared = { ...mutated, participants: unstamped };
+
     const answered =
         !moved && hasOpenChecks(loaded.participants)
-            ? {
-                  ...mutated,
-                  scene: { ...mutated.scene, turnStartedAt: new Date() },
-              }
-            : mutated;
+            ? withTimerBack(loaded, cleared, current?.battleData.turnPausedAt)
+            : cleared;
+
+    const held = current?.battleData.turnResume;
 
     // a crit choice or a reaction window goes first; the next mutation comes back here
     if (!held || scene.pendingChoice) return answered;
 
-    const released = withTurnResume(participants, scene.turnIndex, undefined);
+    const released = withTurnResume(unstamped, scene.turnIndex, undefined);
 
     const hold = planHolds(mutated.scene?.plan ?? loaded.meta.plan);
 
@@ -85,7 +142,7 @@ export function settleCheckPause(
 
     const passes =
         held === 'advance' ||
-        forcedSkipsTurn(current.battleData.forcedAction?.action) ||
+        losesTurn(current) ||
         !isActive(current);
 
     if (!passes && !playsItself(current)) return done;

@@ -251,6 +251,7 @@ export const everyParticipant = (slots: {
         extraTurnRound: 1,
         pendingChecks: [],
         turnResume: 'advance',
+        turnPausedAt: 1,
         mechanicsTurnRound: 1,
         reserved: false,
         revealPending: true,

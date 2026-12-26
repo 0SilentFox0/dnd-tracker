@@ -132,6 +132,7 @@ const CORE_BATTLE_DATA = publicFields<
     extraTurnRound: 'hidden',
     pendingChecks: 'projected',
     turnResume: 'hidden',
+    turnPausedAt: 'hidden',
     mechanicsTurnRound: 'hidden',
     reserved: 'public',
     revealPending: 'public',

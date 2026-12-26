@@ -40,6 +40,7 @@ const CORE_PATCHABLE_FIELDS = {
         'mazeWakeRound',
         'pendingChecks',
         'turnResume',
+        'turnPausedAt',
         'extraTurnRound',
         'mechanicsTurnRound',
         'ingredientStock',
@@ -81,6 +82,7 @@ const CLEARABLE: ReadonlySet<string> = new Set([
     'boundAttacks',
     'pendingChecks',
     'turnResume',
+    'turnPausedAt',
 ]);
 
 export const FULL_PARTICIPANT = 'full';
