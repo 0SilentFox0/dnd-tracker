@@ -1,5 +1,8 @@
 import type { CharacterLogKindValue } from '@/lib/constants/characters/log';
+import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import type { RestAbilityGain } from '@/lib/utils/characters/resources/rest-abilities';
+import { asRecord } from '@/lib/utils/common/records/json';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import {
@@ -81,6 +84,32 @@ function restAbilityLog(
             slots: gains.filter((g) => g.slotLevel !== undefined).length,
         },
     };
+}
+
+/** A player's copy of the data carries no hidden scale, so none is named */
+function scaleChanges(
+    { before, after }: Record<string, unknown>,
+    rules: Ruleset
+): LogLine[] {
+    const read = (value: unknown, id: string) =>
+        asRecord(asRecord(value).scales)[id];
+
+    return rules.scales.list.flatMap((scale) => {
+        const from = read(before, scale.id);
+
+        const to = read(after, scale.id);
+
+        return from === to
+            ? []
+            : [
+                  textRef('rest.log.scaleChange', {
+                      scale: scaleLabel(scale),
+                      // a number never written is the start of the scale
+                      from: Number(from ?? scale.start),
+                      to: Number(to ?? scale.start),
+                  }),
+              ];
+    });
 }
 
 /** A line written before a builtin module was switched off keeps its describer */
@@ -166,8 +195,16 @@ export function describeCharacterLog(
                     cost: num('cost'),
                 },
             };
-        case 'resources_edit':
-            return { key: 'rest.log.resourcesEdit' };
+        case 'resources_edit': {
+            const changes = scaleChanges(d, rules);
+
+            return changes.length
+                ? {
+                      key: 'rest.log.resourcesEditScales',
+                      textParams: { changes: joinLines(changes, ', ') },
+                  }
+                : { key: 'rest.log.resourcesEdit' };
+        }
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
         case 'spell_cast': {

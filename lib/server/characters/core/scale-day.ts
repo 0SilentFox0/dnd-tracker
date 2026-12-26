@@ -10,6 +10,7 @@ import {
     recoverScales,
 } from '@/lib/utils/characters/resources/scales';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { CharacterResources } from '@/types/characters/state';
 
 export const hasDayScale = (rules: Pick<Ruleset, 'scales'>) =>
     keptScales(rules).some((s) => s.recovery.some((r) => r.on === 'day'));
@@ -20,8 +21,8 @@ export async function recoverScaleDays(
     campaignId: string,
     rules: Pick<Ruleset, 'scales'>,
     days: number
-): Promise<void> {
-    if (days <= 0 || !hasDayScale(rules)) return;
+): Promise<{ id: string; resources: CharacterResources }[]> {
+    if (days <= 0 || !hasDayScale(rules)) return [];
 
     const [heroes, fighting] = await Promise.all([
         tx.character.findMany({
@@ -58,4 +59,6 @@ export async function recoverScaleDays(
     });
 
     if (changed.length) await writeRested(tx, campaignId, changed);
+
+    return changed;
 }

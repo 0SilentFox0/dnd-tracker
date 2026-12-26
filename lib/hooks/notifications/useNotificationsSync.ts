@@ -12,6 +12,7 @@ import {
     NOTIFICATIONS_CHANGED_EVENT,
     notifyChannelName,
 } from '@/lib/pusher/channels';
+import { daysCrossed } from '@/lib/utils/campaigns/game-clock';
 import { hasExpiredSheetEffects } from '@/lib/utils/characters/sheet-effects/expired';
 import type { GameClockEvent } from '@/types/campaign/campaigns';
 import type { NotificationsChangedEvent } from '@/types/platform/notifications';
@@ -36,14 +37,22 @@ export function useNotificationsSync(userId: string | null): void {
         [GAME_CLOCK_EVENT]: (data) => {
             const { campaignId, gameMinutes } = data as GameClockEvent;
 
+            const before = queryClient.getQueryData<{ gameMinutes: number }>(
+                campaignKeys.clock(campaignId)
+            );
+
             queryClient.setQueryData(campaignKeys.clock(campaignId), {
                 gameMinutes,
             });
 
+            // scales may recover by days, which no cached sheet can tell
+            const newDay =
+                !!before && daysCrossed(before.gameMinutes, gameMinutes) > 0;
+
             for (const [key, cached] of queryClient.getQueriesData({
                 queryKey: characterKeys.sheet(campaignId),
             }))
-                if (hasExpiredSheetEffects(cached, gameMinutes))
+                if (newDay || hasExpiredSheetEffects(cached, gameMinutes))
                     void queryClient.invalidateQueries({
                         queryKey: key,
                         exact: true,

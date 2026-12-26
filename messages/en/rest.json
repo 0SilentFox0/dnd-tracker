@@ -140,6 +140,8 @@
     "xp": "⭐ Experience {amount} (total {total}){hasNote, select, yes { · {note}} other {}}",
     "inspirationGained": "✦ Inspiration gained",
     "inspirationRemoved": "✦ Inspiration removed",
+    "resourcesEditScales": "DM changed resources: {changes}",
+    "scaleChange": "{scale} {from} → {to}",
     "resourcesEdit": "DM changed resources",
     "choicesEdit": "✎ Choices changed (race, feats, class options)",
     "battleResult": "⚔ After battle: HP {hpBefore} → {hpAfter} / {maxHp}{dead, select, yes { · died} other {}}",

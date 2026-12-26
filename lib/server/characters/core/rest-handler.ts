@@ -1,7 +1,10 @@
 import type { Prisma } from '@prisma/client';
 
 import { buildRestingParty } from './rest-party';
-import { recoverScaleDays } from './scale-day';
+import {
+    hasDayScale,
+    recoverScaleDays,
+} from './scale-day';
 import { type RestedHero, writeRested } from './write-rested';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -14,6 +17,7 @@ import {
     publishGameClock,
     restMinutesOf,
 } from '@/lib/server/campaigns/game-clock';
+import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import {
     lockCharacters,
@@ -207,6 +211,10 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
         : { members: [], classesById: {} };
 
     const updated = await prisma.$transaction(async (tx) => {
+        // the clock tick locks the campaign before the heroes: a rest that crosses a day must take them in the same order
+        if (restMinutesOf(body.kind) > 0 && hasDayScale(campaign.rules))
+            await lockCampaignRow(tx, campaign.id, 'no-key-update');
+
         const locked = await lockCharacters(tx, ids);
 
         await assertNotInActiveBattle(campaign.id, ids, undefined, tx);
@@ -281,15 +289,22 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
 
         const gameMinutes = await advanceGameClock(tx, campaign.id, minutes);
 
-        await recoverScaleDays(
-            tx,
-            campaign.id,
-            campaign.rules,
-            daysCrossed(gameMinutes - minutes, gameMinutes)
+        const afterDays = new Map(
+            (
+                await recoverScaleDays(
+                    tx,
+                    campaign.id,
+                    campaign.rules,
+                    daysCrossed(gameMinutes - minutes, gameMinutes)
+                )
+            ).map((h) => [h.id, h.resources])
         );
 
         return {
-            characters: rested.map(({ id, resources }) => ({ id, resources })),
+            characters: rested.map(({ id, resources }) => ({
+                id,
+                resources: afterDays.get(id) ?? resources,
+            })),
             gameMinutes,
         };
     });

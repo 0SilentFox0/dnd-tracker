@@ -140,6 +140,8 @@
     "xp": "⭐ Досвід {amount} (разом {total}){hasNote, select, yes { · {note}} other {}}",
     "inspirationGained": "✦ Отримано натхнення",
     "inspirationRemoved": "✦ Натхнення знято",
+    "resourcesEditScales": "ДМ змінив ресурси: {changes}",
+    "scaleChange": "{scale} {from} → {to}",
     "resourcesEdit": "ДМ змінив ресурси",
     "choicesEdit": "✎ Змінено вибори (раса, риси, опції класу)",
     "battleResult": "⚔ Після бою: HP {hpBefore} → {hpAfter} / {maxHp}{dead, select, yes { · загинув} other {}}",
