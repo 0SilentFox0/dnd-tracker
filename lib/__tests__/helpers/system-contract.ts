@@ -54,7 +54,11 @@ export function assertSystemContract(
     }
 
     expect([true, undefined]).toContain(definition.progression.levels);
-    expect(Object.keys(definition.progression.hpLabel).sort()).toEqual([
+    const { logLines = {}, ...hpLabel } = definition.progression.hpLabel;
+
+    for (const [from, to] of Object.entries(logLines))
+        expect(to, `hpLabel.logLines.${from}`).toMatch(/^\w+(\.\w+)+$/);
+    expect(Object.keys(hpLabel).sort()).toEqual([
         'buffHint',
         'chip',
         'debuffHint',
