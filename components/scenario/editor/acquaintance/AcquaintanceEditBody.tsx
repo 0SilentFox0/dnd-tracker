@@ -1,19 +1,21 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import {
     canSubmit,
+    type Fields,
     FORM_ID,
     payload,
     type Section,
     sectionTitle,
-    useFields,
 } from './acquaintance-fields';
 import type { AcquaintanceDialogTarget } from './acquaintance-target';
 import { AcquaintanceForm } from './AcquaintanceForm';
 import { AcquaintanceJournal } from './AcquaintanceJournal';
 
+import { LoadingState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
@@ -41,7 +43,7 @@ export function AcquaintanceEditBody({
 
     const tActions = useTranslations('common.actions');
 
-    const { data } = useAcquaintances(campaignId);
+    const { data, isPending } = useAcquaintances(campaignId);
 
     const { update, remove } = useAcquaintanceActions(campaignId);
 
@@ -49,14 +51,21 @@ export function AcquaintanceEditBody({
 
     const item = data?.items.find((a) => a.id === target.id);
 
-    const [fields, change] = useFields({
+    // only the edits are held: the rest follows the stored entry, also when it arrives after the dialog opened
+    const [edits, setEdits] = useState<Partial<Fields>>({});
+
+    const fields: Fields = {
         kind: item?.kind ?? 'micro',
         characterId: item?.characterId ?? '',
         name: item?.name ?? '',
         description: item?.description ?? '',
         avatarUrl: item?.avatarUrl ?? '',
         dmNote: item?.dmNote ?? '',
-    });
+        ...edits,
+    };
+
+    const change = (patch: Partial<Fields>) =>
+        setEdits((e) => ({ ...e, ...patch }));
 
     const save = async () => {
         const saved = await update
@@ -115,7 +124,9 @@ export function AcquaintanceEditBody({
                 </>
             }
         >
-            {!item ? (
+            {isPending && !item ? (
+                <LoadingState variant="form" />
+            ) : !item ? (
                 <p className="text-sm text-hud-muted">{t('notFound')}</p>
             ) : (
                 <div className="space-y-4">

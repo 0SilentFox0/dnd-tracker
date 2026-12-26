@@ -8,6 +8,7 @@ enableRealIntl();
 
 const hooks = vi.hoisted(() => ({
     items: [] as unknown[],
+    loading: false,
     create: { mutateAsync: vi.fn() },
     update: { mutateAsync: vi.fn() },
     remove: { mutateAsync: vi.fn() },
@@ -18,7 +19,10 @@ const hooks = vi.hoisted(() => ({
 
 vi.mock('@/lib/hooks/acquaintances', () => ({
     useAcquaintances: () => ({
-        data: { isDM: true, enabled: true, items: hooks.items },
+        data: hooks.loading
+            ? undefined
+            : { isDM: true, enabled: true, items: hooks.items },
+        isPending: hooks.loading,
     }),
     useAcquaintanceActions: () => hooks,
 }));
@@ -50,6 +54,7 @@ import {
 } from '@/components/scenario/editor/acquaintance/acquaintance-target';
 import { AcquaintanceDialog } from '@/components/scenario/editor/acquaintance/AcquaintanceDialog';
 import { renderWithConfirm } from '@/components/ui/__tests__/uk-intl';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import type { AcquaintanceView } from '@/types/acquaintances';
 
 Object.assign(Element.prototype, {
@@ -116,6 +121,7 @@ const renderEdit = () =>
 
 beforeEach(() => {
     hooks.items = [];
+    hooks.loading = false;
     hooks.create.mutateAsync.mockResolvedValue(view());
     hooks.addEntry.mutateAsync.mockResolvedValue({});
     hooks.remove.mutateAsync.mockResolvedValue({});
@@ -296,5 +302,39 @@ describe('acquaintanceToolEnabled', () => {
     it('is off on hero pages, whose sections are opened by revealedAt and never become played', () => {
         expect(acquaintanceToolEnabled('hero')).toBe(false);
         expect(acquaintanceToolEnabled('scene')).toBe(true);
+    });
+});
+
+describe('AcquaintanceDialog edit opened before the list arrived', () => {
+    it('fills the form from the entry once it is loaded', async () => {
+        hooks.loading = true;
+
+        const { rerender } = renderEdit();
+
+        expect(screen.queryByText('Знайомство не знайдено')).toBeNull();
+
+        hooks.loading = false;
+        hooks.items = [view()];
+        rerender(
+            <ConfirmProvider>
+            <AcquaintanceDialog
+                campaignId="c1"
+                target={{
+                    mode: 'edit',
+                    id: 'a1',
+                    pageId: 'p1',
+                    sectionId: 's1',
+                }}
+                sections={sections}
+                onInsert={onInsert}
+                onClose={onClose}
+            />
+            </ConfirmProvider>
+        );
+
+        await waitFor(() =>
+            expect(screen.getByDisplayValue('Ярема')).toBeTruthy()
+        );
+        expect(screen.getByDisplayValue('Коваль')).toBeTruthy();
     });
 });
