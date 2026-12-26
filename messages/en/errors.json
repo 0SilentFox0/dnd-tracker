@@ -492,6 +492,7 @@
   "battleNoMap": "This battle has no map",
   "battlePlanInvalidRef": "The plan refers to a participant who is not in the battle",
   "battlePlanItemNotFound": "The plan item was not found or has already been resolved",
+  "battleMountRefused": "Cannot mount: it takes a living ally that nobody else is riding",
   "battleNoParticipants": "No participants for the battle",
   "battleNoSuchAura": "The participant has no such aura",
   "zoneMoveNoZone": "No such zone",

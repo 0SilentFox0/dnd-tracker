@@ -492,6 +492,7 @@
   "battleNoMap": "У цьому бою немає карти",
   "battlePlanInvalidRef": "Посилання плану веде на учасника, якого немає в бою",
   "battlePlanItemNotFound": "Пункт плану не знайдено або його вже розв'язано",
+  "battleMountRefused": "Не можна сісти верхи: потрібен живий союзник, на якому ніхто не їде",
   "battleNoParticipants": "Немає учасників для бою",
   "battleNoSuchAura": "У учасника немає такої аури",
   "zoneMoveNoZone": "Такої зони немає",

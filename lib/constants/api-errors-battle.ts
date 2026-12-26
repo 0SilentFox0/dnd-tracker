@@ -1,6 +1,7 @@
 export const BATTLE_API_ERRORS = {
     BATTLE_RESERVE_NOT_FOUND: 'errors.battleReserveNotFound',
     BATTLE_MORALE_DISABLED: 'errors.battleMoraleDisabled',
+    BATTLE_MOUNT_REFUSED: 'errors.battleMountRefused',
     BATTLE_AWAITING_DM: 'errors.battleAwaitingDm',
     BATTLE_INITIATIVE_ORDER_INVALID: 'errors.battleInitiativeOrderInvalid',
     CRIT_PENDING: 'errors.critPending',
