@@ -116,6 +116,8 @@ Themed surfaces use Tailwind tokens from `app/globals.css` (`bg-hud-page/surface
 
 `NONCE_CSP_ENFORCED` stays `false` until production reports are clean.
 
+**Blocked since 2026-12-26:** on Vercel no script carries the nonce (the markup has `nonce: $undefined`), though `next start` stamps them all: the request header set in `proxy.ts` does not reach the render. Enforcing now would break every page under a nonce prefix. First cure it on a preview until `pnpm csp:check <url>` passes there; only then the seven days below start.
+
 **Criterion:** seven days in a row after the release that contains the points above, with at least one real session on each of battle with a map and dice, music from YouTube, a show, a call, the map editor with a catalog import and the compendium import, and no `[csp-report]` line for a page under a nonce prefix that comes from our code. Ours is any line with `blocked-uri=inline` or `eval` whose `source-file` is on our domain, and any host that is found in the repository. Browser extensions (`chrome-extension:`, `moz-extension:`, `safari-web-extension:`, injected hosts unknown to the repository) do not count. A `dropped: body too large` line means the day is unknown, not clean. If the log retention of the Vercel plan is shorter than a week, read the logs daily or attach a drain.
 
 Silence proves nothing until the pipeline is seen working (Chrome delivers reports over HTTPS only, so it cannot be checked on localhost). On the first day open a production `/campaigns` page, run `document.body.insertAdjacentHTML('beforeend', '<img src=x onerror=1>')` in the console and find the `[csp-report]` line in the logs within a couple of minutes.
