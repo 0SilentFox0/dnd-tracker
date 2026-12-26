@@ -41,6 +41,8 @@ const LISTS = characterKeys.lists('c');
 
 const LOG = characterKeys.log('c', 'h');
 
+const STASH = characterKeys.stash('c', 'h');
+
 const setup = <T,>(use: () => T) => {
     const client = new QueryClient();
 
@@ -88,6 +90,7 @@ describe('useRest', () => {
             characterKeys.sheet('c'),
             LISTS,
             characterKeys.logs('c'),
+            characterKeys.stashes('c'),
         ]);
         expect(client.getQueryData(campaignKeys.clock('c'))).toEqual({
             gameMinutes: 480,
@@ -111,11 +114,11 @@ describe('useSheetRoll', () => {
     it.each([
         ['a plain roll', {}, [LOG]],
         ['inspiration not spent', { useInspiration: false }, [LOG]],
-        ['inspiration spent', { useInspiration: true }, [SHEET, LISTS, LOG]],
+        ['inspiration spent', { useInspiration: true }, [SHEET, LISTS, LOG, STASH]],
         [
             'an extra of the system',
             { extra: { fortune: 1 } },
-            [SHEET, LISTS, LOG],
+            [SHEET, LISTS, LOG, STASH],
         ],
     ])('%s', async (_, body, expected) => {
         vi.mocked(postSheetRoll).mockResolvedValue({} as never);

@@ -33,12 +33,14 @@ const partyKeys = (c: string) => [
     characterKeys.sheet(c),
     characterKeys.lists(c),
     characterKeys.logs(c),
+    characterKeys.stashes(c),
 ];
 
 const heroKeys = (c: string, id: string) => [
     characterKeys.sheet(c, id),
     characterKeys.lists(c),
     characterKeys.log(c, id),
+    characterKeys.stash(c, id),
 ];
 
 export function useRest(campaignId: string) {
