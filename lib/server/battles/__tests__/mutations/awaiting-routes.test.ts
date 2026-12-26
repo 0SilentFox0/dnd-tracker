@@ -65,9 +65,10 @@ async function allowing(
 }
 
 describe('allowWhileAwaitingDm', () => {
-    it('лише рішення щодо резерву, адмінка та morale-check працюють під час очікування ДМ', async () => {
+    it('лише рішення щодо резерву, адмінка, кидок перевірки та morale-check працюють під час очікування ДМ', async () => {
         expect(await allowing('allowWhileAwaitingDm')).toEqual([
             'add-participant',
+            'check-roll',
             'complete',
             'crit-choice',
             'morale-check',
@@ -81,8 +82,9 @@ describe('allowWhileAwaitingDm', () => {
         ]);
     });
 
-    it('allowWhileCritPending: лише вибір крита, вікно контрзаклинання, завершення, скидання й відкат', async () => {
+    it('allowWhileCritPending: лише вибір крита, вікно контрзаклинання, кидок перевірки, завершення, скидання й відкат', async () => {
         expect(await allowing('allowWhileCritPending')).toEqual([
+            'check-roll',
             'complete',
             'counter-window',
             'crit-choice',

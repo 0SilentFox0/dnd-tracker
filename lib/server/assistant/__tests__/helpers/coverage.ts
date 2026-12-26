@@ -408,6 +408,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/battles/[battleId]/check-roll',
+        methods: ['POST'],
+        task: 10,
+        adapter: 'battle-check-roll',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/battles/[battleId]/counter-window',
         methods: ['POST'],
         task: 10,

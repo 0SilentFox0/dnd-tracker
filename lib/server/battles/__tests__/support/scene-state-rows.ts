@@ -210,7 +210,39 @@ const PAUSED: Row[] = [
     },
 ];
 
+const rolled = resolved({
+    id: 'rolled',
+    trigger: { event: 'turnEnd' },
+    effects: [{ kind: 'check', dice: '1d20', atLeast: 11, success: [] }],
+});
+
+const waiting = data(hero, {
+    pendingChecks: [
+        {
+            id: 'c',
+            ownerId: 'hero',
+            abilityKey: rolled.key,
+            fallback: rolled,
+            effectIndex: 0,
+            event: { type: 'turnEnd', actorId: 'hero' },
+            round: 1,
+            depth: 0,
+            dice: '1d20',
+            bonus: 0,
+            atLeast: 11,
+        },
+    ],
+});
+
 const CORE: Row[] = [
+    {
+        does: 'a check rolled',
+        operation: 'check-roll',
+        ps: [waiting, foeNear],
+        body: {
+            rolls: [{ participantId: 'hero', checkId: 'c', dice: 'auto' }],
+        },
+    },
     {
         does: 'an action ability',
         operation: 'ability-action',
