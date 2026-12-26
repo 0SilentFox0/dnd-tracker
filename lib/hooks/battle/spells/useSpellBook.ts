@@ -2,7 +2,6 @@
 
 import { useReducer, useState } from 'react';
 
-import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import { useBattleRules } from '@/lib/hooks/battle/scene/useBattleRules';
 import {
     useBattleSceneActions,
@@ -17,6 +16,7 @@ import { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import { useSpellAutoPick } from '@/lib/hooks/battle/spells/useSpellAutoPick';
 import { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
 import { useSpellCastSubmit } from '@/lib/hooks/battle/spells/useSpellCastSubmit';
+import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
 import { useText } from '@/lib/i18n/use-text';
 import {
     casterUsesUniversalSlot,

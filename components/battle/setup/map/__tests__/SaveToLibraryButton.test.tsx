@@ -24,7 +24,10 @@ vi.mock('@/lib/hooks/battle-maps', () => ({
     useSaveMapToLibrary: () => ({ save, isPending: false }),
 }));
 
-vi.mock('@/lib/hooks/common', () => ({ useNotify: () => notify }));
+vi.mock('@/lib/hooks/common', async (importOriginal) => ({
+    ...(await importOriginal()),
+    useNotify: () => notify,
+}));
 
 vi.mock('@/components/ui/responsive-dialog', () => ({
     ResponsiveDialog: ({
@@ -114,8 +117,12 @@ describe('SaveToLibraryButton', () => {
         render(<SaveToLibraryButton campaignId="c1" editor={editor} />);
 
         open();
-        fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Cave' } });
-        fireEvent.submit(screen.getByRole('textbox').closest('form') as HTMLFormElement);
+        fireEvent.change(screen.getByRole('textbox'), {
+            target: { value: 'Cave' },
+        });
+        fireEvent.submit(
+            screen.getByRole('textbox').closest('form') as HTMLFormElement
+        );
         fireEvent.click(screen.getByRole('button', { name: 'close' }));
         open();
         done({ id: 'm1' });

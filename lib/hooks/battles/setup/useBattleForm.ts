@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -34,6 +34,29 @@ interface UseBattleFormParams {
     map?: BattleMapConfig | null;
     startZones?: BattleMapConfig['startZones'];
     library?: { mapId: string | null; isLinked: boolean; unlink?: boolean };
+}
+
+/** Which map a save names: the linked one stays, otherwise the unlinked, the library one or the battle's own */
+function mapPart({
+    isLinked,
+    unlink,
+    libraryMapId,
+    map,
+    zones,
+}: {
+    isLinked: boolean | undefined;
+    unlink: boolean | undefined;
+    libraryMapId: string | null | undefined;
+    map: BattleMapConfig | null | undefined;
+    zones: BattleMapConfig['startZones'] | null;
+}) {
+    if (isLinked) return { startZones: zones };
+
+    if (unlink) return { mapId: null, startZones: zones };
+
+    if (libraryMapId) return { mapId: libraryMapId, startZones: zones };
+
+    return { map: map ?? null };
 }
 
 function useSetupBattleDelete(
@@ -121,19 +144,16 @@ export function useBattleForm({
 
     const zones = battleId ? (startZones ?? null) : startZones;
 
-    const body = {
-        name: formData.name,
-        description: formData.description,
-        participants,
-        turnTimerSeconds: formData.turnTimerSeconds,
-        ...(isLinked
-            ? { startZones: zones }
-            : unlink
-              ? { mapId: null, startZones: zones }
-              : libraryMapId
-                ? { mapId: libraryMapId, startZones: zones }
-                : { map: map ?? null }),
-    };
+    const body = useMemo(
+        () => ({
+            name: formData.name,
+            description: formData.description,
+            participants,
+            turnTimerSeconds: formData.turnTimerSeconds,
+            ...mapPart({ isLinked, unlink, libraryMapId, map, zones }),
+        }),
+        [formData, participants, isLinked, unlink, libraryMapId, map, zones]
+    );
 
     // what a save of the form as it was opened would have sent
     const [opened] = useState(body);

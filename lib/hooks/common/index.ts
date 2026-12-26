@@ -134,6 +134,7 @@ export { SEARCH_DEBOUNCE_MS, type SearchState, useSearch } from './useSearch';
 export { useSetLocale } from './useSetLocale';
 export { useSingleFlight } from './useSingleFlight';
 export { useSmoothHeight } from './useSmoothHeight';
+export { useSubmitTicket } from './useSubmitTicket';
 export { swipeTarget, useSwipeTabs } from './useSwipeTabs';
 export { useSyncedState } from './useSyncedState';
 export { tabDirection, useTabDirection } from './useTabDirection';

@@ -190,7 +190,7 @@
     "lib/hooks/battle/spells/useSpellBookTargets.ts#useSpellBookTargets": 132,
     "lib/hooks/battle/spells/useSpellMapTargeting.ts#useSpellMapTargeting": 144,
     "lib/hooks/battle/turn/usePlayerTurn.ts#usePlayerTurn": 189,
-    "lib/hooks/battles/setup/useBattleForm.ts#useBattleForm": 146,
+    "lib/hooks/battles/setup/useBattleForm.ts#useBattleForm": 143,
     "lib/hooks/battles/setup/useBattleMapEditor.ts#useBattleMapEditor": 164,
     "lib/hooks/battles/setup/useBattleParticipants.ts#useBattleParticipants": 128,
     "lib/hooks/battles/setup/useBattlePlacement.ts#useBattlePlacement": 164,

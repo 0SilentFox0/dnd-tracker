@@ -4,12 +4,12 @@ import { type Dispatch, useEffect, useEffectEvent } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useCritPause } from '@/lib/hooks/battle/attack/useCritPause';
-import { useSubmitTicket } from '@/lib/hooks/battle/attack/useSubmitTicket';
 import {
     useBattleSceneActions,
     useBattleSceneChrome,
     useBattleSceneData,
 } from '@/lib/hooks/battle/scene/useBattleScene';
+import { useSubmitTicket } from '@/lib/hooks/common/useSubmitTicket';
 import { textRef } from '@/lib/i18n/text-ref';
 import {
     type SpellFlowAction,
