@@ -14,6 +14,7 @@ import {
 } from './player-fields';
 import { canSeeExactStats, type Viewer } from './visibility';
 
+import type { AnyEffect } from '@/lib/utils/abilities/schema/effects';
 import { NEUTRAL_HIDDEN_STATS } from '@/lib/utils/battle/combat-stats';
 import { withoutPosition } from '@/lib/utils/battle/fog/place';
 import { stubReserve } from '@/lib/utils/battle/participant/reserve';
@@ -32,6 +33,7 @@ import type {
     BattleAttack,
     BattleParticipant,
 } from '@/types/battle';
+import type { PendingCheck } from '@/types/battle-checks';
 
 export const NEUTRAL_SCORES = {
     strength: 10,
@@ -127,6 +129,34 @@ function redactEffect(e: ActiveEffect): ActiveEffect {
     });
 }
 
+/** Only who waits and for which ability: no dice, numbers, branches or triggering event; `dice: ''` marks it. */
+function redactChecks(
+    checks: readonly PendingCheck[],
+    abilities: readonly ResolvedAbility[]
+): PendingCheck[] {
+    return checks.map(({ id, ownerId, abilityKey, round, fallback }) => {
+        const found =
+            fallback ?? abilities.find((a) => a.key === abilityKey);
+
+        return {
+            id,
+            ownerId,
+            abilityKey,
+            round,
+            effectIndex: 0,
+            depth: 0,
+            event: { type: 'roundStart' },
+            dice: '',
+            bonus: 0,
+            atLeast: 0,
+            ...(found && { fallback: nameOnly(found) }),
+        };
+    });
+}
+
+const nameOnly = ({ key, name, label, source, trigger }: ResolvedAbility) =>
+    ({ key, name, label, source, trigger, effects: [] }) as unknown as ResolvedAbility;
+
 const redactEffects = (effects: ActiveEffect[]) =>
     effects.filter((e) => !e.concealed).map(redactEffect);
 
@@ -138,18 +168,21 @@ const redactAttack = (a: BattleAttack): BattleAttack => ({
     damageDice: '',
 });
 
+const isSecretFlag = (e: ResolvedAbility['effects'][number]) =>
+    'flag' in e &&
+    typeof e.flag === 'string' &&
+    SECRET_EFFECT_FLAGS.has(e.flag);
+
+// the thresholds and branches of a check are the DM's; the ability keeps its name
+const isCheck = (e: ResolvedAbility['effects'][number]) =>
+    (e as AnyEffect).kind === 'check';
+
 function redactAbilities(abilities: ResolvedAbility[]): ResolvedAbility[] {
     return abilities.flatMap((a) => {
-        const effects = a.effects.filter(
-            (e) =>
-                !(
-                    'flag' in e &&
-                    typeof e.flag === 'string' &&
-                    SECRET_EFFECT_FLAGS.has(e.flag)
-                )
-        );
+        const effects = a.effects.filter((e) => !isSecretFlag(e) && !isCheck(e));
 
-        if (!effects.length && a.effects.length) return [];
+        if (!effects.length && a.effects.length && !a.effects.some(isCheck))
+            return [];
 
         const { key, name, label, source, trigger } = a;
 
@@ -214,6 +247,12 @@ function redactOne(
             attacks: (attacks ?? []).map(redactAttack),
             equippedArtifacts: [],
             resolvedAbilities: redactAbilities(resolvedAbilities ?? []),
+            ...(!!p.battleData.pendingChecks?.length && {
+                pendingChecks: redactChecks(
+                    p.battleData.pendingChecks,
+                    resolvedAbilities ?? []
+                ),
+            }),
             ...(battleSlot && { system: battleSlot }),
         },
         actionFlags: projectFields(p.actionFlags, ACTION_FLAG_FIELDS),
@@ -315,6 +354,12 @@ function redactPatch(
                     resolvedAbilities:
                         battleData.resolvedAbilities &&
                         redactAbilities(battleData.resolvedAbilities),
+                    pendingChecks: battleData.pendingChecks?.length
+                        ? redactChecks(
+                            battleData.pendingChecks,
+                            owner.battleData.resolvedAbilities ?? []
+                        )
+                        : undefined,
                     system:
                         battleData.system &&
                         redact.battle({

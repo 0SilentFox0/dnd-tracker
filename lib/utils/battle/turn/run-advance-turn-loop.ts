@@ -1,4 +1,5 @@
 import { berserkBonusOf, runBerserkTurn } from './berserk';
+import { withTurnResume } from './check-pause';
 import type { LoopEnv, LoopState } from './loop-state';
 import { roundTransition } from './round-transition';
 
@@ -9,6 +10,7 @@ import {
     sitsOutTurn,
     takesTurn,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
 import { reserveOf } from '@/lib/utils/battle/participant/reserve';
 import { processTurnStart } from '@/lib/utils/battle/turn/enter-source-turn';
@@ -34,6 +36,8 @@ export interface AdvanceTurnLoopParams {
     map?: BattleMapConfig | null;
     rules: Ruleset;
     hold?: boolean;
+    /** The turn at the current index was held for checks: play its forced part first */
+    resumeForced?: boolean;
 }
 
 export interface AdvanceTurnLoopResult {
@@ -226,7 +230,13 @@ export function runAdvanceTurnLoop(
 
     const maxAttempts = initiativeOrder.length * 2;
 
-    let settled = false;
+    const current = st.order[st.index];
+
+    // nothing forced holds them any more: the turn stays theirs
+    let settled =
+        !!params.resumeForced &&
+        (!(current && playForcedTurn(st, env, current, current)) ||
+            !!verdict(st.order).result);
 
     while (!settled && st.attempts < maxAttempts) {
         st.attempts++;
@@ -281,6 +291,17 @@ function passTurnOnce(st: LoopState, env: LoopEnv, verdict: Verdict): boolean {
     const { result, awaiting } = verdict(st.order);
 
     if (result) return true;
+
+    // the server waits for the people who have to roll
+    if (hasOpenChecks(st.order)) {
+        st.order = withTurnResume(
+            st.order,
+            st.index,
+            started.skipTurn ? 'advance' : 'forced'
+        );
+
+        return true;
+    }
 
     const active = isActive(started.participant);
 

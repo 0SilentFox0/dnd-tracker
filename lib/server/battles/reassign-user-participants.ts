@@ -55,6 +55,7 @@ export async function reassignUserParticipants(
                     operation: 'reassign-controller',
                     access: BattleAccess.DM,
                     allowWhileAwaitingDm: true,
+                    allowWhileCheckPending: true,
                     allowWhileCritPending: true,
                     schema: reassignControllerSchema,
                     mutate: reassignControllerMutation,

@@ -102,6 +102,7 @@ export interface RunBattleMutationOptions<TBody> {
     requireStatus?: BattleStatus | BattleStatus[];
     allowWhileAwaitingDm?: boolean;
     allowWhileCritPending?: boolean;
+    allowWhileCheckPending?: boolean;
     schema?: ZodType<TBody>;
     /** When BODY_LIMITS.default is not enough */
     maxBodyBytes?: number;

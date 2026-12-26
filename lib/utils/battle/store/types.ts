@@ -159,6 +159,7 @@ export type ScenePatch = Partial<
         | 'turnIndex'
         | 'pendingChoice'
         | 'startedAt'
+        | 'turnStartedAt'
         | 'completedAt'
     >
 > & {

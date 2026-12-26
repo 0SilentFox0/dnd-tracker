@@ -28,7 +28,8 @@ export type BattleRuleCode =
     | 'action_rejected'
     | 'ability_limit'
     | 'awaiting_dm'
-    | 'crit_pending';
+    | 'crit_pending'
+    | 'check_pending';
 
 export class BattleRuleError extends Error {
     constructor(

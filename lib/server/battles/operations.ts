@@ -12,6 +12,7 @@ import {
     auraZoneSchema,
     bonusActionSchema,
     castSpellSchema,
+    checkRollSchema,
     counterWindowSchema,
     mazeActionSchema,
     mazeMarkSchema,
@@ -56,6 +57,21 @@ const OPERATIONS: Record<string, Loader> = {
             mutate: abilityActionMutation,
         };
     }),
+    // allowed in every waiting state: the pause must not deadlock a battle
+    'check-roll': operation({
+        access: MEMBER,
+        allowWhileAwaitingDm: true,
+        allowWhileCheckPending: true,
+        allowWhileCritPending: true,
+        rateLimitScope: 'abilityAction',
+        load: async () => {
+            const { checkRollMutation } = await import(
+                '@/lib/server/battles/mutations/check-roll/check-roll-mutation'
+            );
+
+            return { schema: checkRollSchema, mutate: checkRollMutation };
+        },
+    }),
     'counter-window': operation({
         access: MEMBER,
         allowWhileCritPending: true,
@@ -74,6 +90,7 @@ const OPERATIONS: Record<string, Loader> = {
     'add-participant': operation({
         access: DM,
         allowWhileAwaitingDm: true,
+        allowWhileCheckPending: true,
         rateLimitScope: 'participantPatch',
         load: async () => {
             const { addParticipantSchema, createAddParticipantMutation } =
@@ -136,6 +153,7 @@ const OPERATIONS: Record<string, Loader> = {
         access: DM,
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
+        allowWhileCheckPending: true,
         rateLimitScope: 'default',
         load: async () => {
             const { completeBattleSchema, completeMutation } = await import(
@@ -212,6 +230,7 @@ const OPERATIONS: Record<string, Loader> = {
         access: DM,
         requireStatus: BattleStatus.ACTIVE,
         allowWhileAwaitingDm: true,
+        allowWhileCheckPending: true,
         rateLimitScope: 'plan',
         load: async () => {
             const { planResolveMutation } = await import(
@@ -302,6 +321,7 @@ const OPERATIONS: Record<string, Loader> = {
         requireStatus: undefined,
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
+        allowWhileCheckPending: true,
         rateLimitScope: 'default',
         load: async () => {
             const { resetMutation } = await import(
@@ -332,6 +352,7 @@ const OPERATIONS: Record<string, Loader> = {
         requireStatus: undefined,
         allowWhileAwaitingDm: true,
         allowWhileCritPending: true,
+        allowWhileCheckPending: true,
         rateLimitScope: 'default',
         load: async () => {
             const { createRollbackMutation, rollbackSchema } = await import(
@@ -392,6 +413,7 @@ const OPERATIONS: Record<string, Loader> = {
     'participants.patch': operation({
         access: DM,
         allowWhileAwaitingDm: true,
+        allowWhileCheckPending: true,
         rateLimitScope: 'participantPatch',
         load: async ({ participantId }: BattleOperationParams) => {
             const { patchParticipantMutation } = await import(

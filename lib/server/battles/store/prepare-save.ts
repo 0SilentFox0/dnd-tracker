@@ -94,7 +94,9 @@ export function prepareSave(
         nextPatched.turnIndex !== scene.turnIndex ||
         nextPatched.status !== scene.status;
 
-    const turnStartedAt = moved ? new Date() : (scene.turnStartedAt ?? null);
+    const turnStartedAt = moved
+        ? new Date()
+        : (nextPatched.turnStartedAt ?? null);
 
     const nextScene: BattleSceneState = { ...nextPatched, turnStartedAt };
 

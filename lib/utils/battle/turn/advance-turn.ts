@@ -1,3 +1,4 @@
+import { withTurnResume } from './check-pause';
 import { beforeAdvanceHooks, runTurnHooks } from './hooks';
 import { runAdvanceTurnLoop } from './run-advance-turn-loop';
 import { endTurnOf, turnEndAction } from './turn-ending';
@@ -7,6 +8,7 @@ import { resetTurnState } from './turn-state';
 import { textRef } from '@/lib/i18n/text-ref';
 import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run-abilities';
+import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
@@ -47,7 +49,38 @@ export interface AdvanceAfterRemovalInput extends AdvanceTurnInput {
 }
 
 export function advanceTurn(input: AdvanceTurnInput): AdvanceTurnOutput {
-    return advanceFrom(input, false);
+    const { participants, pending, scene } = input;
+
+    if (!hasOpenChecks(participants)) return advanceFrom(input, false);
+
+    // the turn passes after the last roll
+    const { turnIndex, round, status } = scene;
+
+    return {
+        participants: withTurnResume(participants, turnIndex, 'advance'),
+        pending,
+        scene: { turnIndex, round, status },
+        actions: [],
+    };
+}
+
+/** The held turn of a berserker or a forced attacker: played now, then the initiative goes on. */
+export function resumeForcedTurn(input: AdvanceTurnInput): AdvanceTurnOutput {
+    const next = passTurn(input, {
+        leavesExtraTurn: false,
+        logLength: input.scene.eventSeq,
+        resumeForced: true,
+    });
+
+    return {
+        participants: next.participants,
+        pending: next.pending ?? input.pending,
+        scene: {
+            ...next.scene,
+            ...(next.map && next.map !== input.map && { map: next.map }),
+        },
+        actions: next.actions,
+    };
 }
 
 export function advanceAfterRemoval({
@@ -257,7 +290,11 @@ function takeExtraTurn(
 
 function passTurn(
     { participants, pending, scene, rng, map, rules, hold }: AdvanceTurnInput,
-    from: { leavesExtraTurn: boolean; logLength: number }
+    from: {
+        leavesExtraTurn: boolean;
+        logLength: number;
+        resumeForced?: boolean;
+    }
 ): NextTurn {
     const reserve = reserveOf(pending);
 
@@ -274,6 +311,7 @@ function passTurn(
         map,
         rules,
         hold,
+        resumeForced: from.resumeForced,
     });
 
     const newLogEntries = [...loop.newLogEntries];

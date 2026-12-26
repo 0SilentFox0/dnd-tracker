@@ -11,6 +11,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { safeParseInput } from '@/lib/utils/api/safe-parse-input';
+import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { controls, currentOf } from '@/lib/utils/battle/common/control';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { modeBlockedText } from '@/lib/utils/battle/modes/server';
@@ -179,6 +180,15 @@ export function guardBattleContext<TBody>(
                 ? API_ERRORS.COUNTER_WINDOW_OPEN
                 : API_ERRORS.CRIT_PENDING
         );
+    }
+
+    if (
+        !options.allowWhileCheckPending &&
+        !isDryRun &&
+        loaded.scene.status === BattleStatus.ACTIVE &&
+        hasOpenChecks(loaded.participants)
+    ) {
+        throw new BattleRuleError('check_pending', API_ERRORS.CHECK_PENDING);
     }
 
     return { ctx, awaiting, isDryRun };

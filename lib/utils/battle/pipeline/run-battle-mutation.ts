@@ -1,3 +1,4 @@
+import { settleCheckPause } from './run-battle-mutation/check-pause';
 import { emitPhase } from './run-battle-mutation/emit';
 import { guardBattleContext, loadAndParse } from './run-battle-mutation/guard';
 import { persistPhase } from './run-battle-mutation/persist';
@@ -54,12 +55,16 @@ export async function runGuardedBattleOperationCore<TBody>(
         deps.rng
     );
 
-    const mutated = guardTurnOrder(
+    const applied = guardTurnOrder(
         loaded.scene,
         loaded.participants,
         await options.mutate(ctx, body),
         options.operation
     );
+
+    const mutated = isDryRun
+        ? applied
+        : settleCheckPause(loaded, applied, rngOf(ctx));
 
     const { withPlan, audio } = planPhase({
         loaded,
