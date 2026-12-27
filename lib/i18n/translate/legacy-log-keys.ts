@@ -1,11 +1,8 @@
+import { LEGACY_CORE_KEYS } from '@/lib/utils/battle/log/legacy';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
-const CORE: [string, string][] = [
-    ['errors.castUnit.', 'abilityText.derived.castUnit.'],
-];
-
 const LEGACY = new Map([
-    ...CORE,
+    ...LEGACY_CORE_KEYS,
     ...(SYSTEM_META as readonly SystemMeta[]).flatMap((meta) =>
         Object.entries(meta.i18n.legacyKeys ?? {})
     ),

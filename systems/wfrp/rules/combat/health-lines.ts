@@ -13,6 +13,7 @@ export const WFRP_HEALTH_LINES: Readonly<Record<string, string>> = {
     'battleLog.dm.scaleNerf': 'battleWfrp.health.scaleNerf',
     'battleLog.spellFx.pendingHit': 'battleWfrp.health.pendingHit',
     'battleLog.transform.applied': 'battleWfrp.health.transformed',
+    'abilityText.derived.castUnit.health': 'battleWfrp.health.castUnit',
     'abilityText.log.damage': 'battleWfrp.health.abilityDamage',
     'abilityText.log.heal': 'battleWfrp.health.abilityHeal',
     'abilityText.log.revive': 'battleWfrp.health.abilityRevive',

@@ -15,6 +15,11 @@ const EXACT_NUMBERS =
 export const withoutExactNumbers = (resultText: string): string =>
     resultText.replace(EXACT_NUMBERS, '');
 
+/** Old prefixes of core log keys and where their texts live now */
+export const LEGACY_CORE_KEYS: [string, string][] = [
+    ['errors.castUnit.', 'abilityText.derived.castUnit.'],
+];
+
 export function splitLegacyTriggers(lines: readonly LogLine[]): {
     headline: LogLine;
     lines: LogLine[];

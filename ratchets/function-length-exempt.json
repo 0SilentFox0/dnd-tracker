@@ -171,7 +171,6 @@
     "lib/hooks/battle/scene/map/useBattleMapScene.ts#useBattleMapScene": 139,
     "lib/hooks/battle/scene/map/useMapSceneTools.ts#useMapSceneTools": 174,
     "lib/hooks/battle/scene/sync/usePusherBattleSync.ts#usePusherBattleSync": 158,
-    "lib/hooks/battle/spells/spellBookView.ts#buildSpellBookView": 129,
     "lib/hooks/battle/spells/useSpellBook.ts#useSpellBook": 157,
     "lib/hooks/battle/spells/useSpellBookTargets.ts#useSpellBookTargets": 132,
     "lib/hooks/battle/spells/useSpellMapTargeting.ts#useSpellMapTargeting": 144,

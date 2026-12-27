@@ -119,7 +119,9 @@ export function creatureCaption(
 ) {
     const share = caster && creatureMana(caster, rules);
 
-    return share ? textRef('battleWizards.spell.pay.creature', share) : undefined;
+    return share
+        ? textRef('battleWizards.spell.pay.creature', share)
+        : undefined;
 }
 
 const sourceValueOf = (
@@ -149,10 +151,7 @@ function spellChecks({
     layer,
 }: Pick<SpellBookViewInput, 'scene' | 'caster' | 'spells' | 'selected'> & {
     state: Targeting['state'];
-    flags: Pick<
-        SpellBookViewInput['flags'],
-        'free' | 'special' | 'bypassCost'
-    >;
+    flags: Pick<SpellBookViewInput['flags'], 'free' | 'special' | 'bypassCost'>;
     source: Pick<
         SpellBookViewInput['source'],
         'grantsOf' | 'grantOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'
@@ -236,6 +235,47 @@ function spellChecks({
     };
 }
 
+type Scene = SpellBookViewInput['scene'];
+
+function castPreviewOf(
+    scene: Scene,
+    caster: BattleParticipant | null,
+    selected: BookSpell | null,
+    state: SpellFlowState
+) {
+    if (!caster || !selected || !state.pick?.castTest) return null;
+
+    const { tested } = ruleSystemOf(scene.battle.rules).magic;
+
+    return (
+        tested?.castPreview(
+            caster,
+            selected.casting?.magic,
+            scene.battle.rules
+        ) ?? null
+    );
+}
+
+/** The roll a campaign payment asks for, at the level the spell goes out */
+function rollHintOf(
+    scene: Scene,
+    caster: BattleParticipant | null,
+    selected: BookSpell | null,
+    state: SpellFlowState,
+    slotChoices: SpellBookViewInput['source']['slotChoices']
+) {
+    if (!state.pick?.layerRoll || !caster || !selected) return null;
+
+    const chosen = slotChoices.find((o) => o.key === state.slotKey);
+
+    const level = Math.max(
+        chosen?.castLevel ?? state.castLevel ?? 0,
+        selected.level
+    );
+
+    return layerRollHint(scene.battle.rules, caster, level);
+}
+
 export function buildSpellBookView({
     scene,
     text,
@@ -273,24 +313,6 @@ export function buildSpellBookView({
 
     const layer = caster ? layerOf(caster) : undefined;
 
-    const rollLevel =
-        selected &&
-        Math.max(
-            slotChoices.find((o) => o.key === state.slotKey)?.castLevel ??
-                state.castLevel ??
-                0,
-            selected.level
-        );
-
-    const castPreview =
-        magic && caster && selected && state.pick?.castTest
-            ? (ruleSystemOf(scene.battle.rules).magic.tested?.castPreview(
-                  caster,
-                  selected.casting?.magic,
-                  scene.battle.rules
-              ) ?? null)
-            : null;
-
     return {
         rules: scene.battle.rules,
         castChoices,
@@ -298,7 +320,7 @@ export function buildSpellBookView({
             state.pick?.passenger && caster
                 ? passengersOf(map, order, caster)
                 : null,
-        cast: castPreview,
+        cast: magic ? castPreviewOf(scene, caster, selected, state) : null,
         caster,
         spells,
         byLevel,
@@ -325,10 +347,7 @@ export function buildSpellBookView({
         layered: !!layer,
         slotsHidden: magic || replacesSlots(layer?.pay),
         healthChosen: !!layer && !!state.slotKey?.startsWith('hp:'),
-        rollHint:
-            state.pick?.layerRoll && caster && rollLevel !== null
-                ? layerRollHint(scene.battle.rules, caster, rollLevel ?? 0)
-                : null,
+        rollHint: rollHintOf(scene, caster, selected, state, slotChoices),
         slotCostLabel: (s: BookSpell) =>
             slotCostLabelOf(s, {
                 special: !!special,
