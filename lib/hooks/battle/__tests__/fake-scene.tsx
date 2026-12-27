@@ -11,6 +11,7 @@ import { BattleSceneContexts } from '@/lib/hooks/battle/scene/context/BattleScen
 import type { BattleSceneValue } from '@/lib/hooks/battle/types';
 import { ConfirmContext } from '@/lib/hooks/common';
 import { IntlWrapper } from '@/lib/i18n/test/intl-wrapper';
+import { withCourage } from '@/lib/test/courage';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import type { MapAim, MapPick } from '@/lib/utils/battle/interaction';
 import {
@@ -26,7 +27,6 @@ import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 import type { ResultFx } from '@/types/battle/scene';
-import { withCourage } from '@/lib/test/courage';
 
 export interface FakeSceneOptions {
     toastMessage?: string;

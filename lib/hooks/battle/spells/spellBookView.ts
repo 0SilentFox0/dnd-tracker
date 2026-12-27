@@ -4,6 +4,7 @@ import type { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import type { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import type { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
 import type { useText } from '@/lib/i18n/react/use-text';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
 import {
     costBlocked,
