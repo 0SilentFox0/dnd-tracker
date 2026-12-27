@@ -57,11 +57,35 @@ export interface WhatsNewEntry {
 export type HelpBlockDef =
     | { kind: 'p' }
     | { kind: 'list'; count: number }
-    | { kind: 'link'; href: string };
+    | { kind: 'link'; href: string }
+    | { kind: 'shot'; id: string }
+    | { kind: 'keys'; keys: string[] };
+
+export const HELP_AREAS = [
+    'start',
+    'campaign',
+    'hero',
+    'battle',
+    'maps',
+    'world',
+    'libraries',
+    'scenario',
+    'media',
+    'rules',
+    'ai',
+    'account',
+] as const;
+
+export type HelpArea = (typeof HELP_AREAS)[number];
 
 export interface HelpArticleDef {
     slug: string;
+    area: HelpArea;
     audience: OnboardingAudience;
+    /** Route patterns the article describes, `[x]` for dynamic segments */
+    pages?: string[];
+    open?: { rail: string } | { href: string };
+    related?: string[];
     sections: { blocks: HelpBlockDef[] }[];
 }
 

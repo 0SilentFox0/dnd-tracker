@@ -1,10 +1,66 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+    DM_DASHBOARD_SECTIONS,
+    PLAYER_DASHBOARD_SECTIONS,
+    PLAYER_LIBRARY_KEYS,
+} from '@/lib/constants/campaign/dashboard';
 import { LOCALES } from '@/lib/i18n/config';
 import { localSource } from '@/lib/i18n/scopes/local-source';
 import { HELP_ARTICLES } from '@/lib/onboarding/help';
 
 type Tree = Record<string, unknown>;
+
+const RAIL_KEYS = new Set([
+    ...[...DM_DASHBOARD_SECTIONS, ...PLAYER_DASHBOARD_SECTIONS].map(
+        (s) => s.key
+    ),
+    'overview',
+    'journal',
+    'world',
+    'compendium',
+]);
+
+const PLAYER_RAIL_KEYS = new Set([
+    ...PLAYER_DASHBOARD_SECTIONS.map((s) => s.key),
+    ...PLAYER_LIBRARY_KEYS,
+    'overview',
+    'journal',
+]);
+
+const expectStrings = (v: unknown, count: number, where: string) => {
+    expect(Object.keys(v as Tree), where).toEqual(
+        Array.from({ length: count }, (_, k) => `i${k}`)
+    );
+    for (const item of Object.values(v as Tree))
+        expect(typeof item, where).toBe('string');
+};
+
+describe('help registry', () => {
+    const slugs = HELP_ARTICLES.map((a) => a.slug);
+
+    it('has unique slugs', () => {
+        expect(new Set(slugs).size).toBe(slugs.length);
+    });
+
+    it('relates only to other existing articles', () => {
+        for (const a of HELP_ARTICLES)
+            for (const slug of a.related ?? []) {
+                expect(slugs, a.slug).toContain(slug);
+                expect(slug).not.toBe(a.slug);
+            }
+    });
+
+    it('opens only campaign rail keys its readers have', () => {
+        for (const a of HELP_ARTICLES) {
+            if (!a.open || !('rail' in a.open)) continue;
+
+            const keys = a.audience === 'player' ? PLAYER_RAIL_KEYS : RAIL_KEYS;
+
+            expect([...keys], a.slug).toContain(a.open.rail);
+        }
+    });
+});
 
 describe.each(LOCALES)('help skeleton ↔ %s', (locale) => {
     it('ключі JSON збігаються зі скелетом', async () => {
@@ -18,12 +74,14 @@ describe.each(LOCALES)('help skeleton ↔ %s', (locale) => {
             const node = json[a.slug] as Tree;
 
             expect(Object.keys(node).sort(), a.slug).toEqual([
+                'keywords',
                 'sections',
                 'summary',
                 'title',
             ]);
             expect(typeof node.title, a.slug).toBe('string');
             expect(typeof node.summary, a.slug).toBe('string');
+            expect(typeof node.keywords, a.slug).toBe('string');
 
             const sections = node.sections as Tree;
 
@@ -46,14 +104,9 @@ describe.each(LOCALES)('help skeleton ↔ %s', (locale) => {
                     const v = sec[`b${j}`];
 
                     if (b.kind === 'list') {
-                        expect(
-                            Object.keys(v as Tree),
-                            `${where}/b${j}`
-                        ).toEqual(
-                            Array.from({ length: b.count }, (_, k) => `i${k}`)
-                        );
-                        for (const item of Object.values(v as Tree))
-                            expect(typeof item).toBe('string');
+                        expectStrings(v, b.count, `${where}/b${j}`);
+                    } else if (b.kind === 'keys') {
+                        expectStrings(v, b.keys.length, `${where}/b${j}`);
                     } else {
                         expect(typeof v, `${where}/b${j}`).toBe('string');
                     }

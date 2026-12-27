@@ -2,6 +2,7 @@
   "dm-quickstart": {
     "title": "Швидкий старт ДМ",
     "summary": "Від порожньої кампанії до першого бою.",
+    "keywords": "початок, перші кроки, нова кампанія, перший бій, як почати, запросити гравців, чернетки, getting started, first battle, invite code, checklist",
     "sections": {
       "s0": {
         "heading": "Що це за застосунок",
@@ -33,6 +34,7 @@
   "dm-world": {
     "title": "Світ кампанії: раси, скіли, дерева",
     "summary": "З чого складається герой і як налаштувати його розвиток.",
+    "keywords": "раси, скіли, дерева прокачки, заклинання, артефакти, бібліотеки, сетинг, races, skills, skill tree, spells, artifacts",
     "sections": {
       "s0": {
         "heading": "Раси",
@@ -64,6 +66,7 @@
   "dm-units-balance": {
     "title": "Юніти й баланс бою",
     "summary": "Як юніти стають чесними супротивниками.",
+    "keywords": "юніти, монстри, вороги, баланс бою, складність, тіри, резерв, units, monsters, enemies, encounter balance, difficulty",
     "sections": {
       "s0": {
         "heading": "Юніти й тіри",
@@ -84,6 +87,7 @@
   "dm-battle": {
     "title": "Проведення бою",
     "summary": "Підготовка сцени, мапа, хід і завершення бою.",
+    "keywords": "бій, ініціатива, хід, карта бою, музика, генератор, мораль, battle, combat, initiative, turn order, map",
     "sections": {
       "s0": {
         "heading": "Підготовка сцени",
@@ -128,6 +132,7 @@
   "dm-battle-plan": {
     "title": "План бою",
     "summary": "Тригери, що самі змінюють бій: підкріплення, погода, місцевість, повідомлення.",
+    "keywords": "план бою, тригери, підкріплення, погода, події, засідка, повідомлення, triggers, reinforcements, weather, ambush, scripted events",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -152,6 +157,7 @@
   "dm-battle-interface": {
     "title": "Інтерфейс бою",
     "summary": "Власна розкладка екрана бою: блоки, їх місця й порядок дій.",
+    "keywords": "інтерфейс бою, розкладка, панелі, налаштувати екран, перемістити блоки, layout, customize screen, HUD, panels, action bar",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -176,6 +182,7 @@
   "dm-world-interface": {
     "title": "Інтерфейс карти світу",
     "summary": "Власна розкладка карти світу: блоки, їх місця й розміри.",
+    "keywords": "інтерфейс карти, розкладка, панелі, розміри блоків, налаштувати карту, layout, customize, map HUD, panels, resize",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -200,6 +207,7 @@
   "dm-scales": {
     "title": "Шкали",
     "summary": "Власні числа кампанії: що їх змінює і на що вони впливають.",
+    "keywords": "шкали, власні лічильники, репутація, стрес, голод, ресурси, scales, custom tracker, reputation, stress, sanity, meter",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -229,6 +237,7 @@
   "dm-magic-payment": {
     "title": "Чим платять за закляття",
     "summary": "Слоти, мана, копії, заряди, здоров’я, шкала або без оплати: ціни, кидок і відновлення.",
+    "keywords": "мана, слоти, заряди, ціна заклинання, відновлення, магія, spell slots, mana, charges, spell cost, recovery",
     "sections": {
       "s0": {
         "heading": "Які бувають оплати",
@@ -280,6 +289,7 @@
   "dm-game-session": {
     "title": "Ігрова сесія",
     "summary": "Початок і завершення сесії та автоматичний підсумок.",
+    "keywords": "сесія, почати гру, завершити гру, підсумок сесії, партія, ігровий вечір, session, start session, end session, recap, summary",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -309,6 +319,7 @@
   "dm-scenario-show": {
     "title": "Сценарій і показ",
     "summary": "Рукопис кампанії, слайди для гравців і заглушка.",
+    "keywords": "сценарій, рукопис, слайди, показ гравцям, сцени, граф, конспект, scenario, script, slides, show, handouts",
     "sections": {
       "s0": {
         "heading": "Рукопис",
@@ -392,6 +403,7 @@
   "dm-ai": {
     "title": "AI-асистент",
     "summary": "Власний ключ, пропозиції правок і MCP.",
+    "keywords": "асистент, штучний інтелект, чат, ключ API, пропозиції правок, MCP, AI assistant, chatbot, API key, token",
     "sections": {
       "s0": {
         "heading": "Власний ключ",
@@ -419,6 +431,7 @@
   "dm-world-map": {
     "title": "Карта світу",
     "summary": "Редактор карт, подорожі героїв, показ гравцям і прив'язки в сценарії.",
+    "keywords": "карта світу, локації, подорожі, туман, шари, поселення, нотатки, world map, locations, travel, fog of war",
     "sections": {
       "s0": {
         "heading": "Редактор",
@@ -466,6 +479,7 @@
   "player-quickstart": {
     "title": "Швидкий старт гравця",
     "summary": "Від коду запрошення до готового героя.",
+    "keywords": "приєднатися, код запрошення, як почати, створити героя, чернетка, перший раз, join, invite code, getting started, new player, hero draft",
     "sections": {
       "s0": {
         "heading": "Як приєднатися",
@@ -504,6 +518,7 @@
   "player-battle": {
     "title": "Бій з телефона",
     "summary": "Як ходити, атакувати й кастувати в бою.",
+    "keywords": "бій, мій хід, атака, заклинання, телефон, непритомність, battle, my turn, attack, cast spell, phone, death saves",
     "sections": {
       "s0": {
         "heading": "Як потрапити в бій",
@@ -538,6 +553,7 @@
   "player-world-map": {
     "title": "Карта світу",
     "summary": "Де твої герої, що відкрито й як лишати нотатки.",
+    "keywords": "карта світу, де герої, відкриті місця, нотатки, слід, шари, world map, where am I, discovered places, notes, trail",
     "sections": {
       "s0": {
         "heading": "Плитка «Карта»",
@@ -564,6 +580,7 @@
   "player-acquaintances": {
     "title": "Знайомства",
     "summary": "NPC, яких зустріли герої, їхній журнал і твої нотатки.",
+    "keywords": "знайомства, NPC, кого зустріли, нотатки про персонажів, контакти, acquaintances, met characters, contacts, NPC notes, who is who",
     "sections": {
       "s0": {
         "heading": "Що таке знайомства",
@@ -579,6 +596,7 @@
   "dm-acquaintances": {
     "title": "Знайомства",
     "summary": "NPC зі сценарію: як створити, коли гравці їх бачать і як видалити.",
+    "keywords": "знайомства, NPC, персонажі сценарію, відносини, хто кого знає, створити NPC, acquaintances, contacts, met characters, delete NPC",
     "sections": {
       "s0": {
         "heading": "Як створити",
@@ -598,6 +616,7 @@
   "compendium-import": {
     "title": "Імпорт компендіуму",
     "summary": "Як завантажити JSON-компендіум, прочитати звіт і що робити, коли імпорт заблоковано.",
+    "keywords": "імпорт, компендіум, завантажити JSON, бестіарій, перенести контент, блокування, import, compendium, upload, SRD, 5e 2024",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -649,6 +668,7 @@
   "dm-rule-systems": {
     "title": "Системи правил",
     "summary": "Як обрати систему кампанії (HoMM, D&D 5e, Grim d100 (5e)), як вмикати модулі правил, що змінюється на аркуші й коли систему не змінити.",
+    "keywords": "система правил, модулі, HoMM, D&D 5e, Grim, кар'єри, магія, досвід, rule system, modules, house rules",
     "sections": {
       "s0": {
         "heading": "Що таке система правил",
@@ -714,6 +734,7 @@
   "dm-soundboard": {
     "title": "Саундборд",
     "summary": "Відтворюйте звукові ефекти для всього столу, прослуховуйте їх приватно й завантажуйте свої.",
+    "keywords": "саундборд, звуки, ефекти, ambient, грім, завантажити звук, soundboard, sound effects, SFX, upload sound",
     "sections": {
       "s0": {
         "heading": "Відтворення звуків",
@@ -728,6 +749,7 @@
   "player-character-sheet": {
     "title": "Аркуш героя",
     "summary": "Що де лежить на аркуші персонажа та як ним користуватися під час гри.",
+    "keywords": "аркуш героя, персонаж, характеристики, здоровʼя, інвентар, заклинання, character sheet, hero, stats, inventory, hit points",
     "sections": {
       "s0": {
         "heading": "Шапка аркуша",
@@ -755,6 +777,7 @@
   "player-journal": {
     "title": "Журнал квестів",
     "summary": "Квести загону, їхні цілі та нотатки.",
+    "keywords": "журнал, квести, завдання, цілі, нотатки, що робити далі, quest log, quests, objectives, notes, journal",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -768,24 +791,10 @@
       }
     }
   },
-  "player-reference": {
-    "title": "Довідник",
-    "summary": "Пошук навичок, заклинань і артефактів кампанії.",
-    "sections": {
-      "s0": {
-        "heading": "Що в довіднику",
-        "b0": "Розділ «Довідник» збирає навички, заклинання й артефакти кампанії в одному місці з пошуком. Праворуч картка показує опис, ефекти й вимоги вибраного запису."
-      },
-      "s1": {
-        "heading": "Фільтри",
-        "b0": "Скористайся фільтрами за гілкою, колом заклинання, групою, типом, рідкістю чи слотом, щоб звузити список. У кожній секції показано кілька записів — «Показати всі» розгортає решту.",
-        "b1": "Довідник лише для читання: щоб вибрати навичку чи заклинання для героя, використай аркуш."
-      }
-    }
-  },
   "dice-style": {
     "title": "Вигляд кубиків",
     "summary": "Оберіть, як виглядають ваші 3D-кубики.",
+    "keywords": "кубики, дайси, вигляд, колір, 3D кубики, кастомізація, dice, dice skin, appearance, color, customize",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -811,6 +820,7 @@
   "dm-world-terrain": {
     "title": "Малювання карти світу",
     "summary": "Редактор місцевості: пензлі, ріки, дороги, підписи та генератор світу.",
+    "keywords": "малювати карту, місцевість, пензлі, ріки, дороги, підписи, генератор світу, terrain, brush, rivers, roads",
     "sections": {
       "s0": {
         "heading": "З чого почати",
@@ -842,6 +852,7 @@
   "campaign-call": {
     "title": "Дзвінок кампанії",
     "summary": "Говоріть з партією голосом (а на Legend — з камерою), поки триває сесія.",
+    "keywords": "дзвінок, голосовий чат, відеозвʼязок, мікрофон, камера, говорити, voice, video call, mic, camera, talk",
     "sections": {
       "s0": {
         "heading": "Що це",
@@ -875,6 +886,7 @@
   "dm-rules-share": {
     "title": "Обмін механіками й опис словами",
     "summary": "Перенесіть механіки в іншу кампанію або попросіть асистента скласти чернетку.",
+    "keywords": "обмін механіками, копіювати правила, експорт, асистент, опис словами, share mechanics, export rules, import rules, AI draft",
     "sections": {
       "s0": {
         "heading": "Обмін",
@@ -904,6 +916,7 @@
   "player-rule-book": {
     "title": "Правила столу",
     "summary": "Що діє у вашій кампанії, простими словами.",
+    "keywords": "правила столу, книга правил, домашні правила, як ми граємо, table rules, rule book, house rules, campaign rules",
     "sections": {
       "s0": {
         "heading": "Де знайти",

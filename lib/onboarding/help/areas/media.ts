@@ -1,0 +1,15 @@
+import type { HelpArticleDef } from '@/lib/onboarding/types';
+
+export const MEDIA_ARTICLES: HelpArticleDef[] = [
+    {
+        slug: 'dm-soundboard',
+        area: 'media',
+        audience: 'dm',
+        pages: [
+            '/campaigns/[id]/dm/show/[deckId]',
+            '/campaigns/[id]/dm/battles/[battleId]',
+        ],
+        related: ['dm-scenario-show', 'dm-battle', 'campaign-call'],
+        sections: [{ blocks: [{ kind: 'p' }] }, { blocks: [{ kind: 'p' }] }],
+    },
+];

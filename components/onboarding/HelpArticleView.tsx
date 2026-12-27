@@ -14,10 +14,14 @@ function Block({
 }) {
     if (block.kind === 'p') return <p>{t(base)}</p>;
 
-    if (block.kind === 'list') {
+    if (block.kind === 'shot') return null;
+
+    if (block.kind === 'list' || block.kind === 'keys') {
+        const count = block.kind === 'list' ? block.count : block.keys.length;
+
         return (
             <ul className="list-disc space-y-1 pl-5">
-                {Array.from({ length: block.count }, (_, k) => (
+                {Array.from({ length: count }, (_, k) => (
                     <li key={k}>{t(`${base}.i${k}`)}</li>
                 ))}
             </ul>

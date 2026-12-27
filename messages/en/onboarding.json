@@ -203,6 +203,20 @@
     "forDm": "For DMs",
     "forPlayers": "For players",
     "hintsHeading": "Hints",
-    "allHelp": "All help"
+    "allHelp": "All help",
+    "areas": {
+      "start": "Getting started",
+      "campaign": "Campaign",
+      "hero": "Hero",
+      "battle": "Battle",
+      "maps": "Battle maps",
+      "world": "World map",
+      "libraries": "Libraries",
+      "scenario": "Scenario and show",
+      "media": "Music and sounds",
+      "rules": "Rules and systems",
+      "ai": "AI",
+      "account": "Account"
+    }
   }
 }

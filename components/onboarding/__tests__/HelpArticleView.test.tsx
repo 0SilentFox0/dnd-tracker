@@ -18,6 +18,7 @@ describe('HelpArticleView', () => {
             <HelpArticleView
                 article={{
                     slug: 's',
+                    area: 'battle',
                     audience: 'dm',
                     sections: [
                         {
@@ -45,5 +46,31 @@ describe('HelpArticleView', () => {
                 .getByRole('link', { name: 'T:s.sections.s0.b2' })
                 .getAttribute('href')
         ).toBe('/help');
+    });
+
+    it('lists the texts of a keys block and skips a shot', () => {
+        const { container } = render(
+            <HelpArticleView
+                article={{
+                    slug: 's',
+                    area: 'battle',
+                    audience: 'dm',
+                    sections: [
+                        {
+                            blocks: [
+                                { kind: 'shot', id: 'x' },
+                                { kind: 'keys', keys: ['Mod-k', 'Escape'] },
+                            ],
+                        },
+                    ],
+                }}
+                t={t}
+            />
+        );
+
+        expect(
+            screen.getAllByRole('listitem').map((li) => li.textContent)
+        ).toEqual(['T:s.sections.s0.b1.i0', 'T:s.sections.s0.b1.i1']);
+        expect(container.textContent).not.toContain('s0.b0');
     });
 });

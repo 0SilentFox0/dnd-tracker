@@ -2,6 +2,7 @@
   "dm-quickstart": {
     "title": "DM quick start",
     "summary": "From an empty campaign to the first battle.",
+    "keywords": "початок, перші кроки, як почати, перший бій, getting started, first steps, new campaign, first battle, invite players, invite code, hero drafts, checklist, onboarding",
     "sections": {
       "s0": {
         "heading": "What this app is",
@@ -33,6 +34,7 @@
   "dm-world": {
     "title": "Campaign world: races, skills, trees",
     "summary": "What a hero is made of and how to set up their growth.",
+    "keywords": "раси, навички, дерево прокачки, заклинання, артефакти, бібліотеки, races, skills, skill tree, progression, spells, artifacts, homebrew",
     "sections": {
       "s0": {
         "heading": "Races",
@@ -64,6 +66,7 @@
   "dm-units-balance": {
     "title": "Units and battle balance",
     "summary": "How units become fair opponents.",
+    "keywords": "юніти, монстри, вороги, складність бою, баланс, units, monsters, enemies, encounter balance, difficulty, fair fight, tiers, reserve",
     "sections": {
       "s0": {
         "heading": "Units and tiers",
@@ -84,6 +87,7 @@
   "dm-battle": {
     "title": "Running a battle",
     "summary": "Scene setup, the map, turns and finishing a battle.",
+    "keywords": "бій, ініціатива, карта бою, хід, бойовий дух, run a battle, combat, initiative, turn order, battle map, terrain generator, finish battle, morale",
     "sections": {
       "s0": {
         "heading": "Scene setup",
@@ -128,6 +132,7 @@
   "dm-battle-plan": {
     "title": "Battle plan",
     "summary": "Triggers that change the battle by themselves: reinforcements, weather, terrain, messages.",
+    "keywords": "план бою, тригери, підкріплення, засідка, погода, battle plan, triggers, reinforcements, scripted events, ambush, weather, terrain change",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -152,6 +157,7 @@
   "dm-battle-interface": {
     "title": "Battle interface",
     "summary": "Your own layout of the battle screen: the blocks, their places and the order of actions.",
+    "keywords": "інтерфейс бою, розкладка, панелі, перемістити блоки, battle interface, custom layout, customize screen, HUD, move panels, action bar, order of actions",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -176,6 +182,7 @@
   "dm-world-interface": {
     "title": "World map interface",
     "summary": "Your own layout of the world map: blocks, their places and sizes.",
+    "keywords": "інтерфейс карти світу, розкладка, панелі, розмір блоків, world map interface, custom layout, customize screen, move panels, resize blocks, HUD",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -200,6 +207,7 @@
   "dm-scales": {
     "title": "Scales",
     "summary": "Your campaign's own numbers: what changes them and what they affect.",
+    "keywords": "шкали, лічильники, репутація, стрес, scales, custom tracker, counter, meter, reputation, stress, sanity, resource, house rule",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -229,6 +237,7 @@
   "dm-magic-payment": {
     "title": "What pays for spells",
     "summary": "Slots, mana, copies, charges, health, a scale or nothing: prices, the roll and recovery.",
+    "keywords": "мана, слоти, заряди, вартість заклинання, відновлення, spell slots, mana, spell points, charges, spell cost, casting roll, recovery",
     "sections": {
       "s0": {
         "heading": "The payments",
@@ -280,6 +289,7 @@
   "dm-game-session": {
     "title": "Game session",
     "summary": "Start and end a session and read the automatic summary.",
+    "keywords": "сесія, підсумок, почати гру, партія, game session, start session, end session, session summary, recap, game night, what happened",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -309,6 +319,7 @@
   "dm-scenario-show": {
     "title": "Scenario and show",
     "summary": "The campaign manuscript, slides for players and the curtain.",
+    "keywords": "сценарій, слайди, показати картинку гравцям, заглушка, scenario, manuscript, slides, show to players, handouts, scenes, curtain, hotkeys, graph",
     "sections": {
       "s0": {
         "heading": "Manuscript",
@@ -392,6 +403,7 @@
   "dm-ai": {
     "title": "AI assistant",
     "summary": "Your own key, edit proposals and MCP.",
+    "keywords": "асистент, штучний інтелект, ключ, пропозиції правок, AI assistant, chat, API key, edit proposals, MCP, API token, image generation",
     "sections": {
       "s0": {
         "heading": "Your own key",
@@ -419,6 +431,7 @@
   "dm-world-map": {
     "title": "World map",
     "summary": "The map editor, hero travel, showing to players and scenario links.",
+    "keywords": "карта світу, локації, подорожі, туман війни, поселення, world map, locations, travel, fog of war, layers, settlements, show to players",
     "sections": {
       "s0": {
         "heading": "Editor",
@@ -466,6 +479,7 @@
   "player-quickstart": {
     "title": "Player quick start",
     "summary": "From the invite code to a ready hero.",
+    "keywords": "приєднатися, код запрошення, створити героя, як почати, join a campaign, invite code, getting started, new player, create hero, hero draft, first time",
     "sections": {
       "s0": {
         "heading": "How to join",
@@ -504,6 +518,7 @@
   "player-battle": {
     "title": "Battle from your phone",
     "summary": "How to move, attack and cast in battle.",
+    "keywords": "як ходити, атакувати, мій хід, телефон, how to attack, my turn, cast a spell, phone battle, mobile, conditions, hero falls, move on map",
     "sections": {
       "s0": {
         "heading": "How to get into a battle",
@@ -538,6 +553,7 @@
   "player-world-map": {
     "title": "World map",
     "summary": "Where your heroes are, what is discovered and how to leave notes.",
+    "keywords": "карта світу, де мої герої, відкриті місця, нотатки, world map, where am I, discovered places, map notes, travel trail, layers",
     "sections": {
       "s0": {
         "heading": "The \"Map\" tile",
@@ -564,6 +580,7 @@
   "player-acquaintances": {
     "title": "Acquaintances",
     "summary": "NPCs your heroes have met, their journal and your notes.",
+    "keywords": "знайомства, кого зустріли, нотатки, acquaintances, NPC, met characters, contacts, people we met, character notes, who is who",
     "sections": {
       "s0": {
         "heading": "What acquaintances are",
@@ -579,6 +596,7 @@
   "dm-acquaintances": {
     "title": "Acquaintances",
     "summary": "NPCs from the scenario: how to create them, when players see them and how to delete them.",
+    "keywords": "знайомства, персонажі сценарію, створити NPC, acquaintances, NPC, contacts, met characters, who players know, reveal NPC, delete NPC, relationships",
     "sections": {
       "s0": {
         "heading": "How to create",
@@ -598,6 +616,7 @@
   "compendium-import": {
     "title": "Compendium import",
     "summary": "How to upload a JSON compendium, read the report and what to do when the import is blocked.",
+    "keywords": "імпорт, компендіум, завантажити файл, import compendium, upload JSON, bulk add, monsters, spells, SRD, 5e 2024, import blocked, report",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -649,6 +668,7 @@
   "dm-rule-systems": {
     "title": "Rule systems",
     "summary": "How to pick a campaign system (HoMM, D&D 5e, Grim d100 (5e)), how to turn rule modules on and off, what changes on the sheet and when the system can no longer be changed.",
+    "keywords": "система правил, модулі, обрати систему, rule system, rules modules, HoMM, D&D 5e, Grim d100, careers, downtime, corruption, house rules",
     "sections": {
       "s0": {
         "heading": "What a rule system is",
@@ -714,6 +734,7 @@
   "dm-soundboard": {
     "title": "Soundboard",
     "summary": "Play sound effects for the whole table, preview them privately and upload your own.",
+    "keywords": "саундборд, звукові ефекти, атмосфера, soundboard, sound effects, SFX, ambience, play sound, upload sound, preview, table audio",
     "sections": {
       "s0": {
         "heading": "Playing sounds",
@@ -728,6 +749,7 @@
   "player-character-sheet": {
     "title": "Character sheet",
     "summary": "What lives where on your character sheet and how to use it at the table.",
+    "keywords": "аркуш персонажа, характеристики, здоровʼя, інвентар, character sheet, my hero, stats, abilities, hit points, inventory, spells, goals",
     "sections": {
       "s0": {
         "heading": "Header",
@@ -755,6 +777,7 @@
   "player-journal": {
     "title": "Quest journal",
     "summary": "The party's quests, their objectives and notes.",
+    "keywords": "журнал квестів, завдання, цілі, нотатки, quest journal, quest log, objectives, missions, notes, what to do next, party quests",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -768,24 +791,10 @@
       }
     }
   },
-  "player-reference": {
-    "title": "Reference",
-    "summary": "Search the campaign's skills, spells and artifacts.",
-    "sections": {
-      "s0": {
-        "heading": "What is in it",
-        "b0": "The \"Reference\" section gathers the campaign's skills, spells and artifacts in one searchable place. The card on the right shows the description, effects and requirements of the selected entry."
-      },
-      "s1": {
-        "heading": "Filters",
-        "b0": "Use the filters by branch, spell circle, group, type, rarity or slot to narrow the list. Each section shows a few entries; \"Show all\" expands the rest.",
-        "b1": "The reference is read-only: to pick a skill or spell for your hero, use the sheet."
-      }
-    }
-  },
   "dice-style": {
     "title": "Dice appearance",
     "summary": "Choose how your 3D dice look.",
+    "keywords": "кубики, дайси, колір кубиків, вигляд, dice, dice style, 3D dice, dice skin, appearance, color, customize",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -811,6 +820,7 @@
   "dm-world-terrain": {
     "title": "Painting a world map",
     "summary": "The terrain editor: brushes, rivers, roads, labels and the world generator.",
+    "keywords": "малювати карту, місцевість, ріки, дороги, генератор світу, paint world map, terrain editor, brushes, rivers, roads, labels, world generator",
     "sections": {
       "s0": {
         "heading": "Where to start",
@@ -842,6 +852,7 @@
   "campaign-call": {
     "title": "Campaign call",
     "summary": "Talk with the party by voice (and camera on Legend) while a session is live.",
+    "keywords": "дзвінок, голосовий чат, мікрофон, камера, voice chat, video call, microphone, camera, talk to players, join call, online game",
     "sections": {
       "s0": {
         "heading": "What it is",
@@ -875,6 +886,7 @@
   "dm-rules-share": {
     "title": "Sharing mechanics and describing them in words",
     "summary": "Carry mechanics to another campaign or ask the assistant to draft one.",
+    "keywords": "поділитися механіками, копіювати правила, описати словами, share mechanics, copy rules, export, import rules, homebrew, AI draft, assistant",
     "sections": {
       "s0": {
         "heading": "Exchange",
@@ -904,6 +916,7 @@
   "player-rule-book": {
     "title": "Table rules",
     "summary": "What your campaign plays by, in plain words.",
+    "keywords": "правила столу, домашні правила, як тут грають, table rules, rule book, house rules, homebrew, what rules apply, campaign rules",
     "sections": {
       "s0": {
         "heading": "Where it is",

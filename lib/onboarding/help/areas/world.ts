@@ -1,0 +1,65 @@
+import type { HelpArticleDef } from '@/lib/onboarding/types';
+
+export const WORLD_ARTICLES: HelpArticleDef[] = [
+    {
+        slug: 'dm-world-map',
+        area: 'world',
+        audience: 'dm',
+        pages: ['/campaigns/[id]/dm/world'],
+        open: { rail: 'world' },
+        related: ['dm-world-terrain', 'dm-world-interface', 'player-world-map'],
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'player-world-map',
+        area: 'world',
+        audience: 'player',
+        pages: ['/campaigns/[id]/world'],
+        open: { rail: 'player-world' },
+        related: ['player-acquaintances', 'player-journal'],
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'dm-world-terrain',
+        area: 'world',
+        audience: 'dm',
+        pages: ['/campaigns/[id]/dm/world'],
+        open: { rail: 'world' },
+        related: ['dm-world-map', 'dm-world-interface'],
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'list', count: 6 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'dm-world-interface',
+        area: 'world',
+        audience: 'dm',
+        pages: ['/campaigns/[id]/dm/world/interface'],
+        open: { rail: 'world' },
+        related: ['dm-world-map', 'dm-battle-interface'],
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+        ],
+    },
+];
