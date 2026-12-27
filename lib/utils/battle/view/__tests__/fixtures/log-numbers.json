@@ -746,6 +746,15 @@
         "lairLog.run": [
             "text"
         ],
+        "moraleLog.effect": [
+            "delta"
+        ],
+        "moraleLog.flags.moraleChance": [
+            "percent"
+        ],
+        "moraleLog.flags.minMorale": [
+            "value"
+        ],
         "moraleLog.check.leadership": [
             "bonus"
         ],
