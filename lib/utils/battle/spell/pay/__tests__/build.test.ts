@@ -221,7 +221,7 @@ describe('withMagicLayer', () => {
                 stored,
                 levels: { a: 1 },
             }),
-            { resources: stored },
+            { resources: stored, inspiration: null },
             rules
         );
 

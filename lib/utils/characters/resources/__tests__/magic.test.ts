@@ -72,7 +72,7 @@ const build = (
 
     return applyCharacterResources(
         withMagicLayer(hero, { rules, stored, levels: { s1: 1, s3: 3 } }),
-        { resources: stored, inspiration: undefined },
+        { resources: stored, inspiration: null },
         rules
     );
 };
