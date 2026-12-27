@@ -1,5 +1,3 @@
-import type { MoveHook } from './turn';
-
 import type {
     CoreActionAvailability,
     CoreActionDef,
@@ -40,10 +38,8 @@ export interface RuleSystemActions {
     /** Standing up from prone is possible with the movement left */
     canStandUp(p: BattleParticipant, rules: Ruleset): boolean;
     run(input: RunCoreActionInput): RunCoreActionResult;
-    /** A move with whatever it provokes (dragging a grappled foe, `onMove` hooks) */
+    /** A move with whatever it provokes (opportunities, dragging a grappled foe) */
     move(input: MovementInput): MovementResult;
-    /** Hooks run on every move with a path, base first, then modules; the first that stops the mover ends the chain. The base's own `move` must run them (only d20 does) */
-    onMove?: readonly MoveHook[];
     /** The weapon and reach a free strike uses; without it nobody leaves a reach. The base's `move` must call `resolveLeaveReach` */
     meleeStrike?(
         p: BattleParticipant

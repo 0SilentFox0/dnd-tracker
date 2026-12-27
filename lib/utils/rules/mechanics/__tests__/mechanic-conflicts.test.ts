@@ -190,6 +190,45 @@ describe('mechanicConflicts: free strike', () => {
         ]);
     });
 
+    const provoked = {
+        ...free,
+        id: 'provoked',
+        ability: {
+            ...free.ability,
+            trigger: { event: 'opportunity', on: 'critical' },
+        },
+    } as CustomMechanic;
+
+    it('is silent when the two never meet the same opportunity', () => {
+        const leaving = {
+            ...free,
+            ability: {
+                ...free.ability,
+                trigger: { event: 'opportunity', on: 'leaveReach' },
+            },
+        } as CustomMechanic;
+
+        expect(mechanicConflicts(rules([leaving, provoked]))).toEqual([]);
+    });
+
+    it('warns when one of the two takes every opportunity', () => {
+        const always = {
+            ...provoked,
+            id: 'always',
+            ability: {
+                ...free.ability,
+                trigger: { event: 'opportunity', on: 'any' },
+            },
+        } as CustomMechanic;
+
+        expect(mechanicConflicts(rules([provoked, always]))).toEqual([
+            {
+                code: 'freeStrikeTwice',
+                mechanicIds: ['provoked', 'always'],
+            },
+        ]);
+    });
+
     it('offers the template only to a base with free strikes', () => {
         expect(template.offered?.(dnd)).toBe(true);
         expect(

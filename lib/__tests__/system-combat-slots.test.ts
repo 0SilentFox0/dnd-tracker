@@ -37,17 +37,15 @@ describe('combat slots through the registry', () => {
         expect(actionsOf(DEFAULT_RULES).move).toBe(D20_ACTIONS.move);
         expect(actionsOf(DEFAULT_RULES).run).toBe(D20_ACTIONS.run);
         expect(actionsOf(DEFAULT_RULES).catalog).toBe(D20_ACTIONS.catalog);
-        expect(actionsOf(DEFAULT_RULES).onMove).toBeUndefined();
         expect(combat.reactions).toBe(D20_REACTIONS);
         expect(combat.saves).toBe(D20_SAVES);
         expect(combat.proficiency).toBe(D20_PROFICIENCY);
     });
 
-    it('bare d20 has no move hooks', () => {
+    it('bare d20 moves with the same resolver', () => {
         const rules = { ...DEFAULT_RULES, system: { key: 'd20' } };
 
         expect(actionsOf(rules).move).toBe(D20_ACTIONS.move);
-        expect(actionsOf(rules).onMove).toBeUndefined();
     });
 
     it('noHitModel is an even matchup with one damage per hit', () => {

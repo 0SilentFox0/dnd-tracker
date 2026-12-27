@@ -249,10 +249,6 @@ export interface SystemMeta {
     /** Rule words the core must not use, every base names its own; a phrase is written with spaces and matches every spelling (ratchet system-vocab) */
     vocabTokens?: readonly string[];
     i18n: SystemI18n;
-    /** Read by the conflict check of built mechanics */
-    provides?: readonly MechanicTag[];
-    /** `section.item` of the rule whose `false` silences the module */
-    switchedBy?: string;
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];

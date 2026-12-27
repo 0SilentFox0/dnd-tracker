@@ -331,13 +331,10 @@
     },
     "conflicts": {
       "extraTurnTwice": "Several mechanics give an extra turn to the same participants",
-      "extraTurnModule": "The \"{module}\" module already gives an extra turn",
       "effectOff": "One of the effects belongs to a module that is off and will not work",
       "strikeBackTwice": "Several mechanics strike back for the same participants",
-      "strikeBackModule": "The \"{module}\" module already strikes back: with both, the creature answers twice",
       "strikeBackUnlimited": "A strike back with neither a reaction nor a limit answers every attack",
-      "freeStrikeTwice": "Several mechanics give a free strike to the same participants",
-      "freeStrikeModule": "The \"{module}\" module already strikes a foe that leaves: with both, the creature strikes twice"
+      "freeStrikeTwice": "Several mechanics give a free strike to the same participants"
     },
     "ready": "Ready",
     "yours": "Yours",

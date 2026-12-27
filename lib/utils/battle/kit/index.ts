@@ -111,7 +111,6 @@ export type {
 } from '@/lib/utils/abilities/templates/types';
 export { hasShield, wornArmorCategory } from '@/lib/utils/artifacts/worn-armor';
 export {
-    actionsOf,
     coreActionsOn,
     sceneActionsOf,
 } from '@/lib/utils/battle/actions/access';

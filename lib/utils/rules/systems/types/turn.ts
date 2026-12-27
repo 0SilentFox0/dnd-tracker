@@ -151,7 +151,7 @@ export type MoveHookInput = MovementInput & {
 
 export interface MoveHookResult {
     participants: BattleParticipant[];
-    /** The mover is stopped here (dropped by a strike); null = the move goes on */
+    /** The mover is stopped here (it can no longer move); null = the move goes on */
     stopAt: GridPoint | null;
     /** Movement spent when stopped */
     cost: number;
@@ -159,6 +159,3 @@ export interface MoveHookResult {
     messages: LogLine[];
     sceneState?: SystemSlot;
 }
-
-/** Reacts to a move before it lands (opportunity strikes); null = nothing to add */
-export type MoveHook = (input: MoveHookInput) => MoveHookResult | null;

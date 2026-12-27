@@ -2,15 +2,10 @@ import { isEffectInComposition } from '@/lib/utils/abilities/registry/effects/ow
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
 import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
-import { valueAt } from '@/lib/utils/rules/builder/group-view';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import {
-    type MechanicTag,
-    SYSTEM_META,
-    type SystemMeta,
-} from '@/lib/utils/rules/systems/meta';
+import type { MechanicTag } from '@/lib/utils/rules/systems/meta';
 
 export interface MechanicConflict {
     code:
@@ -20,8 +15,6 @@ export interface MechanicConflict {
         | 'freeStrikeTwice'
         | 'effectOff';
     mechanicIds: string[];
-    /** Module id for the label `gameTerms.module.<id>.name` */
-    module?: string;
 }
 
 const TWICE: Record<MechanicTag, MechanicConflict['code']> = {
@@ -54,46 +47,29 @@ const overlaps = (a: CustomMechanic, b: CustomMechanic) =>
 
 const idsOf = (list: readonly CustomMechanic[]) => list.map((m) => m.id);
 
-/** A module in the composition whose switch is not off */
-function activeModules(rules: Ruleset): SystemMeta[] {
-    const { modules } = composition(rules.system);
+/** Two free strikes meet only over the same opportunity */
+function meet(a: CustomMechanic, b: CustomMechanic): boolean {
+    const [x, y] = [a.ability.trigger, b.ability.trigger];
 
-    const metas: readonly SystemMeta[] = SYSTEM_META;
+    if (x.event !== 'opportunity' || y.event !== 'opportunity') return true;
 
-    return metas.filter(
-        (meta) =>
-            modules.includes(meta.module) &&
-            (!meta.switchedBy || valueAt(rules, meta.switchedBy) !== false)
-    );
+    return x.on === 'any' || y.on === 'any' || x.on === y.on;
 }
 
 /** Two sources of the same thing for the same participants */
 function twiceOf(
     tag: MechanicTag,
-    enabled: readonly CustomMechanic[],
-    modules: readonly SystemMeta[]
+    enabled: readonly CustomMechanic[]
 ): MechanicConflict[] {
     const granting = enabled.filter((m) => grants(m, tag));
 
-    if (granting.length === 0) return [];
-
-    const code = TWICE[tag];
-
     const twice = granting.filter((a) =>
-        granting.some((b) => a !== b && overlaps(a, b))
+        granting.some((b) => a !== b && overlaps(a, b) && meet(a, b))
     );
 
-    const byModules = modules
-        .filter((meta) => meta.provides?.includes(tag))
-        .map((meta) => ({
-            code,
-            mechanicIds: idsOf(granting),
-            module: meta.module,
-        }));
-
     return twice.length > 0
-        ? [{ code, mechanicIds: idsOf(twice) }, ...byModules]
-        : byModules;
+        ? [{ code: TWICE[tag], mechanicIds: idsOf(twice) }]
+        : [];
 }
 
 /** Warnings about the mechanics of a ruleset; saving is never blocked */
@@ -102,12 +78,10 @@ export function mechanicConflicts(rules: Ruleset): MechanicConflict[] {
 
     if (enabled.length === 0) return [];
 
-    const modules = activeModules(rules);
-
     const found: MechanicConflict[] = [
-        ...twiceOf('extraTurn', enabled, modules),
-        ...twiceOf('strikeBack', enabled, modules),
-        ...twiceOf('freeStrike', enabled, modules),
+        ...twiceOf('extraTurn', enabled),
+        ...twiceOf('strikeBack', enabled),
+        ...twiceOf('freeStrike', enabled),
     ];
 
     const endless = enabled.filter(unlimited);

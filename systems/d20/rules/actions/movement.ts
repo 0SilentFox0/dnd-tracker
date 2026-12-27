@@ -2,7 +2,6 @@ import { planDrag } from './grapple';
 
 import {
     actionReason,
-    actionsOf,
     battleActionToEvent,
     findFlags,
     findParticipant,
@@ -18,42 +17,17 @@ import type { NewBattleEvent } from '@/lib/utils/systems-kit/battle';
 import { releaseGrapples } from '@/systems/d20/rules/actions/grapple/links';
 import type { LogLine } from '@/types/text';
 
-function runMoveHooks(input: MovementInput): MoveHookResult | null {
-    const { path, mover, rules } = input;
+function opportunityOf(
+    input: MovementInput,
+    inTow: string[] | undefined
+): MoveHookResult | null {
+    const { path, mover } = input;
 
     const start = mover.battleData.position;
 
-    if (!path || !start) return null;
-
-    let out: MoveHookResult | null = null;
-
-    for (const hook of [resolveLeaveReach, ...(actionsOf(rules).onMove ?? [])]) {
-        const participants = out?.participants ?? input.participants;
-
-        const next = hook({
-            ...input,
-            path,
-            start,
-            participants,
-            mover: findParticipant(participants, mover.basicInfo.id) ?? mover,
-            sceneState: out?.sceneState ?? input.sceneState,
-        });
-
-        if (!next) continue;
-
-        out = out
-            ? {
-                  ...next,
-                  sceneState: next.sceneState ?? out.sceneState,
-                  actions: [...out.actions, ...next.actions],
-                  messages: [...out.messages, ...next.messages],
-              }
-            : next;
-
-        if (next.stopAt) break;
-    }
-
-    return out;
+    return path && start
+        ? resolveLeaveReach({ ...input, path, start, inTow })
+        : null;
 }
 
 export function resolveMovement(input: MovementInput): MovementResult {
@@ -73,10 +47,10 @@ export function resolveMovement(input: MovementInput): MovementResult {
 
     const towed = planDrag({ map, participants, mover, to, path });
 
-    const opportunity = runMoveHooks({
-        ...input,
-        inTow: towed?.targets.map((t) => t.id),
-    });
+    const opportunity = opportunityOf(
+        input,
+        towed?.targets.map((t) => t.id)
+    );
 
     if (opportunity) {
         base = opportunity.participants;
