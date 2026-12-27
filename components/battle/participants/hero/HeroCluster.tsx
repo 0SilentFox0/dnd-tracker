@@ -20,6 +20,7 @@ import {
     useMagicPool,
 } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/react/use-text';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { heroForm } from '@/lib/utils/battle/hud-layout';
 import {
     defaultSlotLevel,
@@ -109,7 +110,11 @@ export const HeroCluster = memo(function HeroCluster({
                         <RecommendedSpells
                             spells={spells}
                             level={level}
-                            actionLeft={!hero.actionFlags.hasUsedAction}
+                            actionLeft={canPay(
+                                hero,
+                                { kind: 'main', use: 'spell' },
+                                battle.rules
+                            )}
                             counterOf={(s) => {
                                 const line = spellCounter(
                                     battle.rules,

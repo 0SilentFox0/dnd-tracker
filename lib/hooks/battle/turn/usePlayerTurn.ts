@@ -15,6 +15,7 @@ import type { TurnGateControls } from '@/lib/hooks/battle/types';
 import { useConfirm } from '@/lib/hooks/common';
 import { coreActionsOn } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import {
     initialTurnFlow,
     TURN_SKIP_MS,
@@ -28,9 +29,13 @@ import {
     turnExhausted,
     turnRestrictionLines,
 } from '@/lib/utils/battle/view';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 type BonusSpell = Parameters<typeof canCastBonusSpell>[1][number];
+
+const hasAction = (p: BattleParticipant, rules: Ruleset) =>
+    canPay(p, { kind: 'main' }, rules);
 
 export function usePlayerTurn(
     participant: BattleParticipant,
@@ -105,7 +110,7 @@ export function usePlayerTurn(
     };
 
     const endTurn = async () => {
-        if (!participant.actionFlags.hasUsedAction && gateResult !== 'skip') {
+        if (hasAction(participant, rules) && gateResult !== 'skip') {
             const ok = await confirm({
                 title: t('endTurnTitle'),
                 description: t('endTurnDescription'),
@@ -210,9 +215,9 @@ export function usePlayerTurn(
         gateResult,
         gate,
         status: {
-            actionUsed: participant.actionFlags.hasUsedAction,
+            actionUsed: !hasAction(participant, rules),
             attackLeft: canAttackFromPool(participant),
-            bonusAvailable: !participant.actionFlags.hasUsedBonusAction,
+            bonusAvailable: canPay(participant, { kind: 'minor' }, rules),
             bonusSpellReady: canCastBonusSpell(participant, bonusSpells, rules),
             skipped: gateResult === 'skip',
             exhausted: exhaustedOf(participant, canReturn),

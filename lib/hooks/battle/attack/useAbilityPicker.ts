@@ -9,6 +9,7 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
 import {
     abilityMaxTargets,
@@ -136,10 +137,11 @@ export function useAbilityPicker(
 
     return {
         /** the turn's cost this dialog spends is gone: only a free ability is left */
-        spent:
-            trigger === 'action'
-                ? participant.actionFlags.hasUsedAction
-                : participant.actionFlags.hasUsedBonusAction,
+        spent: !canPay(
+            participant,
+            { kind: trigger === 'action' ? 'main' : 'minor', use: 'ability' },
+            battle.rules
+        ),
         abilities: abilityOptions(
             participant,
             trigger,

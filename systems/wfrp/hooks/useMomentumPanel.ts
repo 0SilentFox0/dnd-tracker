@@ -8,7 +8,12 @@ import {
     useBattleSceneStatus,
     useUnseenPlace,
 } from '@/lib/hooks/systems-kit';
-import { attackKindOf, isActive } from '@/lib/utils/battle/kit';
+import {
+    type ActionUse,
+    attackKindOf,
+    canPay,
+    isActive,
+} from '@/lib/utils/battle/kit';
 import {
     aimOp,
     defensiveOp,
@@ -88,6 +93,11 @@ export interface MomentumPanel {
         leaveFight(): void;
     };
 }
+
+const toTarget = (p: BattleParticipant): Target => ({
+    id: p.basicInfo.id,
+    name: p.basicInfo.name,
+});
 
 const serverRoll = (roll?: number) =>
     roll === undefined ? { serverRoll: true as const } : { roll };
@@ -204,37 +214,40 @@ export function useMomentumPanel(
               )
             : [];
 
+    const hasAction = (use: ActionUse) =>
+        canPay(hero, { kind: 'main', use }, battle.rules);
+
     const canDisengage =
         foes.length > 0 &&
         !isSurrounded(foes) &&
-        (holds || drilledFree || !hero.actionFlags.hasUsedAction);
+        (holds || drilledFree || hasAction('action:disengage'));
 
     const freeMove = !wfrpState(hero).moveMode;
 
-    const canSprint = freeMove && !hero.actionFlags.hasUsedAction;
+    const canSprint = freeMove && hasAction('action:sprint');
 
     const canCharge =
         freeMove &&
         foes.length === 0 &&
         !hero.battleData.movementUsed &&
-        !hero.actionFlags.hasUsedAction;
+        hasAction('action:charge');
+
+    const canon = editionOf(battle.rules).actionsModel === 'canon';
 
     const canAim =
-        editionOf(battle.rules).actionsModel === 'canon' &&
-        !hero.actionFlags.hasUsedAction &&
+        canon &&
+        hasAction('action:aim') &&
         (hero.battleData.attacks ?? []).some(
             (a) => attackKindOf(a.type) === AttackType.RANGED
         );
 
-    const canon = editionOf(battle.rules).actionsModel === 'canon';
-
-    const canDefend = canon && !hero.actionFlags.hasUsedAction;
+    const canDefend = canon && hasAction('action:defensive');
 
     const canFlee = canon && freeMove && foes.length > 0;
 
     const canGrapple =
         canon &&
-        !hero.actionFlags.hasUsedAction &&
+        hasAction('action:grapple') &&
         wfrpState(hero).grapple !== undefined;
 
     const canDistract =
@@ -247,7 +260,7 @@ export function useMomentumPanel(
         canon &&
         hasTalent(hero, 'inFighter') &&
         foes.length > 0 &&
-        !hero.actionFlags.hasUsedAction;
+        hasAction('action:inFighting');
 
     if (
         !holds &&
@@ -266,7 +279,7 @@ export function useMomentumPanel(
             .filter(
                 (p) => p.basicInfo.side !== side && isActive(p) && !unseen(p)
             )
-            .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name }));
+            .map(toTarget);
 
     return {
         holds,
@@ -279,7 +292,7 @@ export function useMomentumPanel(
                     p.basicInfo.side === side &&
                     isActive(p)
             )
-            .map((p) => ({ id: p.basicInfo.id, name: p.basicInfo.name })),
+            .map(toTarget),
         isPending: [
             'momentum',
             'disengage',
@@ -309,12 +322,7 @@ export function useMomentumPanel(
             aim: canAim ? foesList() : [],
             distract: canDistract ? foesList() : [],
             inFight: canInFight
-                ? foes
-                      .filter((f) => !unseen(f))
-                      .map((f) => ({
-                          id: f.basicInfo.id,
-                          name: f.basicInfo.name,
-                      }))
+                ? foes.filter((f) => !unseen(f)).map(toTarget)
                 : [],
         },
         act: momentumActions(actions.system.mutate, participantId, drilledIds),

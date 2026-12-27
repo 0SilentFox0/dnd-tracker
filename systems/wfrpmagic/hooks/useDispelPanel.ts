@@ -7,7 +7,7 @@ import {
     useBattleSceneStatus,
     useUnseenPlace,
 } from '@/lib/hooks/systems-kit';
-import { isActive } from '@/lib/utils/battle/kit';
+import { canPay, isActive } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/public';
 import { dispelOp } from '@/systems/wfrpmagic/api/battle';
 import { canDispel } from '@/systems/wfrpmagic/rules/dispel/dispel';
@@ -48,7 +48,7 @@ export function useDispelPanel(hero: BattleParticipant): DispelPanel | null {
         !isActive(hero) ||
         !canDispel(hero) ||
         turn.current?.basicInfo.id !== hero.basicInfo.id ||
-        hero.actionFlags.hasUsedAction
+        !canPay(hero, { kind: 'main', use: 'action:dispel' }, battle.rules)
     )
         return null;
 

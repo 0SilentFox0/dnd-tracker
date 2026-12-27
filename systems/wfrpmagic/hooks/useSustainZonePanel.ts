@@ -6,7 +6,7 @@ import {
     useBattleSceneData,
     useBattleSceneStatus,
 } from '@/lib/hooks/systems-kit';
-import { isActive } from '@/lib/utils/battle/kit';
+import { canPay, isActive } from '@/lib/utils/battle/kit';
 import { editionOf } from '@/systems/wfrp/rules/public';
 import { sustainZoneOp } from '@/systems/wfrpmagic/api/battle';
 import {
@@ -37,7 +37,7 @@ export function useSustainZonePanel(
         editionOf(battle.rules).magicModel !== 'canon5e' ||
         !isActive(hero) ||
         !ownTurn ||
-        hero.actionFlags.hasUsedAction
+        !canPay(hero, { kind: 'main', use: 'action:sustainZone' }, battle.rules)
     )
         return null;
 

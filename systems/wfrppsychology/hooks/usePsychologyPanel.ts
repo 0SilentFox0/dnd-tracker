@@ -7,7 +7,7 @@ import {
     useBattleSceneStatus,
     useUnseenPlace,
 } from '@/lib/hooks/systems-kit';
-import { inPlay, isHostile } from '@/lib/utils/battle/kit';
+import { canPay, inPlay, isHostile } from '@/lib/utils/battle/kit';
 import { editionOf, groupLabel } from '@/systems/wfrp/rules/public';
 import {
     frenzyOp,
@@ -83,11 +83,15 @@ export function usePsychologyPanel(
           }))
         : [];
 
-    const intimidate = hero.actionFlags.hasUsedAction
-        ? []
-        : foes
+    const intimidate = canPay(
+        hero,
+        { kind: 'main', use: 'action:intimidate' },
+        battle.rules
+    )
+        ? foes
               .filter((f) => !hatesTarget(f, hero) && !unseenPlace(f))
-              .map((f) => ({ id: f.basicInfo.id, name: f.basicInfo.name }));
+              .map((f) => ({ id: f.basicInfo.id, name: f.basicInfo.name }))
+        : [];
 
     if (!canFrenzy && !vent.length && !release.length && !intimidate.length)
         return null;

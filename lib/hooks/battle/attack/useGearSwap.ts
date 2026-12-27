@@ -4,13 +4,14 @@ import {
     useBattleSceneStatus,
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useCharacterSheet } from '@/lib/hooks/characters';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useGearSwap(
     hero: BattleParticipant,
     done: { onOpenChange: (open: boolean) => void; onDone: () => void }
 ) {
-    const { campaignId } = useBattleSceneData();
+    const { campaignId, battle } = useBattleSceneData();
 
     const {
         actions: { swapGear },
@@ -37,6 +38,6 @@ export function useGearSwap(
         sheet,
         apply,
         isPending: pending.has('swapGear'),
-        canApply: !hero.actionFlags.hasUsedBonusAction,
+        canApply: canPay(hero, { kind: 'minor', use: 'gear' }, battle.rules),
     };
 }
