@@ -108,6 +108,7 @@ export function clientView(p: BattleParticipant, scene: ViewScene) {
                 isDM: false,
                 isMyTurn: true,
                 reactionBlocked: !!reactionBlockerOf(rules, p),
+                rules,
             })
         ),
         tiles: tilesOf(p, scene, canReturn),

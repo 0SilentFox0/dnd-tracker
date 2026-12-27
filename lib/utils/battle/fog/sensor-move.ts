@@ -5,6 +5,7 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { liveSensorsOf } from '@/lib/utils/battle/fog/sensors';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
@@ -77,18 +78,16 @@ export function moveSensor(input: MoveSensorInput): MoveSensorResult {
     if (!correction) {
         if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
-        const used =
-            move.by === 'action'
-                ? actor.actionFlags.hasUsedAction
-                : actor.actionFlags.hasUsedBonusAction;
+        const kind = move.by === 'action' ? 'main' : 'minor';
 
-        if (used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+        if (!canPay(actor, { kind, use: 'control' }, rules))
+            return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
         participants = replaceParticipant(
             participants,
             move.by === 'action'
-                ? applyMainActionUsed(actor)
-                : applyBonusActionUsed(actor)
+                ? applyMainActionUsed(actor, rules, 'control')
+                : applyBonusActionUsed(actor, rules, 'control')
         );
     }
 

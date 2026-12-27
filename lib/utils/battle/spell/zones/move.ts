@@ -10,6 +10,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     cellDistance,
@@ -77,12 +78,12 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     if (!correction && !isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
+    const kind = by === 'action' ? 'main' : 'minor';
+
     const used =
         by === 'free'
             ? zone.movedRound === round
-            : by === 'action'
-              ? actor.actionFlags.hasUsedAction
-              : actor.actionFlags.hasUsedBonusAction;
+            : !canPay(actor, { kind, use: 'control' }, rules);
 
     if (!correction && used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
@@ -97,8 +98,8 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
         correction || by === 'free'
             ? actor
             : by === 'action'
-              ? applyMainActionUsed(actor)
-              : applyBonusActionUsed(actor);
+              ? applyMainActionUsed(actor, rules, 'control')
+              : applyBonusActionUsed(actor, rules, 'control');
 
     let ps = replaceParticipant(input.participants, spent);
 

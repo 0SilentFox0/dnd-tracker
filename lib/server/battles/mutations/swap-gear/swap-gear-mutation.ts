@@ -15,6 +15,7 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import { applyBonusActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
@@ -56,7 +57,7 @@ export function createSwapGearMutation(
 
         assertCanAct(ctx, hero.basicInfo.id);
 
-        if (hero.actionFlags.hasUsedBonusAction)
+        if (!canPay(hero, { kind: 'minor', use: 'gear' }, ctx.meta.rules))
             throw new BattleRuleError('action_used', REJECT.bonusActionUsed);
 
         const { sourceType, sourceId, side, instanceNumber } = hero.basicInfo;
@@ -85,7 +86,12 @@ export function createSwapGearMutation(
         const participants = updateParticipant(
             ctx.participants,
             hero.basicInfo.id,
-            (live) => applyBonusActionUsed(refreshFromSource(live, fresh))
+            (live) =>
+                applyBonusActionUsed(
+                    refreshFromSource(live, fresh),
+                    ctx.meta.rules,
+                    'gear'
+                )
         );
 
         const text = logFields(

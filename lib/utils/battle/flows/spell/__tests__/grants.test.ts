@@ -14,6 +14,7 @@ import {
     selectedGrantOf,
     sourceOptions,
 } from '@/lib/utils/battle/flows/spell/grants';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -277,6 +278,7 @@ describe('costBlocked', () => {
         isDM: false,
         isMyTurn: true,
         reactionBlocked: false,
+        rules: DEFAULT_RULES,
     };
 
     it('free і без кастера — не блокує', () => {

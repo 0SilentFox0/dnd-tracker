@@ -2,6 +2,8 @@ import type { SlotOption } from './flow-types';
 
 import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
+import { canPay } from '@/lib/utils/battle/economy/access';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { BookSpell } from '@/types/content/spells';
 import type { LogLine } from '@/types/text';
@@ -239,6 +241,7 @@ export interface CostBlockInput {
     isDM: boolean;
     isMyTurn: boolean;
     reactionBlocked: boolean;
+    rules: Ruleset;
 }
 
 export function costBlocked(i: CostBlockInput): boolean {
@@ -258,11 +261,14 @@ export function costBlocked(i: CostBlockInput): boolean {
 
     if (i.bypassCost) return false;
 
-    return i.definitionCost === 'reaction'
-        ? caster.actionFlags.hasUsedReaction
-        : i.definitionCost === 'bonusAction'
-          ? caster.actionFlags.hasUsedBonusAction
-          : caster.actionFlags.hasUsedAction;
+    const kind =
+        i.definitionCost === 'reaction'
+            ? 'reaction'
+            : i.definitionCost === 'bonusAction'
+              ? 'minor'
+              : 'main';
+
+    return !canPay(caster, { kind, use: 'spell' }, i.rules);
 }
 
 export const inlineGrantOf = (

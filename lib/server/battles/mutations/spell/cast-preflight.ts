@@ -15,6 +15,7 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import {
     banishedActionBlock,
     restrictedActionBlock,
@@ -269,9 +270,11 @@ function assertActionAvailable(
         !free &&
         !noAction &&
         definition.cost !== 'reaction' &&
-        (isBonus
-            ? caster.actionFlags.hasUsedBonusAction
-            : caster.actionFlags.hasUsedAction)
+        !canPay(
+            caster,
+            { kind: isBonus ? 'minor' : 'main', use: 'spell' },
+            ctx.meta.rules
+        )
     ) {
         throw new BattleRuleError(
             'action_used',

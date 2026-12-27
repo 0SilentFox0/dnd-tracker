@@ -99,7 +99,7 @@ export function prepareLongCast(
     const current =
         findParticipant(begun.participants, caster.basicInfo.id) ?? caster;
 
-    const next = applyMainActionUsed({
+    const inProgress = {
         ...current,
         battleData: {
             ...current.battleData,
@@ -112,7 +112,9 @@ export function prepareLongCast(
                 ...source,
             },
         },
-    });
+    };
+
+    const next = applyMainActionUsed(inProgress, ctx.meta.rules, 'spell');
 
     return {
         ready: false as const,

@@ -10,6 +10,7 @@ import {
     spendKeepingNew,
 } from '@/lib/utils/battle/participant/own-action';
 import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/steps/finish';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const effect = (id: string, endsOn?: ActiveEffect['endsOn']): ActiveEffect => ({
@@ -41,7 +42,12 @@ describe('ownAction states', () => {
         expect(ids(applyMainActionUsed(bearer()))).toEqual(['prone']);
         expect(ids(applyBonusActionUsed(bearer()))).toEqual(['prone']);
         expect(
-            ids(spendCastEconomy(bearer(), 'reaction', { isDMCast: false }))
+            ids(spendCastEconomy(
+                bearer(),
+                'reaction',
+                { isDMCast: false },
+                DEFAULT_RULES
+            ))
         ).toEqual(['prone']);
     });
 

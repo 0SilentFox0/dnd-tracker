@@ -231,6 +231,7 @@ function spellChecks({
                     caster?.basicInfo.id,
                 reactionBlocked:
                     !!caster && !!reactionBlockerOf(scene.battle.rules, caster),
+                rules: scene.battle.rules,
             }),
     };
 }

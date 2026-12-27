@@ -13,15 +13,13 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
+import { spendOwnAction } from '@/lib/utils/battle/economy/access';
 import { lineText } from '@/lib/utils/battle/log/lines';
 import {
     applyBonusActionUsed,
     applyMainActionUsed,
 } from '@/lib/utils/battle/participant';
-import {
-    endOwnActionStates,
-    spendKeepingNew,
-} from '@/lib/utils/battle/participant/own-action';
+import { spendKeepingNew } from '@/lib/utils/battle/participant/own-action';
 import { diffAppliedEffects } from '@/lib/utils/battle/spell/applied-effects';
 import {
     flatEffects,
@@ -40,6 +38,7 @@ import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { type CastShare, spendShare } from '@/lib/utils/battle/spell/pay/share';
 import { spendGrantMove } from '@/lib/utils/battle/spell/source/grant-move';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
@@ -50,18 +49,16 @@ import type { LogLine } from '@/types/text';
 export function spendCastEconomy(
     p: BattleParticipant,
     spellCost: SpellCost,
-    src: { isDMCast: boolean; isLegendaryCast?: boolean; grant?: SpellGrant }
+    src: { isDMCast: boolean; isLegendaryCast?: boolean; grant?: SpellGrant },
+    rules: Ruleset
 ): BattleParticipant {
     if (src.isDMCast || src.isLegendaryCast || src.grant?.noAction) return p;
 
     return spellCost === 'reaction'
-        ? endOwnActionStates({
-              ...p,
-              actionFlags: { ...p.actionFlags, hasUsedReaction: true },
-          })
+        ? spendOwnAction(p, { kind: 'reaction', use: 'spell' }, rules)
         : spellCost === 'bonusAction'
-          ? applyBonusActionUsed(p)
-          : applyMainActionUsed(p);
+          ? applyBonusActionUsed(p, rules, 'spell')
+          : applyMainActionUsed(p, rules, 'spell');
 }
 
 export function spendCastCost(
@@ -157,7 +154,13 @@ export function spendCastCost(
 
     caster = spendKeepingNew(
         caster,
-        (p) => spendCastEconomy(p, state.spell.definition.cost, cost),
+        (p) =>
+            spendCastEconomy(
+                p,
+                state.spell.definition.cost,
+                cost,
+                state.flow.ctx.rules
+            ),
         state.caster.battleData.activeEffects
     );
 

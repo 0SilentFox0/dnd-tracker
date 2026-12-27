@@ -20,8 +20,8 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
+import { spendOwnAction } from '@/lib/utils/battle/economy/access';
 import {
-    endOwnActionStates,
     spendKeepingNew,
 } from '@/lib/utils/battle/participant/own-action';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
@@ -60,10 +60,7 @@ const markReacted = (flow: ActionFlow, reactor: BattleParticipant): void => {
             spendKeepingNew(
                 p,
                 (x) =>
-                    endOwnActionStates({
-                        ...x,
-                        actionFlags: { ...x.actionFlags, hasUsedReaction: true },
-                    }),
+                    spendOwnAction(x, { kind: 'reaction' }, flow.ctx.rules),
                 reactor.battleData.activeEffects
             )
         );

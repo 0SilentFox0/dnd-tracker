@@ -5,6 +5,7 @@ import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import {
     canCastFromSlot,
     castableByGrant,
@@ -28,9 +29,9 @@ const canPayFor = (
 export function canCastBonusSpell(
     p: BattleParticipant,
     spells: (SpellRef & { cost?: string | null })[],
-    rules: Pick<Ruleset, 'system'>
+    rules: Ruleset
 ): boolean {
-    if (p.actionFlags.hasUsedBonusAction) return false;
+    if (!canPay(p, { kind: 'minor', use: 'spell' }, rules)) return false;
 
     return spells.some(
         (s) => s.cost === 'bonusAction' && canPayFor(p, s, rules)
