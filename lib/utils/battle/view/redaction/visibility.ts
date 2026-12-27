@@ -1,6 +1,6 @@
 import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
-import { withoutSecretNumbers, withoutSetters } from './log-secrets';
+import { withoutSecretNumbers } from './log-secrets';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { lineKey } from '@/lib/i18n/translate/text-ref';
@@ -181,16 +181,30 @@ function bucketedHpChanges(
     });
 }
 
-const openTextOf = (
+/** Hp changes and spell attacks with the numbers of the hidden ones cut */
+function bucketedHits(
     e: BattleAction,
-    participants: BattleParticipant[],
-    viewer: Viewer
-): ReturnType<typeof withoutSecretNumbers> =>
-    viewer.canSeeEnemyHp
-        ? { line: withoutSetters, text: e.resultText }
-        : withoutSecretNumbers(e, participants, (p) =>
-              canSeeExactStats(p, viewer)
-          );
+    hidden: ReadonlySet<string>,
+    participants: BattleParticipant[]
+) {
+    const attacks = e.actionDetails?.spellAttacks;
+
+    const hpChanges = bucketedHpChanges(e.hpChanges, hidden, participants);
+
+    const spellAttacks = attacks?.map((a) => {
+        if (!hidden.has(a.participantId)) return a;
+
+        const { ac: _hiddenAc, ...open } = a;
+
+        return open;
+    });
+
+    const numbersChanged =
+        hpChanges !== e.hpChanges ||
+        (!!spellAttacks && spellAttacks.some((a, i) => a !== attacks?.[i]));
+
+    return { hpChanges, spellAttacks, numbersChanged };
+}
 
 const namesKnown =
     (participants: BattleParticipant[], viewer: Viewer) => (name: TextArg) => {
@@ -275,7 +289,12 @@ export function sanitizeLogEntry(
     const redactLine = (l: LogLine) =>
         hook?.redactLine(l, namesKnown(participants, viewer)) ?? l;
 
-    const open = openTextOf(e, participants, viewer);
+    const open = withoutSecretNumbers(
+        e,
+        participants,
+        (p) => canSeeExactStats(p, viewer),
+        viewer.canSeeEnemyHp
+    );
 
     const lines = visible?.map((l) =>
         open.line(
@@ -287,25 +306,14 @@ export function sanitizeLogEntry(
 
     const linesChanged = !!lines && differs(lines, e.log);
 
-    const hidden = hiddenIds([
-        ...(e.hpChanges ?? []).map((h) => h.participantId),
-        ...(details.spellAttacks ?? []).map((a) => a.participantId),
-    ]);
-
-    const hpChanges = bucketedHpChanges(e.hpChanges, hidden, participants);
-
-    const spellAttacks = details.spellAttacks?.map((a) => {
-        if (!hidden.has(a.participantId)) return a;
-
-        const { ac: _hiddenAc, ...open } = a;
-
-        return open;
-    });
-
-    const numbersChanged =
-        hpChanges !== e.hpChanges ||
-        (!!spellAttacks &&
-            spellAttacks.some((a, i) => a !== details.spellAttacks?.[i]));
+    const { hpChanges, spellAttacks, numbersChanged } = bucketedHits(
+        e,
+        hiddenIds([
+            ...(e.hpChanges ?? []).map((h) => h.participantId),
+            ...(details.spellAttacks ?? []).map((a) => a.participantId),
+        ]),
+        participants
+    );
 
     if (
         !stripsNumbers &&

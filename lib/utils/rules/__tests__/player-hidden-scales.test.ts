@@ -192,6 +192,7 @@ const checkEvery = (out: Ruleset) => {
         mana: { max: 'slots' },
         roll: {
             bonus: 0,
+            bonusHidden: true,
             onFail: { effects: [{ ...attack, flat: 3 }] },
         },
     });
@@ -202,7 +203,7 @@ const checkEvery = (out: Ruleset) => {
     expect(parsed.magicLayers).toMatchObject({
         payment: 'scale',
         scale: null,
-        roll: { bonus: 0 },
+        roll: { bonus: 0, bonusHidden: true },
     });
     expect(parsed.conditions.custom).toHaveLength(1);
 };

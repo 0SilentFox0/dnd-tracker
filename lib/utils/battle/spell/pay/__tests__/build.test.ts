@@ -165,6 +165,33 @@ describe('withMagicLayer', () => {
         ).toBeUndefined();
     });
 
+    it('gives no formula mana for a spell held only through an item or a trait', () => {
+        const rules = withLayers({
+            payment: 'mana',
+            mana: {
+                ...DEFAULT_RULES.magicLayers.mana,
+                max: { formula: '12' },
+            },
+        });
+
+        const p = hero({}, ['ring']);
+
+        const fighter = {
+            ...p,
+            spellcasting: { ...p.spellcasting, slotSpells: [] },
+        };
+
+        expect(
+            poolOf(
+                withMagicLayer(fighter, {
+                    rules,
+                    stored: null,
+                    levels: { ring: 3 },
+                })
+            )
+        ).toBeUndefined();
+    });
+
     it('keeps the slots when health only covers the shortfall', () => {
         const p = withMagicLayer(hero(WIZARD_5), {
             rules: withLayers({ shortfall: 'health' }),
@@ -284,6 +311,10 @@ describe('regenMagic', () => {
         expect(used(second)).toBe(15);
         expect(regenMagic(second, 2)).toBe(second);
         expect(used(regenMagic(second, 3))).toBe(12);
+    });
+
+    it('pays no debt left by a maximum that dropped', () => {
+        expect(used(regenMagic(spent(start(), 34), 2))).toBe(24);
     });
 
     it('never goes above the maximum', () => {

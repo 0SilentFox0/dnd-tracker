@@ -2,8 +2,11 @@ import { payingScale } from './paying-scale';
 import type { MagicPayment } from './schema';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { scaleIdsOf } from '@/lib/utils/rules/scales/conflicts';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { LogLine } from '@/types/text';
 
 /** `slots`: restores or drains one, `bonus`: adds slots or returns a budget of them */
 export type MagicUse = 'slots' | 'bonus' | 'mana';
@@ -16,13 +19,15 @@ export interface MagicAbilityUse {
 export interface LayerConflict {
     code:
         | 'noCounterpart'
+        | 'noCopyPlace'
+        | 'manaShowsScale'
         | 'noPoolForMana'
         | 'healthTooHigh'
         | 'noSlotTable'
         | 'scaleOff'
         | 'noRaise'
         | 'rollTrivial';
-    names?: string[];
+    names?: LogLine[];
 }
 
 export interface LayerFacts {
@@ -136,6 +141,23 @@ export function magicLayerConflicts(
 
     if (lost.length) found.push({ code: 'noCounterpart', names: lost });
 
+    // copies are prepared outside a battle, so a place an aura adds there holds nothing
+    const auras = payment === 'copies' ? namesOf(abilities, ['bonus']) : [];
+
+    if (auras.length) found.push({ code: 'noCopyPlace', names: auras });
+
+    const shown =
+        payment === 'mana' && mana.max !== 'slots'
+            ? scaleIdsOf(mana.max)
+            : undefined;
+
+    const secret = rules.scales.list.filter(
+        (s) => s.enabled && s.visibleTo === 'dm' && shown?.has(s.id)
+    );
+
+    if (secret.length)
+        found.push({ code: 'manaShowsScale', names: secret.map(scaleLabel) });
+
     if (payment !== 'mana') {
         const names = namesOf(abilities, ['mana']);
 
@@ -152,8 +174,6 @@ export function magicLayerConflicts(
     )
         found.push({ code: 'healthTooHigh' });
 
-    const hasResource = !!ruleSystemOf(rules).magic.resource;
-
     if (
         !facts.hasTable &&
         (payment === 'copies' || (payment === 'mana' && mana.max === 'slots'))
@@ -164,7 +184,7 @@ export function magicLayerConflicts(
         found.push({ code: 'scaleOff' });
 
     if (
-        hasResource &&
+        !ruleSystemOf(rules).magic.tested &&
         !facts.hasTable &&
         (payment === 'mana' || payment === 'health')
     )

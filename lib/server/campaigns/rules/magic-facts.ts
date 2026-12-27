@@ -79,7 +79,7 @@ async function heroFacts(
         ),
     ]);
 
-    const build = async (id: string) => {
+    const load = async (id: string) => {
         const character = await loadSheetCharacter(id);
 
         if (!character) return undefined;
@@ -91,6 +91,19 @@ async function heroFacts(
 
         return participant;
     };
+
+    const built = new Map<string, ReturnType<typeof load>>();
+
+    const build = (id: string) => {
+        const known = built.get(id) ?? load(id);
+
+        built.set(id, known);
+
+        return known;
+    };
+
+    // beside the search for the example, and built once when it is one of those
+    const weakestHero = weakest[0] && build(weakest[0].id);
 
     let hero: MagicFacts['hero'];
 
@@ -110,13 +123,9 @@ async function heroFacts(
     }
 
     // max HP is never stored, so the hero of the lowest level stands for the weakest
-    for (const { id } of weakest.filter(
-        (row) => !strongest.some((seen) => seen.id === row.id)
-    )) {
-        const participant = await build(id);
+    const frail = await weakestHero;
 
-        if (participant) hp.push(participant.combatStats.maxHp);
-    }
+    if (frail) hp.push(frail.combatStats.maxHp);
 
     return {
         ...(hp.length > 0 && { lowestMaxHp: Math.min(...hp) }),

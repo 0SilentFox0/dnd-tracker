@@ -206,6 +206,7 @@
       "noMana": "No mana",
       "creature": "1/{uses} of the reserve, {percent}% left",
       "rollNeeded": "Spell roll: {target}+ needed",
+      "rollBonusHidden": "The DM knows the bonus",
       "rollAuto": "The server rolls for the spell",
       "veiled": "Level {level}"
     }

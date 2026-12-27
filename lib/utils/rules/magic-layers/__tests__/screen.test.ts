@@ -8,6 +8,7 @@ import { type MagicLayersRules, MagicLayersShape } from '../schema';
 
 import '@/lib/test/install-systems';
 import { magicPromptLine } from '@/lib/ai/context/magic-line';
+import { SCALE_COLORS, ScaleSchema } from '@/lib/utils/rules/scales/schema';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 
 const rulesWith = (patch: Partial<MagicLayersRules> = {}): Ruleset => ({
@@ -173,6 +174,54 @@ describe('warnings', () => {
             'noSlotTable',
             'noRaise',
         ]);
+    });
+
+    it('a bonus of slots gives an aura no place for a copy', () => {
+        const abilities = [{ name: 'Ring', uses: ['bonus' as const] }];
+
+        expect(
+            magicLayerConflicts(rulesWith({ payment: 'copies' }), {
+                ...facts,
+                abilities,
+            })
+        ).toEqual([{ code: 'noCopyPlace', names: ['Ring'] }]);
+    });
+
+    it('a mana maximum that reads a scale of the DM', () => {
+        const scales = (visibleTo: 'dm' | 'allies') => ({
+            list: [
+                ScaleSchema.parse({
+                    id: 'doom',
+                    name: 'Doom',
+                    enabled: true,
+                    color: SCALE_COLORS[0],
+                    appliesTo: 'all',
+                    min: 0,
+                    max: 10,
+                    start: 0,
+                    visibleTo,
+                    keep: 'always',
+                    recovery: [],
+                    fear: false,
+                    thresholds: [],
+                }),
+            ],
+        });
+
+        const rules = rulesWith({
+            payment: 'mana',
+            mana: {
+                ...MAGIC_LAYERS_DEFAULTS.mana,
+                max: { formula: 'scale_doom + 4' },
+            },
+        });
+
+        expect(
+            magicLayerConflicts({ ...rules, scales: scales('dm') }, facts)
+        ).toEqual([{ code: 'manaShowsScale', names: ['Doom'] }]);
+        expect(
+            magicLayerConflicts({ ...rules, scales: scales('allies') }, facts)
+        ).toEqual([]);
     });
 
     it('a scale that is missing', () => {

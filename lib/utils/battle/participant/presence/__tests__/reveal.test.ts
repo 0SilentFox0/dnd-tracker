@@ -4,7 +4,17 @@ import { placeAtCells, revealReserve } from '../reveal';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
+import {
+    drainedAtStart,
+    withMagicLayer,
+} from '@/lib/utils/battle/spell/pay/build';
+import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
+import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -29,6 +39,94 @@ const input = (over: Partial<Parameters<typeof revealReserve>[0]> = {}) => ({
 });
 
 const idsOf = (ps: BattleParticipant[]) => ps.map((p) => p.basicInfo.id);
+
+describe('a revealed hero of a battle that starts with no mana', () => {
+    const rules: Ruleset = {
+        ...DEFAULT_RULES,
+        magicLayers: {
+            ...DEFAULT_RULES.magicLayers,
+            payment: 'mana',
+            recovery: {
+                ...DEFAULT_RULES.magicLayers.recovery,
+                start: 'empty',
+            },
+        },
+    };
+
+    const caster = (): BattleParticipant => {
+        const p = reserved('a');
+
+        return drainedAtStart(
+            withMagicLayer(
+                {
+                    ...p,
+                    basicInfo: {
+                        ...p.basicInfo,
+                        side: ParticipantSide.ALLY,
+                    },
+                    spellcasting: {
+                        ...p.spellcasting,
+                        spellSlots: { '1': { max: 4, current: 4 } },
+                    },
+                },
+                { rules, stored: null }
+            )
+        );
+    };
+
+    const aura = makeParticipant({
+        id: 'aura',
+        abilities: [
+            resolved({
+                trigger: { event: 'passive' },
+                effects: [
+                    {
+                        kind: 'modifyStat',
+                        stat: 'spellSlots',
+                        spellLevels: [1],
+                        flat: 1,
+                        target: 'allAllies',
+                    },
+                ],
+            }),
+        ],
+    });
+
+    const manaUsed = (hidden: BattleParticipant) => {
+        const out = revealReserve(
+            input({ participants: [aura], pending: [hidden], rules }),
+            ['a'],
+            { strict: true }
+        );
+
+        const p = out.participants.find((x) => x.basicInfo.id === 'a')!;
+
+        return {
+            max: p.battleData.pools?.[MANA_KEY]?.max,
+            used: p.battleData.abilityUsage?.[MANA_KEY]?.battle,
+        };
+    };
+
+    it('starts empty with the bonus of an aura', () => {
+        expect(manaUsed(caster())).toEqual({ max: 10, used: 10 });
+    });
+
+    it('keeps what it has when it has spent since', () => {
+        const hero = caster();
+
+        const regained = {
+            ...hero,
+            battleData: {
+                ...hero.battleData,
+                abilityUsage: {
+                    [MANA_KEY]: { battle: 3, round: 0, turn: 0 },
+                },
+            },
+        };
+
+        expect(manaUsed(regained)).toEqual({ max: 10, used: 3 });
+    });
+});
 
 describe('revealReserve', () => {
     it('inserts revealed after the current one, clears reserved, rolls initiative', () => {
