@@ -48,8 +48,8 @@ export async function storeActions(
 ): Promise<void> {
     // in SQL: the other sections stay as stored
     await (section
-        ? prisma.$executeRaw`UPDATE campaigns SET rules = jsonb_set(coalesce(rules, '{}'::jsonb), '{actionBudgets}', ${JSON.stringify(section)}::jsonb) WHERE id = ${campaignId}`
-        : prisma.$executeRaw`UPDATE campaigns SET rules = rules - 'actionBudgets' WHERE id = ${campaignId}`);
+        ? prisma.$executeRaw`UPDATE campaigns SET rules = jsonb_set(coalesce(rules, '{}'::jsonb), '{actionBudgets}', ${JSON.stringify(section)}::jsonb), "updatedAt" = clock_timestamp() WHERE id = ${campaignId}`
+        : prisma.$executeRaw`UPDATE campaigns SET rules = rules - 'actionBudgets', "updatedAt" = clock_timestamp() WHERE id = ${campaignId}`);
 }
 
 const refusals: Record<string, number> = {};

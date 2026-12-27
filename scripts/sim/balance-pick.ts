@@ -1,5 +1,6 @@
 import type { Spell } from '@prisma/client';
 
+import '@/lib/server/systems/registry';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { byName } from '@/lib/utils/common/format/text';
