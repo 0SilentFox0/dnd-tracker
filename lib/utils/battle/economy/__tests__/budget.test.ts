@@ -16,11 +16,11 @@ import { coreEconomy } from '@/lib/utils/battle/economy/core';
 import { priceOf } from '@/lib/utils/battle/economy/price';
 import type { ActionCost } from '@/lib/utils/battle/economy/types';
 import { canStartAttack } from '@/lib/utils/battle/interaction/can-start-attack';
+import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
 import {
     grantRestricted,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
-import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
 import { buildPhantom } from '@/lib/utils/battle/summon/phantom-summon';
 import { ACTION_BUDGETS_DEFAULTS } from '@/lib/utils/rules/action-budgets/defaults';
 import type { ActionBudgetsRules } from '@/lib/utils/rules/action-budgets/schema';

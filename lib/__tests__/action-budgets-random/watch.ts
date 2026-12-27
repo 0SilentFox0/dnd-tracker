@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 
 import { type Table } from '../economy-parity/harness';
 import { Table as TableClass } from '../economy-parity/harness';
+import { priceProblem,type PriceTally } from './price-check';
 
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { economyOf } from '@/lib/utils/battle/economy/access';
@@ -36,6 +37,10 @@ export function budgetProblems(
 
         return found;
     }
+
+    for (const { use, perTurn } of section.limits)
+        if ((state?.uses?.[use] ?? 0) > perTurn)
+            found.push(`${id} ${use} used ${state?.uses?.[use]} of ${perTurn}`);
 
     const known = new Map(section.budgets.map((b) => [b.id, b.perTurn]));
 
@@ -159,6 +164,8 @@ export interface Watched {
     rollbacks: number;
     /** Participants seen with a budget, so that an ignored section cannot pass */
     budgeted: number;
+    /** Acts and walks whose price was checked */
+    prices: PriceTally;
 }
 
 export interface Watch {
@@ -177,6 +184,7 @@ export function watchTables(
         completed: 0,
         rollbacks: 0,
         budgeted: 0,
+        prices: { paid: 0, moves: 0 },
     };
 
     const original = TableClass.prototype.apply;
@@ -215,6 +223,17 @@ export function watchTables(
                 budgetProblems(p, this.ctx.meta.rules).forEach(report);
 
                 if (p.battleData.actionBudget) result.budgeted++;
+            }
+
+            if (ok) {
+                const problem = priceProblem(
+                    label,
+                    before,
+                    this.ctx,
+                    result.prices
+                );
+
+                if (problem) report(problem);
             }
 
             if (ok && n % 5 === 0 && label !== 'start') {

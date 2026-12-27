@@ -8,9 +8,57 @@ import type { Pack } from '../magic-layers-parity/world';
 import { randomSection } from './sections';
 import { watchTables } from './watch';
 
+import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { BattleParticipant } from '@/types/battle';
 
 export const SEEDS = Number(process.env.BUDGET_RANDOM_SEEDS ?? 100);
+
+const STRIKES = mechanicAbilities(
+    {
+        customMechanics: {
+            list: [READY_MECHANICS.opportunity.build(DEFAULT_RULES)],
+        },
+    },
+    'units'
+);
+
+const PINS = [
+    { kind: 'applyCondition', condition: 'immobilized' },
+    { kind: 'modifyStat', stat: 'speed', flat: -20 },
+].map((effect, i) =>
+    resolved(
+        {
+            id: `pin-${i}`,
+            trigger: { event: 'hit', role: 'attacker' },
+            effects: [
+                {
+                    ...effect,
+                    duration: { rounds: 1 },
+                    target: 'eventTarget',
+                } as AnyEffect,
+            ],
+        },
+        { id: `pin-${i}` }
+    )
+);
+
+/** Everyone strikes who leaves their reach, and a hit may pin or slow: a walk stopped on the way */
+const striking = (p: BattleParticipant, i: number): BattleParticipant => ({
+    ...p,
+    battleData: {
+        ...p.battleData,
+        resolvedAbilities: [
+            ...p.battleData.resolvedAbilities,
+            ...STRIKES,
+            PINS[i % 2],
+        ],
+    },
+});
 
 export async function randomFights(
     base: string,
@@ -45,12 +93,16 @@ export async function randomFights(
             watch.begin(name);
 
             try {
+                const setup = d20Setup(base, pack, () => ({
+                    ...rules(),
+                    actionBudgets,
+                }));
+
                 await playBattle(
                     {
-                        ...d20Setup(base, pack, () => ({
-                            ...rules(),
-                            actionBudgets,
-                        })),
+                        ...setup,
+                        fighters: async (rng) =>
+                            (await setup.fighters(rng)).map(striking),
                         seeds: 1,
                         moves: CORE_MOVES,
                     },
@@ -67,12 +119,19 @@ export async function randomFights(
         watch.restore();
     }
 
-    const { problems, completed, rollbacks, budgeted } = watch.result;
+    const { problems, completed, rollbacks, budgeted, prices } = watch.result;
 
-    console.info(base, { completed, rollbacks, problems: problems.length });
+    console.info(base, {
+        completed,
+        rollbacks,
+        ...prices,
+        problems: problems.length,
+    });
 
     expect(problems.slice(0, 8)).toEqual([]);
     expect(completed).toBeGreaterThan(0);
     expect(rollbacks).toBeGreaterThan(SEEDS);
     expect(budgeted).toBeGreaterThan(SEEDS);
+    expect(prices.paid).toBeGreaterThan(SEEDS);
+    expect(prices.moves).toBeGreaterThan(0);
 }
