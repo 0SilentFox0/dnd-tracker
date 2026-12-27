@@ -246,7 +246,6 @@ export {
 export {
     baseMovement,
     movementBudget,
-    remainingMovement,
 } from '@/lib/utils/battle/grid/movement/movement-budget';
 export {
     canStand,
@@ -265,7 +264,6 @@ export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
 export { controlledByDm } from '@/lib/utils/battle/participant/control/control-ownership';
 export {
-    applyBonusActionUsed,
     applyMainActionUsed,
     getEffectiveArmorClass,
 } from '@/lib/utils/battle/participant/helpers';
