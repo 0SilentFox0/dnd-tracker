@@ -1,6 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { applyCastToMap } from '@/lib/server/battles/mutations/spell/cast-map';
+import { castRefusal } from '@/lib/server/battles/mutations/spell/cast-refusal';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import {
     findParticipant,
@@ -20,7 +21,6 @@ import {
     flatEffects,
     isDamageEffect,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
-import { castRefusal } from '@/lib/utils/battle/spell/pay/reader';
 import { laysSecret } from '@/lib/utils/battle/spell/secret-aim';
 import {
     spendIngredients,
