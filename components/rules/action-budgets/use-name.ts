@@ -7,7 +7,16 @@ import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { ActionUse } from '@/lib/utils/battle/economy/types';
 
 /** The base names these by battle texts, which this page does not load */
-const OWN = ['attack', 'move', 'ability'] as const;
+const OWN = [
+    'attack',
+    'secondAttack',
+    'move',
+    'spell',
+    'ability',
+    'item',
+    'gear',
+    'control',
+] as const;
 
 export function useUseName(uses: ActionBudgetsState['uses']) {
     const t = useTranslations('actionBudgets.uses');

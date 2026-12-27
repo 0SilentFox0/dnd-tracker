@@ -17,7 +17,9 @@ import { rulesFormScope } from '../system-scope';
 import {
     campaignPages,
     collectUses,
+    providedOnDemand,
     reach,
+    rootsOf,
     routeGraph,
 } from '@/lib/i18n/test/route-namespaces';
 import { isExempt } from '@/lib/i18n/test/route-scope-allow';
@@ -393,7 +395,8 @@ describe('campaign route scopes', () => {
                 !scope.has(u.ns) &&
                 (u.kind === 'hook' ||
                     u.kind === 'server' ||
-                    !isExempt(u.file, page))
+                    !isExempt(u.file, page)) &&
+                !providedOnDemand(rootsOf(page), u.ns, u.file)
         );
 
         expect(

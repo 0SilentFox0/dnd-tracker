@@ -71,6 +71,8 @@ interface Info {
     serverOnly: boolean;
     imports: string[];
     edges: Edge[];
+    /** `onDemand('ns', () => import(…))`: imported file -> the namespace loaded with it */
+    onDemand: ReadonlyMap<string, string>;
     barrel: boolean;
     uses: Use[];
     dynamic: { call: string; arg: string }[];
@@ -152,6 +154,31 @@ export const REEXPORTS = new Map<
     { target: string; star: boolean; map: string[] }[]
 >();
 
+type Declared = (readonly [target: string, ns: string])[];
+
+const ON_DEMAND =
+    /\bonDemand(?:<[^(]*>)?\(\s*["'](\w+)["'],\s*\(\)\s*=>\s*import\(\s*["']([^"']+)["']\s*\)/g;
+
+const onDemandCalls = (
+    code: string,
+    resolveSpec: (spec: string) => string | undefined
+): Declared =>
+    [...code.matchAll(ON_DEMAND)].flatMap((m) => {
+        const t = resolveSpec(m[2]);
+
+        return t ? [[t, m[1]] as const] : [];
+    });
+
+/** Another import of the same file would render it without the texts */
+const onlyOnDemand = (declared: Declared, edges: Edge[]) =>
+    new Map(
+        declared.filter(
+            ([t]) =>
+                edges.filter((e) => e.target === t).length ===
+                declared.filter(([other]) => other === t).length
+        )
+    );
+
 /** The modules a file imports and, for a barrel, what it re-exports */
 function parseImports(file: string, stripped: string) {
     const reexports: { target: string; star: boolean; map: string[] }[] = [];
@@ -199,6 +226,8 @@ function parseImports(file: string, stripped: string) {
 
         return out;
     };
+
+    const declared = onDemandCalls(noComments, resolveSpec);
 
     const stmtRe =
         /(import|export)\s+([^;"']*?)\s*from\s*["'](@\/[^"']+|\.{1,2}\/[^"']*)["']/g;
@@ -259,7 +288,10 @@ function parseImports(file: string, stripped: string) {
 
     const barrel = reexports.length > 0 && rest === '';
 
-    return { imports, edges, reexports, barrel };
+    const onDemand = onlyOnDemand(declared, edges);
+
+    return { imports, edges,
+        onDemand, reexports, barrel };
 }
 
 /** Where a file takes translations from: hooks, server calls and literal keys */
@@ -401,7 +433,10 @@ export function parse(file: string): Info {
                 : m;
         });
 
-    const { imports, edges, reexports, barrel } = parseImports(file, stripped);
+    const { imports, edges, onDemand, reexports, barrel } = parseImports(
+        file,
+        stripped
+    );
 
     const { uses, dynamic, rootCalls } = parseUses(text);
 
@@ -415,6 +450,7 @@ export function parse(file: string): Info {
             /^(lib\/server|app\/api)\//.test(file),
         imports,
         edges,
+        onDemand,
         barrel,
         uses,
         dynamic,

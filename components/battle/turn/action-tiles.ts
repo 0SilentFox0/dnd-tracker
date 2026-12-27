@@ -6,8 +6,27 @@ import type { usePlayerTurn } from '@/lib/hooks/battle';
 import type { TileCosts } from '@/lib/utils/battle/view/dock/tile-economy';
 import type { LogLine } from '@/types/text';
 
+type Turn = ReturnType<typeof usePlayerTurn>;
+
+/** What the tiles read of a turn: the rules screen's preview builds just this */
+export interface TurnModel {
+    status: Pick<
+        Turn['status'],
+        | 'actionUsed'
+        | 'attackLeft'
+        | 'bonusAvailable'
+        | 'bonusSpellReady'
+        | 'skipped'
+        | 'tiles'
+    >;
+    strikeAndReturn: Pick<Turn['strikeAndReturn'], 'available' | 'run'>;
+    gateResult: Turn['gateResult'];
+    phase: Turn['phase'];
+    actions: Pick<Turn['actions'], 'endTurn'>;
+}
+
 export interface ActionGridModel {
-    turn: ReturnType<typeof usePlayerTurn>;
+    turn: TurnModel;
     channelLabel?: ReactNode;
     gateLabel?: ReactNode;
     pending: boolean;

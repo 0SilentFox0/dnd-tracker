@@ -595,5 +595,12 @@
     "value": "{value} of {max}",
     "thresholds": "Thresholds: {names}",
     "deleted": "Scale deleted"
+  },
+  "uses": {
+    "secondAttack": "Second attack",
+    "spell": "Spell",
+    "item": "Item ability",
+    "gear": "Change of gear",
+    "control": "Spell control"
   }
 }

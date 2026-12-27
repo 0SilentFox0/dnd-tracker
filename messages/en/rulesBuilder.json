@@ -386,13 +386,6 @@
     "presets": {
       "threeActions": "Three actions",
       "threeActionsBonusMagic": "Three actions, magic as a bonus"
-    },
-    "uses": {
-      "secondAttack": "Second attack",
-      "spell": "Spell",
-      "item": "Item ability",
-      "gear": "Change of gear",
-      "control": "Spell control"
     }
   }
 }

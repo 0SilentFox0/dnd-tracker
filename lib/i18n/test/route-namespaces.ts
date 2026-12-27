@@ -70,7 +70,12 @@ export function reach(
     roots: string[],
     blockSystems: boolean,
     parents?: Map<string, string>,
-    opts: { skip?: (file: string) => boolean; mode?: Mode } = {}
+    opts: {
+        skip?: (file: string) => boolean;
+        mode?: Mode;
+        /** an import not to follow */
+        cut?: (file: string, target: string) => boolean;
+    } = {}
 ) {
     const seen = new Map<string, Set<Mode>>();
 
@@ -127,7 +132,8 @@ export function reach(
             continue;
         }
 
-        for (const e of info.edges) queue.push([e.target, m, e.names, f]);
+        for (const e of info.edges)
+            if (!opts.cut?.(f, e.target)) queue.push([e.target, m, e.names, f]);
     }
 
     return seen;
@@ -204,4 +210,27 @@ export function routeGraph(page: string): RouteGraph {
         usesBase: chain.includes('app/(app)/campaigns/layout.tsx'),
         roleRoots: roleRoots.found(),
     };
+}
+
+const withoutNs = new Map<string, ReturnType<typeof reach>>();
+
+/** True when every client path from the roots to `file` goes through an `onDemand` import that loads `ns` */
+export function providedOnDemand(
+    roots: string[],
+    ns: string,
+    file: string
+): boolean {
+    const key = `${ns}|${roots.join()}`;
+
+    let graph = withoutNs.get(key);
+
+    if (!graph) {
+        graph = reach(roots, true, undefined, {
+            skip: roleRootCollector().skip,
+            cut: (from, target) => parse(from).onDemand.get(target) === ns,
+        });
+        withoutNs.set(key, graph);
+    }
+
+    return !graph.get(file)?.has('client');
 }

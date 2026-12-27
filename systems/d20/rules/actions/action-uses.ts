@@ -4,13 +4,13 @@ import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types';
 
 export const D20_ACTION_USES: NonNullable<RuleSystemCombat['actionUses']> = [
     { use: 'attack', label: 'battle.actions.attack' },
-    { use: 'secondAttack', label: 'rulesBuilder.actionBudgets.uses.secondAttack' },
+    { use: 'secondAttack', label: 'battle.uses.secondAttack' },
     { use: 'move', label: 'battle.dock.move', move: true },
-    { use: 'spell', label: 'rulesBuilder.actionBudgets.uses.spell' },
+    { use: 'spell', label: 'battle.uses.spell' },
     { use: 'ability', label: 'battle.actions.ability' },
-    { use: 'item', label: 'rulesBuilder.actionBudgets.uses.item' },
-    { use: 'gear', label: 'rulesBuilder.actionBudgets.uses.gear' },
-    { use: 'control', label: 'rulesBuilder.actionBudgets.uses.control' },
+    { use: 'item', label: 'battle.uses.item' },
+    { use: 'gear', label: 'battle.uses.gear' },
+    { use: 'control', label: 'battle.uses.control' },
     ...Object.entries(CORE_ACTION_REGISTRY)
         // grapple and shove are bought as attacks
         .filter(

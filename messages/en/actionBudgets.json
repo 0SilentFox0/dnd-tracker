@@ -60,6 +60,16 @@
   "uses": {
     "attack": "Attack",
     "move": "Move",
-    "ability": "Ability"
+    "ability": "Ability",
+    "secondAttack": "Second attack",
+    "spell": "Spell",
+    "item": "Item ability",
+    "gear": "Change of gear",
+    "control": "Spell control"
+  },
+  "preview": {
+    "title": "Turn panel",
+    "hero": "Sample hero",
+    "hint": "Press an act to spend it. “End turn” gives everything back."
   }
 }

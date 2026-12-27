@@ -40,6 +40,8 @@ export function switchableNextIntl(real: NextIntl) {
 
             return makeT(namespace);
         },
+        useMessages: () => (realIntl ? real.useMessages() : {}),
+        useTimeZone: () => (realIntl ? real.useTimeZone() : undefined),
         useLocale: () => (realIntl ? real.useLocale() : 'uk'),
         useFormatter: () => (realIntl ? real.useFormatter() : keyFormatter),
     };

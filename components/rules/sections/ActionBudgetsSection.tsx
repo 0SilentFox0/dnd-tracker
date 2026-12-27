@@ -9,6 +9,7 @@ import { ConflictNotes } from '../mechanics/ConflictNotes';
 import { RadioCards } from '../RadioCards';
 import { RulesSection } from '../RulesSection';
 
+import { LoadingState } from '@/components/common/states';
 import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
@@ -17,7 +18,17 @@ import {
     useActionBudgets,
 } from '@/lib/hooks/mechanics';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { ACTION_BUDGET_PRESETS } from '@/lib/utils/rules/action-budgets/presets';
+
+const ActionBudgetPreview = onDemand(
+    'battle',
+    () =>
+        import('../action-budgets/ActionBudgetPreview').then(
+            (m) => m.ActionBudgetPreview
+        ),
+    <LoadingState />
+);
 
 const MODES = ['system', 'own'] as const;
 
@@ -142,7 +153,12 @@ export function ActionBudgetsSection({ form }: { form: RulesFormState }) {
                             }))}
                             onChange={(mode) => set({ mode })}
                         />
-                        {section.mode === 'own' && <OwnRules state={state} />}
+                        {section.mode === 'own' && (
+                            <>
+                                <OwnRules state={state} />
+                                <ActionBudgetPreview rules={form.data} />
+                            </>
+                        )}
                     </>
                 )}
             </div>
