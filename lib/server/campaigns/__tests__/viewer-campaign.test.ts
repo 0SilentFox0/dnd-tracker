@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeModule } from '@/lib/test/fake-modules';
+import { scaleRules } from '@/lib/test/scale-payment';
 
 const db = { campaign: { findMany: vi.fn(), findUnique: vi.fn() } };
 
@@ -8,6 +9,31 @@ fakeModule('@/lib/db', () => ({ prisma: db }));
 
 import { listUserCampaigns, readCampaign } from '../read-campaign';
 import { campaignForViewer } from '../viewer-campaign';
+
+const secretScale = {
+    ...scaleRules('dm').scales.list[0],
+    description: 'Gloomtide lore',
+};
+
+const quietMechanic = {
+    id: 'quiet',
+    name: 'Hidden hand',
+    enabled: true,
+    appliesTo: 'all',
+    inBook: false,
+    ability: {
+        id: 'quiet',
+        name: 'Hidden hand',
+        trigger: { event: 'turnStart' },
+        effects: [
+            {
+                kind: 'modifyStat',
+                stat: 'attackBonus',
+                flat: 1,
+            },
+        ],
+    },
+};
 
 const rules = {
     system: { key: 'wfrp' },
@@ -96,5 +122,24 @@ describe('a whole campaign row for a member', () => {
         expect(
             campaignForViewer({ inviteCode: 'x', rules: raw }, false).rules
         ).toEqual(raw);
+    });
+});
+
+describe('a mechanic out of the book and a DM-only scale in the row', () => {
+    it('reach the DM only', () => {
+        const row = {
+            inviteCode: 'x',
+            rules: {
+                scales: { list: [secretScale] },
+                customMechanics: { list: [quietMechanic] },
+            },
+        };
+
+        expect(campaignForViewer(row, true)).toEqual(row);
+
+        const sent = JSON.stringify(campaignForViewer(row, false).rules);
+
+        expect(sent).not.toContain('Gloomtide lore');
+        expect(sent).not.toContain('Hidden hand');
     });
 });

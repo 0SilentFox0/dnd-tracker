@@ -8,11 +8,13 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { scaleRules } from '@/lib/test/scale-payment';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import {
     redactDeltaForPlayers,
     toBattleResponse,
 } from '@/lib/utils/battle/pipeline/battle-response';
+import { preparedSceneForPlayer } from '@/lib/utils/battle/pipeline/prepared-view';
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ClientBattleDelta } from '@/types/api';
@@ -77,6 +79,17 @@ const stubDelta = (version: number) => ({
     upserted: [],
     removed: [],
     log: [],
+});
+
+describe('prepared battle for a player', () => {
+    it('carries no text of a DM-only scale', () => {
+        const sent = preparedSceneForPlayer(prepared, {
+            name: 'x',
+            rules: scaleRules('dm', { description: 'doom lore' }),
+        });
+
+        expect(JSON.stringify(sent.rules)).not.toContain('doom lore');
+    });
 });
 
 describe('prepared battle deltas', () => {

@@ -33,6 +33,8 @@ const threshold = (id: string, effects: unknown[]) => ({
 
 const attack = { kind: 'modifyStat', stat: 'attackBonus' };
 
+const omen = { ...threshold('omen', []), name: 'Omen of ruin' };
+
 const doom = scale('doom', {
     visibleTo: 'dm',
     description: 'the secret',
@@ -295,3 +297,69 @@ describe('what cannot be read or is removed', () => {
         expect(out.customMechanics.list).toHaveLength(1);
     });
 });
+
+describe('a mechanic the DM keeps out of the book', () => {
+    const list = [
+        { ...mechanic('quiet', change('hope')), inBook: false },
+        {
+            ...mechanic('quiet-ready', change('hope')),
+            ready: 'courage',
+            inBook: false,
+        },
+        mechanic('loud', change('hope')),
+    ];
+
+    const off = {
+        ...rules,
+        scales: { list: [hope], seeded: [] },
+        customMechanics: { list, seeded: [] },
+    } as unknown as Ruleset;
+
+    it.each([
+        ['parsed', () => stripPlayerHiddenRules(off)],
+        ['stored', () => stripPlayerHiddenStored(json(off)) as Ruleset],
+    ])('is not sent in the %s rules, and is not seeded again', (_, cut) => {
+        const out = cut();
+
+        expect(out.customMechanics.list.map((m) => m.id)).toEqual(['loud']);
+        expect(out.customMechanics.seeded).toEqual(['courage']);
+        expect(
+            parseRules(json(out)).customMechanics.list.map((m) => m.id)
+        ).toEqual(['loud']);
+    });
+
+    it('leaves a section with nothing to cut as it was', () => {
+        const stored = { customMechanics: { seeded: ['courage'] } };
+
+        expect(stripPlayerHiddenStored(stored)).toEqual(stored);
+    });
+});
+
+describe.each(['all', 'allies', 'dm'] as const)(
+    'a scale visible to %s with its texts',
+    (visibleTo) => {
+        const told = {
+            ...rules,
+            scales: {
+                list: [{ ...doom, visibleTo, thresholds: [omen] }],
+                seeded: [],
+            },
+            magicLayers: every.magicLayers,
+        } as Ruleset;
+
+        it('reaches a player only when it is not the DM’s own', () => {
+            for (const out of [
+                stripPlayerHiddenRules(told),
+                stripPlayerHiddenStored(json(told)),
+            ]) {
+                const sent = JSON.stringify(out);
+
+                expect(sent.includes('the secret')).toBe(visibleTo !== 'dm');
+                expect(sent.includes('Omen of ruin')).toBe(visibleTo !== 'dm');
+                expect(sent.includes('"on":"longRest"')).toBe(
+                    visibleTo !== 'dm'
+                );
+            }
+        });
+    }
+);

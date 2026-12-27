@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
+import { scaleRules } from '@/lib/test/scale-payment';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import {
     redactDeltaForPlayers,
@@ -9,6 +10,8 @@ import {
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { columnMirror } from '@/lib/utils/rules/systems/columns/participant-columns';
 import type { ClientBattleDelta } from '@/types/api';
 import type { BattlePlan } from '@/types/battle/plan';
@@ -99,6 +102,26 @@ describe('toBattleResponse', () => {
                 isDM: true,
             }).rules.tables
         ).toEqual(tables);
+    });
+
+    it('a player’s battle with a DM-only scale opens and still labels its rows', () => {
+        const rules = scaleRules('dm', { description: 'Gloomtide lore' });
+
+        const sent = toBattleResponse(
+            { meta: { ...meta, rules } },
+            scene,
+            [hero],
+            [],
+            { mode: 'full', entries: [] },
+            { isDM: false }
+        ).rules;
+
+        expect(JSON.stringify(sent)).not.toContain('Gloomtide lore');
+        expect(
+            parseRules(JSON.parse(JSON.stringify(sent))).scales.list.map(
+                scaleLabel
+            )
+        ).toContain('Gloomtide');
     });
 
     it('для того, хто діяв, — з isDM/userRole; склад підготовленого бою гравцю не йде', () => {

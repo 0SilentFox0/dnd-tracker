@@ -94,7 +94,11 @@ function veilScales(section: Node, hidden: Hidden): Node {
 function veilMechanics(section: Node, hidden: Hidden): Node {
     const list = arrayOf(section.list);
 
-    const kept = unmentioned(list, hidden);
+    const kept = unmentioned(list, hidden).filter(
+        (m) => !isRecord(m) || m.inBook !== false
+    );
+
+    if (kept.length === list.length) return section;
 
     return {
         ...section,
@@ -149,21 +153,22 @@ const VEILS = {
     conditions: veilConditions,
 };
 
-/** Nothing a DM-only scale does is readable from what a player gets */
-function withoutHiddenScales(rules: Node, hidden: Hidden): Node {
-    if (hidden.size === 0) return rules;
+/** Nothing a DM-only scale or an out-of-book mechanic does is readable from what a player gets */
+function veil(rules: Node, hidden: Hidden): Node {
+    const veils =
+        hidden.size === 0 ? { customMechanics: veilMechanics } : VEILS;
 
-    const veiled = Object.entries(VEILS).flatMap(([name, veil]) => {
+    const veiled = Object.entries(veils).flatMap(([name, cut]) => {
         const section = rules[name];
 
-        return isRecord(section) ? [[name, veil(section, hidden)]] : [];
+        return isRecord(section) ? [[name, cut(section, hidden)]] : [];
     });
 
     return { ...rules, ...Object.fromEntries(veiled) };
 }
 
 export const stripPlayerHiddenRules = (rules: Ruleset): Ruleset =>
-    withoutHiddenScales(
+    veil(
         {
             ...rules,
             ...Object.fromEntries(
@@ -248,7 +253,7 @@ export function stripPlayerHiddenStored<T>(raw: T): T {
         Object.entries(raw).filter(([name]) => !HIDDEN.includes(name))
     );
 
-    return withoutHiddenScales(
+    return veil(
         readableLists(shown),
         // read before the lists: an unreadable scale still hides what names it
         hiddenIdsOf(raw.scales)

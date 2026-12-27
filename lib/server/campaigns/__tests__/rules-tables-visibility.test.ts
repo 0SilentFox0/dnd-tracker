@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { fakeModule } from '@/lib/test/fake-modules';
+import { scaleRules } from '@/lib/test/scale-payment';
 
 const h = {
     rules: {
@@ -52,6 +53,31 @@ describe('rules.tables visibility', () => {
 
         expect(view.tables).toEqual({});
         expect(view.system).toBeDefined();
+    });
+
+    it('player reads no text of a DM-only scale, the DM reads it', async () => {
+        const stored = h.rules;
+
+        h.rules = {
+            ...stored,
+            scales: {
+                list: [
+                    {
+                        ...scaleRules('dm').scales.list[0],
+                        description: 'Gloomtide lore',
+                    },
+                ],
+            },
+        };
+
+        const view = await readCampaignRules(player);
+
+        const own = await readCampaignRules(dm);
+
+        h.rules = stored;
+
+        expect(JSON.stringify(view)).not.toContain('Gloomtide lore');
+        expect(JSON.stringify(own)).toContain('Gloomtide lore');
     });
 
     it('server engine loadRules keeps tables', async () => {
