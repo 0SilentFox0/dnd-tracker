@@ -194,7 +194,6 @@
       "health": "Заплатити {cost} HP",
       "scale": "Рівень {level} · {name} {change, select, gain {+} other {−}}{cost}",
       "free": "Без оплати",
-      "defaultMana": "Мана",
       "price": "{name}: {cost}",
       "priceHealth": "{cost} HP",
       "copiesLeft": "копій: {left}",

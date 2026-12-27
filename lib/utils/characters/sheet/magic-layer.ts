@@ -43,7 +43,7 @@ function poolOf(
     return {
         key: MANA_KEY,
         name:
-            name || translate(textRef('battleWizards.spell.pay.defaultMana')),
+            name || translate(textRef('abilityText.derived.defaultMana')),
         color,
         view,
         ...left,

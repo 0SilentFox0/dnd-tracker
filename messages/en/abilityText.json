@@ -79,6 +79,7 @@
     "slotNoEffect": "{ability}: does nothing with this payment"
   },
   "derived": {
+    "defaultMana": "Mana",
     "multiattack": "Multiattack ×{count}",
     "exhaustion": "Exhaustion",
     "armor": {

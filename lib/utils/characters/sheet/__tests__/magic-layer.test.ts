@@ -79,7 +79,7 @@ describe('sheetMagic', () => {
             hero({}, { [MANA_KEY]: pool(6) }, { [MANA_KEY]: 3 })
         )!;
 
-        expect(layer.pool).toMatchObject({ current: 3, max: 6, name: 'battleWizards.spell.pay.defaultMana' });
+        expect(layer.pool).toMatchObject({ current: 3, max: 6, name: 'abilityText.derived.defaultMana' });
         expect(layer.casts?.bolt?.options.map((o) => o.key)).toEqual(['pay:1']);
         expect(layer.casts?.bolt?.options[0]?.label).toContain('"cost":2');
     });

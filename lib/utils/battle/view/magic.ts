@@ -80,7 +80,7 @@ export function spellPriceTag(
             return textRef('battleWizards.spell.pay.price', {
                 name:
                     rules.magicLayers.mana.name ||
-                    textRef('battleWizards.spell.pay.defaultMana'),
+                    textRef('abilityText.derived.defaultMana'),
                 cost: layer.prices[at] ?? 0,
             });
         case 'scale': {

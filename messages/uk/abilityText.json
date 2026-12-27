@@ -79,6 +79,7 @@
     "slotNoEffect": "{ability}: за цієї оплати не діє"
   },
   "derived": {
+    "defaultMana": "Мана",
     "multiattack": "Мультиатака ×{count}",
     "exhaustion": "Виснаження",
     "armor": {
