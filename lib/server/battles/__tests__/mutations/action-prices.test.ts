@@ -233,7 +233,7 @@ describe('the price of an act', () => {
         } as never);
 
     it('is the explicit one of the content above the campaign row', () => {
-        expect(priceIn(costOfSpell({ cost: 'action', actionAmount: 2 }))).toEqual(
+        expect(priceIn(costOfSpell({ cost: 'action', casting: { actionAmount: 2 } }))).toEqual(
             { budget: 'main', amount: 2 }
         );
     });

@@ -132,6 +132,8 @@ export const SpellCastingTimeSchema = z.object({
                 .optional(),
         })
         .optional(),
+    /** Explicit price in actions; wins over the campaign rule */
+    actionAmount: z.number().int().min(1).max(9).optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;
@@ -280,8 +282,6 @@ export const SpellDefinitionSchema = z
         dice: SpellDiceSchema,
         cost: SpellCostSchema,
         casting: SpellCastingTimeSchema.optional(),
-        /** Explicit price in actions; wins over the campaign rule */
-        actionAmount: z.number().int().min(1).max(9).optional(),
         targeting: SpellTargetingSchema,
         resolution: SpellResolutionSchema,
         effects: z.array(SpellEffectSchema).max(LIST_LIMITS.parts),

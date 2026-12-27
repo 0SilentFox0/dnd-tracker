@@ -29,7 +29,10 @@ const canPayFor = (
 
 export function canCastBonusSpell(
     p: BattleParticipant,
-    spells: (SpellRef & { cost?: string | null })[],
+    spells: (SpellRef & {
+        cost?: string | null;
+        casting?: { actionAmount?: number } | null;
+    })[],
     rules: Ruleset
 ): boolean {
     return spells.some(

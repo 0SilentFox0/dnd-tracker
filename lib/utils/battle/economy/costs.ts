@@ -11,7 +11,7 @@ export const GEAR_COST: ActionCost = { kind: 'minor', use: 'gear' };
 
 export const costOfSpell = (spell: {
     cost?: string | null;
-    actionAmount?: number;
+    casting?: { actionAmount?: number } | null;
 }): ActionCost => ({
     kind:
         spell.cost === 'reaction'
@@ -20,7 +20,7 @@ export const costOfSpell = (spell: {
               ? 'minor'
               : 'main',
     use: 'spell',
-    amount: spell.actionAmount,
+    amount: spell.casting?.actionAmount,
 });
 
 export const costOfAbility = (

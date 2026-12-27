@@ -5,6 +5,7 @@ import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { canPay } from '@/lib/utils/battle/economy/access';
 import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { SpellCastingTime } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { BookSpell } from '@/types/content/spells';
 import type { LogLine } from '@/types/text';
@@ -231,7 +232,7 @@ export function castLevelOptions(
 
 export interface CostBlockInput {
     caster: BattleParticipant | null;
-    spell: { cost?: string };
+    spell: { cost?: string; casting?: SpellCastingTime };
     definitionCost: string;
     grants: SpellGrant[];
     grant: SpellGrant | undefined;
@@ -262,7 +263,12 @@ export function costBlocked(i: CostBlockInput): boolean {
 
     if (i.bypassCost) return false;
 
-    return !canPay(caster, costOfSpell({ cost: i.definitionCost }), i.rules);
+    const cost = costOfSpell({
+        cost: i.definitionCost,
+        casting: i.spell.casting,
+    });
+
+    return !canPay(caster, cost, i.rules);
 }
 
 export const inlineGrantOf = (

@@ -139,6 +139,7 @@ export const FULL_ROWS: Partial<Record<ContentKind, FullRow[]>> = {
                 casting: {
                     magic: { cn: 4, kind: 'arcane', overcast: 'dice' },
                     rounds: 10,
+                    actionAmount: 2,
                     text,
                     trigger: text,
                     reactionOn: {
