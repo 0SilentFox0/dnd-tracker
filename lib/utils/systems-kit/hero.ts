@@ -1,4 +1,7 @@
 // Core kit for systems, hero sheet, creation and choices.
+export { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
+export { priceOf } from '@/lib/utils/battle/spell/pay/price';
+export { paysWithoutSlots } from '@/lib/utils/battle/spell/pay/units';
 export { memberOptions } from '@/lib/utils/campaigns/member-options';
 export { draftIdentity } from '@/lib/utils/characters/draft-identity';
 export {

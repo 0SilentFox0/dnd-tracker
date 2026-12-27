@@ -13,4 +13,6 @@ export interface CastLayer {
     tabled?: true;
     /** Places for prepared copies by level, only for the payment by copies */
     places?: Record<string, number>;
+    /** Spells behind the copies or charges, for the effects that give or take one */
+    spells?: Record<string, { name: string; level: number }>;
 }

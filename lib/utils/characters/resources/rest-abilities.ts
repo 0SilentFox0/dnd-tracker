@@ -1,8 +1,13 @@
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { triggerMatches } from '@/lib/utils/abilities/registry/triggers';
 import type { Effect } from '@/lib/utils/abilities/schema';
+import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
+import { priceOf } from '@/lib/utils/battle/spell/pay/price';
+import { paysWithoutSlots, spellUnits } from '@/lib/utils/battle/spell/pay/units';
 import { currentHp, withHp } from '@/lib/utils/characters/resources/hp';
 import type { Rng } from '@/lib/utils/common/rng';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
@@ -27,7 +32,7 @@ export interface RestAbilityInput {
     kind: 'short' | 'long';
     party: RestAbilityMember[];
     rng: Rng;
-    rules: Pick<Ruleset, 'system'>;
+    rules: Pick<Ruleset, 'system'> & Partial<Pick<Ruleset, 'magicLayers'>>;
 }
 
 const idOf = (m: RestAbilityMember) => m.participant.basicInfo.sourceId;
@@ -50,6 +55,46 @@ function restoreOneSlot(
         resources: { ...r, slotsSpent: left > 0 ? { ...rest, [key]: left } : rest },
         level: Number(key) || 0,
     };
+}
+
+/** A rest ability for a hero who does not pay with slots: mana back, or a spent copy or charge of the lowest level */
+function restoreOneReserve(
+    r: CharacterResources,
+    p: BattleParticipant,
+    count: number,
+    layers: MagicLayersRules
+): { resources: CharacterResources; level: number } | null {
+    const { layer } = p.spellcasting;
+
+    const give = (
+        key: string,
+        amount: number,
+        level: number
+    ): { resources: CharacterResources; level: number } | null => {
+        const { [key]: charge, ...rest } = r.charges ?? {};
+
+        if (!charge?.used) return null;
+
+        const used = charge.used - amount;
+
+        return {
+            resources: {
+                ...r,
+                charges:
+                    used > 0 ? { ...rest, [key]: { ...charge, used } } : rest,
+            },
+            level,
+        };
+    };
+
+    if (layer?.pay === 'mana')
+        return give(MANA_KEY, count * priceOf(layer, { level: 1 }, 1).pay, 1);
+
+    const unit = spellUnits(p, layers)
+        .filter((u) => (r.charges?.[u.key]?.used ?? 0) > 0)
+        .sort((a, b) => a.level - b.level)[0];
+
+    return unit ? give(unit.key, count, unit.level) : null;
 }
 
 export function restAbilityOutcome(input: RestAbilityInput): {
@@ -109,7 +154,14 @@ export function restAbilityOutcome(input: RestAbilityInput): {
         }
 
         if (effect.kind === 'restoreSpellSlot') {
-            const restored = restoreOneSlot(current, effect.count);
+            const restored = paysWithoutSlots(target.participant)
+                ? restoreOneReserve(
+                      current,
+                      target.participant,
+                      effect.count,
+                      rules.magicLayers ?? MAGIC_LAYERS_DEFAULTS
+                  )
+                : restoreOneSlot(current, effect.count);
 
             if (!restored) return;
 

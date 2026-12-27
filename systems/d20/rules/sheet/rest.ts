@@ -3,8 +3,16 @@ import type {
     SheetRestPart,
 } from '@/lib/utils/rules/systems/types';
 import { d20Entries } from '@/systems/d20/rules/classes/entries';
-import { arcaneRecoveryOffer } from '@/systems/d20/rules/rest/arcane-recovery';
+import {
+    type ArcaneRecoveryOffer,
+    arcaneRecoveryOffer,
+    type ArcaneRecoveryView,
+} from '@/systems/d20/rules/rest/arcane-recovery';
 import { hitDicePool } from '@/systems/d20/rules/rest/hit-dice';
+
+function viewOf({ key: _key, ...view }: ArcaneRecoveryOffer) {
+    return view satisfies ArcaneRecoveryView;
+}
 
 export function d20SheetRest({
     participant,
@@ -25,11 +33,6 @@ export function d20SheetRest({
                   spent: Math.min(e.level, r.hitDiceSpent?.[e.classId] ?? 0),
               }))
             : [],
-        arcaneRecovery: offer && {
-            budget: offer.budget,
-            maxSlotLevel: offer.maxSlotLevel,
-            used: offer.used,
-            slots: offer.slots,
-        },
+        arcaneRecovery: offer && viewOf(offer),
     };
 }

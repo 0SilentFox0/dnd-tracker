@@ -16,6 +16,7 @@ import { runParticipantParts } from '@/lib/utils/battle/participant/sources/part
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import {
     magicSpellIds,
+    namedSpellIds,
     type SpellLevels,
     withMagicLayer,
 } from '@/lib/utils/battle/spell/pay/build';
@@ -39,7 +40,7 @@ function finalizeCharacter(
     character: CharacterFromPrisma,
     build: BuildRefs['build'],
     rules: Ruleset,
-    levels: SpellLevels
+    spells: { levels: SpellLevels; names: Record<string, string> }
 ): BattleParticipant {
     const system = ruleSystemOf(rules);
 
@@ -78,24 +79,43 @@ function finalizeCharacter(
         : armored;
 
     return applyCharacterResources(
-        withMagicLayer(ready, { rules, stored: character.resources, levels }),
+        withMagicLayer(ready, {
+            rules,
+            stored: character.resources,
+            ...spells,
+        }),
         storedCharacterState(character, rules),
         rules
     );
 }
 
-async function loadSpellLevels(
+async function loadSpells(
     campaignId: string,
-    ids: string[]
-): Promise<SpellLevels> {
-    if (ids.length === 0) return {};
+    rules: Ruleset,
+    knownSpells: readonly string[],
+    stored: unknown
+): Promise<{ levels: SpellLevels; names: Record<string, string> }> {
+    const named = new Set(namedSpellIds(rules, knownSpells, stored));
+
+    const ids = [
+        ...new Set([...magicSpellIds(rules, knownSpells, stored), ...named]),
+    ];
+
+    if (ids.length === 0) return { levels: {}, names: {} };
 
     const rows = await prisma.spell.findMany({
         where: { campaignId, id: { in: ids } },
-        select: { id: true, level: true },
+        select: { id: true, level: true, name: true },
     });
 
-    return Object.fromEntries(rows.map(({ id, level }) => [id, level]));
+    return {
+        levels: Object.fromEntries(rows.map(({ id, level }) => [id, level])),
+        names: Object.fromEntries(
+            rows.flatMap(({ id, name }) =>
+                named.has(id) ? [[id, name]] : []
+            )
+        ),
+    };
 }
 
 export async function createBattleParticipantFromCharacter(
@@ -145,14 +165,15 @@ export async function createBattleParticipantFromCharacter(
         instanceNumber,
     });
 
-    const levels = await loadSpellLevels(
+    const spells = await loadSpells(
         character.campaignId,
-        magicSpellIds(
-            rules,
-            participant.spellcasting.knownSpells,
-            character.resources
-        )
+        rules,
+        [
+            ...participant.spellcasting.knownSpells,
+            ...(participant.spellcasting.slotSpells ?? []),
+        ],
+        character.resources
     );
 
-    return finalizeCharacter(participant, character, refs.build, rules, levels);
+    return finalizeCharacter(participant, character, refs.build, rules, spells);
 }

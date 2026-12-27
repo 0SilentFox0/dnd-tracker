@@ -6,13 +6,16 @@ import { useTranslations } from 'next-intl';
 import { useCrudMutation } from '@/lib/hooks/common';
 import { characterKeys } from '@/lib/hooks/systems-kit';
 import { postArcaneRecovery } from '@/systems/d20/api/rest';
-import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
-import type { SheetRest } from '@/types/characters/sheet';
+import type { ArcaneRecoveryView } from '@/systems/d20/rules/rest/arcane-recovery';
+import {
+    MANA_PICK,
+    pickedLevels,
+} from '@/systems/d20/rules/rest/picked-levels';
 
 export function useArcaneRecovery(
     campaignId: string,
     characterId: string,
-    offer: NonNullable<SheetRest['arcaneRecovery']>
+    offer: ArcaneRecoveryView
 ) {
     const t = useTranslations('rest.errors');
 
@@ -31,35 +34,43 @@ export function useArcaneRecovery(
 
     const total = pickedLevels(picks);
 
-    const spentAt = (level: number) =>
-        offer.slots.find((s) => s.level === level)?.spent ?? 0;
+    const rows =
+        offer.copies ??
+        offer.slots.map((s) => ({ ...s, key: String(s.level), spell: '' }));
 
-    const canStep = (level: number, delta: 1 | -1) =>
-        delta > 0
-            ? (picks[level] ?? 0) < spentAt(level) &&
-              total + level <= offer.budget
-            : (picks[level] ?? 0) > 0;
+    const canStep = (key: string, delta: 1 | -1) => {
+        const row = rows.find((r) => r.key === key);
 
-    const step = (level: number, delta: 1 | -1) =>
-        canStep(level, delta) &&
-        setPicks((p) => ({ ...p, [level]: (p[level] ?? 0) + delta }));
+        if (delta < 0) return (picks[key] ?? 0) > 0;
+
+        return (
+            !!row &&
+            (picks[key] ?? 0) < row.spent &&
+            total + row.level <= offer.budget
+        );
+    };
+
+    const step = (key: string, delta: 1 | -1) =>
+        canStep(key, delta) &&
+        setPicks((p) => ({ ...p, [key]: (p[key] ?? 0) + delta }));
+
+    const send = (chosen: Record<string, number>) =>
+        save.mutateOk(chosen).then((ok) => ok && setPicks({}));
 
     const submit = () =>
-        save
-            .mutateOk(
-                Object.fromEntries(
-                    Object.entries(picks).filter(([, n]) => n > 0)
-                )
-            )
-            .then((ok) => ok && setPicks({}));
+        send(
+            Object.fromEntries(Object.entries(picks).filter(([, n]) => n > 0))
+        );
 
     return {
+        rows,
         picks,
         total,
         canStep,
         step,
         canSubmit: total > 0 && !save.isPending,
         submit,
+        restoreMana: () => send({ [MANA_PICK]: 1 }),
         isPending: save.isPending,
     };
 }

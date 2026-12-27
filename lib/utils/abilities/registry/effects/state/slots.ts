@@ -5,8 +5,13 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { each } from '@/lib/utils/abilities/registry/effects/each';
+import {
+    drainReserve,
+    restoreReserve,
+} from '@/lib/utils/abilities/registry/effects/state/magic-pool';
 import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
 import type { Effect } from '@/lib/utils/abilities/schema';
+import { paysWithoutSlots } from '@/lib/utils/battle/spell/pay/units';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import { slotLevel, slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { ResolvedAbility } from '@/types/abilities';
@@ -26,10 +31,62 @@ const noSlots = (input: {
     ],
 });
 
+/** Slot effects act on whatever pays for the target's spells; the targets with slots go through `onSlots` */
+function byPayment<E extends Effect>(
+    input: EffectApplyInput<E>,
+    onSlots: (input: EffectApplyInput<E>) => EffectApplyResult,
+    onReserve: (
+        p: EffectApplyResult['participants'][number]
+    ) => ReturnType<typeof restoreReserve>
+): EffectApplyResult {
+    const others = input.participants
+        .filter(
+            (p) =>
+                input.targetIds.includes(p.basicInfo.id) && paysWithoutSlots(p)
+        )
+        .map((p) => p.basicInfo.id);
+
+    if (!others.length) return onSlots(input);
+
+    const result = onSlots({
+        ...input,
+        targetIds: input.targetIds.filter((id) => !others.includes(id)),
+    });
+
+    let ps = result.participants;
+
+    const messages = [...result.messages];
+
+    let noEffect = false;
+
+    for (const id of others) {
+        const p = findParticipant(ps, id);
+
+        const change = p && onReserve(p);
+
+        if (!change) {
+            noEffect = true;
+            continue;
+        }
+
+        ps = updateParticipant(ps, id, () => change.participant);
+        messages.push(...change.messages);
+    }
+
+    if (noEffect)
+        messages.push(
+            textRef('abilityText.log.slotNoEffect', {
+                ability: abilityLabel(input.ability),
+            })
+        );
+
+    return { ...result, participants: ps, messages };
+}
+
 export function applyRestoreSpellSlot(
     input: EffectApplyInput<Of<'restoreSpellSlot'>>
 ): EffectApplyResult {
-    const { ability, effect, event } = input;
+    const { effect, event } = input;
 
     if (!hasSpellSlots(input.ctx.rules)) return noSlots(input);
 
@@ -43,6 +100,19 @@ export function applyRestoreSpellSlot(
         (!castLevel || castLevel > (effect.maxSlotLevel ?? 9))
     )
         return { participants: input.participants, messages: [] };
+
+    return byPayment(
+        input,
+        (slotInput) => restoreSlots(slotInput, castLevel),
+        (p) => restoreReserve(input, p, castLevel)
+    );
+}
+
+function restoreSlots(
+    input: EffectApplyInput<Of<'restoreSpellSlot'>>,
+    castLevel: number | undefined
+): EffectApplyResult {
+    const { ability, effect, event } = input;
 
     return each(
         input,
@@ -100,9 +170,15 @@ export function applyRestoreSpellSlot(
 export function applyDrainSpellSlot(
     input: EffectApplyInput<Of<'drainSpellSlot'>>
 ): EffectApplyResult {
-    const { effect } = input;
-
     if (!hasSpellSlots(input.ctx.rules)) return noSlots(input);
+
+    return byPayment(input, drainSlots, (p) => drainReserve(input, p));
+}
+
+function drainSlots(
+    input: EffectApplyInput<Of<'drainSpellSlot'>>
+): EffectApplyResult {
+    const { effect } = input;
 
     let ps = input.participants;
 

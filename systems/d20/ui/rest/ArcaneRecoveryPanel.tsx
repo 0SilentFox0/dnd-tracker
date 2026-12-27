@@ -5,37 +5,60 @@ import { useTranslations } from 'next-intl';
 import { useProfile } from '@/components/character-profile/ProfileContext';
 import { Button } from '@/components/ui/button';
 import { useArcaneRecovery } from '@/systems/d20/hooks/rest/useArcaneRecovery';
-import type { SheetRest } from '@/types/characters/sheet';
+import type { ArcaneRecoveryView } from '@/systems/d20/rules/rest/arcane-recovery';
 
-function Picker({
-    offer,
-}: {
-    offer: NonNullable<SheetRest['arcaneRecovery']>;
-}) {
+function Picker({ offer }: { offer: ArcaneRecoveryView }) {
     const { campaignId, characterId } = useProfile();
 
     const t = useTranslations('rest.arcane');
 
-    const { picks, total, canStep, step, canSubmit, submit } =
-        useArcaneRecovery(campaignId, characterId, offer);
+    const {
+        rows,
+        picks,
+        total,
+        canStep,
+        step,
+        canSubmit,
+        submit,
+        restoreMana,
+        isPending,
+    } = useArcaneRecovery(campaignId, characterId, offer);
+
+    if (offer.mana !== undefined)
+        return (
+            <Button
+                type="button"
+                size="sm"
+                className="mt-2"
+                disabled={offer.mana <= 0 || isPending}
+                onClick={() => void restoreMana()}
+            >
+                {t('mana', { amount: offer.mana })}
+            </Button>
+        );
 
     return (
         <div aria-label={t('aria')} className="mt-2 space-y-1 text-sm">
             <p className="text-hud-muted">
-                {t('budget', { total, budget: offer.budget })}
+                {t(offer.copies ? 'copies' : 'budget', {
+                    total,
+                    budget: offer.budget,
+                })}
             </p>
-            {offer.slots.length === 0 && (
+            {rows.length === 0 && (
                 <p className="text-hud-muted">
                     {t('noSlots', { level: offer.maxSlotLevel })}
                 </p>
             )}
-            {offer.slots.map(({ level, spent }) => (
+            {rows.map(({ key, level, spell, spent }) => (
                 <div
-                    key={level}
+                    key={key}
                     className="flex min-h-9 items-center justify-between gap-2"
                 >
                     <span className="text-hud-muted">
-                        {t('slot', { level, spent })}
+                        {offer.copies
+                            ? t('copy', { spell, level, spent })
+                            : t('slot', { level, spent })}
                     </span>
                     <span className="flex items-center gap-2">
                         <Button
@@ -43,19 +66,19 @@ function Picker({
                             size="sm"
                             variant="outline"
                             aria-label={t('less', { level })}
-                            disabled={!canStep(level, -1)}
-                            onClick={() => step(level, -1)}
+                            disabled={!canStep(key, -1)}
+                            onClick={() => step(key, -1)}
                         >
                             −
                         </Button>
-                        <span aria-live="polite">{picks[level] ?? 0}</span>
+                        <span aria-live="polite">{picks[key] ?? 0}</span>
                         <Button
                             type="button"
                             size="sm"
                             variant="outline"
                             aria-label={t('more', { level })}
-                            disabled={!canStep(level, 1)}
-                            onClick={() => step(level, 1)}
+                            disabled={!canStep(key, 1)}
+                            onClick={() => step(key, 1)}
                         >
                             +
                         </Button>
@@ -81,7 +104,7 @@ export function ArcaneRecoveryPanel() {
 
     const rest = sheet.rest;
 
-    const offer = rest?.arcaneRecovery;
+    const offer: ArcaneRecoveryView | null | undefined = rest?.arcaneRecovery;
 
     if (
         !rest?.persist ||

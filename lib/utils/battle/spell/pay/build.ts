@@ -20,6 +20,7 @@ export interface MagicLayerInput {
     /** The raw `resources` of the sheet: prepared copies are read even when nothing is kept between battles */
     stored: unknown;
     levels?: SpellLevels;
+    names?: Readonly<Record<string, string>>;
 }
 
 const marks = (l: MagicLayersRules): boolean =>
@@ -58,6 +59,35 @@ export function magicSpellIds(
     if (payment === 'mana' && mana.max !== 'slots') return [...knownSpells];
 
     return payment === 'charges' ? usedCharges(rules, stored) : [];
+}
+
+/** Spells the slot effects may name; their levels are needed too */
+export function namedSpellIds(
+    rules: Ruleset,
+    knownSpells: readonly string[],
+    stored: unknown
+): string[] {
+    const { payment } = rules.magicLayers;
+
+    if (payment === 'charges')
+        return [...new Set([...knownSpells, ...usedCharges(rules, stored)])];
+
+    if (payment !== 'copies') return [];
+
+    return Object.keys(readResources(stored).copies ?? {}).map((key) =>
+        key.slice(key.indexOf(':') + 1)
+    );
+}
+
+function namedSpells({
+    levels = {},
+    names = {},
+}: MagicLayerInput): CastLayer['spells'] {
+    const entries = Object.entries(names).map(
+        ([id, name]) => [id, { name, level: levels[id] ?? 0 }] as const
+    );
+
+    return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
 /** The pool of the uses of one spell, also for the first spend in battle */
@@ -219,6 +249,11 @@ export function withMagicLayer(
     };
 
     const shortKeys = resource?.shortRestPools ?? [];
+
+    const spells = namedSpells(input);
+
+    if (spells && (layer.pay === 'copies' || layer.pay === 'charges'))
+        layer.spells = spells;
 
     const mana =
         layer.pay === 'mana' ? manaPool(p, input, shortKeys) : undefined;

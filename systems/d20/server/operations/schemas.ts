@@ -8,7 +8,7 @@ export const arcaneRecoverySchema = z.object({
     picks: boundedRecord(
         z.number().int().min(1).max(9),
         10,
-        z.string().regex(/^\d$/)
+        z.string().regex(/^(\d|mana|\d:.{1,100})$/)
     ),
 });
 

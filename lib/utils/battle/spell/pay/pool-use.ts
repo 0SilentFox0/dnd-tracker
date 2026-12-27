@@ -47,3 +47,24 @@ export function takeFromPool(
         },
     };
 }
+
+export function returnToPool(
+    p: BattleParticipant,
+    key: string,
+    amount: number
+): BattleParticipant {
+    const used = p.battleData.abilityUsage?.[key];
+
+    if (!used?.battle || amount <= 0) return p;
+
+    return {
+        ...p,
+        battleData: {
+            ...p.battleData,
+            abilityUsage: {
+                ...p.battleData.abilityUsage,
+                [key]: { ...used, battle: Math.max(0, used.battle - amount) },
+            },
+        },
+    };
+}

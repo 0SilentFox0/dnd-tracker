@@ -80,7 +80,14 @@ export async function arcaneRecoveryFor(
                 characterId: character.id,
                 actorUserId: access.userId,
                 kind: CharacterLogKind.ARCANE_RECOVERY,
-                data: { picks: body.picks, levels: pickedLevels(body.picks) },
+                data: {
+                    picks: body.picks,
+                    // mana has no levels to pick: the whole budget is spent
+                    levels:
+                        offer.mana === undefined
+                            ? pickedLevels(body.picks)
+                            : offer.budget,
+                },
             },
         ]);
 
