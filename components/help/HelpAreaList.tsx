@@ -62,7 +62,7 @@ export function HelpAreaList({ rows }: { rows: HelpRow[] }) {
         if (!own.length) return null;
 
         return (
-            <section key={area} className="ds-inset rounded-xl p-2">
+            <section key={area} className="ds-inset mb-3 break-inside-avoid rounded-xl p-2">
                 <h2 className="hud-sc px-3 py-1 text-base text-hud-ink">
                     {t(`areas.${area}`)}
                 </h2>

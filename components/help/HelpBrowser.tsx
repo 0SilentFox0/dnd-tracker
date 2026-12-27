@@ -61,7 +61,7 @@ export function HelpBrowser({
             {search.query.trim() ? (
                 <HelpMatches query={search.query} rows={visible} />
             ) : (
-                <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <div className="-mb-3 gap-3 md:columns-2 xl:columns-3">
                     <HelpAreaList rows={visible} />
                 </div>
             )}

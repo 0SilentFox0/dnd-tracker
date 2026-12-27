@@ -63,6 +63,8 @@
     "/campaigns/[id]/dm/units/[unitId]/edit": 629,
     "/campaigns/[id]/dm/units/new": 624,
     "/campaigns/[id]/dm/world": 643,
+    "/campaigns/[id]/help": 446,
+    "/campaigns/[id]/help/[slug]": 444,
     "/campaigns/[id]/journal": 466,
     "/campaigns/[id]/show": 636,
     "/campaigns/[id]/world": 578,

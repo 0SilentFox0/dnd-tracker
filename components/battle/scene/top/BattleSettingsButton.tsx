@@ -144,7 +144,7 @@ export function BattleSettingsButton({
                         </Link>
                     )}
                     <Link
-                        href="/help/player-battle"
+                        href={`/campaigns/${battle.campaignId}/help/player-battle`}
                         target="_blank"
                         className={LINK}
                     >
