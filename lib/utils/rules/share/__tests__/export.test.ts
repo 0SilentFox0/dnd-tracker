@@ -5,13 +5,16 @@ import {
     condition,
     floor,
     mechanic,
+    packOf,
     rulesWith,
     scale,
     SPELL_ID,
     UNIT_ID,
 } from './kit';
 
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { buildPack } from '@/lib/utils/rules/share/export';
+import { planImport } from '@/lib/utils/rules/share/plan';
 
 const names = new Map([
     [UNIT_ID, { kind: 'units' as const, name: 'Wolf' }],
@@ -131,5 +134,23 @@ describe('buildPack', () => {
         const rules = rulesWith({ scales: [scale('fear')] });
 
         expect(build(rules, [], ['fear']).pack.scales).toHaveLength(1);
+    });
+});
+
+describe('buildPack of ready entries', () => {
+    it('leaves an unnamed one unnamed, so each reader translates it', () => {
+        const ready = READY_MECHANICS.counterBlow.build(rulesWith());
+
+        const rules = rulesWith({ mechanics: [ready] });
+
+        const [sent] = build(rules, [ready.id], []).pack.mechanics;
+
+        expect(sent).toMatchObject({ name: '', ready: 'counterBlow' });
+
+        const plan = planImport(packOf(rules), rulesWith(), new Map(), {});
+
+        expect(plan.patch?.customMechanics?.list).toEqual([
+            expect.objectContaining({ name: '', ready: 'counterBlow' }),
+        ]);
     });
 });

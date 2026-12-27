@@ -57,6 +57,8 @@ interface Lists {
     mechanic: CustomMechanic[];
     scale: Scale[];
     condition: CustomCondition[];
+    /** The name a copy of an unnamed ready mechanic gets */
+    readyName: (mechanic: CustomMechanic) => string;
 }
 
 interface Outcome {
@@ -216,7 +218,7 @@ function placeMechanic(
     const off = { ...mechanic, enabled: false };
 
     const fresh = ready
-        ? toOwnCopy(off, off.name || (off.ready as string), list)
+        ? toOwnCopy(off, off.name || lists.readyName(off), list)
         : withFreshId(off, new Set(list.map((m) => m.id)));
 
     const result = added(outcome, list, fresh, 60);
@@ -282,9 +284,11 @@ function pass(
     slots: readonly Slot[],
     rules: Ruleset,
     links: Links,
-    choices: Record<string, EntryChoice>
+    choices: Record<string, EntryChoice>,
+    readyName: Lists['readyName']
 ) {
     const lists: Lists = {
+        readyName,
         mechanic: [...rules.customMechanics.list],
         scale: [...rules.scales.list],
         condition: [...(rules.conditions.custom ?? [])],
@@ -386,7 +390,8 @@ export function planImport(
     pack: RulesPack,
     rules: Ruleset,
     refs: ReadonlyMap<string, string[]>,
-    choices: Record<string, EntryChoice>
+    choices: Record<string, EntryChoice>,
+    readyName: Lists['readyName'] = (m) => m.ready as string
 ): ImportPlan {
     const slots = readSlots(pack, rules, refs);
 
@@ -396,14 +401,14 @@ export function planImport(
         lost: new Set(),
     };
 
-    let result = pass(slots, rules, links, choices);
+    let result = pass(slots, rules, links, choices, readyName);
 
     // an entry compares and depends on how the others landed: repeat until that settles
     for (let i = 0; i <= slots.length; i++) {
         if (stateOf(result.next) === stateOf(links)) break;
 
         links = result.next;
-        result = pass(slots, rules, links, choices);
+        result = pass(slots, rules, links, choices, readyName);
     }
 
     return {

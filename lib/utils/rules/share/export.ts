@@ -130,7 +130,10 @@ export function buildPack(
         .flatMap((m) => {
             const name = label(mechanicLabel(m)).slice(0, 60);
 
-            return seal({ ...m, name }, name) ?? [];
+            // an unnamed ready entry stays unnamed: each reader translates it
+            const stored = m.ready && !m.name ? '' : name;
+
+            return seal({ ...m, name: stored }, name) ?? [];
         });
 
     const needed = dependencies(
@@ -146,7 +149,9 @@ export function buildPack(
         .flatMap((s): Scale[] => {
             const name = label(scaleLabel(s)).slice(0, 40);
 
-            const sealed = seal({ ...s, name }, name);
+            const stored = s.ready && !s.name ? '' : name;
+
+            const sealed = seal({ ...s, name: stored }, name);
 
             if (!sealed) return [];
 

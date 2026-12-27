@@ -236,6 +236,26 @@ describe('rules pack API: import', () => {
         expect(store.versions).toEqual([]);
     });
 
+    it('names an unnamed ready mechanic in the plan and in a separate copy', async () => {
+        const ready = { ...mechanic('counter'), name: '', ready: 'counterBlow' };
+
+        const body = { pack: pack({ mechanics: [ready] }) };
+
+        const [entry] = (await preview(body)).plan.entries;
+
+        const name = 'rules.readyMechanics.counterBlow.name';
+
+        expect(entry.name).toBe(name);
+
+        await save({ ...body, choices: { 'mechanic:0': 'separate' } });
+
+        expect(store.rules).toMatchObject({
+            customMechanics: {
+                list: expect.arrayContaining([expect.objectContaining({ name })]),
+            },
+        });
+    });
+
     it('writes an import version and leaves the other rules alone', async () => {
         const res = await save({ pack: pack() });
 

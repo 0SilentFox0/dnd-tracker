@@ -3,6 +3,7 @@ import { z } from 'zod';
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Locale } from '@/lib/i18n/config';
+import { formatText } from '@/lib/i18n/translate/text-ref';
 import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
 import { assertNotDemoCopy } from '@/lib/server/campaigns/demo-guard';
 import { describeCondition, describeMechanic, describeScale } from '@/lib/server/campaigns/rule-text';
@@ -12,8 +13,11 @@ import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
-import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
-import type { Scale } from '@/lib/utils/rules/scales/schema';
+import {
+    type CustomMechanic,
+    mechanicLabel,
+} from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import {
     type CustomCondition,
@@ -98,14 +102,40 @@ function textsOf(t: Translator, slots: readonly Slot[], rules: Ruleset) {
 async function planFor(
     campaignId: string,
     pack: RulesPack,
-    choices: Record<string, EntryChoice>
+    choices: Record<string, EntryChoice>,
+    t: Translator
 ) {
     const [rules, refs] = await Promise.all([
         loadRules(campaignId),
         idsOfRefs(campaignId, pack),
     ]);
 
-    return { rules, refs, plan: planImport(pack, rules, refs, choices) };
+    const readyName = (m: CustomMechanic) =>
+        formatText(t, mechanicLabel(m)).slice(0, 60);
+
+    const plan = planImport(pack, rules, refs, choices, readyName);
+
+    return { rules, refs, plan };
+}
+
+/** An unnamed ready entry is listed under its name in the reader's language */
+function namedEntries(
+    t: Translator,
+    entries: ImportPlan['entries'],
+    slots: readonly Slot[]
+) {
+    return entries.map((entry) => {
+        const value = slots.find((s) => s.key === entry.key)?.value;
+
+        if (entry.name || !value) return entry;
+
+        const label =
+            entry.kind === 'scale'
+                ? scaleLabel(value as Scale)
+                : mechanicLabel(value as CustomMechanic);
+
+        return { ...entry, name: formatText(t, label) };
+    });
 }
 
 /** A choice the fresh plan cannot honour stops the whole import */
@@ -149,27 +179,30 @@ export async function importRulesPack(
 
     const { basis } = body;
 
+    const t = await getTranslator(locale);
+
     if (basis === undefined) {
         const { rules, refs, plan } = await planFor(
             actor.campaignId,
             pack,
-            choices
+            choices,
+            t
         );
 
-        const { patch: _patch, ...preview } = plan;
+        const { patch: _patch, entries, ...preview } = plan;
 
-        const t = await getTranslator(locale);
+        const slots = readSlots(pack, rules, refs);
 
         return {
-            plan: preview,
+            plan: { ...preview, entries: namedEntries(t, entries, slots) },
             basis: basisOf(rules),
-            texts: textsOf(t, readSlots(pack, rules, refs), rules),
+            texts: textsOf(t, slots, rules),
         };
     }
 
     // one lock around the check and the write, custom conditions included
     return withCampaignContentWrite(actor.campaignId, async () => {
-        const { rules, plan } = await planFor(actor.campaignId, pack, choices);
+        const { rules, plan } = await planFor(actor.campaignId, pack, choices, t);
 
         if (basisOf(rules) !== basis)
             throw new ContentError(API_ERRORS.RULES_CHANGED, 409);
