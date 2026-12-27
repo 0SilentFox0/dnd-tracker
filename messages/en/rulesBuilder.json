@@ -371,8 +371,10 @@
     "conflicts": {
       "title": "Mind this",
       "noCounterpart": "These abilities do nothing with this payment: {names}",
+      "noCopyPlace": "A slot bonus from an aura gives no place for a copy (an own passive bonus does). Check: {names}",
       "noPoolForMana": "Without mana these mana effects do nothing: {names}",
       "healthTooHigh": "A health price is above the HP of the weakest hero",
+      "manaShowsScale": "The mana formula reads a scale only the DM sees: the mana maximum shows it to the player ({names})",
       "noSlotTable": "The system has no slot table: copies and mana “from the table” have no source",
       "scaleOff": "The scale is missing, switched off or does not apply to heroes",
       "noRaise": "Casting at a higher level does not work: the cap is 0",

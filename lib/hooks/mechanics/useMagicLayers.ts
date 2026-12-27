@@ -6,6 +6,7 @@ import { getMagicFacts } from '@/lib/api/rules';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { useCampaignRules } from '@/lib/hooks/campaigns/rules/useCampaignRules';
 import type { RulesFormState } from '@/lib/hooks/rules-form';
+import { topSlotLevel } from '@/lib/utils/battle/spell/pay/add-slots';
 import {
     type LayerConflict,
     magicLayerConflicts,
@@ -45,10 +46,7 @@ export function useMagicLayers(form: RulesFormState) {
               hasTable,
               rollBonus,
               ...(hero && {
-                  top: Math.max(
-                      0,
-                      ...Object.keys(hero.spellcasting.spellSlots).map(Number)
-                  ),
+                  top: topSlotLevel(hero.spellcasting.spellSlots),
               }),
           })
         : [];
