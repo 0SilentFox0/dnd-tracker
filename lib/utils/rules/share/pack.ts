@@ -41,7 +41,12 @@ export const RulesPackSchema = z.strictObject({
     format: z.literal('critnest.rules', {
         message: 'errors.rulesPackFormat',
     }),
-    v: z.literal(1, { message: 'errors.rulesPackNewer' }),
+    v: z.literal(1, {
+        error: ({ input }) =>
+            input === undefined
+                ? 'errors.rulesPackFormat'
+                : 'errors.rulesPackNewer',
+    }),
     system: z.strictObject({
         key: z.string().max(60),
         modules: z.array(z.string().max(60)).max(LIST_LIMITS.refs),

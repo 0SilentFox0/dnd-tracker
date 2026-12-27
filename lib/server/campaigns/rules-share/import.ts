@@ -50,14 +50,17 @@ export const PackImportBodySchema = z.strictObject({
 
 export type PackImportBody = z.output<typeof PackImportBodySchema>;
 
-function parsePack(raw: unknown): RulesPack {
+export function parsePack(raw: unknown): RulesPack {
     const parsed = RulesPackSchema.safeParse(raw);
 
     if (parsed.success) return parsed.data;
 
-    const newer = parsed.error.issues.some(
-        (i) => i.message === API_ERRORS.RULES_PACK_NEWER
-    );
+    const has = (message: string) =>
+        parsed.error.issues.some((i) => i.message === message);
+
+    // only a rules file can be a newer one
+    const newer =
+        has(API_ERRORS.RULES_PACK_NEWER) && !has(API_ERRORS.RULES_PACK_FORMAT);
 
     throw new ContentError(
         newer ? API_ERRORS.RULES_PACK_NEWER : API_ERRORS.RULES_PACK_FORMAT,
