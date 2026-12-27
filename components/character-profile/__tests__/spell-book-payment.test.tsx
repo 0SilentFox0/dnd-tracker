@@ -20,7 +20,11 @@ vi.mock('@/components/character-profile/ProfileContext', () => ({
         sheet: {
             ...sheetFixture,
             spells: [{ id: 'm', name: 'Mark', level: 1, dice: 1 }],
-            slots: h.pay ? [] : [{ level: 1, count: 4, current: 4 }],
+            slots:
+                h.pay && h.pay !== 'system'
+                    ? []
+                    : [{ level: 1, count: 4, current: 4 }],
+            // the fixture of `system` is the one that adds health on a shortfall
             ...(h.pay && { magicLayer: { pay: h.pay, castTitle: 'Cast' } }),
         } as CharacterSheet,
         canEdit: true,
@@ -71,7 +75,9 @@ describe('slot counters of the sheet spell book', () => {
         (pay) => {
             openBook(pay);
 
-            expect(counters().length).toBeGreaterThan(0);
+            expect(
+                screen.getByRole('button', { name: /"level":"I","slots":4/ })
+            ).toBeTruthy();
         }
     );
 });

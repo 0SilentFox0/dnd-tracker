@@ -62,7 +62,7 @@ export function SpellBook({ book }: { book: Book }) {
                     page={{
                         level: state.level,
                         slotOf: view.slotLeft,
-                        hideSlots: view.magic || view.layered,
+                        hideSlots: view.slotsHidden,
                         onLevel: actions.setLevel,
                     }}
                     pick={{
