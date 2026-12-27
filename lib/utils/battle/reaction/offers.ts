@@ -221,7 +221,7 @@ function spellOptionsFor(
 
         if (spell.level === 0) return [{ ...base, slotLevels: [] }];
 
-        const slotLevels = slotLevelsFor(p, spell.level);
+        const slotLevels = slotLevelsFor(p, spell, rules);
 
         return slotLevels.length > 0 ? [{ ...base, slotLevels }] : [];
     });

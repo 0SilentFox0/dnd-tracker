@@ -6,7 +6,7 @@ export { priceOf } from './price';
 
 /** The one way to build what a resource is asked to pay for */
 export function castChoice(
-    _rules: Ruleset,
+    _rules: Pick<Ruleset, 'system'>,
     spell: Pick<CastableSpell, 'id' | 'level'>,
     slotKey?: string
 ): CastResourceChoice {

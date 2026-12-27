@@ -2,6 +2,13 @@ import type { SlotOption } from './flow-types';
 
 import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import {
+    canAfford,
+    isFallbackHealth,
+    layerOf,
+    payOptions,
+} from '@/lib/utils/battle/spell/pay/reader';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/source/picks-slot';
 import {
     resolveChosenSlot,
@@ -10,7 +17,6 @@ import {
     spellSlotLeft,
 } from '@/lib/utils/battle/spell/source/slot';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { slotRestoreOrder } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant } from '@/types/battle';
 import type { BookSpell } from '@/types/content/spells';
@@ -19,8 +25,25 @@ import type { LogLine } from '@/types/text';
 export function slotOptions(
     caster: BattleParticipant | null,
     spellLevel: number,
-    rules: Pick<Ruleset, 'system'>
+    rules: Pick<Ruleset, 'system'>,
+    spellId = ''
 ): SlotOption[] {
+    if (caster && layerOf(caster))
+        return casterPicksSlot(caster, rules)
+            ? payOptions(rules, caster, {
+                  id: spellId,
+                  level: spellLevel,
+              }).map(({ key, castLevel, left, label }) => ({
+                  key,
+                  castLevel,
+                  left,
+                  label,
+                  ...(isFallbackHealth(caster, key) && {
+                      explicit: true as const,
+                  }),
+              }))
+            : [];
+
     const slots = caster?.spellcasting?.spellSlots;
 
     if (!caster || !slots || !casterPicksSlot(caster, rules) || spellLevel < 1)
@@ -41,7 +64,7 @@ export function slotOptions(
                 castLevel,
                 left,
                 label: textRef(
-                    ruleSystemOf(rules).magic.resource?.poolLabel?.(key) ??
+                    castResourceOf(rules, caster)?.poolLabel?.(key) ??
                         'battleWizards.flow.slot.circle',
                     { level: castLevel }
                 ),
@@ -55,7 +78,8 @@ export function spellSlotsLeft(
     level: number,
     free: boolean
 ): number {
-    return !spellNeedsSlot(level) || !caster || free
+    // a campaign payment has no per-level counter: `spellBlockedBySlots` says whether it covers the spell
+    return !spellNeedsSlot(level) || !caster || free || layerOf(caster)
         ? Infinity
         : spellSlotLeft(caster, level);
 }
@@ -68,22 +92,36 @@ export const spellBlockedBySlots = (
     caster: BattleParticipant | null,
     level: number,
     free: boolean,
-    rules: Pick<Ruleset, 'system'>
-): boolean =>
-    !!caster &&
-    casterPicksSlot(caster, rules) &&
-    !casterUsesUniversalSlot(caster) &&
-    !free &&
-    level > 0 &&
-    slotOptions(caster, level, rules).length === 0;
+    rules: Pick<Ruleset, 'system'>,
+    spellId = ''
+): boolean => {
+    if (!caster || free || level <= 0) return false;
+
+    if (layerOf(caster))
+        return !canAfford(rules, caster, { id: spellId, level });
+
+    return (
+        casterPicksSlot(caster, rules) &&
+        !casterUsesUniversalSlot(caster) &&
+        slotOptions(caster, level, rules).length === 0
+    );
+};
 
 export function spellSlotCostLabel(
     spell: BookSpell,
-    opts: { free: boolean; universal: boolean; chosen?: LogLine }
+    opts: {
+        free: boolean;
+        universal: boolean;
+        chosen?: LogLine;
+        /** Caption of a campaign payment, which spends no slot */
+        paid?: LogLine;
+    }
 ): LogLine | null {
     if (!spellNeedsSlot(spell.level)) return null;
 
     if (opts.free) return textRef('battleWizards.flow.cost.free');
+
+    if (opts.paid !== undefined) return opts.paid;
 
     if (opts.chosen)
         return textRef('battleWizards.flow.cost.chosen', { slot: opts.chosen });

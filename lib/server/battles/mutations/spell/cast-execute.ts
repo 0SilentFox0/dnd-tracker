@@ -20,13 +20,18 @@ import {
     flatEffects,
     isDamageEffect,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
+import { castRefusal } from '@/lib/utils/battle/spell/pay/reader';
 import { laysSecret } from '@/lib/utils/battle/spell/secret-aim';
 import {
     spendIngredients,
     spentSummary,
 } from '@/lib/utils/battle/spell/source/ingredients';
 import { recordSpellUse } from '@/lib/utils/battle/spell/source/limits';
-import { battleActionToEvent, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    battleActionToEvent,
+    BattleRuleError,
+    ruleErrorOf,
+} from '@/lib/utils/battle/store';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { applyTransforms } from '@/lib/utils/battle/transform/apply-transforms';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
@@ -142,9 +147,11 @@ export async function executeCast(
         );
 
     if (!result.success)
-        throw new BattleRuleError(
+        throw ruleErrorOf(
             'action_rejected',
-            API_ERRORS.BATTLE_NO_FREE_SLOT
+            result.refusal?.shortage
+                ? castRefusal(ctx.meta.rules, result.refusal)
+                : API_ERRORS.BATTLE_NO_FREE_SLOT
         );
 
     const groups = spellDiceRolls({

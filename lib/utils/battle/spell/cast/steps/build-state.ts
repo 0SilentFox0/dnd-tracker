@@ -13,6 +13,7 @@ import type { CastCost } from '@/lib/utils/battle/spell/cast/steps/pay-cost';
 import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/steps/prepare-cast-test';
 import { computeSpellPower } from '@/lib/utils/battle/spell/numbers/power';
 import { castingAbilityOf, spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
+import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import { clamp } from '@/lib/utils/common/clamp';
 import { EXPLODE_SAFETY_CAP, explodeRolls } from '@/lib/utils/common/dice';
@@ -69,8 +70,10 @@ export function buildCastState(input: BuildCastStateInput): SpellCastState {
         caster: readyCaster,
         participants: flow.ps,
         groupId: spell.groupId,
-        level: spell.level,
-        cost: input.cost,
+        cost: {
+            resource: input.cost.resource,
+            choice: castChoice(params.rules, spell, input.cost.slotKey),
+        },
         rng: input.rng,
     });
 

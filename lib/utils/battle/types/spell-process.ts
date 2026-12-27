@@ -4,6 +4,7 @@ import type { SpellFx } from '@/lib/utils/battle/fx/spells';
 import type { TransformRequest } from '@/lib/utils/battle/transform/types';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
+import type { CastResourceGate } from '@/lib/utils/rules/systems/types';
 import type {
     ComponentFlags,
     SpellIngredient,
@@ -74,6 +75,8 @@ export interface CastSpellResult {
     transforms?: TransformRequest[];
     messages: LogLine[];
     reason?: 'systemMismatch';
+    /** Why the cast resource refused to pay */
+    refusal?: Extract<CastResourceGate, { ok: false }>;
     fizzled?: boolean;
     details?: SystemSlot;
     castSl?: number;

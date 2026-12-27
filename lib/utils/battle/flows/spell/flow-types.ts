@@ -60,6 +60,8 @@ export interface SlotOption {
     label: LogLine;
     castLevel: number;
     left: number;
+    /** Never chosen by default: health beside the main payment */
+    explicit?: true;
 }
 
 export interface SpellFlowState {

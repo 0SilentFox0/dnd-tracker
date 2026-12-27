@@ -9,23 +9,21 @@ import {
     canCastFromSlot,
     castableByGrant,
 } from '@/lib/utils/battle/flows/spell/grants';
-import { castSpendsSlot } from '@/lib/utils/battle/spell/source/picks-slot';
-import { spellSlotLeft } from '@/lib/utils/battle/spell/source/slot';
+import { canAfford } from '@/lib/utils/battle/spell/pay/reader';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 
 type SpellRef = { id: string; level: number };
 
-/** A spell from an ability or an item is paid by its grant, any other by a slot */
+/** A spell from an ability or an item is paid by its grant, any other by the cast resource */
 const canPayFor = (
     p: BattleParticipant,
-    { id, level }: SpellRef,
+    spell: SpellRef,
     rules: Pick<Ruleset, 'system'>
 ): boolean =>
-    castableByGrant(p, id) ||
-    (canCastFromSlot(p, id) &&
-        (!castSpendsSlot(level, rules) || spellSlotLeft(p, level) > 0));
+    castableByGrant(p, spell.id) ||
+    (canCastFromSlot(p, spell.id) && canAfford(rules, p, spell));
 
 export function canCastBonusSpell(
     p: BattleParticipant,

@@ -63,6 +63,8 @@ export interface SpellCastState {
         slotLevel?: number;
         slotKey?: string;
     };
+    /** HP the caster paid for the cast: a price, left out of damage and healing */
+    healthSpent?: number;
     castLevel: number;
     chosenCastLevel?: number;
     ability: ResolvedAbility;

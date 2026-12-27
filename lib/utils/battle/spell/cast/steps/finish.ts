@@ -33,13 +33,16 @@ import {
     type SpellCastState,
     spellDiceOf,
 } from '@/lib/utils/battle/spell/cast/state';
+import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { healthSpent } from '@/lib/utils/battle/spell/pay/health';
+import { paidLines } from '@/lib/utils/battle/spell/pay/lines';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { spendGrantMove } from '@/lib/utils/battle/spell/source/grant-move';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
 import type { SpellCost } from '@/lib/utils/spells/model/schema';
-import { slotLevel } from '@/lib/utils/spells/slot-keys';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
@@ -72,37 +75,45 @@ export function spendCastCost(
 ): void {
     let caster = getP(state.flow, state.caster.basicInfo.id);
 
-    if (cost.resource) {
-        const slotsBefore = caster.spellcasting.spellSlots;
+    const { resource } = cost;
 
-        caster = cost.resource.spend(caster, {
-            level: state.spell.level,
-            slotKey: cost.slotKey,
-        });
-
-        const spentKey = Object.keys(slotsBefore).find(
-            (k) =>
-                (caster.spellcasting.spellSlots[k]?.current ?? 0) <
-                slotsBefore[k].current
+    if (resource) {
+        const choice = castChoice(
+            state.flow.ctx.rules,
+            state.spell,
+            cost.slotKey
         );
 
-        const spentLevel = spentKey
-            ? slotLevel(slotsBefore, spentKey)
-            : 0;
+        const unpaid = caster;
 
-        if (spentLevel > 0)
+        caster = resource.spend(unpaid, choice);
+
+        const paid = resource.paidLevel?.(unpaid, caster, choice) ?? null;
+
+        const layered = !!layerOf(unpaid);
+
+        // a payment with no price still casts at a level
+        const level =
+            paid?.level ??
+            (layered && state.spell.level > 0 ? state.castLevel : 0);
+
+        if (level > 0)
             state.info = {
                 ...state.info,
-                slotLevel: spentLevel,
-                slotKey: spentKey,
+                slotLevel: level,
+                slotKey: paid?.key,
             };
-    }
 
-    if (cost.resource && state.suppressionRoll?.fired === 'slot')
-        caster = cost.resource.spend(caster, {
-            level: state.spell.level,
-            slotKey: cost.slotKey,
-        });
+        if (state.suppressionRoll?.fired === 'slot')
+            caster = resource.spend(caster, choice);
+
+        if (layered) {
+            state.healthSpent = healthSpent(unpaid, caster);
+            state.flow.messages.push(
+                ...paidLines(unpaid, caster, state.spell.name)
+            );
+        }
+    }
 
     const poolKey = cost.grant?.pool;
 
@@ -203,7 +214,10 @@ function hpTotals(
 
         if (!prev || !now) continue;
 
-        const delta = now.combatStats.currentHp - prev.combatStats.currentHp;
+        const delta =
+            now.combatStats.currentHp -
+            prev.combatStats.currentHp +
+            (id === state.caster.basicInfo.id ? (state.healthSpent ?? 0) : 0);
 
         if (delta < 0) {
             dealt -= delta;
@@ -213,6 +227,25 @@ function hpTotals(
 
     return { dealt, healed, hits };
 }
+
+/** The states before the cast as if the health price had been paid already */
+const withoutPrice = (
+    { caster, healthSpent: price }: SpellCastState,
+    before: BattleParticipant[]
+): BattleParticipant[] =>
+    price
+        ? before.map((p) =>
+              p.basicInfo.id === caster.basicInfo.id
+                  ? {
+                        ...p,
+                        combatStats: {
+                            ...p.combatStats,
+                            currentHp: p.combatStats.currentHp - price,
+                        },
+                    }
+                  : p
+          )
+        : before;
 
 /** A repeat of a lasting spell (moving its double) is no new spell for it, unless it strikes */
 function fireSpellCast(state: SpellCastState): void {
@@ -378,7 +411,7 @@ export function finishSpellAction(
             damageSteps: state.damageSteps,
         }),
     });
-    appendHpChanges(action, before, flow.ps);
+    appendHpChanges(action, withoutPrice(state, before), flow.ps);
 
     const spellDamage = flatEffects(def.effects).some(isDamageEffect)
         ? {

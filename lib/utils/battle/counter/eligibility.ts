@@ -11,6 +11,11 @@ import {
     controlledByDm,
     type DmIds,
 } from '@/lib/utils/battle/participant/control/control-ownership';
+import {
+    isFallbackHealth,
+    layerOf,
+    payOptions,
+} from '@/lib/utils/battle/spell/pay/reader';
 import { isGrantLive } from '@/lib/utils/battle/spell/source/inline-grant';
 import { resolveChosenSlot } from '@/lib/utils/battle/spell/source/slot';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -35,14 +40,22 @@ export interface CounterReactorsArgs {
 const hasComponents = (c: CounterReactorsArgs['castSpell']['components']) =>
     !c || c.v || c.s || c.m;
 
-export function slotLevelsFor(p: BattleParticipant, level: number): number[] {
+export function slotLevelsFor(
+    p: BattleParticipant,
+    spell: { id: string; level: number },
+    rules: Ruleset
+): number[] {
     const slots = p.spellcasting?.spellSlots ?? {};
 
-    const levels = slotRestoreOrder(slots).flatMap((key) => {
-        const chosen = resolveChosenSlot(p, level, key);
+    const levels = layerOf(p)
+        ? payOptions(rules, p, spell).flatMap((o) =>
+              isFallbackHealth(p, o.key) ? [] : [o.castLevel]
+          )
+        : slotRestoreOrder(slots).flatMap((key) => {
+              const chosen = resolveChosenSlot(p, spell.level, key);
 
-        return chosen.ok ? [chosen.castLevel] : [];
-    });
+              return chosen.ok ? [chosen.castLevel] : [];
+          });
 
     return [...new Set(levels)].sort((a, b) => a - b);
 }
@@ -96,7 +109,10 @@ function offerFor(
 
     if (!p.spellcasting.knownSpells.includes(spell.id)) return null;
 
-    const slotLevels = slotLevelsFor(p, spell.level);
+    // a cantrip costs a campaign payment nothing, so it needs no level of it
+    if (spell.level === 0 && layerOf(p)) return { ...base, slotLevels: [] };
+
+    const slotLevels = slotLevelsFor(p, spell, args.rules);
 
     return slotLevels.length > 0 ? { ...base, slotLevels } : null;
 }

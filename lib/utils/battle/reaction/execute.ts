@@ -26,10 +26,10 @@ import {
 } from '@/lib/utils/battle/participant/own-action';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { recordSpellUse } from '@/lib/utils/battle/spell/source/limits';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { rollDiceList } from '@/lib/utils/common/dice';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { StaticEffect } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -160,7 +160,7 @@ function runSpellOption(
                 ? chosen.slotLevel
                 : option.slotLevels[0];
 
-        slotKey = ruleSystemOf(flow.ctx.rules).magic.resource?.slotKeyFor(
+        slotKey = castResourceOf(flow.ctx.rules, reactor)?.slotKeyFor(
             reactor,
             level
         );

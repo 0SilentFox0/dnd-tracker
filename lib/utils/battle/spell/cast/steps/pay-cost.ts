@@ -9,11 +9,12 @@ import {
 import { settleCastTest } from '@/lib/utils/battle/spell/cast/steps/cast-test';
 import { spendCastCost } from '@/lib/utils/battle/spell/cast/steps/finish';
 import type { CastSettle } from '@/lib/utils/battle/spell/cast/steps/prepare-cast-test';
+import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import type {
     CastSpellParams,
     CastSpellResult,
 } from '@/lib/utils/battle/types/spell-process';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 export type CastCost = Parameters<typeof spendCastCost>[1];
@@ -24,7 +25,7 @@ export function castCostOf(params: CastSpellParams): CastCost {
     return {
         resource:
             !isDMCast && !params.isLegendaryCast && !params.grant
-                ? ruleSystemOf(params.rules).magic.resource
+                ? castResourceOf(params.rules, params.caster)
                 : undefined,
         slotKey: params.slotKey,
         isDMCast,
@@ -48,17 +49,16 @@ export function refuseIfUnpayable(
 ): CastSpellResult | undefined {
     const { params, cost, caster, spell } = input;
 
-    if (
-        !cost.resource ||
-        cost.resource.canCast(caster, {
-            level: spell.level,
-            slotKey: params.slotKey,
-        }).ok
-    )
-        return undefined;
+    const gate = cost.resource?.canCast(
+        caster,
+        castChoice(params.rules, spell, params.slotKey)
+    );
+
+    if (!gate || gate.ok) return undefined;
 
     return {
         success: false,
+        refusal: gate,
         casterUpdated: caster,
         allParticipantsUpdated: mergeParticipants(
             params.allParticipants,

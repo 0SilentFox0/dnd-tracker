@@ -34,7 +34,7 @@ export function spellSourceModel(
 
     const slotChoices =
         selected && !bypassCost && canSlot(selected)
-            ? slotOptions(caster, selected.level, rules)
+            ? slotOptions(caster, selected.level, rules, selected.id)
             : [];
 
     const selectedGrant = selected ? grantOf(selected) : undefined;
@@ -49,7 +49,7 @@ export function spellSourceModel(
         if (!caster || !flow.slotKey || flow.pick?.spellId !== s.id)
             return undefined;
 
-        return slotOptions(caster, s.level, rules).find(
+        return slotOptions(caster, s.level, rules, s.id).find(
             (o) => o.key === flow.slotKey
         )?.castLevel;
     };

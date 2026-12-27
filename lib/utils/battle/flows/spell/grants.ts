@@ -89,7 +89,9 @@ export function defaultSource(
 ): { grant?: SpellGrant; slot?: SlotOption } {
     const paying = caster ? grants.filter((g) => grantPays(caster, g)) : [];
 
-    if (paying.length === 0 && slots[0]) return { slot: slots[0] };
+    const slot = slots.find((s) => !s.explicit);
+
+    if (paying.length === 0 && slot) return { slot };
 
     return {
         grant: defaultGrant(paying.length > 0 ? paying : grants, {

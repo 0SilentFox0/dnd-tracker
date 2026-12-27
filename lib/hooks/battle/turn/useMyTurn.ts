@@ -19,9 +19,9 @@ import { usePlayerTurn } from '@/lib/hooks/battle/turn/usePlayerTurn';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { turnAllowsAttack } from '@/lib/utils/battle/flows';
 import { hasFreeReady } from '@/lib/utils/battle/participant/ability-block';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { movableZonesOf } from '@/lib/utils/battle/spell/zones/movable-zones';
 import { canCastAnySpell, usableAbilities } from '@/lib/utils/battle/view';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
@@ -62,7 +62,7 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
 
     const hasMagic =
         (!tested &&
-            (ruleSystemOf(battle.rules).magic.resource?.hasAvailable(hero) ??
+            (castResourceOf(battle.rules, hero)?.hasAvailable(hero) ??
                 false)) ||
         (knownSpells.length > 0
             ? canCastAnySpell(hero, knownSpells, battle.rules)

@@ -26,6 +26,9 @@ import type {
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import { optionInRange } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/steps/tested-resolution';
+import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { castRefusal } from '@/lib/utils/battle/spell/pay/reader';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import {
     peekInlineGrant,
     withInlineDefinition,
@@ -201,7 +204,7 @@ export function chooseSlot(
 ): ChosenSlot {
     const { legendaryAbility, free, grant } = source;
 
-    const resource = ruleSystemOf(ctx.meta.rules).magic.resource;
+    const resource = castResourceOf(ctx.meta.rules, caster);
 
     const chosen =
         resource &&
@@ -210,14 +213,17 @@ export function chooseSlot(
         !grant &&
         data.slotKey &&
         resource.picksSlot(caster)
-            ? resource.canCast(caster, {
-                  level: spell.level,
-                  slotKey: data.slotKey,
-              })
+            ? resource.canCast(
+                  caster,
+                  castChoice(ctx.meta.rules, spell, data.slotKey)
+              )
             : null;
 
     if (chosen && !chosen.ok)
-        throw ruleErrorOf('action_rejected', chosen.error);
+        throw ruleErrorOf(
+            'action_rejected',
+            castRefusal(ctx.meta.rules, chosen)
+        );
 
     return chosen;
 }
@@ -296,19 +302,26 @@ export function beginLongCast(
 ):
     | { result: MutationResult }
     | { caster: BattleParticipant; order: BattleParticipant[] } {
-    const resource = ruleSystemOf(ctx.meta.rules).magic.resource;
+    const resource = castResourceOf(ctx.meta.rules, caster);
 
-    if (
-        !opts.hasGrant &&
-        resource &&
-        !resource.canCast(caster, {
-            level: spell.level,
-            slotKey: resource.picksSlot(caster) ? data.slotKey : undefined,
-        }).ok
-    )
-        throw new BattleRuleError(
+    const gate =
+        opts.hasGrant || !resource
+            ? null
+            : resource.canCast(
+                  caster,
+                  castChoice(
+                      ctx.meta.rules,
+                      spell,
+                      resource.picksSlot(caster) ? data.slotKey : undefined
+                  )
+              );
+
+    if (gate && !gate.ok)
+        throw ruleErrorOf(
             'action_rejected',
-            API_ERRORS.BATTLE_NO_FREE_SLOT_TO_CAST
+            gate.shortage
+                ? castRefusal(ctx.meta.rules, gate)
+                : API_ERRORS.BATTLE_NO_FREE_SLOT_TO_CAST
         );
 
     const prepared = prepareLongCast(

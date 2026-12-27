@@ -22,6 +22,11 @@ import {
 import { passengerCandidates } from '@/lib/utils/battle/spell/cast/movement/move-self';
 import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
 import {
+    isFallbackHealth,
+    layerOf,
+    payOptions,
+} from '@/lib/utils/battle/spell/pay/reader';
+import {
     spellLimitBlock,
     spellLimitLine,
 } from '@/lib/utils/battle/spell/source/limits';
@@ -82,6 +87,22 @@ function grantLabelsOf(
     };
 
     return { all, used };
+}
+
+function paidCaption(
+    rules: Parameters<typeof payOptions>[0],
+    caster: BattleParticipant | null,
+    spell: BookSpell,
+    slotKey: string | undefined
+) {
+    if (!caster || !layerOf(caster)) return undefined;
+
+    const options = payOptions(rules, caster, spell);
+
+    return (
+        options.find((o) => o.key === slotKey) ??
+        options.find((o) => !isFallbackHealth(caster, o.key))
+    )?.label;
 }
 
 const sourceValueOf = (
@@ -189,16 +210,23 @@ export function buildSpellBookView({
                     universal: universalSlot,
                     chosen: slotChoices.find((o) => o.key === state.slotKey)
                         ?.label,
+                    paid: paidCaption(
+                        scene.battle.rules,
+                        caster,
+                        s,
+                        state.slotKey
+                    ),
                 },
             }),
         slot: { options: slotChoices, value: state.slotKey },
         noSlot: (s: BookSpell) =>
-            !canSlot(s) &&
+            (!canSlot(s) || (!!caster && !!layerOf(caster))) &&
             spellBlockedBySlots(
                 caster,
                 s.level,
                 bypassCost,
-                scene.battle.rules
+                scene.battle.rules,
+                s.id
             ),
         attackTargets:
             state.pick?.needsAttackRolls && attackDice
