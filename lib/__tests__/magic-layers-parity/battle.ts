@@ -1,6 +1,4 @@
 // One battle of casters through the production mutations, everything random drawn from the seed
-import { vi } from 'vitest';
-
 import { canon, hash } from './canon';
 import type { BattleRecord } from './record';
 import {
@@ -14,22 +12,21 @@ import {
     storeSpells,
 } from './world';
 
+import { stubEntropy } from '@/lib/__tests__/helpers/battle-entropy';
+import { answerWindows } from '@/lib/__tests__/helpers/battle-windows';
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
 import {
     attackBodySchema,
     castSpellInputSchema,
-    type CounterWindowBody,
 } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
-import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
 import type {
     BattleMutationContext,
@@ -37,7 +34,6 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { settleCheckPause } from '@/lib/utils/battle/pipeline/run-battle-mutation/check-pause';
 import { settlePhase } from '@/lib/utils/battle/pipeline/run-battle-mutation/settle';
-import { reactionPendingOf } from '@/lib/utils/battle/reaction/pending';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
 import {
     calculateInitiative,
@@ -86,38 +82,6 @@ export interface Setup {
     prepare?(p: BattleParticipant): BattleParticipant;
 }
 
-/** Ids and clocks made from the battle's own counters, `Math.random` from its counted rng */
-function stubEntropy(rng: Rng) {
-    let ids = 0;
-
-    const bytes = mulberry32(1);
-
-    vi.useFakeTimers({ toFake: ['Date'], now: CLOCK });
-
-    const spies = [
-        vi.spyOn(Math, 'random').mockImplementation(rng),
-                vi
-            .spyOn(crypto, 'randomUUID')
-            .mockImplementation(
-                () =>
-                    `00000000-0000-4000-8000-${String(ids++).padStart(12, '0')}` as const
-            ),
-        vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
-            const out = array as unknown as Uint32Array;
-
-            for (let i = 0; i < out.length; i++)
-                out[i] = Math.floor(bytes() * 2 ** 32);
-
-            return array;
-        }),
-    ];
-
-    return () => {
-        spies.forEach((spy) => spy.mockRestore());
-        vi.useRealTimers();
-    };
-}
-
 const messageOf = (error: unknown): string => {
     if (!(error instanceof Error)) throw error;
 
@@ -145,7 +109,7 @@ export async function playBattle(setup: Setup) {
 
     const decide = mulberry32(seed ^ 0x5f5f5f);
 
-    const restore = stubEntropy(rng);
+    const restore = stubEntropy(rng, CLOCK);
 
     try {
         return await play(setup, {
@@ -317,74 +281,30 @@ async function play(setup: Setup, dice: Dice) {
         serverRolls: true,
     });
 
-    const windowMutation = createCounterWindowMutation({ now: () => CLOCK });
-
     const others = (of: BattleParticipant, sameSide: boolean) =>
         ctx.participants.filter(
             (p) =>
                 p !== of && (p.basicInfo.side === of.basicInfo.side) === sameSide
         );
 
-    async function answerWindows(): Promise<void> {
-        for (let i = 0; i < 8; i++) {
-            const choice = ctx.scene.pendingChoice;
-
-            if (!choice) return;
-
-            const pending =
-                counterPendingOf(choice) ?? reactionPendingOf(choice);
-
-            if (!pending) break;
-
-            tally.windows++;
-
-            const offers: readonly {
-                reactorId: string;
-                slotLevels?: number[];
-                system?: unknown;
-            }[] = pending.shown.offers;
-
-            const offer = pick(offers, decide);
-
-            const roll = decide();
-
-            const body = {
-                windowId: pending.shown.windowId,
-                reactorId: offer.reactorId,
-                ...(roll < 0.55
-                    ? {
-                          action: offer.system ? 'react' : 'counter',
-                          ...(offer.slotLevels?.length && {
-                              slotLevel: pick(offer.slotLevels, decide),
-                          }),
-                      }
-                    : { action: roll < 0.9 ? 'pass' : 'closeAll' }),
-            } as CounterWindowBody;
-
-            const ok = await apply(`window ${body.action}`, (c) =>
-                windowMutation(c, body)
-            );
-
-            if (!ok)
-                await apply('window closeAll', (c) =>
-                    windowMutation(c, {
-                        action: 'closeAll',
-                        windowId: pending.shown.windowId,
-                    })
-                );
-        }
-
-        if (ctx.scene.pendingChoice) {
-            steps.push({
-                label: `choice dropped ${Object.keys(ctx.scene.pendingChoice)}`,
-                draws: dice.drawn(),
-                before: ctx.participants,
-                after: ctx.participants,
-                events: [],
-            });
-            ctx = { ...ctx, scene: { ...ctx.scene, pendingChoice: null } };
-        }
-    }
+    const windows = () =>
+        answerWindows({
+            ctx: () => ctx,
+            apply,
+            decide,
+            now: CLOCK,
+            onWindow: () => tally.windows++,
+            drop: () => {
+                steps.push({
+                    label: `choice dropped ${Object.keys(ctx.scene.pendingChoice!)}`,
+                    draws: dice.drawn(),
+                    before: ctx.participants,
+                    after: ctx.participants,
+                    events: [],
+                });
+                ctx = { ...ctx, scene: { ...ctx.scene, pendingChoice: null } };
+            },
+        });
 
     function targetsOf(caster: BattleParticipant, kind: string | undefined) {
         const enemies = others(caster, false).map((p) => p.basicInfo.id);
@@ -447,7 +367,7 @@ async function play(setup: Setup, dice: Dice) {
         if (ok) tally.casts++;
         else tally.refused++;
 
-        await answerWindows();
+        await windows();
     }
 
     for (let turn = 0; turn < TURNS; turn++) {
@@ -487,11 +407,11 @@ async function play(setup: Setup, dice: Dice) {
                 )
             );
 
-        await answerWindows();
+        await windows();
 
         if (!(await apply('next', (c) => nextTurnMutation(c)))) break;
 
-        await answerWindows();
+        await windows();
     }
 
     if (ctx.scene.status === BattleStatus.ACTIVE)
