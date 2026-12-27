@@ -14,8 +14,8 @@ export function actionsPromptLine(rules: Ruleset): string | undefined {
         .map((b) => `${b.perTurn} ${nameOf(b.id)}`)
         .join(', ');
 
-    const prices = Object.entries(actions.costs).map(
-        ([use, cost]) => `${use} costs ${cost.amount} ${nameOf(cost.budget)}`
+    const prices = Object.entries(actions.costs).flatMap(([use, cost]) =>
+        cost ? [`${use} costs ${cost.amount} ${nameOf(cost.budget)}`] : []
     );
 
     const limits = actions.limits.map(

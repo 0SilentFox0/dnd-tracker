@@ -33,9 +33,9 @@ export function ActionBudgetPreview({ rules }: { rules: Ruleset }) {
             tiles,
         },
         strikeAndReturn: { available: false, run: noop },
-        gateResult: null,
+        gateResult: undefined,
         phase: 'acting',
-        actions: { endTurn: noop },
+        actions: { endTurn: async () => {} },
     };
 
     return (

@@ -56,7 +56,7 @@ export function actionBudgetConflicts(
 
     const found: Record<BudgetConflict['code'], boolean> = {
         overBudget: Object.values(section.costs).some(
-            (c) => c.amount > perTurnOf(section, c.budget)
+            (c) => !!c && c.amount > perTurnOf(section, c.budget)
         ),
         limitUnreachable: section.limits.some(
             (l) => l.perTurn > reachable(l.use, section)
