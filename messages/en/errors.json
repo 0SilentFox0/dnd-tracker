@@ -712,12 +712,6 @@
   "magicCopiesUnknownSpell": "Only spells the hero knows can be prepared, at a fitting level",
   "magicCopiesBelowSpent": "Spent copies cannot be removed",
   "magicPoolChanged": "The reserve has just changed. Try again",
-  "castUnit": {
-    "mana": "mana",
-    "health": "HP",
-    "copy": "copies",
-    "charge": "charges"
-  },
   "castScale": "This spell cannot be paid for right now",
   "rulesPackFormat": "This is not a rules file",
   "rulesPackNewer": "The file was made by a newer version",

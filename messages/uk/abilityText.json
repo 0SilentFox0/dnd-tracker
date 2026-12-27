@@ -79,6 +79,12 @@
     "slotNoEffect": "{ability}: за цієї оплати не діє"
   },
   "derived": {
+    "castUnit": {
+      "mana": "мана",
+      "health": "HP",
+      "copy": "копії",
+      "charge": "заряди"
+    },
     "defaultMana": "Мана",
     "multiattack": "Мультиатака ×{count}",
     "exhaustion": "Виснаження",

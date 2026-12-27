@@ -393,7 +393,7 @@ describe('the start of a turn', () => {
                 params: {
                     name: p.basicInfo.name,
                     amount: 3,
-                    pool: { message: 'errors.castUnit.mana' },
+                    pool: { message: 'abilityText.derived.castUnit.mana' },
                     current: 12,
                     max: 27,
                 },

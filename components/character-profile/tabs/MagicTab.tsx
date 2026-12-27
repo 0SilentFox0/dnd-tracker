@@ -23,6 +23,7 @@ import { useCampaignSystem } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { translateIssue } from '@/lib/i18n/translate/translate-issue';
 import { cn } from '@/lib/utils';
+import { replacesSlots } from '@/lib/utils/battle/spell/pay/units';
 import { signed } from '@/lib/utils/common/format/format';
 import type { CharacterSheet } from '@/types/characters/sheet';
 
@@ -219,6 +220,7 @@ export function MagicTab() {
                     <ProfileSpellBook
                         spells={sheet.spells}
                         slots={sheet.slots ?? []}
+                        hideSlots={replacesSlots(sheet.magicLayer?.pay)}
                         open={open}
                         onOpenChange={setOpen}
                     />

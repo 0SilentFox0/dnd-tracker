@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Locale } from '@/lib/i18n/config';
+import { formatText } from '@/lib/i18n/translate/text-ref';
 import { describeCharacterLog } from '@/lib/utils/characters/resources/describe-log';
 import { RulesetSchema } from '@/lib/utils/rules/schema';
 
@@ -201,5 +202,72 @@ describe('describeCharacterLog', () => {
         expect(
             (await getTranslator('en'))(described.key, described.params)
         ).toBe('🎲 Stealth: 11 / 20 → 23 (advantage) · inspiration');
+    });
+});
+
+describe('arcane recovery line by what came back', () => {
+    const line = async (data: Record<string, unknown>, locale: Locale) => {
+        const t = await getTranslator(locale);
+
+        const { key, params, textParams } = describeCharacterLog(
+            { kind: 'arcane_recovery', data },
+            D20_RULES
+        );
+
+        return t(key, {
+            ...params,
+            ...Object.fromEntries(
+                Object.entries(textParams ?? {}).map(([k, v]) => [
+                    k,
+                    formatText(t, v),
+                ])
+            ),
+        });
+    };
+
+    const mana = { picks: { mana: 1 }, levels: 3 };
+
+    const copies = { picks: { '1:a': 2, '3:b': 1 }, levels: 5 };
+
+    it.each([
+        [
+            'mana with the campaign name',
+            { ...mana, mana: 6, pool: 'Ефір' },
+            '🔮 Arcane Recovery: поповнено запас «Ефір» (+6)',
+            '🔮 Arcane Recovery: Ефір restored (+6)',
+        ],
+        [
+            'mana with the default name',
+            { ...mana, mana: 6 },
+            '🔮 Arcane Recovery: поповнено запас «Мана» (+6)',
+            '🔮 Arcane Recovery: Mana restored (+6)',
+        ],
+        [
+            'a stored mana line',
+            mana,
+            '🔮 Arcane Recovery: поповнено запас «Мана»',
+            '🔮 Arcane Recovery: Mana restored',
+        ],
+        [
+            'copies',
+            { ...copies, copies: 'Shield ×2, Fireball ×1' },
+            '🔮 Arcane Recovery: відновлено копій: 3 (Shield ×2, Fireball ×1)',
+            '🔮 Arcane Recovery: recovered copies: 3 (Shield ×2, Fireball ×1)',
+        ],
+        [
+            'stored copies',
+            copies,
+            '🔮 Arcane Recovery: відновлено копій: 3',
+            '🔮 Arcane Recovery: recovered copies: 3',
+        ],
+        [
+            'slots',
+            { picks: { '1': 1, '2': 1 }, levels: 3 },
+            '🔮 Arcane Recovery: відновлено 3 кіл слотів',
+            '🔮 Arcane Recovery: recovered 3 slot levels',
+        ],
+    ])('%s', async (_name, data, uk, en) => {
+        expect(await line(data, 'uk')).toBe(uk);
+        expect(await line(data, 'en')).toBe(en);
     });
 });

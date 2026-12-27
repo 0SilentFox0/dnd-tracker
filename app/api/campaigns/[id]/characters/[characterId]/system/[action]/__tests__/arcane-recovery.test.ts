@@ -6,6 +6,7 @@ import { prisma } from '@/lib/db';
 import * as access from '@/lib/server/characters/access';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 
 vi.mock('@/lib/utils/api/api-auth', () => ({
@@ -147,6 +148,54 @@ describe('POST arcane-recovery', () => {
                 }),
             ],
         });
+    });
+
+    const logged = async (layer: object, resources: object, picks: object) => {
+        await setup({ shortRestOpen: true, ...resources });
+
+        const { buildCharacterParticipant } = await import(
+            '@/lib/server/characters/participant'
+        );
+
+        const base = participant();
+
+        vi.mocked(buildCharacterParticipant).mockResolvedValue({
+            participant: {
+                ...base,
+                spellcasting: { ...base.spellcasting, layer },
+                battleData: {
+                    ...base.battleData,
+                    pools: { [copyKey(1, 'a')]: { max: 2 } },
+                },
+            },
+        } as never);
+
+        expect((await post({ picks })).status).toBe(200);
+
+        return vi.mocked(prisma.characterLog.createMany).mock.calls[0]?.[0]
+            ?.data;
+    };
+
+    const prices = [2, 3, 5, 6, 7, 9, 10, 11, 13];
+
+    it('logs how much mana came back', async () => {
+        expect(
+            await logged(
+                { pay: 'mana', prices, healthPrices: prices },
+                { charges: { [MANA_KEY]: { used: 10, rest: 'long' } } },
+                { mana: 1 }
+            )
+        ).toMatchObject([{ data: { picks: { mana: 1 }, mana: 6 } }]);
+    });
+
+    it('logs which copies came back', async () => {
+        expect(
+            await logged(
+                { pay: 'copies', spells: { a: { name: 'Shield' } } },
+                { charges: { [copyKey(1, 'a')]: { used: 2, rest: 'long' } } },
+                { '1:a': 2 }
+            )
+        ).toMatchObject([{ data: { copies: 'Shield ×2' } }]);
     });
 
     it.each([

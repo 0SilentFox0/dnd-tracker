@@ -42,6 +42,10 @@ const OLD_KEYS = [
     'battleWfrp.log.passionRage',
     'battleWfrp.log.frenzyStart',
     'battleWfrp.log.intimidateNoEffect',
+    'errors.castUnit.mana',
+    'errors.castUnit.health',
+    'errors.castUnit.copy',
+    'errors.castUnit.charge',
 ];
 
 const lookup = (tree: Record<string, unknown>, path: string) =>

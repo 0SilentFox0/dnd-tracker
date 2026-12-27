@@ -110,6 +110,30 @@ describe('spell book of a marked hero', () => {
         expect(screen.getByText('Мана: 2')).toBeTruthy();
     });
 
+    it.each([
+        ['system', true],
+        ['mana', false],
+    ] as const)(
+        'counts slots on the bookmarks only where they pay (%s)',
+        async (pay, counted) => {
+            const shortfall = 'health';
+
+            const { wrapper, caster } = markedHero(
+                { pay, shortfall },
+                { payment: pay, shortfall }
+            );
+
+            caster.spellcasting.spellSlots = { '1': { max: 4, current: 3 } };
+            render(<Harness caster={caster} />, { wrapper });
+            await openSpell();
+
+            expect(
+                screen.queryByRole('button', { name: 'I коло, слотів 3' }) !==
+                    null
+            ).toBe(counted);
+        }
+    );
+
     it('says why the spell cannot be cast', async () => {
         const { wrapper, caster } = markedHero({}, { payment: 'mana' }, 1);
 

@@ -142,6 +142,8 @@
     "restAbility": "{kind, select, short {☕ Короткий відпочинок} other {🛏 Довгий відпочинок}} · {abilities}{tempHp, plural, =0 {} other { · тимчасові HP +#}}{healed, plural, =0 {} other { · відновлено HP +#}}{slots, plural, =0 {} other { · відновлено слотів: #}}",
     "hitDie": "🎲 Кістка хітів d{die}: {roll} → +{healed} HP ({hpBefore} → {hpAfter})",
     "arcaneRecovery": "🔮 Arcane Recovery: відновлено {levels} кіл слотів",
+    "arcaneRecoveryMana": "🔮 Arcane Recovery: поповнено запас «{pool}»{amount, plural, =0 {} other { (+#)}}",
+    "arcaneRecoveryCopies": "🔮 Arcane Recovery: відновлено копій: {count}{listed, select, yes { ({copies})} other {}}",
     "xp": "⭐ Досвід {amount} (разом {total}){hasNote, select, yes { · {note}} other {}}",
     "inspirationGained": "✦ Отримано натхнення",
     "inspirationRemoved": "✦ Натхнення знято",

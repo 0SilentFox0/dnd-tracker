@@ -712,12 +712,6 @@
   "magicCopiesUnknownSpell": "Готувати можна лише відомі герою закляття відповідного рівня",
   "magicCopiesBelowSpent": "Не можна прибрати вже витрачені копії",
   "magicPoolChanged": "Запас щойно змінився. Спробуйте ще раз",
-  "castUnit": {
-    "mana": "мана",
-    "health": "HP",
-    "copy": "копії",
-    "charge": "заряди"
-  },
   "castScale": "Зараз це закляття оплатити неможливо",
   "rulesPackFormat": "Це не файл правил",
   "rulesPackNewer": "Файл створено новішою версією",

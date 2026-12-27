@@ -28,6 +28,7 @@ import {
     layerOf,
     payOptions,
 } from '@/lib/utils/battle/spell/pay/reader';
+import { replacesSlots } from '@/lib/utils/battle/spell/pay/units';
 import {
     spellLimitBlock,
     spellLimitLine,
@@ -322,6 +323,7 @@ export function buildSpellBookView({
         magic,
         /** The campaign decides what pays for this hero's spells */
         layered: !!layer,
+        slotsHidden: magic || replacesSlots(layer?.pay),
         healthChosen: !!layer && !!state.slotKey?.startsWith('hp:'),
         rollHint:
             state.pick?.layerRoll && caster && rollLevel !== null

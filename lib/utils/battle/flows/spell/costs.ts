@@ -9,6 +9,7 @@ import {
     payOptions,
 } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import { replacesSlots } from '@/lib/utils/battle/spell/pay/units';
 import { casterPicksSlot } from '@/lib/utils/battle/spell/source/picks-slot';
 import {
     resolveChosenSlot,
@@ -78,8 +79,11 @@ export function spellSlotsLeft(
     level: number,
     free: boolean
 ): number {
-    // a campaign payment has no per-level counter: `spellBlockedBySlots` says whether it covers the spell
-    return !spellNeedsSlot(level) || !caster || free || layerOf(caster)
+    // a payment that replaces slots has no per-level counter: `spellBlockedBySlots` says whether it covers the spell
+    return !spellNeedsSlot(level) ||
+        !caster ||
+        free ||
+        replacesSlots(layerOf(caster)?.pay)
         ? Infinity
         : spellSlotLeft(caster, level);
 }

@@ -34,7 +34,7 @@ export function paidLines(
                     textRef('battleLog.magic.paidMana', {
                         name,
                         cost: spent,
-                        pool: pool.label || textRef('errors.castUnit.mana'),
+                        pool: pool.label || textRef('abilityText.derived.castUnit.mana'),
                         current: left,
                         max: pool.max,
                     }),
