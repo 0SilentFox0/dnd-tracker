@@ -18,8 +18,12 @@ const MAX_COSTS = 64;
 const USE_RE =
     /^(attack|secondAttack|move|spell|ability|item|gear|control|action:[a-zA-Z]{1,40})$/;
 
-/** Uses that can never be free */
-const PAID_USES: ReadonlySet<string> = new Set(['attack', 'spell']);
+/** Uses that can never be free: each would never run out */
+export const PAID_USES: ReadonlySet<string> = new Set([
+    'attack',
+    'secondAttack',
+    'spell',
+]);
 
 const UseSchema = z
     .string()
@@ -53,6 +57,12 @@ const CostSchema = z.strictObject({
 
 const paid = (use: string, amount: number) =>
     amount > 0 || !PAID_USES.has(use);
+
+/** A second attack was once stored as free: it reads as 1 and keeps its budget */
+const asStored = ([use, row]: [string, unknown]): [string, unknown] =>
+    use === 'secondAttack' && isRecord(row) && row.amount === 0
+        ? [use, { ...row, amount: 1 }]
+        : [use, row];
 
 const CostsSchema = boundedRecord(
     CostSchema,
@@ -150,6 +160,7 @@ export const ACTION_BUDGET_READERS = {
         isRecord(raw)
             ? Object.fromEntries(
                   Object.entries(raw)
+                      .map(asStored)
                       .filter(([use, row]) => {
                           const cost = CostSchema.safeParse(row);
 

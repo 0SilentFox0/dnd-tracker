@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { ACTION_BUDGETS_DEFAULTS } from '../defaults';
+import {
+    ACTION_BUDGETS_DEFAULTS,
+    nextBudget,
+} from '../defaults';
 import { ACTION_BUDGET_PRESETS } from '../presets';
 import { ActionBudgetsShape } from '../schema';
 
@@ -48,6 +51,37 @@ describe('actionBudgets section', () => {
         expect(section.mode).toBe('own');
         expect(section.budgets).toEqual(own.budgets);
         expect(section.costs).toEqual({ move: { budget: 'main', amount: 1 } });
+    });
+
+    it('refuses a free second attack on write', () => {
+        const costs = { secondAttack: { budget: 'minor', amount: 0 } };
+
+        expect(patched({ ...own, costs }).ok).toBe(false);
+    });
+
+    it('reads a stored free second attack as 1', () => {
+        const move = { budget: 'main', amount: 1 };
+
+        const section = read({
+            ...own,
+            costs: {
+                move,
+                secondAttack: { budget: 'main', amount: 0 },
+            },
+        });
+
+        expect(section.budgets).toEqual(own.budgets);
+        expect(section.costs).toEqual({
+            move,
+            secondAttack: { budget: 'main', amount: 1 },
+        });
+    });
+
+    it('adds the bonus budget back before a new one', () => {
+        const added = nextBudget([budget('main', 1)]);
+
+        expect(added).toMatchObject({ id: 'minor', perTurn: 1 });
+        expect(nextBudget([budget('main', 1), added]).id).toBe('budget3');
     });
 
     it('a broken budget or limit is dropped alone', () => {

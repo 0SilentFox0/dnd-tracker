@@ -8,6 +8,7 @@ import { mulberry32 } from '@/lib/utils/common/rng';
 import {
     type ActionBudgetsRules,
     ActionBudgetsShape,
+    PAID_USES,
 } from '@/lib/utils/rules/action-budgets/schema';
 import { parseRules } from '@/lib/utils/rules/schema';
 
@@ -59,7 +60,7 @@ export function randomSection(seed: number): ActionBudgetsRules {
             use,
             {
                 budget: pick(budgets, rng).id,
-                amount: skewed(use === 'attack' || use === 'spell' ? 1 : 0),
+                amount: skewed(PAID_USES.has(use) ? 1 : 0),
             },
         ])
     );

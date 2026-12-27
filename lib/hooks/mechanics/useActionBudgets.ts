@@ -8,7 +8,7 @@ import type { RulesFormState } from '@/lib/hooks/rules-form';
 import { attacksOf } from '@/lib/utils/battle/balance/attacks-per-turn';
 import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import { actionBudgetConflicts } from '@/lib/utils/rules/action-budgets/conflicts';
-import { budgetRow } from '@/lib/utils/rules/action-budgets/defaults';
+import { nextBudget } from '@/lib/utils/rules/action-budgets/defaults';
 import {
     type ActionBudgetsRules,
     MAIN_BUDGET,
@@ -28,14 +28,6 @@ const NO_FACTS: ActionFacts = {
     bonusContent: false,
     extraActions: false,
 };
-
-function newBudget(budgets: Budget[]): Budget {
-    let n = budgets.length + 1;
-
-    while (budgets.some((b) => b.id === `budget${n}`)) n++;
-
-    return budgetRow(`budget${n}`, budgets.length, 1);
-}
 
 export function useActionBudgets(form: RulesFormState) {
     const { campaignId, data } = form;
@@ -78,7 +70,7 @@ export function useActionBudgets(form: RulesFormState) {
             canAdd: section.budgets.length < MAX_BUDGETS,
             add: () =>
                 set({
-                    budgets: [...section.budgets, newBudget(section.budgets)],
+                    budgets: [...section.budgets, nextBudget(section.budgets)],
                 }),
             update: (id: string, patch: Partial<Budget>) =>
                 set({

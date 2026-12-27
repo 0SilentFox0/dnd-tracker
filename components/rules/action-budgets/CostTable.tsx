@@ -8,6 +8,7 @@ import { useUseName } from './use-name';
 import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { ActionBudgetsState } from '@/lib/hooks/mechanics';
+import { PAID_USES } from '@/lib/utils/rules/action-budgets/schema';
 
 const BASE = 'base';
 
@@ -32,8 +33,7 @@ export function CostTable({ state }: { state: ActionBudgetsState }) {
 
                 const name = actName(use);
 
-                // a free attack or spell would never run out
-                const min = use === 'attack' || use === 'spell' ? 1 : 0;
+                const min = PAID_USES.has(use) ? 1 : 0;
 
                 return (
                     <div
