@@ -1,4 +1,12 @@
 {
+  "2026-12-27-rules-share": {
+    "title": "Mechanics: exchange and words",
+    "body": "Save mechanics to a file, carry them between campaigns or describe a new one to the assistant."
+  },
+  "2026-12-27-rule-book": {
+    "title": "Table rules",
+    "body": "A new page: what the campaign plays by, in plain words."
+  },
   "2026-12-26-world-interface": {
     "title": "Your own world map interface",
     "body": "The DM arranges the blocks of the world map by zone, resizes them and turns them on and off. Players see the change at once."

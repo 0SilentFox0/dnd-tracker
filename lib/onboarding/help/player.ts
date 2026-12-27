@@ -21,6 +21,15 @@ export const PLAYER_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
+        slug: 'player-rule-book',
+        audience: 'player',
+        sections: [
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
         slug: 'player-quickstart',
         audience: 'player',
         sections: [

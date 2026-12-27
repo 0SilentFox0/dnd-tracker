@@ -94,6 +94,15 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
+        slug: 'dm-rules-share',
+        audience: 'dm',
+        sections: [
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+        ],
+    },
+    {
         slug: 'dm-game-session',
         audience: 'dm',
         sections: [

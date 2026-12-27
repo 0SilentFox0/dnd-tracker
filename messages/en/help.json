@@ -820,5 +820,57 @@
         "b0": "The voice call works on every plan, including Free. Cameras need the DM's Legend plan. Players need no plan of their own."
       }
     }
+  },
+  "dm-rules-share": {
+    "title": "Sharing mechanics and describing them in words",
+    "summary": "Carry mechanics to another campaign or ask the assistant to draft one.",
+    "sections": {
+      "s0": {
+        "heading": "Exchange",
+        "b0": "The “Exchange” button above the list of mechanics saves the chosen mechanics and scales to a file. The scales and conditions they need come along.",
+        "b1": {
+          "i0": "A file may hold hidden scales: do not give it to players.",
+          "i1": "Icons of the campaign itself do not go into the file.",
+          "i2": "A demo campaign has no exchange."
+        }
+      },
+      "s1": {
+        "heading": "Adding",
+        "b0": "Pick a file or another campaign where you are the DM. Nothing is written until you press “Add”.",
+        "b1": {
+          "i0": "Every entry is shown in words: take it, skip it or keep the existing one.",
+          "i1": "What is added arrives switched off, switch it on in the list.",
+          "i2": "The rules history gets a version you can roll back."
+        }
+      },
+      "s2": {
+        "heading": "Describe in words",
+        "b0": "Tell the assistant what should happen. It drafts the mechanic and shows it as sentences. Nothing changes until you confirm, and the confirmed mechanic is off too.",
+        "b1": "It needs AI in your plan and a key of your own."
+      }
+    }
+  },
+  "player-rule-book": {
+    "title": "Table rules",
+    "summary": "What your campaign plays by, in plain words.",
+    "sections": {
+      "s0": {
+        "heading": "Where it is",
+        "b0": "The “Table rules” item in the campaign menu. The DM sees exactly the same page."
+      },
+      "s1": {
+        "heading": "What it holds",
+        "b0": "Only what is switched on:",
+        "b1": {
+          "i0": "The rule system and its modules.",
+          "i1": "The campaign’s mechanics, scales and conditions.",
+          "i2": "How spells are paid and the core numbers."
+        }
+      },
+      "s2": {
+        "heading": "What it leaves out",
+        "b0": "Hidden scales and whatever the DM keeps out of the book. Where a mechanic rests on something hidden it says “Only the DM knows the details”. A battle already started plays by the rules it began with."
+      }
+    }
   }
 }
