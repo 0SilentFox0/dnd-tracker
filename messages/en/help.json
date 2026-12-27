@@ -707,7 +707,21 @@
         "heading": "Custom mechanics",
         "b0": "In the campaign rules, the \"Custom mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving. The \"Scales\" tab of the same section keeps your own numbers (fatigue, psyche, morale); its ready Morale scale brings the courage and panic mechanics with it.",
         "b1": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
-        "b2": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty hint does not count mechanics yet, and the AI assistant cannot edit them for now."
+        "b2": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty counts an extra turn, a turn lost at its start and a strike back from your own mechanics; ready mechanics are not counted. The AI assistant cannot edit mechanics for now."
+      },
+      "s12": {
+        "heading": "Actions in a turn",
+        "b0": "In the campaign rules, “Combat” → “Actions per turn”, keep “As in the system” or choose “Your own”. Your own rules set:",
+        "b1": {
+          "i0": "Action pools: one to four, each with its own name, colour and number per turn.",
+          "i1": "Prices: what an attack, a spell, movement, an ability and other acts cost, and from which pool. Without its own price an act costs what it does in the system, and movement depends on speed only.",
+          "i2": "Limits: for example, no more than one spell a turn.",
+          "i3": "Recorded bonus action: it stays a bonus action or costs as in the table.",
+          "i4": "Extra attacks: on every attack or only on the first one of the turn."
+        },
+        "b2": "Example: three actions and one bonus action a turn. An attack and a move cost 1 action each, and a spell costs 1 bonus action. A hero can strike twice, move once and cast one spell. This is the ready set “Three actions, magic as a bonus”. When movement has a price, a turn starts with none: each move action gives a distance equal to speed.",
+        "b3": "The reaction stays one per round. The rules are the same for heroes and creatures. A spell’s or ability’s own “price in actions” outweighs the table. If a turn brings several attacks, enemies of a new battle have more HP and hit weaker (except in balance by experience).",
+        "b4": "A campaign without its own actions plays as before. A battle already started keeps its own copy of the rules, so changes apply to new battles only. In Warhammer actions cannot be changed yet."
       }
     }
   },

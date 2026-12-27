@@ -7,6 +7,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-27-action-budgets',
+        date: '2026-12-27',
+        audience: 'dm',
+        href: '/help/dm-rule-systems',
+    },
+    {
         id: '2026-12-27-rules-share',
         date: '2026-12-27',
         audience: 'dm',

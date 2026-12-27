@@ -768,5 +768,9 @@
   "2026-12-09-illusions": {
     "title": "Study an illusion",
     "body": "Illusory spells (Minor Illusion, Silent Image) now block sight for those fooled by them. Spend the new Study action to make an Investigation check against the spell DC and see through it; touching an illusion reveals it too, and truesight ignores it."
+  },
+  "2026-12-27-action-budgets": {
+    "title": "Your own actions per turn",
+    "body": "Set how many actions a turn has and what an attack, movement or a spell costs. For example, three actions with magic as a bonus action."
   }
 }
