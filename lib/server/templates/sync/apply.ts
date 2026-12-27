@@ -7,7 +7,9 @@ import {
 import { writeProfiles } from './apply/write-profiles';
 
 import { SYNC_DEFAULT_ON } from '@/lib/constants/content/source-sync';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import type { SourceSyncApplyInput } from '@/lib/schemas/content/source-sync';
+import { isPaymentLocked } from '@/lib/server/campaigns/rules-history/payment-lock';
 import { classify } from '@/lib/server/templates/sync/classify';
 import {
     loadSyncContext,
@@ -29,6 +31,7 @@ import {
     type SyncContext,
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
+import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { SourceApplyResult } from '@/types/campaign/campaigns';
 
@@ -146,9 +149,31 @@ async function applySelection(
 
     warnings.push(...profiles.warnings);
 
-    const written = items.filter(
-        (i) => !profiles.skipped.has(`${i.scope}:${i.key}`)
+    const skipped = new Set(profiles.skipped);
+
+    const payment = items.find(
+        (i) => i.scope === 'rules' && i.key === 'magicLayers'
     );
+
+    if (
+        payment &&
+        (await isPaymentLocked(
+            db,
+            ctx.campaignId,
+            ctx.target.rules,
+            ctx.sourceBundle.rules
+        ))
+    ) {
+        skipped.add(keyOf(payment));
+
+        warnings.push(
+            (await getTranslator(await localeOrRequest(), 'campaigns'))(
+                'sync.paymentSkipped'
+            )
+        );
+    }
+
+    const written = items.filter((i) => !skipped.has(keyOf(i)));
 
     await writeCampaign(db, ctx, written, authorId);
 

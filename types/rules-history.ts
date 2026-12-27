@@ -21,7 +21,8 @@ export type RestoreBlock =
     | 'unreadable'
     | 'systemLocked'
     | 'modulesInBattle'
-    | 'conditionsLimit';
+    | 'conditionsLimit'
+    | 'paymentLocked';
 
 export interface RestorePlan {
     /** `null` only for `unreadable` */

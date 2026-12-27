@@ -1,4 +1,5 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { paymentChanged } from '@/lib/utils/rules/magic-layers/payment-lock';
 import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 import { type Ruleset, safeParseRules } from '@/lib/utils/rules/schema';
@@ -148,6 +149,8 @@ export function planRestore({
     if (facts.systemLocked && after.rules.system.key !== now.rules.system.key)
         blocked = 'systemLocked';
     else if (facts.inBattle && change.changed) blocked = 'modulesInBattle';
+    else if (!blocked && facts.hasCharacters && paymentChanged(current, next))
+        blocked = 'paymentLocked';
 
     // over the limit the parsed list is empty, which would show every condition as removed
     const shown =

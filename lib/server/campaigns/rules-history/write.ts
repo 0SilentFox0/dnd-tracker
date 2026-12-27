@@ -1,7 +1,13 @@
 import type { Prisma } from '@prisma/client';
 
 import 'server-only';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { RulesVersionSource } from '@/lib/constants/rules-history';
+import {
+    isPaymentLocked,
+    type PaymentLockDb,
+} from '@/lib/server/campaigns/rules-history/payment-lock';
+import { ContentError } from '@/lib/server/content/errors';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { safeParseRules } from '@/lib/utils/rules/schema';
 import { changedPaths, diffRules } from '@/lib/utils/rules-history/diff';
@@ -18,7 +24,8 @@ export interface RulesWrite {
     restoredFrom?: number;
 }
 
-type Db = Pick<Prisma.TransactionClient, 'campaign' | 'campaignRulesVersion'>;
+type Db = PaymentLockDb &
+    Pick<Prisma.TransactionClient, 'campaign' | 'campaignRulesVersion'>;
 
 const content = (rules: unknown) => ({
     rules: rules as Prisma.InputJsonObject,
@@ -45,6 +52,9 @@ export async function writeCampaignRules(
     const { campaignId, before, after, authorId, source, restoredFrom } = write;
 
     if (hashJson(before) === hashJson(after)) return;
+
+    if (await isPaymentLocked(tx, campaignId, before, after))
+        throw new ContentError(API_ERRORS.MAGIC_PAYMENT_LOCKED, 409);
 
     await tx.campaign.update({
         where: { id: campaignId },
