@@ -20,9 +20,36 @@ import { useText } from '@/lib/i18n/react/use-text';
 import { GRANT_POOL_PREFIX, ITEM_POOL_PREFIX } from '@/lib/utils/items/pools';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ResourcesEditBody } from '@/types/characters/operations';
-import type { SheetRest } from '@/types/characters/sheet';
+import type { CharacterSheet, SheetRest } from '@/types/characters/sheet';
 
 const FORM_ID = 'resources-edit-form';
+
+/** The charges the dialog edits as rows; mana is a pool too */
+function editedRows(
+    rest: SheetRest,
+    sheet: CharacterSheet
+): SheetRest['charges'] {
+    const itemCharges = rest.charges.filter(
+        (c) =>
+            c.key.startsWith(ITEM_POOL_PREFIX) ||
+            c.key.startsWith(GRANT_POOL_PREFIX)
+    );
+
+    const pool = sheet.magicLayer?.pool;
+
+    if (!pool || pool.fixed) return itemCharges;
+
+    return [
+        ...itemCharges,
+        {
+            key: pool.key,
+            name: pool.name,
+            uses: pool.max,
+            used: pool.max - pool.current,
+            rest: null,
+        },
+    ];
+}
 
 export function ResourcesDialog({
     rest,
@@ -47,28 +74,7 @@ export function ResourcesDialog({
 
     const scales = useKeptScales();
 
-    const itemCharges = rest.charges.filter(
-        (c) =>
-            c.key.startsWith(ITEM_POOL_PREFIX) ||
-            c.key.startsWith(GRANT_POOL_PREFIX)
-    );
-
-    // mana is a pool too, edited in the same rows
-    const pool = sheet.magicLayer?.pool;
-
-    const rows =
-        pool && !pool.fixed
-            ? [
-                  ...itemCharges,
-                  {
-                      key: pool.key,
-                      name: pool.name,
-                      uses: pool.max,
-                      used: pool.max - pool.current,
-                      rest: null,
-                  },
-              ]
-            : itemCharges;
+    const rows = editedRows(rest, sheet);
 
     // only what differs from the opening values is sent: play goes on behind the dialog
     const [opened] = useState(() => ({

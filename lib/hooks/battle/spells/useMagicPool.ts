@@ -12,7 +12,7 @@ import type { BattleParticipant } from '@/types/battle';
 export function useMagicPool(p: BattleParticipant | null | undefined) {
     const { battle, viewer } = useBattleSceneData();
 
-    const tPay = useTranslations('battleWizards.spell.pay');
+    const tMana = useTranslations('abilityText.derived');
 
     const tMagic = useTranslations('battleInterface.magic');
 
@@ -25,7 +25,7 @@ export function useMagicPool(p: BattleParticipant | null | undefined) {
     )
         return null;
 
-    const name = mana.name || tPay('defaultMana');
+    const name = mana.name || tMana('defaultMana');
 
     const share = creatureMana(p, battle.rules);
 

@@ -87,6 +87,37 @@ function OwnPoolSection({
     );
 }
 
+/** Spells a choice of the hero gave, with what gave them */
+function ChoiceSpells({ sheet }: { sheet: CharacterSheet }) {
+    const t = useTranslations('characterProfile.magic');
+
+    const tr = useTranslator();
+
+    const sources = sheet.choices?.spellSources;
+
+    const spells = sheet.spells.filter((s) => sources?.[s.id]);
+
+    if (!spells.length) return null;
+
+    return (
+        <HudSection title={t('fromChoices')}>
+            <ul className="space-y-1 text-sm">
+                {spells.map((s) => (
+                    <li key={s.id} className="flex justify-between gap-2">
+                        <span>{s.name}</span>
+                        <span className="text-xs text-hud-muted">
+                            {translateIssue(
+                                tr,
+                                sources?.[s.id] ?? { message: '' }
+                            )}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </HudSection>
+    );
+}
+
 export function MagicTab() {
     const { sheet, campaignId, characterId } = useProfile();
 
@@ -104,8 +135,6 @@ export function MagicTab() {
         !!sheet.rest?.persist && (sheet.viewer.isOwner || sheet.viewer.isDM);
 
     const t = useTranslations('characterProfile.magic');
-
-    const tr = useTranslator();
 
     const newSpells = useSeenOnOpen(campaignId, {
         types: ['spell'],
@@ -175,33 +204,7 @@ export function MagicTab() {
                     </div>
                 </HudSection>
             )}
-            {sheet.choices &&
-                sheet.spells.some((s) => sheet.choices?.spellSources[s.id]) && (
-                    <HudSection title={t('fromChoices')}>
-                        <ul className="space-y-1 text-sm">
-                            {sheet.spells
-                                .filter(
-                                    (s) => sheet.choices?.spellSources[s.id]
-                                )
-                                .map((s) => (
-                                    <li
-                                        key={s.id}
-                                        className="flex justify-between gap-2"
-                                    >
-                                        <span>{s.name}</span>
-                                        <span className="text-xs text-hud-muted">
-                                            {translateIssue(
-                                                tr,
-                                                sheet.choices?.spellSources[
-                                                    s.id
-                                                ] ?? { message: '' }
-                                            )}
-                                        </span>
-                                    </li>
-                                ))}
-                        </ul>
-                    </HudSection>
-                )}
+            <ChoiceSpells sheet={sheet} />
             {sheet.spells.length > 0 ? (
                 <>
                     <Button

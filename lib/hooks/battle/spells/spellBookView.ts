@@ -136,6 +136,105 @@ const passengersOf = (...scene: Parameters<typeof passengerCandidates>) =>
         label: p.basicInfo.name,
     }));
 
+/** What the book asks about one spell before it can be cast */
+function spellChecks({
+    scene,
+    caster,
+    spells,
+    selected,
+    state,
+    flags: { free, special, bypassCost },
+    source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
+    layer,
+}: Pick<SpellBookViewInput, 'scene' | 'caster' | 'spells' | 'selected'> & {
+    state: Targeting['state'];
+    flags: Pick<
+        SpellBookViewInput['flags'],
+        'free' | 'special' | 'bypassCost'
+    >;
+    source: Pick<
+        SpellBookViewInput['source'],
+        'grantsOf' | 'grantOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'
+    >;
+    layer: ReturnType<typeof layerOf>;
+}) {
+    const order = scene.battle.initiativeOrder;
+
+    return {
+        priceTag: (s: BookSpell) =>
+            caster && !free && !grantOf(s)
+                ? spellPriceTag(scene.battle.rules, caster, s)
+                : undefined,
+        payBlock: (s: BookSpell) =>
+            caster && !bypassCost && !grantOf(s)
+                ? payBlockReason(scene.battle.rules, caster, s)
+                : undefined,
+        /** Only health could pay: the player has to pick it themselves */
+        unpicked: (s: BookSpell) =>
+            !!layer &&
+            s.id === selected?.id &&
+            !selectedGrant &&
+            !state.slotKey &&
+            slotChoices.length > 0 &&
+            slotChoices.every((o) => o.explicit),
+        slotLeft: (level: number) =>
+            spellSlotsLeft(
+                caster,
+                level,
+                bypassCost ||
+                    spells.some((s) => s.level === level && !!grantOf(s))
+            ),
+        noSlot: (s: BookSpell) =>
+            (!canSlot(s) || (!!caster && !!layerOf(caster))) &&
+            spellBlockedBySlots(
+                caster,
+                s.level,
+                bypassCost,
+                scene.battle.rules,
+                s.id
+            ),
+        verbalBlocked: (s: BookSpell) =>
+            !!caster &&
+            !free &&
+            verbalCastBlocked(caster, order, {
+                components: { v: !!s.componentFlags?.v },
+            }),
+        limitBlock: (s: BookSpell) => {
+            const block =
+                caster && !free
+                    ? spellLimitBlock(
+                          caster,
+                          s.id,
+                          s.casting?.limits,
+                          scene.battle.currentRound
+                      )
+                    : null;
+
+            return block ? spellLimitLine(block) : null;
+        },
+        costUsed: (s: BookSpell) =>
+            costBlocked({
+                caster,
+                spell: s,
+                definitionCost: spellDefinition(s).cost,
+                grants: s.grantKey
+                    ? [inlineGrantOf(caster, s)].filter((g) => !!g)
+                    : grantsOf(s),
+                grant: s.grantKey ? inlineGrantOf(caster, s) : grantOf(s),
+                slotKey: state.slotKey,
+                free,
+                bypassCost,
+                special: !!special,
+                isDM: scene.viewer.isDM,
+                isMyTurn:
+                    order[scene.battle.currentTurnIndex]?.basicInfo.id ===
+                    caster?.basicInfo.id,
+                reactionBlocked:
+                    !!caster && !!reactionBlockerOf(scene.battle.rules, caster),
+            }),
+    };
+}
+
 export function buildSpellBookView({
     scene,
     text,
@@ -228,29 +327,6 @@ export function buildSpellBookView({
             state.pick?.layerRoll && caster && rollLevel !== null
                 ? layerRollHint(scene.battle.rules, caster, rollLevel ?? 0)
                 : null,
-        priceTag: (s: BookSpell) =>
-            caster && !free && !grantOf(s)
-                ? spellPriceTag(scene.battle.rules, caster, s)
-                : undefined,
-        payBlock: (s: BookSpell) =>
-            caster && !bypassCost && !grantOf(s)
-                ? payBlockReason(scene.battle.rules, caster, s)
-                : undefined,
-        /** Only health could pay: the player has to pick it themselves */
-        unpicked: (s: BookSpell) =>
-            !!layer &&
-            s.id === selected?.id &&
-            !selectedGrant &&
-            !state.slotKey &&
-            slotChoices.length > 0 &&
-            slotChoices.every((o) => o.explicit),
-        slotLeft: (level: number) =>
-            spellSlotsLeft(
-                caster,
-                level,
-                bypassCost ||
-                    spells.some((s) => s.level === level && !!grantOf(s))
-            ),
         slotCostLabel: (s: BookSpell) =>
             slotCostLabelOf(s, {
                 special: !!special,
@@ -270,60 +346,22 @@ export function buildSpellBookView({
                 },
             }),
         slot: { options: slotChoices, value: state.slotKey },
-        noSlot: (s: BookSpell) =>
-            (!canSlot(s) || (!!caster && !!layerOf(caster))) &&
-            spellBlockedBySlots(
-                caster,
-                s.level,
-                bypassCost,
-                scene.battle.rules,
-                s.id
-            ),
         attackTargets:
             state.pick?.needsAttackRolls && attackDice
                 ? aiming.targets.filter((t) =>
                       state.targetIds.includes(t.basicInfo.id)
                   )
                 : [],
-        verbalBlocked: (s: BookSpell) =>
-            !!caster &&
-            !free &&
-            verbalCastBlocked(caster, order, {
-                components: { v: !!s.componentFlags?.v },
-            }),
-        limitBlock: (s: BookSpell) => {
-            const block =
-                caster && !free
-                    ? spellLimitBlock(
-                          caster,
-                          s.id,
-                          s.casting?.limits,
-                          scene.battle.currentRound
-                      )
-                    : null;
-
-            return block ? spellLimitLine(block) : null;
-        },
-        costUsed: (s: BookSpell) =>
-            costBlocked({
-                caster,
-                spell: s,
-                definitionCost: spellDefinition(s).cost,
-                grants: s.grantKey
-                    ? [inlineGrantOf(caster, s)].filter((g) => !!g)
-                    : grantsOf(s),
-                grant: s.grantKey ? inlineGrantOf(caster, s) : grantOf(s),
-                slotKey: state.slotKey,
-                free,
-                bypassCost,
-                special: !!special,
-                isDM: scene.viewer.isDM,
-                isMyTurn:
-                    order[scene.battle.currentTurnIndex]?.basicInfo.id ===
-                    caster?.basicInfo.id,
-                reactionBlocked:
-                    !!caster && !!reactionBlockerOf(scene.battle.rules, caster),
-            }),
+        ...spellChecks({
+            scene,
+            caster,
+            spells,
+            selected,
+            state,
+            flags: { free, special, bypassCost },
+            source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
+            layer,
+        }),
     };
 }
 

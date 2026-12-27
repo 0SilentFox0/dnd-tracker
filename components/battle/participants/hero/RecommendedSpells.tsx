@@ -48,8 +48,6 @@ export function RecommendedSpells({
 
     const { intents } = useBattleSceneIntents();
 
-    const labels = useSpellLabels();
-
     const canCast = turn.isMyTurn && actionLeft;
 
     const list = useMemo(
@@ -116,37 +114,40 @@ export function RecommendedSpells({
                                 )}
                             </HudButton>
                         </TooltipTrigger>
-                            <TooltipContent
-                                side="top"
-                                className="max-w-64 space-y-1 text-left"
-                            >
-                                <div className="hud-sc font-bold">{s.name}</div>
-                                <div className="text-xs text-[var(--hud-muted)]">
-                                    {[
-                                        s.targeting &&
-                                            labels.targeting(s.targeting),
-                                        s.resolution &&
-                                            labels.resolution(s.resolution),
-                                        s.dice
-                                            ? `${s.dice}d${s.dieSides ?? 6}`
-                                            : null,
-                                        s.cost && labels.cost(s.cost),
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' · ')}
-                                </div>
-                                <div className="text-xs text-hud-accent-fg">
-                                    {t('recommendedHint')}
-                                </div>
-                                {s.description && (
-                                    <p className="line-clamp-6 text-xs">
-                                        {s.description}
-                                    </p>
-                                )}
-                            </TooltipContent>
+                            <SpellHint spell={s} />
                         </Tooltip>
                 ))}
             </div>
         </TooltipProvider>
+    );
+}
+
+function SpellHint({ spell }: { spell: BookSpell }) {
+    const t = useTranslations('battle.hero.slots');
+
+    const labels = useSpellLabels();
+
+    return (
+        <TooltipContent side="top" className="max-w-64 space-y-1 text-left">
+            <div className="hud-sc font-bold">{spell.name}</div>
+            <div className="text-xs text-[var(--hud-muted)]">
+                {[
+                    spell.targeting && labels.targeting(spell.targeting),
+                    spell.resolution && labels.resolution(spell.resolution),
+                    spell.dice
+                        ? `${spell.dice}d${spell.dieSides ?? 6}`
+                        : null,
+                    spell.cost && labels.cost(spell.cost),
+                ]
+                    .filter(Boolean)
+                    .join(' · ')}
+            </div>
+            <div className="text-xs text-hud-accent-fg">
+                {t('recommendedHint')}
+            </div>
+            {spell.description && (
+                <p className="line-clamp-6 text-xs">{spell.description}</p>
+            )}
+        </TooltipContent>
     );
 }

@@ -35,6 +35,126 @@ const bonusKind = (bonus: Roll['bonus']) =>
           ? 'number'
           : 'formula';
 
+function BonusFields({
+    bonus,
+    onChange,
+}: {
+    bonus: Roll['bonus'];
+    onChange: (patch: Pick<Roll, 'bonus'>) => void;
+}) {
+    const t = useTranslations('rulesBuilder.magic');
+
+    const bonusLabels = {
+        spellAttack: t('bonusSpellAttack'),
+        number: t('bonusNumber'),
+        formula: t('formula'),
+    };
+
+    return (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-hud-ink">{t('rollBonus')}</p>
+                <div className="flex gap-2">
+                    <SelectField
+                        aria-label={t('rollBonus')}
+                        className="w-52"
+                        value={bonusKind(bonus)}
+                        options={(
+                            [
+                                'spellAttack',
+                                'number',
+                                'formula',
+                            ] as const
+                        ).map((value) => ({
+                            value,
+                            label: bonusLabels[value],
+                        }))}
+                        onValueChange={(kind) =>
+                            onChange({
+                                bonus:
+                                    kind === 'spellAttack'
+                                        ? 'spellAttack'
+                                        : kind === 'number'
+                                          ? 0
+                                          : { formula: 'hero_level' },
+                            })
+                        }
+                    />
+                    {typeof bonus === 'object' && (
+                        <DraftInput
+                            aria-label={t('formula')}
+                            className="w-44"
+                            value={bonus.formula}
+                            onChange={(formula) =>
+                                onChange({ bonus: { formula } })
+                            }
+                        />
+                    )}
+                </div>
+            </div>
+            {typeof bonus === 'number' && (
+                <NumberField
+                    label={t('bonusNumber')}
+                    value={bonus}
+                    range={[-20, 30]}
+                    onCommit={(bonus) => onChange({ bonus })}
+                />
+            )}
+        </>
+    );
+}
+
+function FailFields({
+    campaignId,
+    onFail,
+    onChange,
+}: {
+    campaignId: string;
+    onFail: Roll['onFail'];
+    onChange: (onFail: Roll['onFail']) => void;
+}) {
+    const t = useTranslations('rulesBuilder.magic');
+
+    return (
+        <fieldset className="space-y-2">
+            <legend className="hud-sc text-sm text-hud-soft">
+                {t('onFail')}
+            </legend>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-hud-ink">{t('failCost')}</p>
+                <SelectField
+                    aria-label={t('failCost')}
+                    className="w-44"
+                    value={onFail.cost}
+                    options={[
+                        { value: 'full', label: t('costFull') },
+                        { value: 'half', label: t('costHalf') },
+                        { value: 'none', label: t('costNone') },
+                    ]}
+                    onValueChange={(cost) =>
+                        onChange({
+...onFail,
+cost: cost as Roll['onFail']['cost'],
+})
+                    }
+                />
+            </div>
+            {onFail.cost === 'half' && (
+                <p className="text-sm text-hud-muted">
+                    {t('halfNote')}
+                </p>
+            )}
+            <FailEffects
+                campaignId={campaignId}
+                effects={onFail.effects}
+                onChange={(effects) =>
+                    onChange({ ...onFail, effects })
+                }
+            />
+        </fieldset>
+    );
+}
+
 export function RollFields({
     campaignId,
     roll,
@@ -49,12 +169,6 @@ export function RollFields({
     const set = (patch: Partial<Roll>) =>
         roll && onChange({ ...roll, ...patch });
 
-    const bonusLabels = {
-        spellAttack: t('bonusSpellAttack'),
-        number: t('bonusNumber'),
-        formula: t('formula'),
-    };
-
     return (
         <div className="space-y-3">
             <SwitchField
@@ -65,54 +179,7 @@ export function RollFields({
             />
             {roll && (
                 <>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-hud-ink">{t('rollBonus')}</p>
-                        <div className="flex gap-2">
-                            <SelectField
-                                aria-label={t('rollBonus')}
-                                className="w-52"
-                                value={bonusKind(roll.bonus)}
-                                options={(
-                                    [
-                                        'spellAttack',
-                                        'number',
-                                        'formula',
-                                    ] as const
-                                ).map((value) => ({
-                                    value,
-                                    label: bonusLabels[value],
-                                }))}
-                                onValueChange={(kind) =>
-                                    set({
-                                        bonus:
-                                            kind === 'spellAttack'
-                                                ? 'spellAttack'
-                                                : kind === 'number'
-                                                  ? 0
-                                                  : { formula: 'hero_level' },
-                                    })
-                                }
-                            />
-                            {typeof roll.bonus === 'object' && (
-                                <DraftInput
-                                    aria-label={t('formula')}
-                                    className="w-44"
-                                    value={roll.bonus.formula}
-                                    onChange={(formula) =>
-                                        set({ bonus: { formula } })
-                                    }
-                                />
-                            )}
-                        </div>
-                    </div>
-                    {typeof roll.bonus === 'number' && (
-                        <NumberField
-                            label={t('bonusNumber')}
-                            value={roll.bonus}
-                            range={[-20, 30]}
-                            onCommit={(bonus) => set({ bonus })}
-                        />
-                    )}
+                    <BonusFields bonus={roll.bonus} onChange={set} />
                     <NumberField
                         label={t('atLeast')}
                         value={roll.atLeast}
@@ -144,44 +211,11 @@ export function RollFields({
                             onValueChange={(rolls) => set({ rolls })}
                         />
                     </div>
-                    <fieldset className="space-y-2">
-                        <legend className="hud-sc text-sm text-hud-soft">
-                            {t('onFail')}
-                        </legend>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-hud-ink">{t('failCost')}</p>
-                            <SelectField
-                                aria-label={t('failCost')}
-                                className="w-44"
-                                value={roll.onFail.cost}
-                                options={[
-                                    { value: 'full', label: t('costFull') },
-                                    { value: 'half', label: t('costHalf') },
-                                    { value: 'none', label: t('costNone') },
-                                ]}
-                                onValueChange={(cost) =>
-                                    set({
-                                        onFail: {
-                                            ...roll.onFail,
-                                            cost: cost as Roll['onFail']['cost'],
-                                        },
-                                    })
-                                }
-                            />
-                        </div>
-                        {roll.onFail.cost === 'half' && (
-                            <p className="text-sm text-hud-muted">
-                                {t('halfNote')}
-                            </p>
-                        )}
-                        <FailEffects
-                            campaignId={campaignId}
-                            effects={roll.onFail.effects}
-                            onChange={(effects) =>
-                                set({ onFail: { ...roll.onFail, effects } })
-                            }
-                        />
-                    </fieldset>
+                    <FailFields
+                        campaignId={campaignId}
+                        onFail={roll.onFail}
+                        onChange={(onFail) => set({ onFail })}
+                    />
                 </>
             )}
         </div>
