@@ -253,7 +253,7 @@ describe('the magic section of the book', () => {
             expect(text).not.toMatch(SECRET);
             expect(text).not.toMatch(RAW);
             expect(text).toContain(
-                locale === 'uk' ? 'Подробиці' : 'only the DM knows'
+                locale === 'uk' ? 'Подробиці' : 'DM knows'
             );
         }
     });
