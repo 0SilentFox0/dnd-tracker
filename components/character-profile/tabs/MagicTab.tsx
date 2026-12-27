@@ -219,6 +219,10 @@ export function MagicTab() {
                     <ProfileSpellBook
                         spells={sheet.spells}
                         slots={sheet.slots ?? []}
+                        hideSlots={
+                            !!sheet.magicLayer &&
+                            sheet.magicLayer.pay !== 'system'
+                        }
                         open={open}
                         onOpenChange={setOpen}
                     />

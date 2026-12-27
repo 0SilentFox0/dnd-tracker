@@ -19,11 +19,13 @@ import type { BookSpell } from '@/types/content/spells';
 export function ProfileSpellBook({
     spells,
     slots,
+    hideSlots,
     open,
     onOpenChange,
 }: {
     spells: BookSpell[];
     slots: { level: number; count: number }[];
+    hideSlots?: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
@@ -54,6 +56,7 @@ export function ProfileSpellBook({
                 page={{
                     level: book.level,
                     slotOf: book.slotOf,
+                    hideSlots,
                     onLevel: book.setLevel,
                 }}
                 pick={{
