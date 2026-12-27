@@ -81,7 +81,10 @@ export function useSpellBook(
 
     const order = scene.battle.initiativeOrder;
 
-    const build = spellPickBuilder(caster, scene.battle, magic && !costFree);
+    const build = spellPickBuilder(caster, scene.battle, {
+        tested: magic && !costFree,
+        costFree,
+    });
 
     if (flow.step === 'book' && special && spells[0]) {
         dispatch({

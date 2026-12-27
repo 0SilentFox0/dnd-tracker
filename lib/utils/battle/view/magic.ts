@@ -1,0 +1,154 @@
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
+import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
+import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { copyKey, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { BattleParticipant } from '@/types/battle';
+import type { LogLine } from '@/types/text';
+
+type SpellRef = { id: string; level: number };
+
+/** Uses left of one spell; only the payments by copies and charges count per spell */
+function spellCount(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    spell: SpellRef
+): { left: number; uses?: number } | null {
+    const layer = layerOf(caster);
+
+    if (!layer || spell.level <= 0) return null;
+
+    if (layer.pay === 'copies') {
+        const top = Math.max(layer.top, spell.level);
+
+        let left = 0;
+
+        for (let level = spell.level; level <= top; level += 1)
+            left += poolLeft(caster, copyKey(level, spell.id)) ?? 0;
+
+        return { left };
+    }
+
+    if (layer.pay !== 'charges') return null;
+
+    const uses = rules.magicLayers.charges.uses[spell.level - 1] ?? 0;
+
+    // not a hook, the name of the contract only looks like one
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const key = useKey(spell.id);
+
+    return { left: poolLeft(caster, key) ?? uses, uses };
+}
+
+/** The counter shown on the spell itself */
+export function spellCounter(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    spell: SpellRef
+): LogLine | undefined {
+    const count = spellCount(rules, caster, spell);
+
+    if (!count) return undefined;
+
+    return count.uses === undefined
+        ? textRef('battleWizards.spell.pay.copiesLeft', { left: count.left })
+        : textRef('battleWizards.spell.pay.chargesLeft', {
+              left: count.left,
+              uses: count.uses,
+          });
+}
+
+/** What a marked hero pays for the spell, as a short tag of the book */
+export function spellPriceTag(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    spell: SpellRef
+): LogLine | undefined {
+    const layer = layerOf(caster);
+
+    if (!layer || spell.level <= 0) return undefined;
+
+    const at = spell.level - 1;
+
+    switch (layer.pay) {
+        case 'mana':
+            return textRef('battleWizards.spell.pay.price', {
+                name:
+                    rules.magicLayers.mana.name ||
+                    textRef('battleWizards.spell.pay.defaultMana'),
+                cost: layer.prices[at] ?? 0,
+            });
+        case 'health':
+            return textRef('battleWizards.spell.pay.priceHealth', {
+                cost: layer.healthPrices[at] ?? 0,
+            });
+        default:
+            return spellCounter(rules, caster, spell);
+    }
+}
+
+/** Why a marked hero has nothing to pay the spell with */
+export function payBlockReason(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    spell: SpellRef
+): LogLine | undefined {
+    const layer = layerOf(caster);
+
+    if (!layer || spell.level <= 0) return undefined;
+
+    const resource = castResourceOf(rules, caster);
+
+    if (!resource || resource.options?.(caster, castChoice(rules, spell))?.length)
+        return undefined;
+
+    const gate = resource.canCast(caster, castChoice(rules, spell));
+
+    if (gate.ok || !gate.shortage) return undefined;
+
+    const { unit, need, have } = gate.shortage;
+
+    switch (unit) {
+        case 'copy':
+            return textRef('battleWizards.spell.pay.noCopy');
+        case 'charge':
+            return textRef('battleWizards.spell.pay.noCharges');
+        // the scale's name may be hidden from players
+        case 'scale':
+            return textRef('battleWizards.spell.pay.noScale');
+        default:
+            return textRef('battleWizards.spell.pay.notEnough', {
+                need,
+                have,
+                unit:
+                    (unit === 'mana' && rules.magicLayers.mana.name) ||
+                    textRef(`errors.castUnit.${unit}`),
+            });
+    }
+}
+
+/** The die field of the campaign's roll: the total to reach and, where it names no scale, the bonus */
+export function layerRollHint(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    level: number
+): { target: number; bonus?: number } | null {
+    const roll = rules.magicLayers?.roll;
+
+    if (!roll) return null;
+
+    const bonus =
+        typeof roll.bonus === 'number'
+            ? roll.bonus
+            : roll.bonus === 'spellAttack'
+              ? spellAttackBonus(caster, rules)
+              : undefined;
+
+    return {
+        target: roll.atLeast + roll.perLevel * level,
+        ...(bonus !== undefined && { bonus }),
+    };
+}

@@ -7,6 +7,7 @@ import { RecommendedSpells } from './RecommendedSpells';
 import { SpellSlotRow } from './SpellSlotRow';
 
 import { TurnTimerBar } from '@/components/battle/hud';
+import { MagicPoolBar } from '@/components/battle/magic/MagicPoolBar';
 import {
     useHudSlot,
     useHudSlotTargets,
@@ -16,13 +17,16 @@ import {
     useBattleSceneData,
     useBattleSpellLibrary,
     useHudBlock,
+    useMagicPool,
 } from '@/lib/hooks/battle';
+import { useText } from '@/lib/i18n/react/use-text';
 import { heroForm } from '@/lib/utils/battle/hud-layout';
 import {
     defaultSlotLevel,
     heroSlotViews,
     slotLevelOpen,
 } from '@/lib/utils/battle/view';
+import { spellCounter } from '@/lib/utils/battle/view/magic';
 import type { BattleParticipant } from '@/types/battle';
 
 export const HeroCluster = memo(function HeroCluster({
@@ -36,7 +40,11 @@ export const HeroCluster = memo(function HeroCluster({
 
     const heroId = hero.basicInfo.id;
 
-    const { viewer } = useBattleSceneData();
+    const { viewer, battle } = useBattleSceneData();
+
+    const text = useText();
+
+    const magicPool = useMagicPool(hero);
 
     const { collapsed } = useHudBlock('hero');
 
@@ -102,6 +110,15 @@ export const HeroCluster = memo(function HeroCluster({
                             spells={spells}
                             level={level}
                             actionLeft={!hero.actionFlags.hasUsedAction}
+                            counterOf={(s) => {
+                                const line = spellCounter(
+                                    battle.rules,
+                                    hero,
+                                    s
+                                );
+
+                                return line && text(line);
+                            }}
                         />
                     )}
                     {(!fit || fit.slotRow) && (
@@ -113,6 +130,11 @@ export const HeroCluster = memo(function HeroCluster({
                             }
                             layout="column"
                         />
+                    )}
+                    {magicPool && (!fit || fit.slotRow) && (
+                        <div className="hud-ribbon-slots w-28">
+                            <MagicPoolBar {...magicPool} />
+                        </div>
                     )}
                 </div>
             )}

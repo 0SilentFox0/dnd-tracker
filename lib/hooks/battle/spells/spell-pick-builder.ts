@@ -1,4 +1,5 @@
 import { buildSpellPick, spellDefinition } from '@/lib/utils/battle/flows';
+import { layerRollDue } from '@/lib/utils/battle/spell/pay/roll';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -23,7 +24,7 @@ export const spellPickBuilder =
     (
         caster: BattleParticipant | null,
         { initiativeOrder, rules, map }: BattleScene,
-        tested: boolean
+        { tested, costFree }: { tested: boolean; costFree?: boolean }
     ): SpellPickBuilder =>
     (s, { castLevel, test = true, system } = {}) => {
         const castTest = tested && test;
@@ -43,9 +44,17 @@ export const spellPickBuilder =
                   })
                 : undefined;
 
+        const layerRoll =
+            test &&
+            !costFree &&
+            !!caster &&
+            layerRollDue(rules, caster, Math.max(castLevel ?? 0, s.level))
+                ?.rolls === 'player';
+
         return buildSpellPick(initiativeOrder, caster, s, rules, map ?? null, {
             castLevel,
             castTest,
+            layerRoll,
             extension,
         });
     };

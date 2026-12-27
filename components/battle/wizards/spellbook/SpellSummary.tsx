@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { PendingChoiceNote } from '@/components/battle/wizards/PendingChoiceNote';
 import { useText } from '@/lib/i18n/react/use-text';
+import { cn } from '@/lib/utils';
 import type { SpellFlowState } from '@/lib/utils/battle/flows';
 import { targetingLabel } from '@/lib/utils/spells/model/labels';
 import type { BattleParticipant } from '@/types/battle';
@@ -15,6 +16,8 @@ interface SpellSummaryProps {
     formula: string;
     targeting: Parameters<typeof targetingLabel>[0];
     slotCost: LogLine | null;
+    /** The cost is paid with health */
+    health?: boolean;
 }
 
 export function SpellSummary({
@@ -24,6 +27,7 @@ export function SpellSummary({
     formula,
     targeting,
     slotCost,
+    health,
 }: SpellSummaryProps) {
     const tw = useTranslations('battleWizards.spell.summary');
 
@@ -64,7 +68,14 @@ export function SpellSummary({
                     {tw('note')}
                 </p>
                 {slotCost && (
-                    <p className="text-sm text-[var(--hud-muted)] italic">
+                    <p
+                        className={cn(
+                            'text-sm italic',
+                            health
+                                ? 'text-hud-danger'
+                                : 'text-[var(--hud-muted)]'
+                        )}
+                    >
                         {text(slotCost)}
                     </p>
                 )}

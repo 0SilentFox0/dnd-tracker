@@ -34,10 +34,13 @@ export function RecommendedSpells({
     spells,
     level,
     actionLeft = true,
+    counterOf,
 }: {
     spells: BookSpell[];
     level: number | null;
     actionLeft?: boolean;
+    /** Uses left, for a payment counted per spell */
+    counterOf?: (spell: BookSpell) => string | undefined;
 }) {
     const t = useTranslations('battle.hero.slots');
 
@@ -106,6 +109,11 @@ export function RecommendedSpells({
                                 >
                                     {s.name}
                                 </span>
+                                {counterOf?.(s) && (
+                                    <span className="absolute top-1 right-1 rounded-sm bg-black/70 px-1 text-xs">
+                                        {counterOf(s)}
+                                    </span>
+                                )}
                             </HudButton>
                         </TooltipTrigger>
                             <TooltipContent

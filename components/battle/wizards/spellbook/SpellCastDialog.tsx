@@ -15,6 +15,7 @@ import {
 import { SpellSummary } from './SpellSummary';
 
 import { AiRollButton, DamageDice } from '@/components/battle/hud/DiceInput';
+import { LayerRollField } from '@/components/battle/magic/LayerRollField';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
@@ -168,6 +169,7 @@ function RollsStep({ book }: { book: Book }) {
                     {tw('serverD20')}
                 </p>
             )}
+            {state.pick?.layerRoll && <LayerRollField book={book} />}
             {state.pick?.inputDice && (
                 <Label
                     variant="plain"
@@ -240,6 +242,7 @@ function SummaryStep({ book }: { book: Book }) {
                     formula={view.formulaOf(selected)}
                     targeting={view.definitionOf(selected).targeting}
                     slotCost={view.magic ? null : view.slotCostLabel(selected)}
+                    health={view.healthChosen}
                 />
             )}
             <IngredientsLine

@@ -9,6 +9,7 @@ type BookView = {
     grantLabel(s: BookSpell): unknown;
     slotLeft(level: number): number;
     slot: { options: unknown[] };
+    unpicked(s: BookSpell): boolean;
 };
 
 /** Mirrors the enabled state of the book's «choose targets» button. */
@@ -18,6 +19,7 @@ function castsWithoutChoice(s: BookSpell, view: BookView): boolean {
         s.cost !== 'long' &&
         !view.costUsed(s) &&
         !view.verbalBlocked(s) &&
+        !view.unpicked(s) &&
         !(
             s.level > 0 &&
             !view.grantLabel(s) &&

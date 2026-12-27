@@ -20,6 +20,7 @@ import {
 } from '@/lib/utils/abilities/target-rules';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { isUp } from '@/lib/utils/battle/participant/state';
+import { isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
@@ -127,12 +128,15 @@ export interface PoolView {
 }
 
 export function poolViews(p: BattleParticipant): PoolView[] {
-    return Object.entries(p.battleData.pools ?? {}).map(([key, pool]) => ({
-        key,
-        label: pool.label,
-        left: poolLeft(p, key) ?? 0,
-        max: pool.max,
-    }));
+    // magic reserves have their own bar and counters, and no label of their own
+    return Object.entries(p.battleData.pools ?? {})
+        .filter(([key]) => !isMagicPool(key))
+        .map(([key, pool]) => ({
+            key,
+            label: pool.label,
+            left: poolLeft(p, key) ?? 0,
+            max: pool.max,
+        }));
 }
 
 export interface AbilityOption {

@@ -7,6 +7,7 @@ import { CastDeclaration } from './spellbook/CastDeclaration';
 import { SpellAimPanel } from './spellbook/SpellAimPanel';
 import { SpellCastDialog } from './spellbook/SpellCastDialog';
 
+import { CasterMagicPool } from '@/components/battle/magic/CasterMagicPool';
 import { HUD_SURFACE, HudButton } from '@/components/hud';
 import {
     SpellBookPages,
@@ -66,6 +67,8 @@ export function SpellBook({ book }: { book: Book }) {
     const preparing =
         !!selected && preparingCast(view, selected, pending?.remainingRounds);
 
+    const payBlock = selected ? view.payBlock(selected) : undefined;
+
     const detailPage = selected && (
         <div className="relative flex h-full flex-1 flex-col px-5 pt-6 pb-5">
             <SpellDetail spell={selected} formula={view.formulaOf(selected)}>
@@ -124,6 +127,9 @@ export function SpellBook({ book }: { book: Book }) {
                             : tw('startCasting')
                         : tw(`targets.${targetsKey(state.pick?.targetMode)}`)}
                 </HudButton>
+                {payBlock && (
+                    <p className="text-xs text-red-700">{text(payBlock)}</p>
+                )}
                 {limitLine && (
                     <p className="text-xs text-muted-foreground">
                         {text(limitLine)}
@@ -178,12 +184,16 @@ export function SpellBook({ book }: { book: Book }) {
                     'spellbook-dialog max-w-[980px] border-none p-2.5 shadow-2xl'
                 )}
             >
+                <CasterMagicPool
+                    participant={view.caster}
+                    className="mr-11 px-1"
+                />
                 <SpellBookPages
                     byLevel={byLevel}
                     page={{
                         level: state.level,
                         slotOf: view.slotLeft,
-                        hideSlots: view.magic,
+                        hideSlots: view.magic || view.layered,
                         onLevel: actions.setLevel,
                     }}
                     pick={{
@@ -191,7 +201,11 @@ export function SpellBook({ book }: { book: Book }) {
                         onPick: actions.pick,
                         formulaOf: view.formulaOf,
                         badgeOf: (s) =>
-                            [view.grantLabel(s), view.wideningOf(s)?.badge]
+                            [
+                                view.grantLabel(s),
+                                view.priceTag(s),
+                                view.wideningOf(s)?.badge,
+                            ]
                                 .filter(Boolean)
                                 .map((l) => text(l as LogLine))
                                 .join(' · ') || undefined,

@@ -21,6 +21,7 @@ import {
 } from '@/lib/utils/battle/flows';
 import { passengerCandidates } from '@/lib/utils/battle/spell/cast/movement/move-self';
 import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
+import { creatureMana } from '@/lib/utils/battle/spell/pay/creature-mana';
 import {
     isFallbackHealth,
     layerOf,
@@ -31,6 +32,11 @@ import {
     spellLimitLine,
 } from '@/lib/utils/battle/spell/source/limits';
 import { slotLevels } from '@/lib/utils/battle/view';
+import {
+    layerRollHint,
+    payBlockReason,
+    spellPriceTag,
+} from '@/lib/utils/battle/view/magic';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { groupSpellsByLevel } from '@/lib/utils/spells/group-by-level';
 import type { BattleParticipant } from '@/types/battle';
@@ -105,6 +111,15 @@ function paidCaption(
     )?.label;
 }
 
+function creatureCaption(
+    rules: Parameters<typeof creatureMana>[1],
+    caster: BattleParticipant | null
+) {
+    const share = caster && creatureMana(caster, rules);
+
+    return share ? textRef('battleWizards.spell.pay.creature', share) : undefined;
+}
+
 const sourceValueOf = (
     grant: SpellBookViewInput['source']['selectedGrant'],
     slotKey: SpellFlowState['slotKey']
@@ -155,6 +170,17 @@ export function buildSpellBookView({
         paidOtherwise: free || !!state.slotKey,
     });
 
+    const layer = caster ? layerOf(caster) : undefined;
+
+    const rollLevel =
+        selected &&
+        Math.max(
+            slotChoices.find((o) => o.key === state.slotKey)?.castLevel ??
+                state.castLevel ??
+                0,
+            selected.level
+        );
+
     const castPreview =
         magic && caster && selected && state.pick?.castTest
             ? (ruleSystemOf(scene.battle.rules).magic.tested?.castPreview(
@@ -194,6 +220,29 @@ export function buildSpellBookView({
         castLevelOptions,
         castLevelValue: flow.castLevel ?? selectedGrant?.castLevel,
         magic,
+        /** The campaign decides what pays for this hero's spells */
+        layered: !!layer,
+        healthChosen: !!layer && !!state.slotKey?.startsWith('hp:'),
+        rollHint:
+            state.pick?.layerRoll && caster && rollLevel !== null
+                ? layerRollHint(scene.battle.rules, caster, rollLevel ?? 0)
+                : null,
+        priceTag: (s: BookSpell) =>
+            caster && !free && !grantOf(s)
+                ? spellPriceTag(scene.battle.rules, caster, s)
+                : undefined,
+        payBlock: (s: BookSpell) =>
+            caster && !bypassCost && !grantOf(s)
+                ? payBlockReason(scene.battle.rules, caster, s)
+                : undefined,
+        /** Only health could pay: the player has to pick it themselves */
+        unpicked: (s: BookSpell) =>
+            !!layer &&
+            s.id === selected?.id &&
+            !selectedGrant &&
+            !state.slotKey &&
+            slotChoices.length > 0 &&
+            slotChoices.every((o) => o.explicit),
         slotLeft: (level: number) =>
             spellSlotsLeft(
                 caster,
@@ -210,12 +259,13 @@ export function buildSpellBookView({
                     universal: universalSlot,
                     chosen: slotChoices.find((o) => o.key === state.slotKey)
                         ?.label,
-                    paid: paidCaption(
-                        scene.battle.rules,
-                        caster,
-                        s,
-                        state.slotKey
-                    ),
+                    paid:
+                        paidCaption(
+                            scene.battle.rules,
+                            caster,
+                            s,
+                            state.slotKey
+                        ) ?? creatureCaption(scene.battle.rules, caster),
                 },
             }),
         slot: { options: slotChoices, value: state.slotKey },
@@ -285,6 +335,7 @@ export const castBlocked = (view: SpellBookView, spell: BookSpell) =>
         !view.grantLabel(spell) &&
         (view.noSlot(spell) ||
             (!view.slot.options.length && view.slotLeft(spell.level) === 0))) ||
+    view.unpicked(spell) ||
     view.costUsed(spell) ||
     view.verbalBlocked(spell) ||
     !!view.limitBlock(spell);

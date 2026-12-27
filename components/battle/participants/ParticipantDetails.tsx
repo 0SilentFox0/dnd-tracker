@@ -13,6 +13,7 @@ import {
     HpFigure,
     ZoomablePortrait,
 } from '@/components/battle/hud';
+import { CasterMagicPool } from '@/components/battle/magic/CasterMagicPool';
 import { ScaleDetails } from '@/components/battle/scales/ScaleDetails';
 import {
     useSystemBattleUi,
@@ -209,6 +210,7 @@ function ParticipantDetailsBody({
                 exact={exact}
                 className="mt-3"
             />
+            <CasterMagicPool participant={participant} className="mt-3" />
             {statblock && (
                 <Section title={t('statblock')}>
                     <MonsterStatblock block={statblock} />

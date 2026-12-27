@@ -38,6 +38,14 @@ function rollMissing({
                 })
         );
 
+    // the campaign's roll for a spell is always a d20
+    if (
+        state.pick?.layerRoll &&
+        !state.castServer &&
+        state.castRoll === undefined
+    )
+        dispatch({ type: 'SET_CAST_ROLL', roll: rollDie(20, cryptoRandom) });
+
     const attackDice = dice.attack;
 
     if (state.pick?.needsAttackRolls && attackDice)

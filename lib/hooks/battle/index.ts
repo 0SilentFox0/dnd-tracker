@@ -107,6 +107,7 @@ export {
     useKnownSpells,
 } from './spells/useBattleSpellLibrary';
 export type { IngredientLine } from './spells/useIngredientPlan';
+export { useMagicPool } from './spells/useMagicPool';
 export {
     useBonusSpells,
     useReactionSpells,
