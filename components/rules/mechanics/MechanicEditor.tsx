@@ -17,6 +17,30 @@ import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanic
 
 const AUDIENCES = ['all', 'heroes', 'units'] as const;
 
+function BookSwitch({
+    mechanic,
+    onChange,
+}: {
+    mechanic: CustomMechanic;
+    onChange: (next: CustomMechanic) => void;
+}) {
+    const t = useTranslations('rules.customMechanics');
+
+    return (
+        <SwitchField
+            id={`mechanic-${mechanic.id}-book`}
+            label={t('hideFromBook')}
+            description={t('hideFromBookHint')}
+            checked={mechanic.inBook === false}
+            onCheckedChange={(hidden) => {
+                const { inBook: _inBook, ...shown } = mechanic;
+
+                onChange(hidden ? { ...shown, inBook: false } : shown);
+            }}
+        />
+    );
+}
+
 export function MechanicEditor({
     campaignId,
     mechanic,
@@ -101,19 +125,7 @@ export function MechanicEditor({
                     }
                 />
             </div>
-            <SwitchField
-                id={`mechanic-${mechanic.id}-book`}
-                label={t('hideFromBook')}
-                description={t('hideFromBookHint')}
-                checked={mechanic.inBook === false}
-                onCheckedChange={(hidden) => {
-                    const { inBook: _inBook, ...shown } = mechanic;
-
-                    actions.update(
-                        hidden ? { ...shown, inBook: false } : shown
-                    );
-                }}
-            />
+            <BookSwitch mechanic={mechanic} onChange={actions.update} />
             <AbilityListEditor
                 display={{ single: true, unnamed: true, mechanic: true }}
                 campaignId={campaignId}

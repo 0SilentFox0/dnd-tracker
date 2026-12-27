@@ -40,8 +40,7 @@ interface AiPanelProps {
         review?: ReactNode;
     };
     campaignName?: string;
-    view?: AiPanelView;
-    draft?: ComposerDraft;
+    view?: AiPanelView & { draft?: ComposerDraft };
     actions: { onClose: () => void };
 }
 
@@ -52,7 +51,6 @@ export function AiPanel({
     mode,
     focus,
     proposals,
-    draft,
     actions,
 }: AiPanelProps) {
     const t = useTranslations('ai');
@@ -102,13 +100,11 @@ export function AiPanel({
         if (created) setSelectedId(created.id);
     };
 
-    const { refetch } = threadsQuery;
-
     const onFinish = () => {
         proposalData?.refresh();
 
         if (thread && (!thread.title || thread.title === LEGACY_THREAD_TITLE))
-            void refetch();
+            void threadsQuery.refetch();
     };
 
     return (
@@ -177,7 +173,7 @@ export function AiPanel({
                             focus={focusValue}
                             focusLabel={focusLabelOf(tr, page, focusValue)}
                             renderProposal={renderProposal}
-                            draft={draft}
+                            draft={view?.draft}
                             actions={{ onFinish, onClearFocus }}
                         />
                     )}

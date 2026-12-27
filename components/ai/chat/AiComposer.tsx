@@ -32,6 +32,49 @@ interface AiComposerProps {
     };
 }
 
+function QuickPrompts({
+    mode,
+    actions,
+}: {
+    mode: AiThreadMode;
+    actions: {
+        onSend: (text: string) => void;
+        onDraft: (text: string) => void;
+    };
+}) {
+    const t = useTranslations('ai');
+
+    const pick = (q: (typeof QUICK_PROMPTS)[AiThreadMode][number]) => {
+        if (q === 'mechanic')
+            actions.onDraft(t('composer.quickPrompts.mechanicPrompt'));
+        else
+            actions.onSend(
+                t(
+                    q === 'microNpc'
+                        ? 'composer.quickPrompts.microNpcPrompt'
+                        : `composer.quickPrompts.${q}`
+                )
+            );
+    };
+
+    return (
+        <div className="flex flex-wrap gap-1.5">
+            {QUICK_PROMPTS[mode].map((q) => (
+                <Button
+                    key={q}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 rounded-full text-xs"
+                    onClick={() => pick(q)}
+                >
+                    {t(`composer.quickPrompts.${q}`)}
+                </Button>
+            ))}
+        </div>
+    );
+}
+
 export function AiComposer({
     mode,
     busy,
@@ -55,19 +98,6 @@ export function AiComposer({
 
         actions.onSend(value);
         setText('');
-    };
-
-    const pick = (q: (typeof QUICK_PROMPTS)[AiThreadMode][number]) => {
-        if (q === 'mechanic')
-            setText(t('composer.quickPrompts.mechanicPrompt'));
-        else
-            actions.onSend(
-                t(
-                    q === 'microNpc'
-                        ? 'composer.quickPrompts.microNpcPrompt'
-                        : `composer.quickPrompts.${q}`
-                )
-            );
     };
 
     const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -96,20 +126,10 @@ export function AiComposer({
                 </div>
             ) : null}
             {!busy ? (
-                <div className="flex flex-wrap gap-1.5">
-                    {QUICK_PROMPTS[mode].map((q) => (
-                        <Button
-                            key={q}
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="h-7 rounded-full text-xs"
-                            onClick={() => pick(q)}
-                        >
-                            {t(`composer.quickPrompts.${q}`)}
-                        </Button>
-                    ))}
-                </div>
+                <QuickPrompts
+                    mode={mode}
+                    actions={{ onSend: actions.onSend, onDraft: setText }}
+                />
             ) : null}
             <Textarea
                 aria-label={t('composer.message')}

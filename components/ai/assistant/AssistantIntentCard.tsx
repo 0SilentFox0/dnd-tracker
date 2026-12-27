@@ -119,6 +119,35 @@ function ReceiptView({ receipt }: { receipt: AssistantReviewReceipt }) {
     );
 }
 
+function EffectList({
+    effects,
+}: {
+    effects: IntentDetail['preview']['effects'];
+}) {
+    const t = useTranslations('ai');
+
+    return effects.map((effect, i) => (
+        <div className="rounded-sm border p-2 break-words" key={i}>
+            <p>
+                {t('intent.effectLine', {
+                    label:
+                        effect.kind === 'paid'
+                            ? t('intent.paid')
+                            : t('intent.effects'),
+                    description: effect.description,
+                })}
+            </p>
+            <ul>
+                {effect.targets.map((target, j) => (
+                    <li key={j}>
+                        {target.name} · {target.domain} · {target.id}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    ));
+}
+
 export function AssistantIntentCard({
     intent,
     onConfirm,
@@ -188,26 +217,7 @@ export function AssistantIntentCard({
                     {w}
                 </p>
             ))}
-            {intent.preview.effects.map((effect, i) => (
-                <div className="rounded-sm border p-2 break-words" key={i}>
-                    <p>
-                        {t('intent.effectLine', {
-                            label:
-                                effect.kind === 'paid'
-                                    ? t('intent.paid')
-                                    : t('intent.effects'),
-                            description: effect.description,
-                        })}
-                    </p>
-                    <ul>
-                        {effect.targets.map((target, j) => (
-                            <li key={j}>
-                                {target.name} · {target.domain} · {target.id}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ))}
+            <EffectList effects={intent.preview.effects} />
             {changes.flatMap(opsOf).map((ops, i) => (
                 <ScenarioOpList
                     key={i}

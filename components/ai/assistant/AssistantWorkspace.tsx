@@ -114,8 +114,7 @@ export function AssistantWorkspace({
                     campaignId={campaignId}
                     campaignName={campaignName}
                     mode="scenario"
-                    draft={draft}
-                    view={{ embedded: true }}
+                    view={{ embedded: true, draft }}
                     focus={{ value: focus, onClear: () => setFocus(undefined) }}
                     proposals={{
                         review: (

@@ -18,7 +18,7 @@
     "components/ai/assistant/AssistantIntentCard.tsx#AssistantIntentCard": 133,
     "components/ai/assistant/AssistantReview.tsx#AssistantReview": 156,
     "components/ai/chat/AiMessageList.tsx#AiMessageList": 155,
-    "components/ai/chat/AiPanel.tsx#AiPanel": 139,
+    "components/ai/chat/AiPanel.tsx#AiPanel": 138,
     "components/artifacts/ArtifactCard.tsx#ArtifactCard": 162,
     "components/artifacts/form/ArtifactArmorFields.tsx#ArtifactArmorFields": 139,
     "components/artifacts/form/ArtifactForm.tsx#ArtifactForm": 190,
