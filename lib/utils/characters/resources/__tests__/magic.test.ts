@@ -6,6 +6,7 @@ import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
+import { returnToPool } from '@/lib/utils/battle/spell/pay/pool-use';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import {
     applyBattleResult,
@@ -159,6 +160,20 @@ describe('mana on the sheet', () => {
         });
 
         expect(rested.charges?.[MANA_KEY]).toBeUndefined();
+    });
+
+    it('recovers from the maximum of today, not from a larger spend', () => {
+        const by = withLayers({ payment: 'mana' }, { short: 10 });
+
+        const r = {
+            charges: { [MANA_KEY]: { used: 34, rest: 'long' as const } },
+        };
+
+        expect(rest('short', by, r).charges?.[MANA_KEY]?.used).toBe(17);
+        expect(returnToPool(build(by, r), MANA_KEY, 3).battleData.abilityUsage)
+            .toMatchObject({ [MANA_KEY]: { battle: 24 } });
+        // only reading it rewrites nothing
+        expect(usedMana(build(by, r))).toBe(34);
     });
 
     it('restamps a spend made under another rule', () => {

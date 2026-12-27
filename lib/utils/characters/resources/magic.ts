@@ -36,7 +36,9 @@ export function restMagic(
 
         if (!pool) return [[key, c] as const];
 
-        return pool.volatile ? [] : [[key, chargeOf(c.used, pool)] as const];
+        return pool.volatile
+            ? []
+            : [[key, chargeOf(Math.min(c.used, pool.max), pool)] as const];
     });
 
     return { ...r, charges: Object.fromEntries(charges) };

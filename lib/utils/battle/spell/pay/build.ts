@@ -1,4 +1,4 @@
-import { addSlots, keepsSlots } from './add-slots';
+import { addSlots, keepsSlots, slotRows, topSlotLevel } from './add-slots';
 import {
     copyKey,
     isMagicPool,
@@ -38,13 +38,6 @@ export interface MagicLayerInput {
 
 const marks = (l: MagicLayersRules): boolean =>
     l.payment !== 'system' || l.shortfall !== 'refuse' || l.roll !== null;
-
-const slotRows = (slots: Slots) =>
-    Object.entries(slots).map(([key, s]) => ({
-        key,
-        level: s.level ?? Number(key),
-        max: s.max,
-    }));
 
 function usedCharges(rules: Ruleset, stored: unknown): string[] {
     if (!rules.outOfCombat.persistResources) return [];
@@ -107,8 +100,11 @@ function manaPool(
     const priceOfRows = (list: typeof rows) =>
         list.reduce((sum, r) => sum + (prices[r.level - 1] ?? 0) * r.max, 0);
 
+    // a spell an item or a trait grants brings no mana of its own
     const knowsLeveled = () =>
-        p.spellcasting.knownSpells.some((id) => (input.levels?.[id] ?? 0) > 0);
+        (p.spellcasting.slotSpells ?? p.spellcasting.knownSpells).some(
+            (id) => (input.levels?.[id] ?? 0) > 0
+        );
 
     const max = clamp(
         mana.max === 'slots'
@@ -229,7 +225,7 @@ export function withMagicLayer(
         prices: [...layers.prices],
         healthPrices: [...layers.healthPrices],
         shortfall: layers.shortfall,
-        top: Math.max(0, ...slotRows(slots).map((r) => r.level)),
+        top: topSlotLevel(slots),
         raise: resource?.picksSlot(p) ?? false,
         ...(layers.payment === 'mana' &&
             layers.mana.max === 'slots' && { tabled: true as const }),
@@ -305,7 +301,11 @@ export function regenMagic(
     )
         return p;
 
-    const used = usedOf(p, MANA_KEY);
+    // a maximum that dropped leaves no debt to pay off first
+    const used = Math.min(
+        usedOf(p, MANA_KEY),
+        p.battleData.pools?.[MANA_KEY]?.max ?? 0
+    );
 
     const next = used > 0 ? withManaUsed(p, Math.max(0, used - perRound)) : p;
 

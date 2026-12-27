@@ -22,7 +22,7 @@ import { landDive } from '@/lib/utils/battle/maneuvers';
 import { autoUnconscious } from '@/lib/utils/battle/participant/state';
 import { regenMagic } from '@/lib/utils/battle/spell/pay/build';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
-import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
+import { manaLeft } from '@/lib/utils/battle/spell/pay/mana';
 import { pruneDeadInlineGrants } from '@/lib/utils/battle/spell/source/inline-grant';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -102,9 +102,9 @@ function regenerateMana(
 
     const pool = updated.battleData.pools?.[MANA_KEY];
 
-    const used = usedOf(updated, MANA_KEY);
+    const current = manaLeft(updated)?.current ?? 0;
 
-    const amount = usedOf(participant, MANA_KEY) - used;
+    const amount = current - (manaLeft(participant)?.current ?? 0);
 
     return {
         participant: updated,
@@ -115,7 +115,7 @@ function regenerateMana(
                           name: participant.basicInfo.name,
                           amount,
                           pool: pool.label || textRef('errors.castUnit.mana'),
-                          current: pool.max - used,
+                          current,
                           max: pool.max,
                       }),
                   ]

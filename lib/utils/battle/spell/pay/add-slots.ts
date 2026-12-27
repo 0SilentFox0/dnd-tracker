@@ -5,6 +5,19 @@ import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 
+export const slotRows = (
+    slots: BattleParticipant['spellcasting']['spellSlots']
+) =>
+    Object.entries(slots).map(([key, s]) => ({
+        key,
+        level: s.level ?? Number(key),
+        max: s.max,
+    }));
+
+export const topSlotLevel = (
+    slots: BattleParticipant['spellcasting']['spellSlots']
+) => Math.max(0, ...slotRows(slots).map((r) => r.level));
+
 /** The one payment that still reads or keeps the slots */
 export const keepsSlots = (pay: CastLayer['pay']) => pay === 'system';
 

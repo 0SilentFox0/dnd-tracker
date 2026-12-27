@@ -57,13 +57,18 @@ export function returnToPool(
 
     if (!used?.battle || amount <= 0) return p;
 
+    const spent = Math.min(
+        used.battle,
+        p.battleData.pools?.[key]?.max ?? used.battle
+    );
+
     return {
         ...p,
         battleData: {
             ...p.battleData,
             abilityUsage: {
                 ...p.battleData.abilityUsage,
-                [key]: { ...used, battle: Math.max(0, used.battle - amount) },
+                [key]: { ...used, battle: Math.max(0, spent - amount) },
             },
         },
     };
