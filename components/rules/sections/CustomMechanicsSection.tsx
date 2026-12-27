@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { ConflictNotes } from '../mechanics/ConflictNotes';
@@ -43,7 +44,11 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
 
     const tm = useTranslations('rules.mechanics.customMechanics');
 
-    const [tab, setTab] = useState<(typeof TABS)[number]>('mechanics');
+    const linked = useSearchParams()?.get('tab');
+
+    const [tab, setTab] = useState<(typeof TABS)[number]>(
+        linked === 'scales' ? 'scales' : 'mechanics'
+    );
 
     const mechanics = useCustomMechanics(form);
 

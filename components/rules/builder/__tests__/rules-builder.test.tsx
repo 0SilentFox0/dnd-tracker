@@ -16,13 +16,19 @@ import '@/components/systems/registry';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
+import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
 
 const save = vi.fn().mockResolvedValue(DEFAULT_RULES);
+
+let stored = DEFAULT_RULES;
+
+let search = new URLSearchParams();
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
     usePathname: () => '/rules/survival',
-    useSearchParams: () => new URLSearchParams(),
+    useSearchParams: () => search,
     notFound: () => {
         throw new Error('notFound');
     },
@@ -50,13 +56,15 @@ vi.mock('@/lib/hooks/campaigns/rules/useRulesHistory', () => ({
     }),
 }));
 vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
-    useCampaignRules: () => ({ data: DEFAULT_RULES, isLoading: false }),
+    useCampaignRules: () => ({ data: stored, isLoading: false }),
     useUpdateCampaignRules: () => ({ mutateAsync: save, isPending: false }),
 }));
 
 beforeEach(() => {
     mockMatchMedia(false);
     save.mockClear();
+    stored = DEFAULT_RULES;
+    search = new URLSearchParams();
 });
 
 afterEach(cleanup);
@@ -159,6 +167,42 @@ describe('RulesDashboard', () => {
         ).toContain('/campaigns/c1/dm/rules/mechanics?section=customMechanics');
     });
 
+    const hrefsFor = (query: string) => {
+        renderBuilder(<RulesDashboard />);
+
+        fireEvent.change(screen.getByRole('searchbox'), {
+            target: { value: query },
+        });
+
+        return within(
+            document.querySelector<HTMLElement>(
+                '[data-slot="rules-results"]'
+            ) as HTMLElement
+        )
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('href'));
+    };
+
+    const scalesTab =
+        '/campaigns/c1/dm/rules/mechanics?section=customMechanics&tab=scales';
+
+    it('finds a ready scale by its translated name', () => {
+        expect(hrefsFor('readyScales.courage')).toContain(scalesTab);
+    });
+
+    it("finds the DM's own scale by its name", () => {
+        const scale = ScaleSchema.parse({
+            ...READY_SCALES.courage.build(3),
+            id: 'thirst',
+            ready: undefined,
+            name: 'Parching thirst',
+        });
+
+        stored = { ...DEFAULT_RULES, scales: { list: [scale] } };
+
+        expect(hrefsFor('parching')).toEqual([scalesTab]);
+    });
+
     it('says so when nothing matches', () => {
         renderBuilder(<RulesDashboard />);
 
@@ -171,6 +215,15 @@ describe('RulesDashboard', () => {
 });
 
 describe('RuleGroupPage', () => {
+    it('opens the Scales tab a search result names', async () => {
+        search = new URLSearchParams('section=customMechanics&tab=scales');
+        renderBuilder(<RuleGroupPage group="mechanics" />);
+
+        expect(
+            await screen.findByText('rulesBuilder.scales.yours')
+        ).toBeTruthy();
+    });
+
     it('enables save and discard only after a change; discard reverts', () => {
         renderBuilder(<RuleGroupPage group="survival" />);
 

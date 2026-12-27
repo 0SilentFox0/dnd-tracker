@@ -6,19 +6,26 @@ import { useTranslations } from 'next-intl';
 import { useRulesBuilder } from './builder-context';
 import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import {
     buildRulesIndex,
+    scaleSearchEntries,
     searchRules,
 } from '@/lib/utils/rules/builder/search-index';
 import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
+import { readyScaleNameRef, scaleLabel } from '@/lib/utils/rules/scales/label';
+import { offeredReadyScales } from '@/lib/utils/rules/scales/ready/section';
 
 export function RulesSearchResults({ query }: { query: string }) {
     const t = useTranslations('rulesBuilder');
 
     const tReady = useTranslations('rules.readyMechanics');
 
-    const { active, views, labelOf, descriptionOf, hrefOf } = useRulesBuilder();
+    const text = useText();
+
+    const { form, active, views, labelOf, descriptionOf, hrefOf } =
+        useRulesBuilder();
 
     // ready mechanics are found by their names, not only by the section's label
     const keywordsOf = (key: string) =>
@@ -29,16 +36,30 @@ export function RulesSearchResults({ query }: { query: string }) {
               ]).join(' ')
             : undefined;
 
-    const results = searchRules(
-        buildRulesIndex(
-            active,
-            views.flatMap((view) =>
-                view.subgroups.flatMap((sub) => sub.sectionKeys)
-            ),
-            (key, part) =>
-                part === 'label' ? labelOf(key) : descriptionOf(key),
-            keywordsOf
+    const index = buildRulesIndex(
+        active,
+        views.flatMap((view) =>
+            view.subgroups.flatMap((sub) => sub.sectionKeys)
         ),
+        (key, part) => (part === 'label' ? labelOf(key) : descriptionOf(key)),
+        keywordsOf
+    );
+
+    // the Scales tab lists the campaign's scales and the ready ones it can add
+    const scales = [
+        ...form.data.scales.list,
+        ...offeredReadyScales(form.data),
+    ].map((scale) => ({
+        id: scale.id,
+        label: text(scaleLabel(scale)),
+        keywords: scale.ready && text(readyScaleNameRef(scale.ready)),
+    }));
+
+    const results = searchRules(
+        [
+            ...index,
+            ...scaleSearchEntries(index, scales, t('scales.tabs.scales')),
+        ],
         query
     );
 
@@ -57,7 +78,7 @@ export function RulesSearchResults({ query }: { query: string }) {
             {results.map((entry) => (
                 <li key={entry.key}>
                     <Link
-                        href={hrefOf(entry.group, entry.subgroup)}
+                        href={`${hrefOf(entry.group, entry.subgroup)}${entry.tab ? `&tab=${entry.tab}` : ''}`}
                         className="block px-4 py-3 hover:bg-hud-panel-2"
                     >
                         <span className="flex flex-wrap items-baseline gap-x-3">

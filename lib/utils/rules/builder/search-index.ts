@@ -10,6 +10,8 @@ export interface RulesSearchEntry {
     label: string;
     description: string;
     keywords?: string;
+    /** Tab of the section the result opens */
+    tab?: 'scales';
 }
 
 /** Texts come from the caller: translation happens at the UI boundary */
@@ -26,6 +28,27 @@ export function buildRulesIndex(
         label: text(key, 'label'),
         description: text(key, 'description'),
         keywords: keywordsOf?.(key),
+    }));
+}
+
+/** One entry per scale, placed where the section that edits scales is */
+export function scaleSearchEntries(
+    index: readonly RulesSearchEntry[],
+    scales: ReadonlyArray<{ id: string; label: string; keywords?: string }>,
+    description: string
+): RulesSearchEntry[] {
+    const host = index.find((entry) => entry.key === 'customMechanics');
+
+    if (!host) return [];
+
+    return scales.map(({ id, label, keywords }) => ({
+        key: `scale:${id}`,
+        group: host.group,
+        subgroup: host.subgroup,
+        tab: 'scales',
+        label,
+        description,
+        keywords,
     }));
 }
 
