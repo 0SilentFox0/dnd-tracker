@@ -61,8 +61,12 @@ const at = (
 
 const far = at(goblin, { x: 29, y: 4 });
 
-const ctx = (participants: BattleParticipant[], isDM = false) => {
-    const base = context({ participants, isDM });
+const ctx = (
+    participants: BattleParticipant[],
+    isDM = false,
+    rng?: () => number
+) => {
+    const base = context({ participants, isDM, rng });
 
     return { ...base, meta: { ...base.meta, rules, map } };
 };
@@ -70,9 +74,10 @@ const ctx = (participants: BattleParticipant[], isDM = false) => {
 const walk = (
     mover: BattleParticipant,
     x: number,
-    others: BattleParticipant[] = [far]
+    others: BattleParticipant[] = [far],
+    rng?: () => number
 ) =>
-    moveMutation(ctx([mover, ...others]), {
+    moveMutation(ctx([mover, ...others], false, rng), {
         participantId: 'hero',
         to: { x, y: mover.battleData.position?.y ?? 0 },
     }).participants[0];
@@ -188,7 +193,8 @@ describe('moving for actions', () => {
             combatStats: { ...start.combatStats, currentHp: 1 },
         };
 
-        const moved = walk(frail, 12, [brute]);
+        // a natural 1 would miss and let the walker pass
+        const moved = walk(frail, 12, [brute], () => 0.5);
 
         expect(moved.battleData.position?.x).toBeLessThan(6);
         expect(uses(moved)).toBe(1);
