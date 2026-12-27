@@ -138,6 +138,7 @@ const FORMS: Record<string, Entry> = Object.fromEntries([
     ),
     ...because(
         'clicked choices, no typed text',
+        'components/character-profile/magic/PrepareCopies.tsx',
         'systems/d20/ui/battle/crit-choice/CritChoiceDialog.tsx',
         'systems/d20/ui/hero/level-up/ClassLevelUpDialog.tsx'
     ),
