@@ -51,7 +51,9 @@ import type races from './messages/uk/races.json';
 import type reference from './messages/uk/reference.json';
 import type rest from './messages/uk/rest.json';
 import type richPage from './messages/uk/richPage.json';
+import type ruleBook from './messages/uk/ruleBook.json';
 import type rules from './messages/uk/rules.json';
+import type rulesShare from './messages/uk/rulesShare.json';
 import type scenario from './messages/uk/scenario.json';
 import type scenarioDesk from './messages/uk/scenarioDesk.json';
 import type scenarioGraph from './messages/uk/scenarioGraph.json';
@@ -113,6 +115,8 @@ declare module 'next-intl' {
             abilityEditor: typeof abilityEditor;
             abilityRegistry: typeof abilityRegistry;
             rules: typeof rules;
+            ruleBook: typeof ruleBook;
+            rulesShare: typeof rulesShare;
             battleInterface: typeof import('./messages/uk/battleInterface.json');
             rulesBuilder: typeof import('./messages/uk/rulesBuilder.json');
             skillTree: typeof skillTree;
