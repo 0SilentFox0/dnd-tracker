@@ -207,7 +207,8 @@
       "noMana": "No mana",
       "creature": "1/{uses} of the reserve, {percent}% left",
       "rollNeeded": "Spell roll: {target}+ needed",
-      "rollAuto": "The server rolls for the spell"
+      "rollAuto": "The server rolls for the spell",
+      "veiled": "Level {level}"
     }
   },
   "gear": {

@@ -11,6 +11,7 @@ import { loadStoryChapters } from '@/lib/server/scenario/player-story';
 import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { abilitySummary } from '@/lib/utils/abilities/summary';
 import { loadEquippedArtifactRows } from '@/lib/utils/battle/participant/sources/extract-artifacts';
+import { withVeiledLayer } from '@/lib/utils/battle/view/redaction/scales';
 import { getCharacterImmunities } from '@/lib/utils/characters/character-race-effects';
 import { buildCharacterSheet } from '@/lib/utils/characters/sheet';
 import { readSheetEffects } from '@/lib/utils/characters/sheet-effects/read';
@@ -157,7 +158,9 @@ export async function buildSheetFor(
     const magic = await magicInput(marked, spells, !summary);
 
     return buildCharacterSheet({
-        participant,
+        participant: viewer.isDM
+            ? participant
+            : withVeiledLayer(participant, campaign.rules),
         viewer,
         maxLevel: campaign.maxLevel,
         rules: campaign.rules,

@@ -5,6 +5,8 @@ import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, useKey } from '@/lib/utils/battle/spell/pay/keys';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -81,6 +83,17 @@ export function spellPriceTag(
                     textRef('battleWizards.spell.pay.defaultMana'),
                 cost: layer.prices[at] ?? 0,
             });
+        case 'scale': {
+            const paying = layer.veiled ? undefined : payingScale(rules);
+
+            return (
+                paying &&
+                textRef('battleWizards.spell.pay.price', {
+                    name: scaleLabel(paying.scale),
+                    cost: `${paying.change === 'gain' ? '+' : '−'}${layer.prices[at] ?? 0}`,
+                })
+            );
+        }
         case 'health':
             return textRef('battleWizards.spell.pay.priceHealth', {
                 cost: layer.healthPrices[at] ?? 0,
@@ -116,9 +129,16 @@ export function payBlockReason(
             return textRef('battleWizards.spell.pay.noCopy');
         case 'charge':
             return textRef('battleWizards.spell.pay.noCharges');
-        // the scale's name may be hidden from players
-        case 'scale':
-            return textRef('battleWizards.spell.pay.noScale');
+        // a player with a hidden scale is never refused here, so the name is safe
+        case 'scale': {
+            const paying = payingScale(rules);
+
+            return paying
+                ? textRef('battleWizards.spell.pay.scaleLimit', {
+                      name: scaleLabel(paying.scale),
+                  })
+                : textRef('battleWizards.spell.pay.noScale');
+        }
         default:
             return textRef('battleWizards.spell.pay.notEnough', {
                 need,

@@ -498,7 +498,7 @@
     "paidCharge": "{name}: a charge of “{spell}” ({left}/{uses})",
     "paidHealth": "{name}: pays {cost} HP",
     "paidScale": "{name}: {scale} {from} → {to}",
-    "paidScaleHidden": "{name}: {scale}",
+    "paidScaleHidden": "{name}: pays for the spell",
     "regen": "{name}: +{amount} ({pool} {current}/{max})",
     "rollPassed": "{name}: spell roll {total} against {target}, passed",
     "rollFailed": "{name}: spell roll {total} against {target}, failed",

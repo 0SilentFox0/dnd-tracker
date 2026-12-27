@@ -5,6 +5,9 @@ import { ContentError } from '@/lib/utils/api/content-error';
 import { healthSpent } from '@/lib/utils/battle/spell/pay/health';
 import { copyKey, isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
+import { clamp } from '@/lib/utils/common/clamp';
+import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { AbilityPool, BattleParticipant } from '@/types/battle';
 import type { CharacterResources } from '@/types/characters/state';
 
@@ -43,11 +46,63 @@ function lockedMax(r: CharacterResources, key: string, pool: AbilityPool) {
         : pool.max;
 }
 
+/** Only a scale kept between battles is paid with outside one; another costs nothing there */
+export function outOfBattle(
+    p: BattleParticipant,
+    rules: Partial<Pick<Ruleset, 'scales' | 'magicLayers'>>
+): BattleParticipant {
+    const { layer } = p.spellcasting;
+
+    const paying = layer?.pay === 'scale' ? payingScale(rules) : undefined;
+
+    if (!layer || !paying || paying.scale.keep === 'always') return p;
+
+    return {
+        ...p,
+        spellcasting: {
+            ...p.spellcasting,
+            layer: { ...layer, prices: layer.prices.map(() => 0) },
+        },
+    };
+}
+
+/** The write of a scale payment: the difference goes onto the sheet of today; `planned` is the one the cast was planned on */
+export function scalesAfterCast(
+    before: BattleParticipant,
+    after: BattleParticipant,
+    r: CharacterResources,
+    planned: CharacterResources = r
+): CharacterResources {
+    const changes = Object.entries(after.battleData.scales ?? {}).flatMap(
+        ([id, { value, min, max }]) => {
+            const from = before.battleData.scales?.[id]?.value ?? value;
+
+            if (value === from) return [];
+
+            const next = (r.scales?.[id] ?? from) + value - from;
+
+            // a passive bonus may sit between the sheet and the battle number; another write is a conflict
+            if (
+                (next < min || next > max) &&
+                r.scales?.[id] !== planned.scales?.[id]
+            )
+                throw new ContentError(API_ERRORS.MAGIC_POOL_CHANGED, 409);
+
+            return [[id, clamp(next, min, max)] as const];
+        }
+    );
+
+    return changes.length
+        ? { ...r, scales: { ...r.scales, ...Object.fromEntries(changes) } }
+        : r;
+}
+
 /** Adds what a cast outside battle paid to the current sheet; 409 when the sheet no longer holds it. Slots are counted apart */
 export function resourcesAfterCast(
     before: BattleParticipant,
     after: BattleParticipant,
-    r: CharacterResources
+    r: CharacterResources,
+    planned?: CharacterResources
 ): CharacterResources {
     const changed = () =>
         new ContentError(API_ERRORS.MAGIC_POOL_CHANGED, 409);
@@ -71,7 +126,12 @@ export function resourcesAfterCast(
         spentFromPools = true;
     }
 
-    const next = spentFromPools ? { ...r, charges } : r;
+    const next = scalesAfterCast(
+        before,
+        after,
+        spentFromPools ? { ...r, charges } : r,
+        planned
+    );
 
     const cost = healthSpent(before, after);
 

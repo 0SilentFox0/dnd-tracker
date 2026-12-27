@@ -23,6 +23,7 @@ import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend
 import {
     resourcesAfterCast,
     restMagic,
+    scalesAfterCast,
 } from '@/lib/utils/characters/resources/magic';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
@@ -314,15 +315,21 @@ async function writeResources(
     // the reserve and health are paid after the effects, so a benefit cannot give the cost back
     const { before, after } = payment;
 
-    const paysReserve =
-        access.campaign.rules.outOfCombat.persistResources &&
-        !!before.spellcasting.layer;
+    const planned = readResources(character.resources);
 
-    if (paysReserve) resourcesAfterCast(before, after, current);
+    // a scale kept between battles is written even where nothing else is
+    const pay = access.campaign.rules.outOfCombat.persistResources
+        ? resourcesAfterCast
+        : scalesAfterCast;
 
-    const resources = paysReserve
-        ? resourcesAfterCast(before, after, kept)
-        : kept;
+    const paid = (sheet: CharacterResources) =>
+        before.spellcasting.layer
+            ? pay(before, after, sheet, planned)
+            : sheet;
+
+    paid(current);
+
+    const resources = paid(kept);
 
     const update = (id: string, value: CharacterResources) =>
         tx.character.update({

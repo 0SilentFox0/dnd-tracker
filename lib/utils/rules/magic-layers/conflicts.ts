@@ -1,3 +1,4 @@
+import { payingScale } from './paying-scale';
 import type { MagicPayment } from './schema';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
@@ -91,14 +92,6 @@ const namesOf = (
     ),
 ];
 
-function scaleWorks(rules: Ruleset): boolean {
-    const scale = rules.scales.list.find(
-        (s) => s.id === rules.magicLayers.scale?.id
-    );
-
-    return !!scale?.enabled && scale.appliesTo !== 'units';
-}
-
 function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
     const { roll } = rules.magicLayers;
 
@@ -167,7 +160,7 @@ export function magicLayerConflicts(
     )
         found.push({ code: 'noSlotTable' });
 
-    if (payment === 'scale' && !scaleWorks(rules))
+    if (payment === 'scale' && !payingScale(rules))
         found.push({ code: 'scaleOff' });
 
     if (

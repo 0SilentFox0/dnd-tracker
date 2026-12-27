@@ -107,12 +107,14 @@ function veilMechanics(section: Node, hidden: Hidden): Node {
 }
 
 function veilMagic(magic: Node, hidden: Hidden): Node {
-    const { scale, mana, roll } = magic;
+    const { scale, mana, roll, payment } = magic;
+
+    const secret = isRecord(scale) && hidden.has(scale.id as string);
 
     return {
         ...magic,
-        ...(isRecord(scale) &&
-            hidden.has(scale.id as string) && { scale: null }),
+        ...(secret && { scale: null }),
+        ...(secret && payment === 'scale' && { prices: Array(9).fill(0) }),
         ...(isRecord(mana) &&
             mentions(mana.max, hidden) && {
                 mana: { ...mana, max: 'slots' },

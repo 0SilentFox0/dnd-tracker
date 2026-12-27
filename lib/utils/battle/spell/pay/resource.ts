@@ -2,8 +2,8 @@ import { chargesResource } from './charges';
 import { copiesResource } from './copies';
 import { healthResource, withHealth } from './health';
 import { manaResource } from './mana';
-import { priceOf } from './price';
 import { reserveResource } from './reserve';
+import { scaleResource } from './scale';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
@@ -17,7 +17,7 @@ import type { CastLayer } from '@/types/battle/cast-layer';
 export { manaLeft } from './mana';
 
 type ResourceRules = Pick<Ruleset, 'system'> &
-    Partial<Pick<Ruleset, 'magicLayers'>>;
+    Partial<Pick<Ruleset, 'magicLayers' | 'scales'>>;
 
 function freeResource(layer: CastLayer): RuleSystemMagicResource {
     return reserveResource({
@@ -30,25 +30,6 @@ function freeResource(layer: CastLayer): RuleSystemMagicResource {
         paid: () => null,
         remaining: () => 0,
         hasAvailable: () => true,
-    });
-}
-
-/** Refuses every leveled cast until a scale can pay, rather than letting it through free */
-function scaleResource(layer: CastLayer): RuleSystemMagicResource {
-    return reserveResource({
-        layer,
-        prefix: 'pay',
-        unit: 'scale',
-        quote: (_, choice, level) => ({
-            need: priceOf(layer, choice, level).pay,
-            have: 0,
-            payable: false,
-        }),
-        take: (caster) => caster,
-        label: () => textRef('battleWizards.spell.pay.noScale'),
-        paid: () => null,
-        remaining: () => 0,
-        hasAvailable: () => false,
     });
 }
 
@@ -70,7 +51,7 @@ function layerResource(
         case 'health':
             return healthResource(layer);
         case 'scale':
-            return scaleResource(layer);
+            return scaleResource(layer, rules);
         case 'none':
             return freeResource(layer);
     }

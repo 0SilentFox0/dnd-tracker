@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { sheetMagic } from '../magic-layer';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
+import { scaleHero, scaleRules, SECRET } from '@/lib/test/scale-payment';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
+import { withVeiledLayer } from '@/lib/utils/battle/view/redaction/scales';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -146,5 +148,39 @@ describe('sheetMagic', () => {
         const layer = magicOf(hero({ pay: 'scale' }))!;
 
         expect(layer.casts?.bolt?.reason).toBe('battleWizards.spell.pay.noScale');
+    });
+
+    it('a hidden scale offers a cast with no number to the owner', () => {
+        const secret = scaleRules();
+
+        const p = withVeiledLayer(
+            scaleHero(hero(null), secret),
+            secret
+        );
+
+        const layer = sheetMagic(p, secret, {
+            spells,
+            casts: true,
+            translate: (ref) => JSON.stringify(ref),
+        }).magicLayer;
+
+        expect(layer?.casts?.bolt?.options.map((o) => o.key)).toEqual([
+            'pay:1',
+        ]);
+        expect(JSON.stringify(layer)).not.toMatch(SECRET);
+    });
+
+    it('outside battle only a kept scale asks a price', () => {
+        const brief = scaleRules('all', { keep: 'battle', start: -91 });
+
+        const layer = sheetMagic(scaleHero(hero(null), brief), brief, {
+            spells,
+            casts: true,
+            translate: (ref) => ref.message,
+        }).magicLayer;
+
+        expect(layer?.casts?.bolt?.options).toEqual([
+            { key: 'pay:1', label: 'battleWizards.spell.pay.veiled' },
+        ]);
     });
 });

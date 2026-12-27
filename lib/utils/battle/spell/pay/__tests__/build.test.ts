@@ -176,13 +176,13 @@ describe('withMagicLayer', () => {
         expect(p.battleData.pools).toBeUndefined();
     });
 
-    it('only marks a hero who pays with a scale', () => {
+    it('takes the slots of a hero who pays with a scale', () => {
         const p = withMagicLayer(hero(WIZARD_5), {
             rules: withLayers({ payment: 'scale' }),
             stored: null,
         });
 
-        expect(p.spellcasting.spellSlots).toEqual(WIZARD_5);
+        expect(p.spellcasting.spellSlots).toEqual({});
         expect(p.battleData.pools).toBeUndefined();
     });
 

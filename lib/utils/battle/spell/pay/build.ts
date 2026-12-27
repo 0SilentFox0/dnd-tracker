@@ -1,14 +1,19 @@
+import { addSlots, keepsSlots } from './add-slots';
 import { copyKey, isMagicPool, MANA_KEY, useKey } from './keys';
+import { usePool } from './use-pool';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { clamp } from '@/lib/utils/common/clamp';
-import { type MagicLayersRules,MAX_MANA } from '@/lib/utils/rules/magic-layers/schema';
+import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
+import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityPool, BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
+
+export { addSlots, usePool };
 
 type Slots = BattleParticipant['spellcasting']['spellSlots'];
 
@@ -25,10 +30,6 @@ export interface MagicLayerInput {
 
 const marks = (l: MagicLayersRules): boolean =>
     l.payment !== 'system' || l.shortfall !== 'refuse' || l.roll !== null;
-
-/** These payments still read or keep the slots */
-const keepsSlots = (pay: CastLayer['pay']) =>
-    pay === 'system' || pay === 'scale';
 
 const slotRows = (slots: Slots) =>
     Object.entries(slots).map(([key, s]) => ({
@@ -88,19 +89,6 @@ function namedSpells({
     );
 
     return entries.length > 0 ? Object.fromEntries(entries) : undefined;
-}
-
-/** The pool of the uses of one spell, also for the first spend in battle */
-export function usePool(layers: MagicLayersRules, level: number): AbilityPool {
-    const { uses, per } = layers.charges;
-
-    return {
-        label: '',
-        max: uses[level - 1] ?? 0,
-        ...(per === 'battle'
-            ? { rest: null, volatile: true as const }
-            : { rest: per }),
-    };
 }
 
 function manaPool(
@@ -275,65 +263,6 @@ export function withMagicLayer(
         battleData: {
             ...p.battleData,
             ...(Object.keys(pools).length > 0 && { pools }),
-        },
-    };
-}
-
-/** A bonus of slots: slots where they are kept, their price on a maximum of mana taken from the table */
-export function addSlots(
-    p: BattleParticipant,
-    levels: readonly number[],
-    flat: number
-): BattleParticipant {
-    const { layer } = p.spellcasting;
-
-    if (!layer || keepsSlots(layer.pay)) {
-        const slots = { ...p.spellcasting.spellSlots };
-
-        for (const level of levels) {
-            const s = slots[String(level)] ?? { max: 0, current: 0 };
-
-            slots[String(level)] = {
-                max: s.max + flat,
-                current: s.current + flat,
-            };
-        }
-
-        return {
-            ...p,
-            spellcasting: { ...p.spellcasting, spellSlots: slots },
-        };
-    }
-
-    if (!layer.tabled) return p;
-
-    const price = levels.reduce(
-        (sum, level) => sum + (layer.prices[level - 1] ?? 0),
-        0
-    );
-
-    const pool = p.battleData.pools?.[MANA_KEY] ?? {
-        label: '',
-        max: 0,
-        rest: 'long' as const,
-    };
-
-    const max = clamp(pool.max + price * flat, 0, MAX_MANA);
-
-    if (max === 0 && !p.battleData.pools?.[MANA_KEY]) return p;
-
-    return {
-        ...p,
-        spellcasting: {
-            ...p.spellcasting,
-            layer: {
-                ...layer,
-                top: flat > 0 ? Math.max(layer.top, ...levels) : layer.top,
-            },
-        },
-        battleData: {
-            ...p.battleData,
-            pools: { ...p.battleData.pools, [MANA_KEY]: { ...pool, max } },
         },
     };
 }

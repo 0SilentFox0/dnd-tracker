@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { MAX_MANA } from './defaults';
+
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
 import { FormulaSchema } from '@/lib/utils/abilities/schema/common';
 import { NonRandomEffectSchema } from '@/lib/utils/abilities/schema/effects/effects';
@@ -15,7 +17,7 @@ export const MAGIC_PAYMENTS = [
     'none',
 ] as const;
 
-export const MAX_MANA = 999;
+export { MAX_MANA };
 
 /** One entry per spell level 1-9 */
 const byLevel = (min: number, max: number) =>

@@ -93,9 +93,10 @@ describe('MagicLayersSection', () => {
         expect(form.set).toHaveBeenCalled();
     });
 
-    it('a stored scale payment draws without a card of its own', () => {
+    it('a stored scale payment has a card of its own', () => {
         show(formOf({ payment: 'scale' }));
 
         expect(card('mana').checked).toBe(false);
+        expect(card('scale').checked).toBe(true);
     });
 });

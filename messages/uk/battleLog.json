@@ -498,7 +498,7 @@
     "paidCharge": "{name}: заряд «{spell}» ({left}/{uses})",
     "paidHealth": "{name}: плата здоров’ям {cost} HP",
     "paidScale": "{name}: {scale} {from} → {to}",
-    "paidScaleHidden": "{name}: {scale}",
+    "paidScaleHidden": "{name}: плата за закляття",
     "regen": "{name}: +{amount} ({pool} {current}/{max})",
     "rollPassed": "{name}: кидок на закляття {total} проти {target}, вдалося",
     "rollFailed": "{name}: кидок на закляття {total} проти {target}, провал",

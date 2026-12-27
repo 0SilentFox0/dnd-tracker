@@ -1,5 +1,5 @@
-import { usePool } from './build';
 import { copyKey, useKey } from './keys';
+import { usePool } from './use-pool';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';

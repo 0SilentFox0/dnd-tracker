@@ -64,9 +64,8 @@ export function castRefusal(
 
     if (!shortage) return error;
 
-    // the text has no unit for a scale, and its name may be hidden from players
-    if (shortage.unit === 'scale')
-        return API_ERRORS.BATTLE_NO_FREE_SLOT_TO_CAST;
+    // no unit, number or name: the scale may be hidden from players
+    if (shortage.unit === 'scale') return API_ERRORS.CAST_SCALE;
 
     const { unit, need, have } = shortage;
 

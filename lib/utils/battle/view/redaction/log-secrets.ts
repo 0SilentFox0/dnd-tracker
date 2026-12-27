@@ -42,7 +42,7 @@ const CORE_SECRETS: readonly LogSecret[] = [
     own('battleLog.magic.paidCopy', 'name', 'left'),
     own('battleLog.magic.paidCharge', 'name', 'left', 'uses'),
     {
-        ...own('battleLog.magic.paidScale', 'name', 'from', 'to'),
+        ...own('battleLog.magic.paidScale', 'name', 'from', 'to', 'scale'),
         as: 'battleLog.magic.paidScaleHidden',
     },
     own('battleLog.magic.regen', 'name', 'current', 'max'),

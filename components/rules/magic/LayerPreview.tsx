@@ -11,6 +11,7 @@ import {
     layerExample,
 } from '@/lib/utils/rules/magic-layers/cards';
 import { failPercent, rollBonusOf } from '@/lib/utils/rules/magic-layers/roll';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -31,7 +32,18 @@ export function LayerPreview({
 
     const layers = rules.magicLayers;
 
-    const pool = layers.mana.name || t('manaDefaultName');
+    const scale =
+        layers.payment === 'scale'
+            ? rules.scales.list.find((s) => s.id === layers.scale?.id)
+            : undefined;
+
+    const scaleName = scale && scaleLabel(scale);
+
+    const pool = scaleName
+        ? typeof scaleName === 'string'
+            ? scaleName
+            : tx(scaleName.message)
+        : layers.mana.name || t('manaDefaultName');
 
     const { spellLevel, summary, cast } = layerExample(rules, shown, pool);
 

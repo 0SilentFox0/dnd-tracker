@@ -96,7 +96,7 @@ export function refreshFromSource(
 
     const { layer: _replaced, ...liveCasting } = live.spellcasting;
 
-    const slotless = layer && layer.pay !== 'system' && layer.pay !== 'scale';
+    const slotless = layer && layer.pay !== 'system';
 
     return syncGrantedAttacks({
         ...live,

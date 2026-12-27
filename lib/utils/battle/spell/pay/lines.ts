@@ -3,8 +3,14 @@ import { copyKey, MANA_KEY, useKey } from './keys';
 import { usedOf } from './pool-use';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { scaleStateOf } from '@/lib/utils/abilities/engine/core/scales/state';
+import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+type ScaleRules = Partial<Pick<Ruleset, 'scales' | 'magicLayers'>>;
 
 const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
 
@@ -12,7 +18,8 @@ const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
 export function paidLines(
     before: BattleParticipant,
     after: BattleParticipant,
-    spell: string
+    spell: string,
+    rules: ScaleRules
 ): LogLine[] {
     const name = after.basicInfo.name;
 
@@ -62,10 +69,42 @@ export function paidLines(
 
     const health = healthSpent(before, after);
 
-    return health > 0
-        ? [
-              ...lines,
-              textRef('battleLog.magic.paidHealth', { name, cost: health }),
-          ]
-        : lines;
+    return [
+        ...lines,
+        ...scaleLines(before, after, rules),
+        ...(health > 0
+            ? [textRef('battleLog.magic.paidHealth', { name, cost: health })]
+            : []),
+    ];
+}
+
+function scaleLines(
+    before: BattleParticipant,
+    after: BattleParticipant,
+    rules: ScaleRules
+): LogLine[] {
+    const paying =
+        after.spellcasting.layer?.pay === 'scale'
+            ? payingScale(rules)
+            : undefined;
+
+    if (!paying) return [];
+
+    const { id, visibleTo } = paying.scale;
+
+    const from = scaleStateOf(before, id)?.value;
+
+    const to = scaleStateOf(after, id)?.value;
+
+    return from === to || from === undefined || to === undefined
+        ? []
+        : [
+              textRef('battleLog.magic.paidScale', {
+                  name: after.basicInfo.name,
+                  scale: scaleLabel(paying.scale),
+                  from,
+                  to,
+                  veil: visibleTo,
+              }),
+          ];
 }

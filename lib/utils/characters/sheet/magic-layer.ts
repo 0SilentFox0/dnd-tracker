@@ -5,7 +5,10 @@ import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, MANA_KEY, useKey } from '@/lib/utils/battle/spell/pay/keys';
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
+import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
+import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
@@ -118,8 +121,20 @@ function reasonOf(
     if (unit === 'charge')
         return translate(textRef('battleWizards.spell.pay.noCharges'));
 
-    if (unit === 'scale')
-        return translate(textRef('battleWizards.spell.pay.noScale'));
+    if (unit === 'scale') {
+        const paying = payingScale(rules);
+
+        if (!paying)
+            return translate(textRef('battleWizards.spell.pay.noScale'));
+
+        const label = scaleLabel(paying.scale);
+
+        return translate(
+            textRef('battleWizards.spell.pay.scaleLimit', {
+                name: typeof label === 'string' ? label : translate(label),
+            })
+        );
+    }
 
     const named = unit === 'mana' ? rules.magicLayers.mana.name : '';
 
@@ -138,7 +153,9 @@ function castsOf(
     layer: CastLayer,
     { spells, translate }: MagicSheetInput
 ): SheetMagicLayer['casts'] {
-    const resource = castResourceOf(rules, p);
+    const caster = outOfBattle(p, rules);
+
+    const resource = castResourceOf(rules, caster);
 
     // where the system pays, its own level picker stays and only health is added
     const system = layer.pay === 'system';
@@ -150,12 +167,14 @@ function castsOf(
             .filter((s) => s.level > 0 && castableOutOfCombat(s))
             .map((spell) => {
                 const offered = (
-                    resource.options?.(p, castChoice(rules, spell)) ?? []
+                    resource.options?.(caster, castChoice(rules, spell)) ?? []
                 ).filter((o) => !system || o.key.startsWith('hp:'));
 
                 // these two labels do not say the level
                 const levelled = (key: string) =>
-                    (layer.pay === 'none' || key.startsWith('hp:')) &&
+                    (layer.pay === 'none' ||
+                        layer.pay === 'scale' ||
+                        key.startsWith('hp:')) &&
                     offered.filter((o) => o.key.startsWith(key.slice(0, 3)))
                         .length > 1;
 
@@ -169,7 +188,7 @@ function castsOf(
 
                 const gate =
                     !system && !options.some((o) => !o.health)
-                        ? resource.canCast(p, castChoice(rules, spell))
+                        ? resource.canCast(caster, castChoice(rules, spell))
                         : undefined;
 
                 return [

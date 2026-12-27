@@ -8,13 +8,13 @@ import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource'
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
-/** Payment by a scale has no card until a scale can pay */
 export const PAY_CARDS: readonly MagicPayment[] = [
     'system',
     'mana',
     'copies',
     'charges',
     'health',
+    'scale',
     'none',
 ];
 
@@ -29,6 +29,7 @@ export function layerFields({ payment, shortfall }: MagicLayersRules) {
             payment === 'health' ||
             (shortfallOffered && shortfall === 'health'),
         mana: payment === 'mana',
+        scale: payment === 'scale',
         charges: payment === 'charges',
         recovery:
             payment === 'mana' || payment === 'copies' ? payment : undefined,
@@ -236,7 +237,7 @@ export function layerExample(
                 name,
                 spellLevel,
                 price: layers.prices[spellLevel - 1],
-                pool: scale?.name ?? layers.scale?.id ?? '',
+                pool: scale?.name || poolName,
             });
         }
 

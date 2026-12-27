@@ -112,16 +112,44 @@ function veiledCheck(
     };
 }
 
+/** The prices of a payment by a scale the DM keeps are the DM's too */
+export function withVeiledLayer<
+    T extends { spellcasting?: Partial<BattleParticipant['spellcasting']> },
+>(value: T, rules: Ruleset): T {
+    const layer = value.spellcasting?.layer;
+
+    if (layer?.pay !== 'scale') return value;
+
+    const id = rules.magicLayers.scale?.id;
+
+    if (id && shownScaleIds(rules, true).has(id)) return value;
+
+    return {
+        ...value,
+        spellcasting: {
+            ...value.spellcasting,
+            layer: {
+                ...layer,
+                prices: layer.prices.map(() => 0),
+                veiled: true,
+            },
+        },
+    };
+}
+
 type WithBattleData = {
     battleData?: Partial<BattleParticipant['battleData']>;
+    spellcasting?: Partial<BattleParticipant['spellcasting']>;
 };
 
 /** For a participant of the viewer's side: hides the DM's scales, what their checks were counted from and the settled checks */
 export function withShownScales<T extends WithBattleData>(
-    value: T,
+    given: T,
     rules: Ruleset,
     controls: boolean
 ): T {
+    const value = withVeiledLayer(given, rules);
+
     const {
         scales,
         pendingChecks,

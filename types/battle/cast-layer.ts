@@ -2,6 +2,8 @@ import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 
 /** How a hero pays for spells when the campaign changes it; absent: the system's own resource */
 export interface CastLayer {
+    /** Only in a player's copy: the hero pays with a scale of the DM, its prices are cut */
+    veiled?: true;
     pay: MagicPayment;
     prices: number[];
     healthPrices: number[];

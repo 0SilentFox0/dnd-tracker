@@ -11,6 +11,7 @@ import { PayCards } from '../magic/PayCards';
 import { PriceTable } from '../magic/PriceTable';
 import { RecoveryFields } from '../magic/RecoveryFields';
 import { RollFields } from '../magic/RollFields';
+import { ScaleFields } from '../magic/ScaleFields';
 import { RulesSection } from '../RulesSection';
 
 import { LoadingState } from '@/components/common/states';
@@ -18,6 +19,7 @@ import { HudSegmented } from '@/components/hud';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useMagicLayers } from '@/lib/hooks/mechanics';
 import { layerFields } from '@/lib/utils/rules/magic-layers/cards';
+import { canPaySpells } from '@/lib/utils/rules/magic-layers/paying-scale';
 
 const LayerPreview = dynamic(
     () => import('../magic/LayerPreview').then((m) => m.LayerPreview),
@@ -35,12 +37,26 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
 
     const fields = layerFields(layers);
 
+    const scales = form.data.scales.list.filter(canPaySpells);
+
     return (
         <RulesSection mechanic="magicLayers">
             <div className="@container space-y-4 py-3">
                 <PayCards
                     value={layers.payment}
-                    onChange={(payment) => set({ payment })}
+                    onChange={(payment) =>
+                        set({
+                            payment,
+                            ...(payment === 'scale' &&
+                                !layers.scale &&
+                                scales[0] && {
+                                    scale: {
+                                        id: scales[0].id,
+                                        change: 'spend',
+                                    },
+                                }),
+                        })
+                    }
                     disabled={readOnly || magic.paymentLocked}
                     hasTable={magic.hasTable}
                 />
@@ -80,6 +96,14 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                                     }
                                 />
                             </div>
+                        )}
+                        {fields.scale && (
+                            <ScaleFields
+                                chosen={layers.scale}
+                                scales={scales}
+                                locked={magic.paymentLocked}
+                                onChange={(scale) => set({ scale })}
+                            />
                         )}
                         {fields.prices && (
                             <PriceTable

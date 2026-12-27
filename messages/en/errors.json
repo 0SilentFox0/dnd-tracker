@@ -717,5 +717,6 @@
     "health": "HP",
     "copy": "copies",
     "charge": "charges"
-  }
+  },
+  "castScale": "This spell cannot be paid for right now"
 }

@@ -117,7 +117,12 @@ export function spendCastCost(
         if (layered) {
             state.healthSpent = healthSpent(unpaid, caster);
             state.flow.messages.push(
-                ...paidLines(unpaid, caster, state.spell.name)
+                ...paidLines(
+                    unpaid,
+                    caster,
+                    state.spell.name,
+                    state.flow.ctx.rules
+                )
             );
         }
     }

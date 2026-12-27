@@ -25,6 +25,7 @@ import {
 } from '@/lib/utils/battle/spell/pay/roll';
 import { type CastShare, spendShare } from '@/lib/utils/battle/spell/pay/share';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
+import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { CastShortage } from '@/lib/utils/rules/systems/types';
@@ -134,7 +135,12 @@ export async function planUtilityCast(
     if (body.ritual && !definition.ritual)
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_RITUAL, 422);
 
-    const payment = payForCast(participant, spell, body, rules);
+    const payment = payForCast(
+        outOfBattle(participant, rules),
+        spell,
+        body,
+        rules
+    );
 
     const test = payment.roll ?? rollCastTest(participant, spell, rules);
 
@@ -263,8 +269,10 @@ function rollOnSheet(
 
 /** A shortage of a scale names nothing: the scale may be hidden from players */
 function refusal(shortage: CastShortage | undefined, rules: Ruleset) {
-    if (!shortage || shortage.unit === 'scale')
-        return new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
+    if (!shortage) return new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
+
+    if (shortage.unit === 'scale')
+        return new ContentError(API_ERRORS.CAST_SCALE, 409);
 
     const { unit, need, have } = shortage;
 

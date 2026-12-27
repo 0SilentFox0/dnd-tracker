@@ -6,7 +6,9 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { requireCharacterAccess } from '@/lib/server/characters/access';
 import { castUtilityFor } from '@/lib/server/characters/core/utility-cast/handler';
+import { scaleHero, scaleRules, SECRET } from '@/lib/test/scale-payment';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { hideScales } from '@/lib/utils/characters/resources/scales';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { D20_DAMAGE_MODEL } from '@/systems/d20/rules/damage/model';
@@ -228,6 +230,82 @@ describe('castUtilityFor', () => {
 
         expect(tx.character.update.mock.calls[0][0].data.resources).toEqual({
             slotsSpent: { '1': 2 },
+        });
+    });
+
+    describe('paid with a scale of the DM', () => {
+        const hidden = (keep: 'always' | 'battle' = 'always') => ({
+            ...scaleRules('dm', { keep }),
+            outOfCombat: {
+                ...DEFAULT_RULES.outOfCombat,
+                persistResources: false,
+            },
+        });
+
+        const sheetOf = (value: number) => ({
+            resources: { scales: { doom: value } },
+        });
+
+        const casterWith = (value: number, rules = hidden()) => {
+            const p = scaleHero(caster({}), rules);
+
+            return {
+                ...p,
+                battleData: {
+                    ...p.battleData,
+                    scales: { doom: { value, min: -91, max: 97 } },
+                },
+            };
+        };
+
+        const gateOf = (rules: unknown) => {
+            const g = gate(rules) as unknown as {
+                character: { resources: unknown };
+            };
+
+            g.character.resources = sheetOf(83).resources;
+
+            return g as never;
+        };
+
+        beforeEach(() => {
+            built.mockReturnValue(casterWith(83));
+            lockCharacters.mockResolvedValue(new Map([['c', sheetOf(83)]]));
+        });
+
+        it('moves a kept scale even where nothing else is kept', async () => {
+            const res = await castUtilityFor(gateOf(hidden()), {
+                spellId: 's1',
+            });
+
+            expect(
+                tx.character.update.mock.calls[0][0].data.resources
+            ).toEqual({ scales: { doom: 46 } });
+            expect(
+                JSON.stringify(hideScales(res, hidden()))
+            ).not.toMatch(SECRET);
+        });
+
+        it('a scale of one battle costs nothing', async () => {
+            built.mockReturnValue(casterWith(-91, hidden('battle')));
+
+            await castUtilityFor(gateOf(hidden('battle')), { spellId: 's1' });
+
+            expect(tx.character.update).not.toHaveBeenCalled();
+        });
+
+        it('a refusal names nothing', async () => {
+            built.mockReturnValue(casterWith(-91));
+
+            const error = await castUtilityFor(gateOf(hidden()), {
+                spellId: 's1',
+            }).catch((e) => e);
+
+            expect(error).toMatchObject({
+                status: 409,
+                message: API_ERRORS.CAST_SCALE,
+            });
+            expect(error.params).toBeUndefined();
         });
     });
 

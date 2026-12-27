@@ -18,8 +18,8 @@ const rulesWith = (patch: Partial<MagicLayersRules> = {}): Ruleset => ({
 const hero = fictionalHero('Maya');
 
 describe('cards of the payment', () => {
-    it('offers no scale until one can pay, and keeps a stored one alive', () => {
-        expect(PAY_CARDS).not.toContain('scale');
+    it('offers the scale, and keeps a stored one alive', () => {
+        expect(PAY_CARDS).toContain('scale');
 
         const rules = rulesWith({
             payment: 'scale',
