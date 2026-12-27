@@ -60,7 +60,7 @@
       "assistant": "Assistant",
       "api": "API",
       "template": "Template update",
-      "import": "Compendium import",
+      "import": "Import",
       "rollback": "Rollback"
     },
     "rollbackFrom": "Rollback to version {number}",

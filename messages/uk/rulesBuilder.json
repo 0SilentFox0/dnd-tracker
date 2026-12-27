@@ -60,7 +60,7 @@
       "assistant": "Асистент",
       "api": "API",
       "template": "Оновлення з шаблону",
-      "import": "Імпорт компендіуму",
+      "import": "Імпорт",
       "rollback": "Повернення"
     },
     "rollbackFrom": "Повернення версії {number}",
