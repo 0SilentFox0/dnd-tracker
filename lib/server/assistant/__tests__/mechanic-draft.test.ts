@@ -339,6 +339,62 @@ describe('rules.propose-mechanic: confirmation', () => {
     });
 });
 
+describe('rules.propose-mechanic: the rules moved so that the draft no longer fits', () => {
+    const goesStale = async (input: unknown, move: () => void) => {
+        const id = await pendingId(input);
+
+        move();
+
+        const before = stored;
+
+        await expect(
+            engine().confirmIntent(caller.actor, id)
+        ).rejects.toMatchObject({ status: 409 });
+        expect(fixture.state.intents.get(id)?.status).toBe('stale');
+        expect(stored).toBe(before);
+        expect(versions).toHaveLength(0);
+    };
+
+    it('when the limit of own mechanics is reached', () =>
+        goesStale(plain, () => {
+            const [one] = parseRules({
+                system: { key: 'd20' },
+                customMechanics: {
+                    list: [
+                        {
+                            ...plain.mechanic,
+                            id: 'm',
+                            enabled: false,
+                            ability: {
+                                ...plain.mechanic.ability,
+                                id: 'm',
+                                name: 'm',
+                            },
+                        },
+                    ],
+                },
+            }).customMechanics.list;
+
+            stored = {
+                system: { key: 'd20' },
+                customMechanics: {
+                    list: Array.from({ length: 30 }, (_, i) => ({
+                        ...one,
+                        id: `m${i}`,
+                    })),
+                },
+            };
+        }));
+
+    it('when the id of the proposed scale is taken', () =>
+        goesStale(fatigue(), () => {
+            stored = {
+                system: { key: 'd20' },
+                scales: { list: [{ ...fatigueScale, enabled: false }] },
+            };
+        }));
+});
+
 describe('the two tools', () => {
     const names = (scopes: Parameters<typeof toolsFor>[0]) =>
         toolsFor(scopes).map((t) => t.name);

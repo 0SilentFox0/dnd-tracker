@@ -102,6 +102,8 @@ export type AssistantWriteAction = ActionBase & {
     /** Once per request (a dispatch or a confirmation), before any transaction or lock; throws to refuse */
     admit?(caller: AssistantCaller, input: unknown): Promise<void>;
     prepare(caller: AssistantCaller, input: unknown): Promise<PreparedPreview>;
+    /** A 422 at confirmation means the campaign moved under the draft: the intent goes stale. */
+    staleWhenInvalid?: boolean;
     /** Runs once, outside any DB transaction, after a durable claim. */
     external?(
         caller: AssistantCaller,

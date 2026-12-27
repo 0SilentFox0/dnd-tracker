@@ -264,7 +264,9 @@ async function executeInScope(
         .catch((error: unknown) => {
             if (
                 error instanceof ContentError &&
-                (error.status === 404 || error.status === 409)
+                (error.status === 404 ||
+                    error.status === 409 ||
+                    (error.status === 422 && action.staleWhenInvalid))
             )
                 return null;
 

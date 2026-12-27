@@ -41,6 +41,7 @@ export const MECHANIC_DRAFT_ACTION: AssistantWriteAction = {
     need: NEED.write,
     effect: 'write',
     confirmation: 'campaign-settings',
+    staleWhenInvalid: true,
     prepare: async (caller, raw) => {
         const { campaignId } = caller.actor;
 
