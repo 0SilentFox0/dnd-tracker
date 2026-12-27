@@ -439,7 +439,7 @@ async function call(
     as?: string
 ): Promise<any> {
     const open =
-        state && label !== 'check-roll' ? openCheckRolls(P()) : undefined;
+        label !== 'check-roll' && openCheckRolls(state?.initiativeOrder ?? []);
 
     if (open) await call('check-roll', checkRollAction(), open);
 

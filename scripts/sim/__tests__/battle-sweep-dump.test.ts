@@ -19,14 +19,22 @@ describe('battle-sweep dump', () => {
                 b: new Date('2026-12-23T10:00:00.123Z'),
                 a: 'unit-1798761600000-7f1f63b6-5a0c-4b57-9d1b-0a4ac6f7a111',
                 hp: 17,
+                pausedAt: 1798761600000,
             })
-        ).toEqual({ a: 'unit-<ms>-<uuid>', b: '<time>', hp: 17 }));
+        ).toEqual({
+            a: 'unit-<ms>-<uuid>',
+            b: '<time>',
+            hp: 17,
+            pausedAt: '<ms>',
+        }));
 
     it('traces a slot when its state changes, not when a field only moves', () => {
         const step = (name: string, battleData: { system?: unknown }) =>
             traceSlots(name, {
                 id: 'b',
-                initiativeOrder: [{ basicInfo: { id: 'p', name: 'P' }, battleData }],
+                initiativeOrder: [
+                    { basicInfo: { id: 'p', name: 'P' }, battleData },
+                ],
             });
 
         step('start', {});
@@ -71,7 +79,10 @@ describe('battle-sweep diff', () => {
     });
 
     it('sees a moved module field only in the strict mode', () => {
-        const [a, b] = [dirWith({ 't.json': flat }), dirWith({ 't.json': moved })];
+        const [a, b] = [
+            dirWith({ 't.json': flat }),
+            dirWith({ 't.json': moved }),
+        ];
 
         expect(diffDumps(a, b, true)[0].lines).toEqual([]);
         expect(diffDumps(a, b, false)[0].lines).toHaveLength(2);
@@ -79,10 +90,16 @@ describe('battle-sweep diff', () => {
 
     it('sees a changed value of a moved field in both modes', () => {
         const other = {
-            system: { key: 'wfrp', data: { cast: 1, ext: { fury: { frenzy: 2 } } } },
+            system: {
+                key: 'wfrp',
+                data: { cast: 1, ext: { fury: { frenzy: 2 } } },
+            },
         };
 
-        const [a, b] = [dirWith({ 't.json': flat }), dirWith({ 't.json': other })];
+        const [a, b] = [
+            dirWith({ 't.json': flat }),
+            dirWith({ 't.json': other }),
+        ];
 
         expect(diffDumps(a, b, true)[0].lines).toEqual([
             'system.data.frenzy\n    - true\n    + 2',

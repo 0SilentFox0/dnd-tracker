@@ -9,8 +9,12 @@ import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 
 const VOLATILE: ReadonlyArray<[RegExp, string]> = [
     [/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g, '<time>'],
+    [/(?<=[:[,])1[7-9]\d{11}(?=[,}\]])/g, '"<ms>"'],
     [/\b1[7-9]\d{11}\b/g, '<ms>'],
-    [/\b[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}\b/g, '<uuid>'],
+    [
+        /\b[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}\b/g,
+        '<uuid>',
+    ],
 ];
 
 /** Times and minted ids out, keys sorted: what is left is equal for two runs of one seed. */
