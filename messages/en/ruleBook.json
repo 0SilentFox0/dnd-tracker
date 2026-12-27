@@ -89,7 +89,7 @@
       "all": "A short rest returns everything",
       "number": "A short rest returns {amount}"
     },
-    "longRest": "A long rest returns everything",
+    "fullRest": "A long rest returns everything",
     "perRound": "From round 2, {amount} returns every round",
     "start": {
       "full": "A battle starts with a full reserve",

@@ -29,6 +29,7 @@ import { installedAbilityModules } from '@/lib/utils/abilities/registry/install'
 import { TRIGGER_REGISTRY } from '@/lib/utils/abilities/registry/triggers';
 import { needsSaves, needsSlots } from '@/lib/utils/abilities/saves-in-system';
 import { CONDITION_SUBJECTS } from '@/lib/utils/abilities/schema/conditions';
+import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import {
     MAX_MECHANICS,
     mechanicLabel,
@@ -165,7 +166,7 @@ function vocabulary(rules: Ruleset, offered: Offered) {
         ),
         conditionKeys: [
             ...ruleSystemOf(rules).conditionSet.keys,
-            ...(rules.conditions.custom ?? []).map(
+            ...customConditionsOf(rules).map(
                 (custom) => `${custom.key} (${custom.name})`
             ),
         ].join(', '),

@@ -7,6 +7,7 @@ import {
 } from './refs';
 
 import { collectKeysAndStrings, remapIds } from '@/lib/utils/content/remap-ids';
+import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -108,7 +109,7 @@ function dependencies(
 
             conditions.add(key);
             queue.push(
-                rules.conditions.custom?.find((c) => c.key === key)
+                customConditionsOf(rules).find((c) => c.key === key)
                     ?.abilityEffects
             );
         }
@@ -160,7 +161,7 @@ export function buildPack(
             return [sealed];
         });
 
-    const conditions = (rules.conditions.custom ?? [])
+    const conditions = customConditionsOf(rules)
         .filter((c) => needed.conditions.has(c.key))
         .flatMap((c): Condition[] => seal(c, c.name) ?? []);
 

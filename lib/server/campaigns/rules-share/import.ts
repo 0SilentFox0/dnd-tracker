@@ -12,6 +12,7 @@ import { idsOfRefs } from '@/lib/server/campaigns/rules-share/names';
 import { ContentError } from '@/lib/server/content/errors';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import type { Actor } from '@/lib/utils/api/access/actor';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import {
     type CustomMechanic,
@@ -21,6 +22,7 @@ import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import {
     type CustomCondition,
+    MAX_PACK_ENTRIES,
     type RulesPack,
     RulesPackSchema,
 } from '@/lib/utils/rules/share/pack';
@@ -34,12 +36,11 @@ import type { PackImportResult } from '@/lib/utils/rules/share/wire';
 
 export const PackImportBodySchema = z.strictObject({
     pack: z.unknown(),
-    choices: z
-        .record(
-            z.string().max(30),
-            z.enum(['take', 'skip', 'existing', 'separate'])
-        )
-        .optional(),
+    choices: boundedRecord(
+        z.enum(['take', 'skip', 'existing', 'separate']),
+        MAX_PACK_ENTRIES,
+        30
+    ).optional(),
     basis: z.string().max(40).optional(),
 });
 

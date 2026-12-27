@@ -87,7 +87,7 @@ function recoveryLines({ t, rules }: BookSectionContext): string[] {
 
     return [
         shortLine,
-        t('ruleBook.magic.longRest'),
+        t('ruleBook.magic.fullRest'),
         ...(kind === 'mana'
             ? [
                   ...(perRound > 0

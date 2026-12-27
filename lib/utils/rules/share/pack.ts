@@ -27,6 +27,13 @@ export const MAX_CONDITIONS = 50;
 
 const entries = (max: number) => z.array(z.unknown()).max(max);
 
+const MECHANIC_ENTRIES = MAX_MECHANICS + READY_MECHANIC_IDS.length;
+
+const SCALE_ENTRIES = MAX_SCALES + READY_SCALE_IDS.length;
+
+export const MAX_PACK_ENTRIES =
+    MECHANIC_ENTRIES + SCALE_ENTRIES + MAX_CONDITIONS;
+
 /** The envelope only: every entry is checked on its own by `readEntry` */
 export const RulesPackSchema = z.strictObject({
     format: z.literal('critnest.rules', {
@@ -47,8 +54,8 @@ export const RulesPackSchema = z.strictObject({
         )
         .max(LIST_LIMITS.refs)
         .optional(),
-    mechanics: entries(MAX_MECHANICS + READY_MECHANIC_IDS.length),
-    scales: entries(MAX_SCALES + READY_SCALE_IDS.length),
+    mechanics: entries(MECHANIC_ENTRIES),
+    scales: entries(SCALE_ENTRIES),
     conditions: entries(MAX_CONDITIONS),
 });
 

@@ -4,10 +4,11 @@ import {
     MAX_CONDITIONS,
     type RulesPack,
 } from './pack';
-import { readSlots, type Slot } from './read-slots';
+import { type EntryValue, readSlots, type Slot } from './read-slots';
 import { mapScaleRefs } from './rename-scale';
 
 import { remapIds } from '@/lib/utils/content/remap-ids';
+import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import {
     type CustomMechanic,
     MAX_MECHANICS,
@@ -234,11 +235,19 @@ function placeMechanic(
     return result;
 }
 
-const PLACE = {
-    scale: placeScale,
-    condition: placeCondition,
-    mechanic: placeMechanic,
-} as const;
+function place(
+    kind: PackKind,
+    value: EntryValue,
+    lists: Lists,
+    wanted: EntryChoice | undefined
+): Outcome {
+    if (kind === 'scale') return placeScale(value as Scale, lists, wanted);
+
+    if (kind === 'condition')
+        return placeCondition(value as CustomCondition, lists, wanted);
+
+    return placeMechanic(value as CustomMechanic, lists, wanted);
+}
 
 /** Entries of the file this one reads, and the names of what neither has */
 function dependencies(
@@ -254,7 +263,7 @@ function dependencies(
     const has = {
         scale: (id: string) => rules.scales.list.some((s) => s.id === id),
         condition: (key: string) =>
-            !!rules.conditions.custom?.some((c) => c.key === key),
+            customConditionsOf(rules).some((c) => c.key === key),
     };
 
     const wanted = [
@@ -291,7 +300,7 @@ function pass(
         readyName,
         mechanic: [...rules.customMechanics.list],
         scale: [...rules.scales.list],
-        condition: [...(rules.conditions.custom ?? [])],
+        condition: [...customConditionsOf(rules)],
     };
 
     const next: Links = {
@@ -310,8 +319,9 @@ function pass(
 
         const outcome =
             slot.value && problems.length === 0
-                ? PLACE[slot.kind](
-                      rewrite(slot.value, links) as never,
+                ? place(
+                      slot.kind,
+                      rewrite(slot.value, links),
                       lists,
                       choices[slot.key]
                   )
@@ -358,13 +368,13 @@ const marks = <T extends string>(
 ) => [...new Set([...(seeded ?? []), ...list.flatMap((e) => e.ready ?? [])])];
 
 function patchOf(rules: Ruleset, lists: Lists): RulesetPatch | null {
-    const { customMechanics, scales, conditions } = rules;
+    const { customMechanics, scales } = rules;
 
     const mechanics = lists.mechanic.slice(customMechanics.list.length);
 
     const newScales = lists.scale.slice(scales.list.length);
 
-    const custom = lists.condition.slice(conditions.custom?.length ?? 0);
+    const custom = lists.condition.slice(customConditionsOf(rules).length);
 
     const patch: RulesetPatch = {
         ...(mechanics.length > 0 && {
@@ -416,7 +426,7 @@ export function planImport(
         room: {
             mechanic: MAX_MECHANICS - ownMechanics(rules.customMechanics.list).length,
             scale: MAX_SCALES - ownScales(rules.scales.list).length,
-            condition: MAX_CONDITIONS - (rules.conditions.custom?.length ?? 0),
+            condition: MAX_CONDITIONS - customConditionsOf(rules).length,
         },
         foreignSystem: pack.system.key !== rules.system.key,
         patch: patchOf(rules, result.lists),

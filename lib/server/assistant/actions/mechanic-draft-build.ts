@@ -5,7 +5,9 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
+import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { isRecord } from '@/lib/utils/common/records/is-record';
+import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import {
     type CustomMechanic,
     MAX_MECHANICS,
@@ -24,14 +26,16 @@ const ERROR_LIMIT = 20;
 
 const ERROR_CHARS = 200;
 
+const DRAFT_KEYS = 40;
+
 export const proposeMechanicSchema = z.strictObject({
     summary: z.string().trim().min(1).max(200),
     mechanic: z.strictObject({
         name: z.string().trim().min(1).max(60),
         appliesTo: z.enum(['all', 'heroes', 'units']),
-        ability: z.record(z.string(), z.unknown()),
+        ability: boundedRecord(z.unknown(), DRAFT_KEYS),
     }),
-    scale: z.record(z.string(), z.unknown()).optional(),
+    scale: boundedRecord(z.unknown(), DRAFT_KEYS).optional(),
 });
 
 export type ProposeMechanicInput = z.output<typeof proposeMechanicSchema>;
@@ -153,7 +157,7 @@ function assertFitsRules(mechanic: CustomMechanic, rules: Ruleset): void {
         );
 
     const custom = new Set<string>(
-        (rules.conditions.custom ?? []).map((c) => c.key)
+        customConditionsOf(rules).map((c) => c.key)
     );
 
     const missing = [
