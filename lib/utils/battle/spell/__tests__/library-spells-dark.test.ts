@@ -137,7 +137,9 @@ function turnsOf(
 
         order = r.participants;
         seen.push(find(order, id));
-        order = updateParticipant(order, id, endTurnCleanup);
+        order = updateParticipant(order, id, (p) =>
+            endTurnCleanup(p, DEFAULT_RULES)
+        );
     }
 
     return { order, seen };
