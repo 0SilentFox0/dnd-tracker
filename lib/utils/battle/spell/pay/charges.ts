@@ -1,7 +1,7 @@
-import { usePool as spellUsePool } from './build';
 import { spellUseKey } from './keys';
 import { takeFromPool, usedOf } from './pool-use';
 import { reserveResource } from './reserve';
+import { usePool as spellUsePool } from './use-pool';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
