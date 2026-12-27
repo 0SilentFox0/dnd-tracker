@@ -52,7 +52,7 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
     },
     {
         file: 'systems/d20/rules/actions/action-uses.ts',
-        reason: 'labels of what a price may be put on, rendered by the rules form only',
+        reason: 'labels of what a price may be put on: the rules form and the limit refusal in battle show them',
     },
     {
         file: 'lib/utils/rules/action-budgets/schema.ts',

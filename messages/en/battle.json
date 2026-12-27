@@ -478,7 +478,7 @@
   },
   "refusal": {
     "notEnoughActions": "Needs {need, plural, one {# action} other {# actions}}, {left} left",
-    "actionLimit": "No more of this on this turn: {use}"
+    "actionLimit": "No more of this this turn: {use}"
   },
   "dock": {
     "checkWaiting": "A check is waiting",

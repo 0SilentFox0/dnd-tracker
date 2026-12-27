@@ -10,6 +10,7 @@ import type { ActionFacts } from '@/types/campaign/campaigns';
 export interface BudgetConflict {
     code:
         | 'overBudget'
+        | 'emptyPool'
         | 'limitUnreachable'
         | 'grantTooSmall'
         | 'manySwings'
@@ -54,9 +55,16 @@ export function actionBudgetConflicts(
 
     if (section.mode !== 'own') return [];
 
+    const costs = Object.values(section.costs).flatMap((c) =>
+        c ? [{ amount: c.amount, perTurn: perTurnOf(section, c.budget) }] : []
+    );
+
     const found: Record<BudgetConflict['code'], boolean> = {
-        overBudget: Object.values(section.costs).some(
-            (c) => !!c && c.amount > perTurnOf(section, c.budget)
+        overBudget: costs.some(
+            ({ amount, perTurn }) => perTurn > 0 && amount > perTurn
+        ),
+        emptyPool: costs.some(
+            ({ amount, perTurn }) => perTurn === 0 && amount > 0
         ),
         limitUnreachable: section.limits.some(
             (l) => l.perTurn > reachable(l.use, section)

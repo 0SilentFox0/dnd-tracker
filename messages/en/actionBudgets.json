@@ -49,6 +49,7 @@
   },
   "conflicts": {
     "overBudget": "A price is above its pool: the act takes all of it",
+    "emptyPool": "A price is on a pool that gets nothing per turn: the act is refused",
     "limitUnreachable": "A limit never applies: the actions run out first",
     "grantTooSmall": "An attack costs more than a “+1 action” ability",
     "manySwings": "Several attacks a turn, each with extra strikes",

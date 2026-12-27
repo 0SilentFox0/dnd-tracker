@@ -34,9 +34,9 @@
     "flagellantFrenzy": "{name} впадає в Шал від першої рани",
     "animosityVent": "{name} ображає й провокує {group}, поклик вичерпано",
     "passionRelease": "ДМ знімає з {name} {passion} ({group})",
-    "intimidateImmune": "{name} не лякається {source} (Ненависть)",
+    "intimidateImmune": "{name} має імунітет до залякування від {source} (Ненависть)",
     "intimidateWin": "{name} залякує {target} — Intimidate {roll} / {own}, РУ {sl} проти РУ Cool {foeSl}: Страх {rating}",
     "intimidateLose": "{name} не вдається залякати {target} — РУ {sl} проти РУ Cool {foeSl}",
-    "intimidateNoEffect": "{target} зараз не налякати"
+    "intimidateNoEffect": "{target} зараз не можна налякати"
   }
 }

@@ -52,6 +52,19 @@ describe('actionBudgetConflicts', () => {
         expect(codes(rulesWith(attack(4)))).toContain('overBudget');
     });
 
+    it('a price on a pool that holds nothing per turn', () => {
+        const rules = rulesWith({
+            budgets: [
+                { id: 'main', name: '', color: '', perTurn: 3 },
+                { id: 'minor', name: '', color: '', perTurn: 0 },
+            ],
+            costs: { attack: { budget: 'minor', amount: 1 } },
+        });
+
+        expect(codes(rules)).toContain('emptyPool');
+        expect(codes(rules)).not.toContain('overBudget');
+    });
+
     it('a limit the actions cannot reach', () => {
         const rules = rulesWith({
             ...attack(2),
