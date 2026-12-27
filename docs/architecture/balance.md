@@ -14,6 +14,8 @@ Start writes `hpMultiplier`/`damageMultiplier` into the enemy unit's `battleData
 
 The scaling is counted per one action; `computeFairScaling` then gives enemy HP `× heroes` and enemy damage `÷ units`, so the fight keeps its length and every bound moves with the pace. `target`/`base`/`reached` in the result are already in turn terms. Allied creatures and enemy heroes are converted to the pace of the side they are measured against; under `extraAttacks: 'once'` a multiattack (`UnitStats.strikes`) counts once a turn (heroes' own extra attacks are not known to the formula, so a hero with Extra Attack is overrated under `once`). In the XP mode nothing is scaled, so the pace does nothing there.
 
+Виміряно `pnpm balance-library --actions=three` (6 боїв на рядок, без карти, тож рух не враховано): перемог 73,6 % проти 77,4 % на типових правилах. Прийнято власником 2026-12-27 як є. Відомі відхилення: партії магів 68,8 % проти 91,7 % (темп множить шкоду героя й не дивиться, на скільки ходів вистачить слотів), воїни 10-го рівня 27 % проти 54 % (причину не з'ясовано).
+
 ## High-level parties
 
 Parties above L6 (average hero level, `heroLevel` in `PartyPower`) get a higher enemy target — `HIGH_LEVEL_DPR_BOOST`/`HIGH_LEVEL_HP_BOOST`, 0 up to L6, then linear: ×1 at L10, ×2 (cap) from L14 — because high-level abilities are not in the hero power formula.
