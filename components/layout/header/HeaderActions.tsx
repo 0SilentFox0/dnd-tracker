@@ -7,6 +7,7 @@ import { ShieldCheck } from 'lucide-react';
 import { UserAvatar } from '@/components/auth/UserAvatar';
 import { JoinBattleButton } from '@/components/campaigns/JoinBattleButton';
 import { WatchShowButton } from '@/components/campaigns/WatchShowButton';
+import { HelpSearchButton } from '@/components/help/search/HelpSearchButton';
 import { AbbreviationsInfoDialog } from '@/components/layout/header/AbbreviationsInfoDialog';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { WhatsNewButton } from '@/components/notifications/WhatsNewButton';
@@ -29,6 +30,7 @@ export function HeaderActions({
         <>
             {mode !== 'secondary' && <JoinBattleButton />}
             {mode !== 'secondary' && <WatchShowButton />}
+            {mode !== 'secondary' && <HelpSearchButton />}
             {mode !== 'secondary' && sessionUser?.email && <WhatsNewButton />}
             {mode !== 'secondary' && sessionUser?.email && <NotificationBell />}
             {mode !== 'primary' && <AbbreviationsInfoDialog />}

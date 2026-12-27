@@ -4,3 +4,4 @@ export { searchWindow, useSearchWindowOpen } from './search-window';
 export { useHelpOpen } from './useHelpOpen';
 export { useHelpSearch } from './useHelpSearch';
 export { useHelpTexts } from './useHelpTexts';
+export { useSearchHotkey } from './useSearchHotkey';
