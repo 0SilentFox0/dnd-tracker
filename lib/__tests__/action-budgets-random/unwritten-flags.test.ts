@@ -1,4 +1,4 @@
-// A budget with nothing in it reads as used from the first step, also before anything was spent
+// Flags are written with the first spending; until then an empty budget is refused by the economy alone
 import { describe, expect, it, vi } from 'vitest';
 
 import { d20Setup } from '../economy-parity/kit';
@@ -8,6 +8,7 @@ import { packRules } from '../magic-layers-parity/world';
 
 import '@/lib/test/install-systems';
 import '@/lib/server/systems/registry';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { ACTION_BUDGETS_DEFAULTS } from '@/lib/utils/rules/action-budgets/defaults';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -21,14 +22,13 @@ const noMinor = {
     budgets: ACTION_BUDGETS_DEFAULTS.budgets.slice(0, 1),
 };
 
+const rules = () => ({ ...packRules('srd-5.2'), actionBudgets: noMinor });
+
 describe('a section without a bonus budget', () => {
-    it('shows the bonus action as used for everyone at the start', async () => {
+    it('refuses a bonus action before anything was written', async () => {
         const [start] = await playBattle(
             {
-                ...d20Setup('dnd5e', 'srd-5.2', () => ({
-                    ...packRules('srd-5.2'),
-                    actionBudgets: noMinor,
-                })),
+                ...d20Setup('dnd5e', 'srd-5.2', rules),
                 seeds: 1,
                 moves: CORE_MOVES,
             },
@@ -41,10 +41,11 @@ describe('a section without a bonus budget', () => {
             participants: BattleParticipant[];
         };
 
-        expect(
-            participants
-                .filter((p) => !p.actionFlags.hasUsedBonusAction)
-                .map((p) => p.basicInfo.id)
-        ).toEqual([]);
+        expect(participants.length).toBeGreaterThan(0);
+
+        for (const p of participants) {
+            expect(p.battleData.actionBudget).toBeUndefined();
+            expect(canPay(p, { kind: 'minor' }, rules())).toBe(false);
+        }
     });
 });
