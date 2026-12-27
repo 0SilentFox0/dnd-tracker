@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Flag, Shield } from 'lucide-react';
 
@@ -60,7 +60,9 @@ function ActionHexFrame() {
     );
 }
 
-const BUDGET_ICONS: Record<string, typeof Shield | undefined> = {
+type CellIcon = ComponentProps<typeof DockCell>['icon'];
+
+const BUDGET_ICONS: Record<string, CellIcon | undefined> = {
     [MAIN_BUDGET]: actionIcon.attack,
     [MINOR_BUDGET]: actionIcon.bonus,
 };
@@ -78,7 +80,7 @@ const budgetCell = (
 
 type Cell = {
     key: string;
-    icon: typeof Shield;
+    icon: CellIcon;
     label: string;
     spent: boolean;
     count?: ReactNode;

@@ -28,5 +28,6 @@ export function slotCostLabelOf(
             ? joinLines(parts, ' · ')
             : spellSlotCostLabel(s, fallback);
 
-    return price ? joinLines([price, paid], ' · ') : paid;
+    // a cantrip has no slot to name
+    return price && paid ? joinLines([price, paid], ' · ') : (price ?? paid);
 }

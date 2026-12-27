@@ -1,5 +1,10 @@
 import { canCastBonusSpell } from './hero';
-import { tileCosts, type TileScene, type TurnSpell } from './tile-economy';
+import {
+    type TileCosts,
+    tileCosts,
+    type TileScene,
+    type TurnSpell,
+} from './tile-economy';
 
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
