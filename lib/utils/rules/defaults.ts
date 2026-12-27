@@ -1,3 +1,4 @@
+import { ACTION_BUDGETS_DEFAULTS } from './action-budgets/defaults';
 import { MAGIC_LAYERS_DEFAULTS } from './magic-layers/defaults';
 import type { CoreRuleset } from './section-shapes';
 
@@ -36,6 +37,7 @@ export const SECTION_DEFAULTS: SectionDefaults = {
     items: { enabled: false, attunementLimit: 3 },
     spellIngredients: { enabled: false, autoPay: true },
     magicLayers: MAGIC_LAYERS_DEFAULTS,
+    actionBudgets: ACTION_BUDGETS_DEFAULTS,
     customMechanics: { list: [] },
     scales: { list: [] },
 };

@@ -117,6 +117,8 @@ export const AbilitySchema = z
         trigger: TriggerSchema,
         condition: ConditionSchema.optional(),
         limits: LimitsSchema.optional(),
+        /** Explicit price in actions; wins over the campaign rule */
+        actionAmount: z.number().int().min(1).max(9).optional(),
         perform: z
             .discriminatedUnion('kind', [
                 z

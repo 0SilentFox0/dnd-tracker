@@ -51,6 +51,14 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'a validation issue key, shown by the rules form only; a sheet just reads the stored section',
     },
     {
+        file: 'systems/d20/rules/actions/action-uses.ts',
+        reason: 'labels of what a price may be put on, rendered by the rules form only',
+    },
+    {
+        file: 'lib/utils/rules/action-budgets/schema.ts',
+        reason: 'validation issue keys, shown by the rules form only; a sheet just salvages the stored section',
+    },
+    {
         file: 'lib/utils/rules/scales/schema.ts',
         reason: 'validation issue keys, shown by the rules form only; a sheet just salvages the stored list',
     },

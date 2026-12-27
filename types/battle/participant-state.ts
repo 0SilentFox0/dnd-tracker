@@ -84,3 +84,10 @@ export interface IngredientStock {
     purseCp: number;
     usedCp: number;
 }
+
+/** Spent and granted this turn, by budget id; `uses` counts purchases by action use. Absent: nothing was spent */
+export interface ActionBudgetState {
+    spent?: Record<string, number>;
+    extra?: Record<string, number>;
+    uses?: Record<string, number>;
+}

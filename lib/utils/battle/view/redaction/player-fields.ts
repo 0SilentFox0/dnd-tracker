@@ -122,6 +122,7 @@ const CORE_BATTLE_DATA: FieldRules<
     activeEffects: 'projected',
     equippedArtifacts: 'projected',
     pendingExtraActions: 'public',
+    actionBudget: 'public',
     forcedAction: 'hidden',
     restrictedActions: 'hidden',
     attacksLeft: 'public',

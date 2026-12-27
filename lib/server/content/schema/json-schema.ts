@@ -48,6 +48,7 @@ import {
     TransformSchema,
     WeaponOverrideSchema,
 } from '@/lib/utils/spells/model/fields/cast-effects';
+import { GrantCastSchema } from '@/lib/utils/spells/model/fields/grants';
 import {
     GrantAbilitySchema,
     SpellCastingTimeSchema,
@@ -99,6 +100,7 @@ const CORE_SHARED_SCHEMAS: ReadonlyArray<Entry> = [
     [SummonInlineSchema, 'SpellEffect.summonInline'],
     [TransformSchema, 'SpellEffect.transform'],
     [NaturalWeaponSchema, 'SpellEffect.naturalWeapon'],
+    [GrantCastSchema, 'SpellEffect.grantCast'],
     [WeaponOverrideSchema, 'SpellEffect.weaponOverride'],
     [SuppressConditionsSchema, 'SpellEffect.suppressConditions'],
     [NonRandomEffectSchema, 'NonRandomEffect'],

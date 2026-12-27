@@ -381,5 +381,18 @@
       "rollTrivial": "The roll cannot be failed or cannot be passed"
     },
     "scaleOutside": "Outside battle only a scale kept between battles pays."
+  },
+  "actionBudgets": {
+    "presets": {
+      "threeActions": "Three actions",
+      "threeActionsBonusMagic": "Three actions, magic as a bonus"
+    },
+    "uses": {
+      "secondAttack": "Second attack",
+      "spell": "Spell",
+      "item": "Item ability",
+      "gear": "Change of gear",
+      "control": "Spell control"
+    }
   }
 }

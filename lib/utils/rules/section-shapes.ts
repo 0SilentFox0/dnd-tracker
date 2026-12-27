@@ -8,6 +8,7 @@ import {
     CONDITION_KEYS,
     CUSTOM_CONDITION_KEY_RE,
 } from '@/lib/utils/abilities/schema/kinds';
+import { ActionBudgetsShape } from '@/lib/utils/rules/action-budgets/schema';
 import { MagicLayersShape } from '@/lib/utils/rules/magic-layers/schema';
 import {
     CustomMechanicSchema,
@@ -147,6 +148,7 @@ export const sectionSchemas = {
         autoPay: z.boolean(),
     }),
     magicLayers: MagicLayersShape,
+    actionBudgets: ActionBudgetsShape,
     system: z.strictObject({
         key: z.enum(RULE_SYSTEM_KEYS as [string, ...string[]], {
             message: UNKNOWN_SYSTEM_MESSAGE,

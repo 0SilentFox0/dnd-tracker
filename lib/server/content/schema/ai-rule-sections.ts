@@ -3,4 +3,5 @@ export const AI_HIDDEN_RULE_SECTIONS: readonly string[] = [
     'customMechanics',
     'scales',
     'magicLayers',
+    'actionBudgets',
 ];

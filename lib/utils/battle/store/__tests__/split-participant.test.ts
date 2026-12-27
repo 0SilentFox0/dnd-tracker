@@ -89,6 +89,31 @@ describe('splitParticipant / joinParticipant', () => {
         expect(joinParticipant(stored, p.basicInfo.battleId)).toEqual(p);
     });
 
+    it('the action budget lives in state and leaves the snapshot hash alone', () => {
+        const p = richParticipant();
+
+        const spent = {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                actionBudget: { spent: { main: 2 }, uses: { attack: 1 } },
+            },
+        };
+
+        const place = { orderIndex: 0, isPending: false };
+
+        const stored = splitParticipant(spent, place);
+
+        expect(stored.state.actionBudget).toEqual(spent.battleData.actionBudget);
+        expect(stored.snapshotHash).toBe(
+            splitParticipant(p, place).snapshotHash
+        );
+        expect(joinParticipant(stored, p.basicInfo.battleId)).toEqual(spent);
+        expect(splitParticipant(p, place).state).not.toHaveProperty(
+            'actionBudget'
+        );
+    });
+
     it('лічильники вмінь — у state', () => {
         const stored = splitParticipant(richParticipant(), {
             orderIndex: 0,

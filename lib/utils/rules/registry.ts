@@ -18,6 +18,7 @@ export const MECHANIC_REGISTRY = {
     defaultAttacks: true,
     customMechanics: true,
     scales: true,
+    actionBudgets: true,
     spellIngredients: true,
     magicLayers: true,
     outOfCombat: true,

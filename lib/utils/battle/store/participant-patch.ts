@@ -24,6 +24,7 @@ const CORE_PATCHABLE_FIELDS = {
         'activeEffects',
         'abilityUsage',
         'pendingExtraActions',
+        'actionBudget',
         'forcedAction',
         'restrictedActions',
         'position',
@@ -77,6 +78,7 @@ export const PATCHABLE_PARTICIPANT_FIELDS: PatchableFields = {
 
 /** Fields of `battleData` whose removal a patch can tell; any other one takes the whole participant */
 const CLEARABLE: ReadonlySet<string> = new Set([
+    'actionBudget',
     'forcedAction',
     'restrictedActions',
     'returnedThisTurn',

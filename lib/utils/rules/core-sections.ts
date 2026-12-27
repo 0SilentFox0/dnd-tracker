@@ -1,3 +1,7 @@
+import {
+    actionBudgetsReadable,
+    withoutUnknownBudgets,
+} from './action-budgets/schema';
 import { sectionItems } from './section-items';
 import type { RulesSection, SectionsContribution } from './sections';
 
@@ -85,6 +89,21 @@ export const CORE_SECTIONS: SectionsContribution = {
             group: 'mechanics',
             mechanic: true,
             items: scaleItems(),
+        },
+        actionBudgets: {
+            owner: 'core',
+            group: 'combat',
+            mechanic: true,
+            items: sectionItems('actionBudgets'),
+            refine: actionBudgetsReadable,
+            tidy: withoutUnknownBudgets,
+            merge: (current, patch) => {
+                const merged = { ...current, ...patch };
+
+                const next = withoutUnknownBudgets(merged);
+
+                return { next, touched: next === merged ? [] : ['costs'] };
+            },
         },
         spellIngredients: {
             owner: 'core',

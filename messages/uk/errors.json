@@ -724,5 +724,7 @@
   "mechanicDraftVariable": "Невідома змінна формули: {names}",
   "mechanicDraftScaleMissing": "Шкали немає ні в кампанії, ні в пропозиції: {names}",
   "mechanicDraftForeignRef": "Істота чи закляття не з цієї кампанії: {names}",
-  "mechanicDraftLimit": "Немає вільного місця для механіки чи шкали"
+  "mechanicDraftLimit": "Немає вільного місця для механіки чи шкали",
+  "notEnoughActions": "Потрібно {need, plural, one {# дія} few {# дії} many {# дій} other {# дії}}, є {left}",
+  "actionLimit": "Ліміт на цей хід вичерпано: {use}"
 }

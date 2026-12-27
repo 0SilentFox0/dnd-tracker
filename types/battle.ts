@@ -33,6 +33,7 @@ import type {
     PendingHit,
 } from '@/types/battle/grid';
 import type {
+    ActionBudgetState,
     AirborneState,
     ForcedActionState,
     IngredientStock,
@@ -396,6 +397,7 @@ export interface BattleParticipantBattleData extends ScaleBattleState {
     equippedArtifacts: EquippedArtifact[];
     artifactSets?: SetProgress[];
     pendingExtraActions?: number;
+    actionBudget?: ActionBudgetState;
     forcedAction?: ForcedActionState;
     restrictedActions?: RestrictedActionsState;
     attacksLeft?: number;

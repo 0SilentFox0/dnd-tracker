@@ -21,6 +21,7 @@ import type {
     PendingHit,
 } from '@/types/battle/grid';
 import type {
+    ActionBudgetState,
     AirborneState,
     ForcedActionState,
     IngredientStock,
@@ -78,6 +79,7 @@ export interface ParticipantState {
     activeEffects: unknown[];
     abilityUsage?: Record<string, AbilityUsageCounter>;
     pendingExtraActions?: number;
+    actionBudget?: ActionBudgetState;
     forcedAction?: ForcedActionState;
     restrictedActions?: RestrictedActionsState;
     position?: GridPoint;

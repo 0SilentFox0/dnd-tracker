@@ -5,9 +5,13 @@ import { itemsFromShape } from './sections';
 import { UnitGroupAppearanceSchema } from '@/lib/schemas/content/unit-groups';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { asRecord } from '@/lib/utils/common/records/json';
+import { ACTION_BUDGET_READERS } from '@/lib/utils/rules/action-budgets/schema';
 
 /** Lists of a section read entry by entry: read as none, the next save writes over all of them */
 const ENTRY_READERS: Record<string, (raw: unknown) => unknown> = {
+    'actionBudgets.budgets': ACTION_BUDGET_READERS.budgets,
+    'actionBudgets.costs': ACTION_BUDGET_READERS.costs,
+    'actionBudgets.limits': ACTION_BUDGET_READERS.limits,
     'conditions.custom': (raw) => {
         const kept = Array.isArray(raw) ? raw.flatMap(readCondition) : [];
 

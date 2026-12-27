@@ -291,11 +291,8 @@ function sameSourceAsBefore(
             (s) => s.ready && s.enabled && !isScaleModified(s)
         );
 
-    if (!base && key === 'magicLayers')
-        return (
-            hashJson(rules.magicLayers) ===
-            hashJson(SECTION_DEFAULTS.magicLayers)
-        );
+    if (!base && (key === 'magicLayers' || key === 'actionBudgets'))
+        return hashJson(rules[key]) === hashJson(SECTION_DEFAULTS[key]);
 
     if (!base)
         return (
