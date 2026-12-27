@@ -30,6 +30,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/numbers/save-rolls';
+import { layerRollDue } from '@/lib/utils/battle/spell/pay/roll';
 import { ingredientsGate } from '@/lib/utils/battle/spell/source/ingredients';
 import { resolveSpellSource } from '@/lib/utils/battle/spell/source/resolve-source';
 import { BattleRuleError, systemEvent } from '@/lib/utils/battle/store';
@@ -90,6 +91,8 @@ export async function planCast(
 
     const { source, system, castLevel } = terms;
 
+    assertLayerRoll(ctx, data, caster, source, castLevel ?? spell.level, serverRolls);
+
     const resolution = resolveCastTargets(
         ctx,
         { data, order, caster },
@@ -131,6 +134,34 @@ export async function planCast(
             ...picks,
         },
     };
+}
+
+/** Refused before any window opens, where the replay could no longer ask for the die */
+function assertLayerRoll(
+    ctx: BattleMutationContext,
+    data: SpellRequestData,
+    caster: BattleParticipant,
+    { free, grant, legendaryAbility }: CastPlan['source'],
+    level: number,
+    serverRolls: boolean
+): void {
+    const roll = layerRollDue(ctx.meta.rules, caster, level, {
+        isDMCast: free,
+        isLegendaryCast: !!legendaryAbility,
+        grant,
+    });
+
+    if (
+        roll?.rolls === 'player' &&
+        !data.preview &&
+        !serverRolls &&
+        !data.serverRoll &&
+        (data.castRoll === undefined || data.castRoll > 20)
+    )
+        throw new BattleRuleError(
+            'action_rejected',
+            API_ERRORS.CAST_ROLL_REQUIRED
+        );
 }
 
 /** Who casts what, and whether the named targets may be targeted at all. */

@@ -146,6 +146,12 @@ export async function executeCast(
             API_ERRORS.BATTLE_SPELL_SYSTEM_MISMATCH
         );
 
+    if (result.reason === 'rollRequired')
+        throw new BattleRuleError(
+            'action_rejected',
+            API_ERRORS.CAST_ROLL_REQUIRED
+        );
+
     if (!result.success)
         throw ruleErrorOf(
             'action_rejected',
@@ -232,14 +238,28 @@ function payIngredients(
     };
 }
 
-function fizzleResult(plan: CastPlan, result: CastSpellResult): MutationResult {
-    const paid = payIngredients(plan, result.allParticipantsUpdated);
+/** A failed cast may still summon: the consequences of the campaign's roll */
+async function fizzleResult(
+    plan: CastPlan,
+    result: CastSpellResult,
+    rng: Rng
+): Promise<MutationResult> {
+    const summoned = result.summons.length
+        ? await summonFor(plan, result.summons, result, rng)
+        : { order: result.allParticipantsUpdated, messages: [] };
+
+    const paid = payIngredients(plan, summoned.order);
 
     return {
         participants: paid.order,
         pending: plan.ctx.pending,
         events: [
-            battleActionToEvent(withLines(result.battleAction, paid.lines)),
+            battleActionToEvent(
+                withLines(result.battleAction, [
+                    ...summoned.messages,
+                    ...paid.lines,
+                ])
+            ),
         ],
     };
 }
@@ -263,31 +283,46 @@ export function spendLegendaryCast(
     });
 }
 
+const sceneOf = ({ ctx, deps }: CastPlan) => ({
+    campaignId: ctx.scene.campaignId,
+    battleId: ctx.scene.id,
+    rules: ctx.meta.rules,
+    deps,
+    round: ctx.scene.round,
+});
+
+const summonFor = (
+    plan: CastPlan,
+    requests: CastSpellResult['summons'],
+    result: CastSpellResult,
+    rng: Rng
+) =>
+    applyAbilitySummons(requests, result.allParticipantsUpdated, {
+        ...sceneOf(plan),
+        rng,
+        map: plan.ctx.meta.map,
+    });
+
 async function finalizeCast(
     plan: CastPlan,
     result: CastSpellResult,
     rng: Rng
 ): Promise<MutationResult> {
-    if (result.fizzled) return fizzleResult(plan, result);
+    if (result.fizzled) return fizzleResult(plan, result, rng);
 
-    const { ctx, resolution, deps } = plan;
+    const { ctx, resolution } = plan;
 
-    const scene = {
-        campaignId: ctx.scene.campaignId,
-        battleId: ctx.scene.id,
-        rules: ctx.meta.rules,
-        deps,
-        round: ctx.scene.round,
-    };
+    const scene = sceneOf(plan);
 
-    const summoned = await applyAbilitySummons(
+    const summoned = await summonFor(
+        plan,
         result.summons.map((r) =>
             r.inline && resolution.centre
                 ? { ...r, atCell: resolution.centre }
                 : r
         ),
-        result.allParticipantsUpdated,
-        { ...scene, rng, map: ctx.meta.map }
+        result,
+        rng
     );
 
     const transformed = await applyTransforms(

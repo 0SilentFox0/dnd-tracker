@@ -37,6 +37,7 @@ import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { healthSpent } from '@/lib/utils/battle/spell/pay/health';
 import { paidLines } from '@/lib/utils/battle/spell/pay/lines';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { type CastShare, spendShare } from '@/lib/utils/battle/spell/pay/share';
 import { spendGrantMove } from '@/lib/utils/battle/spell/source/grant-move';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -71,13 +72,14 @@ export function spendCastCost(
         isDMCast: boolean;
         isLegendaryCast?: boolean;
         grant?: SpellGrant;
+        share?: CastShare;
     }
 ): void {
     let caster = getP(state.flow, state.caster.basicInfo.id);
 
     const { resource } = cost;
 
-    if (resource) {
+    if (resource && cost.share !== 'none') {
         const choice = castChoice(
             state.flow.ctx.rules,
             state.spell,
@@ -86,7 +88,12 @@ export function spendCastCost(
 
         const unpaid = caster;
 
-        caster = resource.spend(unpaid, choice);
+        const spend = (p: BattleParticipant) =>
+            cost.share === 'half'
+                ? spendShare(state.flow.ctx.rules, p, choice, 'half')
+                : resource.spend(p, choice);
+
+        caster = spend(unpaid);
 
         const paid = resource.paidLevel?.(unpaid, caster, choice) ?? null;
 
@@ -105,7 +112,7 @@ export function spendCastCost(
             };
 
         if (state.suppressionRoll?.fired === 'slot')
-            caster = resource.spend(caster, choice);
+            caster = spend(caster);
 
         if (layered) {
             state.healthSpent = healthSpent(unpaid, caster);

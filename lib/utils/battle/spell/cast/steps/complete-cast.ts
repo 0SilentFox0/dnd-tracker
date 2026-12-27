@@ -7,6 +7,10 @@ import { fizzleCast } from '@/lib/utils/battle/spell/cast/steps/fizzle';
 import type { CastInit } from '@/lib/utils/battle/spell/cast/steps/init-cast';
 import { interruptedTargets } from '@/lib/utils/battle/spell/cast/steps/interrupt';
 import {
+    layerRoll,
+    runLayerFail,
+} from '@/lib/utils/battle/spell/cast/steps/layer-roll';
+import {
     type CastCost,
     payCastCost,
 } from '@/lib/utils/battle/spell/cast/steps/pay-cost';
@@ -60,7 +64,22 @@ export function completeCast({
             ...(settle.cast.success && { cancelledBy: params.cancelledBy }),
         });
 
-    if (spellGesturesFail(state, params)) return fizzleCast(state, { cost, settle, finish });
+    const roll = layerRoll(state, params);
+
+    if (roll) flow.messages.push(...roll.lines);
+
+    const onFail = roll?.onFail;
+
+    if (onFail)
+        return fizzleCast(state, {
+            cost: { ...cost, share: onFail.cost },
+            settle,
+            finish,
+            consequences: () => runLayerFail(state, onFail.effects),
+        });
+
+    if (spellGesturesFail(state, params))
+        return fizzleCast(state, { cost, settle, finish });
 
     const { castId, tag } = beginSustain({
         params,

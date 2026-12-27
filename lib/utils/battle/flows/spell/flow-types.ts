@@ -46,6 +46,8 @@ export interface SpellPick {
     needsAttackRolls?: boolean;
     /** the system rolls a casting test: the rolls step needs a test roll */
     castTest?: boolean;
+    /** The player enters the campaign's d20 roll for the spell */
+    layerRoll?: boolean;
     /** set with a casting test only: its declared extension moves the reach after the aim */
     reach?: SpellReach;
     diceSlots: number[];

@@ -17,14 +17,17 @@ export interface FizzleInput {
     settle?: CastSettle;
     finish: FinishBase;
     cancelledBy?: string;
+    /** Runs once the price is paid */
+    consequences?: () => void;
 }
 
 /** A failed or countered cast still pays its cost and settles the test, then ends without effects */
 export function fizzleCast(
     state: SpellCastState,
-    { cost, settle, finish, cancelledBy }: FizzleInput
+    { cost, settle, finish, cancelledBy, consequences }: FizzleInput
 ): CastSpellResult {
     payCastCost(state, cost, settle);
+    consequences?.();
 
     return finishSpellAction(state, {
         ...finish,

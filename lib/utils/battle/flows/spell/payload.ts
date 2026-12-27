@@ -51,7 +51,7 @@ export function spellPayload(s: SpellFlowState): SpellCastData {
             !perTargetChoice(s) &&
             s.pickedId && { pickedId: s.pickedId }),
         ...(perTargetChoice(s) && { pickedIds: pickedForTargets(s) }),
-        ...(s.pick?.castTest && castTestPayload(s)),
+        ...((s.pick?.castTest || s.pick?.layerRoll) && castTestPayload(s)),
         ...(s.useIngredient && { useIngredient: true as const }),
     };
 }

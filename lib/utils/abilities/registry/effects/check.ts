@@ -31,13 +31,17 @@ export const newCheckId = () =>
     ).join('');
 
 /** The numbers may come from other scales than the labelled one: the strictest of all of them holds */
-function veilOf(
+export function veilOf(
     rules: AbilityRunContext['rules'],
-    { scale, bonus, atLeast }: CheckEffect
+    {
+        scale,
+        bonus,
+        atLeast,
+    }: { scale?: string; bonus?: unknown; atLeast?: unknown }
 ): Pick<PendingCheck, 'veil'> {
     const ids = [bonus, atLeast].flatMap((value) =>
         typeof value === 'object' && value !== null && 'formula' in value
-            ? Array.from(value.formula.matchAll(/\bscale_([a-z0-9_]+)/g), (m) =>
+            ? Array.from(String(value.formula).matchAll(/\bscale_([a-z0-9_]+)/g), (m) =>
                   m[1].replace(/_chance$/, '')
               )
             : []

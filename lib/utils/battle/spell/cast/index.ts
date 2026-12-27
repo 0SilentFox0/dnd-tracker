@@ -10,10 +10,12 @@ import {
 import { prepareCastTest } from '@/lib/utils/battle/spell/cast/steps/prepare-cast-test';
 import {
     refuseManual,
+    refuseRollMissing,
     refuseSystemMismatch,
 } from '@/lib/utils/battle/spell/cast/steps/refusals';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/steps/tested-resolution';
 import { castUtility } from '@/lib/utils/battle/spell/cast/steps/utility';
+import { layerRollMissing } from '@/lib/utils/battle/spell/pay/roll';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
     CastSpellParams,
@@ -101,6 +103,9 @@ function runCast(params: CastSpellParams, spell: ChosenSpell): CastSpellResult {
     });
 
     if (unpayable) return unpayable;
+
+    if (layerRollMissing(params, readyCaster, phase.castLevel))
+        return refuseRollMissing(params, phase.spell, readyCaster);
 
     const state = buildCastState({ ...init, params, phase, cost });
 

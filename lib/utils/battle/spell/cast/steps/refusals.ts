@@ -68,3 +68,26 @@ export function refuseSystemMismatch({
         messages: [],
     };
 }
+
+export function refuseRollMissing(
+    params: CastSpellParams,
+    spell: ChosenSpell,
+    caster: BattleParticipant
+): CastSpellResult {
+    return {
+        success: false,
+        reason: 'rollRequired',
+        casterUpdated: caster,
+        allParticipantsUpdated: params.allParticipants,
+        battleAction: actionOf(
+            caster,
+            spell,
+            [],
+            params.battleId,
+            params.currentRound,
+            ''
+        ),
+        summons: [],
+        messages: [],
+    };
+}

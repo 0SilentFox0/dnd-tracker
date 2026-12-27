@@ -19,6 +19,11 @@ import { systemServerOf } from '@/lib/server/systems/lookup';
 import { castMishap } from '@/lib/utils/battle/spell/cast/steps/cast-test';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import {
+    layerRollDue,
+    throwLayerRoll,
+} from '@/lib/utils/battle/spell/pay/roll';
+import { type CastShare, spendShare } from '@/lib/utils/battle/spell/pay/share';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -41,6 +46,8 @@ export interface CastPayment {
     before: BattleParticipant;
     after: BattleParticipant;
     spentKey: string | undefined;
+    /** The campaign's roll for the spell, when it asks for one */
+    roll?: CastTestOutcome;
 }
 
 interface CastTestOutcome {
@@ -129,7 +136,7 @@ export async function planUtilityCast(
 
     const payment = payForCast(participant, spell, body, rules);
 
-    const test = rollCastTest(participant, spell, rules);
+    const test = payment.roll ?? rollCastTest(participant, spell, rules);
 
     const lands = !test || test.success;
 
@@ -180,6 +187,7 @@ function payForCast(
 
     if (!resource)
         return {
+            roll: rollOnSheet(rules, participant, level).roll,
             level,
             paidLevel: spell.level,
             before: participant,
@@ -213,15 +221,18 @@ function payForCast(
 
     if (!can.ok) throw refusal(can.shortage, rules);
 
-    const after = resource.spend(participant, choice);
+    const cast = layer ? (can.castLevel ?? spell.level) : level;
+
+    const { roll, share } = rollOnSheet(rules, participant, cast);
+
+    const after = spendShare(rules, participant, choice, share);
 
     const slotsBefore = participant.spellcasting.spellSlots;
 
     const slotsAfter = after.spellcasting.spellSlots;
 
-    const cast = layer ? (can.castLevel ?? spell.level) : level;
-
     return {
+        roll,
         level: cast,
         paidLevel: picks ? cast : spell.level,
         before: participant,
@@ -230,6 +241,23 @@ function payForCast(
             (k) =>
                 (slotsAfter[k]?.current ?? 0) < (slotsBefore[k]?.current ?? 0)
         ),
+    };
+}
+
+/** Out of combat the server throws the die; a failure costs its share and has no other consequence */
+function rollOnSheet(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    level: number
+): { roll?: CastTestOutcome; share?: CastShare } {
+    if (!layerRollDue(rules, caster, level)) return {};
+
+    const { passed } = throwLayerRoll(rules, caster, level, Math.random);
+
+    return {
+        // the margin feeds duration and system hooks of a tested base, which this roll is not
+        roll: { success: passed, margin: 0 },
+        ...(!passed && { share: rules.magicLayers.roll?.onFail.cost }),
     };
 }
 

@@ -7,6 +7,7 @@ export const needsRolls = (p: SpellPick) =>
     p.needsSaves ||
     !!p.needsAttackRolls ||
     !!p.castTest ||
+    !!p.layerRoll ||
     p.diceSlots.length > 0;
 
 export const optionMissing = (s: SpellFlowState): boolean =>
@@ -44,7 +45,7 @@ export function rollsComplete(s: SpellFlowState): boolean {
 
     return (
         s.pick.diceSlots.every((_, i) => typeof s.damage[i] === 'number') &&
-        (!s.pick.castTest || castTestRolled(s))
+        (!(s.pick.castTest || s.pick.layerRoll) || castTestRolled(s))
     );
 }
 

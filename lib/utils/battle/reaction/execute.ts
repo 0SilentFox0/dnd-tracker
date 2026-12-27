@@ -27,6 +27,7 @@ import {
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import { layerRollDue } from '@/lib/utils/battle/spell/pay/roll';
 import { recordSpellUse } from '@/lib/utils/battle/spell/source/limits';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { rollDiceList } from '@/lib/utils/common/dice';
@@ -215,6 +216,10 @@ function runSpellOption(
         slotKey,
         castLevel,
         grant,
+        // a reaction has no window to enter the campaign's roll in
+        ...(layerRollDue(flow.ctx.rules, reactor, castLevel ?? spell.level, {
+            grant,
+        }) && { castTest: { serverRoll: true as const } }),
         rng: flow.ctx.rng,
         crit: withoutReaction(flow.ctx.crit),
         map: flow.ctx.map,

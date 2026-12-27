@@ -107,6 +107,8 @@ export function choiceOf(
 interface PickOptions {
     castLevel?: number;
     castTest?: boolean;
+    /** `layerRollDue` of this cast says the player rolls */
+    layerRoll?: boolean;
     extension?: CastExtension;
 }
 
@@ -312,6 +314,7 @@ export function buildSpellPick(
         needsSaves: !auto && def.resolution.kind === 'save' && hasSaves(rules),
         ...(def.resolution.kind === 'attack' &&
             !auto && { needsAttackRolls: true }),
+        ...(opts.layerRoll && { layerRoll: true }),
         ...(opts.castTest && {
             castTest: true,
             reach: {

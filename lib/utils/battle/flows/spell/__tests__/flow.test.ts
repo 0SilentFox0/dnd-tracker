@@ -1374,3 +1374,32 @@ describe('an answer outside of sending', () => {
         );
     });
 });
+
+describe('the campaign roll in the spell flow', () => {
+    const asked: SpellPick = { ...aura, layerRoll: true };
+
+    const start = () =>
+        run(
+            { type: 'OPEN', casterId: 'me', level: 3 },
+            { type: 'PICK', pick: asked },
+            { type: 'TO_TARGETS' }
+        );
+
+    it('waits on the rolls step for the die and sends it', () => {
+        const waiting = start();
+
+        expect(waiting.step).toBe('rolls');
+        expect(rollsComplete(waiting)).toBe(false);
+
+        const done = spellFlow(waiting, { type: 'SET_CAST_ROLL', roll: 12 });
+
+        expect(rollsComplete(done)).toBe(true);
+        expect(spellPayload(done)).toMatchObject({ castRoll: 12 });
+    });
+
+    it('may ask the server for the die', () => {
+        const auto = spellFlow(start(), { type: 'SET_CAST_ROLL' });
+
+        expect(spellPayload(auto)).toMatchObject({ serverRoll: true });
+    });
+});

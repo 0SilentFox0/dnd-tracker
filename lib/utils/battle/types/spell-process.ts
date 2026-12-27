@@ -74,7 +74,7 @@ export interface CastSpellResult {
     summons: SummonRequest[];
     transforms?: TransformRequest[];
     messages: LogLine[];
-    reason?: 'systemMismatch';
+    reason?: 'systemMismatch' | 'rollRequired';
     /** Why the cast resource refused to pay */
     refusal?: Extract<CastResourceGate, { ok: false }>;
     fizzled?: boolean;

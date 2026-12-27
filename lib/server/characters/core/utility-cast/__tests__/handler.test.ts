@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -329,6 +329,58 @@ describe('castUtilityFor', () => {
                 message: API_ERRORS.MAGIC_POOL_CHANGED,
             });
             expect(tx.character.update).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('the campaign roll for a spell', () => {
+        const asked = (cost: 'full' | 'half' | 'none') => ({
+            ...rulesOf(true),
+            magicLayers: {
+                ...DEFAULT_RULES.magicLayers,
+                roll: {
+                    bonus: 0,
+                    atLeast: 11,
+                    perLevel: 0,
+                    fromLevel: 1,
+                    rolls: 'player' as const,
+                    onFail: { cost, effects: [] },
+                },
+            },
+        });
+
+        const hero = () => {
+            const p = caster();
+
+            return {
+                ...p,
+                basicInfo: { ...p.basicInfo, sourceType: 'character' as const },
+            };
+        };
+
+        afterEach(() => vi.restoreAllMocks());
+
+        it('the server rolls; a failure keeps the slot when it costs nothing', async () => {
+            vi.spyOn(Math, 'random').mockReturnValue(0);
+            built.mockReturnValue(hero());
+
+            await castUtilityFor(gate(asked('none')), { spellId: 's1' });
+
+            expect(tx.character.update).not.toHaveBeenCalled();
+            expect(writeCharacterLog.mock.calls[0][1][0].data).toMatchObject({
+                test: { success: false },
+            });
+        });
+
+        it('a passed roll pays as usual', async () => {
+            vi.spyOn(Math, 'random').mockReturnValue(0.99);
+            built.mockReturnValue(hero());
+
+            const res = await castUtilityFor(gate(asked('none')), {
+                spellId: 's1',
+            });
+
+            expect(res.resources.slotsSpent).toEqual({ '1': 2 });
+            expect(res.log.test).toMatchObject({ success: true });
         });
     });
 
