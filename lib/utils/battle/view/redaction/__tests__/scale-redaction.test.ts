@@ -45,7 +45,10 @@ const rulesWith = (visibleTo: 'all' | 'allies' | 'dm'): Ruleset => ({
     },
 });
 
-const of = (side: ParticipantSide, controlledBy: string): BattleParticipant => ({
+const of = (
+    side: ParticipantSide,
+    controlledBy: string
+): BattleParticipant => ({
     ...base,
     basicInfo: { ...base.basicInfo, side, controlledBy },
 });
@@ -70,14 +73,17 @@ describe('hidden numbers of a participant', () => {
         ['an enemy, a scale the rules hide', ParticipantSide.ENEMY, 'dm'],
         ['an enemy, an allies scale', ParticipantSide.ENEMY, 'allies'],
         ['an ally, a DM scale', ParticipantSide.ALLY, 'dm'],
-    ] as const)('%s: nothing of the scale or its roll', (_n, side, visibleTo) => {
-        for (const data of views(of(side, 'dm'), rulesWith(visibleTo))) {
-            expect((data.scales ?? {}) as Record<string, ScaleState>).toEqual(
-                {}
-            );
-            expect(data.lastCheck).toBeUndefined();
+    ] as const)(
+        '%s: nothing of the scale or its roll',
+        (_n, side, visibleTo) => {
+            for (const data of views(of(side, 'dm'), rulesWith(visibleTo))) {
+                expect(
+                    (data.scales ?? {}) as Record<string, ScaleState>
+                ).toEqual({});
+                expect(data.lastCheck).toBeUndefined();
+            }
         }
-    });
+    );
 
     it.each([ParticipantSide.ENEMY, ParticipantSide.ALLY])(
         'settled checks stay with the DM (%s)',
@@ -88,7 +94,10 @@ describe('hidden numbers of a participant', () => {
     );
 
     it('the player of the roller sees the die but not the numbers of a DM scale', () => {
-        for (const data of views(of(ParticipantSide.ALLY, 'me'), rulesWith('dm')))
+        for (const data of views(
+            of(ParticipantSide.ALLY, 'me'),
+            rulesWith('dm')
+        ))
             expect(data.lastCheck).toEqual({
                 id: 'roll',
                 scale: 'hidden',
@@ -99,7 +108,10 @@ describe('hidden numbers of a participant', () => {
     });
 
     it('a visible scale shows the whole roll', () => {
-        for (const data of views(of(ParticipantSide.ENEMY, 'dm'), rulesWith('all')))
+        for (const data of views(
+            of(ParticipantSide.ENEMY, 'dm'),
+            rulesWith('all')
+        ))
             expect(data.lastCheck).toEqual(base.battleData.lastCheck);
     });
 });
@@ -176,5 +188,80 @@ describe('thresholds of a cut scale', () => {
 
         for (const data of views(p, rulesWith('allies')))
             expect(data.resolvedAbilities).toHaveLength(1);
+    });
+});
+
+describe('a mechanic that uses a scale of the DM', () => {
+    const secretMechanic = resolved(
+        {
+            name: 'Secret mechanic',
+            trigger: { event: 'turnStart' },
+            condition: {
+                type: 'scaleAtLeast',
+                who: 'self',
+                scale: 'hidden',
+                value: 2,
+            },
+            effects: [],
+        },
+        { type: 'mechanic', id: 'secret' }
+    );
+
+    const withMechanic = (
+        side: ParticipantSide,
+        check: object = {}
+    ): BattleParticipant => {
+        const p = of(side, side === ParticipantSide.ALLY ? 'me' : 'dm');
+
+        return {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                resolvedAbilities: [secretMechanic],
+                pendingChecks: [
+                    {
+                        id: 'c',
+                        ownerId: p.basicInfo.id,
+                        abilityKey: secretMechanic.key,
+                        effectIndex: 0,
+                        veil: 'dm',
+                        event: { type: 'roundStart' },
+                        round: 1,
+                        depth: 0,
+                        dice: '1d20',
+                        bonus: 7,
+                        atLeast: 12,
+                        ...check,
+                    },
+                ],
+            },
+        };
+    };
+
+    it.each([ParticipantSide.ENEMY, ParticipantSide.ALLY])(
+        'is not sent (%s), one of an open scale is',
+        (side) => {
+            for (const data of views(withMechanic(side), rulesWith('dm')))
+                expect(data.resolvedAbilities).toEqual([]);
+
+            for (const data of views(withMechanic(side), rulesWith('all')))
+                expect(data.resolvedAbilities).toHaveLength(1);
+        }
+    );
+
+    it('leaves the own check its title and nothing of what it does', () => {
+        const own = ParticipantSide.ALLY;
+
+        for (const data of views(withMechanic(own), rulesWith('dm'))) {
+            expect(data.pendingChecks?.[0]).toMatchObject({
+                fallback: { name: 'Secret mechanic', effects: [] },
+            });
+            expect(JSON.stringify(data.pendingChecks)).not.toContain('hidden');
+        }
+
+        const ofScale = withMechanic(own, { scale: 'hidden' });
+
+        for (const data of views(ofScale, rulesWith('dm')))
+            expect(data.pendingChecks?.[0]).not.toHaveProperty('fallback');
     });
 });

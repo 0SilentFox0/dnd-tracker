@@ -61,7 +61,11 @@ export function scaleAbilities(
             { type: 'scale', id: scale.id, ...names },
             scale.thresholds
                 .filter((t) => t.effects.length > 0)
-                .map((t) => thresholdAbility(scale, t))
+                .map((t) => ({
+                    ...thresholdAbility(scale, t),
+                    // the player reads it in the breakdown of a number and knows the scale only by name
+                    ...(scale.visibleTo === 'dm' && names),
+                }))
         );
     });
 }

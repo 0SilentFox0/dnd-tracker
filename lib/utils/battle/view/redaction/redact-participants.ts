@@ -19,7 +19,7 @@ import {
 import {
     visibleLastCheck,
     visibleScales,
-    withoutHiddenThresholds,
+    withoutHiddenScaleAbilities,
     withShownScales,
 } from './scales';
 import { canSeeExactStats, type Viewer } from './visibility';
@@ -193,7 +193,11 @@ function redactOne(
             attacks: (attacks ?? []).map(redactAttack),
             equippedArtifacts: [],
             resolvedAbilities: redactAbilities(
-                withoutHiddenThresholds(resolvedAbilities ?? [], rules, false)
+                withoutHiddenScaleAbilities(
+                    resolvedAbilities ?? [],
+                    rules,
+                    false
+                )
             ),
             ...(!!p.battleData.pendingChecks?.length && {
                 pendingChecks: redactChecks(
@@ -314,7 +318,7 @@ function redactPatch(
                     resolvedAbilities:
                         battleData.resolvedAbilities &&
                         redactAbilities(
-                            withoutHiddenThresholds(
+                            withoutHiddenScaleAbilities(
                                 battleData.resolvedAbilities,
                                 rules,
                                 false

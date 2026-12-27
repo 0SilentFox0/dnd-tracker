@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { ParticipantSide } from '@/lib/constants/battle';
-import {
-    scaleAbilities,
-    withScales,
-} from '@/lib/utils/abilities/build/scales';
+import { scaleAbilities, withScales } from '@/lib/utils/abilities/build/scales';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
@@ -55,15 +52,21 @@ const valueOf = (p: BattleParticipant, id = 'fatigue') =>
 describe('withScales', () => {
     const rules = rulesWith(scale());
 
-    const build = (row: object, r = rules, who: 'heroes' | 'units' = 'heroes') =>
-        withScales(createMockParticipant(), row, r, who);
+    const build = (
+        row: object,
+        r = rules,
+        who: 'heroes' | 'units' = 'heroes'
+    ) => withScales(createMockParticipant(), row, r, who);
 
     it('takes the kept value, then the own start, then the start of the scale', () => {
         const characteristics = { ext: { scales: { fatigue: 3 } } };
 
         expect(
             valueOf(
-                build({ resources: { scales: { fatigue: 5 } }, characteristics })
+                build({
+                    resources: { scales: { fatigue: 5 } },
+                    characteristics,
+                })
             )
         ).toBe(5);
         expect(valueOf(build({ characteristics }))).toBe(3);
@@ -149,15 +152,17 @@ describe('thresholds', () => {
             thresholds: [{ ...tired.thresholds[0]!, when: 'atMost', value: 2 }],
         });
 
-        expect(scaleAbilities(rulesWith(calm), 'heroes')[0]?.condition).toEqual({
-            type: 'not',
-            condition: {
-                type: 'scaleAtLeast',
-                who: 'self',
-                scale: 'fatigue',
-                value: 3,
-            },
-        });
+        expect(scaleAbilities(rulesWith(calm), 'heroes')[0]?.condition).toEqual(
+            {
+                type: 'not',
+                condition: {
+                    type: 'scaleAtLeast',
+                    who: 'self',
+                    scale: 'fatigue',
+                    value: 3,
+                },
+            }
+        );
     });
 });
 
@@ -334,11 +339,7 @@ describe('hidden numbers', () => {
         const all = [participant(ParticipantSide.ENEMY, 'dm')];
 
         expect(
-            redactParticipantsForViewer(
-                { ...viewer, isDM: true },
-                all,
-                rules
-            )
+            redactParticipantsForViewer({ ...viewer, isDM: true }, all, rules)
         ).toBe(all);
     });
 
@@ -407,5 +408,37 @@ describe('hidden numbers', () => {
         );
 
         expect(JSON.stringify(entries[0]!.log).includes('"to":3')).toBe(told);
+    });
+});
+
+describe('a threshold of a DM scale', () => {
+    const named = (visibleTo: Scale['visibleTo']) =>
+        scaleAbilities(
+            rulesWith(
+                scale({
+                    visibleTo,
+                    thresholds: [
+                        {
+                            id: 't',
+                            name: 'Secret threshold',
+                            when: 'atLeast',
+                            value: 1,
+                            effects: [
+                                {
+                                    kind: 'modifyStat',
+                                    stat: 'attackBonus',
+                                    flat: -1,
+                                },
+                            ],
+                        },
+                    ] as Scale['thresholds'],
+                })
+            ),
+            'heroes'
+        ).map((a) => a.name);
+
+    it('goes by the name of the scale, an open one by its own', () => {
+        expect(named('dm')).toEqual(['Fatigue']);
+        expect(named('allies')).toEqual(['Secret threshold']);
     });
 });

@@ -60,8 +60,7 @@ export function redactChecks(
 
         const { id, ownerId, abilityKey, round, fallback } = entry;
 
-        const found =
-            fallback ?? abilities.find((a) => a.key === abilityKey);
+        const found = fallback ?? abilities.find((a) => a.key === abilityKey);
 
         return {
             id,
@@ -79,7 +78,13 @@ export function redactChecks(
     });
 }
 
-function nameOnly({ key, name, label, source, trigger }: ResolvedAbility) {
+export function nameOnly({
+    key,
+    name,
+    label,
+    source,
+    trigger,
+}: ResolvedAbility) {
     const view: Partial<ResolvedAbility> = {
         key,
         name,
@@ -112,9 +117,13 @@ const isSecretFlag = (e: ResolvedAbility['effects'][number]) =>
 const isCheck = (e: ResolvedAbility['effects'][number]) =>
     (e as AnyEffect).kind === 'check';
 
-export function redactAbilities(abilities: ResolvedAbility[]): ResolvedAbility[] {
+export function redactAbilities(
+    abilities: ResolvedAbility[]
+): ResolvedAbility[] {
     return abilities.flatMap((a) => {
-        const effects = a.effects.filter((e) => !isSecretFlag(e) && !isCheck(e));
+        const effects = a.effects.filter(
+            (e) => !isSecretFlag(e) && !isCheck(e)
+        );
 
         if (!effects.length && a.effects.length && !a.effects.some(isCheck))
             return [];

@@ -1,8 +1,15 @@
+import { nameOnly } from './redact-parts';
+
+import { scaleIdsOf } from '@/lib/utils/rules/scales/conflicts';
 import { scaleVeil } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { LastCheck, PendingEntry } from '@/types/battle/checks';
+import type {
+    LastCheck,
+    PendingCheck,
+    PendingEntry,
+} from '@/types/battle/checks';
 import type { ScaleState } from '@/types/battle/scales';
 
 type Scales = Record<string, ScaleState>;
@@ -18,19 +25,34 @@ export const shownScaleIds = (rules: Ruleset, ownSide: boolean) =>
             .map((s) => s.id)
     );
 
-/** A viewer without the number would read it as 0 and take every "at most" threshold as reached */
-export function withoutHiddenThresholds(
+const dmScaleIds = (rules: Ruleset) =>
+    rules.scales.list.filter((s) => s.visibleTo === 'dm').map((s) => s.id);
+
+/**
+ * Without the thresholds of a number the viewer does not get (it would read as 0 and reach every "at most" one)
+ * and without the mechanics that use a scale of the DM
+ */
+export function withoutHiddenScaleAbilities(
     abilities: ResolvedAbility[],
     rules: Ruleset,
     ownSide: boolean
 ): ResolvedAbility[] {
-    if (!abilities.some((a) => a.source?.type === 'scale')) return abilities;
+    const secret = dmScaleIds(rules);
+
+    if (!secret.length && !abilities.some((a) => a.source?.type === 'scale'))
+        return abilities;
 
     const shown = shownScaleIds(rules, ownSide);
 
-    const kept = abilities.filter(
-        (a) => a.source.type !== 'scale' || shown.has(a.source.id)
-    );
+    const kept = abilities.filter((a) => {
+        if (a.source?.type === 'scale') return shown.has(a.source.id);
+
+        if (a.source?.type !== 'mechanic' || !secret.length) return true;
+
+        const used = scaleIdsOf(a);
+
+        return !secret.some((id) => used.has(id));
+    });
 
     return kept.length === abilities.length ? abilities : kept;
 }
@@ -71,6 +93,25 @@ export function visibleLastCheck(
     return rest;
 }
 
+/** A check of no scale is titled by its mechanic, and the mechanic itself is not sent */
+function veiledCheck(
+    check: PendingCheck,
+    abilities: ResolvedAbility[] | undefined
+): PendingCheck {
+    const { fallback: _fallback, ...rest } = check;
+
+    const found =
+        check.fallback ?? abilities?.find((a) => a.key === check.abilityKey);
+
+    return {
+        ...rest,
+        bonus: 0,
+        atLeast: 0,
+        veiled: true,
+        ...(!check.scale && found && { fallback: nameOnly(found) }),
+    };
+}
+
 type WithBattleData = {
     battleData?: Partial<BattleParticipant['battleData']>;
 };
@@ -91,7 +132,7 @@ export function withShownScales<T extends WithBattleData>(
 
     const abilities =
         resolvedAbilities &&
-        withoutHiddenThresholds(resolvedAbilities, rules, true);
+        withoutHiddenScaleAbilities(resolvedAbilities, rules, true);
 
     const last =
         lastCheck &&
@@ -131,7 +172,7 @@ export function withShownScales<T extends WithBattleData>(
             ...(secret && {
                 pendingChecks: pendingChecks!.map((c) =>
                     c.kind !== 'strike' && hides(c)
-                        ? { ...c, bonus: 0, atLeast: 0, veiled: true as const }
+                        ? veiledCheck(c, resolvedAbilities)
                         : c
                 ),
             }),
