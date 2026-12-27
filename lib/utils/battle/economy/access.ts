@@ -8,6 +8,7 @@ import {
 import type {
     ActionCost,
     BudgetLeft,
+    EconomyBlock,
     RuleSystemEconomy,
 } from '@/lib/utils/battle/economy/types';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
@@ -46,11 +47,17 @@ export const budgetsLeft = (
     rules: EconomyRules
 ): BudgetLeft[] => economyOf(rules).budgets(p);
 
+export const blockOf = (
+    p: BattleParticipant,
+    cost: ActionCost,
+    rules: Ruleset
+): EconomyBlock | null => economyOf(rules).blocker(p, cost, rules);
+
 export const canPay = (
     p: BattleParticipant,
     cost: ActionCost,
     rules: Ruleset
-): boolean => economyOf(rules).blocker(p, cost, rules) === null;
+): boolean => blockOf(p, cost, rules) === null;
 
 export function spendOwnAction(
     p: BattleParticipant,

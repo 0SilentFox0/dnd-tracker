@@ -44,7 +44,9 @@ const costOf = (use: string): ActionCost => ({
             ? 'attack'
             : use === 'ability'
               ? 'ability'
-              : `action:${use}`,
+              : use === 'spell'
+                ? 'spell'
+                : `action:${use}`,
 });
 
 export function banishedActionBlock(
@@ -61,7 +63,8 @@ export function banishedActionBlock(
 export function restrictedActionBlock(
     p: BattleParticipant,
     use: string,
-    rules: Ruleset
+    rules: Ruleset,
+    cost: ActionCost = costOf(use)
 ): LogLine | null {
     const banished = banishedActionBlock(p, use);
 
@@ -71,7 +74,7 @@ export function restrictedActionBlock(
 
     if (
         !r ||
-        !restrictedOnly(p, rules, costOf(use)) ||
+        !restrictedOnly(p, rules, cost) ||
         (r.only as string[]).includes(use)
     )
         return null;

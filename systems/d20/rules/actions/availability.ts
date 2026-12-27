@@ -7,12 +7,15 @@ import { stanchTargets } from './stanch';
 import { studiableZones, studyEffects } from './study';
 
 import {
+    type ActionCost,
     actionReason,
+    ATTACK_COST,
     baseMovement,
+    blockOf,
     canInteract,
-    canPay,
     type CoreActionAvailability,
     type CoreActionDef,
+    economyRefusal,
     findFlags,
     hasCondition,
     hasPoolAttack,
@@ -54,6 +57,23 @@ export function coreActionCost(
 
 export const isAttackAction = (key: CoreActionKey) =>
     key === 'grapple' || key === 'shove';
+
+/** Null: the act is paid with movement */
+export function costOfCoreAction(
+    key: CoreActionKey,
+    actor: BattleParticipant,
+    participants: BattleParticipant[]
+): ActionCost | null {
+    const cost = coreActionCost(key, actor, participants);
+
+    if (cost === 'bonusAction') return { kind: 'minor', use: `action:${key}` };
+
+    if (cost !== 'action') return null;
+
+    return isAttackAction(key)
+        ? ATTACK_COST
+        : { kind: 'main', use: `action:${key}` };
+}
 
 export const standUpCost = (p: BattleParticipant, rules: Ruleset) =>
     Math.ceil(baseMovement(p, rules) / STAND_UP_COST_DIVISOR);
@@ -189,30 +209,26 @@ export function coreActionAvailability(
     map: BattleMapConfig | null | undefined,
     rules: Ruleset
 ): CoreActionAvailability {
-    const cost = coreActionCost(key, actor, participants);
+    const cost = costOfCoreAction(key, actor, participants);
 
-    if (
-        cost === 'bonusAction' &&
-        !canPay(actor, { kind: 'minor', use: `action:${key}` }, rules)
-    )
-        return { ok: false, reason: actionReason('bonusUsed') };
+    const block =
+        cost && !(isAttackAction(key) && hasPoolAttack(actor))
+            ? blockOf(actor, cost, rules)
+            : null;
 
-    if (
-        cost === 'action' &&
-        !canPay(
-            actor,
-            {
-                kind: 'main',
-                use: isAttackAction(key) ? 'attack' : `action:${key}`,
-            },
-            rules
-        ) &&
-        !(isAttackAction(key) && hasPoolAttack(actor))
-    )
-        return { ok: false, reason: actionReason('actionUsed') };
+    if (cost && block) {
+        const spent = actionReason(
+            cost.kind === 'minor' ? 'bonusUsed' : 'actionUsed'
+        );
+
+        return {
+            ok: false,
+            reason: economyRefusal(block, spent, cost, rules),
+        };
+    }
 
     const restricted =
-        cost === 'action'
+        cost?.kind === 'main'
             ? restrictedActionBlock(
                   actor,
                   isAttackAction(key) ? 'attack1' : key,

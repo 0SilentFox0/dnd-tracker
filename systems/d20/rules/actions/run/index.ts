@@ -4,10 +4,9 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
     actionReason,
-    applyBonusActionUsed,
-    applyMainActionUsed,
-    canPay,
+    blockOf,
     dynamicTextRef,
+    economyRefusal,
     findParticipant,
     hasPoolAttack,
     replaceParticipant,
@@ -15,11 +14,12 @@ import {
     type RunCoreActionInput,
     type RunCoreActionResult,
     spendFromPool,
+    spendOwnAction,
     textRef,
 } from '@/lib/utils/battle/kit';
 import { restrictedActionBlock } from '@/lib/utils/systems-kit/battle';
 import {
-    coreActionCost,
+    costOfCoreAction,
     isAttackAction,
     validateCoreAction,
 } from '@/systems/d20/rules/actions/availability';
@@ -30,58 +30,44 @@ import type { CoreActionBody } from '@/systems/d20/rules/actions/schema';
 import { readiedAttack } from '@/systems/d20/rules/reactions/readied';
 import type { BattleParticipant } from '@/types/battle';
 
-function spendAction(
-    actor: BattleParticipant,
-    participants: BattleParticipant[],
-    key: CoreActionKey,
-    rules: Ruleset
-): BattleParticipant {
-    const attack = isAttackAction(key);
-
-    const use = attack ? 'attack' : (`action:${key}` as const);
-
-    if (
-        !(attack && hasPoolAttack(actor)) &&
-        !canPay(actor, { kind: 'main', use }, rules)
-    )
-        throw ruleErrorOf('action_used', actionReason('actionUsed'));
-
-    return attack
-        ? spendFromPool(actor, participants, rules)
-        : applyMainActionUsed(actor, rules, use);
-}
-
 function spendForCost(
     actor: BattleParticipant,
     participants: BattleParticipant[],
     key: CoreActionKey,
     rules: Ruleset
 ): BattleParticipant {
-    const cost = coreActionCost(key, actor, participants);
+    const cost = costOfCoreAction(key, actor, participants);
 
-    if (
-        cost === 'bonusAction' &&
-        !canPay(actor, { kind: 'minor', use: `action:${key}` }, rules)
-    )
-        throw ruleErrorOf('action_used', actionReason('bonusUsed'));
+    if (!cost) return actor;
 
-    if (cost === 'action') {
-        const attack = isAttackAction(key);
+    const attack = isAttackAction(key);
 
-        // Extra Attack swings belong to the already-spent action, not the restricted one.
-        const restricted =
-            attack && hasPoolAttack(actor)
-                ? null
-                : restrictedActionBlock(actor, attack ? 'attack1' : key, rules);
+    // Extra Attack swings belong to the already-spent action, not the restricted one.
+    const fromPool = attack && hasPoolAttack(actor);
 
-        if (restricted) throw ruleErrorOf('action_rejected', restricted);
+    const block = fromPool ? null : blockOf(actor, cost, rules);
 
-        return spendAction(actor, participants, key, rules);
+    if (block) {
+        const spent = actionReason(
+            cost.kind === 'minor' ? 'bonusUsed' : 'actionUsed'
+        );
+
+        throw ruleErrorOf(
+            'action_used',
+            economyRefusal(block, spent, cost, rules)
+        );
     }
 
-    if (cost !== 'bonusAction') return actor;
+    const restricted =
+        cost.kind === 'main' && !fromPool
+            ? restrictedActionBlock(actor, attack ? 'attack1' : key, rules)
+            : null;
 
-    return applyBonusActionUsed(actor, rules, `action:${key}`);
+    if (restricted) throw ruleErrorOf('action_rejected', restricted);
+
+    return attack && cost.kind === 'main'
+        ? spendFromPool(actor, participants, rules)
+        : spendOwnAction(actor, cost, rules);
 }
 
 export function runCoreAction(

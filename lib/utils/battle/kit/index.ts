@@ -216,11 +216,21 @@ export {
 } from '@/lib/utils/battle/damage/regen-guard';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export {
+    blockOf,
     canPay,
     economyOf,
+    spendOwnAction,
     turnUntouched,
 } from '@/lib/utils/battle/economy/access';
-export type { ActionUse } from '@/lib/utils/battle/economy/types';
+export {
+    ATTACK_COST,
+    secondAttackCost,
+} from '@/lib/utils/battle/economy/costs';
+export { economyRefusal } from '@/lib/utils/battle/economy/refusal';
+export type {
+    ActionCost,
+    ActionUse,
+} from '@/lib/utils/battle/economy/types';
 export { replaceTerrain } from '@/lib/utils/battle/grid';
 export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 export {

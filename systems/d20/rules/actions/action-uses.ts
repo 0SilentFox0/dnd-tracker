@@ -12,7 +12,11 @@ export const D20_ACTION_USES: NonNullable<RuleSystemCombat['actionUses']> = [
     { use: 'gear', label: 'rulesBuilder.actionBudgets.uses.gear' },
     { use: 'control', label: 'rulesBuilder.actionBudgets.uses.control' },
     ...Object.entries(CORE_ACTION_REGISTRY)
-        .filter(([, def]) => def.cost === 'action')
+        // grapple and shove are bought as attacks
+        .filter(
+            ([key, def]) =>
+                def.cost === 'action' && key !== 'grapple' && key !== 'shove'
+        )
         .map(([key]) => ({
             use: `action:${key}` as const,
             label: `battleCommon.coreActions.${key as keyof typeof CORE_ACTION_REGISTRY}` as const,
