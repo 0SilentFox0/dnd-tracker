@@ -328,7 +328,7 @@ describe('canCastBonusSpell', () => {
     });
 
     it('a system without slots asks only for the bonus action', () => {
-        const rules = { system: { key: 'wfrp' } };
+        const rules = { ...DEFAULT_RULES, system: { key: 'wfrp' } };
 
         expect(canCastBonusSpell(hero(0), [healingWord], rules)).toBe(true);
         expect(canCastBonusSpell(hero(0, true), [healingWord], rules)).toBe(

@@ -37,7 +37,7 @@ const writePool = (p: BattleParticipant, n: number): BattleParticipant => ({
     battleData: { ...p.battleData, pendingExtraActions: n },
 });
 
-export const withActionPool = (
+const withActionPool = (
     p: BattleParticipant,
     n: number
 ): BattleParticipant =>

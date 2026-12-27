@@ -313,7 +313,7 @@
     "systems/d20/ui/hero/path/BackgroundSection.tsx#BackgroundSection": 127,
     "systems/d20/ui/hero/quiz/player/PlayerQuizForm.tsx#PlayerQuizForm": 122,
     "systems/skilltrees/ui/content/skills/SkillsList.tsx#SkillsList": 157,
-    "systems/wfrp/hooks/useMomentumPanel.ts#useMomentumPanel": 159,
+    "systems/wfrp/hooks/useMomentumPanel.ts#useMomentumPanel": 157,
     "systems/wfrp/ui/battle/ConditionTestPanel.tsx#ConditionTestPanel": 123,
     "systems/wfrp/ui/battle/momentum/MomentumPanel.tsx#MomentumPanel": 155,
     "systems/wfrpcareers/ui/dm/CareersPage.tsx#CareersPage": 125,

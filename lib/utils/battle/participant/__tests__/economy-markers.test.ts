@@ -7,6 +7,7 @@ import {
 
 import { makeEffect, makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { attacksPerAction } from '@/lib/utils/battle/attack/attacks-left';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const marked = (
@@ -24,12 +25,12 @@ const me = () => makeParticipant({ id: 'me' });
 
 describe('economy markers', () => {
     it('without markers the helpers only set their own flag', () => {
-        const a = applyMainActionUsed(me());
+        const a = applyMainActionUsed(me(), DEFAULT_RULES);
 
         expect(a.actionFlags.hasUsedAction).toBe(true);
         expect(a.actionFlags.hasUsedBonusAction).toBe(false);
 
-        const b = applyBonusActionUsed(me());
+        const b = applyBonusActionUsed(me(), DEFAULT_RULES);
 
         expect(b.actionFlags.hasUsedBonusAction).toBe(true);
         expect(b.actionFlags.hasUsedAction).toBe(false);
@@ -43,7 +44,7 @@ describe('economy markers', () => {
             battleData: { ...p.battleData, pendingExtraActions: 1 },
         };
 
-        const next = applyMainActionUsed(pooled);
+        const next = applyMainActionUsed(pooled, DEFAULT_RULES);
 
         expect(next.battleData.pendingExtraActions).toBe(0);
         expect(next.actionFlags.hasUsedAction).toBe(false);
@@ -55,14 +56,14 @@ describe('economy markers', () => {
         const next = applyMainActionUsed({
             ...p,
             battleData: { ...p.battleData, pendingExtraActions: 0 },
-        });
+        }, DEFAULT_RULES);
 
         expect(next.actionFlags.hasUsedAction).toBe(true);
         expect(next.actionFlags.hasUsedBonusAction).toBe(true);
     });
 
     it('action_or_bonus: a bonus action spends the action', () => {
-        const next = applyBonusActionUsed(marked(me(), 'action_or_bonus'));
+        const next = applyBonusActionUsed(marked(me(), 'action_or_bonus'), DEFAULT_RULES);
 
         expect(next.actionFlags.hasUsedAction).toBe(true);
         expect(next.actionFlags.hasUsedBonusAction).toBe(true);

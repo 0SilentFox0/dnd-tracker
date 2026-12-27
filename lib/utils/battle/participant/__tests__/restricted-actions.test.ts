@@ -16,7 +16,7 @@ import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rule
 const hasted = () => {
     const p = makeParticipant({ id: 'me' });
 
-    return grantRestricted(grantExtraActions(p, 1), 1, ['attack1', 'dash']);
+    return grantRestricted(grantExtraActions(p, 1, DEFAULT_RULES), 1, ['attack1', 'dash']);
 };
 
 describe('restricted extra actions', () => {
@@ -29,7 +29,7 @@ describe('restricted extra actions', () => {
     });
 
     it('after the first action only the granted kinds remain', () => {
-        const p = applyMainActionUsed(hasted());
+        const p = applyMainActionUsed(hasted(), DEFAULT_RULES);
 
         expect(restrictedOnly(p, DEFAULT_RULES)).toBe(true);
         expect(restrictedActionBlock(p, 'spell', DEFAULT_RULES)).not.toBeNull();
@@ -37,14 +37,14 @@ describe('restricted extra actions', () => {
     });
 
     it('spendFromPool in restricted mode gives a single attack', () => {
-        const p = spendFromPool(applyMainActionUsed(hasted()), [], DEFAULT_RULES);
+        const p = spendFromPool(applyMainActionUsed(hasted(), DEFAULT_RULES), [], DEFAULT_RULES);
 
         expect(p.actionFlags.hasUsedAction).toBe(true);
         expect(p.battleData.attacksLeft ?? 0).toBe(0);
     });
 
     it('a plain extra action grants no restriction', () => {
-        const p = grantExtraActions(makeParticipant({ id: 'me' }), 1);
+        const p = grantExtraActions(makeParticipant({ id: 'me' }), 1, DEFAULT_RULES);
 
         expect(p.battleData.restrictedActions).toBeUndefined();
         expect(restrictedActionBlock(p, 'spell', DEFAULT_RULES)).toBeNull();

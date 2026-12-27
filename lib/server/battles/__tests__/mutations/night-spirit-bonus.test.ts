@@ -8,6 +8,7 @@ import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { BattleRuleError } from '@/lib/utils/battle/store';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { FEAT_MECHANICS } from '@/scripts/templates/systems/d20/srd/overrides/feats';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
@@ -82,7 +83,7 @@ describe('boon of the night spirit: Merge with Shadows', () => {
 
         const h = r.participants.find((p) => p.basicInfo.id === 'hero')!;
 
-        expect(hasEffectMarker(applyMainActionUsed(h), 'invisible')).toBe(
+        expect(hasEffectMarker(applyMainActionUsed(h, DEFAULT_RULES), 'invisible')).toBe(
             false
         );
     });

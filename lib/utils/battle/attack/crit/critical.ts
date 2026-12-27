@@ -11,10 +11,7 @@ import { grantExtraActions } from '@/lib/utils/battle/participant/helpers';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
-import type {
-    CriticalEffect,
-    CriticalEffectType,
-} from '@/types/battle/crits';
+import type { CriticalEffect, CriticalEffectType } from '@/types/battle/crits';
 import type { TextRef } from '@/types/text';
 
 type EffectSpec = {
@@ -230,7 +227,9 @@ export function applyCriticalEffect(
         case 'lose_reaction':
             return economyOf(rules).lose(updated, ['reaction']);
         case 'free_attack':
-            return opts.offTurn ? updated : grantExtraActions(updated, 1);
+            return opts.offTurn
+                ? updated
+                : grantExtraActions(updated, 1, rules);
     }
 
     const spec = specFor(effect);
@@ -239,7 +238,7 @@ export function applyCriticalEffect(
 
     const base =
         effect.effect.type === 'combo_attack' && !opts.offTurn
-            ? grantExtraActions(updated, 1)
+            ? grantExtraActions(updated, 1, rules)
             : updated;
 
     const duration = spec.duration ?? effect.effect.duration ?? 1;

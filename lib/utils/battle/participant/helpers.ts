@@ -4,10 +4,8 @@ import {
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
-import { spendOwnAction } from '@/lib/utils/battle/economy/access';
-import { coreEconomy, withActionPool } from '@/lib/utils/battle/economy/core';
-import type { ActionCost, ActionUse } from '@/lib/utils/battle/economy/types';
-import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
+import { economyOf, spendOwnAction } from '@/lib/utils/battle/economy/access';
+import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { BattleParticipant } from '@/types/battle';
 
@@ -25,46 +23,25 @@ export function getEffectiveArmorClass(
     );
 }
 
-/** `rules` is optional only until every caller passes it */
-function applyOwnAction(
+export const applyMainActionUsed = (
     participant: BattleParticipant,
-    cost: ActionCost,
-    rules: Ruleset | undefined
-): BattleParticipant {
-    return rules
-        ? spendOwnAction(participant, cost, rules)
-        : endOwnActionStates(coreEconomy.spend(participant, cost));
-}
-
-export function applyMainActionUsed(
-    participant: BattleParticipant,
-    rules?: Ruleset,
+    rules: Ruleset,
     use?: ActionUse
-): BattleParticipant {
-    return applyOwnAction(participant, { kind: 'main', use }, rules);
-}
+): BattleParticipant =>
+    spendOwnAction(participant, { kind: 'main', use }, rules);
 
-export function applyBonusActionUsed(
+export const applyBonusActionUsed = (
     participant: BattleParticipant,
-    rules?: Ruleset,
+    rules: Ruleset,
     use?: ActionUse
-): BattleParticipant {
-    return applyOwnAction(participant, { kind: 'minor', use }, rules);
-}
+): BattleParticipant =>
+    spendOwnAction(participant, { kind: 'minor', use }, rules);
 
-export function grantExtraActions(
+export const grantExtraActions = (
     participant: BattleParticipant,
-    n: number
-): BattleParticipant {
-    return coreEconomy.grant(participant, n);
-}
-
-export function setExtraActionPool(
-    participant: BattleParticipant,
-    n: number
-): BattleParticipant {
-    return withActionPool(participant, n);
-}
+    n: number,
+    rules: Ruleset
+): BattleParticipant => economyOf(rules).grant(participant, n);
 
 export function actionsPerTurnPool(
     participant: BattleParticipant,

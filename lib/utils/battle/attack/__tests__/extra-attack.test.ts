@@ -98,7 +98,7 @@ describe('extra attack', () => {
 
     it('HOMM hero without the stat behaves like applyMainActionUsed', () => {
         expect(spendAttack(homm, [homm], sword)).toEqual(
-            applyMainActionUsed(homm)
+            applyMainActionUsed(homm, DEFAULT_RULES)
         );
     });
 

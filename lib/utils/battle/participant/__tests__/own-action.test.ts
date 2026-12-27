@@ -39,8 +39,8 @@ const ids = (p: BattleParticipant) => p.battleData.activeEffects.map((e) => e.id
 
 describe('ownAction states', () => {
     it('end when the bearer spends an action, a bonus action or a reaction', () => {
-        expect(ids(applyMainActionUsed(bearer()))).toEqual(['prone']);
-        expect(ids(applyBonusActionUsed(bearer()))).toEqual(['prone']);
+        expect(ids(applyMainActionUsed(bearer(), DEFAULT_RULES))).toEqual(['prone']);
+        expect(ids(applyBonusActionUsed(bearer(), DEFAULT_RULES))).toEqual(['prone']);
         expect(
             ids(spendCastEconomy(
                 bearer(),
@@ -54,7 +54,7 @@ describe('ownAction states', () => {
     it('states without the marker are untouched', () => {
         const p = makeParticipant({ id: 'x' });
 
-        expect(applyMainActionUsed(p).battleData.activeEffects).toEqual(
+        expect(applyMainActionUsed(p, DEFAULT_RULES).battleData.activeEffects).toEqual(
             p.battleData.activeEffects
         );
     });
@@ -74,7 +74,13 @@ describe('ownAction states', () => {
         });
 
         const after = (p: BattleParticipant) =>
-            ids(spendKeepingNew(p, applyBonusActionUsed, [old]));
+            ids(
+                spendKeepingNew(
+                    p,
+                    (x) => applyBonusActionUsed(x, DEFAULT_RULES),
+                    [old]
+                )
+            );
 
         expect(after(holding(old, effect('fresh', ['ownAction'])))).toEqual([
             'fresh',

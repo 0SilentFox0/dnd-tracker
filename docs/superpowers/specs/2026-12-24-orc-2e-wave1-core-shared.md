@@ -65,26 +65,15 @@
 
 Усі необов'язкові; відсутній хук = нинішня поведінка. Читання лише через аксесори поруч із наявними (`savesOf`, `proficiencyOf`).
 
-### 1. Економіка дій — `combat.economy?`
+### 1. Економіка дій — готовий шов
 
-```ts
-type ActionCost = { kind: 'main' | 'minor' | 'reaction'; amount?: number }; // amount типово 1
-interface RuleSystemEconomy {
-    blocker(p: BattleParticipant, cost: ActionCost, rules: Ruleset): TextRef | null;
-    spend(p: BattleParticipant, cost: ActionCost, rules: Ruleset): BattleParticipant;
-    reset(p: BattleParticipant, scope: 'turn' | 'reaction'): BattleParticipant;
-    left(p: BattleParticipant, rules: Ruleset): { kind: ActionCost['kind']; left: number; max: number }[];
-}
-// B/actions/economy.ts
-economyOf(rules): RuleSystemEconomy   // без хука — coreEconomy
-```
+Шов уже є: [специфікація дій за хід](2026-12-27-action-budgets-stage2-design.md), розділ «Один шов для двох епіків»; код у `lib/utils/battle/economy/` (`economyOf`, `canPay`, `spendOwnAction`). Хвиля 1 його бере, а не пише. Що відрізняється від початкового задуму цього розділу:
 
-- `coreEconomy` = нинішня логіка: `actionFlags` + `pendingExtraActions` + `actionEconomy.{bonusAction,reaction}`; `amount > 1` для неї — відмова.
-- Єдиний шлях витрати: `applyMainActionUsed`/`applyBonusActionUsed` (`B/participant/helpers.ts:66,85`), `spendCastEconomy` (`B/spell/cast/finish.ts:40`) викликають `economyOf(rules).spend`. Прямі записи прапорців переводяться на хелпер: `B/reaction/execute.ts:58`, `B/attack/critical.ts:230-236`, `B/spell/cast/finish.ts:50`, `B/maneuvers/dive.ts:52,101`, `systems/opportunity/rules/opportunity.ts:158`, `systems/retaliation/rules/after-attack.ts:52`.
-- Єдиний шлях перевірки «чи можу»: `USAGE` (`B/pipeline/ability-use.ts:67-85`), `B/attack-phase/request.ts:107`, `B/interaction/can-start-attack.ts:10`, `lib/server/battles/mutations/spell/cast-preflight.ts:261`, `turnExhausted` (`B/view/turn-exhausted.ts:13`) → `blocker`/`left`.
-- Скидання: `B/turn/turn-flags.ts:48-69` → `reset`.
-- Вартість у контенті: необов'язкове `actionAmount` (ціле 1–9) у схемі закляття (`lib/utils/spells/model/schema.ts:77-82`) і здібності; збережені `action`/`bonusAction`/`reaction` читаються як `main`/`minor`/`reaction` без міграції. Стелю `amount` перевіряє `limits` (шов 3).
-- Система з лічильником тримає його у своєму слоті й ставить `hasUsedAction` на нулі, тож читачі прапорця, яких хвиля не чіпає, лишаються правильними.
+- база дає **дані** `combat.actionRules` (бюджети й ціни), лічильник веде ядро (`battleData.actionBudget`), а не слот системи; це частина 2б, без неї `economyOf` завжди повертає `coreEconomy`;
+- `blocker` повертає код, текст відмови лишається в місця виклику;
+- ціна, більша за запас ходу, обрізається до запасу, а не відмовляє;
+- крім `blocker, spend, reset, left` є `lose`, `restore`, `grant`, `expire`, `untouched`: втрата дії не є дією і станів «до власної дії» не знімає;
+- `actionAmount` (1–9) у заклятті та здібності приходить із 2б; стелю `amount` перевіряє `limits` (шов 3).
 
 ### 2. Вердикт рятунку — `combat.saves.verdict?`
 

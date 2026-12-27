@@ -3,9 +3,7 @@ import type { Of } from './conditions';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { durationRounds } from '@/lib/utils/abilities/engine/core/formula/duration';
-import {
-    findParticipant,
-} from '@/lib/utils/abilities/engine/core/participants';
+import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { GUARD_KEY } from '@/lib/utils/abilities/engine/effects/marks';
 import {
     effectSource,
@@ -18,7 +16,10 @@ import {
     reduceExhaustion,
 } from '@/lib/utils/abilities/registry/effects/state/cleanse-filter';
 import { failedCureSaves } from '@/lib/utils/abilities/registry/effects/state/cure-save';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
 import {
     seg,
     type Segment,
@@ -69,11 +70,15 @@ export function applyGrantAction(
 
             const extra = effect.only
                 ? grantRestricted(
-                      grantExtraActions(bound, effect.extraActions ?? 0),
+                      grantExtraActions(
+                          bound,
+                          effect.extraActions ?? 0,
+                          ctx.rules
+                      ),
                       effect.extraActions ?? 0,
                       effect.only
                   )
-                : grantExtraActions(bound, effect.extraActions ?? 0);
+                : grantExtraActions(bound, effect.extraActions ?? 0, ctx.rules);
 
             const granted = effect.refreshReaction
                 ? resetSystemState(extra, 'reaction', ctx.rules)
