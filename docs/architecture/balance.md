@@ -14,7 +14,7 @@ Start writes `hpMultiplier`/`damageMultiplier` into the enemy unit's `battleData
 
 The scaling is counted per one action; `computeFairScaling` then gives enemy HP `× heroes` and enemy damage `÷ units`, so the fight keeps its length and every bound moves with the pace. `target`/`base`/`reached` in the result are already in turn terms. Allied creatures and enemy heroes are converted to the pace of the side they are measured against; under `extraAttacks: 'once'` a multiattack (`UnitStats.strikes`) counts once a turn (heroes' own extra attacks are not known to the formula, so a hero with Extra Attack is overrated under `once`). In the XP mode nothing is scaled, so the pace does nothing there.
 
-Виміряно `pnpm balance-library --actions=three` (6 боїв на рядок, без карти, тож рух не враховано): перемог 73,6 % проти 77,4 % на типових правилах. Прийнято власником 2026-12-27 як є. Відомі відхилення: партії магів 68,8 % проти 91,7 % (темп множить шкоду героя й не дивиться, на скільки ходів вистачить слотів), воїни 10-го рівня 27 % проти 54 % (причину не з'ясовано).
+Measured with `pnpm balance-library --actions=three` (6 fights per row, no map, so movement is not counted): 73.6% wins against 77.4% on the default rules. Accepted by the owner on 2026-12-27 as it is. Known deviations: caster parties 68.8% against 91.7% (the pace multiplies hero damage without asking how many turns the slots last), level 10 martial parties 27% against 54% (cause not found).
 
 ## High-level parties
 
