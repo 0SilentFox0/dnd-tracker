@@ -79,6 +79,12 @@
     "slotNoEffect": "{ability}: does nothing with this payment"
   },
   "derived": {
+    "castUnit": {
+      "mana": "mana",
+      "health": "HP",
+      "copy": "copies",
+      "charge": "charges"
+    },
     "defaultMana": "Mana",
     "multiattack": "Multiattack ×{count}",
     "exhaustion": "Exhaustion",

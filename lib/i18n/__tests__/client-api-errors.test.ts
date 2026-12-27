@@ -80,3 +80,18 @@ describe('API_ERRORS in client bundles', () => {
         }
     });
 });
+
+const REF_INTO_SERVER = new RegExp(
+    `\\b(?:textRef|dynamicTextRef)\\(\\s*['"\`](?:${SERVER_NAMESPACES.join('|')})\\.`
+);
+
+describe('text refs', () => {
+    // a ref is rendered by whoever reads it, the journal and the books on the client too
+    it('never point into a server-only namespace', () => {
+        const bad = ['app', 'components', 'lib', 'systems']
+            .flatMap((root) => walkSources(root))
+            .filter((file) => REF_INTO_SERVER.test(readSource(file)));
+
+        expect(bad).toEqual([]);
+    });
+});

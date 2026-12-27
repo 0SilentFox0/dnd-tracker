@@ -136,7 +136,7 @@ describe('a cast paid by a campaign payment', () => {
         await expect(run(hero({}, { mana: 0 }))).rejects.toMatchObject({
             message: API_ERRORS.CAST_NOT_ENOUGH,
             params: {
-                unit: { message: 'errors.castUnit.mana' },
+                unit: { message: 'abilityText.derived.castUnit.mana' },
                 need: price,
                 have: 0,
             },

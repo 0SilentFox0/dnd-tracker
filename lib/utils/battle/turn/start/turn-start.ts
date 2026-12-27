@@ -114,7 +114,7 @@ function regenerateMana(
                       textRef('battleLog.magic.regen', {
                           name: participant.basicInfo.name,
                           amount,
-                          pool: pool.label || textRef('errors.castUnit.mana'),
+                          pool: pool.label || textRef('abilityText.derived.castUnit.mana'),
                           current,
                           max: pool.max,
                       }),

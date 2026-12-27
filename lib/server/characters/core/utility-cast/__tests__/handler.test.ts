@@ -376,7 +376,7 @@ describe('castUtilityFor', () => {
             ).rejects.toMatchObject({
                 status: 409,
                 message: API_ERRORS.CAST_NOT_ENOUGH,
-                params: { unit: 'errors.castUnit.mana', need: 2, have: 1 },
+                params: { unit: 'abilityText.derived.castUnit.mana', need: 2, have: 1 },
             });
             expect(tx.character.update).not.toHaveBeenCalled();
         });

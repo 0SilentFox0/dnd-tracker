@@ -279,7 +279,7 @@ function refusal(shortage: CastShortage | undefined, rules: Ruleset) {
     const name = unit === 'mana' ? rules.magicLayers.mana.name : '';
 
     return new ContentError(API_ERRORS.CAST_NOT_ENOUGH, 409, undefined, {
-        unit: name || `errors.castUnit.${unit}`,
+        unit: name || `abilityText.derived.castUnit.${unit}`,
         need,
         have,
     });

@@ -150,7 +150,7 @@ export function shortageLine(
                 have,
                 unit:
                     (unit === 'mana' && rules.magicLayers.mana.name) ||
-                    textRef(`errors.castUnit.${unit}`),
+                    textRef(`abilityText.derived.castUnit.${unit}`),
             });
     }
 }

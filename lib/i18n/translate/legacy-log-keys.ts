@@ -1,10 +1,15 @@
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
 
-const LEGACY = new Map(
-    (SYSTEM_META as readonly SystemMeta[]).flatMap((meta) =>
+const CORE: [string, string][] = [
+    ['errors.castUnit.', 'abilityText.derived.castUnit.'],
+];
+
+const LEGACY = new Map([
+    ...CORE,
+    ...(SYSTEM_META as readonly SystemMeta[]).flatMap((meta) =>
         Object.entries(meta.i18n.legacyKeys ?? {})
-    )
-);
+    ),
+]);
 
 const PREFIXES = [...LEGACY].filter(([old]) => old.endsWith('.'));
 

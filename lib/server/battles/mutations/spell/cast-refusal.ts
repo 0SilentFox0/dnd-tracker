@@ -22,7 +22,7 @@ export function castRefusal(
     return {
         message: error,
         params: {
-            unit: named || textRef(`errors.castUnit.${unit}`),
+            unit: named || textRef(`abilityText.derived.castUnit.${unit}`),
             need,
             have,
         },
