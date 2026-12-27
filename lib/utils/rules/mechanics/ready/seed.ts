@@ -1,6 +1,6 @@
 import { READY_MECHANICS } from './catalog';
 import { READY_MECHANIC_IDS, type ReadyMechanicId } from './ids';
-import { moduleStanding, recordOf } from './standing';
+import { moduleStanding } from './standing';
 
 import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import {
@@ -19,13 +19,7 @@ function replacedBy(
 ): { module: string; on: boolean } | undefined {
     const { replaces, scale } = READY_MECHANICS[id];
 
-    if (replaces)
-        return {
-            module: replaces,
-            on: recordOf(recordOf(stored).actions)[replaces] !== false,
-        };
-
-    const takeover = takenOver().find((t) => t.scale === scale);
+    const takeover = replaces ?? takenOver().find((t) => t.scale === scale);
 
     if (!takeover) return undefined;
 

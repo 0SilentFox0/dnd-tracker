@@ -9,7 +9,6 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { D20_ACTIONS } from '@/systems/d20/rules/actions';
 import { resolveMovement } from '@/systems/d20/rules/actions/movement';
 import { legendaryAttack } from '@/systems/d20/rules/legendary/strike';
-import { resolveOpportunityAttacks } from '@/systems/opportunity/rules/opportunity';
 import {
     momentumOf,
     sceneOf,
@@ -102,22 +101,27 @@ const opportunity = (
 
     const path = pathTo(map, ps, ps[0], { x: 3, y: 2 }, 10) ?? [];
 
-    const input = {
-        strike,
-        participants: ps,
-        moverId: 'm',
-        path,
-        start: { x: 0, y: 2 },
-        map,
-        round: 1,
-        battleId: 'b1',
-        rules,
-        rng: rolls(),
+    const flow = {
+        ps,
+        messages: [],
+        summons: [],
+        ctx: { round: 1, rng: rolls(), map, rules },
         sceneState: momentum && sceneOf(momentum),
     };
 
+    const { battleAction } = strike({
+        flow,
+        attackerId: 'e',
+        targetId: 'm',
+        attack: sword,
+        currentRound: 1,
+        battleId: 'b1',
+        rng: flow.ctx.rng,
+        label: 'opportunity',
+    });
+
     return {
-        direct: resolveOpportunityAttacks(input),
+        direct: { actions: [battleAction], sceneState: flow.sceneState },
         moved: resolveMovement({
             strike,
             map,
@@ -154,14 +158,9 @@ describe('opportunity attacks', () => {
     });
 
     it('passes the incoming value through when nothing is resolved', () => {
-        const { moved } = opportunity(
-            {
-                ...wfrp,
-                actions: { ...wfrp.actions, opportunityAttacks: false },
-            },
-            () => byCall(HIT, MISS),
-            { enemy: true }
-        );
+        const { moved } = opportunity(wfrp, () => byCall(HIT, MISS), {
+            enemy: true,
+        });
 
         expect(momentumOf(moved.sceneState)).toEqual({ enemy: true });
     });

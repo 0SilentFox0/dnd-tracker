@@ -19,6 +19,16 @@ const CORE_ACTION_TYPES = [
             result: 'battleLog.offTurn.counterResult',
         },
     },
+    {
+        id: 'opportunity',
+        counter: true,
+        serverLabel: true,
+        label: {
+            title: 'battleLog.offTurn.titles.opportunity',
+            noun: 'battleLog.offTurn.nouns.opportunity',
+            result: 'battleLog.offTurn.counterResult',
+        },
+    },
 ] as const satisfies readonly VocabEntry<'actionTypes'>[];
 
 type CoreActionType = (typeof CORE_ACTION_TYPES)[number]['id'];

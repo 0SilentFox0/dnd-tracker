@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
-import { READY_MECHANICS } from './mechanics/ready/catalog';
-import { READY_MECHANIC_IDS } from './mechanics/ready/ids';
+import { replacedActionSwitches } from './mechanics/ready/replaced-switches';
 import {
     seedReadyMechanics,
     withPresetMechanics,
@@ -56,11 +55,7 @@ const withoutReplacedSwitches = (raw: unknown): unknown => {
 
     const rest = { ...raw };
 
-    for (const id of READY_MECHANIC_IDS) {
-        const { replaces } = READY_MECHANICS[id];
-
-        if (replaces) delete rest[replaces];
-    }
+    for (const key of replacedActionSwitches()) delete rest[key];
 
     return rest;
 };

@@ -1,25 +1,19 @@
-/** Every way of producing attacks of opportunity plays as the module did, `differs` apart: `recorded.json` was written by it */
-import { writeFileSync } from 'node:fs';
-import path from 'node:path';
+/** Every way of producing attacks of opportunity plays as the removed module did, `differs` apart: `recorded.json` was written by it */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { Base } from '../../../attack/__tests__/counter-blow/kit';
 import { type Case, casesOf, fightOf, struck } from './cases';
-import { MECHANIC_WAY, MODULE_WAY, type Way } from './kit';
+import { MECHANIC_WAY, type Way } from './kit';
 import { nothingSeen, playRandom, type Seen } from './random';
 
 import '@/lib/server/systems/registry';
 import '@/lib/test/install-systems';
 
-const WAYS: Way[] = [MODULE_WAY, MECHANIC_WAY];
+const WAYS: Way[] = [MECHANIC_WAY];
 
 const BASES: Base[] = ['dnd5e', 'homm'];
 
 const FIGHTS = 200;
-
-const FILE = path.join(__dirname, 'recorded.json');
-
-const RECORD = !!process.env.RECORD_OPPORTUNITY;
 
 type Story = {
     hash: string;
@@ -31,35 +25,14 @@ type Recorded = Record<
     { cases: Record<string, Story>; random: string[] }
 >;
 
-const recorded = {
-    dnd5e: { cases: {}, random: [] },
-    homm: { cases: {}, random: [] },
-} as Recorded;
-
 beforeAll(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
 });
 
 afterAll(() => {
-    if (RECORD) writeFileSync(FILE, `${toJson(recorded)}\n`);
+    vi.useRealTimers();
 });
-
-/** One line per step and per hash keeps the record short and diffable */
-function toJson(all: Recorded): string {
-    const bases = BASES.map((base) => {
-        const cases = Object.entries(all[base].cases).map(
-            ([name, { hash, steps }]) =>
-                `${JSON.stringify(name)}:{"hash":"${hash}","steps":[\n${steps
-                    .map((s) => JSON.stringify(s))
-                    .join(',\n')}]}`
-        );
-
-        return `"${base}":{"cases":{\n${cases.join(',\n')}},\n"random":${JSON.stringify(all[base].random)}}`;
-    });
-
-    return `{${bases.join(',\n')}}`;
-}
 
 const expected = async (): Promise<Recorded> =>
     (await import('./recorded.json')).default as unknown as Recorded;
@@ -90,12 +63,6 @@ describe.each(WAYS)('attacks of opportunity by the $name', (way) => {
             }
 
             expect(Object.keys(stories)).toHaveLength(cases.length);
-
-            if (RECORD) {
-                if (way === MODULE_WAY) recorded[base].cases = stories;
-
-                return;
-            }
 
             const before = (await expected())[base].cases;
 
@@ -137,16 +104,12 @@ describe.each(WAYS)('attacks of opportunity by the $name', (way) => {
                     .soft(seen[key], key)
                     .toBeGreaterThanOrEqual(floor[key] ?? 0);
 
-            if (RECORD) {
-                if (way === MODULE_WAY) recorded[base].random = hashes;
-            } else {
-                const before = (await expected())[base].random;
+            const before = (await expected())[base].random;
 
-                expect(
-                    hashes.flatMap((h, i) => (h === before[i] ? [] : [i + 1])),
-                    'seeds that play differently'
-                ).toEqual([]);
-            }
+            expect(
+                hashes.flatMap((h, i) => (h === before[i] ? [] : [i + 1])),
+                'seeds that play differently'
+            ).toEqual([]);
         }, 60_000);
     });
 });

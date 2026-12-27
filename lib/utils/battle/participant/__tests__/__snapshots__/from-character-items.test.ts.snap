@@ -250,6 +250,33 @@ exports[`battle participant: item refs > frozen complete participant keeps grant
           "event": "turnStart",
         },
       },
+      {
+        "effects": [
+          {
+            "kind": "freeStrike",
+            "usesReaction": true,
+          },
+        ],
+        "id": "opportunity",
+        "key": "mechanic:opportunity:opportunity",
+        "label": {
+          "message": "rules.readyMechanics.opportunity.name",
+        },
+        "name": "opportunity",
+        "rolls": "auto",
+        "source": {
+          "id": "opportunity",
+          "label": {
+            "message": "rules.readyMechanics.opportunity.name",
+          },
+          "name": "opportunity",
+          "type": "mechanic",
+        },
+        "trigger": {
+          "event": "opportunity",
+          "on": "any",
+        },
+      },
     ],
     "scales": {
       "courage": {

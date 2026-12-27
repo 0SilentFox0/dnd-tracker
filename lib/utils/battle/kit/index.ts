@@ -77,7 +77,17 @@ export {
     TARGET_FIELD,
 } from '@/lib/utils/abilities/registry/fields';
 export type { AbilityModule } from '@/lib/utils/abilities/registry/install';
-export { AbilitiesSchema, type Ability, type Amount, type AnyEffect, type ConversionIssue, type Effect, type StaticEffect, type StrikeRiderEffect, type Trigger } from '@/lib/utils/abilities/schema';
+export {
+    AbilitiesSchema,
+    type Ability,
+    type Amount,
+    type AnyEffect,
+    type ConversionIssue,
+    type Effect,
+    type StaticEffect,
+    type StrikeRiderEffect,
+    type Trigger,
+} from '@/lib/utils/abilities/schema';
 export { castLabel } from '@/lib/utils/abilities/schema/cast-value';
 export {
     CONDITION_KEYS,
@@ -120,7 +130,6 @@ export type {
     MovementResult,
     RunCoreActionInput,
     RunCoreActionResult,
-    ServerStrike,
 } from '@/lib/utils/battle/actions/types';
 export {
     attackDamageModifier,
@@ -223,7 +232,6 @@ export {
     movementBudget,
     remainingMovement,
 } from '@/lib/utils/battle/grid/movement/movement-budget';
-export { cellsConnected } from '@/lib/utils/battle/grid/obstacles/edges';
 export {
     canStand,
     cellsOf,
@@ -245,7 +253,6 @@ export {
     applyMainActionUsed,
     getEffectiveArmorClass,
 } from '@/lib/utils/battle/participant/helpers';
-export { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 export { canInteract } from '@/lib/utils/battle/participant/presence/off-map';
 export { sheetScores } from '@/lib/utils/battle/participant/sheet-scores';
 export { GRANTED_ATTACK_PREFIX } from '@/lib/utils/battle/participant/sources/granted-attacks';
@@ -260,7 +267,14 @@ export { TOUCH_FEET } from '@/lib/utils/battle/spell/numbers/attack-type';
 export { upcastSteps } from '@/lib/utils/battle/spell/numbers/upcast';
 export { suppressionFilter } from '@/lib/utils/battle/spell/suppress';
 export { missileBlockedBy } from '@/lib/utils/battle/spell/zones/missile';
-export { BattleAccessError, battleActionToEvent, BattleRuleError, dmEvent, ruleErrorOf, systemEvent } from '@/lib/utils/battle/store';
+export {
+    BattleAccessError,
+    battleActionToEvent,
+    BattleRuleError,
+    dmEvent,
+    ruleErrorOf,
+    systemEvent,
+} from '@/lib/utils/battle/store';
 export { REJECT } from '@/lib/utils/battle/store/reject';
 export { assertCanAct, enterChangedTurn } from '@/lib/utils/battle/turn';
 export { PINNED_INITIATIVE } from '@/lib/utils/battle/turn/initiative/constants';

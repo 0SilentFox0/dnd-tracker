@@ -81,7 +81,35 @@
     "activeEffects": [],
     "equippedArtifacts": [],
     "artifactSets": [],
-    "resolvedAbilities": [],
+    "resolvedAbilities": [
+      {
+        "id": "opportunity",
+        "name": "opportunity",
+        "trigger": {
+          "event": "opportunity",
+          "on": "any"
+        },
+        "effects": [
+          {
+            "kind": "freeStrike",
+            "usesReaction": true
+          }
+        ],
+        "rolls": "auto",
+        "label": {
+          "message": "rules.readyMechanics.opportunity.name"
+        },
+        "source": {
+          "type": "mechanic",
+          "id": "opportunity",
+          "name": "opportunity",
+          "label": {
+            "message": "rules.readyMechanics.opportunity.name"
+          }
+        },
+        "key": "mechanic:opportunity:opportunity"
+      }
+    ],
     "schoolMastery": {},
     "abilityUsage": {},
     "pendingExtraActions": 0

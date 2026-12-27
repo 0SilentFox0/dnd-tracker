@@ -26,7 +26,7 @@ export interface RulesSetup {
     actionsOff?: boolean;
 }
 
-/** How a campaign gets its free strikes: the module or the ready mechanic */
+/** How a campaign gets its free strikes */
 export interface Way {
     name: string;
     /** Table cases this way answers otherwise than the record, on purpose */
@@ -51,23 +51,6 @@ export function presetRules(base: Base, setup: RulesSetup = {}): Ruleset {
         },
     };
 }
-
-export const MODULE_WAY: Way = {
-    name: 'module',
-    rules: (base, setup = {}) => {
-        const rules = presetRules(base, setup);
-
-        const modules = (rules.system.modules ?? []).filter(
-            (m) => !setup.removed || m !== 'opportunity'
-        );
-
-        return {
-            ...rules,
-            system: { ...rules.system, modules },
-            actions: { ...rules.actions, opportunityAttacks: !setup.off },
-        } as Ruleset;
-    },
-};
 
 export const MECHANIC_WAY: Way = {
     name: 'ready mechanic',
@@ -95,12 +78,6 @@ export const MECHANIC_WAY: Way = {
 
         return {
             ...rules,
-            system: {
-                ...rules.system,
-                modules: rules.system.modules?.filter(
-                    (m) => m !== 'opportunity'
-                ),
-            },
             customMechanics: {
                 list: [...rules.customMechanics.list, ...ready],
             },

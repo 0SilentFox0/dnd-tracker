@@ -40,7 +40,6 @@ describe('planRow', () => {
             'lair',
             'morale',
             'offhand',
-            'opportunity',
         ]);
     });
 
@@ -119,9 +118,9 @@ describe('cli args and snapshot', () => {
         expect(() => parseArgs(['--apply'])).toThrow(
             '--i-know-it-re-adds-modules'
         );
-        expect(
-            parseArgs(['--apply', '--i-know-it-re-adds-modules']).mode
-        ).toBe('apply');
+        expect(parseArgs(['--apply', '--i-know-it-re-adds-modules']).mode).toBe(
+            'apply'
+        );
         expect(() => parseArgs(['--force'])).toThrow();
         expect(parseArgs(['--revert', 'f.json', '--force']).force).toBe(true);
         expect(() => parseArgs(['--apply', '--revert', 'f'])).toThrow();
@@ -159,7 +158,6 @@ describe('NEW_MODULES', () => {
             'inspiration',
             'lair',
             'offhand',
-            'opportunity',
         ]);
 
         const presets = Object.entries(PRESETS).filter(([key]) =>

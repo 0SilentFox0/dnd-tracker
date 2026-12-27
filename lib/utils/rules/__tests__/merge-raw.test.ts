@@ -81,8 +81,9 @@ describe('mergeRules over the raw JSON (D4)', () => {
                 { ready: 'counterBlow', enabled: false },
                 { ready: 'courage', enabled: true },
                 { ready: 'panic', enabled: true },
+                { ready: 'opportunity', enabled: true },
             ],
-            seeded: ['counterBlow', 'courage', 'panic'],
+            seeded: ['counterBlow', 'courage', 'panic', 'opportunity'],
         });
         expect(stored?.scales).toMatchObject({
             list: [{ ready: 'courage', enabled: true }],
@@ -95,7 +96,7 @@ describe('mergeRules over the raw JSON (D4)', () => {
 
     it('does not materialise defaults of sections it was not asked to change', () => {
         const { stored } = merge(
-            { system: { key: 'dnd5e' } },
+            { system: { key: 'd20' } },
             { saves: { proficiency: true } }
         );
 

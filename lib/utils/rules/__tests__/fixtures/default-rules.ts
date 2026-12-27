@@ -10,10 +10,11 @@ delete fullDefaults.advancement;
 
 delete fullDefaults.edition;
 
-const { opportunityAttacks, retaliation, ...actions } =
-    fullDefaults.actions as Record<string, unknown>;
+const { retaliation, ...actions } = fullDefaults.actions as Record<
+    string,
+    unknown
+>;
 
-void opportunityAttacks;
 void retaliation;
 
 /** Module toggles stay absent (read as `!== false`): the fixture equals the pre-module defaults, see default-rules.frozen.json */

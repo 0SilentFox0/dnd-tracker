@@ -60,5 +60,34 @@
   },
   "spellIngredients": {
     "enabled": true
+  },
+  "customMechanics": {
+    "list": [
+      {
+        "id": "opportunity",
+        "name": "",
+        "ready": "opportunity",
+        "enabled": true,
+        "appliesTo": "all",
+        "ability": {
+          "id": "opportunity",
+          "name": "opportunity",
+          "trigger": {
+            "event": "opportunity",
+            "on": "any"
+          },
+          "effects": [
+            {
+              "kind": "freeStrike",
+              "usesReaction": true
+            }
+          ],
+          "rolls": "auto"
+        }
+      }
+    ],
+    "seeded": [
+      "opportunity"
+    ]
   }
 }

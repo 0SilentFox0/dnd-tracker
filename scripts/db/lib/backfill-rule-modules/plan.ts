@@ -35,7 +35,6 @@ export const NEW_MODULES: readonly string[] = [
     'inspiration',
     'lair',
     'offhand',
-    'opportunity',
 ];
 
 export const FALLBACK_BASE = PRESETS[FALLBACK_SYSTEM_KEY].base;

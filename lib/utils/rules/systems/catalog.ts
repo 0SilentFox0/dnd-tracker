@@ -15,6 +15,7 @@ export const RETIRED_MODULES: readonly string[] = [
     'unitstacks',
     'retaliation',
     'morale',
+    'opportunity',
 ];
 
 export interface SystemSelection {

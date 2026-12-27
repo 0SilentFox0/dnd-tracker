@@ -2,10 +2,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import '@/lib/utils/rules/systems/registry';
-import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
+import { parseStrictRules, type Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
-export const SRD_RULES: Ruleset = RulesetSchema.parse(
+export const SRD_RULES: Ruleset = parseStrictRules(
     JSON.parse(
         fs.readFileSync(
             path.join(process.cwd(), 'data/templates/srd-5.2/rules.json'),

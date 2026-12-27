@@ -72,8 +72,7 @@
   },
   "actions": {
     "enabled": true,
-    "variant": "2024",
-    "opportunityAttacks": true
+    "variant": "2024"
   },
   "classes": {
     "enabled": true

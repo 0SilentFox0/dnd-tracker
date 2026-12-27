@@ -60,12 +60,17 @@ const courage = () => {
     ];
 };
 
-const SEEDED = ['counterBlow', 'courage', 'panic'];
+/** The attacks of opportunity the preset gives next to them */
+const freeStrike = () => READY_MECHANICS.opportunity.build(parseRules(homm()));
+
+const SEEDED = ['counterBlow', 'courage', 'panic', 'opportunity'];
 
 const ON = [{ ready: 'courage' }, { ready: 'panic' }].map((m) => ({
     ...m,
     enabled: true,
 }));
+
+const REST = [...ON, { ready: 'opportunity', enabled: true }];
 
 describe('counterBlow', () => {
     it('answers an attack on the owner with its reaction, without a pause', () => {
@@ -121,8 +126,11 @@ describe('seedReadyMechanics', () => {
     it('adds the mechanic of the preset, switched on', () => {
         const { list, seeded } = seed(homm());
 
-        expect(list).toEqual([counterBlow(), ...courage()]);
-        expect(seeded).toEqual(SEEDED);
+        expect(list).toEqual(
+            expect.arrayContaining([counterBlow(), ...courage(), freeStrike()])
+        );
+        expect(list).toHaveLength(SEEDED.length);
+        expect([...(seeded ?? [])].sort()).toEqual([...SEEDED].sort());
     });
 
     it('keeps it off when the old switch was off', () => {
@@ -130,7 +138,7 @@ describe('seedReadyMechanics', () => {
 
         expect(list).toMatchObject([
             { ready: 'counterBlow', enabled: false },
-            ...ON,
+            ...REST,
         ]);
     });
 
@@ -192,7 +200,7 @@ describe('seedReadyMechanics', () => {
 
         expect(list).toMatchObject([
             { enabled: true, appliesTo: 'heroes' },
-            ...ON,
+            ...REST,
         ]);
         expect(seeded).toEqual(SEEDED);
     });
@@ -204,7 +212,7 @@ describe('seedReadyMechanics', () => {
                 customMechanics: { list: [{ ...counterBlow(), enabled }] },
             });
 
-            expect(seed(stored).list).toMatchObject([{ enabled }, ...ON]);
+            expect(seed(stored).list).toMatchObject([{ enabled }, ...REST]);
         }
     });
 
@@ -224,6 +232,7 @@ describe('seedReadyMechanics', () => {
             'counter-blow-2',
             'courage',
             'panic',
+            'opportunity',
         ]);
     });
 });
@@ -231,7 +240,7 @@ describe('seedReadyMechanics', () => {
 describe('stored section', () => {
     it('reads a list without the new fields as before', () => {
         const section = parseRules({
-            system: { key: 'dnd5e' },
+            system: { key: 'd20' },
             customMechanics: { list: [own(1)] },
         }).customMechanics;
 
@@ -265,6 +274,7 @@ describe('stored section', () => {
             'counter-blow',
             'courage',
             'panic',
+            'opportunity',
         ]);
     });
 

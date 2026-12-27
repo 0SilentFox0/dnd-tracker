@@ -24,7 +24,6 @@ describe('E4 golden: stable before and after the d20 module split', () => {
             'inspiration',
             'lair',
             'offhand',
-            'opportunity',
         ]);
 
         expect(sections).toEqual(storedGolden('initial-rules-dnd5e'));

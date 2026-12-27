@@ -15,7 +15,6 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { D20_ACTIONS } from '@/systems/d20/rules/actions';
 import { D20_REACTIONS } from '@/systems/d20/rules/reactions';
 import { D20_PROFICIENCY, D20_SAVES } from '@/systems/d20/rules/saves';
-import { opportunityOnMove } from '@/systems/opportunity/rules/on-move';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 describe('combat slots through the registry', () => {
@@ -38,7 +37,7 @@ describe('combat slots through the registry', () => {
         expect(actionsOf(DEFAULT_RULES).move).toBe(D20_ACTIONS.move);
         expect(actionsOf(DEFAULT_RULES).run).toBe(D20_ACTIONS.run);
         expect(actionsOf(DEFAULT_RULES).catalog).toBe(D20_ACTIONS.catalog);
-        expect(actionsOf(DEFAULT_RULES).onMove).toEqual([opportunityOnMove]);
+        expect(actionsOf(DEFAULT_RULES).onMove).toBeUndefined();
         expect(combat.reactions).toBe(D20_REACTIONS);
         expect(combat.saves).toBe(D20_SAVES);
         expect(combat.proficiency).toBe(D20_PROFICIENCY);

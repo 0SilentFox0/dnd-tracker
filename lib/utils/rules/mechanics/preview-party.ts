@@ -170,6 +170,23 @@ function outcomeEvent(
     }
 }
 
+function spellCastEvent(
+    trigger: Extract<Trigger, { event: 'spellCast' }>,
+    cast: boolean,
+    subject: string,
+    foe: string
+): AbilityEvent {
+    return {
+        type: 'spellCast',
+        phase: trigger.phase,
+        actorId: cast ? subject : foe,
+        targetIds: [cast ? foe : subject],
+        spellId: trigger.spellIds?.[0] ?? 'preview',
+        school: trigger.school ?? null,
+        level: trigger.spellLevels?.[0] ?? 1,
+    };
+}
+
 /** An event that the trigger of the owner's ability answers */
 export function previewEvent(
     trigger: Exclude<Trigger, { event: 'passive' }>,
@@ -251,20 +268,8 @@ export function previewEvent(
                 actorId: owner,
                 effectId: 'preview',
             };
-        case 'spellCast': {
-            const caster = t.role === 'caster' ? subject : foe;
-
-            return {
-                type: 'spellCast',
-                phase: trigger.phase,
-                actorId: caster,
-                targetIds: [t.role === 'caster' ? foe : subject],
-                spellId: trigger.spellIds?.[0] ?? 'preview',
-                school: trigger.school ?? null,
-                level: trigger.spellLevels?.[0] ?? 1,
-            };
-        }
-
+        case 'spellCast':
+            return spellCastEvent(trigger, t.role === 'caster', subject, foe);
         case 'reaction':
             return {
                 type: 'reaction',

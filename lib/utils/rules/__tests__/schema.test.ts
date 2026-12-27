@@ -90,7 +90,6 @@ describe('parseRules', () => {
             conditions: { enabled: false, exhaustion: '2014' },
             actions: {
                 enabled: false,
-                opportunityAttacks: true,
                 variant: '2014',
             },
             classes: { enabled: false },

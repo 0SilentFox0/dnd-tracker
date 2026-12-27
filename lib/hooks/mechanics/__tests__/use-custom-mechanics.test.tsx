@@ -17,7 +17,7 @@ const added = (key: string) => {
 
     act(() => hook.result.current.actions.add('courageCheck'));
 
-    return set.mock.calls[0]?.[1].list[0].ability.effects[0];
+    return set.mock.calls[0]?.[1].list.at(-1).ability.effects[0];
 };
 
 describe('useCustomMechanics', () => {

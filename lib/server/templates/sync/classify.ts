@@ -30,8 +30,7 @@ import {
 } from '@/lib/server/templates/sync/types';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
-import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
-import { READY_MECHANIC_IDS } from '@/lib/utils/rules/mechanics/ready/ids';
+import { replacedActionSwitches } from '@/lib/utils/rules/mechanics/ready/replaced-switches';
 import { isModified } from '@/lib/utils/rules/mechanics/ready/seed';
 import { isScaleModified } from '@/lib/utils/rules/scales/ready/section';
 import { parseRules } from '@/lib/utils/rules/schema';
@@ -264,16 +263,19 @@ export function classifyProfiles(
     });
 }
 
+/** A baseline may have been taken with any of the old switches in the section, on or off */
 const hashesWithOldSwitches = (section: unknown): string[] =>
-    READY_MECHANIC_IDS.flatMap((id) => {
-        const { replaces } = READY_MECHANICS[id];
-
-        return replaces
-            ? [true, false].map((on) =>
-                  hashJson({ ...(section as object), [replaces]: on })
-              )
-            : [];
-    });
+    replacedActionSwitches()
+        .reduce(
+            (variants, key) =>
+                variants.flatMap((v) => [
+                    v,
+                    { ...v, [key]: true },
+                    { ...v, [key]: false },
+                ]),
+            [section as Record<string, unknown>]
+        )
+        .map((v) => hashJson(v));
 
 /** Differences that only come from a module turning into a ready mechanic, not from the source's author */
 function sameSourceAsBefore(

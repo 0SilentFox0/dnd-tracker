@@ -73,7 +73,16 @@ describe('rules: сумісність збережених даних і patch',
 
             const rules = parseRules(raw);
 
-            expect(rules).toMatchObject(raw);
+            expect(rules).toMatchObject({
+                ...raw,
+                actions: { enabled: false, variant: edition },
+            });
+            expect(rules.customMechanics.list).toContainEqual(
+                expect.objectContaining({
+                    ready: 'opportunity',
+                    enabled: false,
+                })
+            );
             expect(
                 mergeRules(
                     rules,

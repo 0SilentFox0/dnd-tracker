@@ -8,13 +8,8 @@ export const DND5E_META = {
     tokens: ['dnd5e'],
     preset: {
         base: 'd20',
-        modules: [
-            'deathsaves',
-            'inspiration',
-            'lair',
-            'offhand',
-            'opportunity',
-        ],
+        modules: ['deathsaves', 'inspiration', 'lair', 'offhand'],
+        mechanics: ['opportunity'],
     },
     i18n: {},
     aiSetting: {
@@ -22,7 +17,11 @@ export const DND5E_META = {
         portrait: 'Heroic fantasy character portrait',
     },
     whatsNew: [
-        { id: '2026-12-24-cover-spells-5e', date: '2026-12-24', audience: 'all' },
+        {
+            id: '2026-12-24-cover-spells-5e',
+            date: '2026-12-24',
+            audience: 'all',
+        },
         {
             id: '2026-12-09-character-creation-5e',
             date: '2026-12-09',

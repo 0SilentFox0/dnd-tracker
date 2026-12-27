@@ -15,10 +15,9 @@ export const HOMM_META = {
             'inspiration',
             'lair',
             'offhand',
-            'opportunity',
         ],
         percentDamage: true,
-        mechanics: ['counterBlow', 'courage', 'panic'],
+        mechanics: ['counterBlow', 'courage', 'panic', 'opportunity'],
     },
     i18n: {},
     aiSetting: {

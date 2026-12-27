@@ -8,7 +8,7 @@ import {
 } from '../catalog';
 import { metaOf, RULE_SYSTEM_KEYS, type SystemMeta } from '../meta';
 
-const NEW = ['deathsaves', 'inspiration', 'lair', 'offhand', 'opportunity'];
+const NEW = ['deathsaves', 'inspiration', 'lair', 'offhand'];
 
 describe('dnd5e preset over the bare d20 base', () => {
     it('dnd5e is a preset of d20 with the new modules', () => {

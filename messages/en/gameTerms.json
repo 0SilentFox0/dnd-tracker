@@ -498,10 +498,6 @@
       "name": "Lair actions",
       "summary": "Lair actions at the start of a round (initiative 20)."
     },
-    "opportunity": {
-      "name": "Opportunity attacks",
-      "summary": "Leaving a melee reach provokes an attack of opportunity."
-    },
     "wfrpcareers": {
       "name": "Careers and advancement",
       "summary": "Careers with their levels, advances bought with XP, and the careers of the campaign."

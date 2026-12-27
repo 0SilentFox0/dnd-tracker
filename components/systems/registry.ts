@@ -9,7 +9,6 @@ import { DEATHSAVES_MODULE_UI } from '@/systems/deathsaves/ui';
 import { HEROSCALING_MODULE_UI } from '@/systems/heroscaling/ui';
 import { INSPIRATION_MODULE_UI } from '@/systems/inspiration/ui';
 import { LAIR_MODULE_UI } from '@/systems/lair/ui';
-import { OPPORTUNITY_MODULE_UI } from '@/systems/opportunity/ui';
 import { SKILLTREES_MODULE_UI } from '@/systems/skilltrees/ui';
 import { WFRP_MODULE_UI } from '@/systems/wfrp/ui';
 import { WFRPCAREERS_MODULE_UI } from '@/systems/wfrpcareers/ui';
@@ -28,7 +27,6 @@ export const MODULE_UI: Record<string, ModuleEntry<SystemUi>> = {
     heroscaling: HEROSCALING_MODULE_UI,
     inspiration: INSPIRATION_MODULE_UI,
     lair: LAIR_MODULE_UI,
-    opportunity: OPPORTUNITY_MODULE_UI,
     skilltrees: SKILLTREES_MODULE_UI,
     wfrp: WFRP_MODULE_UI,
     wfrpcareers: WFRPCAREERS_MODULE_UI,

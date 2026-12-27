@@ -48,7 +48,6 @@
   },
   "actions": {
     "enabled": false,
-    "opportunityAttacks": true,
     "variant": "2014"
   },
   "classes": {

@@ -79,7 +79,35 @@
      "rest": null
     }
    },
-   "resolvedAbilities": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "freeStrike",
+       "usesReaction": true
+      }
+     ],
+     "id": "opportunity",
+     "key": "mechanic:opportunity:opportunity",
+     "label": {
+      "message": "rules.readyMechanics.opportunity.name"
+     },
+     "name": "opportunity",
+     "rolls": "auto",
+     "source": {
+      "id": "opportunity",
+      "label": {
+       "message": "rules.readyMechanics.opportunity.name"
+      },
+      "name": "opportunity",
+      "type": "mechanic"
+     },
+     "trigger": {
+      "event": "opportunity",
+      "on": "any"
+     }
+    }
+   ],
    "system": {
     "data": {
      "ext": {
@@ -179,7 +207,35 @@
    ],
    "equippedArtifacts": [],
    "pendingExtraActions": 0,
-   "resolvedAbilities": []
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "freeStrike",
+       "usesReaction": true
+      }
+     ],
+     "id": "opportunity",
+     "key": "mechanic:opportunity:opportunity",
+     "label": {
+      "message": "rules.readyMechanics.opportunity.name"
+     },
+     "name": "opportunity",
+     "rolls": "auto",
+     "source": {
+      "id": "opportunity",
+      "label": {
+       "message": "rules.readyMechanics.opportunity.name"
+      },
+      "name": "opportunity",
+      "type": "mechanic"
+     },
+     "trigger": {
+      "event": "opportunity",
+      "on": "any"
+     }
+    }
+   ]
   },
   "combatStats": {
    "armorClass": 15,
@@ -250,7 +306,35 @@
    "attacks": [],
    "equippedArtifacts": [],
    "pendingExtraActions": 0,
-   "resolvedAbilities": [],
+   "resolvedAbilities": [
+    {
+     "effects": [
+      {
+       "kind": "freeStrike",
+       "usesReaction": true
+      }
+     ],
+     "id": "opportunity",
+     "key": "mechanic:opportunity:opportunity",
+     "label": {
+      "message": "rules.readyMechanics.opportunity.name"
+     },
+     "name": "opportunity",
+     "rolls": "auto",
+     "source": {
+      "id": "opportunity",
+      "label": {
+       "message": "rules.readyMechanics.opportunity.name"
+      },
+      "name": "opportunity",
+      "type": "mechanic"
+     },
+     "trigger": {
+      "event": "opportunity",
+      "on": "any"
+     }
+    }
+   ],
    "summonLife": {
     "spellId": ""
    },

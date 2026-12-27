@@ -29,6 +29,7 @@
             "class:cls-fighter:second-wind",
             "class:cls-fighter:extra-attack",
             "feat:f-archery:class:cls-fighter.fighting-style.0.archery",
+            "mechanic:opportunity:opportunity",
             "artifact:art-chain:armor-penalties"
         ],
         "armour": {
@@ -36,7 +37,7 @@
             "speed": 20
         },
         "maxHp": 39,
-        "hash": "bca89a7d295e08b7bea797b9640660126e8fa888"
+        "hash": "1367a9fe96d86c67fa2cc3f18d87cb663ea3b65f"
     },
     "multiclass": {
         "saves": [
@@ -82,14 +83,15 @@
         "abilities": [
             "race:race-Human:resourceful",
             "class:cls-cleric:turn-undead",
-            "class:cls-sorc:class:cls-sorc.metamagic.quickened.quickened"
+            "class:cls-sorc:class:cls-sorc.metamagic.quickened.quickened",
+            "mechanic:opportunity:opportunity"
         ],
         "armour": {
             "armorClass": 12,
             "speed": 30
         },
         "maxHp": 36,
-        "hash": "cff3d2ede583dcf4165726e3b8129921a7fcdb62"
+        "hash": "05d39f74d155212bd9a21c71653d97164660c8c4"
     },
     "pactSlots": {
         "saves": [
@@ -147,14 +149,15 @@
             "race:race-elf:fey-ancestry",
             "race:race-elf:race.elven-lineage.wood-elf.speed",
             "class:cls-warlock:class:cls-warlock.invocations.armor-of-shadows.mage-armor",
-            "character:choices:choice-skills"
+            "character:choices:choice-skills",
+            "mechanic:opportunity:opportunity"
         ],
         "armour": {
             "armorClass": 12,
             "speed": 35
         },
         "maxHp": 33,
-        "hash": "f8a6e7ee0f34c2a688a8f07a3b5b07b913f7daff"
+        "hash": "3500044256b122384300a30bc4918f04f2fbabf0"
     },
     "subclassAndFeats": {
         "saves": [
@@ -211,6 +214,7 @@
             "feat:f-grappler:class:cls-fighter.asi-4.0.punch-and-grab",
             "feat:f-alert:feat:0.alert",
             "character:choices:choice-skills",
+            "mechanic:opportunity:opportunity",
             "artifact:art-chain:armor-penalties"
         ],
         "armour": {
@@ -218,7 +222,7 @@
             "speed": 30
         },
         "maxHp": 32,
-        "hash": "d9ed185e2c799b7b03824a0e4408dc49f375ab7b"
+        "hash": "438757cdc383903c12569aebe0037379deee116f"
     },
     "withoutClasses": {
         "saves": [
@@ -245,14 +249,15 @@
         "spellGrants": [],
         "pools": {},
         "abilities": [
-            "race:race-Human:resourceful"
+            "race:race-Human:resourceful",
+            "mechanic:opportunity:opportunity"
         ],
         "armour": {
             "armorClass": 15,
             "speed": 30
         },
         "maxHp": 1,
-        "hash": "a93a9a06727a98b9bbffba8cf6329da5254b7fad"
+        "hash": "3b5e66a7410491b8b8d7de034f048c23cd34d9cd"
     },
     "raceSlotTable": {
         "saves": [],
@@ -292,14 +297,15 @@
         "abilities": [
             "mechanic:counter-blow:counterBlow",
             "mechanic:courage:courage",
-            "mechanic:panic:panic"
+            "mechanic:panic:panic",
+            "mechanic:opportunity:opportunity"
         ],
         "armour": {
             "armorClass": 15,
             "speed": 30
         },
         "maxHp": 90,
-        "hash": "55661046a3c72ac210a0430f528c6e2a8e87f115"
+        "hash": "0f75199002e57a3bf111f37d9dc5cb31a8341e8b"
     },
     "lostClass": {
         "saves": [],
@@ -330,13 +336,14 @@
         "pools": {},
         "abilities": [
             "race:race-elf:fey-ancestry",
-            "race:race-elf:race.elven-lineage.drow.superior-darkvision"
+            "race:race-elf:race.elven-lineage.drow.superior-darkvision",
+            "mechanic:opportunity:opportunity"
         ],
         "armour": {
             "armorClass": 15,
             "speed": 30
         },
         "maxHp": 1,
-        "hash": "1786ecb68c63edac7d0bdf574f591a281625e938"
+        "hash": "4ece0e59acbb0221e2aca82fbd7d9e4ecd42261c"
     }
 }

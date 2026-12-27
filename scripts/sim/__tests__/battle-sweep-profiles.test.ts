@@ -94,7 +94,11 @@ describe('srd-5.2+courage profile', () => {
         expect(profile.rules!.patch).toMatchObject({
             scales: { list: [{ ready: 'courage', max: 3 }] },
             customMechanics: {
-                list: [{ ready: 'courage' }, { ready: 'panic' }],
+                list: [
+                    { ready: 'opportunity' },
+                    { ready: 'courage' },
+                    { ready: 'panic' },
+                ],
             },
         });
         expect(parseTemplateKeys(['--template', 'srd-5.2+courage'])).toEqual([

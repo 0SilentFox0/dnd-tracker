@@ -166,7 +166,7 @@ describe('module toggle through updateCampaignRules', () => {
                 heroScaling: { hpBaseLevels: 5 },
                 customMechanics: {
                     list: [],
-                    seeded: ['counterBlow', 'courage', 'panic'],
+                    seeded: ['counterBlow', 'courage', 'panic', 'opportunity'],
                 },
                 scales: { list: [], seeded: ['courage'] },
             };

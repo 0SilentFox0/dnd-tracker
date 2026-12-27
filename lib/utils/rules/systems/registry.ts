@@ -16,7 +16,6 @@ import { HEROSCALING_MODULE } from '@/systems/heroscaling';
 import { INSPIRATION_MODULE } from '@/systems/inspiration';
 import { LAIR_MODULE } from '@/systems/lair';
 import { OFFHAND_MODULE } from '@/systems/offhand';
-import { OPPORTUNITY_MODULE } from '@/systems/opportunity';
 import { SKILLTREES_MODULE } from '@/systems/skilltrees';
 import { WFRP_MODULE } from '@/systems/wfrp';
 import { WFRP_ABILITY_MODULE } from '@/systems/wfrp/rules/ability-install';
@@ -37,7 +36,6 @@ export const MODULES: Record<string, ModuleEntry<RuleSystemDefinition>> = {
     inspiration: INSPIRATION_MODULE,
     lair: LAIR_MODULE,
     offhand: OFFHAND_MODULE,
-    opportunity: OPPORTUNITY_MODULE,
     skilltrees: SKILLTREES_MODULE,
     wfrp: WFRP_MODULE,
     wfrpcareers: WFRPCAREERS_MODULE,

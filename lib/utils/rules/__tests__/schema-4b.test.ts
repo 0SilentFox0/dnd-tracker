@@ -8,7 +8,6 @@ describe('rules actions section', () => {
     it('defaults off', () => {
         expect(parseRules(SYS).actions).toEqual({
             enabled: false,
-            opportunityAttacks: true,
             variant: '2014',
         });
     });
@@ -26,7 +25,6 @@ describe('rules actions section', () => {
 
         expect(r.ok && r.rules.actions).toEqual({
             enabled: true,
-            opportunityAttacks: true,
             variant: '2024',
         });
     });

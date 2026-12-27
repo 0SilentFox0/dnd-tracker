@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { AttackType } from '@/lib/constants/battle';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { resolveMovement } from '@/systems/d20/rules/actions/movement';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -15,6 +17,13 @@ const sword: BattleAttack = {
     damageDice: '1d6',
     damageType: 'slashing',
 };
+
+const dnd = parseRules({ system: { key: 'dnd5e' } });
+
+const freeStrikes = mechanicAbilities(
+    { customMechanics: { list: [READY_MECHANICS.opportunity.build(dnd)] } },
+    'units'
+);
 
 const mk = (
     id: string,
@@ -36,6 +45,7 @@ const mk = (
             ...base.battleData,
             position: { x, y: 0 },
             attacks: [sword],
+            resolvedAbilities: freeStrikes,
         },
     };
 };
@@ -72,7 +82,7 @@ const walk = (participants: BattleParticipant[]) =>
         strike: resolveServerAttack,
         round: 1,
         battleId: 'b',
-        rules: parseRules({ system: { key: 'dnd5e' } }),
+        rules: dnd,
         rng: () => 0.99,
     });
 

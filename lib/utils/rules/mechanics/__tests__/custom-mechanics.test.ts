@@ -22,14 +22,14 @@ const mechanic = (id: string, over: object = {}, ability: object = {}) => ({
 });
 
 const stored = (list?: unknown) => ({
-    system: { key: 'dnd5e' },
+    system: { key: 'd20' },
     ...(list !== undefined && { customMechanics: { list } }),
 });
 
 const errorsOf = (list: unknown[]) =>
-    RulesetPatchSchema.safeParse({ customMechanics: { list } }).error?.issues.map(
-        (i) => i.message
-    ) ?? [];
+    RulesetPatchSchema.safeParse({
+        customMechanics: { list },
+    }).error?.issues.map((i) => i.message) ?? [];
 
 describe('customMechanics section', () => {
     it('is empty without the section', () => {
@@ -128,7 +128,9 @@ describe('customMechanics section', () => {
     );
 
     it('accepts the largest dice that can be entered', () => {
-        expect(errorsOf([mechanic('one', {}, checkOf('100d1000'))])).toEqual([]);
+        expect(errorsOf([mechanic('one', {}, checkOf('100d1000'))])).toEqual(
+            []
+        );
     });
 
     it('drops a description stored by an earlier build', () => {

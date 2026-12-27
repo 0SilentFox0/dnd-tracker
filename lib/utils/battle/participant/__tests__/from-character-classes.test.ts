@@ -115,7 +115,10 @@ const enabled = parseRules({
     classes: { enabled: true },
     // the fixture compared with has no ready scale or mechanic
     scales: { list: [], seeded: ['courage'] },
-    customMechanics: { list: [], seeded: ['counterBlow', 'courage', 'panic'] },
+    customMechanics: {
+        list: [],
+        seeded: ['counterBlow', 'courage', 'panic', 'opportunity'],
+    },
 });
 
 describe('учасник від класів', () => {

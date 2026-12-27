@@ -108,23 +108,23 @@ describe('SystemSection', () => {
 });
 
 describe('SystemSection module switches', () => {
-    it('homm: eight switches, all on', () => {
+    it('homm: seven switches, all on', () => {
         renderWith(forSystem({ key: 'homm' }));
 
         const switches = screen.getAllByRole('switch');
 
-        expect(switches).toHaveLength(8);
+        expect(switches).toHaveLength(7);
         expect(
             switches.every((s) => s.getAttribute('aria-checked') === 'true')
         ).toBe(true);
     });
 
-    it('d20: eight switches, all off and enabled', () => {
+    it('d20: seven switches, all off and enabled', () => {
         renderWith(forSystem({ key: 'd20' }));
 
         const switches = screen.getAllByRole('switch');
 
-        expect(switches).toHaveLength(8);
+        expect(switches).toHaveLength(7);
         expect(
             switches.every(
                 (s) =>
@@ -134,14 +134,14 @@ describe('SystemSection module switches', () => {
         ).toBe(true);
     });
 
-    it('dnd5e: the five d20 modules are on, the rest off', () => {
+    it('dnd5e: the four d20 modules are on, the rest off', () => {
         renderWith(forSystem({ key: 'dnd5e' }));
 
         const on = screen
             .getAllByRole('switch')
             .filter((s) => s.getAttribute('aria-checked') === 'true');
 
-        expect(on).toHaveLength(5);
+        expect(on).toHaveLength(4);
     });
 
     it('wfrp: its builtin modules are on until the campaign switches one off', () => {

@@ -19,13 +19,13 @@ function takeOverState(
 
     const slot = data.system;
 
-    const entry = slot && extOf(slot.data)[replaces];
+    const entry = slot && extOf(slot.data)[replaces.module];
 
     if (!slot || entry === undefined) return data;
 
     const rest = withExtEntry(
         slot.data as Record<string, unknown>,
-        replaces,
+        replaces.module,
         undefined
     );
 

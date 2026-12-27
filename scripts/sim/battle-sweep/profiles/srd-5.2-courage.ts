@@ -15,13 +15,7 @@ export const SRD_COURAGE_PROFILE: SweepProfile = {
     heroCount: 4,
     heroLevel: 5,
     rules: {
-        modules: [
-            'deathsaves',
-            'inspiration',
-            'lair',
-            'offhand',
-            'opportunity',
-        ],
+        modules: ['deathsaves', 'inspiration', 'lair', 'offhand'],
         patch: addReadyScale(
             parseRules({ system: { key: 'dnd5e' } }),
             'courage'

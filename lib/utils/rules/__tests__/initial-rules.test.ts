@@ -48,13 +48,7 @@ describe('initialRules', () => {
         });
         expect(initialRules({ key: 'dnd5e' }).system).toEqual({
             key: 'dnd5e',
-            modules: [
-                'deathsaves',
-                'inspiration',
-                'lair',
-                'offhand',
-                'opportunity',
-            ],
+            modules: ['deathsaves', 'inspiration', 'lair', 'offhand'],
         });
         expect(initialRules({ key: 'homm' }).system).toEqual({
             key: 'homm',
@@ -65,7 +59,6 @@ describe('initialRules', () => {
                 'inspiration',
                 'lair',
                 'offhand',
-                'opportunity',
                 'skilltrees',
             ],
         });

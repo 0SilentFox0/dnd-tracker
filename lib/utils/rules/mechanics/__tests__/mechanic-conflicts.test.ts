@@ -7,6 +7,7 @@ import {
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanics/mechanic-templates';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const dnd = parseRules({ system: { key: 'dnd5e' } });
@@ -170,31 +171,23 @@ describe('mechanicConflicts: free strike', () => {
 
     const free = template.build('Free strike', dnd);
 
-    const withModules = (modules: string[], on = true) => {
+    it('is silent for a stored list that still names the removed module', () => {
         const base = rules([free]);
 
-        return {
+        const stored = {
             ...base,
-            system: { ...base.system, modules },
-            actions: { ...base.actions, opportunityAttacks: on },
+            system: { ...base.system, modules: ['opportunity'] },
         };
-    };
 
-    it('names the module that already strikes a foe that leaves', () => {
-        expect(mechanicConflicts(withModules(['opportunity']))).toEqual([
-            {
-                code: 'freeStrikeTwice',
-                mechanicIds: [free.id],
-                module: 'opportunity',
-            },
-        ]);
+        expect(mechanicConflicts(stored)).toEqual([]);
     });
 
-    it.each([
-        ['without the module', withModules([])],
-        ['with its switch off', withModules(['opportunity'], false)],
-    ])('is silent %s', (_, value) => {
-        expect(mechanicConflicts(value)).toEqual([]);
+    it('warns when the template stands next to the ready mechanic', () => {
+        const ready = READY_MECHANICS.opportunity.build(dnd);
+
+        expect(mechanicConflicts(rules([ready, free]))).toEqual([
+            { code: 'freeStrikeTwice', mechanicIds: [ready.id, free.id] },
+        ]);
     });
 
     it('offers the template only to a base with free strikes', () => {

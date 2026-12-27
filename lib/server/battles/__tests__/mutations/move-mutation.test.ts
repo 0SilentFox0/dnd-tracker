@@ -3,9 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, hero } from './fixtures';
 
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type {
     BattleMapConfig,
@@ -562,9 +565,25 @@ describe('move mutation', () => {
             },
         };
 
+        const freeStrikes = (rules: Ruleset, on: boolean) =>
+            mechanicAbilities(
+                {
+                    customMechanics: {
+                        list: [
+                            {
+                                ...READY_MECHANICS.opportunity.build(rules),
+                                enabled: on,
+                            },
+                        ],
+                    },
+                },
+                'units'
+            );
+
         const withRules = (
-            actions: Partial<{ enabled: boolean; opportunityAttacks: boolean }>,
-            hp?: number
+            actions: Partial<{ enabled: boolean }>,
+            hp?: number,
+            on = true
         ) => {
             const h = at(hero, { x: 1, y: 0 });
 
@@ -576,7 +595,16 @@ describe('move mutation', () => {
                               combatStats: { ...h.combatStats, currentHp: hp },
                           }
                         : h,
-                    foe,
+                    {
+                        ...foe,
+                        battleData: {
+                            ...foe.battleData,
+                            resolvedAbilities: freeStrikes(
+                                context().meta.rules,
+                                on
+                            ),
+                        },
+                    },
                 ],
             });
 
@@ -594,10 +622,10 @@ describe('move mutation', () => {
         };
 
         it('увімкнено — атака, подія в журналі, витрачена реакція', () => {
-            const out = moveMutation(
-                withRules({ enabled: true, opportunityAttacks: true }),
-                { participantId: 'hero', to: { x: 4, y: 0 } }
-            );
+            const out = moveMutation(withRules({ enabled: true }), {
+                participantId: 'hero',
+                to: { x: 4, y: 0 },
+            });
 
             expect(
                 out.events.some(
@@ -620,10 +648,10 @@ describe('move mutation', () => {
         });
 
         it('падіння від атаки зупиняє рух на клітинці виходу', () => {
-            const out = moveMutation(
-                withRules({ enabled: true, opportunityAttacks: true }, 1),
-                { participantId: 'hero', to: { x: 4, y: 0 } }
-            );
+            const out = moveMutation(withRules({ enabled: true }, 1), {
+                participantId: 'hero',
+                to: { x: 4, y: 0 },
+            });
 
             expect(out.participants[0].battleData).toMatchObject({
                 position: { x: 1, y: 0 },
@@ -634,6 +662,8 @@ describe('move mutation', () => {
         it('перший ворог збиває мувера — другий не атакує, реакція друга лишається', () => {
             const sword2 = foe.battleData.attacks;
 
+            const listening = freeStrikes(context().meta.rules, true);
+
             const place = (
                 p: BattleParticipant,
                 id: string,
@@ -641,7 +671,12 @@ describe('move mutation', () => {
             ) => ({
                 ...p,
                 basicInfo: { ...p.basicInfo, id, name: id },
-                battleData: { ...p.battleData, position, attacks: sword2 },
+                battleData: {
+                    ...p.battleData,
+                    position,
+                    attacks: sword2,
+                    resolvedAbilities: listening,
+                },
             });
 
             const first = place(goblin, 'gob1', { x: 3, y: 1 });
@@ -668,7 +703,6 @@ describe('move mutation', () => {
                         actions: {
                             ...base.meta.rules.actions,
                             enabled: true,
-                            opportunityAttacks: true,
                         },
                     },
                 },
@@ -696,15 +730,15 @@ describe('move mutation', () => {
             ).toHaveLength(1);
         });
 
-        it('вимкнено або opportunityAttacks: false — без атак і без rng', () => {
+        it('дії вимкнено або механіку вимкнено — без атак і без rng', () => {
             const rng = vi.fn(() => 0.99);
 
-            for (const actions of [
-                { enabled: false },
-                { enabled: true, opportunityAttacks: false },
-            ]) {
+            for (const [actions, on] of [
+                [{ enabled: false }, true],
+                [{ enabled: true }, false],
+            ] as const) {
                 const out = moveMutation(
-                    { ...withRules(actions), rng },
+                    { ...withRules(actions, undefined, on), rng },
                     { participantId: 'hero', to: { x: 4, y: 0 } }
                 );
 
@@ -720,7 +754,7 @@ describe('move mutation', () => {
         it('розстановка ДМ — без атак', () => {
             const out = moveMutation(
                 {
-                    ...withRules({ enabled: true, opportunityAttacks: true }),
+                    ...withRules({ enabled: true }),
                     isDM: true,
                 },
                 { participantId: 'hero', to: { x: 4, y: 0 }, free: true }

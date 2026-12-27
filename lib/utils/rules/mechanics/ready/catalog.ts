@@ -12,8 +12,8 @@ import type { BattleParticipant } from '@/types/battle';
 type BattleData = BattleParticipant['battleData'];
 
 export interface ReadyMechanic {
-    /** The module this mechanic takes over: its id in `system.modules` and its switch in `actions` */
-    replaces?: string;
+    /** The module this mechanic takes over: its id in `system.modules` and the path of its on/off switch */
+    replaces?: { module: string; switchedBy: `actions.${string}` };
     /** The ready scale it comes with: seeded, added and taken over together with it */
     scale?: ReadyScaleId;
     build(rules: Ruleset): CustomMechanic;
@@ -103,7 +103,10 @@ export const READY_MECHANICS: Record<ReadyMechanicId, ReadyMechanic> = {
         },
     },
     counterBlow: {
-        replaces: 'retaliation',
+        replaces: {
+            module: 'retaliation',
+            switchedBy: 'actions.retaliation',
+        },
         takeOver: (state, { strikeBacks = 0 }) =>
             isRecord(state) && typeof state.used === 'number' && state.used > 0
                 ? { strikeBacks: Math.max(strikeBacks, state.used) }
@@ -130,6 +133,10 @@ export const READY_MECHANICS: Record<ReadyMechanicId, ReadyMechanic> = {
             }),
     },
     opportunity: {
+        replaces: {
+            module: 'opportunity',
+            switchedBy: 'actions.opportunityAttacks',
+        },
         build: () =>
             CustomMechanicSchema.parse({
                 id: 'opportunity',

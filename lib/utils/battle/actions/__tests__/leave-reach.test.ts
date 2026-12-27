@@ -45,10 +45,6 @@ function rulesWith(...list: ReturnType<typeof mechanic>[]): Ruleset {
 
     return {
         ...rules,
-        system: {
-            ...rules.system,
-            modules: rules.system.modules?.filter((m) => m !== 'opportunity'),
-        },
         customMechanics: { list },
     };
 }

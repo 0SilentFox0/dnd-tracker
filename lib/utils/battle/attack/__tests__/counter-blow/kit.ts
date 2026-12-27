@@ -42,7 +42,6 @@ export function rulesFor(base: Base): Ruleset {
         actions: {
             ...(sections.actions as object),
             enabled: true,
-            opportunityAttacks: true,
         },
         tables: {},
         system,
@@ -52,7 +51,10 @@ export function rulesFor(base: Base): Ruleset {
     return {
         ...rules,
         customMechanics: {
-            list: [READY_MECHANICS.counterBlow.build(rules)],
+            list: [
+                READY_MECHANICS.counterBlow.build(rules),
+                READY_MECHANICS.opportunity.build(rules),
+            ],
         },
     };
 }

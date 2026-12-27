@@ -37,7 +37,6 @@ describe('SRD rules preset', () => {
         ]);
         expect(SRD_RULES.actions).toEqual({
             enabled: true,
-            opportunityAttacks: true,
             variant: '2024',
         });
         expect(SRD_RULES.classes.enabled).toBe(true);

@@ -12,16 +12,18 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { runCoreAction } from '@/lib/utils/battle/actions/dispatch';
+import { resolveLeaveReach } from '@/lib/utils/battle/actions/leave-reach';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import { validateAttackRequest } from '@/lib/utils/battle/attack-phase/request';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { turnExhausted } from '@/lib/utils/battle/view/dock/turn-exhausted';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
-import { resolveOpportunityAttacks } from '@/systems/opportunity/rules/opportunity';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
@@ -208,8 +210,10 @@ describe('extra attack', () => {
 
         expect(next).toMatchObject({ attacksLeft: undefined });
         expect(
-            OFFHAND.of({ ...armed, battleData: { ...armed.battleData, ...next } })
-                ?.attackedWithLight
+            OFFHAND.of({
+                ...armed,
+                battleData: { ...armed.battleData, ...next },
+            })?.attackedWithLight
         ).toBeUndefined();
     });
 
@@ -302,6 +306,13 @@ describe('extra attack in core actions and off-turn', () => {
     });
 
     it('opportunity attack does not touch the pool', () => {
+        const withOpportunity = {
+            ...rules,
+            customMechanics: {
+                list: [READY_MECHANICS.opportunity.build(rules)],
+            },
+        };
+
         const mover = at(makeParticipant({ id: 'm' }), 'ally', 1, 0);
 
         const e = at(
@@ -310,6 +321,10 @@ describe('extra attack in core actions and off-turn', () => {
                 battleData: {
                     ...spendAttack(fighter, [fighter], sword).battleData,
                     attacks: [sword],
+                    resolvedAbilities: mechanicAbilities(
+                        withOpportunity,
+                        'units'
+                    ),
                 },
             },
             'enemy',
@@ -317,10 +332,10 @@ describe('extra attack in core actions and off-turn', () => {
             1
         );
 
-        const out = resolveOpportunityAttacks({
+        const out = resolveLeaveReach({
             strike: resolveServerAttack,
             participants: [mover, e],
-            moverId: 'm',
+            mover,
             path: [
                 { x: 2, y: 0 },
                 { x: 3, y: 0 },
@@ -329,9 +344,9 @@ describe('extra attack in core actions and off-turn', () => {
             map,
             round: 1,
             battleId: 'b1',
-            rules,
+            rules: withOpportunity,
             rng: () => 0.99,
-        });
+        } as unknown as Parameters<typeof resolveLeaveReach>[0])!;
 
         expect(out.actions).toHaveLength(1);
         expect(

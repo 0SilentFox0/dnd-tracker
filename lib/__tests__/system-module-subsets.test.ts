@@ -37,7 +37,7 @@ describe('N-module subsets of the real composition', () => {
         validateComposition({ key: d20Key, modules }, METAS).length === 0;
 
     it('there are enough independent modules to make the matrix meaningful', () =>
-        expect(ids.length).toBeGreaterThanOrEqual(8));
+        expect(ids.length).toBeGreaterThanOrEqual(7));
 
     const pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [a, b]));
 

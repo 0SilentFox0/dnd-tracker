@@ -73,11 +73,9 @@ describe('system ui registry', () => {
         );
         expect(Object.keys(dndItems ?? {})).toEqual([
             'outOfCombat.inspiration',
-            'actions.opportunityAttacks',
         ]);
         expect(Object.keys(hommItems ?? {})).toEqual([
             'outOfCombat.inspiration',
-            'actions.opportunityAttacks',
         ]);
         expect(systemUiOf('wfrp')).not.toBe(systemUiOf('homm'));
     });

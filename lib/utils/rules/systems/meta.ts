@@ -12,7 +12,6 @@ import { HOMM_META } from '@/systems/homm/meta';
 import { INSPIRATION_META } from '@/systems/inspiration/meta';
 import { LAIR_META } from '@/systems/lair/meta';
 import { OFFHAND_META } from '@/systems/offhand/meta';
-import { OPPORTUNITY_META } from '@/systems/opportunity/meta';
 import { SKILLTREES_META } from '@/systems/skilltrees/meta';
 import { WFRP_META } from '@/systems/wfrp/meta';
 import { WFRPCAREERS_META } from '@/systems/wfrpcareers/meta';
@@ -307,7 +306,6 @@ export const SYSTEM_META = [
     INSPIRATION_META,
     LAIR_META,
     OFFHAND_META,
-    OPPORTUNITY_META,
     SKILLTREES_META,
     WFRP_META,
     WFRPCAREERS_META,

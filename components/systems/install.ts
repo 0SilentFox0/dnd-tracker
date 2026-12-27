@@ -74,14 +74,6 @@ export const LOADERS: Record<string, Loader> = {
     offhand: {
         rules: () => import('@/systems/offhand').then((m) => m.OFFHAND_MODULE),
     },
-    opportunity: {
-        rules: () =>
-            import('@/systems/opportunity').then((m) => m.OPPORTUNITY_MODULE),
-        ui: () =>
-            import('@/systems/opportunity/ui').then(
-                (m) => m.OPPORTUNITY_MODULE_UI
-            ),
-    },
     skilltrees: {
         rules: () =>
             import('@/systems/skilltrees').then((m) => m.SKILLTREES_MODULE),
