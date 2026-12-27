@@ -54,7 +54,7 @@
 - 200 зерен на `dnd5e`, `homm`, `wfrp`, 50 на `d6pool`. Кроки: атака, друга рука, закляття (дія, бонусна, реакція, довге), уміння, базова дія, рух, зона, спорядження, легендарна, хід; для Warhammer його мутації. Кожен третій крок свідомо зайвий: дії вже немає.
 - На крок один хеш: учасники, події, код і текст відмови, лічильник `rng`, `client-view` (`turnExhausted`, `canStartAttack`, `costBlocked`, `actionTiles`, `coreActionAvailability`) для кожного учасника.
 - `quirks.ts`: шість дивацтв зі специфікації, кожне окремим іменованим випадком із повним станом, а не хешем.
-- [ ] Два записи поспіль однакові. Commit `test(battle): record how actions are spent today`
+- [x] Два записи поспіль однакові. Commit `test(battle): record how actions are spent today`
 
 ### Task 2: Контракт і `coreEconomy` (один виконавець, до розгалуження)
 
@@ -80,8 +80,8 @@ export function spendOwnAction(p, cost: ActionCost, rules): BattleParticipant;  
 - `helpers.ts`: `applyMainActionUsed(p, rules, use?)` і `applyBonusActionUsed(p, rules, use?)` стають обгортками `spendOwnAction`; правило «дія або бонусна» переходить у `coreEconomy.spend`.
 - `coreEconomy.blocker` для `main` дивиться лише на прапорець, не на `pendingExtraActions` (дивацтво 1). `canStartAttack` питає ще й `left`.
 - Поки смуги не перейшли, старі виклики без `rules` компілюються через тимчасову перевантажену форму; її прибирає задача 7.
-- [ ] Тести: кожен метод проти нинішньої функції на таблиці «прапорець × запас 0/1/2 × Сповільнення»; `lose` не знімає стану «до власної дії», `spendOwnAction` знімає; `lose all` пише `pendingExtraActions: 0` там, де це робить `forced`.
-- [ ] Commit `refactor(battle): one contract for spending actions`
+- [x] Тести: кожен метод проти нинішньої функції на таблиці «прапорець × запас 0/1/2 × Сповільнення»; `lose` не знімає стану «до власної дії», `spendOwnAction` знімає; `lose all` пише `pendingExtraActions: 0` там, де це робить `forced`.
+- [x] Commit `refactor(battle): one contract for spending actions`
 
 ### Task 3: Рушій — смуга А
 
@@ -89,8 +89,8 @@ export function spendOwnAction(p, cost: ActionCost, rules): BattleParticipant;  
 
 - `availableActions` і `withRestrictedLeft` беруть число з `left`. `attackCounter` і `restrictedOnly` отримують `rules`.
 - `strike-back`: `spend` реакції лише на останній дозволений удар; `strike-refund`: `restore`.
-- [ ] Паритет задачі 1 без відмінностей; наявні тести лише з новим аргументом.
-- [ ] Commit `refactor(battle): attacks, abilities and turns ask the economy`
+- [x] Паритет задачі 1 без відмінностей; наявні тести лише з новим аргументом.
+- [x] Commit `refactor(battle): attacks, abilities and turns ask the economy`
 
 ### Task 4: Закляття, зони, маршрути — смуга Б
 
@@ -98,8 +98,8 @@ export function spendOwnAction(p, cost: ActionCost, rules): BattleParticipant;  
 
 - `spendCastEconomy(p, spell, src, rules)`: `long` = `main`; закляття-реакція через `spendOwnAction`, `reaction/execute` через `spend` (дивацтво 4).
 - Тексти відмов лишаються на місцях виклику.
-- [ ] Паритет; тести закляття й контрзакляття без нових очікувань.
-- [ ] Commit `refactor(battle): spells and zones ask the economy`
+- [x] Паритет; тести закляття й контрзакляття без нових очікувань.
+- [x] Commit `refactor(battle): spells and zones ask the economy`
 
 ### Task 5: Системи — смуга В
 
@@ -107,26 +107,43 @@ export function spendOwnAction(p, cost: ActionCost, rules): BattleParticipant;  
 
 - `systems/opportunity` не чіпати: його видаляє 1в. Якщо «так» на видалення ще немає, один рядок запису реакції переводить ця задача.
 - `talent-action` пише прапорець напряму: `lose(['main'])`, не `spend`.
-- [ ] Паритет `wfrp` і `dnd5e`; золоті тести Warhammer без змін.
-- [ ] Commit `refactor(systems): actions are spent through the economy`
+- [x] Паритет `wfrp` і `dnd5e`; золоті тести Warhammer без змін.
+- [x] Commit `refactor(systems): actions are spent through the economy`
 
 ### Task 6: Екрани — смуга Г, після 3 і 4
 
 **Files:** Modify `lib/hooks/battle/{attack/{useGearSwap,useAbilityPicker},turn/usePlayerTurn}.ts`, `HeroCluster.tsx`, чотири панелі `systems/wfrp*/hooks`
 
 - Лише `canPay` і `left` замість прапорців; вигляд той самий.
-- [ ] Наявні тести екранів без правок. Commit `refactor(battle): the turn panel asks the economy`
+- [x] Наявні тести екранів без правок. Commit `refactor(battle): the turn panel asks the economy`
 
 ### Task 7: Доказ 2а — інтегратор
 
 - Прибрати перевантажену форму. Ratchet `lib/__tests__/action-flag-readers.test.ts` (у `RATCHET_TESTS`): `hasUsed*` і `pendingExtraActions` поза `economy/`, сховищем, приховуванням, типами, превью-учасниками й `scripts/sim` = 0.
 - Виправити розділ 1 специфікації ORC хвилі 1: посилання на цей шов замість власного.
-- [ ] Паритет, `tsc`, повний прогін один раз, `battle-sweep` на тих самих зернах до й після: нуль відмінностей. Одне рев'ю Opus.
-- [ ] Commit `test(battle): the action seam changes nothing`
+- [x] Паритет, `tsc`, повний прогін один раз, `battle-sweep` на тих самих зернах до й після: нуль відмінностей. Одне рев'ю Opus.
+- [x] Commit `test(battle): the action seam changes nothing`
 
 **2а готова:** можна зливати окремо; ORC 2e може стартувати від цього коміту.
 
 # Частина 2б
+
+## Що показала 2а (прочитати перед задачею 8)
+
+Відхилення від плану 2а: у контракті є ще `expire` (запас гине наприкінці ходу), а `reset` має `writePool` для додаткового ходу. Без цих пунктів бюджети зламаються мовчки:
+
+1. `lose`, `restore`, `grant`, `expire`, `untouched` не отримують `rules`, а бюджету потрібен `perTurn`. Дати `rules` або повертати з `economyOf` об'єкт, прив'язаний до правил (кеш на об'єкт правил; `mode: 'system'` = той самий `coreEconomy`). `economyOf` приймає `Pick<Ruleset, 'system'>`: розширити на `actionBudgets`.
+2. `turnUntouched(p)` не йде через `economyOf` (умова `freeTurn`, `initiative/swap`, `open-upgrade-check`): має дивитися на `actionBudget.spent`, інакше хід із 1 витраченою дією з 3 здається неторканим.
+3. `registry/effects/summon.ts` (підняти мертвого) і `phantom-summon.ts` копіюють `battleData`: `actionBudget` треба прибрати в обох. У задачі 9 був лише фантом.
+4. `lose(['main'])` без `all` означає і пропуск дії (весь бюджет), і ціну піке та in-fighting. Піке вже заплатило як уміння: рішення потрібне до задачі 9, інакше воно забере весь хід.
+5. «Уже діяв» досі питають як `!canPay(main)`: `grid/placement/return-to-start`, `attackCounter`, `turnExhausted`, `turn/berserk`, а якщо Warhammer колись отримає бюджети, то й `momentum/hold`, `war-wizard`.
+6. `canStartAttack` питає «чи щось лишилося», а не «чи вистачає на атаку»; `restrictedOnly` порівнює кількість дій з одиницями бюджету.
+7. Виклики без `use` (`turnExhausted`, `usePlayerTurn` тричі, `return-to-start`, `berserk`) не мають ціни.
+8. Ціну закляття складають у шести місцях: `cast-preflight`, `spendCastEconomy`, `costBlocked`, `canCastBonusSpell`, `HeroCluster` (завжди `main`), `long-cast`. `costOfSpell` замінює всі одним комітом.
+9. `use` завжди `ability`, також для вмінь предметів: рядку `item` потрібне походження вміння в `abilityBlock`, `ability-use`, `useAbilityPicker`.
+10. Друга рука: перевірка `minor/secondAttack`, а в базі без бонусної дії оплата `main/attack` (`attack-run.ts`). Ривок Warhammer перевіряють як `action:charge`, платить потім атака.
+11. `canPay` губить `EconomyBlock`: відмови з `need` і `left` кличуть `blocker` (першими `spentBlock`, `assertMainHandAvailable`).
+12. `economy-parity/client-view.ts` сам читає прапорці для плиток: у 2б перевести на `canPay`.
 
 ### Task 8: Контракти 2б (один виконавець, до розгалуження)
 

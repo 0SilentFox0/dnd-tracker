@@ -61,10 +61,7 @@ export function resetTurnFlags(
     };
 
     // the pool is counted on the participant as the flags of the new turn leave it
-    const flagged = economy.lose(
-        economy.restore(cleared, ['main', 'minor', 'reaction']),
-        lost
-    );
+    const flagged = economy.reset(cleared, { rules, lost, extra: 0 });
 
     return {
         participant: economy.reset(cleared, {
