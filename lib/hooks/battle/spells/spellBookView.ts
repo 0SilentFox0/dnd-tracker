@@ -4,8 +4,9 @@ import type { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import type { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import type { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
 import type { useText } from '@/lib/i18n/react/use-text';
-import { textRef } from '@/lib/i18n/translate/text-ref';
+import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import { reactionBlockerOf } from '@/lib/utils/battle/actions/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import {
     costBlocked,
     grantLabel as grantLabelOf,
@@ -35,6 +36,10 @@ import {
 } from '@/lib/utils/battle/spell/source/limits';
 import { slotLevels } from '@/lib/utils/battle/view';
 import {
+    actionPriceText,
+    shortReason,
+} from '@/lib/utils/battle/view/dock/action-price';
+import {
     layerRollHint,
     payBlockReason,
     spellPriceTag,
@@ -43,6 +48,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { groupSpellsByLevel } from '@/lib/utils/spells/group-by-level';
 import type { BattleParticipant } from '@/types/battle';
 import type { BookSpell } from '@/types/content/spells';
+import type { LogLine } from '@/types/text';
 
 type Targeting = ReturnType<typeof useSpellBookTargets>;
 
@@ -160,11 +166,28 @@ function spellChecks({
 }) {
     const order = scene.battle.initiativeOrder;
 
+    const actionPrice = (s: BookSpell) =>
+        free ? undefined : actionPriceText(costOfSpell(s), scene.battle.rules);
+
     return {
-        priceTag: (s: BookSpell) =>
-            caster && !free && !grantOf(s)
-                ? spellPriceTag(scene.battle.rules, caster, s)
+        actionPrice,
+        /** the actions it lacks, when the turn has some left but not enough */
+        actionReason: (s: BookSpell) =>
+            caster && !free && !bypassCost
+                ? shortReason(caster, [costOfSpell(s)], scene.battle.rules)
                 : undefined,
+        priceTag: (s: BookSpell) => {
+            const own =
+                caster && !free && !grantOf(s)
+                    ? spellPriceTag(scene.battle.rules, caster, s)
+                    : undefined;
+
+            const parts = [actionPrice(s), own].filter(
+                (l): l is LogLine => !!l
+            );
+
+            return parts.length ? joinLines(parts, ' · ') : undefined;
+        },
         payBlock: (s: BookSpell) =>
             caster && !bypassCost && !grantOf(s)
                 ? payBlockReason(scene.battle.rules, caster, s)
@@ -314,6 +337,17 @@ export function buildSpellBookView({
 
     const layer = caster ? layerOf(caster) : undefined;
 
+    const checks = spellChecks({
+        scene,
+        caster,
+        spells,
+        selected,
+        state,
+        flags: { free, special, bypassCost },
+        source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
+        layer,
+    });
+
     return {
         rules: scene.battle.rules,
         castChoices,
@@ -351,6 +385,7 @@ export function buildSpellBookView({
         rollHint: rollHintOf(scene, caster, selected, state, slotChoices),
         slotCostLabel: (s: BookSpell) =>
             slotCostLabelOf(s, {
+                price: checks.actionPrice(s),
                 special: !!special,
                 grantLabel: grantLabels.used(s),
                 fallback: {
@@ -374,16 +409,7 @@ export function buildSpellBookView({
                       state.targetIds.includes(t.basicInfo.id)
                   )
                 : [],
-        ...spellChecks({
-            scene,
-            caster,
-            spells,
-            selected,
-            state,
-            flags: { free, special, bypassCost },
-            source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
-            layer,
-        }),
+        ...checks,
     };
 }
 

@@ -299,6 +299,7 @@ export type {
     CharacterFromPrisma,
     ExtractedAttack,
 } from '@/lib/utils/battle/types/participant';
+export { actionPriceText } from '@/lib/utils/battle/view/dock/action-price';
 export { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 export {
     darknessOver,

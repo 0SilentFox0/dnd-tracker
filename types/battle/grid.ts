@@ -390,6 +390,8 @@ export interface PathPreview {
     cost: number;
     feet: number;
     metres: number;
+    /** Price of the moves the walk would buy, in actions */
+    actions?: number;
 }
 
 export interface BattleMapView {

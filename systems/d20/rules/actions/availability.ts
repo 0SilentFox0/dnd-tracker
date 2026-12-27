@@ -8,6 +8,7 @@ import { studiableZones, studyEffects } from './study';
 
 import {
     type ActionCost,
+    actionPriceText,
     actionReason,
     ATTACK_COST,
     baseMovement,
@@ -202,7 +203,7 @@ export function validateCoreAction(
     return null;
 }
 
-export function coreActionAvailability(
+function availabilityOf(
     key: CoreActionKey,
     actor: BattleParticipant,
     participants: BattleParticipant[],
@@ -241,4 +242,18 @@ export function coreActionAvailability(
     const reason = validateCoreAction(key, actor, participants, map, rules);
 
     return reason ? { ok: false, reason } : { ok: true };
+}
+
+export function coreActionAvailability(
+    ...args: Parameters<typeof availabilityOf>
+): CoreActionAvailability {
+    const [key, actor, participants, , rules] = args;
+
+    const cost = costOfCoreAction(key, actor, participants);
+
+    const price = cost ? actionPriceText(cost, rules) : undefined;
+
+    const result = availabilityOf(...args);
+
+    return price ? { ...result, price } : result;
 }

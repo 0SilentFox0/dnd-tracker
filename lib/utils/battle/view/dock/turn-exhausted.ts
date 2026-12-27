@@ -37,7 +37,7 @@ const canWalk = (
 function nothingToBuy(
     p: BattleParticipant,
     rules: Ruleset,
-    tiles: TileCosts,
+    { tiles, spells }: { tiles: TileCosts; spells: TurnSpell[] },
     coreActions: boolean
 ): boolean {
     const section = actionRulesOf(rules);
@@ -48,6 +48,10 @@ function nothingToBuy(
         !!section &&
         priceOf(GEAR_COST, section).amount > 0;
 
+    // the tile stays on with nothing known, the turn does not wait for it
+    const magic =
+        !tiles.magic.blocked && spells.some((s) => s.cost !== 'reaction');
+
     const core =
         coreActions &&
         (actionsOf(rules).canStandUp(p, rules) ||
@@ -57,7 +61,7 @@ function nothingToBuy(
 
     return (
         tiles.attack.blocked &&
-        tiles.magic.blocked &&
+        !magic &&
         tiles.ability.blocked &&
         tiles.bonus.blocked &&
         !gear &&
@@ -91,7 +95,7 @@ export function turnExhausted(
         return (
             !canReturn &&
             !canWalk(p, rules, movementLeft) &&
-            nothingToBuy(p, rules, tiles, coreActions)
+            nothingToBuy(p, rules, { tiles, spells }, coreActions)
         );
 
     const bonusLeft =
