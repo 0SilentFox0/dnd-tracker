@@ -175,6 +175,9 @@ export interface AfterAttackResult {
     sceneState?: SystemSlot;
     /** The strike has answered itself: core skips its own retaliation */
     handled?: true;
+    /** Lines and HP changes that belong to the log entry of the strike being answered */
+    messages?: LogLine[];
+    hpChanges?: BattleAction['hpChanges'];
 }
 
 /** Runs after a strike resolved (`runAfterAttack`); null = nothing to add */

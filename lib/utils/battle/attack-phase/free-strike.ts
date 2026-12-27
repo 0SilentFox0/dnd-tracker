@@ -8,10 +8,12 @@ import {
     raiseOpportunity,
     refundRequests,
 } from '@/lib/utils/battle/actions/opportunity-event';
+import { appendHpChanges } from '@/lib/utils/battle/common/action-flow';
 import type {
     AfterAttackCtx,
     AfterAttackResult,
 } from '@/lib/utils/rules/systems/types';
+import type { BattleAction } from '@/types/battle/actions';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
 export interface ProvokedInput
@@ -65,7 +67,13 @@ export function answerProvocation(
         ? mergeParticipants(raised.participants, answer.participants)
         : raised.participants;
 
+    const hurt: Pick<BattleAction, 'hpChanges'> = { hpChanges: [] };
+
+    appendHpChanges(hurt, input.participants, raised.participants);
+
     return {
+        messages: raised.messages,
+        hpChanges: hurt.hpChanges,
         participants: refundRequests(
             after,
             raised.requests,

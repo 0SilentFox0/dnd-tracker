@@ -1,11 +1,7 @@
 import { runAfterAttack } from './after-attack';
 import { answerProvocation } from './free-strike';
 import type { PhaseCtx, PhaseState } from './phase-types';
-import {
-    answerStrikeBacks,
-    isAnswered,
-    markStrikeChecks,
-} from './strike-back';
+import { answerStrikeBacks, isAnswered, markStrikeChecks } from './strike-back';
 
 import {
     findParticipant,
@@ -14,6 +10,7 @@ import {
 import type { StrikeBackRequest } from '@/lib/utils/abilities/engine/core/types';
 import { counterStrike } from '@/lib/utils/battle/attack/counter-strike';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { withLines } from '@/lib/utils/battle/log/lines';
 import type { ProcessAttackResult } from '@/lib/utils/battle/types/attack-process';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type {
@@ -21,6 +18,7 @@ import type {
     AfterAttackResult,
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
+import type { BattleAction } from '@/types/battle/actions';
 
 interface Struck {
     target: BattleParticipant;
@@ -67,11 +65,11 @@ export function afterStrike(
         }
     );
 
-    if (after) applyAfter(ctx, st, after);
+    if (after) applyAfter(ctx, st, after, attackResult.battleAction);
 
     const provoked = provokedOf(ctx, st, defenderId, attackResult, strike);
 
-    if (provoked) applyAfter(ctx, st, provoked);
+    if (provoked) applyAfter(ctx, st, provoked, attackResult.battleAction);
 
     const context = {
         first: struck.first,
@@ -101,7 +99,7 @@ export function afterStrike(
         : null;
 
     if (answered) {
-        applyAfter(ctx, st, answered);
+        applyAfter(ctx, st, answered, attackResult.battleAction);
         st.strikes.push(...answered.queued);
     }
 
@@ -172,8 +170,12 @@ function counterStrikeOf(
 function applyAfter(
     ctx: PhaseCtx,
     st: PhaseState,
-    result: AfterAttackResult
+    result: AfterAttackResult,
+    action: BattleAction
 ): void {
+    // in place: the volley keeps a reference to the entry of each of its strikes
+    Object.assign(action, withLines(action, result.messages ?? []));
+    action.hpChanges = [...action.hpChanges, ...(result.hpChanges ?? [])];
     st.sceneState = result.sceneState ?? st.sceneState;
     st.order = mergeParticipants(st.order, result.participants);
     st.attacker =

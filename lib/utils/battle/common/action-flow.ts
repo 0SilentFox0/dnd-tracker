@@ -103,11 +103,14 @@ export function applyFlowDamage(
     flow.ps = r.participants;
     flow.messages.push(...r.messages);
 
-    const events = damageEvents({ before, after }, {
-        actorId,
-        damageType,
-        ...(others.length > 0 && { damageTypes: types }),
-    });
+    const events = damageEvents(
+        { before, after },
+        {
+            actorId,
+            damageType,
+            ...(others.length > 0 && { damageTypes: types }),
+        }
+    );
 
     for (const event of events) fireNested(flow, event);
 
@@ -148,7 +151,7 @@ export function settleDowned(
 }
 
 export function appendHpChanges(
-    action: BattleAction,
+    action: Pick<BattleAction, 'hpChanges'>,
     before: BattleParticipant[],
     after: BattleParticipant[]
 ): void {

@@ -34,6 +34,8 @@ export function runAfterAttack(
             participants: r.participants,
             actions: [...(out?.actions ?? []), ...r.actions],
             sceneState: r.sceneState ?? sceneState,
+            messages: [...(out?.messages ?? []), ...(r.messages ?? [])],
+            hpChanges: [...(out?.hpChanges ?? []), ...(r.hpChanges ?? [])],
             ...((out?.handled || r.handled) && { handled: true as const }),
         };
     }
