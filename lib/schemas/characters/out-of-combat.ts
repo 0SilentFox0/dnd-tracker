@@ -119,6 +119,12 @@ export const resourcesEditSchema = z
             LIST_LIMITS.parts,
             z.string().regex(SCALE_ID_RE)
         ).optional(),
+        /** The whole list of prepared copies, keyed `<level>:<spellId>` */
+        copies: boundedRecord(
+            z.number().int().min(0).max(99),
+            LIST_LIMITS.keys,
+            z.string().regex(/^[1-9]:.{1,200}$/)
+        ).optional(),
     })
     .refine(
         (b) => Object.values(b).some((v) => v !== undefined),
@@ -129,6 +135,11 @@ export const utilityCastSchema = z.object({
     spellId: z.string().min(1),
     castLevel: z.number().int().min(0).max(9).optional(),
     ritual: z.literal(true).optional(),
+    /** A way of paying other than the default one of the level */
+    slotKey: z
+        .string()
+        .regex(/^(pay|hp):[1-9]$/)
+        .optional(),
     targetCharacterIds: z.array(z.string().min(1)).min(1).max(20).optional(),
     question: z.string().trim().max(500).optional(),
     travel: z

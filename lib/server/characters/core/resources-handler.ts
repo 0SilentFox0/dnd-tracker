@@ -15,6 +15,7 @@ import {
     shortRegainOf,
 } from '@/lib/utils/abilities/engine/core/run/usage';
 import { editResources } from '@/lib/utils/characters/resources/edit';
+import type { CopiesContext } from '@/lib/utils/characters/resources/magic';
 import { ownerMayEdit } from '@/lib/utils/characters/resources/owner-edit';
 import {
     assertPoolBody,
@@ -64,6 +65,26 @@ function slotMaxOf(built: BattleParticipant | null) {
     );
 }
 
+async function copiesContext(
+    campaignId: string,
+    { spellcasting }: BattleParticipant,
+    copies: Record<string, number>
+): Promise<CopiesContext> {
+    const ids = Object.keys(copies).map((key) => key.slice(2));
+
+    const spells = await prisma.spell.findMany({
+        where: { campaignId, id: { in: ids } },
+        select: { id: true, level: true },
+    });
+
+    return {
+        capacity: spellcasting.layer?.places ?? {},
+        known: spellcasting.knownSpells,
+        levels: Object.fromEntries(spells.map((s) => [s.id, s.level])),
+        raise: spellcasting.layer?.raise ?? false,
+    };
+}
+
 export async function editResourcesFor(
     { access, character }: CharacterGate,
     body: ResourcesEditInput
@@ -85,24 +106,31 @@ export async function editResourcesFor(
     )
         throw new ContentError(API_ERRORS.TEMP_HP_UNSUPPORTED, 400);
 
-    // a scale has its own switch: the campaign need not keep the other resources
-    const onlyScales = Object.entries(body).every(
-        ([key, value]) => key === 'scales' || value === undefined
+    // a scale has its own switch, prepared copies are a choice and not a spend
+    const alwaysKept = Object.entries(body).every(
+        ([key, value]) =>
+            key === 'scales' || key === 'copies' || value === undefined
     );
 
-    if (!rules.outOfCombat.persistResources && !onlyScales)
+    if (!rules.outOfCombat.persistResources && !alwaysKept)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
     const built =
         body.hp !== undefined ||
         body.hpChange !== undefined ||
         body.charges !== undefined ||
-        body.slotsSpent !== undefined
+        body.slotsSpent !== undefined ||
+        body.copies !== undefined
             ? (await buildCharacterParticipant(character, { maxLevel, rules }))
                   .participant
             : null;
 
     const maxHp = built?.combatStats.maxHp;
+
+    const copies =
+        built && body.copies
+            ? await copiesContext(character.campaignId, built, body.copies)
+            : undefined;
 
     const after = await prisma.$transaction(async (tx) => {
         const before =
@@ -127,6 +155,7 @@ export async function editResourcesFor(
                 tempHp,
                 slotMax: slotMaxOf(built),
                 scales: keptScales(rules),
+                copies,
             }
         );
 

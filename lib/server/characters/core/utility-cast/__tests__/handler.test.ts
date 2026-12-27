@@ -231,6 +231,107 @@ describe('castUtilityFor', () => {
         });
     });
 
+    describe('paid another way', () => {
+        const layered = (hp = 30, used = 0) => {
+            const p = caster({});
+
+            return {
+                ...p,
+                combatStats: { ...p.combatStats, maxHp: 30, currentHp: hp },
+                spellcasting: {
+                    ...p.spellcasting,
+                    layer: {
+                        pay: 'mana' as const,
+                        prices: [2, 3, 5, 6, 7, 9, 10, 11, 13],
+                        healthPrices: [4, 6, 8, 10, 12, 14, 16, 18, 20],
+                        shortfall: 'health' as const,
+                        top: 1,
+                        raise: false,
+                    },
+                },
+                battleData: {
+                    ...p.battleData,
+                    pools: {
+                        'pool:magic:mana': {
+                            label: '',
+                            max: 4,
+                            rest: 'long' as const,
+                        },
+                    },
+                    abilityUsage: {
+                        'pool:magic:mana': { battle: used, round: 0, turn: 0 },
+                    },
+                },
+            };
+        };
+
+        const written = () =>
+            tx.character.update.mock.calls[0][0].data.resources;
+
+        beforeEach(() => {
+            built.mockReturnValue(layered());
+            lockCharacters.mockResolvedValue(
+                new Map([['c', { resources: { slotsSpent: { '1': 1 } } }]])
+            );
+        });
+
+        it('spends the price in mana and keeps the slots spent', async () => {
+            await castUtilityFor(gate(), { spellId: 's1' });
+
+            expect(written()).toEqual({
+                slotsSpent: { '1': 1 },
+                charges: { 'pool:magic:mana': { used: 2, rest: 'long' } },
+            });
+        });
+
+        it('pays health only when the body names it', async () => {
+            await castUtilityFor(gate(), { spellId: 's1', slotKey: 'hp:1' });
+
+            expect(written()).toEqual({ slotsSpent: { '1': 1 }, hp: 26 });
+        });
+
+        it('a shortage says what is missing', async () => {
+            built.mockReturnValue(layered(30, 3));
+
+            await expect(
+                castUtilityFor(gate(), { spellId: 's1' })
+            ).rejects.toMatchObject({
+                status: 409,
+                message: API_ERRORS.CAST_NOT_ENOUGH,
+                params: { unit: 'errors.castUnit.mana', need: 2, have: 1 },
+            });
+            expect(tx.character.update).not.toHaveBeenCalled();
+        });
+
+        it('409 when another cast emptied the reserve meanwhile', async () => {
+            lockCharacters.mockResolvedValue(
+                new Map([
+                    [
+                        'c',
+                        {
+                            resources: {
+                                charges: {
+                                    'pool:magic:mana': {
+                                        used: 3,
+                                        rest: 'long',
+                                    },
+                                },
+                            },
+                        },
+                    ],
+                ])
+            );
+
+            await expect(
+                castUtilityFor(gate(), { spellId: 's1' })
+            ).rejects.toMatchObject({
+                status: 409,
+                message: API_ERRORS.MAGIC_POOL_CHANGED,
+            });
+            expect(tx.character.update).not.toHaveBeenCalled();
+        });
+    });
+
     it('a cantrip spends nothing', async () => {
         spellFindFirst.mockResolvedValue(row({ level: 0 }));
 

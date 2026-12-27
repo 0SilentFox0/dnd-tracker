@@ -17,9 +17,12 @@ import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { castMishap } from '@/lib/utils/battle/spell/cast/steps/cast-test';
+import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import {
     asksDm,
     castableOutOfCombat,
@@ -30,14 +33,13 @@ import {
 import type { SheetEffectSpellEffect } from '@/lib/utils/spells/model/fields/utility-effects';
 import type { BattleParticipant } from '@/types/battle';
 
-type SpellSlots = BattleParticipant['spellcasting']['spellSlots'];
-
-interface CastPayment {
+export interface CastPayment {
     /** The level the spell is cast at, and the one the log names */
     level: number;
     paidLevel: number;
-    before: SpellSlots;
-    after: SpellSlots;
+    /** The caster as built and as the payment left them */
+    before: BattleParticipant;
+    after: BattleParticipant;
     spentKey: string | undefined;
 }
 
@@ -125,7 +127,7 @@ export async function planUtilityCast(
     if (body.ritual && !definition.ritual)
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_RITUAL, 422);
 
-    const payment = payForCast(participant, spell.level, body, rules);
+    const payment = payForCast(participant, spell, body, rules);
 
     const test = rollCastTest(participant, spell, rules);
 
@@ -164,49 +166,87 @@ async function loadUtilitySpell(id: string, campaignId: string) {
 
 function payForCast(
     participant: BattleParticipant,
-    spellLevel: number,
-    { castLevel, ritual }: UtilityCastInput,
+    spell: Pick<UtilityCastPlan['spell'], 'id' | 'level'>,
+    { castLevel, ritual, slotKey: asked }: UtilityCastInput,
     rules: Ruleset
 ): CastPayment {
-    const level = castLevel ?? spellLevel;
+    const level = castLevel ?? spell.level;
 
-    if (level < spellLevel)
+    if (level < spell.level)
         throw new ContentError(API_ERRORS.SLOT_TOO_LOW, 422);
 
-    const before = participant.spellcasting.spellSlots;
-
     const resource =
-        level > 0 && !ritual ? ruleSystemOf(rules).magic.resource : undefined;
+        level > 0 && !ritual ? castResourceOf(rules, participant) : undefined;
 
     if (!resource)
         return {
             level,
-            paidLevel: spellLevel,
-            before,
-            after: before,
+            paidLevel: spell.level,
+            before: participant,
+            after: participant,
             spentKey: undefined,
         };
 
     const picks = resource.picksSlot(participant);
 
-    const slotKey = picks ? resource.slotKeyFor(participant, level) : undefined;
+    const { layer } = participant.spellcasting;
 
-    const choice = { level: spellLevel, slotKey };
+    const reserve = !!layer && layer.pay !== 'system';
 
-    if ((picks && !slotKey) || !resource.canCast(participant, choice).ok)
+    // never health by default: it is paid only when the body names it
+    const slotKey =
+        asked ??
+        (picks
+            ? reserve
+                ? `pay:${level}`
+                : resource.slotKeyFor(participant, level)
+            : undefined);
+
+    const own = ruleSystemOf(rules).magic.resource;
+
+    if (picks && !slotKey && own?.picksSlot(participant))
         throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
 
-    const after = resource.spend(participant, choice).spellcasting.spellSlots;
+    const choice = castChoice(rules, spell, slotKey);
+
+    const can = resource.canCast(participant, choice);
+
+    if (!can.ok) throw refusal(can.shortage, rules);
+
+    const after = resource.spend(participant, choice);
+
+    const slotsBefore = participant.spellcasting.spellSlots;
+
+    const slotsAfter = after.spellcasting.spellSlots;
+
+    const cast = layer ? (can.castLevel ?? spell.level) : level;
 
     return {
-        level,
-        paidLevel: picks ? level : spellLevel,
-        before,
+        level: cast,
+        paidLevel: picks ? cast : spell.level,
+        before: participant,
         after,
-        spentKey: Object.keys(after).find(
-            (k) => (after[k]?.current ?? 0) < (before[k]?.current ?? 0)
+        spentKey: Object.keys(slotsAfter).find(
+            (k) =>
+                (slotsAfter[k]?.current ?? 0) < (slotsBefore[k]?.current ?? 0)
         ),
     };
+}
+
+/** A shortage of a scale names nothing: the scale may be hidden from players */
+function refusal(shortage: CastShortage | undefined, rules: Ruleset) {
+    if (!shortage || shortage.unit === 'scale')
+        return new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
+
+    const { unit, need, have } = shortage;
+
+    const name = unit === 'mana' ? rules.magicLayers.mana.name : '';
+
+    return new ContentError(API_ERRORS.CAST_NOT_ENOUGH, 409, undefined, {
+        unit: name || `errors.castUnit.${unit}`,
+        need,
+        have,
+    });
 }
 
 function rollCastTest(

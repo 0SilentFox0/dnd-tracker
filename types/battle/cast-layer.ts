@@ -11,4 +11,6 @@ export interface CastLayer {
     raise: boolean;
     /** The maximum of mana comes from the slot table, so a bonus of slots adds to it */
     tabled?: true;
+    /** Places for prepared copies by level, only for the payment by copies */
+    places?: Record<string, number>;
 }

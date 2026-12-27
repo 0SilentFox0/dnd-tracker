@@ -20,6 +20,10 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
+import {
+    resourcesAfterCast,
+    restMagic,
+} from '@/lib/utils/characters/resources/magic';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { sheetDuration } from '@/lib/utils/characters/sheet-effects/duration';
 import {
@@ -167,11 +171,15 @@ async function lockCast(
 
 /** Undefined when nothing was paid or the campaign does not keep spent slots. */
 function slotsSpentBy(
-    { gate, payment: { before, after, spentKey } }: UtilityCastPlan,
+    { gate, payment: { spentKey, ...paid } }: UtilityCastPlan,
     current: CharacterResources
 ): Record<string, number> | undefined {
     if (!gate.access.campaign.rules.outOfCombat.persistResources || !spentKey)
         return undefined;
+
+    const before = paid.before.spellcasting.spellSlots;
+
+    const after = paid.after.spellcasting.spellSlots;
 
     const slotsSpent = slotsSpentAfterCast(
         before,
@@ -185,7 +193,28 @@ function slotsSpentBy(
     return slotsSpent;
 }
 
-const restBenefitOf = (
+/** A benefit that is a rest restores magic reserves by the rules of today */
+function restBenefitOf(
+    plan: UtilityCastPlan,
+    sheet: SheetEffectSpellEffect,
+    cast: LockedCast
+): ReturnType<typeof planRestBenefit> {
+    const benefit = planRestOf(plan, sheet, cast);
+
+    return {
+        ids: benefit.ids,
+        apply: (id, resources) => {
+            const target = plan.targetPeople?.get(id);
+
+            return benefit.apply(
+                id,
+                target ? restMagic(resources, target) : resources
+            );
+        },
+    };
+}
+
+const planRestOf = (
     { gate, spell, payment, targets, targetPeople }: UtilityCastPlan,
     sheet: SheetEffectSpellEffect,
     { rows, gameMinutes }: LockedCast
@@ -257,7 +286,7 @@ function hookPatches(
 
 async function writeResources(
     tx: Prisma.TransactionClient,
-    { gate: { access, character } }: UtilityCastPlan,
+    { gate: { access, character }, payment }: UtilityCastPlan,
     { rows, current }: LockedCast,
     change: {
         slotsSpent: Record<string, number> | undefined;
@@ -280,7 +309,20 @@ async function writeResources(
         ? ruleSystemOf(access.campaign.rules).rest.benefit?.keepCastSpend
         : undefined;
 
-    const resources = keep?.(rested, current, spent) ?? rested;
+    const kept = keep?.(rested, current, spent) ?? rested;
+
+    // the reserve and health are paid after the effects, so a benefit cannot give the cost back
+    const { before, after } = payment;
+
+    const paysReserve =
+        access.campaign.rules.outOfCombat.persistResources &&
+        !!before.spellcasting.layer;
+
+    if (paysReserve) resourcesAfterCast(before, after, current);
+
+    const resources = paysReserve
+        ? resourcesAfterCast(before, after, kept)
+        : kept;
 
     const update = (id: string, value: CharacterResources) =>
         tx.character.update({

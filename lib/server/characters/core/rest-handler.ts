@@ -31,6 +31,7 @@ import {
 } from '@/lib/server/content/write-context';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { daysCrossed } from '@/lib/utils/campaigns/game-clock';
+import { restMagic } from '@/lib/utils/characters/resources/magic';
 import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
@@ -264,9 +265,15 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                     dead: !!current.dead,
                 };
 
+            const hero = members.find(
+                (m) => m.participant.basicInfo.sourceId === c.id
+            )?.participant;
+
+            const before = hero ? restMagic(current, hero) : current;
+
             return {
                 id: c.id,
-                resources: applyRest(body.kind as RestAction, current, {
+                resources: applyRest(body.kind as RestAction, before, {
                     rest: system.rest,
                     rules: campaign.rules,
                     classes: entriesOf(system, c.classes, classesById),

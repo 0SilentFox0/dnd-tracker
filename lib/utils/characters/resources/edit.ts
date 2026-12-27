@@ -1,6 +1,9 @@
 import { compactResources, currentHp, withHp } from './hp';
+import { type CopiesContext, editCopies } from './magic';
 import { clampPool, resetPools } from './pools';
+import { keptOnRest } from './rest';
 
+import { isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
 import { applyHpChange } from '@/lib/utils/characters/hp';
 import { clamp } from '@/lib/utils/common/clamp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
@@ -17,7 +20,7 @@ export function editResources(
     maxHp?: number,
     pools: Record<
         string,
-        Pick<AbilityPool, 'max' | 'rest'> & { regain?: number }
+        Pick<AbilityPool, 'max' | 'rest' | 'volatile'> & { regain?: number }
     > = {},
     opts: {
         pools?: readonly ResourcePoolSpec[];
@@ -25,6 +28,7 @@ export function editResources(
         tempHp?: boolean;
         slotMax?: Record<string, number>;
         scales?: readonly { id: string; min: number; max: number }[];
+        copies?: CopiesContext;
     } = {}
 ): ResourcesStored {
     const specs = opts.pools ?? [];
@@ -34,7 +38,7 @@ export function editResources(
     if (patch.reset)
         return compactResources({
             ...resetPools(r, specs, row),
-            ...(r.scales && { scales: r.scales }),
+            ...keptOnRest(r),
         });
 
     let next: ResourcesStored = { ...r };
@@ -114,6 +118,9 @@ export function editResources(
 
             if (!pool || isConsumablePool(key)) continue;
 
+            // a reserve that starts every battle anew is never stored
+            if (isMagicPool(key) && pool.volatile) continue;
+
             const n = clamp(used, 0, pool.max);
 
             if (n === 0) delete charges[key];
@@ -127,6 +134,9 @@ export function editResources(
 
         next = { ...next, charges };
     }
+
+    if (patch.copies && opts.copies)
+        next = editCopies(next, patch.copies, opts.copies);
 
     return compactResources(next);
 }

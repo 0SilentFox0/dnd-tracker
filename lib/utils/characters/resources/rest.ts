@@ -1,6 +1,7 @@
 import { compactResources } from './hp';
 import { restPools } from './pools';
 
+import { isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type {
@@ -11,6 +12,14 @@ import type { HeroClassEntry } from '@/types/characters/hero-classes';
 import type { CharacterResources } from '@/types/characters/state';
 
 export type RestAction = RestKind | 'close';
+
+/** The core's own entries: a rest or a reset of the sheet leaves them whatever a system builds */
+const KEPT_ON_REST = ['scales', 'copies'] as const;
+
+export const keptOnRest = (r: CharacterResources): CharacterResources =>
+    Object.fromEntries(
+        KEPT_ON_REST.flatMap((key) => (r[key] ? [[key, r[key]]] : []))
+    );
 
 export function shortRestCharges(
     charges: CharacterResources['charges']
@@ -33,9 +42,19 @@ const longRestCharges = (charges: CharacterResources['charges']) =>
         Object.entries(charges).filter(([, c]) => c.rest === null)
     );
 
-/** A base without rests gives back at a new session what is counted per rest, or it would stay spent for ever */
-export const sessionCharges = (r: CharacterResources): CharacterResources =>
-    compactResources({ ...r, charges: longRestCharges(r.charges) });
+/** A base without rests gives back at a new session what is counted per rest, or it would stay spent for ever; magic reserves wait for a rest */
+export function sessionCharges(r: CharacterResources): CharacterResources {
+    const magic = Object.entries(r.charges ?? {}).filter(([key]) =>
+        isMagicPool(key)
+    );
+
+    const charges = r.charges && {
+        ...longRestCharges(r.charges),
+        ...Object.fromEntries(magic),
+    };
+
+    return compactResources({ ...r, charges });
+}
 
 export function applyRest(
     action: RestAction,
@@ -64,8 +83,5 @@ export function applyRest(
         }
     );
 
-    // a system builds its own answer; the scales are the core's
-    return compactResources(
-        r.scales ? { ...rested, scales: r.scales } : rested
-    );
+    return compactResources({ ...rested, ...keptOnRest(r) });
 }

@@ -183,6 +183,10 @@ function battleCharges(
     return Object.fromEntries([...kept, ...used]);
 }
 
+const paidWithoutSlots = (p: BattleParticipant) =>
+    !!p.spellcasting.layer &&
+    Object.keys(p.spellcasting.spellSlots).length === 0;
+
 /** The absolute part of the write-back; what the battle adds to the sheet goes through `addBattleGains` */
 export function battleResultOutcome(
     r: CharacterResources,
@@ -212,7 +216,12 @@ export function battleResultOutcome(
         { resources: written } as PersistOutcome
     );
 
-    return { ...outcome, resources: compactResources(outcome.resources) };
+    // a battle paid another way says nothing about the slots spent before it
+    const resources = paidWithoutSlots(p)
+        ? { ...outcome.resources, slotsSpent: r.slotsSpent }
+        : outcome.resources;
+
+    return { ...outcome, resources: compactResources(resources) };
 }
 
 export const applyBattleResult = (
@@ -235,6 +244,6 @@ export function battleResultLogData(
         hpAfter: Math.max(0, hp),
         maxHp,
         dead: status === CombatStatus.DEAD,
-        slotsSpent: after.slotsSpent ?? {},
+        slotsSpent: paidWithoutSlots(p) ? {} : (after.slotsSpent ?? {}),
     };
 }

@@ -126,6 +126,12 @@ function manaPool(
     };
 }
 
+const placesByLevel = (slots: Slots): Record<string, number> =>
+    slotRows(slots).reduce<Record<string, number>>(
+        (acc, r) => ({ ...acc, [r.level]: (acc[r.level] ?? 0) + r.max }),
+        {}
+    );
+
 /** Copies beyond the places of their level, and of spells no longer known, are dropped */
 function copyPools(
     p: BattleParticipant,
@@ -209,6 +215,7 @@ export function withMagicLayer(
         raise: resource?.picksSlot(p) ?? false,
         ...(layers.payment === 'mana' &&
             layers.mana.max === 'slots' && { tabled: true as const }),
+        ...(layers.payment === 'copies' && { places: placesByLevel(slots) }),
     };
 
     const shortKeys = resource?.shortRestPools ?? [];

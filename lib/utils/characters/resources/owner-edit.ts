@@ -1,7 +1,14 @@
+import { isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type { ResourcesEditBody } from '@/types/characters/operations';
 
-const OWNER_EDITABLE = new Set(['hp', 'tempHp', 'hpChange', 'slotsSpent']);
+const OWNER_EDITABLE = new Set([
+    'hp',
+    'tempHp',
+    'hpChange',
+    'slotsSpent',
+    'copies',
+]);
 
 export const ownerMayEdit = (
     body: ResourcesEditBody,
@@ -14,6 +21,9 @@ export const ownerMayEdit = (
             return Object.keys(value as object).every(
                 (k) => specs.find((s) => s.key === k)?.editableBy === 'owner'
             );
+
+        if (key === 'charges')
+            return Object.keys(value as object).every(isMagicPool);
 
         return OWNER_EDITABLE.has(key);
     });
