@@ -5,17 +5,17 @@ export default async function AssistantPage({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ intent?: string }>;
+    searchParams: Promise<{ intent?: string; ask?: string }>;
 }) {
     const { id } = await params;
 
     const { campaign } = await requireCampaignDM(id);
 
-    const { intent } = await searchParams;
+    const { intent, ask } = await searchParams;
 
     return (
         <AssistantWorkspace
-            key={`${id}:${intent ?? ''}`}
+            key={`${id}:${intent ?? ''}:${ask ?? ''}`}
             campaignId={id}
             campaignName={campaign.name}
             initialIntentId={
@@ -24,6 +24,8 @@ export default async function AssistantPage({
                     ? intent
                     : undefined
             }
+            // a known word only: nothing from the address reaches the box
+            draft={ask === 'mechanic' ? 'mechanic' : undefined}
         />
     );
 }

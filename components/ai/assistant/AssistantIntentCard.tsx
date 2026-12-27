@@ -1,12 +1,15 @@
 'use client';
+import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 
+import { MechanicProposal } from '../proposals/MechanicProposal';
 import { ScenarioOpList } from '../proposals/ScenarioOpList';
 
 import { PagerNav } from '@/components/common/shell/PagerNav';
 import { Button } from '@/components/ui/button';
 import { ASSISTANT_PAGE_SIZES } from '@/lib/constants/platform/ai';
 import { useExpiry, usePager } from '@/lib/hooks/common';
+import { mechanicViewOf } from '@/lib/utils/ai/mechanic-view';
 import { isScenarioAiOps } from '@/lib/utils/scenario/ai/ai-refs';
 import type { AssistantReviewReceipt, IntentDetail } from '@/types/assistant';
 
@@ -32,6 +35,9 @@ const scenarioOpsOf =
         isScenarioAiOps(after)
             ? [after]
             : [];
+
+const mechanicOf = ({ path, after }: Change) =>
+    path === '$mechanic' ? mechanicViewOf(after) : null;
 
 function ChangeDiff({ change }: { change: Change }) {
     const t = useTranslations('ai');
@@ -134,7 +140,11 @@ export function AssistantIntentCard({
 
     const opsOf = scenarioOpsOf(intent.actionId);
 
-    const generic = changes.filter((c) => opsOf(c).length === 0);
+    const generic = changes.filter(
+        (c) => opsOf(c).length === 0 && !mechanicOf(c)
+    );
+
+    const applied = intent.status === 'applied' || receipt?.status === 'applied';
 
     const pager = usePager(generic, ASSISTANT_PAGE_SIZES.changes);
 
@@ -205,6 +215,11 @@ export function AssistantIntentCard({
                     campaignId={campaignId}
                 />
             ))}
+            {changes.map((change, i) => {
+                const view = mechanicOf(change);
+
+                return view && <MechanicProposal key={i} view={view} />;
+            })}
             {generic.length > 0 && (
                 <p>
                     {t('intent.fullPreview', {
@@ -228,6 +243,15 @@ export function AssistantIntentCard({
                 />
             )}
             {receipt && <ReceiptView receipt={receipt} />}
+            {applied && intent.actionId === 'rules.propose-mechanic' && (
+                <Button asChild variant="outline">
+                    <Link
+                        href={`/campaigns/${campaignId}/dm/rules/mechanics?section=customMechanics`}
+                    >
+                        {t('proposal.openMechanics')}
+                    </Link>
+                </Button>
+            )}
             <div className="flex flex-wrap gap-2">
                 {pending && (
                     <Button disabled={busy} onClick={onConfirm}>

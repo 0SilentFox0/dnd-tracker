@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import type { ComposerDraft } from '../chat/AiComposer';
 import { AiPanel } from '../chat/AiPanel';
 import { AssistantReview } from './AssistantReview';
 
@@ -16,10 +17,12 @@ export function AssistantWorkspace({
     campaignId,
     campaignName,
     initialIntentId,
+    draft,
 }: {
     campaignId: string;
     campaignName: string;
     initialIntentId?: string;
+    draft?: ComposerDraft;
 }) {
     const t = useTranslations('ai');
 
@@ -111,6 +114,7 @@ export function AssistantWorkspace({
                     campaignId={campaignId}
                     campaignName={campaignName}
                     mode="scenario"
+                    draft={draft}
                     view={{ embedded: true }}
                     focus={{ value: focus, onClear: () => setFocus(undefined) }}
                     proposals={{

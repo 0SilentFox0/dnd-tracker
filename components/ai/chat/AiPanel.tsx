@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
+import type { ComposerDraft } from './AiComposer';
 import { AiPanelFrame, type AiPanelView } from './AiPanelFrame';
 import { AiPanelGate } from './AiPanelGate';
 import { AiPendingProposals } from './AiPendingProposals';
@@ -40,6 +41,7 @@ interface AiPanelProps {
     };
     campaignName?: string;
     view?: AiPanelView;
+    draft?: ComposerDraft;
     actions: { onClose: () => void };
 }
 
@@ -50,6 +52,7 @@ export function AiPanel({
     mode,
     focus,
     proposals,
+    draft,
     actions,
 }: AiPanelProps) {
     const t = useTranslations('ai');
@@ -174,6 +177,7 @@ export function AiPanel({
                             focus={focusValue}
                             focusLabel={focusLabelOf(tr, page, focusValue)}
                             renderProposal={renderProposal}
+                            draft={draft}
                             actions={{ onFinish, onClearFocus }}
                         />
                     )}

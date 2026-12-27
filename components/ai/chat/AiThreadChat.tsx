@@ -4,7 +4,7 @@ import { type ReactNode, useCallback } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 
 import { AssistantContextDisclosure } from '../assistant/AssistantContextDisclosure';
-import { AiComposer } from './AiComposer';
+import { AiComposer, type ComposerDraft } from './AiComposer';
 import { AiMessageList } from './AiMessageList';
 
 import { LoadingState } from '@/components/common/states';
@@ -27,6 +27,7 @@ interface ThreadChatProps {
     focus?: AiFocus;
     focusLabel: string | null;
     renderProposal?: RenderProposal;
+    draft?: ComposerDraft;
     actions: { onFinish: () => void; onClearFocus: () => void };
 }
 
@@ -36,6 +37,7 @@ export function AiThreadChat({
     focus,
     focusLabel,
     renderProposal,
+    draft,
     actions,
 }: ThreadChatProps) {
     const { query, messages } = useAiThreadMessages(campaignId, thread.id);
@@ -56,6 +58,7 @@ export function AiThreadChat({
             focus={focus}
             focusLabel={focusLabel}
             renderProposal={renderProposal}
+            draft={draft}
             actions={actions}
         />
     );
@@ -68,6 +71,7 @@ function AiThreadChatBody({
     focus,
     focusLabel,
     renderProposal,
+    draft,
     actions,
 }: ThreadChatProps & { initialMessages: AiChatMessage[] }) {
     const t = useTranslations('ai');
@@ -133,6 +137,7 @@ function AiThreadChatBody({
                 busy={busy}
                 blocked={!!chat.blockedUntil}
                 focusLabel={focusLabel}
+                draft={draft}
                 actions={{
                     onSend: (text) => void context.requestSend(text),
                     onStop: chat.stop,
