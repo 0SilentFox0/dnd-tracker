@@ -1,6 +1,7 @@
 import type { AssistantActionDef } from '../types';
 import { BATTLE_STATE_ACTION } from './battle';
 import { CAMPAIGN_BRIEF_ACTION } from './campaign';
+import { MECHANIC_GUIDE_ACTION } from './mechanic-guide';
 import { PARTY_ACTION, READ_CHARACTER_ACTION } from './party';
 import { READ_REFERENCE_ACTION, SEARCH_REFERENCE_ACTION } from './reference';
 import {
@@ -25,4 +26,5 @@ export const AI_READ_ACTIONS: readonly AssistantActionDef[] = [
     BATTLE_STATE_ACTION,
     SEARCH_REFERENCE_ACTION,
     READ_REFERENCE_ACTION,
+    MECHANIC_GUIDE_ACTION,
 ];

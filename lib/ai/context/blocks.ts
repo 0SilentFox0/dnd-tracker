@@ -24,6 +24,7 @@ const MODE_RULES: Record<AiThreadMode, string> = {
         'Ideas, options and questions go as text in the chat.',
         'Propose any change to page text ONLY through the propose_scenario_edit tool with a short summary; do not paste rewritten rows into the chat.',
         "Before editing, read the page (read_scenario_page) to get section and row ids. Keep the author's style and markup.",
+        'For a new table rule: call mechanic_guide, then propose_mechanic. Never write the JSON in the chat.',
     ].join('\n'),
     live: [
         'Mode: live assistant during play. Answer briefly, 1–5 sentences, no preamble.',

@@ -17,6 +17,14 @@ const FORBIDDEN_LIMITS = [
     ...moduleVocab('abilityLimitFlags').map((f) => f.id),
 ];
 
+/** What a mechanic never takes, for whoever has to tell it in words */
+export const MECHANIC_FORBIDDEN = {
+    keys: FORBIDDEN_KEYS,
+    kinds: FORBIDDEN_KINDS,
+    events: FORBIDDEN_EVENTS,
+    limits: FORBIDDEN_LIMITS,
+};
+
 const isScale = (node: Record<string, unknown>) =>
     typeof node.scale === 'string' && Object.keys(node).length === 1;
 

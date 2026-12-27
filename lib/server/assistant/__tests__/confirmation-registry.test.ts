@@ -20,6 +20,7 @@ const DECLARED: Record<ConfirmationRule, string[]> = {
     'campaign-settings': [
         ...ids('campaign', 'settings instructions.set'),
         'rules.update',
+        'rules.propose-mechanic',
     ],
     'new-campaign': ids('campaign', 'create clone template.save'),
     always: [

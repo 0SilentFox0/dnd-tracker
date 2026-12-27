@@ -14,6 +14,7 @@ import {
     toolEffect,
     toolOutputSchema,
 } from './define';
+import { mechanicGuideTool, proposeMechanicTool } from './mechanic';
 import { getPartyTool, readCharacterTool } from './party';
 import { proposeScenarioEditTool } from './propose';
 import { readReferenceTool, searchReferenceTool } from './reference';
@@ -46,6 +47,8 @@ export const AI_TOOLS: AiToolDef[] = [
     searchReferenceTool,
     readReferenceTool,
     proposeScenarioEditTool,
+    mechanicGuideTool,
+    proposeMechanicTool,
     ...CONTENT_TOOLS,
     ...ASSISTANT_TOOLS,
 ];

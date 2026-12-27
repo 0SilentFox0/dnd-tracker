@@ -5,6 +5,7 @@ import type {
     ASSISTANT_EFFECT_STATUSES,
     ASSISTANT_INTENT_STATUSES,
 } from '@/lib/constants/platform/assistant';
+import type { RuleText } from '@/types/rules-share';
 // Public DTOs have no stored action payload, origin token identity or credentials.
 export type JsonValue = Prisma.JsonValue;
 
@@ -100,3 +101,6 @@ export type IntentPage = { items: IntentSummary[]; nextCursor: string | null };
 export type AssistantReviewReceipt =
     | ReceiptDto
     | { id: string; status: 'applied'; deleted: true };
+
+/** `after` of the change `$mechanic`: the sentences the DM confirms */
+export type MechanicDraftView = { sections: RuleText[]; odds: string[] };
