@@ -10,7 +10,7 @@
     "app/(app)/campaigns/[id]/show/page-client.tsx#ShowPageClient": 176,
     "app/(app)/campaigns/page.tsx#CampaignsPage": 152,
     "components/abilities/editor/AbilityListEditor.tsx#AbilityListEditor": 132,
-    "components/abilities/editor/AbilityPanel.tsx#AbilityPanel": 162,
+    "components/abilities/editor/AbilityPanel.tsx#AbilityPanel": 159,
     "components/abilities/recipes/RecipeGallery.tsx#RecipeGallery": 156,
     "components/admin/charts/TimeSeriesChartView.tsx#TimeSeriesChartView": 133,
     "components/admin/FeedbackBoard.tsx#FeedbackBoard": 132,
