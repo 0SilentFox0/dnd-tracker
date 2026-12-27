@@ -19,7 +19,7 @@ import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 import type { BookSectionView } from '@/types/rules-share';
 
 /** The order of the page */
-export const BOOK_SECTIONS: readonly BookSection[] = [
+const BOOK_SECTIONS: readonly BookSection[] = [
     systemSection,
     mechanicsSection,
     scalesSection,

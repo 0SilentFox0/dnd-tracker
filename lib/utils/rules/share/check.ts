@@ -1,14 +1,15 @@
+import { FORMULA_KEYS } from './rename-scale';
+
 import { variableNamesOf } from '@/lib/utils/abilities/engine/core/formula/variables';
 import {
     effectKey,
     isEffectInComposition,
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
-import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import {
     conditionKeysOf,
-    type EffectNode,
+    flattenEffects,
     isForeignCondition,
 } from '@/lib/utils/content/condition-keys';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
@@ -58,11 +59,6 @@ function dropped(input: unknown, parsed: unknown, at: string): string[] {
 export const droppedPaths = (input: unknown, parsed: unknown): string[] =>
     dropped(input, parsed, '');
 
-const flatten = (effects: readonly EffectNode[]): EffectNode[] =>
-    effects.flatMap((e) => [e, ...flatten(nestedEffects(e) ?? [])]);
-
-const FORMULA_KEYS = new Set(['formula', 'scaling', 'cast']);
-
 const formulasOf = (node: unknown, inFormula = false): string[] => {
     if (typeof node === 'string') return inFormula ? [node] : [];
 
@@ -98,7 +94,7 @@ export function compositionProblems(
     m: CustomMechanic,
     rules: Ruleset
 ): { problems: EntryProblem[]; warnings: EntryWarning[] } {
-    const effects = flatten(m.ability.effects);
+    const effects = flattenEffects(m.ability.effects);
 
     const active = composition(rules.system);
 

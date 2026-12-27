@@ -1,6 +1,6 @@
 import { isRecord } from '@/lib/utils/common/records/is-record';
 
-const FORMULA_KEYS = new Set(['formula', 'scaling', 'cast']);
+export const FORMULA_KEYS = new Set(['formula', 'scaling', 'cast']);
 
 const VARIABLE = /\bscale_([a-z0-9_]+)/g;
 

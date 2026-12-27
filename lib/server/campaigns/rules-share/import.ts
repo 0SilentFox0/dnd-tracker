@@ -31,7 +31,7 @@ import {
     type ImportPlan,
     planImport,
 } from '@/lib/utils/rules/share/plan';
-import { readSlots, type Slot } from '@/lib/utils/rules/share/read-slots';
+import type { Slot } from '@/lib/utils/rules/share/read-slots';
 import type { PackImportResult } from '@/lib/utils/rules/share/wire';
 
 export const PackImportBodySchema = z.strictObject({
@@ -116,7 +116,7 @@ async function planFor(
 
     const plan = planImport(pack, rules, refs, choices, readyName);
 
-    return { rules, refs, plan };
+    return { rules, plan };
 }
 
 /** An unnamed ready entry is listed under its name in the reader's language */
@@ -183,16 +183,14 @@ export async function importRulesPack(
     const t = await getTranslator(locale);
 
     if (basis === undefined) {
-        const { rules, refs, plan } = await planFor(
+        const { rules, plan } = await planFor(
             actor.campaignId,
             pack,
             choices,
             t
         );
 
-        const { patch: _patch, entries, ...preview } = plan;
-
-        const slots = readSlots(pack, rules, refs);
+        const { patch: _patch, slots, entries, ...preview } = plan;
 
         return {
             plan: { ...preview, entries: namedEntries(t, entries, slots) },

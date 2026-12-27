@@ -15,7 +15,11 @@ import {
     withFreshId,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { scaleIdsOf } from '@/lib/utils/rules/scales/conflicts';
-import { MAX_SCALES, type Scale } from '@/lib/utils/rules/scales/schema';
+import {
+    MAX_SCALES,
+    ownScales,
+    type Scale,
+} from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { compositionProblems, tooDeep } from '@/lib/utils/rules/share/check';
 import { PACK_LIMITS } from '@/lib/utils/rules/share/limits';
@@ -114,7 +118,7 @@ function readScale(raw: Record<string, unknown>, rules: Ruleset): Scale {
             issue('scale.id', 'a scale of the campaign already has this id'),
         ]);
 
-    if (ownMechanics(rules.scales.list).length >= MAX_SCALES)
+    if (ownScales(rules.scales.list).length >= MAX_SCALES)
         throw fail(API_ERRORS.MECHANIC_DRAFT_LIMIT);
 
     return scale;

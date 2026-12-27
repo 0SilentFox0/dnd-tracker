@@ -32,6 +32,18 @@ const patchOf = (
     ...(scale && { scales: { list: [...rules.scales.list, scale] } }),
 });
 
+async function draftFrom(campaignId: string, raw: unknown) {
+    const rules = await loadRules(campaignId);
+
+    const draft = await draftMechanic(
+        campaignId,
+        rules,
+        proposeMechanicSchema.parse(raw)
+    );
+
+    return { rules, draft };
+}
+
 export const MECHANIC_DRAFT_ACTION: AssistantWriteAction = {
     id: 'rules.propose-mechanic',
     title: 'Propose a custom mechanic',
@@ -45,13 +57,7 @@ export const MECHANIC_DRAFT_ACTION: AssistantWriteAction = {
     prepare: async (caller, raw) => {
         const { campaignId } = caller.actor;
 
-        const rules = await loadRules(campaignId);
-
-        const draft = await draftMechanic(
-            campaignId,
-            rules,
-            proposeMechanicSchema.parse(raw)
-        );
+        const { rules, draft } = await draftFrom(campaignId, raw);
 
         const t = await getTranslator(caller.locale);
 
@@ -91,13 +97,7 @@ export const MECHANIC_DRAFT_ACTION: AssistantWriteAction = {
         withContentEffects(ctx, ALL_REFERENCE_KINDS, async () => {
             const { campaignId } = ctx.caller.actor;
 
-            const rules = await loadRules(campaignId);
-
-            const draft = await draftMechanic(
-                campaignId,
-                rules,
-                proposeMechanicSchema.parse(raw)
-            );
+            const { rules, draft } = await draftFrom(campaignId, raw);
 
             await updateCampaignRules(ctx.caller.actor, patchOf(rules, draft));
 

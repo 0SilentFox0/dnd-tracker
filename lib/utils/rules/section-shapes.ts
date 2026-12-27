@@ -46,6 +46,8 @@ export const SCALE_IDS_MESSAGE = 'rules.validation.scaleIds';
 
 export const UNKNOWN_SYSTEM_MESSAGE = 'rules.validation.unknownSystem';
 
+export const MAX_CONDITIONS = 50;
+
 export const CustomConditionSchema = z.object({
     key: z.string().regex(CUSTOM_CONDITION_KEY_RE),
     name: z.string().min(1).max(60),
@@ -88,7 +90,7 @@ export const sectionSchemas = {
     conditions: z.strictObject({
         enabled: z.boolean(),
         exhaustion: z.enum(RULES_EDITIONS),
-        custom: z.array(CustomConditionSchema).max(50).optional(),
+        custom: z.array(CustomConditionSchema).max(MAX_CONDITIONS).optional(),
     }),
     actions: z.strictObject({
         enabled: z.boolean(),

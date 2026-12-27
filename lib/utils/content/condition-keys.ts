@@ -1,3 +1,4 @@
+import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import {
     isCustomConditionKey,
     isMechanicalConditionKey,
@@ -10,6 +11,9 @@ export interface EffectNode {
     conditions?: unknown;
     options?: readonly EffectNode[];
 }
+
+export const flattenEffects = (effects: readonly EffectNode[]): EffectNode[] =>
+    effects.flatMap((e) => [e, ...flattenEffects(nestedEffects(e) ?? [])]);
 
 export const IMMUNITY_TRAIT_KEYS = ['fear', 'berserk', 'charm'];
 

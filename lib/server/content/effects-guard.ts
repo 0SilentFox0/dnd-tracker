@@ -7,10 +7,10 @@ import {
     isEffectInComposition,
 } from '@/lib/utils/abilities/registry/effects/ownership';
 import { SYSTEM_EFFECT_OWNERSHIP } from '@/lib/utils/abilities/registry/effects/system-rows';
-import { nestedEffects } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import {
     conditionKeysOf,
     type EffectNode,
+    flattenEffects,
     isForeignCondition,
 } from '@/lib/utils/content/condition-keys';
 import {
@@ -20,9 +20,6 @@ import {
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 
 export type EffectOwner = { effects: readonly EffectNode[]; limits?: object };
-
-export const flatten = (effects: readonly EffectNode[]): EffectNode[] =>
-    effects.flatMap((e) => [e, ...flatten(nestedEffects(e) ?? [])]);
 
 export function assertEffectsInComposition(
     system: SystemSelection,
@@ -35,12 +32,12 @@ export function assertEffectsInComposition(
     const c = composition(system);
 
     const kept = new Set(
-        existing.flatMap((a) => flatten(a.effects).map(effectKey))
+        existing.flatMap((a) => flattenEffects(a.effects).map(effectKey))
     );
 
     if (
         abilities.some((a) =>
-            flatten(a.effects).some(
+            flattenEffects(a.effects).some(
                 (e) =>
                     !isEffectInComposition(e, c, own) && !kept.has(effectKey(e))
             )
@@ -51,12 +48,12 @@ export function assertEffectsInComposition(
     const standard = ruleSystemOf({ system }).conditionSet.keys;
 
     const keptConditions = new Set(
-        existing.flatMap((a) => flatten(a.effects).flatMap(conditionKeysOf))
+        existing.flatMap((a) => flattenEffects(a.effects).flatMap(conditionKeysOf))
     );
 
     if (
         abilities.some((a) =>
-            flatten(a.effects).some((e) =>
+            flattenEffects(a.effects).some((e) =>
                 conditionKeysOf(e).some(
                     (key) =>
                         isForeignCondition(key, standard) &&

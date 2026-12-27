@@ -3,7 +3,6 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     assertEffectsInComposition,
     type EffectOwner,
-    flatten,
 } from '@/lib/server/content/effects-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import { actorSystem } from '@/lib/server/content/kind-active';
@@ -17,6 +16,7 @@ import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     conditionKeysOf,
     type EffectNode,
+    flattenEffects,
     IMMUNITY_TRAIT_KEYS,
     isForeignCondition,
 } from '@/lib/utils/content/condition-keys';
@@ -131,7 +131,7 @@ function assertTempHpInSystem(
     existing: readonly EffectOwner[] = []
 ): void {
     const needs = (owners: readonly EffectOwner[] = []) =>
-        owners.some((a) => flatten(a.effects).some(needsTempHp));
+        owners.some((a) => flattenEffects(a.effects).some(needsTempHp));
 
     if (needs(abilities) && !needs(existing) && !hasTempHp({ system }))
         throw new ContentError(API_ERRORS.TEMP_HP_UNSUPPORTED, 422);
@@ -182,7 +182,7 @@ export function foreignPartsOf(
             ...(hasTempHp({ system })
                 ? []
                 : abilities
-                      .flatMap((a) => flatten(a.effects))
+                      .flatMap((a) => flattenEffects(a.effects))
                       .filter(needsTempHp)
                       .map((e) => e.kind)),
         ];

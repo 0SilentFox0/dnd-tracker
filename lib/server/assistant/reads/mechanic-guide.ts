@@ -234,11 +234,11 @@ async function examplesOf(
     for (const id of READY_MECHANIC_IDS) {
         if (examples.length === EXAMPLES) break;
 
-        const example = readyExample(t, rules, id);
-
         const { trigger } = READY_MECHANICS[id].build(rules).ability;
 
         if (!offered.event(trigger.event)) continue;
+
+        const example = readyExample(t, rules, id);
 
         try {
             await draftMechanic(campaignId, rules, example);

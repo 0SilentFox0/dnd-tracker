@@ -43,6 +43,8 @@ export interface ImportPlan {
     entries: PlanEntry[];
     room: Record<PackKind, number>;
     foreignSystem: boolean;
+    /** The file's entries as read, so nobody reads them twice */
+    slots: Slot[];
     patch: RulesetPatch | null;
 }
 
@@ -429,6 +431,7 @@ export function planImport(
             condition: MAX_CONDITIONS - customConditionsOf(rules).length,
         },
         foreignSystem: pack.system.key !== rules.system.key,
+        slots,
         patch: patchOf(rules, result.lists),
     };
 }

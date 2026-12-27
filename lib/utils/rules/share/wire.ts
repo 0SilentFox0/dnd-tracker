@@ -4,7 +4,7 @@ import type { ImportPlan } from './plan';
 export type PackExport = BuiltPack;
 
 export type PackImportPreview = {
-    plan: Omit<ImportPlan, 'patch'>;
+    plan: Omit<ImportPlan, 'patch' | 'slots'>;
     /** What the rules were when the plan was made */
     basis: string;
     /** Entry key -> the rule in words */

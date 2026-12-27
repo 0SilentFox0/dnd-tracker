@@ -17,13 +17,15 @@ import {
     type Scale,
     ScaleSchema,
 } from '@/lib/utils/rules/scales/schema';
-import { CustomConditionSchema } from '@/lib/utils/rules/section-shapes';
+import {
+    CustomConditionSchema,
+    MAX_CONDITIONS,
+} from '@/lib/utils/rules/section-shapes';
 import type { EntryProblem, PackKind } from '@/types/rules-share';
 
 export type CustomCondition = z.output<typeof CustomConditionSchema>;
 
-/** The limit of `conditions.custom` */
-export const MAX_CONDITIONS = 50;
+export { MAX_CONDITIONS };
 
 const entries = (max: number) => z.array(z.unknown()).max(max);
 
