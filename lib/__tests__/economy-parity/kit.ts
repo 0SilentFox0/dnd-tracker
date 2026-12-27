@@ -18,8 +18,11 @@ import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { ResolvedAbility, Trigger } from '@/types/abilities';
+import type { Ability, ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
+
+// `resist` is not a field any more; the recorded hashes hold it
+const LEGENDARY = { actions: 3, actionsLeft: 3, resist: 1, resistLeft: 1 };
 
 const SWORD: BattleAttack = {
     id: 'sword',
@@ -50,7 +53,7 @@ const BOW: BattleAttack = {
 
 const made = (
     id: string,
-    trigger: Trigger,
+    trigger: Ability['trigger'],
     effects: object[],
     extra: object = {}
 ): ResolvedAbility =>
@@ -72,7 +75,7 @@ const BONUS = { event: 'bonusAction' } as const;
 
 const PASSIVE = { event: 'passive' } as const;
 
-const grant = (id: string, over: object, trigger: Trigger = BONUS) =>
+const grant = (id: string, over: object, trigger: Ability['trigger'] = BONUS) =>
     made(id, trigger, [{ kind: 'grantAction', target: 'self', ...over }]);
 
 const stat = (id: string, name: string, flat: number) =>
@@ -324,14 +327,7 @@ function armed(
             attacks:
                 rng() < 0.6 ? [SWORD, DAGGER, BOW] : [SWORD, BOW],
             resolvedAbilities: [...unique.values()],
-            ...(rng() < 0.3 && {
-                legendary: {
-                    actions: 3,
-                    actionsLeft: 3,
-                    resist: 1,
-                    resistLeft: 1,
-                },
-            }),
+            ...(rng() < 0.3 && { legendary: LEGENDARY }),
         },
     };
 }

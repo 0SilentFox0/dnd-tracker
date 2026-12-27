@@ -17,14 +17,14 @@ import {
     type UnitSpec,
 } from '@/lib/utils/battle/attack/__tests__/counter-blow/kit';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import type { ResolvedAbility, Trigger } from '@/types/abilities';
+import type { Ability, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
 export const rules = rulesFor('dnd5e' as Base);
 
 export const ability = (
     id: string,
-    trigger: Trigger,
+    trigger: Ability['trigger'],
     effects: object[] = []
 ): ResolvedAbility =>
     resolved({ id, trigger, effects: effects as AnyEffect[] }, { id });

@@ -278,7 +278,7 @@ describe('states that last until an own action', () => {
             id: 'b',
             enemy: true,
             attacks: [SWORD, FLAIL, BOW],
-            data: { readied: true, activeEffects: [stance] },
+            data: { readied: { kind: 'attack', round: 1 }, activeEffects: [stance] },
         });
 
         const out = coreActionMutation(fight([fighter({ id: 'a' }), holder]), {

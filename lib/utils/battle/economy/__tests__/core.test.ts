@@ -13,7 +13,7 @@ import {
 import { coreEconomy } from '@/lib/utils/battle/economy/core';
 import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import type { SpendKind } from '@/lib/utils/battle/economy/types';
-import { DEFAULT_RULES } from '@/lib/utils/rules';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const economy = economyOf(DEFAULT_RULES);
@@ -162,12 +162,12 @@ describe('spend', () => {
         (action, pool, left, expected) => {
             const p = me({ action, pool });
 
-            p.battleData.restrictedActions = { only: ['attack'], left };
+            p.battleData.restrictedActions = { only: ['attack1'], left };
 
             const next = economy.spend(p, { kind: 'main' }, DEFAULT_RULES);
 
             expect(next.battleData.restrictedActions).toEqual({
-                only: ['attack'],
+                only: ['attack1'],
                 left: expected,
             });
         }
