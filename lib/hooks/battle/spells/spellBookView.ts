@@ -112,7 +112,7 @@ function paidCaption(
     )?.label;
 }
 
-function creatureCaption(
+export function creatureCaption(
     rules: Parameters<typeof creatureMana>[1],
     caster: BattleParticipant | null
 ) {

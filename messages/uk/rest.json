@@ -161,7 +161,8 @@
     "careerReverted": "↩ Відкат зміни кар'єри, знову: {name}",
     "careerRevertedNoName": "↩ Відкат зміни кар'єри",
     "careerAdvance": "🧭 Новий рівень кар'єри: {tier}",
-    "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)"
+    "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)",
+    "restAbilityMagic": "{kind, select, short {☕ Короткий відпочинок} other {🛏 Довгий відпочинок}} · {abilities}{tempHp, plural, =0 {} other { · тимчасові HP +#}}{healed, plural, =0 {} other { · відновлено HP +#}}{slots, plural, =0 {} other { · відновлено слотів: #}}{reserve, plural, =0 {} other { · повернено запас магії: #}}{idle, select, yes { · на закляття не подіяло} other {}}"
   },
   "clock": {
     "badge": "День {day}, {time}",

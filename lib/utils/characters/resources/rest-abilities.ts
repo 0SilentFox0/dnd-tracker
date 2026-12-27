@@ -20,6 +20,10 @@ export interface RestAbilityGain {
     tempHp?: number;
     healed?: number;
     slotLevel?: number;
+    /** What came back is mana, a copy or a charge, not a slot */
+    reserve?: true;
+    /** The hero's payment has nothing a slot could become */
+    noEffect?: true;
 }
 
 export interface RestAbilityMember {
@@ -154,7 +158,17 @@ export function restAbilityOutcome(input: RestAbilityInput): {
         }
 
         if (effect.kind === 'restoreSpellSlot') {
-            const restored = paysWithoutSlots(target.participant)
+            const reserve = paysWithoutSlots(target.participant);
+
+            const pay = target.participant.spellcasting.layer?.pay;
+
+            if (reserve && pay !== 'mana' && pay !== 'copies' && pay !== 'charges') {
+                gains.push({ ...base, noEffect: true });
+
+                return;
+            }
+
+            const restored = reserve
                 ? restoreOneReserve(
                       current,
                       target.participant,
@@ -166,7 +180,11 @@ export function restAbilityOutcome(input: RestAbilityInput): {
             if (!restored) return;
 
             resources.set(id, restored.resources);
-            gains.push({ ...base, slotLevel: restored.level });
+            gains.push({
+                ...base,
+                slotLevel: restored.level,
+                ...(reserve && { reserve: true }),
+            });
         }
     };
 

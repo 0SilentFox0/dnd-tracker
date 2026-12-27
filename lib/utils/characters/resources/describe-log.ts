@@ -74,14 +74,23 @@ function restAbilityLog(
     const sum = (pick: (g: RestAbilityGain) => number | undefined) =>
         gains.reduce((n, g) => n + (pick(g) ?? 0), 0);
 
+    const reserve = gains.filter((g) => g.reserve).length;
+
+    const idle = gains.some((g) => g.noEffect);
+
     return {
-        key: 'rest.log.restAbility',
+        key:
+            reserve || idle
+                ? 'rest.log.restAbilityMagic'
+                : 'rest.log.restAbility',
         params: {
             kind,
             abilities: [...new Set(gains.map((g) => g.ability))].join(', '),
             tempHp: sum((g) => g.tempHp),
             healed: sum((g) => g.healed),
-            slots: gains.filter((g) => g.slotLevel !== undefined).length,
+            slots: gains.filter((g) => g.slotLevel !== undefined && !g.reserve)
+                .length,
+            ...((reserve || idle) && { reserve, idle: idle ? 'yes' : 'no' }),
         },
     };
 }
