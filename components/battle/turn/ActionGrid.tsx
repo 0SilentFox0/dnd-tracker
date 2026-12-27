@@ -8,6 +8,7 @@ import { type ActionGridModel, actionTiles } from './action-tiles';
 import { HudButton } from '@/components/hud';
 import { actionIcon, type ActionIconKey } from '@/components/hud/icons/battle';
 import { useActionHotkeys } from '@/lib/hooks/battle';
+import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import { orderTiles } from '@/lib/utils/battle/hud-layout';
 
@@ -17,6 +18,7 @@ const Tile = ({
     hotkey,
     used,
     primary,
+    notes,
     onClick,
 }: {
     icon: ActionIconKey;
@@ -24,6 +26,8 @@ const Tile = ({
     hotkey?: number;
     used?: boolean;
     primary?: boolean;
+    /** price and the reason it is off */
+    notes?: string[];
     onClick?: () => void;
 }) => {
     const Icon = actionIcon[icon];
@@ -48,6 +52,14 @@ const Tile = ({
                 <span className="hud-sc block text-lg leading-5 [overflow-wrap:anywhere]">
                     {label}
                 </span>
+                {notes?.map((note) => (
+                    <span
+                        key={note}
+                        className="block text-xs leading-4 text-hud-soft"
+                    >
+                        {note}
+                    </span>
+                ))}
             </span>
             {hotkey !== undefined && (
                 <kbd
@@ -74,6 +86,8 @@ export function ActionGrid({ hotkeys, ...model }: ActionGridProps) {
     const { turn, pending, available } = model;
 
     const t = useTranslations('battle.actions');
+
+    const text = useText();
 
     const tiles = orderTiles(actionTiles(model, t), hotkeys?.order);
 
@@ -109,6 +123,9 @@ export function ActionGrid({ hotkeys, ...model }: ActionGridProps) {
                                 }
                                 used={tile.used}
                                 primary={tile.primary}
+                                notes={[tile.price, tile.reason].flatMap((l) =>
+                                    l ? [text(l)] : []
+                                )}
                                 onClick={tile.run}
                             />
                         );

@@ -724,7 +724,5 @@
   "mechanicDraftVariable": "Unknown formula variable: {names}",
   "mechanicDraftScaleMissing": "Neither the campaign nor the draft has the scale: {names}",
   "mechanicDraftForeignRef": "The creature or spell is not of this campaign: {names}",
-  "mechanicDraftLimit": "No free slot for the mechanic or the scale",
-  "notEnoughActions": "Needs {need, plural, one {# action} other {# actions}}, {left} left",
-  "actionLimit": "No more of this on this turn: {use}"
+  "mechanicDraftLimit": "No free slot for the mechanic or the scale"
 }

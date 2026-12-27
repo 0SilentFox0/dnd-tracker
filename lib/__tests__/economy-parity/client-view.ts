@@ -7,6 +7,7 @@ import {
     reactionBlockerOf,
 } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { costBlocked } from '@/lib/utils/battle/flows/spell/grants';
 import { checkReturnToStart } from '@/lib/utils/battle/grid';
 import { canStartAttack } from '@/lib/utils/battle/interaction/can-start-attack';
@@ -33,9 +34,9 @@ function tilesOf(p: BattleParticipant, scene: ViewScene, canReturn: boolean) {
 
     const turn = {
         status: {
-            actionUsed: p.actionFlags.hasUsedAction,
+            actionUsed: !canPay(p, { kind: 'main' }, rules),
             attackLeft: canAttackFromPool(p),
-            bonusAvailable: !p.actionFlags.hasUsedBonusAction,
+            bonusAvailable: canPay(p, { kind: 'minor' }, rules),
             bonusSpellReady: canCastBonusSpell(p, [BONUS_SPELL], rules),
             skipped: false,
         },

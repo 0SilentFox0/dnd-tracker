@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Flag, Shield } from 'lucide-react';
 
 import { ActionsPopover } from './ActionsPopover';
+import { BudgetPips } from './BudgetPips';
 import { DockCell } from './DockCell';
 import { MoveBar } from './MoveBar';
 
@@ -12,12 +13,16 @@ import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-conte
 import { HUD_FRAME_DOCK, HUD_FRAME_NEXT, HudButton } from '@/components/hud';
 import { actionIcon } from '@/components/hud/icons/battle';
 import { dockForm } from '@/lib/utils/battle/hud-layout';
+import type { DockBudget } from '@/lib/utils/battle/view/dock/dock-status';
+import { MAIN_BUDGET, MINOR_BUDGET } from '@/lib/utils/rules/action-budgets/ids';
 
 export type DockStatus = {
     actionUsed: boolean;
     bonusAvailable: boolean;
     reactionAvailable: boolean | null;
     exhausted: boolean;
+    /** replaces the action and bonus cells */
+    budgets?: DockBudget[];
 };
 
 export type DockPanel = {
@@ -55,18 +60,42 @@ function ActionHexFrame() {
     );
 }
 
-const dockCells = (
+const BUDGET_ICONS: Record<string, typeof Shield | undefined> = {
+    [MAIN_BUDGET]: actionIcon.attack,
+    [MINOR_BUDGET]: actionIcon.bonus,
+};
+
+const budgetCell = (
+    t: ReturnType<typeof useTranslations<'battle.dock'>>,
+    { id, name, color, left, max }: DockBudget
+) => ({
+    key: id,
+    icon: BUDGET_ICONS[id] ?? actionIcon.ability,
+    label: name || t(id === MINOR_BUDGET ? 'bonus' : 'action'),
+    spent: left === 0,
+    count: <BudgetPips left={left} max={max} color={color} />,
+});
+
+type Cell = {
+    key: string;
+    icon: typeof Shield;
+    label: string;
+    spent: boolean;
+    count?: ReactNode;
+};
+
+const flagCells = (
     t: ReturnType<typeof useTranslations<'battle.dock'>>,
     status: DockStatus,
-    economy: { bonusAction: boolean; reaction: boolean }
-) => [
+    bonusAction: boolean
+): Cell[] => [
     {
         key: 'action',
         icon: actionIcon.attack,
         label: t('action'),
         spent: status.actionUsed,
     },
-    ...(economy.bonusAction
+    ...(bonusAction
         ? [
               {
                   key: 'bonus',
@@ -76,6 +105,15 @@ const dockCells = (
               },
           ]
         : []),
+];
+
+const dockCells = (
+    t: ReturnType<typeof useTranslations<'battle.dock'>>,
+    status: DockStatus,
+    economy: { bonusAction: boolean; reaction: boolean }
+): Cell[] => [
+    ...(status.budgets?.map((b) => budgetCell(t, b)) ??
+        flagCells(t, status, economy.bonusAction)),
     ...(economy.reaction && status.reactionAvailable !== null
         ? [
               {
@@ -97,6 +135,21 @@ const Folded = ({ end, children }: { end: ReactNode; children: ReactNode }) =>
     ) : (
         children
     );
+
+function DockMini({ cells, left }: { cells: Cell[]; left?: number }) {
+    return (
+        <div className={`${HUD_FRAME_DOCK} hud-dock-mini`}>
+            {cells.map((c) => (
+                <u
+                    key={c.key}
+                    data-spent={c.spent || undefined}
+                    title={c.label}
+                />
+            ))}
+            {left !== undefined && <b>{left}</b>}
+        </div>
+    );
+}
 
 export function DockPlate({
     status,
@@ -181,21 +234,16 @@ export function DockPlate({
             className="hud-dock"
             data-float-bar="dock"
             data-compact={compact || undefined}
-            data-tight={(!compact && fit?.tight) || undefined}
+            data-tight={
+                (!compact &&
+                    (fit?.tight || (status.budgets?.length ?? 0) > 2)) ||
+                undefined
+            }
             data-height={fit && fit.height !== 'full' ? fit.height : undefined}
         >
             {compact ? (
                 <Folded end={keepEnd && endButton}>
-                    <div className={`${HUD_FRAME_DOCK} hud-dock-mini`}>
-                        {cells.map((c) => (
-                            <u
-                                key={c.key}
-                                data-spent={c.spent || undefined}
-                                title={c.label}
-                            />
-                        ))}
-                        {move && <b>{left}</b>}
-                    </div>
+                    <DockMini cells={cells} left={move ? left : undefined} />
                 </Folded>
             ) : (
                 <div className="flex flex-col items-end">
