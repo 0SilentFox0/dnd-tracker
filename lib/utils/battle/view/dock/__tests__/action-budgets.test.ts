@@ -75,3 +75,28 @@ describe('the turn panel with action budgets', () => {
         expect(turnExhausted(fresh(), [], rules)).toBe(false);
     });
 });
+
+describe('the auto end of turn and free acts', () => {
+    const free: Ruleset = {
+        ...rules,
+        actions: { ...rules.actions, enabled: true },
+        actionBudgets: {
+            ...rules.actionBudgets,
+            costs: { 'action:help': { budget: 'main', amount: 0 } },
+        },
+    };
+
+    it('does not wait for a core action that costs nothing', () => {
+        const spent = {
+            ...fresh(),
+            battleData: {
+                ...fresh().battleData,
+                actionBudget: { spent: { main: 3, minor: 1 } },
+            },
+        };
+
+        expect(turnExhausted(spent, [], free, { coreActions: true })).toBe(
+            true
+        );
+    });
+});

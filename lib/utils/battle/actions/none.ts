@@ -22,6 +22,7 @@ export const noActions: RuleSystemActions = {
     enabled: () => false,
     catalog: {},
     cost: disabled,
+    price: () => null,
     targets: () => [],
     available: () => ({
         ok: false,

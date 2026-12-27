@@ -6,6 +6,7 @@ import type {
     RunCoreActionInput,
     RunCoreActionResult,
 } from '@/lib/utils/battle/actions/types';
+import type { ActionCost } from '@/lib/utils/battle/economy/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -22,6 +23,12 @@ export interface RuleSystemActions {
         actor: BattleParticipant,
         participants: BattleParticipant[]
     ): CoreActionDef['cost'];
+    /** What the act really pays; null when it pays no action */
+    price(
+        key: string,
+        actor: BattleParticipant,
+        participants: BattleParticipant[]
+    ): ActionCost | null;
     targets(
         key: string,
         actor: BattleParticipant,

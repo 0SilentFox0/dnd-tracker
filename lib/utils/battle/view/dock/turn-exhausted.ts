@@ -57,12 +57,24 @@ function nothingToBuy(
     const magic =
         !tiles.magic.blocked && spells.some((s) => s.cost !== 'reaction');
 
+    const actions = actionsOf(rules);
+
+    // a free act would hold the turn open for ever
+    const open = (key: string): boolean => {
+        const cost = actions.price(key, p, []);
+
+        return (
+            !!cost &&
+            !!section &&
+            priceOf(cost, section).amount > 0 &&
+            canPay(p, cost, rules)
+        );
+    };
+
     const core =
         coreActions &&
-        (actionsOf(rules).canStandUp(p, rules) ||
-            Object.keys(actionsOf(rules).catalog).some((key) =>
-                canPay(p, { kind: 'main', use: `action:${key}` }, rules)
-            ));
+        (actions.canStandUp(p, rules) ||
+            Object.keys(actions.catalog).some(open));
 
     return (
         tiles.attack.blocked &&
