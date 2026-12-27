@@ -25,6 +25,8 @@ const isWide = (group: RulesGroup) =>
 export function RulesDashboard() {
     const t = useTranslations('rulesBuilder');
 
+    const tRules = useTranslations('rules');
+
     const { campaignId, rules, views, labelOf } = useRulesBuilder();
 
     const [query, setQuery] = useState('');
@@ -48,6 +50,11 @@ export function RulesDashboard() {
                         labelOf={labelOf}
                         onRestored={rules.reset}
                     />
+                    <Button asChild variant="outline">
+                        <Link href={`/campaigns/${campaignId}/rules`}>
+                            {tRules('ruleBook.playerView')}
+                        </Link>
+                    </Button>
                     <Button asChild variant="outline">
                         <Link href={`/campaigns/${campaignId}/dm/interface`}>
                             {t('builder.battleInterface')}

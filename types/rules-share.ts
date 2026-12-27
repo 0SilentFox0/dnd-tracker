@@ -21,3 +21,10 @@ export interface RuleText {
     lines: string[];
     note?: string;
 }
+
+export interface BookSectionView {
+    id: string;
+    title: string;
+    entries: RuleText[];
+    collapsed?: boolean;
+}

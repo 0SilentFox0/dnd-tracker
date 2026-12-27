@@ -202,6 +202,12 @@ export const PLAYER_DASHBOARD_SECTIONS: DashboardSection[] = [
         icon: Contact,
         group: 'player',
     },
+    {
+        key: 'rule-book',
+        href: (id) => `/campaigns/${id}/rules`,
+        icon: Scale,
+        group: 'player',
+    },
 ];
 
 /** Libraries players can browse read-only (same pages as the DM's, edit controls hidden). */

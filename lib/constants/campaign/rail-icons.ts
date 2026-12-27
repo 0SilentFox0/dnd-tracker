@@ -65,6 +65,7 @@ export const RAIL_ICONS: Record<string, IconType> = {
     units: GiMinotaur,
     maps: GiTreasureMap,
     rules: GiRuleBook,
+    'rule-book': GiRuleBook,
     compendium: GiBookshelf,
     settings: GiCog,
     home: GiBookAura,

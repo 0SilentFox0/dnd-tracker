@@ -10,19 +10,22 @@ import {
     campaignSectionContext,
 } from '@/lib/utils/campaigns/game-navigation';
 
-type Section = 'world' | 'journal' | 'character';
+type Section = 'world' | 'journal' | 'character' | 'rule-book';
 
 export async function CampaignGameShell({
     campaign,
     viewer,
     active,
     hasWorld,
+    title,
     children,
 }: {
     campaign: Awaited<ReturnType<typeof requireCampaignMember>>['campaign'];
     viewer: { isDM: boolean; userId: string };
     active: Section;
     hasWorld?: boolean;
+    /** For a section without a name in the top navigation */
+    title?: string;
     children: ReactNode;
 }) {
     const [t, player] = await Promise.all([
@@ -46,7 +49,7 @@ export async function CampaignGameShell({
             items={items}
             activeId={active}
             fit={active === 'world'}
-            title={t(`gameNavigation.${active}`)}
+            title={title ?? t(`gameNavigation.${active}`)}
             breadcrumbRootLabel={t('gameNavigation.campaign')}
         >
             {children}

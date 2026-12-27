@@ -47,7 +47,7 @@ const PLAYER_CORE_ORDER = [
     'journal',
 ];
 
-const PLAYER_EXTRA_ORDER = ['player-show', 'acquaintances'];
+const PLAYER_EXTRA_ORDER = ['player-show', 'acquaintances', 'rule-book'];
 
 export function campaignRailGroups({
     id,

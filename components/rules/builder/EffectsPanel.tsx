@@ -7,56 +7,24 @@ import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
+import { settingRows } from '@/lib/utils/rules/builder/setting-rows';
 
-interface EffectRow {
-    key: string;
-    label: string;
-    value: boolean | number;
-    inactive: boolean;
-}
-
-/** Current on/off and numeric values of the shown sections; string items are skipped (their labels need option texts); with `enabled: false` the other items are shown as inactive */
 export function useEffectRows(sectionKeys: readonly string[]) {
     const t = useTranslator('rules');
 
     const { active, form, labelOf } = useRulesBuilder();
 
-    return sectionKeys
-        .map((section) => {
-            const bucket: unknown = Reflect.get(form.data, section);
+    const sections = Object.fromEntries(
+        sectionKeys.flatMap((key) =>
+            active[key] ? [[key, active[key]]] : []
+        )
+    );
 
-            const off =
-                typeof bucket === 'object' &&
-                bucket !== null &&
-                Reflect.get(bucket, 'enabled') === false;
-
-            const rows: EffectRow[] = Object.keys(
-                active[section]?.items ?? {}
-            ).flatMap((item) => {
-                const value: unknown =
-                    typeof bucket === 'object' && bucket
-                        ? Reflect.get(bucket, item)
-                        : undefined;
-
-                const key = `sections.${section}.${item}`;
-
-                return (typeof value === 'boolean' ||
-                    typeof value === 'number') &&
-                    t.has(key)
-                    ? [
-                          {
-                              key,
-                              label: t(key),
-                              value,
-                              inactive: off && item !== 'enabled',
-                          },
-                      ]
-                    : [];
-            });
-
-            return { section, title: labelOf(section), rows };
-        })
-        .filter(({ rows }) => rows.length > 0);
+    return settingRows(form.data, sections, t).map(({ section, rows }) => ({
+        section,
+        title: labelOf(section),
+        rows,
+    }));
 }
 
 export function EffectsPanel({

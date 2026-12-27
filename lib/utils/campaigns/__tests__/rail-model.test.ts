@@ -152,7 +152,7 @@ describe('campaignRailGroups for a player', () => {
             'my-character',
             'journal',
         ]);
-        expect(keysOf(groups, 'extras')).toEqual(['player-show']);
+        expect(keysOf(groups, 'extras')).toEqual(['player-show', 'rule-book']);
     });
 
     it('adds battle and world when available', () => {
