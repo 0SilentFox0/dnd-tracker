@@ -9,6 +9,8 @@ import type { LogLine, TextArg } from '@/types/text';
 
 const SCALE_NAME_KEY = 'summary.scaleName';
 
+export const CONDITION_NAME_KEY = 'summary.conditionName';
+
 type SegmentTranslator = (
     key: string,
     values?: Record<string, string | number>
@@ -102,15 +104,12 @@ export function formulaParam(formula: string): SegmentParam {
     };
 }
 
-type ScaleNames = readonly { id: string; name: string; ready?: string }[];
-
-/** Scale ids of ready segments as the campaign's names; applied on read, so cached summaries keep ids */
-export function nameScales(
+/** The `id` param of every `key` segment replaced by the name `nameOf` has for it */
+function nameIds(
     list: readonly Segment[],
-    scales: ScaleNames
+    key: string,
+    nameOf: (id: SegmentParam | undefined) => string | undefined
 ): readonly Segment[] {
-    if (!scales.length) return list;
-
     const named = (p: SegmentParam = MISSING): SegmentParam => {
         if (typeof p === 'string' || typeof p === 'number') return p;
 
@@ -124,12 +123,9 @@ export function nameScales(
     const one = (s: Segment): Segment => {
         if (!s.params) return s;
 
-        const scale =
-            s.key === SCALE_NAME_KEY &&
-            scales.find((x) => x.id === s.params?.id);
+        const name = s.key === key ? nameOf(s.params.id) : undefined;
 
-        if (scale)
-            return seg(s.key, { id: scale.name || scale.ready || scale.id });
+        if (name !== undefined) return seg(s.key, { id: name });
 
         return seg(
             s.key,
@@ -140,6 +136,36 @@ export function nameScales(
     };
 
     return list.map(one);
+}
+
+type ScaleNames = readonly { id: string; name: string; ready?: string }[];
+
+/** Scale ids of ready segments as the campaign's names; applied on read, so cached summaries keep ids */
+export function nameScales(
+    list: readonly Segment[],
+    scales: ScaleNames
+): readonly Segment[] {
+    if (!scales.length) return list;
+
+    return nameIds(list, SCALE_NAME_KEY, (id) => {
+        const scale = scales.find((x) => x.id === id);
+
+        return scale && (scale.name || scale.ready || scale.id);
+    });
+}
+
+/** The same for the keys of the campaign's own conditions */
+export function nameConditions(
+    list: readonly Segment[],
+    conditions: readonly { key: string; name: string }[]
+): readonly Segment[] {
+    if (!conditions.length) return list;
+
+    return nameIds(
+        list,
+        CONDITION_NAME_KEY,
+        (id) => conditions.find((c) => c.key === `custom:${String(id)}`)?.name
+    );
 }
 
 export const durationSeg = (rounds: Rounds): Segment =>

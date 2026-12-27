@@ -100,3 +100,58 @@ describe.each(LOCALES)('rule texts in %s', (locale) => {
         expect(text.lines).toHaveLength(3);
     });
 });
+
+describe('rule texts: custom conditions', () => {
+    const tired = {
+        key: 'custom:tired',
+        name: 'Deep fatigue',
+        description: '',
+        markers: [],
+    };
+
+    const own = {
+        ...rules,
+        conditions: { ...rules.conditions, custom: [tired] },
+    };
+
+    it.each([
+        {
+            trigger: { event: 'turnStart' as const },
+            effects: [
+                {
+                    kind: 'applyCondition' as const,
+                    condition: 'custom:tired' as const,
+                    duration: { rounds: 1 },
+                },
+            ],
+        },
+        {
+            trigger: { event: 'turnStart' as const },
+            condition: {
+                type: 'targetHasCondition' as const,
+                condition: 'custom:tired',
+            },
+            effects: [{ kind: 'note' as const, text: 'x' }],
+        },
+    ])('names them instead of their keys', async (ability) => {
+        const t = runtimeTranslator({
+            locale: 'en',
+            messages: await loadMessages('en', NAMESPACES),
+        });
+
+        const { lines } = describeMechanic(
+            t,
+            {
+                id: 'm',
+                name: 'M',
+                enabled: true,
+                appliesTo: 'all',
+                ability: { id: 'm', name: 'M', ...ability },
+            },
+            own
+        );
+
+        expect(lines.join(' ')).toContain('Deep fatigue');
+        expect(lines.join(' ')).not.toMatch(/tired|custom:/);
+    });
+});

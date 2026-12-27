@@ -1315,6 +1315,7 @@
         "clear": "ясно"
       }
     },
+    "conditionName": "{id}",
     "scaleName": "{id, select, courage {Бойовий дух} other {{id}}}"
   },
   "damageTypes": {

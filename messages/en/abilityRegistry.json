@@ -1315,6 +1315,7 @@
         "clear": "clear sky"
       }
     },
+    "conditionName": "{id}",
     "scaleName": "{id, select, courage {Morale} other {{id}}}"
   },
   "damageTypes": {

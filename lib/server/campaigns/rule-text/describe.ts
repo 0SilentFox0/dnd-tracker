@@ -9,12 +9,14 @@ import {
     abilityRegistryOf,
     joinSegments,
     linesText,
+    nameConditions,
     nameScales,
     renderSegment,
     type Segment,
 } from '@/lib/utils/abilities/segments';
 import { summarizeAbility } from '@/lib/utils/abilities/summarize-ability';
 import { signed } from '@/lib/utils/common/format/format';
+import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import {
     type CustomMechanic,
     mechanicLabel,
@@ -29,6 +31,13 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CustomCondition } from '@/lib/utils/rules/share/pack';
 import type { RuleText } from '@/types/rules-share';
 
+/** Ids of the campaign's scales and keys of its conditions as their names */
+const named = (parts: readonly Segment[], rules: Ruleset) =>
+    nameConditions(
+        nameScales(parts, rules.scales.list),
+        customConditionsOf(rules)
+    );
+
 export const describeEffects = (
     t: Translator,
     effects: readonly Effect[],
@@ -36,10 +45,7 @@ export const describeEffects = (
 ) =>
     effects
         .map((e) =>
-            joinSegments(
-                abilityRegistryOf(t),
-                nameScales(describeEffect(e), rules.scales.list)
-            )
+            joinSegments(abilityRegistryOf(t), named(describeEffect(e), rules))
         )
         .join('; ');
 
@@ -56,7 +62,7 @@ export function describeMechanic(
         abilityRegistryOf(t),
         parts
             .filter((part) => part.length > 0)
-            .map((part) => nameScales(part, rules.scales.list))
+            .map((part) => named(part, rules))
     );
 
     const note = [
@@ -125,7 +131,7 @@ export function describeCondition(
 
         return typeof label === 'string'
             ? label
-            : renderSegment(registry, label);
+            : renderSegment(registry, named([label], rules)[0]);
     });
 
     const lines = [

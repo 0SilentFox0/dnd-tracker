@@ -83,19 +83,28 @@ function sentencesOf(t: Translator, slot: Slot, rules: Ruleset): string[] {
 }
 
 function textsOf(t: Translator, slots: readonly Slot[], rules: Ruleset) {
-    // the file's own scales first, so a sentence names the one that travels with it
-    const inFile = slots.flatMap((s) =>
-        s.kind === 'scale' && s.value ? [s.value as Scale] : []
-    );
+    // the file's own entries first, so a sentence names the one that travels with it
+    const inFile = <T>(kind: Slot['kind']) =>
+        slots.flatMap((s) =>
+            s.kind === kind && s.value ? [s.value as T] : []
+        );
 
-    const withScales: Ruleset = {
+    const scales = [...inFile<Scale>('scale'), ...rules.scales.list];
+
+    const custom = [
+        ...inFile<CustomCondition>('condition'),
+        ...(rules.conditions.custom ?? []),
+    ];
+
+    const withFile: Ruleset = {
         ...rules,
-        scales: { ...rules.scales, list: [...inFile, ...rules.scales.list] },
+        scales: { ...rules.scales, list: scales },
+        conditions: { ...rules.conditions, custom },
     };
 
     return Object.fromEntries(
         slots.flatMap((slot) =>
-            slot.value ? [[slot.key, sentencesOf(t, slot, withScales)]] : []
+            slot.value ? [[slot.key, sentencesOf(t, slot, withFile)]] : []
         )
     );
 }

@@ -15,6 +15,7 @@ import {
     isCustomConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import {
+    CONDITION_NAME_KEY,
     durationSeg,
     formulaParam,
     seg,
@@ -50,12 +51,14 @@ export const conditionKeySegment = (
     k: AnyConditionKey | CustomConditionKey
 ): Segment =>
     isCustomConditionKey(k)
-        ? seg('summary.text', { value: k.slice('custom:'.length) })
+        ? seg(CONDITION_NAME_KEY, { id: k.slice('custom:'.length) })
         : seg(`options.condition.${k}`);
 
 /** A key typed by hand is shown as it is while no condition has it */
 export const typedConditionLabel = (k: string): Segment | string =>
-    conditionKeysAll().includes(k) ? conditionKeySegment(k) : k;
+    isCustomConditionKey(k) || conditionKeysAll().includes(k)
+        ? conditionKeySegment(k as AnyConditionKey)
+        : k;
 
 export function flatSegment(flat: Flat | { spellRoll: number }): Segment {
     if (typeof flat === 'number')
