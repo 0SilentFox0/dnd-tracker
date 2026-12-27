@@ -12,6 +12,7 @@ import { collectKeysAndStrings, remapIds } from '@/lib/utils/content/remap-ids';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { EntryProblem, EntryWarning, PackKind } from '@/types/rules-share';
 
 export type EntryValue = CustomMechanic | Scale | CustomCondition;
@@ -127,6 +128,13 @@ function readSlot(
               } as CustomMechanic),
         rules
     );
+
+    // a base without its own conditions never lists them: a stored one stays unseen
+    if (kind === 'condition' && !ruleSystemOf(rules).conditionSet.custom)
+        checked.problems.push({
+            code: 'conditionOutside',
+            names: [resolved.value.name],
+        });
 
     return {
         ...base,

@@ -11,6 +11,7 @@ import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type { EntryProblem } from '@/types/rules-share';
 import type { LogLine } from '@/types/text';
 
@@ -118,6 +119,28 @@ function dependencies(
     return { scales, conditions };
 }
 
+/** Named conditions the file cannot carry: the base has none, or no such one is stored */
+function unlisted(
+    rules: Ruleset,
+    needed: ReadonlySet<string>
+): BuiltPack['skipped'] {
+    const listed = new Set(customConditionsOf(rules).map((c) => c.key));
+
+    const code = ruleSystemOf(rules).conditionSet.custom
+        ? 'refMissing'
+        : 'conditionOutside';
+
+    return [...needed]
+        .filter((key) => !listed.has(key))
+        .map((key) => {
+            const name =
+                rules.conditions.custom?.find((c) => c.key === key)?.name ??
+                key.slice('custom:'.length);
+
+            return { name, problem: { code, names: [name] } };
+        });
+}
+
 export function buildPack(
     rules: Ruleset,
     pick: PackPick,
@@ -168,6 +191,8 @@ export function buildPack(
 
             return sealed ? [sealed] : [];
         });
+
+    skipped.push(...unlisted(rules, needed.conditions));
 
     const list = refs();
 

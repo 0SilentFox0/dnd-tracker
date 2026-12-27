@@ -414,3 +414,42 @@ describe('planImport', () => {
         expect(plan(packOf(there), rules).patch).toBeNull();
     });
 });
+
+describe('planImport: a base without custom conditions', () => {
+    const wfrp = parseRules({ system: { key: 'wfrp' } });
+
+    const stored: Ruleset = {
+        ...wfrp,
+        conditions: {
+            ...wfrp.conditions,
+            custom: [condition('tired', { name: 'OLD' })],
+        },
+    };
+
+    const applies = {
+        kind: 'applyCondition',
+        condition: 'custom:tired',
+        duration: { rounds: 1 },
+    };
+
+    const pack = () =>
+        packOf(
+            rulesWith({
+                mechanics: [mechanic('m', [applies])],
+                conditions: [condition('tired')],
+            })
+        );
+
+    it('neither adds nor overwrites a condition', () => {
+        const result = plan(pack(), stored, { 'condition:0': 'take' });
+
+        expect(entry(result, 'condition:0')).toMatchObject({
+            choice: 'skip',
+            problems: [{ code: 'conditionOutside', names: ['Condition tired'] }],
+        });
+        expect(entry(result, 'mechanic:0')?.problems[0]?.code).toBe(
+            'refMissing'
+        );
+        expect(result.patch).toBeNull();
+    });
+});

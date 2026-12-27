@@ -13,6 +13,7 @@ import {
 } from './kit';
 
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { buildPack } from '@/lib/utils/rules/share/export';
 import { planImport } from '@/lib/utils/rules/share/plan';
 
@@ -151,6 +152,41 @@ describe('buildPack of ready entries', () => {
 
         expect(plan.patch?.customMechanics?.list).toEqual([
             expect.objectContaining({ name: '', ready: 'counterBlow' }),
+        ]);
+    });
+});
+
+describe('buildPack: conditions the base does not have', () => {
+    it('names the condition a mechanic leaves without', () => {
+        const wfrp = parseRules({ system: { key: 'wfrp' } });
+
+        const rules = rulesWith(
+            {
+                mechanics: [
+                    mechanic('a', [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'custom:tired',
+                            duration: { rounds: 1 },
+                        },
+                    ]),
+                ],
+                conditions: [condition('tired')],
+            },
+            wfrp
+        );
+
+        const { pack, skipped } = build(rules, ['a']);
+
+        expect(pack.conditions).toEqual([]);
+        expect(skipped).toEqual([
+            {
+                name: 'Condition tired',
+                problem: {
+                    code: 'conditionOutside',
+                    names: ['Condition tired'],
+                },
+            },
         ]);
     });
 });
