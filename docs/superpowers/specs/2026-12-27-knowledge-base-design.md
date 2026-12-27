@@ -53,7 +53,6 @@ interface HelpArticleDef {
   slug: string; area: HelpArea; audience: OnboardingAudience;
   pages?: string[];                       // шаблони маршрутів, які стаття описує
   open?: { rail: string } | { href: string };
-  requires?: string;                      // ключ підпису системи/модуля для позначки
   related?: string[];
   sections: { blocks: HelpBlockDef[] }[];
 }
@@ -63,7 +62,7 @@ interface HelpArticleDef {
 
 - `open.rail` — ключ розділу з меню кампанії. Кнопка «Відкрити» видна, лише коли цей розділ є в меню поточної кампанії: роль, система й увімкнені модулі враховані без нових перевірок і запитів. `open.href` — для екранів поза кампанією (налаштування, профіль).
 - `CampaignRailFrame` кладе свої `groups` у зовнішнє сховище `campaignNav` і чистить його при виході. Поза кампанією статті з `open.rail` кнопки не мають.
-- `requires` — лише позначка («Grim», «Дерева прокачки»). Ядро не називає систему в логіці; підпис береться з метаданих реєстру систем.
+- Статті системи чи модуля (`grim-*`, `library-careers`, `library-artifact-sets`, `library-skills`, `library-skill-trees`) оголошує сама система в `SystemMeta.help`, як уже зроблено з `whatsNew`. Ядро систему не називає; позначка на статті — назва цієї системи з реєстру.
 
 ## 4. Інтерфейс
 
