@@ -58,7 +58,8 @@ export function zoneMoveMutation(
 
     const by = zone?.move?.by;
 
-    const cost = by && costOfControl(by);
+    const cost =
+        by === 'action' || by === 'bonusAction' ? costOfControl(by) : null;
 
     const blocked =
         actor &&

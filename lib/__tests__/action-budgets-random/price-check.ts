@@ -84,7 +84,9 @@ function costOfLabel(
                     : map?.sensors?.[`eye-${actor.basicInfo.id}`]
             )?.move?.by;
 
-            return by ? costOfControl(by) : null;
+            return by === 'action' || by === 'bonusAction'
+                ? costOfControl(by)
+                : null;
         }
         case 'gear':
             return GEAR_COST;

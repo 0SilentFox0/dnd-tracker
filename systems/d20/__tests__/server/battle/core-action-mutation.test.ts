@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import '@/lib/server/systems/registry';
 import {
     context,
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { coreActionMutation } from '@/systems/d20/server/battle/core-action-mutation';
-import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 
 const on = (over: Parameters<typeof context>[0] = {}) => {
     const base = context(over);
