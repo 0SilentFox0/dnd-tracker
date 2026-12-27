@@ -240,7 +240,9 @@ describe('a hidden scale a player has no screen for', () => {
             stripPlayerHiddenRules(only(over)),
             stripPlayerHiddenStored(json(only(over))),
         ]) {
-            expect(out.scales.list.map((s) => s.id)).toEqual(['hope']);
+            expect(out.scales.list.map((s: { id: string }) => s.id)).toEqual([
+                'hope',
+            ]);
             expect(out.scales.seeded).toContain('courage');
         }
     });
