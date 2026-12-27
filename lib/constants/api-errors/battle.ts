@@ -77,6 +77,7 @@ export const BATTLE_API_ERRORS = {
     BATTLE_BACKGROUND_UPLOAD_IN_EDITOR: 'errors.battleBackgroundUploadInEditor',
     BATTLE_ITEM_UPCAST_LEVEL_INVALID: 'errors.battleItemUpcastLevelInvalid',
     BATTLE_NO_FREE_SLOT_TO_CAST: 'errors.battleNoFreeSlotToCast',
+    CAST_NOT_ENOUGH: 'errors.castNotEnough',
     BATTLE_NOT_IN_CAMPAIGN: 'errors.battleNotInCampaign',
     BATTLE_STATE_CHANGED: 'errors.battleStateChanged',
     BATTLE_SPELL_OPTION_REQUIRED: 'errors.battleSpellOptionRequired',

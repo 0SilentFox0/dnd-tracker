@@ -107,7 +107,6 @@ export interface CastResourceChoice {
     slotKey?: string;
     /** Resources kept per spell (copies, charges) pay only for this one */
     spellId?: string;
-    spellName?: string;
 }
 
 /** One way to pay for a cast */
