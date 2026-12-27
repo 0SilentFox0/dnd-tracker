@@ -1,3 +1,4 @@
+import { paidSlot, slotOptions, slotsLeft } from './options';
 import { hasAvailableSlot, slotKeyFor } from './slot-key';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -62,4 +63,8 @@ export const D20_SPELL_RESOURCE: RuleSystemMagicResource = {
     poolLabel: (key) =>
         key === PACT_KEY ? 'battleWizards.flow.slot.pact' : undefined,
     hasAvailable: hasAvailableSlot,
+    options: slotOptions,
+    remaining: slotsLeft,
+    paidLevel: paidSlot,
+    shortRestPools: [PACT_KEY],
 };

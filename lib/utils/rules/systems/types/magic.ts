@@ -19,7 +19,7 @@ import type {
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type { DamageRow } from '@/types/battle/actions';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
-import type { LogLine } from '@/types/text';
+import type { LogLine, TextRef } from '@/types/text';
 
 export interface TargetableCtx {
     attacker: BattleParticipant;
@@ -90,14 +90,35 @@ export interface CastTestResult {
     ) => BattleParticipant;
 }
 
+/** Why a reserve cannot cover a cast; the caller names the unit */
+export interface CastShortage {
+    unit: 'mana' | 'health' | 'copy' | 'charge' | 'scale';
+    need: number;
+    have: number;
+}
+
 export type CastResourceGate =
     | { ok: true; castLevel?: number }
-    | { ok: false; error: string };
+    | { ok: false; error: string; shortage?: CastShortage };
 
 export interface CastResourceChoice {
     level: number;
     /** The caster's explicit choice of the resource; absent: the default one */
     slotKey?: string;
+    /** Resources kept per spell (copies, charges) pay only for this one */
+    spellId?: string;
+    spellName?: string;
+}
+
+/** One way to pay for a cast */
+export interface CastOption {
+    key: string;
+    castLevel: number;
+    /** What is left of the reserve this option draws from, in its own units */
+    left: number;
+    /** How much of it one cast takes */
+    cost: number;
+    label: TextRef;
 }
 
 /** What a cast spends (spell slots); a system without one lets every cast through */
@@ -119,6 +140,21 @@ export interface RuleSystemMagicResource {
     poolLabel?(key: string): AppMessageKey | undefined;
     /** The caster still has something to cast with */
     hasAvailable(caster: BattleParticipant): boolean;
+    /** What can be chosen for this cast, cheapest first; only what the caster can pay */
+    options?(
+        caster: BattleParticipant,
+        choice: CastResourceChoice
+    ): CastOption[];
+    /** Size of the reserve left; paying a cast makes it smaller, one that cannot be paid twice over does not */
+    remaining?(caster: BattleParticipant): number;
+    /** Level the difference between two states of the caster paid for, null when nothing was paid; `choice` settles what the difference alone cannot tell */
+    paidLevel?(
+        before: BattleParticipant,
+        after: BattleParticipant,
+        choice?: CastResourceChoice
+    ): { level: number; key?: string } | null;
+    /** Keys of the slot pools a short rest restores */
+    shortRestPools?: readonly string[];
 }
 
 export interface CastReactionOffer {
