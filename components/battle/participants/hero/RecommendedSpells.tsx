@@ -33,12 +33,12 @@ const byStrength = (a: BookSpell, b: BookSpell) =>
 export function RecommendedSpells({
     spells,
     level,
-    actionLeft = true,
+    affordable,
     counterOf,
 }: {
     spells: BookSpell[];
     level: number | null;
-    actionLeft?: boolean;
+    affordable?: (spell: BookSpell) => boolean;
     /** Uses left, for a payment counted per spell */
     counterOf?: (spell: BookSpell) => string | undefined;
 }) {
@@ -47,8 +47,6 @@ export function RecommendedSpells({
     const { turn } = useBattleSceneData();
 
     const { intents } = useBattleSceneIntents();
-
-    const canCast = turn.isMyTurn && actionLeft;
 
     const list = useMemo(
         () =>
@@ -68,7 +66,11 @@ export function RecommendedSpells({
                 aria-label={t('recommended')}
                 className="hud-ribbon-cards"
             >
-                {list.map((s) => (
+                {list.map((s) => {
+                    const canCast =
+                        turn.isMyTurn && (affordable?.(s) ?? true);
+
+                    return (
                     <Tooltip key={s.id}>
                         <TooltipTrigger asChild>
                             <HudButton
@@ -116,7 +118,8 @@ export function RecommendedSpells({
                         </TooltipTrigger>
                             <SpellHint spell={s} />
                         </Tooltip>
-                ))}
+                    );
+                })}
             </div>
         </TooltipProvider>
     );

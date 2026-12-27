@@ -6,6 +6,7 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { canPay } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import {
     canCastFromSlot,
     castableByGrant,
@@ -31,10 +32,11 @@ export function canCastBonusSpell(
     spells: (SpellRef & { cost?: string | null })[],
     rules: Ruleset
 ): boolean {
-    if (!canPay(p, { kind: 'minor', use: 'spell' }, rules)) return false;
-
     return spells.some(
-        (s) => s.cost === 'bonusAction' && canPayFor(p, s, rules)
+        (s) =>
+            s.cost === 'bonusAction' &&
+            canPay(p, costOfSpell(s), rules) &&
+            canPayFor(p, s, rules)
     );
 }
 

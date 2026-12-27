@@ -95,7 +95,7 @@ export function counteredResult(plan: CastPlan, by: string): MutationResult {
     const spent = updateParticipant(order, caster.basicInfo.id, (p) =>
         spendCastEconomy(
             p,
-            spell.definition.cost,
+            spell.definition,
             {
                 isDMCast: free,
                 isLegendaryCast: !!legendaryAbility,
