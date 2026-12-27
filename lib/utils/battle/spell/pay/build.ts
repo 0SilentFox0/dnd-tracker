@@ -1,6 +1,14 @@
 import { addSlots, keepsSlots } from './add-slots';
-import { copyKey, isMagicPool, MANA_KEY, spellUseKey } from './keys';
-import { usePool } from './use-pool';
+import {
+    copyKey,
+    isMagicPool,
+    MANA_KEY,
+    spellUseKey,
+    splitCopy,
+    USE_PREFIX,
+} from './keys';
+import { usedOf } from './pool-use';
+import { freshPool } from './use-pool';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
@@ -13,7 +21,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { AbilityPool, BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 
-export { addSlots, usePool };
+export { addSlots };
 
 type Slots = BattleParticipant['spellcasting']['spellSlots'];
 
@@ -41,11 +49,9 @@ const slotRows = (slots: Slots) =>
 function usedCharges(rules: Ruleset, stored: unknown): string[] {
     if (!rules.outOfCombat.persistResources) return [];
 
-    const prefix = spellUseKey('');
-
     return Object.keys(readResources(stored).charges ?? {})
-        .filter((key) => key.startsWith(prefix))
-        .map((key) => key.slice(prefix.length));
+        .filter((key) => key.startsWith(USE_PREFIX))
+        .map((key) => key.slice(USE_PREFIX.length));
 }
 
 export function magicSpellIds(
@@ -73,8 +79,8 @@ export function namedSpellIds(
 
     if (payment !== 'copies') return [];
 
-    return Object.keys(readResources(stored).copies ?? {}).map((key) =>
-        key.slice(key.indexOf(':') + 1)
+    return Object.keys(readResources(stored).copies ?? {}).map(
+        (key) => splitCopy(key).spellId
     );
 }
 
@@ -167,11 +173,7 @@ function copyPools(
     for (const [key, count] of Object.entries(
         readResources(input.stored).copies ?? {}
     )) {
-        const [head, ...tail] = key.split(':');
-
-        const level = Number(head);
-
-        const spellId = tail.join(':');
+        const { level, spellId } = splitCopy(key);
 
         if (!known.has(spellId)) continue;
 
@@ -203,7 +205,7 @@ function chargePools(input: MagicLayerInput): Record<string, AbilityPool> {
             const level = input.levels?.[id] ?? 0;
 
             return level > 0
-                ? [[spellUseKey(id), usePool(input.rules.magicLayers, level)]]
+                ? [[spellUseKey(id), freshPool(input.rules.magicLayers, level)]]
                 : [];
         })
     );
@@ -303,7 +305,7 @@ export function regenMagic(
     )
         return p;
 
-    const used = p.battleData.abilityUsage?.[MANA_KEY]?.battle ?? 0;
+    const used = usedOf(p, MANA_KEY);
 
     const next = used > 0 ? withManaUsed(p, Math.max(0, used - perRound)) : p;
 

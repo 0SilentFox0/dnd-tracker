@@ -14,6 +14,7 @@ import {
     restUses,
     shortRegainOf,
 } from '@/lib/utils/abilities/engine/core/run/usage';
+import { splitCopy } from '@/lib/utils/battle/spell/pay/keys';
 import { editResources } from '@/lib/utils/characters/resources/edit';
 import type { CopiesContext } from '@/lib/utils/characters/resources/magic';
 import { ownerMayEdit } from '@/lib/utils/characters/resources/owner-edit';
@@ -70,7 +71,7 @@ async function copiesContext(
     { spellcasting }: BattleParticipant,
     copies: Record<string, number>
 ): Promise<CopiesContext> {
-    const ids = Object.keys(copies).map((key) => key.slice(2));
+    const ids = Object.keys(copies).map((key) => splitCopy(key).spellId);
 
     const spells = await prisma.spell.findMany({
         where: { campaignId, id: { in: ids } },

@@ -1,4 +1,3 @@
-import { DEFAULT_PRICES } from './defaults';
 import type { MagicLayersRules, MagicPayment } from './schema';
 
 import { buildMockMage } from '@/lib/utils/battle/preview/mock-participants';
@@ -171,7 +170,7 @@ export function layerExample(
         case 'mana': {
             const max = manaLeft(caster)?.max ?? 0;
 
-            const price = (layers.prices ?? DEFAULT_PRICES)[spellLevel - 1];
+            const price = layers.prices[spellLevel - 1];
 
             return line(
                 'mana',
@@ -227,18 +226,13 @@ export function layerExample(
             );
         }
 
-        case 'scale': {
-            const scale = rules.scales.list.find(
-                (s) => s.id === layers.scale?.id
-            );
-
+        case 'scale':
             return line('scale', {
                 name,
                 spellLevel,
                 price: layers.prices[spellLevel - 1],
-                pool: scale?.name || poolName,
+                pool: poolName,
             });
-        }
 
         case 'none':
             return line('free', {});

@@ -1,15 +1,18 @@
 import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import { usePool } from '@/lib/utils/battle/spell/pay/build';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
-import { copyKey, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
+import {
+    COPY_PREFIX,
+    MANA_KEY,
+    spellUseKey,
+    splitCopy,
+} from '@/lib/utils/battle/spell/pay/keys';
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
+import { chargePoolOf } from '@/lib/utils/battle/spell/pay/use-pool';
+import { shortageLine } from '@/lib/utils/battle/view/magic';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
-import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
-import { scaleLabel } from '@/lib/utils/rules/scales/label';
-import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
@@ -26,8 +29,6 @@ export interface MagicSheetInput {
     casts: boolean;
     translate: (ref: TextRef) => string;
 }
-
-const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
 
 function poolOf(
     p: BattleParticipant,
@@ -61,16 +62,16 @@ function copiesOf(
         .flatMap(([key, pool]) => {
             if (!key.startsWith(COPY_PREFIX)) return [];
 
-            const [level, ...tail] = key.slice(COPY_PREFIX.length).split(':');
+            const ref = key.slice(COPY_PREFIX.length);
 
-            const spellId = tail.join(':');
+            const { level, spellId } = splitCopy(ref);
 
             return [
                 {
-                    key: `${level}:${spellId}`,
+                    key: ref,
                     spellId,
                     name: names.get(spellId) ?? '',
-                    level: Number(level),
+                    level,
                     total: pool.max,
                     left: Math.max(0, pool.max - usedOf(p, key)),
                 },
@@ -87,64 +88,19 @@ function usesOf(
     return spells.flatMap((spell) => {
         if (spell.level <= 0) return [];
 
-        // not a hook, the name of the contract only looks like one
-         
-        const key = spellUseKey(spell.id);
+        const pool = chargePoolOf(p, rules.magicLayers, spell.id, spell.level);
 
-        const pool =
-            p.battleData.pools?.[key] ??
-             
-            usePool(rules.magicLayers, spell.level);
+        const used = usedOf(p, spellUseKey(spell.id));
 
         return [
             {
                 spellId: spell.id,
                 name: spell.name,
-                left: Math.max(0, pool.max - usedOf(p, key)),
+                left: Math.max(0, pool.max - used),
                 uses: pool.max,
             },
         ];
     });
-}
-
-/** The reason never names a scale: it may be hidden from players */
-function reasonOf(
-    shortage: CastShortage,
-    rules: Ruleset,
-    translate: MagicSheetInput['translate']
-): string {
-    const { unit, need, have } = shortage;
-
-    if (unit === 'copy')
-        return translate(textRef('battleWizards.spell.pay.noCopy'));
-
-    if (unit === 'charge')
-        return translate(textRef('battleWizards.spell.pay.noCharges'));
-
-    if (unit === 'scale') {
-        const paying = payingScale(rules);
-
-        if (!paying)
-            return translate(textRef('battleWizards.spell.pay.noScale'));
-
-        const label = scaleLabel(paying.scale);
-
-        return translate(
-            textRef('battleWizards.spell.pay.scaleLimit', {
-                name: typeof label === 'string' ? label : translate(label),
-            })
-        );
-    }
-
-    const named = unit === 'mana' ? rules.magicLayers.mana.name : '';
-
-    return translate(
-        textRef('battleWizards.spell.pay.notEnough', {
-            unit: named || textRef(`errors.castUnit.${unit}`),
-            need,
-            have,
-        })
-    );
 }
 
 function castsOf(
@@ -198,10 +154,8 @@ function castsOf(
                         ...(gate &&
                             !gate.ok &&
                             gate.shortage && {
-                                reason: reasonOf(
-                                    gate.shortage,
-                                    rules,
-                                    translate
+                                reason: translate(
+                                    shortageLine(gate.shortage, rules)
                                 ),
                             }),
                     },

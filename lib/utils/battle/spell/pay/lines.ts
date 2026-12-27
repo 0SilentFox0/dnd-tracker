@@ -1,5 +1,5 @@
 import { healthSpent } from './health';
-import { copyKey, MANA_KEY, spellUseKey } from './keys';
+import { COPY_PREFIX, MANA_KEY, splitCopy, USE_PREFIX } from './keys';
 import { usedOf } from './pool-use';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
@@ -11,8 +11,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 type ScaleRules = Partial<Pick<Ruleset, 'scales' | 'magicLayers'>>;
-
-const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
 
 /** The log lines of what a cast took from the hero's reserves, by the difference of two states */
 export function paidLines(
@@ -47,14 +45,12 @@ export function paidLines(
                     textRef('battleLog.magic.paidCopy', {
                         name,
                         spell,
-                        level: Number(
-                            key.slice(COPY_PREFIX.length).split(':')[0]
-                        ),
+                        level: splitCopy(key.slice(COPY_PREFIX.length)).level,
                         left,
                     }),
                 ];
 
-            return key.startsWith(spellUseKey(''))
+            return key.startsWith(USE_PREFIX)
                 ? [
                       textRef('battleLog.magic.paidCharge', {
                           name,
