@@ -8,6 +8,7 @@ import {
 } from '@/lib/utils/battle/flows';
 import { slotLevels } from '@/lib/utils/battle/view';
 import { cryptoRandom, rollDie } from '@/lib/utils/common/dice';
+import { LAYER_ROLL_SIDES } from '@/lib/utils/rules/magic-layers/defaults';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -38,13 +39,12 @@ function rollMissing({
                 })
         );
 
-    // the campaign's roll for a spell is always a d20
     if (
         state.pick?.layerRoll &&
         !state.castServer &&
         state.castRoll === undefined
     )
-        dispatch({ type: 'SET_CAST_ROLL', roll: rollDie(20, cryptoRandom) });
+        dispatch({ type: 'SET_CAST_ROLL', roll: rollDie(LAYER_ROLL_SIDES, cryptoRandom) });
 
     const attackDice = dice.attack;
 

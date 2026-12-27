@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { sheetMagic } from '../magic-layer';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { scaleHero, scaleRules, SECRET } from '@/lib/test/scale-payment';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { withVeiledLayer } from '@/lib/utils/battle/view/redaction/scales';
+import { scaleHero, scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';

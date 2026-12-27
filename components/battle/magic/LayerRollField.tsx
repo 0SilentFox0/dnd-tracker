@@ -3,8 +3,7 @@ import { useTranslations } from 'next-intl';
 import { DieInput } from '@/components/battle/hud/DiceInput';
 import { Label } from '@/components/ui/label';
 import type { useSpellBook } from '@/lib/hooks/battle';
-
-const SIDES = 20;
+import { LAYER_ROLL_SIDES } from '@/lib/utils/rules/magic-layers/defaults';
 
 /** The campaign's d20 roll for a spell; an empty field leaves it to the server */
 export function LayerRollField({
@@ -32,13 +31,13 @@ export function LayerRollField({
                     <span className="hud-sc font-bold">{label}</span>
                     {bonus !== undefined && (
                         <span className="block text-xs text-hud-muted">
-                            d{SIDES} {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
+                            d{LAYER_ROLL_SIDES} {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
                         </span>
                     )}
                 </span>
                 <DieInput
                     label={label}
-                    sides={SIDES}
+                    sides={LAYER_ROLL_SIDES}
                     value={state.castRoll}
                     onChange={actions.setCastRoll}
                     className="h-12 w-20 border border-white/20 bg-black/30 text-center text-lg"

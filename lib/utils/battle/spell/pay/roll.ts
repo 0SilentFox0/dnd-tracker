@@ -1,6 +1,7 @@
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import type { Rng } from '@/lib/utils/common/rng';
+import { LAYER_ROLL_SIDES } from '@/lib/utils/rules/magic-layers/defaults';
 import { rollBonusOf } from '@/lib/utils/rules/magic-layers/roll';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -36,7 +37,7 @@ export function layerRollDue(
 }
 
 const enteredDie = (value: number | undefined): number | undefined =>
-    value !== undefined && value >= 1 && value <= 20 ? value : undefined;
+    value !== undefined && value >= 1 && value <= LAYER_ROLL_SIDES ? value : undefined;
 
 /** The player rolls and neither their die nor a request for the server's one came */
 export function layerRollMissing(
@@ -61,7 +62,7 @@ export function throwLayerRoll(
 ): { passed: boolean; total: number; target: number } {
     const roll = rules.magicLayers.roll!;
 
-    const die = enteredDie(entered) ?? Math.floor(rng() * 20) + 1;
+    const die = enteredDie(entered) ?? Math.floor(rng() * LAYER_ROLL_SIDES) + 1;
 
     const total = die + (rollBonusOf(rules, caster) ?? 0);
 

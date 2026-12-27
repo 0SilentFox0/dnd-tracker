@@ -1,10 +1,11 @@
 import { withScales } from '@/lib/utils/abilities/build/scales';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { SCALE_COLORS, ScaleSchema } from '@/lib/utils/rules/scales/schema';
-import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
-const base = parseRules({ system: { key: 'dnd5e' } });
+const base: Ruleset = DEFAULT_RULES;
 
 /** Numbers and names no other part of a battle has, so a search of an answer proves a leak */
 export const SECRET = /doom|Gloomtide|(?<![\d.])(37|83|97|46|120)(?![\d.])|-91/;

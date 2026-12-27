@@ -40,6 +40,7 @@ import {
     unseenTargetsOf,
 } from '@/lib/utils/battle/validation/unseen-targets';
 import { rngOf } from '@/lib/utils/common/rng';
+import { LAYER_ROLL_SIDES } from '@/lib/utils/rules/magic-layers/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -156,7 +157,7 @@ function assertLayerRoll(
         !data.preview &&
         !serverRolls &&
         !data.serverRoll &&
-        (data.castRoll === undefined || data.castRoll > 20)
+        (data.castRoll === undefined || data.castRoll > LAYER_ROLL_SIDES)
     )
         throw new BattleRuleError(
             'action_rejected',

@@ -6,7 +6,6 @@ import { context, goblin, participant } from './fixtures';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
-import { scaleHero, scaleRules, SECRET } from '@/lib/test/scale-payment';
 import { slotLevelsFor } from '@/lib/utils/battle/counter/eligibility';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
 import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
@@ -19,6 +18,7 @@ import {
     PLAYER_VIEWER,
     sanitizeLogEntry,
 } from '@/lib/utils/battle/view/redaction/visibility';
+import { scaleHero, scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
