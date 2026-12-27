@@ -326,7 +326,7 @@ describe('limits and restrictions by the price of the act', () => {
         const economy = economyOf(limited);
 
         const after = economy.spend(
-            makeParticipant('p'),
+            makeParticipant({ id: 'p' }),
             cost('item'),
             limited
         );
@@ -345,7 +345,7 @@ describe('limits and restrictions by the price of the act', () => {
             recorded: 'replace',
         });
 
-        const p = grantRestricted(makeParticipant('p'), 3, ['attack1']);
+        const p = grantRestricted(makeParticipant({ id: 'p' }), 3, ['attack1']);
 
         const bonus = {
             key: 'b',
