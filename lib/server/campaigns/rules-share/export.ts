@@ -7,7 +7,7 @@ import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { namesOfIds } from '@/lib/server/campaigns/rules-share/names';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { buildPack, type PackPick } from '@/lib/utils/rules/share/export';
-import { contentIdsOf } from '@/lib/utils/rules/share/refs';
+import { contentIdsOf, contentRefsOf } from '@/lib/utils/rules/share/refs';
 import type { PackExport } from '@/lib/utils/rules/share/wire';
 
 /** `pick` of `null` takes every mechanic and scale */
@@ -21,11 +21,14 @@ export async function exportRulesPack(
 
     const { customMechanics, scales, conditions } = rules;
 
+    const content = [customMechanics.list, scales.list, conditions.custom];
+
+    const { units, spells } = contentRefsOf(content);
+
     const [names, t] = await Promise.all([
-        namesOfIds(
-            actor.campaignId,
-            contentIdsOf([customMechanics.list, scales.list, conditions.custom])
-        ),
+        namesOfIds(actor.campaignId, [
+            ...new Set([...contentIdsOf(content), ...units, ...spells]),
+        ]),
         getRequestLocale().then(getTranslator),
     ]);
 

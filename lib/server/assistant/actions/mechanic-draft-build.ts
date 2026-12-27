@@ -6,7 +6,6 @@ import { prisma } from '@/lib/db';
 import { ContentError } from '@/lib/server/content/errors';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
-import { isRecord } from '@/lib/utils/common/records/is-record';
 import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
 import {
     type CustomMechanic,
@@ -24,6 +23,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { compositionProblems, tooDeep } from '@/lib/utils/rules/share/check';
 import { PACK_LIMITS } from '@/lib/utils/rules/share/limits';
 import { readEntry } from '@/lib/utils/rules/share/pack';
+import { conditionRefsOf, contentRefsOf } from '@/lib/utils/rules/share/refs';
 import type { PackKind } from '@/types/rules-share';
 
 const ERROR_LIMIT = 20;
@@ -176,9 +176,7 @@ function assertFitsRules(
         customConditionsOf(rules).map((c) => c.key)
     );
 
-    const missing = [
-        ...new Set(JSON.stringify(ability).match(/custom:[\w-]+/g)),
-    ].filter((key) => !custom.has(key));
+    const missing = conditionRefsOf(ability).filter((key) => !custom.has(key));
 
     if (missing.length > 0)
         throw refuse(API_ERRORS.MECHANIC_DRAFT_CONDITION, missing);
@@ -198,31 +196,8 @@ function assertScaleFits(scale: Scale, rules: Ruleset): void {
     );
 }
 
-const REF_KEYS = { unitId: 'units', spellId: 'spells', spellIds: 'spells' };
-
-function refsOf(
-    node: unknown,
-    found = { units: new Set<string>(), spells: new Set<string>() }
-) {
-    if (Array.isArray(node)) for (const item of node) refsOf(item, found);
-    else if (isRecord(node))
-        for (const [key, value] of Object.entries(node)) {
-            const kind = REF_KEYS[key as keyof typeof REF_KEYS] as
-                | keyof typeof found
-                | undefined;
-
-            if (kind)
-                for (const id of [value].flat())
-                    if (typeof id === 'string') found[kind].add(id);
-
-            refsOf(value, found);
-        }
-
-    return found;
-}
-
 async function assertOwnRefs(campaignId: string, node: unknown): Promise<void> {
-    const { units, spells } = refsOf(node);
+    const { units, spells } = contentRefsOf(node);
 
     const query = (ids: Set<string>) => ({
         where: { campaignId, id: { in: [...ids] } },

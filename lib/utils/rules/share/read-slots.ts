@@ -2,8 +2,10 @@ import { compositionProblems } from './check';
 import { type CustomCondition, readEntry, type RulesPack } from './pack';
 import {
     conditionRefsOf,
-    contentIdsOf,
+    contentRefsOf,
     dropForeignIcons,
+    namesForeignRow,
+    REF_RE,
     scaleRefsOf,
 } from './refs';
 
@@ -40,8 +42,6 @@ const LISTS = [
 const text = (raw: unknown, key: string) =>
     isRecord(raw) && typeof raw[key] === 'string' ? raw[key].slice(0, 60) : '';
 
-const REF_RE = /^ref:\d+$/;
-
 /** `ref:N` to the one row of this campaign with that name */
 function resolveRefs(
     value: EntryValue,
@@ -54,21 +54,30 @@ function resolveRefs(
 
     const twice: string[] = [];
 
+    const used = contentRefsOf(value);
+
     for (const ref of collectKeysAndStrings(value)) {
         if (!REF_RE.test(ref)) continue;
 
         const found = refs.get(ref) ?? [];
 
-        const name = pack.refs?.find((r) => r.id === ref)?.name ?? ref;
+        const rows = pack.refs?.filter((r) => r.id === ref) ?? [];
 
-        if (found.length === 1) ids.set(ref, found[0]);
-        else (found.length === 0 ? missing : twice).push(name);
+        const name = rows[0]?.name ?? ref;
+
+        const misused = (['units', 'spells'] as const).some(
+            (kind) => used[kind].has(ref) && rows[0]?.kind !== kind
+        );
+
+        if (rows.length > 1 || found.length > 1) twice.push(name);
+        else if (misused || found.length === 0) missing.push(name);
+        else ids.set(ref, found[0]);
     }
 
     const problems: EntryProblem[] = [];
 
     // the file may not name a row of another campaign by its id
-    if (contentIdsOf(value).length > 0) problems.push({ code: 'foreignId' });
+    if (namesForeignRow(value)) problems.push({ code: 'foreignId' });
 
     if (missing.length > 0)
         problems.push({ code: 'refMissing', names: missing });
@@ -149,7 +158,35 @@ function readSlot(
     };
 }
 
-/** Scales first, then conditions, then mechanics */
+/** An entry comes after the ones it names, so a free slot goes to the needed one first */
+function needsFirst(slots: readonly Slot[]): Slot[] {
+    const seen = new Set<Slot>();
+
+    const out: Slot[] = [];
+
+    const visit = (slot: Slot) => {
+        if (seen.has(slot)) return;
+
+        seen.add(slot);
+
+        slots
+            .filter((other) =>
+                other.kind === 'scale'
+                    ? slot.scales.includes(other.id)
+                    : other.kind === 'condition' &&
+                      slot.conditions.includes(other.id)
+            )
+            .forEach(visit);
+
+        out.push(slot);
+    };
+
+    slots.forEach(visit);
+
+    return out;
+}
+
+/** Scales first, then conditions, then mechanics, unless one names another */
 export function readSlots(
     pack: RulesPack,
     rules: Ruleset,
@@ -157,7 +194,7 @@ export function readSlots(
 ): Slot[] {
     const seen = new Set<string>();
 
-    return LISTS.flatMap(([kind, list]) =>
+    const slots = LISTS.flatMap(([kind, list]) =>
         pack[list].map((raw, index) => {
             const slot = readSlot(kind, raw, index, pack, rules, refs);
 
@@ -180,4 +217,6 @@ export function readSlots(
             return slot;
         })
     );
+
+    return needsFirst(slots);
 }

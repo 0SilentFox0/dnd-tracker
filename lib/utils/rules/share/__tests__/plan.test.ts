@@ -453,3 +453,127 @@ describe('planImport: a base without custom conditions', () => {
         expect(result.patch).toBeNull();
     });
 });
+
+describe('planImport: one free slot and scales that need each other', () => {
+    const own = rulesWith({
+        scales: Array.from({ length: 7 }, (_, i) => scale(`own${i}`)),
+    });
+
+    const needs = (id: string) => ({
+        thresholds: [
+            {
+                id: 't',
+                name: 't',
+                when: 'atLeast',
+                value: 1,
+                effects: [floor(id)],
+            },
+        ],
+    });
+
+    const run = (scales: ReturnType<typeof scale>[], on: string[]) =>
+        plan(
+            packOf(
+                rulesWith({
+                    scales,
+                    mechanics: on.map((id) =>
+                        mechanic(`on-${id}`, [change(id)])
+                    ),
+                })
+            ),
+            own
+        );
+
+    const choices = (result: ImportPlan) =>
+        Object.fromEntries(result.entries.map((e) => [e.name, e.choice]));
+
+    it('gives the slot to the scale the other one needs', () => {
+        const result = run(
+            [scale('a', needs('b')), scale('b')],
+            ['a', 'b']
+        );
+
+        expect(choices(result)).toEqual({
+            'Scale a': 'skip',
+            'Scale b': 'take',
+            'Mechanic on-a': 'skip',
+            'Mechanic on-b': 'take',
+        });
+        expect(patched(result).scales.at(-1)?.id).toBe('b');
+    });
+
+    it('adds neither of two that name each other', () => {
+        const result = run(
+            [scale('a', needs('b')), scale('b', needs('a'))],
+            ['a']
+        );
+
+        expect(result.patch).toBeNull();
+    });
+});
+
+describe('planImport: content refs and foreign conditions', () => {
+    const summon = (unitId: string, refs?: RulesPack['refs']): RulesPack => {
+        const pack = packOf(
+            rulesWith({
+                mechanics: [mechanic('a', [{ kind: 'summon', unitId: 'ref:0' }])],
+            })
+        );
+
+        return {
+            ...pack,
+            refs,
+            mechanics: JSON.parse(
+                JSON.stringify(pack.mechanics).replace('ref:0', unitId)
+            ) as RulesPack['mechanics'],
+        };
+    };
+
+    const unit = { id: 'ref:0' as const, kind: 'units' as const, name: 'Wolf' };
+
+    const found = new Map([['ref:0', ['row']]]);
+
+    const codes = (pack: RulesPack) =>
+        entry(plan(pack, rulesWith(), {}, found), 'mechanic:0')?.problems.map(
+            (p) => p.code
+        );
+
+    it.each([
+        ['a plain id', summon('wolf'), ['foreignId']],
+        ['a spell as a creature', summon('ref:0', [{ ...unit, kind: 'spells' }]), ['refMissing']],
+        ['a repeated ref', summon('ref:0', [unit, unit]), ['refTwice']],
+        ['an unlisted ref', summon('ref:1'), ['refMissing']],
+        ['a ref', summon('ref:0', [unit]), []],
+    ])('%s', (_, pack, expected) => {
+        expect(codes(pack)).toEqual(expected);
+    });
+
+    it('warns about a condition the rules lack outside apply and immunity', () => {
+        const pack = packOf(
+            rulesWith({
+                mechanics: [
+                    mechanic('a', note(), {
+                        ability: {
+                            id: 'a',
+                            name: 'a',
+                            trigger: { event: 'turnStart' },
+                            condition: {
+                                type: 'targetHasCondition',
+                                condition: 'poisoned',
+                            },
+                            effects: note(),
+                        },
+                    }),
+                ],
+            })
+        );
+
+        const result = plan(pack, parseRules({ system: { key: 'wfrp' } }));
+
+        expect(entry(result, 'mechanic:0')?.warnings).toContainEqual({
+            code: 'conditionOutside',
+            names: ['poisoned'],
+        });
+        expect(entry(result, 'mechanic:0')?.choice).toBe('take');
+    });
+});

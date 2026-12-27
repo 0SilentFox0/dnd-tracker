@@ -1,8 +1,8 @@
 import type { PackRef, RulesPack } from './pack';
 import {
     conditionRefsOf,
-    contentIdsOf,
     dropForeignIcons,
+    namesForeignRow,
     scaleRefsOf,
 } from './refs';
 
@@ -53,7 +53,7 @@ function sealer(names: ContentNames) {
 
         const value = remapIds(icons.value, ids);
 
-        if (contentIdsOf(value).length > 0) {
+        if (namesForeignRow(value)) {
             skipped.push({ name, problem: { code: 'foreignId' } });
 
             return undefined;

@@ -13,7 +13,10 @@ export type EntryProblem =
       };
 
 export type EntryWarning =
-    | { code: 'unknownFields' | 'unknownVariables'; names: string[] }
+    | {
+          code: 'unknownFields' | 'unknownVariables' | 'conditionOutside';
+          names: string[];
+      }
     | { code: 'iconDropped' | 'renamed' };
 
 export interface RuleText {

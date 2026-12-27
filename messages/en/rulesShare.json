@@ -62,6 +62,7 @@
   "warnings": {
     "unknownFields": "Unknown fields will be dropped: {names}",
     "unknownVariables": "Variables missing here: {names}",
+    "conditionOutside": "These rules have no such condition, that part will not work: {names}",
     "iconDropped": "The icon was removed",
     "renamed": "Renamed to tell it from the existing one"
   },

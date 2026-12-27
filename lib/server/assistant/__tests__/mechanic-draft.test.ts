@@ -309,6 +309,14 @@ describe('rules.propose-mechanic: refusals', () => {
         });
     });
 
+    it('takes a condition key mentioned in free text', async () => {
+        const text = { ...gain, description: 'Like custom:none, but not quite' };
+
+        await expect(propose(fatigue(text))).resolves.toMatchObject({
+            kind: 'pending',
+        });
+    });
+
     it('refuses a scale that is neither stored nor proposed', () =>
         refused(
             { summary: 'x', mechanic: fatigue().mechanic },

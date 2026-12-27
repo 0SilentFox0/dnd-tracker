@@ -89,6 +89,27 @@ function unknownVariables(m: CustomMechanic, rules: Ruleset): string[] {
     );
 }
 
+/** Conditions an ability only reads or ends: the shared guard sees those it applies */
+function readConditions(node: unknown): string[] {
+    if (Array.isArray(node)) return node.flatMap(readConditions);
+
+    if (!isRecord(node)) return [];
+
+    const match = isRecord(node.match) ? node.match.condition : undefined;
+
+    const named = [
+        node.startCondition,
+        node.linkedToCondition,
+        match,
+        node.type === 'targetHasCondition' ? node.condition : undefined,
+        ...(node.kind === 'cleanse' && Array.isArray(node.conditions)
+            ? node.conditions
+            : []),
+    ].filter((key): key is string => typeof key === 'string');
+
+    return [...named, ...Object.values(node).flatMap(readConditions)];
+}
+
 /** Problems against a campaign: effects, conditions, variables */
 export function compositionProblems(
     m: CustomMechanic,
@@ -132,11 +153,20 @@ export function compositionProblems(
 
     const variables = unknownVariables(m, rules);
 
-    return {
-        problems,
-        warnings:
-            variables.length > 0
-                ? [{ code: 'unknownVariables', names: variables }]
-                : [],
-    };
+    const unread = readConditions(m.ability).filter(
+        (key) => isForeignCondition(key, standard) && !conditions.includes(key)
+    );
+
+    const warnings: EntryWarning[] = [];
+
+    if (variables.length > 0)
+        warnings.push({ code: 'unknownVariables', names: variables });
+
+    if (unread.length > 0)
+        warnings.push({
+            code: 'conditionOutside',
+            names: [...new Set(unread)],
+        });
+
+    return { problems, warnings };
 }

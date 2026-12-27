@@ -29,6 +29,47 @@ const travels = (icon: string) =>
     isBundledStaticAsset(icon) ||
     isSharedAssetUrl(icon);
 
+const REF_KEYS = {
+    unitId: 'units',
+    spellId: 'spells',
+    spellIds: 'spells',
+} as const;
+
+/** What the fields that name a creature or a spell hold, whatever its shape */
+export function contentRefsOf(
+    node: unknown,
+    found = { units: new Set<string>(), spells: new Set<string>() }
+) {
+    if (Array.isArray(node))
+        for (const item of node) contentRefsOf(item, found);
+    else if (isRecord(node))
+        for (const [key, value] of Object.entries(node)) {
+            const kind = Object.hasOwn(REF_KEYS, key)
+                ? REF_KEYS[key as keyof typeof REF_KEYS]
+                : undefined;
+
+            if (kind)
+                for (const id of [value].flat())
+                    if (typeof id === 'string') found[kind].add(id);
+
+            contentRefsOf(value, found);
+        }
+
+    return found;
+}
+
+export const REF_RE = /^ref:\d+$/;
+
+/** A row of some campaign, named by its id instead of a `ref:N` */
+export const namesForeignRow = (node: unknown): boolean => {
+    const { units, spells } = contentRefsOf(node);
+
+    return (
+        contentIdsOf(node).length > 0 ||
+        [...units, ...spells].some((id) => !REF_RE.test(id))
+    );
+};
+
 /** Icons from a campaign's own files or a foreign site are removed */
 export function dropForeignIcons<T>(node: T): { value: T; dropped: boolean } {
     let dropped = false;

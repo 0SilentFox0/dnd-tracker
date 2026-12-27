@@ -308,7 +308,8 @@ function pass(
     const next: Links = {
         scales: new Map(),
         conditions: new Map(),
-        lost: new Set(),
+        // only grows, so that entries naming each other cannot alternate
+        lost: new Set(links.lost),
     };
 
     const entries = slots.map((slot): PlanEntry => {

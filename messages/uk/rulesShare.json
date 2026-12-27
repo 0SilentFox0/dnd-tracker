@@ -62,6 +62,7 @@
   "warnings": {
     "unknownFields": "Незнайомі поля буде відкинуто: {names}",
     "unknownVariables": "Змінні, яких тут немає: {names}",
+    "conditionOutside": "У цих правилах немає такого стану, ця частина не спрацює: {names}",
     "iconDropped": "Іконку знято",
     "renamed": "Назву змінено, щоб відрізнити від наявної"
   },
