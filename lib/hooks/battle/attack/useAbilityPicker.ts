@@ -10,7 +10,9 @@ import {
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useUnseenPlace } from '@/lib/hooks/battle/scene/useUnseenPlace';
 import { canPay } from '@/lib/utils/battle/economy/access';
-import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
+import { costOfAbility } from '@/lib/utils/battle/economy/costs';
+import type { ActionCost } from '@/lib/utils/battle/economy/types';
+import { abilityBlock, isFreeAbility } from '@/lib/utils/battle/participant/ability-block';
 import {
     abilityMaxTargets,
     toggleAbilityTarget,
@@ -135,18 +137,26 @@ export function useAbilityPicker(
     const blockedNow = (a: ResolvedAbility) =>
         !!abilityBlock(participant, a, battle.currentRound, battle.rules);
 
+    const options = abilityOptions(
+        participant,
+        trigger,
+        battle.currentRound
+    );
+
+    const priced = options.filter((o) => !isFreeAbility(o.ability));
+
+    const unaffordable = (cost: ActionCost) =>
+        !canPay(participant, cost, battle.rules);
+
     return {
         /** the turn's cost this dialog spends is gone: only a free ability is left */
-        spent: !canPay(
-            participant,
-            { kind: trigger === 'action' ? 'main' : 'minor', use: 'ability' },
-            battle.rules
-        ),
-        abilities: abilityOptions(
-            participant,
-            trigger,
-            battle.currentRound
-        ).map((option) => ({
+        spent: priced.length
+            ? priced.every((o) => unaffordable(costOfAbility(o.ability)))
+            : unaffordable({
+                  kind: trigger === 'action' ? 'main' : 'minor',
+                  use: 'ability',
+              }),
+        abilities: options.map((option) => ({
             ...option,
             blocked: blockedNow(option.ability),
         })),

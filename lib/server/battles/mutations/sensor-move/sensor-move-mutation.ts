@@ -74,10 +74,11 @@ export function sensorMoveMutation(
             throw new BattleAccessError(403, out.error);
 
         throw new BattleRuleError(
-            out.error === API_ERRORS.ZONE_MOVE_NO_ACTION
+            out.params || out.error === API_ERRORS.ZONE_MOVE_NO_ACTION
                 ? 'action_used'
                 : 'action_rejected',
-            out.error
+            out.error,
+            out.params
         );
     }
 

@@ -2,7 +2,8 @@ import { carryParticipants } from './carry';
 import { fireZoneTrigger } from './fire';
 import { shiftZone } from './schedule';
 
-import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
+import { API_ERRORS, type ApiErrorKey,
+    type ErrorParams, } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
@@ -10,17 +11,18 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import {
+    blockOf,
+    spendOwnAction,
+} from '@/lib/utils/battle/economy/access';
+import { costOfControl } from '@/lib/utils/battle/economy/costs';
+import { refusalFields } from '@/lib/utils/battle/economy/refusal';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
     cellDistance,
     gridOf,
     inBounds,
 } from '@/lib/utils/battle/grid/geometry';
-import {
-    applyBonusActionUsed,
-    applyMainActionUsed,
-} from '@/lib/utils/battle/participant';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type {
@@ -51,7 +53,7 @@ export type MoveZoneResult =
           participants: BattleParticipant[];
           messages: LogLine[];
       }
-    | { ok: false; error: ApiErrorKey };
+    | { ok: false; error: ApiErrorKey; params?: ErrorParams };
 
 const fail = (error: ApiErrorKey): MoveZoneResult => ({ ok: false, error });
 
@@ -78,14 +80,25 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
 
     if (!correction && !isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
-    const kind = by === 'action' ? 'main' : 'minor';
+    const cost = by === 'free' ? null : costOfControl(by);
 
-    const used =
-        by === 'free'
-            ? zone.movedRound === round
-            : !canPay(actor, { kind, use: 'control' }, rules);
+    if (!correction) {
+        if (!cost && zone.movedRound === round)
+            return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
-    if (!correction && used) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+        const block = cost && blockOf(actor, cost, rules);
+
+        if (cost && block)
+            return {
+                ok: false,
+                ...refusalFields(
+                    block,
+                    API_ERRORS.ZONE_MOVE_NO_ACTION,
+                    cost,
+                    rules
+                ),
+            };
+    }
 
     if (!inBounds(map, to)) return fail(API_ERRORS.ZONE_MOVE_OFF_MAP);
 
@@ -95,11 +108,7 @@ export function moveZone(input: MoveZoneInput): MoveZoneResult {
     if (feet > zone.move.feet) return fail(API_ERRORS.ZONE_MOVE_TOO_FAR);
 
     const spent =
-        correction || by === 'free'
-            ? actor
-            : by === 'action'
-              ? applyMainActionUsed(actor, rules, 'control')
-              : applyBonusActionUsed(actor, rules, 'control');
+        correction || !cost ? actor : spendOwnAction(actor, cost, rules);
 
     let ps = replaceParticipant(input.participants, spent);
 

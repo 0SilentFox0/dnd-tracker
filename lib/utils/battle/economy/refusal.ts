@@ -1,4 +1,8 @@
-import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    API_ERRORS,
+    type ApiErrorKey,
+    type ErrorParams,
+} from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import type {
     ActionCost,
@@ -30,4 +34,21 @@ export function economyRefusal(
     return textRef(API_ERRORS.ACTION_LIMIT, {
         use: label ? textRef(label) : (cost.use ?? ''),
     });
+}
+
+/** The refusal for a rule that returns an error key instead of throwing */
+export function refusalFields(
+    block: EconomyBlock,
+    spent: ApiErrorKey,
+    cost: ActionCost,
+    rules: Ruleset
+): { error: ApiErrorKey; params?: ErrorParams } {
+    const refusal = economyRefusal(block, spent, cost, rules);
+
+    return typeof refusal === 'string'
+        ? { error: refusal as ApiErrorKey }
+        : {
+              error: refusal.message as ApiErrorKey,
+              params: refusal.params as ErrorParams,
+          };
 }

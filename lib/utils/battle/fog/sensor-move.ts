@@ -1,11 +1,17 @@
-import { API_ERRORS, type ApiErrorKey } from '@/lib/constants/api-errors';
+import { API_ERRORS, type ApiErrorKey,
+    type ErrorParams, } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import {
     findParticipant,
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import {
+    blockOf,
+    spendOwnAction,
+} from '@/lib/utils/battle/economy/access';
+import { costOfControl } from '@/lib/utils/battle/economy/costs';
+import { refusalFields } from '@/lib/utils/battle/economy/refusal';
 import { liveSensorsOf } from '@/lib/utils/battle/fog/sensors';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import {
@@ -13,10 +19,6 @@ import {
     gridOf,
     inBounds,
 } from '@/lib/utils/battle/grid/geometry';
-import {
-    applyBonusActionUsed,
-    applyMainActionUsed,
-} from '@/lib/utils/battle/participant';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
@@ -40,7 +42,7 @@ export type MoveSensorResult =
           participants: BattleParticipant[];
           messages: LogLine[];
       }
-    | { ok: false; error: ApiErrorKey };
+    | { ok: false; error: ApiErrorKey; params?: ErrorParams };
 
 const fail = (error: ApiErrorKey): MoveSensorResult => ({ ok: false, error });
 
@@ -78,16 +80,24 @@ export function moveSensor(input: MoveSensorInput): MoveSensorResult {
     if (!correction) {
         if (!isActive(actor)) return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
 
-        const kind = move.by === 'action' ? 'main' : 'minor';
+        const cost = costOfControl(move.by);
 
-        if (!canPay(actor, { kind, use: 'control' }, rules))
-            return fail(API_ERRORS.ZONE_MOVE_NO_ACTION);
+        const block = blockOf(actor, cost, rules);
+
+        if (block)
+            return {
+                ok: false,
+                ...refusalFields(
+                    block,
+                    API_ERRORS.ZONE_MOVE_NO_ACTION,
+                    cost,
+                    rules
+                ),
+            };
 
         participants = replaceParticipant(
             participants,
-            move.by === 'action'
-                ? applyMainActionUsed(actor, rules, 'control')
-                : applyBonusActionUsed(actor, rules, 'control')
+            spendOwnAction(actor, cost, rules)
         );
     }
 

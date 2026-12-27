@@ -16,12 +16,10 @@ import { conditionRequiresStill } from '@/lib/utils/abilities/registry/condition
 import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import { sceneActionsOf } from '@/lib/utils/battle/actions/access';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
+import { spendOwnAction } from '@/lib/utils/battle/economy/access';
+import { costOfAbility } from '@/lib/utils/battle/economy/costs';
 import { adjacencyOf } from '@/lib/utils/battle/grid/reach/adjacency';
 import { lineText, logFields } from '@/lib/utils/battle/log/lines';
-import {
-    applyBonusActionUsed,
-    applyMainActionUsed,
-} from '@/lib/utils/battle/participant';
 import {
     abilityBlock,
     type AbilityUseTrigger,
@@ -58,11 +56,9 @@ export interface AbilityUseRequest {
 }
 
 const spendOf =
-    (trigger: AbilityUseTrigger, { meta }: BattleMutationContext) =>
+    (ability: ResolvedAbility, { meta }: BattleMutationContext) =>
     (p: BattleParticipant): BattleParticipant =>
-        trigger === 'action'
-            ? applyMainActionUsed(p, meta.rules, 'ability')
-            : applyBonusActionUsed(p, meta.rules, 'ability');
+        spendOwnAction(p, costOfAbility(ability), meta.rules);
 
 const blockOf = (
     p: BattleParticipant,
@@ -188,7 +184,7 @@ export async function runAbilityUse(
 
     const order =
         spendFirst && !free
-            ? updateParticipant(ctx.participants, id, spendOf(trigger, ctx))
+            ? updateParticipant(ctx.participants, id, spendOf(ability, ctx))
             : ctx.participants;
 
     const run = runAbilities(
@@ -214,7 +210,7 @@ export async function runAbilityUse(
     const participants =
         spendFirst || free
             ? summoned.order
-            : spentAfter(summoned.order, participant, spendOf(trigger, ctx));
+            : spentAfter(summoned.order, participant, spendOf(ability, ctx));
 
     const text = run.fired.length
         ? lineText([...run.messages, ...summoned.messages], ' | ')

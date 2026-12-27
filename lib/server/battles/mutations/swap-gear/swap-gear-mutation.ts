@@ -15,15 +15,23 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { canActNow, currentOf } from '@/lib/utils/battle/common/control';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import {
+    blockOf,
+    spendOwnAction,
+} from '@/lib/utils/battle/economy/access';
+import { GEAR_COST } from '@/lib/utils/battle/economy/costs';
+import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 import { logFields } from '@/lib/utils/battle/log/lines';
-import { applyBonusActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
-import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
+import {
+    BattleAccessError,
+    BattleRuleError,
+    ruleErrorOf,
+} from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { assertCanAct } from '@/lib/utils/battle/turn';
 
@@ -57,8 +65,18 @@ export function createSwapGearMutation(
 
         assertCanAct(ctx, hero.basicInfo.id);
 
-        if (!canPay(hero, { kind: 'minor', use: 'gear' }, ctx.meta.rules))
-            throw new BattleRuleError('action_used', REJECT.bonusActionUsed);
+        const block = blockOf(hero, GEAR_COST, ctx.meta.rules);
+
+        if (block)
+            throw ruleErrorOf(
+                'action_used',
+                economyRefusal(
+                    block,
+                    REJECT.bonusActionUsed,
+                    GEAR_COST,
+                    ctx.meta.rules
+                )
+            );
 
         const { sourceType, sourceId, side, instanceNumber } = hero.basicInfo;
 
@@ -87,10 +105,10 @@ export function createSwapGearMutation(
             ctx.participants,
             hero.basicInfo.id,
             (live) =>
-                applyBonusActionUsed(
+                spendOwnAction(
                     refreshFromSource(live, fresh),
-                    ctx.meta.rules,
-                    'gear'
+                    GEAR_COST,
+                    ctx.meta.rules
                 )
         );
 

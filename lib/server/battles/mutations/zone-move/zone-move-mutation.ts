@@ -77,11 +77,11 @@ export function zoneMoveMutation(
             throw new BattleAccessError(403, out.error);
 
         const code =
-            out.error === API_ERRORS.ZONE_MOVE_NO_ACTION
+            out.params || out.error === API_ERRORS.ZONE_MOVE_NO_ACTION
                 ? 'action_used'
                 : 'action_rejected';
 
-        throw new BattleRuleError(code, out.error);
+        throw new BattleRuleError(code, out.error, out.params);
     }
 
     return {
