@@ -150,6 +150,29 @@ Decisions:
 
 **Checkpoint A:** `next build && next start`, open in the browser: ⌘K on the dashboard, in a battle, on the world map, in the scenario editor, at phone width. Show the owner before writing 82 articles. Part A may merge to local `main` alone.
 
+### Task 5b: Its own page and sidebar icon (owner's request, 2026-12-28)
+
+The knowledge base leaves the account menu and becomes a section of its own.
+
+**Files:**
+- Modify: `app/(app)/help/{layout,page}.tsx`, `app/(app)/help/[slug]/page.tsx`, `components/hud/shell/{SideRail,BottomBar,rail-types}.tsx`, `components/layout/CampaignRailFrame.tsx`, `app/(app)/campaigns/[id]/layout.tsx` (label), `lib/constants/campaign/rail-icons.ts`, `components/layout/account/{profile-menu.ts,AccountShell.tsx}`, `components/layout/game-shell-route.ts`, the links in `components/help/**`
+- Create: `app/(app)/campaigns/[id]/help/page.tsx`, `app/(app)/campaigns/[id]/help/[slug]/page.tsx`, shared server views in `components/help/`, `lib/hooks/help/useHelpHref.ts`
+- Test: `SideRail`, `BottomBar`, `AccountShell` and `useHelpHref` tests
+
+Decisions:
+
+- Sidebar: an item in the bottom block of `SideRail`, above Settings, for DM and player, with its own `react-icons/gi` icon that no other section uses (not `GiBookshelf`, `GiSpellBook`, `GiRuleBook`, `GiNotebook`, `GiBookAura`). Active on `/campaigns/[id]/help/**`. On phones it is in the "More" sheet of `BottomBar`.
+- It is not a `RailGroup` leaf: those are campaign sections, and `open.rail`, `campaignNav` and the dashboard read them.
+- `/campaigns/[id]/help` and `/campaigns/[id]/help/[slug]` render the same views as `/help` inside the campaign rail, so the menu and the "Open" buttons stay. `/help/**` keeps working outside a campaign; no redirects between them.
+- `useHelpHref(slug?, query?)` gives the campaign address when `useCampaignNav()` is set, otherwise `/help...`. `CampaignNav` gets the campaign id for that. Links inside help (list rows, related, "Full page", "Show all", back link, `link` blocks to `/help/...`) use it.
+- `/help` drops `AccountShell` for a full-width layout: search and role filter on top, areas in a responsive grid (1 / 2 / 3 columns), a readable text width in articles. `HelpSettings` stays at the bottom.
+- `AccountShell` no longer lists the knowledge base; the profile dropdown keeps its link, the only entry outside a campaign besides ⌘K.
+- `docsForPath` finds nothing for the help pages themselves and falls back to the quick start: fine.
+
+- [ ] Write the tests: the item is there for both roles and active on a help page; the account menu has no such item; `useHelpHref` in and out of a campaign.
+- [ ] Implement; commit `feat(help): the knowledge base is its own section with a sidebar icon`.
+- [ ] Checkpoint: `next build && next start`, look at it with the owner: rail collapsed and expanded, player role, phone, Ukrainian, light theme.
+
 ## Part B: screenshots
 
 ### Task 6: Capture tool
