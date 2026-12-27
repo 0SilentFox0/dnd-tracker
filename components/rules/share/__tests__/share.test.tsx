@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ExportDialog } from '../ExportDialog';
 import { ImportDialog } from '../ImportDialog';
+import { MechanicActions, RulesActionsProvider } from '../MechanicActions';
 import { ShareMenu } from '../ShareMenu';
 
 import '@/lib/test/install-systems';
@@ -269,5 +270,34 @@ describe('share menu', () => {
         expect(
             screen.getByText('Save or discard the unsaved rule changes first.')
         ).toBeTruthy();
+    });
+});
+
+describe('actions above the mechanics', () => {
+    const show = (offered: { exchange: boolean; describe: boolean }) =>
+        mount(
+            <RulesActionsProvider value={offered}>
+                <MechanicActions campaignId="c1" unsaved={false} />
+            </RulesActionsProvider>
+        );
+
+    it('links to the assistant and keeps the exchange', () => {
+        show({ exchange: true, describe: true });
+
+        expect(
+            screen
+                .getByRole('link', { name: 'Describe in words' })
+                .getAttribute('href')
+        ).toBe('/campaigns/c1/dm/assistant?ask=mechanic');
+        expect(screen.getByRole('button', { name: 'Exchange' })).toBeTruthy();
+    });
+
+    it('has no AI link without the feature and nothing in a demo copy', () => {
+        show({ exchange: true, describe: false });
+        expect(screen.queryByRole('link')).toBeNull();
+        cleanup();
+
+        show({ exchange: false, describe: false });
+        expect(screen.queryByRole('button')).toBeNull();
     });
 });

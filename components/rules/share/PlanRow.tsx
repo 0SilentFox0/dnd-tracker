@@ -38,6 +38,8 @@ export function PlanRow({
 }) {
     const t = useTranslations('rulesShare');
 
+    const tc = useTranslations('rulesShare.choices');
+
     const namesOf = useNames();
 
     const blocked = entry.allowed.length === 1 && entry.allowed[0] === 'skip';
@@ -77,7 +79,7 @@ export function PlanRow({
                                 checked={entry.choice === choice}
                                 onChange={() => onChoose(choice)}
                             />
-                            {t(`choices.${choice}`)}
+                            {tc(choice)}
                         </Label>
                     ))}
                 </div>

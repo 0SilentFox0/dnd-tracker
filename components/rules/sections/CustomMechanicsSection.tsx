@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { ConflictNotes } from '../mechanics/ConflictNotes';
 import { MechanicList } from '../mechanics/MechanicList';
 import { RulesSection } from '../RulesSection';
+import { MechanicActions } from '../share/MechanicActions';
 
 import { DraftScalesProvider } from '@/components/abilities/fields/scale-options';
 import { LoadingState } from '@/components/common/states';
@@ -72,6 +73,10 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
                         <ScalesPanel form={form} />
                     ) : (
                         <>
+                            <MechanicActions
+                                campaignId={form.campaignId}
+                                unsaved={form.isDirty}
+                            />
                             <MechanicList mechanics={mechanics} />
                             {selected ? (
                                 <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 border-t border-hud-accent/15 pt-4 @3xl:grid-cols-[minmax(0,1fr)_16rem]">

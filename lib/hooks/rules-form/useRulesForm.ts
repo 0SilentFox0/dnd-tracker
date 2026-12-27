@@ -26,6 +26,8 @@ import type { CampaignRulesView } from '@/types/campaign/campaigns';
 export interface RulesFormState {
     campaignId: string;
     data: Ruleset;
+    /** The draft holds changes the server has not seen */
+    isDirty: boolean;
     set: <K extends keyof Ruleset>(key: K, value: Ruleset[K]) => void;
 }
 
@@ -165,6 +167,7 @@ export function useRulesForm(
             ? {
                   campaignId,
                   data,
+                  isDirty: dirtyKeys.length > 0,
                   set: (key, value) => {
                       if (!(key in changes))
                           setBases((prev) => ({
