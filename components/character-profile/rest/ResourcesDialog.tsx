@@ -53,12 +53,29 @@ export function ResourcesDialog({
             c.key.startsWith(GRANT_POOL_PREFIX)
     );
 
+    // mana is a pool too, edited in the same rows
+    const pool = sheet.magicLayer?.pool;
+
+    const rows =
+        pool && !pool.fixed
+            ? [
+                  ...itemCharges,
+                  {
+                      key: pool.key,
+                      name: pool.name,
+                      uses: pool.max,
+                      used: pool.max - pool.current,
+                      rest: null,
+                  },
+              ]
+            : itemCharges;
+
     // only what differs from the opening values is sent: play goes on behind the dialog
     const [opened] = useState(() => ({
         hp: String(rest.hp?.current ?? ''),
         extra: Ui.resourceDefaults?.(sheet) ?? {},
         spent: Object.fromEntries(
-            itemCharges.map((c) => [c.key, String(c.used)])
+            rows.map((c) => [c.key, String(c.used)])
         ),
         scales: Object.fromEntries(
             Object.entries(sheet.scales ?? {}).map(([id, s]) => [
@@ -146,7 +163,7 @@ export function ResourcesDialog({
                     hp={{ value: hp, onChange: setHp }}
                     extra={{ value: extra, onChange: setExtra }}
                     spent={{ value: spent, onChange: setSpent }}
-                    itemCharges={itemCharges}
+                    itemCharges={rows}
                 />
             )}
             <ScaleFields scales={scales} values={marks} onChange={setMarks} />

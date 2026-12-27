@@ -1,4 +1,5 @@
 import { attackSheet } from './lines';
+import { type MagicSheetInput, sheetMagic } from './magic-layer';
 
 import type { AbilityKey } from '@/lib/constants/abilities';
 import { CharacterStatus } from '@/lib/constants/characters';
@@ -94,6 +95,8 @@ export interface SheetInput {
     personalSkill: CharacterSheet['personalSkill'];
     progression?: CharacterSheet['progression'];
     sheetEffects?: SheetEffectEntry[];
+    /** Only for a hero marked with a payment of spells */
+    magic?: MagicSheetInput;
 }
 
 const strings = (raw: unknown) => (Array.isArray(raw) ? raw.map(String) : []);
@@ -256,6 +259,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
             rules,
             maxLevel: input.maxLevel,
         }),
+        ...sheetMagic(p, input.rules, input.magic),
         spells: input.spells,
         items: {
             grid,

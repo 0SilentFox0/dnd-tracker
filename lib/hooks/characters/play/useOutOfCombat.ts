@@ -134,14 +134,18 @@ export function useRemoveSheetEffect(campaignId: string, characterId: string) {
     });
 }
 
-export function useEditResources(campaignId: string, characterId: string) {
+export function useEditResources(
+    campaignId: string,
+    characterId: string,
+    errorText?: string
+) {
     const t = useTranslations('rest.errors');
 
     return useCrudMutation({
         mutationFn: (body: ResourcesEditBody) =>
             patchResources(campaignId, characterId, body),
         invalidateKeys: heroKeys(campaignId, characterId),
-        errorText: t('resourcesFailed'),
+        errorText: errorText ?? t('resourcesFailed'),
     });
 }
 

@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
 import { CastDestination, CastHeroTargets } from './CastTargetFields';
+import { useCastPayment } from './useCastPayment';
 
+import { HudToggleChip } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -17,6 +19,7 @@ import {
     useTravelDestinations,
     useUtilityCast,
 } from '@/lib/hooks/characters';
+import { cn } from '@/lib/utils';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/content/spells';
 
@@ -42,6 +45,8 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     const [ritual, setRitual] = useState(false);
 
     const [question, setQuestion] = useState('');
+
+    const payment = useCastPayment(sheet.magicLayer, spell.id, ritual);
 
     const levels = (sheet.slots ?? [])
         .filter((s) => s.level >= spell.level && s.current > 0)
@@ -98,15 +103,46 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     onChange={(e) => setQuestion(e.target.value)}
                 />
             )}
+            {payment.options.length > 0 && (
+                <div
+                    role="group"
+                    aria-label={payment.title}
+                    className="flex w-full flex-wrap gap-2"
+                >
+                    {payment.options.map((o) => (
+                        <HudToggleChip
+                            key={o.key}
+                            active={payment.slotKey === o.key}
+                            className={cn(
+                                o.health && 'border-hud-danger text-hud-danger'
+                            )}
+                            onClick={() => payment.pick(o.key)}
+                        >
+                            {o.label}
+                        </HudToggleChip>
+                    ))}
+                </div>
+            )}
+            {payment.reason && (
+                <p className="w-full text-sm text-hud-muted">
+                    {payment.reason}
+                </p>
+            )}
             <Button
                 type="button"
-                disabled={isPending || (targets.travels && !markerId)}
+                disabled={
+                    isPending ||
+                    payment.blocked ||
+                    (targets.travels && !markerId)
+                }
                 onClick={() =>
                     cast({
                         spellId: spell.id,
                         ...(ritual
                             ? { ritual: true as const }
-                            : picksLevel && { castLevel: Number(level) }),
+                            : payment.slotKey
+                              ? { slotKey: payment.slotKey }
+                              : picksLevel && { castLevel: Number(level) }),
                         ...(targets.travels
                             ? {
                                   travel: {

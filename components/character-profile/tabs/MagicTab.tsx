@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
 import { ProfileSpellBook } from '../hero/ProfileSpellBook';
+import { MagicPool } from '../magic/MagicPool';
 import { useProfile } from '../ProfileContext';
 import { SlotPips } from './SlotPips';
 
@@ -120,6 +121,7 @@ export function MagicTab() {
                 <NewPill count={newSpells.size} className="mb-2" />
             )}
             {sheet.magic && <CastingStats magic={sheet.magic} />}
+            <MagicPool prepare />
             {ownPools.map((pool) => (
                 <OwnPoolSection key={pool.key} pool={pool} canEdit={canEdit} />
             ))}

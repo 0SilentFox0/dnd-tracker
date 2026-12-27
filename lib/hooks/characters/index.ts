@@ -58,6 +58,7 @@ export {
 } from '@/lib/hooks/characters/inventory/useStash';
 export { useTransferArtifact } from '@/lib/hooks/characters/inventory/useTransferArtifact';
 export { useCastTargets } from '@/lib/hooks/characters/play/useCastTargets';
+export { useMagicResources } from '@/lib/hooks/characters/play/useMagicResources';
 export {
     useAwardXp,
     useCharacterLog,

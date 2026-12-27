@@ -7,6 +7,7 @@ import type { AbilityFlowSummary } from '@/lib/utils/abilities/segments';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
+import type { CastLayer } from '@/types/battle/cast-layer';
 import type { ScaleState } from '@/types/battle/scales';
 import type { StoryChapter } from '@/types/campaign/scenario';
 import type { SheetChoices } from '@/types/characters/hero-picks';
@@ -98,6 +99,43 @@ export interface SetProgress {
     effects: AbilityFlowSummary[];
 }
 
+export interface SheetCastOption {
+    key: string;
+    label: string;
+    /** Paid with health */
+    health?: true;
+}
+
+/** How the campaign makes the hero pay for spells; texts come translated from the server */
+export interface SheetMagicLayer {
+    pay: CastLayer['pay'];
+    castTitle: string;
+    pool?: {
+        key: string;
+        name: string;
+        color: string;
+        view: 'bar' | 'pips';
+        current: number;
+        max: number;
+        /** Starts every battle anew, so there is nothing to edit */
+        fixed?: true;
+    };
+    copies?: {
+        key: string;
+        spellId: string;
+        name: string;
+        level: number;
+        total: number;
+        left: number;
+    }[];
+    uses?: { spellId: string; name: string; left: number; uses: number }[];
+    /** Places for copies by copy level */
+    capacity?: Record<string, number>;
+    /** A copy may sit above the level of its spell */
+    raise?: true;
+    casts?: Record<string, { options: SheetCastOption[]; reason?: string }>;
+}
+
 export interface CharacterSheet {
     /** The campaign scales of the hero by id; a player never gets the DM's ones */
     scales?: Record<string, ScaleState>;
@@ -145,6 +183,7 @@ export interface CharacterSheet {
     pact?: { level: number; max: number; current: number } | null;
     slots?: { level: number; count: number; current: number }[];
     rest: SheetRest | null;
+    magicLayer?: SheetMagicLayer;
     spells: BookSpell[];
     items: {
         grid: Record<string, SheetArtifact | null>;

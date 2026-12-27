@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { MagicPool } from '../magic/MagicPool';
 import { useProfile } from '../ProfileContext';
 import { ChargesList, sheetCharges } from '../rest/ChargesList';
 import { SlotPips } from '../tabs/SlotPips';
@@ -27,7 +28,11 @@ export function HeroResources({ system }: { system?: SystemSelection }) {
 
     const hasSlots = slots.length > 0 || ownPools.length > 0;
 
-    if (!hasSlots && !hasCharges) return null;
+    const { pool, uses, copies } = sheet.magicLayer ?? {};
+
+    const hasReserve = !!(pool || uses?.length || copies?.length);
+
+    if (!hasSlots && !hasCharges && !hasReserve) return null;
 
     return (
         <section className="flex flex-col gap-3" data-testid="hero-resources">
@@ -60,6 +65,7 @@ export function HeroResources({ system }: { system?: SystemSelection }) {
                     </div>
                 </div>
             )}
+            <MagicPool />
             <ChargesList />
         </section>
     );

@@ -1,4 +1,5 @@
 import { restUses } from '@/lib/utils/abilities/engine/core/run/usage';
+import { isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { levelUpAvailable } from '@/lib/utils/characters/xp';
 import { isConsumablePool } from '@/lib/utils/items/pools';
@@ -78,7 +79,10 @@ export function buildRestBlock(input: {
                           : []
                   ),
                   ...Object.entries(p.battleData.pools ?? {})
-                      .filter(([key]) => !isConsumablePool(key))
+                      .filter(
+                          ([key]) =>
+                              !isConsumablePool(key) && !isMagicPool(key)
+                      )
                       .map(([key, pool]) => ({
                           key,
                           name: pool.label,

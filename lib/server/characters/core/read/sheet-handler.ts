@@ -2,6 +2,9 @@ import { loadHeroRoles } from './hero-roles';
 
 import { CharacterStatus } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
+import { translateIssue } from '@/lib/i18n/translate/translate-issue';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { readOwnNotes } from '@/lib/server/characters/private-notes';
 import { loadStoryChapters } from '@/lib/server/scenario/player-story';
@@ -21,6 +24,8 @@ import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withStoredColumns } from '@/lib/utils/rules/systems/columns/column-view';
 import type { CharacterSheet, SheetArtifact } from '@/types/characters/sheet';
+import type { BookSpell } from '@/types/content/spells';
+import type { TextRef } from '@/types/text';
 
 export type SheetView = 'full' | 'summary';
 
@@ -67,6 +72,22 @@ function sheetArtifacts(
 
 type SheetBuild = Awaited<ReturnType<typeof buildCharacterParticipant>>;
 
+async function magicInput(
+    marked: boolean,
+    spells: BookSpell[],
+    casts: boolean
+) {
+    if (!marked) return undefined;
+
+    const t = await getTranslator(await getRequestLocale());
+
+    return {
+        spells,
+        casts,
+        translate: (ref: TextRef) => translateIssue(t, ref),
+    };
+}
+
 function sheetChoices({ build, context }: SheetBuild, rules: Ruleset) {
     const { heroBuild } = ruleSystemOf(rules);
 
@@ -94,12 +115,17 @@ export async function buildSheetFor(
 
     const known = participant.spellcasting.knownSpells ?? [];
 
+    // the summary lists no spells, but it names the ones a reserve is kept for
+    const marked = !!participant.spellcasting.layer;
+
     const [ownNotes, spells, rows, chapters] = await Promise.all([
         readOwnNotes(
             character.controlledBy,
             viewer.isOwner ? [character.id] : []
         ),
-        summary ? [] : loadBookSpellsByIds(character.campaignId, known),
+        summary && !marked
+            ? []
+            : loadBookSpellsByIds(character.campaignId, known),
         summary
             ? []
             : loadEquippedArtifactRows(character, context.artifactsById ?? {}, {
@@ -127,6 +153,8 @@ export async function buildSheetFor(
     const roles = await loadHeroRoles(campaign.rules, character.campaignId, [
         character,
     ]);
+
+    const magic = await magicInput(marked, spells, !summary);
 
     return buildCharacterSheet({
         participant,
@@ -163,7 +191,8 @@ export async function buildSheetFor(
                   limit: campaign.rules.items.attunementLimit,
               }
             : null,
-        spells,
+        spells: summary ? [] : spells,
+        ...(magic && { magic }),
         sheetEffects: readSheetEffects(
             character.sheetEffects,
             context.campaign.gameMinutes ?? 0
