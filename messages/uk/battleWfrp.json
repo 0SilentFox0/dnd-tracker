@@ -449,6 +449,7 @@
     "raisedDead": "💀 {ability}: {target} повстали (Рани {percent}%)",
     "abilityHotTemp": "🛡 {ability}: тимчасові Рани +{amount}/раунд → {target} ({rounds})",
     "maxReduced": "💔 {ability}: {target} втрачає максимум Ран: {amount}",
-    "maxBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних Ран"
+    "maxBoost": "✚ {ability}: {target} отримує +{amount} до максимуму й поточних Ран",
+    "castUnit": "Рани"
   }
 }

@@ -449,6 +449,7 @@
     "raisedDead": "💀 {ability}: {target} rise again ({percent}% Wounds)",
     "abilityHotTemp": "🛡 {ability}: +{amount} temp. Wounds/round → {target} ({rounds})",
     "maxReduced": "💔 {ability}: {target} loses {amount} maximum Wounds",
-    "maxBoost": "✚ {ability}: {target} gains +{amount} maximum and current Wounds"
+    "maxBoost": "✚ {ability}: {target} gains +{amount} maximum and current Wounds",
+    "castUnit": "Wounds"
   }
 }
