@@ -1,5 +1,5 @@
 import { addSlots, keepsSlots } from './add-slots';
-import { copyKey, isMagicPool, MANA_KEY, useKey } from './keys';
+import { copyKey, isMagicPool, MANA_KEY, spellUseKey } from './keys';
 import { usePool } from './use-pool';
 
 import { CombatStatus } from '@/lib/constants/battle';
@@ -41,9 +41,7 @@ const slotRows = (slots: Slots) =>
 function usedCharges(rules: Ruleset, stored: unknown): string[] {
     if (!rules.outOfCombat.persistResources) return [];
 
-    // not a hook, the name of the contract only looks like one
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const prefix = useKey('');
+    const prefix = spellUseKey('');
 
     return Object.keys(readResources(stored).charges ?? {})
         .filter((key) => key.startsWith(prefix))
@@ -205,7 +203,7 @@ function chargePools(input: MagicLayerInput): Record<string, AbilityPool> {
             const level = input.levels?.[id] ?? 0;
 
             return level > 0
-                ? [[useKey(id), usePool(input.rules.magicLayers, level)]]
+                ? [[spellUseKey(id), usePool(input.rules.magicLayers, level)]]
                 : [];
         })
     );
@@ -236,7 +234,7 @@ export function withMagicLayer(
         ...(layers.payment === 'copies' && { places: placesByLevel(slots) }),
     };
 
-    const shortKeys = resource?.shortRestPools ?? [];
+    const shortKeys = resource?.breatherPools ?? [];
 
     const spells = namedSpells(input);
 

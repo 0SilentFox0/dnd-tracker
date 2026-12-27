@@ -47,9 +47,9 @@ export function RecoveryFields({
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-hud-ink">{t('shortRest')}</p>
+                <p className="text-hud-ink">{t('breather')}</p>
                 <SelectField
-                    aria-label={t('shortRest')}
+                    aria-label={t('breather')}
                     className="w-40"
                     value={
                         kind === 'copies' && picked !== 'all' ? 'none' : picked
@@ -76,7 +76,7 @@ export function RecoveryFields({
                     onCommit={(value) => set({ short: value })}
                 />
             )}
-            <p className="text-sm text-hud-muted">{t('longRest')}</p>
+            <p className="text-sm text-hud-muted">{t('fullRest')}</p>
             {kind === 'mana' && (
                 <>
                     <NumberField

@@ -1,5 +1,5 @@
 import { healthSpent } from './health';
-import { copyKey, MANA_KEY, useKey } from './keys';
+import { copyKey, MANA_KEY, spellUseKey } from './keys';
 import { usedOf } from './pool-use';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
@@ -54,7 +54,7 @@ export function paidLines(
                     }),
                 ];
 
-            return key.startsWith(useKey(''))
+            return key.startsWith(spellUseKey(''))
                 ? [
                       textRef('battleLog.magic.paidCharge', {
                           name,

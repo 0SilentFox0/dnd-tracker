@@ -5,7 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
-import { copyKey, MANA_KEY, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { copyKey, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import {
     applyBattleResult,
@@ -306,7 +306,7 @@ describe('who edits the reserves', () => {
     it('the owner edits copies and magic charges only', () => {
         expect(ownerMayEdit({ copies: {} })).toBe(true);
         expect(
-            ownerMayEdit({ charges: { [MANA_KEY]: 1, [useKey('s1')]: 0 } })
+            ownerMayEdit({ charges: { [MANA_KEY]: 1, [spellUseKey('s1')]: 0 } })
         ).toBe(true);
         expect(ownerMayEdit({ charges: { 'class:surge': 0 } })).toBe(false);
     });

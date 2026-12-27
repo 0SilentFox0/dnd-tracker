@@ -2,7 +2,7 @@ import { textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
-import { copyKey, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
@@ -38,9 +38,7 @@ function spellCount(
 
     const uses = rules.magicLayers.charges.uses[spell.level - 1] ?? 0;
 
-    // not a hook, the name of the contract only looks like one
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const key = useKey(spell.id);
+    const key = spellUseKey(spell.id);
 
     return { left: poolLeft(caster, key) ?? uses, uses };
 }

@@ -2,7 +2,7 @@ import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { usePool } from '@/lib/utils/battle/spell/pay/build';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
-import { copyKey, MANA_KEY, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { copyKey, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
@@ -89,7 +89,7 @@ function usesOf(
 
         // not a hook, the name of the contract only looks like one
          
-        const key = useKey(spell.id);
+        const key = spellUseKey(spell.id);
 
         const pool =
             p.battleData.pools?.[key] ??

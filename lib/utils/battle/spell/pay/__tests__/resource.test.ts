@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { castChoice, priceOf } from '../choice';
 import { healthSpent } from '../health';
-import { copyKey, MANA_KEY, useKey as spellUseKey } from '../keys';
+import { copyKey, MANA_KEY, spellUseKey } from '../keys';
 import { castResourceOf, manaLeft } from '../resource';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';

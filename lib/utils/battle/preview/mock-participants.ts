@@ -66,6 +66,17 @@ const effect = (
     effects: [],
 });
 
+const MAGE: MockSpec = {
+    id: 'mage',
+    name: 'Mage',
+    side: ParticipantSide.ALLY,
+    icon: 'mages-mage',
+    hp: 26,
+    hpNow: 18,
+    speed: 30,
+    attack: ranged('Magic missile', '60 ft', '2d4+2'),
+};
+
 const SPECS: MockSpec[] = [
     {
         id: 'knight',
@@ -90,16 +101,7 @@ const SPECS: MockSpec[] = [
         speed: 30,
         attack: ranged('Longbow', '80/320 ft', '1d8+2'),
     },
-    {
-        id: 'mage',
-        name: 'Mage',
-        side: ParticipantSide.ALLY,
-        icon: 'mages-mage',
-        hp: 26,
-        hpNow: 18,
-        speed: 30,
-        attack: ranged('Magic missile', '60 ft', '2d4+2'),
-    },
+    MAGE,
     {
         id: 'griffin',
         name: 'Griffin',
@@ -218,3 +220,5 @@ function build(s: MockSpec, index: number): BattleParticipant {
 export function buildMockParticipants(): BattleParticipant[] {
     return SPECS.map(build);
 }
+
+export const buildMockMage = (): BattleParticipant => build(MAGE, 2);

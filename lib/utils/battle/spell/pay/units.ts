@@ -1,4 +1,4 @@
-import { copyKey, useKey } from './keys';
+import { copyKey, spellUseKey } from './keys';
 import { usePool } from './use-pool';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
@@ -47,7 +47,7 @@ export function spellUnits(
         ([spellId, { level }]) => {
             // not a hook, the name of the contract only looks like one
              
-            const key = useKey(spellId);
+            const key = spellUseKey(spellId);
 
             const pool = p.battleData.pools?.[key] ?? usePool(layers, level);
 

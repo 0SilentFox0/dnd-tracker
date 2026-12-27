@@ -1,5 +1,5 @@
 import { usePool as spellUsePool } from './build';
-import { useKey as spellUseKey } from './keys';
+import { spellUseKey } from './keys';
 import { takeFromPool, usedOf } from './pool-use';
 import { reserveResource } from './reserve';
 

@@ -14,7 +14,7 @@ import {
 import {
     copyKey,
     MANA_KEY,
-    useKey,
+    spellUseKey,
 } from '@/lib/utils/battle/spell/pay/keys';
 import { processStartOfTurn } from '@/lib/utils/battle/turn/start/turn-start';
 import {
@@ -210,7 +210,7 @@ describe('withMagicLayer', () => {
         };
 
         const stored = {
-            charges: { [useKey('a')]: { used: 2, rest: 'long' as const } },
+            charges: { [spellUseKey('a')]: { used: 2, rest: 'long' as const } },
         };
 
         expect(magicSpellIds(rules, ['a', 'b'], stored)).toEqual(['a']);
@@ -225,12 +225,12 @@ describe('withMagicLayer', () => {
             rules
         );
 
-        expect(poolOf(p, useKey('a'))).toEqual({
+        expect(poolOf(p, spellUseKey('a'))).toEqual({
             label: '',
             max: 3,
             rest: 'long',
         });
-        expect(used(p, useKey('a'))).toBe(2);
+        expect(used(p, spellUseKey('a'))).toBe(2);
     });
 });
 
@@ -326,7 +326,7 @@ describe('refresh from the library', () => {
                     ...spent(live, 5).battleData,
                     pools: {
                         ...live.battleData.pools,
-                        [useKey('a')]: charge,
+                        [spellUseKey('a')]: charge,
                     },
                 },
             },
@@ -335,7 +335,7 @@ describe('refresh from the library', () => {
 
         expect(poolOf(out)?.max).toBe(33);
         expect(used(out)).toBe(5);
-        expect(poolOf(out, useKey('a'))).toEqual(charge);
+        expect(poolOf(out, spellUseKey('a'))).toEqual(charge);
         expect(out.spellcasting.layer?.top).toBe(4);
         expect(out.spellcasting.spellSlots).toEqual({});
     });

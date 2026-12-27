@@ -66,5 +66,5 @@ export const D20_SPELL_RESOURCE: RuleSystemMagicResource = {
     options: slotOptions,
     remaining: slotsLeft,
     paidLevel: paidSlot,
-    shortRestPools: [PACT_KEY],
+    breatherPools: [PACT_KEY],
 };
