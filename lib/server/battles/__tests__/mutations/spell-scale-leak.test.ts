@@ -5,6 +5,8 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ParticipantSide } from '@/lib/constants/battle';
+import { textRef } from '@/lib/i18n/translate/text-ref';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { slotLevelsFor } from '@/lib/utils/battle/counter/eligibility';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
@@ -69,6 +71,22 @@ const heroOf = (rules: Ruleset, value?: number) => {
               },
           };
 };
+
+const seer = (p: BattleParticipant): BattleParticipant => ({
+    ...p,
+    battleData: {
+        ...p.battleData,
+        resolvedAbilities: [
+            {
+                key: 'sight',
+                name: 'Sight',
+                trigger: { event: 'passive' },
+                effects: [{ kind: 'flag', flag: 'seeEnemyHp' }],
+                source: { type: 'skill', id: 'sight', name: 'Sight' },
+            },
+        ],
+    },
+});
 
 function run(
     rules: Ruleset,
@@ -163,6 +181,90 @@ describe('a scale of the DM pays without reaching a player', () => {
         const preview = await run(rules, heroOf(rules), { preview: true });
 
         expect(text(preview.response)).not.toMatch(SECRET);
+    });
+
+    it.each([
+        ['own hero', ParticipantSide.ALLY, 'user-1'],
+        ['ally', ParticipantSide.ALLY, 'user-2'],
+        ['enemy', ParticipantSide.ENEMY, 'dm'],
+    ])(
+        'g) a preview for a reader of enemy stats keeps the scale closed: %s',
+        async (_n, side, controlledBy) => {
+            const hero = seer(heroOf(rules));
+
+            const watcher = seer(participant('eye', { controlledBy: 'user-1' }));
+
+            const out = await run(rules, hero, { preview: true });
+
+            expect(text(out.response)).toContain('paidScaleHidden');
+            expect(text(out.response)).not.toMatch(SECRET);
+
+            const paid = await run(rules, heroOf(rules));
+
+            const others = paid.participants.map((p) =>
+                p.basicInfo.id === 'hero'
+                    ? {
+                          ...p,
+                          basicInfo: { ...p.basicInfo, side, controlledBy },
+                      }
+                    : p
+            ) as BattleParticipant[];
+
+            const viewer = viewerOf({ userId: 'user-1' }, [watcher, goblin]);
+
+            expect(viewer.canSeeEnemyHp).toBe(true);
+
+            const log = text(readBy(viewer, rules, paid, others));
+
+            expect(log).toContain('paidScaleHidden');
+            expect(log).not.toMatch(SECRET);
+        }
+    );
+
+    it('a reader of enemy stats keeps the other numbers and a visible scale', () => {
+        const viewer = viewerOf({ userId: 'user-1' }, [
+            seer(heroOf(rules)),
+            goblin,
+        ]);
+
+        const lines = [
+            textRef('battleLog.dm.hpChanged', {
+                name: goblin.basicInfo.name,
+                old: 9,
+                new: 4,
+            }),
+            textRef('battleActions.spell.save', {
+                target: goblin.basicInfo.name,
+                dc: 15,
+            }),
+            textRef('battleLog.magic.paidScale', {
+                name: goblin.basicInfo.name,
+                scale: 'Open',
+                from: 8,
+                to: 5,
+                veil: 'all',
+            }),
+        ];
+
+        const seen = sanitizeLogEntry(
+            {
+                actorId: 'gob',
+                actorSide: ParticipantSide.ENEMY,
+                targets: [],
+                hpChanges: [],
+                actionDetails: {},
+                resultText: '',
+                log: lines,
+            } as never,
+            viewer,
+            redactionCtxOf(
+                { map: null, rules, dmUserIds: [] },
+                [goblin],
+                null
+            )
+        );
+
+        expect(seen.log).toEqual(lines);
     });
 
     it('f) deltas and reaction options', async () => {

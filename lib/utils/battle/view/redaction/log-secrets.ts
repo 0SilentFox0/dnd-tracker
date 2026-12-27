@@ -100,6 +100,8 @@ interface Reader {
     /** Whether the reader knows the exact stats of the one so named; undefined for a name nobody has */
     knows(name: TextArg | undefined): boolean | undefined;
     knowsId(id: string): boolean;
+    /** Reads every number but those of a `dm` scale */
+    all: boolean;
     actor?: { name: string; known: boolean };
     knowsTargets: boolean;
 }
@@ -107,7 +109,8 @@ interface Reader {
 function readerOf(
     e: BattleAction,
     participants: BattleParticipant[],
-    exact: (p: BattleParticipant) => boolean
+    exact: (p: BattleParticipant) => boolean,
+    all: boolean
 ): Reader {
     const byId = (id: string) =>
         participants.find((p) => p.basicInfo.id === id);
@@ -117,6 +120,7 @@ function readerOf(
     const targets = (e.targets ?? []).map((t) => byId(t.participantId));
 
     return {
+        all,
         knows(name) {
             if (typeof name !== 'string') return undefined;
 
@@ -175,7 +179,7 @@ function isVeiled(
     if (veil === 'dm' || (veil !== 'allies' && SCALE_LINES.has(secret.id)))
         return true;
 
-    return isHidden(secret, params, reader);
+    return !reader.all && isHidden(secret, params, reader);
 }
 
 function masked(params: Params, hide: readonly string[]): Params {
@@ -209,20 +213,6 @@ function withoutSetter(params: Params, open: boolean): Params {
     const { dcOf: _id, ...rest } = params;
 
     return open ? { ...rest, dcOf: '' } : rest;
-}
-
-/** For a reader who is told the numbers: no line names who set a DC */
-export function withoutSetters(line: LogLine): LogLine {
-    if (typeof line === 'string' || !line.params) return line;
-
-    const params = Object.fromEntries(
-        Object.entries(withoutSetter(line.params, true)).map(([key, value]) => [
-            key,
-            typeof value === 'object' ? (withoutSetters(value) as TextRef) : value,
-        ])
-    );
-
-    return sameParams(params, line.params) ? line : { ...line, params };
 }
 
 function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
@@ -260,13 +250,15 @@ function redactRef(line: TextRef, reader: Reader, around: Params): TextRef {
 export function withoutSecretNumbers(
     e: BattleAction,
     participants: BattleParticipant[],
-    exact: (p: BattleParticipant) => boolean
+    exact: (p: BattleParticipant) => boolean,
+    all = false
 ): { line(line: LogLine): LogLine; text: string } {
-    const reader = readerOf(e, participants, exact);
+    const reader = readerOf(e, participants, exact, all);
 
     const known =
-        reader.actor?.known !== false &&
-        (reader.knowsTargets || (!e.targets?.length && !!reader.actor));
+        all ||
+        (reader.actor?.known !== false &&
+            (reader.knowsTargets || (!e.targets?.length && !!reader.actor)));
 
     return {
         line: (line) =>
