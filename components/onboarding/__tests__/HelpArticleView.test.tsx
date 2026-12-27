@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
 import type { Translator } from '@/lib/i18n/translate/translator';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 const t = Object.assign((key: string) => `T:${key}`, {
     has: () => true,
@@ -48,7 +51,12 @@ describe('HelpArticleView', () => {
         ).toBe('/help');
     });
 
-    it('lists the texts of a keys block and skips a shot', () => {
+    it.each([
+        ['MacIntel', '⌘K'],
+        ['Win32', 'Ctrl+K'],
+    ])('tables a keys block for %s and skips a shot', (platform, label) => {
+        vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+
         const { container } = render(
             <HelpArticleView
                 article={{
@@ -59,7 +67,7 @@ describe('HelpArticleView', () => {
                         {
                             blocks: [
                                 { kind: 'shot', id: 'x' },
-                                { kind: 'keys', keys: ['Mod-k', 'Escape'] },
+                                { kind: 'keys', keys: ['Mod-k'] },
                             ],
                         },
                     ],
@@ -68,9 +76,10 @@ describe('HelpArticleView', () => {
             />
         );
 
-        expect(
-            screen.getAllByRole('listitem').map((li) => li.textContent)
-        ).toEqual(['T:s.sections.s0.b1.i0', 'T:s.sections.s0.b1.i1']);
+        expect(screen.getByRole('rowheader').textContent).toBe(label);
+        expect(screen.getByRole('cell').textContent).toBe(
+            'T:s.sections.s0.b1.i0'
+        );
         expect(container.textContent).not.toContain('s0.b0');
     });
 });

@@ -204,8 +204,10 @@ function snippetOf(doc: HelpDoc, words: string[]): HelpHit['snippet'] {
     return null;
 }
 
-const isForRole = (doc: HelpDoc, role: OnboardingRole) =>
-    doc.audience === role || doc.audience === 'all';
+export const isForRole = (
+    doc: Pick<HelpDoc, 'audience'>,
+    role: OnboardingRole
+) => doc.audience === role || doc.audience === 'all';
 
 function rank(
     docs: HelpDoc[],

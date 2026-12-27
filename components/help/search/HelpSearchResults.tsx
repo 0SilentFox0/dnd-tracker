@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 
+import { HelpResultBody } from './HelpResultBody';
+
 import { ErrorState, LoadingState } from '@/components/common/states';
 import { HudIconButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
@@ -135,27 +137,10 @@ export function HelpSearchResults({
                                     'border-hud-accent bg-hud-panel-2'
                             )}
                         >
-                            <div className="flex items-baseline justify-between gap-3">
-                                <span className="text-base text-hud-ink">
-                                    {item.title}
-                                </span>
-                                <span className="shrink-0 text-xs text-hud-faint">
-                                    {t(`areas.${item.area}`)}
-                                </span>
-                            </div>
-                            <p className="line-clamp-2 text-sm text-hud-muted">
-                                {item.snippet ? (
-                                    <>
-                                        {item.snippet.before}
-                                        <mark className="bg-transparent text-hud-accent-fg">
-                                            {item.snippet.match}
-                                        </mark>
-                                        {item.snippet.after}
-                                    </>
-                                ) : (
-                                    item.summary
-                                )}
-                            </p>
+                            <HelpResultBody
+                                item={item}
+                                aside={t(`areas.${item.area}`)}
+                            />
                         </div>
                     ))}
                 </div>

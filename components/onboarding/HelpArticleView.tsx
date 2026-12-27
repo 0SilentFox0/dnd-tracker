@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { HelpKeys } from '@/components/help/HelpKeys';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import type { HelpArticleDef, HelpBlockDef } from '@/lib/onboarding/types';
 
@@ -16,12 +17,20 @@ function Block({
 
     if (block.kind === 'shot') return null;
 
-    if (block.kind === 'list' || block.kind === 'keys') {
-        const count = block.kind === 'list' ? block.count : block.keys.length;
+    if (block.kind === 'keys')
+        return (
+            <HelpKeys
+                rows={block.keys.map((chord, k) => ({
+                    chord,
+                    label: t(`${base}.i${k}`),
+                }))}
+            />
+        );
 
+    if (block.kind === 'list') {
         return (
             <ul className="list-disc space-y-1 pl-5">
-                {Array.from({ length: count }, (_, k) => (
+                {Array.from({ length: block.count }, (_, k) => (
                     <li key={k}>{t(`${base}.i${k}`)}</li>
                 ))}
             </ul>
