@@ -35,6 +35,7 @@ export function MultiSelectField({
                     size="sm"
                     variant="outline"
                     className={cn(
+                        'h-auto min-h-8 max-w-full shrink py-1 text-left whitespace-normal',
                         selected.includes(o.value) &&
                             'border-hud-accent text-hud-accent-fg'
                     )}
