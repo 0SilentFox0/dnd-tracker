@@ -18,7 +18,7 @@ const token = (scopes: Actor['scopes']): Actor => ({
 });
 
 it('every legacy read is a catalog read action gated by a read scope, never ai', () => {
-    expect(AI_READ_ACTIONS).toHaveLength(12);
+    expect(AI_READ_ACTIONS).toHaveLength(13);
 
     for (const action of AI_READ_ACTIONS) {
         expect(assistantCatalog.getAction(action.id)).toBe(action);

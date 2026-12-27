@@ -8,7 +8,7 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { scaleRules } from '@/lib/test/scale-payment';
+import { scaleRules } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import {
     redactDeltaForPlayers,

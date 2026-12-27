@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { scaleRules } from '@/lib/test/scale-payment';
+import { scaleRules } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import {
     redactDeltaForPlayers,

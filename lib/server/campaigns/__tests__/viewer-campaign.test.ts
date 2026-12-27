@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fakeModule } from '@/lib/test/fake-modules';
-import { scaleRules } from '@/lib/test/scale-payment';
+import { scaleRules } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 
 const db = { campaign: { findMany: vi.fn(), findUnique: vi.fn() } };
 

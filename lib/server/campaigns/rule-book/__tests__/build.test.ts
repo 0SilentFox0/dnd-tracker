@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { LOCALES } from '@/lib/i18n/config';
 import { buildRuleBook } from '@/lib/server/campaigns/rule-book';
-import { scaleRules, SECRET } from '@/lib/test/scale-payment';
+import { scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import en from '@/messages/en/rules.json';
