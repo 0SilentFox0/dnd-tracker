@@ -1,5 +1,5 @@
 import { MIN_PACE } from '@/lib/constants/battle/balance';
-import { perTurnOf, priceOf } from '@/lib/utils/battle/economy/price';
+import { attacksOf } from '@/lib/utils/battle/balance/attacks-per-turn';
 import { actionRulesOf } from '@/lib/utils/battle/economy/rules';
 import {
     type CustomMechanic,
@@ -20,15 +20,7 @@ function ownActions(rules: Ruleset) {
 export function attacksPerTurn(rules: Ruleset): number {
     const actions = ownActions(rules);
 
-    if (!actions) return 1;
-
-    const price = priceOf({ kind: 'main', use: 'attack' }, actions);
-
-    const perTurn = perTurnOf(actions, price.budget);
-
-    const limit = actions.limits.find((l) => l.use === 'attack')?.perTurn;
-
-    return Math.min(limit ?? Infinity, Math.floor(perTurn / price.amount));
+    return actions ? attacksOf(actions) : 1;
 }
 
 interface Chances {

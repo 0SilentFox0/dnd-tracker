@@ -13,6 +13,7 @@ import { SectionShell } from './SectionShell';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     type RestLimitPatch,
@@ -22,6 +23,7 @@ import {
 } from '@/lib/utils/abilities/editor-limits';
 import type { LocalizedFieldMeta } from '@/lib/utils/abilities/registry/fields';
 import type { Ability, Limits } from '@/lib/utils/abilities/schema';
+import { actionAmountShown } from '@/lib/utils/rules/action-budgets/amount-shown';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const LIMIT_FIELD_NAMES = [
@@ -197,6 +199,8 @@ function StackAndTargetFields({ ability, path, onChange }: LimitFieldsProps) {
 
     const { isOffered } = useOfferedLimits(ability);
 
+    const rules = useCampaignRules(useAbilityEditor().campaignId).data;
+
     return (
         <>
             <FieldRenderer
@@ -221,6 +225,19 @@ function StackAndTargetFields({ ability, path, onChange }: LimitFieldsProps) {
                     path={`${path}.maxStacks`}
                     value={ability.maxStacks}
                     onChange={(v) => setTop('maxStacks', v)}
+                />
+            )}
+            {isButton && actionAmountShown(rules, ability.actionAmount) && (
+                <FieldRenderer
+                    meta={{
+                        name: 'actionAmount',
+                        label: ts('actionAmount'),
+                        input: 'number',
+                        optional: true,
+                    }}
+                    path={`${path}.actionAmount`}
+                    value={ability.actionAmount}
+                    onChange={(v) => setTop('actionAmount', v)}
                 />
             )}
             {isButton && (

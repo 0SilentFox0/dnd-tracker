@@ -1,4 +1,5 @@
 {
+  "actionAmount": "Price in actions",
   "page": {
     "createTitle": "Create a new spell",
     "createSubmit": "Create spell",

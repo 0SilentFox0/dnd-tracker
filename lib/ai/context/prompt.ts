@@ -1,3 +1,4 @@
+import { actionsPromptLine } from './actions-line';
 import {
     campaignBlocks,
     digestBlock,
@@ -168,6 +169,7 @@ export async function buildInstructions({
         systemLines: [
             systemServerOf(rules).ai?.promptLine ?? [],
             magicPromptLine(rules) ?? [],
+            actionsPromptLine(rules) ?? [],
         ].flat(),
         domains,
     });

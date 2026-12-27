@@ -38,6 +38,7 @@ import { systemUiOf } from '@/components/systems';
 import { useAbilityComposition } from '@/lib/hooks/abilities/useAbilityComposition';
 import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { actionAmountShown } from '@/lib/utils/rules/action-budgets/amount-shown';
 import { classesEnabled } from '@/lib/utils/rules/classes-enabled';
 import { spellCastErrors } from '@/lib/utils/spells/editor/effect-errors';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
@@ -77,6 +78,42 @@ function SpellPowerTab({
     );
 }
 
+function SpellBasicTab({
+    formData,
+    setFormData,
+    spellGroups,
+    magic,
+    rules,
+}: ComponentProps<typeof SpellFormBasicFields> & {
+    rules: Parameters<typeof actionAmountShown>[0];
+}) {
+    const t = useTranslations();
+
+    return (
+        <div className="space-y-5">
+            {formData.executionMode === 'manual' && (
+                <p role="status">
+                    {t('spellEditor.body.manualNotice')}
+                </p>
+            )}
+            <SpellExecutionField
+                formData={formData}
+                setFormData={setFormData}
+            />
+            <SpellFormBasicFields
+                formData={formData}
+                setFormData={setFormData}
+                spellGroups={spellGroups}
+                magic={magic}
+                priced={actionAmountShown(
+                    rules,
+                    formData.casting?.actionAmount
+                )}
+            />
+        </div>
+    );
+}
+
 export function SpellFormBody({
     campaignId,
     spellId,
@@ -90,7 +127,9 @@ export function SpellFormBody({
 
     const { variables } = useAbilityComposition(campaignId);
 
-    const hasClasses = classesEnabled(useCampaignRules(campaignId).data);
+    const rules = useCampaignRules(campaignId).data;
+
+    const hasClasses = classesEnabled(rules);
 
     const { key, system } = useRuleSystem({ campaignId });
 
@@ -119,23 +158,13 @@ export function SpellFormBody({
             label: t('spellEditor.tabs.basic'),
             icon: <BookOpen />,
             content: (
-                <div className="space-y-5">
-                    {formData.executionMode === 'manual' && (
-                        <p role="status">
-                            {t('spellEditor.body.manualNotice')}
-                        </p>
-                    )}
-                    <SpellExecutionField
-                        formData={formData}
-                        setFormData={setFormData}
-                    />
-                    <SpellFormBasicFields
-                        formData={formData}
-                        setFormData={setFormData}
-                        spellGroups={spellGroups}
-                        magic={!!magic}
-                    />
-                </div>
+                <SpellBasicTab
+                    formData={formData}
+                    setFormData={setFormData}
+                    spellGroups={spellGroups}
+                    magic={!!magic}
+                    rules={rules}
+                />
             ),
         },
         {

@@ -36,6 +36,7 @@ export const PACKS = {
     dashboard: ['dashboard', 'campaigns'],
     rules: ['rules'],
     rulesBuilder: ['rulesBuilder'],
+    actionBudgets: ['actionBudgets'],
     rulesShare: ['rulesShare'],
     characterSheet: [
         'characters',
@@ -279,6 +280,7 @@ export const ROUTE_SCOPES = {
     '[id]/dm/rules': [
         'rules',
         'rulesBuilder',
+        'actionBudgets',
         'rulesShare',
         'abilityDisplay',
         'abilityEditor',

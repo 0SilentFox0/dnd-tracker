@@ -264,6 +264,13 @@ describe('RuleGroupPage', () => {
     it('lists current on/off values of the subgroup in Effects', () => {
         renderBuilder(<RuleGroupPage group="combat" />);
 
+        // the group opens on the actions of a turn
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /rules\.mechanics\.criticals\.label/,
+            })
+        );
+
         const effects = document.querySelector<HTMLElement>(
             '[data-slot="rules-effects"]'
         );

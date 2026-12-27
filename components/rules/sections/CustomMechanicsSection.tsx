@@ -5,7 +5,10 @@ import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { ConflictNotes } from '../mechanics/ConflictNotes';
+import {
+    ConflictNotes,
+    useConflictText,
+} from '../mechanics/ConflictNotes';
 import { MechanicList } from '../mechanics/MechanicList';
 import { RulesSection } from '../RulesSection';
 import { MechanicActions } from '../share/MechanicActions';
@@ -53,6 +56,8 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
 
     const mechanics = useCustomMechanics(form);
 
+    const conflictText = useConflictText();
+
     const { selected, conflicts, issuesOf, actions } = mechanics;
 
     return (
@@ -82,6 +87,7 @@ export function CustomMechanicsSection({ form }: { form: RulesFormState }) {
                                 <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 border-t border-hud-accent/15 pt-4 @3xl:grid-cols-[minmax(0,1fr)_16rem]">
                                     <div className="min-w-0 space-y-3">
                                         <ConflictNotes
+                                            textOf={conflictText}
                                             conflicts={conflicts.filter((c) =>
                                                 c.mechanicIds.includes(
                                                     selected.id
