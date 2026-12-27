@@ -9,4 +9,6 @@ export interface CastLayer {
     /** Highest spell level a cast may be raised to */
     top: number;
     raise: boolean;
+    /** The maximum of mana comes from the slot table, so a bonus of slots adds to it */
+    tabled?: true;
 }

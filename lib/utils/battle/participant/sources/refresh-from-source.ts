@@ -1,4 +1,5 @@
 import { syncGrantedAttacks } from '@/lib/utils/battle/participant/sources/granted-attacks';
+import { keptMagicPools } from '@/lib/utils/battle/spell/pay/build';
 import { clamp } from '@/lib/utils/common/clamp';
 import { spellPoolKey } from '@/lib/utils/items/pools';
 import type {
@@ -74,7 +75,7 @@ export function refreshFromSource(
     live: BattleParticipant,
     fresh: BattleParticipant
 ): BattleParticipant {
-    const pools =
+    const freshPools =
         fresh.battleData.pools &&
         Object.fromEntries(
             Object.entries(fresh.battleData.pools).map(([key, pool]) => {
@@ -88,6 +89,14 @@ export function refreshFromSource(
                 ];
             })
         );
+
+    const pools = keptMagicPools(live.battleData.pools, freshPools);
+
+    const { layer } = fresh.spellcasting;
+
+    const { layer: _replaced, ...liveCasting } = live.spellcasting;
+
+    const slotless = layer && layer.pay !== 'system' && layer.pay !== 'scale';
 
     return syncGrantedAttacks({
         ...live,
@@ -118,17 +127,20 @@ export function refreshFromSource(
             telepathy: fresh.battleData.telepathy,
         },
         spellcasting: {
-            ...live.spellcasting,
+            ...liveCasting,
             knownSpells: fresh.spellcasting.knownSpells,
             grants: fresh.spellcasting.grants,
             slotSpells: fresh.spellcasting.slotSpells,
             spellSaveDC: fresh.spellcasting.spellSaveDC,
             spellAttackBonus: fresh.spellcasting.spellAttackBonus,
             spellcastingAbility: fresh.spellcasting.spellcastingAbility,
-            spellSlots: mergeSlots(
-                live.spellcasting.spellSlots,
-                fresh.spellcasting.spellSlots
-            ),
+            spellSlots: slotless
+                ? {}
+                : mergeSlots(
+                      live.spellcasting.spellSlots,
+                      fresh.spellcasting.spellSlots
+                  ),
+            ...(layer && { layer }),
         },
     });
 }

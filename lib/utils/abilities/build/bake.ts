@@ -11,6 +11,7 @@ import { evaluateCondition } from '@/lib/utils/abilities/registry/conditions';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { isBakedStat, statFlag } from '@/lib/utils/abilities/schema/kinds';
 import { isStaticCondition } from '@/lib/utils/abilities/schema/static-condition';
+import { addSlots } from '@/lib/utils/battle/spell/pay/build';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { clamp } from '@/lib/utils/common/clamp';
 import { asRecord } from '@/lib/utils/common/records/json';
@@ -97,23 +98,8 @@ function bakeOne(
                     initiativeBonus: (p.abilities.initiativeBonus ?? 0) + flat,
                 },
             };
-        case 'spellSlots': {
-            const slots = { ...p.spellcasting.spellSlots };
-
-            for (const level of e.spellLevels ?? []) {
-                const s = slots[String(level)] ?? { max: 0, current: 0 };
-
-                slots[String(level)] = {
-                    max: s.max + flat,
-                    current: s.current + flat,
-                };
-            }
-
-            return {
-                ...p,
-                spellcasting: { ...p.spellcasting, spellSlots: slots },
-            };
-        }
+        case 'spellSlots':
+            return addSlots(p, e.spellLevels ?? [], flat);
         case 'scale': {
             const state = e.scale ? scaleStateOf(p, e.scale) : undefined;
 

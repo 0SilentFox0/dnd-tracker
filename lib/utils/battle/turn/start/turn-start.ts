@@ -20,6 +20,8 @@ import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { clearGuardedDamage } from '@/lib/utils/battle/damage/regen-guard';
 import { landDive } from '@/lib/utils/battle/maneuvers';
 import { autoUnconscious } from '@/lib/utils/battle/participant/state';
+import { regenMagic } from '@/lib/utils/battle/spell/pay/build';
+import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { pruneDeadInlineGrants } from '@/lib/utils/battle/spell/source/inline-grant';
 import { rollDie } from '@/lib/utils/common/dice';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -91,6 +93,36 @@ function rechargePools(
     return { participant: updated, messages };
 }
 
+function regenerateMana(
+    participant: BattleParticipant,
+    round: number
+): { participant: BattleParticipant; messages: LogLine[] } {
+    const updated = regenMagic(participant, round);
+
+    const pool = updated.battleData.pools?.[MANA_KEY];
+
+    const used = (p: BattleParticipant) =>
+        p.battleData.abilityUsage?.[MANA_KEY]?.battle ?? 0;
+
+    const amount = used(participant) - used(updated);
+
+    return {
+        participant: updated,
+        messages:
+            pool && amount > 0
+                ? [
+                      textRef('battleLog.magic.regen', {
+                          name: participant.basicInfo.name,
+                          amount,
+                          pool: pool.label || textRef('errors.castUnit.mana'),
+                          current: pool.max - used(updated),
+                          max: pool.max,
+                      }),
+                  ]
+                : [],
+    };
+}
+
 /** A diver who took off in an earlier round comes down at the start of its turn */
 function landAirborne(
     order: BattleParticipant[],
@@ -145,10 +177,18 @@ export function processStartOfTurn(
 ): StartOfTurnResult {
     const recharged = rechargePools({ ...participant }, rng);
 
-    const rechargeMessages = recharged.messages;
+    const regenerated = regenerateMana(
+        recharged.participant,
+        currentRound
+    );
+
+    const rechargeMessages = [
+        ...recharged.messages,
+        ...regenerated.messages,
+    ];
 
     const damage = applyStartOfTurnDamage(
-        recharged.participant,
+        regenerated.participant,
         allParticipants,
         { round: currentRound, rng, map, rules }
     );

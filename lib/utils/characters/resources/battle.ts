@@ -51,9 +51,9 @@ function withCharges(
         if (used > 0) usage[a.key] = { battle: used, round: 0, turn: 0 };
     }
 
-    for (const key of Object.keys(p.battleData.pools ?? {}).filter(
-        isPersistedPool
-    )) {
+    for (const [key, pool] of Object.entries(p.battleData.pools ?? {})) {
+        if (!isPersistedPool(key) || pool.volatile) continue;
+
         const used = charges[key]?.used ?? 0;
 
         if (used > 0) usage[key] = { battle: used, round: 0, turn: 0 };
@@ -158,7 +158,9 @@ function battleCharges(
                 : []
         ),
         ...Object.entries(p.battleData.pools ?? {})
-            .filter(([key]) => isPersistedPool(key))
+            .filter(
+                ([key, pool]) => isPersistedPool(key) && !pool.volatile
+            )
             .map(([key, pool]) => ({
                 key,
                 rest: pool.rest,

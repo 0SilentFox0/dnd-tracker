@@ -23,6 +23,7 @@ import type {
     BattleMutationContext,
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { drainedAtStart } from '@/lib/utils/battle/spell/pay/build';
 import {
     BattleAccessError,
     BattleRuleError,
@@ -269,7 +270,10 @@ export function createAddParticipantMutation(
         if (data.reserved) {
             return {
                 participants: ctx.participants,
-                pending: [...ctx.pending, ...added.map(toReserve)],
+                pending: [
+                    ...ctx.pending,
+                    ...added.map(drainedAtStart).map(toReserve),
+                ],
                 events: [],
             };
         }
@@ -279,7 +283,7 @@ export function createAddParticipantMutation(
         const baked = applyBakedAuras(
             [...ctx.participants, ...enterMap(ctx, added, data.position)],
             addedIds
-        );
+        ).map((p) => (addedIds.has(p.basicInfo.id) ? drainedAtStart(p) : p));
 
         const { order, turnIndex } = insertNewcomers(ctx, baked);
 

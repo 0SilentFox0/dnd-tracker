@@ -24,6 +24,7 @@ import { logFields } from '@/lib/utils/battle/log/lines';
 import { modeEnter } from '@/lib/utils/battle/modes/server';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import { instancesAbove } from '@/lib/utils/battle/participant/presence/setup-instances';
+import { drainedAtStart } from '@/lib/utils/battle/spell/pay/build';
 import {
     calculateInitiative,
     sortByInitiative,
@@ -239,10 +240,11 @@ export async function buildStartOrder(
 
     const { field, reserve } = partitionReserve(slots, placed);
 
+    // after the auras, or their bonus of mana would be full in a battle that starts empty
     const initiativeOrder = applyBakedAuras(
         field,
         new Set(field.map((p) => p.basicInfo.id))
-    );
+    ).map(drainedAtStart);
 
     const sortedInitiativeOrder = applyStartOfBattleAndSort(
         initiativeOrder,
@@ -253,7 +255,7 @@ export async function buildStartOrder(
 
     return {
         order: sortedInitiativeOrder.order,
-        reserve,
+        reserve: reserve.map(drainedAtStart),
         triggerLogEntries: sortedInitiativeOrder.triggerLogEntries,
         heroesRead: characters.map(({ id, updatedAt }) => ({ id, updatedAt })),
     };

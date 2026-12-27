@@ -8,11 +8,17 @@ import { characterSpellcasting, characterTalentGroups } from './spells';
 import { assembleParticipant } from './stats';
 
 import { type ParticipantSide } from '@/lib/constants/battle';
+import { prisma } from '@/lib/db';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { withScales } from '@/lib/utils/abilities/build/scales';
 import { runParticipantParts } from '@/lib/utils/battle/participant/sources/parts';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
+import {
+    magicSpellIds,
+    type SpellLevels,
+    withMagicLayer,
+} from '@/lib/utils/battle/spell/pay/build';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -32,7 +38,8 @@ function finalizeCharacter(
     participant: BattleParticipant,
     character: CharacterFromPrisma,
     build: BuildRefs['build'],
-    rules: Ruleset
+    rules: Ruleset,
+    levels: SpellLevels
 ): BattleParticipant {
     const system = ruleSystemOf(rules);
 
@@ -71,10 +78,24 @@ function finalizeCharacter(
         : armored;
 
     return applyCharacterResources(
-        ready,
+        withMagicLayer(ready, { rules, stored: character.resources, levels }),
         storedCharacterState(character, rules),
         rules
     );
+}
+
+async function loadSpellLevels(
+    campaignId: string,
+    ids: string[]
+): Promise<SpellLevels> {
+    if (ids.length === 0) return {};
+
+    const rows = await prisma.spell.findMany({
+        where: { campaignId, id: { in: ids } },
+        select: { id: true, level: true },
+    });
+
+    return Object.fromEntries(rows.map(({ id, level }) => [id, level]));
 }
 
 export async function createBattleParticipantFromCharacter(
@@ -124,5 +145,14 @@ export async function createBattleParticipantFromCharacter(
         instanceNumber,
     });
 
-    return finalizeCharacter(participant, character, refs.build, rules);
+    const levels = await loadSpellLevels(
+        character.campaignId,
+        magicSpellIds(
+            rules,
+            participant.spellcasting.knownSpells,
+            character.resources
+        )
+    );
+
+    return finalizeCharacter(participant, character, refs.build, rules, levels);
 }
