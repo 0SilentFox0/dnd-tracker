@@ -21,6 +21,30 @@ function omit<T extends object, K extends keyof T>(
     ) as Omit<T, K>;
 }
 
+// every history row has the state of everybody, so there an absent one means "none then"; the heavy snapshot of a
+// row may come from a later turn
+const TURN_FLOW = [
+    'pendingChecks',
+    'settledChecks',
+    'turnResume',
+    'turnPausedAt',
+    'extraTurnRound',
+    'mechanicsTurnRound',
+    'regenRound',
+    'strikeBacks',
+    'lastCheck',
+] as const satisfies ReadonlyArray<keyof BattleParticipant['battleData']>;
+
+function turnFlowOf(source: object): Partial<ParticipantState> {
+    return Object.fromEntries(
+        TURN_FLOW.flatMap((key) => {
+            const value = (source as Partial<ParticipantState>)[key];
+
+            return value === undefined ? [] : [[key, value]];
+        })
+    );
+}
+
 function splitSlots(
     stored: BattleParticipant['spellcasting']['spellSlots'] | undefined
 ) {
@@ -28,9 +52,7 @@ function splitSlots(
 
     const spellSlotsMax: Record<string, { max: number; level?: number }> = {};
 
-    for (const [level, slot] of Object.entries(
-        stored ?? {}
-    )) {
+    for (const [level, slot] of Object.entries(stored ?? {})) {
         spellSlotsCurrent[level] = slot.current;
         spellSlotsMax[level] = {
             max: slot.max,
@@ -77,8 +99,6 @@ export function splitParticipant(
         ammo,
         reload,
         system,
-        strikeBacks,
-        lastCheck,
         scales,
         ...battleDataWithScoped
     } = p.battleData;
@@ -87,7 +107,7 @@ export function splitParticipant(
         battleDataWithScoped as typeof battleDataWithScoped & {
             pendingScopedArtifactBonuses?: unknown;
         },
-        ['pendingScopedArtifactBonuses']
+        ['pendingScopedArtifactBonuses', ...TURN_FLOW]
     );
 
     const slots = splitSlots(p.spellcasting.spellSlots);
@@ -123,8 +143,7 @@ export function splitParticipant(
         ...(ammo !== undefined && { ammo }),
         ...(reload !== undefined && { reload }),
         ...(system !== undefined && { system }),
-        ...(strikeBacks !== undefined && { strikeBacks }),
-        ...(lastCheck !== undefined && { lastCheck }),
+        ...turnFlowOf(p.battleData),
         ...(scales !== undefined && { scales }),
         spellSlotsCurrent: slots.current,
     };
@@ -201,7 +220,7 @@ export function joinParticipant(
         },
         spellcasting: { ...s.spellcasting, spellSlots },
         battleData: {
-            ...s.battleData,
+            ...omit(s.battleData, [...TURN_FLOW]),
             activeEffects: state.activeEffects,
             ...(state.abilityUsage !== undefined && {
                 abilityUsage: state.abilityUsage,
@@ -245,12 +264,7 @@ export function joinParticipant(
             }),
             ...(state.ammo !== undefined && { ammo: state.ammo }),
             ...(state.reload !== undefined && { reload: state.reload }),
-            ...(state.strikeBacks !== undefined && {
-                strikeBacks: state.strikeBacks,
-            }),
-            ...(state.lastCheck !== undefined && {
-                lastCheck: state.lastCheck,
-            }),
+            ...turnFlowOf(state),
             // an older row kept them in the snapshot, which the spread above already reads
             ...(state.scales !== undefined && { scales: state.scales }),
             ...(system !== undefined && { system }),

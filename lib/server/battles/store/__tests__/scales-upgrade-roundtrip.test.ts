@@ -3,9 +3,12 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { loadBattle } from '@/lib/server/battles/store/load-battle';
 import { prepareSave } from '@/lib/server/battles/store/prepare-save';
 import { oldPendingCheck } from '@/lib/test/courage';
+import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
 import type {
     BattleDb,
     LoadedBattle,
@@ -178,6 +181,28 @@ describe('a battle upgraded on load, saved and loaded again', () => {
     });
 });
 
+describe('what a delta says after the upgrade', () => {
+    // no patch carries `settledChecks`
+    it('takes the whole participant when a settled check fires', async () => {
+        const battle = oldBattle(
+            oldPendingCheck(HERO.columns.id, { shouldSkipTurn: true })
+        );
+
+        const loaded = await battle.load();
+
+        const { delta } = prepareSave(loaded, {
+            participants: loaded.participants.map((p) => ({
+                ...p,
+                battleData: { ...p.battleData, settledChecks: undefined },
+            })),
+            pending: [],
+            events: [],
+        });
+
+        expect(delta.fullIds).toEqual([HERO.columns.id]);
+    });
+});
+
 const checksOf = (loaded: LoadedBattle) =>
     loaded.participants[0].battleData.pendingChecks ?? [];
 
@@ -277,5 +302,53 @@ describe('a check nobody rolled before the update', () => {
 
         expect(fresh.participants[0].battleData.scales?.courage.value).toBe(3);
         expect(checksOf(fresh)).toEqual([]);
+    });
+});
+
+describe('a rollback to a point before the update', () => {
+    it('opens the check of that turn, not the one of a later turn', async () => {
+        const battle = oldBattle();
+
+        const then = buildSnapshotState(
+            (await battle.load()).scene,
+            [
+                {
+                    columns: { ...HERO.columns, morale: 3 },
+                    state: battle.stored.row.state,
+                    snapshot: HERO.snapshot,
+                    snapshotHash: '',
+                },
+            ],
+            { created: [], updated: [], removed: [] }
+        );
+
+        const loaded = await battle.load();
+
+        const [later] = checksOf(loaded);
+
+        const current: LoadedBattle = {
+            ...loaded,
+            participants: loaded.participants.map((p) => ({
+                ...p,
+                battleData: {
+                    ...p.battleData,
+                    pendingChecks: [{ ...later, round: 4, bonus: 9 }],
+                },
+            })),
+        };
+
+        const rollback = createRollbackMutation(
+            async () => [{ seq: 1, state: then }],
+            async () => true
+        );
+
+        const { participants } = await rollback(
+            current as unknown as BattleMutationContext,
+            { actionIndex: 1 }
+        );
+
+        expect(participants[0].battleData.pendingChecks).toMatchObject([
+            { round: 1, bonus: 4 },
+        ]);
     });
 });

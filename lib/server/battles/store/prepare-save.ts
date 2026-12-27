@@ -1,6 +1,9 @@
 import { BATTLE_LOG_TEXT_FALLBACK } from '@/lib/constants/battle';
 import { encodeLog } from '@/lib/utils/battle/log/codec';
-import { applyScenePatch, sceneStatePatch } from '@/lib/utils/battle/scene-state';
+import {
+    applyScenePatch,
+    sceneStatePatch,
+} from '@/lib/utils/battle/scene-state';
 import {
     diffParticipants,
     type ParticipantsDiff,
@@ -17,6 +20,7 @@ import type {
     StoredBattleEvent,
     StoredParticipant,
 } from '@/lib/utils/battle/store/types';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -97,6 +101,14 @@ export function prepareSave(
         };
     });
 
+    // no patch carries `settledChecks`, so a change of it takes the whole participant
+    const settledBefore = new Map(
+        beforeStored.map((p) => [
+            p.columns.id,
+            stableStringify(p.state.settledChecks),
+        ])
+    );
+
     const nextPatched = applyScenePatch(scene, outcome.scene ?? {});
 
     const moved =
@@ -126,7 +138,14 @@ export function prepareSave(
         ),
         fullIds: [
             ...diff.created,
-            ...diff.updated.filter((u) => u.snapshotChanged).map((u) => u.next),
+            ...diff.updated
+                .filter(
+                    (u) =>
+                        u.snapshotChanged ||
+                        stableStringify(u.next.state.settledChecks) !==
+                            settledBefore.get(u.next.columns.id)
+                )
+                .map((u) => u.next),
         ].map((p) => p.columns.id),
         removed: diff.removed.map((p) => p.columns.id),
         events,

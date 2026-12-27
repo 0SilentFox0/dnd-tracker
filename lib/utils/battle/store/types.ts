@@ -72,6 +72,8 @@ export interface ParticipantColumns extends ModuleColumns {
 
 export type ParticipantSnapshot = Record<string, unknown>;
 
+type BattleData = BattleParticipant['battleData'];
+
 export interface ParticipantState {
     activeEffects: unknown[];
     abilityUsage?: Record<string, AbilityUsageCounter>;
@@ -98,6 +100,13 @@ export interface ParticipantState {
     /** Changes with the module counter it replaces, so both live in the state */
     strikeBacks?: number;
     lastCheck?: LastCheck;
+    pendingChecks?: BattleData['pendingChecks'];
+    settledChecks?: BattleData['settledChecks'];
+    turnResume?: BattleData['turnResume'];
+    turnPausedAt?: number;
+    extraTurnRound?: number;
+    mechanicsTurnRound?: number;
+    regenRound?: number;
     scales?: BattleParticipant['battleData']['scales'];
     spellSlotsCurrent: Record<string, number>;
 }

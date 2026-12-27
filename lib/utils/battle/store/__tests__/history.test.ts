@@ -132,3 +132,78 @@ describe('restoreParticipantsAt', () => {
         ).toEqual(['hero', 'gob']);
     });
 });
+
+describe('the turn-flow fields of a later state', () => {
+    const later = {
+        pendingChecks: [
+            {
+                id: 'c',
+                ownerId: 'hero',
+                abilityKey: 'a',
+                effectIndex: 0,
+                event: { type: 'turnStart' as const, actorId: 'hero' },
+                round: 2,
+                depth: 0,
+                dice: '1d10',
+                bonus: -1,
+                atLeast: 1,
+            },
+        ],
+        settledChecks: [{ scale: 'courage', result: 'fail' as const }],
+        turnResume: 'advance' as const,
+        turnPausedAt: 2,
+        extraTurnRound: 2,
+        mechanicsTurnRound: 2,
+        regenRound: 2,
+        strikeBacks: 1,
+        lastCheck: {
+            id: 'c',
+            rollerId: 'hero',
+            ownerId: 'hero',
+            abilityKey: 'a',
+            roll: 1,
+            bonus: 0,
+            total: 1,
+            atLeast: 1,
+            success: true,
+            round: 2,
+        },
+    };
+
+    const marked = {
+        ...hero,
+        battleData: { ...hero.battleData, ...later },
+    };
+
+    const restore = (then: typeof hero, now: typeof hero) => {
+        const stored = splitParticipant(then, at(0));
+
+        return restoreParticipantsAt(
+            [
+                {
+                    seq: 1,
+                    state: buildSnapshotState(scene, [stored], {
+                        created: [],
+                        updated: [],
+                        removed: [],
+                    }),
+                },
+            ],
+            { scene, meta, participants: [now], pending: [], isDM: true }
+        ).participants[0].battleData;
+    };
+
+    it.each(Object.keys(later))('%s was not there in an older row', (key) => {
+        expect(restore(hero, marked)).not.toHaveProperty(key);
+    });
+
+    it('are those of the row when it had them', () => {
+        expect(restore(marked, hero)).toMatchObject(later);
+    });
+
+    it('do not move the snapshot hash', () => {
+        expect(splitParticipant(marked, at(0)).snapshotHash).toBe(
+            splitParticipant(hero, at(0)).snapshotHash
+        );
+    });
+});
