@@ -181,6 +181,31 @@ function bucketedHpChanges(
     });
 }
 
+/** Hp changes and spell attacks with the numbers of the hidden ones cut */
+function bucketedHits(
+    e: BattleAction,
+    hidden: ReadonlySet<string>,
+    participants: BattleParticipant[]
+) {
+    const attacks = e.actionDetails?.spellAttacks;
+
+    const hpChanges = bucketedHpChanges(e.hpChanges, hidden, participants);
+
+    const spellAttacks = attacks?.map((a) => {
+        if (!hidden.has(a.participantId)) return a;
+
+        const { ac: _hiddenAc, ...open } = a;
+
+        return open;
+    });
+
+    const numbersChanged =
+        hpChanges !== e.hpChanges ||
+        (!!spellAttacks && spellAttacks.some((a, i) => a !== attacks?.[i]));
+
+    return { hpChanges, spellAttacks, numbersChanged };
+}
+
 const namesKnown =
     (participants: BattleParticipant[], viewer: Viewer) => (name: TextArg) => {
         const named = participants.filter((p) => p.basicInfo.name === name);
@@ -281,25 +306,14 @@ export function sanitizeLogEntry(
 
     const linesChanged = !!lines && differs(lines, e.log);
 
-    const hidden = hiddenIds([
-        ...(e.hpChanges ?? []).map((h) => h.participantId),
-        ...(details.spellAttacks ?? []).map((a) => a.participantId),
-    ]);
-
-    const hpChanges = bucketedHpChanges(e.hpChanges, hidden, participants);
-
-    const spellAttacks = details.spellAttacks?.map((a) => {
-        if (!hidden.has(a.participantId)) return a;
-
-        const { ac: _hiddenAc, ...open } = a;
-
-        return open;
-    });
-
-    const numbersChanged =
-        hpChanges !== e.hpChanges ||
-        (!!spellAttacks &&
-            spellAttacks.some((a, i) => a !== details.spellAttacks?.[i]));
+    const { hpChanges, spellAttacks, numbersChanged } = bucketedHits(
+        e,
+        hiddenIds([
+            ...(e.hpChanges ?? []).map((h) => h.participantId),
+            ...(details.spellAttacks ?? []).map((a) => a.participantId),
+        ]),
+        participants
+    );
 
     if (
         !stripsNumbers &&

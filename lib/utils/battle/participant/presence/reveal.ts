@@ -72,6 +72,34 @@ const withInitiative = (
             : p
     );
 
+/** The DM's line about who came, then the tests they took on joining */
+function revealEvents(
+    round: number,
+    joined: ReturnType<typeof runJoinTriggers>,
+    revealed: BattleParticipant[]
+): NewBattleEvent[] {
+    const names = revealed.map((p) => p.basicInfo.name).join(', ');
+
+    return [
+        dmEvent(
+            round,
+            joined.messages.length > 0
+                ? textRef('battleLog.dm.revealedWith', {
+                      names,
+                      rest: joinLines(joined.messages, '; '),
+                  })
+                : textRef('battleLog.dm.revealed', { names }),
+            revealed.map((p) => ({
+                participantId: p.basicInfo.id,
+                participantName: p.basicInfo.name,
+            }))
+        ),
+        ...(joined.joinTests.lines.length > 0
+            ? [dmEvent(round, joined.joinTests.lines, joined.joinTests.targets)]
+            : []),
+    ];
+}
+
 export function revealReserve(
     input: RevealInput,
     ids: string[],
@@ -162,37 +190,12 @@ export function revealReserve(
         input.rules
     );
 
-    const names = revealed.map((p) => p.basicInfo.name).join(', ');
-
     return {
         participants,
         pending,
         revealed: [...idSet],
         missing,
-        events: [
-            dmEvent(
-                input.round,
-                joined.messages.length > 0
-                    ? textRef('battleLog.dm.revealedWith', {
-                          names,
-                          rest: joinLines(joined.messages, '; '),
-                      })
-                    : textRef('battleLog.dm.revealed', { names }),
-                revealed.map((p) => ({
-                    participantId: p.basicInfo.id,
-                    participantName: p.basicInfo.name,
-                }))
-            ),
-            ...(joined.joinTests.lines.length > 0
-                ? [
-                      dmEvent(
-                          input.round,
-                          joined.joinTests.lines,
-                          joined.joinTests.targets
-                      ),
-                  ]
-                : []),
-        ],
+        events: revealEvents(input.round, joined, revealed),
     };
 }
 
