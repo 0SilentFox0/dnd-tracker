@@ -184,6 +184,18 @@ describe('docsForPath', () => {
         ]);
     });
 
+    it('suggests the battle articles of the role on the live battle screen', () => {
+        const live = (role: 'dm' | 'player') =>
+            slugs(docsForPath(real, '/campaigns/x/battles/y', role));
+
+        expect(live('dm')).toEqual([
+            'dm-battle',
+            'dm-battle-plan',
+            'dm-soundboard',
+        ]);
+        expect(live('player')).toEqual(['player-battle']);
+    });
+
     it('falls back to the quickstart of the role', () => {
         expect(slugs(docsForPath(real, '/nowhere', 'player'))).toEqual([
             'player-quickstart',

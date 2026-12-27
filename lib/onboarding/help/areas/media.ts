@@ -8,6 +8,7 @@ export const MEDIA_ARTICLES: HelpArticleDef[] = [
         pages: [
             '/campaigns/[id]/dm/show/[deckId]',
             '/campaigns/[id]/dm/battles/[battleId]',
+            '/campaigns/[id]/battles/[battleId]',
         ],
         related: ['dm-scenario-show', 'dm-battle', 'campaign-call'],
         sections: [{ blocks: [{ kind: 'p' }] }, { blocks: [{ kind: 'p' }] }],

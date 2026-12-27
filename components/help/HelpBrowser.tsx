@@ -40,7 +40,7 @@ export function HelpBrowser({
         role === 'all' ? rows : rows.filter((row) => isForRole(row, role));
 
     return (
-        <div className="space-y-3 px-4 sm:px-0">
+        <div className="space-y-3 px-4 pt-3 sm:px-0">
             <SearchInput
                 value={search.query}
                 onChange={search.set}

@@ -25,6 +25,7 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         pages: [
             '/campaigns/[id]/dm/battles',
             '/campaigns/[id]/dm/battles/[battleId]',
+            '/campaigns/[id]/battles/[battleId]',
             '/campaigns/[id]/dm/maps',
         ],
         open: { rail: 'battles' },
@@ -60,7 +61,10 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         slug: 'dm-battle-plan',
         area: 'battle',
         audience: 'dm',
-        pages: ['/campaigns/[id]/dm/battles/[battleId]'],
+        pages: [
+            '/campaigns/[id]/dm/battles/[battleId]',
+            '/campaigns/[id]/battles/[battleId]',
+        ],
         open: { rail: 'battles' },
         related: ['dm-battle', 'dm-units-balance'],
         sections: [

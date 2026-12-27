@@ -25,13 +25,13 @@ export function HelpMatches({ query, rows }: { query: string; rows: HelpRow[] })
 
     if (!found.length)
         return (
-            <p className="px-3 py-6 text-center text-sm text-hud-muted">
+            <p className="ds-inset rounded-xl px-3 py-6 text-center text-sm text-hud-muted">
                 {t('empty')}
             </p>
         );
 
     return (
-        <ul aria-label={t('results')} className="space-y-1">
+        <ul aria-label={t('results')} className="ds-inset space-y-1 rounded-xl p-2">
             {found.map(({ row, snippet }) => (
                 <HelpRowLink
                     key={row.slug}
