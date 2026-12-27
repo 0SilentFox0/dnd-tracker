@@ -360,7 +360,13 @@
       "scale": "{name}: a level {spellLevel} spell costs {price} ({pool}).",
       "free": "Spells cost nothing.",
       "system": "Payment works as in the system.",
-      "cast": "Cast the spell"
+      "cast": "Cast the spell",
+      "log": {
+        "paidMana": "{name}: −{cost} ({pool} {current}/{max})",
+        "paidCopy": "{name}: a level {level} copy of \"{spell}\" spent ({left} left)",
+        "paidCharge": "{name}: a charge of \"{spell}\" ({left}/{uses})",
+        "paidHealth": "{name}: pays {cost} HP"
+      }
     },
     "conflicts": {
       "title": "Mind this",

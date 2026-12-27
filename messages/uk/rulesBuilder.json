@@ -360,7 +360,13 @@
       "scale": "{name}: закляття {spellLevel} рівня коштує {price} ({pool}).",
       "free": "Закляття нічого не коштують.",
       "system": "Оплата така, як у системі.",
-      "cast": "Кинути закляття"
+      "cast": "Кинути закляття",
+      "log": {
+        "paidMana": "{name}: −{cost} ({pool} {current}/{max})",
+        "paidCopy": "{name}: витрачено копію «{spell}» {level} рівня (ще {left})",
+        "paidCharge": "{name}: заряд «{spell}» ({left}/{uses})",
+        "paidHealth": "{name}: плата здоров’ям {cost} HP"
+      }
     },
     "conflicts": {
       "title": "Зверніть увагу",
