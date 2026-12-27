@@ -161,6 +161,69 @@ const entriesOf = (
     byId: Record<string, HeroClassRow>
 ) => system.heroBuild?.classEntries?.(stored, byId) ?? [];
 
+interface RestingHeroContext {
+    campaign: { rules: Ruleset };
+    kind: RestInput['kind'];
+    system: ReturnType<typeof ruleSystemOf>;
+    onSession: ReturnType<typeof ruleSystemOf>['rest']['onSession'];
+    members: Awaited<ReturnType<typeof buildRestingParty>>['members'];
+    classesById: Record<string, HeroClassRow>;
+    locked: Map<string, LockedCharacter>;
+    denied: Map<string, SheetEffectEntry[]>;
+}
+
+/** The resources one hero has after the rest itself, before abilities and scales */
+function restHero(
+    c: {
+        id: string;
+        classes: unknown;
+        resources: unknown;
+        characteristics: unknown;
+    },
+    {
+        campaign,
+        kind,
+        system,
+        onSession,
+        members,
+        classesById,
+        locked,
+        denied,
+    }: RestingHeroContext
+): RestedHero {
+    const current = locked.get(c.id)?.resources ?? readResources(c.resources);
+
+    if (denied.has(c.id))
+        return { id: c.id, resources: current, dead: !!current.dead };
+
+    if (onSession)
+        return {
+            id: c.id,
+            resources: onSession(
+                system.rest.kinds?.length ? current : sessionCharges(current),
+                locked.get(c.id)?.characteristics ?? c.characteristics
+            ),
+            dead: !!current.dead,
+        };
+
+    const hero = members.find(
+        (m) => m.participant.basicInfo.sourceId === c.id
+    )?.participant;
+
+    const before = hero ? restMagic(current, hero) : current;
+
+    return {
+        id: c.id,
+        resources: applyRest(kind as RestAction, before, {
+            rest: system.rest,
+            rules: campaign.rules,
+            classes: entriesOf(system, c.classes, classesById),
+            pools: poolsOf(campaign.rules),
+        }),
+        dead: !!current.dead,
+    };
+}
+
 /** The clock tick locks the campaign before the heroes: a rest that crosses a day must take them in the same order */
 async function lockClockFirst(
     tx: Prisma.TransactionClient,
@@ -246,42 +309,18 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
             ? await deniedHeroes(tx, campaign.id, locked)
             : new Map<string, SheetEffectEntry[]>();
 
-        const rested = characters.map((c): RestedHero => {
-            const current =
-                locked.get(c.id)?.resources ?? readResources(c.resources);
-
-            if (denied.has(c.id))
-                return { id: c.id, resources: current, dead: !!current.dead };
-
-            if (onSession)
-                return {
-                    id: c.id,
-                    resources: onSession(
-                        system.rest.kinds?.length
-                            ? current
-                            : sessionCharges(current),
-                        locked.get(c.id)?.characteristics ?? c.characteristics
-                    ),
-                    dead: !!current.dead,
-                };
-
-            const hero = members.find(
-                (m) => m.participant.basicInfo.sourceId === c.id
-            )?.participant;
-
-            const before = hero ? restMagic(current, hero) : current;
-
-            return {
-                id: c.id,
-                resources: applyRest(body.kind as RestAction, before, {
-                    rest: system.rest,
-                    rules: campaign.rules,
-                    classes: entriesOf(system, c.classes, classesById),
-                    pools: poolsOf(campaign.rules),
-                }),
-                dead: !!current.dead,
-            };
-        });
+        const rested = characters.map((c) =>
+            restHero(c, {
+                campaign,
+                kind: body.kind,
+                system,
+                onSession,
+                members,
+                classesById,
+                locked,
+                denied,
+            })
+        );
 
         const gains = grantRestAbilities(
             rested,

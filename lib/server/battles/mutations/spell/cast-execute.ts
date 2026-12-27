@@ -73,6 +73,31 @@ function writeAim(
     });
 }
 
+/** What the cast would do; nothing is written */
+function previewResult(
+    { ctx, order, resolution }: CastPlan,
+    result: ReturnType<typeof castSpell>
+): MutationResult {
+    const battleAction = ctx.isDM
+        ? result.battleAction
+        : sanitizeLogEntry(
+              result.battleAction,
+              viewerOf({ userId: ctx.userId }, order),
+              redactionCtxOf(ctx.meta, order, ctx.userId)
+          );
+
+    return {
+        participants: ctx.participants,
+        pending: ctx.pending,
+        events: [],
+        response: {
+            preview: true,
+            battleAction: { ...battleAction, stateBefore: undefined },
+            ...(resolution.cells && { cells: resolution.cells }),
+        },
+    };
+}
+
 export async function executeCast(
     plan: CastPlan,
     { rng, crit }: { rng: Rng; crit: CritPicker }
@@ -189,26 +214,7 @@ export async function executeCast(
         ]);
     }
 
-    if (data.preview) {
-        const battleAction = ctx.isDM
-            ? result.battleAction
-            : sanitizeLogEntry(
-                  result.battleAction,
-                  viewerOf({ userId: ctx.userId }, order),
-                  redactionCtxOf(ctx.meta, order, ctx.userId)
-              );
-
-        return {
-            participants: ctx.participants,
-            pending: ctx.pending,
-            events: [],
-            response: {
-                preview: true,
-                battleAction: { ...battleAction, stateBefore: undefined },
-                ...(resolution.cells && { cells: resolution.cells }),
-            },
-        };
-    }
+    if (data.preview) return previewResult(plan, result);
 
     return finalizeCast(plan, result, rng);
 }

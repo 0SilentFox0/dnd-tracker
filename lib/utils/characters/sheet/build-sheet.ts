@@ -160,6 +160,12 @@ function sheetScales(
         : {};
 }
 
+const sheetReview = (c: SheetInput['character']) => ({
+    pending: c.status === CharacterStatus.PENDING,
+    note:
+        c.status === CharacterStatus.PENDING ? (c.reviewNote ?? null) : null,
+});
+
 export function buildCharacterSheet(input: SheetInput): CharacterSheet {
     const { participant: p, character: c } = input;
 
@@ -217,13 +223,7 @@ export function buildCharacterSheet(input: SheetInput): CharacterSheet {
         }),
         ...(systemSlot && { systemSlot }),
         viewer: input.viewer,
-        review: {
-            pending: c.status === CharacterStatus.PENDING,
-            note:
-                c.status === CharacterStatus.PENDING
-                    ? (c.reviewNote ?? null)
-                    : null,
-        },
+        review: sheetReview(c),
         ...(system.progression.levels && { maxLevel: input.maxLevel }),
         identity: sheetIdentity(input, system),
         ...blocks,

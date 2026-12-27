@@ -166,6 +166,35 @@ function landAirborne(
     return { participants, messages };
 }
 
+/** A bearer at no health falls unconscious, below it dies */
+function dropIfOutOfHealth(
+    participant: BattleParticipant,
+    rules: Ruleset
+): { participant: BattleParticipant; changed: boolean } {
+    const { currentHp, status } = participant.combatStats;
+
+    if (
+        currentHp > 0 ||
+        status === CombatStatus.DEAD ||
+        (currentHp === 0 && !autoUnconscious(rules))
+    )
+        return { participant, changed: false };
+
+    return {
+        participant: {
+            ...participant,
+            combatStats: {
+                ...participant.combatStats,
+                status:
+                    currentHp < 0
+                        ? CombatStatus.DEAD
+                        : CombatStatus.UNCONSCIOUS,
+            },
+        },
+        changed: true,
+    };
+}
+
 /** `map`: a hazard cell under the participant damages after DoT. */
 export function processStartOfTurn(
     participant: BattleParticipant,
@@ -201,29 +230,12 @@ export function processStartOfTurn(
         killedByRules,
     } = damage;
 
-    let updatedParticipant = damage.participant;
+    const fallen = dropIfOutOfHealth(damage.participant, rules);
 
-    let statusChanged = false;
+    let updatedParticipant = fallen.participant;
 
-    if (
-        updatedParticipant.combatStats.currentHp <= 0 &&
-        updatedParticipant.combatStats.status !== CombatStatus.DEAD &&
-        (updatedParticipant.combatStats.currentHp < 0 || autoUnconscious(rules))
-    ) {
-        updatedParticipant = {
-            ...updatedParticipant,
-            combatStats: {
-                ...updatedParticipant.combatStats,
-                status:
-                    updatedParticipant.combatStats.currentHp < 0
-                        ? CombatStatus.DEAD
-                        : CombatStatus.UNCONSCIOUS,
-            },
-        };
-        statusChanged = true;
-    } else if (killedByRules || damage.systemDowned) {
-        statusChanged = true;
-    }
+    const statusChanged =
+        fallen.changed || killedByRules || !!damage.systemDowned;
 
     const reset = resetTurnFlags(
         updatedParticipant,
