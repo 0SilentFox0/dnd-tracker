@@ -36,6 +36,7 @@ const groups = campaignRailGroups({
 
 const rail = {
     groups,
+    isDM: true,
     labels: {
         nav: 'rail',
         more: 'more',

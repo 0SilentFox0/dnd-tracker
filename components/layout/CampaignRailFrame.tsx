@@ -20,6 +20,7 @@ import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/campaign/rail';
 import { RAIL_ICONS } from '@/lib/constants/campaign/rail-icons';
 import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/platform/notifications';
 import { BRAND, LANDING_PATH } from '@/lib/constants/platform/site';
+import { usePublishCampaignNav } from '@/lib/hooks/help';
 import { useNotifications } from '@/lib/hooks/notifications';
 import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
@@ -63,11 +64,14 @@ export function CampaignRailFrame({
         labels: RailLabels;
         names: Record<string, string>;
         notifyCampaignId?: string;
+        isDM: boolean;
     };
     initialExpanded: boolean;
     children: ReactNode;
 }) {
     const pathname = usePathname();
+
+    usePublishCampaignNav(rail);
 
     const [expanded, setExpanded] = useState(initialExpanded);
 

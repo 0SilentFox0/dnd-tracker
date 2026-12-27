@@ -120,6 +120,7 @@ export default async function CampaignLayout({
         | (Awaited<ReturnType<typeof railLabels>> & {
               groups: RailGroup[];
               notifyCampaignId?: string;
+              isDM: boolean;
           })
         | null = null;
 
@@ -142,6 +143,7 @@ export default async function CampaignLayout({
 
         rail = {
             groups,
+            isDM,
             notifyCampaignId: isDM ? undefined : id,
             ...(await railLabels(groups)),
         };
