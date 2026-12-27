@@ -23,6 +23,7 @@ import {
     gridOf,
     isOnMap,
 } from '@/lib/utils/battle/grid';
+import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { cellsConnected } from '@/lib/utils/battle/grid/obstacles/edges';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
@@ -252,6 +253,8 @@ export function resolveLeaveReach(input: MoveHookInput): MoveHookResult | null {
 
     let raised = false;
 
+    const couldMove = baseMovement(mover, rules) > 0;
+
     for (let i = 0; i < path.length; i++) {
         const from = i === 0 ? start : path[i - 1];
 
@@ -265,7 +268,12 @@ export function resolveLeaveReach(input: MoveHookInput): MoveHookResult | null {
 
             const after = findParticipant(walk.flow.ps, mover.basicInfo.id);
 
-            if (!after || !isActive(after))
+            // fallen, or held where it stands by what the foe did
+            if (
+                !after ||
+                !isActive(after) ||
+                (couldMove && baseMovement(after, rules) === 0)
+            )
                 return result(
                     walk,
                     from,

@@ -102,6 +102,30 @@ describe('a foe leaves the reach', () => {
         expect(f.get('d').actionFlags.hasUsedReaction).toBe(false);
     });
 
+    it('stops a mover the mechanic leaves unable to move', async () => {
+        const f = fight(
+            rulesWith(
+                mechanic('sentinel', {
+                    trigger: leaving,
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'restrained',
+                            duration: { rounds: 1 },
+                            target: 'eventTarget',
+                        },
+                    ],
+                })
+            )
+        );
+
+        await f.move(at(5, 2), 'a');
+
+        // the last cell inside the reach
+        expect(f.get('a').battleData.position).toEqual(at(3, 2));
+        expect(f.get('a').battleData.movementUsed).toBe(1);
+    });
+
     it('strikes once per reaction', async () => {
         const f = fight(rulesWith(strikes('s')));
 
