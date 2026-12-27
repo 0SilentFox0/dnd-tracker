@@ -5,12 +5,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScaleNamesProvider } from '../ScaleNamesProvider';
 
 import { AbilityFlowList } from '@/components/abilities/flow/AbilityFlow';
-import { useCampaignScales } from '@/lib/hooks/campaigns';
+import { useCampaignConditions, useCampaignScales } from '@/lib/hooks/campaigns';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
-import { amountSegment } from '@/lib/utils/abilities/registry/labels';
+import {
+    amountSegment,
+    conditionKeySegment,
+} from '@/lib/utils/abilities/registry/labels';
 
-vi.mock('@/lib/hooks/campaigns', () => ({ useCampaignScales: vi.fn() }));
+vi.mock('@/lib/hooks/campaigns', () => ({
+    useCampaignScales: vi.fn(),
+    useCampaignConditions: vi.fn(() => []),
+}));
 
 enableRealIntl();
 
@@ -38,6 +44,31 @@ describe('ScaleNamesProvider', () => {
         );
 
         expect(await screen.findByText('(5*Відвага)')).toBeTruthy();
+    });
+
+    it('names the custom conditions of the campaign', async () => {
+        vi.mocked(useCampaignScales).mockReturnValue([]);
+        vi.mocked(useCampaignConditions).mockReturnValue([
+            { key: 'custom:worn', name: 'Worn out' },
+        ] as ReturnType<typeof useCampaignConditions>);
+
+        await renderWithIntl(
+            <ScaleNamesProvider campaignId="c1">
+                <AbilityFlowList
+                    lines={[
+                        {
+                            when: [],
+                            if: [],
+                            then: [[conditionKeySegment('custom:worn')]],
+                            limits: [],
+                        },
+                    ]}
+                />
+            </ScaleNamesProvider>,
+            { namespaces: ['abilities', 'abilityRegistry'] }
+        );
+
+        expect(await screen.findByText('Worn out')).toBeTruthy();
     });
 
     it('asks for no rules while nothing renders ability text', async () => {

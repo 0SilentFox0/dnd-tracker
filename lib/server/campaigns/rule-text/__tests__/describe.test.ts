@@ -154,4 +154,36 @@ describe('rule texts: custom conditions', () => {
         expect(lines.join(' ')).toContain('Deep fatigue');
         expect(lines.join(' ')).not.toMatch(/tired|custom:/);
     });
+
+    it('names them for a base without its own conditions', async () => {
+        const t = runtimeTranslator({
+            locale: 'en',
+            messages: await loadMessages('en', NAMESPACES),
+        });
+
+        const { lines } = describeMechanic(
+            t,
+            {
+                id: 'm',
+                name: 'M',
+                enabled: true,
+                appliesTo: 'all',
+                ability: {
+                    id: 'm',
+                    name: 'M',
+                    trigger: { event: 'turnStart' },
+                    effects: [
+                        {
+                            kind: 'applyCondition',
+                            condition: 'custom:tired',
+                            duration: { rounds: 1 },
+                        },
+                    ],
+                },
+            },
+            { ...own, system: { key: 'wfrp' } } as Ruleset
+        );
+
+        expect(lines.join(' ')).toContain('Deep fatigue');
+    });
 });

@@ -32,7 +32,10 @@ export {
     useCampaignRules,
     useUpdateCampaignRules,
 } from '@/lib/hooks/campaigns/rules/useCampaignRules';
-export { useCampaignScales } from '@/lib/hooks/campaigns/rules/useCampaignScales';
+export {
+    useCampaignConditions,
+    useCampaignScales,
+} from '@/lib/hooks/campaigns/rules/useCampaignScales';
 export { useCampaignSystemSelection } from '@/lib/hooks/campaigns/rules/useCampaignSystemSelection';
 export { useRemoveCustomCondition } from '@/lib/hooks/campaigns/rules/useRemoveCustomCondition';
 export { useRulesHistory } from '@/lib/hooks/campaigns/rules/useRulesHistory';

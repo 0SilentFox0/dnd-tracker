@@ -16,7 +16,7 @@ import {
 } from '@/lib/utils/abilities/segments';
 import { summarizeAbility } from '@/lib/utils/abilities/summarize-ability';
 import { signed } from '@/lib/utils/common/format/format';
-import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
+import { storedCustomConditions } from '@/lib/utils/rules/custom-conditions';
 import {
     type CustomMechanic,
     mechanicLabel,
@@ -35,7 +35,7 @@ import type { RuleText } from '@/types/rules-share';
 const named = (parts: readonly Segment[], rules: Ruleset) =>
     nameConditions(
         nameScales(parts, rules.scales.list),
-        customConditionsOf(rules)
+        storedCustomConditions(rules)
     );
 
 export const describeEffects = (
