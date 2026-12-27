@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
+import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
+import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 import { pathTo } from '@/lib/utils/battle/grid/movement/path';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { D20_ACTIONS } from '@/systems/d20/rules/actions';
 import { resolveMovement } from '@/systems/d20/rules/actions/movement';
@@ -89,14 +92,48 @@ const runCoreAction = (
     input: Omit<Parameters<typeof D20_ACTIONS.run>[0], 'strike'>
 ) => D20_ACTIONS.run({ ...input, strike });
 
+/** WFRP rules have no melee strike of their own, so the walk borrows the d20 one for the check */
+function withMeleeStrike<T>(rules: typeof wfrp, run: () => T): T {
+    const actions = actionsOf(rules);
+
+    const own = actions.meleeStrike;
+
+    actions.meleeStrike = D20_ACTIONS.meleeStrike;
+
+    try {
+        return run();
+    } finally {
+        if (own) actions.meleeStrike = own;
+        else delete actions.meleeStrike;
+    }
+}
+
+const watchful = (p: BattleParticipant): BattleParticipant => ({
+    ...p,
+    battleData: {
+        ...p.battleData,
+        resolvedAbilities: mechanicAbilities(
+            {
+                customMechanics: {
+                    list: [READY_MECHANICS.opportunity.build(DEFAULT_RULES)],
+                },
+            },
+            'units'
+        ),
+    },
+});
+
 const opportunity = (
     rules: typeof wfrp,
     rolls: () => () => number,
-    momentum?: SceneMomentum
+    momentum?: SceneMomentum,
+    watches = true
 ) => {
+    const foe = mk('e', ParticipantSide.ALLY, 1, 1);
+
     const ps = [
         mk('m', ParticipantSide.ENEMY, 0),
-        mk('e', ParticipantSide.ALLY, 1, 1),
+        watches ? watchful(foe) : foe,
     ];
 
     const path = pathTo(map, ps, ps[0], { x: 3, y: 2 }, 10) ?? [];
@@ -122,21 +159,23 @@ const opportunity = (
 
     return {
         direct: { actions: [battleAction], sceneState: flow.sceneState },
-        moved: resolveMovement({
-            strike,
-            map,
-            participants: ps,
-            mover: ps[0],
-            to: { x: 3, y: 2 },
-            path,
-            budget: 10,
-            cost: 3,
-            round: 1,
-            battleId: 'b1',
-            rules,
-            rng: rolls(),
-            sceneState: momentum && sceneOf(momentum),
-        }),
+        moved: withMeleeStrike(rules, () =>
+            resolveMovement({
+                strike,
+                map,
+                participants: ps,
+                mover: ps[0],
+                to: { x: 3, y: 2 },
+                path,
+                budget: 10,
+                cost: 3,
+                round: 1,
+                battleId: 'b1',
+                rules,
+                rng: rolls(),
+                sceneState: momentum && sceneOf(momentum),
+            })
+        ),
     };
 };
 
@@ -157,11 +196,22 @@ describe('opportunity attacks', () => {
         expect(momentumOf(direct.sceneState)).toEqual({ ally: true });
     });
 
-    it('passes the incoming value through when nothing is resolved', () => {
-        const { moved } = opportunity(wfrp, () => byCall(HIT, MISS), {
-            enemy: true,
-        });
+    it('a strike of the walk carries Momentum out of the move', () => {
+        const { moved } = opportunity(wfrp, () => byCall(HIT, MISS));
 
+        expect(moved.events).toHaveLength(1);
+        expect(momentumOf(moved.sceneState)).toEqual({ ally: true });
+    });
+
+    it('passes the incoming value through when nothing is resolved', () => {
+        const { moved } = opportunity(
+            wfrp,
+            () => byCall(HIT, MISS),
+            { enemy: true },
+            false
+        );
+
+        expect(moved.events).toHaveLength(0);
         expect(momentumOf(moved.sceneState)).toEqual({ enemy: true });
     });
 
@@ -175,6 +225,7 @@ describe('opportunity attacks', () => {
         );
 
         expect(direct.sceneState).toBeUndefined();
+        expect(moved.events).toHaveLength(1);
         expect(moved.sceneState).toBeUndefined();
     });
 });
