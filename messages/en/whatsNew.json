@@ -1,4 +1,8 @@
 {
+  "2026-12-27-magic-payment": {
+    "title": "What pays for spells",
+    "body": "A campaign can pay for spells with mana, copies, charges, health or a scale, and ask for a roll. Choose before the heroes are created."
+  },
   "2026-12-26-world-interface": {
     "title": "Your own world map interface",
     "body": "The DM arranges the blocks of the world map by zone, resizes them and turns them on and off. Players see the change at once."
