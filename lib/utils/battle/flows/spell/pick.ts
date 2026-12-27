@@ -213,6 +213,29 @@ function pickShape(args: {
     };
 }
 
+const pickDice = (
+    caster: BattleParticipant | null,
+    s: BookSpell,
+    def: ReturnType<typeof spellDefinition>,
+    rules: Pick<Ruleset, 'system'>,
+    castLevel: number | undefined
+) =>
+    caster
+        ? casterSpellDice(
+              caster,
+              {
+                  dice: def.dice,
+                  groupId: s.spellGroup?.id ?? null,
+                  level: s.level,
+                  dieSides: s.dieSides,
+                  upcastDice: s.upcastDice,
+                  fixedDice: s.fixedDice,
+              },
+              rules,
+              castLevel
+          )
+        : { count: def.dice, sides: 6 };
+
 export function buildSpellPick(
     order: BattleParticipant[],
     caster: BattleParticipant | null,
@@ -256,21 +279,7 @@ export function buildSpellPick(
             ? targetRange
             : Math.min(targetRange ?? teleportFeet, teleportFeet);
 
-    const dice = caster
-        ? casterSpellDice(
-              caster,
-              {
-                  dice: def.dice,
-                  groupId: s.spellGroup?.id ?? null,
-                  level: s.level,
-                  dieSides: s.dieSides,
-                  upcastDice: s.upcastDice,
-                  fixedDice: s.fixedDice,
-              },
-              rules,
-              opts.castLevel
-          )
-        : { count: def.dice, sides: 6 };
+    const dice = pickDice(caster, s, def, rules, opts.castLevel);
 
     const destination = cellPushOf(s.spellEffects ?? []);
 

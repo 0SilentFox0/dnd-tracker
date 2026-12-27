@@ -1,6 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { applyCastToMap } from '@/lib/server/battles/mutations/spell/cast-map';
+import { castRefusal } from '@/lib/server/battles/mutations/spell/cast-refusal';
 import type { CastPlan } from '@/lib/server/battles/mutations/spell/cast-types';
 import {
     findParticipant,
@@ -20,7 +21,6 @@ import {
     flatEffects,
     isDamageEffect,
 } from '@/lib/utils/battle/spell/cast/effect-queries';
-import { castRefusal } from '@/lib/utils/battle/spell/pay/reader';
 import { laysSecret } from '@/lib/utils/battle/spell/secret-aim';
 import {
     spendIngredients,
@@ -71,6 +71,31 @@ function writeAim(
         optionIndex: data.optionIndex,
         dmUserIds: ctx.meta.dmUserIds,
     });
+}
+
+/** What the cast would do; nothing is written */
+function previewResult(
+    { ctx, order, resolution }: CastPlan,
+    result: ReturnType<typeof castSpell>
+): MutationResult {
+    const battleAction = ctx.isDM
+        ? result.battleAction
+        : sanitizeLogEntry(
+              result.battleAction,
+              viewerOf({ userId: ctx.userId }, order),
+              redactionCtxOf(ctx.meta, order, ctx.userId)
+          );
+
+    return {
+        participants: ctx.participants,
+        pending: ctx.pending,
+        events: [],
+        response: {
+            preview: true,
+            battleAction: { ...battleAction, stateBefore: undefined },
+            ...(resolution.cells && { cells: resolution.cells }),
+        },
+    };
 }
 
 export async function executeCast(
@@ -189,26 +214,7 @@ export async function executeCast(
         ]);
     }
 
-    if (data.preview) {
-        const battleAction = ctx.isDM
-            ? result.battleAction
-            : sanitizeLogEntry(
-                  result.battleAction,
-                  viewerOf({ userId: ctx.userId }, order),
-                  redactionCtxOf(ctx.meta, order, ctx.userId)
-              );
-
-        return {
-            participants: ctx.participants,
-            pending: ctx.pending,
-            events: [],
-            response: {
-                preview: true,
-                battleAction: { ...battleAction, stateBefore: undefined },
-                ...(resolution.cells && { cells: resolution.cells }),
-            },
-        };
-    }
+    if (data.preview) return previewResult(plan, result);
 
     return finalizeCast(plan, result, rng);
 }

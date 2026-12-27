@@ -3,7 +3,12 @@ import { compactResources, currentHp, withHp } from './hp';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/utils/api/content-error';
 import { healthSpent } from '@/lib/utils/battle/spell/pay/health';
-import { copyKey, isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
+import {
+    COPY_PREFIX,
+    copyKey,
+    isMagicPool,
+    splitCopy,
+} from '@/lib/utils/battle/spell/pay/keys';
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
 import { clamp } from '@/lib/utils/common/clamp';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
@@ -36,8 +41,6 @@ export function restMagic(
 
     return { ...r, charges: Object.fromEntries(charges) };
 }
-
-const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
 
 /** The size of a pool as the locked sheet allows it: copies may have been re-prepared since the plan */
 function lockedMax(r: CharacterResources, key: string, pool: AbilityPool) {
@@ -168,13 +171,11 @@ export function editCopies(
     const taken: Record<string, number> = {};
 
     for (const [key, count] of Object.entries(next)) {
-        const [level, ...tail] = key.split(':');
-
-        const spellId = tail.join(':');
+        const { level, spellId } = splitCopy(key);
 
         const own = levels[spellId] ?? 0;
 
-        const fits = raise ? Number(level) >= own : Number(level) === own;
+        const fits = raise ? level >= own : level === own;
 
         if (!known.includes(spellId) || own <= 0 || !fits)
             throw new ContentError(API_ERRORS.MAGIC_COPIES_UNKNOWN_SPELL, 422);
@@ -186,17 +187,15 @@ export function editCopies(
                 API_ERRORS.MAGIC_COPIES_OVER_CAPACITY,
                 422,
                 undefined,
-                { level: Number(level) }
+                { level }
             );
     }
 
     // a spell the hero no longer knows may be dropped, spent or not
     for (const key of Object.keys(r.copies ?? {})) {
-        const [level, ...tail] = key.split(':');
+        const { level, spellId } = splitCopy(key);
 
-        const spellId = tail.join(':');
-
-        const used = r.charges?.[copyKey(Number(level), spellId)]?.used ?? 0;
+        const used = r.charges?.[copyKey(level, spellId)]?.used ?? 0;
 
         if (known.includes(spellId) && used > (next[key] ?? 0))
             throw new ContentError(API_ERRORS.MAGIC_COPIES_BELOW_SPENT, 422);

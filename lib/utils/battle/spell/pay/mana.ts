@@ -47,7 +47,7 @@ export function manaResource(
         label: (level, { need, have }) =>
             textRef('battleWizards.spell.pay.mana', {
                 level,
-                name: name || textRef('battleWizards.spell.pay.defaultMana'),
+                name: name || textRef('abilityText.derived.defaultMana'),
                 cost: need,
                 left: have - need,
             }),

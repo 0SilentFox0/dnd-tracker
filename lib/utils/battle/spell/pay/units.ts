@@ -1,5 +1,5 @@
-import { copyKey, useKey } from './keys';
-import { usePool } from './use-pool';
+import { COPY_PREFIX, spellUseKey,splitCopy } from './keys';
+import { chargePoolOf } from './use-pool';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
@@ -20,8 +20,6 @@ export const paysWithoutSlots = (p: BattleParticipant): boolean =>
     p.spellcasting.layer.pay !== 'system' &&
     p.basicInfo.sourceType !== ParticipantSourceType.UNIT;
 
-const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
-
 export function spellUnits(
     p: BattleParticipant,
     layers: MagicLayersRules
@@ -33,10 +31,8 @@ export function spellUnits(
             ([key, pool]) => {
                 if (!key.startsWith(COPY_PREFIX)) return [];
 
-                const [level, ...id] = key.slice(COPY_PREFIX.length).split(':');
-
                 return [
-                    { key, pool, level: Number(level), spellId: id.join(':') },
+                    { key, pool, ...splitCopy(key.slice(COPY_PREFIX.length)) },
                 ];
             }
         );
@@ -45,11 +41,9 @@ export function spellUnits(
 
     return Object.entries(layer.spells ?? {}).flatMap(
         ([spellId, { level }]) => {
-            // not a hook, the name of the contract only looks like one
-             
-            const key = useKey(spellId);
+            const key = spellUseKey(spellId);
 
-            const pool = p.battleData.pools?.[key] ?? usePool(layers, level);
+            const pool = chargePoolOf(p, layers, spellId, level);
 
             return level > 0 && pool.max > 0
                 ? [{ key, pool, level, spellId }]

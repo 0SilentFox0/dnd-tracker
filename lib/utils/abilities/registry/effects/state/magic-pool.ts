@@ -46,7 +46,7 @@ const manaLine = (
 
     const pool: TextArg =
         after.battleData.pools?.[MANA_KEY]?.label ||
-        textRef('battleWizards.spell.pay.defaultMana');
+        textRef('abilityText.derived.defaultMana');
 
     return from === undefined || to === undefined || from === to
         ? []

@@ -6,15 +6,14 @@ import {
 
 import { resolveFlat } from '@/lib/utils/battle/kit';
 import {
-    copyKey,
+    COPY_PREFIX,
     MANA_KEY,
     paysWithoutSlots,
     priceOf,
+    splitCopy,
 } from '@/lib/utils/systems-kit/hero';
 import type { BattleParticipant } from '@/types/battle';
 import type { CharacterResources } from '@/types/characters/state';
-
-const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
 
 export interface ArcaneRecoveryOffer {
     key: string;
@@ -97,18 +96,20 @@ function reserveOffer(
 
     const copies = Object.keys(p.battleData.pools ?? {})
         .flatMap((key) => {
-            const [level, ...id] = key.startsWith(COPY_PREFIX)
-                ? key.slice(COPY_PREFIX.length).split(':')
-                : [];
+            if (!key.startsWith(COPY_PREFIX)) return [];
+
+            const ref = key.slice(COPY_PREFIX.length);
+
+            const { level, spellId } = splitCopy(ref);
 
             const spent = r.charges?.[key]?.used ?? 0;
 
-            return level && Number(level) <= base.maxSlotLevel && spent > 0
+            return level <= base.maxSlotLevel && spent > 0
                 ? [
                       {
-                          key: `${level}:${id.join(':')}`,
-                          level: Number(level),
-                          spell: layer.spells?.[id.join(':')]?.name ?? '',
+                          key: ref,
+                          level,
+                          spell: layer.spells?.[spellId]?.name ?? '',
                           spent,
                       },
                   ]

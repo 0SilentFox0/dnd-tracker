@@ -346,6 +346,7 @@
     "GET /api/campaigns/[id]/rules": "member|token content:read",
     "PATCH /api/campaigns/[id]/rules": "dm|token content:write",
     "GET /api/campaigns/[id]/rules/custom-conditions/[slug]/usage": "dm|token content:read",
+    "GET /api/campaigns/[id]/rules/magic-facts": "dm",
     "GET /api/campaigns/[id]/rules/versions": "dm",
     "GET /api/campaigns/[id]/rules/versions/[number]": "dm",
     "POST /api/campaigns/[id]/rules/versions/[number]/restore": "dm",

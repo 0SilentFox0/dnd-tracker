@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
-import { scaleHero, scaleRules, SECRET } from '@/lib/test/scale-payment';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { paidLines } from '@/lib/utils/battle/spell/pay/lines';
@@ -10,6 +9,7 @@ import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { spendShare } from '@/lib/utils/battle/spell/pay/share';
 import { payBlockReason, spellPriceTag } from '@/lib/utils/battle/view/magic';
 import { withVeiledLayer } from '@/lib/utils/battle/view/redaction/scales';
+import { scaleHero, scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -120,7 +120,7 @@ describe('a scale pays for a spell', () => {
 
         const p = hero(rules);
 
-        expect(resourceOf(rules, p).remaining(p)).toBe(0);
+        expect(resourceOf(rules, p).remaining?.(p)).toBe(0);
     });
 
     it('writes the change with the visibility of the scale', () => {

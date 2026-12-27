@@ -37,6 +37,9 @@ export {
 
 export type { BookSpell };
 
+const grantedLevel = (caster: BattleParticipant | null, spellId: string) =>
+    caster?.spellcasting.grants?.find((g) => g.spellId === spellId)?.castLevel;
+
 export function useSpellBook(
     caster: BattleParticipant | null,
     options: {
@@ -86,16 +89,13 @@ export function useSpellBook(
         costFree,
     });
 
-    if (flow.step === 'book' && special && spells[0]) {
+    if (flow.step === 'book' && special && spells[0])
         dispatch({
             type: 'PICK',
             pick: build(spells[0], {
-                castLevel: caster?.spellcasting.grants?.find(
-                    (g) => g.spellId === special.spellId
-                )?.castLevel,
+                castLevel: grantedLevel(caster, special.spellId),
             }),
         });
-    }
 
     const targeting = useSpellBookTargets(caster, flow, dispatch);
 

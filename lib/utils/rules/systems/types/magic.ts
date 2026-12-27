@@ -153,7 +153,7 @@ export interface RuleSystemMagicResource {
         choice?: CastResourceChoice
     ): { level: number; key?: string } | null;
     /** Keys of the slot pools a short rest restores */
-    shortRestPools?: readonly string[];
+    breatherPools?: readonly string[];
 }
 
 export interface CastReactionOffer {

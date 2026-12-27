@@ -4,7 +4,7 @@ import { MAGIC_LAYERS_DEFAULTS } from '../defaults';
 import { MagicLayersShape } from '../schema';
 
 import { castSpellInputSchema } from '@/lib/schemas/battle/battles';
-import { isMagicPool, MANA_KEY, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { isMagicPool, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const roll = {
@@ -69,7 +69,7 @@ describe('magicLayers section', () => {
 
 describe('magic pool keys and slot keys', () => {
     it('marks the magic pools', () => {
-        expect([MANA_KEY, useKey('s1')].every(isMagicPool)).toBe(true);
+        expect([MANA_KEY, spellUseKey('s1')].every(isMagicPool)).toBe(true);
         expect(isMagicPool('pool:wand')).toBe(false);
     });
 

@@ -14,14 +14,66 @@ import type {
     ResourcesStored,
 } from '@/types/characters/operations';
 
+type EditedPools = Record<
+    string,
+    Pick<AbilityPool, 'max' | 'rest' | 'volatile'> & { regain?: number }
+>;
+
+function editSlotsSpent(
+    r: ResourcesStored,
+    patch: NonNullable<ResourcesEditBody['slotsSpent']>,
+    slotMax: Record<string, number>
+): ResourcesStored {
+    const slotsSpent = { ...r.slotsSpent };
+
+    for (const [key, spent] of Object.entries(patch)) {
+        const max = slotMax[key];
+
+        if (max === undefined) continue;
+
+        const n = clamp(spent, 0, max);
+
+        if (n === 0) delete slotsSpent[key];
+        else slotsSpent[key] = n;
+    }
+
+    return { ...r, slotsSpent };
+}
+
+function editCharges(
+    r: ResourcesStored,
+    patch: NonNullable<ResourcesEditBody['charges']>,
+    pools: EditedPools
+): ResourcesStored {
+    const charges = { ...r.charges };
+
+    for (const [key, used] of Object.entries(patch)) {
+        const pool = pools[key];
+
+        if (!pool || isConsumablePool(key)) continue;
+
+        // a reserve that starts every battle anew is never stored
+        if (isMagicPool(key) && pool.volatile) continue;
+
+        const n = clamp(used, 0, pool.max);
+
+        if (n === 0) delete charges[key];
+        else
+            charges[key] = {
+                used: n,
+                rest: pool.rest,
+                ...(pool.regain && { regain: pool.regain }),
+            };
+    }
+
+    return { ...r, charges };
+}
+
 export function editResources(
     r: ResourcesStored,
     patch: ResourcesEditBody,
     maxHp?: number,
-    pools: Record<
-        string,
-        Pick<AbilityPool, 'max' | 'rest' | 'volatile'> & { regain?: number }
-    > = {},
+    pools: EditedPools = {},
     opts: {
         pools?: readonly ResourcePoolSpec[];
         characteristics?: unknown;
@@ -83,22 +135,8 @@ export function editResources(
     if (patch.dead === false)
         next = { ...next, dead: undefined, ...(next.hp === 0 && { hp: 1 }) };
 
-    if (patch.slotsSpent && opts.slotMax) {
-        const slotsSpent = { ...next.slotsSpent };
-
-        for (const [key, spent] of Object.entries(patch.slotsSpent)) {
-            const max = opts.slotMax[key];
-
-            if (max === undefined) continue;
-
-            const n = clamp(spent, 0, max);
-
-            if (n === 0) delete slotsSpent[key];
-            else slotsSpent[key] = n;
-        }
-
-        next = { ...next, slotsSpent };
-    }
+    if (patch.slotsSpent && opts.slotMax)
+        next = editSlotsSpent(next, patch.slotsSpent, opts.slotMax);
 
     for (const [id, value] of Object.entries(patch.scales ?? {})) {
         const scale = opts.scales?.find((s) => s.id === id);
@@ -110,30 +148,7 @@ export function editResources(
             };
     }
 
-    if (patch.charges) {
-        const charges = { ...next.charges };
-
-        for (const [key, used] of Object.entries(patch.charges)) {
-            const pool = pools[key];
-
-            if (!pool || isConsumablePool(key)) continue;
-
-            // a reserve that starts every battle anew is never stored
-            if (isMagicPool(key) && pool.volatile) continue;
-
-            const n = clamp(used, 0, pool.max);
-
-            if (n === 0) delete charges[key];
-            else
-                charges[key] = {
-                    used: n,
-                    rest: pool.rest,
-                    ...(pool.regain && { regain: pool.regain }),
-                };
-        }
-
-        next = { ...next, charges };
-    }
+    if (patch.charges) next = editCharges(next, patch.charges, pools);
 
     if (patch.copies && opts.copies)
         next = editCopies(next, patch.copies, opts.copies);

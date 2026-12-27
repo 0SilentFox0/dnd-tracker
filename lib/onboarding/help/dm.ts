@@ -103,6 +103,19 @@ export const DM_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
+        slug: 'dm-magic-payment',
+        audience: 'dm',
+        sections: [
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 7 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
+            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
         slug: 'dm-game-session',
         audience: 'dm',
         sections: [

@@ -23,6 +23,76 @@ import { cn } from '@/lib/utils';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/content/spells';
 
+/** The request of a cast: what pays for it, whom it reaches and what the DM is asked */
+function castBody({
+    spellId,
+    ritual,
+    slotKey,
+    castLevel,
+    targets,
+    markerId,
+    characterId,
+    asked,
+}: {
+    spellId: string;
+    ritual: boolean;
+    slotKey: string | undefined;
+    castLevel: number | undefined;
+    targets: ReturnType<typeof useCastTargets>;
+    markerId: string;
+    characterId: string;
+    asked: string;
+}) {
+    return {
+        spellId,
+        ...(ritual
+            ? { ritual: true as const }
+            : slotKey
+              ? { slotKey }
+              : castLevel !== undefined && { castLevel }),
+        ...(targets.travels
+            ? {
+                  travel: {
+                      markerId,
+                      companionIds: targets.selected.filter(
+                          (id) => id !== characterId
+                      ),
+                  },
+              }
+            : targets.picks && { targetCharacterIds: targets.selected }),
+        ...(targets.asksDm && asked && { question: asked }),
+    };
+}
+
+function PaymentChips({
+    payment,
+}: {
+    payment: ReturnType<typeof useCastPayment>;
+}) {
+    if (payment.options.length === 0) return null;
+
+    return (
+        <div
+            role="group"
+            aria-label={payment.title}
+            className="flex w-full flex-wrap gap-2"
+        >
+            {payment.options.map((o) => (
+                <HudToggleChip
+                    key={o.key}
+                    active={payment.slotKey === o.key}
+                    className={cn(
+                        o.health && 'border-hud-danger text-hud-danger'
+                    )}
+                    onClick={() => payment.pick(o.key)}
+                >
+                    {o.label}
+                </HudToggleChip>
+            ))}
+        </div>
+    );
+}
+
 export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     const { campaignId, characterId, sheet } = useProfile();
 
@@ -103,26 +173,7 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     onChange={(e) => setQuestion(e.target.value)}
                 />
             )}
-            {payment.options.length > 0 && (
-                <div
-                    role="group"
-                    aria-label={payment.title}
-                    className="flex w-full flex-wrap gap-2"
-                >
-                    {payment.options.map((o) => (
-                        <HudToggleChip
-                            key={o.key}
-                            active={payment.slotKey === o.key}
-                            className={cn(
-                                o.health && 'border-hud-danger text-hud-danger'
-                            )}
-                            onClick={() => payment.pick(o.key)}
-                        >
-                            {o.label}
-                        </HudToggleChip>
-                    ))}
-                </div>
-            )}
+            <PaymentChips payment={payment} />
             {payment.reason && (
                 <p className="w-full text-sm text-hud-muted">
                     {payment.reason}
@@ -136,27 +187,18 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     (targets.travels && !markerId)
                 }
                 onClick={() =>
-                    cast({
-                        spellId: spell.id,
-                        ...(ritual
-                            ? { ritual: true as const }
-                            : payment.slotKey
-                              ? { slotKey: payment.slotKey }
-                              : picksLevel && { castLevel: Number(level) }),
-                        ...(targets.travels
-                            ? {
-                                  travel: {
-                                      markerId,
-                                      companionIds: targets.selected.filter(
-                                          (id) => id !== characterId
-                                      ),
-                                  },
-                              }
-                            : targets.picks && {
-                                  targetCharacterIds: targets.selected,
-                              }),
-                        ...(targets.asksDm && asked && { question: asked }),
-                    })
+                    cast(
+                        castBody({
+                            spellId: spell.id,
+                            ritual,
+                            slotKey: payment.slotKey,
+                            castLevel: picksLevel ? Number(level) : undefined,
+                            targets,
+                            markerId,
+                            characterId,
+                            asked,
+                        })
+                    )
                 }
             >
                 {t('cast')}

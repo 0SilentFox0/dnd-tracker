@@ -11,7 +11,7 @@ import {
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
-import { copyKey, MANA_KEY, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { copyKey, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { manaLeft } from '@/lib/utils/battle/spell/pay/mana';
 import { restAbilityOutcome } from '@/lib/utils/characters/resources/rest-abilities';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -179,12 +179,12 @@ describe('copies and charges', () => {
     it('drain a charge of the highest level and give back the lowest', () => {
         const drained = run(hero('charges'), drain, 'charges');
 
-        expect(usedOf(drained.p, useKey('b'))).toBe(1);
+        expect(usedOf(drained.p, spellUseKey('b'))).toBe(1);
         expect(drained.log).toContain('Fireball');
 
         const back = run(drained.p, restore, 'charges').p;
 
-        expect(usedOf(back, useKey('b'))).toBe(0);
+        expect(usedOf(back, spellUseKey('b'))).toBe(0);
     });
 });
 

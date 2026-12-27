@@ -1,4 +1,4 @@
-import { copyKey } from './keys';
+import { COPY_PREFIX, copyKey, splitCopy } from './keys';
 import { takeFromPool, usedOf } from './pool-use';
 import { reserveResource } from './reserve';
 
@@ -11,15 +11,13 @@ import type {
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 
-const COPY_PREFIX = copyKey(0, '').slice(0, -'0:'.length);
-
 const copyPools = (p: BattleParticipant) =>
     Object.keys(p.battleData.pools ?? {}).flatMap((key) =>
         key.startsWith(COPY_PREFIX)
             ? [
                   {
                       key,
-                      level: Number(key.slice(COPY_PREFIX.length).split(':')[0]),
+                      level: splitCopy(key.slice(COPY_PREFIX.length)).level,
                       left: poolLeft(p, key) ?? 0,
                   },
               ]

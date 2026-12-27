@@ -26,16 +26,112 @@ const LayerPreview = dynamic(
     { loading: () => <LoadingState /> }
 );
 
-export function MagicLayersSection({ form }: { form: RulesFormState }) {
+/** The controls of the chosen payment */
+function LayerFields({
+    form,
+    magic,
+}: {
+    form: RulesFormState;
+    magic: ReturnType<typeof useMagicLayers>;
+}) {
     const t = useTranslations('rulesBuilder.magic');
 
     const tr = useTranslations('rules.sections.magicLayers');
 
+    const { layers, set } = magic;
+
+    const fields = layerFields(layers);
+
+    const scales = form.data.scales.list.filter(canPaySpells);
+
+    return (
+        <>
+            {fields.shortfall && (
+                <div className="space-y-1">
+                    <p className="text-sm text-hud-muted">
+                        {tr('shortfall')}
+                    </p>
+                    <HudSegmented
+                        id="rules-magic-shortfall"
+                        label={tr('shortfall')}
+                        value={layers.shortfall}
+                        options={[
+                            {
+                                value: 'refuse',
+                                label: t('shortfallRefuse'),
+                            },
+                            {
+                                value: 'health',
+                                label: t('shortfallHealth'),
+                            },
+                        ]}
+                        onValueChange={(shortfall) =>
+                            set({ shortfall })
+                        }
+                    />
+                </div>
+            )}
+            {fields.scale && (
+                <ScaleFields
+                    chosen={layers.scale}
+                    scales={scales}
+                    locked={magic.paymentLocked}
+                    onChange={(scale) => set({ scale })}
+                />
+            )}
+            {fields.prices && (
+                <PriceTable
+                    title={tr('prices')}
+                    values={layers.prices}
+                    range={[0, 99]}
+                    onChange={(prices) => set({ prices })}
+                />
+            )}
+            {fields.healthPrices && (
+                <PriceTable
+                    title={tr('healthPrices')}
+                    values={layers.healthPrices}
+                    range={[1, 99]}
+                    onChange={(healthPrices) =>
+                        set({ healthPrices })
+                    }
+                />
+            )}
+            {fields.mana && (
+                <ManaFields
+                    campaignId={form.campaignId}
+                    mana={layers.mana}
+                    onChange={(mana) => set({ mana })}
+                />
+            )}
+            {fields.charges && (
+                <ChargesFields
+                    charges={layers.charges}
+                    onChange={(charges) => set({ charges })}
+                />
+            )}
+            {fields.recovery && (
+                <RecoveryFields
+                    recovery={layers.recovery}
+                    kind={fields.recovery}
+                    onChange={(recovery) => set({ recovery })}
+                />
+            )}
+            <RollFields
+                campaignId={form.campaignId}
+                roll={layers.roll}
+                onChange={(roll) => set({ roll })}
+            />
+        </>
+    );
+}
+
+export function MagicLayersSection({ form }: { form: RulesFormState }) {
+    const t = useTranslations('rulesBuilder.magic');
+
     const magic = useMagicLayers(form);
 
     const { layers, set, readOnly } = magic;
-
-    const fields = layerFields(layers);
 
     const scales = form.data.scales.list.filter(canPaySpells);
 
@@ -70,86 +166,7 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                     <LayerPreview rules={form.data} hero={magic.hero} />
                 )}
                 <LayerConflicts conflicts={magic.conflicts} />
-                {!readOnly && (
-                    <>
-                        {fields.shortfall && (
-                            <div className="space-y-1">
-                                <p className="text-sm text-hud-muted">
-                                    {tr('shortfall')}
-                                </p>
-                                <HudSegmented
-                                    id="rules-magic-shortfall"
-                                    label={tr('shortfall')}
-                                    value={layers.shortfall}
-                                    options={[
-                                        {
-                                            value: 'refuse',
-                                            label: t('shortfallRefuse'),
-                                        },
-                                        {
-                                            value: 'health',
-                                            label: t('shortfallHealth'),
-                                        },
-                                    ]}
-                                    onValueChange={(shortfall) =>
-                                        set({ shortfall })
-                                    }
-                                />
-                            </div>
-                        )}
-                        {fields.scale && (
-                            <ScaleFields
-                                chosen={layers.scale}
-                                scales={scales}
-                                locked={magic.paymentLocked}
-                                onChange={(scale) => set({ scale })}
-                            />
-                        )}
-                        {fields.prices && (
-                            <PriceTable
-                                title={tr('prices')}
-                                values={layers.prices}
-                                range={[0, 99]}
-                                onChange={(prices) => set({ prices })}
-                            />
-                        )}
-                        {fields.healthPrices && (
-                            <PriceTable
-                                title={tr('healthPrices')}
-                                values={layers.healthPrices}
-                                range={[1, 99]}
-                                onChange={(healthPrices) =>
-                                    set({ healthPrices })
-                                }
-                            />
-                        )}
-                        {fields.mana && (
-                            <ManaFields
-                                campaignId={form.campaignId}
-                                mana={layers.mana}
-                                onChange={(mana) => set({ mana })}
-                            />
-                        )}
-                        {fields.charges && (
-                            <ChargesFields
-                                charges={layers.charges}
-                                onChange={(charges) => set({ charges })}
-                            />
-                        )}
-                        {fields.recovery && (
-                            <RecoveryFields
-                                recovery={layers.recovery}
-                                kind={fields.recovery}
-                                onChange={(recovery) => set({ recovery })}
-                            />
-                        )}
-                        <RollFields
-                            campaignId={form.campaignId}
-                            roll={layers.roll}
-                            onChange={(roll) => set({ roll })}
-                        />
-                    </>
-                )}
+                {!readOnly && <LayerFields form={form} magic={magic} />}
             </div>
         </RulesSection>
     );

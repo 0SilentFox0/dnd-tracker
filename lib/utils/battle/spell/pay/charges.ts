@@ -1,7 +1,7 @@
-import { usePool as spellUsePool } from './build';
-import { useKey as spellUseKey } from './keys';
+import { spellUseKey, USE_PREFIX } from './keys';
 import { takeFromPool, usedOf } from './pool-use';
 import { reserveResource } from './reserve';
+import { chargePoolOf } from './use-pool';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
@@ -12,8 +12,6 @@ import type {
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 
-const USE_PREFIX = spellUseKey('');
-
 export function chargesResource(
     layer: CastLayer,
     rules: MagicLayersRules
@@ -22,8 +20,7 @@ export function chargesResource(
 
     // A pool exists only from the first spend on; its size follows the level of the spell
     const poolOf = (p: BattleParticipant, choice: CastResourceChoice) =>
-        p.battleData.pools?.[spellUseKey(choice.spellId ?? '')] ??
-        spellUsePool(rules, choice.level);
+        chargePoolOf(p, rules, choice.spellId ?? '', choice.level);
 
     const leftOf = (p: BattleParticipant, spellId: string) => {
         const key = spellUseKey(spellId);

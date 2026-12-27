@@ -194,7 +194,6 @@
       "health": "Pay {cost} HP",
       "scale": "Level {level} · {name} {change, select, gain {+} other {−}}{cost}",
       "free": "No payment",
-      "defaultMana": "Mana",
       "price": "{name}: {cost}",
       "priceHealth": "{cost} HP",
       "copiesLeft": "copies: {left}",

@@ -1,14 +1,11 @@
 import { castChoice } from './choice';
 import { castResourceOf } from './resource';
 
-import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSourceType } from '@/lib/constants/battle';
-import { textRef } from '@/lib/i18n/translate/text-ref';
 import { spellNeedsSlot } from '@/lib/utils/battle/spell/source/slot';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type {
     CastOption,
-    CastResourceGate,
 } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
@@ -53,30 +50,4 @@ export function canAfford(
     return layerOf(caster)
         ? payOptions(rules, caster, spell).length > 0
         : resource.canCast(caster, castChoice(rules, spell)).ok;
-}
-
-/** The reason of a refused gate, as a battle error takes it */
-export function castRefusal(
-    rules: PayRules,
-    gate: Extract<CastResourceGate, { ok: false }>
-): string | { message: string; params: Record<string, unknown> } {
-    const { shortage, error } = gate;
-
-    if (!shortage) return error;
-
-    // no unit, number or name: the scale may be hidden from players
-    if (shortage.unit === 'scale') return API_ERRORS.CAST_SCALE;
-
-    const { unit, need, have } = shortage;
-
-    const named = unit === 'mana' ? rules.magicLayers?.mana.name : undefined;
-
-    return {
-        message: error,
-        params: {
-            unit: named || textRef(`errors.castUnit.${unit}`),
-            need,
-            have,
-        },
-    };
 }

@@ -226,6 +226,57 @@
       }
     }
   },
+  "dm-magic-payment": {
+    "title": "What pays for spells",
+    "summary": "Slots, mana, copies, charges, health, a scale or nothing: prices, the roll and recovery.",
+    "sections": {
+      "s0": {
+        "heading": "The payments",
+        "b0": "In \"Rules\", on the \"What pays for spells\" card, pick one main payment for the campaign. An example on a hero is shown below it.",
+        "b1": {
+          "i0": "As the system does: slots by level, as the rulebook says.",
+          "i1": "Mana: one shared reserve, a stronger spell costs more.",
+          "i2": "Prepared copies: out of battle the player decides what to cast and how many times.",
+          "i3": "Charges: every spell has its own number of uses.",
+          "i4": "Health: no reserve, the body pays.",
+          "i5": "Scale: a spell moves a number of your campaign, such as Fatigue.",
+          "i6": "No payment: only actions and the spells’ own limits restrain it."
+        }
+      },
+      "s1": {
+        "heading": "Prices and the reserve",
+        "b0": "Mana, scale and health prices are set for every spell level. The mana maximum comes from the hero’s slot table or from your formula. You can rename and recolour the reserve. Charges and copies are counted one by one.",
+        "b1": "Cantrips, a ritual out of battle and a free DM cast cost nothing. Items and scrolls spend their own charges, and ingredients are needed as before. Creatures in a mana campaign show mana as a percentage, but they cast as many spells as before."
+      },
+      "s2": {
+        "heading": "When the reserve falls short",
+        "b0": "Either the cast is refused or health may pay. The player picks health, nothing takes it automatically. It is a price, not damage: resistance, temporary HP and concentration are not involved, and you cannot pay below 1 HP."
+      },
+      "s3": {
+        "heading": "The roll",
+        "b0": "You may ask for a d20 roll with a bonus against a target that grows with the spell level. The player rolls in the cast window, or it is rolled automatically. Creatures, items, scrolls and DM casts do not roll.",
+        "b1": "On a failure there is no effect and the action is spent; the price is full, half or nothing. Half applies to mana, health and a scale only. What happens to the caster on a failure applies in battle only."
+      },
+      "s4": {
+        "heading": "Recovery",
+        "b0": "Mana and copies return by these rules, slots by the system’s rules, a scale by its own.",
+        "b1": {
+          "i0": "A long rest returns mana and copies in full; charges return on a rest or every battle, as you set.",
+          "i1": "A short rest returns as much mana as you say; the share of a warlock’s pact always returns.",
+          "i2": "Mana can return every round: from round 2, at the start of the hero’s turn.",
+          "i3": "A battle may start from zero mana. If the campaign keeps no resources between battles, every battle starts full."
+        }
+      },
+      "s5": {
+        "heading": "Why the choice locks",
+        "b0": "Once the campaign has any hero, drafts included, the payment is locked: what is already spent cannot be moved into another reserve. Prices, the reserve, recovery and the roll can still change. So choose before the players create heroes. In Warhammer only the system’s payment is available for now."
+      },
+      "s6": {
+        "heading": "A hidden scale",
+        "b0": "When spells are paid with a scale only the DM sees, the player sees neither the price nor the number: just an option to cast at a level, and a refusal carries no numbers. The refusal itself still tells that the scale has no room left. Out of battle only a scale kept between battles pays."
+      }
+    }
+  },
   "dm-game-session": {
     "title": "Game session",
     "summary": "Start and end a session and read the automatic summary.",

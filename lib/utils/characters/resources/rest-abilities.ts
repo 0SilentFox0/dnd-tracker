@@ -101,92 +101,133 @@ function restoreOneReserve(
     return unit ? give(unit.key, count, unit.level) : null;
 }
 
+/** What the effects of one party's rest have written so far */
+interface RestLedger {
+    resources: Map<string, CharacterResources>;
+    gains: RestAbilityGain[];
+}
+
+interface RestGrant {
+    owner: RestAbilityMember;
+    target: RestAbilityMember;
+    name: string;
+    input: RestAbilityInput;
+}
+
+const gainBase = ({ owner, target, name }: RestGrant) => ({
+    ability: name,
+    sourceId: idOf(owner),
+    targetId: idOf(target),
+});
+
+function grantHp(
+    ledger: RestLedger,
+    grant: RestGrant,
+    effect: Extract<Effect, { kind: 'tempHp' | 'heal' }>
+) {
+    const { owner, target, input } = grant;
+
+    const id = idOf(target);
+
+    const current = ledger.resources.get(id) as CharacterResources;
+
+    const base = gainBase(grant);
+
+    const amount = resolveAmount(effect.amount, {
+        owner: owner.participant,
+        target: target.participant,
+        rng: input.rng,
+        participants: input.party.map((m) => m.participant),
+        rules: input.rules,
+    });
+
+    if (effect.kind === 'tempHp') {
+        if (amount <= (current.tempHp ?? 0)) return;
+
+        ledger.resources.set(id, { ...current, tempHp: amount });
+        ledger.gains.push({ ...base, tempHp: amount });
+
+        return;
+    }
+
+    const hp = currentHp(current, target.maxHp);
+
+    const next = Math.min(target.maxHp, hp + amount);
+
+    if (next <= hp) return;
+
+    ledger.resources.set(id, withHp(current, next, target.maxHp));
+    ledger.gains.push({ ...base, healed: next - hp });
+}
+
+function grantSlot(
+    ledger: RestLedger,
+    grant: RestGrant,
+    effect: Extract<Effect, { kind: 'restoreSpellSlot' }>
+) {
+    const { target, input } = grant;
+
+    const id = idOf(target);
+
+    const current = ledger.resources.get(id) as CharacterResources;
+
+    const base = gainBase(grant);
+
+    const reserve = paysWithoutSlots(target.participant);
+
+    const pay = target.participant.spellcasting.layer?.pay;
+
+    if (reserve && pay !== 'mana' && pay !== 'copies' && pay !== 'charges') {
+        ledger.gains.push({ ...base, noEffect: true });
+
+        return;
+    }
+
+    const restored = reserve
+        ? restoreOneReserve(
+              current,
+              target.participant,
+              effect.count,
+              input.rules.magicLayers ?? MAGIC_LAYERS_DEFAULTS
+          )
+        : restoreOneSlot(current, effect.count);
+
+    if (!restored) return;
+
+    ledger.resources.set(id, restored.resources);
+    ledger.gains.push({
+        ...base,
+        slotLevel: restored.level,
+        ...(reserve && { reserve: true }),
+    });
+}
+
+function grantRestEffect(
+    ledger: RestLedger,
+    grant: RestGrant,
+    effect: Effect
+) {
+    if (effect.kind === 'tempHp' || effect.kind === 'heal')
+        grantHp(ledger, grant, effect);
+    else if (effect.kind === 'restoreSpellSlot')
+        grantSlot(ledger, grant, effect);
+}
+
 export function restAbilityOutcome(input: RestAbilityInput): {
     resources: Map<string, CharacterResources>;
     gains: RestAbilityGain[];
 } {
-    const { kind, party, rng, rules } = input;
+    const { kind, party } = input;
 
     const resources = new Map(party.map((m) => [idOf(m), m.resources]));
 
     const gains: RestAbilityGain[] = [];
 
+    const ledger: RestLedger = { resources, gains };
+
     const participants = party.map((m) => m.participant);
 
     const alive = (m: RestAbilityMember) => !resources.get(idOf(m))?.dead;
-
-    const apply = (
-        owner: RestAbilityMember,
-        target: RestAbilityMember,
-        name: string,
-        effect: Effect
-    ) => {
-        const id = idOf(target);
-
-        const current = resources.get(id) as CharacterResources;
-
-        const base = { ability: name, sourceId: idOf(owner), targetId: id };
-
-        if (effect.kind === 'tempHp' || effect.kind === 'heal') {
-            const amount = resolveAmount(effect.amount, {
-                owner: owner.participant,
-                target: target.participant,
-                rng,
-                participants,
-                rules,
-            });
-
-            if (effect.kind === 'tempHp') {
-                if (amount <= (current.tempHp ?? 0)) return;
-
-                resources.set(id, { ...current, tempHp: amount });
-                gains.push({ ...base, tempHp: amount });
-
-                return;
-            }
-
-            const hp = currentHp(current, target.maxHp);
-
-            const next = Math.min(target.maxHp, hp + amount);
-
-            if (next <= hp) return;
-
-            resources.set(id, withHp(current, next, target.maxHp));
-            gains.push({ ...base, healed: next - hp });
-
-            return;
-        }
-
-        if (effect.kind === 'restoreSpellSlot') {
-            const reserve = paysWithoutSlots(target.participant);
-
-            const pay = target.participant.spellcasting.layer?.pay;
-
-            if (reserve && pay !== 'mana' && pay !== 'copies' && pay !== 'charges') {
-                gains.push({ ...base, noEffect: true });
-
-                return;
-            }
-
-            const restored = reserve
-                ? restoreOneReserve(
-                      current,
-                      target.participant,
-                      effect.count,
-                      rules.magicLayers ?? MAGIC_LAYERS_DEFAULTS
-                  )
-                : restoreOneSlot(current, effect.count);
-
-            if (!restored) return;
-
-            resources.set(id, restored.resources);
-            gains.push({
-                ...base,
-                slotLevel: restored.level,
-                ...(reserve && { reserve: true }),
-            });
-        }
-    };
 
     for (const owner of party) {
         if (!alive(owner)) continue;
@@ -217,7 +258,12 @@ export function restAbilityOutcome(input: RestAbilityInput): {
                           .slice(0, ability.maxTargets)
                     : [owner];
 
-                for (const t of targets) apply(owner, t, ability.name, effect);
+                for (const target of targets)
+                    grantRestEffect(
+                        ledger,
+                        { owner, target, name: ability.name, input },
+                        effect
+                    );
             }
         }
     }

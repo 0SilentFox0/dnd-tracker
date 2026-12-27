@@ -2,14 +2,16 @@ import { textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
-import { copyKey, useKey } from '@/lib/utils/battle/spell/pay/keys';
+import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
+import { priceOf } from '@/lib/utils/battle/spell/pay/price';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
-import type { LogLine } from '@/types/text';
+import type { LogLine, TextRef } from '@/types/text';
 
 type SpellRef = { id: string; level: number };
 
@@ -38,9 +40,7 @@ function spellCount(
 
     const uses = rules.magicLayers.charges.uses[spell.level - 1] ?? 0;
 
-    // not a hook, the name of the contract only looks like one
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    const key = useKey(spell.id);
+    const key = spellUseKey(spell.id);
 
     return { left: poolLeft(caster, key) ?? uses, uses };
 }
@@ -73,15 +73,15 @@ export function spellPriceTag(
 
     if (!layer || spell.level <= 0) return undefined;
 
-    const at = spell.level - 1;
+    const price = priceOf(layer, { level: spell.level }, spell.level);
 
     switch (layer.pay) {
         case 'mana':
             return textRef('battleWizards.spell.pay.price', {
                 name:
                     rules.magicLayers.mana.name ||
-                    textRef('battleWizards.spell.pay.defaultMana'),
-                cost: layer.prices[at] ?? 0,
+                    textRef('abilityText.derived.defaultMana'),
+                cost: price.pay,
             });
         case 'scale': {
             const paying = layer.veiled ? undefined : payingScale(rules);
@@ -90,13 +90,13 @@ export function spellPriceTag(
                 paying &&
                 textRef('battleWizards.spell.pay.price', {
                     name: scaleLabel(paying.scale),
-                    cost: `${paying.change === 'gain' ? '+' : '−'}${layer.prices[at] ?? 0}`,
+                    cost: `${paying.change === 'gain' ? '+' : '−'}${price.pay}`,
                 })
             );
         }
         case 'health':
             return textRef('battleWizards.spell.pay.priceHealth', {
-                cost: layer.healthPrices[at] ?? 0,
+                cost: price.health,
             });
         default:
             return spellCounter(rules, caster, spell);
@@ -122,14 +122,19 @@ export function payBlockReason(
 
     if (gate.ok || !gate.shortage) return undefined;
 
-    const { unit, need, have } = gate.shortage;
+    return shortageLine(gate.shortage, rules);
+}
 
+/** Why the reserve is short; a player with a hidden scale is never refused, so naming it is safe */
+export function shortageLine(
+    { unit, need, have }: CastShortage,
+    rules: Ruleset
+): TextRef {
     switch (unit) {
         case 'copy':
             return textRef('battleWizards.spell.pay.noCopy');
         case 'charge':
             return textRef('battleWizards.spell.pay.noCharges');
-        // a player with a hidden scale is never refused here, so the name is safe
         case 'scale': {
             const paying = payingScale(rules);
 

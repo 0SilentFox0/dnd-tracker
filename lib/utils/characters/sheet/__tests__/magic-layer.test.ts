@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { sheetMagic } from '../magic-layer';
 
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
-import { scaleHero, scaleRules, SECRET } from '@/lib/test/scale-payment';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { withVeiledLayer } from '@/lib/utils/battle/view/redaction/scales';
+import { scaleHero, scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -79,7 +79,7 @@ describe('sheetMagic', () => {
             hero({}, { [MANA_KEY]: pool(6) }, { [MANA_KEY]: 3 })
         )!;
 
-        expect(layer.pool).toMatchObject({ current: 3, max: 6, name: 'battleWizards.spell.pay.defaultMana' });
+        expect(layer.pool).toMatchObject({ current: 3, max: 6, name: 'abilityText.derived.defaultMana' });
         expect(layer.casts?.bolt?.options.map((o) => o.key)).toEqual(['pay:1']);
         expect(layer.casts?.bolt?.options[0]?.label).toContain('"cost":2');
     });

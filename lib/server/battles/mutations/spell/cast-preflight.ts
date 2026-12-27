@@ -1,6 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import type { SpellRequestData } from '@/lib/schemas/battle/battles';
+import { castRefusal } from '@/lib/server/battles/mutations/spell/cast-refusal';
 import type {
     ChosenSlot,
     Spellcast,
@@ -27,7 +28,6 @@ import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import { optionInRange } from '@/lib/utils/battle/spell/cast/effect-queries';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/steps/tested-resolution';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
-import { castRefusal } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import {
     peekInlineGrant,

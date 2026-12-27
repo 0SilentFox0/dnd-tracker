@@ -1,7 +1,6 @@
-import { DEFAULT_PRICES } from './defaults';
 import type { MagicLayersRules, MagicPayment } from './schema';
 
-import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
+import { buildMockMage } from '@/lib/utils/battle/preview/mock-participants';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
@@ -45,39 +44,29 @@ const EXAMPLE_SPELL = 'preview-spell';
 
 /** A level 5 caster for a campaign that has no hero with spell slots */
 export function fictionalHero(name: string): BattleParticipant {
-    const modifiers = {
-        strength: 0,
-        dexterity: 2,
-        constitution: 2,
-        intelligence: 3,
-        wisdom: 1,
-        charisma: 0,
-    };
+    const mage = buildMockMage();
 
     return {
-        basicInfo: {
-            id: 'preview-hero',
-            name,
-            sourceType: ParticipantSourceType.CHARACTER,
-            side: ParticipantSide.ALLY,
-        },
+        ...mage,
+        basicInfo: { ...mage.basicInfo, id: 'preview-hero', name },
         abilities: {
-            level: 5,
-            proficiencyBonus: 3,
+            ...mage.abilities,
             strength: 10,
             dexterity: 14,
             constitution: 14,
             intelligence: 16,
             wisdom: 12,
             charisma: 10,
-            modifiers,
+            modifiers: {
+                strength: 0,
+                dexterity: 2,
+                constitution: 2,
+                intelligence: 3,
+                wisdom: 1,
+                charisma: 0,
+            },
         },
-        combatStats: {
-            maxHp: 32,
-            currentHp: 32,
-            tempHp: 0,
-            status: 'active',
-        },
+        combatStats: { ...mage.combatStats, maxHp: 32, currentHp: 32 },
         spellcasting: {
             spellcastingAbility: 'intelligence',
             spellAttackBonus: 6,
@@ -88,8 +77,7 @@ export function fictionalHero(name: string): BattleParticipant {
             },
             knownSpells: [],
         },
-        battleData: {},
-    } as unknown as BattleParticipant;
+    };
 }
 
 export interface LayerExample {
@@ -99,14 +87,8 @@ export interface LayerExample {
     cast?: PreviewLine;
 }
 
-/** What the draft rules give the hero and what one cast takes */
-export function layerExample(
-    rules: Ruleset,
-    hero: BattleParticipant,
-    poolName: string
-): LayerExample {
-    const layers = rules.magicLayers;
-
+/** The example cast: the level it takes and the caster before and after the engine paid */
+function exampleCast(rules: Ruleset, hero: BattleParticipant) {
     const slots = Object.entries(hero.spellcasting.spellSlots).map(
         ([key, s]) => ({ level: s.level ?? Number(key), max: s.max })
     );
@@ -118,10 +100,6 @@ export function layerExample(
     const places = slots
         .filter((s) => s.level === spellLevel)
         .reduce((sum, s) => sum + s.max, 0);
-
-    const name = hero.basicInfo.name;
-
-    const level = hero.abilities.level;
 
     const caster = withMagicLayer(
         {
@@ -152,6 +130,26 @@ export function layerExample(
             ? resource.spend(caster, choice)
             : undefined;
 
+    return { slots, spellLevel, places, caster, after };
+}
+
+/** What the draft rules give the hero and what one cast takes */
+export function layerExample(
+    rules: Ruleset,
+    hero: BattleParticipant,
+    poolName: string
+): LayerExample {
+    const layers = rules.magicLayers;
+
+    const { slots, spellLevel, places, caster, after } = exampleCast(
+        rules,
+        hero
+    );
+
+    const name = hero.basicInfo.name;
+
+    const level = hero.abilities.level;
+
     const line = (
         key: string,
         values: PreviewLine['values'],
@@ -172,7 +170,7 @@ export function layerExample(
         case 'mana': {
             const max = manaLeft(caster)?.max ?? 0;
 
-            const price = (layers.prices ?? DEFAULT_PRICES)[spellLevel - 1];
+            const price = layers.prices[spellLevel - 1];
 
             return line(
                 'mana',
@@ -228,18 +226,13 @@ export function layerExample(
             );
         }
 
-        case 'scale': {
-            const scale = rules.scales.list.find(
-                (s) => s.id === layers.scale?.id
-            );
-
+        case 'scale':
             return line('scale', {
                 name,
                 spellLevel,
                 price: layers.prices[spellLevel - 1],
-                pool: scale?.name || poolName,
+                pool: poolName,
             });
-        }
 
         case 'none':
             return line('free', {});
