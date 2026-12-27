@@ -271,6 +271,44 @@ describe('rules.propose-mechanic: refusals', () => {
             API_ERRORS.MECHANIC_DRAFT_FOREIGN_REF
         ));
 
+    const withThreshold = (effect: object, system = 'd20') => {
+        stored = { system: { key: system } };
+
+        return propose({
+            ...fatigue(),
+            scale: {
+                ...fatigueScale,
+                thresholds: [
+                    { ...fatigueScale.thresholds[0], effects: [effect] },
+                ],
+            },
+        });
+    };
+
+    it.each([
+        [
+            { kind: 'modifyStat', stat: 'speed', flat: { formula: 'nonsense_var + 1' } },
+            'd20',
+            API_ERRORS.MECHANIC_DRAFT_VARIABLE,
+        ],
+        [
+            { kind: 'modifyStat', stat: 'speed', flat: { formula: 'wis_mod' } },
+            'wfrp',
+            API_ERRORS.MECHANIC_DRAFT_VARIABLE,
+        ],
+        [
+            { kind: 'flag', flag: 'conditionImmunity', conditions: ['poisoned'] },
+            'wfrp',
+            API_ERRORS.MECHANIC_DRAFT_CONDITION,
+        ],
+    ])('checks the threshold effects of the scale: %j', async (effect, system, error) => {
+        await expect(withThreshold(effect, system)).rejects.toMatchObject({
+            status: 422,
+            message: error,
+            issues: [{ path: ['scale', 'thresholds', '0', 'effects'] }],
+        });
+    });
+
     it('refuses a scale that is neither stored nor proposed', () =>
         refused(
             { summary: 'x', mechanic: fatigue().mechanic },

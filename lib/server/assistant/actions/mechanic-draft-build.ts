@@ -149,30 +149,53 @@ function readMechanic(
     );
 }
 
-function assertFitsRules(mechanic: CustomMechanic, rules: Ruleset): void {
-    const { problems, warnings } = compositionProblems(mechanic, rules);
+/** `at` is the path of the effects in the proposal */
+function assertFitsRules(
+    ability: CustomMechanic['ability'],
+    rules: Ruleset,
+    at: string
+): void {
+    const { problems, warnings } = compositionProblems(
+        { ability } as CustomMechanic,
+        rules
+    );
+
+    const refuse = (error: string, names: string[]) =>
+        fail(error, names, [issue(at, names.join(', '))]);
 
     for (const problem of problems)
-        throw fail(
-            problem.code === 'effectOutside'
-                ? API_ERRORS.MECHANIC_DRAFT_EFFECT
-                : API_ERRORS.MECHANIC_DRAFT_CONDITION,
-            'names' in problem ? problem.names : undefined
-        );
+        if ('names' in problem)
+            throw refuse(
+                problem.code === 'effectOutside'
+                    ? API_ERRORS.MECHANIC_DRAFT_EFFECT
+                    : API_ERRORS.MECHANIC_DRAFT_CONDITION,
+                problem.names
+            );
 
     const custom = new Set<string>(
         customConditionsOf(rules).map((c) => c.key)
     );
 
     const missing = [
-        ...new Set(JSON.stringify(mechanic.ability).match(/custom:[\w-]+/g)),
+        ...new Set(JSON.stringify(ability).match(/custom:[\w-]+/g)),
     ].filter((key) => !custom.has(key));
 
     if (missing.length > 0)
-        throw fail(API_ERRORS.MECHANIC_DRAFT_CONDITION, missing);
+        throw refuse(API_ERRORS.MECHANIC_DRAFT_CONDITION, missing);
 
     for (const warning of warnings)
-        throw fail(API_ERRORS.MECHANIC_DRAFT_VARIABLE, 'names' in warning ? warning.names : undefined);
+        if (warning.code === 'unknownVariables')
+            throw refuse(API_ERRORS.MECHANIC_DRAFT_VARIABLE, warning.names);
+}
+
+function assertScaleFits(scale: Scale, rules: Ruleset): void {
+    scale.thresholds.forEach(({ effects }, i) =>
+        assertFitsRules(
+            { effects } as CustomMechanic['ability'],
+            rules,
+            `scale.thresholds.${i}.effects`
+        )
+    );
 }
 
 const REF_KEYS = { unitId: 'units', spellId: 'spells', spellIds: 'spells' };
@@ -232,7 +255,9 @@ export async function draftMechanic(
 
     const mechanic = readMechanic(input.mechanic, rules);
 
-    assertFitsRules(mechanic, rules);
+    assertFitsRules(mechanic.ability, rules, 'mechanic.ability');
+
+    if (scale) assertScaleFits(scale, rules);
 
     if (ownMechanics(rules.customMechanics.list).length >= MAX_MECHANICS)
         throw fail(API_ERRORS.MECHANIC_DRAFT_LIMIT);
