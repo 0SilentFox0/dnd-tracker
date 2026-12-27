@@ -30,17 +30,26 @@ const byStrength = (a: BookSpell, b: BookSpell) =>
     (b.dice ?? 0) - (a.dice ?? 0) ||
     byName(a, b);
 
+/** What the campaign's action budgets say of a spell */
+interface SpellNotes {
+    /** instead of the written casting time */
+    price?: string;
+    reason?: string;
+}
+
 export function RecommendedSpells({
     spells,
     level,
     affordable,
     counterOf,
+    notesOf,
 }: {
     spells: BookSpell[];
     level: number | null;
     affordable?: (spell: BookSpell) => boolean;
     /** Uses left, for a payment counted per spell */
     counterOf?: (spell: BookSpell) => string | undefined;
+    notesOf?: (spell: BookSpell) => SpellNotes;
 }) {
     const t = useTranslations('battle.hero.slots');
 
@@ -116,7 +125,7 @@ export function RecommendedSpells({
                                 )}
                             </HudButton>
                         </TooltipTrigger>
-                            <SpellHint spell={s} />
+                            <SpellHint spell={s} {...notesOf?.(s)} />
                         </Tooltip>
                     );
                 })}
@@ -125,7 +134,11 @@ export function RecommendedSpells({
     );
 }
 
-function SpellHint({ spell }: { spell: BookSpell }) {
+function SpellHint({
+    spell,
+    price,
+    reason,
+}: { spell: BookSpell } & SpellNotes) {
     const t = useTranslations('battle.hero.slots');
 
     const labels = useSpellLabels();
@@ -140,13 +153,13 @@ function SpellHint({ spell }: { spell: BookSpell }) {
                     spell.dice
                         ? `${spell.dice}d${spell.dieSides ?? 6}`
                         : null,
-                    spell.cost && labels.cost(spell.cost),
+                    price ?? (spell.cost && labels.cost(spell.cost)),
                 ]
                     .filter(Boolean)
                     .join(' · ')}
             </div>
             <div className="text-xs text-hud-accent-fg">
-                {t('recommendedHint')}
+                {reason ?? t('recommendedHint')}
             </div>
             {spell.description && (
                 <p className="line-clamp-6 text-xs">{spell.description}</p>

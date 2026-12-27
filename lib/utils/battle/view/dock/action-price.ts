@@ -1,5 +1,6 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { blockOf, canPay } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import { priceOf } from '@/lib/utils/battle/economy/price';
 import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 import { actionRulesOf } from '@/lib/utils/battle/economy/rules';
@@ -12,7 +13,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-/** "2 actions"; nothing for the usual price of one, for a reaction and for the system's own turn */
+/** "2 actions"; nothing for one unit of the act's own budget, for a reaction and for the system's own turn */
 export function actionPriceText(
     cost: ActionCost,
     rules: Ruleset
@@ -23,7 +24,9 @@ export function actionPriceText(
 
     const { budget, amount } = priceOf(cost, section);
 
-    if (amount === 1) return undefined;
+    const usual = cost.kind === 'main' ? MAIN_BUDGET : MINOR_BUDGET;
+
+    if (amount === 1 && budget === usual) return undefined;
 
     if (budget === MAIN_BUDGET)
         return textRef('battle.dock.price', { n: amount });
@@ -56,4 +59,17 @@ export function shortReason(
     }
 
     return undefined;
+}
+
+export function spellActionNotes(
+    p: BattleParticipant,
+    spell: Parameters<typeof costOfSpell>[0],
+    rules: Ruleset
+): { price?: LogLine; reason?: LogLine } {
+    const cost = costOfSpell(spell);
+
+    return {
+        price: actionPriceText(cost, rules),
+        reason: shortReason(p, [cost], rules),
+    };
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo, useState } from 'react';
+import { type ComponentProps, memo, useMemo, useState } from 'react';
 
 import { HeroMedallion } from './HeroMedallion';
 import { RecommendedSpells } from './RecommendedSpells';
@@ -28,6 +28,7 @@ import {
     heroSlotViews,
     slotLevelOpen,
 } from '@/lib/utils/battle/view';
+import { spellActionNotes } from '@/lib/utils/battle/view/dock/action-price';
 import { spellCounter } from '@/lib/utils/battle/view/magic';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -42,9 +43,7 @@ export const HeroCluster = memo(function HeroCluster({
 
     const heroId = hero.basicInfo.id;
 
-    const { viewer, battle } = useBattleSceneData();
-
-    const text = useText();
+    const { viewer } = useBattleSceneData();
 
     const magicPool = useMagicPool(hero);
 
@@ -108,22 +107,7 @@ export const HeroCluster = memo(function HeroCluster({
                         className={`${HUD_FRAME_PANEL} hud-ribbon-frame`}
                     />
                     {slotLevelOpen(slots, level) && (
-                        <RecommendedSpells
-                            spells={spells}
-                            level={level}
-                            affordable={(s) =>
-                                canPay(hero, costOfSpell(s), battle.rules)
-                            }
-                            counterOf={(s) => {
-                                const line = spellCounter(
-                                    battle.rules,
-                                    hero,
-                                    s
-                                );
-
-                                return line && text(line);
-                            }}
-                        />
+                        <HeroSpells hero={hero} spells={spells} level={level} />
                     )}
                     {(!fit || fit.slotRow) && (
                         <SpellSlotRow
@@ -145,3 +129,45 @@ export const HeroCluster = memo(function HeroCluster({
         </div>
     );
 });
+
+function HeroSpells({
+    hero,
+    ...list
+}: { hero: BattleParticipant } & Pick<
+    ComponentProps<typeof RecommendedSpells>,
+    'spells' | 'level'
+>) {
+    const { battle } = useBattleSceneData();
+
+    const text = useText();
+
+    return (
+        <RecommendedSpells
+            {...list}
+            affordable={(s) =>
+                canPay(hero, costOfSpell(s), battle.rules)
+            }
+            notesOf={(s) => {
+                const { price, reason } = spellActionNotes(
+                    hero,
+                    s,
+                    battle.rules
+                );
+
+                return {
+                    price: price && text(price),
+                    reason: reason && text(reason),
+                };
+            }}
+            counterOf={(s) => {
+                const line = spellCounter(
+                    battle.rules,
+                    hero,
+                    s
+                );
+
+                return line && text(line);
+            }}
+        />
+    );
+}
