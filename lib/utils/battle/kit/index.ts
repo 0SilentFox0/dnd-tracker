@@ -215,6 +215,18 @@ export {
     regenSuppressed,
 } from '@/lib/utils/battle/damage/regen-guard';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
+export {
+    canPay,
+    economyOf,
+    spendOwnAction,
+} from '@/lib/utils/battle/economy/access';
+export type {
+    ActionCost,
+    ActionUse,
+    EconomyBlock,
+    RuleSystemEconomy,
+    SpendKind,
+} from '@/lib/utils/battle/economy/types';
 export { replaceTerrain } from '@/lib/utils/battle/grid';
 export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 export {

@@ -1,12 +1,14 @@
-import { EffectMarker } from '@/lib/constants/battle';
 import {
     collectModifiers,
     statWithModifiers,
 } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { StaticEffect } from '@/lib/utils/abilities/schema';
+import { spendOwnAction } from '@/lib/utils/battle/economy/access';
+import { coreEconomy, withActionPool } from '@/lib/utils/battle/economy/core';
+import type { ActionCost, ActionUse } from '@/lib/utils/battle/economy/types';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
-import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { BattleParticipant } from '@/types/battle';
 
 export function getEffectiveArmorClass(
@@ -23,120 +25,45 @@ export function getEffectiveArmorClass(
     );
 }
 
-function withRestrictedLeft(p: BattleParticipant): BattleParticipant {
-    const r = p.battleData.restrictedActions;
-
-    if (!r) return p;
-
-    const available =
-        (p.actionFlags.hasUsedAction ? 0 : 1) +
-        (p.battleData.pendingExtraActions ?? 0);
-
-    return r.left <= available
-        ? p
-        : {
-              ...p,
-              battleData: {
-                  ...p.battleData,
-                  restrictedActions: { ...r, left: available },
-              },
-          };
-}
-
-function spendMainAction(participant: BattleParticipant): BattleParticipant {
-    const pending = participant.battleData.pendingExtraActions ?? 0;
-
-    if (pending > 0) {
-        return {
-            ...participant,
-            battleData: {
-                ...participant.battleData,
-                pendingExtraActions: pending - 1,
-            },
-            actionFlags: { ...participant.actionFlags, hasUsedAction: false },
-        };
-    }
-
-    return {
-        ...participant,
-        actionFlags: { ...participant.actionFlags, hasUsedAction: true },
-    };
+/** `rules` is optional only until every caller passes it */
+function applyOwnAction(
+    participant: BattleParticipant,
+    cost: ActionCost,
+    rules: Ruleset | undefined
+): BattleParticipant {
+    return rules
+        ? spendOwnAction(participant, cost, rules)
+        : endOwnActionStates(coreEconomy.spend(participant, cost));
 }
 
 export function applyMainActionUsed(
-    participant: BattleParticipant
+    participant: BattleParticipant,
+    rules?: Ruleset,
+    use?: ActionUse
 ): BattleParticipant {
-    const spent = withRestrictedLeft(spendMainAction(participant));
-
-    return endOwnActionStates(
-        hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
-            ? {
-                  ...spent,
-                  battleData: { ...spent.battleData, pendingExtraActions: 0 },
-                  actionFlags: {
-                      ...spent.actionFlags,
-                      hasUsedBonusAction: true,
-                  },
-              }
-            : spent
-    );
+    return applyOwnAction(participant, { kind: 'main', use }, rules);
 }
 
 export function applyBonusActionUsed(
-    participant: BattleParticipant
+    participant: BattleParticipant,
+    rules?: Ruleset,
+    use?: ActionUse
 ): BattleParticipant {
-    const spent = {
-        ...participant,
-        actionFlags: { ...participant.actionFlags, hasUsedBonusAction: true },
-    };
-
-    return endOwnActionStates(
-        hasEffectMarker(spent, EffectMarker.ACTION_OR_BONUS)
-            ? {
-                  ...spent,
-                  battleData: { ...spent.battleData, pendingExtraActions: 0 },
-                  actionFlags: { ...spent.actionFlags, hasUsedAction: true },
-              }
-            : spent
-    );
+    return applyOwnAction(participant, { kind: 'minor', use }, rules);
 }
 
 export function grantExtraActions(
     participant: BattleParticipant,
     n: number
 ): BattleParticipant {
-    if (n <= 0) return participant;
-
-    const used = participant.actionFlags.hasUsedAction;
-
-    const toPool = used ? n - 1 : n;
-
-    return {
-        ...participant,
-        actionFlags: { ...participant.actionFlags, hasUsedAction: false },
-        battleData:
-            toPool > 0
-                ? {
-                      ...participant.battleData,
-                      pendingExtraActions:
-                          (participant.battleData.pendingExtraActions ?? 0) +
-                          toPool,
-                  }
-                : participant.battleData,
-    };
+    return coreEconomy.grant(participant, n);
 }
 
 export function setExtraActionPool(
     participant: BattleParticipant,
     n: number
 ): BattleParticipant {
-    if ((participant.battleData.pendingExtraActions ?? 0) === n)
-        return participant;
-
-    return {
-        ...participant,
-        battleData: { ...participant.battleData, pendingExtraActions: n },
-    };
+    return withActionPool(participant, n);
 }
 
 export function actionsPerTurnPool(

@@ -8,8 +8,6 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-export type ActionUse = RestrictedActionKind | 'spell' | 'ability' | 'other';
-
 export const availableActions = (p: BattleParticipant): number =>
     (p.actionFlags.hasUsedAction ? 0 : 1) +
     (p.battleData.pendingExtraActions ?? 0);
