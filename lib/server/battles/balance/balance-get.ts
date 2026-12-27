@@ -2,6 +2,7 @@ import { loadCharacterBalanceStats } from './character-stats';
 
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
 import { heroMember } from '@/lib/utils/battle/balance';
+import { paceOf } from '@/lib/utils/battle/balance/pace';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { EntityStats, UnitEntityStats } from '@/types/battle/setup';
 
@@ -38,10 +39,17 @@ export async function getBalancePayload(campaignId: string, rules: Ruleset) {
             resist: u.resist,
             spell: u.spell,
             summon: u.summon,
+            strikes: u.strikes,
             cr: u.cr,
             xp: u.xp,
         };
     }
 
-    return { characterStats, unitStats };
+    const pace = paceOf(rules);
+
+    return {
+        characterStats,
+        unitStats,
+        ...((pace.heroes !== 1 || pace.units !== 1) && { pace }),
+    };
 }

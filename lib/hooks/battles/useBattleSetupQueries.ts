@@ -11,6 +11,7 @@ import { fromJson } from '@/lib/utils/common/records/json';
 import type { BattleBalanceBody } from '@/types/battle/setup';
 import type {
     EntityStats,
+    PartyPace,
     SetupCharacter,
     UnitEntityStats,
 } from '@/types/battle/setup';
@@ -42,11 +43,13 @@ export function useBattleBalanceStats(campaignId: string) {
         ): {
             characterStats: Record<string, EntityStats>;
             unitStats: Record<string, UnitEntityStats>;
+            pace?: PartyPace;
         } | null =>
             d.characterStats != null || d.unitStats != null
                 ? {
                       characterStats: d.characterStats ?? {},
                       unitStats: d.unitStats ?? {},
+                      pace: d.pace,
                   }
                 : null,
         enabled: !!campaignId,

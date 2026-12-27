@@ -14,6 +14,7 @@ import {
     pickEnemyRoster,
     unitMember,
 } from '@/lib/utils/battle/balance';
+import { paceOf } from '@/lib/utils/battle/balance/pace';
 import {
     encounterBudgetOf,
     pickXpRoster,
@@ -95,7 +96,7 @@ export async function postBalanceResponse(
         allyCount += quantity;
     }
 
-    const party = buildPartyPower(members, hitModelOf(rules));
+    const party = buildPartyPower(members, hitModelOf(rules), paceOf(rules));
 
     const allyStats: AllyStats = {
         dpr: round1(party.dpr),

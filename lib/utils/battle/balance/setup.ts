@@ -15,6 +15,7 @@ import {
 
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import type { EncounterBudget } from '@/lib/utils/rules/systems/types';
+import type { PartyPace } from '@/types/battle/setup';
 
 export interface SetupBalanceParticipant {
     id: string;
@@ -26,6 +27,7 @@ export interface SetupBalanceParticipant {
 export interface SetupBalanceStats {
     characterStats: Record<string, PartyMember>;
     unitStats: Record<string, Omit<UnitStats, 'unitId'>>;
+    pace?: PartyPace;
 }
 
 function unitLibraryFromStats(
@@ -45,6 +47,7 @@ function unitLibraryFromStats(
         ...(u.resist !== undefined && { resist: u.resist }),
         ...(u.spell !== undefined && { spell: u.spell }),
         ...(u.summon && { summon: true }),
+        ...(u.strikes !== undefined && { strikes: u.strikes }),
     }));
 }
 
@@ -74,7 +77,7 @@ function setupPartyPower(
         }
     }
 
-    return buildPartyPower(members, model);
+    return buildPartyPower(members, model, stats.pace);
 }
 
 /** The same function the battle start runs, over the lobby roster. */

@@ -187,7 +187,9 @@ export function getUnitStats(unit: UnitStatsInput): UnitStats {
 
     const monster = unit.statblock === true;
 
-    if (monster) weaponDpr *= Math.max(1, unit.multiattack ?? 1);
+    const strikes = monster ? Math.max(1, unit.multiattack ?? 1) : 1;
+
+    weaponDpr *= strikes;
 
     const mental = {
         intelligence: unit.intelligence ?? 10,
@@ -243,5 +245,6 @@ export function getUnitStats(unit: UnitStatsInput): UnitStats {
             }),
         ...(monster && unit.cr != null && { cr: unit.cr }),
         ...(xp !== null && { xp }),
+        ...(weaponLeads && strikes > 1 && { strikes }),
     };
 }

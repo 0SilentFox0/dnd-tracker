@@ -10,6 +10,7 @@ import type {
     FairScaling,
     PartyPower,
 } from '@/lib/utils/battle/balance';
+import { heroDpr } from '@/lib/utils/battle/balance/pace-apply';
 import { mult, round1 } from '@/lib/utils/common/format/format';
 import type { LogLine } from '@/types/text';
 
@@ -63,7 +64,7 @@ export function BalanceSummary({
                         <>
                             <div className="grid gap-3 sm:grid-cols-2">
                                 <Stat label={t('heroPower')}>
-                                    DPR {round1(fair.party.dpr)} · {text(hpWord)}{' '}
+                                    DPR {round1(heroDpr(fair.party))} · {text(hpWord)}{' '}
                                     {Math.round(fair.party.hp)}
                                 </Stat>
                                 <Stat label={t('enemyPower')}>

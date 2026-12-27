@@ -64,6 +64,14 @@ export interface EntityStats {
     dprBreakdown?: CharacterDprBreakdown;
 }
 
+/** Attacks a turn brings against one; absent means 1 */
+export interface PartyPace {
+    heroes: number;
+    units: number;
+    /** Attacks per turn when only the first one brings the multiattack */
+    once?: number;
+}
+
 export interface UnitSpellPower {
     dpr: number;
     damageType: string;
@@ -80,6 +88,7 @@ export interface UnitEntityStats extends EntityStats {
     resist?: Record<string, number>;
     spell?: UnitSpellPower;
     summon?: boolean;
+    strikes?: number;
     cr?: number;
     xp?: number;
 }
@@ -109,6 +118,7 @@ export interface BattleBalanceResponse {
     suggestedEnemies?: unknown[];
     characterStats?: Record<string, EntityStats>;
     unitStats?: Record<string, UnitEntityStats>;
+    pace?: PartyPace;
 }
 
 export type { AddParticipantData } from '@/types/battle/actions';

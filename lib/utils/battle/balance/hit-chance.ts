@@ -38,6 +38,7 @@ export interface FactorParty {
     hit: HitFn;
     refHit: number;
     refHitUnit: number;
+    pace?: { units: number };
 }
 
 export type HitFn = (toHit: number, ac: number) => number;
@@ -139,10 +140,12 @@ export function unitSpellDpr(
 
     if (cast <= weapon) return Math.max(MIN_UNIT_STAT, weapon);
 
-    const casts = Math.min(UNIT_SPELL_SLOTS, TARGET_ROUNDS);
+    const actions = TARGET_ROUNDS * (party.pace?.units ?? 1);
+
+    const casts = Math.min(UNIT_SPELL_SLOTS, actions);
 
     return Math.max(
         MIN_UNIT_STAT,
-        (casts * cast + (TARGET_ROUNDS - casts) * weapon) / TARGET_ROUNDS
+        (casts * cast + (actions - casts) * weapon) / actions
     );
 }
