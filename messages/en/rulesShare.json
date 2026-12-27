@@ -15,6 +15,8 @@
     "hiddenScale": "The file holds hidden scales: {names}. Do not give it to the players.",
     "skipped": "Left out of the file: {name}",
     "iconsDropped": "Without icons (they are stored in this campaign): {names}",
+    "selectAll": "Select all",
+    "clearAll": "Clear all",
     "download": "Save"
   },
   "import": {

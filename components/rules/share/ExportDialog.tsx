@@ -49,6 +49,17 @@ export function ExportDialog({
                 {file.isEmpty && (
                     <p className="text-sm text-hud-muted">{t('nothing')}</p>
                 )}
+                {!file.isLoading && !file.isEmpty && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11"
+                        onClick={file.toggleAll}
+                    >
+                        {t(file.anyChecked ? 'clearAll' : 'selectAll')}
+                    </Button>
+                )}
                 {(['mechanics', 'scales'] as const).map(
                     (kind) =>
                         file.items[kind].length > 0 && (

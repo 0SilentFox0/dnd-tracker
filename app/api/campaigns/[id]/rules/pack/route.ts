@@ -18,11 +18,16 @@ import { errorResponse } from '@/lib/utils/api/response/api-response';
 import { PRIVATE_NO_STORE_HEADERS } from '@/lib/utils/api/response/cache-headers';
 import { PACK_LIMITS } from '@/lib/utils/rules/share/limits';
 
-const limited = async (userId: string) => {
+// every tick in either dialog is a read, so reads have their own, wider counter
+const LIMITS = {
+    read: { scope: 'rulesPackRead', limit: 120 },
+    write: { scope: 'rulesPack', limit: 20 },
+} as const;
+
+const limited = async (userId: string, kind: keyof typeof LIMITS) => {
     const rate = await checkRateLimit({
         userId,
-        scope: 'rulesPack',
-        limit: 20,
+        ...LIMITS[kind],
         windowSeconds: 60,
     });
 
@@ -38,7 +43,7 @@ export const GET = (req: Request, ctx: RouteCtx) =>
     runContent(
         { req, ctx, need: NEED.readSession, action: 'rules pack export' },
         async (actor) => {
-            const refused = await limited(actor.userId);
+            const refused = await limited(actor.userId, 'read');
 
             if (refused) return refused;
 
@@ -64,25 +69,32 @@ export const POST = (req: Request, ctx: RouteCtx) =>
     runContent(
         { req, ctx, need: NEED.writeAll, action: 'rules pack import' },
         async (actor) => {
-            const refused = await limited(actor.userId);
-
-            if (refused) return refused;
-
             // not `parseBody`: it walks the value recursively before any depth check
             const json = await readJsonBody(req, PACK_LIMITS.bytes);
+
+            const body = json.ok
+                ? PackImportBodySchema.safeParse(json.value)
+                : undefined;
+
+            const writes = body?.success && body.data.basis !== undefined;
+
+            const refused = await limited(
+                actor.userId,
+                writes ? 'write' : 'read'
+            );
+
+            if (refused) return refused;
 
             if (!json.ok)
                 return json.reason === 'size'
                     ? errorResponse(API_ERRORS.BODY_TOO_LARGE, 413)
                     : errorResponse(API_ERRORS.INVALID_JSON, 400);
 
-            const body = PackImportBodySchema.safeParse(json.value);
-
-            if (!body.success)
+            if (!body?.success)
                 return errorResponse(
                     API_ERRORS.INVALID_BODY,
                     400,
-                    body.error.issues
+                    body?.error.issues
                 );
 
             return privately(

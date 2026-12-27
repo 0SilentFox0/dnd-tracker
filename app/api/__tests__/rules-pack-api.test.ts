@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GET, POST } from '@/app/api/campaigns/[id]/rules/pack/route';
 import * as apiAuth from '@/lib/utils/api/api-auth';
+import { checkRateLimit } from '@/lib/utils/api/request/rate-limit';
 import type { RulesPack } from '@/lib/utils/rules/share/pack';
 import type {
     PackImportAdded,
@@ -179,6 +180,25 @@ describe('rules pack API: access', () => {
         expect((await get()).status).toBe(403);
         expect((await send({ pack: pack() })).status).toBe(403);
         expect(store.writes).toBe(0);
+    });
+});
+
+describe('rules pack API: limits', () => {
+    const scopes = () =>
+        vi
+            .mocked(checkRateLimit)
+            .mock.calls.map(([x]) => `${x.scope}:${x.limit}`);
+
+    it('counts reads apart from the write', async () => {
+        await GET(new Request('http://x'), params);
+
+        const { basis } = await preview();
+
+        expect(scopes()).toEqual(['rulesPackRead:120', 'rulesPackRead:120']);
+
+        await send({ pack: pack(), basis });
+
+        expect(scopes()[2]).toBe('rulesPack:20');
     });
 });
 

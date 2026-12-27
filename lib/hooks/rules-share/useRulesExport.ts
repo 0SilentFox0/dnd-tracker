@@ -61,6 +61,11 @@ export function useRulesExport(campaignId: string) {
         scales: itemsOf('scales'),
     };
 
+    const all = [
+        ...items.mechanics.map((i) => ({ ...i, key: `mechanics:${i.id}` })),
+        ...items.scales.map((i) => ({ ...i, key: `scales:${i.id}` })),
+    ];
+
     const ids = (kind: ExportKind) =>
         items[kind].filter((i) => i.checked).map((i) => i.id);
 
@@ -105,6 +110,11 @@ export function useRulesExport(campaignId: string) {
 
             setExcluded(next);
         },
+        anyChecked: all.some((i) => i.checked),
+        toggleAll: () =>
+            setExcluded(
+                new Set(all.some((i) => i.checked) ? all.map((i) => i.key) : [])
+            ),
         notes: {
             hidden: data?.hidden ?? [],
             skipped: data?.skipped.map((s) => s.name) ?? [],

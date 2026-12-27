@@ -208,6 +208,24 @@ describe('import dialog', () => {
         expect(api.previewRulesPack).toHaveBeenCalledTimes(2);
     });
 
+    it('keeps the plan and the choices beside an error', async () => {
+        await openImport();
+        api.previewRulesPack.mockRejectedValueOnce(new Error('slow down'));
+
+        const existing = () =>
+            within(screen.getByRole('radiogroup', { name: 'Clash' })).getByRole(
+                'radio',
+                { name: 'Existing' }
+            );
+
+        fireEvent.click(existing());
+
+        await screen.findByText('slow down');
+        expect(screen.getByText('Fresh')).toBeTruthy();
+        expect((existing() as HTMLInputElement).checked).toBe(true);
+        expect(addButton().disabled).toBe(true);
+    });
+
     it('takes the pack of another campaign the user runs', async () => {
         api.listOwnCampaigns.mockResolvedValue([
             { id: 'c1', name: 'Here', members: [{ userId: 'me', role: 'dm' }] },
@@ -248,6 +266,33 @@ describe('export dialog', () => {
             expect.any(String),
             'application/json'
         );
+    });
+});
+
+describe('export dialog: everything at once', () => {
+    it('clears and selects all', async () => {
+        api.getRulesPack.mockResolvedValue({
+            pack: { mechanics: [], scales: [] },
+            skipped: [],
+            hidden: [],
+            iconsDropped: [],
+        });
+        mount(<ExportDialog campaignId="c1" onClose={vi.fn()} />);
+
+        const checked = () =>
+            screen
+                .getAllByRole('checkbox')
+                .filter((c) => c.getAttribute('aria-checked') === 'true');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+        expect(checked()).toHaveLength(0);
+        expect(
+            (screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement)
+                .disabled
+        ).toBe(true);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+        expect(checked()).toHaveLength(2);
     });
 });
 

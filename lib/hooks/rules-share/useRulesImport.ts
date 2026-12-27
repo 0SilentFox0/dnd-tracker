@@ -117,9 +117,22 @@ function useImportPlan(campaignId: string, revision: number, pack: unknown) {
         retry: false,
     });
 
+    const [kept, setKept] = useState<{
+        revision: number;
+        data: NonNullable<typeof query.data>;
+    }>();
+
+    const fresh = query.isPlaceholderData ? undefined : query.data;
+
+    if (fresh && fresh !== kept?.data) setKept({ revision, data: fresh });
+
+    // an error leaves the last plan of this pack on screen
+    const data =
+        query.data ?? (kept?.revision === revision ? kept.data : undefined);
+
     const pending = choices.revision === revision ? choices.map : {};
 
-    const entries: PlanEntry[] = (query.data?.plan.entries ?? []).map((e) => {
+    const entries: PlanEntry[] = (data?.plan.entries ?? []).map((e) => {
         const wanted = pending[e.key];
 
         return wanted && e.allowed.includes(wanted)
@@ -129,8 +142,10 @@ function useImportPlan(campaignId: string, revision: number, pack: unknown) {
 
     return {
         query,
+        data,
         entries,
         isSettled:
+            !query.error &&
             (choices.revision !== revision || settled === choices) &&
             !query.isFetching &&
             !query.isPlaceholderData,
@@ -167,7 +182,7 @@ export function useRulesImport(campaignId: string) {
         error instanceof ApiError && error.errorKey === API_ERRORS.RULES_CHANGED;
 
     const run = async (): Promise<boolean> => {
-        const basis = plan.query.data?.basis;
+        const basis = plan.data?.basis;
 
         if (!basis) return false;
 
@@ -196,7 +211,7 @@ export function useRulesImport(campaignId: string) {
         }
     };
 
-    const { data } = plan.query;
+    const { data } = plan;
 
     const added = plan.entries.some(
         (e) => e.choice === 'take' || e.choice === 'separate'
@@ -211,7 +226,7 @@ export function useRulesImport(campaignId: string) {
             skipped: source.skipped,
         },
         plan:
-            source.picked && !source.error && !plan.query.error
+            source.picked && !source.error && (data || !plan.query.error)
                 ? {
                       entries: plan.entries,
                       texts: data?.texts ?? {},
