@@ -122,7 +122,10 @@ function veilMagic(magic: Node, hidden: Hidden): Node {
         ...(isRecord(roll) && {
             roll: {
                 ...roll,
-                ...(mentions(roll.bonus, hidden) && { bonus: 0 }),
+                ...(mentions(roll.bonus, hidden) && {
+                    bonus: 0,
+                    bonusHidden: true,
+                }),
                 ...(isRecord(roll.onFail) && {
                     onFail: cutEffects(roll.onFail, 'effects', hidden),
                 }),

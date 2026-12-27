@@ -155,15 +155,19 @@ export function shortageLine(
     }
 }
 
-/** The die field of the campaign's roll: the total to reach and, where it names no scale, the bonus */
+/** The die field of the campaign's roll: the total to reach and the bonus, or that only the DM knows it */
 export function layerRollHint(
     rules: Ruleset,
     caster: BattleParticipant,
     level: number
-): { target: number; bonus?: number } | null {
+): { target: number; bonus?: number; hidden?: true } | null {
     const roll = rules.magicLayers?.roll;
 
     if (!roll) return null;
+
+    const target = roll.atLeast + roll.perLevel * level;
+
+    if (roll.bonusHidden) return { target, hidden: true };
 
     const bonus =
         typeof roll.bonus === 'number'
@@ -173,7 +177,7 @@ export function layerRollHint(
               : undefined;
 
     return {
-        target: roll.atLeast + roll.perLevel * level,
+        target,
         ...(bonus !== undefined && { bonus }),
     };
 }

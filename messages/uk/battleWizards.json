@@ -206,6 +206,7 @@
       "noMana": "Немає мани",
       "creature": "1/{uses} запасу, лишилося {percent}%",
       "rollNeeded": "Кидок на закляття: потрібно {target}+",
+      "rollBonusHidden": "бонус знає ДМ",
       "rollAuto": "Кидок на закляття кине сервер",
       "veiled": "Рівень {level}"
     }

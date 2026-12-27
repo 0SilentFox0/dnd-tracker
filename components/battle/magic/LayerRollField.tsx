@@ -17,7 +17,7 @@ export function LayerRollField({
 
     if (!view.rollHint) return null;
 
-    const { target, bonus } = view.rollHint;
+    const { target, bonus, hidden } = view.rollHint;
 
     const label = t('rollNeeded', { target });
 
@@ -32,6 +32,11 @@ export function LayerRollField({
                     {bonus !== undefined && (
                         <span className="block text-xs text-hud-muted">
                             d{LAYER_ROLL_SIDES} {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
+                        </span>
+                    )}
+                    {hidden && (
+                        <span className="block text-xs text-hud-muted">
+                            {t('rollBonusHidden')}
                         </span>
                     )}
                 </span>

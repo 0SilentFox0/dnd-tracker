@@ -31,6 +31,8 @@ const RollSchema = z.object({
         FormulaSchema,
         z.literal('spellAttack'),
     ]),
+    /** Set on the rules a player gets when the bonus reads a scale of the DM */
+    bonusHidden: z.boolean().optional(),
     atLeast: z.number().int().min(1).max(60),
     perLevel: z.number().int().min(0).max(10),
     fromLevel: z.number().int().min(1).max(9),
