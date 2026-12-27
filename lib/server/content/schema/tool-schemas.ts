@@ -192,6 +192,14 @@ function flagSchema(flag: string | undefined): Schema {
     return build(member, STUB_STOPS);
 }
 
+// set by the player view only, so the model has no use for it
+const withoutServerMarks = (schema: Schema): Schema =>
+    JSON.parse(
+        JSON.stringify(schema, (key, value: unknown) =>
+            key === 'bonusHidden' ? undefined : value
+        )
+    ) as Schema;
+
 const memo = new Map<string, Schema>();
 
 function compute(input: {
@@ -247,7 +255,8 @@ function compute(input: {
         return build(`Effect.${input.effectKind}`, STUB_STOPS);
     }
 
-    if (kind === 'rules') return build('RulesetPatch', STOPS);
+    if (kind === 'rules')
+        return withoutServerMarks(build('RulesetPatch', STOPS));
 
     const contributed = systemContent('schemaTargets')[kind];
 
