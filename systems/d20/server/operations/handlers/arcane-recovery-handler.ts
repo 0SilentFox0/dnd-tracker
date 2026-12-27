@@ -15,6 +15,7 @@ import { readResources } from '@/lib/utils/systems-kit/hero';
 import {
     applyArcaneRecovery,
     type ArcaneRecoveryFailure,
+    type ArcaneRecoveryOffer,
     arcaneRecoveryOffer,
 } from '@/systems/d20/rules/rest/arcane-recovery';
 import { pickedLevels } from '@/systems/d20/rules/rest/picked-levels';
@@ -28,6 +29,22 @@ const ERRORS: Record<ArcaneRecoveryFailure, string> = {
     notSpent: API_ERRORS.ARCANE_RECOVERY_INVALID,
     budget: API_ERRORS.ARCANE_RECOVERY_INVALID,
 };
+
+/** What the journal names besides slots; the names are the ones of the day of the rest */
+function cameBack(
+    offer: ArcaneRecoveryOffer,
+    picks: ArcaneRecoveryInput['picks'],
+    manaName: string | undefined
+) {
+    if (offer.mana !== undefined)
+        return { mana: offer.mana, ...(manaName && { pool: manaName }) };
+
+    const copies = offer.copies?.flatMap(({ key, spell }) =>
+        picks[key] && spell ? [`${spell} ×${picks[key]}`] : []
+    );
+
+    return copies?.length ? { copies: copies.join(', ') } : {};
+}
 
 export async function arcaneRecoveryFor(
     { access, character }: CharacterGate,
@@ -87,6 +104,7 @@ export async function arcaneRecoveryFor(
                         offer.mana === undefined
                             ? pickedLevels(body.picks)
                             : offer.budget,
+                    ...cameBack(offer, body.picks, rules.magicLayers?.mana.name),
                 },
             },
         ]);
