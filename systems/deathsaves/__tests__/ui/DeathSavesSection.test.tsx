@@ -17,7 +17,7 @@ const renderSection = (enabled: boolean) => {
 
     render(
         <DeathSavesSection
-            form={{ campaignId: 'c1', data, set } as RulesFormState}
+            form={{ campaignId: 'c1', data, isDirty: false, set } as RulesFormState}
         />
     );
 

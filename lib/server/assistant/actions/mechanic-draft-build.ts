@@ -153,7 +153,7 @@ function assertFitsRules(mechanic: CustomMechanic, rules: Ruleset): void {
             problem.code === 'effectOutside'
                 ? API_ERRORS.MECHANIC_DRAFT_EFFECT
                 : API_ERRORS.MECHANIC_DRAFT_CONDITION,
-            problem.names
+            'names' in problem ? problem.names : undefined
         );
 
     const custom = new Set<string>(
@@ -168,7 +168,7 @@ function assertFitsRules(mechanic: CustomMechanic, rules: Ruleset): void {
         throw fail(API_ERRORS.MECHANIC_DRAFT_CONDITION, missing);
 
     for (const warning of warnings)
-        throw fail(API_ERRORS.MECHANIC_DRAFT_VARIABLE, warning.names);
+        throw fail(API_ERRORS.MECHANIC_DRAFT_VARIABLE, 'names' in warning ? warning.names : undefined);
 }
 
 const REF_KEYS = { unitId: 'units', spellId: 'spells', spellIds: 'spells' };

@@ -11,7 +11,12 @@ const heroScaling = DEFAULT_RULES.heroScaling;
 const renderSection = () => {
     const set = vi.fn();
 
-    const form: RulesFormState = { campaignId: 'c1', data: DEFAULT_RULES, set };
+    const form: RulesFormState = {
+        campaignId: 'c1',
+        data: DEFAULT_RULES,
+        isDirty: false,
+        set,
+    };
 
     render(<HeroScalingSection form={form} />);
 

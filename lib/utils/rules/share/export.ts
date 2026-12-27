@@ -163,7 +163,11 @@ export function buildPack(
 
     const conditions = customConditionsOf(rules)
         .filter((c) => needed.conditions.has(c.key))
-        .flatMap((c): Condition[] => seal(c, c.name) ?? []);
+        .flatMap((c): Condition[] => {
+            const sealed = seal(c, c.name);
+
+            return sealed ? [sealed] : [];
+        });
 
     const list = refs();
 

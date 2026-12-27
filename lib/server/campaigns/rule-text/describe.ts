@@ -3,7 +3,7 @@ import { formatText } from '@/lib/i18n/translate/text-ref';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { typedConditionLabel } from '@/lib/utils/abilities/registry/labels';
-import type { StaticEffect } from '@/lib/utils/abilities/schema/effects/effects';
+import type { Effect } from '@/lib/utils/abilities/schema/effects/effects';
 import { hasCheck } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import {
     abilityRegistryOf,
@@ -31,7 +31,7 @@ import type { RuleText } from '@/types/rules-share';
 
 export const describeEffects = (
     t: Translator,
-    effects: readonly StaticEffect[],
+    effects: readonly Effect[],
     rules: Ruleset
 ) =>
     effects

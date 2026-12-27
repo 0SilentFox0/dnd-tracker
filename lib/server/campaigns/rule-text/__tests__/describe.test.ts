@@ -88,7 +88,7 @@ describe.each(LOCALES)('rule texts in %s', (locale) => {
                 key: 'custom:tired',
                 name: 'Tired',
                 description: 'Worn out.',
-                markers: ['prone'],
+                markers: ['no_reaction'],
                 abilityEffects: [
                     { kind: 'modifyStat', stat: 'attackBonus', flat: -2 },
                 ],
