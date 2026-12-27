@@ -1,1 +1,6 @@
-export { describeCondition, describeMechanic, describeScale } from './describe';
+export {
+    describeCondition,
+    describeEffects,
+    describeMechanic,
+    describeScale,
+} from './describe';

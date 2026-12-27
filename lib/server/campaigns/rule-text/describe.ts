@@ -29,7 +29,7 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CustomCondition } from '@/lib/utils/rules/share/pack';
 import type { RuleText } from '@/types/rules-share';
 
-const effectsText = (
+export const describeEffects = (
     t: Translator,
     effects: readonly StaticEffect[],
     rules: Ruleset
@@ -74,7 +74,7 @@ function thresholdLine(
     { name, when, value, effects }: ScaleThreshold,
     rules: Ruleset
 ): string {
-    const text = effectsText(t, effects, rules);
+    const text = describeEffects(t, effects, rules);
 
     const key = `ruleBook.scale.threshold.${when}`;
 
@@ -134,7 +134,7 @@ export function describeCondition(
             ? [t('ruleBook.condition.markers', { names: markers.join(', ') })]
             : []),
         ...(c.abilityEffects ?? []).map((effect) =>
-            effectsText(t, [effect], rules)
+            describeEffects(t, [effect], rules)
         ),
     ];
 

@@ -55,5 +55,62 @@
   },
   "condition": {
     "markers": "Also counts as: {names}"
+  },
+  "magic": {
+    "pay": {
+      "system": "Payment as the system does",
+      "mana": "Spells are paid with mana",
+      "copies": "Prepared copies",
+      "charges": "Charges",
+      "health": "Spells are paid with health",
+      "scale": "Spells are paid with a scale",
+      "none": "Spells cost nothing"
+    },
+    "reserve": "Reserve: {name}",
+    "max": {
+      "slots": "Maximum: from the slot table",
+      "formula": "Maximum: by formula",
+      "secret": "Maximum: only the DM knows the details"
+    },
+    "scaleSpend": "A spell lowers the “{name}” scale",
+    "scaleGain": "A spell raises the “{name}” scale",
+    "level": "{level}: {value}",
+    "prices": "Price by spell level: {list}",
+    "healthPrices": "Price in health (HP) by spell level: {list}",
+    "shortfall": "When the reserve runs short, health may pay",
+    "charges": {
+      "battle": "Uses by spell level in every battle: {list}",
+      "short": "Uses by spell level, back after a short rest: {list}",
+      "long": "Uses by spell level, back after a long rest: {list}"
+    },
+    "short": {
+      "none": "A short rest returns nothing",
+      "half": "A short rest returns half",
+      "all": "A short rest returns everything",
+      "number": "A short rest returns {amount}"
+    },
+    "longRest": "A long rest returns everything",
+    "perRound": "From round 2, {amount} returns every round",
+    "start": {
+      "full": "A battle starts with a full reserve",
+      "empty": "A battle starts with an empty reserve"
+    },
+    "roll": {
+      "title": "Casting roll",
+      "from": "Spells of level {level} and higher need a roll",
+      "target": "Target: {atLeast}, plus {perLevel} per spell level",
+      "bonus": {
+        "spellAttack": "Bonus: spell attack",
+        "number": "Bonus: {value}",
+        "formula": "Bonus: by formula",
+        "secret": "Bonus: only the DM knows the details"
+      },
+      "fail": {
+        "full": "On a failure the full price is paid",
+        "half": "On a failure half the price is paid",
+        "none": "On a failure nothing is paid"
+      },
+      "effects": "What a failure does: {effects}"
+    }
   }
 }

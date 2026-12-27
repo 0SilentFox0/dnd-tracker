@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import '@/lib/test/install-systems';
 import { LOCALES } from '@/lib/i18n/config';
 import { buildRuleBook } from '@/lib/server/campaigns/rule-book';
-import { scaleRules } from '@/lib/test/scale-payment';
+import { scaleRules, SECRET } from '@/lib/test/scale-payment';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import en from '@/messages/en/rules.json';
 import uk from '@/messages/uk/rules.json';
@@ -153,5 +154,107 @@ describe('the rule book', () => {
         expect(titles(out, 'settings')).not.toContain(
             locale === 'uk' ? uk.mechanics.tables.label : en.mechanics.tables.label
         );
+    });
+});
+
+const layers = (over: object) => ({
+    magicLayers: { ...parseRules(base).magicLayers, ...over },
+});
+
+const roll = {
+    bonus: 'spellAttack',
+    atLeast: 12,
+    perLevel: 2,
+    fromLevel: 3,
+    rolls: 'player',
+    onFail: { cost: 'half', effects: [] },
+};
+
+const magicText = async (rules: object, locale: 'uk' | 'en') =>
+    JSON.stringify(
+        section(await buildRuleBook({ ...base, ...rules }, locale), 'magic') ??
+            null
+    );
+
+describe('the magic section of the book', () => {
+    it('is absent while spells are cast as the system does', async () => {
+        const out = await book(layers({}));
+
+        expect(section(out, 'magic')).toBeUndefined();
+    });
+
+    const cases: Array<[string, object]> = [
+        ['mana', { payment: 'mana', shortfall: 'health' }],
+        [
+            'mana by formula',
+            {
+                payment: 'mana',
+                mana: { ...parseRules(base).magicLayers.mana, name: 'Flow' },
+                recovery: { short: 4, perRound: 2, start: 'empty' },
+            },
+        ],
+        ['copies', { payment: 'copies' }],
+        ['charges', { payment: 'charges' }],
+        ['health', { payment: 'health' }],
+        ['none', { payment: 'none' }],
+        ['a roll only', { roll }],
+        ['a flat roll', { roll: { ...roll, bonus: 5 } }],
+    ];
+
+    it.each(LOCALES.flatMap((l) => cases.map(([n, c]) => [l, n, c] as const)))(
+        'reads in words (%s, %s)',
+        async (locale, _name, over) => {
+            const text = await magicText(layers(over), locale);
+
+            expect(text).not.toBe('null');
+            expect(text).not.toMatch(RAW);
+        }
+    );
+
+    it('tells the price by level and the recovery', async () => {
+        const text = await magicText(
+            layers({
+                payment: 'mana',
+                recovery: { short: 'half', perRound: 3, start: 'full' },
+            }),
+            'en'
+        );
+
+        expect(text).toContain('1: 2; 2: 3');
+        expect(text).toContain('A short rest returns half');
+        expect(text).toContain('3 returns every round');
+    });
+
+    it.each(LOCALES)('names a scale everyone sees (%s)', async (locale) => {
+        const rules = scaleRules('all');
+
+        const text = await magicText(
+            { scales: rules.scales, magicLayers: rules.magicLayers },
+            locale
+        );
+
+        expect(text).toContain('Gloomtide');
+        expect(text).toContain('37');
+        expect(text).not.toMatch(RAW);
+    });
+
+    it.each(LOCALES)('tells nothing of a DM scale (%s)', async (locale) => {
+        for (const over of [{}, { enabled: false }]) {
+            const rules = scaleRules('dm', over);
+
+            const text = await magicText(
+                {
+                    scales: rules.scales,
+                    magicLayers: { ...rules.magicLayers, roll },
+                },
+                locale
+            );
+
+            expect(text).not.toMatch(SECRET);
+            expect(text).not.toMatch(RAW);
+            expect(text).toContain(
+                locale === 'uk' ? 'Подробиці' : 'only the DM knows'
+            );
+        }
     });
 });
