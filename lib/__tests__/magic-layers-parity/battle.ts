@@ -338,11 +338,13 @@ async function play(setup: Setup, dice: Dice) {
 
             tally.windows++;
 
-            const offer = pick(pending.shown.offers, decide) as {
+            const offers: readonly {
                 reactorId: string;
                 slotLevels?: number[];
                 system?: unknown;
-            };
+            }[] = pending.shown.offers;
+
+            const offer = pick(offers, decide);
 
             const roll = decide();
 

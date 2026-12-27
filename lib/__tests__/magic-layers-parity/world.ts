@@ -5,10 +5,8 @@ import { join } from 'node:path';
 import { type Row, spellStore } from './db';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import {
-    type BuildPreloaded,
-    createBattleParticipantFromCharacter,
-} from '@/lib/server/battles/participant/from-character';
+import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
+import type { BuildPreloaded } from '@/lib/server/battles/participant/from-character/resources';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import type { Rng } from '@/lib/utils/common/rng';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
