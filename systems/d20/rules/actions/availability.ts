@@ -10,6 +10,7 @@ import {
     actionReason,
     baseMovement,
     canInteract,
+    canPay,
     type CoreActionAvailability,
     type CoreActionDef,
     findFlags,
@@ -190,12 +191,22 @@ export function coreActionAvailability(
 ): CoreActionAvailability {
     const cost = coreActionCost(key, actor, participants);
 
-    if (cost === 'bonusAction' && actor.actionFlags.hasUsedBonusAction)
+    if (
+        cost === 'bonusAction' &&
+        !canPay(actor, { kind: 'minor', use: `action:${key}` }, rules)
+    )
         return { ok: false, reason: actionReason('bonusUsed') };
 
     if (
         cost === 'action' &&
-        actor.actionFlags.hasUsedAction &&
+        !canPay(
+            actor,
+            {
+                kind: 'main',
+                use: isAttackAction(key) ? 'attack' : `action:${key}`,
+            },
+            rules
+        ) &&
         !(isAttackAction(key) && hasPoolAttack(actor))
     )
         return { ok: false, reason: actionReason('actionUsed') };

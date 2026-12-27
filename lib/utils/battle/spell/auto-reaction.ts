@@ -43,15 +43,9 @@ const inRange = (
 
     const resolved = targeting && resolveTargeting(targeting, attacker);
 
-    const range =
-        resolved && 'range' in resolved ? resolved.range : undefined;
+    const range = resolved && 'range' in resolved ? resolved.range : undefined;
 
-    if (
-        range === undefined ||
-        !map ||
-        !isOnMap(target) ||
-        !isOnMap(attacker)
-    )
+    if (range === undefined || !map || !isOnMap(target) || !isOnMap(attacker))
         return true;
 
     const grid = gridOf(map);
@@ -111,7 +105,7 @@ export function runAutoReactions(
             continue;
 
         if (
-            reactionsOf(flow.ctx.rules).blocker(holder) ||
+            reactionsOf(flow.ctx.rules).blocker(holder, flow.ctx.rules) ||
             !anchoredOn(target, holderId, grant.inline.anchorMarkId) ||
             !inRange(grant, target, attacker, flow.ctx.map, flow.ctx.rules)
         )

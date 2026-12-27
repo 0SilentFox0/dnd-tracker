@@ -7,6 +7,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     lineText,
     logFields,
     type MutationResult,
@@ -19,7 +20,10 @@ import { rngOf } from '@/lib/utils/common/rng';
 import { WFRP_ERRORS } from '@/systems/wfrp/rules/public';
 import { isCanonDispel } from '@/systems/wfrpmagic/rules/dispel/dispel';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
-import { sustainableZonesOf, wfrpSustainTest } from '@/systems/wfrpmagic/rules/sustain-zone';
+import {
+    sustainableZonesOf,
+    wfrpSustainTest,
+} from '@/systems/wfrpmagic/rules/sustain-zone';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
 export const sustainZoneSchema = z
@@ -50,7 +54,10 @@ export function sustainedMap(
                     k,
                     c.untilRound === undefined
                         ? c
-                        : { ...c, untilRound: Math.max(c.untilRound, round + 1) },
+                        : {
+                              ...c,
+                              untilRound: Math.max(c.untilRound, round + 1),
+                          },
                 ],
             ];
         })
@@ -101,7 +108,13 @@ export function sustainZoneMutation(
             WFRP_ERRORS.WAR_WIZARD_NO_MAGIC
         );
 
-    if (actor.actionFlags.hasUsedAction)
+    if (
+        !canPay(
+            actor,
+            { kind: 'main', use: 'action:sustainZone' },
+            ctx.meta.rules
+        )
+    )
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     const map = ctx.meta.map;
@@ -111,7 +124,10 @@ export function sustainZoneMutation(
     );
 
     if (!map || !zone)
-        throw new BattleRuleError('invalid_target', WFRP_ERRORS.SUSTAIN_NO_ZONE);
+        throw new BattleRuleError(
+            'invalid_target',
+            WFRP_ERRORS.SUSTAIN_NO_ZONE
+        );
 
     const round = ctx.scene.round;
 
@@ -121,7 +137,11 @@ export function sustainZoneMutation(
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
 
-    const updated = applyMainActionUsed(actor);
+    const updated = applyMainActionUsed(
+        actor,
+        ctx.meta.rules,
+        'action:sustainZone'
+    );
 
     const action = newBattleAction(
         actor,

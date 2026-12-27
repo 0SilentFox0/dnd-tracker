@@ -4,16 +4,22 @@ import { AttackType, EffectMarker } from '@/lib/constants/battle';
 import {
     actionReason,
     attackKindOf,
+    canPay,
     hasCondition,
     hasEffectMarker,
     isActive,
+    type Ruleset,
 } from '@/lib/utils/battle/kit';
 import { getDisabledAttackKinds } from '@/lib/utils/systems-kit/battle';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-export function reactionBlocker(p: BattleParticipant): LogLine | null {
-    if (p.actionFlags.hasUsedReaction) return actionReason('reactionUsed');
+export function reactionBlocker(
+    p: BattleParticipant,
+    rules: Ruleset
+): LogLine | null {
+    if (!canPay(p, { kind: 'reaction' }, rules))
+        return actionReason('reactionUsed');
 
     return !isActive(p) ||
         hasCondition(p, 'incapacitated') ||
@@ -22,7 +28,8 @@ export function reactionBlocker(p: BattleParticipant): LogLine | null {
         : null;
 }
 
-export const canReact = (p: BattleParticipant) => reactionBlocker(p) === null;
+export const canReact = (p: BattleParticipant, rules: Ruleset) =>
+    reactionBlocker(p, rules) === null;
 
 export function pickMeleeAttack(p: BattleParticipant): BattleAttack | null {
     if (getDisabledAttackKinds(p).melee) return null;

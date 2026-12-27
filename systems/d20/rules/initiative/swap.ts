@@ -1,6 +1,11 @@
 import { markSwapUsed, swapUsed } from './swap-state';
 
-import { findFlags, hasCondition, isActive } from '@/lib/utils/battle/kit';
+import {
+    findFlags,
+    hasCondition,
+    isActive,
+    turnUntouched,
+} from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
 
 export type SwapRefusal =
@@ -30,9 +35,7 @@ export type SwapResult =
 const idOf = (p: BattleParticipant) => p.basicInfo.id;
 
 const spentTurn = (p: BattleParticipant): boolean =>
-    p.actionFlags.hasUsedAction ||
-    p.actionFlags.hasUsedBonusAction ||
-    (p.battleData.movementUsed ?? 0) > 0;
+    !turnUntouched(p) || (p.battleData.movementUsed ?? 0) > 0;
 
 const hasActed = (p: BattleParticipant, index: number, turnIndex: number) =>
     index < turnIndex || (index === turnIndex && spentTurn(p));
@@ -105,12 +108,18 @@ export function swapInitiative(input: SwapInput): SwapResult {
 
     next[actorIndex] = {
         ...ally,
-        abilities: { ...ally.abilities, initiative: actor.abilities.initiative },
+        abilities: {
+            ...ally.abilities,
+            initiative: actor.abilities.initiative,
+        },
     };
 
     next[allyIndex] = markSwapUsed({
         ...actor,
-        abilities: { ...actor.abilities, initiative: ally.abilities.initiative },
+        abilities: {
+            ...actor.abilities,
+            initiative: ally.abilities.initiative,
+        },
     });
 
     return { ok: true, order: next.map(idOf), participants: next };

@@ -27,7 +27,7 @@ export function reactorSpellIds(
     const { blocker } = reactionsOf(rules);
 
     return knownSpellIds(
-        participants.filter((p) => isActive(p) && blocker(p) === null)
+        participants.filter((p) => isActive(p) && blocker(p, rules) === null)
     );
 }
 

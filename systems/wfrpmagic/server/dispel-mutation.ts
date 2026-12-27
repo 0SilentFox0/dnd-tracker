@@ -7,6 +7,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     findParticipant,
     lineText,
     logFields,
@@ -87,7 +88,13 @@ export function dispelMutation(
 
     assertCanAct(ctx, id);
 
-    if (dispeller.actionFlags.hasUsedAction)
+    if (
+        !canPay(
+            dispeller,
+            { kind: 'main', use: 'action:dispel' },
+            ctx.meta.rules
+        )
+    )
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     const held = heldSpellsOf(target).find(
@@ -113,15 +120,18 @@ export function dispelMutation(
         presetRoll: body.serverRoll ? undefined : body.roll,
     });
 
-    const next = withMagicState(applyMainActionUsed(dispeller), {
-        dispelProgress: result.done
-            ? undefined
-            : {
-                  targetId: target.basicInfo.id,
-                  castId: held.castId,
-                  progress: result.progress,
-              },
-    });
+    const next = withMagicState(
+        applyMainActionUsed(dispeller, rules, 'action:dispel'),
+        {
+            dispelProgress: result.done
+                ? undefined
+                : {
+                      targetId: target.basicInfo.id,
+                      castId: held.castId,
+                      progress: result.progress,
+                  },
+        }
+    );
 
     const participants = replaceParticipant(ctx.participants, next);
 

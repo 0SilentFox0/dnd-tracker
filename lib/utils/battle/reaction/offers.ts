@@ -247,7 +247,7 @@ export function reactionOffers(args: ReactionOffersArgs): ReactionOffer[] {
         if (
             !isActive(p) ||
             p.basicInfo.id === attacker.basicInfo.id ||
-            blocker(p) !== null ||
+            blocker(p, rules) !== null ||
             (map && !wallsAllowSight(map, p, attacker, cellFeetOf(rules)))
         )
             return [];

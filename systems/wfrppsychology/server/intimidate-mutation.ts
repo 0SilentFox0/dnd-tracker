@@ -6,6 +6,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     inPlay,
     isHostile,
     logFields,
@@ -160,7 +161,13 @@ export function intimidateMutation(
 
     const actor = requireOwnTurnActor(ctx, body.participantId);
 
-    if (actor.actionFlags.hasUsedAction)
+    if (
+        !canPay(
+            actor,
+            { kind: 'main', use: 'action:intimidate' },
+            ctx.meta.rules
+        )
+    )
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     const target = intimidateTarget(ctx, actor, body);
@@ -179,7 +186,11 @@ export function intimidateMutation(
         !isFrenzied(target) &&
         !isPsychImmune(ctx.participants, body.targetId, ctx.meta.rules);
 
-    const used = applyMainActionUsed(actor);
+    const used = applyMainActionUsed(
+        actor,
+        ctx.meta.rules,
+        'action:intimidate'
+    );
 
     const round = ctx.scene.round;
 

@@ -6,7 +6,9 @@ import { AttackType } from '@/lib/constants/battle';
 import {
     attackKindOf,
     BattleRuleError,
+    canPay,
     hasTrait,
+    type Ruleset,
 } from '@/lib/utils/battle/kit';
 import type {
     SecondaryAttackRules,
@@ -16,13 +18,15 @@ import { isFiveE, nickFree } from '@/systems/d20/rules/public';
 import { OFFHAND_ERRORS } from '@/systems/offhand/constants/errors';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
-const isReady = (p: BattleParticipant): boolean =>
+const canPayBonus = (p: BattleParticipant, rules: Ruleset): boolean =>
+    canPay(p, { kind: 'minor', use: 'secondAttack' }, rules);
+
+const isReady = (p: BattleParticipant, rules: Ruleset): boolean =>
     isFiveE(p) &&
     !!OFFHAND.of(p)?.attackedWithLight &&
     p.battleData.attacks.some(
         (a) =>
-            a.hand === 'off' &&
-            (!p.actionFlags.hasUsedBonusAction || !!nickFree(p, a, 0))
+            a.hand === 'off' && (canPayBonus(p, rules) || !!nickFree(p, a, 0))
     );
 
 function weaponError(attack: BattleAttack): string | undefined {
@@ -47,17 +51,14 @@ export const OFF_HAND_RULES: SecondaryAttackRules = {
 
         return named ?? held[0];
     },
-    assert: (attacker, attack) => {
-        if (
-            attacker.actionFlags.hasUsedBonusAction &&
-            !nickFree(attacker, attack, 0)
-        )
+    assert: (attacker, attack, rules) => {
+        if (!canPayBonus(attacker, rules) && !nickFree(attacker, attack, 0))
             throw new BattleRuleError(
                 'action_used',
                 API_ERRORS.BONUS_ACTION_USED
             );
 
-        const error = isReady(attacker)
+        const error = isReady(attacker, rules)
             ? weaponError(attack)
             : API_ERRORS.OFF_HAND_NEEDS_ATTACK;
 

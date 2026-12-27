@@ -132,7 +132,7 @@ export type ActionAssertCtx =
           kind: 'cast';
           actor: BattleParticipant;
           magic?: SpellMagic;
-          rules?: Ruleset;
+          rules: Ruleset;
       };
 
 export type RollVerdict = 'hit' | 'crit' | 'miss' | 'critFail';

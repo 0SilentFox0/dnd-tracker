@@ -5,7 +5,7 @@ import { wfrpState, withWfrpState } from '../../state';
 import { hasTalent } from '../../traits/talents';
 
 import { AttackType } from '@/lib/constants/battle';
-import { type Ruleset, withAttacksLeft } from '@/lib/utils/battle/kit';
+import { canPay, type Ruleset, withAttacksLeft } from '@/lib/utils/battle/kit';
 import { wfrpAttackBlocked } from '@/systems/wfrp/rules/combat/maneuvers/disarm';
 import { isDistracted } from '@/systems/wfrp/rules/combat/maneuvers/trade-markers';
 import type {
@@ -105,7 +105,7 @@ export function secondAttackBlocker(
 
     if (wfrpState(p).momentumAttack) return 'used';
 
-    if (!p.actionFlags.hasUsedAction) return 'action';
+    if (canPay(p, { kind: 'main', use: 'attack' }, rules)) return 'action';
 
     const { lastHand } = wfrpState(p);
 

@@ -257,7 +257,10 @@ function assertActionAvailable(
     const { definition } = spell;
 
     if (definition.cost === 'reaction' && !free) {
-        const blocker = reactionsOf(ctx.meta.rules).blocker(caster);
+        const blocker = reactionsOf(ctx.meta.rules).blocker(
+            caster,
+            ctx.meta.rules
+        );
 
         if (blocker) throw ruleErrorOf('action_rejected', blocker);
     } else assertCanAct(ctx, caster.basicInfo.id, { skipGate: free });

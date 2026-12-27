@@ -155,12 +155,13 @@ describe('wfrp action economy', () => {
     });
 
     it('reactions are blocked in wfrp only', () => {
-        expect(
-            reactionsOf(WFRP_RULES).blocker(wfrp('a'))
-        ).toEqual(actionReason('noReaction'));
+        expect(reactionsOf(WFRP_RULES).blocker(wfrp('a'), WFRP_RULES)).toEqual(
+            actionReason('noReaction')
+        );
         expect(
             reactionsOf(DEFAULT_RULES).blocker(
-                createMockParticipant()
+                createMockParticipant(),
+                DEFAULT_RULES
             )
         ).toBeNull();
     });

@@ -9,6 +9,7 @@ import {
     applyMainActionUsed,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     type MutationResult,
     textRef,
 } from '@/lib/utils/battle/kit';
@@ -38,13 +39,22 @@ export function defensiveMutation(
 
     const actor = requireOwnTurnActor(ctx, body.participantId);
 
-    if (actor.actionFlags.hasUsedAction)
+    if (
+        !canPay(
+            actor,
+            { kind: 'main', use: 'action:defensive' },
+            ctx.meta.rules
+        )
+    )
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
-    const next = withWfrpState(applyMainActionUsed(actor), {
-        defensive: { skill: body.skill },
-        aim: undefined,
-    });
+    const next = withWfrpState(
+        applyMainActionUsed(actor, ctx.meta.rules, 'action:defensive'),
+        {
+            defensive: { skill: body.skill },
+            aim: undefined,
+        }
+    );
 
     return applyChanges(
         ctx,

@@ -102,6 +102,8 @@ describe('wfrp noActions', () => {
         expect(
             noActions.available('dash', actor, [actor], null, WFRP_RULES).ok
         ).toBe(false);
-        expect(noReactions.blocker(actor)).toEqual(actionReason('noReaction'));
+        expect(noReactions.blocker(actor, DEFAULT_RULES)).toEqual(
+            actionReason('noReaction')
+        );
     });
 });

@@ -15,6 +15,7 @@ import {
     attackKindOf,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     isActive,
     isHostile,
     type MutationResult,
@@ -39,7 +40,7 @@ export function aimMutation(
 
     const actor = requireOwnTurnActor(ctx, body.participantId);
 
-    if (actor.actionFlags.hasUsedAction)
+    if (!canPay(actor, { kind: 'main', use: 'action:aim' }, ctx.meta.rules))
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     const target = ctx.participants.find(
@@ -58,9 +59,12 @@ export function aimMutation(
     )
         throw reject(API_ERRORS.ABILITY_TARGET_INVALID);
 
-    const next = withWfrpState(applyMainActionUsed(actor), {
-        aim: { targetId: target.basicInfo.id },
-    });
+    const next = withWfrpState(
+        applyMainActionUsed(actor, ctx.meta.rules, 'action:aim'),
+        {
+            aim: { targetId: target.basicInfo.id },
+        }
+    );
 
     return applyChanges(
         ctx,

@@ -5,4 +5,4 @@ import type { BattleParticipant } from '@/types/battle';
 export const canSecondaryAttack = (
     p: BattleParticipant,
     rules: Ruleset
-): boolean => !!ruleSystemOf(rules).combat.secondaryAttack?.ready(p);
+): boolean => !!ruleSystemOf(rules).combat.secondaryAttack?.ready(p, rules);

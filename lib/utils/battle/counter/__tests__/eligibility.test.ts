@@ -193,7 +193,7 @@ describe('counterReactors', () => {
     it('offers nothing in a system without reactions', () => {
         mocks.off = true;
 
-        expect(noReactions.blocker(wizard())).not.toBeNull();
+        expect(noReactions.blocker(wizard(), DEFAULT_RULES)).not.toBeNull();
         expect(run(wizard())).toEqual([]);
 
         mocks.off = false;

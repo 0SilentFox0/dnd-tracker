@@ -9,6 +9,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     findParticipant,
     isActive,
     lineText,
@@ -58,7 +59,7 @@ export function channelMutation(
             WFRP_ERRORS.WAR_WIZARD_NO_MAGIC
         );
 
-    if (actor.actionFlags.hasUsedAction)
+    if (!canPay(actor, { kind: 'main', use: 'action:channel' }, ctx.meta.rules))
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     const round = ctx.scene.round;
@@ -73,7 +74,11 @@ export function channelMutation(
 
     let participants = replaceParticipant(
         ctx.participants,
-        applyMainActionUsed(channelled.participant)
+        applyMainActionUsed(
+            channelled.participant,
+            ctx.meta.rules,
+            'action:channel'
+        )
     );
 
     const lines = [...channelled.lines];

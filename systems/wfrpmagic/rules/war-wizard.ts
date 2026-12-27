@@ -1,4 +1,5 @@
 import {
+    canPay,
     ruleErrorOf,
     type Ruleset,
     type SpellMagic,
@@ -19,14 +20,14 @@ const WAR_WIZARD_MAX_CN = 5;
 export function warWizardWaiver(
     p: BattleParticipant,
     magic: SpellMagic | undefined,
-    rules?: Ruleset
+    rules: Ruleset
 ): boolean {
     const cn = spellCnOf(magic, rules);
 
     return (
         cn !== undefined &&
         cn <= WAR_WIZARD_MAX_CN &&
-        p.actionFlags.hasUsedAction &&
+        !canPay(p, { kind: 'main', use: 'spell' }, rules) &&
         hasMomentum(p) &&
         hasTalent(p, 'warWizard') &&
         !magicState(p).noMagicThisTurn
@@ -41,5 +42,6 @@ export function assertCast(
     if (magicState(ctx.actor).noMagicThisTurn)
         throw ruleErrorOf('action_rejected', WFRP_ERRORS.WAR_WIZARD_NO_MAGIC);
 
-    if (warWizardWaiver(ctx.actor, ctx.magic, ctx.rules)) return { waivesAction: true };
+    if (warWizardWaiver(ctx.actor, ctx.magic, ctx.rules))
+        return { waivesAction: true };
 }

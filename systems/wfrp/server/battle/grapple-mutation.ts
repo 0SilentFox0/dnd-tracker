@@ -34,6 +34,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     findParticipant,
     isActive,
     logFields,
@@ -240,7 +241,7 @@ export function grappleMutation(
             })
         );
 
-    if (actor.actionFlags.hasUsedAction)
+    if (!canPay(actor, { kind: 'main', use: 'action:grapple' }, ctx.meta.rules))
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     if (body.roll === undefined && !body.serverRoll)
@@ -257,7 +258,7 @@ export function grappleMutation(
         body.serverRoll ? undefined : body.roll
     );
 
-    const used = applyMainActionUsed(actor);
+    const used = applyMainActionUsed(actor, ctx.meta.rules, 'action:grapple');
 
     const params = {
         name: actor.basicInfo.name,

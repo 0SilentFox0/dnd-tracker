@@ -53,7 +53,7 @@ export interface RuleSystemActions {
 
 export interface RuleSystemReactions {
     /** Why the participant cannot react now; null when it can */
-    blocker(p: BattleParticipant): LogLine | null;
+    blocker(p: BattleParticipant, rules: Ruleset): LogLine | null;
 }
 
 /** Actions a creature takes outside its own turn, paid from a pool of their own; a system without them answers with `noOffTurnActions` */

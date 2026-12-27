@@ -37,28 +37,37 @@ describe('d20 off-hand', () => {
         const armed = OFF_HAND_RULES.arm(five(), light);
 
         expect(OFFHAND.of(armed)?.attackedWithLight).toBe(true);
-        expect(OFF_HAND_RULES.ready(armed)).toBe(true);
+        expect(OFF_HAND_RULES.ready(armed, DEFAULT_RULES)).toBe(true);
     });
 
     it('is not ready without the light attack, without an off-hand weapon, or with the bonus action spent', () => {
-        expect(OFF_HAND_RULES.ready(five())).toBe(false);
+        expect(OFF_HAND_RULES.ready(five(), DEFAULT_RULES)).toBe(false);
 
         const armed = OFFHAND.with(five(), { attackedWithLight: true });
 
         expect(
-            OFF_HAND_RULES.ready({
-                ...armed,
-                battleData: {
-                    ...armed.battleData,
-                    attacks: [light],
+            OFF_HAND_RULES.ready(
+                {
+                    ...armed,
+                    battleData: {
+                        ...armed.battleData,
+                        attacks: [light],
+                    },
                 },
-            })
+                DEFAULT_RULES
+            )
         ).toBe(false);
         expect(
-            OFF_HAND_RULES.ready({
-                ...armed,
-                actionFlags: { ...armed.actionFlags, hasUsedBonusAction: true },
-            })
+            OFF_HAND_RULES.ready(
+                {
+                    ...armed,
+                    actionFlags: {
+                        ...armed.actionFlags,
+                        hasUsedBonusAction: true,
+                    },
+                },
+                DEFAULT_RULES
+            )
         ).toBe(false);
     });
 
@@ -70,7 +79,7 @@ describe('d20 off-hand', () => {
             { attackedWithLight: true }
         );
 
-        expect(OFF_HAND_RULES.ready(armed)).toBe(false);
+        expect(OFF_HAND_RULES.ready(armed, DEFAULT_RULES)).toBe(false);
         expect(OFF_HAND_RULES.allowed(armed)).toBe(false);
     });
 

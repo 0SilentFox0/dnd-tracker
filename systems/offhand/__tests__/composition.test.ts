@@ -5,7 +5,10 @@ import {
     dnd5eRules,
 } from '@/lib/__tests__/helpers/dnd5e-modules';
 import { AttackType } from '@/lib/constants/battle';
-import { makeParticipant, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
+import {
+    makeParticipant,
+    resolved,
+} from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -81,7 +84,7 @@ describe('Nick mastery frees the off-hand attack', () => {
     it('the off-hand stays ready after the bonus action was spent', () => {
         const { secondaryAttack } = ruleSystemOf(dnd5eRules()).combat;
 
-        expect(secondaryAttack?.ready(nicker())).toBe(true);
+        expect(secondaryAttack?.ready(nicker(), dnd5eRules())).toBe(true);
     });
 
     it('free() spends the once-per-turn use', () => {
@@ -91,6 +94,6 @@ describe('Nick mastery frees the off-hand attack', () => {
 
         expect(spent).toBeTruthy();
         expect(secondaryAttack?.free?.(spent!, dagger, 1)).toBeNull();
-        expect(secondaryAttack?.ready(spent!)).toBe(false);
+        expect(secondaryAttack?.ready(spent!, dnd5eRules())).toBe(false);
     });
 });

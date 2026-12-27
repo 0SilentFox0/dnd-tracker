@@ -31,6 +31,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     coreTimedKey,
     isActive,
     type LabeledEffectInput,
@@ -265,7 +266,13 @@ export function disengageMutation(
 
     if (hasMomentum(actor)) return freeDisengage(ctx, actor, at, round);
 
-    if (actor.actionFlags.hasUsedAction)
+    if (
+        !canPay(
+            actor,
+            { kind: 'main', use: 'action:disengage' },
+            ctx.meta.rules
+        )
+    )
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     if (body.roll === undefined && !body.serverRoll)
@@ -276,7 +283,7 @@ export function disengageMutation(
         journal,
     });
 
-    const used = applyMainActionUsed(actor);
+    const used = applyMainActionUsed(actor, ctx.meta.rules, 'action:disengage');
 
     const next = escaped
         ? withBoltExtraMove(

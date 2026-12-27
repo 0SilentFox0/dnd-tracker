@@ -24,6 +24,8 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
+    economyOf,
     feetBetween,
     inPlay,
     isAdjacentOnMap,
@@ -95,7 +97,13 @@ function assertTalentUsable(
         if (feet !== null && feet > DISTRACT_RANGE_FT)
             throw reject(WFRP_ERRORS.TALENT_ACTION_RANGE);
     } else {
-        if (actor.actionFlags.hasUsedAction)
+        if (
+            !canPay(
+                actor,
+                { kind: 'main', use: 'action:inFighting' },
+                ctx.meta.rules
+            )
+        )
             throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
         if (!isAdjacentOnMap(ctx.meta.map, actor, target))
@@ -229,10 +237,7 @@ export function talentActionMutation(
                   movementUsed: movementBudget(actor, ctx.meta.rules),
               },
           }
-        : {
-              ...actor,
-              actionFlags: { ...actor.actionFlags, hasUsedAction: true },
-          };
+        : economyOf(ctx.meta.rules).lose(actor, ['main']);
 
     const hit = won
         ? withTradeMarker(

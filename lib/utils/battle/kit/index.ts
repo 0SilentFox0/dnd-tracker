@@ -219,6 +219,7 @@ export {
     canPay,
     economyOf,
     spendOwnAction,
+    turnUntouched,
 } from '@/lib/utils/battle/economy/access';
 export type {
     ActionCost,

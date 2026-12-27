@@ -36,7 +36,9 @@ export const legendaryKindOf = (a: {
 
     const kind = moduleVocab('legendaryKinds').find((k) => flags?.[k.id]);
 
-    return (kind?.id as ModuleVocabId<'legendaryKinds'> | undefined) ?? 'ability';
+    return (
+        (kind?.id as ModuleVocabId<'legendaryKinds'> | undefined) ?? 'ability'
+    );
 };
 
 export const coreActionsOn = (rules?: Ruleset | null): boolean =>
@@ -45,4 +47,4 @@ export const coreActionsOn = (rules?: Ruleset | null): boolean =>
 export const reactionBlockerOf = (
     rules: Ruleset | null | undefined,
     p: BattleParticipant
-): LogLine | null => (rules ? reactionsOf(rules).blocker(p) : null);
+): LogLine | null => (rules ? reactionsOf(rules).blocker(p, rules) : null);

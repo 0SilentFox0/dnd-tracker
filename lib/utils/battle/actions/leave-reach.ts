@@ -78,7 +78,10 @@ const mayStrike = (
         !conditionSourceIds(foe, 'charmed', input.participants).includes(
             input.mover.basicInfo.id
         ) &&
-        !ruleSystemOf(input.rules).combat.reactions?.blocker(rested)
+        !ruleSystemOf(input.rules).combat.reactions?.blocker(
+            rested,
+            input.rules
+        )
     );
 };
 

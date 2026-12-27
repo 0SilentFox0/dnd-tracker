@@ -50,7 +50,7 @@ export async function openCounterIfAny(args: {
         (p) =>
             p.basicInfo.side !== caster.basicInfo.side &&
             isActive(p) &&
-            blocker(p) === null &&
+            blocker(p, ctx.meta.rules) === null &&
             (p.spellcasting.knownSpells.length > 0 ||
                 (p.spellcasting.grants?.length ?? 0) > 0)
     );

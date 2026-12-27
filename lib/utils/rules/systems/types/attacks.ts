@@ -29,14 +29,18 @@ export interface SecondaryAttackRules {
     allowed(attacker: BattleParticipant): boolean;
     /** Whether this item may be worn in the shield cell as the second weapon; without the hook only shields go there */
     fits?(item: SecondHandItem): boolean;
-    ready(attacker: BattleParticipant): boolean;
+    ready(attacker: BattleParticipant, rules: Ruleset): boolean;
     /** The attack a request for a second one means; undefined when the participant has none */
     pick(
         attacks: readonly BattleAttack[],
         attackId: string | undefined
     ): BattleAttack | undefined;
     /** Throws when the second attack cannot be made now or with this weapon */
-    assert(attacker: BattleParticipant, attack: BattleAttack): void;
+    assert(
+        attacker: BattleParticipant,
+        attack: BattleAttack,
+        rules: Ruleset
+    ): void;
     /** Records a main attack so that a second one becomes ready */
     arm(attacker: BattleParticipant, attack: BattleAttack): BattleParticipant;
     /** This second attack is made as part of the Attack action; returns the attacker with the free use spent, or null when the bonus action is needed */

@@ -5,6 +5,7 @@ import {
     type ActionFlow,
     actionReason,
     attackKindOf,
+    economyOf,
     findParticipant,
     isAttackable,
     isHostile,
@@ -28,7 +29,7 @@ export function readiedAttack(
     if (!actor.battleData.readied)
         return reject(actionReason('readiedMissing'));
 
-    const blocker = reactionBlocker(actor);
+    const blocker = reactionBlocker(actor, rules);
 
     if (blocker) return reject(blocker);
 
@@ -82,11 +83,14 @@ export function readiedAttack(
 
     const fresh = findParticipant(flow.ps, actor.basicInfo.id) ?? actor;
 
-    const spent = {
-        ...fresh,
-        battleData: { ...fresh.battleData, readied: undefined },
-        actionFlags: { ...fresh.actionFlags, hasUsedReaction: true },
-    };
+    const spent = economyOf(rules).spend(
+        {
+            ...fresh,
+            battleData: { ...fresh.battleData, readied: undefined },
+        },
+        { kind: 'reaction' },
+        rules
+    );
 
     return {
         participants: replaceParticipant(flow.ps, spent),

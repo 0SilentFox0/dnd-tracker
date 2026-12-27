@@ -479,10 +479,11 @@ describe('canon5e Frenzy restricts actions (p184, p358)', () => {
             assertWfrpAction({
                 kind: 'cast',
                 actor: frenzied(hero(passion('frenzy'))),
+                rules: RULES,
             })
         ).toThrow();
         expect(() =>
-            assertWfrpAction({ kind: 'cast', actor: hero() })
+            assertWfrpAction({ kind: 'cast', actor: hero(), rules: RULES })
         ).not.toThrow();
     });
 });

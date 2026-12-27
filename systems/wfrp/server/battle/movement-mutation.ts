@@ -28,6 +28,7 @@ import {
     battleActionToEvent,
     type BattleMutationContext,
     BattleRuleError,
+    canPay,
     cellDistance,
     cellFeetOf,
     gridOf,
@@ -143,7 +144,7 @@ function sprintMove(
         line: ReturnType<typeof textRef>
     ) => finishMove(ctx, actor, next, line);
 
-    if (actor.actionFlags.hasUsedAction)
+    if (!canPay(actor, { kind: 'main', use: 'action:sprint' }, ctx.meta.rules))
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     if (body.roll === undefined && !body.serverRoll)
@@ -178,9 +179,12 @@ function sprintMove(
 
     const ok = test.outcome === 'success' || test.outcome === 'critical';
 
-    const used = withWfrpState(applyMainActionUsed(actor), {
-        moveMode: 'sprint',
-    });
+    const used = withWfrpState(
+        applyMainActionUsed(actor, ctx.meta.rules, 'action:sprint'),
+        {
+            moveMode: 'sprint',
+        }
+    );
 
     if (!ok)
         return finish(
@@ -234,7 +238,7 @@ function chargeMove(
             API_ERRORS.ABILITY_TARGET_INVALID
         );
 
-    if (actor.actionFlags.hasUsedAction)
+    if (!canPay(actor, { kind: 'main', use: 'action:charge' }, rules))
         throw new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
 
     if (

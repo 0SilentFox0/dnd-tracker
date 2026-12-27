@@ -6,6 +6,7 @@ import {
     actionReason,
     applyBonusActionUsed,
     applyMainActionUsed,
+    canPay,
     dynamicTextRef,
     findParticipant,
     hasPoolAttack,
@@ -37,12 +38,17 @@ function spendAction(
 ): BattleParticipant {
     const attack = isAttackAction(key);
 
-    if (!(attack && hasPoolAttack(actor)) && actor.actionFlags.hasUsedAction)
+    const use = attack ? 'attack' : (`action:${key}` as const);
+
+    if (
+        !(attack && hasPoolAttack(actor)) &&
+        !canPay(actor, { kind: 'main', use }, rules)
+    )
         throw ruleErrorOf('action_used', actionReason('actionUsed'));
 
     return attack
         ? spendFromPool(actor, participants, rules)
-        : applyMainActionUsed(actor);
+        : applyMainActionUsed(actor, rules, use);
 }
 
 function spendForCost(
@@ -53,7 +59,10 @@ function spendForCost(
 ): BattleParticipant {
     const cost = coreActionCost(key, actor, participants);
 
-    if (cost === 'bonusAction' && actor.actionFlags.hasUsedBonusAction)
+    if (
+        cost === 'bonusAction' &&
+        !canPay(actor, { kind: 'minor', use: `action:${key}` }, rules)
+    )
         throw ruleErrorOf('action_used', actionReason('bonusUsed'));
 
     if (cost === 'action') {
@@ -63,11 +72,7 @@ function spendForCost(
         const restricted =
             attack && hasPoolAttack(actor)
                 ? null
-                : restrictedActionBlock(
-                      actor,
-                      attack ? 'attack1' : key,
-                      rules
-                  );
+                : restrictedActionBlock(actor, attack ? 'attack1' : key, rules);
 
         if (restricted) throw ruleErrorOf('action_rejected', restricted);
 
@@ -76,7 +81,7 @@ function spendForCost(
 
     if (cost !== 'bonusAction') return actor;
 
-    return applyBonusActionUsed(actor);
+    return applyBonusActionUsed(actor, rules, `action:${key}`);
 }
 
 export function runCoreAction(

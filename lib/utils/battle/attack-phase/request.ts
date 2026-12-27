@@ -217,7 +217,7 @@ export function validateAttackRequest(
             API_ERRORS.ATTACK_HAND_DISABLED
         );
 
-    if (data.secondary) secondaryAttack?.assert(attacker, attack);
+    if (data.secondary) secondaryAttack?.assert(attacker, attack, rules);
     else assertMainHandWeapon(attack);
 
     assertAttackAllowed(attacker, attack, chosenTargets, order);

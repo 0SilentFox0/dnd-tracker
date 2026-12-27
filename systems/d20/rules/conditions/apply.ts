@@ -12,6 +12,7 @@ import {
     type ApplyConditionResult,
     type ConditionKey,
     dynamicTextRef,
+    economyOf,
     exhaustionLevel,
     findFlags,
     findParticipant,
@@ -206,10 +207,7 @@ export function applyCondition5e(
     let next = upsertLabeled(target, input, opts.round);
 
     if (input.effects?.some((m) => m.type === EffectMarker.NO_REACTION))
-        next = {
-            ...next,
-            actionFlags: { ...next.actionFlags, hasUsedReaction: true },
-        };
+        next = economyOf(opts.rules).lose(next, ['reaction']);
 
     if (opts.key === 'exhaustion') {
         const exhausted = exhaustionEffects(

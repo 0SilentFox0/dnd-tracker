@@ -21,9 +21,7 @@ import {
 } from '@/lib/utils/battle/common/action-flow';
 import type { CritPicker } from '@/lib/utils/battle/crit-choice/types';
 import { spendOwnAction } from '@/lib/utils/battle/economy/access';
-import {
-    spendKeepingNew,
-} from '@/lib/utils/battle/participant/own-action';
+import { spendKeepingNew } from '@/lib/utils/battle/participant/own-action';
 import { castSpell } from '@/lib/utils/battle/spell/cast';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
@@ -59,8 +57,7 @@ const markReacted = (flow: ActionFlow, reactor: BattleParticipant): void => {
             flow,
             spendKeepingNew(
                 p,
-                (x) =>
-                    spendOwnAction(x, { kind: 'reaction' }, flow.ctx.rules),
+                (x) => spendOwnAction(x, { kind: 'reaction' }, flow.ctx.rules),
                 reactor.battleData.activeEffects
             )
         );
@@ -267,7 +264,12 @@ export function executeReactions(
 
         const reactor = findParticipant(flow.ps, offer.reactorId);
 
-        if (!chosen || !reactor || !isActive(reactor) || blocker(reactor))
+        if (
+            !chosen ||
+            !reactor ||
+            !isActive(reactor) ||
+            blocker(reactor, flow.ctx.rules)
+        )
             continue;
 
         const option = offer.options.find((o) => o.id === chosen.optionId);

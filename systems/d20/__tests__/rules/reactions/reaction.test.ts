@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     canReact,
     pickMeleeAttack,
@@ -28,8 +29,8 @@ describe('reactionBlocker / canReact', () => {
     it('a fresh active participant can react', () => {
         const p = createMockParticipant();
 
-        expect(reactionBlocker(p)).toBeNull();
-        expect(canReact(p)).toBe(true);
+        expect(reactionBlocker(p, DEFAULT_RULES)).toBeNull();
+        expect(canReact(p, DEFAULT_RULES)).toBe(true);
     });
 
     it('a spent reaction blocks with the reactionUsed reason', () => {
@@ -37,10 +38,10 @@ describe('reactionBlocker / canReact', () => {
 
         p.actionFlags.hasUsedReaction = true;
 
-        expect(reactionBlocker(p)).toMatchObject({
+        expect(reactionBlocker(p, DEFAULT_RULES)).toMatchObject({
             message: 'battleActions.reject.reactionUsed',
         });
-        expect(canReact(p)).toBe(false);
+        expect(canReact(p, DEFAULT_RULES)).toBe(false);
     });
 
     it('a non-active participant cannot react', () => {
@@ -48,7 +49,7 @@ describe('reactionBlocker / canReact', () => {
 
         p.combatStats.status = 'dead';
 
-        expect(reactionBlocker(p)).toMatchObject({
+        expect(reactionBlocker(p, DEFAULT_RULES)).toMatchObject({
             message: 'battleActions.reject.cannotReact',
         });
     });
@@ -60,7 +61,7 @@ describe('reactionBlocker / canReact', () => {
             makeEffect('e', { effects: [{ type: marker, value: 1 }] }),
         ];
 
-        expect(canReact(p)).toBe(false);
+        expect(canReact(p, DEFAULT_RULES)).toBe(false);
     });
 });
 
