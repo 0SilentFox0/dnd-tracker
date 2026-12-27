@@ -14,7 +14,7 @@ import {
     previewRulesPack,
 } from '@/lib/api/rules-share';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { CampaignRole } from '@/lib/constants/campaign/campaigns';
+import { CampaignRole, isDemoCopy } from '@/lib/constants/campaign/campaigns';
 import { useSessionUser } from '@/lib/hooks/auth/useSessionUser';
 import { invalidateCampaignRules } from '@/lib/hooks/campaigns/invalidate';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
@@ -88,7 +88,7 @@ function useImportSource() {
         pack: source && 'pack' in source ? source.pack : other.data?.pack,
         isLoading: other.isLoading,
         error: fileError ?? other.error?.message ?? null,
-        skipped: from ? (other.data?.skipped.map((s) => s.name) ?? []) : [],
+        skipped: from ? (other.data?.skipped ?? []) : [],
         file: (file: File) => void readFile(file),
         campaign: (campaignId: string) => {
             reset();
@@ -262,6 +262,7 @@ export function useOwnDmCampaigns(campaignId: string) {
         campaigns: (query.data ?? []).filter(
             (c) =>
                 c.id !== campaignId &&
+                !isDemoCopy(c) &&
                 c.members?.some(
                     (m) => m.userId === userId && m.role === CampaignRole.DM
                 )

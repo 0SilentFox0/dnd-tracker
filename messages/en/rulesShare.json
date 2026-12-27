@@ -13,7 +13,7 @@
     "scales": "Scales",
     "nothing": "There is nothing to save.",
     "hiddenScale": "The file holds hidden scales: {names}. Do not give it to the players.",
-    "skipped": "Left out of the file: {name}",
+    "skipped": "Left out of the file: {name}. {reason}",
     "iconsDropped": "Without icons (they are stored in this campaign): {names}",
     "selectAll": "Select all",
     "clearAll": "Clear all",

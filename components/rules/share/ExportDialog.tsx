@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { Download } from 'lucide-react';
 
+import { SkippedList } from './SkippedList';
+
 import { FormAlert, LoadingState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -91,11 +93,7 @@ export function ExportDialog({
                         {t('hiddenScale', { names: hidden.join(', ') })}
                     </p>
                 )}
-                {skipped.map((name) => (
-                    <p key={name} className="text-sm text-hud-muted">
-                        {t('skipped', { name })}
-                    </p>
-                ))}
+                <SkippedList skipped={skipped} />
                 {iconsDropped.length > 0 && (
                     <p className="text-sm text-hud-muted">
                         {t('iconsDropped', { names: iconsDropped.join(', ') })}

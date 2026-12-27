@@ -128,7 +128,15 @@ export function AiComposer({
             {!busy ? (
                 <QuickPrompts
                     mode={mode}
-                    actions={{ onSend: actions.onSend, onDraft: setText }}
+                    actions={{
+                        onSend: actions.onSend,
+                        onDraft: (start) =>
+                            setText((typed) =>
+                                typed.trim()
+                                    ? `${typed.trimEnd()}\n${start}`
+                                    : start
+                            ),
+                    }}
                 />
             ) : null}
             <Textarea

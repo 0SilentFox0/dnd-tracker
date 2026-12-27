@@ -16,6 +16,8 @@ import type { LogLine } from '@/types/text';
 
 export interface Campaign {
     id: string;
+    /** Set on a personal demo copy */
+    demoOwnerId?: string | null;
     name: string;
     description?: string;
     coverImage?: string | null;

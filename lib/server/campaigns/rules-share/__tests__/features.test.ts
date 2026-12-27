@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { rulesActionsOf } from '../features';
 
-const getCampaignPlan = vi.hoisted(() => vi.fn());
+const getUserPlan = vi.hoisted(() => vi.fn());
 
-vi.mock('@/lib/server/billing/entitlements', () => ({ getCampaignPlan }));
+vi.mock('@/lib/server/billing/entitlements', () => ({ getUserPlan }));
 
-const campaign = { id: 'c1', kind: 'campaign', demoOwnerId: null };
+const campaign = { id: 'c1', kind: 'campaign', demoOwnerId: null, dmUserId: 'u1' };
 
 beforeEach(() => {
-    getCampaignPlan.mockReset().mockResolvedValue('legend');
+    getUserPlan.mockReset().mockResolvedValue('legend');
 });
 
 describe('rulesActionsOf', () => {
@@ -25,7 +25,7 @@ describe('rulesActionsOf', () => {
             rulesActionsOf({ ...campaign, kind: 'template' })
         ).resolves.toEqual({ exchange: true, describe: false });
 
-        getCampaignPlan.mockResolvedValue('free');
+        getUserPlan.mockResolvedValue('free');
 
         await expect(rulesActionsOf(campaign)).resolves.toEqual({
             exchange: true,

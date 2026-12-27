@@ -19,6 +19,7 @@ const CAMPAIGN_SELECT = {
     mapLibraryEnabled: true,
     status: true,
     kind: true,
+    demoOwnerId: true,
     members: {
         select: {
             id: true,

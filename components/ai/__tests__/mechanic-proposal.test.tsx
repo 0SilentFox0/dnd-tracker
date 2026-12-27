@@ -159,6 +159,15 @@ describe('the way in', () => {
         expect(onSend).not.toHaveBeenCalled();
     });
 
+    it('keeps what was typed and adds the start below it', async () => {
+        await composer({ mode: 'scenario' });
+
+        fireEvent.change(box(), { target: { value: 'Half a thought' } });
+        fireEvent.click(screen.getByRole('button', { name: 'New mechanic' }));
+
+        expect(box().value).toBe('Half a thought\nNew mechanic: ');
+    });
+
     it('is not offered during play', async () => {
         await composer({ mode: 'live' });
 

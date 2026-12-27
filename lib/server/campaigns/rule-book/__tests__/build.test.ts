@@ -258,3 +258,19 @@ describe('the magic section of the book', () => {
         }
     });
 });
+
+describe('rule book: settings that are words', () => {
+    it('tells the long rest, the initiative mode and the edition', async () => {
+        const out = await book({
+            outOfCombat: { longRestHitDice: 'all' },
+            initiative: { mode: 'static' },
+            encounters: { edition: '2024' },
+        });
+
+        const text = JSON.stringify(section(out, 'settings'));
+
+        expect(text).toContain(uk.sections.initiative.modeStatic);
+        expect(text).toContain('усі кубики хітів');
+        expect(text).toContain('DMG 2024');
+    });
+});

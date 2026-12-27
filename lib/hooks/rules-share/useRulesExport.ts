@@ -117,7 +117,7 @@ export function useRulesExport(campaignId: string) {
             ),
         notes: {
             hidden: data?.hidden ?? [],
-            skipped: data?.skipped.map((s) => s.name) ?? [],
+            skipped: data?.skipped ?? [],
             iconsDropped: data?.iconsDropped ?? [],
         },
         error: (rules.error ?? file.error)?.message ?? null,

@@ -13,6 +13,13 @@
     "base": "Rule base",
     "modules": "Modules"
   },
+  "settings": {
+    "hitDice": {
+      "half": "A long rest restores half the hit dice",
+      "all": "A long rest restores all hit dice"
+    },
+    "edition": "Difficulty thresholds: DMG {edition}"
+  },
   "secret": "Only the DM knows the details",
   "footnote": "A battle already started plays by the rules it began with.",
   "empty": "The campaign plays by the rules of its system as they are.",

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { FileUp, Library, Plus, X } from 'lucide-react';
 
 import { PlanList } from './PlanList';
+import { SkippedList } from './SkippedList';
 
 import { FormAlert, LoadingState } from '@/components/common/states';
 import { Button } from '@/components/ui/button';
@@ -112,11 +113,7 @@ export function ImportDialog({
                 {source.error && <FormAlert>{source.error}</FormAlert>}
                 {apply.isStale && <FormAlert>{t('import.changed')}</FormAlert>}
                 {apply.error && <FormAlert>{apply.error}</FormAlert>}
-                {source.skipped.map((name) => (
-                    <p key={name} className="text-sm text-hud-muted">
-                        {t('export.skipped', { name })}
-                    </p>
-                ))}
+                <SkippedList skipped={source.skipped} />
                 {plan && <PlanList plan={plan} />}
             </div>
         </ResponsiveDialog>

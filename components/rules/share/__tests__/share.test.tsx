@@ -231,6 +231,12 @@ describe('import dialog', () => {
             { id: 'c1', name: 'Here', members: [{ userId: 'me', role: 'dm' }] },
             { id: 'c2', name: 'Other', members: [{ userId: 'me', role: 'dm' }] },
             { id: 'c3', name: 'Played', members: [{ userId: 'me', role: 'player' }] },
+            {
+                id: 'c4',
+                name: 'Demo',
+                demoOwnerId: 'me',
+                members: [{ userId: 'me', role: 'dm' }],
+            },
         ]);
         api.getRulesPack.mockResolvedValue({
             pack: { v: 1 },
@@ -243,6 +249,7 @@ describe('import dialog', () => {
         await screen.findByText('Fresh');
         expect(api.getRulesPack).toHaveBeenCalledWith('c2');
         expect(screen.queryByRole('button', { name: 'Played' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Demo' })).toBeNull();
     });
 });
 
@@ -293,6 +300,22 @@ describe('export dialog: everything at once', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
         expect(checked()).toHaveLength(2);
+    });
+});
+
+describe('export dialog: what stays behind', () => {
+    it('says why', async () => {
+        api.getRulesPack.mockResolvedValue({
+            pack: { mechanics: [], scales: [] },
+            skipped: [{ name: 'Wolf call', problem: { code: 'foreignId' } }],
+            hidden: [],
+            iconsDropped: [],
+        });
+        mount(<ExportDialog campaignId="c1" onClose={vi.fn()} />);
+
+        await screen.findByText(
+            `Left out of the file: Wolf call. ${rulesShare.problems.foreignId}`
+        );
     });
 });
 
