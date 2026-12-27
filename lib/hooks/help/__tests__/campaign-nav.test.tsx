@@ -13,7 +13,9 @@ const groupsOf = (id: string): RailGroup[] => [
 ];
 
 const publish = (groups: RailGroup[], isDM: boolean) =>
-    renderHook(() => usePublishCampaignNav({ groups, isDM }));
+    renderHook(() =>
+        usePublishCampaignNav({ campaignId: 'c1', groups, isDM })
+    );
 
 const read = () => renderHook(() => useCampaignNav());
 
@@ -27,7 +29,7 @@ describe('campaign nav', () => {
 
         const publisher = publish(groups, true);
 
-        expect(reader.result.current).toEqual({ groups, isDM: true });
+        expect(reader.result.current).toEqual({ campaignId: 'c1', groups, isDM: true });
 
         publisher.unmount();
 
@@ -45,6 +47,6 @@ describe('campaign nav', () => {
 
         older.unmount();
 
-        expect(reader.result.current).toEqual({ groups, isDM: false });
+        expect(reader.result.current).toEqual({ campaignId: 'c1', groups, isDM: false });
     });
 });

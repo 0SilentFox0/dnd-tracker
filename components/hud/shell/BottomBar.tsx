@@ -36,7 +36,7 @@ const flatten = (groups: RailProps['groups']): RailViewLeaf[] =>
         g.entries.flatMap((e) => (isViewFlyout(e) ? e.items : [e]))
     );
 
-export function BottomBar({ groups, activeKey, labels }: RailProps) {
+export function BottomBar({ groups, activeKey, labels, help }: RailProps) {
     const [open, setOpen] = useState(false);
 
     const mounted = useSyncExternalStore(subscribe, () => true, () => false);
@@ -50,6 +50,11 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
 
         return leaf ? [leaf] : [];
     });
+
+    const sheet = [
+        ...leaves.map((l) => ({ ...l, active: l.key === activeKey })),
+        { ...help, key: 'help', unread: false },
+    ];
 
     // portaled: .page-transition's transform would otherwise anchor `fixed` to the page end
     const bar = (
@@ -105,21 +110,19 @@ export function BottomBar({ groups, activeKey, labels }: RailProps) {
                 hud
             >
                 <ul className="grid grid-cols-2 gap-1">
-                    {leaves.map((leaf) => {
+                    {sheet.map((leaf) => {
                         const Icon = leaf.icon;
-
-                        const active = leaf.key === activeKey;
 
                         return (
                             <li key={leaf.key}>
                                 <Link
                                     href={leaf.href}
-                                    aria-current={active ? 'page' : undefined}
+                                    aria-current={leaf.active ? 'page' : undefined}
                                     aria-label={railAriaLabel(leaf, labels.unread)}
                                     onClick={() => setOpen(false)}
                                     className={cn(
                                         'ds-interactive relative flex min-h-11 items-center gap-2 rounded-lg border border-transparent px-2 text-hud-ink',
-                                        active && ACTIVE
+                                        leaf.active && ACTIVE
                                     )}
                                 >
                                     <Icon className="size-4 shrink-0" />

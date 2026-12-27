@@ -40,12 +40,13 @@ export function HelpBrowser({
         role === 'all' ? rows : rows.filter((row) => isForRole(row, role));
 
     return (
-        <div className="space-y-3 px-4 pt-3 sm:px-0">
+        <div className="space-y-3">
             <SearchInput
                 value={search.query}
                 onChange={search.set}
                 label={t('placeholder')}
                 placeholder={t('placeholder')}
+                className="max-w-xl"
             />
             <HudChipTabs
                 ariaLabel={tUi('helpRoleLabel')}
@@ -60,7 +61,9 @@ export function HelpBrowser({
             {search.query.trim() ? (
                 <HelpMatches query={search.query} rows={visible} />
             ) : (
-                <HelpAreaList rows={visible} />
+                <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    <HelpAreaList rows={visible} />
+                </div>
             )}
         </div>
     );

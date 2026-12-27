@@ -16,13 +16,22 @@ const labels = {
     collapse: 'collapse',
     skip: 'skip',
     settings: 'settings',
+    help: 'Knowledge base',
     unread: 'new',
 };
 
 const home = { href: '/campaigns', icon: MapIcon };
 
+const helpItem = (active = false) => ({
+    href: '/c/help',
+    icon: MapIcon,
+    label: 'Knowledge base',
+    active,
+});
+
 const props = (expanded = false) => ({
     labels,
+    help: helpItem(),
     home,
     brand: { href: '/', label: 'Critnest', mark: null },
     settings: { href: '/settings/preferences', icon: MapIcon, label: 'Settings' },
@@ -61,6 +70,30 @@ describe('SideRail', () => {
         expect(screen.getByRole('link', { name: 'World' }).getAttribute('aria-current')).toBe('page');
         expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBeNull();
         expect(screen.getByRole('link', { name: 'home' }).getAttribute('href')).toBe('/campaigns');
+    });
+
+    it('puts the knowledge base above settings and marks it on help pages', () => {
+        render(
+            <SideRail
+                groups={groups}
+                activeKey={null}
+                {...props()}
+                help={helpItem(true)}
+            />
+        );
+
+        const link = screen.getByRole('link', { name: 'Knowledge base' });
+
+        expect(link.getAttribute('href')).toBe('/c/help');
+        expect(link.getAttribute('aria-current')).toBe('page');
+
+        const names = screen
+            .getAllByRole('link')
+            .map((a) => a.getAttribute('aria-label'));
+
+        expect(names.indexOf('Knowledge base')).toBe(
+            names.indexOf('Settings') - 1
+        );
     });
 
     it('separates groups', () => {

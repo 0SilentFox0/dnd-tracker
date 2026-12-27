@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { HelpLink } from '@/components/help/HelpLink';
 import { HelpRowMeta } from '@/components/help/HelpRowMeta';
 import { HelpResultBody } from '@/components/help/search/HelpResultBody';
 import { HudPill } from '@/components/hud/page';
@@ -34,7 +34,7 @@ export function HelpRowLink({
 }) {
     return (
         <li>
-            <Link
+            <HelpLink
                 href={`/help/${row.slug}`}
                 className="ds-interactive block rounded-lg px-3 py-2 hover:bg-hud-panel-2"
             >
@@ -48,7 +48,7 @@ export function HelpRowLink({
                     }
                 />
                 {row.system && <HudPill tone="meta">{row.system}</HudPill>}
-            </Link>
+            </HelpLink>
         </li>
     );
 }

@@ -63,6 +63,7 @@ export function CampaignRailFrame({
         groups: RailGroup[];
         labels: RailLabels;
         names: Record<string, string>;
+        campaignId: string;
         notifyCampaignId?: string;
         isDM: boolean;
     };
@@ -93,10 +94,19 @@ export function CampaignRailFrame({
         ),
     }));
 
+    const helpHref = `/campaigns/${rail.campaignId}/help`;
+
     const props = {
         groups: view,
         activeKey: activeRailKey(pathname, rail.groups),
         labels: rail.labels,
+        help: {
+            href: helpHref,
+            icon: RAIL_ICONS.help,
+            label: rail.labels.help,
+            active:
+                pathname === helpHref || pathname.startsWith(`${helpHref}/`),
+        },
     };
 
     return (

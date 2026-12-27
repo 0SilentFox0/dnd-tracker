@@ -1,6 +1,5 @@
-import Link from 'next/link';
-
 import { HelpKeys } from '@/components/help/HelpKeys';
+import { HelpLink } from '@/components/help/HelpLink';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import type { HelpArticleDef, HelpBlockDef } from '@/lib/onboarding/types';
 
@@ -38,12 +37,12 @@ function Block({
     }
 
     return (
-        <Link
+        <HelpLink
             href={block.href}
             className="inline-block text-hud-accent-fg hover:underline"
         >
             {t(base)}
-        </Link>
+        </HelpLink>
     );
 }
 

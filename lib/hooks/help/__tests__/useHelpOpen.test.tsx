@@ -33,7 +33,11 @@ const open = (
     groups?: RailGroup[]
 ): string | null =>
     renderHook(() => {
-        usePublishCampaignNav({ groups: groups ?? NONE, isDM: true });
+        usePublishCampaignNav({
+            campaignId: 'c1',
+            groups: groups ?? NONE,
+            isDM: true,
+        });
 
         return useHelpOpen(article(target));
     }).result.current;

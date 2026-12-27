@@ -11,7 +11,7 @@ import { ErrorState, LoadingState } from '@/components/common/states';
 import { HelpRowMeta } from '@/components/help/HelpRowMeta';
 import { HudIconButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
-import { searchWindow } from '@/lib/hooks/help';
+import { searchWindow, useHelpHref } from '@/lib/hooks/help';
 import { cn } from '@/lib/utils';
 import type { HelpDoc, HelpHit } from '@/lib/utils/help';
 
@@ -59,6 +59,10 @@ export function HelpSearchResults({
     const active = Math.min(cursor.active, items.length - 1);
 
     const query = search.query.trim();
+
+    const baseHref = useHelpHref();
+
+    const allHref = useHelpHref(undefined, query);
 
     const onKeyDown = (e: KeyboardEvent) => {
         if (!items.length || e.nativeEvent.isComposing) return;
@@ -154,7 +158,7 @@ export function HelpSearchResults({
                     <div className="space-y-2 px-3 py-6 text-center text-sm text-hud-muted">
                         <p>{t('empty')}</p>
                         <Link
-                            href="/help"
+                            href={baseHref}
                             className="inline-block text-hud-accent-fg hover:underline"
                         >
                             {t('openBase')}
@@ -163,7 +167,7 @@ export function HelpSearchResults({
                 )}
                 {total > items.length && (
                     <Link
-                        href={`/help?q=${encodeURIComponent(query)}`}
+                        href={allHref}
                         className="mt-2 block rounded-lg px-3 py-2 text-sm text-hud-accent-fg hover:underline"
                     >
                         {t('showAll', { count: total })}

@@ -40,6 +40,10 @@ describe('shouldUseGameShell', () => {
         expect(
             shouldUseGameShell('/campaigns/campaign-1/battles/battle-1')
         ).toBe(false);
+        expect(shouldUseGameShell('/campaigns/campaign-1/help')).toBe(true);
+        expect(shouldUseGameShell('/campaigns/campaign-1/help/dm-ai')).toBe(
+            true
+        );
         expect(shouldUseGameShell('/campaigns/new')).toBe(false);
         expect(shouldUseGameShell(null)).toBe(false);
     });

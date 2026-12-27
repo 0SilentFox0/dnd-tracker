@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { HelpLink } from '@/components/help/HelpLink';
 import { buttonVariants } from '@/components/ui/button';
 import { useHelpOpen } from '@/lib/hooks/help';
 import type { HelpArticleDef } from '@/lib/onboarding/types';
@@ -35,12 +36,12 @@ export function HelpArticleFooter({
                     <ul>
                         {related.map(({ slug, title }) => (
                             <li key={slug}>
-                                <Link
+                                <HelpLink
                                     href={`/help/${slug}`}
                                     className="ds-interactive inline-block py-1 text-sm text-hud-accent-fg hover:underline"
                                 >
                                     {title}
-                                </Link>
+                                </HelpLink>
                             </li>
                         ))}
                     </ul>

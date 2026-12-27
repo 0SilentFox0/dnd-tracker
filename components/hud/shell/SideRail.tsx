@@ -176,6 +176,7 @@ export function SideRail({
     labels,
     home,
     brand,
+    help,
     settings,
     expansion,
 }: SideRailProps) {
@@ -248,6 +249,20 @@ export function SideRail({
                     </div>
                 ))}
                 <div className="mt-auto flex w-full flex-col gap-3 border-t border-hud-rule/40 pt-4">
+                    <WithTip label={help.label} show={!expanded}>
+                        <Link
+                            href={help.href}
+                            aria-label={help.label}
+                            aria-current={help.active ? 'page' : undefined}
+                            className={cn(ITEM, help.active && ACTIVE)}
+                        >
+                            <Row
+                                icon={help.icon}
+                                label={help.label}
+                                expanded={expanded}
+                            />
+                        </Link>
+                    </WithTip>
                     <WithTip label={settings.label} show={!expanded}>
                         <Link
                             href={settings.href}

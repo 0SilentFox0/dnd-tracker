@@ -10,6 +10,7 @@ import {
     GiDwarfFace,
     GiFamilyTree,
     GiGemPendant,
+    GiHelp,
     GiLaurelsTrophy,
     GiLeatherArmor,
     GiLyre,
@@ -67,6 +68,7 @@ export const RAIL_ICONS: Record<string, IconType> = {
     rules: GiRuleBook,
     'rule-book': GiRuleBook,
     compendium: GiBookshelf,
+    help: GiHelp,
     settings: GiCog,
     home: GiBookAura,
 };

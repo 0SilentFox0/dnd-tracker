@@ -8,7 +8,12 @@ import { ArrowLeft, X } from 'lucide-react';
 import { HudIconButton } from '@/components/hud';
 import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { searchWindow, useHelpOpen, useHelpTexts } from '@/lib/hooks/help';
+import {
+    searchWindow,
+    useHelpHref,
+    useHelpOpen,
+    useHelpTexts,
+} from '@/lib/hooks/help';
 import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export function HelpSearchArticle({
@@ -25,6 +30,8 @@ export function HelpSearchArticle({
     const { t: tHelp } = useHelpTexts(true);
 
     const href = useHelpOpen(article);
+
+    const pageHref = useHelpHref(article.slug);
 
     const body = useRef<HTMLDivElement>(null);
 
@@ -68,7 +75,7 @@ export function HelpSearchArticle({
             </div>
             <div className="flex flex-wrap justify-end gap-2 border-t border-hud-rule p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <Link
-                    href={`/help/${article.slug}`}
+                    href={pageHref}
                     className={buttonVariants({ variant: 'outline' })}
                 >
                     {t('fullPage')}

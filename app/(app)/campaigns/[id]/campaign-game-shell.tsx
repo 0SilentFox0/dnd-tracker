@@ -10,7 +10,7 @@ import {
     campaignSectionContext,
 } from '@/lib/utils/campaigns/game-navigation';
 
-type Section = 'world' | 'journal' | 'character' | 'rule-book';
+type Section = 'world' | 'journal' | 'character' | 'rule-book' | 'help';
 
 export async function CampaignGameShell({
     campaign,
