@@ -1,6 +1,7 @@
 import { CombatStatus, ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import { nearestStandable } from '@/lib/utils/battle/grid/occupancy';
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -94,12 +95,7 @@ export function buildPhantom({
                 slotWithColumns(undefined, moduleColumnsOf(system))
             ),
         },
-        actionFlags: {
-            hasUsedAction: false,
-            hasUsedBonusAction: false,
-            hasUsedReaction: false,
-            hasExtraTurn: false,
-        },
+        actionFlags: freshActionFlags(),
     };
 
     const at =

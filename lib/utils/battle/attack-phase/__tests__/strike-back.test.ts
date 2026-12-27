@@ -396,7 +396,7 @@ describe('strikeBack waiting for a person', () => {
             actionFlags: { ...r.d.actionFlags, hasUsedReaction: true },
         };
 
-        const [, d] = dropLostStrikes([withHp(r.a, 0), spent], [entryOf(r.d)]);
+        const [, d] = dropLostStrikes([withHp(r.a, 0), spent], [entryOf(r.d)], DEFAULT_RULES);
 
         expect(d.actionFlags.hasUsedReaction).toBe(true);
         expect(d.battleData.strikeBacks).toBe(0);
@@ -407,7 +407,7 @@ describe('strikeBack waiting for a person', () => {
 
         const down = [r.a, withHp(r.d, 0)];
 
-        const [, d] = dropLostStrikes(down, [entryOf(r.d)]);
+        const [, d] = dropLostStrikes(down, [entryOf(r.d)], DEFAULT_RULES);
 
         expect(d.battleData.pendingChecks).toBeUndefined();
         expect(d.battleData.strikeBacks).toBe(0);

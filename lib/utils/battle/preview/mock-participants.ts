@@ -4,6 +4,7 @@ import {
     ParticipantSide,
     ParticipantSourceType,
 } from '@/lib/constants/battle';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import type {
     ActiveEffect,
     BattleAttack,
@@ -208,12 +209,7 @@ function build(s: MockSpec, index: number): BattleParticipant {
             equippedArtifacts: [],
             resolvedAbilities: [],
         },
-        actionFlags: {
-            hasUsedAction: false,
-            hasUsedBonusAction: false,
-            hasUsedReaction: false,
-            hasExtraTurn: false,
-        },
+        actionFlags: freshActionFlags(),
     };
 }
 

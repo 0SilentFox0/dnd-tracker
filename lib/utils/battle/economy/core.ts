@@ -8,7 +8,6 @@ import type {
     RuleSystemEconomy,
     SpendKind,
 } from '@/lib/utils/battle/economy/types';
-import { availableActions } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import type {
     BattleParticipant,
@@ -44,12 +43,16 @@ export const withActionPool = (
 ): BattleParticipant =>
     (p.battleData.pendingExtraActions ?? 0) === n ? p : writePool(p, n);
 
+const mainLeft = (p: BattleParticipant): number =>
+    (p.actionFlags.hasUsedAction ? 0 : 1) +
+    (p.battleData.pendingExtraActions ?? 0);
+
 function withRestrictedLeft(p: BattleParticipant): BattleParticipant {
     const r = p.battleData.restrictedActions;
 
     if (!r) return p;
 
-    const available = availableActions(p);
+    const available = mainLeft(p);
 
     return r.left <= available
         ? p
@@ -146,7 +149,7 @@ export const coreEconomy = {
     },
 
     left(p: BattleParticipant): ActionsLeft[] {
-        const main = availableActions(p);
+        const main = mainLeft(p);
 
         const single = (kind: 'minor' | 'reaction'): ActionsLeft => ({
             kind,

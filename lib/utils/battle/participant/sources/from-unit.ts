@@ -16,6 +16,7 @@ import { immunityAbilities } from '@/lib/utils/abilities/build/immunities';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { mechanicAbilities } from '@/lib/utils/abilities/build/mechanics';
 import { scaleAbilities, withScales } from '@/lib/utils/abilities/build/scales';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { getAbilityModifier } from '@/lib/utils/common/calculations';
 import { fromJson } from '@/lib/utils/common/records/json';
@@ -212,12 +213,7 @@ export async function createBattleParticipantFromUnit(
             resolvedAbilities,
             traits
         ),
-        actionFlags: {
-            hasUsedAction: false,
-            hasUsedBonusAction: false,
-            hasUsedReaction: false,
-            hasExtraTurn: false,
-        },
+        actionFlags: freshActionFlags(),
     };
 
     const assembled = runParticipantParts(

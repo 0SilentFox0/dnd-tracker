@@ -2,12 +2,14 @@ import { EffectMarker } from '@/lib/constants/battle';
 import { dynamicTextRef, textRef } from '@/lib/i18n/translate/text-ref';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export function turnRestrictionLines(
     p: BattleParticipant,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    rules: Ruleset
 ): LogLine[] {
     const lines: LogLine[] = [];
 
@@ -29,7 +31,7 @@ export function turnRestrictionLines(
         );
     }
 
-    const restricted = restrictedActionBlock(p, 'other');
+    const restricted = restrictedActionBlock(p, 'other', rules);
 
     if (restricted) lines.push(restricted);
 

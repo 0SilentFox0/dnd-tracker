@@ -13,8 +13,8 @@ import {
     emitAndSettle,
     saveResolvedEvent,
 } from '@/lib/utils/battle/common/emit-events';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { logFields } from '@/lib/utils/battle/log/lines';
-import { setExtraActionPool } from '@/lib/utils/battle/participant/helpers';
 import { regurgitateAtTurnEnd } from '@/lib/utils/battle/participant/presence/swallow';
 import { zoneTurnEnd } from '@/lib/utils/battle/spell/zones/schedule';
 import type { BattleSceneState } from '@/lib/utils/battle/store';
@@ -49,7 +49,7 @@ export function endTurnOf(
 
     const order = replaceParticipant(
         participants,
-        setExtraActionPool(ending, 0)
+        economyOf(rules).expire(ending)
     );
 
     if (!takesTurn(ending, round))

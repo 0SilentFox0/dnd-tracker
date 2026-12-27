@@ -27,6 +27,8 @@ import {
 import { helpEffect } from '@/lib/utils/battle/actions/effects';
 import { grantBoundAttacks } from '@/lib/utils/battle/attack/attacks-left';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { economyOf } from '@/lib/utils/battle/economy/access';
+import type { SpendKind } from '@/lib/utils/battle/economy/types';
 import { grantExtraActions } from '@/lib/utils/battle/participant/helpers';
 import { grantRestricted } from '@/lib/utils/battle/participant/restricted-actions';
 import { resetSystemState } from '@/lib/utils/battle/turn/turn-state';
@@ -77,17 +79,15 @@ export function applyGrantAction(
                 ? resetSystemState(extra, 'reaction', ctx.rules)
                 : extra;
 
-            return {
-                ...granted,
-                actionFlags: {
-                    ...granted.actionFlags,
-                    ...(effect.refreshAction && { hasUsedAction: false }),
-                    ...(effect.refreshBonusAction && {
-                        hasUsedBonusAction: false,
-                    }),
-                    ...(effect.refreshReaction && { hasUsedReaction: false }),
-                },
-            };
+            const refreshed: SpendKind[] = [];
+
+            if (effect.refreshAction) refreshed.push('main');
+
+            if (effect.refreshBonusAction) refreshed.push('minor');
+
+            if (effect.refreshReaction) refreshed.push('reaction');
+
+            return economyOf(ctx.rules).restore(granted, refreshed);
         },
         (names) =>
             textRef('abilityText.log.grantAction', {

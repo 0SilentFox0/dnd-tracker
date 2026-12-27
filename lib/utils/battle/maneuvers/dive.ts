@@ -14,6 +14,7 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import {
     cellKey,
     gridOf,
@@ -47,11 +48,13 @@ export function startDive(
         name: input.name,
     };
 
-    const flying: BattleParticipant = {
-        ...actor,
-        battleData: { ...actor.battleData, position: undefined, airborne },
-        actionFlags: { ...actor.actionFlags, hasUsedAction: true },
-    };
+    const flying: BattleParticipant = economyOf(input.rules).lose(
+        {
+            ...actor,
+            battleData: { ...actor.battleData, position: undefined, airborne },
+        },
+        ['main']
+    );
 
     return maneuverResult(replaceParticipant(ps, flying), [
         textRef('battleLog.maneuver.diveUp', {
@@ -101,11 +104,10 @@ export function landDive(
 
     const battleData = { ...actor.battleData, airborne: undefined };
 
-    const grounded: BattleParticipant = {
-        ...actor,
-        battleData,
-        actionFlags: { ...actor.actionFlags, hasUsedAction: true },
-    };
+    const grounded: BattleParticipant = economyOf(ctx.rules).lose(
+        { ...actor, battleData },
+        ['main']
+    );
 
     let next = replaceParticipant(ps, grounded);
 

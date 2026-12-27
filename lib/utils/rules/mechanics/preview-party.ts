@@ -4,6 +4,7 @@ import {
     ParticipantSide,
 } from '@/lib/constants/battle';
 import type { Trigger } from '@/lib/utils/abilities/schema';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -67,12 +68,7 @@ function participant(
             equippedArtifacts: [],
             resolvedAbilities: abilities,
         },
-        actionFlags: {
-            hasUsedAction: false,
-            hasUsedBonusAction: false,
-            hasUsedReaction: false,
-            hasExtraTurn: false,
-        },
+        actionFlags: freshActionFlags(),
     };
 }
 

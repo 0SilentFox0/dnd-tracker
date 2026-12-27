@@ -8,6 +8,7 @@ import {
     ParticipantSourceType,
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import { damageModelStamp } from '@/lib/utils/battle/participant/sources/damage-model';
 import { proficiencyOf } from '@/lib/utils/battle/saves/access';
 import type { CharacterFromPrisma } from '@/lib/utils/battle/types/participant';
@@ -196,11 +197,6 @@ export function assembleParticipant(a: {
             gameMinutes: a.gameMinutes,
             dmUserIds: a.dmUserIds,
         }),
-        actionFlags: {
-            hasUsedAction: false,
-            hasUsedBonusAction: false,
-            hasUsedReaction: false,
-            hasExtraTurn: false,
-        },
+        actionFlags: freshActionFlags(),
     } as BattleParticipant;
 }

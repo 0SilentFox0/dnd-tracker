@@ -9,6 +9,7 @@ import {
     grantPassive,
 } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
@@ -53,7 +54,7 @@ const maiden = (
 };
 
 const check = (mover: BattleParticipant, others: BattleParticipant[] = []) =>
-    checkReturnToStart(map, [mover, ...others], mover);
+    checkReturnToStart(map, [mover, ...others], mover, DEFAULT_RULES);
 
 const err = (mover: BattleParticipant, others: BattleParticipant[] = []) => {
     const r = check(mover, others);
@@ -68,7 +69,7 @@ describe('checkReturnToStart', () => {
     });
 
     it('без карти — відмова', () => {
-        expect(checkReturnToStart(null, [maiden()], maiden())).toEqual({
+        expect(checkReturnToStart(null, [maiden()], maiden(), DEFAULT_RULES)).toEqual({
             ok: false,
             error: textRef(REJECT.returnImpossible),
         });

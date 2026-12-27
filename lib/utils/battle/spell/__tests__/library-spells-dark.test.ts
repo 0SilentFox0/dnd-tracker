@@ -589,7 +589,7 @@ describe('Темрява — бібліотечні заклинання', () =>
 
         expect(start.participant.basicInfo.side).toBe(ParticipantSide.ALLY);
 
-        expect(endTurnCleanup(start.participant).basicInfo).toMatchObject({
+        expect(endTurnCleanup(start.participant, DEFAULT_RULES).basicInfo).toMatchObject({
             side: ParticipantSide.ENEMY,
             controlledBy: 'dm',
         });
@@ -627,7 +627,7 @@ describe('Темрява — бібліотечні заклинання', () =>
             DEFAULT_RULES
         );
 
-        expect(endTurnCleanup(start.participant).basicInfo).toMatchObject({
+        expect(endTurnCleanup(start.participant, DEFAULT_RULES).basicInfo).toMatchObject({
             side: ParticipantSide.ENEMY,
             controlledBy: 'enemy-player',
         });

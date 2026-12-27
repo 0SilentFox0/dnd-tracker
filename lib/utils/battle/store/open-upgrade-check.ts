@@ -1,6 +1,7 @@
 import { moduleEntry } from './upgrade-ready-scales';
 
 import { runAbilityList } from '@/lib/utils/abilities/engine/core/run/run-abilities';
+import { turnUntouched } from '@/lib/utils/battle/economy/access';
 import type { Ruleset } from '@/lib/utils/rules';
 import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import {
@@ -19,8 +20,7 @@ interface UpgradeScene {
 
 // the module asked only before the first act of the turn
 const hasActed = (p: BattleParticipant) =>
-    p.actionFlags.hasUsedAction ||
-    p.actionFlags.hasUsedBonusAction ||
+    !turnUntouched(p) ||
     (p.battleData.movementUsed ?? 0) > 0 ||
     !!p.battleData.returnedThisTurn ||
     !!p.battleData.extraTurnActive;

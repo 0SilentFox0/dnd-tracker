@@ -80,7 +80,7 @@ describe('a lost action with a pool of extra actions', () => {
 
         const b = out.participants[1];
 
-        expect(canStartAttack(b)).toBe(true);
+        expect(canStartAttack(b, rules)).toBe(true);
 
         await expect(
             useAction(
@@ -340,7 +340,7 @@ describe('a strike back and the reaction', () => {
             ability: riposte,
             counted: true,
             allowed: 2,
-        } as never);
+        } as never, rules);
 
         expect(stateOf(out, 'b')).toEqual({
             flags: flags(false, false, stillSpent),

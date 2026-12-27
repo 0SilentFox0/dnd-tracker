@@ -2,10 +2,9 @@ import { EffectMarker } from '@/lib/constants/battle';
 import { isActive } from '@/lib/utils/abilities/engine/core/participants';
 import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { effectName } from '@/lib/utils/battle/common/terms';
-import {
-    actionsPerTurnPool,
-    setExtraActionPool,
-} from '@/lib/utils/battle/participant/helpers';
+import { economyOf } from '@/lib/utils/battle/economy/access';
+import type { SpendKind } from '@/lib/utils/battle/economy/types';
+import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -44,28 +43,37 @@ export function resetTurnFlags(
         ? skipChances.find((s) => rng() * 100 < s.percent)
         : undefined;
 
-    const flagged = {
+    const lost: SpendKind[] = [];
+
+    if (skippedBy !== undefined) lost.push('main');
+
+    if (hasEffectMarker(source, EffectMarker.NO_BONUS_ACTION))
+        lost.push('minor');
+
+    if (hasEffectMarker(source, EffectMarker.NO_REACTION))
+        lost.push('reaction');
+
+    const economy = economyOf(rules);
+
+    const cleared = {
         ...updated,
-        actionFlags: {
-            ...updated.actionFlags,
-            hasUsedAction: skippedBy !== undefined,
-            hasUsedBonusAction: hasEffectMarker(
-                source,
-                EffectMarker.NO_BONUS_ACTION
-            ),
-            hasUsedReaction: hasEffectMarker(
-                source,
-                EffectMarker.NO_REACTION
-            ),
-        },
         battleData: resetTurnState(updated, { rules }),
     };
 
+    // the pool is counted on the participant as the flags of the new turn leave it
+    const flagged = economy.lose(
+        economy.restore(cleared, ['main', 'minor', 'reaction']),
+        lost
+    );
+
     return {
-        participant: setExtraActionPool(
-            flagged,
-            isActive(flagged) ? actionsPerTurnPool(flagged, allParticipants) : 0
-        ),
+        participant: economy.reset(cleared, {
+            rules,
+            lost,
+            extra: isActive(flagged)
+                ? actionsPerTurnPool(flagged, allParticipants)
+                : 0,
+        }),
         skippedBy,
     };
 }

@@ -49,7 +49,7 @@ export function resolveStrike(
               sceneState: answer.sceneState,
           }
         : {
-              participants: refundStrike(rest, strike),
+              participants: refundStrike(rest, strike, ctx.rules),
               actions: [],
               sceneState: ctx.sceneState,
           };

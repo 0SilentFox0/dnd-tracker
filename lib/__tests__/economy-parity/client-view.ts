@@ -51,9 +51,9 @@ function tilesOf(p: BattleParticipant, scene: ViewScene, canReturn: boolean) {
             pending: false,
             available: {
                 magic: true,
-                bonus: readyAbilities(p, 'bonusAction', round).length > 0,
+                bonus: readyAbilities(p, 'bonusAction', round, rules).length > 0,
                 bonusTile: actionEconomyOf(rules).bonusAction,
-                ability: readyAbilities(p, 'action', round).length > 0,
+                ability: readyAbilities(p, 'action', round, rules).length > 0,
                 core: coreActionsOn(rules),
                 gear: true,
             },
@@ -84,7 +84,7 @@ export function clientView(p: BattleParticipant, scene: ViewScene) {
     const canReturn =
         !!map &&
         !p.battleData.reserved &&
-        checkReturnToStart(map, participants, p).ok;
+        checkReturnToStart(map, participants, p, rules).ok;
 
     return {
         exhausted: turnExhausted(p, [BONUS_SPELL], rules, {
@@ -94,7 +94,7 @@ export function clientView(p: BattleParticipant, scene: ViewScene) {
             round,
             movementLeft: modeMovementLeft(map, p),
         }),
-        canStartAttack: canStartAttack(p),
+        canStartAttack: canStartAttack(p, rules),
         costBlocked: COSTS.map((cost) =>
             costBlocked({
                 caster: p,

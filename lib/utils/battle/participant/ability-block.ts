@@ -4,6 +4,7 @@ import {
     poolAffordable,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/run/usage';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import {
     banishedActionBlock,
     restrictedActionBlock,
@@ -11,6 +12,7 @@ import {
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { usableAbilities } from '@/lib/utils/battle/view/dock/ability-options';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -22,34 +24,35 @@ export const isFreeAbility = (ability: ResolvedAbility): boolean =>
 
 function spentBlock(
     p: BattleParticipant,
-    trigger: AbilityUseTrigger
+    trigger: AbilityUseTrigger,
+    rules: Ruleset
 ): BattleRuleError | null {
-    if (trigger === 'action')
-        return p.actionFlags.hasUsedAction
-            ? new BattleRuleError('action_used', API_ERRORS.ACTION_USED)
-            : null;
+    const kind = trigger === 'action' ? 'main' : 'minor';
 
-    return p.actionFlags.hasUsedBonusAction
-        ? new BattleRuleError('action_used', REJECT.bonusActionUsed)
-        : null;
+    if (canPay(p, { kind, use: 'ability' }, rules)) return null;
+
+    return trigger === 'action'
+        ? new BattleRuleError('action_used', API_ERRORS.ACTION_USED)
+        : new BattleRuleError('action_used', REJECT.bonusActionUsed);
 }
 
 /** Why the participant cannot use the ability now; asked by the server, the action tiles and the auto end of a turn */
 export function abilityBlock(
     p: BattleParticipant,
     ability: ResolvedAbility,
-    round: number
+    round: number,
+    rules: Ruleset
 ): BattleRuleError | null {
     const trigger = ability.trigger.event as AbilityUseTrigger;
 
     if (!isFreeAbility(ability)) {
-        const spent = spentBlock(p, trigger);
+        const spent = spentBlock(p, trigger, rules);
 
         if (spent) return spent;
 
         const restricted =
             trigger === 'action'
-                ? restrictedActionBlock(p, 'ability')
+                ? restrictedActionBlock(p, 'ability', rules)
                 : banishedActionBlock(p, 'ability');
 
         if (restricted) return ruleErrorOf('action_rejected', restricted);
@@ -76,16 +79,20 @@ export function abilityBlock(
 export const readyAbilities = (
     p: BattleParticipant,
     trigger: AbilityUseTrigger,
-    round: number
+    round: number,
+    rules: Ruleset
 ): ResolvedAbility[] =>
     usableAbilities(p, trigger, round).filter(
-        (a) => !abilityBlock(p, a, round)
+        (a) => !abilityBlock(p, a, round, rules)
     );
 
 /** Whether one of the usable abilities is free and ready, so its tile stays with the turn's cost spent */
 export const hasFreeReady = (
     p: BattleParticipant,
     abilities: ResolvedAbility[],
-    round: number
+    round: number,
+    rules: Ruleset
 ): boolean =>
-    abilities.some((a) => isFreeAbility(a) && !abilityBlock(p, a, round));
+    abilities.some(
+        (a) => isFreeAbility(a) && !abilityBlock(p, a, round, rules)
+    );

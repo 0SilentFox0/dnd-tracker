@@ -14,6 +14,8 @@ import { resetUsage } from '@/lib/utils/abilities/engine/core/run/usage';
 import { hasOpenChecks } from '@/lib/utils/battle/checks/queue';
 import { fireSettledChecks } from '@/lib/utils/battle/checks/settled';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { economyOf } from '@/lib/utils/battle/economy/access';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import { pruneExpiredMapEffects } from '@/lib/utils/battle/fog/sensors';
 import { actionsPerTurnPool } from '@/lib/utils/battle/participant/helpers';
 import {
@@ -316,24 +318,26 @@ function takeExtraTurn(
     return {
         participants: order.map((p, i) =>
             i === turnIndex
-                ? {
-                      ...p,
-                      actionFlags: {
-                          hasUsedAction: false,
-                          hasUsedBonusAction: false,
-                          hasUsedReaction: false,
-                          hasExtraTurn: false,
+                ? economyOf(rules).reset(
+                      {
+                          ...p,
+                          actionFlags: freshActionFlags(),
+                          battleData: {
+                              ...resetTurnState(p, {
+                                  rules,
+                                  keepLegendary: true,
+                              }),
+                              extraTurnActive: true,
+                              extraTurnRound: scene.round,
+                          },
                       },
-                      battleData: {
-                          ...resetTurnState(p, {
-                              rules,
-                              keepLegendary: true,
-                          }),
-                          extraTurnActive: true,
-                          extraTurnRound: scene.round,
-                          pendingExtraActions: actionsPerTurnPool(p, order),
-                      },
-                  }
+                      {
+                          rules,
+                          lost: [],
+                          extra: actionsPerTurnPool(p, order),
+                          writePool: true,
+                      }
+                  )
                 : p
         ),
         scene: { turnIndex, round: scene.round, status: scene.status },

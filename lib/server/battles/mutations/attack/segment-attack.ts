@@ -52,7 +52,7 @@ export function attackSegmentMutation(
 
     const attack = requestedAttack(attacker, data, ctx.meta.rules);
 
-    assertMainHandAvailable(attacker, attack);
+    assertMainHandAvailable(attacker, attack, ctx.meta.rules);
 
     if (!attack) throw ruleErrorOf('action_rejected', REJECT.noAttackAvailable);
 

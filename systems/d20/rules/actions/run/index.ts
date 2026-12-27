@@ -1,6 +1,7 @@
 import { type ActionContext } from './handler-context';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import type { Ruleset } from '@/lib/utils/battle/kit';
 import {
     actionReason,
     applyBonusActionUsed,
@@ -31,7 +32,8 @@ import type { BattleParticipant } from '@/types/battle';
 function spendAction(
     actor: BattleParticipant,
     participants: BattleParticipant[],
-    key: CoreActionKey
+    key: CoreActionKey,
+    rules: Ruleset
 ): BattleParticipant {
     const attack = isAttackAction(key);
 
@@ -39,14 +41,15 @@ function spendAction(
         throw ruleErrorOf('action_used', actionReason('actionUsed'));
 
     return attack
-        ? spendFromPool(actor, participants)
+        ? spendFromPool(actor, participants, rules)
         : applyMainActionUsed(actor);
 }
 
 function spendForCost(
     actor: BattleParticipant,
     participants: BattleParticipant[],
-    key: CoreActionKey
+    key: CoreActionKey,
+    rules: Ruleset
 ): BattleParticipant {
     const cost = coreActionCost(key, actor, participants);
 
@@ -60,11 +63,15 @@ function spendForCost(
         const restricted =
             attack && hasPoolAttack(actor)
                 ? null
-                : restrictedActionBlock(actor, attack ? 'attack1' : key);
+                : restrictedActionBlock(
+                      actor,
+                      attack ? 'attack1' : key,
+                      rules
+                  );
 
         if (restricted) throw ruleErrorOf('action_rejected', restricted);
 
-        return spendAction(actor, participants, key);
+        return spendAction(actor, participants, key, rules);
     }
 
     if (cost !== 'bonusAction') return actor;
@@ -86,7 +93,7 @@ export function runCoreAction(
 
     const name = actor.basicInfo.name;
 
-    const spent = spendForCost(actor, participants, body.action);
+    const spent = spendForCost(actor, participants, body.action, rules);
 
     const invalid = validateCoreAction(
         body.action,

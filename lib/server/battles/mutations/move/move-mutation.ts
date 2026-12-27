@@ -65,7 +65,12 @@ function returnToStart(
     ownTurn: boolean
 ): MutationResult {
     const check = ownTurn
-        ? checkReturnToStart(ctx.meta.map, participants, mover)
+        ? checkReturnToStart(
+              ctx.meta.map,
+              participants,
+              mover,
+              ctx.meta.rules
+          )
         : { ok: false as const, error: API_ERRORS.BATTLE_RETURN_OWN_TURN };
 
     if (!check.ok) throw ruleErrorOf('action_rejected', check.error);

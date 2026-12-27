@@ -137,7 +137,7 @@ describe('maxHpBoost reduce', () => {
             },
         };
 
-        const ended = endTurnCleanup(armed);
+        const ended = endTurnCleanup(armed, DEFAULT_RULES);
 
         expect(ended.combatStats.maxHp).toBe(20);
         expect(ended.combatStats.currentHp).toBe(14);
@@ -146,7 +146,7 @@ describe('maxHpBoost reduce', () => {
     it('without duration the reduction does not expire on its own', () => {
         const hit = only(run([target()], reduce(), 6));
 
-        const ended = endTurnCleanup(hit);
+        const ended = endTurnCleanup(hit, DEFAULT_RULES);
 
         expect(ended.combatStats.maxHp).toBe(14);
     });

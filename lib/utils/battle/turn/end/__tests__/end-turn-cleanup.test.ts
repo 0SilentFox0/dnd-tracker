@@ -98,7 +98,7 @@ describe('endTurnCleanup', () => {
             makeEffect('fresh', { expireAtTurnEnd: true, duration: 2 }),
         ]);
 
-        expect(ids(endTurnCleanup(p).battleData.activeEffects)).toEqual([
+        expect(ids(endTurnCleanup(p, DEFAULT_RULES).battleData.activeEffects)).toEqual([
             'fresh',
         ]);
     });
@@ -119,7 +119,7 @@ describe('endTurnCleanup', () => {
             endTurnCleanup({
                 ...p,
                 basicInfo: { ...p.basicInfo, side: ParticipantSide.ALLY },
-            }).basicInfo
+            }, DEFAULT_RULES).basicInfo
         ).toMatchObject({ side: ParticipantSide.ENEMY, controlledBy: 'dm' });
     });
 });

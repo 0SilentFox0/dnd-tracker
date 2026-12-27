@@ -3,13 +3,16 @@ import {
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { refundUse } from '@/lib/utils/abilities/engine/core/run/usage';
+import { economyOf } from '@/lib/utils/battle/economy/access';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { PendingStrike } from '@/types/battle/checks';
 
 /** Gives back the use and the counted reaction of a strike that will not happen */
 export function refundStrike(
     ps: BattleParticipant[],
-    strike: PendingStrike
+    strike: PendingStrike,
+    rules: Ruleset
 ): BattleParticipant[] {
     const owner = findParticipant(ps, strike.ownerId);
 
@@ -31,10 +34,10 @@ export function refundStrike(
                 ...next.battleData,
                 strikeBacks: Math.max(0, used - 1),
             },
-            ...(spentByCounter && {
-                actionFlags: { ...next.actionFlags, hasUsedReaction: false },
-            }),
         };
+
+        if (spentByCounter)
+            next = economyOf(rules).restore(next, ['reaction']);
     }
 
     return replaceParticipant(ps, next);

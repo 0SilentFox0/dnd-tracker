@@ -122,9 +122,9 @@ describe('actionsPerTurn', () => {
         expect(last.battleData.pendingExtraActions).toBe(1);
 
         const spent = {
-            ...endTurnCleanup(last),
+            ...endTurnCleanup(last, DEFAULT_RULES),
             battleData: {
-                ...endTurnCleanup(last).battleData,
+                ...endTurnCleanup(last, DEFAULT_RULES).battleData,
                 pendingExtraActions: 0,
             },
         };

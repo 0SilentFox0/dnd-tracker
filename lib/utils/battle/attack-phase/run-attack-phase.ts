@@ -105,7 +105,7 @@ function runPhase(
     return {
         result: {
             finalInitiativeOrder: restoreHeldBack(
-                dropLostStrikes(st.order, st.strikes),
+                dropLostStrikes(st.order, st.strikes, ctx.input.rules),
                 attacker.basicInfo.id,
                 st.heldBack
             ),

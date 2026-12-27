@@ -78,19 +78,18 @@ export function usePlayerTurn(
     const canReturn =
         !!map &&
         !participant.battleData.reserved &&
-        checkReturnToStart(map, initiativeOrder, participant).ok;
+        checkReturnToStart(map, initiativeOrder, participant, rules).ok;
 
     const canReturnNow = () => {
         const latest = readBattle();
 
         const me = latest?.initiativeOrder.find((p) => p.basicInfo.id === id);
 
-        return (
-            !!latest?.map &&
-            !!me &&
-            !me.battleData.reserved &&
-            checkReturnToStart(latest.map, latest.initiativeOrder, me).ok
-        );
+        if (!latest?.map || !me || me.battleData.reserved) return false;
+
+        const { map, initiativeOrder: order } = latest;
+
+        return checkReturnToStart(map, order, me, latest.rules).ok;
     };
 
     const fresh = () =>
@@ -201,7 +200,8 @@ export function usePlayerTurn(
 
     const restrictions = turnRestrictionLines(
         participant,
-        battle.initiativeOrder
+        battle.initiativeOrder,
+        battle.rules
     );
 
     return {

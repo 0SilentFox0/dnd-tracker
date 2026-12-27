@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { applyCriticalEffect } from '@/lib/utils/battle/attack/crit/critical';
 import { critCatalogOf } from '@/lib/utils/battle/attack/crit/rules';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { CRITICAL_FAIL_EFFECTS, CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import { critEffectsFor, d20CritCatalog } from '@/systems/d20/rules/crit/catalog';
@@ -103,11 +104,11 @@ describe('catalog', () => {
         for (const e of [...SAVE_SUCCESS_EFFECTS, ...SAVE_FAIL_EFFECTS]) {
             if (HANDLED_IN_SPELL.includes(e.effect.type)) {
                 expect(
-                    applyCriticalEffect(target, e, 1, { table: 'save' })
+                    applyCriticalEffect(target, e, 1, DEFAULT_RULES, { table: 'save' })
                 ).toEqual(target);
             } else {
                 expect(
-                    applyCriticalEffect(target, e, 1, { table: 'save' }),
+                    applyCriticalEffect(target, e, 1, DEFAULT_RULES, { table: 'save' }),
                     String(e.id)
                 ).not.toEqual(target);
             }

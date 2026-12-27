@@ -79,10 +79,10 @@ export function useMapSceneView({
             map &&
             current &&
             !current.battleData.reserved &&
-            checkReturnToStart(map, order, current).ok
+            checkReturnToStart(map, order, current, rules).ok
                 ? current.basicInfo.id
                 : null,
-        [canAct, map, order, current]
+        [canAct, map, order, current, rules]
     );
 
     const composedView = useMemo(() => {

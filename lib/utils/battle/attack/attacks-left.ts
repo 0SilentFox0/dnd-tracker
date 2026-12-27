@@ -2,6 +2,7 @@ import { EffectMarker } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { restrictedOnly } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -112,7 +113,8 @@ export function spendBoundAttack(
 
 export function attackCounter(
     p: BattleParticipant,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    rules: Ruleset
 ): { n: number; m: number } | null {
     const m = 1 + attacksPerAction(p, participants);
 
@@ -124,19 +126,20 @@ export function attackCounter(
         n:
             left > 0
                 ? Math.min(m, m - left + 1)
-                : p.actionFlags.hasUsedAction
-                  ? m
-                  : 1,
+                : canPay(p, { kind: 'main', use: 'attack' }, rules)
+                  ? 1
+                  : m,
         m,
     };
 }
 
 export function spendFromPool(
     p: BattleParticipant,
-    participants: BattleParticipant[]
+    participants: BattleParticipant[],
+    rules: Ruleset
 ): BattleParticipant {
-    if (!hasPoolAttack(p) && restrictedOnly(p))
-        return withAttacksLeft(applyMainActionUsed(p), 0);
+    if (!hasPoolAttack(p) && restrictedOnly(p, rules))
+        return withAttacksLeft(applyMainActionUsed(p, rules, 'attack'), 0);
 
     return hasPoolAttack(p)
         ? {
@@ -147,7 +150,7 @@ export function spendFromPool(
               },
           }
         : withAttacksLeft(
-              applyMainActionUsed(p),
+              applyMainActionUsed(p, rules, 'attack'),
               attacksPerAction(p, participants)
           );
 }
@@ -169,7 +172,7 @@ export function spendAttack(
 ): BattleParticipant {
     const next = canAttackWithBound(p, attack)
         ? spendBoundAttack(p, attack)
-        : spendFromPool(p, participants);
+        : spendFromPool(p, participants, rules);
 
     return (
         ruleSystemOf(rules).combat.secondaryAttack?.arm(next, attack) ?? next

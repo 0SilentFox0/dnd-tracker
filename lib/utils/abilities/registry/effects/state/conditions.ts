@@ -25,6 +25,7 @@ import {
     isMechanicalConditionKey,
 } from '@/lib/utils/abilities/schema/kinds';
 import type { ConditionKey } from '@/lib/utils/battle/conditions/set';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { durationRef } from '@/lib/utils/duration/format';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -237,13 +238,7 @@ export function applyCondition(
             );
 
             return condition === EffectMarker.NO_REACTION
-                ? {
-                      ...next,
-                      actionFlags: {
-                          ...next.actionFlags,
-                          hasUsedReaction: true,
-                      },
-                  }
+                ? economyOf(ctx.rules).lose(next, ['reaction'])
                 : next;
         },
         (names) =>

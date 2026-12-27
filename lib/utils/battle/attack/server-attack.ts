@@ -176,6 +176,7 @@ function judgeServer(
                 getP(flow, attackerId),
                 r.attackRoll.criticalEffect,
                 input.currentRound,
+                flow.ctx.rules,
                 { offTurn: true }
             )
         );

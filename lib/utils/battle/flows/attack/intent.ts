@@ -96,7 +96,7 @@ export function participantAttackIntent(
     }: ParticipantClickScene,
     targetId: string
 ): AttackIntentResult | null {
-    if (!isMyTurn || anyPending || !attackReady || !canStartAttack(current))
+    if (!isMyTurn || anyPending || !attackReady || !canStartAttack(current, battle.rules))
         return null;
 
     const order = (battle.initiativeOrder ?? []).filter(

@@ -204,7 +204,8 @@ export function coreActionAvailability(
         cost === 'action'
             ? restrictedActionBlock(
                   actor,
-                  isAttackAction(key) ? 'attack1' : key
+                  isAttackAction(key) ? 'attack1' : key,
+                  rules
               )
             : null;
 

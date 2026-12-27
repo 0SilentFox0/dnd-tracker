@@ -109,7 +109,7 @@ describe.each(RETALIATION_KITS)(
 
                 if (!effect) throw new Error('no lose_reaction effect');
 
-                const d = applyCriticalEffect(startTurn(defender()), effect, 2);
+                const d = applyCriticalEffect(startTurn(defender()), effect, 2, DEFAULT_RULES);
 
                 expect(retaliate([attacker(), d])).toBeNull();
             });

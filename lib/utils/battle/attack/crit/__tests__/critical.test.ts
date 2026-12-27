@@ -7,6 +7,7 @@ import { dynamicTextRef } from '@/lib/i18n/translate/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { effectName } from '@/lib/utils/battle/common/terms';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { CRITICAL_SUCCESS_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
 import type { CriticalEffect, CriticalEffectType } from '@/types/battle/crits';
 
@@ -23,7 +24,7 @@ const crit = (
 const apply = (
     type: CriticalEffectType,
     extra: Partial<CriticalEffect['effect']> = {}
-) => applyCriticalEffect(createMockParticipant(), crit(type, extra), 3);
+) => applyCriticalEffect(createMockParticipant(), crit(type, extra), 3, DEFAULT_RULES);
 
 const effectTypes = (p: ReturnType<typeof apply>) =>
     p.battleData.activeEffects.flatMap((e) => e.effects.map((d) => d.type));
@@ -48,7 +49,7 @@ describe('applyCriticalEffect', () => {
         const p = applyCriticalEffect(
             createMockParticipant(),
             crit('ac_buff', { value: 2 }),
-            3,
+            3, DEFAULT_RULES,
             { table: 'save' }
         );
 
@@ -87,7 +88,7 @@ describe('applyCriticalEffect', () => {
         (type) => {
             const p = createMockParticipant();
 
-            expect(applyCriticalEffect(p, crit(type), 3)).toEqual(p);
+            expect(applyCriticalEffect(p, crit(type), 3, DEFAULT_RULES)).toEqual(p);
         }
     );
 
@@ -156,7 +157,7 @@ describe('applyCriticalEffect', () => {
         const p = applyCriticalEffect(
             createMockParticipant(),
             crit('free_attack'),
-            3,
+            3, DEFAULT_RULES,
             { offTurn: true }
         );
 
@@ -238,7 +239,7 @@ describe('applyCriticalEffect', () => {
             'ignore_reactions',
             'provoke_opportunity_attack',
         ] as const) {
-            expect(applyCriticalEffect(base, crit(type), 1)).toEqual(base);
+            expect(applyCriticalEffect(base, crit(type), 1, DEFAULT_RULES)).toEqual(base);
         }
     });
 
@@ -252,8 +253,7 @@ describe('applyCriticalEffect', () => {
         const out = applyCriticalEffect(
             recipient,
             crit('ac_debuff', { value: -2 }),
-            1
-        );
+            1, DEFAULT_RULES);
 
         expect(out.basicInfo.id).toBe('t1');
         expect(collectModifiers([out], 't1', { stat: 'armor' }).flat).toBe(-2);

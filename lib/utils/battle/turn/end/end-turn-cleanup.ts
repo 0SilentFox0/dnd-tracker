@@ -7,7 +7,7 @@ import {
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import { restoreCharm } from '@/lib/utils/abilities/engine/effects/charm';
 import { restackConditions } from '@/lib/utils/battle/conditions/query';
-import { setExtraActionPool } from '@/lib/utils/battle/participant/helpers';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import type { SaveEndsEntry } from '@/lib/utils/battle/saves/types';
 import { countDownAtTurnEnd } from '@/lib/utils/battle/turn/effects';
@@ -96,10 +96,10 @@ export function finishTurnEffects(
 
 export function endTurnCleanup(
     p: BattleParticipant,
+    rules: Ruleset,
     hookEnv?: SaveEndsContext
 ): BattleParticipant {
-    return setExtraActionPool(
-        finishTurnEffects(p, undefined, hookEnv).participant,
-        0
+    return economyOf(rules).expire(
+        finishTurnEffects(p, undefined, hookEnv).participant
     );
 }

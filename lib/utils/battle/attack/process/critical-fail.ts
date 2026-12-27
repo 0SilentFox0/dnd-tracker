@@ -62,7 +62,12 @@ export function handleCriticalFail(
 
     put(
         flow,
-        applyCriticalEffect(attacker, criticalEffectApplied, currentRound)
+        applyCriticalEffect(
+            attacker,
+            criticalEffectApplied,
+            currentRound,
+            flow.ctx.rules
+        )
     );
 
     fire(flow, {

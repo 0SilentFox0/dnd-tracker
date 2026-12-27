@@ -1,3 +1,4 @@
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { clamp } from '@/lib/utils/common/clamp';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -65,7 +66,8 @@ function applyRolled(
     p: BattleParticipant,
     result: Record<string, unknown>,
     { pendingCheck }: Takeover,
-    scale: string
+    scale: string,
+    rules: Ruleset
 ): BattleParticipant {
     const extra =
         result[pendingCheck.extra] === true &&
@@ -74,24 +76,29 @@ function applyRolled(
 
     const skip = result[pendingCheck.skip] === true;
 
+    const halted = skip
+        ? economyOf(rules).lose(
+              {
+                  ...p,
+                  battleData: {
+                      ...p.battleData,
+                      forcedAction: { action: 'halt' as const },
+                  },
+              },
+              ['main', 'minor', 'reaction'],
+              { all: true }
+          )
+        : p;
+
     return {
-        ...p,
+        ...halted,
         actionFlags: {
-            ...p.actionFlags,
+            ...halted.actionFlags,
             ...(extra && { hasExtraTurn: true }),
-            ...(skip && {
-                hasUsedAction: true,
-                hasUsedBonusAction: true,
-                hasUsedReaction: true,
-            }),
         },
         battleData: {
-            ...p.battleData,
-            ...(skip && {
-                forcedAction: { action: 'halt' as const },
-                pendingExtraActions: 0,
-                restrictedActions: undefined,
-            }),
+            ...halted.battleData,
+            ...(skip && { restrictedActions: undefined }),
             settledChecks: [
                 ...(p.battleData.settledChecks ?? []),
                 { scale, result: skip ? 'fail' : 'success' },
@@ -149,7 +156,7 @@ export function upgradeBattleScales<
 
         const result = pending[takeover.pendingCheck.result];
 
-        if (isRecord(result)) p = applyRolled(p, result, takeover, scale.id);
+        if (isRecord(result)) p = applyRolled(p, result, takeover, scale.id, rules);
 
         at = {
             ...at,

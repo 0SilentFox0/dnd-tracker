@@ -6,8 +6,10 @@ import {
     getP,
     put,
 } from '@/lib/utils/battle/common/action-flow';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { grantExtraActions } from '@/lib/utils/battle/participant/helpers';
 import { addActiveEffect } from '@/lib/utils/battle/turn/effects';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 import type {
     CriticalEffect,
@@ -217,24 +219,16 @@ export function applyCriticalEffect(
     participant: BattleParticipant,
     effect: CriticalEffect,
     currentRound: number,
+    rules: Ruleset,
     opts: { offTurn?: boolean; source?: string; table?: CritTable } = {}
 ): BattleParticipant {
     const updated = { ...participant };
 
     switch (effect.effect.type) {
         case 'lose_bonus_action':
-            return {
-                ...updated,
-                actionFlags: {
-                    ...updated.actionFlags,
-                    hasUsedBonusAction: true,
-                },
-            };
+            return economyOf(rules).lose(updated, ['minor']);
         case 'lose_reaction':
-            return {
-                ...updated,
-                actionFlags: { ...updated.actionFlags, hasUsedReaction: true },
-            };
+            return economyOf(rules).lose(updated, ['reaction']);
         case 'free_attack':
             return opts.offTurn ? updated : grantExtraActions(updated, 1);
     }
@@ -301,6 +295,12 @@ export function applyAttackCritToFlow(
     if (who)
         put(
             flow,
-            applyCriticalEffect(getP(flow, who), effect, flow.ctx.round, opts)
+            applyCriticalEffect(
+                getP(flow, who),
+                effect,
+                flow.ctx.round,
+                flow.ctx.rules,
+                opts
+            )
         );
 }

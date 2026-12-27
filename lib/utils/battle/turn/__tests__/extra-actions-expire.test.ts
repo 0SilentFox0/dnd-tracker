@@ -157,7 +157,7 @@ describe('unused extra actions expire at the end of the turn', () => {
             const target = applyCriticalEffect(
                 makeParticipant({ id: 'gob', side: ParticipantSide.ENEMY }),
                 crit,
-                1,
+                1, DEFAULT_RULES,
                 { offTurn: true }
             );
 

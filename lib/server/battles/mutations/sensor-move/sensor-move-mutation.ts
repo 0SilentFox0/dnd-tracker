@@ -53,7 +53,7 @@ export function sensorMoveMutation(
 
     const blocked =
         actor && !correction && sensor?.move?.by === 'action'
-            ? restrictedActionBlock(actor, 'spell')
+            ? restrictedActionBlock(actor, 'spell', ctx.meta.rules)
             : null;
 
     if (blocked) throw ruleErrorOf('action_rejected', blocked);

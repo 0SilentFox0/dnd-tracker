@@ -309,8 +309,8 @@ describe('I8 banished with an escape', () => {
         expect(out.skipTurn).toBeUndefined();
         expect(banishedActionBlock(trapped(true), 'escape')).toBeNull();
         expect(banishedActionBlock(trapped(true), 'spell')).not.toBeNull();
-        expect(restrictedActionBlock(trapped(true), 'attack1')).not.toBeNull();
-        expect(restrictedActionBlock(trapped(true), 'escape')).toBeNull();
+        expect(restrictedActionBlock(trapped(true), 'attack1', DEFAULT_RULES)).not.toBeNull();
+        expect(restrictedActionBlock(trapped(true), 'escape', DEFAULT_RULES)).toBeNull();
     });
 
     it('still skips without an escape and blocks nothing', () => {

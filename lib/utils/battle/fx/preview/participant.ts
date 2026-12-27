@@ -4,6 +4,7 @@ import {
     ParticipantSide,
 } from '@/lib/constants/battle';
 import { CONTROLLED_BY_DM } from '@/lib/constants/characters';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import { NEUTRAL_SCORES } from '@/lib/utils/battle/view/redaction/redact-participants';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -65,11 +66,6 @@ export function previewParticipant({
             equippedArtifacts: [],
             resolvedAbilities: [],
         },
-        actionFlags: {
-            hasUsedAction: false,
-            hasUsedBonusAction: false,
-            hasUsedReaction: false,
-            hasExtraTurn: false,
-        },
+        actionFlags: freshActionFlags(),
     };
 }

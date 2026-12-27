@@ -17,6 +17,7 @@ import type { Effect } from '@/lib/utils/abilities/schema';
 import { castLabel } from '@/lib/utils/abilities/schema/cast-value-guard';
 import { durationSeg, seg, type Segment } from '@/lib/utils/abilities/segments';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { freshActionFlags } from '@/lib/utils/battle/economy/flags';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
 import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import { resolveSummonScaling } from '@/lib/utils/battle/summon/scaling';
@@ -178,12 +179,7 @@ export function applyRaiseDead(
                     ...t.battleData,
                     summonedBy: ownerId,
                 },
-                actionFlags: {
-                    hasUsedAction: false,
-                    hasUsedBonusAction: false,
-                    hasUsedReaction: false,
-                    hasExtraTurn: false,
-                },
+                actionFlags: freshActionFlags(),
             };
         });
         raised.push(id);

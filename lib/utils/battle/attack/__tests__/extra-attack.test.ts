@@ -172,7 +172,7 @@ describe('extra attack', () => {
 
     describe('attackCounter', () => {
         it('is null without extra attacks', () => {
-            expect(attackCounter(homm, [homm])).toBeNull();
+            expect(attackCounter(homm, [homm], DEFAULT_RULES)).toBeNull();
         });
 
         it('counts 1/2, 2/2 and never exceeds the maximum', () => {
@@ -180,9 +180,9 @@ describe('extra attack', () => {
 
             const second = spendAttack(first, [first], sword);
 
-            expect(attackCounter(fighter, [fighter])).toEqual({ n: 1, m: 2 });
-            expect(attackCounter(first, [first])).toEqual({ n: 2, m: 2 });
-            expect(attackCounter(second, [second])).toEqual({ n: 2, m: 2 });
+            expect(attackCounter(fighter, [fighter], DEFAULT_RULES)).toEqual({ n: 1, m: 2 });
+            expect(attackCounter(first, [first], DEFAULT_RULES)).toEqual({ n: 2, m: 2 });
+            expect(attackCounter(second, [second], DEFAULT_RULES)).toEqual({ n: 2, m: 2 });
         });
 
         it('shows 2/2 after the first attack made from a HOMM extra-action pool', () => {
@@ -193,7 +193,7 @@ describe('extra attack', () => {
 
             const first = spendAttack(withPool, [withPool], sword);
 
-            expect(attackCounter(first, [first])).toEqual({ n: 2, m: 2 });
+            expect(attackCounter(first, [first], DEFAULT_RULES)).toEqual({ n: 2, m: 2 });
         });
     });
 

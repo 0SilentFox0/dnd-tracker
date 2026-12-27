@@ -54,7 +54,7 @@ export function zoneMoveMutation(
 
     const blocked =
         actor && !correction && zone?.move?.by === 'action'
-            ? restrictedActionBlock(actor, 'spell')
+            ? restrictedActionBlock(actor, 'spell', ctx.meta.rules)
             : null;
 
     if (blocked) throw ruleErrorOf('action_rejected', blocked);

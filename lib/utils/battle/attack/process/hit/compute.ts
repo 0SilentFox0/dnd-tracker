@@ -247,9 +247,13 @@ function applyCriticalToSides(params: ComputeHitDamageParams): HitSides {
     if (criticalEffect.effect.target === 'target')
         return {
             attacker,
-            target: applyCriticalEffect(target, criticalEffect, currentRound, {
-                offTurn,
-            }),
+            target: applyCriticalEffect(
+                target,
+                criticalEffect,
+                currentRound,
+                params.rules,
+                { offTurn }
+            ),
             criticalEffect,
         };
 
@@ -259,6 +263,7 @@ function applyCriticalToSides(params: ComputeHitDamageParams): HitSides {
                 attacker,
                 criticalEffect,
                 currentRound,
+                params.rules,
                 { offTurn, source: target.basicInfo.id }
             ),
             target,

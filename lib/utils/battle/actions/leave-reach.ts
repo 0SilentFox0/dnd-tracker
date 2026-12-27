@@ -15,6 +15,7 @@ import type { FreeStrikeRequest } from '@/lib/utils/abilities/engine/core/types'
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { type ActionFlow, put } from '@/lib/utils/battle/common/action-flow';
 import { conditionSourceIds } from '@/lib/utils/battle/conditions/query';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import {
     cellsOf,
     footprint,
@@ -70,10 +71,7 @@ const mayStrike = (
 ): boolean => {
     const rested = usesReaction
         ? foe
-        : {
-              ...foe,
-              actionFlags: { ...foe.actionFlags, hasUsedReaction: false },
-          };
+        : economyOf(input.rules).restore(foe, ['reaction']);
 
     return (
         !hasEffectMarker(foe, EffectMarker.NO_FREE_ATTACKS) &&
@@ -99,13 +97,11 @@ function strike(walk: Walk, foeId: string, request: FreeStrikeRequest): void {
         flow,
         endOwnActionStates(
             request.usesReaction
-                ? {
-                      ...foe,
-                      actionFlags: {
-                          ...foe.actionFlags,
-                          hasUsedReaction: true,
-                      },
-                  }
+                ? economyOf(input.rules).spend(
+                      foe,
+                      { kind: 'reaction' },
+                      input.rules
+                  )
                 : foe
         )
     );

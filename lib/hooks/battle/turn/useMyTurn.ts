@@ -47,7 +47,7 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
 
     const actionAbilities = usableAbilities(hero, 'action', round);
 
-    const freeBonus = hasFreeReady(hero, bonusAbilities, round);
+    const freeBonus = hasFreeReady(hero, bonusAbilities, round, battle.rules);
 
     const hasGear =
         actionEconomy.bonusAction &&
@@ -126,7 +126,7 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
             freeBonus ||
             (turn.status.bonusAvailable &&
                 (bonusAvailable || hasGear || turn.status.bonusSpellReady)),
-        freeAbility: hasFreeReady(hero, actionAbilities, round),
+        freeAbility: hasFreeReady(hero, actionAbilities, round, battle.rules),
         freeBonus,
         bonusAvailable,
         abilityAvailable:

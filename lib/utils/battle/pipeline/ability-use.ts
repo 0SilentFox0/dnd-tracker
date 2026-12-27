@@ -44,6 +44,7 @@ import { assertAbilityTargets } from '@/lib/utils/battle/validation/ability-targ
 import { abilityOnMap } from '@/lib/utils/battle/view';
 import { emittersFor } from '@/lib/utils/battle/vision/light-sources';
 import { rngOf } from '@/lib/utils/common/rng';
+import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle/grid';
 
@@ -56,13 +57,18 @@ export interface AbilityUseRequest {
     targetCell?: GridPoint;
 }
 
-const spend: Record<
-    AbilityUseTrigger,
-    (p: BattleParticipant) => BattleParticipant
-> = {
-    action: applyMainActionUsed,
-    bonusAction: applyBonusActionUsed,
-};
+const spendOf =
+    (trigger: AbilityUseTrigger, { meta }: BattleMutationContext) =>
+    (p: BattleParticipant): BattleParticipant =>
+        trigger === 'action'
+            ? applyMainActionUsed(p, meta.rules, 'ability')
+            : applyBonusActionUsed(p, meta.rules, 'ability');
+
+const blockOf = (
+    p: BattleParticipant,
+    ability: ResolvedAbility,
+    { scene, meta }: BattleMutationContext
+) => abilityBlock(p, ability, scene.round, meta.rules);
 
 /** Spends after the effects, keeping what they gave the user */
 const spentAfter = (
@@ -121,7 +127,7 @@ export async function runAbilityUse(
     if (ability.limits?.legendaryCost)
         throw new BattleRuleError('action_rejected', REJECT.abilityIsLegendary);
 
-    const block = abilityBlock(participant, ability, ctx.scene.round);
+    const block = blockOf(participant, ability, ctx);
 
     if (block) throw block;
 
@@ -182,7 +188,7 @@ export async function runAbilityUse(
 
     const order =
         spendFirst && !free
-            ? updateParticipant(ctx.participants, id, spend[trigger])
+            ? updateParticipant(ctx.participants, id, spendOf(trigger, ctx))
             : ctx.participants;
 
     const run = runAbilities(
@@ -208,7 +214,7 @@ export async function runAbilityUse(
     const participants =
         spendFirst || free
             ? summoned.order
-            : spentAfter(summoned.order, participant, spend[trigger]);
+            : spentAfter(summoned.order, participant, spendOf(trigger, ctx));
 
     const text = run.fired.length
         ? lineText([...run.messages, ...summoned.messages], ' | ')

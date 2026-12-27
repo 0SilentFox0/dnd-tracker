@@ -3,19 +3,25 @@ import {
     RESTRICTED_ACTION_KINDS,
     type RestrictedActionKind,
 } from '@/lib/utils/abilities/schema/kinds';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { offMapOf } from '@/lib/utils/battle/participant/presence/off-map';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
-export const availableActions = (p: BattleParticipant): number =>
-    (p.actionFlags.hasUsedAction ? 0 : 1) +
-    (p.battleData.pendingExtraActions ?? 0);
+export const availableActions = (
+    p: BattleParticipant,
+    rules: Ruleset
+): number =>
+    economyOf(rules)
+        .left(p, rules)
+        .find((l) => l.kind === 'main')?.left ?? 0;
 
-export function restrictedOnly(p: BattleParticipant): boolean {
+export function restrictedOnly(p: BattleParticipant, rules: Ruleset): boolean {
     const r = p.battleData.restrictedActions;
 
-    const available = availableActions(p);
+    const available = availableActions(p, rules);
 
     return !!r && r.left > 0 && available > 0 && r.left >= available;
 }
@@ -33,7 +39,8 @@ export function banishedActionBlock(
 
 export function restrictedActionBlock(
     p: BattleParticipant,
-    use: string
+    use: string,
+    rules: Ruleset
 ): LogLine | null {
     const banished = banishedActionBlock(p, use);
 
@@ -41,7 +48,7 @@ export function restrictedActionBlock(
 
     const r = p.battleData.restrictedActions;
 
-    if (!r || !restrictedOnly(p) || (r.only as string[]).includes(use))
+    if (!r || !restrictedOnly(p, rules) || (r.only as string[]).includes(use))
         return null;
 
     return textRef('battleActions.restricted.only', {

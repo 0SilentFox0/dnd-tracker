@@ -14,6 +14,7 @@ import {
     withoutEntry,
 } from '@/lib/utils/battle/checks/queue';
 import { refundStrike } from '@/lib/utils/battle/checks/strike-refund';
+import { canPay, economyOf } from '@/lib/utils/battle/economy/access';
 import type {
     AfterAttackCtx,
     AfterAttackResult,
@@ -53,7 +54,8 @@ interface Paid {
 /** Null when the reaction pays for no more answers this turn */
 function payByReaction(
     ps: BattleParticipant[],
-    owner: BattleParticipant
+    owner: BattleParticipant,
+    rules: StrikeBackInput['rules']
 ): Paid | null {
     const flags = findFlagsMany(withSelf(ps, owner), owner.basicInfo.id, [
         'unlimitedRetaliation',
@@ -67,18 +69,22 @@ function payByReaction(
     const allowed =
         1 + flags.extraRetaliations.reduce((n, f) => n + f.count, 0);
 
-    if (owner.actionFlags.hasUsedReaction || used >= allowed) return null;
+    if (!canPay(owner, { kind: 'reaction' }, rules) || used >= allowed)
+        return null;
+
+    const counted = {
+        ...owner,
+        battleData: { ...owner.battleData, strikeBacks: used + 1 },
+    };
 
     return {
         allowed,
-        participants: replaceParticipant(ps, {
-            ...owner,
-            battleData: { ...owner.battleData, strikeBacks: used + 1 },
-            actionFlags: {
-                ...owner.actionFlags,
-                hasUsedReaction: used + 1 >= allowed,
-            },
-        }),
+        participants: replaceParticipant(
+            ps,
+            used + 1 >= allowed
+                ? economyOf(rules).spend(counted, { kind: 'reaction' }, rules)
+                : counted
+        ),
     };
 }
 
@@ -146,7 +152,7 @@ function tryAnswer(
         return null;
 
     const paid = request.usesReaction
-        ? payByReaction(participants, owner)
+        ? payByReaction(participants, owner, input.rules)
         : { participants };
 
     if (!paid) return null;
@@ -267,7 +273,8 @@ export function blockStrikeChecks(
 /** A queued strike of which a side has fallen by the end of the attack is taken back */
 export function dropLostStrikes(
     ps: BattleParticipant[],
-    queued: readonly PendingStrike[]
+    queued: readonly PendingStrike[],
+    rules: StrikeBackInput['rules']
 ): BattleParticipant[] {
     const standing = (id: string) => {
         const p = findParticipant(ps, id);
@@ -279,7 +286,7 @@ export function dropLostStrikes(
         .filter((s) => !standing(s.ownerId) || !standing(s.targetId))
         .reduce(
             (acc, s) =>
-                refundStrike(withoutEntry(acc, s.ownerId, s.id), s),
+                refundStrike(withoutEntry(acc, s.ownerId, s.id), s, rules),
             ps
         );
 }

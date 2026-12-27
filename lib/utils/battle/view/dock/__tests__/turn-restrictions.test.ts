@@ -6,6 +6,7 @@ import {
     makeEffect,
     makeParticipant,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
 
 const base = () => makeParticipant({ id: 'p' });
@@ -17,13 +18,13 @@ const withData = (
 
 describe('turnRestrictionLines', () => {
     it('is empty without any state', () => {
-        expect(turnRestrictionLines(base(), [base()])).toEqual([]);
+        expect(turnRestrictionLines(base(), [base()], DEFAULT_RULES)).toEqual([]);
     });
 
     it('halt gives one forced line', () => {
         const p = withData(base(), { forcedAction: { action: 'halt' } });
 
-        const lines = turnRestrictionLines(p, [p]);
+        const lines = turnRestrictionLines(p, [p], DEFAULT_RULES);
 
         expect(lines).toHaveLength(1);
         expect(JSON.stringify(lines[0])).toContain('battle.turn.forced.halt');
@@ -36,7 +37,7 @@ describe('turnRestrictionLines', () => {
             forcedAction: { action: 'flee', sourceId: 's' },
         });
 
-        expect(JSON.stringify(turnRestrictionLines(p, [p, src]))).toContain(
+        expect(JSON.stringify(turnRestrictionLines(p, [p, src], DEFAULT_RULES))).toContain(
             '"source":"s"'
         );
     });
@@ -50,7 +51,7 @@ describe('turnRestrictionLines', () => {
             actionFlags: { ...base().actionFlags, hasUsedAction: true },
         };
 
-        expect(JSON.stringify(turnRestrictionLines(p, [p]))).toContain(
+        expect(JSON.stringify(turnRestrictionLines(p, [p], DEFAULT_RULES))).toContain(
             'battleActions.restricted.only'
         );
     });
@@ -67,6 +68,6 @@ describe('turnRestrictionLines', () => {
             ],
         });
 
-        expect(turnRestrictionLines(p, [p])).toHaveLength(2);
+        expect(turnRestrictionLines(p, [p], DEFAULT_RULES)).toHaveLength(2);
     });
 });

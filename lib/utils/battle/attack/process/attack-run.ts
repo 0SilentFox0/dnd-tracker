@@ -74,7 +74,7 @@ export function spendAttackAction(run: AttackRun): void {
         : null;
 
     const spent = second?.bonus
-        ? applyBonusActionUsed(attacker)
+        ? applyBonusActionUsed(attacker, flow.ctx.rules, 'secondAttack')
         : spendAttack(attacker, flow.ps, params.attack, flow.ctx.rules);
 
     put(flow, second?.free ?? spent);

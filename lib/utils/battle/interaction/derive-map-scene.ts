@@ -65,7 +65,7 @@ export function deriveMapScene(input: MapSceneInput): MapScene {
         }),
         actor,
         ...modeState,
-        canAttack: actor.attackReady && canStartAttack(current),
+        canAttack: actor.attackReady && canStartAttack(current, rules),
         attacks: current?.battleData.attacks ?? [],
     };
 

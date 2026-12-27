@@ -11,6 +11,7 @@ import { processAttack } from '@/lib/utils/battle/attack';
 import { getDisabledAttackKinds } from '@/lib/utils/battle/attack/disabled-attacks';
 import { effectiveAttack } from '@/lib/utils/battle/attack/effective-attack';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
+import { canPay } from '@/lib/utils/battle/economy/access';
 import { gridOf } from '@/lib/utils/battle/grid/geometry';
 import {
     isOnMap,
@@ -84,7 +85,7 @@ function finishTurn(
     );
 
     const order = updateParticipant(ended.participants, id, (p) =>
-        endTurnCleanup(p, {
+        endTurnCleanup(p, params.rules, {
             participants: ended.participants,
             rules: params.rules,
             rng: params.rng,
@@ -171,7 +172,8 @@ export function runBerserkTurn(params: BerserkTurnParams): {
 
     const forced = params.pick === 'randomInReach';
 
-    const cannotAct = !forced && berserker.actionFlags.hasUsedAction;
+    const cannotAct =
+        !forced && !canPay(berserker, { kind: 'main' }, params.rules);
 
     const allVictims = participants.filter(
         (p) => p.basicInfo.id !== participantId && isTargetable(p)

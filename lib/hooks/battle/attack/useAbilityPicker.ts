@@ -131,6 +131,9 @@ export function useAbilityPicker(
         confirm: () => ability && void fire(ability, picked),
     };
 
+    const blockedNow = (a: ResolvedAbility) =>
+        !!abilityBlock(participant, a, battle.currentRound, battle.rules);
+
     return {
         /** the turn's cost this dialog spends is gone: only a free ability is left */
         spent:
@@ -143,11 +146,7 @@ export function useAbilityPicker(
             battle.currentRound
         ).map((option) => ({
             ...option,
-            blocked: !!abilityBlock(
-                participant,
-                option.ability,
-                battle.currentRound
-            ),
+            blocked: blockedNow(option.ability),
         })),
         isPending:
             pending.has('bonusAction') || pending.has('abilityAction'),

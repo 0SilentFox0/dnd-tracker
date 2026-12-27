@@ -59,7 +59,7 @@ describe('processStartOfTurn', () => {
         expect(out.participant.actionFlags.hasUsedReaction).toBe(true);
         expect(out.expiredEffects).toEqual([]);
         expect(
-            endTurnCleanup(out.participant).battleData.activeEffects
+            endTurnCleanup(out.participant, DEFAULT_RULES).battleData.activeEffects
         ).toEqual([]);
     });
 
@@ -175,7 +175,7 @@ describe('critical effects at the start of turn', () => {
     });
 
     const hit = (type: CriticalEffectType) =>
-        applyCriticalEffect(createMockParticipant(), crit(type), 1);
+        applyCriticalEffect(createMockParticipant(), crit(type), 1, DEFAULT_RULES);
 
     it('lose_action takes the action on the next turn', () => {
         const p = hit('lose_action');

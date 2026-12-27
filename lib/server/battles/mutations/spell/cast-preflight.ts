@@ -282,7 +282,7 @@ function assertActionAvailable(
     const restricted = free
         ? null
         : !noAction && definition.cost === 'action'
-          ? restrictedActionBlock(caster, 'spell')
+          ? restrictedActionBlock(caster, 'spell', ctx.meta.rules)
           : banishedActionBlock(caster, 'spell');
 
     if (restricted) throw ruleErrorOf('action_rejected', restricted);

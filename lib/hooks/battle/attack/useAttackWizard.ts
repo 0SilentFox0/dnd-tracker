@@ -44,6 +44,11 @@ function withCritDice<S extends AttackFlowState>(
         : state;
 }
 
+const attackCountOf = (
+    attacker: BattleParticipant,
+    { battle }: ReturnType<typeof useBattleSceneData>
+) => attackCounter(attacker, battle.initiativeOrder, battle.rules);
+
 export function useAttackWizard(
     attacker: BattleParticipant | null,
     onDone?: () => void,
@@ -176,7 +181,7 @@ export function useAttackWizard(
         inspirationAvailable: canUseInspiration(attacker, scene.battle.rules),
         offHand: !!state.offHand,
         counter:
-            attacker && !state.offHand ? attackCounter(attacker, order) : null,
+            attacker && !state.offHand ? attackCountOf(attacker, scene) : null,
         canSelectAllEnemies:
             enemyTargets.length > 1 && state.maxTargets >= enemyTargets.length,
     };

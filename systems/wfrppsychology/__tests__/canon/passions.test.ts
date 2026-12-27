@@ -10,6 +10,7 @@ import {
     canAttackFromPool,
     spendFromPool,
 } from '@/lib/utils/battle/attack/attacks-left';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
 import { bookExample } from '@/systems/wfrp/__tests__/canon/book-example';
 import { withStats } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
@@ -167,12 +168,12 @@ describe('canon5e Frenzy (p184, p358)', () => {
             undefined
         );
 
-        const free = spendFromPool(reset, [reset]);
+        const free = spendFromPool(reset, [reset], DEFAULT_RULES);
 
         expect(free.actionFlags.hasUsedAction).toBe(false);
         expect(canAttackFromPool(free)).toBe(false);
 
-        const main = spendFromPool(free, [free]);
+        const main = spendFromPool(free, [free], DEFAULT_RULES);
 
         expect(main.actionFlags.hasUsedAction).toBe(true);
     });

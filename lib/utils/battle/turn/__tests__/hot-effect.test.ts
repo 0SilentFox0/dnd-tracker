@@ -78,7 +78,7 @@ describe('hot', () => {
         ).toBe(true);
         expect(out.participant.battleData.activeEffects[0].duration).toBe(3);
         expect(
-            endTurnCleanup(out.participant).battleData.activeEffects[0].duration
+            endTurnCleanup(out.participant, DEFAULT_RULES).battleData.activeEffects[0].duration
         ).toBe(2);
     });
 

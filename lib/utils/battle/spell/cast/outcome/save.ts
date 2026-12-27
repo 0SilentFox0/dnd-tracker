@@ -88,7 +88,7 @@ function applySaveCrit(
     if (!NON_PARTICIPANT_EFFECTS.has(effect.effect.type))
         put(
             flow,
-            applyCriticalEffect(target, effect, flow.ctx.round, {
+            applyCriticalEffect(target, effect, flow.ctx.round, flow.ctx.rules, {
                 table: 'save',
             })
         );

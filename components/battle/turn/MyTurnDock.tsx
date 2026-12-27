@@ -69,7 +69,7 @@ export function MyTurnDock({
                     actionUsed: actionUsed && !attackLeft,
                     bonusAvailable: my.dockBonusAvailable,
                     exhausted,
-                    reactionAvailable: reactionAvailable(hero),
+                    reactionAvailable: reactionAvailable(hero, battle.rules),
                 }}
                 economy={actionEconomy}
                 move={

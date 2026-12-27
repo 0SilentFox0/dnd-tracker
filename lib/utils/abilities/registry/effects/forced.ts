@@ -10,6 +10,7 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import type { ForcedActionKind } from '@/lib/utils/abilities/schema/kinds';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { baseMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { pickOne, rollDie } from '@/lib/utils/common/dice';
 import type { BattleParticipant } from '@/types/battle';
@@ -78,36 +79,42 @@ export function applyForcedAction(
             action === 'wander' ? pickOne(CARDINALS, ctx.rng) : undefined;
 
         if (action !== 'normal') {
-            ps = updateParticipant(ps, id, (p) => ({
-                ...p,
-                actionFlags: {
-                    ...p.actionFlags,
-                    hasUsedAction: true,
-                    hasUsedBonusAction: true,
-                },
-                battleData: {
-                    ...p.battleData,
-                    forcedAction: {
-                        action,
-                        ...(sourceId && { sourceId }),
-                        ...(direction && { direction }),
+            ps = updateParticipant(ps, id, (p) => {
+                const driven = economyOf(ctx.rules).lose(
+                    {
+                        ...p,
+                        battleData: {
+                            ...p.battleData,
+                            forcedAction: {
+                                action,
+                                ...(sourceId && { sourceId }),
+                                ...(direction && { direction }),
+                            },
+                        },
                     },
-                    pendingExtraActions: 0,
-                    restrictedActions: undefined,
-                    ...(action === 'flee' && {
-                        extraMovement:
-                            (p.battleData.extraMovement ?? 0) +
-                            baseMovement(p, ctx.rules),
-                    }),
-                },
-            }));
+                    ['main', 'minor'],
+                    { all: true }
+                );
+
+                return {
+                    ...driven,
+                    battleData: {
+                        ...driven.battleData,
+                        restrictedActions: undefined,
+                        ...(action === 'flee' && {
+                            extraMovement:
+                                (p.battleData.extraMovement ?? 0) +
+                                baseMovement(p, ctx.rules),
+                        }),
+                    },
+                };
+            });
         }
 
         if (effect.spendReaction)
-            ps = updateParticipant(ps, id, (p) => ({
-                ...p,
-                actionFlags: { ...p.actionFlags, hasUsedReaction: true },
-            }));
+            ps = updateParticipant(ps, id, (p) =>
+                economyOf(ctx.rules).lose(p, ['reaction'])
+            );
 
         messages.push(
             textRef('abilityText.log.forcedAction', {
