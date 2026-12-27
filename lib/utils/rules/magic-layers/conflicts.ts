@@ -6,6 +6,7 @@ import { scaleIdsOf } from '@/lib/utils/rules/scales/conflicts';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { LogLine } from '@/types/text';
 
 /** `slots`: restores or drains one, `bonus`: adds slots or returns a budget of them */
 export type MagicUse = 'slots' | 'bonus' | 'mana';
@@ -26,7 +27,7 @@ export interface LayerConflict {
         | 'scaleOff'
         | 'noRaise'
         | 'rollTrivial';
-    names?: string[];
+    names?: LogLine[];
 }
 
 export interface LayerFacts {

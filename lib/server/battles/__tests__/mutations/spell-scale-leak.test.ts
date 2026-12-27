@@ -79,6 +79,7 @@ const seer = (p: BattleParticipant): BattleParticipant => ({
         resolvedAbilities: [
             {
                 key: 'sight',
+                id: 'sight',
                 name: 'Sight',
                 trigger: { event: 'passive' },
                 effects: [{ kind: 'flag', flag: 'seeEnemyHp' }],

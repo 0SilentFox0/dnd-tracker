@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { TriangleAlert } from 'lucide-react';
 
+import { useText } from '@/lib/i18n/react/use-text';
 import type { LayerConflict } from '@/lib/utils/rules/magic-layers/conflicts';
 
 export function LayerConflicts({
@@ -11,6 +12,8 @@ export function LayerConflicts({
     conflicts: readonly LayerConflict[];
 }) {
     const t = useTranslations('rulesBuilder.magic.conflicts');
+
+    const text = useText();
 
     if (conflicts.length === 0) return null;
 
@@ -24,7 +27,9 @@ export function LayerConflicts({
                             aria-hidden
                             className="mt-0.5 size-4 shrink-0 text-hud-accent-fg"
                         />
-                        {t(c.code, { names: c.names?.join(', ') ?? '' })}
+                        {t(c.code, {
+                            names: c.names?.map(text).join(', ') ?? '',
+                        })}
                     </li>
                 ))}
             </ul>
