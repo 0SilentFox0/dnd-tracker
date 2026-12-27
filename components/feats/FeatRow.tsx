@@ -13,6 +13,7 @@ import { HudPill } from '@/components/hud/page';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { summarizeChoices } from '@/lib/utils/choices/summary';
+import { stripMarks } from '@/lib/utils/text/bold';
 import type { FeatEntry } from '@/types/content/feats';
 
 export function FeatRow({
@@ -42,7 +43,7 @@ export function FeatRow({
             icon={<CatalogMedallion src={feat.icon} name={feat.name} />}
             title={feat.name}
             eyebrow={tr(`feats.types.${feat.type}`)}
-            description={feat.description || undefined}
+            description={stripMarks(feat.description ?? '') || undefined}
             slots={{
                 details: (
                     <div className="flex flex-wrap gap-2 pt-1">

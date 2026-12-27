@@ -13,7 +13,7 @@ import { SaveSection } from '../sections/SaveSection';
 import { sectionId } from '../sections/SectionShell';
 import { TriggerSection } from '../sections/TriggerSection';
 import { AbilityNameRow } from './AbilityNameRow';
-import { useErrorsUnder } from './editor-context';
+import { useAbilityEditor, useErrorsUnder } from './editor-context';
 import { FieldErrors } from './FieldErrors';
 import { RollsToggle } from './RollsToggle';
 
@@ -76,6 +76,18 @@ function IconField({
     );
 }
 
+function useDraftSummary(
+    ability: Ability,
+    scales: ReturnType<typeof useScaleOptions>
+) {
+    const { classColumns } = useAbilityEditor();
+
+    return useMemo(
+        () => summarizeDraft(withScaleNames(ability, scales), classColumns),
+        [ability, scales, classColumns]
+    );
+}
+
 export function AbilityPanel({
     ability,
     path,
@@ -93,10 +105,7 @@ export function AbilityPanel({
 
     const scales = useScaleOptions();
 
-    const summary = useMemo(
-        () => summarizeDraft(withScaleNames(ability, scales)),
-        [ability, scales]
-    );
+    const summary = useDraftSummary(ability, scales);
 
     const text = useAbilityText(scales);
 

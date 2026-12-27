@@ -367,3 +367,58 @@ describe('refreshFromSource WFRP traits', () => {
         expect(out.combatStats.currentHp).toBe(3);
     });
 });
+
+describe('refreshFromSource with a changed worn list', () => {
+    const armor = {
+        artifactId: 'a1',
+        name: 'Plate',
+        slot: 'armor',
+        bonuses: {},
+        modifiers: [],
+    };
+
+    const dressed = (ac: number, worn = [armor]) => {
+        const p = makeParticipant({ id: 'p' });
+
+        return {
+            ...p,
+            combatStats: { ...p.combatStats, armorClass: ac },
+            battleData: { ...p.battleData, equippedArtifacts: worn },
+        };
+    };
+
+    it('takes the worn list and its armour class, both on putting on and off', () => {
+        const on = refreshFromSource(dressed(12, []), dressed(18));
+
+        expect(on.battleData.equippedArtifacts).toEqual([armor]);
+        expect(on.combatStats.armorClass).toBe(18);
+
+        const off = refreshFromSource(on, dressed(12, []));
+
+        expect(off.battleData.equippedArtifacts).toEqual([]);
+        expect(off.combatStats.armorClass).toBe(12);
+    });
+
+    it('keeps the live armour class when the worn list is the same', () => {
+        expect(
+            refreshFromSource(dressed(21), dressed(18)).combatStats.armorClass
+        ).toBe(21);
+    });
+
+    it('keeps a shape armour class and puts the new one aside for the revert', () => {
+        const base = dressed(13, []);
+
+        const live = {
+            ...base,
+            battleData: {
+                ...base.battleData,
+                transform: { saved: { armorClass: 12 } } as never,
+            },
+        };
+
+        const out = refreshFromSource(live, dressed(18));
+
+        expect(out.combatStats.armorClass).toBe(13);
+        expect(out.battleData.transform?.saved.armorClass).toBe(18);
+    });
+});

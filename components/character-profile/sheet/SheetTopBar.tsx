@@ -15,14 +15,14 @@ export function SheetTopBar({ actions }: { actions?: ReactNode }) {
     const tb = useTranslations('common.breadcrumbs');
 
     return (
-        <div className="flex min-h-12 items-center justify-between gap-3 border-b border-hud-rule px-4">
+        <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 border-b border-hud-rule px-4">
             <nav
                 aria-label={tb('label')}
                 className="flex min-w-0 items-center gap-2 text-base text-hud-muted"
             >
                 <Link
                     href={`/campaigns/${campaignId}`}
-                    className="inline-flex min-h-10 items-center gap-1 hover:text-hud-ink focus-visible:ring-2 focus-visible:outline-none"
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1 hover:text-hud-ink focus-visible:ring-2 focus-visible:outline-none"
                 >
                     <ChevronLeft aria-hidden className="size-4" />
                     {t('campaign')}
@@ -35,7 +35,7 @@ export function SheetTopBar({ actions }: { actions?: ReactNode }) {
             {actions && (
                 <div
                     role="group"
-                    className="flex shrink-0 items-center gap-1 [&_[data-slot=button]]:min-h-10 [&_[data-slot=button]]:border-0 [&_[data-slot=button]]:bg-transparent [&_[data-slot=button]]:text-hud-muted [&_[data-slot=button]]:hover:text-hud-ink"
+                    className="ml-auto flex flex-wrap items-center justify-end gap-1 [&_[data-slot=button]]:min-h-10 [&_[data-slot=button]]:border-0 [&_[data-slot=button]]:bg-transparent [&_[data-slot=button]]:text-hud-muted [&_[data-slot=button]]:hover:text-hud-ink"
                 >
                     {actions}
                 </div>

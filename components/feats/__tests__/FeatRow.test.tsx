@@ -41,6 +41,16 @@ describe('FeatRow', () => {
         expect(screen.getByText(/feats.card.level/)).toBeInTheDocument();
     });
 
+    it('shows the description without markdown marks', () => {
+        renderWithConfirm(
+            <FeatRow
+                feat={feat({ description: '**Hold** tight' })}
+                campaignId="c1"
+            />
+        );
+        expect(screen.getByText('Hold tight')).toBeInTheDocument();
+    });
+
     it('links Edit to the feat page', () => {
         renderWithConfirm(<FeatRow feat={feat()} campaignId="camp-1" />);
         expect(

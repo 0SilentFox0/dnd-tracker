@@ -2,6 +2,7 @@ import { syncGrantedAttacks } from '@/lib/utils/battle/participant/sources/grant
 import { keptMagicPools } from '@/lib/utils/battle/spell/pay/build';
 import { clamp } from '@/lib/utils/common/clamp';
 import { spellPoolKey } from '@/lib/utils/items/pools';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import type {
     BattleParticipant,
     BattleParticipantSpellcasting,
@@ -70,11 +71,60 @@ function refreshedGridSize(
         : fresh.combatStats.gridSize;
 }
 
-/** Takes only what the library edits (abilities, attacks, spells, slot maxima, grid size, speed); HP, module state, effects, usage and flags stay live. */
+const wornKey = (p: BattleParticipant) =>
+    (p.battleData.equippedArtifacts ?? [])
+        .map((a) => `${a.slot}:${a.artifactId}`)
+        .sort()
+        .join();
+
+const wornModuleFields = ({ battleData }: BattleParticipant) => {
+    const worn = new Set<string>(
+        moduleVocab('battleDataFields').flatMap((f) => (f.worn ? [f.id] : []))
+    );
+
+    return Object.fromEntries(
+        Object.entries(battleData).filter(([key]) => worn.has(key))
+    );
+};
+
+/** Armour class follows only a changed worn list; a shaped hero gets it back on the revert. */
+function reequipped(
+    live: BattleParticipant,
+    fresh: BattleParticipant
+): BattleParticipant {
+    if (wornKey(live) === wornKey(fresh)) return live;
+
+    const { armorClass } = fresh.combatStats;
+
+    const { transform } = live.battleData;
+
+    return {
+        ...live,
+        combatStats: {
+            ...live.combatStats,
+            ...(!transform && { armorClass }),
+        },
+        battleData: {
+            ...live.battleData,
+            equippedArtifacts: fresh.battleData.equippedArtifacts,
+            ...wornModuleFields(fresh),
+            ...(transform && {
+                transform: {
+                    ...transform,
+                    saved: { ...transform.saved, armorClass },
+                },
+            }),
+        },
+    };
+}
+
+/** Takes only what the library edits (abilities, attacks, spells, slot maxima, grid size, speed, worn gear); HP, module state, effects, usage and flags stay live. */
 export function refreshFromSource(
     live: BattleParticipant,
     fresh: BattleParticipant
 ): BattleParticipant {
+    const worn = reequipped(live, fresh);
+
     const freshPools =
         fresh.battleData.pools &&
         Object.fromEntries(
@@ -99,7 +149,7 @@ export function refreshFromSource(
     const slotless = layer && layer.pay !== 'system';
 
     return syncGrantedAttacks({
-        ...live,
+        ...worn,
         abilities: {
             ...live.abilities,
             creatureType: fresh.abilities.creatureType,
@@ -108,12 +158,12 @@ export function refreshFromSource(
             ...(fresh.abilities.system && { system: fresh.abilities.system }),
         },
         combatStats: {
-            ...live.combatStats,
+            ...worn.combatStats,
             gridSize: refreshedGridSize(live, fresh),
             speed: fresh.combatStats.speed,
         },
         battleData: {
-            ...live.battleData,
+            ...worn.battleData,
             resolvedAbilities: fresh.battleData.resolvedAbilities,
             attacks: fresh.battleData.attacks,
             pools,

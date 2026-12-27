@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import classes from '@/data/templates/srd-5.2/classes.json';
+import uk from '@/data/templates/srd-5.2/i18n/uk.json';
 import { AttackType } from '@/lib/constants/battle';
 import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { textRef } from '@/lib/i18n/translate/text-ref';
@@ -168,5 +169,25 @@ describe('володіння зброєю й бронею (5e)', () => {
         expect(armorPenalty(withProf('Fighter', heavy))).toBe(false);
         expect(armorPenalty(withProf('Wizard'))).toBe(false);
         expect(armorPenalty(makeParticipant({ id: 'h' }))).toBe(false);
+    });
+});
+
+describe('training lines of the Ukrainian template', () => {
+    const lines = Object.entries(
+        uk as unknown as Record<string, { en: string; text: string }>
+    ).filter(([key]) =>
+        /^classes\/.*\/proficiencies\.(multiclass\.)?(armor|weapons)\[/.test(key)
+    );
+
+    it('read the same as the English ones', () => {
+        expect(lines.length).toBeGreaterThan(20);
+
+        for (const [key, { en, text }] of lines) {
+            const parse = key.includes('armor[')
+                ? parseArmorProficiency
+                : parseWeaponProficiency;
+
+            expect(parse([text]), key).toEqual(parse([en]));
+        }
     });
 });

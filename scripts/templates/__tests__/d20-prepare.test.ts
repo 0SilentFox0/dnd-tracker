@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { iconColumnOf, withIcons } from '../lib/icons-file';
-import type { IconsFile, PackRow } from '../lib/pack';
+import { type IconsFile, type PackRow, readPack } from '../lib/pack';
 import {
     clearableColumnsOf,
     CORE_CLEARABLE_COLUMNS,
@@ -11,6 +11,8 @@ import {
 import { PACK_HOOKS, SYSTEM_MODULE } from '../systems';
 import { D20_MODULE_HOOKS } from '../systems/d20';
 import { resolveSchoolRefs, withClassIcons } from '../systems/d20/prepare';
+
+import { assertManualActivation } from '@/lib/utils/spells/model/execution';
 
 describe('resolveSchoolRefs', () => {
     it('replaces school names with group ids anywhere in a row, leaves unknown names', () => {
@@ -78,14 +80,34 @@ describe('withOmittedDefaults', () => {
         expect(withOmittedDefaults('spells', { slug: 'a' })).toEqual({
             slug: 'a',
             executionMode: 'native',
+            resolution: { kind: 'auto' },
         });
         expect(
             withOmittedDefaults('spells', { executionMode: 'manual' })
-        ).toEqual({ executionMode: 'manual' });
+        ).toMatchObject({ executionMode: 'manual' });
         expect(withOmittedDefaults('units', { slug: 'u' })).toEqual({
             slug: 'u',
         });
     });
+
+    it.each(['srd-5.2', 'heroes-homm', 'grim-d100'])(
+        '%s: a stored manual spell takes the mechanics of its pack row',
+        (key) => {
+            const rows = readPack(key).rows.spells ?? [];
+
+            expect(rows.length).toBeGreaterThan(0);
+
+            for (const row of rows)
+                expect(
+                    () =>
+                        assertManualActivation(
+                            'manual',
+                            withOmittedDefaults('spells', row)
+                        ),
+                    row.slug
+                ).not.toThrow();
+        }
+    );
 });
 
 describe('clearableColumnsOf', () => {

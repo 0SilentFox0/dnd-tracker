@@ -1,8 +1,10 @@
+import { stripMarks } from '@/lib/utils/systems-kit/text';
+
 const SUMMARY_MAX = 120;
 
 export const summarize = (text?: string): string => {
     const line =
-        (text ?? '')
+        stripMarks(text ?? '')
             .split('\n')
             .map((l) => l.trim())
             .find(Boolean) ?? '';

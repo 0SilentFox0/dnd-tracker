@@ -1,10 +1,21 @@
+import { withColumnNames } from './class-columns';
 import { type OwnerKind, readAbilities } from './read';
-import { AbilitySchema } from './schema';
+import { type Ability, AbilitySchema } from './schema';
 import { type AbilityFlowSummary } from './segments';
-import { summarizeAbility, summarizeDraft } from './summarize-ability';
+import {
+    summarizeAbility,
+    summarizeDraft as summarizeRaw,
+} from './summarize-ability';
+
+import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 export type { AbilityFlowSummary };
-export { summarizeAbility, summarizeDraft };
+export { summarizeAbility };
+
+export const summarizeDraft = (
+    ability: Ability,
+    columns?: readonly OwnerColumn[]
+): AbilityFlowSummary => summarizeRaw(withColumnNames(ability, columns));
 
 export function abilitySummary(
     kind: OwnerKind,
