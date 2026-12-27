@@ -11,7 +11,8 @@ import {
 } from '@/lib/hooks/systems-kit';
 import { legendaryOp } from '@/systems/d20/api/battle';
 import { legendaryChoices } from '@/systems/d20/rules/legendary/choices';
-import type { BattleParticipant, LegendaryOption } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { LegendaryOption } from '@/types/battle/legendary';
 
 export function useLegendaryAction(participant: BattleParticipant) {
     const { battle, turn, campaignId } = useBattleSceneData();

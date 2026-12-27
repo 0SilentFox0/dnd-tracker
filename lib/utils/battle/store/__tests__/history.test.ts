@@ -158,15 +158,11 @@ describe('the turn-flow fields of a later state', () => {
         strikeBacks: 1,
         lastCheck: {
             id: 'c',
-            rollerId: 'hero',
-            ownerId: 'hero',
-            abilityKey: 'a',
-            roll: 1,
+            sides: 10,
+            die: 1,
             bonus: 0,
-            total: 1,
             atLeast: 1,
-            success: true,
-            round: 2,
+            outcome: 'extraTurn' as const,
         },
     };
 

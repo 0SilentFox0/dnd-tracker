@@ -78,10 +78,12 @@ describe('contentSchema', () => {
     });
 
     it('rules і skill-tree', () => {
-        for (const kind of ['rules', 'skill-tree'] as const) {
-            fits(contentSchema({ kind }));
+        // 17_855 measured with the magicLayers section; a tool answer holds `toolResultJsonChars`
+        fitsWithin(contentSchema({ kind: 'rules' }), 17_900);
+        fits(contentSchema({ kind: 'skill-tree' }));
+
+        for (const kind of ['rules', 'skill-tree'] as const)
             refsResolve(contentSchema({ kind }));
-        }
     });
 
     it('невідомий effectKind → помилка з переліком', () => {
@@ -129,9 +131,7 @@ describe('contentSchema', () => {
 
         fits(s);
         refsResolve(s);
-        expect(
-            s.properties ?? s.oneOf ?? s.anyOf ?? s.allOf
-        ).toBeDefined();
+        expect(s.properties ?? s.oneOf ?? s.anyOf ?? s.allOf).toBeDefined();
     });
 
     it('unknown def -> 400 listing STUB_DEFS', () => {

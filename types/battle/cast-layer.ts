@@ -1,0 +1,12 @@
+import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
+
+/** How a hero pays for spells when the campaign changes it; absent: the system's own resource */
+export interface CastLayer {
+    pay: MagicPayment;
+    prices: number[];
+    healthPrices: number[];
+    shortfall: 'refuse' | 'health';
+    /** Highest spell level a cast may be raised to */
+    top: number;
+    raise: boolean;
+}

@@ -7,9 +7,9 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     // the scale rows, effects and result card of stage 4
     '[id]/battles': 121,
     '[id]/character': 74,
-    '[id]/character/draft': 76,
+    '[id]/character/draft': 77,
     '[id]/character/edit': 74,
-    '[id]/character/new': 76,
+    '[id]/character/new': 77,
     '[id]/dm/ai': 30,
     '[id]/dm/artifacts': 66,
     '[id]/dm/artifacts/[artifactId]': 83,

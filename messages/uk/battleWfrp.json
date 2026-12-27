@@ -433,6 +433,7 @@
     "hotTemp": "{name}: тимчасові Рани до {heal} від {effect}",
     "banish": "🚫 Вигнання: {name}, Рани −{percent}% ({hp}/{max})",
     "maneuverDamage": "💥 {ability}: {target}, Рани −{dealt}{note}",
+    "paidHealth": "{name}: плата Ранами, {cost}",
     "changed": "Зміна Ран (DM): {name}, {old} → {new}",
     "changedHidden": "Зміна Ран (DM): {name}",
     "revived": "Повернуто до життя (DM): {name}, Рани: {hp}",

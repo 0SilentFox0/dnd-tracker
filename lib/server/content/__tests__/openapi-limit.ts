@@ -1,3 +1,3 @@
 // ratchet: lower when the measured size drops
-// 239_539 measured: the scales section (1.8k, its effects are $ref) and the changeScale effect, scale flags, conditions, trigger and stat
-export const OPENAPI_MAX_CHARS = 239_600;
+// 241_219 measured: the magicLayers section and the changeMana effect
+export const OPENAPI_MAX_CHARS = 241_300;

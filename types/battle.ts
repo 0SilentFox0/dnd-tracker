@@ -16,16 +16,15 @@ import type { RulesEdition } from '@/lib/constants/rules';
 import type { NonRandomEffect, SaveTally } from '@/lib/utils/abilities/schema';
 import type { SystemEffect } from '@/lib/utils/abilities/schema/system-effects';
 import type { FxAuraKind } from '@/lib/utils/battle/fx';
-import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
-import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type {
     InlineCast,
     SpellCost,
     SpellResolution,
 } from '@/lib/utils/spells/model/schema';
 import type { StoredSpellSlots } from '@/lib/utils/spells/slot-keys';
+import type { CastLayer } from '@/types/battle/cast-layer';
 import type { CriticalEffect } from '@/types/battle/crits';
 import type {
     AnchoredZoneState,
@@ -350,17 +349,6 @@ export interface BattleParticipantCombatStats {
     maxTargets: number;
 }
 
-/** How a hero pays for spells when the campaign changes it; absent: the system's own resource */
-export interface CastLayer {
-    pay: MagicPayment;
-    prices: number[];
-    healthPrices: number[];
-    shortfall: 'refuse' | 'health';
-    /** Highest spell level a cast may be raised to */
-    top: number;
-    raise: boolean;
-}
-
 export interface BattleParticipantSpellcasting {
     layer?: CastLayer;
     spellcastingAbility?: AbilityKey;
@@ -373,14 +361,6 @@ export interface BattleParticipantSpellcasting {
     /** Per-spell casting ability from a feat's bound choice; wins over the class ability and grant dcAbility */
     abilityBySpell?: Record<string, AbilityKey>;
 }
-
-export type LegendaryOption =
-    | { kind: 'attack'; attackIndex: number; targetId: string }
-    | {
-          kind: 'ability' | ModuleVocabId<'legendaryKinds'>;
-          abilityKey: string;
-          targetIds?: string[];
-      };
 
 export interface AbilityPool {
     label: string;

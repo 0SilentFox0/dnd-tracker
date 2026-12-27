@@ -14,10 +14,14 @@ import {
 } from '@/lib/utils/battle/kit';
 import { legendaryKindOf } from '@/lib/utils/systems-kit/battle';
 import { abilityMaxTargets } from '@/lib/utils/systems-kit/battle-view';
-import { bonusTargetCandidates, needsBonusTarget } from '@/lib/utils/systems-kit/battle-view';
+import {
+    bonusTargetCandidates,
+    needsBonusTarget,
+} from '@/lib/utils/systems-kit/battle-view';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleScene } from '@/types/api';
-import type { BattleParticipant, LegendaryOption } from '@/types/battle';
+import type { BattleParticipant } from '@/types/battle';
+import type { LegendaryOption } from '@/types/battle/legendary';
 import type { LogLine } from '@/types/text';
 
 export interface LegendaryChoice {

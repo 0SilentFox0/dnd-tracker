@@ -4,6 +4,7 @@ export const WFRP_HEALTH_LINES: Readonly<Record<string, string>> = {
     'battleLog.turn.hot': 'battleWfrp.health.hot',
     'battleLog.turn.hotTemp': 'battleWfrp.health.hotTemp',
     'battleLog.summon.banish': 'battleWfrp.health.banish',
+    'battleLog.magic.paidHealth': 'battleWfrp.health.paidHealth',
     'battleLog.maneuver.damage': 'battleWfrp.health.maneuverDamage',
     'battleLog.dm.hpChanged': 'battleWfrp.health.changed',
     'battleLog.dm.hpChangedHidden': 'battleWfrp.health.changedHidden',

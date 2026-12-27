@@ -310,7 +310,8 @@
     "templateHints": {
       "courageCheck": "A check at the start of the turn, success gives an extra turn",
       "blank": "Build from scratch",
-      "counterBlow": "Whoever was attacked strikes back"
+      "counterBlow": "Whoever was attacked strikes back",
+      "freeStrike": "A foe that leaves the reach is struck"
     },
     "newName": "New mechanic",
     "delete": "Delete mechanic",
