@@ -10,6 +10,7 @@ import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 import type { ActionCost } from '@/lib/utils/battle/economy/types';
 import {
     banishedActionBlock,
+    fallsInMain,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
@@ -61,8 +62,7 @@ export function abilityBlock(
 
         if (spent) return spent;
 
-        const restricted =
-            trigger === 'action'
+        const restricted = fallsInMain(cost, rules, trigger === 'action')
                 ? restrictedActionBlock(p, 'ability', rules, cost)
                 : banishedActionBlock(p, 'ability');
 

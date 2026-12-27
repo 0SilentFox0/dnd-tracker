@@ -12,6 +12,7 @@ import {
 } from '@/lib/utils/battle/economy/state';
 import type {
     ActionCost,
+    ActionUse,
     EconomyBlock,
     EconomyLose,
     EconomyReset,
@@ -96,6 +97,12 @@ function clampRestricted(p: BattleParticipant, rules: ActionRules) {
           };
 }
 
+/** An item with no limit of its own counts as an ability, as it is priced */
+const counted = (use: ActionUse, rules: ActionRules): ActionUse =>
+    use === 'item' && !rules.limits.some((l) => l.use === use)
+        ? 'ability'
+        : use;
+
 function blockerOf(
     p: BattleParticipant,
     cost: ActionCost,
@@ -106,7 +113,9 @@ function blockerOf(
 
     const state = p.battleData.actionBudget;
 
-    const limit = rules.limits.find((l) => l.use === cost.use);
+    const use = cost.use && counted(cost.use, rules);
+
+    const limit = rules.limits.find((l) => l.use === use);
 
     if (limit && (state?.uses?.[limit.use] ?? 0) >= limit.perTurn)
         return { code: 'limit' };
@@ -138,7 +147,9 @@ function spend(
     const next: ActionBudgetState = {
         ...state,
         spent: bump(state?.spent, budget, paid),
-        ...(cost.use && { uses: bump(state?.uses, cost.use, 1) }),
+        ...(cost.use && {
+            uses: bump(state?.uses, counted(cost.use, rules), 1),
+        }),
     };
 
     const spent = withBudget(p, next, rules);

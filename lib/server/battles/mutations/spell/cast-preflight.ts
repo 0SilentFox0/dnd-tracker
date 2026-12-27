@@ -20,6 +20,7 @@ import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 import {
     banishedActionBlock,
+    fallsInMain,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -290,7 +291,8 @@ function assertActionAvailable(
 
     const restricted = free
         ? null
-        : !noAction && definition.cost === 'action'
+        : !noAction &&
+            fallsInMain(cost, ctx.meta.rules, definition.cost === 'action')
           ? restrictedActionBlock(caster, 'spell', ctx.meta.rules, cost)
           : banishedActionBlock(caster, 'spell');
 

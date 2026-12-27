@@ -207,6 +207,30 @@ describe('a turn of three actions with magic as the bonus action', () => {
         });
     });
 
+    it('keeps the attack-only action off a written bonus spell that takes a main one', async () => {
+        const replaced = rulesOf(
+            own({
+                costs: { spell: { budget: 'main', amount: 1 } },
+                recorded: 'replace',
+            })
+        );
+
+        const restricted: BattleParticipant = {
+            ...hero,
+            battleData: {
+                ...hero.battleData,
+                actionBudget: { spent: { main: 2 } },
+                restrictedActions: { only: ['attack1'], left: 1 },
+            },
+        };
+
+        await expect(
+            cast(replaced, [restricted, target], {
+                row: spell({ cost: 'bonusAction' }),
+            })
+        ).rejects.toMatchObject({ code: 'action_rejected' });
+    });
+
     it('names the act whose limit is reached', async () => {
         const limited = rulesOf(
             own({ costs: {}, limits: [{ use: 'spell', perTurn: 1 }] })
@@ -216,7 +240,7 @@ describe('a turn of three actions with magic as the bonus action', () => {
 
         await expect(cast(limited, ps)).rejects.toMatchObject({
             message: API_ERRORS.ACTION_LIMIT,
-            params: { use: { message: 'rulesBuilder.actionBudgets.uses.spell' } },
+            params: { use: { message: 'battle.uses.spell' } },
         });
     });
 });

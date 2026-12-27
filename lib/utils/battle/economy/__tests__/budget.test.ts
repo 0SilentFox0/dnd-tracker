@@ -20,6 +20,7 @@ import {
     grantRestricted,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
+import { abilityBlock } from '@/lib/utils/battle/participant/ability-block';
 import { buildPhantom } from '@/lib/utils/battle/summon/phantom-summon';
 import { ACTION_BUDGETS_DEFAULTS } from '@/lib/utils/rules/action-budgets/defaults';
 import type { ActionBudgetsRules } from '@/lib/utils/rules/action-budgets/schema';
@@ -307,5 +308,54 @@ describe('a base with its own actions', () => {
         } finally {
             base.actionRules = undefined;
         }
+    });
+});
+
+describe('limits and restrictions by the price of the act', () => {
+    const cost = (use: 'item' | 'ability'): ActionCost => ({
+        kind: 'main',
+        use,
+    });
+
+    it('holds a limit on abilities for items too', () => {
+        const limited = rulesOf({
+            ...three,
+            limits: [{ use: 'ability', perTurn: 1 }],
+        });
+
+        const economy = economyOf(limited);
+
+        const after = economy.spend(
+            makeParticipant('p', 'ally'),
+            cost('item'),
+            limited
+        );
+
+        for (const use of ['item', 'ability'] as const)
+            expect(economy.blocker(after, cost(use), limited)).toEqual({
+                code: 'limit',
+            });
+    });
+
+    it('restricts a written bonus ability that takes a main action', () => {
+        const replaced = rulesOf({
+            ...three,
+            costs: { ability: { budget: 'main', amount: 1 } },
+            limits: [],
+            recorded: 'replace',
+        });
+
+        const p = grantRestricted(makeParticipant('p', 'ally'), 3, ['attack1']);
+
+        const bonus = {
+            key: 'b',
+            trigger: { event: 'bonusAction' },
+            source: { type: 'class' },
+            effects: [],
+        } as never;
+
+        expect(abilityBlock(p, bonus, 1, replaced)?.code).toBe(
+            'action_rejected'
+        );
     });
 });

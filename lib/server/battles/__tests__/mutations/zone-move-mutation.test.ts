@@ -7,6 +7,8 @@ import { zoneMoveMutation } from '@/lib/server/battles/mutations/zone-move/zone-
 import { spellZoneHazard } from '@/lib/utils/battle/spell/zones/hazard';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { ACTION_BUDGETS_DEFAULTS } from '@/lib/utils/rules/action-budgets/defaults';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 
@@ -162,5 +164,62 @@ describe('zone-move mutation', () => {
                 free: true,
             })
         ).toThrow(expect.objectContaining({ code: 'action_used' }));
+    });
+});
+
+describe('zone-move against an extra action for attacks only', () => {
+    const [main, minor] = ACTION_BUDGETS_DEFAULTS.budgets;
+
+    const rules = {
+        ...DEFAULT_RULES,
+        actionBudgets: {
+            ...ACTION_BUDGETS_DEFAULTS,
+            mode: 'own' as const,
+            budgets: [{ ...main, perTurn: 3 }, minor],
+            costs: { spell: { budget: 'minor', amount: 1 } },
+        },
+    };
+
+    const byAction = spellZoneHazard({
+        map: { cols: 20, rows: 20, background: null, opacity: 0.3 },
+        spell: {
+            ...spell,
+            definition: {
+                ...spell.definition,
+                targeting: {
+                    ...spell.definition.targeting,
+                    zone: { rounds: 5, move: { feet: 30, by: 'action' } },
+                } as CastableSpell['definition']['targeting'],
+            },
+        },
+        cells: ['3:3', '4:3'],
+        round: 1,
+        casterId: 'hero',
+        caster: hero,
+        dc: 12,
+        centre: { x: 4, y: 4 },
+    }) as BattleMapConfig;
+
+    it('refuses to move the zone with it', () => {
+        const restricted = {
+            ...hero,
+            battleData: {
+                ...hero.battleData,
+                actionBudget: { spent: { main: 2 } },
+                restrictedActions: { only: ['attack1' as const], left: 1 },
+            },
+        };
+
+        const base = context({ participants: [restricted, goblin] });
+
+        expect(() =>
+            zoneMoveMutation(
+                { ...base, meta: { ...base.meta, map: byAction, rules } },
+                {
+                    zoneId: Object.keys(byAction.spellZones ?? {})[0],
+                    to: { x: 8, y: 4 },
+                }
+            )
+        ).toThrow(expect.objectContaining({ code: 'action_rejected' }));
     });
 });
