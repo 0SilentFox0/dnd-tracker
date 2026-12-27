@@ -56,6 +56,7 @@ const inputOf = (ctx: BattleMutationContext, body: InitiativeSwapBody): SwapInpu
     allyId: body.allyId,
     round: ctx.scene.round,
     turnIndex: ctx.scene.turnIndex,
+    rules: ctx.meta.rules,
 });
 
 const same = (a: SwapRequest, b: SwapRequest) =>

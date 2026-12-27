@@ -1,5 +1,5 @@
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
-import { availableActions } from '@/lib/utils/battle/participant/restricted-actions';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -10,6 +10,7 @@ export function canStartAttack(
     return (
         !!p &&
         (p.battleData.attacks ?? []).length > 0 &&
-        (availableActions(p, rules) > 0 || canAttackFromPool(p))
+        (economyOf(rules).canBegin(p, { kind: 'main', use: 'attack' }) ||
+            canAttackFromPool(p))
     );
 }

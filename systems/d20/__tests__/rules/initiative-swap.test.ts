@@ -5,6 +5,7 @@ import {
     makeParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import {
     swapInitiative,
     swapRefusal,
@@ -44,6 +45,7 @@ const input = (over: Partial<Parameters<typeof swapInitiative>[0]> = {}) => ({
     allyId: 'd',
     round: 1,
     turnIndex: 0,
+    rules: DEFAULT_RULES,
     ...over,
 });
 

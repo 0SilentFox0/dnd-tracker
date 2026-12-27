@@ -104,6 +104,7 @@ describe('a dive', () => {
             percentOfAttack: 100,
             name: 'Dive',
             round: 1,
+            rules,
         } as never);
 
         expect(stateOf(out.participants, 'a')).toEqual({

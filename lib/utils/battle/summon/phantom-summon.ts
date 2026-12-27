@@ -52,6 +52,7 @@ export function buildPhantom({
         abilityUsage: _abilityUsage,
         pools: _pools,
         position: _position,
+        actionBudget: _actionBudget,
         ...data
     } = copy.battleData;
 
@@ -64,6 +65,7 @@ export function buildPhantom({
         _abilityUsage,
         _pools,
         _position,
+        _actionBudget,
     ];
 
     const base: BattleParticipant = {

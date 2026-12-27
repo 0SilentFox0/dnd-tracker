@@ -1,17 +1,50 @@
+import { budgetEconomyOf } from '@/lib/utils/battle/economy/budget';
 import { coreEconomy } from '@/lib/utils/battle/economy/core';
+import { turnUntouched as flagsUntouched } from '@/lib/utils/battle/economy/flags';
+import {
+    type ActionRules,
+    actionRulesOf,
+} from '@/lib/utils/battle/economy/rules';
 import type {
     ActionCost,
+    BudgetLeft,
     RuleSystemEconomy,
 } from '@/lib/utils/battle/economy/types';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
-export { turnUntouched } from '@/lib/utils/battle/economy/flags';
+/** An old battle may lack sections */
+type EconomyRules = Pick<Ruleset, 'system'> &
+    Partial<Pick<Ruleset, 'actionBudgets'>>;
 
-export const economyOf = (
-    _rules: Pick<Ruleset, 'system'>
-): RuleSystemEconomy => coreEconomy;
+const bySection = new WeakMap<ActionRules, RuleSystemEconomy>();
+
+export function economyOf(rules: EconomyRules): RuleSystemEconomy {
+    const section = actionRulesOf(rules);
+
+    if (!section) return coreEconomy;
+
+    let economy = bySection.get(section);
+
+    if (!economy) {
+        economy = budgetEconomyOf(section);
+        bySection.set(section, economy);
+    }
+
+    return economy;
+}
+
+/** Without rules only the flags can be asked */
+export const turnUntouched = (
+    p: BattleParticipant,
+    rules: EconomyRules | undefined
+): boolean => (rules ? economyOf(rules).untouched(p) : flagsUntouched(p));
+
+export const budgetsLeft = (
+    p: BattleParticipant,
+    rules: EconomyRules
+): BudgetLeft[] => economyOf(rules).budgets(p);
 
 export const canPay = (
     p: BattleParticipant,

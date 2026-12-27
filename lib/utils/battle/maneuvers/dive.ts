@@ -53,7 +53,8 @@ export function startDive(
             ...actor,
             battleData: { ...actor.battleData, position: undefined, airborne },
         },
-        ['main']
+        ['main'],
+        { price: 'paid' }
     );
 
     return maneuverResult(replaceParticipant(ps, flying), [
@@ -106,7 +107,8 @@ export function landDive(
 
     const grounded: BattleParticipant = economyOf(ctx.rules).lose(
         { ...actor, battleData },
-        ['main']
+        ['main'],
+        { price: 'ability' }
     );
 
     let next = replaceParticipant(ps, grounded);
@@ -120,7 +122,7 @@ export function landDive(
         next = replaceParticipant(next, {
             ...grounded,
             battleData: {
-                ...battleData,
+                ...grounded.battleData,
                 position: anchor,
                 turnStartPosition: anchor,
             },

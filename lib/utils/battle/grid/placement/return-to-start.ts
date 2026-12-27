@@ -1,6 +1,6 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import { economyOf } from '@/lib/utils/battle/economy/access';
 import { canStand } from '@/lib/utils/battle/grid/occupancy';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -31,7 +31,7 @@ export function checkReturnToStart(
     )
         return refuse(textRef(REJECT.returnImpossible));
 
-    if (canPay(mover, { kind: 'main' }, rules))
+    if (!economyOf(rules).acted(mover))
         return refuse(textRef(REJECT.returnAfterAttack));
 
     if (!canStand(map, participants, mover, turnStartPosition))

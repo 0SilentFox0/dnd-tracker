@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
+import { MAIN_BUDGET } from './ids';
+
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
 import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 
-export const MAIN_BUDGET = 'main';
+export { MAIN_BUDGET };
 
 export const MAX_BUDGETS = 4;
 

@@ -1,6 +1,6 @@
 import type { ActionBudgetsRules } from '@/lib/utils/rules/action-budgets/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 export type ActionRules = Pick<
     ActionBudgetsRules,
