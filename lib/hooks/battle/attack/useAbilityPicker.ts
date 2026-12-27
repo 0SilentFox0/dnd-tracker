@@ -24,6 +24,7 @@ import {
     bonusTargetSide,
     needsBonusTarget,
 } from '@/lib/utils/battle/view';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { GridPoint } from '@/types/battle/grid';
@@ -37,6 +38,25 @@ function targetField(trigger: Trigger, ids: string[]) {
     if (ids.length > 1) return { targetParticipantIds: ids };
 
     return ids[0] ? { targetParticipantId: ids[0] } : {};
+}
+
+function costGone(
+    participant: BattleParticipant,
+    trigger: 'action' | 'bonusAction',
+    options: ReturnType<typeof abilityOptions>,
+    rules: Ruleset
+): boolean {
+    const unaffordable = (cost: ActionCost) =>
+        !canPay(participant, cost, rules);
+
+    const priced = options.filter((o) => !isFreeAbility(o.ability));
+
+    return priced.length
+        ? priced.every((o) => unaffordable(costOfAbility(o.ability)))
+        : unaffordable({
+              kind: trigger === 'action' ? 'main' : 'minor',
+              use: 'ability',
+          });
 }
 
 export function useAbilityPicker(
@@ -143,19 +163,9 @@ export function useAbilityPicker(
         battle.currentRound
     );
 
-    const priced = options.filter((o) => !isFreeAbility(o.ability));
-
-    const unaffordable = (cost: ActionCost) =>
-        !canPay(participant, cost, battle.rules);
-
     return {
         /** the turn's cost this dialog spends is gone: only a free ability is left */
-        spent: priced.length
-            ? priced.every((o) => unaffordable(costOfAbility(o.ability)))
-            : unaffordable({
-                  kind: trigger === 'action' ? 'main' : 'minor',
-                  use: 'ability',
-              }),
+        spent: costGone(participant, trigger, options, battle.rules),
         abilities: options.map((option) => ({
             ...option,
             blocked: blockedNow(option.ability),
