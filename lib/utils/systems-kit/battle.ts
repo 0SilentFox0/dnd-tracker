@@ -26,18 +26,6 @@ export { resolveServerAttack } from '@/lib/utils/battle/attack/server-attack';
 export { hitChance } from '@/lib/utils/battle/balance/hit-chance';
 export { resolveAttackRoll } from '@/lib/utils/battle/common/attack-roll-helpers';
 export { rollAttackDamage } from '@/lib/utils/battle/damage/roll-attack';
-export {
-    canPay,
-    economyOf,
-    spendOwnAction,
-} from '@/lib/utils/battle/economy/access';
-export type {
-    ActionCost,
-    ActionUse,
-    EconomyBlock,
-    RuleSystemEconomy,
-    SpendKind,
-} from '@/lib/utils/battle/economy/types';
 export { pushAway } from '@/lib/utils/battle/grid/movement/push';
 export { lineOfFire } from '@/lib/utils/battle/grid/reach/line-of-fire';
 export { attackReachError } from '@/lib/utils/battle/grid/reach/reach-check';
