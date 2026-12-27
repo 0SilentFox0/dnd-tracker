@@ -1,9 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { HelpRowMeta } from '@/components/help/HelpRowMeta';
 import { HelpResultBody } from '@/components/help/search/HelpResultBody';
 import { HudPill } from '@/components/hud/page';
 import {
@@ -26,11 +26,11 @@ export interface HelpRow {
 export function HelpRowLink({
     row,
     snippet,
-    area,
+    showArea,
 }: {
     row: HelpRow;
     snippet?: HelpHit['snippet'];
-    area?: ReactNode;
+    showArea?: boolean;
 }) {
     return (
         <li>
@@ -40,7 +40,12 @@ export function HelpRowLink({
             >
                 <HelpResultBody
                     item={{ title: row.title, summary: row.summary, snippet }}
-                    aside={area}
+                    aside={
+                        <HelpRowMeta
+                            area={showArea ? row.area : undefined}
+                            audience={row.audience}
+                        />
+                    }
                 />
                 {row.system && <HudPill tone="meta">{row.system}</HudPill>}
             </Link>

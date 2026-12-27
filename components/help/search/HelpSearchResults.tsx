@@ -8,6 +8,7 @@ import { X } from 'lucide-react';
 import { HelpResultBody } from './HelpResultBody';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
+import { HelpRowMeta } from '@/components/help/HelpRowMeta';
 import { HudIconButton } from '@/components/hud';
 import { Input } from '@/components/ui/input';
 import { searchWindow } from '@/lib/hooks/help';
@@ -139,7 +140,12 @@ export function HelpSearchResults({
                         >
                             <HelpResultBody
                                 item={item}
-                                aside={t(`areas.${item.area}`)}
+                                aside={
+                                    <HelpRowMeta
+                                        area={item.area}
+                                        audience={item.audience}
+                                    />
+                                }
                             />
                         </div>
                     ))}

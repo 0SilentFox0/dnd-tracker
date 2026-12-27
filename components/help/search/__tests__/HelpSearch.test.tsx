@@ -18,7 +18,7 @@ vi.mock('@/lib/onboarding/help', () => {
     const HELP_ARTICLES = [1, 2, 3, 4, 5].map((n) => ({
         slug: `a${n}`,
         area: 'maps',
-        audience: 'all',
+        audience: n === 2 ? 'dm' : 'all',
         open: { rail: 'maps' },
         sections: [{ blocks: [{ kind: 'link', href: '/help' }] }],
     }));
@@ -162,6 +162,19 @@ describe('help search window', () => {
                 .getByRole('link', { name: 'Show all (5)' })
                 .getAttribute('href')
         ).toBe('/help?q=torch');
+    });
+
+    it('adds the role to the name of an option that is not for all', async () => {
+        setup();
+
+        await search('torch');
+
+        const options = await screen.findAllByRole('option');
+
+        expect(options[0].textContent).not.toContain('DM');
+        expect(
+            screen.getByRole('option', { name: /Torch 2.*Battle maps · DM/ })
+        ).toBeTruthy();
     });
 
     it('opens the second article in the window and goes back with Backspace', async () => {

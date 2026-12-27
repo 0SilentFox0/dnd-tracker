@@ -1,63 +1,23 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 import { SearchInput } from '@/components/common/fields/SearchInput';
-import { ErrorState, LoadingState } from '@/components/common/states';
-import {
-    HelpAreaList,
-    type HelpRow,
-    HelpRowLink,
-} from '@/components/help/HelpAreaList';
+import { LoadingState } from '@/components/common/states';
+import { HelpAreaList, type HelpRow } from '@/components/help/HelpAreaList';
 import { HudChipTabs } from '@/components/hud/page';
-import { useHelpQuery, useHelpSearch } from '@/lib/hooks/help';
+import { useHelpQuery } from '@/lib/hooks/help';
 import type { OnboardingAudience } from '@/lib/onboarding/types';
 import { isForRole } from '@/lib/utils/help';
 
-const ROLES = [
-    { key: 'all', labelKey: 'helpRoleAll' },
-    { key: 'dm', labelKey: 'helpRoleDm' },
-    { key: 'player', labelKey: 'helpRolePlayer' },
-] as const;
+const HelpMatches = dynamic(
+    () => import('./HelpMatches').then((m) => m.HelpMatches),
+    { loading: () => <LoadingState /> }
+);
 
-/** Mounted only while there is a query, so the help texts load on demand */
-function HelpMatches({ query, rows }: { query: string; rows: HelpRow[] }) {
-    const t = useTranslations('common.helpSearch');
-
-    const { hits, status, retry } = useHelpSearch(query, true);
-
-    if (status === 'loading') return <LoadingState />;
-
-    if (status === 'error')
-        return <ErrorState error={null} onRetry={retry} />;
-
-    const found = hits.flatMap(({ slug, snippet }) => {
-        const row = rows.find((r) => r.slug === slug);
-
-        return row ? [{ row, snippet }] : [];
-    });
-
-    if (!found.length)
-        return (
-            <p className="px-3 py-6 text-center text-sm text-hud-muted">
-                {t('empty')}
-            </p>
-        );
-
-    return (
-        <ul aria-label={t('results')} className="space-y-1">
-            {found.map(({ row, snippet }) => (
-                <HelpRowLink
-                    key={row.slug}
-                    row={row}
-                    snippet={snippet}
-                    area={t(`areas.${row.area}`)}
-                />
-            ))}
-        </ul>
-    );
-}
+const ROLES = ['all', 'dm', 'player'] as const;
 
 export function HelpBrowser({
     rows,
@@ -89,9 +49,10 @@ export function HelpBrowser({
             />
             <HudChipTabs
                 ariaLabel={tUi('helpRoleLabel')}
-                items={ROLES.map(({ key, labelKey }) => ({
+                items={ROLES.map((key) => ({
                     key,
-                    label: tUi(labelKey),
+                    label:
+                        key === 'all' ? tUi('helpRoleAll') : t(`roles.${key}`),
                     active: role === key,
                     onSelect: () => setRole(key),
                 }))}

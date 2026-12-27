@@ -30,6 +30,8 @@ vi.mock('@/lib/api/help', () => ({
     },
 }));
 
+// preloaded, so that the lazy matches do not race the query timeout
+import '@/components/help/HelpMatches';
 import type { HelpRow } from '@/components/help/HelpAreaList';
 import { HelpBrowser } from '@/components/help/HelpBrowser';
 import type { OnboardingAudience } from '@/lib/onboarding/types';
@@ -109,5 +111,26 @@ describe('HelpBrowser', () => {
         rerender();
 
         expect(field().value).toBe('player');
+    });
+
+    it('marks the role of an article that is not for all', async () => {
+        setup();
+
+        const names = () =>
+            screen.getAllByRole('link').map((a) => a.textContent);
+
+        const role = (key: string) => `common.helpSearch.roles.${key}`;
+
+        expect(names()[0]).toContain(role('dm'));
+        expect(names()[1]).toContain(role('player'));
+        expect(names()[2]).not.toContain('common.helpSearch.roles');
+
+        fireEvent.change(field(), { target: { value: 'torch dm' } });
+
+        await screen.findByRole('list', { name: 'common.helpSearch.results' });
+
+        expect(names()).toEqual([
+            expect.stringContaining(`common.helpSearch.areas.maps · ${role('dm')}`),
+        ]);
     });
 });

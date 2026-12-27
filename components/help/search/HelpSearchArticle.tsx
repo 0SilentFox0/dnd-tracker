@@ -51,7 +51,8 @@ export function HelpSearchArticle({
             <div
                 ref={body}
                 tabIndex={-1}
-                className="min-h-0 flex-1 overflow-y-auto p-4 outline-none"
+                // the global focus ring is an unlayered box-shadow
+                className="min-h-0 flex-1 overflow-y-auto p-4 outline-none focus-visible:shadow-none!"
             >
                 {tHelp && (
                     <>

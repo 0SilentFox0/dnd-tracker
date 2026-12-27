@@ -122,6 +122,10 @@
     "back": "Back to search",
     "fullPage": "Full page",
     "openScreen": "Open screen",
+    "roles": {
+      "dm": "DM",
+      "player": "Player"
+    },
     "areas": {
       "start": "Getting started",
       "campaign": "Campaign",

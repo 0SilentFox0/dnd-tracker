@@ -5,6 +5,7 @@ import type {
     OnboardingRole,
 } from '@/lib/onboarding/types';
 import { normalizeSearchText } from '@/lib/utils/common/format/text-search';
+import { isForRole } from '@/lib/utils/help/role';
 
 export interface HelpDoc {
     slug: string;
@@ -203,11 +204,6 @@ function snippetOf(doc: HelpDoc, words: string[]): HelpHit['snippet'] {
 
     return null;
 }
-
-export const isForRole = (
-    doc: Pick<HelpDoc, 'audience'>,
-    role: OnboardingRole
-) => doc.audience === role || doc.audience === 'all';
 
 function rank(
     docs: HelpDoc[],
