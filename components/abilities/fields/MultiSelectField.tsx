@@ -32,10 +32,9 @@ export function MultiSelectField({
                 <Button
                     key={o.value}
                     type="button"
-                    size="sm"
+                    size="chip"
                     variant="outline"
                     className={cn(
-                        'h-auto min-h-8 max-w-full shrink py-1 text-left whitespace-normal',
                         selected.includes(o.value) &&
                             'border-hud-accent text-hud-accent-fg'
                     )}
