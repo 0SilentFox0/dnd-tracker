@@ -9,6 +9,8 @@ import {
     dropBattleFlag,
     isReserved,
 } from '@/lib/utils/battle/participant/presence/reserve';
+import { drainedAtStart } from '@/lib/utils/battle/spell/pay/build';
+import { manaLeft } from '@/lib/utils/battle/spell/pay/mana';
 import {
     BattleAccessError,
     BattleRuleError,
@@ -134,8 +136,17 @@ export function revealReserve(
 
     const idSet = new Set(revealed.map((p) => p.basicInfo.id));
 
+    // an aura that raises the maximum of an empty reserve must not fill it
+    const empty = new Set(
+        revealed
+            .filter((p) => !manaLeft(p)?.current)
+            .map((p) => p.basicInfo.id)
+    );
+
     const joined = runJoinTriggers(
-        applyBakedAuras(order, idSet),
+        applyBakedAuras(order, idSet).map((p) =>
+            empty.has(p.basicInfo.id) ? drainedAtStart(p) : p
+        ),
         {
             round: input.round,
             rng: input.rng,
