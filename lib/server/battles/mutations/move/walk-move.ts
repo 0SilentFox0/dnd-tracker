@@ -12,7 +12,7 @@ import {
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { moveWithReactions } from '@/lib/utils/battle/actions/dispatch';
 import {
-    payMove,
+    payWalk,
     reachableMovement,
 } from '@/lib/utils/battle/economy/move';
 import {
@@ -59,10 +59,11 @@ function at(p: BattleParticipant, position: GridPoint, movementUsed?: number) {
 /** The moved one with the moves it walked paid for */
 function billed(
     participants: BattleParticipant[],
+    mover: BattleParticipant,
     moved: BattleParticipant,
     rules: BattleMutationContext['meta']['rules']
 ) {
-    const paid = payMove(moved, rules);
+    const paid = payWalk(mover, moved, rules);
 
     return {
         participants: replaceParticipant(participants, paid),
@@ -170,7 +171,7 @@ export function walkMove(
                 : null;
 
         return finishMove(ctx, {
-            ...billed(settled.participants, landed, rules),
+            ...billed(settled.participants, mover, landed, rules),
             hazard,
             messages: settled.messages,
             events: [],
@@ -207,7 +208,7 @@ export function walkMove(
     );
 
     return finishMove(ctx, {
-        ...billed(out.participants, out.moved, rules),
+        ...billed(out.participants, mover, out.moved, rules),
         hazard,
         messages: out.messages,
         events: out.events,

@@ -9,6 +9,7 @@ import {
     remainingMovement,
 } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { MOVE_EPS } from '@/lib/utils/battle/grid/movement/path-square';
+import { restrictedOnly } from '@/lib/utils/battle/participant/restricted-actions';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -19,6 +20,11 @@ const MOVE: ActionCost = { kind: 'main', use: 'move' };
 /** A forced move goes on the plain speed and is never paid for */
 const buys = (p: BattleParticipant, rules: Ruleset): boolean =>
     movePriced(rules) && !p.battleData.forcedAction;
+
+/** An extra action left for attacks and the like never pays for a move */
+const mayBuy = (p: BattleParticipant, rules: Ruleset): boolean =>
+    !economyOf(rules).blocker(p, MOVE, rules) &&
+    !restrictedOnly(p, rules, MOVE);
 
 /** Buys moves one by one while `wants` says so and the turn can pay */
 function buyWhile(
@@ -32,7 +38,7 @@ function buyWhile(
 
     let next = p;
 
-    while (wants(next) && !economy.blocker(next, MOVE, rules))
+    while (wants(next) && mayBuy(next, rules))
         next = economy.spend(next, MOVE, rules);
 
     return next;
@@ -62,6 +68,27 @@ export const payMove = (
             (next.battleData.movementUsed ?? 0) >
             movementBudget(next, rules) + MOVE_EPS
     );
+
+/** Pays for a walk at the speed the walker set out with: a strike on the way changes no bill */
+export function payWalk(
+    before: BattleParticipant,
+    after: BattleParticipant,
+    rules: Ruleset
+): BattleParticipant {
+    const walked =
+        (after.battleData.movementUsed ?? 0) -
+        (before.battleData.movementUsed ?? 0);
+
+    let next = after;
+
+    for (let n = movesFor(before, walked, rules); n > 0; n--) {
+        if (!mayBuy(next, rules)) break;
+
+        next = economyOf(rules).spend(next, MOVE, rules);
+    }
+
+    return next;
+}
 
 /** `movementUsed` of one whose movement is over: nothing left, nothing more to buy */
 export function movementOver(p: BattleParticipant, rules: Ruleset): number {

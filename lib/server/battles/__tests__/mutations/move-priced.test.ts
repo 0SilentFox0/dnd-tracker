@@ -200,6 +200,84 @@ describe('moving for actions', () => {
         expect(uses(moved)).toBe(1);
     });
 
+    const struckAt = (effect: unknown) => {
+        const strikes = mechanicAbilities(
+            {
+                customMechanics: {
+                    list: [READY_MECHANICS.opportunity.build(DEFAULT_RULES)],
+                },
+            },
+            'units'
+        );
+
+        const brute = at(goblin, { x: 7, y: 1 }, {
+            resolvedAbilities: [
+                ...strikes,
+                {
+                    key: 'pin',
+                    name: 'Pin',
+                    source: 'feature',
+                    trigger: { event: 'hit', role: 'attacker' },
+                    effects: [effect],
+                } as never,
+            ],
+            attacks: [
+                {
+                    id: 'sw',
+                    name: 'Sword',
+                    type: 'melee',
+                    attackBonus: 100,
+                    damageDice: '1d4',
+                    damageType: 'slashing',
+                } as never,
+            ],
+        });
+
+        return walk(
+            { ...start, combatStats: { ...start.combatStats, currentHp: 200 } },
+            12,
+            [brute],
+            () => 0.5
+        );
+    };
+
+    it('pays for the walked cells when a strike immobilizes', () => {
+        const moved = struckAt({
+            kind: 'applyCondition',
+            condition: 'immobilized',
+            duration: { rounds: 2 },
+            target: 'eventTarget',
+        });
+
+        expect(moved.battleData.movementUsed).toBe(8);
+        expect(uses(moved)).toBe(2);
+    });
+
+    it('does not overcharge when a strike cuts the speed', () => {
+        const moved = struckAt({
+            kind: 'modifyStat',
+            stat: 'speed',
+            flat: -20,
+            duration: { rounds: 2 },
+            target: 'eventTarget',
+        });
+
+        expect(moved.battleData.movementUsed).toBeGreaterThan(6);
+        expect(uses(moved)).toBe(2);
+    });
+
+    it('does not buy a move with the attack-only extra action', () => {
+        const hasted = at(hero, { x: 0, y: 0 }, {
+            actionBudget: { spent: { main: 3 }, extra: { main: 1 } },
+            restrictedActions: { only: ['attack1', 'dash'], left: 1 },
+        });
+
+        expect(reachableMovement(hasted, rules)).toBe(0);
+        expect(() => walk(hasted, 1)).toThrow(
+            expect.objectContaining({ code: 'action_rejected' })
+        );
+    });
+
     it('buys the double cells of a dragged creature', () => {
         const held = at(goblin, { x: 1, y: 1 }, {
             activeEffects: [
