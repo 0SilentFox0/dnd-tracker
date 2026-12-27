@@ -82,7 +82,7 @@ function PlaceRow({
                             src={toMediaUrl(picture)}
                             alt=""
                             fill
-                            sizes="96px"
+                            sizes="112px"
                             draggable={false}
                             className="object-cover"
                         />

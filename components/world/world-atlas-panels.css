@@ -311,19 +311,21 @@
 
 .world-journey-place > :last-child > :first-child { font-size: 1.05rem; line-height: 1.15; }
 
+/* The picture bleeds from the row's edge at full height and dissolves into the text, like the art of a rule card */
 .world-journey-thumb {
   position: relative;
   display: grid;
-  width: 4.5rem;
-  height: 3rem;
+  width: 6.5rem;
+  align-self: stretch;
   flex: none;
   place-items: center;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-hud-accent-fg) 30%, var(--color-hud-rule));
-  border-radius: 6px;
-  background: var(--color-hud-field);
+  margin-block: -.3rem;
+  margin-inline: -.5rem -.25rem;
   color: var(--color-hud-accent-fg);
 }
+
+.world-journey-thumb:has(img) { mask-image: linear-gradient(to right, #000 55%, transparent); }
 
 .world-journey-thumb svg { width: 1.6rem; height: 1.6rem; }
 
