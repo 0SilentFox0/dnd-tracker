@@ -142,6 +142,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'handoff',
     },
     {
+        route: 'campaigns/[id]/rules/pack',
+        methods: ['GET', 'POST'],
+        task: 4,
+        adapter: 'session-rules-exchange',
+        state: 'handoff',
+    },
+    {
         route: 'campaigns/[id]/quests',
         methods: ['GET', 'POST'],
         task: 4,
