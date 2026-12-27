@@ -27,7 +27,8 @@ const check: PendingCheck = {
 const render = (status: 'active' | 'completed') => {
     const { wrapper, battle } = fakeScene({ status });
 
-    for (const p of battle.initiativeOrder) p.battleData.pendingChecks = [check];
+    for (const p of battle.initiativeOrder)
+        p.battleData.pendingChecks = [check];
 
     return renderHook(() => useCheckRoll(), { wrapper }).result.current;
 };
@@ -96,6 +97,38 @@ describe('useCheckRoll', () => {
         const { mine } = renderHook(() => useCheckRoll(), { wrapper }).result
             .current;
 
+        expect(mine[0]?.abilityName).toEqual({
+            message: 'rules.readyMechanics.counterBlow.name',
+        });
+    });
+
+    // a creature's hidden scale is not in a player's rules, so the window is titled by the ability
+    it('falls back to the ability name for a scale the rules do not carry', () => {
+        const { wrapper, battle } = fakeScene({ status: 'active' });
+
+        const [first] = battle.initiativeOrder;
+
+        first.battleData.resolvedAbilities = mechanicAbilities(
+            {
+                customMechanics: {
+                    list: [READY_MECHANICS.counterBlow.build(DEFAULT_RULES)],
+                },
+            },
+            'heroes'
+        );
+        first.battleData.pendingChecks = [
+            {
+                ...check,
+                ownerId: first.basicInfo.id,
+                abilityKey: first.battleData.resolvedAbilities[0].key,
+                scale: 'rage',
+            },
+        ];
+
+        const { mine } = renderHook(() => useCheckRoll(), { wrapper }).result
+            .current;
+
+        expect(mine[0]?.scale).toBeUndefined();
         expect(mine[0]?.abilityName).toEqual({
             message: 'rules.readyMechanics.counterBlow.name',
         });

@@ -23,7 +23,8 @@ const ENTRY_READERS: Record<string, (raw: unknown) => unknown> = {
             : undefined,
 };
 
-function readCondition(raw: unknown) {
+/** The condition as far as it can be read, or nothing */
+export function readCondition(raw: unknown) {
     if (!isRecord(raw)) return [];
 
     const { shape } = CustomConditionSchema;

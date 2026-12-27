@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import {
     stripPlayerHiddenRules,
     stripPlayerHiddenStored,
 } from '@/lib/utils/rules/player-hidden';
 import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
-import { type Scale, ScaleSchema } from '@/lib/utils/rules/scales/schema';
+import {
+    type Scale,
+    SCALE_COLORS,
+    ScaleSchema,
+} from '@/lib/utils/rules/scales/schema';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 
 const scale = (id: string, over: Partial<Scale> = {}): Scale =>
@@ -52,16 +57,17 @@ const mechanic = (id: string, effect: unknown) => ({
     ability: {
         id,
         name: id,
-        trigger: { type: 'turnStart' },
+        trigger: { event: 'turnStart' },
         effects: [effect],
     },
 });
 
-const change = (of: string, amount: number | string = 1) => ({
+const change = (of: string, amount: number | { formula: string } = 1) => ({
     kind: 'changeScale',
     scale: of,
     amount,
-    target: { side: 'self' },
+    target: 'self',
+    op: 'add',
 });
 
 const rules: Ruleset = {
@@ -70,7 +76,7 @@ const rules: Ruleset = {
     customMechanics: {
         list: [
             mechanic('writes', change('doom')),
-            mechanic('reads', change('hope', 'scale_doom_chance')),
+            mechanic('reads', change('hope', { formula: 'scale_doom_chance' })),
             mechanic('clean', change('hope')),
             mechanic('near', change('doomed')),
         ],
@@ -82,6 +88,10 @@ const veiled = {
     description: undefined,
     thresholds: [],
     recovery: [],
+    color: SCALE_COLORS[0],
+    min: 0,
+    max: 1,
+    start: 0,
 };
 
 const check = (out: Ruleset) => {
@@ -119,5 +129,167 @@ describe("the DM's own scale in the rules a player gets", () => {
         expect(stripPlayerHiddenStored({ scales: 'x' })).toEqual({
             scales: 'x',
         });
+    });
+});
+
+const json = (value: unknown) => JSON.parse(JSON.stringify(value));
+
+const spend = change('doom');
+
+const every = {
+    ...rules,
+    conditions: {
+        ...rules.conditions,
+        custom: [
+            {
+                key: 'custom:cursed',
+                name: 'Cursed',
+                description: 'a curse',
+                markers: [],
+                abilityEffects: [
+                    { ...attack, flat: { formula: 'scale_doom' } },
+                    { ...attack, flat: 2 },
+                ],
+            },
+        ],
+    },
+    magicLayers: {
+        ...MAGIC_LAYERS_DEFAULTS,
+        payment: 'scale',
+        scale: { id: 'doom', change: 'gain' },
+        mana: {
+            ...MAGIC_LAYERS_DEFAULTS.mana,
+            max: { formula: 'scale_doom + 1' },
+        },
+        roll: {
+            bonus: { formula: 'scale_doom' },
+            atLeast: 10,
+            perLevel: 1,
+            fromLevel: 1,
+            rolls: 'auto',
+            onFail: {
+                cost: 'full',
+                effects: [spend, { ...attack, flat: 3 }],
+            },
+        },
+    },
+} as unknown as Ruleset;
+
+const names = /scale_doom|"scale":"doom"|"id":"doom","change"/;
+
+const checkEvery = (out: Ruleset) => {
+    expect(JSON.stringify(out)).not.toMatch(names);
+    expect(out.conditions.custom?.[0]).toMatchObject({
+        name: 'Cursed',
+        description: 'a curse',
+        abilityEffects: [{ ...attack, flat: 2 }],
+    });
+    expect(out.magicLayers).toMatchObject({
+        payment: 'scale',
+        scale: null,
+        mana: { max: 'slots' },
+        roll: {
+            bonus: 0,
+            onFail: { effects: [{ ...attack, flat: 3 }] },
+        },
+    });
+
+    // what the player's client reads is what was sent, not the defaults
+    const parsed = parseRules(json(out));
+
+    expect(parsed.magicLayers).toMatchObject({
+        payment: 'scale',
+        scale: null,
+        roll: { bonus: 0 },
+    });
+    expect(parsed.conditions.custom).toHaveLength(1);
+};
+
+describe('every section that can name a scale', () => {
+    it('loses the use of a hidden one in the parsed rules', () => {
+        checkEvery(stripPlayerHiddenRules(every));
+    });
+
+    it('loses it in the stored JSON too', () => {
+        checkEvery(stripPlayerHiddenStored(json(every)));
+    });
+});
+
+describe('a hidden scale a player has no screen for', () => {
+    const only = (over: Partial<Scale>) =>
+        ({
+            ...rules,
+            scales: {
+                list: [
+                    scale('rage', {
+                        ...over,
+                        visibleTo: 'dm',
+                        ready: 'courage',
+                    }),
+                    hope,
+                ],
+                seeded: [],
+            },
+        }) as Ruleset;
+
+    it.each([
+        ['disabled', { enabled: false }],
+        ['for creatures only', { appliesTo: 'units' as const }],
+    ])('is not sent when %s, and is not seeded again', (_, over) => {
+        for (const out of [
+            stripPlayerHiddenRules(only(over)),
+            stripPlayerHiddenStored(json(only(over))),
+        ]) {
+            expect(out.scales.list.map((s) => s.id)).toEqual(['hope']);
+            expect(out.scales.seeded).toContain('courage');
+        }
+    });
+});
+
+describe('what cannot be read or is removed', () => {
+    it('never sends an unreadable entry of a list', () => {
+        const out = stripPlayerHiddenStored({
+            scales: {
+                list: [
+                    json(hope),
+                    { id: 'x', visibleTo: 'dm', description: 'the secret' },
+                ],
+            },
+            customMechanics: { list: [{ id: 'y', note: 'the secret' }] },
+            conditions: { custom: [{ note: 'the secret' }] },
+        });
+
+        expect(JSON.stringify(out)).not.toContain('the secret');
+        expect(out.scales?.list).toHaveLength(1);
+    });
+
+    it('marks a removed ready mechanic as seeded', () => {
+        const ready = {
+            ...mechanic('m', change('doom')),
+            ready: 'courage',
+        };
+
+        const out = stripPlayerHiddenStored(
+            json({
+                ...rules,
+                customMechanics: { list: [ready], seeded: [] },
+            })
+        ) as Ruleset;
+
+        expect(out.customMechanics.seeded).toContain('courage');
+    });
+
+    it('does not take a class column for a scale', () => {
+        const column = mechanic('column', {
+            kind: 'heal',
+            amount: { scale: 'doom' },
+        });
+
+        const out = stripPlayerHiddenRules({
+            ...rules,
+            customMechanics: { list: [column] } as never,
+        });
+
+        expect(out.customMechanics.list).toHaveLength(1);
     });
 });
