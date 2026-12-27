@@ -118,7 +118,7 @@ export function withoutUnknownBudgets(
 
     const rows = Object.entries(costs);
 
-    const known = rows.filter(([, c]) => ids.has(c.budget));
+    const known = rows.filter(([, c]) => c && ids.has(c.budget));
 
     return known.length === rows.length
         ? section
