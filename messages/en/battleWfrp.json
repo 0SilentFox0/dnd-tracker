@@ -433,7 +433,7 @@
     "hotTemp": "{name}: temporary Wounds raised to {heal} by {effect}",
     "banish": "🚫 Banishment: {name} −{percent}% Wounds ({hp}/{max})",
     "maneuverDamage": "💥 {ability}: {target} −{dealt} Wounds{note}",
-    "paidHealth": "{name}: pays {cost} Wounds",
+    "paidHealth": "{name}: Wounds −{cost}",
     "changed": "Wounds changed (DM): {name}, {old} → {new}",
     "changedHidden": "Wounds changed (DM): {name}",
     "revived": "Revived (DM): {name}, Wounds: {hp}",
