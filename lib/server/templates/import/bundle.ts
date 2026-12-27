@@ -1,7 +1,6 @@
 
 import { assertNoLeak, findForeignContentIds } from './assert-no-leak';
 import { buildIdMap, type ImportLayer, isOverrideId, loadReuseTargets, type ParsedBundle, type ReuseTarget } from './bundle-ids';
-import { collectKeysAndStrings, remapIds } from './remap-ids';
 import { dropTakenSlugs } from './slug-collisions';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
@@ -21,11 +20,13 @@ import {
     type TemplateDb,
     toPrismaJson,
 } from '@/lib/server/templates/bundle';
-import { CONTENT_ID_RE, newContentId } from '@/lib/server/templates/ids';
+import { newContentId } from '@/lib/server/templates/ids';
 import { importSpellProfiles, spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { rowHash } from '@/lib/server/templates/sync/hash';
 import type { TableHashes } from '@/lib/server/templates/sync/types';
 import { importUnitProfiles, profilesOf } from '@/lib/server/templates/unit-profiles';
+import { CONTENT_ID_RE } from '@/lib/utils/content/content-id';
+import { collectKeysAndStrings, remapIds } from '@/lib/utils/content/remap-ids';
 
 
 const idCandidates = (bundle: Bundle) =>

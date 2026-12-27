@@ -6,8 +6,8 @@ import {
 } from '../localize-template-bundle';
 
 import { emptyBundle } from '@/lib/server/templates/bundle';
-import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import { weaponStatsColumns } from '@/lib/utils/artifacts/weapon-stats';
+import { remapIds } from '@/lib/utils/content/remap-ids';
 import { itemStatsColumns } from '@/lib/utils/items/item-stats';
 import type { TranslationsV2 } from '@/lib/utils/templates/i18n/keys';
 

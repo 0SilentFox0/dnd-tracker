@@ -21,12 +21,12 @@ import {
     delegateOf,
 } from '@/lib/server/templates/bundle';
 import { importBundle } from '@/lib/server/templates/import/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
 import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { baselineFromBundle } from '@/lib/server/templates/sync/hash';
 import { profilesOf } from '@/lib/server/templates/unit-profiles';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
 
 function removeMissingSpellChoices(

@@ -7,7 +7,6 @@ import { EXTRA_COLUMNS, OMITTED_DEFAULTS } from './row-columns';
 import '@/lib/utils/rules/systems/registry';
 import { ArtifactSlot } from '@/lib/constants/content/artifacts';
 import { type Bundle, tableOfKind } from '@/lib/server/templates/bundle';
-import { CONTENT_ID_RE } from '@/lib/server/templates/ids';
 import {
     artifactAbilities,
     ownerAbilities,
@@ -18,6 +17,7 @@ import {
 import { armorStatsFromRow } from '@/lib/utils/artifacts/armor-stats';
 import { isWeaponSlot } from '@/lib/utils/artifacts/weapon-slot';
 import { weaponStatsFromRow } from '@/lib/utils/artifacts/weapon-stats';
+import { CONTENT_ID_RE } from '@/lib/utils/content/content-id';
 import { IMPORT_SPECS, isImportKind } from '@/lib/utils/content/import';
 import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { RulesetSchema } from '@/lib/utils/rules/schema';

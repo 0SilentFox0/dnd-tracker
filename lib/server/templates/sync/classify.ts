@@ -5,10 +5,6 @@ import {
     pick,
 } from '@/lib/server/templates/bundle';
 import {
-    collectKeysAndStrings,
-    remapIds,
-} from '@/lib/server/templates/import/remap-ids';
-import {
     EMPTY_PROFILE,
     EMPTY_PROFILE_HASH,
     mechanicKeysOf,
@@ -29,6 +25,10 @@ import {
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
+import {
+    collectKeysAndStrings,
+    remapIds,
+} from '@/lib/utils/content/remap-ids';
 import { SECTION_DEFAULTS } from '@/lib/utils/rules/defaults';
 import { replacedActionSwitches } from '@/lib/utils/rules/mechanics/ready/replaced-switches';
 import { isModified } from '@/lib/utils/rules/mechanics/ready/seed';

@@ -1,8 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { collectKeysAndStrings } from '../remap-ids';
-
 import { createFakeDb } from '@/lib/server/templates/__tests__/fake-db';
 import {
     type Bundle,
@@ -13,6 +11,7 @@ import {
 import { importBundle } from '@/lib/server/templates/import/bundle';
 import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { rowHash } from '@/lib/server/templates/sync/hash';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 const id = (c: string) => 'c' + c.repeat(24);
 

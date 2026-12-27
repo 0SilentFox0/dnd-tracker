@@ -86,12 +86,18 @@ export function restoreReady(
 
     const standard = READY_MECHANICS[current.ready].build(rules);
 
-    const { id, enabled } = current;
+    const { id, enabled, inBook } = current;
 
     const ability =
         id === standard.id ? standard.ability : { ...standard.ability, id };
 
-    return { ...standard, id, enabled, ability };
+    return {
+        ...standard,
+        id,
+        enabled,
+        ...(inBook === false && { inBook }),
+        ability,
+    };
 }
 
 export function toOwnCopy(

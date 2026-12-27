@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     collectKeysAndStrings,
     remapIds,
-} from '@/lib/server/templates/import/remap-ids';
+} from '@/lib/utils/content/remap-ids';
 
 const map = new Map([
     ['cold1', 'cnew1'],

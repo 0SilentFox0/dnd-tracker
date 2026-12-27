@@ -10,7 +10,6 @@ import {
     type BundleTableDef,
     delegateOf,
 } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import {
     changed,
     item,
@@ -26,6 +25,7 @@ import type {
     SyncState,
 } from '@/lib/server/templates/sync/types';
 import { canReadSource } from '@/lib/utils/api/access/is-dm';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 import type { SourceSyncScope } from '@/types/campaign/campaigns';
 
 export type LayeredDb = SyncDb &

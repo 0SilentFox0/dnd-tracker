@@ -10,7 +10,6 @@ import {
     delegateOf,
     pick,
 } from '@/lib/server/templates/bundle';
-import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import { type SyncDb } from '@/lib/server/templates/sync/context';
 import { indexOf } from '@/lib/server/templates/sync/index';
 import { assertSrdNameReferences } from '@/lib/server/templates/sync/name-references';
@@ -20,6 +19,7 @@ import {
     type SyncContext,
     type SyncItem,
 } from '@/lib/server/templates/sync/types';
+import { remapIds } from '@/lib/utils/content/remap-ids';
 
 export function needsBlockedDependency(
     item: SyncItem,

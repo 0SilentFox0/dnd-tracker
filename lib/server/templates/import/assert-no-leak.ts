@@ -1,12 +1,11 @@
-import { collectKeysAndStrings } from './remap-ids';
-
 import {
     BUNDLE_TABLES,
     delegateOf,
     type TemplateDb,
     TemplateLeakError,
 } from '@/lib/server/templates/bundle';
-import { CONTENT_ID_RE } from '@/lib/server/templates/ids';
+import { CONTENT_ID_RE } from '@/lib/utils/content/content-id';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 export async function findForeignContentIds(
     tx: TemplateDb,

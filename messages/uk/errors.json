@@ -718,5 +718,17 @@
     "copy": "копії",
     "charge": "заряди"
   },
-  "castScale": "Зараз це закляття оплатити неможливо"
+  "castScale": "Зараз це закляття оплатити неможливо",
+  "rulesPackFormat": "Це не файл правил",
+  "rulesPackNewer": "Файл створено новішою версією",
+  "rulesPackEntry": "Вибраний запис не можна додати",
+  "mechanicDraftInvalid": "Чернетка механіки не пройшла перевірку",
+  "mechanicDraftUnknownField": "Незнайоме поле: {names}",
+  "mechanicDraftNewer": "Незнайомий тип ефекту, тригера чи умови",
+  "mechanicDraftEffect": "Ефект потребує вимкненого модуля: {names}",
+  "mechanicDraftCondition": "Стану немає в цих правилах: {names}",
+  "mechanicDraftVariable": "Невідома змінна формули: {names}",
+  "mechanicDraftScaleMissing": "Шкали немає ні в кампанії, ні в пропозиції: {names}",
+  "mechanicDraftForeignRef": "Істота чи закляття не з цієї кампанії: {names}",
+  "mechanicDraftLimit": "Немає вільного місця для механіки чи шкали"
 }

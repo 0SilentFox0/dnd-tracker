@@ -5,8 +5,8 @@ import {
     fullRowDigest,
     stampDigest,
 } from '@/lib/server/assistant/digest';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { requestDigest } from '@/lib/utils/battle/store/stable-json';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 const NAME_MAX = 200;
 

@@ -1,6 +1,6 @@
 import type { ContentRefSource } from '@/lib/server/systems/types';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 /** Inventories hold artifact ids in JSON (equipped, backpack, stash), so no FK stops a sync delete. */
 const ARTIFACTS: ContentRefSource = {

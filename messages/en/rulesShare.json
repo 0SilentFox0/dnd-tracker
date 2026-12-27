@@ -1,0 +1,70 @@
+{
+  "describe": "Describe in words",
+  "menu": {
+    "title": "Exchange",
+    "save": "Save to a file",
+    "fromFile": "From a file",
+    "fromCampaign": "From my campaign"
+  },
+  "export": {
+    "title": "Save to a file",
+    "description": "Pick mechanics and scales. The scales and conditions they need come along.",
+    "mechanics": "Mechanics",
+    "scales": "Scales",
+    "nothing": "There is nothing to save.",
+    "hiddenScale": "The file holds hidden scales: {names}. Do not give it to the players.",
+    "skipped": "Left out of the file: {name}",
+    "iconsDropped": "Without icons (they are stored in this campaign): {names}",
+    "download": "Save"
+  },
+  "import": {
+    "title": "Add mechanics",
+    "description": "Nothing is written until you press \"Add\".",
+    "pickFile": "Pick a file",
+    "pickCampaign": "Campaign",
+    "noCampaigns": "You are the DM of no other campaign.",
+    "loading": "Checking the file…",
+    "addedDisabled": "Entries are added switched off, enable them in the list",
+    "foreignSystem": "The file comes from another rule system",
+    "room": "Free slots — mechanics: {mechanics}, scales: {scales}, conditions: {conditions}",
+    "changed": "The rules have just changed, check again",
+    "unsaved": "Save or discard the unsaved rule changes first.",
+    "needs": "Comes with: {names}",
+    "exists": "Already here",
+    "add": "Add",
+    "cancel": "Cancel",
+    "done": "Added — mechanics: {mechanics}, scales: {scales}, conditions: {conditions}"
+  },
+  "kinds": {
+    "mechanic": "Mechanic",
+    "scale": "Scale",
+    "condition": "Condition"
+  },
+  "choices": {
+    "take": "Add",
+    "skip": "Skip",
+    "existing": "Existing",
+    "separate": "Separate"
+  },
+  "problems": {
+    "invalid": "The entry is broken: {names}",
+    "newer": "Needs a newer version",
+    "tooBig": "The entry is too large",
+    "limit": "No free slot",
+    "foreignId": "Refers to content of this campaign that cannot travel",
+    "effectOutside": "Needs the module: {names}",
+    "conditionOutside": "These rules have no such condition: {names}",
+    "refMissing": "Not found: {names}",
+    "refTwice": "Several have this name: {names}"
+  },
+  "warnings": {
+    "unknownFields": "Unknown fields will be dropped: {names}",
+    "unknownVariables": "Variables missing here: {names}",
+    "iconDropped": "The icon was removed",
+    "renamed": "Renamed to tell it from the existing one"
+  },
+  "errors": {
+    "tooBig": "The file is larger than {max} KB",
+    "notJson": "This is not a rules file"
+  }
+}

@@ -1,7 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
-import { CONTENT_ID_RE } from './ids';
 import {
     type BundleSpellProfile,
     bundleSpellProfileSchema,
@@ -18,6 +17,7 @@ import {
     type CompendiumBundleDb,
     CompendiumBundleSchema,
 } from '@/lib/server/compendium-import/bundle';
+import { CONTENT_ID_RE } from '@/lib/utils/content/content-id';
 import {
     CORE_TABLE_ORDER,
     MODULE_COLUMN_REFS,

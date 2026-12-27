@@ -25,7 +25,9 @@
     "searchReference": "Searching the reference: {query}",
     "getBattleState": "Looking at the battle…",
     "getParty": "Looking at the party…",
-    "proposeScenarioEdit": "Preparing a proposal…"
+    "proposeScenarioEdit": "Preparing a proposal…",
+    "mechanicGuide": "Reading the mechanics guide…",
+    "proposeMechanic": "Drafting a mechanic…"
   },
   "toolStatus": {
     "error": "Error",
@@ -90,7 +92,9 @@
       "microNpc": "Micro NPC",
       "microNpcPrompt": "Invent one random micro NPC I can introduce into the current scene right now. Give them a name, a brief appearance and manner, a connection to the scene's place or events, and a 2–3 sentence personal history. Make the character vivid and easy to improvise; answer concisely in English.",
       "nextInScenario": "What's next in the scenario?",
-      "dc": "What's the DC?"
+      "dc": "What's the DC?",
+      "mechanic": "New mechanic",
+      "mechanicPrompt": "New mechanic: "
     },
     "clearFocus": "Clear focus",
     "message": "Message",
@@ -146,7 +150,9 @@
     "apply": "Apply",
     "redo": "Redo",
     "reject": "Reject",
-    "rename": "“{from}” → “{to}”"
+    "rename": "“{from}” → “{to}”",
+    "mechanic": "New mechanic",
+    "openMechanics": "Open in mechanics"
   },
   "tokens": {
     "neverUsed": "never used",

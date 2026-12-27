@@ -1,0 +1,59 @@
+{
+  "title": "Table rules",
+  "toc": "Contents",
+  "sections": {
+    "system": "System",
+    "mechanics": "Mechanics",
+    "scales": "Scales",
+    "conditions": "Conditions",
+    "settings": "Core numbers",
+    "magic": "Magic"
+  },
+  "system": {
+    "base": "Rule base",
+    "modules": "Modules"
+  },
+  "secret": "Only the DM knows the details",
+  "footnote": "A battle already started plays by the rules it began with.",
+  "empty": "The campaign plays by the rules of its system as they are.",
+  "appliesTo": {
+    "all": "For everyone",
+    "heroes": "For heroes",
+    "units": "For creatures"
+  },
+  "rolls": {
+    "player": "The player rolls",
+    "auto": "Rolled automatically"
+  },
+  "scale": {
+    "range": "From {min} to {max}, starts at {start}",
+    "threshold": {
+      "atLeast": "from {value}: {name} — {effects}",
+      "atMost": "up to {value}: {name} — {effects}",
+      "atLeastBare": "from {value}: {name}",
+      "atMostBare": "up to {value}: {name}"
+    },
+    "recoveryStart": "{event}: returns to the start",
+    "recoveryChange": "{event}: {amount}",
+    "fear": "Fear: negative changes pass over the immune"
+  },
+  "recovery": {
+    "shortRest": "Short rest",
+    "longRest": "Long rest",
+    "session": "New session",
+    "day": "New day",
+    "battleEnd": "End of battle"
+  },
+  "keep": {
+    "battle": "Starts over each battle",
+    "always": "Kept between battles"
+  },
+  "visibility": {
+    "all": "Everyone sees the number",
+    "allies": "Allies see the number",
+    "dm": "Only the DM sees the number"
+  },
+  "condition": {
+    "markers": "Also counts as: {names}"
+  }
+}

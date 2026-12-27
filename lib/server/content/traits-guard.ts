@@ -2,12 +2,8 @@ import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     assertEffectsInComposition,
-    conditionKeysOf,
-    type EffectNode,
     type EffectOwner,
     flatten,
-    IMMUNITY_TRAIT_KEYS,
-    isForeignCondition,
 } from '@/lib/server/content/effects-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import { actorSystem } from '@/lib/server/content/kind-active';
@@ -18,6 +14,12 @@ import {
     slotKeysOf,
 } from '@/lib/utils/abilities/saves-in-system';
 import type { Actor } from '@/lib/utils/api/access/actor';
+import {
+    conditionKeysOf,
+    type EffectNode,
+    IMMUNITY_TRAIT_KEYS,
+    isForeignCondition,
+} from '@/lib/utils/content/condition-keys';
 import { hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';

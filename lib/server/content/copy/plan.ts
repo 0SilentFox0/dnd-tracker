@@ -10,10 +10,10 @@ import {
     emptyBundle,
     tableOfKind,
 } from '@/lib/server/templates/bundle';
-import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import { spellProfilesOf } from '@/lib/server/templates/spell-profiles';
 import { profilesOf } from '@/lib/server/templates/unit-profiles';
 import type { Actor } from '@/lib/utils/api/access/actor';
+import { remapIds } from '@/lib/utils/content/remap-ids';
 
 export type CopyPlan = {
     toCreate: CopyRow[];

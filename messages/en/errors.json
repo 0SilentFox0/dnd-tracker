@@ -718,5 +718,17 @@
     "copy": "copies",
     "charge": "charges"
   },
-  "castScale": "This spell cannot be paid for right now"
+  "castScale": "This spell cannot be paid for right now",
+  "rulesPackFormat": "This is not a rules file",
+  "rulesPackNewer": "The file was made by a newer version",
+  "rulesPackEntry": "A chosen entry cannot be added",
+  "mechanicDraftInvalid": "The mechanic draft did not pass the check",
+  "mechanicDraftUnknownField": "Unknown field: {names}",
+  "mechanicDraftNewer": "Unknown kind of effect, trigger or condition",
+  "mechanicDraftEffect": "The effect needs a module that is off: {names}",
+  "mechanicDraftCondition": "These rules have no such condition: {names}",
+  "mechanicDraftVariable": "Unknown formula variable: {names}",
+  "mechanicDraftScaleMissing": "Neither the campaign nor the draft has the scale: {names}",
+  "mechanicDraftForeignRef": "The creature or spell is not of this campaign: {names}",
+  "mechanicDraftLimit": "No free slot for the mechanic or the scale"
 }

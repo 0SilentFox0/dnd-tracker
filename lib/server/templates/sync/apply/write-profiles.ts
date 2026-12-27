@@ -1,10 +1,6 @@
 import type { SyncProfileScope } from '@/lib/constants/content/source-sync';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { findForeignContentIds } from '@/lib/server/templates/import/assert-no-leak';
-import {
-    collectKeysAndStrings,
-    remapIds,
-} from '@/lib/server/templates/import/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import {
     EMPTY_PROFILE_HASH,
@@ -20,6 +16,10 @@ import { sourceChanged } from '@/lib/server/templates/sync/selection';
 import type { SyncContext, SyncItem } from '@/lib/server/templates/sync/types';
 import { localeOrRequest } from '@/lib/utils/api/response/translate-error';
 import { jsonContentInput } from '@/lib/utils/common/records/json';
+import {
+    collectKeysAndStrings,
+    remapIds,
+} from '@/lib/utils/content/remap-ids';
 
 const profileDelegate = (db: SyncDb, scope: SyncProfileScope) =>
     scope === 'unitProfiles' ? db.unitProfile : db.spellProfile;

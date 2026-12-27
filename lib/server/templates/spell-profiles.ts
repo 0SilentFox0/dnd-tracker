@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import type { Bundle, TemplateDb } from './bundle';
-import { CONTENT_ID_RE } from './ids';
 
 import { SPELL_PROFILE_GALLERY_MAX } from '@/lib/constants/spells/profile';
 import {
@@ -9,6 +8,7 @@ import {
     bundleProfileLoreSchema,
 } from '@/lib/server/profiles/bundle-schema';
 import { jsonContentInput } from '@/lib/utils/common/records/json';
+import { CONTENT_ID_RE } from '@/lib/utils/content/content-id';
 
 export interface BundleSpellProfile {
     spellId: string;

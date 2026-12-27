@@ -125,6 +125,11 @@
       "title": "Map",
       "subtitle": "Your heroes and the discovered places of the world",
       "keywords": "world, map"
+    },
+    "rule-book": {
+      "title": "Table rules",
+      "subtitle": "What the campaign plays by",
+      "keywords": "rules, mechanics, scales, conditions"
     }
   },
   "pendingSubtitle": "{subtitle} · {count} awaiting approval",

@@ -342,7 +342,9 @@
     "edit": "Edit \"{name}\"",
     "copy": "Copy \"{name}\" to yours",
     "restore": "Restore the standard \"{name}\"",
-    "restoreTitle": "Restore the standard \"{name}\"? Your changes will be lost."
+    "restoreTitle": "Restore the standard \"{name}\"? Your changes will be lost.",
+    "hideFromBook": "Keep out of the rule book",
+    "hideFromBookHint": "Players do not see it in the table rules; in battle it works as usual"
   },
   "readyMechanics": {
     "counterBlow": {
@@ -361,5 +363,8 @@
       "name": "Attacks of opportunity",
       "description": "When a foe leaves its melee reach, the creature strikes it with its reaction. A critical effect that provokes an attack does not use the reaction."
     }
+  },
+  "ruleBook": {
+    "playerView": "View as a player"
   }
 }

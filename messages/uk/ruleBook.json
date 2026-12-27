@@ -1,0 +1,59 @@
+{
+  "title": "Правила столу",
+  "toc": "Зміст",
+  "sections": {
+    "system": "Система",
+    "mechanics": "Механіки",
+    "scales": "Шкали",
+    "conditions": "Стани",
+    "settings": "Основні числа",
+    "magic": "Магія"
+  },
+  "system": {
+    "base": "База правил",
+    "modules": "Модулі"
+  },
+  "secret": "Подробиці знає ДМ",
+  "footnote": "Розпочатий бій грає за правилами, з якими він почався.",
+  "empty": "Кампанія грає за правилами системи без змін.",
+  "appliesTo": {
+    "all": "Для всіх",
+    "heroes": "Для героїв",
+    "units": "Для істот"
+  },
+  "rolls": {
+    "player": "Кидає гравець",
+    "auto": "Кидається само"
+  },
+  "scale": {
+    "range": "Від {min} до {max}, старт {start}",
+    "threshold": {
+      "atLeast": "від {value}: {name} — {effects}",
+      "atMost": "до {value}: {name} — {effects}",
+      "atLeastBare": "від {value}: {name}",
+      "atMostBare": "до {value}: {name}"
+    },
+    "recoveryStart": "{event}: повертається до початкового",
+    "recoveryChange": "{event}: {amount}",
+    "fear": "Страх: від’ємні зміни не діють на імунних"
+  },
+  "recovery": {
+    "shortRest": "Короткий відпочинок",
+    "longRest": "Довгий відпочинок",
+    "session": "Нова сесія",
+    "day": "Новий день",
+    "battleEnd": "Кінець бою"
+  },
+  "keep": {
+    "battle": "Щобою зі старту",
+    "always": "Зберігається між боями"
+  },
+  "visibility": {
+    "all": "Число бачать усі",
+    "allies": "Число бачать свої",
+    "dm": "Число бачить лише ДМ"
+  },
+  "condition": {
+    "markers": "Рахується також як: {names}"
+  }
+}

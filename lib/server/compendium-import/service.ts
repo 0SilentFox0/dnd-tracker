@@ -21,7 +21,6 @@ import {
     type PlannedWrite,
 } from '@/lib/server/compendium-import/plan/plan';
 import { keepStoredKeys } from '@/lib/server/compendium-import/plan/stored-keys';
-import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     byteLength,
@@ -30,6 +29,7 @@ import {
     CompendiumError,
     parseCompendium,
 } from '@/lib/utils/compendium-import/parse';
+import { remapIds } from '@/lib/utils/content/remap-ids';
 
 interface ImportSource {
     root: Compendium;

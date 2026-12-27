@@ -1,7 +1,7 @@
 import type { BundleTableDef } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { rowHash } from '@/lib/server/templates/sync/hash';
 import type { SyncState } from '@/lib/server/templates/sync/types';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 export type LinkMethod = 'lineage' | 'exact' | 'localized' | 'manual';
 

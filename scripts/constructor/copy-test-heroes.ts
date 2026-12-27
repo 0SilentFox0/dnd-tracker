@@ -10,7 +10,7 @@ import type {
 import '@/lib/utils/rules/systems/registry';
 import { CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
-import { remapIds } from '@/lib/server/templates/import/remap-ids';
+import { remapIds } from '@/lib/utils/content/remap-ids';
 import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 type IdMap = ReadonlyMap<string, string>;

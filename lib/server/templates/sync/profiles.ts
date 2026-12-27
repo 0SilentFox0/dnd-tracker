@@ -1,8 +1,8 @@
 import type { SyncProfileScope } from '@/lib/constants/content/source-sync';
 import type { BundleTable } from '@/lib/server/templates/bundle';
-import { remapIds } from '@/lib/server/templates/import/remap-ids';
 import { indexOf } from '@/lib/server/templates/sync/index';
 import type { SyncContext } from '@/lib/server/templates/sync/types';
+import { remapIds } from '@/lib/utils/content/remap-ids';
 
 type SourceProfile = {
     lore: unknown;

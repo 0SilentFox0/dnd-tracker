@@ -14,10 +14,10 @@ import { loadRules } from '@/lib/server/campaigns/rules/rules';
 import { planImport } from '@/lib/server/content/import/import-content';
 import { loadKeys } from '@/lib/server/content/import/slug';
 import { moduleContentOperations } from '@/lib/server/content/operations/module-operations';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { asRecord } from '@/lib/utils/common/records/json';
 import { nameKey } from '@/lib/utils/content/import/mapping';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 import type { ImportKind } from '@/types/content/import';
 
 type Row = Record<string, unknown>;

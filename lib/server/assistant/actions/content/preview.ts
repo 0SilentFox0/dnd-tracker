@@ -12,8 +12,8 @@ import {
     delegateOf,
     tableKey,
 } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import type { Actor } from '@/lib/utils/api/access/actor';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 type Row = Record<string, unknown>;
 

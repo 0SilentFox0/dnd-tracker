@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONTENT_ID_RE, newContentId } from '@/lib/server/templates/ids';
+import { newContentId } from '@/lib/server/templates/ids';
+import { CONTENT_ID_RE } from '@/lib/utils/content/content-id';
 
 describe('newContentId', () => {
     it('matches the cuid shape and is unique', () => {

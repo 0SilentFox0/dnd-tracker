@@ -7,11 +7,11 @@ import '@/lib/utils/rules/systems/registry';
 import { prisma } from '@/lib/db';
 import { createCampaignFromBundle } from '@/lib/server/campaigns/lifecycle/create-campaign';
 import { BUNDLE_TABLES } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { exportCampaign } from '@/lib/server/templates/publish/export-campaign';
 import { applySourceChanges } from '@/lib/server/templates/sync/apply';
 import { loadSyncContext } from '@/lib/server/templates/sync/context';
 import { buildDiff } from '@/lib/server/templates/sync/diff';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 import { assertLocalTarget } from '@/scripts/shared/db-target/local-target';
 import type { SourceDiff } from '@/types/campaign/campaigns';
 

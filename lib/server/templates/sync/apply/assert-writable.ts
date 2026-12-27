@@ -5,10 +5,10 @@ import {
     assertNoLeak,
     findForeignContentIds,
 } from '@/lib/server/templates/import/assert-no-leak';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import type { SyncDb } from '@/lib/server/templates/sync/context';
 import { indexOf } from '@/lib/server/templates/sync/index';
 import type { SyncContext } from '@/lib/server/templates/sync/types';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 export async function assertWritable(
     db: SyncDb,

@@ -17,6 +17,8 @@ export const CustomMechanicSchema = z
         ready: z.enum(READY_MECHANIC_IDS).optional().catch(undefined),
         enabled: z.boolean(),
         appliesTo: z.enum(['all', 'heroes', 'units']),
+        /** Absent: shown in the rule book */
+        inBook: z.literal(false).optional(),
         ability: AbilitySchema,
     })
     .superRefine((m, ctx) => {

@@ -10,6 +10,7 @@ import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SwitchField } from '@/components/ui/switch-field';
 import { useConfirm } from '@/lib/hooks/common';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
@@ -100,6 +101,19 @@ export function MechanicEditor({
                     }
                 />
             </div>
+            <SwitchField
+                id={`mechanic-${mechanic.id}-book`}
+                label={t('hideFromBook')}
+                description={t('hideFromBookHint')}
+                checked={mechanic.inBook === false}
+                onCheckedChange={(hidden) => {
+                    const { inBook: _inBook, ...shown } = mechanic;
+
+                    actions.update(
+                        hidden ? { ...shown, inBook: false } : shown
+                    );
+                }}
+            />
             <AbilityListEditor
                 display={{ single: true, unnamed: true, mechanic: true }}
                 campaignId={campaignId}

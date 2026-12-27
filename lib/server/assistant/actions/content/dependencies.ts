@@ -4,8 +4,8 @@ import { jsonContent } from './snapshot';
 
 import type { FieldChange, TargetRef } from '@/lib/server/assistant/types';
 import { BUNDLE_TABLES, tableKey } from '@/lib/server/templates/bundle';
-import { collectKeysAndStrings } from '@/lib/server/templates/import/remap-ids';
 import { asRecord } from '@/lib/utils/common/records/json';
+import { collectKeysAndStrings } from '@/lib/utils/content/remap-ids';
 
 type Row = Record<string, unknown>;
 
