@@ -38,7 +38,7 @@ export function PriceTable({
                             max={range[1]}
                             emptyValue={range[0]}
                             value={value}
-                            onChange={(next) =>
+                            onChange={(next: number) =>
                                 onChange(
                                     values.map((v, j) => (j === i ? next : v))
                                 )

@@ -57,57 +57,81 @@ async function abilityUses(campaignId: string): Promise<MagicAbilityUse[]> {
     );
 }
 
-/** The hero as they are with their slots, whatever pays for spells now */
-async function exampleHero(
+const LEVEL_ORDER = ['desc', 'asc'] as const;
+
+/** Heroes as they are with their slots, whatever pays for spells now */
+async function heroFacts(
     campaignId: string,
     rules: Ruleset
-): Promise<MagicFacts['hero']> {
-    const [campaign, heroes] = await Promise.all([
+): Promise<Pick<MagicFacts, 'hero' | 'lowestMaxHp'>> {
+    const [campaign, strongest, weakest] = await Promise.all([
         prisma.campaign.findUniqueOrThrow({
             where: { id: campaignId },
             select: { maxLevel: true },
         }),
-        prisma.character.findMany({
-            where: { campaignId },
-            orderBy: [{ level: 'desc' }, { createdAt: 'asc' }],
-            take: EXAMPLE_TRIES,
-            select: { id: true },
-        }),
+        ...LEVEL_ORDER.map((level) =>
+            prisma.character.findMany({
+                where: { campaignId },
+                orderBy: [{ level }, { createdAt: 'asc' }],
+                take: level === 'desc' ? EXAMPLE_TRIES : 1,
+                select: { id: true },
+            })
+        ),
     ]);
 
-    for (const { id } of heroes) {
+    const build = async (id: string) => {
         const character = await loadSheetCharacter(id);
 
-        if (!character) continue;
+        if (!character) return undefined;
 
         const { participant } = await buildCharacterParticipant(character, {
             maxLevel: campaign.maxLevel,
             rules: { ...rules, magicLayers: MAGIC_LAYERS_DEFAULTS },
         });
 
-        if (Object.keys(participant.spellcasting.spellSlots).length > 0)
-            return participant;
+        return participant;
+    };
+
+    let hero: MagicFacts['hero'];
+
+    const hp: number[] = [];
+
+    for (const { id } of strongest) {
+        const participant = await build(id);
+
+        if (!participant) continue;
+
+        hp.push(participant.combatStats.maxHp);
+
+        if (Object.keys(participant.spellcasting.spellSlots).length > 0) {
+            hero = participant;
+            break;
+        }
     }
 
-    return undefined;
+    // max HP is never stored, so the hero of the lowest level stands for the weakest
+    for (const { id } of weakest.filter(
+        (row) => !strongest.some((seen) => seen.id === row.id)
+    )) {
+        const participant = await build(id);
+
+        if (participant) hp.push(participant.combatStats.maxHp);
+    }
+
+    return {
+        ...(hp.length > 0 && { lowestMaxHp: Math.min(...hp) }),
+        ...(hero && { hero }),
+    };
 }
 
 export async function readMagicFacts(
     campaignId: string,
     rules: Ruleset
 ): Promise<MagicFacts> {
-    const [abilities, hp, hero] = await Promise.all([
+    const [abilities, heroes] = await Promise.all([
         abilityUses(campaignId),
-        prisma.character.aggregate({
-            where: { campaignId },
-            _min: { maxHp: true },
-        }),
-        exampleHero(campaignId, rules),
+        heroFacts(campaignId, rules),
     ]);
 
-    return {
-        abilities,
-        ...(hp._min.maxHp !== null && { lowestMaxHp: hp._min.maxHp }),
-        ...(hero && { hero }),
-    };
+    return { abilities, ...heroes };
 }
