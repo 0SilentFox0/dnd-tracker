@@ -23,6 +23,7 @@ import {
 import { editBaseSchema } from '@/lib/schemas/edit-base';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { EditBase } from '@/lib/utils/content/edit-patch';
+import { takenOver } from '@/lib/utils/rules/scales/ready/takeover';
 import {
     listableModules,
     MODULE_ID_RE,
@@ -56,6 +57,21 @@ const withoutReplacedSwitches = (raw: unknown): unknown => {
     const rest = { ...raw };
 
     for (const key of replacedActionSwitches()) delete rest[key];
+
+    return rest;
+};
+
+/** A tab or a client from before the update still sends what was replaced; dropped as from stored rules */
+const withoutReplacedKeys = (patch: unknown): unknown => {
+    if (!isRecord(patch)) return patch;
+
+    const rest = { ...patch };
+
+    for (const { switchedBy } of takenOver())
+        if (switchedBy) delete rest[switchedBy.split('.')[0]];
+
+    if (rest.actions !== undefined)
+        rest.actions = withoutReplacedSwitches(rest.actions);
 
     return rest;
 };
@@ -286,7 +302,10 @@ export function rulesetPatchSchemaFor(
     for (const section of Object.values(sections))
         Object.assign(shape, section.patchExtras);
 
-    return z.strictObject(shape) as z.ZodType<RulesetPatch>;
+    return z.preprocess(
+        withoutReplacedKeys,
+        z.strictObject(shape)
+    ) as z.ZodType<RulesetPatch>;
 }
 
 export const RulesetPatchSchema = rulesetPatchSchemaFor(ALL_SECTIONS);
