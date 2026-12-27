@@ -339,7 +339,7 @@ describe('left and untouched', () => {
         const p = me({ action, bonus, reaction: true, pool: 1 });
 
         expect(economy.untouched(p)).toBe(expected);
-        expect(turnUntouched(p)).toBe(expected);
+        expect(turnUntouched(p, DEFAULT_RULES)).toBe(expected);
     });
 });
 

@@ -268,7 +268,7 @@ describe('unit numbers under a pace', () => {
 
     it('casts stay at three, the weapon fills the other actions', () => {
         expect(
-            unitSpellDpr(spell, { ...party, pace: { heroes: 3, units: 3 } })
+            unitSpellDpr(spell, { ...party, pace: { units: 3 } })
         ).toBeCloseTo((3 * 40 + 7.5 * 5) / 10.5);
     });
 
