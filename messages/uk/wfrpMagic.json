@@ -13,21 +13,21 @@
     "channelLost": "{name} втрачає {lost} РУ пулу, лишилось {left}",
     "channelKept": "{name} утримує пул у {left} РУ",
     "wrath": "{name} викликає гнів богів! {effect}",
-    "overcastTrimmed": "{name} оголосив {declared} SL overcast, але доступно лише {available} SL: розподіл урізано",
+    "overcastTrimmed": "{name} оголосив {declared} SL overcast, є лише {available} SL: урізано",
     "resistTest": "{name} робить тест опору: {roll} проти {target}, SL {sl} ({outcome, select, success {опір вдався} other {провал}})",
-    "resistTestUnknown": "{name} не може зробити тест опору {test}: невідомий тест або складність",
+    "resistTestUnknown": "{name} — тест опору {test} неможливий: невідомий тест чи складність",
     "ingredientAverts": "{name} палить інгредієнт, і збій магії «{spell}» згасає",
-    "ingredientLowers": "{name} палить інгредієнт, і збій магії «{spell}» слабшає до малого",
+    "ingredientLowers": "{name} палить інгредієнт, і збій магії «{spell}» стає малим",
     "sustainSuccess": "{name} підтримує {spell}: {roll} / {target}, SL {sl}",
     "sustainFail": "{name} втрачає контроль над {spell}: {roll} / {target}, SL {sl}",
     "dispelSuccess": "{name} розвіює {spell} ({caster}): SL {sl}, закляття не діє",
     "dispelFail": "{name} не вдається розвіяти {spell} ({caster}): {roll}, SL {sl}",
-    "dispelUnstoppable": "{spell} ({caster}) — Нестримна сила, його не можна розвіяти",
+    "dispelUnstoppable": "{spell} ({caster}) — Нестримна сила, не розвіяти",
     "dispelProgress": "{name} розплітає {spell}: {roll}, SL {sl}, {progress}/{cn}",
     "dispelEnded": "{name} припиняє {spell}: {roll}, SL {sl}, {progress}/{cn}",
     "malignantOn": "{name} опиняється під Зловісним впливом",
     "malignantOff": "Зловісний вплив над {name} зникає",
-    "miscastAvoided": "{name} уникає невдачі заклинання: кидок падає нижче 1"
+    "miscastAvoided": "{name} уникає збою: кидок нижче 1"
   },
   "miscast": {
     "minor": {
@@ -65,7 +65,7 @@
         "unstoppableForce": "Нестримна сила"
       },
       "overcastTitle": "Overcast (до {cap} SL понад CN)",
-      "overcastSpent": "Оголошено {spent} з {cap} SL; після кидка урізається, якщо SL не вистачить",
+      "overcastSpent": "Оголошено {spent} з {cap} SL; брак SL уріже після кидка",
       "overcastDim": {
         "damage": "Шкода",
         "targets": "Цілі",
@@ -74,7 +74,7 @@
         "duration": "Тривалість"
       },
       "prayerTitle": "Оверкаст молитви: кроки за вимірами (по 2 SL)",
-      "prayerHint": "Кроки понад кинуті SL урізаються після кидка",
+      "prayerHint": "Зайві кроки урізаються після кидка",
       "overcastMore": "Більше: {dim}",
       "overcastLess": "Менше: {dim}",
       "blessings": {
@@ -120,7 +120,7 @@
     },
     "badge": {
       "label": "+{sl} РУ",
-      "hint": "Накопичене скерування: +{sl} РУ до наступного касту"
+      "hint": "Скерування: +{sl} РУ до наступного касту"
     },
     "sheet": {
       "empty": "Заклинань ще не знає.",

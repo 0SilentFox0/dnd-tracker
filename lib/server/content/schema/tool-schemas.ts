@@ -5,6 +5,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { AnyContentResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
+import { AI_HIDDEN_RULE_SECTIONS } from '@/lib/server/content/schema/ai-rule-sections';
 import {
     effectKind,
     pascal,
@@ -200,6 +201,30 @@ const withoutServerMarks = (schema: Schema): Schema =>
         )
     ) as Schema;
 
+/** Without the sections the assistant cannot write; their defs drop with them */
+function rulesSchema(): Schema {
+    const patch = components().RulesetPatch as {
+        properties: Record<string, Schema>;
+    };
+
+    const properties = Object.fromEntries(
+        Object.entries(patch.properties).filter(
+            ([name]) => !AI_HIDDEN_RULE_SECTIONS.includes(name)
+        )
+    );
+
+    return withoutServerMarks(
+        build(
+            {
+                ...patch,
+                description: `Edited on the rules page only, rules.update refuses them: ${AI_HIDDEN_RULE_SECTIONS.join(', ')}`,
+                properties,
+            },
+            STOPS
+        )
+    );
+}
+
 const memo = new Map<string, Schema>();
 
 function compute(input: {
@@ -255,8 +280,7 @@ function compute(input: {
         return build(`Effect.${input.effectKind}`, STUB_STOPS);
     }
 
-    if (kind === 'rules')
-        return withoutServerMarks(build('RulesetPatch', STOPS));
+    if (kind === 'rules') return rulesSchema();
 
     const contributed = systemContent('schemaTargets')[kind];
 
