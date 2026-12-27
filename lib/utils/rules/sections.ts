@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 
+import type { Translator } from '@/lib/i18n/translate/translator';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
 import { type Composition } from '@/lib/utils/rules/systems/catalog';
@@ -16,6 +17,8 @@ export interface RulesItem<T = unknown> {
     upgrade?(legacy: unknown): T | undefined;
     /** The item only matters while every listed rule holds; paths are `section.item` */
     dependsOn?: readonly RuleDependency[];
+    /** How the players' rule book words a value that is neither a switch nor a number */
+    bookLine?(t: Translator, value: unknown): string;
 }
 
 export interface RuleDependency {

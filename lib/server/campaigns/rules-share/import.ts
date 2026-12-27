@@ -15,6 +15,10 @@ import type { Actor } from '@/lib/utils/api/access/actor';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { fieldFingerprint } from '@/lib/utils/content/edit-patch';
 import {
+    storedCustomConditions,
+    withCustomConditions,
+} from '@/lib/utils/rules/custom-conditions';
+import {
     type CustomMechanic,
     mechanicLabel,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
@@ -93,14 +97,13 @@ function textsOf(t: Translator, slots: readonly Slot[], rules: Ruleset) {
 
     const custom = [
         ...inFile<CustomCondition>('condition'),
-        ...(rules.conditions.custom ?? []),
+        ...storedCustomConditions(rules),
     ];
 
-    const withFile: Ruleset = {
-        ...rules,
-        scales: { ...rules.scales, list: scales },
-        conditions: { ...rules.conditions, custom },
-    };
+    const withFile = withCustomConditions(
+        { ...rules, scales: { ...rules.scales, list: scales } },
+        custom
+    );
 
     return Object.fromEntries(
         slots.flatMap((slot) =>

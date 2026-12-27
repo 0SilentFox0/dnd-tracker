@@ -54,6 +54,15 @@ const mergeConditions: NonNullable<RulesSection['merge']> = (
     return { next, touched: removed.size ? ['custom'] : undefined };
 };
 
+const withBookLine = (
+    items: RulesSection['items'],
+    key: string,
+    bookLine: NonNullable<RulesSection['items'][string]['bookLine']>
+): RulesSection['items'] => ({
+    ...items,
+    [key]: { ...items[key], bookLine },
+});
+
 export const D20_SECTIONS: SectionsContribution = {
     sections: {
         criticals: {
@@ -77,7 +86,12 @@ export const D20_SECTIONS: SectionsContribution = {
             owner: 'd20',
             group: 'combat',
             mechanic: true,
-            items: sectionItems('initiative'),
+            items: withBookLine(
+                sectionItems('initiative'),
+                'mode',
+                (t, mode) =>
+                    `${t('rules.sections.initiative.mode')}: ${t(`rules.sections.initiative.${mode === 'roll' ? 'modeRoll' : 'modeStatic'}`)}`
+            ),
             refine: (v) =>
                 typeof v.heroMin !== 'number' ||
                 typeof v.heroMax !== 'number' ||
@@ -124,15 +138,27 @@ export const D20_SECTIONS: SectionsContribution = {
         },
     },
     extend: {
-        outOfCombat: Object.fromEntries(
-            Object.entries(sectionItems('outOfCombat', ['longRestHitDice'])).map(
-                ([key, item]) => [
+        outOfCombat: withBookLine(
+            Object.fromEntries(
+                Object.entries(
+                    sectionItems('outOfCombat', ['longRestHitDice'])
+                ).map(([key, item]) => [
                     key,
-                    { ...item, dependsOn: [{ path: 'outOfCombat.persistResources' }] },
-                ]
-            )
+                    {
+                        ...item,
+                        dependsOn: [{ path: 'outOfCombat.persistResources' }],
+                    },
+                ])
+            ),
+            'longRestHitDice',
+            (t, dice) => t(`ruleBook.settings.hitDice.${dice}`)
         ),
-        encounters: sectionItems('encounters', ['edition', 'autoXp']),
+        encounters: withBookLine(
+            sectionItems('encounters', ['edition', 'autoXp']),
+            'edition',
+            (t, edition) =>
+                t('ruleBook.settings.edition', { edition: String(edition) })
+        ),
         items: sectionItems('items', ['attunementLimit']),
     },
 };

@@ -55,8 +55,7 @@ export function ExportDialog({
                     <Button
                         type="button"
                         variant="outline"
-                        size="sm"
-                        className="min-h-11"
+                        className="text-sm"
                         onClick={file.toggleAll}
                     >
                         {t(file.anyChecked ? 'clearAll' : 'selectAll')}

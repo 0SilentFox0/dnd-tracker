@@ -7,7 +7,10 @@ import {
 } from './refs';
 
 import { collectKeysAndStrings, remapIds } from '@/lib/utils/content/remap-ids';
-import { customConditionsOf } from '@/lib/utils/rules/custom-conditions';
+import {
+    customConditionsOf,
+    storedCustomConditions,
+} from '@/lib/utils/rules/custom-conditions';
 import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { type Scale, scaleLabel } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -134,7 +137,7 @@ function unlisted(
         .filter((key) => !listed.has(key))
         .map((key) => {
             const name =
-                rules.conditions.custom?.find((c) => c.key === key)?.name ??
+                storedCustomConditions(rules).find((c) => c.key === key)?.name ??
                 key.slice('custom:'.length);
 
             return { name, problem: { code, names: [name] } };
