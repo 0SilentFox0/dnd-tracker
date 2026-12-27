@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { moveBudget } from '../movement-budget';
+import { remainingMovement } from '../movement-budget';
 import { pathTo } from '../path';
 import { derivePathPreview } from '../path-preview';
 
@@ -59,10 +59,7 @@ describe('derivePathPreview', () => {
     it('path equals pathTo for the same map, mover and budget', () => {
         const to = { x: 2, y: 0 };
 
-        const budget = moveBudget(
-            { map, dmUserId: null, rules: DEFAULT_RULES },
-            hero
-        );
+        const budget = remainingMovement(hero, DEFAULT_RULES);
 
         const preview = derivePathPreview(
             scene.view.reach,

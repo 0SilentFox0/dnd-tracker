@@ -8,12 +8,12 @@ import {
     isActive,
     replaceParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
+import { movementOver } from '@/lib/utils/battle/economy/move';
 import {
     canStand,
     cellDistance,
     cellKey,
     footprint,
-    movementBudget,
     parseCellKey,
 } from '@/lib/utils/battle/grid';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
@@ -281,10 +281,7 @@ function spellZonesMove(args: Parameters<typeof zoneMove>[0]): ZoneMoveResult {
                     battleData: {
                         ...moved.battleData,
                         position: stop,
-                        movementUsed: Math.max(
-                            moved.battleData.movementUsed ?? 0,
-                            movementBudget(moved, args.rules)
-                        ),
+                        movementUsed: movementOver(moved, args.rules),
                     },
                 };
 

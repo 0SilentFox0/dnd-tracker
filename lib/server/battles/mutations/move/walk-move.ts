@@ -12,12 +12,15 @@ import {
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { moveWithReactions } from '@/lib/utils/battle/actions/dispatch';
 import {
+    payMove,
+    reachableMovement,
+} from '@/lib/utils/battle/economy/move';
+import {
     canStand,
     cellKey,
     directionalMoveBlock,
     hazardOnMove,
     type MoveBlock,
-    moveBudget,
     pathFrom,
     searchPaths,
 } from '@/lib/utils/battle/grid';
@@ -50,6 +53,20 @@ function at(p: BattleParticipant, position: GridPoint, movementUsed?: number) {
             position,
             ...(movementUsed !== undefined && { movementUsed }),
         },
+    };
+}
+
+/** The moved one with the moves it walked paid for */
+function billed(
+    participants: BattleParticipant[],
+    moved: BattleParticipant,
+    rules: BattleMutationContext['meta']['rules']
+) {
+    const paid = payMove(moved, rules);
+
+    return {
+        participants: replaceParticipant(participants, paid),
+        moved: paid,
     };
 }
 
@@ -100,10 +117,7 @@ export function walkMove(
     if (isOffMap(mover) && offMapOf(mover)?.mode !== 'ethereal')
         throw new BattleRuleError('action_rejected', REJECT.moverOffMap);
 
-    const budget = moveBudget(
-        { map, dmUserId: ctx.isDM ? ctx.userId : null, rules },
-        mover
-    );
+    const budget = reachableMovement(mover, rules);
 
     const search = searchPaths(map, participants, mover, budget, { rules });
 
@@ -156,8 +170,7 @@ export function walkMove(
                 : null;
 
         return finishMove(ctx, {
-            participants: settled.participants,
-            moved: landed,
+            ...billed(settled.participants, landed, rules),
             hazard,
             messages: settled.messages,
             events: [],
@@ -194,8 +207,7 @@ export function walkMove(
     );
 
     return finishMove(ctx, {
-        participants: out.participants,
-        moved: out.moved,
+        ...billed(out.participants, out.moved, rules),
         hazard,
         messages: out.messages,
         events: out.events,

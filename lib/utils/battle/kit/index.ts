@@ -226,6 +226,7 @@ export {
     ATTACK_COST,
     secondAttackCost,
 } from '@/lib/utils/battle/economy/costs';
+export { payMove, reachableMovement } from '@/lib/utils/battle/economy/move';
 export { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 export type {
     ActionCost,

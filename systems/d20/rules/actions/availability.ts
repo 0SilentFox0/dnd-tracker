@@ -23,7 +23,7 @@ import {
     isAdjacentInPlay,
     isAttackable,
     isHostile,
-    remainingMovement,
+    reachableMovement,
     type Ruleset,
     withSelf,
 } from '@/lib/utils/battle/kit';
@@ -82,7 +82,7 @@ export function canStandUp(p: BattleParticipant, rules: Ruleset): boolean {
     return (
         hasCondition(p, 'prone') &&
         baseMovement(p, rules) > 0 &&
-        remainingMovement(p, rules) >= standUpCost(p, rules)
+        reachableMovement(p, rules) >= standUpCost(p, rules)
     );
 }
 

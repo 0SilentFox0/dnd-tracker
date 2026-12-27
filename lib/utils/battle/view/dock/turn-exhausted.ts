@@ -4,7 +4,7 @@ import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
 import { canSecondaryAttack } from '@/lib/utils/battle/attack/secondary-attack';
 import { canPay } from '@/lib/utils/battle/economy/access';
-import { remainingMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
+import { reachableMovement } from '@/lib/utils/battle/economy/move';
 import { MOVE_EPS } from '@/lib/utils/battle/grid/movement/path-square';
 import { readyAbilities } from '@/lib/utils/battle/participant/ability-block';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -43,7 +43,7 @@ export function turnExhausted(
         !canReturn &&
         !(
             !!p.battleData.position &&
-            (movementLeft ?? remainingMovement(p, rules)) >= 1 - MOVE_EPS
+            (movementLeft ?? reachableMovement(p, rules)) >= 1 - MOVE_EPS
         ) &&
         !(coreActions && actionsOf(rules).canStandUp(p, rules))
     );

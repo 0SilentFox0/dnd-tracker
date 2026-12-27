@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/utils/battle/grid/movement/movement-budget', () => ({
     baseMovement: mocks.baseMovement,
+    movePriced: () => false,
 }));
 
 vi.mock('@/systems/d20/rules/actions/availability', () => ({
