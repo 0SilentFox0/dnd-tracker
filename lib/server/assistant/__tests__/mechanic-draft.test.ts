@@ -63,7 +63,7 @@ const caller: AssistantCaller = {
 
 const fatigueScale = {
     id: 'fatigue',
-    name: 'Втома',
+    name: 'Fatigue',
     color: '',
     appliesTo: 'heroes',
     min: 0,
@@ -76,7 +76,7 @@ const fatigueScale = {
     thresholds: [
         {
             id: 'tired',
-            name: 'Виснажений',
+            name: 'Exhausted',
             when: 'atLeast',
             value: 3,
             effects: [
@@ -94,16 +94,16 @@ const gain = {
 };
 
 const fatigue = (ability: object = gain, extra: object = {}) => ({
-    summary: 'Втома',
-    mechanic: { name: 'Втома', appliesTo: 'heroes', ability },
+    summary: 'Fatigue',
+    mechanic: { name: 'Fatigue', appliesTo: 'heroes', ability },
     scale: fatigueScale,
     ...extra,
 });
 
 const plain = {
-    summary: 'Відсіч',
+    summary: 'Riposte',
     mechanic: {
-        name: 'Відсіч',
+        name: 'Riposte',
         appliesTo: 'all',
         ability: {
             trigger: { event: 'attack', phase: 'after', role: 'target' },
@@ -193,8 +193,8 @@ describe('rules.propose-mechanic: preview', () => {
 
         expect(change.path).toBe('$mechanic');
         expect(change.after.sections.map((s) => s.title)).toEqual([
-            'Втома',
-            'Втома',
+            'Fatigue',
+            'Fatigue',
         ]);
         expect(change.after.odds.length).toBeGreaterThan(1);
         expect(JSON.stringify(change.after)).not.toContain('"kind"');
@@ -308,7 +308,7 @@ describe('rules.propose-mechanic: confirmation', () => {
 
         const rules = parseRules(stored);
 
-        expect(mechanics()).toMatchObject([{ name: 'Втома', enabled: false }]);
+        expect(mechanics()).toMatchObject([{ name: 'Fatigue', enabled: false }]);
         expect(rules.scales.list.find((s) => s.id === 'fatigue')).toMatchObject(
             { enabled: false }
         );
