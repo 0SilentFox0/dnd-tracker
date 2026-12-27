@@ -6,6 +6,7 @@ import {
 } from './blocks';
 import { type ContextBlock, fitContext } from './budget';
 import { loadFocus } from './focus';
+import { magicPromptLine } from './magic-line';
 
 import 'server-only';
 import '@/lib/server/systems/registry';
@@ -164,7 +165,10 @@ export async function buildInstructions({
         mode,
         campaign,
         executionMode,
-        systemLines: [systemServerOf(rules).ai?.promptLine ?? []].flat(),
+        systemLines: [
+            systemServerOf(rules).ai?.promptLine ?? [],
+            magicPromptLine(rules) ?? [],
+        ].flat(),
         domains,
     });
 

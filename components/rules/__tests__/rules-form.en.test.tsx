@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -60,15 +61,24 @@ describe('RulesForm (en)', () => {
 
     it('renders module sections in English without raw keys', async () => {
         await renderWithIntl(
-            <ConfirmProvider>
-                <RulesForm campaignId="c1" title="T" />
-            </ConfirmProvider>,
+            <QueryClientProvider
+                client={
+                    new QueryClient({
+                        defaultOptions: { queries: { enabled: false } },
+                    })
+                }
+            >
+                <ConfirmProvider>
+                    <RulesForm campaignId="c1" title="T" />
+                </ConfirmProvider>
+            </QueryClientProvider>,
             {
                 locale: 'en',
                 namespaces: [
                     'common',
                     'validation',
                     'rules',
+                    'rulesBuilder',
                     'rulesHeroScaling',
                     'rulesDeathSaves',
                     'rulesInspiration',

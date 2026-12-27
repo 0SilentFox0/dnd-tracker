@@ -3,12 +3,17 @@ import type { RulesetPatch } from '@/lib/utils/rules';
 import type {
     CampaignRulesView,
     ConditionUsage,
+    MagicFacts,
 } from '@/types/campaign/campaigns';
 
 export function getCampaignRules(
     campaignId: string
 ): Promise<CampaignRulesView> {
     return campaignGet<CampaignRulesView>(campaignId, '/rules');
+}
+
+export function getMagicFacts(campaignId: string): Promise<MagicFacts> {
+    return campaignGet<MagicFacts>(campaignId, '/rules/magic-facts');
 }
 
 export function updateCampaignRules(

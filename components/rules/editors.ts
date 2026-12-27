@@ -4,6 +4,7 @@ import { CustomMechanicsSection } from './sections/CustomMechanicsSection';
 import { DefaultAttacksSection } from './sections/DefaultAttacksSection';
 import { EncountersSection } from './sections/EncountersSection';
 import { ItemsSection } from './sections/ItemsSection';
+import { MagicLayersSection } from './sections/MagicLayersSection';
 import { OutOfCombatSection } from './sections/OutOfCombatSection';
 import { SpellIngredientsSection } from './sections/SpellIngredientsSection';
 
@@ -18,5 +19,6 @@ export const CORE_EDITORS: Partial<
     encounters: EncountersSection,
     items: ItemsSection,
     spellIngredients: SpellIngredientsSection,
+    magicLayers: MagicLayersSection,
     customMechanics: CustomMechanicsSection,
 };

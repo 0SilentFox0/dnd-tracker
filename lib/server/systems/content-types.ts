@@ -70,6 +70,10 @@ export interface AbilityOwnerContribution {
         id: string;
         campaignId: string;
     }): Promise<{ id: string; abilities?: unknown } | null>;
+    /** Every owner of the campaign with its abilities */
+    loadAll(where: {
+        campaignId: string;
+    }): Promise<Array<{ id: string; name: string; abilities?: unknown }>>;
 }
 
 export interface ContentAlias {

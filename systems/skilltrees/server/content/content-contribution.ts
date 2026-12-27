@@ -254,6 +254,11 @@ export const SKILLTREES_CONTENT: SystemContentServer = {
                     select: { id: true, name: true },
                 }),
             find: (where) => prisma.skill.findFirst({ where }),
+            loadAll: (where) =>
+                prisma.skill.findMany({
+                    where,
+                    select: { id: true, name: true, abilities: true },
+                }),
         },
     },
     schemaTargets: {

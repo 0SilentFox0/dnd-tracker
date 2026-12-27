@@ -5,6 +5,15 @@ import { prisma, type SystemContentServer } from '@/lib/server/systems/kit';
 import { OwnerKind } from '@/lib/utils/battle/kit';
 import { toGameClassData } from '@/systems/d20/rules/classes/row';
 
+function classAbilities(row: Parameters<typeof toGameClassData>[0]) {
+    const { features, subclasses } = toGameClassData(row);
+
+    return [
+        ...features,
+        ...subclasses.flatMap((s) => s.features),
+    ].flatMap((f) => f.abilities);
+}
+
 export const D20_CONTENT: SystemContentServer = {
     abilityOwners: {
         [OwnerKind.CLASS]: {
@@ -18,17 +27,16 @@ export const D20_CONTENT: SystemContentServer = {
             async find(where) {
                 const row = await prisma.gameClass.findFirst({ where });
 
-                if (!row) return null;
+                return row && { id: row.id, abilities: classAbilities(row) };
+            },
+            async loadAll(where) {
+                const rows = await prisma.gameClass.findMany({ where });
 
-                const { features, subclasses } = toGameClassData(row);
-
-                return {
+                return rows.map((row) => ({
                     id: row.id,
-                    abilities: [
-                        ...features,
-                        ...subclasses.flatMap((s) => s.features),
-                    ].flatMap((f) => f.abilities),
-                };
+                    name: row.name,
+                    abilities: classAbilities(row),
+                }));
             },
         },
     },

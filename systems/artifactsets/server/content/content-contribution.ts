@@ -12,6 +12,11 @@ export const ARTIFACTSETS_CONTENT: SystemContentServer = {
                     select: { id: true, name: true },
                 }),
             find: (where) => prisma.artifactSet.findFirst({ where }),
+            loadAll: (where) =>
+                prisma.artifactSet.findMany({
+                    where,
+                    select: { id: true, name: true, abilities: true },
+                }),
         },
     },
     embeds: {

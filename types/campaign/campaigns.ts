@@ -5,8 +5,10 @@ import type {
     SYNC_STATUSES,
 } from '@/lib/constants/content/source-sync';
 import type { Ruleset } from '@/lib/utils/rules';
+import type { MagicAbilityUse } from '@/lib/utils/rules/magic-layers/conflicts';
 import type { Composition } from '@/lib/utils/rules/systems/catalog';
 import type { TemplateContentLocale } from '@/lib/utils/templates/manifest';
+import type { BattleParticipant } from '@/types/battle';
 import type { SessionHeadline } from '@/types/campaign/sessions';
 import type { RevealShape } from '@/types/campaign/world';
 import type { CampaignOnboardingResponse } from '@/types/platform/onboarding';
@@ -293,4 +295,11 @@ export interface DashboardPageData {
     dm: DmDashboardData | null;
     player: PlayerDashboardData | null;
     onboarding: CampaignOnboardingResponse | null;
+}
+
+/** Facts of a campaign the screen of spell payment warns and shows an example with */
+export interface MagicFacts {
+    abilities: MagicAbilityUse[];
+    lowestMaxHp?: number;
+    hero?: BattleParticipant;
 }

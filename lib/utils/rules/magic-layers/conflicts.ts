@@ -1,0 +1,183 @@
+import type { MagicPayment } from './schema';
+
+import { isRecord } from '@/lib/utils/common/records/is-record';
+import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+
+/** `slots`: restores or drains one, `bonus`: adds slots or returns a budget of them */
+export type MagicUse = 'slots' | 'bonus' | 'mana';
+
+export interface MagicAbilityUse {
+    name: string;
+    uses: MagicUse[];
+}
+
+export interface LayerConflict {
+    code:
+        | 'noCounterpart'
+        | 'noPoolForMana'
+        | 'healthTooHigh'
+        | 'noSlotTable'
+        | 'scaleOff'
+        | 'noRaise'
+        | 'rollTrivial';
+    names?: string[];
+}
+
+export interface LayerFacts {
+    abilities: readonly MagicAbilityUse[];
+    lowestMaxHp?: number;
+    hasTable: boolean;
+    /** Highest spell level of the example hero */
+    top?: number;
+    /** Roll bonus of the example hero; without it only a number bonus is judged */
+    rollBonus?: number;
+}
+
+const DEAD: Record<MagicPayment, readonly MagicUse[]> = {
+    system: [],
+    mana: [],
+    copies: [],
+    charges: ['bonus'],
+    health: ['slots', 'bonus'],
+    scale: ['slots', 'bonus'],
+    none: ['slots', 'bonus'],
+};
+
+function magicUse(node: Record<string, unknown>): MagicUse | undefined {
+    switch (node.kind) {
+        case 'restoreSpellSlot':
+        case 'drainSpellSlot':
+            return 'slots';
+        case 'restoreSpellSlotLevels':
+            return 'bonus';
+        case 'modifyStat':
+            return node.stat === 'spellSlots' ? 'bonus' : undefined;
+        case 'changeMana':
+            return 'mana';
+        default:
+            return undefined;
+    }
+}
+
+function collect(node: unknown, found: Set<MagicUse>): void {
+    if (Array.isArray(node)) {
+        for (const item of node) collect(item, found);
+    } else if (isRecord(node)) {
+        const use = magicUse(node);
+
+        if (use) found.add(use);
+
+        for (const value of Object.values(node)) collect(value, found);
+    }
+}
+
+export function magicUsesOf(ability: unknown): MagicUse[] {
+    const found = new Set<MagicUse>();
+
+    collect(ability, found);
+
+    return [...found];
+}
+
+const namesOf = (
+    list: readonly MagicAbilityUse[],
+    dead: readonly MagicUse[]
+) => [
+    ...new Set(
+        list
+            .filter((a) => a.uses.some((u) => dead.includes(u)))
+            .map((a) => a.name)
+    ),
+];
+
+function scaleWorks(rules: Ruleset): boolean {
+    const scale = rules.scales.list.find(
+        (s) => s.id === rules.magicLayers.scale?.id
+    );
+
+    return !!scale?.enabled && scale.appliesTo !== 'units';
+}
+
+function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
+    const { roll } = rules.magicLayers;
+
+    if (!roll) return false;
+
+    const bonus =
+        typeof roll.bonus === 'number' ? roll.bonus : facts.rollBonus;
+
+    if (bonus === undefined) return false;
+
+    const top = Math.max(roll.fromLevel, facts.top || 9);
+
+    const needs = Array.from(
+        { length: top - roll.fromLevel + 1 },
+        (_, i) =>
+            roll.atLeast + roll.perLevel * (roll.fromLevel + i) - bonus
+    );
+
+    return needs.every((n) => n <= 1) || needs.every((n) => n > 20);
+}
+
+/** Warnings about the payment of spells; saving is never blocked */
+export function magicLayerConflicts(
+    rules: Ruleset,
+    facts: LayerFacts
+): LayerConflict[] {
+    const { payment, shortfall, healthPrices, mana } = rules.magicLayers;
+
+    const abilities = [
+        ...facts.abilities,
+        ...rules.customMechanics.list
+            .filter((m) => m.enabled)
+            .map((m) => ({
+                name: m.name || m.ability.name,
+                uses: magicUsesOf(m.ability),
+            })),
+    ];
+
+    const found: LayerConflict[] = [];
+
+    const lost = namesOf(abilities, DEAD[payment]);
+
+    if (lost.length) found.push({ code: 'noCounterpart', names: lost });
+
+    if (payment !== 'mana') {
+        const names = namesOf(abilities, ['mana']);
+
+        if (names.length) found.push({ code: 'noPoolForMana', names });
+    }
+
+    const paysHealth =
+        payment === 'health' || (shortfall === 'health' && payment !== 'none');
+
+    if (
+        paysHealth &&
+        facts.lowestMaxHp !== undefined &&
+        Math.max(...healthPrices.slice(0, facts.top || 9)) >= facts.lowestMaxHp
+    )
+        found.push({ code: 'healthTooHigh' });
+
+    const hasResource = !!ruleSystemOf(rules).magic.resource;
+
+    if (
+        !facts.hasTable &&
+        (payment === 'copies' || (payment === 'mana' && mana.max === 'slots'))
+    )
+        found.push({ code: 'noSlotTable' });
+
+    if (payment === 'scale' && !scaleWorks(rules))
+        found.push({ code: 'scaleOff' });
+
+    if (
+        hasResource &&
+        !facts.hasTable &&
+        (payment === 'mana' || payment === 'health')
+    )
+        found.push({ code: 'noRaise' });
+
+    if (trivialRoll(rules, facts)) found.push({ code: 'rollTrivial' });
+
+    return found;
+}

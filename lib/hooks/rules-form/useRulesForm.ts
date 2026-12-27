@@ -18,6 +18,7 @@ import {
 } from '@/lib/utils/content/edit-patch';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
+import { MagicLayersShape } from '@/lib/utils/rules/magic-layers/schema';
 import { CustomMechanicSchema } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
 import type { CampaignRulesView } from '@/types/campaign/campaigns';
@@ -181,7 +182,9 @@ export function useRulesForm(
 
     const invalid =
         (dirtyKeys.includes('customMechanics') && hasBrokenMechanic(data)) ||
-        (dirtyKeys.includes('scales') && hasBrokenScale(data));
+        (dirtyKeys.includes('scales') && hasBrokenScale(data)) ||
+        (dirtyKeys.includes('magicLayers') &&
+            !MagicLayersShape.safeParse(data?.magicLayers).success);
 
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;
