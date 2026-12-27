@@ -9,9 +9,15 @@ export const renderWithConfirm = (ui: ReactElement) => {
         defaultOptions: { queries: { retry: false, enabled: false } },
     });
 
-    return render(
-        <QueryClientProvider client={client}>
-            <ConfirmProvider>{ui}</ConfirmProvider>
-        </QueryClientProvider>
+    const withClient = (node: ReactElement) => (
+        <QueryClientProvider client={client}>{node}</QueryClientProvider>
     );
+
+    const view = render(withClient(<ConfirmProvider>{ui}</ConfirmProvider>));
+
+    return {
+        ...view,
+        // a plain rerender would drop the client and remount the tree
+        rerender: (next: ReactElement) => view.rerender(withClient(next)),
+    };
 };
