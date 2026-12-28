@@ -222,6 +222,29 @@ export interface ShotMeta { width: number; height: number; box: { x: number; y: 
 - [ ] Tests: every `shot` block has a def, a file and metadata; no orphan files or defs; total ≤ 12 MB; frame style uses the percentages.
 - [ ] Prove it on three shots: `battle-dm-tools`, `world-toolbar`, `sheet-overview`. Look at the images. Commit `feat(help): screenshot capture and framed figures`.
 
+### Task 6c: Readable articles, sharp screenshots (owner's request, 2026-12-28)
+
+- [ ] **Full width and larger text.** The article page (`/help/[slug]`, home and campaign) uses the full content width, like the knowledge base home, instead of `HudPage width="narrow"` (`HelpArticlePageView`). Text goes up from `text-sm` to at least `text-base`/`text-lg`, headings and captions with it (`HelpArticleView`, `HelpShot`). The ⌘K window renders the same `HelpArticleView`: it must still fit there. Look at it at 1440, 1920 and 390 px; if full-width lines are hard to read, keep the container full and place text and shot side by side.
+- [ ] **Sharp screenshots.** Cause, read from the code: the capture runs at 1x (`scripts/help/capture.ts` sets no `deviceScaleFactor`; whole screen 1440 px, crop 960 px), a Retina screen needs twice that, and the picture is compressed twice (WebP 80, then `next/image` at the only allowed quality 75). Capture at `deviceScaleFactor: 2`, keep `ShotMeta` width/height in CSS pixels so `maxWidth` still works, raise WebP quality, fix `sizes` for the new width and for the zoom, and serve the shots without the second lossy pass (`unoptimized`, or a higher entry in `images.qualities`). Files grow: set a new total limit in `help-shots.test.ts` after measuring and tell the owner the number. Compare one shot with the live screen before re-shooting all 95.
+- [ ] Re-shoot all: `pnpm help:shots` against a fresh local build. The session is in `.help-shots/auth.json`; if it expired, ask the owner to run `pnpm help:shots --login` (opens ordinary Chrome; this rewritten path was never run end to end).
+- [ ] Budget: `/campaigns/[id]/help/[slug]` is at 443 of 444 KB.
+
+### Task 6d: Tails
+
+- [ ] `?area=maps` by URL says "no articles for this role" although there are none at all.
+- [ ] "Open screen" is missing on player-character-sheet and player-rule-book for the DM, and on campaign-call, player-battle, dm-world, dm-soundboard.
+- [ ] `hotkeyLabel` shows Escape as ESCAPE.
+- [ ] Shots do not zoom in the ⌘K window (Esc would close the whole window).
+- [ ] Skipped shots: list with reasons in `.superpowers/sdd/2026-12-27-knowledge-base/task-6-report.md`. Stage the ones a fixture can reach (Grim hero, level-up, unseen acquaintance, player notes); leave calls and AI providers.
+- [ ] Battle at 1440 px: the initiative track covers "Next turn". Not from this branch, visible in the shots: fix before the re-shoot.
+- [ ] Not a tail: players may read DM articles, the owner confirmed it.
+
+### Task 6e: Merge into local main (owner said yes on 2026-12-28, after 6c and 6d; no push)
+
+- [ ] Merge `main` first (it was 42 commits ahead on 12-28 and already holds `feat/rules-actions`). Known conflicts: `lib/onboarding/help/dm.ts` (deleted here, changed in main: carry main's change into `help/areas/*`) and `messages/{uk,en}/help.json` (block numbers shifted here because of the shots). Re-check the rules articles and their shots against main's screens.
+- [ ] `/simplify` with one agent, then once: `pnpm test:run`, `pnpm test:ratchets`, `tsc`, `pnpm lint:dirs --changed main`, build, route JS budgets. None of this branch's tests has ever been run.
+- [ ] Final Opus review, fixes, live check, `docs/architecture/onboarding.md` and `docs/STATUS.md`, What's new entry from Task 14. Then merge. Spec and plan stay active: Tasks 7-14 (new articles) follow on a new branch.
+
 ## Part C: articles
 
 Shared recipe for Tasks 7–12. One implementer per task; the rows are the spec's section 6 tables.
