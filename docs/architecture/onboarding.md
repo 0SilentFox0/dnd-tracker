@@ -1,4 +1,4 @@
-# Онбординг: перші кроки, підказки, «Що нового», довідка
+# Онбординг: перші кроки, підказки, «Що нового», база знань
 
 Спека: `docs/archive/superpowers/specs/2026-10-22-onboarding-design.md`.
 
@@ -8,7 +8,7 @@
 
 - `checklists.ts` — кроки ДМ (`DM_STEPS`: 6 обов'язкових + optional) і гравця (`PLAYER_STEPS`); кожен крок має `isDone(facts)`. `StepStatus` несе `id` і необов'язковий `variant` `{ name, params }` (напр. `pending` + `{count}`), а не готові тексти; `step-text.ts` (`stepText(t, role, step)`) дає `checklist.<role>.<id>.title|description[Variant]` для клієнта й MCP.
 - `progress.ts` — `checklistProgress`, `checklistState` (`open` → `collapsed` на 7 днів після першого «все виконано» → `hidden`; збережена дата завершення фіксує результат, регрес фактів чекліст не розгортає), `unseenWhatsNew`/`visibleWhatsNew`, `isHintHidden`.
-- `hints.ts` (`HINTS`), `whats-new.ts` (`WHATS_NEW`, новіші першими), `help/` (`HELP_ARTICLES` — скелет статей без текстів: `slug`, секції, форма блоків; текст `help.<slug>.title|summary|sections.s<i>.heading|b<j>`, список — об'єкт `i0..iN`; тест скелет↔JSON ловить розбіжність).
+- `hints.ts` (`HINTS`), `whats-new.ts` (`WHATS_NEW`, новіші першими), `help/` (`HELP_ARTICLES` — скелет статей без текстів, див. «База знань»).
 - Імпорт компендіуму: підказка `dm.compendium-import`, стаття `/help/compendium-import`, запис «Що нового» `2026-10-29-compendium-import-guide`; на сторінці імпорту кроки показує `StepIndicator` (`components/common`).
 - `flag-keys.ts` — ключі прапорців і `FLAG_KEY_RE`.
 
@@ -32,7 +32,15 @@
 - `PUT /api/onboarding/flags` `{ key, value? }` — Zod за `FLAG_KEY_RE`; `checklist:<id>` — лише для члена кампанії.
 - `POST /api/onboarding/reset` `{ scope: "hints" | "checklists" }`.
 - `GET /api/campaigns/[id]/onboarding` → `{ role, state, steps, requiredDone, requiredTotal }`; ядро — `readCampaignOnboarding` (`lib/server/onboarding/campaign.ts`, членство перевіряє виклик), сторінка кампанії викликає його напряму й засіває кеш через `PrefetchedQuery`.
-- `lib/api/onboarding.ts` → `lib/hooks/onboarding` (`useOnboardingFlags`, `useOnboardingHint`, `useCampaignOnboarding`, `useWhatsNew`) → `components/onboarding` (`OnboardingChecklist`, `OnboardingHint`, `WhatsNewButton`, `HelpArticleView`, `HelpSettings`). Сторінки — `app/(app)/help`, `app/(app)/help/[slug]` і ті самі в кампанії, `app/(app)/campaigns/[id]/help` (із боковим меню); спільні view — `components/help/{HelpHomeView,HelpArticlePageView}` (головна — картки розділів `HelpAreaCard`, розділ — `?area=<id>`; акценти й прапорці артів `public/help-art/<id>.webp` — `lib/constants/platform/help-areas.ts`; картка спільна з правилами — `components/hud/ArtCard`), посилання всередині довідки — `HelpLink` / `useHelpHref` (не губить кампанію).
+- `lib/api/onboarding.ts` → `lib/hooks/onboarding` (`useOnboardingFlags`, `useOnboardingHint`, `useCampaignOnboarding`, `useWhatsNew`) → `components/onboarding` (`OnboardingChecklist`, `OnboardingHint`, `WhatsNewButton`, `HelpArticleView`, `HelpSettings`). Сторінки — `app/(app)/help`, `app/(app)/help/[slug]` і ті самі в кампанії, `app/(app)/campaigns/[id]/help` (із боковим меню); спільні view — `app/(app)/help/help-home-view.tsx` і `components/help/HelpArticlePageView` (головна — картки розділів `HelpAreaCard`, розділ — `?area=<id>`; акценти й прапорці артів `public/help-art/<id>.webp` — `lib/constants/platform/help-areas.ts`; картка спільна з правилами — `components/hud/ArtCard`), посилання всередині довідки — `HelpLink` / `useHelpHref` (не губить кампанію).
+
+## База знань (`/help`, ⌘K)
+
+- **Скелет:** `lib/onboarding/help/areas/<розділ>.ts` (12 розділів, `HELP_AREAS`) плюс `help` у метаданих системи (`SystemMeta`). Стаття: `slug`, `area`, `audience`, `pages` (маршрути, де її пропонують), `open` (екран під кнопкою «Відкрити екран», може різнитися за роллю), `related`, `icon`, секції з `icon` і блоками `p` / `list` / `link` / `shot` / `keys`. Тексти — `help.<slug>.title|summary|keywords|sections.s<i>.heading|b<j>`, список — об'єкт `i0..iN`; тест скелет↔JSON ловить розбіжність.
+- **Вікно пошуку:** ⌘K / Ctrl+K (за `e.code`, тож працює і на кирилиці) або кнопка в шапці; у бою на телефоні — пункт у меню налаштувань. `useSearchHotkey` ставиться один раз у корені як capture-слухач, Esc спершу знімає верхній шар (`searchEscape`, напр. збільшений знімок), потім вікно. Код і тексти — окремий чанк (`HelpSearchGate`). Без запиту пропонує статті поточного екрана (`docsForPath`); пошук — `lib/utils/help/search.ts` (ваги полів, грубе відсікання закінчень, уривок рахується лише для показаних результатів).
+- **Розділи й іконки:** акцент розділу — `lib/constants/platform/help-areas.ts`, арт `public/help-art/<id>.webp` (не під `/help`: проксі авторизації редіректить запит оптимізатора без cookie). Іконки статей і секцій — `help-icons.ts`: з рейки кампанії (`RAIL_ICONS`), решта скопійовані в `help-glyphs.ts`, щоб не тягнути набір іконок у бандл.
+- **Вигляд статті** (`HelpArticleView`, `components/help/ornament/help.css`): фонове полотно з артом розділу, медальйони, рамки; у темній палітрі темний, на пергаменті світлий. У широкому контейнері текст ліворуч, знімок праворуч (container query, тож у вікні пошуку все стовпчиком). Це свідомий виняток зі стриманого стилю — лише для довідки.
+- **Знімки:** дефініції — `scripts/help/shot-defs/` (типи — `lib/onboarding/help/shots.ts`), `pnpm help:shots [id…]` знімає локальний застосунок (`scripts/help/`, один раз `--login`) на фікстурних кампаніях: англійський темний інтерфейс, 2x, дані акаунта замасковані. Пише `public/help-shots/<id>.webp` (віддаються `unoptimized`) і `shots.generated.json` з розмірами та рамкою. JSON потрапляє в бандл, тому після зйомки потрібен новий build. Разом файли не більші за 20 МБ (тест `help-shots`).
 
 ## Помилки
 
@@ -44,7 +52,7 @@
 - **Підказку в бою** — `BattleScreen`: ДМ бачить `dm.battle-scene` на екрані підготовки, гравець із героєм — `player.battle` у стеку сповіщень лише не у свій хід (не перекриває мапу, коли вона потрібна; глядачам не показується).
 - **Підказку** — рядок у `hints.ts`, ключі `onboarding.hints.<id>.title|body` в обох мовах і `<OnboardingHint id="…" />` на екрані. У тестах `OnboardingHint`/`PlayerSheetHint` глобально замокані в `vitest-setup.ts`; власний тест підказки робить `vi.unmock` (і тому живе в `isolated`).
 - **Запис «Що нового»** — на початок `WHATS_NEW` (id, дата, audience, href) і ключі `whatsNew.<id>.title|body` в `uk` та `en` — у коміті фічі; запис без ключів ламає тест реєстру.
-- **Статтю** — скелет у `help/dm.ts` або `help/player.ts` і ключі `help.<slug>.*` в обох мовах; тест реєстру перевіряє, що кожен `helpSlug` існує.
+- **Статтю** — скелет у `help/areas/<розділ>.ts` (стаття модуля — в `meta.ts` системи), ключі `help.<slug>.*` в обох мовах, дефініції знімків у `scripts/help/shot-defs/` і `pnpm help:shots <id>`; тест реєстру перевіряє, що кожен `helpSlug` існує.
 
 ## Демо-тури (`lib/onboarding/demo-tours.ts`, `components/onboarding/DemoTour*`)
 

@@ -776,5 +776,9 @@
   "2026-12-27-action-budgets": {
     "title": "Your own actions per turn",
     "body": "Set how many actions a turn has and what an attack, movement or a spell costs. For example, three actions with magic as a bonus action."
+  },
+  "2026-12-28-knowledge-base": {
+    "title": "Knowledge base: ⌘K finds any feature",
+    "body": "Press ⌘K (Ctrl+K) on any screen: search the articles with screenshots and jump straight to the right place."
   }
 }

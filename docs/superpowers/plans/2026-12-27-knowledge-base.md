@@ -224,20 +224,20 @@ export interface ShotMeta { width: number; height: number; box: { x: number; y: 
 
 ### Task 6c: Readable articles, sharp screenshots (owner's request, 2026-12-28)
 
-- [ ] **Full width and larger text.** The article page (`/help/[slug]`, home and campaign) uses the full content width, like the knowledge base home, instead of `HudPage width="narrow"` (`HelpArticlePageView`). Text goes up from `text-sm` to at least `text-base`/`text-lg`, headings and captions with it (`HelpArticleView`, `HelpShot`). The ⌘K window renders the same `HelpArticleView`: it must still fit there. Look at it at 1440, 1920 and 390 px; if full-width lines are hard to read, keep the container full and place text and shot side by side.
-- [ ] **Sharp screenshots.** Cause, read from the code: the capture runs at 1x (`scripts/help/capture.ts` sets no `deviceScaleFactor`; whole screen 1440 px, crop 960 px), a Retina screen needs twice that, and the picture is compressed twice (WebP 80, then `next/image` at the only allowed quality 75). Capture at `deviceScaleFactor: 2`, keep `ShotMeta` width/height in CSS pixels so `maxWidth` still works, raise WebP quality, fix `sizes` for the new width and for the zoom, and serve the shots without the second lossy pass (`unoptimized`, or a higher entry in `images.qualities`). Files grow: set a new total limit in `help-shots.test.ts` after measuring and tell the owner the number. Compare one shot with the live screen before re-shooting all 95.
-- [ ] Re-shoot all: `pnpm help:shots` against a fresh local build. The session is in `.help-shots/auth.json`; if it expired, ask the owner to run `pnpm help:shots --login` (opens ordinary Chrome; this rewritten path was never run end to end).
-- [ ] Budget: `/campaigns/[id]/help/[slug]` is at 443 of 444 KB.
+- [x] **Full width and larger text.** The article page (`/help/[slug]`, home and campaign) uses the full content width, like the knowledge base home, instead of `HudPage width="narrow"` (`HelpArticlePageView`). Text goes up from `text-sm` to at least `text-base`/`text-lg`, headings and captions with it (`HelpArticleView`, `HelpShot`). The ⌘K window renders the same `HelpArticleView`: it must still fit there. Look at it at 1440, 1920 and 390 px; if full-width lines are hard to read, keep the container full and place text and shot side by side.
+- [x] **Sharp screenshots.** Cause, read from the code: the capture runs at 1x (`scripts/help/capture.ts` sets no `deviceScaleFactor`; whole screen 1440 px, crop 960 px), a Retina screen needs twice that, and the picture is compressed twice (WebP 80, then `next/image` at the only allowed quality 75). Capture at `deviceScaleFactor: 2`, keep `ShotMeta` width/height in CSS pixels so `maxWidth` still works, raise WebP quality, fix `sizes` for the new width and for the zoom, and serve the shots without the second lossy pass (`unoptimized`, or a higher entry in `images.qualities`). Files grow: set a new total limit in `help-shots.test.ts` after measuring and tell the owner the number. Compare one shot with the live screen before re-shooting all 95.
+- [x] Re-shoot all: `pnpm help:shots` against a fresh local build. The session is in `.help-shots/auth.json`; if it expired, ask the owner to run `pnpm help:shots --login` (opens ordinary Chrome; this rewritten path was never run end to end).
+- [x] Budget: `/campaigns/[id]/help/[slug]` is at 443 of 444 KB.
 
 ### Task 6d: Tails
 
-- [ ] `?area=maps` by URL says "no articles for this role" although there are none at all.
-- [ ] "Open screen" is missing on player-character-sheet and player-rule-book for the DM, and on campaign-call, player-battle, dm-world, dm-soundboard.
-- [ ] `hotkeyLabel` shows Escape as ESCAPE.
-- [ ] Shots do not zoom in the ⌘K window (Esc would close the whole window).
-- [ ] Skipped shots: list with reasons in `.superpowers/sdd/2026-12-27-knowledge-base/task-6-report.md`. Stage the ones a fixture can reach (Grim hero, level-up, unseen acquaintance, player notes); leave calls and AI providers.
-- [ ] Battle at 1440 px: the initiative track covers "Next turn". Not from this branch, visible in the shots: fix before the re-shoot.
-- [ ] Not a tail: players may read DM articles, the owner confirmed it.
+- [x] `?area=maps` by URL says "no articles for this role" although there are none at all.
+- [x] "Open screen" is missing on player-character-sheet and player-rule-book for the DM, and on campaign-call, player-battle, dm-world, dm-soundboard.
+- [x] `hotkeyLabel` shows Escape as ESCAPE.
+- [x] Shots do not zoom in the ⌘K window (Esc would close the whole window).
+- [x] Skipped shots: list with reasons in `.superpowers/sdd/2026-12-27-knowledge-base/task-6-report.md`. Stage the ones a fixture can reach (Grim hero, level-up, unseen acquaintance, player notes); leave calls and AI providers.
+- [x] Battle at 1440 px: the initiative track covers "Next turn". Not from this branch, visible in the shots: fix before the re-shoot.
+- [x] Not a tail: players may read DM articles, the owner confirmed it.
 
 ### Task 6e: Merge into local main (owner said yes on 2026-12-28, after 6c and 6d; no push)
 
