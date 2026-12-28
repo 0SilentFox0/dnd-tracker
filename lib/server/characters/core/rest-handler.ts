@@ -260,32 +260,29 @@ function latestResources(
     }));
 }
 
-export async function restParty(access: CampaignAccessResult, body: RestInput) {
-    const { campaign } = access;
-
-    if (!campaign.rules.outOfCombat.persistResources)
-        throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
-
-    const system = ruleSystemOf(campaign.rules);
-
-    const onSession =
-        body.kind === 'session' ? system.rest.onSession : undefined;
-
-    const { kinds, shared } = restKindsOf(campaign.rules);
+function assertRestSupported(rules: Ruleset, kind: RestInput['kind']) {
+    const { kinds, shared } = restKindsOf(rules);
 
     const supported =
-        body.kind === 'session'
-            ? !!onSession
-            : body.kind === 'close'
+        kind === 'session'
+            ? !!ruleSystemOf(rules).rest.onSession
+            : kind === 'close'
               ? !shared && kinds.length > 0
-              : kinds.includes(body.kind);
+              : kinds.includes(kind);
 
     if (!supported)
         throw new ContentError(API_ERRORS.REST_KIND_UNSUPPORTED, 409);
+}
 
-    const ids = [...new Set(body.characterIds)];
+/** The heroes of the request; only a rest with benefits needs their full sheets */
+async function loadRestingHeroes(
+    campaign: { id: string; rules: Ruleset },
+    ids: string[],
+    kind: RestInput['kind']
+) {
+    const benefits = kind === 'short' || kind === 'long';
 
-    const benefits = body.kind === 'short' || body.kind === 'long';
+    const manaOnly = benefits && restKindsOf(campaign.rules).shared;
 
     const where = {
         id: { in: ids },
@@ -315,11 +312,31 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     if (characters.length !== ids.length)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
 
-    const manaOnly = shared && benefits;
+    const { members, classesById } =
+        benefits && !manaOnly
+            ? await buildRestingParty(campaign.id, sheets)
+            : { members: [], classesById: {} };
 
-    const { members, classesById } = benefits && !manaOnly
-        ? await buildRestingParty(campaign.id, sheets)
-        : { members: [], classesById: {} };
+    return { characters, members, classesById, benefits, manaOnly };
+}
+
+export async function restParty(access: CampaignAccessResult, body: RestInput) {
+    const { campaign } = access;
+
+    if (!campaign.rules.outOfCombat.persistResources)
+        throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
+
+    const system = ruleSystemOf(campaign.rules);
+
+    const onSession =
+        body.kind === 'session' ? system.rest.onSession : undefined;
+
+    assertRestSupported(campaign.rules, body.kind);
+
+    const ids = [...new Set(body.characterIds)];
+
+    const { characters, members, classesById, benefits, manaOnly } =
+        await loadRestingHeroes(campaign, ids, body.kind);
 
     const updated = await prisma.$transaction(async (tx) => {
         await lockClockFirst(tx, campaign, body.kind);
