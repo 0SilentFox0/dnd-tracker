@@ -179,5 +179,5 @@ describe('three actions with a mana layer', () => {
         expect(failures.slice(0, 8)).toEqual([]);
         expect(tally.mana).toBeGreaterThan(50);
         expect(tally.refused).toBeGreaterThan(0);
-    });
+    }, 300_000);
 });

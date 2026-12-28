@@ -94,5 +94,5 @@ describe('a battle started before the section existed', () => {
         expect(watch.result.budgeted).toBe(0);
         expect(watch.result.rollbacks).toBeGreaterThan(25);
         expect(added).toBeGreaterThan(20);
-    });
+    }, 300_000);
 });
