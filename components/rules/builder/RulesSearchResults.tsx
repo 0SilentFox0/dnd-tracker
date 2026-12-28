@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { useRulesBuilder } from './builder-context';
-import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
+import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { useText } from '@/lib/i18n/react/use-text';
 import { cn } from '@/lib/utils';
 import {
@@ -72,7 +72,7 @@ export function RulesSearchResults({ query }: { query: string }) {
 
     return (
         <ul
-            className={cn(RULES_FRAME_CLASS, 'divide-y divide-hud-edge')}
+            className={cn(ART_FRAME_CLASS, 'divide-y divide-hud-edge')}
             data-slot="rules-results"
         >
             {results.map((entry) => (
@@ -82,7 +82,7 @@ export function RulesSearchResults({ query }: { query: string }) {
                         className="block px-4 py-3 hover:bg-hud-panel-2"
                     >
                         <span className="flex flex-wrap items-baseline gap-x-3">
-                            <span className={cn(RULES_TITLE_CLASS, 'text-lg')}>
+                            <span className={cn(ART_TITLE_CLASS, 'text-lg')}>
                                 {entry.label}
                             </span>
                             <span className="text-xs text-hud-muted">

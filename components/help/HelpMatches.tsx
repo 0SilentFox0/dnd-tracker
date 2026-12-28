@@ -3,7 +3,11 @@
 import { useTranslations } from 'next-intl';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
-import { type HelpRow, HelpRowLink } from '@/components/help/HelpAreaList';
+import {
+    HelpBlank,
+    type HelpRow,
+    HelpRowLink,
+} from '@/components/help/HelpAreaList';
 import { useHelpSearch } from '@/lib/hooks/help';
 
 /** Loaded and mounted only while there is a query: the search code and help texts are its own chunk */
@@ -23,12 +27,7 @@ export function HelpMatches({ query, rows }: { query: string; rows: HelpRow[] })
         return row ? [{ row, snippet }] : [];
     });
 
-    if (!found.length)
-        return (
-            <p className="ds-inset rounded-xl px-3 py-6 text-center text-sm text-hud-muted">
-                {t('empty')}
-            </p>
-        );
+    if (!found.length) return <HelpBlank>{t('empty')}</HelpBlank>;
 
     return (
         <ul aria-label={t('results')} className="ds-inset space-y-1 rounded-xl p-2">

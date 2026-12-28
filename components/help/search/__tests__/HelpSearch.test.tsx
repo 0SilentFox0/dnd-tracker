@@ -18,9 +18,12 @@ vi.mock('@/lib/onboarding/help', () => {
     const HELP_ARTICLES = [1, 2, 3, 4, 5].map((n) => ({
         slug: `a${n}`,
         area: 'maps',
+        icon: 'battle',
         audience: n === 2 ? 'dm' : 'all',
         open: { rail: 'maps' },
-        sections: [{ blocks: [{ kind: 'link', href: '/help' }] }],
+        sections: [
+            { icon: 'battle', blocks: [{ kind: 'link', href: '/help' }] },
+        ],
     }));
 
     return {

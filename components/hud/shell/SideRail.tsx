@@ -170,6 +170,27 @@ function RailFlyoutMenu({
     );
 }
 
+function RailFooterLink({
+    link,
+    expanded,
+}: {
+    link: SideRailProps['settings'] & { active?: boolean };
+    expanded: boolean;
+}) {
+    return (
+        <WithTip label={link.label} show={!expanded}>
+            <Link
+                href={link.href}
+                aria-label={link.label}
+                aria-current={link.active ? 'page' : undefined}
+                className={cn(ITEM, link.active && ACTIVE)}
+            >
+                <Row icon={link.icon} label={link.label} expanded={expanded} />
+            </Link>
+        </WithTip>
+    );
+}
+
 export function SideRail({
     groups,
     activeKey,
@@ -249,33 +270,8 @@ export function SideRail({
                     </div>
                 ))}
                 <div className="mt-auto flex w-full flex-col gap-3 border-t border-hud-rule/40 pt-4">
-                    <WithTip label={help.label} show={!expanded}>
-                        <Link
-                            href={help.href}
-                            aria-label={help.label}
-                            aria-current={help.active ? 'page' : undefined}
-                            className={cn(ITEM, help.active && ACTIVE)}
-                        >
-                            <Row
-                                icon={help.icon}
-                                label={help.label}
-                                expanded={expanded}
-                            />
-                        </Link>
-                    </WithTip>
-                    <WithTip label={settings.label} show={!expanded}>
-                        <Link
-                            href={settings.href}
-                            aria-label={settings.label}
-                            className={ITEM}
-                        >
-                            <Row
-                                icon={settings.icon}
-                                label={settings.label}
-                                expanded={expanded}
-                            />
-                        </Link>
-                    </WithTip>
+                    <RailFooterLink link={help} expanded={expanded} />
+                    <RailFooterLink link={settings} expanded={expanded} />
                     <WithTip label={toggleLabel} show={!expanded}>
                         <button
                             type="button"

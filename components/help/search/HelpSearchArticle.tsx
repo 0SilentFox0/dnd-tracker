@@ -3,13 +3,13 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
-import { HudIconButton } from '@/components/hud';
+import { HelpSearchClose } from './HelpSearchClose';
+
 import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
-    searchWindow,
     useHelpHref,
     useHelpOpen,
     useHelpTexts,
@@ -24,8 +24,6 @@ export function HelpSearchArticle({
     onBack: () => void;
 }) {
     const t = useTranslations('common.helpSearch');
-
-    const tCommon = useTranslations('common.ui');
 
     const { t: tHelp } = useHelpTexts(true);
 
@@ -45,15 +43,7 @@ export function HelpSearchArticle({
                     <ArrowLeft className="size-4" aria-hidden />
                     {t('back')}
                 </Button>
-                <HudIconButton
-                    size="md"
-                    tone="muted"
-                    aria-label={tCommon('close')}
-                    onClick={searchWindow.close}
-                    className="rounded-lg"
-                >
-                    <X className="size-4" aria-hidden />
-                </HudIconButton>
+                <HelpSearchClose />
             </div>
             <div
                 ref={body}

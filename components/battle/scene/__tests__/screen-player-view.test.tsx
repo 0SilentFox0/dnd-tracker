@@ -57,6 +57,7 @@ vi.stubGlobal(
 const MAP = { cols: 4, rows: 3, background: null, opacity: 0.3 };
 
 const ALLOWED = [
+    /^База знань$/,
     /^Анімації дій/,
     /^(Сховати|Показати): /,
     /^Вигляд (гравця|ДМ)/,

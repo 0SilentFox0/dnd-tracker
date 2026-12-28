@@ -8,6 +8,7 @@ import { getSessionUserId } from '@/lib/auth';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { HELP_ARTICLES } from '@/lib/onboarding/help';
+import { HELP_AREAS, type HelpArea } from '@/lib/onboarding/types';
 import { readAudiences } from '@/lib/server/onboarding/flags';
 import { parseHelpArea } from '@/lib/utils/help/href';
 import { helpSystemName } from '@/lib/utils/help/system-name';
@@ -23,11 +24,12 @@ export async function HelpHomeView({
         searchParams,
     ]);
 
-    const [t, ui, terms, common, audiences] = await Promise.all([
+    const [t, ui, terms, common, page, audiences] = await Promise.all([
         getTranslator(locale, 'help'),
         getTranslator(locale, 'onboarding'),
         getTranslator(locale, 'gameTerms'),
         getTranslator(locale, 'common'),
+        getTranslator(locale, 'helpPage'),
         userId ? readAudiences(userId) : Promise.resolve([]),
     ]);
 
@@ -44,6 +46,10 @@ export async function HelpHomeView({
 
     const area = parseHelpArea(params.area);
 
+    const areaHints = Object.fromEntries(
+        HELP_AREAS.map((id) => [id, page(`areaHints.${id}`)])
+    ) as Record<HelpArea, string>;
+
     return (
         <HudPage>
             {area ? (
@@ -51,7 +57,7 @@ export async function HelpHomeView({
                     area={area}
                     texts={{
                         title: common(`helpSearch.areas.${area}`),
-                        hint: common(`helpSearch.areaHints.${area}`),
+                        hint: page(`areaHints.${area}`),
                         back: ui('ui.allHelp'),
                     }}
                 />
@@ -66,6 +72,7 @@ export async function HelpHomeView({
                 initialQuery={typeof q === 'string' ? q : ''}
                 initialRole={audiences.length === 1 ? audiences[0] : 'all'}
                 area={area}
+                areaHints={areaHints}
             />
             {!area && (
                 <HudSection title={ui('ui.hintsHeading')}>

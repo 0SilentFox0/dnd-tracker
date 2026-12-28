@@ -24,6 +24,8 @@ const RAIL_KEYS = new Set([
 const PLAYER_RAIL_KEYS = new Set([
     ...PLAYER_DASHBOARD_SECTIONS.map((s) => s.key),
     ...PLAYER_LIBRARY_KEYS,
+    // only while a battle is running
+    'battle',
     'overview',
     'journal',
 ]);
@@ -55,9 +57,17 @@ describe('help registry', () => {
         for (const a of HELP_ARTICLES) {
             if (!a.open || !('rail' in a.open)) continue;
 
-            const keys = a.audience === 'player' ? PLAYER_RAIL_KEYS : RAIL_KEYS;
+            const { rail } = a.open;
 
-            expect([...keys], a.slug).toContain(a.open.rail);
+            const byRole =
+                typeof rail === 'string'
+                    ? { [a.audience === 'player' ? 'player' : 'dm']: rail }
+                    : rail;
+
+            if (byRole.dm) expect([...RAIL_KEYS], a.slug).toContain(byRole.dm);
+
+            if (byRole.player)
+                expect([...PLAYER_RAIL_KEYS], a.slug).toContain(byRole.player);
         }
     });
 });

@@ -39,6 +39,7 @@ import type errors from './messages/uk/errors.json';
 import type feats from './messages/uk/feats.json';
 import type feedback from './messages/uk/feedback.json';
 import type gameTerms from './messages/uk/gameTerms.json';
+import type helpPage from './messages/uk/helpPage.json';
 import type help from './messages/uk/help.json';
 import type inventory from './messages/uk/inventory.json';
 import type maps from './messages/uk/maps.json';
@@ -179,6 +180,7 @@ declare module 'next-intl' {
             gameTerms: typeof gameTerms;
             assistant: typeof assistant;
             compendiumReport: typeof compendiumReport;
+            helpPage: typeof helpPage;
             abilityText: typeof abilityText;
             battleTerms: typeof battleTerms;
             battleCommon: typeof battleCommon;

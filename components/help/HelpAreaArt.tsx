@@ -11,15 +11,11 @@ export function HelpAreaArt({
     sizes: string;
     className?: string;
 }) {
-    const { accent, art } = HELP_AREA_LOOK[area];
-
     return (
         <ArtBackdrop
             data-slot="help-area-art"
-            accent={accent}
-            image={
-                art ? { src: `/help-art/${area}.webp`, sizes } : undefined
-            }
+            accent={HELP_AREA_LOOK[area].accent}
+            image={{ src: `/help-art/${area}.webp`, sizes }}
             className={className}
         />
     );

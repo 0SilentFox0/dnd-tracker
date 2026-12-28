@@ -95,6 +95,31 @@ function useSheetOpenChange(
     return { sheet, handleOpenChange };
 }
 
+/** Focus goes back to whatever had it when the dialog opened */
+function useOpenerFocus() {
+    const opener = useRef<HTMLElement | null>(null);
+
+    const rememberOpener = () => {
+        opener.current =
+            document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+    };
+
+    const restoreOpener = (e: Event) => {
+        const el = opener.current;
+
+        opener.current = null;
+
+        if (el?.isConnected) {
+            e.preventDefault();
+            el.focus();
+        }
+    };
+
+    return { rememberOpener, restoreOpener };
+}
+
 export function ResponsiveDialog({
     open,
     onOpenChange,
@@ -126,25 +151,7 @@ export function ResponsiveDialog({
         </HudPortalClassProvider>
     );
 
-    const opener = useRef<HTMLElement | null>(null);
-
-    const rememberOpener = () => {
-        opener.current =
-            document.activeElement instanceof HTMLElement
-                ? document.activeElement
-                : null;
-    };
-
-    const restoreOpener = (e: Event) => {
-        const el = opener.current;
-
-        opener.current = null;
-
-        if (el?.isConnected) {
-            e.preventDefault();
-            el.focus();
-        }
-    };
+    const { rememberOpener, restoreOpener } = useOpenerFocus();
 
     const { sheet, handleOpenChange } = useSheetOpenChange(
         onOpenChange,

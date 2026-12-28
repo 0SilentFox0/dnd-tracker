@@ -45,7 +45,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                icon: 'career', blocks: [
+                icon: 'anvil', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-grim-careers' },
                     { kind: 'p' },

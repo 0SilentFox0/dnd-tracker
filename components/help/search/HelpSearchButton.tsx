@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 
@@ -10,7 +11,8 @@ import { searchWindow } from '@/lib/hooks/help';
 import { cn } from '@/lib/utils';
 import { hotkeyLabel } from '@/lib/utils/common/browser/hotkey';
 
-export function HelpSearchButton({
+// memoised: the battle top row re-renders on every delta
+export const HelpSearchButton = memo(function HelpSearchButton({
     variant = 'header',
 }: {
     variant?: 'header' | 'battle';
@@ -57,4 +59,4 @@ export function HelpSearchButton({
             </kbd>
         </Button>
     );
-}
+});

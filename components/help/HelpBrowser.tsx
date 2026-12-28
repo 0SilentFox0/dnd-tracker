@@ -29,11 +29,13 @@ export function HelpBrowser({
     initialQuery,
     initialRole,
     area,
+    areaHints,
 }: {
     rows: HelpRow[];
     initialQuery: string;
     initialRole: OnboardingAudience;
     area?: HelpArea;
+    areaHints: Record<HelpArea, string>;
 }) {
     const t = useTranslations('common.helpSearch');
 
@@ -80,7 +82,12 @@ export function HelpBrowser({
                         const count = rowsOf(id).length;
 
                         return count ? (
-                            <HelpAreaCard key={id} area={id} count={count} />
+                            <HelpAreaCard
+                                key={id}
+                                area={id}
+                                count={count}
+                                hint={areaHints[id]}
+                            />
                         ) : null;
                     })}
                 </div>

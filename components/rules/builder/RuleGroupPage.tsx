@@ -8,15 +8,12 @@ import { ChevronLeft } from 'lucide-react';
 import { useRulesSection } from '../useRulesSection';
 import { useRulesBuilder } from './builder-context';
 import { EffectsPanel, useEffectRows } from './EffectsPanel';
-import {
-    RULES_FRAME_CLASS,
-    RULES_PAGE_CLASS,
-    RULES_TITLE_CLASS,
-} from './frame';
+import { RULES_PAGE_CLASS } from './frame';
 import { GROUP_ICONS, subgroupIcon } from './group-icons';
 import { ChangesOverview, RulesSaveActions } from './RulesSaveBar';
 import { SubgroupPanel } from './SubgroupPanel';
 
+import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
@@ -43,7 +40,7 @@ function SubgroupMenu({
     return (
         <nav
             aria-label={t('builder.menu')}
-            className={cn(RULES_FRAME_CLASS, 'flex flex-col gap-0.5 p-2')}
+            className={cn(ART_FRAME_CLASS, 'flex flex-col gap-0.5 p-2')}
         >
             {subgroups.map((sub) => {
                 const isActive = sub.id === current;
@@ -97,7 +94,7 @@ function RuleSystemCard() {
     const { form, hrefOf } = useRulesBuilder();
 
     return (
-        <div className={cn(RULES_FRAME_CLASS, 'space-y-1 p-3')}>
+        <div className={cn(ART_FRAME_CLASS, 'space-y-1 p-3')}>
             <p className="text-sm text-hud-muted">{t('builder.ruleSystem')}</p>
             <div className="flex flex-wrap items-end justify-between gap-2">
                 <span className="min-w-0 text-base text-hud-ink">
@@ -165,7 +162,7 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                             className="size-14 shrink-0 text-hud-accent-fg"
                         />
                         <div className="min-w-0">
-                            <h1 className={cn(RULES_TITLE_CLASS, 'text-4xl')}>
+                            <h1 className={cn(ART_TITLE_CLASS, 'text-4xl')}>
                                 {t(`groups.${group}`)}
                             </h1>
                             <p className="mt-1 text-lg text-hud-muted">
@@ -194,7 +191,7 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                 </div>
                 <div
                     className={cn(
-                        RULES_FRAME_CLASS,
+                        ART_FRAME_CLASS,
                         'rules-panel min-w-0 p-4 sm:p-5',
                         effects.length === 0 && 'xl:col-span-2',
                         !picked && 'max-lg:hidden'

@@ -53,7 +53,7 @@ const SNIPPET_AFTER = 80;
 
 const SUGGESTED_MAX = 3;
 
-/** An apostrophe inside a word ("п'ять") does not start a new one */
+/** An apostrophe inside a word (common in Ukrainian) does not start a new one */
 const WORD_BEFORE = /[\p{L}\p{N}]'?$/u;
 
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -253,7 +253,10 @@ function rank(
         .map(({ doc, score }) => ({
             slug: doc.slug,
             score,
-            snippet: snippetOf(doc, words),
+            // costly over whole bodies on every keystroke, and only a few hits are shown
+            get snippet() {
+                return snippetOf(doc, words);
+            },
         }));
 }
 

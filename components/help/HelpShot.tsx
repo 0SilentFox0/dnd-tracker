@@ -73,14 +73,12 @@ export function HelpShot({
 
     const { width, height } = shot.meta;
 
-    // the frame is added around the picture, so the picture itself keeps its own pixels
-    const frame = '2 * var(--help-frame-pad) + 4px';
-
     return (
+        // the frame is added around the picture, so the picture itself keeps its own pixels
         <figure
             className="mx-auto space-y-1.5"
             style={{
-                maxWidth: `calc(${shownWidth(shot.meta)}px + ${frame})`,
+                maxWidth: `calc(${shownWidth(shot.meta)}px + var(--help-frame-extra))`,
             }}
         >
             <HudButton
@@ -110,7 +108,7 @@ export function HelpShot({
                     <div
                         className="help-article mx-auto p-1"
                         style={{
-                            maxWidth: `calc(min(${width}px, (90dvh - 13rem) * ${width / height}) + ${frame})`,
+                            maxWidth: `calc(min(${width}px, (90dvh - 13rem) * ${width / height}) + var(--help-frame-extra))`,
                         }}
                     >
                         <ShotImage shot={shot} />

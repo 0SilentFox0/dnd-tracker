@@ -50,7 +50,7 @@ export const HELP_ICONS = {
     help: RAIL_ICONS.help,
     settings: RAIL_ICONS.settings,
     tree: GiTreeBranch,
-    career: GiAnvilImpact,
+    anvil: GiAnvilImpact,
     campfire: GiCampfire,
     skull: DeathSkullGlyph,
     dice: DiceTwentyFacesTwentyGlyph,

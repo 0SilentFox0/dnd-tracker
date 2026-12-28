@@ -49,6 +49,14 @@ export function HelpRowLink({
     );
 }
 
+export function HelpBlank({ children }: { children: string }) {
+    return (
+        <p className="ds-inset rounded-xl px-3 py-6 text-center text-sm text-hud-muted">
+            {children}
+        </p>
+    );
+}
+
 /** Articles of one area; `blank` when it has none for any role */
 export function HelpAreaList({
     rows,
@@ -60,11 +68,7 @@ export function HelpAreaList({
     const t = useTranslations('common.helpSearch');
 
     if (!rows.length)
-        return (
-            <p className="ds-inset rounded-xl px-3 py-6 text-center text-sm text-hud-muted">
-                {t(blank ? 'areaBlank' : 'areaEmpty')}
-            </p>
-        );
+        return <HelpBlank>{t(blank ? 'areaBlank' : 'areaEmpty')}</HelpBlank>;
 
     return (
         <ul className="ds-inset space-y-1 rounded-xl p-2">

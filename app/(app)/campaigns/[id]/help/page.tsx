@@ -1,4 +1,4 @@
-import { HelpHomeView } from '@/components/help/HelpHomeView';
+import { HelpHomeView } from '@/app/(app)/help/help-home-view';
 
 export default function CampaignHelpPage({
     searchParams,

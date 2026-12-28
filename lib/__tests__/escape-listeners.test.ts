@@ -8,6 +8,8 @@ const SHARED_HOOK = 'lib/hooks/common/input/useEscape.ts';
 
 const ALLOWED = [
     'components/maps/editor/MapWorkbench.tsx',
+    // capture phase ahead of every other layer, so Esc closes only the search window
+    'lib/hooks/help/useSearchHotkey.ts',
     'lib/hooks/world/markers/usePinGesture.ts',
 ];
 

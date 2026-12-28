@@ -143,20 +143,6 @@
     "areaEmpty": "No articles for this role here yet.",
     "areaBlank": "No articles here yet.",
     "articleCount": "{count, plural, one {# article} other {# articles}}",
-    "areaHints": {
-      "start": "First steps for the DM and the player",
-      "campaign": "Sessions, calls, quests and acquaintances",
-      "hero": "The character sheet at the table",
-      "battle": "Running battles, their plan and balance",
-      "maps": "Preparing maps for battles",
-      "world": "Painting the map, travel and discoveries",
-      "libraries": "Races, skills, trees and compendium import",
-      "scenario": "The campaign manuscript and slides for players",
-      "media": "Sound effects for the table",
-      "rules": "Rule systems, scales and spell payment",
-      "ai": "The assistant, your own key and MCP",
-      "account": "How your 3D dice look"
-    },
     "shot": {
       "enlarge": "Enlarge screenshot",
       "title": "Screenshot"

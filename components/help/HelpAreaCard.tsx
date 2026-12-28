@@ -11,9 +11,11 @@ import type { HelpArea } from '@/lib/onboarding/types';
 export function HelpAreaCard({
     area,
     count,
+    hint,
 }: {
     area: HelpArea;
     count: number;
+    hint: string;
 }) {
     const t = useTranslations('common.helpSearch');
 
@@ -30,7 +32,7 @@ export function HelpAreaCard({
                 />
             }
             title={t(`areas.${area}`)}
-            hint={t(`areaHints.${area}`)}
+            hint={hint}
             footer={
                 <ArtCardFooter>
                     <HudPill className="rounded-full">

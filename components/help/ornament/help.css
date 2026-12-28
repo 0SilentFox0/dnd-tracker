@@ -2,6 +2,7 @@
 @layer components {
     .help-article,
     .help-canvas {
+        --help-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a6'/%3E%3Cstop offset='.45' stop-color='%23c9a560'/%3E%3Cstop offset='.7' stop-color='%2380622f'/%3E%3Cstop offset='1' stop-color='%23e3c482'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 0l3 17 17 3-17 3-3 17-3-17-17-3 17-3z' fill='url(%23a)'/%3E%3C/svg%3E");
         --help-title: #f0d08a;
         --help-caption: #d0c3aa;
         --help-rule: #c9a560;
@@ -9,6 +10,8 @@
         --help-diamond-gap: #14100c;
         --help-diamond-edge: #a88a4e;
         --help-frame-pad: 11px;
+        /* what `.help-frame` adds around a picture: its padding and border */
+        --help-frame-extra: calc(2 * var(--help-frame-pad) + 4px);
         --help-corner: 44px;
         --help-medallion: 72px;
     }
@@ -112,7 +115,7 @@
     .help-rule > span {
         width: 26px;
         height: 26px;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a6'/%3E%3Cstop offset='.45' stop-color='%23c9a560'/%3E%3Cstop offset='.7' stop-color='%2380622f'/%3E%3Cstop offset='1' stop-color='%23e3c482'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 0l3 17 17 3-17 3-3 17-3-17-17-3 17-3z' fill='url(%23a)'/%3E%3C/svg%3E") center / contain no-repeat;
+        background: var(--help-star) center / contain no-repeat;
     }
 
     @container (min-width: 56rem) {
@@ -156,7 +159,7 @@
         width: 40px;
         height: 40px;
         translate: -50%;
-        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe9a6'/%3E%3Cstop offset='.45' stop-color='%23c9a560'/%3E%3Cstop offset='.7' stop-color='%2380622f'/%3E%3Cstop offset='1' stop-color='%23e3c482'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 0l3 17 17 3-17 3-3 17-3-17-17-3 17-3z' fill='url(%23a)'/%3E%3C/svg%3E") center / contain no-repeat;
+        background: var(--help-star) center / contain no-repeat;
         filter: drop-shadow(0 0 8px rgba(230, 194, 90, 0.55));
     }
 

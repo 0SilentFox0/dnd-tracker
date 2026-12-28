@@ -146,8 +146,7 @@ function Group({
             )}
             style={
                 {
-                    // the frame around a shot: see HelpShot
-                    '--shot': `calc(${shotWidth}px + 2 * var(--help-frame-pad) + 4px)`,
+                    '--shot': `calc(${shotWidth}px + var(--help-frame-extra))`,
                 } as CSSProperties
             }
         >

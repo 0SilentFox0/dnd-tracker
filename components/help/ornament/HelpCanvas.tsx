@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 
 import './help.css';
-import { HELP_AREA_LOOK } from '@/lib/constants/platform/help-areas';
 import type { HelpArea } from '@/lib/onboarding/types';
 
 const SIZES = '(min-width: 1440px) 84rem, 100vw';
@@ -17,17 +16,15 @@ export function HelpCanvas({
 }) {
     return (
         <article className="help-canvas">
-            {HELP_AREA_LOOK[area].art && (
-                <div aria-hidden className="help-art help-art-top">
-                    <Image
-                        src={`/help-art/${area}.webp`}
-                        alt=""
-                        fill
-                        loading="eager"
-                        sizes={SIZES}
-                    />
-                </div>
-            )}
+            <div aria-hidden className="help-art help-art-top">
+                <Image
+                    src={`/help-art/${area}.webp`}
+                    alt=""
+                    fill
+                    loading="eager"
+                    sizes={SIZES}
+                />
+            </div>
             <div aria-hidden className="help-art help-art-bottom">
                 <Image src="/bg/citadel-1672.webp" alt="" fill sizes={SIZES} />
             </div>

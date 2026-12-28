@@ -35,6 +35,7 @@ import '@/components/help/HelpMatches';
 import type { HelpRow } from '@/components/help/HelpAreaList';
 import { HelpBrowser } from '@/components/help/HelpBrowser';
 import type { HelpArea, OnboardingAudience } from '@/lib/onboarding/types';
+import { HELP_AREAS } from '@/lib/onboarding/types';
 
 const ROWS: HelpRow[] = (['dm', 'player', 'all'] as const).map((audience) => ({
     slug: audience,
@@ -48,6 +49,10 @@ afterEach(() => {
     cleanup();
     window.history.replaceState(null, '', '/help');
 });
+
+const HINTS = Object.fromEntries(
+    HELP_AREAS.map((id) => [id, `hint ${id}`])
+) as Record<HelpArea, string>;
 
 function setup({
     role: initialRole = 'all',
@@ -78,6 +83,7 @@ function setup({
             <HelpBrowser
                 rows={rows}
                 area={area}
+                areaHints={HINTS}
                 initialQuery={initialQuery}
                 initialRole={initialRole}
             />
