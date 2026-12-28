@@ -58,7 +58,7 @@ export const SHOTS: ShotDef[] = [
         role: 'dm',
         path: '/campaigns/{id}',
         target: "div:has(> button[aria-label='Copy code'])",
-        crop: 'tight',
+        crop: true,
     },
     {
         id: 'characters-pending',
@@ -384,7 +384,7 @@ export const SHOTS: ShotDef[] = [
             { hover: 'battle.topbar' },
         ],
         target: "xpath=//button[contains(.,'Erase')]/ancestor::div[.//button[contains(.,'Hero vision')]][1]",
-        crop: 'tight',
+        crop: true,
         hide: ['[role=tooltip]', '[data-slot=tooltip-content]'],
     },
     {
@@ -792,7 +792,7 @@ export const SHOTS: ShotDef[] = [
         path: '/campaigns/{id}/dm/spells',
         steps: [{ waitFor: 'h1' }],
         target: "xpath=//button[contains(.,'Create spell')]/..",
-        crop: 'tight',
+        crop: true,
     },
     {
         id: 'compendium-file',
@@ -801,7 +801,7 @@ export const SHOTS: ShotDef[] = [
         path: '/campaigns/{id}/dm/compendium',
         steps: [{ waitFor: 'h1' }],
         target: "xpath=//h2[.='File']/../..",
-        crop: 'tight',
+        crop: true,
     },
     {
         id: 'compendium-categories',
@@ -814,7 +814,7 @@ export const SHOTS: ShotDef[] = [
             { waitFor: "h2:has-text('Categories')" },
         ],
         target: "xpath=//h2[.='Categories']/../..",
-        crop: 'tight',
+        crop: true,
     },
     {
         id: 'compendium-editions',
@@ -827,7 +827,7 @@ export const SHOTS: ShotDef[] = [
             { waitFor: "h2:has-text('Categories')" },
         ],
         target: "label:has-text('Allow explicit classic')",
-        crop: 'tight',
+        crop: true,
     },
     {
         id: 'scenario-page',
@@ -1076,7 +1076,7 @@ export const SHOTS: ShotDef[] = [
             { waitFor: "a:has-text('Describe in words')" },
         ],
         target: "a:has-text('Describe in words')",
-        crop: 'tight',
+        crop: true,
     },
     {
         id: 'rules-book',
