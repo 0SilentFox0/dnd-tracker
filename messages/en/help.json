@@ -355,7 +355,8 @@
       "s0": {
         "heading": "Manuscript",
         "b0": "The scenario is pages with sections: scenes, DM notes, hero biographies. A scene page has three zones: the scenes and the current scene's sections on the left, the banner and text in the middle, the play panel on the right. Notes and biographies have no play panel.",
-        "b1": {
+        "b1": "A scene page: scenes, text and the play panel.",
+        "b2": {
           "i0": "DM notes sit next to the text, or under it when space is tight. On a narrow screen the \"DM notes\" button by the paragraph collapses them.",
           "i1": "The \"Aa\" button on the banner: text size, showing DM notes and theme. Next to it, \"Full screen\" hides the side zones.",
           "i2": "Played sections collapse; to open them all use \"⋯\" → \"Expand played\".",
@@ -366,7 +367,8 @@
       },
       "s1": {
         "heading": "Links to slides and battles",
-        "b0": "A scenario row can be linked to a show slide, a battle or a place on the map: in the editor, put the cursor in the row and pick the link in the right panel. What is already linked is shown under the row's notes. While reading, the link sits above the text: the slide is shown with a button or a double click, and the battle starts and opens from the same place."
+        "b0": "A scenario row can be linked to a show slide, a battle or a place on the map: in the editor, put the cursor in the row and pick the link in the right panel. What is already linked is shown under the row's notes. While reading, the link sits above the text: the slide is shown with a button or a double click, and the battle starts and opens from the same place.",
+        "b1": "The section inspector: \"Bind a battle\", \"Bind a place\", slides and music."
       },
       "s2": {
         "heading": "Show and play panel",
@@ -375,12 +377,14 @@
           "i0": "\"Media\": what players see now, slide switching, the curtain, deck thumbnails, \"Sound for players\" (pauses the music for everyone), the player and sounds.",
           "i1": "\"Battle\": battles linked to the scene's rows — start, call the players or open.",
           "i2": "\"Location\": places linked in the scene and showing the map to players."
-        }
+        },
+        "b2": "The play panel on the \"Battle\" tab."
       },
       "s3": {
         "heading": "Scene page hotkeys",
         "b0": "Keys do nothing while you are typing. Press \"?\" for the list.",
-        "b1": {
+        "b1": "The \"Keyboard shortcuts\" list.",
+        "b2": {
           "i0": "J / K for the next and previous section (while reading).",
           "i1": "] / [ for the next and previous scene (while reading).",
           "i2": "T for the scenes panel on a narrow screen; H to hide or show the side panel; F for full screen (F or Esc to leave it).",
@@ -399,12 +403,14 @@
           "i2": "The \"Page properties\" block in the inspector: name, subtitle, arc, status, legend and deletion. Here changes apply with the \"Save\" button.",
           "i3": "\"Change banner\" on the banner uses a slide from your decks as the cover; the button next to it restores the default banner.",
           "i4": "\"⋯\" → \"Versions\" for earlier states of the page. After a restore the current state is kept as a separate version."
-        }
+        },
+        "b2": "The sections on the left with \"Section\" below them."
       },
       "s5": {
         "heading": "Editor hotkeys",
         "b0": "The same actions are on the toolbar above the text: hover an icon to see its name.",
-        "b1": {
+        "b1": "The editor toolbar above the text.",
+        "b2": {
           "i0": "Ctrl/Cmd+Shift+X for a secret the player does not see.",
           "i1": "Ctrl/Cmd+Alt+R for a \"Read aloud\" block.",
           "i2": "Ctrl/Cmd+Alt+Q for a line of speech (on macOS Ctrl+Option+Q).",
@@ -414,7 +420,8 @@
       "s6": {
         "heading": "Scenario graph",
         "b0": "The graph draws scenario pages and everything mentioned in them with @: units, artifacts, spells, heroes. A line between nodes means a mention.",
-        "b1": {
+        "b1": "The \"Graph\" page: type filters on top, nodes and links.",
+        "b2": {
           "i0": "Click a node to open the connections panel.",
           "i1": "Type filters hide the clutter.",
           "i2": "Secret links are marked separately."
@@ -423,7 +430,8 @@
       "s7": {
         "heading": "Scene summaries",
         "b0": "A scene summary is an overview, key events and a hidden layer (DM-only secrets). On the scene page open \"⋯\" → \"Scene summary\"; it is also in the graph node panel.",
-        "b1": {
+        "b1": "The \"⋯\" menu with \"Scene summary\".",
+        "b2": {
           "i0": "\"Generate\" calls the AI with your key; a summary is generated once per page version, and \"Refresh\" on an up-to-date summary regenerates it and uses tokens.",
           "i1": "After the page is edited the summary is marked \"Outdated\": press \"Refresh\".",
           "i2": "Without an AI key the buttons are disabled."
