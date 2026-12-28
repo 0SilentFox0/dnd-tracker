@@ -1,11 +1,15 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
-import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import {
+    castChoice,
+    type PricedSpell,
+} from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
-import { priceOf } from '@/lib/utils/battle/spell/pay/price';
+import { isFree, priceOf } from '@/lib/utils/battle/spell/pay/price';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import { testFailPrice } from '@/lib/utils/battle/spell/pay/share';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -67,13 +71,19 @@ export function spellCounter(
 export function spellPriceTag(
     rules: Ruleset,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): LogLine | undefined {
     const layer = layerOf(caster);
 
-    if (!layer || spell.level <= 0) return undefined;
+    if (!layer) return undefined;
 
-    const price = priceOf(layer, { level: spell.level }, spell.level);
+    const choice = castChoice(rules, spell);
+
+    if (isFree(layer, choice)) return undefined;
+
+    if (layer.weight && choice.weight === undefined) return undefined;
+
+    const price = priceOf(layer, choice, spell.level);
 
     switch (layer.pay) {
         case 'mana':
@@ -103,22 +113,55 @@ export function spellPriceTag(
     }
 }
 
+/** What the test of the base takes when it fails */
+export function testFailLine(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    spell: PricedSpell,
+    slotKey: string | undefined
+): LogLine | undefined {
+    const layer = layerOf(caster);
+
+    const price = layer && testFailPrice(layer, castChoice(rules, spell));
+
+    if (!price) return undefined;
+
+    const byHealth = layer.pay === 'health' || !!slotKey?.startsWith('hp:');
+
+    const taken = byHealth
+        ? textRef('battleWizards.spell.pay.priceHealth', {
+              cost: price.health,
+          })
+        : textRef('battleWizards.spell.pay.price', {
+              name:
+                  rules.magicLayers.mana.name ||
+                  textRef('abilityText.derived.defaultMana'),
+              cost: price.pay,
+          });
+
+    return textRef('battleWizards.spell.pay.failCost', { price: taken });
+}
+
 /** Why a marked hero has nothing to pay the spell with */
 export function payBlockReason(
     rules: Ruleset,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): LogLine | undefined {
     const layer = layerOf(caster);
 
-    if (!layer || spell.level <= 0) return undefined;
+    if (!layer) return undefined;
+
+    const choice = castChoice(rules, spell);
+
+    if (isFree(layer, choice)) return undefined;
 
     const resource = castResourceOf(rules, caster);
 
-    if (!resource || resource.options?.(caster, castChoice(rules, spell))?.length)
+    if (!resource || resource.options?.(caster, choice)?.length)
         return undefined;
 
-    const gate = resource.canCast(caster, castChoice(rules, spell));
+    const gate = resource.canCast(caster, choice);
 
     if (gate.ok || !gate.shortage) return undefined;
 

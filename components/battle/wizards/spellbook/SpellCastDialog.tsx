@@ -141,6 +141,8 @@ function RollsStep({ book }: { book: Book }) {
 
     const CastTest = useSystemBattleUi().CastTest;
 
+    const text = useText();
+
     const { state, view, actions } = book;
 
     const { selected } = view;
@@ -148,7 +150,14 @@ function RollsStep({ book }: { book: Book }) {
     return (
         <>
             {view.cast && CastTest ? (
-                <CastTest book={book} />
+                <>
+                    <CastTest book={book} />
+                    {view.failPrice && (
+                        <p className="mt-2 text-sm text-hud-muted">
+                            {text(view.failPrice)}
+                        </p>
+                    )}
+                </>
             ) : (
                 <>
                     <SaveRolls
@@ -241,7 +250,11 @@ function SummaryStep({ book }: { book: Book }) {
                     targets={view.namedTargets}
                     formula={view.formulaOf(selected)}
                     targeting={view.definitionOf(selected).targeting}
-                    slotCost={view.magic ? null : view.slotCostLabel(selected)}
+                    slotCost={
+                        view.magic && !view.layered
+                            ? null
+                            : view.slotCostLabel(selected)
+                    }
                     health={view.healthChosen}
                 />
             )}
@@ -298,7 +311,7 @@ export function SpellCastDialog({ book }: { book: Book }) {
             className={HUD_SURFACE}
         >
             {step !== 'submitting' &&
-                !view.cast &&
+                (!view.cast || view.layered) &&
                 view.slot.options.length > 0 && <CastSource book={book} />}
             {step === 'targets' && <TargetsStep book={book} />}
             {step === 'rolls' && <RollsStep book={book} />}

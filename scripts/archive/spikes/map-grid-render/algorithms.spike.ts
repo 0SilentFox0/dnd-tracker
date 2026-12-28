@@ -20,13 +20,13 @@ import {
     feetToCells,
     hazardCells,
     isMoveMark,
-    moveBudget,
     moveZoneMarks,
     nearestStandable,
     placeParticipants,
     playableBounds,
     regionFillPath,
     regionOutlinePath,
+    remainingMovement,
     searchPaths,
     windowPath,
 } from '@/lib/utils/battle/grid';
@@ -83,10 +83,7 @@ it('grid algorithms on synthetic maps', () => {
 
         const hero = participants[0];
 
-        const budget = moveBudget(
-            { map, dmUserId: DM_ID, rules: DEFAULT_RULES },
-            dmMover
-        );
+        const budget = remainingMovement(dmMover, DEFAULT_RULES);
 
         const dmMarks = moveZoneMarks(map, participants, dmMover, {
             rules: DEFAULT_RULES,

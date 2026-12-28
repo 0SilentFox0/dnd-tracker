@@ -5,6 +5,7 @@ import {
 } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { useCharacterSheet } from '@/lib/hooks/characters';
 import { canPay } from '@/lib/utils/battle/economy/access';
+import { GEAR_COST } from '@/lib/utils/battle/economy/costs';
 import type { BattleParticipant } from '@/types/battle';
 
 export function useGearSwap(
@@ -38,6 +39,6 @@ export function useGearSwap(
         sheet,
         apply,
         isPending: pending.has('swapGear'),
-        canApply: canPay(hero, { kind: 'minor', use: 'gear' }, battle.rules),
+        canApply: canPay(hero, GEAR_COST, battle.rules),
     };
 }

@@ -16,9 +16,12 @@ export function ManaFields({
     campaignId,
     mana,
     onChange,
+    defaultMax,
 }: {
     campaignId: string;
     mana: Mana;
+    /** Set where there is no slot table: the maximum is a formula and this is the one in force */
+    defaultMax?: string;
     onChange: (mana: Mana) => void;
 }) {
     const t = useTranslations('rulesBuilder.magic');
@@ -30,6 +33,8 @@ export function ManaFields({
     const { variables } = useAbilityComposition(campaignId);
 
     const set = (patch: Partial<Mana>) => onChange({ ...mana, ...patch });
+
+    const formula = mana.max === 'slots' ? defaultMax : mana.max.formula;
 
     return (
         <div className="space-y-3">
@@ -77,29 +82,31 @@ export function ManaFields({
             </div>
             <div className="space-y-1">
                 <p className="text-sm text-hud-muted">{t('manaMax')}</p>
-                <HudSegmented
-                    id="rules-magic-mana-max"
-                    label={t('manaMax')}
-                    value={mana.max === 'slots' ? 'slots' : 'formula'}
-                    options={[
-                        { value: 'slots', label: t('maxSlots') },
-                        { value: 'formula', label: t('maxFormula') },
-                    ]}
-                    onValueChange={(mode) =>
-                        set({
-                            max:
-                                mode === 'slots'
-                                    ? 'slots'
-                                    : { formula: 'hero_level * 2' },
-                        })
-                    }
-                />
-                {mana.max !== 'slots' && (
+                {!defaultMax && (
+                    <HudSegmented
+                        id="rules-magic-mana-max"
+                        label={t('manaMax')}
+                        value={mana.max === 'slots' ? 'slots' : 'formula'}
+                        options={[
+                            { value: 'slots', label: t('maxSlots') },
+                            { value: 'formula', label: t('maxFormula') },
+                        ]}
+                        onValueChange={(mode) =>
+                            set({
+                                max:
+                                    mode === 'slots'
+                                        ? 'slots'
+                                        : { formula: 'hero_level * 2' },
+                            })
+                        }
+                    />
+                )}
+                {formula !== undefined && (
                     <>
                         <DraftInput
                             aria-label={t('formula')}
-                            aria-invalid={!mana.max.formula.trim() || undefined}
-                            value={mana.max.formula}
+                            aria-invalid={!formula.trim() || undefined}
+                            value={formula}
                             onChange={(formula) => set({ max: { formula } })}
                         />
                         <p className="text-xs text-hud-muted">

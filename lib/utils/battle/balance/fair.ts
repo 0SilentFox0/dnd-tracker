@@ -13,6 +13,7 @@ import {
     suggestHint,
     verdictOf,
 } from './hint';
+import { paceFactors } from './pace-apply';
 import { effectiveUnit, type PartyPower } from './party-power';
 import type { UnitStats } from './stats';
 
@@ -56,6 +57,47 @@ function resolveEntries(
 
 const ZERO: Power = { hp: 0, dpr: 0 };
 
+/**
+ * The scaling is counted per one action of a side, over the enemy units alone. A side that
+ * acts more often gets more enemy HP and weaker enemy hits, and every bound moves with it.
+ */
+function inTurns(
+    scaling: Omit<FairScaling, 'fixed'>,
+    { heroes, units }: { heroes: number; units: number },
+    fixed: Power
+): FairScaling {
+    const { target, base, reached } = scaling;
+
+    const npc = { hp: fixed.hp, dpr: fixed.dpr * heroes };
+
+    const inTotal = (power: Power): Power => ({
+        hp: power.hp + npc.hp,
+        dpr: power.dpr + npc.dpr,
+    });
+
+    const empty = scaling.verdict === 'empty';
+
+    return {
+        ...scaling,
+        target: { hp: target.hp * heroes, dpr: target.dpr },
+        base: empty
+            ? base
+            : inTotal({ hp: base.hp, dpr: base.dpr * units }),
+        reached: empty
+            ? reached
+            : inTotal({ hp: reached.hp * heroes, dpr: reached.dpr }),
+        hpScale: empty ? 1 : scaling.hpScale * heroes,
+        dmgScale: empty ? 1 : scaling.dmgScale / units,
+        units: Object.fromEntries(
+            Object.entries(scaling.units).map(([id, s]) => [
+                id,
+                { hpMult: s.hpMult * heroes, dmgMult: s.dmgMult / units },
+            ])
+        ),
+        fixed: npc,
+    };
+}
+
 export function computeFairScaling(
     party: PartyPower,
     roster: RosterEntry[],
@@ -76,58 +118,65 @@ export function computeFairScaling(
 
     const entries = resolveEntries(roster, byId);
 
+    const pace = paceFactors(party);
+
     if (entries.length === 0 || party.dpr <= 0 || party.hp <= 0) {
-        return {
-            verdict: 'empty',
-            target,
-            base: { hp: 0, dpr: 0 },
-            reached: { hp: 0, dpr: 0 },
-            hpScale: 1,
-            dmgScale: 1,
-            units: {},
-            fixed,
-            hint: null,
-        };
+        return inTurns(
+            {
+                verdict: 'empty',
+                target,
+                base: ZERO,
+                reached: ZERO,
+                hpScale: 1,
+                dmgScale: 1,
+                units: {},
+                hint: null,
+            },
+            pace,
+            fixed
+        );
     }
 
     const weakest = weakestPerTier(library);
 
-    const scalable: Power = {
-        hp: Math.max(0, target.hp - fixed.hp),
-        dpr: Math.max(0, target.dpr - fixed.dpr),
+    // the enemy heroes' share of the target, in the same per-action terms
+    const npc: Power = {
+        hp: fixed.hp / pace.heroes,
+        dpr: fixed.dpr * pace.heroes,
     };
+
+    const scalable: Power = {
+        hp: Math.max(0, target.hp - npc.hp),
+        dpr: Math.max(0, target.dpr - npc.dpr),
+    };
+
+    const withNpc = (power: Power): Power => ({
+        hp: power.hp + npc.hp,
+        dpr: power.dpr + npc.dpr,
+    });
 
     const scale: ScaleFn = (list) => {
         const r = scaleEntries(scalable, list, weakest);
 
-        return {
-            ...r,
-            base: { hp: r.base.hp + fixed.hp, dpr: r.base.dpr + fixed.dpr },
-            reached: {
-                hp: r.reached.hp + fixed.hp,
-                dpr: r.reached.dpr + fixed.dpr,
-            },
-        };
+        return { ...r, reached: withNpc(r.reached) };
     };
 
-    const { base, hpScale, dmgScale, units, reached } = scale(entries);
+    const { base, hpScale, dmgScale, units, reached } = scaleEntries(
+        scalable,
+        entries,
+        weakest
+    );
 
-    const verdict = verdictOf(target, reached);
+    const verdict = verdictOf(target, withNpc(reached));
 
     const hint =
         verdict === 'weak' || verdict === 'excess'
             ? suggestHint(verdict, target, entries, hintPool, scale)
             : null;
 
-    return {
-        verdict,
-        target,
-        base,
-        reached,
-        hpScale,
-        dmgScale,
-        units,
-        fixed,
-        hint,
-    };
+    return inTurns(
+        { verdict, target, base, reached, hpScale, dmgScale, units, hint },
+        pace,
+        fixed
+    );
 }

@@ -8,9 +8,13 @@ import {
     currentOf,
     isCorrection,
 } from '@/lib/utils/battle/common/control';
+import { costOfControl } from '@/lib/utils/battle/economy/costs';
 import { moveSensor } from '@/lib/utils/battle/fog/sensor-move';
 import { lineText } from '@/lib/utils/battle/log/lines';
-import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
+import {
+    fallsInMain,
+    restrictedActionBlock,
+} from '@/lib/utils/battle/participant/restricted-actions';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -51,9 +55,16 @@ export function sensorMoveMutation(
 
     if (actor && !correction) assertCanAct(ctx, actor.basicInfo.id);
 
+    const by = sensor?.move?.by;
+
+    const cost = by && costOfControl(by);
+
     const blocked =
-        actor && !correction && sensor?.move?.by === 'action'
-            ? restrictedActionBlock(actor, 'spell', ctx.meta.rules)
+        actor &&
+        !correction &&
+        cost &&
+        fallsInMain(cost, ctx.meta.rules, by === 'action')
+            ? restrictedActionBlock(actor, 'spell', ctx.meta.rules, cost)
             : null;
 
     if (blocked) throw ruleErrorOf('action_rejected', blocked);
@@ -74,10 +85,11 @@ export function sensorMoveMutation(
             throw new BattleAccessError(403, out.error);
 
         throw new BattleRuleError(
-            out.error === API_ERRORS.ZONE_MOVE_NO_ACTION
+            out.params || out.error === API_ERRORS.ZONE_MOVE_NO_ACTION
                 ? 'action_used'
                 : 'action_rejected',
-            out.error
+            out.error,
+            out.params
         );
     }
 

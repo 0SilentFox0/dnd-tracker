@@ -53,6 +53,8 @@ export interface CampaignSpellContext {
         level: number;
         spellGroup?: { id: string } | null;
         lists?: unknown;
+        /** Read only for a base that prices spells by their weight */
+        casting?: unknown;
     }>;
     allSkills: Array<Prisma.SkillGetPayload<object>>;
     racesByName: Record<string, Prisma.RaceGetPayload<object> | null>;

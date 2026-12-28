@@ -99,7 +99,7 @@
     "lib/server/characters/core/input/update-character-schema.ts": 6,
     "lib/server/characters/core/read/sheet-handler.ts": 6,
     "lib/server/characters/core/read/stash.ts": 5,
-    "lib/server/characters/core/rest-handler.ts": 4,
+    "lib/server/characters/core/rest-handler.ts": 2,
     "lib/server/characters/operations/create.ts": 2,
     "lib/server/characters/operations/list.ts": 1,
     "lib/server/characters/operations/stash-update.ts": 9,

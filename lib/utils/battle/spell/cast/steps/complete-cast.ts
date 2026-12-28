@@ -16,6 +16,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/steps/pay-cost';
 import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/steps/prepare-cast-test';
 import { spellGesturesFail } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
+import { testFailShare } from '@/lib/utils/battle/spell/pay/share';
 import type {
     CastSpellParams,
     CastSpellResult,
@@ -58,7 +59,9 @@ export function completeCast({
 
     if (settle && (!settle.cast.success || params.cancelledBy !== undefined))
         return fizzleCast(state, {
-            cost,
+            cost: settle.cast.success
+                ? cost
+                : { ...cost, share: testFailShare(readyCaster, cost.slotKey) },
             settle,
             finish,
             ...(settle.cast.success && { cancelledBy: params.cancelledBy }),

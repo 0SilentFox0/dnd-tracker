@@ -145,6 +145,14 @@ export function spendOwnAction(p, cost: ActionCost, rules): BattleParticipant;  
 11. `canPay` губить `EconomyBlock`: відмови з `need` і `left` кличуть `blocker` (першими `spentBlock`, `assertMainHandAvailable`).
 12. `economy-parity/client-view.ts` сам читає прапорці для плиток: у 2б перевести на `canPay`.
 
+**Рішення перед 2б (27.12.2026, пункт 4 затвердив власник, решту координатор):**
+
+- **Пункт 4.** Піке бере лише свою ціну: зліт не забирає нічого понад те, що вже заплатило вміння, а посадка наступного ходу коштує одне вміння (не більше, ніж лишилося). Те саме для in-fighting. Пропуск дії, паніка й примус забирають увесь бюджет.
+- **Пункт 1.** Контракт без `rules` лишається: `economyOf(rules)` повертає економіку, прив'язану до розділу (кеш `WeakMap` на об'єкт даних), `mode: 'system'` = той самий `coreEconomy`.
+- **Пункт 2.** `turnUntouched` отримує `rules` і йде через `economyOf`. **Пункт 5.** Для «уже діяв» окремий метод `acted`.
+- «Записана» бонусна = `kind: 'minor'` для всього, крім `gear` і `secondAttack` (там бонусна є ціною бази, тож рядок правила діє завжди). Явна `actionAmount` рахується в записаному бюджеті (дія → `main`, бонусна → `minor`).
+- База без `actionUses` свій розділ кампанії не слухає: Warhammer грає за `coreEconomy`, навіть якщо розділ імпортовано.
+
 ### Task 8: Контракти 2б (один виконавець, до розгалуження)
 
 **Files:** Create `lib/utils/rules/action-budgets/{schema,presets}.ts`; Modify `rules/{section-shapes,core-sections,defaults}.ts`, `rules/systems/types/combat.ts`, `types/battle.ts`, `store/{types,split-participant,participant-patch}.ts`, `view/redaction/player-fields.ts`, `lib/utils/spells/model/schema.ts`, `lib/utils/abilities/schema/ability.ts`, `assistant/actions/content/operations.ts`, `messages/{uk,en}`

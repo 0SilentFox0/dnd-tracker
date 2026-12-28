@@ -1,6 +1,15 @@
 #!/usr/bin/env tsx
 import type { Prisma } from '@prisma/client';
 
+import {
+    actionSection,
+    countRefusal,
+    refusalsLine,
+    spendTurn,
+    storeActions,
+    withActions,
+} from './balance-actions';
+import { hp, pickSpell, type SpellRow } from './balance-pick';
 import { FAIR_WEAPONS, SIM_PLAYER, SIM_USER } from './simulate-battle-scenario';
 import { checkRollAction, openCheckRolls } from './start-check';
 
@@ -38,6 +47,7 @@ import {
     pickEnemyRoster,
 } from '@/lib/utils/battle/balance';
 import { hitModelOf } from '@/lib/utils/battle/balance/hit-model';
+import { paceOf } from '@/lib/utils/battle/balance/pace';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import {
@@ -49,7 +59,6 @@ import type {
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
-import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
 import { loadRecentEvents } from '@/lib/utils/battle/store';
 import {
     bonusTargetCandidates,
@@ -109,6 +118,10 @@ const BUILD_SET: Record<string, string> = {
 };
 
 const STEP_LIMIT = 500;
+
+const ACTIONS = actionSection(arg('actions', ''));
+
+const RULES = withActions(DEFAULT_RULES, ACTIONS);
 
 interface Build {
     key: string;
@@ -276,6 +289,8 @@ async function call<T>(
 
     lastBody = json;
 
+    if (ACTIONS && res.status !== 200) countRefusal(label, json);
+
     if (res.status === 200 && 'delta' in json) {
         const applied = applyBattleDelta(
             state,
@@ -345,93 +360,10 @@ const SPELL = {
     }),
 };
 
-type SpellRow = Awaited<ReturnType<typeof prisma.spell.findMany>>[number];
-
 let spellById = new Map<string, SpellRow>();
-
-const hp = (p: BattleParticipant) => p.combatStats.currentHp;
 
 const alive = (p: BattleParticipant) =>
     p.combatStats.status === 'active' && hp(p) > 0;
-
-function pickSpell(
-    actor: BattleParticipant,
-    foes: BattleParticipant[]
-): { spell: SpellRow; targets: BattleParticipant[] } | null {
-    let best: {
-        spell: SpellRow;
-        targets: BattleParticipant[];
-        score: number;
-    } | null = null;
-
-    // equal scores: the pick must not depend on the random ids of the rows
-    const known = actor.spellcasting.knownSpells
-        .flatMap((id) => spellById.get(id) ?? [])
-        .sort(byName);
-
-    for (const spell of known) {
-        const slot =
-            actor.spellcasting.spellSlots[String(spell.level)] ??
-            actor.spellcasting.spellSlots.universal;
-
-        if (!slot || slot.current <= 0) continue;
-
-        const effects = (spell.spellEffects as Array<{ kind: string }>) ?? [];
-
-        if (!effects.some((e) => e.kind === 'dealDamage')) continue;
-
-        const targeting = spell.targeting as {
-            kind: string;
-            side?: string;
-            maxTargets?: number;
-        };
-
-        const sorted = [...foes].sort((a, b) => hp(a) - hp(b));
-
-        let targets: BattleParticipant[];
-
-        if (targeting.kind === 'enemy')
-            targets = sorted.slice(
-                0,
-                spellTargetingFor(
-                    state.initiativeOrder,
-                    actor.basicInfo.id,
-                    spell
-                ).maxTargets
-            );
-        else if (
-            (targeting.kind === 'area' || targeting.kind === 'template') &&
-            targeting.side === 'enemy'
-        )
-            targets = sorted.slice(0, targeting.maxTargets ?? 1);
-        else if (targeting.kind === 'allEnemies') targets = sorted;
-        else continue;
-
-        const dice = casterSpellDice(
-            actor,
-            {
-                dice: spell.dice,
-                groupId: spell.groupId,
-            },
-            DEFAULT_RULES
-        );
-
-        const save =
-            (spell.resolution as { kind: string }).kind === 'save' ? 0.75 : 1;
-
-        if (process.argv.includes('--debug'))
-            console.info(
-                `   cand ${spell.name} dice ${dice.count}d${dice.sides} targets ${targets.length}`
-            );
-
-        const score =
-            dice.count * ((dice.sides + 1) / 2) * targets.length * save;
-
-        if (!best || score > best.score) best = { spell, targets, score };
-    }
-
-    return best;
-}
 
 function abilityTargets(
     actor: BattleParticipant,
@@ -505,6 +437,99 @@ async function playUnitAbilities(
     return false;
 }
 
+const known = () => ({
+    spells: spellById,
+    order: state.initiativeOrder,
+    rules: RULES,
+});
+
+async function cast(
+    actor: BattleParticipant,
+    pick: NonNullable<ReturnType<typeof pickSpell>>
+): Promise<number> {
+    if (process.argv.includes('--debug'))
+        console.info(
+            `   pick ${pick.spell.name} by ${actor.basicInfo.name} slots ${JSON.stringify(actor.spellcasting.spellSlots)}`
+        );
+
+    const dice = casterSpellDice(
+        actor,
+        { dice: pick.spell.dice, groupId: pick.spell.groupId },
+        RULES
+    );
+
+    const rolls = Array.from(
+        { length: dice.count },
+        () => 1 + Math.floor(rng() * dice.sides)
+    );
+
+    const status = await call('spell', SPELL, {
+        casterId: actor.basicInfo.id,
+        spellId: pick.spell.id,
+        targetIds: pick.targets.map((t) => t.basicInfo.id),
+        diceRolls: rolls,
+    });
+
+    if (status !== 200 && process.argv.includes('--debug'))
+        console.info(
+            `   cast ${pick.spell.name} -> ${status} ${JSON.stringify(lastBody).slice(0, 200)}`
+        );
+
+    if (status === 200) {
+        if (actor.basicInfo.side === 'ally') casts++;
+
+        castLog[pick.spell.name] = (castLog[pick.spell.name] ?? 0) + 1;
+    }
+
+    return status;
+}
+
+function strike(
+    actor: BattleParticipant,
+    foes: BattleParticipant[],
+    endTurn: boolean
+): Promise<number> {
+    const weapon = actor.battleData.attacks[0];
+
+    const weakest = [...foes].sort((a, b) => hp(a) - hp(b));
+
+    const targets =
+        weapon.type === 'ranged'
+            ? weakest.slice(0, Math.max(1, actor.combatStats.maxTargets ?? 1))
+            : weakest.slice(0, 1);
+
+    const formula = attackDamageParts(actor, weapon, RULES).formula;
+
+    return call('attack', ATTACK, {
+        attackerId: actor.basicInfo.id,
+        targetIds: targets.map((t) => t.basicInfo.id),
+        attackRolls: targets.map(() => 1 + Math.floor(rng() * 20)),
+        damageRolls: targets.flatMap(() => rollDiceList(formula, rng)),
+        ...(endTurn && { endTurn }),
+    });
+}
+
+const actionTurn = (actorId: string) =>
+    spendTurn(actorId, {
+        rules: RULES,
+        scene: () => state,
+        alive,
+        abilityTargets,
+        bonus: (body) => call('bonus-action', BONUS, body),
+        ability: (body) => call('ability-action', ABILITY, body),
+        abilityUsed: (name) => {
+            abilityLog[name] = (abilityLog[name] ?? 0) + 1;
+        },
+        spell: async (actor, foes, payable) => {
+            const pick = pickSpell(actor, foes, known(), payable);
+
+            return pick ? cast(actor, pick) : null;
+        },
+        attack: (actor, foes) => strike(actor, foes, false),
+        check: (body) => call('check-roll', checkRollAction(), body),
+        end: () => call('next-turn', NEXT),
+    });
+
 async function playTurn(actor: BattleParticipant, foes: BattleParticipant[]) {
     const open = openCheckRolls(
         state.initiativeOrder.filter(
@@ -523,6 +548,8 @@ async function playTurn(actor: BattleParticipant, foes: BattleParticipant[]) {
         if (after.actionFlags.hasExtraTurn && actor.basicInfo.side === 'ally')
             courageExtra++;
     }
+
+    if (ACTIONS) return void (await actionTurn(actor.basicInfo.id));
 
     if (
         actor.basicInfo.sourceType === ParticipantSourceType.UNIT &&
@@ -549,78 +576,24 @@ async function playTurn(actor: BattleParticipant, foes: BattleParticipant[]) {
         return;
     }
 
-    const weapon = actor.battleData.attacks[0];
-
     if (actor.spellcasting.knownSpells.length > 0) {
-        const pick = pickSpell(actor, foes);
+        const pick = pickSpell(actor, foes, known());
 
-        if (pick) {
-            if (process.argv.includes('--debug'))
-                console.info(
-                    `   pick ${pick.spell.name} by ${actor.basicInfo.name} slots ${JSON.stringify(actor.spellcasting.spellSlots)}`
-                );
+        if (pick && (await cast(actor, pick)) === 200) {
+            await call('next-turn', NEXT);
 
-            const dice = casterSpellDice(
-                actor,
-                {
-                    dice: pick.spell.dice,
-                    groupId: pick.spell.groupId,
-                },
-                DEFAULT_RULES
-            );
-
-            const rolls = Array.from(
-                { length: dice.count },
-                () => 1 + Math.floor(rng() * dice.sides)
-            );
-
-            const status = await call('spell', SPELL, {
-                casterId: actor.basicInfo.id,
-                spellId: pick.spell.id,
-                targetIds: pick.targets.map((t) => t.basicInfo.id),
-                diceRolls: rolls,
-            });
-
-            if (status !== 200 && process.argv.includes('--debug'))
-                console.info(
-                    `   cast ${pick.spell.name} -> ${status} ${JSON.stringify(lastBody).slice(0, 200)}`
-                );
-
-            if (status === 200) {
-                if (actor.basicInfo.side === 'ally') casts++;
-
-                castLog[pick.spell.name] = (castLog[pick.spell.name] ?? 0) + 1;
-                await call('next-turn', NEXT);
-
-                return;
-            }
+            return;
         }
     }
 
-    if (!weapon) {
+    if (!actor.battleData.attacks[0]) {
         await call('next-turn', NEXT);
 
         return;
     }
 
-    const weakest = [...foes].sort((a, b) => hp(a) - hp(b));
-
-    const targets =
-        weapon.type === 'ranged'
-            ? weakest.slice(0, Math.max(1, actor.combatStats.maxTargets ?? 1))
-            : weakest.slice(0, 1);
-
-    const formula = attackDamageParts(actor, weapon, DEFAULT_RULES).formula;
-
-    const status = await call('attack', ATTACK, {
-        attackerId: actor.basicInfo.id,
-        targetIds: targets.map((t) => t.basicInfo.id),
-        attackRolls: targets.map(() => 1 + Math.floor(rng() * 20)),
-        damageRolls: targets.flatMap(() => rollDiceList(formula, rng)),
-        endTurn: true,
-    });
-
-    if (status !== 200) await call('next-turn', NEXT);
+    if ((await strike(actor, foes, true)) !== 200)
+        await call('next-turn', NEXT);
 }
 
 export interface FightResult {
@@ -964,6 +937,7 @@ const avg = (xs: number[]) =>
 
 async function main() {
     campaignId = await setupCampaign();
+    await storeActions(campaignId, ACTIONS);
 
     const treeRows = await prisma.skillTree.findMany({ where: { campaignId } });
 
@@ -1006,9 +980,9 @@ async function main() {
         ).map((k) => [k.id, k.name])
     );
 
-    const library = (
-        await loadUnitLibraryStats(campaignId, DEFAULT_RULES)
-    ).sort(byName);
+    const library = (await loadUnitLibraryStats(campaignId, RULES)).sort(
+        byName
+    );
 
     const raceRows = await prisma.race.findMany({
         where: { campaignId },
@@ -1053,7 +1027,7 @@ async function main() {
                           false
                       )
                     : heroIds,
-                DEFAULT_RULES
+                RULES
             );
 
             const party = buildPartyPower(
@@ -1061,7 +1035,8 @@ async function main() {
                     stats: heroMember(s),
                     hero: true,
                 })),
-                hitModelOf(DEFAULT_RULES)
+                hitModelOf(RULES),
+                ACTIONS && paceOf(RULES)
             );
 
             console.info(
@@ -1159,6 +1134,9 @@ async function main() {
             .map(([k, v]) => `${k} ${v}`)
             .join(', ')}`
     );
+
+    if (ACTIONS) console.info(refusalsLine());
+
     await prisma.$disconnect();
 }
 

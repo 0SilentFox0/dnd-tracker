@@ -3,9 +3,30 @@ import type { useTranslations } from 'next-intl';
 
 import type { ActionIconKey } from '@/components/hud/icons/battle';
 import type { usePlayerTurn } from '@/lib/hooks/battle';
+import type { TileCosts } from '@/lib/utils/battle/view/dock/tile-economy';
+import type { LogLine } from '@/types/text';
+
+type Turn = ReturnType<typeof usePlayerTurn>;
+
+/** What the tiles read of a turn: the rules screen's preview builds just this */
+export interface TurnModel {
+    status: Pick<
+        Turn['status'],
+        | 'actionUsed'
+        | 'attackLeft'
+        | 'bonusAvailable'
+        | 'bonusSpellReady'
+        | 'skipped'
+        | 'tiles'
+    >;
+    strikeAndReturn: Pick<Turn['strikeAndReturn'], 'available' | 'run'>;
+    gateResult: Turn['gateResult'];
+    phase: Turn['phase'];
+    actions: Pick<Turn['actions'], 'endTurn'>;
+}
 
 export interface ActionGridModel {
-    turn: ReturnType<typeof usePlayerTurn>;
+    turn: TurnModel;
     channelLabel?: ReactNode;
     gateLabel?: ReactNode;
     pending: boolean;
@@ -42,6 +63,9 @@ export interface ActionTile {
     label: ReactNode;
     shown: boolean;
     used: boolean;
+    price?: LogLine;
+    /** why the tile is off */
+    reason?: LogLine;
     primary?: boolean;
     run?: () => void;
     alt?: () => void;
@@ -138,5 +162,32 @@ export function actionTiles(
         },
     ];
 
-    return tiles.filter((tile) => tile.shown);
+    const shown = tiles.filter((tile) => tile.shown);
+
+    const costs = status.tiles;
+
+    return costs
+        ? shown.map((tile) => withCost(tile, costs, blocked, available))
+        : shown;
+}
+
+/** With action budgets each tile asks for its own price */
+function withCost(
+    tile: ActionTile,
+    costs: TileCosts,
+    blocked: boolean,
+    available: ActionGridModel['available']
+): ActionTile {
+    if (!(tile.id in costs)) return tile;
+
+    const { blocked: short, price, reason } = costs[tile.id as keyof TileCosts];
+
+    const noMagic = tile.id === 'magic' && !available.magic;
+
+    return {
+        ...tile,
+        used: short || noMagic || blocked,
+        price,
+        reason: short ? reason : undefined,
+    };
 }

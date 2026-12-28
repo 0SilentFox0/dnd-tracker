@@ -8,6 +8,10 @@ export interface CastLayer {
     prices: number[];
     healthPrices: number[];
     shortfall: 'refuse' | 'health';
+    /** The price follows the spell's weight, not its level */
+    weight?: { perUnit: number; healthPerUnit: number };
+    /** What a failed test of the base costs on a layer with `weight` */
+    testFail?: 'full' | 'half' | 'none';
     /** Highest spell level a cast may be raised to */
     top: number;
     raise: boolean;

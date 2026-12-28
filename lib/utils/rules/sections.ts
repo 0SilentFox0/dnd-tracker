@@ -35,6 +35,8 @@ export interface RulesSection {
     /** Must tolerate missing items: it also runs on patches */
     refine?(value: Record<string, unknown>): boolean;
     refineMessage?: string;
+    /** Drops what contradicts another item of the section, when stored rules are read */
+    tidy?(value: Record<string, unknown>): Record<string, unknown>;
     mechanic: boolean;
     /** Dashboard group; a section without one lands under "advanced" */
     group?: RulesGroup;
@@ -237,7 +239,9 @@ export function parseSection(
         if (value !== undefined) out[key] = value;
     }
 
-    return section.refine && !section.refine(out) ? defaults : out;
+    if (section.refine && !section.refine(out)) return defaults;
+
+    return section.tidy ? section.tidy(out) : out;
 }
 
 export function parseItem(item: RulesItem, raw: unknown): unknown {

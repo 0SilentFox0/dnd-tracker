@@ -631,6 +631,81 @@ describe('castUtilityFor', () => {
         expect(writeCharacterLog).not.toHaveBeenCalled();
     });
 
+    it.each([
+        [true, 6],
+        [false, 3],
+    ])(
+        'mana by weight, test passed %s: a level 0 spell takes %i',
+        async (success, used) => {
+            const tested = ruleSystemOf(WFRP_RULES).magic.tested!;
+
+            const original = tested.castTest;
+
+            tested.castTest = (ctx) => ({ ...original(ctx), success });
+            built.mockImplementation(() => {
+                const p = withWfrpState(createMockParticipant(), {});
+
+                return {
+                    ...p,
+                    spellcasting: {
+                        ...p.spellcasting,
+                        knownSpells: ['s1'],
+                        layer: {
+                            pay: 'mana',
+                            prices: [],
+                            healthPrices: [],
+                            shortfall: 'refuse',
+                            top: 0,
+                            raise: false,
+                            weight: { perUnit: 1, healthPerUnit: 0.5 },
+                            testFail: 'half',
+                        },
+                    },
+                    battleData: {
+                        ...p.battleData,
+                        pools: {
+                            'pool:magic:mana': {
+                                label: '',
+                                max: 24,
+                                rest: 'long',
+                            },
+                        },
+                    },
+                };
+            });
+            spellFindFirst.mockResolvedValue(
+                row({
+                    level: 0,
+                    casting: {
+                        magic: { cn: 6, kind: 'arcane', overcast: null },
+                    },
+                })
+            );
+            lockCharacters.mockResolvedValue(new Map());
+
+            try {
+                await castUtilityFor(
+                    gate({
+                        ...WFRP_RULES,
+                        outOfCombat: {
+                            ...WFRP_RULES.outOfCombat,
+                            persistResources: true,
+                        },
+                    }),
+                    { spellId: 's1' }
+                );
+            } finally {
+                tested.castTest = original;
+            }
+
+            expect(tx.character.update.mock.calls[0][0].data.resources).toEqual(
+                {
+                    charges: { 'pool:magic:mana': { used, rest: 'long' } },
+                }
+            );
+        }
+    );
+
     it('a tested system logs the test result', async () => {
         built.mockImplementation(() => {
             const p = withWfrpState(createMockParticipant(), {

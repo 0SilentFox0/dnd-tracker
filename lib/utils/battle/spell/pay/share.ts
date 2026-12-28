@@ -1,3 +1,4 @@
+import { isFree, priceOf } from './price';
 import { castResourceOf } from './resource';
 
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -15,9 +16,15 @@ const halfLayer = (layer: CastLayer): CastLayer => ({
     ...layer,
     prices: halved(layer.prices),
     healthPrices: halved(layer.healthPrices),
+    ...(layer.weight && {
+        weight: {
+            perUnit: layer.weight.perUnit / 2,
+            healthPerUnit: layer.weight.healthPerUnit / 2,
+        },
+    }),
 });
 
-export const canHalve = (
+const canHalve = (
     caster: BattleParticipant,
     slotKey: string | undefined
 ): boolean => {
@@ -30,6 +37,21 @@ export const canHalve = (
         !!slotKey?.startsWith('hp:')
     );
 };
+
+/** `half` stays only where the price can be halved */
+export const halvable = (
+    share: CastShare,
+    caster: BattleParticipant,
+    slotKey: string | undefined
+): CastShare =>
+    share === 'half' && !canHalve(caster, slotKey) ? 'full' : share;
+
+/** The share of the price a failed test of the base takes */
+export const testFailShare = (
+    caster: BattleParticipant,
+    slotKey: string | undefined
+): CastShare =>
+    halvable(caster.spellcasting.layer?.testFail ?? 'full', caster, slotKey);
 
 /** Takes `share` of the price of the cast; the caster is expected to afford the full one */
 export function spendShare(
@@ -53,4 +75,20 @@ export function spendShare(
     const after = castResourceOf(rules, cheap)?.spend(cheap, choice) ?? cheap;
 
     return { ...after, spellcasting: { ...after.spellcasting, layer } };
+}
+
+/** What a failed test of the base would take; null where nothing is at stake */
+export function testFailPrice(
+    layer: CastLayer,
+    choice: CastResourceChoice
+): { pay: number; health: number } | null {
+    const share = layer.testFail ?? 'full';
+
+    if (!layer.weight || share === 'none' || isFree(layer, choice)) return null;
+
+    return priceOf(
+        share === 'half' ? halfLayer(layer) : layer,
+        choice,
+        choice.level
+    );
 }

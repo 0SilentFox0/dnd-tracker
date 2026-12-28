@@ -1,10 +1,14 @@
 import { type BookSection, type BookSectionContext, sectionOf } from './types';
 
-import { formatText } from '@/lib/i18n/translate/text-ref';
+import { formatText, textRef } from '@/lib/i18n/translate/text-ref';
 import { describeEffects } from '@/lib/server/campaigns/rule-text';
 import { signed } from '@/lib/utils/common/format/format';
 import { layerFields } from '@/lib/utils/rules/magic-layers/cards';
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
+import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import { scaleLabel } from '@/lib/utils/rules/scales/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import type { RuleSystemSpellWeight } from '@/lib/utils/rules/systems/types';
 
 const byLevel = ({ t }: BookSectionContext, values: readonly number[]) =>
     values
@@ -27,12 +31,50 @@ function scaleLine({ t, rules }: BookSectionContext): string[] {
     ];
 }
 
+/** A base that prices by weight has no level tables, short rest or roll to tell of */
+function weightLines(
+    { t, rules }: BookSectionContext,
+    weighing: RuleSystemSpellWeight
+): string[] {
+    const { weight, shortfall, recovery } = layersInForce(rules);
+
+    const unit = formatText(t, textRef(weighing.label));
+
+    return [
+        t('ruleBook.magic.weight.rate', {
+            weight: unit,
+            amount: weight.perUnit,
+        }),
+        ...(shortfall === 'health'
+            ? [
+                  t('ruleBook.magic.shortfall'),
+                  t('ruleBook.magic.weight.healthRate', {
+                      weight: unit,
+                      amount: weight.healthPerUnit,
+                  }),
+              ]
+            : []),
+        t(`ruleBook.magic.weight.testFail.${weight.testFail}`),
+        ...(restKindsOf(rules).kinds.length
+            ? [t('ruleBook.magic.weight.rest')]
+            : []),
+        ...(recovery.perRound > 0
+            ? [t('ruleBook.magic.perRound', { amount: recovery.perRound })]
+            : []),
+        t(`ruleBook.magic.start.${recovery.start}`),
+    ];
+}
+
 function reserveLines(ctx: BookSectionContext): string[] {
     const { t, rules, veiledMagic } = ctx;
 
     const { mana } = rules.magicLayers;
 
-    const max = mana.max === 'slots' ? 'slots' : 'formula';
+    // a base with weights has no slot table: the default is a formula too
+    const max =
+        mana.max === 'slots' && !ruleSystemOf(rules).magic.spellWeight
+            ? 'slots'
+            : 'formula';
 
     return [
         ...(mana.name
@@ -47,7 +89,7 @@ function priceLines(ctx: BookSectionContext): string[] {
 
     const { prices, healthPrices, charges, shortfall } = rules.magicLayers;
 
-    const shown = layerFields(rules.magicLayers);
+    const shown = layerFields(layersInForce(rules));
 
     return [
         ...(shown.prices
@@ -74,7 +116,7 @@ function priceLines(ctx: BookSectionContext): string[] {
 }
 
 function recoveryLines({ t, rules }: BookSectionContext): string[] {
-    const { recovery: kind } = layerFields(rules.magicLayers);
+    const { recovery: kind } = layerFields(layersInForce(rules));
 
     if (!kind) return [];
 
@@ -102,12 +144,20 @@ function recoveryLines({ t, rules }: BookSectionContext): string[] {
 function paymentEntry(ctx: BookSectionContext) {
     const { t, rules, veiledMagic } = ctx;
 
-    const { payment } = rules.magicLayers;
+    const { payment } = layersInForce(rules);
 
     const title = t(`ruleBook.magic.pay.${payment}`);
 
     // the name, the numbers and the price of a DM-only scale are all the DM's
     if (veiledMagic.scale) return { title, lines: [t('ruleBook.secret')] };
+
+    const weighing = ruleSystemOf(rules).magic.spellWeight;
+
+    if (weighing && payment === 'mana')
+        return {
+            title,
+            lines: [...reserveLines(ctx), ...weightLines(ctx, weighing)],
+        };
 
     return {
         title,
@@ -163,10 +213,13 @@ function rollEntries({ t, rules, veiledMagic }: BookSectionContext) {
 }
 
 export const magicSection: BookSection = (ctx) => {
-    const { payment, roll } = ctx.rules.magicLayers;
+    const { payment } = layersInForce(ctx.rules);
+
+    // a base with a test of its own never asks for the campaign's roll
+    const rolls = ruleSystemOf(ctx.rules).magic.tested ? [] : rollEntries(ctx);
 
     // as the system casts: nothing to tell
-    if (payment === 'system' && !roll) return null;
+    if (payment === 'system' && rolls.length === 0) return null;
 
-    return sectionOf(ctx.t, 'magic', [paymentEntry(ctx), ...rollEntries(ctx)]);
+    return sectionOf(ctx.t, 'magic', [paymentEntry(ctx), ...rolls]);
 };

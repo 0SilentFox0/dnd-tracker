@@ -219,6 +219,7 @@ export const everyParticipant = (slots: {
         },
     },
     battleData: {
+        actionBudget: { spent: { main: 1 }, extra: { main: 1 }, uses: { attack: 1 } },
         ingredientStock: { items: [], purseCp: 10, usedCp: 1 },
         ammo: { atk: 4 },
         regenRound: 2,

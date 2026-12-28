@@ -19,8 +19,8 @@ interface UpgradeScene {
 }
 
 // the module asked only before the first act of the turn
-const hasActed = (p: BattleParticipant) =>
-    !turnUntouched(p) ||
+const hasActed = (p: BattleParticipant, rules: Ruleset) =>
+    !turnUntouched(p, rules) ||
     (p.battleData.movementUsed ?? 0) > 0 ||
     !!p.battleData.returnedThisTurn ||
     !!p.battleData.extraTurnActive;
@@ -51,7 +51,7 @@ export function openUpgradeCheck(
         scene.status !== 'active' ||
         !current ||
         !before ||
-        hasActed(current) ||
+        hasActed(current, rules) ||
         current.battleData.pendingChecks?.length
     )
         return participants;

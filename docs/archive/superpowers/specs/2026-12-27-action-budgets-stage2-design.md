@@ -1,7 +1,7 @@
 # Дії за хід (етап 2: шов 2а і бюджети 2б): специфікація
 
 Дата: 2026-12-27. Статус: рішення прийнято; 2а зроблено (гілка `feat/rules-actions`), 2б попереду.
-Епік: [конструктор правил](2026-12-26-campaign-rules-constructor-design.md), «Етап 2». Черга: [дорожня карта](../plans/2026-12-26-rules-constructor-roadmap.md). План: [2026-12-27-action-budgets-stage2.md](../plans/2026-12-27-action-budgets-stage2.md).
+Епік: [конструктор правил](../../../superpowers/specs/2026-12-26-campaign-rules-constructor-design.md), «Етап 2». Черга: [дорожня карта](../../../superpowers/plans/2026-12-26-rules-constructor-roadmap.md). План: [2026-12-27-action-budgets-stage2.md](../plans/2026-12-27-action-budgets-stage2.md).
 Код звірено на `d03f761042`. 1в і 3б ще пишуться: перед задачею файл звіряємо наново.
 
 ## Мета
@@ -46,7 +46,7 @@
 
 ## Один шов для двох епіків
 
-[Хвиля 1 ORC 2e](2026-12-24-orc-2e-wave1-core-shared.md) планує той самий `economyOf`. Його робить 2а, ORC бере готовий. Відмінності від її тексту, які вона має прийняти:
+[Хвиля 1 ORC 2e](../../../superpowers/specs/2026-12-24-orc-2e-wave1-core-shared.md) планує той самий `economyOf`. Його робить 2а, ORC бере готовий. Відмінності від її тексту, які вона має прийняти:
 
 | У специфікації ORC | Тут | Чому |
 |---|---|---|

@@ -132,6 +132,8 @@ export const SpellCastingTimeSchema = z.object({
                 .optional(),
         })
         .optional(),
+    /** Explicit price in actions; wins over the campaign rule */
+    actionAmount: z.number().int().min(1).max(9).optional(),
 });
 
 export type SpellCastingTime = z.infer<typeof SpellCastingTimeSchema>;

@@ -38,5 +38,6 @@ export interface InterruptSpell {
     id: string;
     name: string;
     level: number;
+    casting?: object | null;
     range: number;
 }

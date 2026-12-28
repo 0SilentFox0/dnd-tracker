@@ -1,60 +1,29 @@
 import 'server-only';
 import { prisma } from '@/lib/db';
+import { campaignAbilities } from '@/lib/server/campaigns/rules/campaign-abilities';
 import { loadSheetCharacter } from '@/lib/server/characters/core/read/sheet-handler';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
-import { systemContent } from '@/lib/server/systems/registry';
-import {
-    type OwnerKind,
-    readAbilities,
-} from '@/lib/utils/abilities/read';
 import {
     type MagicAbilityUse,
     magicUsesOf,
 } from '@/lib/utils/rules/magic-layers/conflicts';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { MagicFacts } from '@/types/campaign/campaigns';
 
 /** Heroes looked through for one that has spell slots */
 const EXAMPLE_TRIES = 3;
 
 async function abilityUses(campaignId: string): Promise<MagicAbilityUse[]> {
-    const where = { campaignId };
-
-    const select = { id: true, name: true, abilities: true } as const;
-
     // units are left out: a creature does not pay by the layers
-    const groups = await Promise.all([
-        prisma.race
-            .findMany({ where, select })
-            .then((rows) => ({ kind: 'race', rows })),
-        prisma.artifact
-            .findMany({ where, select })
-            .then((rows) => ({ kind: 'artifact', rows })),
-        prisma.feat
-            .findMany({ where, select })
-            .then((rows) => ({ kind: 'feat', rows })),
-        ...Object.entries(systemContent('abilityOwners')).map(
-            async ([kind, owner]) => ({
-                kind,
-                rows: await owner.loadAll(where),
-            })
-        ),
-    ]);
+    const owned = await campaignAbilities(campaignId);
 
-    return groups.flatMap(({ kind, rows }) =>
-        rows.flatMap((row) =>
-            readAbilities(kind as OwnerKind, row).abilities.flatMap(
-                (ability) => {
-                    const uses = magicUsesOf(ability);
+    return owned.flatMap(({ name, ability }) => {
+        const uses = magicUsesOf(ability);
 
-                    return uses.length
-                        ? [{ name: ability.name || row.name, uses }]
-                        : [];
-                }
-            )
-        )
-    );
+        return uses.length ? [{ name: ability.name || name, uses }] : [];
+    });
 }
 
 const LEVEL_ORDER = ['desc', 'asc'] as const;
@@ -105,7 +74,12 @@ async function heroFacts(
     // beside the search for the example, and built once when it is one of those
     const weakestHero = weakest[0] && build(weakest[0].id);
 
+    // a base that prices by weights has no slots to look for
+    const weighed = !!ruleSystemOf(rules).magic.spellWeight;
+
     let hero: MagicFacts['hero'];
+
+    let spellless: MagicFacts['hero'];
 
     const hp: number[] = [];
 
@@ -116,11 +90,21 @@ async function heroFacts(
 
         hp.push(participant.combatStats.maxHp);
 
-        if (Object.keys(participant.spellcasting.spellSlots).length > 0) {
+        const { knownSpells, spellSlots } = participant.spellcasting;
+
+        if (
+            weighed
+                ? knownSpells.length > 0
+                : Object.keys(spellSlots).length > 0
+        ) {
             hero = participant;
             break;
         }
+
+        if (weighed) spellless ??= participant;
     }
+
+    hero ??= spellless;
 
     // max HP is never stored, so the hero of the lowest level stands for the weakest
     const frail = await weakestHero;

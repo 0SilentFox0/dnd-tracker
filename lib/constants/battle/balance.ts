@@ -57,6 +57,9 @@ export const LIVE_SCALE_STEP = 1.1;
 
 export const UNIT_SPELL_SLOTS = 3;
 
+/** A side whose mechanics take away every turn still counts as this much of one */
+export const MIN_PACE = 0.25;
+
 export const FALLBACK_SAVE_SUCCESS = 0.55;
 
 /** Lower quartile, not the minimum: one weak unit must not block the tier. */

@@ -4,9 +4,13 @@ import {
     poolAffordable,
     withinCountLimits,
 } from '@/lib/utils/abilities/engine/core/run/usage';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import { blockOf } from '@/lib/utils/battle/economy/access';
+import { costOfAbility } from '@/lib/utils/battle/economy/costs';
+import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
+import type { ActionCost } from '@/lib/utils/battle/economy/types';
 import {
     banishedActionBlock,
+    fallsInMain,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
 import { BattleRuleError, ruleErrorOf } from '@/lib/utils/battle/store/errors';
@@ -24,16 +28,22 @@ export const isFreeAbility = (ability: ResolvedAbility): boolean =>
 
 function spentBlock(
     p: BattleParticipant,
-    trigger: AbilityUseTrigger,
+    cost: ActionCost,
     rules: Ruleset
 ): BattleRuleError | null {
-    const kind = trigger === 'action' ? 'main' : 'minor';
+    const block = blockOf(p, cost, rules);
 
-    if (canPay(p, { kind, use: 'ability' }, rules)) return null;
+    if (!block) return null;
 
-    return trigger === 'action'
-        ? new BattleRuleError('action_used', API_ERRORS.ACTION_USED)
-        : new BattleRuleError('action_used', REJECT.bonusActionUsed);
+    const spent =
+        cost.kind === 'main'
+            ? API_ERRORS.ACTION_USED
+            : REJECT.bonusActionUsed;
+
+    return ruleErrorOf(
+        'action_used',
+        economyRefusal(block, spent, cost, rules)
+    );
 }
 
 /** Why the participant cannot use the ability now; asked by the server, the action tiles and the auto end of a turn */
@@ -46,13 +56,14 @@ export function abilityBlock(
     const trigger = ability.trigger.event as AbilityUseTrigger;
 
     if (!isFreeAbility(ability)) {
-        const spent = spentBlock(p, trigger, rules);
+        const cost = costOfAbility(ability);
+
+        const spent = spentBlock(p, cost, rules);
 
         if (spent) return spent;
 
-        const restricted =
-            trigger === 'action'
-                ? restrictedActionBlock(p, 'ability', rules)
+        const restricted = fallsInMain(cost, rules, trigger === 'action')
+                ? restrictedActionBlock(p, 'ability', rules, cost)
                 : banishedActionBlock(p, 'ability');
 
         if (restricted) return ruleErrorOf('action_rejected', restricted);

@@ -17,8 +17,11 @@ export function RecoveryFields({
     recovery,
     kind,
     onChange,
+    restNote,
 }: {
     recovery: Recovery;
+    /** Replaces the short rest setting where the base has only one rest */
+    restNote?: string;
     /** Copies return all or nothing */
     kind: 'mana' | 'copies';
     onChange: (recovery: Recovery) => void;
@@ -46,37 +49,45 @@ export function RecoveryFields({
 
     return (
         <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-hud-ink">{t('breather')}</p>
-                <SelectField
-                    aria-label={t('breather')}
-                    className="w-40"
-                    value={
-                        kind === 'copies' && picked !== 'all' ? 'none' : picked
-                    }
-                    options={modes.map((value) => ({
-                        value,
-                        label: labels[value],
-                    }))}
-                    onValueChange={(mode) =>
-                        set({
-                            short:
-                                mode === 'number'
-                                    ? 1
-                                    : (mode as 'none' | 'half' | 'all'),
-                        })
-                    }
-                />
-            </div>
-            {kind === 'mana' && typeof short === 'number' && (
-                <NumberField
-                    label={t('shortAmount')}
-                    value={short}
-                    range={[0, MAX_MANA]}
-                    onCommit={(value) => set({ short: value })}
-                />
+            {restNote ? (
+                <p className="text-sm text-hud-muted">{restNote}</p>
+            ) : (
+                <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-hud-ink">{t('breather')}</p>
+                        <SelectField
+                            aria-label={t('breather')}
+                            className="w-40"
+                            value={
+                                kind === 'copies' && picked !== 'all'
+                                    ? 'none'
+                                    : picked
+                            }
+                            options={modes.map((value) => ({
+                                value,
+                                label: labels[value],
+                            }))}
+                            onValueChange={(mode) =>
+                                set({
+                                    short:
+                                        mode === 'number'
+                                            ? 1
+                                            : (mode as 'none' | 'half' | 'all'),
+                                })
+                            }
+                        />
+                    </div>
+                    {kind === 'mana' && typeof short === 'number' && (
+                        <NumberField
+                            label={t('shortAmount')}
+                            value={short}
+                            range={[0, MAX_MANA]}
+                            onCommit={(value) => set({ short: value })}
+                        />
+                    )}
+                    <p className="text-sm text-hud-muted">{t('fullRest')}</p>
+                </>
             )}
-            <p className="text-sm text-hud-muted">{t('fullRest')}</p>
             {kind === 'mana' && (
                 <>
                     <NumberField

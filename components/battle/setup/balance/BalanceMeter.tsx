@@ -16,6 +16,7 @@ import { useText } from '@/lib/i18n/react/use-text';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import type { FairScaling, PartyPower } from '@/lib/utils/battle/balance';
+import { heroDpr } from '@/lib/utils/battle/balance/pace-apply';
 import type { XpBudgetResult } from '@/lib/utils/battle/balance/xp-budget';
 import { clamp } from '@/lib/utils/common/clamp';
 import { mult } from '@/lib/utils/common/format/format';
@@ -41,7 +42,7 @@ const SHARE_MAX = 92;
 const power = (dpr: number, hp: number) => dpr * hp;
 
 function allyShare({ party, scaling }: FairBalance) {
-    const ally = power(party.dpr, party.hp);
+    const ally = power(heroDpr(party), party.hp);
 
     const enemy = power(
         scaling.reached.dpr + scaling.fixed.dpr,

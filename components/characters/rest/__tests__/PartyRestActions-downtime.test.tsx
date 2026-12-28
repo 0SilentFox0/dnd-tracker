@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PartyRestActions } from '../PartyRestActions';
 
 import '@/lib/test/install-systems';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import type { CharacterListItem } from '@/types/characters';
 
 const h = vi.hoisted(() => ({ system: 'wfrp', persist: true }));
@@ -16,6 +17,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
         data: {
             outOfCombat: { persistResources: h.persist, xp: false },
             system: { key: h.system },
+            magicLayers: MAGIC_LAYERS_DEFAULTS,
         },
     }),
 }));

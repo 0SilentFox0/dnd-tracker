@@ -69,6 +69,7 @@ describe('sectionsOf', () => {
         expect(Object.keys(allSections()).sort()).toEqual(
             [
                 'advancement',
+                'actionBudgets',
                 'actions',
                 'classes',
                 'concentration',

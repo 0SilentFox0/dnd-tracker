@@ -45,3 +45,13 @@ export const THRESHOLD_STATS: ReadonlySet<string> = new Set([
 export const ownScales = <T extends { ready?: string }>(
     list: readonly T[]
 ): T[] => list.filter((s) => !s.ready);
+
+/** The recovery event a rest holds */
+export const REST_EVENTS: Record<
+    'short' | 'long' | 'session',
+    (typeof SCALE_RECOVERY_EVENTS)[number]
+> = {
+    short: SCALE_RECOVERY_EVENTS[0],
+    long: SCALE_RECOVERY_EVENTS[1],
+    session: SCALE_RECOVERY_EVENTS[2],
+};

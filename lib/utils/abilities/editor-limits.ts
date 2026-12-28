@@ -2,7 +2,12 @@ import type { Ability, Limits } from '@/lib/utils/abilities/schema';
 import { patchDefined } from '@/lib/utils/common/records/patch-defined';
 import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
-type StackKey = 'stackable' | 'maxStacks' | 'maxTargets' | 'targetSide';
+type StackKey =
+    | 'stackable'
+    | 'maxStacks'
+    | 'maxTargets'
+    | 'targetSide'
+    | 'actionAmount';
 
 /** Writes one top-level field; a cleared value (`undefined`, `false`) leaves the ability */
 export function setStackField(

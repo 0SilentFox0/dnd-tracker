@@ -4,6 +4,7 @@ import {
     findFlags,
     hasCondition,
     isActive,
+    type Ruleset,
     turnUntouched,
 } from '@/lib/utils/battle/kit';
 import type { BattleParticipant } from '@/types/battle';
@@ -22,6 +23,7 @@ export interface SwapInput {
     allyId: string;
     round: number;
     turnIndex: number;
+    rules: Ruleset;
 }
 
 export type SwapResult =
@@ -34,18 +36,21 @@ export type SwapResult =
 
 const idOf = (p: BattleParticipant) => p.basicInfo.id;
 
-const spentTurn = (p: BattleParticipant): boolean =>
-    !turnUntouched(p) || (p.battleData.movementUsed ?? 0) > 0;
+const spentTurn = (p: BattleParticipant, rules: Ruleset): boolean =>
+    !turnUntouched(p, rules) || (p.battleData.movementUsed ?? 0) > 0;
 
-const hasActed = (p: BattleParticipant, index: number, turnIndex: number) =>
-    index < turnIndex || (index === turnIndex && spentTurn(p));
+const hasActed = (
+    p: BattleParticipant,
+    index: number,
+    { turnIndex, rules }: SwapInput
+) => index < turnIndex || (index === turnIndex && spentTurn(p, rules));
 
 const sitsOut = (p: BattleParticipant) =>
     !isActive(p) || hasCondition(p, 'incapacitated');
 
 /** Rules that depend only on the table state, so a viewer who cannot read the actor's abilities can still check them */
 export function swapSituation(input: SwapInput): SwapRefusal | null {
-    const { participants, actorId, allyId, round, turnIndex } = input;
+    const { participants, actorId, allyId, round } = input;
 
     const actorIndex = participants.findIndex((p) => idOf(p) === actorId);
 
@@ -66,8 +71,8 @@ export function swapSituation(input: SwapInput): SwapRefusal | null {
     if (round !== 1) return 'round';
 
     if (
-        hasActed(actor, actorIndex, turnIndex) ||
-        hasActed(ally, allyIndex, turnIndex)
+        hasActed(actor, actorIndex, input) ||
+        hasActed(ally, allyIndex, input)
     )
         return 'acted';
 

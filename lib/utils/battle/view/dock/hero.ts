@@ -6,35 +6,43 @@ import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
 import { averageAttackDamage } from '@/lib/utils/battle/damage/average';
 import { canPay } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import {
     canCastFromSlot,
     castableByGrant,
 } from '@/lib/utils/battle/flows/spell/grants';
+import type { PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
 import { canAfford } from '@/lib/utils/battle/spell/pay/reader';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 
-type SpellRef = { id: string; level: number };
+type SpellRef = PricedSpell & { grantKey?: string };
 
 /** A spell from an ability or an item is paid by its grant, any other by the cast resource */
-const canPayFor = (
+export const canPayFor = (
     p: BattleParticipant,
     spell: SpellRef,
     rules: Pick<Ruleset, 'system'>
 ): boolean =>
+    // an inline grant tile is its own grant
+    !!spell.grantKey ||
     castableByGrant(p, spell.id) ||
     (canCastFromSlot(p, spell.id) && canAfford(rules, p, spell));
 
 export function canCastBonusSpell(
     p: BattleParticipant,
-    spells: (SpellRef & { cost?: string | null })[],
+    spells: (SpellRef & {
+        cost?: string | null;
+        casting?: { actionAmount?: number } | null;
+    })[],
     rules: Ruleset
 ): boolean {
-    if (!canPay(p, { kind: 'minor', use: 'spell' }, rules)) return false;
-
     return spells.some(
-        (s) => s.cost === 'bonusAction' && canPayFor(p, s, rules)
+        (s) =>
+            s.cost === 'bonusAction' &&
+            canPay(p, costOfSpell(s), rules) &&
+            canPayFor(p, s, rules)
     );
 }
 

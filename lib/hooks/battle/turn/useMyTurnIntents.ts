@@ -39,7 +39,7 @@ export function useMyTurnIntents({
 
     const {
         phase,
-        status: { actionUsed, attackLeft, skipped },
+        status: { actionUsed, attackUsed, attackLeft, skipped },
     } = turn;
 
     const { begin: beginQuick } = quick;
@@ -79,7 +79,7 @@ export function useMyTurnIntents({
                 round,
                 turnIndex,
                 phase,
-                actionUsed,
+                actionUsed: attackUsed,
                 skipped,
                 attackLeft,
             })
@@ -93,7 +93,7 @@ export function useMyTurnIntents({
         round,
         turnIndex,
         phase,
-        actionUsed,
+        attackUsed,
         attackLeft,
         skipped,
         beginQuick,

@@ -138,7 +138,7 @@ export const utilityCastSchema = z.object({
     /** A way of paying other than the default one of the level */
     slotKey: z
         .string()
-        .regex(/^(pay|hp):[1-9]$/)
+        .regex(/^(pay|hp):[0-9]$/)
         .optional(),
     targetCharacterIds: z.array(z.string().min(1)).min(1).max(20).optional(),
     question: z.string().trim().max(500).optional(),

@@ -13,7 +13,10 @@ import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { redactCounterForPlayers } from '@/lib/utils/battle/counter/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { MutationResult } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
+import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { mulberry32 } from '@/lib/utils/common/rng';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import type { RuleSystemCastReaction } from '@/lib/utils/rules/systems/types/magic';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -509,4 +512,52 @@ describe('cast reaction window', () => {
         expect(out.offers.map((o) => o.reactorId)).toEqual(['foe2']);
         expect(out.dmDeciding).toBe(true);
     });
+});
+
+describe('cast reaction window with mana by weight', () => {
+    const rules = {
+        ...WFRP_RULES,
+        magicLayers: {
+            ...MAGIC_LAYERS_DEFAULTS,
+            payment: 'mana' as const,
+        },
+    };
+
+    const marked = withMagicLayer(
+        {
+            ...hero,
+            spellcasting: { ...hero.spellcasting, slotSpells: ['s1'] },
+        },
+        { rules, stored: {}, levels: { s1: 1 }, weights: { s1: 2 } }
+    );
+
+    const spent = (out: MutationResult) =>
+        out.participants.find((p) => p.basicInfo.id === 'hero')?.battleData
+            .abilityUsage?.[MANA_KEY]?.battle ?? 0;
+
+    it.each([true, false])(
+        'the probe saves nothing and the replay pays once (dispelled: %s)',
+        async (dispelled) => {
+            fake = reactionOf(['foe2']);
+            cancels = dispelled;
+
+            const ctx = base([marked, goblin, foe2]);
+
+            const mana = { ...ctx, meta: { ...ctx.meta, rules } };
+
+            const opened = await cast(mana);
+
+            const pending = counterPendingOf(opened.scene?.pendingChoice);
+
+            expect(spent(opened)).toBe(0);
+            expect(vi.mocked(executeCast)).toHaveBeenCalledTimes(1);
+
+            const out = await machine()(
+                { ...next(mana, opened), userId: 'user-2' },
+                react(pending!.shown.windowId, 'foe2')
+            );
+
+            expect(spent(out)).toBe(2);
+        }
+    );
 });

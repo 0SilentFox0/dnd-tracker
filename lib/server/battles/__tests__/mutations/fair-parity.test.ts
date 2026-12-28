@@ -163,6 +163,10 @@ import {
     setupFairScaling,
 } from '@/lib/utils/battle/balance/setup';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import {
+    ACTION_BUDGETS_DEFAULTS,
+    budgetRow,
+} from '@/lib/utils/rules/action-budgets/defaults';
 
 const setup = [
     ...['h1', 'h2', 'h3', 'h4'].map((id) => ({
@@ -224,6 +228,52 @@ describe('паритет: екран складу і старт бою дают�
             order.find((p) => p.basicInfo.sourceId === 'npc')?.battleData
                 .damageMultiplier
         ).toBeUndefined();
+    });
+
+    it('three actions a turn: the screen and the start agree', async () => {
+        const rules = {
+            ...DEFAULT_RULES,
+            actionBudgets: {
+                ...ACTION_BUDGETS_DEFAULTS,
+                mode: 'own' as const,
+                budgets: [budgetRow('main', 0, 3)],
+            },
+        };
+
+        const payload = (await getBalancePayload(
+            'camp',
+            rules
+        )) as unknown as SetupBalanceStats;
+
+        expect(payload.pace).toEqual({ heroes: 3, units: 3 });
+
+        const { scaling } = setupFairScaling(
+            setup,
+            payload,
+            undefined,
+            D20_MODEL
+        );
+
+        const { order } = await buildStartOrder(
+            'b1',
+            'camp',
+            setup as never,
+            null,
+            rules
+        );
+
+        for (const id of ['rat', 'wolf', 'mage']) {
+            const started = order.find((p) => p.basicInfo.sourceId === id);
+
+            expect(started?.battleData.hpMultiplier).toBeCloseTo(
+                scaling.units[id].hpMult,
+                10
+            );
+            expect(started?.battleData.damageMultiplier).toBeCloseTo(
+                scaling.units[id].dmgMult,
+                10
+            );
+        }
     });
 
     it('NPC-ворог відбирає частку цілі в масштабованих юнітів', async () => {

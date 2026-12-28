@@ -30,6 +30,7 @@ import {
     wfrpSoakSpellDamage,
     wfrpSpellPower,
 } from '@/systems/wfrpmagic/rules/spell-damage';
+import { WFRP_SPELL_WEIGHT } from '@/systems/wfrpmagic/rules/spell-weight';
 import { magicState } from '@/systems/wfrpmagic/rules/state';
 
 const withMiscast = (
@@ -103,5 +104,6 @@ export const WFRP_MAGIC: Partial<RuleSystemMagic> = {
     upcast: { steps: upcastSteps },
     tested: WFRP_TESTED_MAGIC,
     spellPower: wfrpSpellPower,
+    spellWeight: WFRP_SPELL_WEIGHT,
     soakSpellDamage: wfrpSoakSpellDamage,
 };

@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    moveBudget,
-    movementBudget,
-    remainingMovement,
-} from '../movement-budget';
+import { movementBudget, remainingMovement } from '../movement-budget';
 import { pathTo, reachable } from '../path';
 
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
@@ -138,34 +134,6 @@ describe('рух по сітці', () => {
         expect(marks.get('1:1')).toBe(1);
         expect(marks.get('0:0')).toBe(1);
         expect(marks.has('1:0')).toBe(false);
-    });
-});
-
-describe('moveBudget', () => {
-    const unit = at('g', { x: 0, y: 0 });
-
-    const dm = (cols: number, rows: number) =>
-        moveBudget(
-            {
-                map: { ...map, cols, rows },
-                dmUserId: 'dm-user',
-                rules: DEFAULT_RULES,
-            },
-            { ...unit, basicInfo: { ...unit.basicInfo, controlledBy: 'dm' } }
-        );
-
-    it('ДМ: така сама швидкість, як у гравця', () => {
-        expect(dm(100, 100)).toBe(6);
-        expect(dm(5, 5)).toBe(6);
-    });
-
-    it('гравець — залишок швидкості', () => {
-        expect(
-            moveBudget(
-                { map, dmUserId: null, rules: DEFAULT_RULES },
-                at('h', { x: 0, y: 0 })
-            )
-        ).toBe(6);
     });
 });
 

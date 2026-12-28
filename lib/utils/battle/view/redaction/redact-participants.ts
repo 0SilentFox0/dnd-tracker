@@ -141,6 +141,21 @@ function projectHp(p: BattleParticipant) {
     };
 }
 
+/** What else an enemy did is not told; the bought moves size its way on the map */
+function otherSideBudget(
+    budget: BattleData['actionBudget']
+): BattleData['actionBudget'] {
+    if (!budget) return undefined;
+
+    const { spent, extra, uses } = budget;
+
+    return {
+        ...(spent && { spent }),
+        ...(extra && { extra }),
+        ...(!!uses?.move && { uses: { move: uses.move } }),
+    };
+}
+
 /** `undefined` when the viewer may see none: a participant without scales looks the same */
 function otherSideScales(
     scales: BattleData['scales'],
@@ -170,6 +185,8 @@ function redactOne(
 
     const scales = otherSideScales(p.battleData.scales, rules);
 
+    const actionBudget = otherSideBudget(p.battleData.actionBudget);
+
     return {
         basicInfo: projectFields(p.basicInfo, BASIC_INFO_FIELDS),
         abilities: {
@@ -189,6 +206,7 @@ function redactOne(
             ...projectFields(p.battleData, BATTLE_DATA_FIELDS),
             activeEffects: redactEffects(activeEffects),
             ...(scales && { scales }),
+            ...(actionBudget && { actionBudget }),
             ...(last && { lastCheck: last }),
             attacks: (attacks ?? []).map(redactAttack),
             equippedArtifacts: [],
@@ -308,6 +326,7 @@ function redactPatch(
                     activeEffects:
                         battleData.activeEffects &&
                         redactEffects(battleData.activeEffects),
+                    actionBudget: otherSideBudget(battleData.actionBudget),
                     scales: otherSideScales(battleData.scales, rules),
                     lastCheck:
                         battleData.lastCheck &&

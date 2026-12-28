@@ -1,4 +1,5 @@
 import { payingScale } from './paying-scale';
+import { layersInForce } from './payment';
 import type { MagicPayment } from './schema';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
@@ -102,8 +103,7 @@ function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
 
     if (!roll) return false;
 
-    const bonus =
-        typeof roll.bonus === 'number' ? roll.bonus : facts.rollBonus;
+    const bonus = typeof roll.bonus === 'number' ? roll.bonus : facts.rollBonus;
 
     if (bonus === undefined) return false;
 
@@ -111,8 +111,7 @@ function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
 
     const needs = Array.from(
         { length: top - roll.fromLevel + 1 },
-        (_, i) =>
-            roll.atLeast + roll.perLevel * (roll.fromLevel + i) - bonus
+        (_, i) => roll.atLeast + roll.perLevel * (roll.fromLevel + i) - bonus
     );
 
     return needs.every((n) => n <= 1) || needs.every((n) => n > 20);
@@ -123,7 +122,7 @@ export function magicLayerConflicts(
     rules: Ruleset,
     facts: LayerFacts
 ): LayerConflict[] {
-    const { payment, shortfall, healthPrices, mana } = rules.magicLayers;
+    const { payment, shortfall, healthPrices, mana } = layersInForce(rules);
 
     const abilities = [
         ...facts.abilities,
@@ -136,6 +135,9 @@ export function magicLayerConflicts(
     ];
 
     const found: LayerConflict[] = [];
+
+    // with a weight the level tables and the campaign's roll play no part
+    const weighed = !!ruleSystemOf(rules).magic.spellWeight;
 
     const lost = namesOf(abilities, DEAD[payment]);
 
@@ -168,6 +170,7 @@ export function magicLayerConflicts(
         payment === 'health' || (shortfall === 'health' && payment !== 'none');
 
     if (
+        !weighed &&
         paysHealth &&
         facts.lowestMaxHp !== undefined &&
         Math.max(...healthPrices.slice(0, facts.top || 9)) >= facts.lowestMaxHp
@@ -175,6 +178,7 @@ export function magicLayerConflicts(
         found.push({ code: 'healthTooHigh' });
 
     if (
+        !weighed &&
         !facts.hasTable &&
         (payment === 'copies' || (payment === 'mana' && mana.max === 'slots'))
     )
@@ -190,7 +194,8 @@ export function magicLayerConflicts(
     )
         found.push({ code: 'noRaise' });
 
-    if (trivialRoll(rules, facts)) found.push({ code: 'rollTrivial' });
+    if (!weighed && trivialRoll(rules, facts))
+        found.push({ code: 'rollTrivial' });
 
     return found;
 }

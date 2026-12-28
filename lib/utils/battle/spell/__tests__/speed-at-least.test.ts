@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
-import { moveBudget } from '@/lib/utils/battle/grid';
+import { remainingMovement } from '@/lib/utils/battle/grid';
 import { castSpell } from '@/lib/utils/battle/spell';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -69,11 +69,11 @@ const budgetAfterCast = (caster: BattleParticipant): number => {
         map,
     });
 
-    return moveBudget(
-        { rules: DEFAULT_RULES, map, dmUserId: null },
+    return remainingMovement(
         r.allParticipantsUpdated.find(
             (p) => p.basicInfo.id === 'c'
-        ) as BattleParticipant
+        ) as BattleParticipant,
+        DEFAULT_RULES
     );
 };
 

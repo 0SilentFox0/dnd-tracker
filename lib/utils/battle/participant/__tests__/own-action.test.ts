@@ -11,6 +11,7 @@ import {
 } from '@/lib/utils/battle/participant/own-action';
 import { spendCastEconomy } from '@/lib/utils/battle/spell/cast/steps/finish';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 
 const effect = (id: string, endsOn?: ActiveEffect['endsOn']): ActiveEffect => ({
@@ -44,7 +45,7 @@ describe('ownAction states', () => {
         expect(
             ids(spendCastEconomy(
                 bearer(),
-                'reaction',
+                { cost: 'reaction' } as SpellDefinition,
                 { isDMCast: false },
                 DEFAULT_RULES
             ))

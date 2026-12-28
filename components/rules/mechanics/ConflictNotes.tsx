@@ -11,13 +11,13 @@ export function useConflictText(): (conflict: MechanicConflict) => string {
     return ({ code }) => t(code);
 }
 
-export function ConflictNotes({
+export function ConflictNotes<T extends { code: string }>({
     conflicts,
+    textOf,
 }: {
-    conflicts: readonly MechanicConflict[];
+    conflicts: readonly T[];
+    textOf: (conflict: T) => string;
 }) {
-    const textOf = useConflictText();
-
     if (conflicts.length === 0) return null;
 
     return (

@@ -32,6 +32,22 @@ export interface ActionsLeft {
     max: number;
 }
 
+export interface BudgetLeft {
+    id: string;
+    left: number;
+    max: number;
+}
+
+export interface EconomyLose {
+    /** Also drops the pool of extra actions and every budget besides the bonus one */
+    all?: true;
+    /**
+     * The act has its own price, so a budget does not lose the whole stock: 'paid' was paid already,
+     * a use takes its price. The system's own turn ignores it.
+     */
+    price?: ActionUse | 'paid';
+}
+
 export interface EconomyReset {
     rules: Ruleset;
     lost: readonly SpendKind[];
@@ -46,17 +62,18 @@ export interface RuleSystemEconomy {
         cost: ActionCost,
         rules: Ruleset
     ): EconomyBlock | null;
+    /** Whether an act of this cost could be started now */
+    canBegin(p: BattleParticipant, cost: ActionCost): boolean;
     /** Action state only: ending effects is `spendOwnAction`'s job */
     spend(
         p: BattleParticipant,
         cost: ActionCost,
         rules: Ruleset
     ): BattleParticipant;
-    /** `all` also drops the pool of extra actions */
     lose(
         p: BattleParticipant,
         kinds: readonly SpendKind[],
-        opts?: { all?: true }
+        opts?: EconomyLose
     ): BattleParticipant;
     /** Drops the pool of extra actions; the same object when there is none */
     expire(p: BattleParticipant): BattleParticipant;
@@ -67,5 +84,12 @@ export interface RuleSystemEconomy {
     grant(p: BattleParticipant, n: number): BattleParticipant;
     reset(p: BattleParticipant, ctx: EconomyReset): BattleParticipant;
     left(p: BattleParticipant, rules: Ruleset): ActionsLeft[];
+    budgets(p: BattleParticipant): BudgetLeft[];
     untouched(p: BattleParticipant): boolean;
+    /** "Already acted this turn" */
+    acted(p: BattleParticipant): boolean;
+    /** Units of the main budget the cost takes */
+    mainPrice(cost: ActionCost): number;
+    /** Of the `n` further strikes of an attack about to be bought, how many it gets */
+    extraStrikes(p: BattleParticipant, n: number): number;
 }

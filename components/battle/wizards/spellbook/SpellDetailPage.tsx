@@ -150,6 +150,8 @@ function CastActions({
 
     const payBlock = view.payBlock(selected);
 
+    const actionReason = view.actionReason(selected);
+
     return (
         <>
             <HudButton
@@ -171,6 +173,9 @@ function CastActions({
             </HudButton>
             {payBlock && (
                 <p className="text-xs text-red-700">{text(payBlock)}</p>
+            )}
+            {actionReason && (
+                <p className="text-xs text-red-700">{text(actionReason)}</p>
             )}
             {limitLine && (
                 <p className="text-xs text-muted-foreground">

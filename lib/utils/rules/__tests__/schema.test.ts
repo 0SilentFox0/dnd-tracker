@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { parseRulesCached } from '../schema';
 
+import { ACTION_BUDGETS_DEFAULTS } from '@/lib/utils/rules/action-budgets/defaults';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import { seedReadyMechanics } from '@/lib/utils/rules/mechanics/ready/seed';
 import { seedReadyScales } from '@/lib/utils/rules/scales/ready/seed';
@@ -79,6 +80,7 @@ describe('parseRules', () => {
             customMechanics: { list: [] },
             scales: { list: [] },
             magicLayers: MAGIC_LAYERS_DEFAULTS,
+            actionBudgets: ACTION_BUDGETS_DEFAULTS,
             defaultAttacks: {
                 meleeName: 'Unarmed Strike',
                 rangedName: 'Ranged Attack',

@@ -5,6 +5,7 @@ import {
     weakestPerTier,
 } from './enemy-scale';
 import type { RosterEntry } from './fair';
+import { paceFactors } from './pace-apply';
 import { effectiveUnit, type PartyPower } from './party-power';
 import type { UnitStats } from './stats';
 
@@ -183,9 +184,27 @@ export function pickEnemyRoster(
 
     if (!found.best) return null;
 
-    const { roster, hpScale, dmgScale, within } = found.best;
+    const { best } = found;
 
-    return { roster, hpScale, dmgScale, withinTolerance: within };
+    return inBattleScales(best, paceFactors(party));
+}
+
+/** The multipliers the battle applies, see `computeFairScaling` */
+function inBattleScales(
+    best: {
+        roster: PickedEnemy[];
+        hpScale: number;
+        dmgScale: number;
+        within: boolean;
+    },
+    pace: { heroes: number; units: number }
+): PickResult {
+    return {
+        roster: best.roster,
+        hpScale: best.hpScale * pace.heroes,
+        dmgScale: best.dmgScale / pace.units,
+        withinTolerance: best.within,
+    };
 }
 
 function compareScore(a: number[], b: number[]): number {

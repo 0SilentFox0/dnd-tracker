@@ -19,6 +19,8 @@ interface RestDialogProps {
     kinds: readonly RestKind[];
     /** The system's words on what each rest gives back */
     Note?: ComponentType<{ campaignId: string }>;
+    /** The one rest of a base without rests of its own: only mana returns */
+    shared?: { session: boolean };
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }
@@ -28,6 +30,7 @@ export function RestDialog({
     characters,
     kinds,
     Note,
+    shared,
     open,
     onOpenChange,
 }: RestDialogProps) {
@@ -52,7 +55,11 @@ export function RestDialog({
             open={open}
             onOpenChange={onOpenChange}
             title={t('title')}
-            description={Note && <Note campaignId={campaignId} />}
+            description={
+                shared
+                    ? t(shared.session ? 'sharedSession' : 'shared')
+                    : Note && <Note campaignId={campaignId} />
+            }
             footer={
                 <Button
                     type="button"
@@ -63,23 +70,25 @@ export function RestDialog({
                 </Button>
             }
         >
-            <div className="mb-3 grid grid-cols-2 gap-2">
-                {kinds.map((k) => (
-                    <Button
-                        key={k}
-                        type="button"
-                        variant="outline"
-                        aria-pressed={kind === k}
-                        onClick={() => setKind(k)}
-                        className={cn(
-                            kind === k &&
-                                'border-hud-accent bg-hud-panel-2'
-                        )}
-                    >
-                        {t(k)}
-                    </Button>
-                ))}
-            </div>
+            {kinds.length > 1 && (
+                <div className="mb-3 grid grid-cols-2 gap-2">
+                    {kinds.map((k) => (
+                        <Button
+                            key={k}
+                            type="button"
+                            variant="outline"
+                            aria-pressed={kind === k}
+                            onClick={() => setKind(k)}
+                            className={cn(
+                                kind === k &&
+                                    'border-hud-accent bg-hud-panel-2'
+                            )}
+                        >
+                            {t(k)}
+                        </Button>
+                    ))}
+                </div>
+            )}
             <CharacterPickList characters={characters} checked={checked} />
         </ResponsiveDialog>
     );

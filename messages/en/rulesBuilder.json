@@ -217,7 +217,8 @@
         "add": "Changes by"
       },
       "amount": "By how much",
-      "restUnavailable": "These rules have no rests: turn on \"Keep resources between battles\""
+      "restUnavailable": "These rules have no rests: turn on \"Keep resources between battles\"",
+      "restUnavailableBase": "These rules have no such rest"
     },
     "thresholds": {
       "title": "Thresholds",
@@ -381,5 +382,11 @@
       "rollTrivial": "The roll cannot be failed or cannot be passed"
     },
     "scaleOutside": "Outside battle only a scale kept between battles pays."
+  },
+  "actionBudgets": {
+    "presets": {
+      "threeActions": "Three actions",
+      "threeActionsBonusMagic": "Three actions, magic as a bonus"
+    }
   }
 }

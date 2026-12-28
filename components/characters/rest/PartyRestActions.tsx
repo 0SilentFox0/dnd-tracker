@@ -13,6 +13,7 @@ import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useRest } from '@/lib/hooks/characters';
 import { useConfirm } from '@/lib/hooks/common';
 import { useRuleSystem } from '@/lib/hooks/systems';
+import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import type { CharacterListItem } from '@/types/characters';
 
 function RestButtons({
@@ -68,7 +69,8 @@ export function PartyRestActions({
 
     const ooc = rules?.outOfCombat;
 
-    const kinds = system?.rest.kinds ?? [];
+    const { kinds, shared } =
+        ooc && system ? restKindsOf(rules) : { kinds: [], shared: false };
 
     const Panel =
         key && ooc?.persistResources
@@ -91,9 +93,12 @@ export function PartyRestActions({
             },
         });
 
-    const resting = characters
-        .filter((c) => c.resources?.shortRestOpen)
-        .map((c) => c.id);
+    // a shared rest has no window to close
+    const resting = shared
+        ? []
+        : characters
+              .filter((c) => c.resources?.shortRestOpen)
+              .map((c) => c.id);
 
     return (
         <>
@@ -137,6 +142,11 @@ export function PartyRestActions({
                         characters={characters}
                         kinds={kinds}
                         Note={key ? systemUiOf(key).rest?.DialogNote : undefined}
+                        shared={
+                            shared
+                                ? { session: !!system?.rest.onSession }
+                                : undefined
+                        }
                         open={v}
                         onOpenChange={(o) => !o && setOpen(null)}
                     />

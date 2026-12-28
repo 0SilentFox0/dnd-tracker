@@ -1,6 +1,9 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import {
+    payMove,
+    reachableMovement,
+} from '@/lib/utils/battle/economy/move';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
-import { remainingMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 
@@ -19,7 +22,7 @@ export function grantMoveBlock(
     if (caster.battleData.abilityUsage?.[grant.key ?? '']?.lastRound === round)
         return API_ERRORS.GRANT_MOVE_SPENT;
 
-    return remainingMovement(caster, rules) < cellsOf(grant.moveFeet, rules)
+    return reachableMovement(caster, rules) < cellsOf(grant.moveFeet, rules)
         ? API_ERRORS.GRANT_MOVE_SHORT
         : null;
 }
@@ -34,7 +37,7 @@ export function spendGrantMove(
 
     const used = p.battleData.abilityUsage?.[grant.key ?? ''];
 
-    return {
+    const moved = {
         ...p,
         battleData: {
             ...p.battleData,
@@ -52,4 +55,6 @@ export function spendGrantMove(
             },
         },
     };
+
+    return payMove(moved, rules);
 }

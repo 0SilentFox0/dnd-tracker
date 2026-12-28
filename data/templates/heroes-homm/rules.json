@@ -126,6 +126,27 @@
       "testFail": "half"
     }
   },
+  "actionBudgets": {
+    "mode": "system",
+    "budgets": [
+      {
+        "id": "main",
+        "name": "",
+        "color": "#d3b060",
+        "perTurn": 1
+      },
+      {
+        "id": "minor",
+        "name": "",
+        "color": "#4f81bd",
+        "perTurn": 1
+      }
+    ],
+    "costs": {},
+    "limits": [],
+    "recorded": "keep",
+    "extraAttacks": "each"
+  },
   "spellIngredients": {
     "enabled": false,
     "autoPay": true

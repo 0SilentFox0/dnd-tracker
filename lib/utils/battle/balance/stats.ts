@@ -34,6 +34,8 @@ export interface UnitStats {
     resist?: Record<string, number>;
     spell?: UnitSpellPower;
     summon?: boolean;
+    /** Strikes of one attack action, already in `dpr`; absent for one */
+    strikes?: number;
     cr?: number;
     xp?: number;
 }

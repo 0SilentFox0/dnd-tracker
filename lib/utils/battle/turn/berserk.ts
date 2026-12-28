@@ -173,7 +173,8 @@ export function runBerserkTurn(params: BerserkTurnParams): {
     const forced = params.pick === 'randomInReach';
 
     const cannotAct =
-        !forced && !canPay(berserker, { kind: 'main' }, params.rules);
+        !forced &&
+        !canPay(berserker, { kind: 'main', use: 'attack' }, params.rules);
 
     const allVictims = participants.filter(
         (p) => p.basicInfo.id !== participantId && isTargetable(p)

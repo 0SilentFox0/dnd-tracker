@@ -23,6 +23,8 @@ import {
     controlledByDm,
     type DmIds,
 } from '@/lib/utils/battle/participant/control/control-ownership';
+import { castChoice, isFree } from '@/lib/utils/battle/spell/pay/choice';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { spellLimitBlock } from '@/lib/utils/battle/spell/source/limits';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
@@ -219,7 +221,14 @@ function spellOptionsFor(
 
         if (!p.spellcasting.knownSpells.includes(spell.id)) return [];
 
-        if (spell.level === 0) return [{ ...base, slotLevels: [] }];
+        const layer = layerOf(p);
+
+        if (
+            layer
+                ? isFree(layer, castChoice(rules, spell))
+                : spell.level === 0
+        )
+            return [{ ...base, slotLevels: [] }];
 
         const slotLevels = slotLevelsFor(p, spell, rules);
 

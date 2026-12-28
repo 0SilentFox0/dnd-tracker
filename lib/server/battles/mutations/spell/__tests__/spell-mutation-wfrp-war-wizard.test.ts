@@ -9,6 +9,9 @@ import {
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
+import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
+import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { hasMomentum } from '@/systems/wfrp/rules/combat/momentum';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -83,7 +86,12 @@ const hero = (talent: boolean): BattleParticipant => {
     );
 };
 
-const run = (row: Spell, ps: BattleParticipant[]) => {
+const WITH_MANA = {
+    ...CANON,
+    magicLayers: { ...MAGIC_LAYERS_DEFAULTS, payment: 'mana' as const },
+};
+
+const run = (row: Spell, ps: BattleParticipant[], rules = CANON) => {
     const ctx = context({ participants: ps });
 
     return createSpellMutation(
@@ -92,7 +100,7 @@ const run = (row: Spell, ps: BattleParticipant[]) => {
             loadPool: async () => ({ units: [], races: [] as never }),
         },
         {}
-    )({ ...ctx, meta: { ...ctx.meta, rules: CANON } }, {
+    )({ ...ctx, meta: { ...ctx.meta, rules } }, {
         casterId: 'hero',
         spellId: 's1',
         targetIds: ['gob'],
@@ -116,6 +124,31 @@ describe('War Wizard cast through the spell mutation', () => {
 
     it('refuses a CN 6 spell with the Action spent', async () => {
         await expect(run(bolt(6), [hero(true), goblin])).rejects.toBeDefined();
+    });
+
+    it('the second spell of a turn costs Momentum and its own mana', async () => {
+        const marked = withMagicLayer(
+            {
+                ...hero(true),
+                spellcasting: {
+                    ...hero(true).spellcasting,
+                    slotSpells: ['s1'],
+                },
+            },
+            {
+                rules: WITH_MANA,
+                stored: {},
+                levels: { s1: 1 },
+                weights: { s1: 4 },
+            }
+        );
+
+        const out = await run(bolt(4), [marked, goblin], WITH_MANA);
+
+        const after = heroOf(out.participants);
+
+        expect(hasMomentum(after)).toBe(false);
+        expect(after.battleData.abilityUsage?.[MANA_KEY]?.battle).toBe(4);
     });
 
     it('refuses without the talent', async () => {

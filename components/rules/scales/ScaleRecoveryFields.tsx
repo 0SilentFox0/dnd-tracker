@@ -18,11 +18,14 @@ const REST_EVENTS: readonly RecoveryEvent[] = [
 export function ScaleRecoveryFields({
     scale,
     restsOff,
+    missing,
     onChange,
 }: {
     scale: Scale;
     /** The rules have no rests, so a rest recovery never runs */
     restsOff: boolean;
+    /** Rest events the rules have no rest for */
+    missing: readonly RecoveryEvent[];
     onChange: (recovery: ScaleRecovery[]) => void;
 }) {
     const t = useTranslations('rulesBuilder.scales.recovery');
@@ -94,9 +97,14 @@ export function ScaleRecoveryFields({
                             <X aria-hidden />
                         </Button>
                     </div>
-                    {restsOff && REST_EVENTS.includes(r.on) && (
+                    {((restsOff && REST_EVENTS.includes(r.on)) ||
+                        missing.includes(r.on)) && (
                         <p className="text-sm text-hud-muted">
-                            {t('restUnavailable')}
+                            {t(
+                                restsOff
+                                    ? 'restUnavailable'
+                                    : 'restUnavailableBase'
+                            )}
                         </p>
                     )}
                 </div>

@@ -945,3 +945,69 @@ describe('redactParticipantsForViewer: DCs of effects', () => {
         );
     });
 });
+
+describe('the actions of another side', () => {
+    const actionBudget = {
+        spent: { main: 2 },
+        extra: { main: 1 },
+        uses: { move: 1, 'action:hide': 1, spell: 1, ability: 2 },
+    };
+
+    const budgeted = (p: BattleParticipant): BattleParticipant => ({
+        ...p,
+        battleData: { ...p.battleData, actionBudget },
+    });
+
+    const shown = {
+        spent: { main: 2 },
+        extra: { main: 1 },
+        uses: { move: 1 },
+    };
+
+    const patchOf = (p: BattleParticipant) => ({
+        id: p.basicInfo.id,
+        battleData: { actionBudget: p.battleData.actionBudget },
+    });
+
+    it('tells only the counts and the bought moves', () => {
+        const raw = budgeted(foe());
+
+        const [p] = redactParticipantsForViewer(player, [raw], DEFAULT_RULES);
+
+        expect(p.battleData.actionBudget).toEqual(shown);
+
+        const [patch] = redactPatchesForViewer(
+            player,
+            [patchOf(raw)],
+            [raw],
+            DEFAULT_RULES
+        );
+
+        expect(patch.battleData?.actionBudget).toEqual(shown);
+    });
+
+    it('tells the owner and the DM everything', () => {
+        const raw = budgeted({
+            ...foe(),
+            basicInfo: { ...foe().basicInfo, controlledBy: 'u1' },
+        });
+
+        for (const viewer of [player, { ...player, isDM: true }]) {
+            const [p] = redactParticipantsForViewer(
+                viewer,
+                [raw],
+                DEFAULT_RULES
+            );
+
+            const [patch] = redactPatchesForViewer(
+                viewer,
+                [patchOf(raw)],
+                [raw],
+                DEFAULT_RULES
+            );
+
+            expect(p.battleData.actionBudget).toEqual(actionBudget);
+            expect(patch.battleData?.actionBudget).toEqual(actionBudget);
+        }
+    });
+});

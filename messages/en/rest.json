@@ -21,7 +21,9 @@
     "description": "Short: pact slots, “until short rest” charges, the hit dice window. Long: everything, {hitDice, select, all {all hit dice} other {half of the hit dice}}, exhaustion −1. Dead characters are skipped.",
     "short": "Short",
     "long": "Long",
-    "start": "Start rest"
+    "start": "Start rest",
+    "shared": "Brings all mana back.",
+    "sharedSession": "Brings all mana back. “New session” restores Fortune and ability charges."
   },
   "party": {
     "rest": "Rest",

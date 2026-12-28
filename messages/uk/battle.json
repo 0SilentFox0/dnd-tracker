@@ -413,6 +413,7 @@
     "conflict": "Стан бою змінився, повторіть дію",
     "actionFailed": "Дію не виконано",
     "endTurnTitle": "Завершити хід?",
+    "endTurnActionsLeft": "{n, plural, one {Лишилася # дія} few {Лишилося # дії} many {Лишилося # дій} other {Лишилося # дії}}.",
     "endTurnDescription": "Дію ще не використано.",
     "endTurnConfirm": "Завершити",
     "skippedCells": "{count, plural, one {Пропущено # клітинку} few {Пропущено # клітинки} many {Пропущено # клітинок} other {Пропущено # клітинок}} (зайняті або поза полем)"
@@ -475,6 +476,10 @@
     "banner": "Раунд {round} · Хід: {name}",
     "skip": "Пропустити заставку"
   },
+  "refusal": {
+    "notEnoughActions": "Потрібно {need, plural, one {# дія} few {# дії} many {# дій} other {# дії}}, є {left}",
+    "actionLimit": "Ліміт на цей хід вичерпано: {use}"
+  },
   "dock": {
     "checkWaiting": "Чекає перевірка",
     "choiceWaiting": "Чекає вибір",
@@ -485,6 +490,8 @@
     "spent": "використано",
     "endTurn": "Кінець ходу",
     "waiting": "Хід: {name}",
+    "price": "{n, plural, one {# дія} few {# дії} many {# дій} other {# дії}}",
+    "priceOf": "{name}: {n}",
     "move": "Рух",
     "panelTitle": "Дії"
   },
@@ -588,5 +595,12 @@
     "value": "{value} з {max}",
     "thresholds": "Пороги: {names}",
     "deleted": "Шкалу видалено"
+  },
+  "uses": {
+    "secondAttack": "Друга атака",
+    "spell": "Закляття",
+    "item": "Вміння предмета",
+    "gear": "Зміна спорядження",
+    "control": "Керування закляттям"
   }
 }

@@ -15,9 +15,12 @@ import {
     updateParticipant,
 } from '@/lib/utils/abilities/engine/core/participants';
 import { reactionsOf } from '@/lib/utils/battle/actions/access';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import { blockOf } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
+import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 import {
     banishedActionBlock,
+    fallsInMain,
     restrictedActionBlock,
 } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -265,30 +268,32 @@ function assertActionAvailable(
         if (blocker) throw ruleErrorOf('action_rejected', blocker);
     } else assertCanAct(ctx, caster.basicInfo.id, { skipGate: free });
 
-    const isBonus = definition.cost === 'bonusAction';
-
     // attack and spell share one turn action; a DM free cast does not spend it
+    const cost = costOfSpell(definition);
 
-    if (
-        !free &&
-        !noAction &&
-        definition.cost !== 'reaction' &&
-        !canPay(
-            caster,
-            { kind: isBonus ? 'minor' : 'main', use: 'spell' },
-            ctx.meta.rules
-        )
-    ) {
-        throw new BattleRuleError(
+    const block =
+        !free && !noAction && cost.kind !== 'reaction'
+            ? blockOf(caster, cost, ctx.meta.rules)
+            : null;
+
+    if (block)
+        throw ruleErrorOf(
             'action_used',
-            isBonus ? API_ERRORS.BONUS_ACTION_USED : API_ERRORS.ACTION_USED
+            economyRefusal(
+                block,
+                cost.kind === 'minor'
+                    ? API_ERRORS.BONUS_ACTION_USED
+                    : API_ERRORS.ACTION_USED,
+                cost,
+                ctx.meta.rules
+            )
         );
-    }
 
     const restricted = free
         ? null
-        : !noAction && definition.cost === 'action'
-          ? restrictedActionBlock(caster, 'spell', ctx.meta.rules)
+        : !noAction &&
+            fallsInMain(cost, ctx.meta.rules, definition.cost === 'action')
+          ? restrictedActionBlock(caster, 'spell', ctx.meta.rules, cost)
           : banishedActionBlock(caster, 'spell');
 
     if (restricted) throw ruleErrorOf('action_rejected', restricted);

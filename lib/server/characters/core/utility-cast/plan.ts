@@ -23,7 +23,12 @@ import {
     layerRollDue,
     throwLayerRoll,
 } from '@/lib/utils/battle/spell/pay/roll';
-import { type CastShare, spendShare } from '@/lib/utils/battle/spell/pay/share';
+import {
+    type CastShare,
+    halvable,
+    spendShare,
+    testFailShare,
+} from '@/lib/utils/battle/spell/pay/share';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -135,12 +140,7 @@ export async function planUtilityCast(
     if (body.ritual && !definition.ritual)
         throw new ContentError(API_ERRORS.OOC_CAST_NOT_RITUAL, 422);
 
-    const payment = payForCast(
-        outOfBattle(participant, rules),
-        spell,
-        body,
-        rules
-    );
+    const payment = payForCast(participant, spell, body, rules);
 
     const test = payment.roll ?? rollCastTest(participant, spell, rules);
 
@@ -178,18 +178,24 @@ async function loadUtilitySpell(id: string, campaignId: string) {
 }
 
 function payForCast(
-    participant: BattleParticipant,
-    spell: Pick<UtilityCastPlan['spell'], 'id' | 'level'>,
+    built: BattleParticipant,
+    spell: UtilityCastPlan['spell'],
     { castLevel, ritual, slotKey: asked }: UtilityCastInput,
     rules: Ruleset
 ): CastPayment {
+    const participant = outOfBattle(built, rules);
+
     const level = castLevel ?? spell.level;
+
+    const weighed = !!participant.spellcasting.layer?.weight;
 
     if (level < spell.level)
         throw new ContentError(API_ERRORS.SLOT_TOO_LOW, 422);
 
     const resource =
-        level > 0 && !ritual ? castResourceOf(rules, participant) : undefined;
+        (level > 0 || weighed) && !ritual
+            ? castResourceOf(rules, participant)
+            : undefined;
 
     if (!resource)
         return {
@@ -229,7 +235,18 @@ function payForCast(
 
     const cast = layer ? (can.castLevel ?? spell.level) : level;
 
-    const { roll, share } = rollOnSheet(rules, participant, cast);
+    const onSheet = rollOnSheet(rules, participant, cast);
+
+    // a price by weight depends on the base's own test, so it is thrown before the payment
+    const roll =
+        onSheet.roll ??
+        (weighed ? rollCastTest(built, spell, rules) : undefined);
+
+    const share = onSheet.share
+        ? halvable(onSheet.share, participant, slotKey)
+        : roll && !roll.success
+          ? testFailShare(participant, slotKey)
+          : undefined;
 
     const after = spendShare(rules, participant, choice, share);
 

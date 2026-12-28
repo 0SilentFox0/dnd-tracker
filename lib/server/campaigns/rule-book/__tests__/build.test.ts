@@ -274,3 +274,37 @@ describe('rule book: settings that are words', () => {
         expect(text).toContain('DMG 2024');
     });
 });
+
+describe('the magic section of a base that prices by weight', () => {
+    const wfrp = {
+        system: { key: 'wfrp', modules: ['wfrpmagic'] },
+    };
+
+    const text = async (over: object, locale: 'uk' | 'en') =>
+        JSON.stringify(
+            section(
+                await buildRuleBook({ ...wfrp, ...layers(over) }, locale),
+                'magic'
+            ) ?? null
+        );
+
+    it.each(LOCALES)('tells the rate, not the level tables (%s)', async (l) => {
+        const out = await text(
+            { payment: 'mana', shortfall: 'health', roll },
+            l
+        );
+
+        expect(out).toContain(l === 'uk' ? 'Складність' : 'Casting number');
+        expect(out).toContain(l === 'uk' ? 'половину ціни' : 'half the price');
+        expect(out).toContain('0.5');
+        expect(out).not.toContain('1: 2; 2: 3');
+        expect(out).not.toMatch(
+            l === 'uk' ? /слот|Короткий|рівн/ : /slot|short rest|level/i
+        );
+        expect(out).not.toMatch(RAW);
+    });
+
+    it('says nothing of a payment left from another base', async () => {
+        expect(await text({ payment: 'copies', roll }, 'en')).toBe('null');
+    });
+});

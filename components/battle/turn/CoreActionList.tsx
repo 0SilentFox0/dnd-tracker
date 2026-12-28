@@ -63,7 +63,7 @@ export function CoreActionList({
             role="radiogroup"
             aria-label={t('action')}
         >
-            {items.map(({ key, cost, ok, reason }) => {
+            {items.map(({ key, cost, ok, reason, price }) => {
                 const Icon = ACTION_ICONS[key];
 
                 return (
@@ -81,10 +81,11 @@ export function CoreActionList({
                                 />
                             ),
                             title: tActions(`coreActions.${key}`),
-                            meta:
-                                cost === 'movement'
-                                    ? t('movement')
-                                    : tCost(cost),
+                            meta: price
+                                ? text(price)
+                                : cost === 'movement'
+                                  ? t('movement')
+                                  : tCost(cost),
                             note: (
                                 <>
                                     {tDescription(

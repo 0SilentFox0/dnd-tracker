@@ -18,18 +18,18 @@ import {
 } from '@/lib/server/content/operations/module-operations';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
 import { contentOperationSchema } from '@/lib/server/content/operations/service';
+import { AI_HIDDEN_RULE_SECTIONS } from '@/lib/server/content/schema/ai-rule-sections';
 import { pageSourceDiff } from '@/lib/server/templates/sync/page-diff';
 import { rulesetPatchSchemaFor } from '@/lib/utils/rules/schema';
 import { ALL_SECTIONS } from '@/lib/utils/rules/section-registry';
 import type { SourceDiff } from '@/types/campaign/campaigns';
 
 // until stage 6: campaign mechanics more than double the schema a model reads
-const {
-    customMechanics: _off,
-    scales: _noScales,
-    magicLayers: _noMagicLayers,
-    ...AI_RULE_SECTIONS
-} = ALL_SECTIONS;
+const AI_RULE_SECTIONS = Object.fromEntries(
+    Object.entries(ALL_SECTIONS).filter(
+        ([name]) => !AI_HIDDEN_RULE_SECTIONS.includes(name)
+    )
+);
 
 const inputOf = (id: string) =>
     id === 'rules.update'

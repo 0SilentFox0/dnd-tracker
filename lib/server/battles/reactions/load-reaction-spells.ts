@@ -52,7 +52,7 @@ const interrupts = ({ spellEffects }: Spell) =>
 
 export const interruptSpellsIn = (rows: Spell[]): InterruptSpell[] =>
     rows.filter(interrupts).map((row) => {
-        const { targeting } = readSpellDefinition(row);
+        const { targeting, casting } = readSpellDefinition(row);
 
         const reach = 'range' in targeting ? targeting.range : undefined;
 
@@ -60,6 +60,7 @@ export const interruptSpellsIn = (rows: Spell[]): InterruptSpell[] =>
             id: row.id,
             name: row.name,
             level: row.level,
+            casting: casting ?? null,
             range: (typeof reach === 'number' && reach) || 60,
         };
     });

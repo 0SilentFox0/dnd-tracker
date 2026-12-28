@@ -413,6 +413,7 @@
     "conflict": "The battle state changed, repeat the action",
     "actionFailed": "The action failed",
     "endTurnTitle": "End the turn?",
+    "endTurnActionsLeft": "{n, plural, one {# action left} other {# actions left}}.",
     "endTurnDescription": "The action has not been used yet.",
     "endTurnConfirm": "End turn",
     "skippedCells": "{count, plural, one {Skipped # cell} other {Skipped # cells}} (occupied or off the map)"
@@ -475,6 +476,10 @@
     "banner": "Round {round} · Turn: {name}",
     "skip": "Skip intro"
   },
+  "refusal": {
+    "notEnoughActions": "Needs {need, plural, one {# action} other {# actions}}, {left} left",
+    "actionLimit": "No more of this this turn: {use}"
+  },
   "dock": {
     "checkWaiting": "A check is waiting",
     "choiceWaiting": "A choice is waiting",
@@ -485,6 +490,8 @@
     "spent": "used",
     "endTurn": "End turn",
     "waiting": "Turn: {name}",
+    "price": "{n, plural, one {# action} other {# actions}}",
+    "priceOf": "{name}: {n}",
     "move": "Move",
     "panelTitle": "Actions"
   },
@@ -588,5 +595,12 @@
     "value": "{value} of {max}",
     "thresholds": "Thresholds: {names}",
     "deleted": "Scale deleted"
+  },
+  "uses": {
+    "secondAttack": "Second attack",
+    "spell": "Spell",
+    "item": "Item ability",
+    "gear": "Change of gear",
+    "control": "Spell control"
   }
 }

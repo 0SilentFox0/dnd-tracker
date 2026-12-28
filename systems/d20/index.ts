@@ -1,4 +1,5 @@
 import { D20_ACTIONS } from './rules/actions';
+import { D20_ACTION_USES } from './rules/actions/action-uses';
 import {
     D20_ATTACK_HOOKS,
     d20AbortedRoll,
@@ -138,6 +139,7 @@ export const D20_MODULE: RuleSystemDefinition = {
         onDamaged: [concentrationFallout],
         turn: D20_TURN,
         actions: D20_ACTIONS,
+        actionUses: D20_ACTION_USES,
         reactions: D20_REACTIONS,
         offTurnActions: D20_OFF_TURN_ACTIONS,
         saves: D20_SAVES,

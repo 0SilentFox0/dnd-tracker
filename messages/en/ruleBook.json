@@ -118,6 +118,16 @@
         "none": "On a failure nothing is paid"
       },
       "effects": "What a failure does: {effects}"
+    },
+    "weight": {
+      "rate": "Mana per unit ({weight}): {amount}",
+      "healthRate": "Health per unit ({weight}) when mana runs short: {amount}",
+      "testFail": {
+        "full": "A failed test costs the full price",
+        "half": "A failed test costs half the price",
+        "none": "A failed test costs nothing"
+      },
+      "rest": "A rest brings everything back"
     }
   }
 }

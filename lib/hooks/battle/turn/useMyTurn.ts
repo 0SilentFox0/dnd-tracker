@@ -29,7 +29,9 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
 
     const { actionEconomy, tested, serverJudged } = useBattleRules();
 
-    const turn = usePlayerTurn(hero, useBonusSpells(hero));
+    const knownSpells = useKnownSpells(hero);
+
+    const turn = usePlayerTurn(hero, useBonusSpells(hero), knownSpells);
 
     const attack = useAttackWizard(hero, turn.actions.afterAction, {
         systemInput: serverJudged && systemRoll,
@@ -58,8 +60,6 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
         canSecondaryAttack(hero, battle.rules) ||
         movableZonesOf(battle.map, hero.basicInfo.id, 'bonusAction').length > 0;
 
-    const knownSpells = useKnownSpells(hero);
-
     const hasMagic =
         (!tested &&
             (castResourceOf(battle.rules, hero)?.hasAvailable(hero) ??
@@ -70,14 +70,14 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
 
     const {
         phase,
-        status: { actionUsed, attackLeft, skipped },
+        status: { attackUsed, attackLeft, skipped },
     } = turn;
 
     const heroId = hero.basicInfo.id;
 
     const attackReady = turnAllowsAttack({
         phase,
-        actionUsed,
+        actionUsed: attackUsed,
         skipped,
         attackLeft,
     });

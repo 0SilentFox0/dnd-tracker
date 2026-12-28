@@ -90,6 +90,9 @@ function translateParams(
     if (!params) return params;
 
     const translate = (name: string, value: ErrorParams[string]) => {
+        // a nested ref, such as the name of an act inside a refusal
+        if (typeof value === 'object') return translateIssue(t, value);
+
         if (typeof value !== 'string' || !t.has(value)) return value;
 
         const { [name]: _self, ...rest } = params;

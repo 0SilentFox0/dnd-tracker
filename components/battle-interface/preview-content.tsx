@@ -10,6 +10,7 @@ import { RoundBadge } from '@/components/battle/scene/layout/BattleTopBar';
 import { DockPlate } from '@/components/battle/turn/dock/DockPlate';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useBattleSceneData, useHudBlock } from '@/lib/hooks/battle';
+import { dockBudgets } from '@/lib/utils/battle/view/dock/dock-status';
 import type { HudBlockId } from '@/types/battle/interface';
 
 const noop = () => {};
@@ -25,6 +26,11 @@ function Hero() {
 function Dock() {
     const { collapsed } = useHudBlock('dock', true);
 
+    const {
+        battle: { rules },
+        roster: { hero },
+    } = useBattleSceneData();
+
     return (
         <DockPlate
             status={{
@@ -32,6 +38,7 @@ function Dock() {
                 bonusAvailable: true,
                 reactionAvailable: true,
                 exhausted: false,
+                budgets: hero ? dockBudgets(hero, rules) : undefined,
             }}
             economy={{ bonusAction: true, reaction: true }}
             move={{ used: 10, max: 30 }}

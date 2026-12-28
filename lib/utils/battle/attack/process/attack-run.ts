@@ -1,4 +1,3 @@
-import { actionEconomyOf } from '@/lib/utils/battle/actions/access';
 import { spendAttack } from '@/lib/utils/battle/attack/attacks-left';
 import {
     activeEffectIds,
@@ -11,7 +10,8 @@ import {
     put,
 } from '@/lib/utils/battle/common/action-flow';
 import { damageDiceSlots } from '@/lib/utils/battle/damage/attack-parts';
-import { applyBonusActionUsed } from '@/lib/utils/battle/participant/helpers';
+import { spendOwnAction } from '@/lib/utils/battle/economy/access';
+import { secondAttackCost } from '@/lib/utils/battle/economy/costs';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { runAutoReactions } from '@/lib/utils/battle/spell/auto-reaction';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
@@ -62,22 +62,22 @@ export function spendAttackAction(run: AttackRun): void {
 
     const attacker = getP(flow, attackerId);
 
-    const second = params.secondary
-        ? {
-              free: ruleSystemOf(flow.ctx.rules).combat.secondaryAttack?.free?.(
-                  attacker,
-                  params.attack,
-                  params.currentRound
-              ),
-              bonus: Boolean(actionEconomyOf(flow.ctx.rules).bonusAction),
-          }
-        : null;
+    const free = params.secondary
+        ? ruleSystemOf(flow.ctx.rules).combat.secondaryAttack?.free?.(
+              attacker,
+              params.attack,
+              params.currentRound
+          )
+        : undefined;
 
-    const spent = second?.bonus
-        ? applyBonusActionUsed(attacker, flow.ctx.rules, 'secondAttack')
-        : spendAttack(attacker, flow.ps, params.attack, flow.ctx.rules);
+    const cost = params.secondary ? secondAttackCost(flow.ctx.rules) : null;
 
-    put(flow, second?.free ?? spent);
+    const spent =
+        cost?.kind === 'minor'
+            ? spendOwnAction(attacker, cost, flow.ctx.rules)
+            : spendAttack(attacker, flow.ps, params.attack, flow.ctx.rules);
+
+    put(flow, free ?? spent);
 }
 
 export function consume(

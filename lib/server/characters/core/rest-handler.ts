@@ -36,6 +36,7 @@ import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
     type RestAction,
+    restoreMana,
     sessionCharges,
 } from '@/lib/utils/characters/resources/rest';
 import {
@@ -49,6 +50,8 @@ import {
     restDenial,
 } from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
+import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
+import { REST_EVENTS } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
@@ -96,12 +99,6 @@ function grantRestAbilities(
     return gains;
 }
 
-const SCALE_EVENTS = {
-    short: 'shortRest',
-    long: 'longRest',
-    session: 'session',
-} as const;
-
 function recoverRestedScales(
     rested: RestedHero[],
     locked: Awaited<ReturnType<typeof lockCharacters>>,
@@ -109,7 +106,7 @@ function recoverRestedScales(
     kind: RestInput['kind'],
     rules: Ruleset
 ) {
-    const event = SCALE_EVENTS[kind as keyof typeof SCALE_EVENTS];
+    const event = REST_EVENTS[kind as keyof typeof REST_EVENTS];
 
     if (!event) return;
 
@@ -170,6 +167,8 @@ interface RestingHeroContext {
     classesById: Record<string, HeroClassRow>;
     locked: Map<string, LockedCharacter>;
     denied: Map<string, SheetEffectEntry[]>;
+    /** The one rest of a base without rests of its own */
+    manaOnly: boolean;
 }
 
 /** The resources one hero has after the rest itself, before abilities and scales */
@@ -189,6 +188,7 @@ function restHero(
         classesById,
         locked,
         denied,
+        manaOnly,
     }: RestingHeroContext
 ): RestedHero {
     const current = locked.get(c.id)?.resources ?? readResources(c.resources);
@@ -203,6 +203,13 @@ function restHero(
                 system.rest.kinds?.length ? current : sessionCharges(current),
                 locked.get(c.id)?.characteristics ?? c.characteristics
             ),
+            dead: !!current.dead,
+        };
+
+    if (manaOnly)
+        return {
+            id: c.id,
+            resources: current.dead ? current : restoreMana(current),
             dead: !!current.dead,
         };
 
@@ -248,23 +255,29 @@ function latestResources(
     }));
 }
 
-export async function restParty(access: CampaignAccessResult, body: RestInput) {
-    const { campaign } = access;
+function assertRestSupported(rules: Ruleset, kind: RestInput['kind']) {
+    const { kinds, shared } = restKindsOf(rules);
 
-    if (!campaign.rules.outOfCombat.persistResources)
-        throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
+    const supported =
+        kind === 'session'
+            ? !!ruleSystemOf(rules).rest.onSession
+            : kind === 'close'
+              ? !shared && kinds.length > 0
+              : kinds.includes(kind);
 
-    const system = ruleSystemOf(campaign.rules);
-
-    const onSession =
-        body.kind === 'session' ? system.rest.onSession : undefined;
-
-    if (body.kind === 'session' ? !onSession : !system.rest.kinds?.length)
+    if (!supported)
         throw new ContentError(API_ERRORS.REST_KIND_UNSUPPORTED, 409);
+}
 
-    const ids = [...new Set(body.characterIds)];
+/** The heroes of the request; only a rest with benefits needs their full sheets */
+async function loadRestingHeroes(
+    campaign: { id: string; rules: Ruleset },
+    ids: string[],
+    kind: RestInput['kind']
+) {
+    const benefits = kind === 'short' || kind === 'long';
 
-    const benefits = body.kind === 'short' || body.kind === 'long';
+    const manaOnly = benefits && restKindsOf(campaign.rules).shared;
 
     const where = {
         id: { in: ids },
@@ -294,9 +307,31 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     if (characters.length !== ids.length)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
 
-    const { members, classesById } = benefits
-        ? await buildRestingParty(campaign.id, sheets)
-        : { members: [], classesById: {} };
+    const { members, classesById } =
+        benefits && !manaOnly
+            ? await buildRestingParty(campaign.id, sheets)
+            : { members: [], classesById: {} };
+
+    return { characters, members, classesById, benefits, manaOnly };
+}
+
+export async function restParty(access: CampaignAccessResult, body: RestInput) {
+    const { campaign } = access;
+
+    if (!campaign.rules.outOfCombat.persistResources)
+        throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
+
+    const system = ruleSystemOf(campaign.rules);
+
+    const onSession =
+        body.kind === 'session' ? system.rest.onSession : undefined;
+
+    assertRestSupported(campaign.rules, body.kind);
+
+    const ids = [...new Set(body.characterIds)];
+
+    const { characters, members, classesById, benefits, manaOnly } =
+        await loadRestingHeroes(campaign, ids, body.kind);
 
     const updated = await prisma.$transaction(async (tx) => {
         await lockClockFirst(tx, campaign, body.kind);
@@ -319,6 +354,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 classesById,
                 locked,
                 denied,
+                manaOnly,
             })
         );
 

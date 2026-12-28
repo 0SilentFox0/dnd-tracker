@@ -3,7 +3,9 @@ import { turnUntouched } from '@/lib/utils/battle/economy/flags';
 import type {
     ActionCost,
     ActionsLeft,
+    BudgetLeft,
     EconomyBlock,
+    EconomyLose,
     EconomyReset,
     RuleSystemEconomy,
     SpendKind,
@@ -84,6 +86,10 @@ export const coreEconomy = {
         return p.actionFlags[FLAG_OF[kind]] ? { code: 'spent' } : null;
     },
 
+    canBegin(p: BattleParticipant, { kind }: ActionCost): boolean {
+        return kind === 'main' ? mainLeft(p) > 0 : !p.actionFlags[FLAG_OF[kind]];
+    },
+
     spend(p: BattleParticipant, { kind }: ActionCost): BattleParticipant {
         if (kind === 'main')
             return slowed(withRestrictedLeft(spendMain(p)), 'minor');
@@ -96,7 +102,7 @@ export const coreEconomy = {
     lose(
         p: BattleParticipant,
         kinds: readonly SpendKind[],
-        opts?: { all?: true }
+        opts?: EconomyLose
     ): BattleParticipant {
         const lost = withFlags(p, kinds, true);
 
@@ -164,5 +170,20 @@ export const coreEconomy = {
         ];
     },
 
+    budgets(p: BattleParticipant): BudgetLeft[] {
+        return coreEconomy
+            .left(p)
+            .filter((l) => l.kind !== 'reaction')
+            .map(({ kind, left, max }) => ({ id: kind, left, max }));
+    },
+
     untouched: turnUntouched,
+
+    acted(p: BattleParticipant): boolean {
+        return p.actionFlags.hasUsedAction;
+    },
+
+    mainPrice: (): number => 1,
+
+    extraStrikes: (_p: BattleParticipant, n: number): number => n,
 } satisfies RuleSystemEconomy;

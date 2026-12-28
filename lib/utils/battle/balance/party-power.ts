@@ -1,6 +1,9 @@
 import { armorFactors, type HitFn, unitSpellDpr } from './hit-chance';
 import type { HitModel } from './hit-model';
+import { pacedUnitDpr, strikesShare } from './pace-apply';
 import type { UnitStats } from './stats';
+
+import type { PartyPace } from '@/types/battle/setup';
 
 export interface PartyPower {
     dpr: number;
@@ -22,9 +25,11 @@ export interface PartyPower {
     hit: HitFn;
     refHit: number;
     refHitUnit: number;
+    pace?: PartyPace;
 }
 
 export interface PartyMember {
+    strikes?: number;
     dpr: number;
     hp: number;
     level?: number;
@@ -42,8 +47,10 @@ export function unitMember(u: {
     ac?: number;
     attackBonus?: number;
     damageKey?: string;
+    strikes?: number;
 }): PartyMember {
     return {
+        ...(u.strikes !== undefined && { strikes: u.strikes }),
         dpr: u.dpr,
         hp: u.hp,
         ac: u.ac,
@@ -95,9 +102,25 @@ function averageRecords(
     );
 }
 
+/** An allied creature acts at the units' pace among heroes who act at their own */
+function atHeroPace(stats: PartyMember, pace: PartyPace): PartyMember {
+    const f = (pace.units / pace.heroes) * strikesShare(stats.strikes, pace);
+
+    if (f === 1) return stats;
+
+    return {
+        ...stats,
+        dpr: stats.dpr * f,
+        ...(stats.weaponDpr !== undefined && {
+            weaponDpr: stats.weaponDpr * f,
+        }),
+    };
+}
+
 export function buildPartyPower(
     members: Array<{ stats: PartyMember; quantity?: number; hero: boolean }>,
-    model: Pick<HitModel, 'winChance' | 'refHit' | 'refHitUnit'>
+    model: Pick<HitModel, 'winChance' | 'refHit' | 'refHitUnit'>,
+    pace?: PartyPace
 ): PartyPower {
     const party: PartyPower = {
         dpr: 0,
@@ -120,7 +143,16 @@ export function buildPartyPower(
 
     const byKey: Record<string, number> = {};
 
-    for (const { stats, quantity = 1, hero } of members) {
+    if (pace && (pace.heroes !== 1 || pace.units !== 1)) party.pace = pace;
+
+    for (const member of members) {
+        const { quantity = 1, hero } = member;
+
+        const stats =
+            hero || !party.pace
+                ? member.stats
+                : atHeroPace(member.stats, party.pace);
+
         party.dpr += stats.dpr * quantity;
         party.hp += stats.hp * quantity;
 
@@ -191,7 +223,9 @@ export function buildPartyPower(
 export function effectiveUnit(unit: UnitStats, party: PartyPower): UnitStats {
     const f = armorFactors(unit, party);
 
-    const dpr = unit.spell ? unitSpellDpr(unit.spell, party) : unit.dpr * f.dpr;
+    const dpr = unit.spell
+        ? unitSpellDpr(unit.spell, party)
+        : pacedUnitDpr(unit, party) * f.dpr;
 
     if (f.hp === 1 && dpr === unit.dpr) return unit;
 

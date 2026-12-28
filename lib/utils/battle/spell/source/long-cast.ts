@@ -5,7 +5,8 @@ import {
 } from '@/lib/utils/abilities/engine/core/participants';
 import { actionReason } from '@/lib/utils/battle/actions/reasons';
 import { castIdFor } from '@/lib/utils/battle/cast-tags';
-import { applyMainActionUsed } from '@/lib/utils/battle/participant';
+import { spendOwnAction } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import {
     BattleAccessError,
@@ -114,7 +115,11 @@ export function prepareLongCast(
         },
     };
 
-    const next = applyMainActionUsed(inProgress, ctx.meta.rules, 'spell');
+    const next = spendOwnAction(
+        inProgress,
+        costOfSpell(spell.definition),
+        ctx.meta.rules
+    );
 
     return {
         ready: false as const,

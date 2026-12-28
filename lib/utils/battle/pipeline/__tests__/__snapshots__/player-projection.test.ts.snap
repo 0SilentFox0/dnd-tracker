@@ -34,6 +34,14 @@ exports[`what a player gets from fully filled objects > a patch of an enemy 1`] 
       "sourceType": "unit",
     },
     "battleData": {
+      "actionBudget": {
+        "extra": {
+          "main": 1,
+        },
+        "spent": {
+          "main": 1,
+        },
+      },
       "activeEffects": [
         {
           "abilityEffects": [
@@ -401,6 +409,14 @@ exports[`what a player gets from fully filled objects > an enemy: the same in th
     "sourceType": "unit",
   },
   "battleData": {
+    "actionBudget": {
+      "extra": {
+        "main": 1,
+      },
+      "spent": {
+        "main": 1,
+      },
+    },
     "activeEffects": [
       {
         "abilityEffects": [

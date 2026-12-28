@@ -6,10 +6,13 @@ import type { LogLine } from '@/types/text';
 export function slotCostLabelOf(
     s: BookSpell,
     {
+        price,
         special,
         grantLabel,
         fallback,
     }: {
+        /** what the cast takes of the turn, when not the usual one action */
+        price?: LogLine;
         special: boolean;
         grantLabel: LogLine | '' | undefined;
         fallback: Parameters<typeof spellSlotCostLabel>[1];
@@ -20,7 +23,11 @@ export function slotCostLabelOf(
         grantLabel,
     ].filter((p): p is LogLine => p !== undefined && p !== '');
 
-    return parts.length > 0
-        ? joinLines(parts, ' · ')
-        : spellSlotCostLabel(s, fallback);
+    const paid =
+        parts.length > 0
+            ? joinLines(parts, ' · ')
+            : spellSlotCostLabel(s, fallback);
+
+    // a cantrip has no slot to name
+    return price && paid ? joinLines([price, paid], ' · ') : (price ?? paid);
 }

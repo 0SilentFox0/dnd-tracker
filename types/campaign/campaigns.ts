@@ -299,6 +299,16 @@ export interface DashboardPageData {
     onboarding: CampaignOnboardingResponse | null;
 }
 
+/** What the campaign's content does with actions, for the warnings of the actions screen */
+export interface ActionFacts {
+    /** A creature or a hero makes several strikes with one attack */
+    multiattack: boolean;
+    /** Some spell or ability is written down as a bonus action */
+    bonusContent: boolean;
+    /** Some ability hands out an action more */
+    extraActions: boolean;
+}
+
 /** Facts of a campaign the screen of spell payment warns and shows an example with */
 export interface MagicFacts {
     abilities: MagicAbilityUse[];

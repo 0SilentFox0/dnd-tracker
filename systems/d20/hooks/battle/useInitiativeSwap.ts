@@ -28,6 +28,7 @@ function useSwapTable() {
         allyId,
         round: battle.currentRound,
         turnIndex: battle.currentTurnIndex,
+        rules: battle.rules,
     });
 
     const controls = (p: BattleParticipant | undefined) =>

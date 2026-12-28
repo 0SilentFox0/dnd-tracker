@@ -43,7 +43,11 @@ function layerResource(
         case 'system':
             return ruleSystemOf(rules).magic.resource;
         case 'mana':
-            return manaResource(layer, layers.mana.name);
+            return manaResource(
+                layer,
+                layers.mana.name,
+                layer.weight && ruleSystemOf(rules).magic.spellWeight?.label
+            );
         case 'copies':
             return copiesResource(layer);
         case 'charges':

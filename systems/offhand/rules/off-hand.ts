@@ -6,9 +6,13 @@ import { AttackType } from '@/lib/constants/battle';
 import {
     attackKindOf,
     BattleRuleError,
-    canPay,
+    blockOf,
+    economyRefusal,
+    hasPoolAttack,
     hasTrait,
+    ruleErrorOf,
     type Ruleset,
+    secondAttackCost,
 } from '@/lib/utils/battle/kit';
 import type {
     SecondaryAttackRules,
@@ -18,8 +22,17 @@ import { isFiveE, nickFree } from '@/systems/d20/rules/public';
 import { OFFHAND_ERRORS } from '@/systems/offhand/constants/errors';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 
+/** Null when the second attack can be paid; a pooled strike pays it where the attack itself does */
+function paymentBlock(p: BattleParticipant, rules: Ruleset) {
+    const cost = secondAttackCost(rules);
+
+    return cost.kind === 'main' && hasPoolAttack(p)
+        ? null
+        : blockOf(p, cost, rules);
+}
+
 const canPayBonus = (p: BattleParticipant, rules: Ruleset): boolean =>
-    canPay(p, { kind: 'minor', use: 'secondAttack' }, rules);
+    !paymentBlock(p, rules);
 
 const isReady = (p: BattleParticipant, rules: Ruleset): boolean =>
     isFiveE(p) &&
@@ -52,10 +65,17 @@ export const OFF_HAND_RULES: SecondaryAttackRules = {
         return named ?? held[0];
     },
     assert: (attacker, attack, rules) => {
-        if (!canPayBonus(attacker, rules) && !nickFree(attacker, attack, 0))
-            throw new BattleRuleError(
+        const block = paymentBlock(attacker, rules);
+
+        if (block && !nickFree(attacker, attack, 0))
+            throw ruleErrorOf(
                 'action_used',
-                API_ERRORS.BONUS_ACTION_USED
+                economyRefusal(
+                    block,
+                    API_ERRORS.BONUS_ACTION_USED,
+                    secondAttackCost(rules),
+                    rules
+                )
             );
 
         const error = isReady(attacker, rules)

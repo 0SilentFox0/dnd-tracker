@@ -7,6 +7,10 @@
     "title": "Table rules",
     "body": "A new page: what the campaign plays by, in plain words."
   },
+  "2026-12-28-mana-by-weight": {
+    "title": "Mana by casting number",
+    "body": "In Warhammer spells can now cost mana by their casting number. The test stays, and a rest brings all mana back."
+  },
   "2026-12-27-magic-payment": {
     "title": "What pays for spells",
     "body": "A campaign can pay for spells with mana, copies, charges, health or a scale, and ask for a roll. Choose before the heroes are created."
@@ -768,5 +772,9 @@
   "2026-12-09-illusions": {
     "title": "Study an illusion",
     "body": "Illusory spells (Minor Illusion, Silent Image) now block sight for those fooled by them. Spend the new Study action to make an Investigation check against the spell DC and see through it; touching an illusion reveals it too, and truesight ignores it."
+  },
+  "2026-12-27-action-budgets": {
+    "title": "Your own actions per turn",
+    "body": "Set how many actions a turn has and what an attack, movement or a spell costs. For example, three actions with magic as a bonus action."
   }
 }

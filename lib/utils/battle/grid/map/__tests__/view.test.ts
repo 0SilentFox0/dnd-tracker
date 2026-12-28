@@ -12,7 +12,7 @@ import {
     moveSteps,
     targetMarks,
 } from '@/lib/utils/battle/grid/map/view';
-import { moveBudget } from '@/lib/utils/battle/grid/movement/movement-budget';
+import { remainingMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { pathTo, searchPaths } from '@/lib/utils/battle/grid/movement/path';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
@@ -61,10 +61,7 @@ describe('підсвітка карти', () => {
 
         const { search, steps } = moveReach(map, [hero], hero, opts);
 
-        const budget = moveBudget(
-            { map, dmUserId: null, rules: DEFAULT_RULES },
-            hero
-        );
+        const budget = remainingMovement(hero, DEFAULT_RULES);
 
         expect(search.cost).toEqual(
             searchPaths(map, [hero], hero, budget, { rules: DEFAULT_RULES })

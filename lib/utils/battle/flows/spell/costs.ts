@@ -27,13 +27,15 @@ export function slotOptions(
     caster: BattleParticipant | null,
     spellLevel: number,
     rules: Pick<Ruleset, 'system'>,
-    spellId = ''
+    spellId = '',
+    casting?: object | null
 ): SlotOption[] {
     if (caster && layerOf(caster))
         return casterPicksSlot(caster, rules)
             ? payOptions(rules, caster, {
                   id: spellId,
                   level: spellLevel,
+                  casting,
               }).map(({ key, castLevel, left, label }) => ({
                   key,
                   castLevel,
@@ -97,12 +99,15 @@ export const spellBlockedBySlots = (
     level: number,
     free: boolean,
     rules: Pick<Ruleset, 'system'>,
-    spellId = ''
+    spellId = '',
+    casting?: object | null
 ): boolean => {
-    if (!caster || free || level <= 0) return false;
+    if (!caster || free) return false;
 
     if (layerOf(caster))
-        return !canAfford(rules, caster, { id: spellId, level });
+        return !canAfford(rules, caster, { id: spellId, level, casting });
+
+    if (level <= 0) return false;
 
     return (
         casterPicksSlot(caster, rules) &&
@@ -119,13 +124,17 @@ export function spellSlotCostLabel(
         chosen?: LogLine;
         /** Caption of a campaign payment, which spends no slot */
         paid?: LogLine;
+        /** The spell is priced by its own weight, so its level says nothing */
+        weighed?: boolean;
     }
 ): LogLine | null {
-    if (!spellNeedsSlot(spell.level)) return null;
+    if (!opts.weighed && !spellNeedsSlot(spell.level)) return null;
 
     if (opts.free) return textRef('battleWizards.flow.cost.free');
 
     if (opts.paid !== undefined) return opts.paid;
+
+    if (opts.weighed) return null;
 
     if (opts.chosen)
         return textRef('battleWizards.flow.cost.chosen', { slot: opts.chosen });

@@ -30,6 +30,8 @@ export interface CoreActionRequest {
 export interface CoreActionAvailability {
     ok: boolean;
     reason?: LogLine;
+    /** Only when it is not the usual one action */
+    price?: LogLine;
 }
 
 export interface RunCoreActionInput {

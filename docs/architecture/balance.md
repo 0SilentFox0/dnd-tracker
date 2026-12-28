@@ -8,6 +8,14 @@ The numbers come from the system's `server.balance`; a base without the slot has
 
 Start writes `hpMultiplier`/`damageMultiplier` into the enemy unit's `battleData` (snapshot, no migration), and the engine applies `damageMultiplier` after modifiers, before resistances (`lib/utils/battle/damage/balance-multiplier.ts`). It scales weapon and spell damage, crit and counterattack bonuses, additional-damage lists and miss `guaranteedDamage`; flat ability damage (`dealDamage`, `applyDot`, `damagePerRound`) is intentionally not scaled.
 
+## Actions of a turn (pace)
+
+`paceOf(rules)` (`balance/pace.ts`, server only) says how many attacks a turn brings on each side against the single one the formula counts: `attacks × (1 + extra turn − lost turn) + strike back`. `attacks` = `min(attack limit, floor(pool / attack price))` of the campaign's own action budgets (`attacksOf`; movement and spells are not subtracted), 1 in a system turn; the shares come from `previewOdds` of the DM's own mechanics (ready ones are not counted; a lost turn only for `turnStart` mechanics). The DM's own mechanics count even when the section is `system`; the pace never drops below `MIN_PACE`. It takes the full rules, not `withoutMechanics`, and travels to the setup screen as `pace` of the balance stats into `PartyPower.pace`, the same as the start builds it.
+
+The scaling is counted per one action; `computeFairScaling` then gives enemy HP `× heroes` and enemy damage `÷ units`, so the fight keeps its length and every bound moves with the pace. `target`/`base`/`reached` in the result are already in turn terms. Allied creatures and enemy heroes are converted to the pace of the side they are measured against; under `extraAttacks: 'once'` a multiattack (`UnitStats.strikes`) counts once a turn (heroes' own extra attacks are not known to the formula, so a hero with Extra Attack is overrated under `once`). In the XP mode nothing is scaled, so the pace does nothing there.
+
+Measured with `pnpm balance-library --actions=three` (6 fights per row, no map, so movement is not counted): 73.6% wins against 77.4% on the default rules. Accepted by the owner on 2026-12-27 as it is. Known deviations: caster parties 68.8% against 91.7% (the pace multiplies hero damage without asking how many turns the slots last), level 10 martial parties 27% against 54% (cause not found).
+
 ## High-level parties
 
 Parties above L6 (average hero level, `heroLevel` in `PartyPower`) get a higher enemy target — `HIGH_LEVEL_DPR_BOOST`/`HIGH_LEVEL_HP_BOOST`, 0 up to L6, then linear: ×1 at L10, ×2 (cap) from L14 — because high-level abilities are not in the hero power formula.

@@ -87,6 +87,15 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                 ],
             },
+            {
+                icon: 'time', blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 5 },
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'p' },
+                ],
+            },
         ],
     },
     {
@@ -139,7 +148,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             { icon: 'time', blocks: [{ kind: 'p' }] },
             { icon: 'dice', blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { icon: 'campfire', blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
-            { icon: 'key', blocks: [{ kind: 'p' }] },
+            { icon: 'key', blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { icon: 'show', blocks: [{ kind: 'p' }] },
         ],
     },

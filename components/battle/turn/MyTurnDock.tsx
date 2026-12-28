@@ -13,6 +13,7 @@ import {
     type useMyTurn,
 } from '@/lib/hooks/battle';
 import { movementOf, reactionAvailable } from '@/lib/utils/battle/view';
+import { dockBudgets } from '@/lib/utils/battle/view/dock/dock-status';
 import type { BattleParticipant } from '@/types/battle';
 
 interface MyTurnDockProps {
@@ -70,6 +71,7 @@ export function MyTurnDock({
                     bonusAvailable: my.dockBonusAvailable,
                     exhausted,
                     reactionAvailable: reactionAvailable(hero, battle.rules),
+                    budgets: dockBudgets(hero, battle.rules),
                 }}
                 economy={actionEconomy}
                 move={

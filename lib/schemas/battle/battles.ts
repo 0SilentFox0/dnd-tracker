@@ -250,7 +250,7 @@ const castSpellShape = {
     inputCount: z.number().int().min(0).max(40).optional(),
     slotKey: z
         .string()
-        .regex(/^([1-9]|pact|(pay|hp):[1-9])$/)
+        .regex(/^([1-9]|pact|(pay|hp):[0-9])$/)
         .optional(),
     castRoll: z.number().int().min(1).max(100).optional(),
     serverRoll: z.literal(true).optional(),
@@ -272,7 +272,7 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         action: z.literal('counter'),
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),
-        slotLevel: z.number().int().min(1).max(9).optional(),
+        slotLevel: z.number().int().min(0).max(9).optional(),
     }),
     z.object({
         action: z.literal('react'),
@@ -284,7 +284,7 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),
         optionId: z.string().min(1).max(200),
-        slotLevel: z.number().int().min(1).max(9).optional(),
+        slotLevel: z.number().int().min(0).max(9).optional(),
     }),
     z.object({
         action: z.literal('pass'),

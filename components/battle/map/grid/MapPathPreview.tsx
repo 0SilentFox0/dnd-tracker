@@ -18,6 +18,8 @@ export const MapPathPreview = memo(function MapPathPreview({
 }: MapPathPreviewProps) {
     const t = useTranslations('battle.map');
 
+    const tDock = useTranslations('battle.dock');
+
     const coarse = useCoarsePointer();
 
     if (!preview || coarse) return null;
@@ -61,6 +63,8 @@ export const MapPathPreview = memo(function MapPathPreview({
                     metres: preview.metres,
                     feet: preview.feet,
                 })}
+                {!!preview.actions &&
+                    ` · ${tDock('price', { n: preview.actions })}`}
             </text>
         </g>
     );

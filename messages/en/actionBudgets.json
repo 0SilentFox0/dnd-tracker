@@ -1,0 +1,76 @@
+{
+  "mode": {
+    "system": {
+      "label": "As in the system",
+      "hint": "Action, bonus action and reaction"
+    },
+    "own": {
+      "label": "Your own",
+      "hint": "Your own pools and prices"
+    }
+  },
+  "presets": "Ready sets",
+  "budget": {
+    "main": "Action",
+    "minor": "Bonus action",
+    "extra": "Pool {n}",
+    "name": "Name",
+    "perTurn": "Per turn",
+    "color": "Colour",
+    "add": "Add a pool",
+    "remove": "Remove the pool “{name}”"
+  },
+  "cost": {
+    "base": "As in the system",
+    "moveBase": "Speed only",
+    "budget": "Pool for “{use}”",
+    "amount": "Price of “{use}”"
+  },
+  "limit": {
+    "add": "Add a limit",
+    "perTurn": "“{use}” per turn",
+    "remove": "Remove the limit on “{use}”",
+    "empty": "No limits"
+  },
+  "recorded": {
+    "keep": "Stays a bonus action",
+    "replace": "Costs as in the table",
+    "hint": "When a spell or ability itself says bonus action"
+  },
+  "extraAttacks": {
+    "each": "On every attack",
+    "once": "On the first only",
+    "onceHint": "Later attacks are single"
+  },
+  "pace": {
+    "heroes": "A hero gets {count, plural, one {# attack} other {# attacks}} a turn.",
+    "none": "Not enough actions for an attack.",
+    "enemies": "Enemies of a new battle: about ×{count} HP."
+  },
+  "conflicts": {
+    "overBudget": "A price is above its pool: the act takes all of it",
+    "emptyPool": "A price is on a pool that gets nothing per turn: the act is refused",
+    "limitUnreachable": "A limit never applies: the actions run out first",
+    "grantTooSmall": "An attack costs more than a “+1 action” ability",
+    "manySwings": "Several attacks a turn, each with extra strikes",
+    "xpNotScaled": "Balance by experience does not strengthen enemies",
+    "bonusOff": "No bonus actions, but spells or abilities need one",
+    "dashDearer": "Dash costs more than moving"
+  },
+  "readOnly": "Actions are fixed in this system.",
+  "uses": {
+    "attack": "Attack",
+    "move": "Move",
+    "ability": "Ability",
+    "secondAttack": "Second attack",
+    "spell": "Spell",
+    "item": "Item ability",
+    "gear": "Change of gear",
+    "control": "Spell control"
+  },
+  "preview": {
+    "title": "Turn panel",
+    "hero": "Sample hero",
+    "hint": "Press an act to spend it. “End turn” gives everything back."
+  }
+}

@@ -10,6 +10,7 @@ import {
     helpAttackEffect,
     isActive,
     joinLines,
+    payMove,
     removeEffects,
     replaceParticipant,
     type RunCoreActionResult,
@@ -199,7 +200,7 @@ const standUp: Handler<'standUp'> = ({ actor, rules, done }) => {
         e.effects.some((m) => m.type === 'prone')
     );
 
-    return done('🧍', {
+    const stood = {
         ...participant,
         battleData: {
             ...participant.battleData,
@@ -207,7 +208,9 @@ const standUp: Handler<'standUp'> = ({ actor, rules, done }) => {
                 (participant.battleData.movementUsed ?? 0) +
                 standUpCost(actor, rules),
         },
-    });
+    };
+
+    return done('🧍', payMove(stood, rules));
 };
 
 const hide: Handler<'hide'> = ({

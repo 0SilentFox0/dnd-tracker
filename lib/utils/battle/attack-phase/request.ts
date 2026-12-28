@@ -16,7 +16,9 @@ import {
     type ActorScope,
     requireActor,
 } from '@/lib/utils/battle/common/control';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import { blockOf } from '@/lib/utils/battle/economy/access';
+import { ATTACK_COST } from '@/lib/utils/battle/economy/costs';
+import { economyRefusal } from '@/lib/utils/battle/economy/refusal';
 import { restrictedActionBlock } from '@/lib/utils/battle/participant/restricted-actions';
 import {
     BattleAccessError,
@@ -105,8 +107,10 @@ export function assertMainHandAvailable(
     attack: BattleAttack | undefined,
     rules: Ruleset
 ): void {
+    const block = blockOf(attacker, ATTACK_COST, rules);
+
     if (
-        !canPay(attacker, { kind: 'main', use: 'attack' }, rules) &&
+        block &&
         !hasPoolAttack(attacker) &&
         !(attack && canAttackWithBound(attacker, attack))
     )
@@ -115,7 +119,15 @@ export function assertMainHandAvailable(
                   'action_rejected',
                   API_ERRORS.BOUND_ATTACK_WEAPON
               )
-            : new BattleRuleError('action_used', API_ERRORS.ACTION_USED);
+            : ruleErrorOf(
+                  'action_used',
+                  economyRefusal(
+                      block,
+                      API_ERRORS.ACTION_USED,
+                      ATTACK_COST,
+                      rules
+                  )
+              );
 
     // Extra Attack swings belong to the already-spent action, not the restricted one.
     const restricted = hasPoolAttack(attacker)

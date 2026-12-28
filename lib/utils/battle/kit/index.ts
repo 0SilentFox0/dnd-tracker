@@ -216,11 +216,22 @@ export {
 } from '@/lib/utils/battle/damage/regen-guard';
 export { stepRow } from '@/lib/utils/battle/damage/rows';
 export {
+    blockOf,
     canPay,
     economyOf,
+    spendOwnAction,
     turnUntouched,
 } from '@/lib/utils/battle/economy/access';
-export type { ActionUse } from '@/lib/utils/battle/economy/types';
+export {
+    ATTACK_COST,
+    secondAttackCost,
+} from '@/lib/utils/battle/economy/costs';
+export { payMove, reachableMovement } from '@/lib/utils/battle/economy/move';
+export { economyRefusal } from '@/lib/utils/battle/economy/refusal';
+export type {
+    ActionCost,
+    ActionUse,
+} from '@/lib/utils/battle/economy/types';
 export { replaceTerrain } from '@/lib/utils/battle/grid';
 export { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 export {
@@ -235,7 +246,6 @@ export {
 export {
     baseMovement,
     movementBudget,
-    remainingMovement,
 } from '@/lib/utils/battle/grid/movement/movement-budget';
 export {
     canStand,
@@ -254,7 +264,6 @@ export { isHostile } from '@/lib/utils/battle/modes/engine';
 export { abilityModOf } from '@/lib/utils/battle/participant/ability-mod';
 export { controlledByDm } from '@/lib/utils/battle/participant/control/control-ownership';
 export {
-    applyBonusActionUsed,
     applyMainActionUsed,
     getEffectiveArmorClass,
 } from '@/lib/utils/battle/participant/helpers';
@@ -290,6 +299,7 @@ export type {
     CharacterFromPrisma,
     ExtractedAttack,
 } from '@/lib/utils/battle/types/participant';
+export { actionPriceText } from '@/lib/utils/battle/view/dock/action-price';
 export { sightEnvOf } from '@/lib/utils/battle/vision/light-sources';
 export {
     darknessOver,

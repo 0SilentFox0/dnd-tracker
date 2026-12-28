@@ -12,6 +12,11 @@ import {
     type DmIds,
 } from '@/lib/utils/battle/participant/control/control-ownership';
 import {
+    castChoice,
+    isFree,
+    type PricedSpell,
+} from '@/lib/utils/battle/spell/pay/choice';
+import {
     isFallbackHealth,
     layerOf,
     payOptions,
@@ -42,7 +47,7 @@ const hasComponents = (c: CounterReactorsArgs['castSpell']['components']) =>
 
 export function slotLevelsFor(
     p: BattleParticipant,
-    spell: { id: string; level: number },
+    spell: PricedSpell,
     rules: Ruleset
 ): number[] {
     const slots = p.spellcasting?.spellSlots ?? {};
@@ -109,8 +114,11 @@ function offerFor(
 
     if (!p.spellcasting.knownSpells.includes(spell.id)) return null;
 
-    // a cantrip costs a campaign payment nothing, so it needs no level of it
-    if (spell.level === 0 && layerOf(p)) return { ...base, slotLevels: [] };
+    // a free cast costs a campaign payment nothing, so it needs no level of it
+    const layer = layerOf(p);
+
+    if (layer && isFree(layer, castChoice(args.rules, spell)))
+        return { ...base, slotLevels: [] };
 
     const slotLevels = slotLevelsFor(p, spell, args.rules);
 

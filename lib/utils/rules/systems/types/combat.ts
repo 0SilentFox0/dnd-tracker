@@ -28,9 +28,11 @@ import type {
 import type { ActionDetailsView } from './sheet';
 import type { RuleSystemTurn } from './turn';
 
+import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
 import type { DamageConsequencesResult } from '@/lib/utils/battle/damage/consequences';
+import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import type { DieFx } from '@/lib/utils/battle/fx/dice/types';
 import type {
     RuleSystemProficiency,
@@ -38,6 +40,7 @@ import type {
 } from '@/lib/utils/battle/saves/types';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
 import type { Rng } from '@/lib/utils/common/rng';
+import type { ActionBudgetsRules } from '@/lib/utils/rules/action-budgets/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type {
@@ -219,6 +222,14 @@ export interface RuleSystemCombat {
     ): SystemSlot;
     /** Ranks participants with equal initiative: higher wins */
     tieBreak(p: BattleParticipant): number;
+    /** A turn of several actions that is the base's own, without the campaign's section */
+    actionRules?: Pick<ActionBudgetsRules, 'budgets' | 'costs' | 'limits'>;
+    /** What the campaign may put a price on; absent: the base's turn cannot be changed */
+    actionUses?: readonly {
+        use: ActionUse;
+        label: AppMessageKey;
+        move?: true;
+    }[];
     /** Absent means neither a bonus action nor a reaction */
     actionEconomy?: { bonusAction: boolean; reaction: boolean };
     resolveAttack(ctx: ResolveAttackCtx): ResolvedAttack;

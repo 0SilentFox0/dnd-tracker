@@ -237,7 +237,9 @@ export function talentActionMutation(
                   movementUsed: movementBudget(actor, ctx.meta.rules),
               },
           }
-        : economyOf(ctx.meta.rules).lose(actor, ['main']);
+        : economyOf(ctx.meta.rules).lose(actor, ['main'], {
+              price: 'ability',
+          });
 
     const hit = won
         ? withTradeMarker(

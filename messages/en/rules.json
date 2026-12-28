@@ -128,6 +128,14 @@
       "recovery": "Recovery",
       "roll": "Spell roll",
       "weight": "Price by spell weight"
+    },
+    "actionBudgets": {
+      "mode": "Action rule",
+      "budgets": "Action pools",
+      "costs": "Action prices",
+      "limits": "Limits per turn",
+      "recorded": "Recorded bonus action",
+      "extraAttacks": "Extra attacks"
     }
   },
   "mechanics": {
@@ -206,6 +214,10 @@
     "magicLayers": {
       "label": "What pays for spells",
       "description": "Slots, mana, prepared copies, charges, health, a scale or nothing; a roll for the spell and how the reserve returns."
+    },
+    "actionBudgets": {
+      "label": "Actions per turn",
+      "description": "How many actions a participant has in a turn and what an attack, a spell, movement and other actions cost."
     }
   },
   "customConditions": {

@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-intl', async () => (await import('./uk-intl')).catalogIntl());
 
+import '@/lib/test/install-systems';
 import { BonusActionPicker } from '@/components/battle/wizards/BonusActionPicker';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';

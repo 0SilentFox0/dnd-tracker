@@ -10,6 +10,7 @@ import { SpellLimitsFields } from './SpellLimitsFields';
 import { IconUrlField } from '@/components/common/fields/IconUrlField';
 import { Label } from '@/components/ui/label';
 import { LabeledInput, LabeledNumberInput } from '@/components/ui/labeled-input';
+import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
 import { SPELL_NAME_MAX } from '@/lib/constants/spells/spells';
@@ -23,47 +24,16 @@ export interface SpellFormFieldsProps {
     setFormData: (data: SpellFormData) => void;
 }
 
-export function SpellFormBasicFields({
+function SpellCostFields({
     formData,
     setFormData,
-    spellGroups,
-    magic = false,
-}: SpellFormFieldsProps & { spellGroups: IdName[]; magic?: boolean }) {
+    magic,
+    priced,
+}: SpellFormFieldsProps & { magic: boolean; priced: boolean }) {
     const t = useTranslator();
 
     return (
-        <div className="ds-fields [&>*]:min-w-0">
-            <LabeledInput
-                containerClassName="ds-span"
-                id="name"
-                label={t('spellEditor.basic.name')}
-                value={formData.name}
-                onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                }
-                required
-                maxLength={SPELL_NAME_MAX}
-                placeholder={t('spellEditor.basic.name')}
-            />
-            {!magic && (
-                <div>
-                    <Label htmlFor="level">
-                        {t('spellEditor.basic.level')}
-                    </Label>
-                    <SelectField
-                        id="level"
-                        value={String(formData.level)}
-                        onValueChange={(value) =>
-                            setFormData({ ...formData, level: parseInt(value) })
-                        }
-                        placeholder={t('spellEditor.basic.levelPlaceholder')}
-                        options={SPELL_LEVELS.map((n) => ({
-                            value: String(n),
-                            label: t(`gameTerms.spellLevels.${n}`),
-                        }))}
-                    />
-                </div>
-            )}
+        <>
             <div>
                 <Label htmlFor="cost">{t('spellEditor.basic.cost')}</Label>
                 <SelectField
@@ -95,6 +65,28 @@ export function SpellFormBasicFields({
                     }))}
                 />
             </div>
+            {priced && (
+                <div>
+                    <Label htmlFor="action-amount">
+                        {t('spellEditor.actionAmount')}
+                    </Label>
+                    <NumberInput
+                        id="action-amount"
+                        min={1}
+                        max={9}
+                        value={formData.casting?.actionAmount}
+                        onChange={(actionAmount) =>
+                            setFormData({
+                                ...formData,
+                                casting: {
+                                    ...formData.casting,
+                                    actionAmount,
+                                },
+                            })
+                        }
+                    />
+                </div>
+            )}
             {formData.cost === 'long' && (
                 <LabeledNumberInput
                     id="casting-rounds"
@@ -139,6 +131,62 @@ export function SpellFormBasicFields({
                     />
                 </>
             )}
+        </>
+    );
+}
+
+export function SpellFormBasicFields({
+    formData,
+    setFormData,
+    spellGroups,
+    magic = false,
+    priced = false,
+}: SpellFormFieldsProps & {
+    spellGroups: IdName[];
+    magic?: boolean;
+    priced?: boolean;
+}) {
+    const t = useTranslator();
+
+    return (
+        <div className="ds-fields [&>*]:min-w-0">
+            <LabeledInput
+                containerClassName="ds-span"
+                id="name"
+                label={t('spellEditor.basic.name')}
+                value={formData.name}
+                onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                }
+                required
+                maxLength={SPELL_NAME_MAX}
+                placeholder={t('spellEditor.basic.name')}
+            />
+            {!magic && (
+                <div>
+                    <Label htmlFor="level">
+                        {t('spellEditor.basic.level')}
+                    </Label>
+                    <SelectField
+                        id="level"
+                        value={String(formData.level)}
+                        onValueChange={(value) =>
+                            setFormData({ ...formData, level: parseInt(value) })
+                        }
+                        placeholder={t('spellEditor.basic.levelPlaceholder')}
+                        options={SPELL_LEVELS.map((n) => ({
+                            value: String(n),
+                            label: t(`gameTerms.spellLevels.${n}`),
+                        }))}
+                    />
+                </div>
+            )}
+            <SpellCostFields
+                formData={formData}
+                setFormData={setFormData}
+                magic={magic}
+                priced={priced}
+            />
             <SpellLimitsFields
                 casting={formData.casting}
                 onChange={(casting) => setFormData({ ...formData, casting })}

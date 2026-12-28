@@ -1,5 +1,6 @@
 import { pathFrom } from './path';
 
+import { movePriceOf, movesFor } from '@/lib/utils/battle/economy/move';
 import { costToDistance } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey } from '@/lib/utils/battle/grid/geometry';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -31,7 +32,15 @@ export function derivePathPreview(
 
     const cost = reach.search.cost.get(cellKey(target));
 
-    return path?.length && cost !== undefined
-        ? { from, path, cost, ...costToDistance(cost, rules) }
-        : null;
+    if (!path?.length || cost === undefined) return null;
+
+    const actions = movesFor(mover, cost, rules) * movePriceOf(rules);
+
+    return {
+        from,
+        path,
+        cost,
+        ...costToDistance(cost, rules),
+        ...(actions > 0 && { actions }),
+    };
 }

@@ -10,6 +10,7 @@ import {
     type Power,
     unitMember,
 } from '@/lib/utils/battle/balance';
+import { paceOf } from '@/lib/utils/battle/balance/pace';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -136,7 +137,7 @@ export async function scaleEnemiesForFairBattle(
         if (unit) members.push({ stats: unitMember(unit), hero: false });
     });
 
-    const party = buildPartyPower(members, model);
+    const party = buildPartyPower(members, model, paceOf(rules));
 
     const scaling = computeFairScaling(
         party,

@@ -1,6 +1,7 @@
 import { campaignGet, campaignPatch } from '@/lib/api/client';
 import type { RulesetPatch } from '@/lib/utils/rules';
 import type {
+    ActionFacts,
     CampaignRulesView,
     ConditionUsage,
     MagicFacts,
@@ -10,6 +11,10 @@ export function getCampaignRules(
     campaignId: string
 ): Promise<CampaignRulesView> {
     return campaignGet<CampaignRulesView>(campaignId, '/rules');
+}
+
+export function getActionFacts(campaignId: string): Promise<ActionFacts> {
+    return campaignGet<ActionFacts>(campaignId, '/rules/action-facts');
 }
 
 export function getMagicFacts(campaignId: string): Promise<MagicFacts> {

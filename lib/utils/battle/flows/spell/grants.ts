@@ -3,7 +3,9 @@ import type { SlotOption } from './flow-types';
 import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { canPay } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { SpellCastingTime } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { BookSpell } from '@/types/content/spells';
 import type { LogLine } from '@/types/text';
@@ -230,7 +232,7 @@ export function castLevelOptions(
 
 export interface CostBlockInput {
     caster: BattleParticipant | null;
-    spell: { cost?: string };
+    spell: { cost?: string; casting?: SpellCastingTime | null };
     definitionCost: string;
     grants: SpellGrant[];
     grant: SpellGrant | undefined;
@@ -261,14 +263,12 @@ export function costBlocked(i: CostBlockInput): boolean {
 
     if (i.bypassCost) return false;
 
-    const kind =
-        i.definitionCost === 'reaction'
-            ? 'reaction'
-            : i.definitionCost === 'bonusAction'
-              ? 'minor'
-              : 'main';
+    const cost = costOfSpell({
+        cost: i.definitionCost,
+        casting: i.spell.casting,
+    });
 
-    return !canPay(caster, { kind, use: 'spell' }, i.rules);
+    return !canPay(caster, cost, i.rules);
 }
 
 export const inlineGrantOf = (

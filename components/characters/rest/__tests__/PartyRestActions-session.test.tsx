@@ -15,6 +15,7 @@ import { PartyRestActions } from '../PartyRestActions';
 
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import { RULE_SYSTEM_REGISTRY } from '@/lib/utils/rules/systems';
 import type { CharacterListItem } from '@/types/characters';
 
@@ -29,6 +30,7 @@ vi.mock('@/lib/hooks/campaigns', async (orig) => ({
         data: {
             outOfCombat: { persistResources: true, xp: false },
             system: { key: h.system },
+            magicLayers: MAGIC_LAYERS_DEFAULTS,
         },
     }),
 }));

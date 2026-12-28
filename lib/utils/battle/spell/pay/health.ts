@@ -47,17 +47,25 @@ export function healthResource(layer: CastLayer): RuleSystemMagicResource {
             };
         },
         label: (_, { need }) =>
-            textRef('battleWizards.spell.pay.health', { cost: need }),
+            textRef(
+                layer.weight
+                    ? 'battleWizards.spell.pay.healthWeighed'
+                    : 'battleWizards.spell.pay.health',
+                { cost: need }
+            ),
         paid: (before, after) => {
             const spent = healthSpent(before, after);
 
-            return spent > 0
-                ? layer.healthPrices.indexOf(spent) + 1 || 'unknown'
-                : null;
+            if (spent <= 0) return null;
+
+            return layer.weight
+                ? 'unknown'
+                : layer.healthPrices.indexOf(spent) + 1 || 'unknown';
         },
         // Health cannot be burnt a second time by suppression: the spell weakens instead
         remaining: () => 0,
-        hasAvailable: (caster) => caster.combatStats.currentHp > cheapest,
+        hasAvailable: (caster) =>
+            !!layer.weight || caster.combatStats.currentHp > cheapest,
     });
 }
 

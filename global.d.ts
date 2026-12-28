@@ -86,6 +86,8 @@ declare module 'next-intl' {
             auth: typeof auth;
             onboarding: typeof onboarding;
             demoTours: typeof demoTours;
+            actionBudgets: typeof import('./messages/uk/actionBudgets.json');
+            rulesWeight: typeof import('./messages/uk/rulesWeight.json');
             whatsNew: typeof whatsNew;
             help: typeof help;
             feedback: typeof feedback;

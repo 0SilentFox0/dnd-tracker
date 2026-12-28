@@ -127,3 +127,22 @@ describe('toBookSpell', () => {
         ).toMatchObject({ spellEffects: [], stackable: true, maxStacks: 3 });
     });
 });
+
+describe('toBookSpell, the casting of a row', () => {
+    const base = {
+        id: 's',
+        name: 'S',
+        level: 1,
+        description: null,
+        icon: null,
+        spellGroup: null,
+    };
+
+    it('says a row without one has none, so its weight is known', () => {
+        expect(toBookSpell({ ...base, casting: null }).casting).toBeNull();
+    });
+
+    it('leaves it absent when the row never carried the column', () => {
+        expect(toBookSpell(base).casting).toBeUndefined();
+    });
+});

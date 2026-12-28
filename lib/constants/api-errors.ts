@@ -162,6 +162,8 @@ export const API_ERRORS = {
     SPELL_LEGENDARY_ONLY: 'errors.spellLegendaryOnly',
     ACTION_USED: 'errors.actionUsed',
     BONUS_ACTION_USED: 'errors.bonusActionUsed',
+    NOT_ENOUGH_ACTIONS: 'battle.refusal.notEnoughActions',
+    ACTION_LIMIT: 'battle.refusal.actionLimit',
     OFF_HAND_NOT_ALLOWED: 'errors.offHandNotAllowed',
     BOUND_ATTACK_WEAPON: 'errors.boundAttackWeapon',
     OFF_HAND_NEEDS_ATTACK: 'errors.offHandNeedsAttack',

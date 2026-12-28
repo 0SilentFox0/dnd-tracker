@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AI_LIMITS } from '@/lib/constants/platform/ai';
 import { CONTENT_RESOURCES } from '@/lib/server/content/resources';
+import { AI_HIDDEN_RULE_SECTIONS } from '@/lib/server/content/schema/ai-rule-sections';
 import {
     contentSchema,
     EFFECT_KINDS,
@@ -78,12 +79,24 @@ describe('contentSchema', () => {
     });
 
     it('rules і skill-tree', () => {
-        // 17_855 measured with the magicLayers section; a tool answer holds `toolResultJsonChars`
-        fitsWithin(contentSchema({ kind: 'rules' }), 17_900);
+        // 12_339 measured without the sections the assistant cannot write
+        fitsWithin(contentSchema({ kind: 'rules' }), 12_450);
         fits(contentSchema({ kind: 'skill-tree' }));
 
         for (const kind of ['rules', 'skill-tree'] as const)
             refsResolve(contentSchema({ kind }));
+    });
+
+    it('rules: the sections the assistant cannot write are left out', () => {
+        const s = contentSchema({ kind: 'rules' }) as {
+            description: string;
+            properties: Record<string, unknown>;
+        };
+
+        for (const name of AI_HIDDEN_RULE_SECTIONS) {
+            expect(s.properties).not.toHaveProperty(name);
+            expect(s.description).toContain(name);
+        }
     });
 
     it('невідомий effectKind → помилка з переліком', () => {

@@ -1,4 +1,5 @@
 import { isAttackable } from '@/lib/utils/abilities/engine/core/participants';
+import { reachableMovement } from '@/lib/utils/battle/economy/move';
 import {
     cellDistance,
     cellKey,
@@ -6,7 +7,6 @@ import {
     gridOf,
     parseCellKey,
 } from '@/lib/utils/battle/grid/geometry';
-import { moveBudget } from '@/lib/utils/battle/grid/movement/movement-budget';
 import {
     type PathSearch,
     searchPaths,
@@ -43,10 +43,7 @@ export function moveSearch(
         map,
         participants,
         mover,
-        moveBudget(
-            { map, dmUserId: opts.dmUserId ?? null, rules: opts.rules },
-            mover
-        ),
+        reachableMovement(mover, opts.rules),
         { rules: opts.rules }
     );
 }

@@ -14,11 +14,8 @@ import {
 } from '@/lib/utils/battle/common/action-flow';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
 import { spendOwnAction } from '@/lib/utils/battle/economy/access';
+import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import { lineText } from '@/lib/utils/battle/log/lines';
-import {
-    applyBonusActionUsed,
-    applyMainActionUsed,
-} from '@/lib/utils/battle/participant';
 import { spendKeepingNew } from '@/lib/utils/battle/participant/own-action';
 import { diffAppliedEffects } from '@/lib/utils/battle/spell/applied-effects';
 import {
@@ -42,23 +39,19 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
 import { isUtilitySpell } from '@/lib/utils/spells/model/execution';
-import type { SpellCost } from '@/lib/utils/spells/model/schema';
+import type { SpellDefinition } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
 export function spendCastEconomy(
     p: BattleParticipant,
-    spellCost: SpellCost,
+    spell: SpellDefinition,
     src: { isDMCast: boolean; isLegendaryCast?: boolean; grant?: SpellGrant },
     rules: Ruleset
 ): BattleParticipant {
     if (src.isDMCast || src.isLegendaryCast || src.grant?.noAction) return p;
 
-    return spellCost === 'reaction'
-        ? spendOwnAction(p, { kind: 'reaction', use: 'spell' }, rules)
-        : spellCost === 'bonusAction'
-          ? applyBonusActionUsed(p, rules, 'spell')
-          : applyMainActionUsed(p, rules, 'spell');
+    return spendOwnAction(p, costOfSpell(spell), rules);
 }
 
 export function spendCastCost(
@@ -157,7 +150,7 @@ export function spendCastCost(
         (p) =>
             spendCastEconomy(
                 p,
-                state.spell.definition.cost,
+                state.spell.definition,
                 cost,
                 state.flow.ctx.rules
             ),

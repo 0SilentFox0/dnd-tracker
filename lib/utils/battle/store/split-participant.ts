@@ -80,6 +80,7 @@ export function splitParticipant(
         activeEffects,
         abilityUsage,
         pendingExtraActions,
+        actionBudget,
         forcedAction,
         restrictedActions,
         position,
@@ -124,6 +125,7 @@ export function splitParticipant(
         activeEffects: activeEffects ?? [],
         abilityUsage,
         pendingExtraActions,
+        ...(actionBudget !== undefined && { actionBudget }),
         ...(forcedAction !== undefined && { forcedAction }),
         ...(restrictedActions !== undefined && { restrictedActions }),
         ...(position !== undefined && { position }),
@@ -227,6 +229,9 @@ export function joinParticipant(
             }),
             ...(state.pendingExtraActions !== undefined && {
                 pendingExtraActions: state.pendingExtraActions,
+            }),
+            ...(state.actionBudget !== undefined && {
+                actionBudget: state.actionBudget,
             }),
             ...(state.forcedAction !== undefined && {
                 forcedAction: state.forcedAction,

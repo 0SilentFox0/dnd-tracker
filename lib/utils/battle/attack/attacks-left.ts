@@ -2,7 +2,7 @@ import { EffectMarker } from '@/lib/constants/battle';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import { attackSourceOf } from '@/lib/utils/battle/attack/source';
-import { canPay } from '@/lib/utils/battle/economy/access';
+import { canPay, economyOf } from '@/lib/utils/battle/economy/access';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant/helpers';
 import { restrictedOnly } from '@/lib/utils/battle/participant/restricted-actions';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -116,11 +116,14 @@ export function attackCounter(
     participants: BattleParticipant[],
     rules: Ruleset
 ): { n: number; m: number } | null {
-    const m = 1 + attacksPerAction(p, participants);
+    const left = p.battleData.attacksLeft ?? 0;
+
+    const extra = attacksPerAction(p, participants);
+
+    const m =
+        1 + (left > 0 ? extra : economyOf(rules).extraStrikes(p, extra));
 
     if (m < 2) return null;
-
-    const left = p.battleData.attacksLeft ?? 0;
 
     return {
         n:
@@ -138,7 +141,10 @@ export function spendFromPool(
     participants: BattleParticipant[],
     rules: Ruleset
 ): BattleParticipant {
-    if (!hasPoolAttack(p) && restrictedOnly(p, rules))
+    if (
+        !hasPoolAttack(p) &&
+        restrictedOnly(p, rules, { kind: 'main', use: 'attack' })
+    )
         return withAttacksLeft(applyMainActionUsed(p, rules, 'attack'), 0);
 
     return hasPoolAttack(p)
@@ -151,7 +157,10 @@ export function spendFromPool(
           }
         : withAttacksLeft(
               applyMainActionUsed(p, rules, 'attack'),
-              attacksPerAction(p, participants)
+              economyOf(rules).extraStrikes(
+                  p,
+                  attacksPerAction(p, participants)
+              )
           );
 }
 
