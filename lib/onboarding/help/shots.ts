@@ -480,7 +480,7 @@ export const SHOTS: ShotDef[] = [
             { click: "a[aria-label='Priest Acolyte']" },
             { scroll: "h3:has-text('Lore')" },
         ],
-        target: "button:has-text('Edit') >> nth=0",
+        target: "xpath=//h3[contains(.,'Lore')]/ancestor::*[.//button[contains(.,'Edit')]][1]",
         crop: true,
     },
     {
