@@ -1,4 +1,39 @@
 {
+    "acquaintance-create": {
+        "width": 960,
+        "height": 861,
+        "box": {
+            "x": 23.33,
+            "y": 5.52,
+            "w": 53.33,
+            "h": 88.85
+        }
+    },
+    "acquaintances-hidden": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 47.24,
+            "y": 48,
+            "w": 5.57,
+            "h": 4
+        }
+    },
+    "acquaintances-player": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "acquaintances-setting": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 35.21,
+            "y": 46.92,
+            "w": 29.58,
+            "h": 6
+        }
+    },
     "battle-dm-tools": {
         "width": 1440,
         "height": 900,
@@ -7,6 +42,26 @@
             "y": 6.22,
             "w": 27.22,
             "h": 34.67
+        }
+    },
+    "call-battle-button": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 1.88,
+            "y": 45.17,
+            "w": 5,
+            "h": 8
+        }
+    },
+    "call-join": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 36.51,
+            "y": 43.75,
+            "w": 12.69,
+            "h": 6.67
         }
     },
     "campaign-checklist": {
@@ -67,6 +122,46 @@
             "y": 26.75,
             "w": 53.33,
             "h": 46.5
+        }
+    },
+    "journal-filters": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 34.28,
+            "y": 25.17,
+            "w": 11.06,
+            "h": 6.67
+        }
+    },
+    "journal-track": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 44.29,
+            "y": 75.5,
+            "w": 11.39,
+            "h": 6.67
+        }
+    },
+    "session-button": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 42.8,
+            "y": 46.58,
+            "w": 14.5,
+            "h": 6.67
+        }
+    },
+    "session-summary": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 43.33,
+            "y": 46.67,
+            "w": 12.69,
+            "h": 6.67
         }
     },
     "sheet-overview": {
