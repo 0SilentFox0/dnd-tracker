@@ -1,7 +1,7 @@
 import { compactResources } from './hp';
 import { restPools } from './pools';
 
-import { isMagicPool } from '@/lib/utils/battle/spell/pay/keys';
+import { isMagicPool, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResourcePoolSpec } from '@/lib/utils/rules/systems/types';
 import type {
@@ -54,6 +54,13 @@ export function sessionCharges(r: CharacterResources): CharacterResources {
     };
 
     return compactResources({ ...r, charges });
+}
+
+/** The rest of a base without rests of its own: mana comes back, everything else waits for its own rules */
+export function restoreMana(r: CharacterResources): CharacterResources {
+    const { [MANA_KEY]: spent, ...charges } = r.charges ?? {};
+
+    return spent ? compactResources({ ...r, charges }) : r;
 }
 
 export function applyRest(

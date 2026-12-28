@@ -4,7 +4,7 @@ import {
 } from '@/lib/server/campaigns/game-clock';
 import { restParty } from '@/lib/server/characters/core/rest-handler';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
-import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import type { TravelRest } from '@/types/campaign/world';
 
 export async function applyWorldRest(
@@ -18,7 +18,7 @@ export async function applyWorldRest(
 
     if (
         !rules.outOfCombat.persistResources ||
-        !ruleSystemOf(rules).rest.kinds?.length
+        !restKindsOf(rules).kinds.includes(kind)
     ) {
         await tickGameClock(
             access.campaign.id,

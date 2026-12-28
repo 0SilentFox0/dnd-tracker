@@ -36,6 +36,7 @@ import { poolsOf } from '@/lib/utils/characters/resources/pools';
 import {
     applyRest,
     type RestAction,
+    restoreMana,
     sessionCharges,
 } from '@/lib/utils/characters/resources/rest';
 import {
@@ -49,6 +50,7 @@ import {
     restDenial,
 } from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
+import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
@@ -170,6 +172,8 @@ interface RestingHeroContext {
     classesById: Record<string, HeroClassRow>;
     locked: Map<string, LockedCharacter>;
     denied: Map<string, SheetEffectEntry[]>;
+    /** The one rest of a base without rests of its own */
+    manaOnly: boolean;
 }
 
 /** The resources one hero has after the rest itself, before abilities and scales */
@@ -189,6 +193,7 @@ function restHero(
         classesById,
         locked,
         denied,
+        manaOnly,
     }: RestingHeroContext
 ): RestedHero {
     const current = locked.get(c.id)?.resources ?? readResources(c.resources);
@@ -203,6 +208,13 @@ function restHero(
                 system.rest.kinds?.length ? current : sessionCharges(current),
                 locked.get(c.id)?.characteristics ?? c.characteristics
             ),
+            dead: !!current.dead,
+        };
+
+    if (manaOnly)
+        return {
+            id: c.id,
+            resources: current.dead ? current : restoreMana(current),
             dead: !!current.dead,
         };
 
@@ -259,7 +271,16 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     const onSession =
         body.kind === 'session' ? system.rest.onSession : undefined;
 
-    if (body.kind === 'session' ? !onSession : !system.rest.kinds?.length)
+    const { kinds, shared } = restKindsOf(campaign.rules);
+
+    const supported =
+        body.kind === 'session'
+            ? !!onSession
+            : body.kind === 'close'
+              ? !shared && kinds.length > 0
+              : kinds.includes(body.kind);
+
+    if (!supported)
         throw new ContentError(API_ERRORS.REST_KIND_UNSUPPORTED, 409);
 
     const ids = [...new Set(body.characterIds)];
@@ -294,7 +315,9 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
     if (characters.length !== ids.length)
         throw new ContentError(API_ERRORS.REST_CHARACTERS_INVALID, 400);
 
-    const { members, classesById } = benefits
+    const manaOnly = shared && benefits;
+
+    const { members, classesById } = benefits && !manaOnly
         ? await buildRestingParty(campaign.id, sheets)
         : { members: [], classesById: {} };
 
@@ -319,6 +342,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                 classesById,
                 locked,
                 denied,
+                manaOnly,
             })
         );
 
