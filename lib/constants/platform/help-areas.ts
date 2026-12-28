@@ -15,6 +15,6 @@ export const HELP_AREA_LOOK: Record<
     scenario: { accent: '#7c3aed', art: true },
     media: { accent: '#db2777', art: true },
     rules: { accent: '#1d4ed8', art: true },
-    ai: { accent: '#0d9488', art: false },
-    account: { accent: '#475569', art: false },
+    ai: { accent: '#0d9488', art: true },
+    account: { accent: '#475569', art: true },
 };
