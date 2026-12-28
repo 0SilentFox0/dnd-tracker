@@ -15,9 +15,26 @@ export const START_ARTICLES: HelpArticleDef[] = [
         ],
         sections: [
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'list', count: 6 }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'list', count: 6 },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'campaign-checklist' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'campaign-invite' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'characters-pending' },
+                    { kind: 'p' },
+                ],
+            },
         ],
     },
     {
@@ -37,11 +54,19 @@ export const START_ARTICLES: HelpArticleDef[] = [
             'player-world-map',
         ],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'link', href: '/campaigns' }] },
             {
                 blocks: [
                     { kind: 'p' },
+                    { kind: 'shot', id: 'join-campaign' },
+                    { kind: 'link', href: '/campaigns' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'hero-draft-start' },
                     { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'hero-draft-form' },
                     { kind: 'p' },
                 ],
             },
@@ -49,10 +74,11 @@ export const START_ARTICLES: HelpArticleDef[] = [
                 blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 6 },
+                    { kind: 'shot', id: 'hero-sheet-phone' },
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'show-button' }] },
         ],
     },
 ];

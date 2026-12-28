@@ -18,16 +18,19 @@
           "i4": "Prepare a battle scene.",
           "i5": "Start the battle."
         },
-        "b1": "This same list is the \"First steps\" checklist on the campaign page; it ticks off completed items on its own."
+        "b1": "This same list is the \"First steps\" checklist on the campaign page; it ticks off completed items on its own.",
+        "b2": "The \"First steps\" list on the campaign page."
       },
       "s2": {
         "heading": "How to invite players",
-        "b0": "The invite code is in the \"Campaign settings\" block on the campaign page. A player enters it on the campaigns page via \"Join a campaign\". The \"New code\" button next to the code creates a new one: the old code and the links you have sent stop working. When you remove a player, the code changes by itself."
+        "b0": "The invite code is in the \"Campaign settings\" block on the campaign page. A player enters it on the campaigns page via \"Join a campaign\". The \"New code\" button next to the code creates a new one: the old code and the links you have sent stop working. When you remove a player, the code changes by itself.",
+        "b1": "The invite code with its copy and \"New code\" buttons."
       },
       "s3": {
         "heading": "Hero drafts",
         "b0": "A player without a hero creates a draft. It appears in \"Characters\" marked \"pending approval\". You approve it and the hero becomes active, or send it back with a comment.",
-        "b1": "A draft never enters a battle, the balance or the party summary until you approve it."
+        "b1": "A player's draft under \"Awaiting approval\".",
+        "b2": "A draft never enters a battle, the balance or the party summary until you approve it."
       }
     }
   },
@@ -484,17 +487,20 @@
       "s0": {
         "heading": "How to join",
         "b0": "The DM gives you an invite code. On the campaigns page press \"Join a campaign\" and enter the code; the campaign appears in your list.",
-        "b1": "To the campaign list"
+        "b1": "The \"Join a campaign\" window with the code field.",
+        "b2": "To the campaign list"
       },
       "s1": {
         "heading": "Hero draft",
         "b0": "Open the campaign and go to \"My character\". While you have no hero, you create a draft: race, name, stats, portrait and backstory.",
-        "b1": {
+        "b1": "The \"Create character\" button while you have no hero.",
+        "b2": {
           "i0": "Any field can be generated, or everything at once.",
           "i1": "The portrait is taken from the race library; if the DM connected AI, it can be drawn.",
           "i2": "Stats are the standard array or point-buy; the server checks that everything is fair."
         },
-        "b2": "The draft goes to the DM for approval. They can accept it or send it back with a comment, then fix it and submit again."
+        "b3": "The hero wizard: steps, fields and the generator.",
+        "b4": "The draft goes to the DM for approval. They can accept it or send it back with a comment, then fix it and submit again."
       },
       "s2": {
         "heading": "Hero sheet",
@@ -507,11 +513,13 @@
           "i4": "\"Traits\" - levels, choices and the progression tree.",
           "i5": "\"Story\" - biography, goals (the DM sees them too) and your personal notes (only you see them)."
         },
-        "b2": "A new level comes after battles; a level-up marker will appear on the sheet."
+        "b2": "The hero sheet on a phone.",
+        "b3": "A new level comes after battles; a level-up marker will appear on the sheet."
       },
       "s3": {
         "heading": "Scene show",
-        "b0": "During play the DM can show slides with music. Open \"Show\" in the campaign or press the show button in the header, and the scene will switch in sync with the DM."
+        "b0": "During play the DM can show slides with music. Open \"Show\" in the campaign or press the show button in the header, and the scene will switch in sync with the DM.",
+        "b1": "The \"Show\" button in the header while a show is live."
       }
     }
   },

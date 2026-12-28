@@ -9,10 +9,80 @@
             "h": 34.67
         }
     },
+    "campaign-checklist": {
+        "width": 1428,
+        "height": 692,
+        "box": {
+            "x": 5.46,
+            "y": 8.09,
+            "w": 93.28,
+            "h": 86.13
+        }
+    },
+    "campaign-invite": {
+        "width": 1374,
+        "height": 600,
+        "box": {
+            "x": 3.71,
+            "y": 36.08,
+            "w": 93.01,
+            "h": 7
+        }
+    },
+    "characters-pending": {
+        "width": 1248,
+        "height": 600,
+        "box": {
+            "x": 3.85,
+            "y": 37.67,
+            "w": 92.31,
+            "h": 24.67
+        }
+    },
+    "hero-draft-form": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "hero-draft-start": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 41.75,
+            "y": 25.67,
+            "w": 16.45,
+            "h": 6.67
+        }
+    },
+    "hero-sheet-phone": {
+        "width": 390,
+        "height": 844,
+        "box": null
+    },
+    "join-campaign": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 23.33,
+            "y": 26.75,
+            "w": 53.33,
+            "h": 46.5
+        }
+    },
     "sheet-overview": {
         "width": 1440,
         "height": 900,
         "box": null
+    },
+    "show-button": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 64.27,
+            "y": 1,
+            "w": 9.01,
+            "h": 6
+        }
     },
     "world-toolbar": {
         "width": 1440,
