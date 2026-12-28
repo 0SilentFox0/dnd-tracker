@@ -349,19 +349,30 @@
 .world-journey-enter svg { width: 1.1rem; height: 1.1rem; }
 
 .world-journey-add {
-  display: flex;
-  min-height: 2.25rem;
-  flex-basis: 100%;
-  align-items: center;
-  gap: .5rem;
-  border-top: 1px solid var(--color-hud-rule);
-  padding: .25rem .75rem;
-  color: var(--color-hud-accent-fg);
-  font-size: .875rem;
+  min-height: 3.6rem;
+  margin: 0;
+  border-radius: 7px 0 0 7px;
+  cursor: pointer;
 }
 
+.world-journey-add > svg { opacity: .55; }
+
+.world-journey-plus {
+  position: absolute;
+  right: .4rem;
+  bottom: .4rem;
+  display: grid;
+  width: 1.4rem;
+  height: 1.4rem;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--color-hud-accent-fg) 50%, var(--color-hud-rule));
+  border-radius: 6px;
+  background: var(--color-hud-panel);
+}
+
+.world-journey-plus svg { width: 1rem; height: 1rem; }
+
 @media (pointer: coarse) {
-  .world-journey-add { min-height: 44px; }
   :is(.world-settings, .world-layer-manager, .world-fields) :is([data-slot="input"]:not([type="color"]), [role="combobox"]) { min-height: 2.75rem; }
 }
 

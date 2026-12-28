@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import { ArrowUpLeft, ArrowUpRight, Diamond, ImagePlus } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Diamond, Plus } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { MARKER_ICON } from '@/components/world/marker-icons';
@@ -66,30 +66,47 @@ function PlaceRow({
 
     const { addPicture } = actions;
 
+    const addable = !picture && addPicture;
+
     return (
         <div
             className="world-journey-result"
             data-current={current || undefined}
         >
+            {addable && (
+                <HudButton
+                    className="world-journey-thumb world-journey-add"
+                    aria-label={`${t('journey.addPicture')}: ${marker.name}`}
+                    title={t('journey.addPicture')}
+                    onClick={() => addable(marker.id)}
+                >
+                    <Icon aria-hidden />
+                    <span aria-hidden className="world-journey-plus">
+                        <Plus />
+                    </span>
+                </HudButton>
+            )}
             <HudButton
                 className="world-journey-place"
                 aria-current={current || undefined}
                 onClick={() => actions.pickMarker(marker.id)}
             >
-                <span aria-hidden className="world-journey-thumb">
-                    {picture ? (
-                        <Image
-                            src={toMediaUrl(picture)}
-                            alt=""
-                            fill
-                            sizes="112px"
-                            draggable={false}
-                            className="object-cover"
-                        />
-                    ) : (
-                        <Icon />
-                    )}
-                </span>
+                {!addable && (
+                    <span aria-hidden className="world-journey-thumb">
+                        {picture ? (
+                            <Image
+                                src={toMediaUrl(picture)}
+                                alt=""
+                                fill
+                                sizes="112px"
+                                draggable={false}
+                                className="object-cover"
+                            />
+                        ) : (
+                            <Icon />
+                        )}
+                    </span>
+                )}
                 <span className="min-w-0">
                     <span className="block font-semibold break-words">
                         {marker.name}
@@ -109,16 +126,6 @@ function PlaceRow({
                     onClick={() => actions.openMap(child.id)}
                 >
                     <ArrowUpRight aria-hidden className="size-4" />
-                </HudButton>
-            )}
-            {!picture && addPicture && (
-                <HudButton
-                    className="world-journey-add"
-                    aria-label={`${t('journey.addPicture')}: ${marker.name}`}
-                    onClick={() => addPicture(marker.id)}
-                >
-                    <ImagePlus aria-hidden className="size-4" />
-                    {t('journey.addPicture')}
                 </HudButton>
             )}
         </div>

@@ -88,7 +88,8 @@ describe('JourneyPlaces', () => {
                 name: `${label}: ${LONG}`,
             });
 
-            expect(button).toHaveTextContent(label);
+            expect(button).toHaveAttribute('title', label);
+            expect(button).toHaveClass('world-journey-thumb');
 
             fireEvent.click(button);
 
