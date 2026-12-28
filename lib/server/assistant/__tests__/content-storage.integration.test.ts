@@ -901,7 +901,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
             });
 
             const intentId = await pending('rules.update', {
-                body: { morale: { cap: 4 } },
+                body: { criticals: { critOn: 19 } },
             });
 
             await db.artifact.update({
@@ -917,7 +917,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                         where: { id: campaignId },
                     })
                 ).rules
-            ).toMatchObject({ morale: { cap: 4 } });
+            ).toMatchObject({ criticals: { critOn: 19 } });
         });
 
         it('deleteCascadeRollsBackOnConflict', async () => {
