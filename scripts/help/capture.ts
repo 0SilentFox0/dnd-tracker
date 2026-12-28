@@ -19,6 +19,7 @@ const ANONYMOUS_STYLE = `
     span[aria-hidden].rounded-full.border-hud-line { background: var(--hud-line) !important }
     span[aria-hidden].rounded-full.border-hud-line > * { visibility: hidden !important }
     div.pointer-events-none.fixed[class*="call-dock-h"] { visibility: hidden !important }
+    div.fixed.items-end[class*="float-bottom"] { visibility: hidden !important }
 `;
 
 const TOUR_VALUE = /^[a-z]+(\.[a-z0-9-]+)+$/;
@@ -85,6 +86,8 @@ export async function prepareContext(
         [
             [ACTIVE_PALETTE_KEY, JSON.stringify(settings)],
             [paletteStorageKey(userId), PALETTE],
+            // a shot that switches it must not change the next one
+            ['dm-tools-mode', 'simple'],
         ]
     );
     await context.route('**/api/theme', (route) =>
@@ -111,8 +114,7 @@ export interface Redaction {
 }
 
 // a value is text, not a pattern
-const escaped = (value: string) =>
-    value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 async function redact(page: Page, { replace, avatars }: Redaction) {
     await page.evaluate(
@@ -158,24 +160,34 @@ async function redact(page: Page, { replace, avatars }: Redaction) {
 /** The region saved for a `crop` shot: the target with air around it, never smaller than readable */
 export function cropRegion(
     box: Box,
-    frame: { width: number; height: number }
+    frame: { width: number; height: number },
+    tight = false
 ): Box {
-    const pad = 48;
+    const pad = tight ? 6 : 48;
 
     const side = (from: number, size: number, least: number, max: number) => {
         const length = Math.round(clamp(size + pad * 2, least, max));
 
         return {
-            start: Math.round(clamp(from + size / 2 - length / 2, 0, max - length)),
+            start: Math.round(
+                clamp(from + size / 2 - length / 2, 0, max - length)
+            ),
             length,
         };
     };
 
     const phone = frame.width < MIN_CROP.width;
 
-    const x = side(box.x, box.width, phone ? frame.width : MIN_CROP.width, frame.width);
+    const least = tight
+        ? { width: 0, height: 0 }
+        : {
+              width: phone ? frame.width : MIN_CROP.width,
+              height: phone ? MIN_CROP.phoneHeight : MIN_CROP.height,
+          };
 
-    const y = side(box.y, box.height, phone ? MIN_CROP.phoneHeight : MIN_CROP.height, frame.height);
+    const x = side(box.x, box.width, least.width, frame.width);
+
+    const y = side(box.y, box.height, least.height, frame.height);
 
     return { x: x.start, y: y.start, width: x.length, height: y.length };
 }
@@ -228,7 +240,10 @@ async function runStep(page: Page, step: ShotStep) {
         if (!(await locate(page, step.click).isVisible())) return;
     }
 
-    await locate(page, step.click).click({ timeout: TIMEOUT_MS });
+    await locate(page, step.click).click({
+        timeout: TIMEOUT_MS,
+        force: step.force,
+    });
 }
 
 async function targetOf(page: Page, def: ShotDef) {
@@ -307,7 +322,7 @@ export async function captureShot(
 
     const region =
         def.crop && bounds
-            ? cropRegion(bounds, frame)
+            ? cropRegion(bounds, frame, def.crop === 'tight')
             : { x: 0, y: 0, ...frame };
 
     const box =

@@ -13,9 +13,21 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'units' },
         related: ['dm-battle', 'dm-battle-plan', 'dm-world'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'unit-lore' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-balance' },
+                    { kind: 'p' },
+                ],
+            },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-reserve' }] },
         ],
     },
     {
@@ -36,25 +48,47 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
             'dm-soundboard',
         ],
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-list' },
+                    { kind: 'shot', id: 'battle-join' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'battle-doors' },
                     { kind: 'p' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'battle-fog-modes' },
                 ],
             },
             {
                 blocks: [
                     { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'battle-dm-tools' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'battle-log' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'battle-crit-setting' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-music' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-maps-page' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'battle-generate' },
+                ],
+            },
         ],
     },
     {
@@ -69,8 +103,20 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         related: ['dm-battle', 'dm-units-balance'],
         sections: [
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'battle-plan-editor' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-plan-pending' },
+                    { kind: 'p' },
+                ],
+            },
         ],
     },
     {
@@ -80,16 +126,30 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         pages: ['/campaigns/[id]/battles/[battleId]'],
         related: ['player-character-sheet', 'player-quickstart', 'dice-style'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-join' }] },
             {
                 blocks: [
                     { kind: 'p' },
+                    { kind: 'shot', id: 'battle-initiative' },
                     { kind: 'list', count: 4 },
+                    { kind: 'shot', id: 'battle-actions' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'battle-map-controls' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-enemy-card' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-hero-card' },
+                ],
+            },
             { blocks: [{ kind: 'p' }] },
         ],
     },
@@ -101,8 +161,20 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'battles' },
         related: ['dm-battle', 'dm-world-interface'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-layout-menu' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-layout-editor' },
+                    { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'battle-layout-actions' },
+                ],
+            },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },

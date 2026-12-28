@@ -75,7 +75,11 @@ export function HelpShot({
     );
 
     return (
-        <figure className={cn('space-y-1', portrait && 'mx-auto max-w-xs')}>
+        <figure
+            className={cn('mx-auto space-y-1', portrait && 'max-w-xs')}
+            // a narrow crop is not blown up past its own pixels
+            style={portrait ? undefined : { maxWidth: shot.meta.width }}
+        >
             {zoomable ? (
                 <HudButton
                     aria-label={t('enlarge')}

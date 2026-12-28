@@ -196,7 +196,7 @@ export async function ensureFixture(
 
     await ENSURE[key](id, userId);
 
-    const extras = await stageFixture(id, key);
+    const extras = await stageFixture(id, { key, userId });
 
     await invalidateCampaignLists([userId]);
 
