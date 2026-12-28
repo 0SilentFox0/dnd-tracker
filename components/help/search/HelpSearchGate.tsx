@@ -21,7 +21,9 @@ const isAvailable = (pathname: string) =>
     !pathname.includes('/dm/print');
 
 export function HelpSearchGate() {
-    const enabled = isAvailable(usePathname() ?? '');
+    const pathname = usePathname() ?? '';
+
+    const enabled = isAvailable(pathname);
 
     useSearchHotkey(enabled);
 
@@ -31,9 +33,8 @@ export function HelpSearchGate() {
 
     if (open && !loaded) setLoaded(true);
 
-    useEffect(() => {
-        if (!enabled) searchWindow.close();
-    }, [enabled]);
+    // browser Back changes the page under the window
+    useEffect(() => searchWindow.close(), [pathname]);
 
     return enabled && loaded ? <HelpSearchDialog open={open} /> : null;
 }

@@ -6,6 +6,7 @@ import {
     cleanup,
     fireEvent,
     render,
+    renderHook,
     screen,
 } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -61,7 +62,11 @@ vi.mock('@/lib/api/help', () => ({
 import '@/components/help/search/HelpSearchDialog';
 import { HelpSearchGate } from '@/components/help/search/HelpSearchGate';
 import { useEscape } from '@/lib/hooks/common';
-import { searchEscape, searchWindow } from '@/lib/hooks/help';
+import {
+    searchEscape,
+    searchWindow,
+    useSearchWindowOpen,
+} from '@/lib/hooks/help';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import common from '@/messages/en/common.json';
 
@@ -84,12 +89,12 @@ function Panel({ onEscape }: { onEscape: () => void }) {
     return null;
 }
 
-function setup(onEscape?: () => void) {
+function tree(onEscape?: () => void) {
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false } },
     });
 
-    return render(
+    return (
         <NextIntlClientProvider locale="en" messages={{ common }}>
             <QueryClientProvider client={client}>
                 <HelpSearchGate />
@@ -98,6 +103,8 @@ function setup(onEscape?: () => void) {
         </NextIntlClientProvider>
     );
 }
+
+const setup = (onEscape?: () => void) => render(tree(onEscape));
 
 const hotkey = (target: Element | Window = window, init: KeyboardEventInit = {}) =>
     fireEvent.keyDown(target, {
@@ -151,7 +158,25 @@ describe('help search window', () => {
 
         hotkey();
 
+        // the window itself is lazy, so its absence alone proves nothing
+        expect(renderHook(() => useSearchWindowOpen()).result.current).toBe(
+            false
+        );
         expect(screen.queryByRole('combobox')).toBeNull();
+    });
+
+    it('closes when the page changes under it', async () => {
+        const { rerender } = setup();
+
+        hotkey();
+        await field();
+
+        state.pathname = '/profile';
+        rerender(tree());
+
+        expect(renderHook(() => useSearchWindowOpen()).result.current).toBe(
+            false
+        );
     });
 
     it('shows three of five matches and a link to all of them', async () => {

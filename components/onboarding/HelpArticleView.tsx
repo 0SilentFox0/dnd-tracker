@@ -193,6 +193,9 @@ export function HelpArticleView({
         />
     );
 
+    // the window shows the article title as its h2
+    const Heading = inWindow ? 'h3' : 'h2';
+
     return (
         <div className={cn('help-article @container', inWindow && 'help-compact')}>
             <div
@@ -205,7 +208,7 @@ export function HelpArticleView({
                     const base = `${article.slug}.sections.s${i}`;
 
                     const heading = (
-                        <h2
+                        <Heading
                             className={cn(
                                 'help-heading hud-sc leading-tight',
                                 inWindow ? 'text-xl' : 'text-xl sm:text-2xl'
@@ -215,7 +218,7 @@ export function HelpArticleView({
                             <span className="help-heading-title">
                                 {t(`${base}.heading`)}
                             </span>
-                        </h2>
+                        </Heading>
                     );
 
                     return (

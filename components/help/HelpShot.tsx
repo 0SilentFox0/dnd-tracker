@@ -82,7 +82,7 @@ export function HelpShot({
             }}
         >
             <HudButton
-                aria-label={t('enlarge')}
+                aria-label={`${t('enlarge')}: ${shot.caption}`}
                 onClick={(e) => {
                     // Safari does not focus a clicked button; the zoom returns focus here
                     e.currentTarget.focus();
