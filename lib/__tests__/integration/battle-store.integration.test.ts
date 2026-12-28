@@ -20,6 +20,8 @@ import {
     loadSnapshotsFrom,
     restoreParticipantsAt,
 } from '@/lib/utils/battle/store';
+import { upgradeStored } from '@/lib/utils/battle/store/upgrade-stored';
+import { parseRules } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 const ids = {
@@ -29,7 +31,15 @@ const ids = {
     battle: 'it-battle',
 };
 
-const hero = createMockParticipant({
+// a battle started today has the ready scale and mechanics, so a load adds nothing
+const participant = (over: Parameters<typeof createMockParticipant>[0]) =>
+    upgradeStored(
+        createMockParticipant(over),
+        {},
+        parseRules({ system: { key: 'homm' } })
+    ).participant;
+
+const hero = participant({
     basicInfo: {
         ...createMockParticipant().basicInfo,
         id: 'hero',
@@ -38,7 +48,7 @@ const hero = createMockParticipant({
     },
 });
 
-const goblin = createMockParticipant({
+const goblin = participant({
     basicInfo: {
         ...createMockParticipant().basicInfo,
         id: 'gob',

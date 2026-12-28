@@ -27,6 +27,7 @@ import { hashEmail } from '@/lib/utils/admin/email-hash';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { hashJson } from '@/lib/utils/battle/store/stable-json';
+import { upgradeStored } from '@/lib/utils/battle/store/upgrade-stored';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const db = new PrismaClient({
@@ -360,8 +361,14 @@ describe.skipIf(!isLocalDevDatabaseEnv())('deleteAccount', () => {
             },
         });
 
+        // the rows of a battle started today: the first write has nothing to upgrade
+        const rules = parseRules({ system: { key: 'dnd5e' } });
+
         const stored = [mine, theirs].map((p, i) =>
-            splitParticipant(p, { orderIndex: i, isPending: false })
+            splitParticipant(upgradeStored(p, {}, rules).participant, {
+                orderIndex: i,
+                isPending: false,
+            })
         );
 
         for (const s of stored)
