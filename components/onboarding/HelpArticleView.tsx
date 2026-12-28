@@ -1,20 +1,33 @@
 import { HelpKeys } from '@/components/help/HelpKeys';
 import { HelpLink } from '@/components/help/HelpLink';
+import { HelpShot } from '@/components/help/HelpShot';
 import type { Translator } from '@/lib/i18n/translate/translator';
+import { shotMetaOf } from '@/lib/onboarding/help/shot-meta';
 import type { HelpArticleDef, HelpBlockDef } from '@/lib/onboarding/types';
 
 function Block({
     block,
     base,
     t,
+    zoomable,
 }: {
     block: HelpBlockDef;
     base: string;
     t: Translator;
+    zoomable: boolean;
 }) {
     if (block.kind === 'p') return <p>{t(base)}</p>;
 
-    if (block.kind === 'shot') return null;
+    if (block.kind === 'shot') {
+        const meta = shotMetaOf(block.id);
+
+        return meta ? (
+            <HelpShot
+                shot={{ id: block.id, meta, caption: t(base) }}
+                zoomable={zoomable}
+            />
+        ) : null;
+    }
 
     if (block.kind === 'keys')
         return (
@@ -49,9 +62,11 @@ function Block({
 export function HelpArticleView({
     article,
     t,
+    zoomableShots = true,
 }: {
     article: HelpArticleDef;
     t: Translator;
+    zoomableShots?: boolean;
 }) {
     return (
         <div className="space-y-6 text-sm leading-relaxed text-hud-ink">
@@ -69,6 +84,7 @@ export function HelpArticleView({
                                 block={block}
                                 base={`${base}.b${j}`}
                                 t={t}
+                                zoomable={zoomableShots}
                             />
                         ))}
                     </section>

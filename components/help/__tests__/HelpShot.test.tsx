@@ -1,0 +1,59 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+
+// preloaded, so that the lazy zoom does not race the query timeout
+import '@/components/help/HelpShotZoom';
+import { HelpShot } from '@/components/help/HelpShot';
+
+const shot = {
+    id: 'x',
+    caption: 'The DM tools',
+    meta: {
+        width: 1440,
+        height: 900,
+        box: { x: 10, y: 20.5, w: 30, h: 40 },
+    },
+};
+
+const frame = () =>
+    document.querySelector<HTMLElement>('[data-slot="shot-frame"]');
+
+afterEach(cleanup);
+
+describe('HelpShot', () => {
+    it('places the frame by the percentages', () => {
+        render(<HelpShot shot={shot} />);
+
+        const { left, top, width, height } = frame()?.style ?? {};
+
+        expect([left, top, width, height]).toEqual([
+            '10%',
+            '20.5%',
+            '30%',
+            '40%',
+        ]);
+        expect(screen.getByRole('figure').textContent).toBe('The DM tools');
+    });
+
+    it('has no frame for a whole screen', () => {
+        render(
+            <HelpShot shot={{ ...shot, meta: { ...shot.meta, box: null } }} />
+        );
+
+        expect(frame()).toBeNull();
+    });
+
+    it('opens a large view on click', async () => {
+        render(<HelpShot shot={shot} />);
+        fireEvent.click(screen.getByRole('button'));
+
+        expect(await screen.findByRole('dialog')).toBeTruthy();
+    });
+
+    it('is a plain picture when not zoomable', () => {
+        render(<HelpShot shot={shot} zoomable={false} />);
+
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+});

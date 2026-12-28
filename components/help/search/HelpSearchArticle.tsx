@@ -69,7 +69,12 @@ export function HelpSearchArticle({
                         <p className="mt-1 mb-4 text-sm text-hud-muted">
                             {tHelp(`${article.slug}.summary`)}
                         </p>
-                        <HelpArticleView article={article} t={tHelp} />
+                        {/* the search window takes Esc itself, so a zoomed shot could not be closed alone */}
+                        <HelpArticleView
+                            article={article}
+                            t={tHelp}
+                            zoomableShots={false}
+                        />
                     </>
                 )}
             </div>

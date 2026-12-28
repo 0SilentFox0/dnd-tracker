@@ -155,6 +155,10 @@
       "rules": "Rule systems, scales and spell payment",
       "ai": "The assistant, your own key and MCP",
       "account": "How your 3D dice look"
+    },
+    "shot": {
+      "enlarge": "Enlarge screenshot",
+      "title": "Screenshot"
     }
   },
   "header": {

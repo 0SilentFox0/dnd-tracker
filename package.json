@@ -68,6 +68,7 @@
     "admin:seed": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/admin/seed-fake-activity.ts",
     "demo:backfill-locations": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/demo/backfill-location-pages.ts",
     "seed-world-map": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/seed/seed-world-map.ts",
+    "help:shots": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/help/shots.ts",
     "seed:example-demo": "tsx --env-file=.env.local --tsconfig tsconfig.scripts.json scripts/seed/seed-example-demo.ts",
     "maps:catalog-previews": "tsx --tsconfig tsconfig.scripts.json scripts/maps/build-catalog-previews.ts",
     "rename-battle-tracks": "tsx --tsconfig tsconfig.scripts.json scripts/db/rename-battle-tracks.ts",
