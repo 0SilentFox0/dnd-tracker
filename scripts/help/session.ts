@@ -10,7 +10,7 @@ import {
 import path from 'node:path';
 import { type Browser, type BrowserContext, chromium } from 'playwright';
 
-export const AUTH_FILE = path.join(process.cwd(), '.help-shots', 'auth.json');
+const AUTH_FILE = path.join(process.cwd(), '.help-shots', 'auth.json');
 
 const PROFILE_DIR = path.join(process.cwd(), '.help-shots', 'profile');
 
@@ -64,15 +64,15 @@ function chromiumPath(): string {
 export const launchBrowser = ({ headless }: { headless: boolean }) =>
     chromium.launch({ headless, executablePath: chromiumPath() });
 
-export function assertSignedInBefore(file = AUTH_FILE) {
-    if (!existsSync(file))
-        throw new Error(`No saved session at ${file}. ${LOGIN_HINT}`);
+export function assertSignedInBefore() {
+    if (!existsSync(AUTH_FILE))
+        throw new Error(`No saved session at ${AUTH_FILE}. ${LOGIN_HINT}`);
 }
 
 type State = Awaited<ReturnType<BrowserContext['storageState']>>;
 
 /** The session of this app only: a sign-in profile also holds the provider's cookies */
-export function localState(state: State, baseURL: string): State {
+function localState(state: State, baseURL: string): State {
     const { hostname, origin } = new URL(baseURL);
 
     return {
@@ -217,7 +217,7 @@ export interface Claims {
 }
 
 /** The claims of the access token in the Supabase session cookie (possibly split into chunks) */
-export function claimsOf(
+function claimsOf(
     cookies: readonly { name: string; value: string }[]
 ): Claims {
     const chunks = cookies

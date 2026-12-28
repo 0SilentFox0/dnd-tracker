@@ -3,11 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext } from 'playwright';
 
-import {
-    type ShotDef,
-    type ShotMeta,
-    SHOTS,
-} from '@/lib/onboarding/help/shots';
+import type { ShotDef, ShotMeta } from '@/lib/onboarding/help/shots';
 import { captureShot, prepareContext } from '@/scripts/help/capture';
 import {
     assertSignedInBefore,
@@ -17,6 +13,7 @@ import {
     login,
     withSession,
 } from '@/scripts/help/session';
+import { SHOTS } from '@/scripts/help/shot-defs';
 import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
 
 const OUT_DIR = path.join(process.cwd(), 'public', 'help-shots');

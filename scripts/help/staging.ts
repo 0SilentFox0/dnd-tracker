@@ -92,7 +92,7 @@ async function ensureDraftHero(campaignId: string) {
 
     await prisma.character.create({
         data: {
-            ...(data as unknown as Prisma.CharacterUncheckedCreateInput),
+            ...(data as Prisma.CharacterUncheckedCreateInput),
             id,
             name: 'Wren, new recruit',
             controlledBy: NARRATOR.id,
@@ -109,7 +109,7 @@ async function revealAcquaintances(campaignId: string) {
         data: { acquaintancesEnabled: true },
     });
     await prisma.$executeRaw`
-        UPDATE scenario_pages SET content = jsonb_set(content, '{sections}', (
+        UPDATE scenario_pages SET "updatedAt" = clock_timestamp(), content = jsonb_set(content, '{sections}', (
             SELECT jsonb_agg(section || '{"played": true}'::jsonb)
             FROM jsonb_array_elements(content->'sections') AS section))
         WHERE "campaignId" = ${campaignId}

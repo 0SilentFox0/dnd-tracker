@@ -9,7 +9,7 @@ export const shotMetaOf = (id: string): ShotMeta | undefined =>
 
 export const shotSrc = (id: string) => `/help-shots/${id}.webp`;
 
-export const isPortrait = (meta: ShotMeta) => meta.height > meta.width;
+const isPortrait = (meta: ShotMeta) => meta.height > meta.width;
 
 /** The widest the figure is shown, CSS px: never past its own pixels, a phone screen stays narrow */
 export const shownWidth = (meta: ShotMeta) =>

@@ -29,6 +29,9 @@ import {
     NARRATOR,
     stageFixture,
 } from '@/scripts/help/staging';
+import { assertSeedTarget } from '@/scripts/shared/db-target/seed-target';
+
+assertSeedTarget(process.env.DATABASE_URL, false);
 
 export type FixtureKey =
     | 'demo'
@@ -109,40 +112,24 @@ async function ensureDm(campaignId: string, userId: string) {
     await activate(campaignId, name);
 }
 
-async function buildForPlayer(
-    campaignId: string,
-    { userId, name, hero }: { userId: string; name: string; hero: boolean }
-) {
-    await ensureNarrator();
-    await buildDemo(campaignId, { dmId: NARRATOR.id, name });
-    await asPlayer(campaignId, userId);
+/** A campaign of the narrator which the account joins as a player, with or without a hero */
+const ensureAsPlayer =
+    ({ name, hero }: { name: string; hero: boolean }) =>
+    async (campaignId: string, userId: string) => {
+        if (await isReady(campaignId)) return;
 
-    if (hero)
-        await prisma.character.update({
-            where: { id: demoIds(campaignId).characters.scout },
-            data: { controlledBy: userId },
-        });
+        await ensureNarrator();
+        await buildDemo(campaignId, { dmId: NARRATOR.id, name });
+        await asPlayer(campaignId, userId);
 
-    await activate(campaignId, name);
-}
+        if (hero)
+            await prisma.character.update({
+                where: { id: demoIds(campaignId).characters.scout },
+                data: { controlledBy: userId },
+            });
 
-async function ensurePlayer(campaignId: string, userId: string) {
-    if (!(await isReady(campaignId)))
-        await buildForPlayer(campaignId, {
-            userId,
-            name: 'Help screenshots (player)',
-            hero: true,
-        });
-}
-
-async function ensureNewcomer(campaignId: string, userId: string) {
-    if (!(await isReady(campaignId)))
-        await buildForPlayer(campaignId, {
-            userId,
-            name: 'Help screenshots (new player)',
-            hero: false,
-        });
-}
+        await activate(campaignId, name);
+    };
 
 async function ensureFromTemplate(
     campaignId: string,
@@ -208,8 +195,14 @@ async function ensureBlank(campaignId: string, userId: string) {
 
 const ENSURE = {
     demo: ensureDm,
-    'demo-player': ensurePlayer,
-    newcomer: ensureNewcomer,
+    'demo-player': ensureAsPlayer({
+        name: 'Help screenshots (player)',
+        hero: true,
+    }),
+    newcomer: ensureAsPlayer({
+        name: 'Help screenshots (new player)',
+        hero: false,
+    }),
     grim: ensureGrim,
     heroes: ensureHeroes,
     blank: ensureBlank,

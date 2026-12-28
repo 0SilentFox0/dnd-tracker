@@ -3,8 +3,8 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { HELP_ARTICLES } from '@/lib/onboarding/help';
-import { AWAITING_ARTICLE, SHOTS } from '@/lib/onboarding/help/shots';
 import generated from '@/lib/onboarding/help/shots.generated.json';
+import { AWAITING_ARTICLE, SHOTS } from '@/scripts/help/shot-defs';
 
 const DIR = path.join(process.cwd(), 'public', 'help-shots');
 
@@ -28,7 +28,8 @@ describe('help shots', () => {
     });
 
     it('has a file and metadata for every def, and no orphans', () => {
-        expect([...files].sort()).toEqual(ids.map((id) => `${id}.webp`));
+        // `.webp` sorts differently from the bare ids
+        expect([...files].sort()).toEqual(ids.map((id) => `${id}.webp`).sort());
         expect(Object.keys(generated).sort()).toEqual(ids);
     });
 

@@ -24,7 +24,7 @@ const ANONYMOUS_STYLE = `
 
 const TOUR_VALUE = /^[a-z]+(\.[a-z0-9-]+)+$/;
 
-export const selectorOf = (value: string) =>
+const selectorOf = (value: string) =>
     TOUR_VALUE.test(value) ? `[data-tour="${value}"]` : value;
 
 const locate = (page: Page, value: string) =>
@@ -37,7 +37,7 @@ interface Box {
     height: number;
 }
 
-export function percentBox(
+function percentBox(
     id: string,
     box: Box,
     frame: { width: number; height: number }
@@ -158,7 +158,7 @@ async function redact(page: Page, { replace, avatars }: Redaction) {
 }
 
 /** The region saved for a `crop` shot: the target with air around it, never smaller than readable */
-export function cropRegion(
+function cropRegion(
     box: Box,
     frame: { width: number; height: number },
     tight = false
@@ -198,23 +198,6 @@ async function settle(page: Page) {
         .waitForLoadState('networkidle', { timeout: TIMEOUT_MS })
         .catch(() => undefined);
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(
-        () =>
-            [...document.images].every((img) => {
-                const box = img.getBoundingClientRect();
-
-                const inView =
-                    box.width > 0 &&
-                    box.bottom > 0 &&
-                    box.top < window.innerHeight &&
-                    box.right > 0 &&
-                    box.left < window.innerWidth;
-
-                return !inView || img.complete;
-            }),
-        undefined,
-        { timeout: TIMEOUT_MS }
-    );
 }
 
 async function runStep(page: Page, step: ShotStep) {
@@ -263,25 +246,25 @@ async function targetOf(page: Page, def: ShotDef) {
     return target;
 }
 
-// lazy pictures arrive after the network goes quiet; a broken one only costs the timeout
+// lazy pictures arrive after the network goes quiet
 async function imagesLoaded(page: Page) {
-    await page
-        .waitForFunction(
-            () =>
-                [...document.images].every((img) => {
-                    const box = img.getBoundingClientRect();
+    await page.waitForFunction(
+        () =>
+            [...document.images].every((img) => {
+                const box = img.getBoundingClientRect();
 
-                    const onScreen =
-                        box.width > 0 &&
-                        box.bottom > 0 &&
-                        box.top < window.innerHeight;
+                const inView =
+                    box.width > 0 &&
+                    box.bottom > 0 &&
+                    box.top < window.innerHeight &&
+                    box.right > 0 &&
+                    box.left < window.innerWidth;
 
-                    return !onScreen || (img.complete && img.naturalWidth > 0);
-                }),
-            undefined,
-            { timeout: TIMEOUT_MS }
-        )
-        .catch(() => {});
+                return !inView || img.complete;
+            }),
+        undefined,
+        { timeout: TIMEOUT_MS }
+    );
     await page.waitForTimeout(600);
 }
 
