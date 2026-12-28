@@ -83,6 +83,7 @@ const SITE_NAMESPACES = [
     'ai',
     'assistant',
     'compendiumReport',
+    'helpPage',
 ] as const;
 
 const DM_NAMESPACES = ['contentCopy'] as const;

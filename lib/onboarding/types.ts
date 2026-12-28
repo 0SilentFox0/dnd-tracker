@@ -1,3 +1,4 @@
+import type { HelpIconKey } from '@/lib/constants/platform/help-icons';
 export type OnboardingRole = 'dm' | 'player';
 
 export type OnboardingAudience = OnboardingRole | 'all';
@@ -57,12 +58,37 @@ export interface WhatsNewEntry {
 export type HelpBlockDef =
     | { kind: 'p' }
     | { kind: 'list'; count: number }
-    | { kind: 'link'; href: string };
+    | { kind: 'link'; href: string }
+    | { kind: 'shot'; id: string }
+    | { kind: 'keys'; keys: string[] };
+
+export const HELP_AREAS = [
+    'start',
+    'campaign',
+    'hero',
+    'battle',
+    'maps',
+    'world',
+    'libraries',
+    'scenario',
+    'media',
+    'rules',
+    'ai',
+    'account',
+] as const;
+
+export type HelpArea = (typeof HELP_AREAS)[number];
 
 export interface HelpArticleDef {
     slug: string;
+    area: HelpArea;
     audience: OnboardingAudience;
-    sections: { blocks: HelpBlockDef[] }[];
+    /** Route patterns the article describes, `[x]` for dynamic segments */
+    pages?: string[];
+    open?: { rail: string | Record<OnboardingRole, string> } | { href: string };
+    related?: string[];
+    icon: HelpIconKey;
+    sections: { icon: HelpIconKey; blocks: HelpBlockDef[] }[];
 }
 
 export type ChecklistState = 'open' | 'collapsed' | 'hidden';

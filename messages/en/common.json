@@ -111,12 +111,49 @@
     "retry": "Try again",
     "loading": "Loading…"
   },
+  "helpSearch": {
+    "title": "Knowledge base",
+    "placeholder": "What are you looking for?",
+    "results": "Search results",
+    "suggested": "Might help here",
+    "empty": "Nothing found. Try a different query.",
+    "openBase": "Open the knowledge base",
+    "showAll": "Show all ({count})",
+    "back": "Back to search",
+    "fullPage": "Full page",
+    "openScreen": "Open screen",
+    "roles": {
+      "dm": "DM",
+      "player": "Player"
+    },
+    "areas": {
+      "start": "Getting started",
+      "campaign": "Campaign",
+      "hero": "Hero",
+      "battle": "Battle",
+      "maps": "Battle maps",
+      "world": "World map",
+      "libraries": "Libraries",
+      "scenario": "Scenario and show",
+      "media": "Music and sounds",
+      "rules": "Rules and systems",
+      "ai": "AI",
+      "account": "Account"
+    },
+    "areaEmpty": "No articles for this role here yet.",
+    "areaBlank": "No articles here yet.",
+    "articleCount": "{count, plural, one {# article} other {# articles}}",
+    "shot": {
+      "enlarge": "Enlarge screenshot",
+      "title": "Screenshot"
+    }
+  },
   "header": {
     "home": "Home",
     "adminLink": "Admin panel",
     "profile": "Profile",
     "feedback": "Feedback",
-    "help": "Help",
+    "help": "Knowledge base",
     "password": "Password",
     "preferences": "Appearance & language",
     "dice": "Dice",
@@ -162,7 +199,8 @@
       "expand": "Expand menu",
       "collapse": "Collapse menu",
       "skip": "Skip to content",
-      "settings": "Settings"
+      "settings": "Settings",
+      "help": "Knowledge base"
     }
   },
   "breadcrumbs": {

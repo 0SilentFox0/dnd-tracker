@@ -58,11 +58,13 @@ export const countLiterals = (text: string, tokens: LiteralTokens): number => {
     return sub + lit;
 };
 
-/** Data and assets (sweep profiles, icon prompts, seeds, the SRD pipeline) name systems by design. */
+/** Data and assets (sweep profiles, icon prompts, seeds, the SRD pipeline, help articles and their screenshots) name systems by design. */
 const DATA_DIRS = [
     'scripts/sim/battle-sweep/profiles/',
     'scripts/assets/',
     'scripts/seed/',
+    'scripts/help/',
+    'lib/onboarding/help/areas/',
 ] as const;
 
 export const isLiteralAllowed = (

@@ -15,7 +15,9 @@ const PROFILE_HREF = '/profile';
 const NAV = [
     { id: 'profile', href: PROFILE_HREF },
     ...PROFILE_MENU.flatMap((e) =>
-        'href' in e ? [{ id: e.id as string, href: e.href }] : []
+        'href' in e && e.id !== 'help'
+            ? [{ id: e.id as string, href: e.href }]
+            : []
     ),
 ];
 

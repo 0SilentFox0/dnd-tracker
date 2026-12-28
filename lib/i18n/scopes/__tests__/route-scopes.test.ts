@@ -64,6 +64,14 @@ const ROUTE_SCOPE_BASE_ONLY: { page: string; reason: string }[] = [
         page: 'app/(app)/campaigns/[id]/dm/npc-heroes/page.tsx',
         reason: 'redirects to the characters list, renders nothing',
     },
+    {
+        page: 'app/(app)/campaigns/[id]/help/page.tsx',
+        reason: 'help texts are translated on the server or loaded lazily',
+    },
+    {
+        page: 'app/(app)/campaigns/[id]/help/[slug]/page.tsx',
+        reason: 'help texts are translated on the server',
+    },
 ];
 
 const PACK =

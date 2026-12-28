@@ -43,7 +43,7 @@ export function matchesChord(e: KeyboardEvent, chord: string): boolean {
 export function hotkeyLabel(chord: string, mac: boolean): string {
     const { key, has } = parse(chord);
 
-    const shown = key.toUpperCase();
+    const shown = key === 'Escape' ? 'Esc' : key.toUpperCase();
 
     if (mac)
         return [

@@ -18,6 +18,7 @@ import { BattleLog } from '@/components/battle/log/BattleLog';
 import { MapToolsProvider } from '@/components/battle/map/panels/MapToolsContext';
 import { ReserveGroup } from '@/components/battle/participants/ReservePanel';
 import { CallToolTile } from '@/components/call/CallToolTile';
+import { HelpSearchButton } from '@/components/help/search/HelpSearchButton';
 import { BattleStatus } from '@/lib/constants/battle';
 import {
     useBattleSceneChrome,
@@ -83,6 +84,8 @@ export function SceneTopButtons({
                 onReveal={() => drawers.active && drawers.toggle(drawers.active)}
             />
             <BattleDmViewTile phone={phone} />
+            {/* the phone row has no room: search sits in the settings menu */}
+            {!phone && <HelpSearchButton variant="battle" />}
             <BattleSettingsButton
                 {...settings}
                 onOpenReserve={() => drawers.toggle('reserve')}

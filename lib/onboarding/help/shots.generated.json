@@ -1,0 +1,952 @@
+{
+    "acquaintance-create": {
+        "width": 960,
+        "height": 861,
+        "box": {
+            "x": 23.33,
+            "y": 5.52,
+            "w": 53.33,
+            "h": 88.85
+        }
+    },
+    "acquaintance-journal": {
+        "width": 960,
+        "height": 797,
+        "box": {
+            "x": 23.33,
+            "y": 5.96,
+            "w": 53.33,
+            "h": 87.95
+        }
+    },
+    "acquaintances-hidden": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 47.24,
+            "y": 48,
+            "w": 5.57,
+            "h": 4
+        }
+    },
+    "acquaintances-player": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "acquaintances-setting": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 35.21,
+            "y": 46.92,
+            "w": 29.58,
+            "h": 6
+        }
+    },
+    "ai-api-tokens": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 20.83,
+            "y": 47.17,
+            "w": 13.45,
+            "h": 6.67
+        }
+    },
+    "battle-actions": {
+        "width": 390,
+        "height": 625,
+        "box": {
+            "x": 0,
+            "y": 15.36,
+            "w": 100,
+            "h": 84.64
+        }
+    },
+    "battle-balance": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 30.83,
+            "y": 45.33,
+            "w": 55,
+            "h": 9.33
+        }
+    },
+    "battle-crit-setting": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 35.21,
+            "y": 43.25,
+            "w": 29.58,
+            "h": 10.33
+        }
+    },
+    "battle-dm-tools": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 57.92,
+            "y": 9.33,
+            "w": 40.83,
+            "h": 52
+        }
+    },
+    "battle-doors": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 21.25,
+            "y": 47.25,
+            "w": 35,
+            "h": 5.33
+        }
+    },
+    "battle-enemy-card": {
+        "width": 390,
+        "height": 480,
+        "box": {
+            "x": 0,
+            "y": 25,
+            "w": 100,
+            "h": 75
+        }
+    },
+    "battle-fog-modes": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 8.33,
+            "y": 18.33,
+            "w": 43.75,
+            "h": 14
+        }
+    },
+    "battle-generate": {
+        "width": 960,
+        "height": 724,
+        "box": {
+            "x": 21.25,
+            "y": 6.63,
+            "w": 35,
+            "h": 86.74
+        }
+    },
+    "battle-hero-card": {
+        "width": 390,
+        "height": 619,
+        "box": {
+            "x": 0,
+            "y": 15.51,
+            "w": 100,
+            "h": 84.49
+        }
+    },
+    "battle-initiative": {
+        "width": 390,
+        "height": 480,
+        "box": {
+            "x": 0,
+            "y": 61.67,
+            "w": 100,
+            "h": 38.33
+        }
+    },
+    "battle-join": {
+        "width": 390,
+        "height": 480,
+        "box": {
+            "x": 41.54,
+            "y": 0.42,
+            "w": 11.28,
+            "h": 9.17
+        }
+    },
+    "battle-layout-actions": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 61.67,
+            "y": 26,
+            "w": 34.17,
+            "h": 67.33
+        }
+    },
+    "battle-layout-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "battle-layout-menu": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 64.79,
+            "y": 9,
+            "w": 29.17,
+            "h": 65.17
+        }
+    },
+    "battle-list": {
+        "width": 1248,
+        "height": 600,
+        "box": {
+            "x": 3.85,
+            "y": 24,
+            "w": 92.31,
+            "h": 52.16
+        }
+    },
+    "battle-log": {
+        "width": 960,
+        "height": 900,
+        "box": {
+            "x": 63.33,
+            "y": 6.22,
+            "w": 35.42,
+            "h": 92.44
+        }
+    },
+    "battle-map-controls": {
+        "width": 390,
+        "height": 480,
+        "box": {
+            "x": 88.46,
+            "y": 24.38,
+            "w": 8.21,
+            "h": 6.67
+        }
+    },
+    "battle-maps-page": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 74.38,
+            "y": 15,
+            "w": 12.59,
+            "h": 6.67
+        }
+    },
+    "battle-music": {
+        "width": 960,
+        "height": 660,
+        "box": {
+            "x": 57.92,
+            "y": 7.27,
+            "w": 40.83,
+            "h": 85.45
+        }
+    },
+    "battle-plan-editor": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 15,
+            "y": 18.75,
+            "w": 70,
+            "h": 62.5
+        }
+    },
+    "battle-plan-pending": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 26.67,
+            "y": 43.33,
+            "w": 46.67,
+            "h": 30
+        }
+    },
+    "battle-reserve": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 59.9,
+            "y": 92.67,
+            "w": 3.96,
+            "h": 5.33
+        }
+    },
+    "battle-soundboard": {
+        "width": 960,
+        "height": 606,
+        "box": {
+            "x": 57.92,
+            "y": 7.92,
+            "w": 40.83,
+            "h": 84.16
+        }
+    },
+    "call-battle-button": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 1.88,
+            "y": 45.17,
+            "w": 5,
+            "h": 8
+        }
+    },
+    "call-join": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 43.66,
+            "y": 43.75,
+            "w": 12.69,
+            "h": 6.67
+        }
+    },
+    "campaign-checklist": {
+        "width": 1428,
+        "height": 692,
+        "box": {
+            "x": 5.46,
+            "y": 8.09,
+            "w": 93.28,
+            "h": 86.13
+        }
+    },
+    "campaign-invite": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 39.91,
+            "y": 37.58,
+            "w": 20.27,
+            "h": 6.67
+        }
+    },
+    "characters-pending": {
+        "width": 1248,
+        "height": 600,
+        "box": {
+            "x": 3.85,
+            "y": 37.67,
+            "w": 92.31,
+            "h": 24.67
+        }
+    },
+    "compendium-categories": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 21.88,
+            "y": 10.83,
+            "w": 56.25,
+            "h": 78.33
+        }
+    },
+    "compendium-editions": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 23.54,
+            "y": 48.33,
+            "w": 52.92,
+            "h": 3.33
+        }
+    },
+    "compendium-file": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 21.88,
+            "y": 19.17,
+            "w": 56.25,
+            "h": 61.67
+        }
+    },
+    "dice-colors": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 48.48,
+            "y": 48.9,
+            "w": 42.66,
+            "h": 45
+        }
+    },
+    "dice-preview": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "dice-save": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 69.48,
+            "y": 78.57,
+            "w": 21.67,
+            "h": 8
+        }
+    },
+    "grim-advancement": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "grim-corruption": {
+        "width": 1194,
+        "height": 600,
+        "box": {
+            "x": 4.02,
+            "y": 12.03,
+            "w": 91.96,
+            "h": 15.33
+        }
+    },
+    "grim-downtime": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "grim-sheet": {
+        "width": 1194,
+        "height": 600,
+        "box": {
+            "x": 4.02,
+            "y": 55.53,
+            "w": 91.96,
+            "h": 22.67
+        }
+    },
+    "grim-test-dialog": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 23.33,
+            "y": 25.75,
+            "w": 53.33,
+            "h": 48.5
+        }
+    },
+    "hero-draft-form": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "hero-draft-start": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 41.75,
+            "y": 25.67,
+            "w": 16.45,
+            "h": 6.67
+        }
+    },
+    "hero-sheet-phone": {
+        "width": 390,
+        "height": 844,
+        "box": null
+    },
+    "join-campaign": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 23.33,
+            "y": 26.75,
+            "w": 53.33,
+            "h": 46.5
+        }
+    },
+    "journal-filters": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 34.28,
+            "y": 25.17,
+            "w": 11.06,
+            "h": 6.67
+        }
+    },
+    "journal-track": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 44.29,
+            "y": 75.5,
+            "w": 11.39,
+            "h": 6.67
+        }
+    },
+    "lib-artifact-set": {
+        "width": 1208,
+        "height": 602,
+        "box": {
+            "x": 3.97,
+            "y": 7.97,
+            "w": 92.05,
+            "h": 84.05
+        }
+    },
+    "lib-import-buttons": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 40.69,
+            "y": 15,
+            "w": 55.04,
+            "h": 6.67
+        }
+    },
+    "lib-races": {
+        "width": 1164,
+        "height": 150,
+        "box": {
+            "x": 0.52,
+            "y": 4,
+            "w": 98.97,
+            "h": 92
+        }
+    },
+    "lib-skill-tree": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "lib-skills": {
+        "width": 770,
+        "height": 150,
+        "box": {
+            "x": 0.78,
+            "y": 4,
+            "w": 98.44,
+            "h": 92
+        }
+    },
+    "rules-book": {
+        "width": 780,
+        "height": 806,
+        "box": {
+            "x": 0.77,
+            "y": 0.74,
+            "w": 98.46,
+            "h": 98.51
+        }
+    },
+    "rules-book-menu": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 1.25,
+            "y": 78.67,
+            "w": 5,
+            "h": 8
+        }
+    },
+    "rules-describe": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 62.64,
+            "y": 46.7,
+            "w": 17.41,
+            "h": 6.67
+        }
+    },
+    "rules-exchange": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 76.2,
+            "y": 41.33,
+            "w": 16.5,
+            "h": 17.33
+        }
+    },
+    "rules-grim-careers": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 7.19,
+            "y": 38.67,
+            "w": 85.63,
+            "h": 22.67
+        }
+    },
+    "rules-grim-spell": {
+        "width": 960,
+        "height": 660,
+        "box": {
+            "x": 23.54,
+            "y": 7.21,
+            "w": 52.81,
+            "h": 85.45
+        }
+    },
+    "rules-import": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 15,
+            "y": 14.58,
+            "w": 70,
+            "h": 70.83
+        }
+    },
+    "rules-mana-prices": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "rules-mechanic-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "rules-modules": {
+        "width": 1114,
+        "height": 662,
+        "box": {
+            "x": 4.31,
+            "y": 7.25,
+            "w": 91.38,
+            "h": 85.42
+        }
+    },
+    "rules-modules-review": {
+        "width": 1114,
+        "height": 704,
+        "box": {
+            "x": 4.31,
+            "y": 6.82,
+            "w": 91.38,
+            "h": 86.29
+        }
+    },
+    "rules-payments": {
+        "width": 1080,
+        "height": 600,
+        "box": {
+            "x": 4.44,
+            "y": 19.7,
+            "w": 91.11,
+            "h": 60.52
+        }
+    },
+    "rules-scale-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "rules-scales-tab": {
+        "width": 1114,
+        "height": 600,
+        "box": {
+            "x": 4.31,
+            "y": 18.83,
+            "w": 91.38,
+            "h": 62.35
+        }
+    },
+    "rules-system": {
+        "width": 1114,
+        "height": 600,
+        "box": {
+            "x": 4.31,
+            "y": 35.67,
+            "w": 91.38,
+            "h": 28.67
+        }
+    },
+    "scenario-bindings": {
+        "width": 312,
+        "height": 513,
+        "box": {
+            "x": 1.92,
+            "y": 1.23,
+            "w": 96.15,
+            "h": 97.58
+        }
+    },
+    "scenario-graph": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "scenario-hotkeys": {
+        "width": 960,
+        "height": 847,
+        "box": {
+            "x": 30,
+            "y": 5.61,
+            "w": 40,
+            "h": 88.67
+        }
+    },
+    "scenario-more": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 82.24,
+            "y": 15.67,
+            "w": 15.28,
+            "h": 29.5
+        }
+    },
+    "scenario-page": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "scenario-play-battles": {
+        "width": 312,
+        "height": 530,
+        "box": {
+            "x": 1.92,
+            "y": 1.19,
+            "w": 96.15,
+            "h": 97.78
+        }
+    },
+    "scenario-sections": {
+        "width": 260,
+        "height": 784,
+        "box": {
+            "x": 2.31,
+            "y": 0.8,
+            "w": 95.38,
+            "h": 98.47
+        }
+    },
+    "scenario-toolbar": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 48.13,
+            "y": 47.05,
+            "w": 3.75,
+            "h": 6
+        }
+    },
+    "session-button": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 42.8,
+            "y": 46.58,
+            "w": 14.5,
+            "h": 6.67
+        }
+    },
+    "session-summary": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 43.33,
+            "y": 46.67,
+            "w": 12.69,
+            "h": 6.67
+        }
+    },
+    "sheet-level-up": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 21.56,
+            "y": 47.36,
+            "w": 19.84,
+            "h": 5.33
+        }
+    },
+    "sheet-overview": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "sheet-scale": {
+        "width": 1194,
+        "height": 600,
+        "box": {
+            "x": 4.02,
+            "y": 38.03,
+            "w": 91.96,
+            "h": 23.83
+        }
+    },
+    "sheet-story": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "sheet-tabs": {
+        "width": 1194,
+        "height": 600,
+        "box": {
+            "x": 4.02,
+            "y": 13.36,
+            "w": 91.96,
+            "h": 8.67
+        }
+    },
+    "show-button": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 64.27,
+            "y": 1,
+            "w": 9.01,
+            "h": 6
+        }
+    },
+    "unit-lore": {
+        "width": 1190,
+        "height": 600,
+        "box": {
+            "x": 4.03,
+            "y": 11.75,
+            "w": 91.93,
+            "h": 5
+        }
+    },
+    "world-generator": {
+        "width": 960,
+        "height": 861,
+        "box": {
+            "x": 23.33,
+            "y": 5.52,
+            "w": 53.33,
+            "h": 88.85
+        }
+    },
+    "world-hero-eyes": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 70,
+            "y": 19.67,
+            "w": 30,
+            "h": 32.67
+        }
+    },
+    "world-interface-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "world-layers": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 21.21,
+            "y": 46.67,
+            "w": 10.9,
+            "h": 6.67
+        }
+    },
+    "world-location-page": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "world-map-settings": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 53.13,
+            "y": 72.11,
+            "w": 43.75,
+            "h": 6.67
+        }
+    },
+    "world-marker-notes": {
+        "width": 960,
+        "height": 720,
+        "box": {
+            "x": 25.52,
+            "y": 6.67,
+            "w": 72.4,
+            "h": 86.67
+        }
+    },
+    "world-player-layers": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 8.96,
+            "y": 19.67,
+            "w": 30,
+            "h": 24.67
+        }
+    },
+    "world-player-notes": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 50.94,
+            "y": 22.33,
+            "w": 48.13,
+            "h": 55.33
+        }
+    },
+    "world-player-trail": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 49.44,
+            "y": 49.08,
+            "w": 1.04,
+            "h": 1.67
+        }
+    },
+    "world-sessions": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 81.3,
+            "y": 56.5,
+            "w": 14.84,
+            "h": 6.67
+        }
+    },
+    "world-settlement-generator": {
+        "width": 960,
+        "height": 861,
+        "box": {
+            "x": 23.33,
+            "y": 5.52,
+            "w": 53.33,
+            "h": 88.85
+        }
+    },
+    "world-terrain-tools": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "world-tile-phone": {
+        "width": 390,
+        "height": 480,
+        "box": {
+            "x": 3.08,
+            "y": 10.03,
+            "w": 93.85,
+            "h": 80
+        }
+    },
+    "world-toolbar": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 13.96,
+            "y": 10.67,
+            "w": 40,
+            "h": 8
+        }
+    },
+    "world-travel": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 75.77,
+            "y": 46.67,
+            "w": 16.23,
+            "h": 6.67
+        }
+    }
+}

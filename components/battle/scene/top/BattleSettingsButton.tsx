@@ -27,7 +27,9 @@ import {
     useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
+import { searchWindow } from '@/lib/hooks/help';
 import { cn } from '@/lib/utils';
+import { helpPath, inCampaignHelp } from '@/lib/utils/help/href';
 
 const LINK =
     'flex min-h-10 w-full items-center rounded-sm px-2 text-base text-hud-text hover:bg-hud-accent/15 hover:text-hud-ink';
@@ -36,6 +38,51 @@ interface BattleSettingsButtonProps {
     view?: { mode: BattleViewMode; set: (mode: BattleViewMode) => void };
     tabs?: { value: MobileBattleTab; set: (tab: MobileBattleTab) => void };
     onOpenReserve?: () => void;
+}
+
+function SettingsLinks({
+    campaignId,
+    withInterface,
+    withSearch,
+}: {
+    campaignId: string;
+    withInterface: boolean;
+    withSearch: boolean;
+}) {
+    const t = useTranslations('battle.topBar');
+
+    const tInterface = useTranslations('battleInterface');
+
+    const tSearch = useTranslations('common.helpSearch');
+
+    return (
+        <nav className="flex flex-col border-t border-hud-rule pt-2">
+            <Link href={`/campaigns/${campaignId}`} className={LINK}>
+                {t('toCampaign')}
+            </Link>
+            {withInterface && (
+                <Link
+                    href={`/campaigns/${campaignId}/dm/interface`}
+                    target="_blank"
+                    className={LINK}
+                >
+                    {tInterface('title')}
+                </Link>
+            )}
+            {withSearch && (
+                <HudButton onClick={searchWindow.open} className={LINK}>
+                    {tSearch('title')}
+                </HudButton>
+            )}
+            <Link
+                href={inCampaignHelp(helpPath('player-battle'), campaignId)}
+                target="_blank"
+                className={LINK}
+            >
+                {t('help')}
+            </Link>
+        </nav>
+    );
 }
 
 export function BattleSettingsButton({
@@ -52,8 +99,6 @@ export function BattleSettingsButton({
         roster: { reserve },
         viewer: { isDM, readOnly },
     } = useBattleSceneData();
-
-    const tInterface = useTranslations('battleInterface');
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
 
@@ -127,30 +172,11 @@ export function BattleSettingsButton({
                         <span className="hud-num">{reserve.length}</span>
                     </HudButton>
                 )}
-                <nav className="flex flex-col border-t border-hud-rule pt-2">
-                    <Link
-                        href={`/campaigns/${battle.campaignId}`}
-                        className={LINK}
-                    >
-                        {t('toCampaign')}
-                    </Link>
-                    {isDM && !readOnly && (
-                        <Link
-                            href={`/campaigns/${battle.campaignId}/dm/interface`}
-                            target="_blank"
-                            className={LINK}
-                        >
-                            {tInterface('title')}
-                        </Link>
-                    )}
-                    <Link
-                        href="/help/player-battle"
-                        target="_blank"
-                        className={LINK}
-                    >
-                        {t('help')}
-                    </Link>
-                </nav>
+                <SettingsLinks
+                    campaignId={battle.campaignId}
+                    withInterface={isDM && !readOnly}
+                    withSearch={!!tabs}
+                />
             </PopoverContent>
         </Popover>
     );

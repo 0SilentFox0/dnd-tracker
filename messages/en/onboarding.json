@@ -192,17 +192,18 @@
     "moreFeatures": "More features",
     "firstStepsTitle": "First steps",
     "firstStepsDone": "First steps completed ✓",
-    "help": "Help",
+    "help": "Knowledge base",
     "learnMore": "Learn more",
     "closeHint": "Dismiss hint",
     "showHintsAgain": "Show hints again",
     "hideAllHints": "Hide all hints",
     "restoreChecklists": "Restore first-steps checklists",
-    "helpTitle": "Help",
+    "helpTitle": "Knowledge base",
     "helpSubtitle": "How to run your first game and what the app can do",
-    "forDm": "For DMs",
-    "forPlayers": "For players",
+    "helpRoleLabel": "Who the articles are for",
+    "helpRoleAll": "All",
+    "relatedArticles": "Related articles",
     "hintsHeading": "Hints",
-    "allHelp": "All help"
+    "allHelp": "All articles"
   }
 }

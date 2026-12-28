@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
 import type { Translator } from '@/lib/i18n/translate/translator';
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+});
 
 const t = Object.assign((key: string) => `T:${key}`, {
     has: () => true,
@@ -18,9 +21,12 @@ describe('HelpArticleView', () => {
             <HelpArticleView
                 article={{
                     slug: 's',
+                    area: 'battle',
                     audience: 'dm',
+                    icon: 'battle',
                     sections: [
                         {
+                            icon: 'help',
                             blocks: [
                                 { kind: 'p' },
                                 { kind: 'list', count: 2 },
@@ -45,5 +51,39 @@ describe('HelpArticleView', () => {
                 .getByRole('link', { name: 'T:s.sections.s0.b2' })
                 .getAttribute('href')
         ).toBe('/help');
+    });
+
+    it.each([
+        ['MacIntel', '⌘K'],
+        ['Win32', 'Ctrl+K'],
+    ])('tables a keys block for %s and skips a shot', (platform, label) => {
+        vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+
+        const { container } = render(
+            <HelpArticleView
+                article={{
+                    slug: 's',
+                    area: 'battle',
+                    audience: 'dm',
+                    icon: 'battle',
+                    sections: [
+                        {
+                            icon: 'help',
+                            blocks: [
+                                { kind: 'shot', id: 'x' },
+                                { kind: 'keys', keys: ['Mod-k'] },
+                            ],
+                        },
+                    ],
+                }}
+                t={t}
+            />
+        );
+
+        expect(screen.getByRole('rowheader').textContent).toBe(label);
+        expect(screen.getByRole('cell').textContent).toBe(
+            'T:s.sections.s0.b1.i0'
+        );
+        expect(container.textContent).not.toContain('s0.b0');
     });
 });

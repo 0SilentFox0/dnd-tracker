@@ -1,18 +1,24 @@
-import { AccountShell } from '@/components/layout/account/AccountShell';
-import { getSessionUserId } from '@/lib/auth';
+import { GameShellClient } from '@/components/layout/GameShellClient';
+import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { LocaleScope } from '@/lib/i18n/scopes/locale-scope';
-import { hasDmRole } from '@/lib/server/campaigns/pages/has-dm-role';
+import { getTranslator } from '@/lib/i18n/translate/translator';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-    const userId = await getSessionUserId();
+    const t = await getTranslator(await getRequestLocale(), 'onboarding');
 
-    const dmTools = userId ? await hasDmRole(userId) : false;
+    const title = t('ui.helpTitle');
 
     return (
         <LocaleScope
             namespaces={['common', 'gameTerms', 'validation', 'onboarding', 'whatsNew']}
         >
-            <AccountShell dmTools={dmTools}>{children}</AccountShell>
+            <GameShellClient
+                items={[{ id: 'help', label: title, href: '/help' }]}
+                activeId="help"
+                title={title}
+            >
+                {children}
+            </GameShellClient>
         </LocaleScope>
     );
 }

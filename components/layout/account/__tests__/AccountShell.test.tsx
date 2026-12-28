@@ -20,7 +20,6 @@ afterEach(cleanup);
 describe('accountActiveId', () => {
     it('matches the longest href prefix and defaults to profile', () => {
         expect(accountActiveId('/settings/ai')).toBe('aiKeys');
-        expect(accountActiveId('/help/combat')).toBe('help');
         expect(accountActiveId('/profile')).toBe('profile');
         expect(accountActiveId('/settings/subscription')).toBe('subscription');
         expect(accountActiveId('/elsewhere')).toBe('profile');
@@ -92,6 +91,10 @@ describe('accountNavItems', () => {
         expect(accountNavItems(t, false).map((i) => i.id)).not.toContain(
             'soundLibrary'
         );
+    });
+
+    it('leaves the knowledge base out: it is a section of its own', () => {
+        expect(accountNavItems(t, true).map((i) => i.id)).not.toContain('help');
     });
 
     it('keeps the sound library for DMs', () => {

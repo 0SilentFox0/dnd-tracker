@@ -36,6 +36,8 @@ const groups = campaignRailGroups({
 
 const rail = {
     groups,
+    campaignId: 'c1',
+    isDM: true,
     labels: {
         nav: 'rail',
         more: 'more',
@@ -44,6 +46,7 @@ const rail = {
         collapse: 'collapse',
         skip: 'skip',
         settings: 'settings',
+        help: 'Knowledge base',
         unread: 'new',
     },
     names: { overview: 'Overview', world: 'World', journal: 'Journal' },
@@ -67,6 +70,26 @@ describe('CampaignRailFrame', () => {
             .filter((a) => a.getAttribute('aria-current') === 'page');
 
         expect(active.length).toBeGreaterThan(0);
+    });
+
+    it.each([
+        ['dm', true],
+        ['player', false],
+    ])('marks only the knowledge base on a help page (%s)', (_role, isDM) => {
+        pathname = '/campaigns/c1/help/dm-ai';
+        render(
+            <CampaignRailFrame rail={{ ...rail, isDM }} initialExpanded={false}>
+                x
+            </CampaignRailFrame>
+        );
+
+        const current = screen
+            .getAllByRole('link')
+            .filter((a) => a.getAttribute('aria-current') === 'page');
+
+        expect(current.map((a) => a.getAttribute('href'))).toEqual([
+            '/campaigns/c1/help',
+        ]);
     });
 
     it('renders only children on the battle screen', () => {

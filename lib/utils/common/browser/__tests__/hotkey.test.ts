@@ -58,5 +58,6 @@ describe('hotkeyLabel', () => {
         expect(hotkeyLabel('Mod-Shift-x', true)).toBe('⇧⌘X');
         expect(hotkeyLabel('Ctrl-Alt-q', true)).toBe('⌃⌥Q');
         expect(hotkeyLabel('Mod-Alt-r', false)).toBe('Ctrl+Alt+R');
+        expect(hotkeyLabel('Escape', false)).toBe('Esc');
     });
 });

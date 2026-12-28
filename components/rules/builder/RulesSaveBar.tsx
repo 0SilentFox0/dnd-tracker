@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { RotateCcw, TriangleAlert } from 'lucide-react';
 
 import { useRulesBuilder } from './builder-context';
-import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
+import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPill } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { SaveButton } from '@/components/ui/save-button';
@@ -88,7 +88,7 @@ export function RulesUnsavedStrip() {
     return (
         <div
             className={cn(
-                RULES_FRAME_CLASS,
+                ART_FRAME_CLASS,
                 'flex flex-wrap items-center justify-between gap-3 px-4 py-2.5'
             )}
         >
@@ -107,11 +107,11 @@ export function ChangesOverview() {
 
     return (
         <section
-            className={cn(RULES_FRAME_CLASS, 'space-y-2 p-3')}
+            className={cn(ART_FRAME_CLASS, 'space-y-2 p-3')}
             data-slot="rules-changes"
         >
             <h2 className="flex items-center justify-between gap-2">
-                <span className={cn(RULES_TITLE_CLASS, 'text-lg')}>
+                <span className={cn(ART_TITLE_CLASS, 'text-lg')}>
                     {t('page.changes')}
                 </span>
                 <HudPill tone="accent">{rules.dirtyKeys.length}</HudPill>

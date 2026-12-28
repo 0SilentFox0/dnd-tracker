@@ -1,5 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
-import type { WhatsNewEntry } from '@/lib/onboarding/types';
+import type { HelpArticleDef, WhatsNewEntry } from '@/lib/onboarding/types';
 import type { ReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
@@ -254,6 +254,7 @@ export interface SystemMeta {
     /** World of the AI prompts; absent means a neutral fantasy one */
     aiSetting?: AiSetting;
     whatsNew?: readonly WhatsNewEntry[];
+    help?: readonly HelpArticleDef[];
     dmSections?: readonly string[];
     contentKinds?: readonly string[];
     /** Names of records in content rows whose keys are content ids, renamed with them in a copy */

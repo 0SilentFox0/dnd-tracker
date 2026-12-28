@@ -106,6 +106,16 @@ const nextConfig: NextConfig = {
     async redirects() {
         return [
             {
+                source: '/help/player-reference',
+                destination: '/help',
+                permanent: true,
+            },
+            {
+                source: '/campaigns/:id/help/player-reference',
+                destination: '/campaigns/:id/help',
+                permanent: true,
+            },
+            {
                 source: '/campaigns/:id/dm/skill-trees',
                 destination: '/campaigns/:id/dm/system/skill-trees',
                 permanent: true,

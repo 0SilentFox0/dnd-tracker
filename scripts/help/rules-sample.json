@@ -1,0 +1,15 @@
+{
+    "format": "critnest.rules",
+    "v": 1,
+    "system": { "key": "dnd5e", "modules": [] },
+    "mechanics": [],
+    "scales": [],
+    "conditions": [
+        {
+            "key": "custom:chilled",
+            "name": "Chilled",
+            "description": "Numb with cold: the next roll is made with disadvantage.",
+            "markers": []
+        }
+    ]
+}
