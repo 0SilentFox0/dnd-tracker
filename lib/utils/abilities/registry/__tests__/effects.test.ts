@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { enT, ukT } from '@/lib/utils/abilities/__tests__/describe-fixtures';
 import {
     makeParticipant,
@@ -16,7 +17,6 @@ import {
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { renderSegments } from '@/lib/utils/abilities/segments';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { courageIn, withCourage } from '@/lib/test/courage';
 
 const t = await ukT();
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
+import { courageIn, withCourage, withCourageScale } from '@/lib/test/courage';
 import {
     makeParticipant as bareParticipant,
     resolved,
@@ -10,7 +11,6 @@ import {
 import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import { AbilitySchema, type Effect } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { courageIn, withCourage, withCourageScale } from '@/lib/test/courage';
 
 const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>
     withCourage(bareParticipant(opts), 0);

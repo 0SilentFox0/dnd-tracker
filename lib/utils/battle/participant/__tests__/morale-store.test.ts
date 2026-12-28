@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
+import { courageIn } from '@/lib/test/courage';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant/sources/from-unit';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { readStoredColumn } from '@/lib/utils/rules/systems/columns/stored-columns';
-import { courageIn } from '@/lib/test/courage';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 
 const rules = parseRules({ system: { key: 'homm' } });

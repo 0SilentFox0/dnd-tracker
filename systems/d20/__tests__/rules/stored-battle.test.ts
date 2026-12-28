@@ -14,6 +14,7 @@ import type {
 } from '@/lib/utils/battle/store/types';
 import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { extOf } from '@/lib/utils/rules/systems/module-ext';
 import {
     markSwapUsed,
     swapUsed,
@@ -23,7 +24,6 @@ import { INSPIRATION } from '@/systems/inspiration/rules/ext-codec';
 import { LAIR, lairStateOf } from '@/systems/lair/rules/state';
 import { OFFHAND } from '@/systems/offhand/rules/ext-codec';
 import type { BattleParticipant } from '@/types/battle';
-import { extOf } from '@/lib/utils/rules/systems/module-ext';
 
 const HOMM = parseRules({ system: { key: 'homm' } });
 

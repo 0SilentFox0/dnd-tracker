@@ -4,6 +4,7 @@ import '@/lib/server/systems/registry';
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
 import { attackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { attackDamageParts } from '@/lib/utils/battle/damage/attack-parts';
@@ -13,7 +14,6 @@ import { REJECT } from '@/lib/utils/battle/store/reject';
 import { diceSlots, parseDice } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { parseRules } from '@/lib/utils/rules/schema';
-import { panicked } from '@/lib/test/courage';
 
 const DND5E = parseRules({
     system: { key: 'dnd5e' },

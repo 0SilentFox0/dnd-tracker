@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { context } from './fixtures';
 
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
-import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import { oldPendingCheck } from '@/lib/test/courage';
+import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 
 describe('complete mutation', () => {
     it('завершує бій з вказаним результатом', () => {

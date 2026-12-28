@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeEffect,
     makeParticipant,
@@ -8,7 +9,6 @@ import {
 import { refreshFromSource } from '@/lib/utils/battle/participant/sources/refresh-from-source';
 import { slotOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
 import type { BattleParticipant } from '@/types/battle';
-import { courageIn, withCourage } from '@/lib/test/courage';
 
 const oldAb = resolved(
     { trigger: { event: 'passive' }, effects: [] },

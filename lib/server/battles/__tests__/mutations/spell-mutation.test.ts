@@ -19,6 +19,7 @@ import {
     createSpellMutation,
     type SpellMutationDeps,
 } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { diffTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
@@ -26,7 +27,6 @@ import { BattleAccessError } from '@/lib/utils/battle/store';
 import type { UnitFromPrisma } from '@/lib/utils/battle/types/participant';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
-import { panicked } from '@/lib/test/courage';
 
 const spellRow = {
     id: 's1',

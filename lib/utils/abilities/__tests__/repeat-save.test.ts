@@ -7,10 +7,10 @@ import {
     seq,
 } from './fixtures';
 
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import type { EffectMatch } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { courageIn, withCourage } from '@/lib/test/courage';
 import type { AbilityEvent } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 

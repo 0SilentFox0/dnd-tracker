@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeParticipant as bareParticipant,
     resolved,
 } from '@/lib/utils/abilities/__tests__/fixtures';
 import { statWithModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
+import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/reading';
 import {
     applyAuraZone,
     areaAuras,
@@ -14,8 +16,6 @@ import {
     zoneMembers,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
 import { countDownAtTurnEnd } from '@/lib/utils/battle/turn/effects';
-import { scaleValue } from '@/lib/utils/abilities/engine/core/scales/reading';
-import { courageIn, withCourage } from '@/lib/test/courage';
 import type { BattleParticipant } from '@/types/battle';
 
 const makeParticipant = (opts: Parameters<typeof bareParticipant>[0]) =>

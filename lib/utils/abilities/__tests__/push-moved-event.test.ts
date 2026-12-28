@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { makeParticipant as bareParticipant, resolved, seq } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { courageIn, withCourage } from '@/lib/test/courage';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
 

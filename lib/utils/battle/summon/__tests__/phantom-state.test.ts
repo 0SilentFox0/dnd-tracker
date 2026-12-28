@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { withCourage } from '@/lib/test/courage';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyAbilitySummons } from '@/lib/utils/battle/summon/ability-summons';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
-import { withCourage } from '@/lib/test/courage';
 
 const source = makeParticipant({ id: 'knight', side: ParticipantSide.ENEMY });
 

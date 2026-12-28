@@ -4,10 +4,10 @@ import { ukT } from './describe-fixtures';
 import { makeParticipant, resolved } from './fixtures';
 
 import { textOf } from '@/lib/i18n/test/text';
+import { withCourage } from '@/lib/test/courage';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { describeEffect as describeEffectSegments } from '@/lib/utils/abilities/registry/effects';
 import { renderSegments } from '@/lib/utils/abilities/segments';
-import { withCourage } from '@/lib/test/courage';
 import type { BattleParticipant } from '@/types/battle';
 
 const t = await ukT();

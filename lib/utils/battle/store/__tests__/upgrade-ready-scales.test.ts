@@ -8,8 +8,8 @@ import type { StoredParticipant } from '@/lib/utils/battle/store/types';
 import { upgradeReadyMechanics } from '@/lib/utils/battle/store/upgrade-ready-mechanics';
 import { upgradeBattleScales } from '@/lib/utils/battle/store/upgrade-ready-scales';
 import { parseRules } from '@/lib/utils/rules/schema';
-import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { extOf } from '@/lib/utils/rules/systems/module-ext';
+import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleParticipant } from '@/types/battle';
 
 const ROWS = JSON.parse(

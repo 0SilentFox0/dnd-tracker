@@ -8,7 +8,6 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { scaleRules } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { applyBattleDelta } from '@/lib/utils/battle/client/apply-delta';
 import {
     redactDeltaForPlayers,
@@ -17,6 +16,7 @@ import {
 import { preparedSceneForPlayer } from '@/lib/utils/battle/pipeline/prepared-view';
 import { buildPusherMessages } from '@/lib/utils/battle/pipeline/pusher-messages';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { scaleRules } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import type { ClientBattleDelta } from '@/types/api';
 
 const { scene: active, meta } = context();

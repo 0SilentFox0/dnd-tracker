@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeEffect,
     makeParticipant as bareParticipant,
@@ -19,7 +20,6 @@ import {
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { courageIn, withCourage } from '@/lib/test/courage';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
 

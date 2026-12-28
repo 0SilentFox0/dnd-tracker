@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { courageIn, withCourage } from '@/lib/test/courage';
 import {
     makeParticipant,
     resolved,
@@ -11,7 +12,6 @@ import {
 } from '@/lib/utils/abilities/build/bake';
 import { collectCharacterAbilities } from '@/lib/utils/abilities/build/collect';
 import { composition } from '@/lib/utils/rules/systems/catalog';
-import { courageIn, withCourage } from '@/lib/test/courage';
 
 describe('bake', () => {
     it('запікає maxHp, ініціативу, Силу (з модифікатором) і слоти', () => {

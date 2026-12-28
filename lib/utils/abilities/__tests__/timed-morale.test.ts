@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { withCourage, withCourageScale } from '@/lib/test/courage';
 import { makeParticipant as bareParticipant, resolved, seq } from './fixtures';
 
 import { textOf } from '@/lib/i18n/test/text';
+import { withCourage, withCourageScale } from '@/lib/test/courage';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
