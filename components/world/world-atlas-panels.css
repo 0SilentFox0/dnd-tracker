@@ -355,8 +355,8 @@
   cursor: pointer;
 }
 
-/* The row clips what is outside it */
-.world-journey-result > :focus-visible { outline-offset: -3px; }
+/* The row clips the usual outer ring */
+.world-journey-result > :focus-visible { box-shadow: inset 0 0 0 2px var(--color-hud-accent-fg); }
 
 .world-journey-add > svg { opacity: .55; }
 
