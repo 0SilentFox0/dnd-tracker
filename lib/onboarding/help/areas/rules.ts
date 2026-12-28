@@ -15,17 +15,48 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         ],
         sections: [
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'rules-system' }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-grim-spell' },
+                    { kind: 'p' },
+                ],
+            },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-grim-careers' },
+                    { kind: 'p' },
+                ],
+            },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-modules' },
+                    { kind: 'p' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-modules-review' },
+                    { kind: 'p' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-mechanic-editor' },
+                    { kind: 'p' },
+                    { kind: 'p' },
+                ],
+            },
         ],
     },
     {
@@ -36,8 +67,19 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'rules' },
         related: ['dm-magic-payment', 'dm-rules-share', 'dm-rule-systems'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-scales-tab' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 4 },
+                    { kind: 'shot', id: 'rules-scale-editor' },
+                ],
+            },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }] },
         ],
@@ -50,8 +92,20 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'rules' },
         related: ['dm-scales', 'dm-rule-systems'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 7 }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 7 },
+                    { kind: 'shot', id: 'rules-payments' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-mana-prices' },
+                    { kind: 'p' },
+                ],
+            },
             { blocks: [{ kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
@@ -67,9 +121,27 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'rules' },
         related: ['dm-rule-systems', 'dm-scales', 'dm-ai'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-exchange' },
+                    { kind: 'list', count: 3 },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-import' },
+                    { kind: 'list', count: 3 },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-describe' },
+                    { kind: 'p' },
+                ],
+            },
         ],
     },
     {
@@ -80,8 +152,19 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'rule-book' },
         related: ['dm-rule-systems', 'player-character-sheet'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-book-menu' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'rules-book' },
+                ],
+            },
             { blocks: [{ kind: 'p' }] },
         ],
     },

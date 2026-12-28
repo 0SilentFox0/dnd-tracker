@@ -239,7 +239,8 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "A scale is a number of a hero or creature that your campaign keeps: fatigue, sanity, disease, fighting spirit. It lives in \"Rules\", section \"Mechanics\", tab \"Scales\"."
+        "b0": "A scale is a number of a hero or creature that your campaign keeps: fatigue, sanity, disease, fighting spirit. It lives in \"Rules\", section \"Mechanics\", tab \"Scales\".",
+        "b1": "The \"Scales\" tab in \"Mechanics\"."
       },
       "s1": {
         "heading": "Setting up",
@@ -249,7 +250,8 @@
           "i1": "Who sees it: everyone, its own side or only the DM.",
           "i2": "When it recovers: a rest, a new session, a new day, the end of a battle.",
           "i3": "Thresholds: from which value and what penalties or bonuses apply."
-        }
+        },
+        "b2": "Scale settings: name, description, colour and a preview."
       },
       "s2": {
         "heading": "What changes a scale",
@@ -269,7 +271,7 @@
     "sections": {
       "s0": {
         "heading": "The payments",
-        "b0": "In \"Rules\", on the \"What pays for spells\" card, pick one main payment for the campaign. An example on a hero is shown below it.",
+        "b0": "In \"Rules\" → \"Magic and abilities\", on the \"What pays for spells\" card, pick one main payment for the campaign. An example on a hero is shown below it.",
         "b1": {
           "i0": "As the system does: slots by level, as the rulebook says.",
           "i1": "Mana: one shared reserve, a stronger spell costs more.",
@@ -278,12 +280,14 @@
           "i4": "Health: no reserve, the body pays.",
           "i5": "Scale: a spell moves a number of your campaign, such as Fatigue.",
           "i6": "No payment: only actions and the spells’ own limits restrain it."
-        }
+        },
+        "b2": "The \"What pays for spells\" card with all payments and an example."
       },
       "s1": {
         "heading": "Prices and the reserve",
         "b0": "Mana, scale and health prices are set for every spell level. The mana maximum comes from the hero’s slot table or from your formula. You can rename and recolour the reserve. Charges and copies are counted one by one.",
-        "b1": "Cantrips, a ritual out of battle and a free DM cast cost nothing. Items and scrolls spend their own charges, and ingredients are needed as before. Creatures in a mana campaign show mana as a percentage, but they cast as many spells as before."
+        "b1": "Mana settings: price by level, the reserve name, colour and maximum.",
+        "b2": "Cantrips, a ritual out of battle and a free DM cast cost nothing. Items and scrolls spend their own charges, and ingredients are needed as before. Creatures in a mana campaign show mana as a percentage, but they cast as many spells as before."
       },
       "s2": {
         "heading": "When the reserve falls short",
@@ -745,7 +749,8 @@
       },
       "s1": {
         "heading": "How to pick one and when it locks",
-        "b0": "Pick the system in the campaign rules, the \"System\" section. A template sets the initial value, so a campaign made from the Grim d100 (5e) template plays by Grim d100 (5e) right away. Once the campaign has its first character or unit, the system is locked: changing it would break sheets that already exist."
+        "b0": "Pick the system in the campaign rules: \"Advanced\", then \"Rule system\". A template sets the initial value, so a campaign made from the Grim d100 (5e) template plays by Grim d100 (5e) right away. Once the campaign has its first character or unit, the system is locked: changing it would break sheets that already exist.",
+        "b1": "The \"Rule system\" card, locked once the campaign has heroes."
       },
       "s2": {
         "heading": "Characteristics, skills, Wounds and Fate",
@@ -760,7 +765,8 @@
       "s4": {
         "heading": "Magic",
         "b0": "In a Grim d100 (5e) campaign spells have a Casting Number (CN), a kind (Arcane or Petty) and a lore. These fields, the overcast dice and the lore attribute are set in the spell editor, and heroes see their known spells in the Magic tab of the sheet.",
-        "b1": "In battle the Channelling button banks SL for the next cast. Casting is a d100 test: the total SL against the CN decides success, overcast strengthens the spell, and doubles cause a miscast. Spells without magic data and long casts are unavailable in Grim d100 (5e)."
+        "b1": "Casting Number and kind on the \"Power\" tab of the spell editor.",
+        "b2": "In battle the Channelling button banks SL for the next cast. Casting is a d100 test: the total SL against the CN decides success, overcast strengthens the spell, and doubles cause a miscast. Spells without magic data and long casts are unavailable in Grim d100 (5e)."
       },
       "s5": {
         "heading": "Advancement and experience",
@@ -770,7 +776,8 @@
       "s6": {
         "heading": "Careers",
         "b0": "The DM creates careers in the campaign's \"Careers\" section: 4 tiers, each with characteristics, skills, talents and trappings. A hero's career and tier are assigned in the \"Advancement\" tab (or in the DM profile).",
-        "b1": "Every purchased item from the career tier earns a \"Tick\". When there are enough ticks the DM advances the career tier; if they are short the advance can be forced. \"Out of career\" purchases cost more (multiplier in the campaign rules)."
+        "b1": "The \"Careers\" section: each career with its four tiers.",
+        "b2": "Every purchased item from the career tier earns a \"Tick\". When there are enough ticks the DM advances the career tier; if they are short the advance can be forced. \"Out of career\" purchases cost more (multiplier in the campaign rules)."
       },
       "s7": {
         "heading": "Downtime",
@@ -784,19 +791,22 @@
       },
       "s9": {
         "heading": "Rule modules",
-        "b0": "A system is a base plus modules. D&D 5e is the d20 base with four modules: death saves, inspiration, off-hand attack and lair actions; attacks of opportunity are a ready mechanic. HoMM adds hero scaling, skill trees and artifact sets to them; its retaliation is a ready mechanic, and morale is the ready Morale scale with two mechanics. In Grim d100 (5e) you can switch downtime, corruption and psychology separately, while careers, magic and hero creation are always on. You pick modules in the campaign rules, the System section: switches only edit a draft, and nothing is saved until you review the summary and press Apply. The switches stay disabled while the form has unsaved changes.",
-        "b1": "Modules cannot be changed during an active battle. If the campaign already has heroes, Hero scaling and Skill trees ask for confirmation first because they change how heroes are calculated. Nothing is deleted: settings and learned skills stay, and everything returns when you turn the module back on."
+        "b0": "A system is a base plus modules. D&D 5e is the d20 base with four modules: death saves, inspiration, off-hand attack and lair actions; attacks of opportunity are a ready mechanic. HoMM adds hero scaling, skill trees and artifact sets to them; its retaliation is a ready mechanic, and morale is the ready Morale scale with two mechanics. In Grim d100 (5e) you can switch downtime, corruption and psychology separately, while careers, magic and hero creation are always on. You pick modules in the campaign rules, the \"Modules\" section: switches only edit a draft, and nothing is saved until you review the summary and press Apply. The switches stay disabled while the form has unsaved changes.",
+        "b1": "\"Rule modules\": switches and the \"Review\" button.",
+        "b2": "Modules cannot be changed during an active battle. If the campaign already has heroes, Hero scaling and Skill trees ask for confirmation first because they change how heroes are calculated. Nothing is deleted: settings and learned skills stay, and everything returns when you turn the module back on."
       },
       "s10": {
         "heading": "Choose modules step by step",
-        "b0": "In the campaign rules, System section, first pick the base system in the select (it is locked once the campaign has heroes). Then the modules step lets you tick the modules you want, and the summary step previews the sheet sections, content and combat actions you will get, so you see the result before pressing Apply.",
-        "b1": "Switching a module off keeps its data: settings and learned skills come back when you turn it on again. Setup modules (the ones that change how heroes are calculated) ask for confirmation first. Nothing is saved until you press Apply in the summary."
+        "b0": "In the campaign rules, first pick the base system under \"Advanced\" → \"Rule system\" (it is locked once the campaign has heroes). Then, under \"Modules\", the modules step lets you tick the modules you want, and the summary step previews the sheet sections, content and combat actions you will get, so you see the result before pressing Apply.",
+        "b1": "The summary step before \"Apply\".",
+        "b2": "Switching a module off keeps its data: settings and learned skills come back when you turn it on again. Setup modules (the ones that change how heroes are calculated) ask for confirmation first. Nothing is saved until you press Apply in the summary."
       },
       "s11": {
         "heading": "Custom mechanics",
-        "b0": "In the campaign rules, the \"Custom mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving. The \"Scales\" tab of the same section keeps your own numbers (fatigue, psyche, morale); its ready Morale scale brings the courage and panic mechanics with it.",
-        "b1": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
-        "b2": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty hint does not count mechanics yet, and the AI assistant cannot edit them for now."
+        "b0": "In the campaign rules, the \"Mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving. The \"Scales\" tab of the same section keeps your own numbers (fatigue, psyche, morale); its ready Morale scale brings the courage and panic mechanics with it.",
+        "b1": "A mechanic made from the \"Morale\" template with its preview \"How it plays\".",
+        "b2": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
+        "b3": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty hint does not count mechanics yet, and the AI assistant cannot edit them for now."
       }
     }
   },
@@ -974,7 +984,8 @@
       "s0": {
         "heading": "Exchange",
         "b0": "The “Exchange” button above the list of mechanics saves the chosen mechanics and scales to a file. The scales and conditions they need come along.",
-        "b1": {
+        "b1": "The \"Exchange\" menu.",
+        "b2": {
           "i0": "A file may hold hidden scales: do not give it to players.",
           "i1": "Icons of the campaign itself do not go into the file.",
           "i2": "A demo campaign has no exchange."
@@ -983,7 +994,8 @@
       "s1": {
         "heading": "Adding",
         "b0": "Pick a file or another campaign where you are the DM. Nothing is written until you press “Add”.",
-        "b1": {
+        "b1": "The \"Add mechanics\" window: take or skip each entry.",
+        "b2": {
           "i0": "Every entry is shown in words: take it, skip it or keep the existing one.",
           "i1": "What is added arrives switched off, switch it on in the list.",
           "i2": "The rules history gets a version you can roll back."
@@ -992,7 +1004,8 @@
       "s2": {
         "heading": "Describe in words",
         "b0": "Tell the assistant what should happen. It drafts the mechanic and shows it as sentences. Nothing changes until you confirm, and the confirmed mechanic is off too.",
-        "b1": "It needs AI in your plan and a key of your own."
+        "b1": "The \"Describe in words\" button.",
+        "b2": "It needs AI in your plan and a key of your own."
       }
     }
   },
@@ -1003,7 +1016,8 @@
     "sections": {
       "s0": {
         "heading": "Where it is",
-        "b0": "The “Table rules” item in the campaign menu. The DM sees exactly the same page."
+        "b0": "The “Table rules” item in the campaign menu. The DM sees exactly the same page.",
+        "b1": "\"Table rules\" in the campaign menu."
       },
       "s1": {
         "heading": "What it holds",
@@ -1012,7 +1026,8 @@
           "i0": "The rule system and its modules.",
           "i1": "The campaign’s mechanics, scales and conditions.",
           "i2": "How spells are paid and the core numbers."
-        }
+        },
+        "b2": "The \"Table rules\" page: system, conditions and core numbers."
       },
       "s2": {
         "heading": "What it leaves out",
