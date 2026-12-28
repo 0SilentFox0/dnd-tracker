@@ -67,7 +67,7 @@
 
 ### 1. Економіка дій — готовий шов
 
-Шов уже є: [специфікація дій за хід](2026-12-27-action-budgets-stage2-design.md), розділ «Один шов для двох епіків»; код у `lib/utils/battle/economy/` (`economyOf`, `canPay`, `spendOwnAction`). Хвиля 1 його бере, а не пише. Що відрізняється від початкового задуму цього розділу:
+Шов уже є: [специфікація дій за хід](../../archive/superpowers/specs/2026-12-27-action-budgets-stage2-design.md), розділ «Один шов для двох епіків»; код у `lib/utils/battle/economy/` (`economyOf`, `canPay`, `spendOwnAction`). Хвиля 1 його бере, а не пише. Що відрізняється від початкового задуму цього розділу:
 
 - база дає **дані** `combat.actionRules` (бюджети й ціни), лічильник веде ядро (`battleData.actionBudget`), а не слот системи; це частина 2б, без неї `economyOf` завжди повертає `coreEconomy`;
 - `blocker` повертає код, текст відмови лишається в місця виклику;
