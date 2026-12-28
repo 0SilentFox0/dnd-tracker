@@ -75,6 +75,7 @@ const DM_SELECTOR =
     '[data-tour^="battle.dm"], [data-tour="battle.reset"], [data-tour="battle.next-turn"], [data-tour="battle.start"], [data-tour="battle.turn-controls"], [data-tour="music.transport"], [data-tour="music.playlist"]';
 
 const ALLOWED = [
+    /^База знань$/,
     /^Анімації дій/,
     /^(Сховати|Показати): /,
     /^Вигляд (гравця|ДМ)/,

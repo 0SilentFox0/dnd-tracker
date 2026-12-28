@@ -7,11 +7,12 @@ import { ChevronDown } from 'lucide-react';
 
 import { RulesTocFilter } from '../RulesTocFilter';
 import { useRulesBuilder } from './builder-context';
-import { RULES_PAGE_CLASS, RULES_TITLE_CLASS } from './frame';
+import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 import { RulesSearchResults } from './RulesSearchResults';
 
+import { ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { RulesHistoryDialog } from '@/components/rules/history/RulesHistoryDialog';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ export function RulesDashboard() {
         <HudPage width="wide" className={RULES_PAGE_CLASS}>
             <header className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
                 <div className="min-w-0">
-                    <h1 className={cn(RULES_TITLE_CLASS, 'text-4xl')}>
+                    <h1 className={cn(ART_TITLE_CLASS, 'text-4xl')}>
                         {t('page.title')}
                     </h1>
                     <p className="mt-1 text-lg text-hud-muted">

@@ -58,6 +58,7 @@ async function railLabels(groups: RailGroup[]) {
             collapse: common('gameNavigation.rail.collapse'),
             skip: common('gameNavigation.rail.skip'),
             settings: common('gameNavigation.rail.settings'),
+            help: common('gameNavigation.rail.help'),
             unread: common('notifications.new'),
         },
         names: Object.fromEntries(
@@ -119,7 +120,9 @@ export default async function CampaignLayout({
     let rail:
         | (Awaited<ReturnType<typeof railLabels>> & {
               groups: RailGroup[];
+              campaignId: string;
               notifyCampaignId?: string;
+              isDM: boolean;
           })
         | null = null;
 
@@ -142,6 +145,8 @@ export default async function CampaignLayout({
 
         rail = {
             groups,
+            campaignId: id,
+            isDM,
             notifyCampaignId: isDM ? undefined : id,
             ...(await railLabels(groups)),
         };

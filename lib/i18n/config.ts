@@ -31,6 +31,7 @@ export const SERVER_NAMESPACES = [
     'errors',
     'assistant',
     'compendiumReport',
+    'helpPage',
 ] as const satisfies readonly Namespace[];
 
 export function isLocale(value: unknown): value is Locale {

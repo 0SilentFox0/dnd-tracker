@@ -26,6 +26,12 @@ const SIZE_CLASS = {
 
 const InsideSheet = createContext(false);
 
+// above CommandOverlay
+const RAISED = 'z-[120]';
+
+const raisedContainer = () =>
+    (document.fullscreenElement as HTMLElement | null) ?? undefined;
+
 const HUD_TITLE = 'hud-sc font-normal text-hud-ink';
 
 const LAYOUT_TOKEN =
@@ -59,6 +65,8 @@ export interface ResponsiveDialogProps {
     className?: string;
     hud?: boolean;
     autoFocusSheet?: boolean;
+    /** opened from inside the search window */
+    raised?: boolean;
     role?: 'dialog' | 'alertdialog';
     children?: ReactNode;
 }
@@ -87,34 +95,8 @@ function useSheetOpenChange(
     return { sheet, handleOpenChange };
 }
 
-export function ResponsiveDialog({
-    open,
-    onOpenChange,
-    title,
-    description,
-    footer,
-    size = 'md',
-    dismissible = true,
-    className,
-    hud = false,
-    autoFocusSheet = false,
-    role = 'dialog',
-    children,
-}: ResponsiveDialogProps) {
-    const isMobile = useIsMobile();
-
-    const nested = useContext(InsideSheet);
-
-    const hudClass = hud ? `${HUD_SURFACE} hud-form` : undefined;
-
-    const hudPortal = hud || !!className?.split(/\s+/).includes(HUD_SURFACE);
-
-    const body = (
-        <HudPortalClassProvider value={hudPortal ? HUD_SURFACE : null}>
-            {children}
-        </HudPortalClassProvider>
-    );
-
+/** Focus goes back to whatever had it when the dialog opened */
+function useOpenerFocus() {
     const opener = useRef<HTMLElement | null>(null);
 
     const rememberOpener = () => {
@@ -135,6 +117,42 @@ export function ResponsiveDialog({
         }
     };
 
+    return { rememberOpener, restoreOpener };
+}
+
+export function ResponsiveDialog({
+    open,
+    onOpenChange,
+    title,
+    description,
+    footer,
+    size = 'md',
+    dismissible = true,
+    className,
+    hud = false,
+    autoFocusSheet = false,
+    raised = false,
+    role = 'dialog',
+    children,
+}: ResponsiveDialogProps) {
+    const isMobile = useIsMobile();
+
+    const nested = useContext(InsideSheet);
+
+    const hudClass = hud ? `${HUD_SURFACE} hud-form` : undefined;
+
+    const hudPortal = hud || !!className?.split(/\s+/).includes(HUD_SURFACE);
+
+    const portalContainer = raised && open ? raisedContainer() : undefined;
+
+    const body = (
+        <HudPortalClassProvider value={hudPortal ? HUD_SURFACE : null}>
+            {children}
+        </HudPortalClassProvider>
+    );
+
+    const { rememberOpener, restoreOpener } = useOpenerFocus();
+
     const { sheet, handleOpenChange } = useSheetOpenChange(
         onOpenChange,
         dismissible
@@ -150,9 +168,14 @@ export function ResponsiveDialog({
                 dismissible={dismissible}
                 autoFocus={autoFocusSheet}
             >
-                <Drawer.Portal>
+                <Drawer.Portal container={portalContainer}>
                     {/* the closing overlay and sheet stay mounted for the exit animation; let taps through to the page */}
-                    <Drawer.Overlay className="fixed inset-0 z-50 bg-[rgba(6,5,7,.72)] backdrop-blur-[2px] data-[state=closed]:pointer-events-none!" />
+                    <Drawer.Overlay
+                        className={cn(
+                            'fixed inset-0 z-50 bg-[rgba(6,5,7,.72)] backdrop-blur-[2px] data-[state=closed]:pointer-events-none!',
+                            raised && RAISED
+                        )}
+                    />
                     <Drawer.Content
                         ref={sheet}
                         data-slot="sheet"
@@ -164,7 +187,8 @@ export function ResponsiveDialog({
                         className={cn(
                             'fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-xl border-t border-hud-line bg-hud-panel shadow-[0_30px_80px_-24px_rgba(0,0,0,.9)] outline-none data-[state=closed]:pointer-events-none!',
                             hudClass,
-                            sheetClasses(className)
+                            sheetClasses(className),
+                            raised && RAISED
                         )}
                     >
                         <div
@@ -224,8 +248,11 @@ export function ResponsiveDialog({
                     'flex flex-col overflow-hidden',
                     SIZE_CLASS[size],
                     hudClass,
-                    desktopClasses(className)
+                    desktopClasses(className),
+                    raised && RAISED
                 )}
+                overlayClassName={raised ? RAISED : undefined}
+                container={portalContainer}
                 showCloseButton={dismissible}
                 onEscapeKeyDown={block}
                 onInteractOutside={block}

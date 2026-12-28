@@ -32,6 +32,7 @@ export interface RailLabels {
     collapse: string;
     skip: string;
     settings: string;
+    help: string;
     unread: string;
 }
 
@@ -39,6 +40,7 @@ export interface RailProps {
     groups: RailViewGroup[];
     activeKey: string | null;
     labels: RailLabels;
+    help: { href: string; icon: RailIcon; label: string; active: boolean };
 }
 
 export interface SideRailProps extends RailProps {

@@ -1,11 +1,5 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-
-import { HudFormPage, HudSection } from '@/components/hud/form';
-import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
-import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
-import { getTranslator } from '@/lib/i18n/translate/translator';
-import { getHelpArticle, HELP_ARTICLES } from '@/lib/onboarding/help';
+import { HelpArticlePageView } from '@/components/help/HelpArticlePageView';
+import { HELP_ARTICLES } from '@/lib/onboarding/help';
 
 export function generateStaticParams() {
     return HELP_ARTICLES.map((a) => ({ slug: a.slug }));
@@ -18,32 +12,5 @@ export default async function HelpArticlePage({
 }) {
     const { slug } = await params;
 
-    const article = getHelpArticle(slug);
-
-    if (!article) notFound();
-
-    const locale = await getRequestLocale();
-
-    const [t, ui] = await Promise.all([
-        getTranslator(locale, 'help'),
-        getTranslator(locale, 'onboarding'),
-    ]);
-
-    return (
-        <HudFormPage header={{ title: t(`${article.slug}.title`), aside: 
-                <Link
-                    href="/help"
-                    className="text-hud-accent-fg hover:underline"
-                >
-                    {ui('ui.allHelp')}
-                </Link>
-             }}>
-            <HudSection>
-                <p className="mb-3 text-sm text-hud-muted">
-                    {t(`${article.slug}.summary`)}
-                </p>
-                <HelpArticleView article={article} t={t} />
-            </HudSection>
-        </HudFormPage>
-    );
+    return <HelpArticlePageView slug={slug} />;
 }

@@ -16,7 +16,15 @@ const labels = {
     collapse: 'collapse',
     skip: 'skip',
     settings: 'settings',
+    help: 'Knowledge base',
     unread: 'new',
+};
+
+const help = {
+    href: '/c/help',
+    icon: MapIcon,
+    label: 'Knowledge base',
+    active: false,
 };
 
 const leaf = (key: string, label: string) => ({
@@ -46,7 +54,7 @@ const groups: RailViewGroup[] = [
 
 describe('BottomBar', () => {
     it('shows the available primary links plus More, skipping missing keys', () => {
-        render(<BottomBar groups={groups} activeKey="overview" labels={labels} />);
+        render(<BottomBar groups={groups} activeKey="overview" labels={labels} help={help} />);
 
         const nav = screen.getByRole('navigation', { name: 'bar' });
 
@@ -58,7 +66,7 @@ describe('BottomBar', () => {
     });
 
     it('opens the sheet with the remaining links, flyout items expanded', () => {
-        render(<BottomBar groups={groups} activeKey={null} labels={labels} />);
+        render(<BottomBar groups={groups} activeKey={null} labels={labels} help={help} />);
 
         expect(screen.queryByText('Music')).toBeNull();
 
@@ -69,12 +77,32 @@ describe('BottomBar', () => {
         expect(screen.getByText('Feats')).toBeTruthy();
     });
 
+    it('keeps the knowledge base in the sheet and marks it on help pages', () => {
+        render(
+            <BottomBar
+                groups={groups}
+                activeKey={null}
+                labels={labels}
+                help={{ ...help, active: true }}
+            />
+        );
+
+        expect(screen.queryByText('Knowledge base')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'more' }));
+
+        const link = screen.getByRole('link', { name: 'Knowledge base' });
+
+        expect(link.getAttribute('href')).toBe('/c/help');
+        expect(link.getAttribute('aria-current')).toBe('page');
+    });
+
     it('marks an unread leaf with a dot and a spoken suffix', () => {
         const unread: RailViewGroup[] = [
             { id: 'game', entries: [{ ...leaf('overview', 'Overview'), unread: true }] },
         ];
 
-        render(<BottomBar groups={unread} activeKey={null} labels={labels} />);
+        render(<BottomBar groups={unread} activeKey={null} labels={labels} help={help} />);
 
         const link = screen.getByRole('link', { name: 'Overview · new' });
 

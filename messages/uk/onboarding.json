@@ -192,17 +192,18 @@
     "moreFeatures": "Більше можливостей",
     "firstStepsTitle": "Перші кроки",
     "firstStepsDone": "Перші кроки пройдено ✓",
-    "help": "Довідка",
+    "help": "База знань",
     "learnMore": "Детальніше",
     "closeHint": "Закрити підказку",
     "showHintsAgain": "Показати підказки знову",
     "hideAllHints": "Сховати всі підказки",
     "restoreChecklists": "Повернути чеклісти перших кроків",
-    "helpTitle": "Довідка",
+    "helpTitle": "База знань",
     "helpSubtitle": "Як провести першу гру й що вміє застосунок",
-    "forDm": "Для ДМ",
-    "forPlayers": "Для гравців",
+    "helpRoleLabel": "Для кого статті",
+    "helpRoleAll": "Усе",
+    "relatedArticles": "Пов'язані статті",
     "hintsHeading": "Підказки",
-    "allHelp": "Уся довідка"
+    "allHelp": "Уся база знань"
   }
 }

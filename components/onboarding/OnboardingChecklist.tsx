@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { CheckCircle2, Circle, Info } from 'lucide-react';
 
+import { HelpLink } from '@/components/help/HelpLink';
 import { HudSection } from '@/components/hud/form';
 import { HudPanel } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
@@ -47,9 +48,9 @@ function StepRow({ step, role }: { step: StepStatus; role: OnboardingRole }) {
             <div className="ml-7 flex shrink-0 gap-1 sm:ml-0">
                 {step.helpSlug && (
                     <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/help/${step.helpSlug}`}>
+                        <HelpLink href={`/help/${step.helpSlug}`}>
                             {t('ui.howTo')}
-                        </Link>
+                        </HelpLink>
                     </Button>
                 )}
                 {!step.done && step.href && (
@@ -73,12 +74,12 @@ export function OnboardingChecklist({ campaignId }: { campaignId: string }) {
         return (
             <HudPanel className="flex items-center justify-between gap-2 text-sm">
                 <span className="text-hud-muted">{t('ui.firstStepsDone')}</span>
-                <Link
+                <HelpLink
                     href="/help"
                     className="text-hud-accent-fg hover:underline"
                 >
                     {t('ui.help')}
-                </Link>
+                </HelpLink>
             </HudPanel>
         );
     }

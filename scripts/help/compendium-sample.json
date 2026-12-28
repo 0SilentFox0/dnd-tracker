@@ -1,0 +1,23 @@
+{
+    "spell": [
+        {
+            "name": "Ember Lash",
+            "source": "HelpSample",
+            "level": 1,
+            "school": "V",
+            "time": [{ "number": 1, "unit": "action" }],
+            "range": { "type": "point", "distance": { "type": "feet", "amount": 30 } },
+            "components": { "v": true, "s": true },
+            "duration": [{ "type": "instant" }],
+            "entries": ["A line of fire strikes one creature for {@damage 2d8} fire damage."]
+        }
+    ],
+    "background": [
+        {
+            "name": "Ferry Warden",
+            "source": "HelpSample",
+            "skillProficiencies": [{ "perception": true, "survival": true }],
+            "entries": ["You kept a river crossing."]
+        }
+    ]
+}

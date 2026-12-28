@@ -52,15 +52,19 @@ function DialogContent({
     className,
     children,
     showCloseButton = true,
+    overlayClassName,
+    container,
     ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
     showCloseButton?: boolean;
+    overlayClassName?: string;
+    container?: HTMLElement;
 }) {
     const t = useTranslations('common');
 
     return (
-        <DialogPortal data-slot="dialog-portal">
-            <DialogOverlay />
+        <DialogPortal data-slot="dialog-portal" container={container}>
+            <DialogOverlay className={overlayClassName} />
             <DialogPrimitive.Content
                 data-slot="dialog-content"
                 onSubmit={containSubmit}

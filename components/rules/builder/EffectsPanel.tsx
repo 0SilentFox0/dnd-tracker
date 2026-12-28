@@ -3,8 +3,8 @@
 import { Check, Minus } from 'lucide-react';
 
 import { useRulesBuilder } from './builder-context';
-import { RULES_FRAME_CLASS, RULES_TITLE_CLASS } from './frame';
 
+import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
 import { settingRows } from '@/lib/utils/rules/builder/setting-rows';
@@ -38,10 +38,10 @@ export function EffectsPanel({
 
     return (
         <aside
-            className={cn(RULES_FRAME_CLASS, 'space-y-3 p-4', className)}
+            className={cn(ART_FRAME_CLASS, 'space-y-3 p-4', className)}
             data-slot="rules-effects"
         >
-            <h2 className={cn(RULES_TITLE_CLASS, 'text-xl')}>
+            <h2 className={cn(ART_TITLE_CLASS, 'text-xl')}>
                 {t('builder.effects')}
             </h2>
             {sections.map(({ section, title, rows }) => (

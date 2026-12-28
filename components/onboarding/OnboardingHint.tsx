@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { Lightbulb, X } from 'lucide-react';
 
+import { HelpLink } from '@/components/help/HelpLink';
 import { Button } from '@/components/ui/button';
 import { useHydrated } from '@/lib/hooks/common';
 import {
@@ -48,12 +48,12 @@ export function OnboardingHint({
                 </p>
                 <p className="text-hud-muted">{t(`hints.${id}.body`)}</p>
                 {hint.helpSlug && (
-                    <Link
+                    <HelpLink
                         href={`/help/${hint.helpSlug}`}
                         className="text-hud-accent-fg hover:underline"
                     >
                         {t('ui.learnMore')}
-                    </Link>
+                    </HelpLink>
                 )}
             </div>
             <Button

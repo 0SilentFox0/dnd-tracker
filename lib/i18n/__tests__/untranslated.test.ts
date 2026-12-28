@@ -34,6 +34,9 @@ const IDENTICAL_ALLOWLIST = new Set<string>([
     'battleActions.condition.appliedTimed', // symbols and placeholders only
 ]);
 
+/** Help search keywords list the words of both languages */
+const BILINGUAL = /^help\.[\w-]+\.keywords$/;
+
 function flatten(tree: Tree, prefix = ''): Record<string, string> {
     const out: Record<string, string> = {};
 
@@ -80,7 +83,7 @@ async function load() {
 describe('untranslated strings', () => {
     it('en values contain no Cyrillic', async () => {
         const bad = (await load())
-            .filter((m) => CYRILLIC.test(m.en))
+            .filter((m) => CYRILLIC.test(m.en) && !BILINGUAL.test(m.id))
             .map((m) => `${m.id}: ${m.en}`);
 
         expect(bad).toEqual([]);
