@@ -84,7 +84,8 @@ export function SceneTopButtons({
                 onReveal={() => drawers.active && drawers.toggle(drawers.active)}
             />
             <BattleDmViewTile phone={phone} />
-            <HelpSearchButton variant="battle" />
+            {/* the phone row has no room: search sits in the settings menu */}
+            {!phone && <HelpSearchButton variant="battle" />}
             <BattleSettingsButton
                 {...settings}
                 onOpenReserve={() => drawers.toggle('reserve')}

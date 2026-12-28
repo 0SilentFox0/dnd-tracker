@@ -27,6 +27,7 @@ import {
     useBattleSceneData,
     useFxEnabled,
 } from '@/lib/hooks/battle';
+import { searchWindow } from '@/lib/hooks/help';
 import { cn } from '@/lib/utils';
 
 const LINK =
@@ -54,6 +55,8 @@ export function BattleSettingsButton({
     } = useBattleSceneData();
 
     const tInterface = useTranslations('battleInterface');
+
+    const tSearch = useTranslations('common.helpSearch');
 
     const { enabled, motionAllowed, setEnabled } = useFxEnabled();
 
@@ -142,6 +145,11 @@ export function BattleSettingsButton({
                         >
                             {tInterface('title')}
                         </Link>
+                    )}
+                    {tabs && (
+                        <HudButton onClick={searchWindow.open} className={LINK}>
+                            {tSearch('title')}
+                        </HudButton>
                     )}
                     <Link
                         href={`/campaigns/${battle.campaignId}/help/player-battle`}
