@@ -27,6 +27,7 @@ import { buildCharacterParticipant } from '@/lib/server/characters/participant';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import type { CampaignAccessResult } from '@/lib/utils/api/api-auth';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { parseRules } from '@/lib/utils/rules/schema';
 
 const tag = `partywr-${randomUUID().slice(0, 8)}`;
 
@@ -263,13 +264,16 @@ describe.skipIf(!isLocalDevDatabaseEnv())('party writes', () => {
     });
 
     it('one context for the party builds the same heroes as their sheets, so a feat works in the rest', async () => {
-        const classRules = { ...rules, classes: { enabled: true } };
+        const stored = { ...rules, classes: { enabled: true } };
+
+        // every production reader parses the stored rules, which seeds the ready mechanics
+        const classRules = parseRules(stored);
 
         const party = [TIRED, ABSENT];
 
         await prisma.campaign.update({
             where: { id: tag },
-            data: { rules: classRules as unknown as Prisma.InputJsonValue },
+            data: { rules: stored as unknown as Prisma.InputJsonValue },
         });
 
         const { id: classId } = await prisma.gameClass.create({
