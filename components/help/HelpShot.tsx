@@ -35,10 +35,11 @@ function ShotImage({ shot, sizes }: { shot: Shot; sizes: string }) {
                 className="h-auto w-full"
             />
             {meta.box && (
+                // the pictures are dark in both palettes, so the frame does not follow the parchment accent
                 <span
                     data-slot="shot-frame"
                     aria-hidden
-                    className="pointer-events-none absolute rounded-lg border-2 border-hud-accent shadow-[0_0_12px_rgba(0,0,0,.6)]"
+                    className="pointer-events-none absolute rounded-lg border-3 border-amber-300 shadow-[0_0_12px_rgba(0,0,0,.6)]"
                     style={{
                         left: `${meta.box.x}%`,
                         top: `${meta.box.y}%`,
