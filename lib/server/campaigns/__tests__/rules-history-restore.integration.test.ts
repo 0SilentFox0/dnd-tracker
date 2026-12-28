@@ -204,7 +204,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('rules rollback', () => {
         await edit({ criticals: { critOn: 19 } });
         await edit({
             system: {
-                modules: withModule(START.system, 'morale', true).modules as
+                modules: withModule(START.system, 'lair', false).modules as
                     string[],
             },
         });
@@ -240,11 +240,21 @@ describe.skipIf(!isLocalDevDatabaseEnv())('rules rollback', () => {
                         id: 'a',
                         name: 'Rally',
                         trigger: { event: 'turnStart' },
-                        effects: [{ kind: 'changeMorale', delta: 1 }],
+                        effects: [{ kind: 'stabilize' }],
                     },
                 },
             ],
         };
+
+        // the version's module list is unreadable, so this one stays: `stabilize` has no module
+        await prisma.campaign.update({
+            where: { id: campaignId },
+            data: {
+                rules: {
+                    system: withModule(START.system, 'deathsaves', false),
+                } as object,
+            },
+        });
 
         const old = {
             system: { key: 'dnd5e', modules: ['gone'] },
