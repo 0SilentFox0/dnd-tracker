@@ -1,3 +1,4 @@
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 const PAYMENT: Record<Ruleset['magicLayers']['payment'], string> = {
@@ -12,7 +13,7 @@ const PAYMENT: Record<Ruleset['magicLayers']['payment'], string> = {
 
 /** Absent when spells are paid as the system says */
 export function magicPromptLine(rules: Ruleset): string | undefined {
-    const { payment, shortfall, roll, mana } = rules.magicLayers;
+    const { payment, shortfall, roll, mana } = layersInForce(rules);
 
     if (payment === 'system' && shortfall === 'refuse' && !roll)
         return undefined;

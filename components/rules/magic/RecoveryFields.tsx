@@ -59,7 +59,9 @@ export function RecoveryFields({
                             aria-label={t('breather')}
                             className="w-40"
                             value={
-                                kind === 'copies' && picked !== 'all' ? 'none' : picked
+                                kind === 'copies' && picked !== 'all'
+                                    ? 'none'
+                                    : picked
                             }
                             options={modes.map((value) => ({
                                 value,

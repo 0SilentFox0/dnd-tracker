@@ -79,6 +79,8 @@ async function heroFacts(
 
     let hero: MagicFacts['hero'];
 
+    let spellless: MagicFacts['hero'];
+
     const hp: number[] = [];
 
     for (const { id } of strongest) {
@@ -88,14 +90,21 @@ async function heroFacts(
 
         hp.push(participant.combatStats.maxHp);
 
+        const { knownSpells, spellSlots } = participant.spellcasting;
+
         if (
-            weighed ||
-            Object.keys(participant.spellcasting.spellSlots).length > 0
+            weighed
+                ? knownSpells.length > 0
+                : Object.keys(spellSlots).length > 0
         ) {
             hero = participant;
             break;
         }
+
+        if (weighed) spellless ??= participant;
     }
+
+    hero ??= spellless;
 
     // max HP is never stored, so the hero of the lowest level stands for the weakest
     const frail = await weakestHero;

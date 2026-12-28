@@ -24,7 +24,7 @@ const halfLayer = (layer: CastLayer): CastLayer => ({
     }),
 });
 
-export const canHalve = (
+const canHalve = (
     caster: BattleParticipant,
     slotKey: string | undefined
 ): boolean => {
@@ -37,6 +37,25 @@ export const canHalve = (
         !!slotKey?.startsWith('hp:')
     );
 };
+
+/** `half` stays only where the price can be halved */
+export const halvable = (
+    share: CastShare,
+    caster: BattleParticipant,
+    slotKey: string | undefined
+): CastShare =>
+    share === 'half' && !canHalve(caster, slotKey) ? 'full' : share;
+
+/** The share of the price a failed test of the base takes */
+export const testFailShare = (
+    caster: BattleParticipant,
+    slotKey: string | undefined
+): CastShare =>
+    halvable(
+        caster.spellcasting.layer?.testFail ?? 'full',
+        caster,
+        slotKey
+    );
 
 /** Takes `share` of the price of the cast; the caster is expected to afford the full one */
 export function spendShare(

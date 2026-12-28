@@ -1,3 +1,4 @@
+import { type RecoveryEvent, REST_EVENTS } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { isInstalled } from '@/lib/utils/rules/systems/lookup';
@@ -23,9 +24,7 @@ export function restKindsOf(rules: Ruleset): {
 }
 
 /** Scale recovery events of a rest these rules never hold */
-export function missingRestEvents(
-    rules: Ruleset
-): ('shortRest' | 'longRest')[] {
+export function missingRestEvents(rules: Ruleset): RecoveryEvent[] {
     // a base just picked in the draft may still be on its way
     if (!isInstalled(rules.system)) return [];
 
@@ -33,5 +32,5 @@ export function missingRestEvents(
 
     return (['short', 'long'] as const)
         .filter((kind) => !kinds.includes(kind))
-        .map((kind) => `${kind}Rest` as const);
+        .map((kind) => REST_EVENTS[kind]);
 }

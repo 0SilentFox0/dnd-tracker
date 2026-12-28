@@ -124,6 +124,17 @@ describe('the rest of a base that has none, with mana', () => {
         ]);
     });
 
+    it('a new session returns other charges and leaves mana to a rest', async () => {
+        const out = await restParty(access(), {
+            kind: 'session',
+            characterIds: ['c1'],
+        });
+
+        expect(out.characters[0].resources.charges).toEqual({
+            'pool:magic:mana': stored.charges['pool:magic:mana'],
+        });
+    });
+
     it('leaves a dead hero and a denied one without mana', async () => {
         queryRaw.mockResolvedValue([
             locked({ resources: { ...stored, dead: true } }),

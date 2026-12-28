@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { RadioCards } from '../RadioCards';
 
-import { payCardsOf } from '@/lib/utils/rules/magic-layers/cards';
+import { payCardsOf } from '@/lib/utils/rules/magic-layers/payment';
 import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 
 export function PayCards({

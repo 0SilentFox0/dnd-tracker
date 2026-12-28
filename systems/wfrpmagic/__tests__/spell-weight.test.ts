@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { routeNamespaces } from '@/lib/i18n/scopes/route-scopes';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { castSpell } from '@/lib/utils/battle/spell';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
@@ -12,7 +13,9 @@ import type {
     CastableSpell,
     CastSpellParams,
 } from '@/lib/utils/battle/types/spell-process';
+import { magicLayerConflicts } from '@/lib/utils/rules/magic-layers/conflicts';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import { type Ruleset, RulesetSchema } from '@/lib/utils/rules/schema';
@@ -138,11 +141,16 @@ describe('price by spell weight', () => {
     it('prayers and petty spells of the canon are free', () => {
         const weigh = ruleSystemOf(WFRP_RULES).magic.spellWeight!;
 
+        const canon = RulesetSchema.parse({
+            ...WFRP_RULES,
+            edition: { preset: 'canon5e' },
+        });
+
         for (const kind of ['petty', 'blessing', 'miracle'] as const)
             expect(
                 weigh.of(
-                    { level: 1, casting: { magic: magicOf(0, kind) } },
-                    WFRP_RULES
+                    { level: 1, casting: { magic: magicOf(5, kind) } },
+                    canon
                 )
             ).toBe(0);
     });
@@ -306,7 +314,10 @@ describe('casting with mana by weight', () => {
     });
 
     it('health that would not leave 1 HP refuses', () => {
-        const rules = mana({ payment: 'health' });
+        const rules = mana({
+            shortfall: 'health',
+            mana: { ...MAGIC_LAYERS_DEFAULTS.mana, max: { formula: '1' } },
+        });
 
         const p = hero(rules, { hp: 3 });
 
@@ -355,5 +366,53 @@ describe('restKindsOf', () => {
         expect(
             restKindsOf(RulesetSchema.parse({ system: { key: 'dnd5e' } }))
         ).toEqual({ kinds: ['short', 'long'], shared: false });
+    });
+});
+
+describe('a payment stored from another base', () => {
+    it.each(['copies', 'charges', 'health', 'none', 'scale'] as const)(
+        '%s counts as the system one',
+        (payment) => {
+            const rules = mana({ payment });
+
+            const p = hero(rules);
+
+            expect(p.spellcasting.layer).toBeUndefined();
+            expect(layersInForce(rules).payment).toBe('system');
+            expect(rules.magicLayers.payment).toBe(payment);
+            expect(run(rules, p, 6, passed).success).toBe(true);
+            expect(
+                magicLayerConflicts(rules, {
+                    abilities: [{ name: 'A', uses: ['slots', 'bonus'] }],
+                    hasTable: false,
+                })
+            ).toEqual([]);
+        }
+    );
+
+    it('stays in force where the base can take it', () => {
+        const rules = RulesetSchema.parse({ system: { key: 'dnd5e' } });
+
+        const copies = {
+            ...rules,
+            magicLayers: { ...rules.magicLayers, payment: 'copies' as const },
+        };
+
+        expect(layersInForce(copies)).toBe(copies.magicLayers);
+    });
+});
+
+describe('the label of the weight', () => {
+    it.each([
+        '[id]/battles',
+        '[id]/character',
+        '[id]/dm/characters',
+        '[id]/dm/rules',
+    ] as const)('is loaded on %s', (route) => {
+        const { label } = ruleSystemOf(WFRP_RULES).magic.spellWeight!;
+
+        expect(routeNamespaces(route, WFRP_RULES.system)).toContain(
+            label.split('.')[0]
+        );
     });
 });

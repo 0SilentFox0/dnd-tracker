@@ -1,4 +1,5 @@
 import { payingScale } from './paying-scale';
+import { layersInForce } from './payment';
 import type { MagicPayment } from './schema';
 
 import { isRecord } from '@/lib/utils/common/records/is-record';
@@ -102,8 +103,7 @@ function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
 
     if (!roll) return false;
 
-    const bonus =
-        typeof roll.bonus === 'number' ? roll.bonus : facts.rollBonus;
+    const bonus = typeof roll.bonus === 'number' ? roll.bonus : facts.rollBonus;
 
     if (bonus === undefined) return false;
 
@@ -111,8 +111,7 @@ function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
 
     const needs = Array.from(
         { length: top - roll.fromLevel + 1 },
-        (_, i) =>
-            roll.atLeast + roll.perLevel * (roll.fromLevel + i) - bonus
+        (_, i) => roll.atLeast + roll.perLevel * (roll.fromLevel + i) - bonus
     );
 
     return needs.every((n) => n <= 1) || needs.every((n) => n > 20);
@@ -123,7 +122,7 @@ export function magicLayerConflicts(
     rules: Ruleset,
     facts: LayerFacts
 ): LayerConflict[] {
-    const { payment, shortfall, healthPrices, mana } = rules.magicLayers;
+    const { payment, shortfall, healthPrices, mana } = layersInForce(rules);
 
     const abilities = [
         ...facts.abilities,
@@ -195,7 +194,8 @@ export function magicLayerConflicts(
     )
         found.push({ code: 'noRaise' });
 
-    if (!weighed && trivialRoll(rules, facts)) found.push({ code: 'rollTrivial' });
+    if (!weighed && trivialRoll(rules, facts))
+        found.push({ code: 'rollTrivial' });
 
     return found;
 }

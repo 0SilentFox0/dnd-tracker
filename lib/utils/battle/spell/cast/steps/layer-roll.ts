@@ -17,7 +17,7 @@ import {
     type SpellCastState,
 } from '@/lib/utils/battle/spell/cast/state';
 import { layerRollDue, throwLayerRoll } from '@/lib/utils/battle/spell/pay/roll';
-import { canHalve, type CastShare } from '@/lib/utils/battle/spell/pay/share';
+import { type CastShare, halvable } from '@/lib/utils/battle/spell/pay/share';
 import type { CastSpellParams } from '@/lib/utils/battle/types/spell-process';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { LogLine } from '@/types/text';
@@ -64,10 +64,7 @@ export function layerRoll(
 
     const { cost, effects } = roll.onFail;
 
-    const paid =
-        cost === 'half' && !canHalve(state.caster, params.slotKey)
-            ? 'full'
-            : cost;
+    const paid = halvable(cost, state.caster, params.slotKey);
 
     return {
         passed,

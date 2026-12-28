@@ -6,6 +6,6 @@ export const wfrpSpellWeight: RuleSystemSpellWeight['of'] = (spell, rules) =>
 
 export const WFRP_SPELL_WEIGHT: RuleSystemSpellWeight = {
     of: wfrpSpellWeight,
-    label: 'rest.sheetRoll.difficulty',
+    label: 'wfrpMagic.spellWeight',
     defaultMax: { formula: '(intb + wpb) * 3' },
 };

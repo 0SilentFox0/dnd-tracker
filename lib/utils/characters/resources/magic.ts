@@ -69,9 +69,6 @@ export function outOfBattle(
             layer: {
                 ...layer,
                 prices: layer.prices.map(() => 0),
-                ...(layer.weight && {
-                    weight: { ...layer.weight, perUnit: 0 },
-                }),
             },
         },
     };

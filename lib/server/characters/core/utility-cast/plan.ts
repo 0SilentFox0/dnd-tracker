@@ -24,9 +24,10 @@ import {
     throwLayerRoll,
 } from '@/lib/utils/battle/spell/pay/roll';
 import {
-    canHalve,
     type CastShare,
+    halvable,
     spendShare,
+    testFailShare,
 } from '@/lib/utils/battle/spell/pay/share';
 import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
@@ -192,7 +193,9 @@ function payForCast(
         throw new ContentError(API_ERRORS.SLOT_TOO_LOW, 422);
 
     const resource =
-        (level > 0 || weighed) && !ritual ? castResourceOf(rules, participant) : undefined;
+        (level > 0 || weighed) && !ritual
+            ? castResourceOf(rules, participant)
+            : undefined;
 
     if (!resource)
         return {
@@ -239,18 +242,13 @@ function payForCast(
         onSheet.roll ??
         (weighed ? rollCastTest(built, spell, rules) : undefined);
 
-    const share =
-        onSheet.share ??
-        (roll && !roll.success
-            ? participant.spellcasting.layer?.testFail
-            : undefined);
+    const share = onSheet.share
+        ? halvable(onSheet.share, participant, slotKey)
+        : roll && !roll.success
+          ? testFailShare(participant, slotKey)
+          : undefined;
 
-    const after = spendShare(
-        rules,
-        participant,
-        choice,
-        share === 'half' && !canHalve(participant, slotKey) ? 'full' : share
-    );
+    const after = spendShare(rules, participant, choice, share);
 
     const slotsBefore = participant.spellcasting.spellSlots;
 

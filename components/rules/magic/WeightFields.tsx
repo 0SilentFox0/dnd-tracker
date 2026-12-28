@@ -7,8 +7,8 @@ import { WandSparkles } from 'lucide-react';
 import { NumberField } from '../NumberField';
 import { ManaFields } from './ManaFields';
 import { RecoveryFields } from './RecoveryFields';
+import { ShortfallField } from './ShortfallField';
 
-import { HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import { SelectField } from '@/components/ui/select-field';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
@@ -100,8 +100,6 @@ export function WeightFields(props: WeightProps) {
 
     const tm = useTranslations('rulesBuilder.magic');
 
-    const ts = useTranslations('rules.sections.magicLayers');
-
     const tx = useTranslator();
 
     const { layers, set } = magic;
@@ -116,19 +114,10 @@ export function WeightFields(props: WeightProps) {
     return (
         <>
             <WeightPreview {...props} />
-            <div className="space-y-1">
-                <p className="text-sm text-hud-muted">{ts('shortfall')}</p>
-                <HudSegmented
-                    id="rules-magic-shortfall"
-                    label={ts('shortfall')}
-                    value={layers.shortfall}
-                    options={[
-                        { value: 'refuse', label: tm('shortfallRefuse') },
-                        { value: 'health', label: tm('shortfallHealth') },
-                    ]}
-                    onValueChange={(shortfall) => set({ shortfall })}
-                />
-            </div>
+            <ShortfallField
+                value={layers.shortfall}
+                onChange={(shortfall) => set({ shortfall })}
+            />
             <NumberField
                 label={t('rate', { weight })}
                 value={layers.weight.perUnit}

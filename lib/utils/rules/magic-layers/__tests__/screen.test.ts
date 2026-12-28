@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { fictionalHero, layerExample, layerFields, PAY_CARDS } from '../cards';
+import { fictionalHero, layerExample, layerFields } from '../cards';
 import { magicLayerConflicts, magicUsesOf } from '../conflicts';
 import { MAGIC_LAYERS_DEFAULTS } from '../defaults';
+import { PAY_CARDS } from '../payment';
 import { failPercent } from '../roll';
 import { type MagicLayersRules, MagicLayersShape } from '../schema';
 

@@ -45,6 +45,13 @@ export type ScaleRecovery = z.output<typeof ScaleRecoverySchema>;
 
 export type RecoveryEvent = ScaleRecovery['on'];
 
+/** The recovery event a rest holds */
+export const REST_EVENTS: Record<'short' | 'long' | 'session', RecoveryEvent> = {
+    short: SCALE_RECOVERY_EVENTS[0],
+    long: SCALE_RECOVERY_EVENTS[1],
+    session: SCALE_RECOVERY_EVENTS[2],
+};
+
 export type ScaleThreshold = z.output<typeof ScaleThresholdSchema>;
 
 function thresholdIssue(

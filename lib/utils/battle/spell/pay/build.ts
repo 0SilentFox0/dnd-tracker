@@ -15,6 +15,7 @@ import { resolveFlat } from '@/lib/utils/abilities/engine/core/formula/amount';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { clamp } from '@/lib/utils/common/clamp';
 import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -40,7 +41,7 @@ export interface MagicLayerInput {
 
 /** The system's weighing when the campaign pays by it */
 export function weighingOf(rules: Ruleset) {
-    return rules.magicLayers.payment === 'system'
+    return layersInForce(rules).payment === 'system'
         ? undefined
         : ruleSystemOf(rules).magic.spellWeight;
 }
@@ -61,12 +62,10 @@ export function magicSpellIds(
     knownSpells: readonly string[],
     stored: unknown
 ): string[] {
-    const { payment, mana } = rules.magicLayers;
+    const { payment, mana } = layersInForce(rules);
 
-    if (weighingOf(rules))
-        return [...new Set([...knownSpells, ...usedCharges(rules, stored)])];
-
-    if (payment === 'mana' && mana.max !== 'slots') return [...knownSpells];
+    if (weighingOf(rules) || (payment === 'mana' && mana.max !== 'slots'))
+        return [...knownSpells];
 
     return payment === 'charges' ? usedCharges(rules, stored) : [];
 }
@@ -77,7 +76,7 @@ export function namedSpellIds(
     knownSpells: readonly string[],
     stored: unknown
 ): string[] {
-    const { payment } = rules.magicLayers;
+    const { payment } = layersInForce(rules);
 
     if (payment === 'charges')
         return [...new Set([...knownSpells, ...usedCharges(rules, stored)])];
@@ -233,7 +232,7 @@ export function withMagicLayer(
     p: BattleParticipant,
     input: MagicLayerInput
 ): BattleParticipant {
-    const layers = input.rules.magicLayers;
+    const layers = layersInForce(input.rules);
 
     const weighing = weighingOf(input.rules);
 

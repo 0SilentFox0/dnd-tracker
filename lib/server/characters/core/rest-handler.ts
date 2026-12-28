@@ -51,6 +51,7 @@ import {
 } from '@/lib/utils/characters/sheet-effects/rest-denial';
 import type { SheetEffectEntry } from '@/lib/utils/characters/sheet-effects/schema';
 import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
+import { REST_EVENTS } from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
@@ -98,12 +99,6 @@ function grantRestAbilities(
     return gains;
 }
 
-const SCALE_EVENTS = {
-    short: 'shortRest',
-    long: 'longRest',
-    session: 'session',
-} as const;
-
 function recoverRestedScales(
     rested: RestedHero[],
     locked: Awaited<ReturnType<typeof lockCharacters>>,
@@ -111,7 +106,7 @@ function recoverRestedScales(
     kind: RestInput['kind'],
     rules: Ruleset
 ) {
-    const event = SCALE_EVENTS[kind as keyof typeof SCALE_EVENTS];
+    const event = REST_EVENTS[kind as keyof typeof REST_EVENTS];
 
     if (!event) return;
 

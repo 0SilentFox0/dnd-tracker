@@ -12,10 +12,10 @@ import { PriceTable } from '../magic/PriceTable';
 import { RecoveryFields } from '../magic/RecoveryFields';
 import { RollFields } from '../magic/RollFields';
 import { ScaleFields } from '../magic/ScaleFields';
+import { ShortfallField } from '../magic/ShortfallField';
 import { RulesSection } from '../RulesSection';
 
 import { LoadingState } from '@/components/common/states';
-import { HudSegmented } from '@/components/hud';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useMagicLayers } from '@/lib/hooks/mechanics';
 import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
@@ -41,8 +41,6 @@ function LayerFields({
     form: RulesFormState;
     magic: ReturnType<typeof useMagicLayers>;
 }) {
-    const t = useTranslations('rulesBuilder.magic');
-
     const tr = useTranslations('rules.sections.magicLayers');
 
     const { layers, set } = magic;
@@ -54,29 +52,10 @@ function LayerFields({
     return (
         <>
             {fields.shortfall && (
-                <div className="space-y-1">
-                    <p className="text-sm text-hud-muted">
-                        {tr('shortfall')}
-                    </p>
-                    <HudSegmented
-                        id="rules-magic-shortfall"
-                        label={tr('shortfall')}
-                        value={layers.shortfall}
-                        options={[
-                            {
-                                value: 'refuse',
-                                label: t('shortfallRefuse'),
-                            },
-                            {
-                                value: 'health',
-                                label: t('shortfallHealth'),
-                            },
-                        ]}
-                        onValueChange={(shortfall) =>
-                            set({ shortfall })
-                        }
-                    />
-                </div>
+                <ShortfallField
+                    value={layers.shortfall}
+                    onChange={(shortfall) => set({ shortfall })}
+                />
             )}
             {fields.scale && (
                 <ScaleFields

@@ -11,6 +11,7 @@ import {
     type LayerConflict,
     magicLayerConflicts,
 } from '@/lib/utils/rules/magic-layers/conflicts';
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import { rollBonusOf } from '@/lib/utils/rules/magic-layers/roll';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -26,12 +27,12 @@ export function useMagicLayers(form: RulesFormState) {
         queryFn: () => getMagicFacts(campaignId),
     }).data;
 
-    const layers = data.magicLayers;
-
     // a base just picked in the draft may still be on its way
     const magic = isInstalled(data.system)
         ? ruleSystemOf(data).magic
         : undefined;
+
+    const layers = magic ? layersInForce(data) : data.magicLayers;
 
     const hero = magic ? facts?.hero : undefined;
 
@@ -54,7 +55,7 @@ export function useMagicLayers(form: RulesFormState) {
     return {
         layers,
         set: (patch: Partial<MagicLayersRules>) =>
-            form.set('magicLayers', { ...layers, ...patch }),
+            form.set('magicLayers', { ...data.magicLayers, ...patch }),
         hasTable,
         /** The engine of the draft's base is there to read */
         ready: !!magic,
