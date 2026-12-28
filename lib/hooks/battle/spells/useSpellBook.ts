@@ -26,6 +26,7 @@ import {
     spellSourceModel,
     spellWidening,
 } from '@/lib/utils/battle/flows';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import type { BattleParticipant } from '@/types/battle';
 import type { BookSpell } from '@/types/content/spells';
 
@@ -71,6 +72,9 @@ export function useSpellBook(
 
     const bypassCost = costFree || magic;
 
+    // a base with a casting test has no price of its own, but the campaign may set one
+    const bypassReserve = costFree || (magic && !(caster && layerOf(caster)));
+
     const { spells, byLevel, levels, selected } = useBookSpells(
         caster,
         {
@@ -115,7 +119,7 @@ export function useSpellBook(
         caster,
         flow,
         selected,
-        bypassCost,
+        bypassReserve,
         scene.battle.rules
     );
 
@@ -154,6 +158,7 @@ export function useSpellBook(
             free,
             special: !!special,
             bypassCost,
+            bypassReserve,
             universalSlot,
         },
         targeting,
@@ -177,7 +182,7 @@ export function useSpellBook(
         build,
         inRange,
         saveTargetIds: saveTargets.map((t) => t.basicInfo.id),
-        bypassCost,
+        bypassReserve,
         dice: { attack: attackDice, save: saveDice },
         setFinishLong,
         onDone: options.onDone,

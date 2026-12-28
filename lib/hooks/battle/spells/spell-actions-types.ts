@@ -27,7 +27,7 @@ export interface SpellBookActionsContext {
     build: SpellPickBuilder;
     inRange(p: BattleParticipant): boolean;
     saveTargetIds: string[];
-    bypassCost: boolean;
+    bypassReserve: boolean;
     dice: { attack?: number; save?: number };
     setFinishLong(value: boolean): void;
     /** See useSubmitTicket */

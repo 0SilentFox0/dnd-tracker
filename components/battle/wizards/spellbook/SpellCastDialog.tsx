@@ -250,7 +250,11 @@ function SummaryStep({ book }: { book: Book }) {
                     targets={view.namedTargets}
                     formula={view.formulaOf(selected)}
                     targeting={view.definitionOf(selected).targeting}
-                    slotCost={view.magic ? null : view.slotCostLabel(selected)}
+                    slotCost={
+                        view.magic && !view.layered
+                            ? null
+                            : view.slotCostLabel(selected)
+                    }
                     health={view.healthChosen}
                 />
             )}
@@ -307,7 +311,7 @@ export function SpellCastDialog({ book }: { book: Book }) {
             className={HUD_SURFACE}
         >
             {step !== 'submitting' &&
-                !view.cast &&
+                (!view.cast || view.layered) &&
                 view.slot.options.length > 0 && <CastSource book={book} />}
             {step === 'targets' && <TargetsStep book={book} />}
             {step === 'rolls' && <RollsStep book={book} />}

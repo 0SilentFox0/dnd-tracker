@@ -67,7 +67,10 @@ interface SpellBookViewInput {
         attackDice: number | null | undefined;
         free: boolean;
         special: boolean;
+        /** Actions are not counted by the book */
         bypassCost: boolean;
+        /** Nothing is taken from a slot or a reserve */
+        bypassReserve: boolean;
         universalSlot: boolean;
     };
     targeting: Targeting;
@@ -154,12 +157,15 @@ function spellChecks({
     spells,
     selected,
     state,
-    flags: { free, special, bypassCost },
+    flags: { free, special, bypassCost, bypassReserve },
     source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
     layer,
 }: Pick<SpellBookViewInput, 'scene' | 'caster' | 'spells' | 'selected'> & {
     state: Targeting['state'];
-    flags: Pick<SpellBookViewInput['flags'], 'free' | 'special' | 'bypassCost'>;
+    flags: Pick<
+        SpellBookViewInput['flags'],
+        'free' | 'special' | 'bypassCost' | 'bypassReserve'
+    >;
     source: Pick<
         SpellBookViewInput['source'],
         'grantsOf' | 'grantOf' | 'canSlot' | 'slotChoices' | 'selectedGrant'
@@ -191,7 +197,7 @@ function spellChecks({
             return parts.length ? joinLines(parts, ' · ') : undefined;
         },
         payBlock: (s: BookSpell) =>
-            caster && !bypassCost && !grantOf(s)
+            caster && !bypassReserve && !grantOf(s)
                 ? payBlockReason(scene.battle.rules, caster, s)
                 : undefined,
         /** Only health could pay: the player has to pick it themselves */
@@ -214,7 +220,7 @@ function spellChecks({
             spellBlockedBySlots(
                 caster,
                 s.level,
-                bypassCost,
+                bypassReserve,
                 scene.battle.rules,
                 s.id,
                 s.casting
@@ -323,7 +329,15 @@ export function buildSpellBookView({
     spells,
     byLevel,
     selected,
-    flags: { magic, attackDice, free, special, bypassCost, universalSlot },
+    flags: {
+        magic,
+        attackDice,
+        free,
+        special,
+        bypassCost,
+        bypassReserve,
+        universalSlot,
+    },
     targeting: { state, view: aiming },
     saveTargets,
     source: {
@@ -360,7 +374,7 @@ export function buildSpellBookView({
         spells,
         selected,
         state,
-        flags: { free, special, bypassCost },
+        flags: { free, special, bypassCost, bypassReserve },
         source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
         layer,
     });
