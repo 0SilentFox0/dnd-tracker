@@ -105,13 +105,13 @@
         }
     },
     "battle-fog-modes": {
-        "width": 960,
-        "height": 600,
+        "width": 432,
+        "height": 96,
         "box": {
-            "x": 9.06,
-            "y": 19.5,
-            "w": 21.83,
-            "h": 5.33
+            "x": 1.39,
+            "y": 6.25,
+            "w": 97.22,
+            "h": 87.5
         }
     },
     "battle-generate": {
@@ -319,6 +319,36 @@
             "h": 24.67
         }
     },
+    "compendium-categories": {
+        "width": 552,
+        "height": 482,
+        "box": {
+            "x": 1.09,
+            "y": 1.24,
+            "w": 97.83,
+            "h": 97.51
+        }
+    },
+    "compendium-editions": {
+        "width": 520,
+        "height": 32,
+        "box": {
+            "x": 1.15,
+            "y": 18.75,
+            "w": 97.69,
+            "h": 62.5
+        }
+    },
+    "compendium-file": {
+        "width": 552,
+        "height": 382,
+        "box": {
+            "x": 1.09,
+            "y": 1.57,
+            "w": 97.83,
+            "h": 96.86
+        }
+    },
     "dice-colors": {
         "width": 960,
         "height": 600,
@@ -392,6 +422,256 @@
             "y": 75.5,
             "w": 11.39,
             "h": 6.67
+        }
+    },
+    "lib-artifact-set": {
+        "width": 1208,
+        "height": 602,
+        "box": {
+            "x": 3.97,
+            "y": 7.97,
+            "w": 92.05,
+            "h": 84.05
+        }
+    },
+    "lib-import-buttons": {
+        "width": 540,
+        "height": 52,
+        "box": {
+            "x": 1.04,
+            "y": 11.54,
+            "w": 97.84,
+            "h": 76.92
+        }
+    },
+    "lib-races": {
+        "width": 1164,
+        "height": 150,
+        "box": {
+            "x": 0.52,
+            "y": 4,
+            "w": 98.97,
+            "h": 92
+        }
+    },
+    "lib-skill-tree": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "lib-skills": {
+        "width": 770,
+        "height": 150,
+        "box": {
+            "x": 0.78,
+            "y": 4,
+            "w": 98.44,
+            "h": 92
+        }
+    },
+    "rules-book": {
+        "width": 780,
+        "height": 648,
+        "box": {
+            "x": 0.77,
+            "y": 0.93,
+            "w": 98.46,
+            "h": 98.15
+        }
+    },
+    "rules-book-menu": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 1.25,
+            "y": 78.67,
+            "w": 5,
+            "h": 8
+        }
+    },
+    "rules-describe": {
+        "width": 179,
+        "height": 52,
+        "box": {
+            "x": 3.54,
+            "y": 11.9,
+            "w": 93.39,
+            "h": 76.92
+        }
+    },
+    "rules-exchange": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 76.25,
+            "y": 41.33,
+            "w": 16.5,
+            "h": 17.33
+        }
+    },
+    "rules-grim-careers": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 7.19,
+            "y": 38.67,
+            "w": 85.63,
+            "h": 22.67
+        }
+    },
+    "rules-grim-spell": {
+        "width": 960,
+        "height": 660,
+        "box": {
+            "x": 23.54,
+            "y": 7.21,
+            "w": 52.81,
+            "h": 85.45
+        }
+    },
+    "rules-import": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 15,
+            "y": 14.58,
+            "w": 70,
+            "h": 70.83
+        }
+    },
+    "rules-mana-prices": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "rules-mechanic-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "rules-modules": {
+        "width": 1114,
+        "height": 662,
+        "box": {
+            "x": 4.31,
+            "y": 7.25,
+            "w": 91.38,
+            "h": 85.42
+        }
+    },
+    "rules-modules-review": {
+        "width": 1114,
+        "height": 704,
+        "box": {
+            "x": 4.31,
+            "y": 6.82,
+            "w": 91.38,
+            "h": 86.29
+        }
+    },
+    "rules-payments": {
+        "width": 1080,
+        "height": 600,
+        "box": {
+            "x": 4.44,
+            "y": 19.7,
+            "w": 91.11,
+            "h": 60.52
+        }
+    },
+    "rules-scale-editor": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "rules-scales-tab": {
+        "width": 1114,
+        "height": 600,
+        "box": {
+            "x": 4.31,
+            "y": 18.83,
+            "w": 91.38,
+            "h": 62.35
+        }
+    },
+    "rules-system": {
+        "width": 1114,
+        "height": 600,
+        "box": {
+            "x": 4.31,
+            "y": 35.67,
+            "w": 91.38,
+            "h": 28.67
+        }
+    },
+    "scenario-bindings": {
+        "width": 312,
+        "height": 513,
+        "box": {
+            "x": 1.92,
+            "y": 1.23,
+            "w": 96.15,
+            "h": 97.58
+        }
+    },
+    "scenario-graph": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "scenario-hotkeys": {
+        "width": 960,
+        "height": 847,
+        "box": {
+            "x": 30,
+            "y": 5.61,
+            "w": 40,
+            "h": 88.67
+        }
+    },
+    "scenario-more": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 82.19,
+            "y": 15.67,
+            "w": 15.28,
+            "h": 29.5
+        }
+    },
+    "scenario-page": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "scenario-play-battles": {
+        "width": 312,
+        "height": 530,
+        "box": {
+            "x": 1.92,
+            "y": 1.19,
+            "w": 96.15,
+            "h": 97.78
+        }
+    },
+    "scenario-sections": {
+        "width": 260,
+        "height": 784,
+        "box": {
+            "x": 2.31,
+            "y": 0.8,
+            "w": 95.38,
+            "h": 98.47
+        }
+    },
+    "scenario-toolbar": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 48.13,
+            "y": 47.05,
+            "w": 3.75,
+            "h": 6
         }
     },
     "session-button": {
@@ -577,16 +857,6 @@
             "y": 10.67,
             "w": 40,
             "h": 8
-        }
-    },
-    "world-trails": {
-        "width": 960,
-        "height": 600,
-        "box": {
-            "x": 35,
-            "y": 19.67,
-            "w": 30,
-            "h": 24.67
         }
     },
     "world-travel": {

@@ -30,7 +30,13 @@ import {
     stageFixture,
 } from '@/scripts/help/staging';
 
-export type FixtureKey = 'demo' | 'demo-player' | 'newcomer' | 'grim';
+export type FixtureKey =
+    | 'demo'
+    | 'demo-player'
+    | 'newcomer'
+    | 'grim'
+    | 'heroes'
+    | 'blank';
 
 export type FixtureVars = Record<string, string>;
 
@@ -138,20 +144,22 @@ async function ensureNewcomer(campaignId: string, userId: string) {
         });
 }
 
-async function ensureGrim(campaignId: string, userId: string) {
+async function ensureFromTemplate(
+    campaignId: string,
+    { userId, key, name }: { userId: string; key: string; name: string }
+) {
     if (await isReady(campaignId)) return;
 
     const template = await prisma.campaign.findFirst({
         where: {
             kind: CampaignKind.TEMPLATE,
             visibility: CampaignVisibility.OFFICIAL,
-            AND: [templateKeyWhere(['grim-d100']), templateLocaleWhere()],
+            AND: [templateKeyWhere([key]), templateLocaleWhere()],
         },
         select: { id: true },
     });
 
-    if (!template)
-        throw new Error('Official template “grim-d100” was not found.');
+    if (!template) throw new Error(`Official template “${key}” was not found.`);
 
     const source = await prepareCampaignSource(prisma, template.id, {
         userId,
@@ -161,7 +169,7 @@ async function ensureGrim(campaignId: string, userId: string) {
 
     await createCampaignFromBundle({
         userId,
-        name: 'Help screenshots (Grim)',
+        name,
         bundle: source.bundle,
         createdFromId: source.id,
         sourceVersion: source.contentVersion,
@@ -171,11 +179,40 @@ async function ensureGrim(campaignId: string, userId: string) {
     });
 }
 
+const ensureGrim = (campaignId: string, userId: string) =>
+    ensureFromTemplate(campaignId, {
+        userId,
+        key: 'grim-d100',
+        name: 'Help screenshots (Grim)',
+    });
+
+const ensureHeroes = (campaignId: string, userId: string) =>
+    ensureFromTemplate(campaignId, {
+        userId,
+        key: 'heroes-homm',
+        name: 'Help screenshots (Heroes)',
+    });
+
+async function ensureBlank(campaignId: string, userId: string) {
+    if (await isReady(campaignId)) return;
+
+    await createCampaignFromBundle({
+        userId,
+        name: 'Help screenshots (blank)',
+        bundle: null,
+        system: DEMO_RULES.system,
+        contentLocale: 'en',
+        fields: { id: campaignId },
+    });
+}
+
 const ENSURE = {
     demo: ensureDm,
     'demo-player': ensurePlayer,
     newcomer: ensureNewcomer,
     grim: ensureGrim,
+    heroes: ensureHeroes,
+    blank: ensureBlank,
 } satisfies Record<FixtureKey, unknown>;
 
 export async function ensureFixture(
@@ -200,7 +237,7 @@ export async function ensureFixture(
 
     await invalidateCampaignLists([userId]);
 
-    if (key === 'grim') return { id };
+    if (key === 'grim' || key === 'heroes' || key === 'blank') return { id };
 
     const ids = demoIds(id);
 
@@ -222,7 +259,9 @@ export async function redactionOf(claims: Claims): Promise<Redaction> {
     const meta = claims.user_metadata ?? {};
 
     const strings = (...values: unknown[]) =>
-        values.filter((v): v is string => typeof v === 'string' && v.length > 2);
+        values.filter(
+            (v): v is string => typeof v === 'string' && v.length > 2
+        );
 
     const invites = await prisma.campaign.findMany({
         where: { members: { some: { userId: claims.sub } } },
@@ -239,9 +278,12 @@ export async function redactionOf(claims: Claims): Promise<Redaction> {
 
     return {
         replace: [
-            ...invites.filter((row) => row.inviteCode).map(
-                (row): [string, string] => [row.inviteCode ?? '', 'ABC123']
-            ),
+            ...invites
+                .filter((row) => row.inviteCode)
+                .map((row): [string, string] => [
+                    row.inviteCode ?? '',
+                    'ABC123',
+                ]),
             ...emails.map((v): [string, string] => [v, 'dm@example.com']),
             ...[...new Set([...names, ...emails.map((v) => v.split('@')[0])])]
                 .sort(bySize)

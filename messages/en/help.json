@@ -41,16 +41,19 @@
     "sections": {
       "s0": {
         "heading": "Races",
-        "b0": "A race sets the base stats, the passive ability and the list of skills available to its heroes. Portraits for player drafts are taken from the avatars of that race's units."
+        "b0": "A race sets the base stats, the passive ability and the list of skills available to its heroes. Portraits for player drafts are taken from the avatars of that race's units.",
+        "b1": "A race card on the \"Playable Races\" page."
       },
       "s1": {
         "heading": "Skills and effects",
         "b0": "A skill is a set of effects: bonuses to stats and damage, resistances, triggers on battle events, reactions. The battle engine applies them itself, so you don't have to calculate anything by hand.",
-        "b1": "Races, artifacts, artifact sets and units have the same effects."
+        "b1": "A skill with its effect: when it fires, what it does and the limit.",
+        "b2": "Races, artifacts, artifact sets and units have the same effects."
       },
       "s2": {
         "heading": "Progression trees",
-        "b0": "A tree is tied to a race: which skills a hero unlocks with levels and in what order. Fill the skill library first, then build the tree."
+        "b0": "A tree is tied to a race: which skills a hero unlocks with levels and in what order. Fill the skill library first, then build the tree.",
+        "b1": "The \"Progression tree\" of a race: branches by mastery level."
       },
       "s3": {
         "heading": "Spells and artifacts",
@@ -58,11 +61,13 @@
           "i0": "A hero gets spells through skills and levels; in battle they are cast from the spellbook or from the map.",
           "i1": "An artifact is unique: it is held by one hero (equipped or in the stash). Artifacts can be passed between heroes.",
           "i2": "Several artifacts from one set give an extra bonus."
-        }
+        },
+        "b1": "An artifact set with its \"Set effect\" and pieces."
       },
       "s4": {
         "heading": "Import",
-        "b0": "Lists of units, skills and other reference data can be imported from JSON with the import button on the list page."
+        "b0": "Lists of units, skills and other reference data can be imported from JSON with the import button on the list page.",
+        "b1": "The list toolbar: the import and export icons come first."
       }
     }
   },
@@ -682,11 +687,13 @@
           "i1": "Categories - tick what to import; DM materials (books, adventures) are chosen chapter by chapter. Edition and sources are shown here too.",
           "i2": "Check - the server builds a report; the campaign is still unchanged. The result is valid for 15 minutes, and any change to the selection or the campaign needs a new check.",
           "i3": "Confirm - tick that you have the right to use this file and press \"Import\"."
-        }
+        },
+        "b1": "The \"File\" step: drop a JSON file or choose one."
       },
       "s2": {
         "heading": "What to choose",
-        "b0": "\"Recommended\" selects the categories the engine understands. Technical categories (images, Foundry) are skipped and not uploaded. If you take only a part, keep the dependencies: spells, feats or classes that other entries refer to must be in the file, the campaign or the SRD."
+        "b0": "\"Recommended\" selects the categories the engine understands. Technical categories (images, Foundry) are skipped and not uploaded. If you take only a part, keep the dependencies: spells, feats or classes that other entries refer to must be in the file, the campaign or the SRD.",
+        "b1": "The \"Categories\" step with \"Recommended\" selected."
       },
       "s3": {
         "heading": "Reading the report",
@@ -695,7 +702,8 @@
       },
       "s4": {
         "heading": "Classic and 5e 2024 together",
-        "b0": "Editions are not mixed by default. When a dependency or binding comes from another edition the report warns, and when an explicit binding is needed it blocks the import. Rules are not converted between editions: check the result yourself."
+        "b0": "Editions are not mixed by default. When a dependency or binding comes from another edition the report warns, and when an explicit binding is needed it blocks the import. Rules are not converted between editions: check the result yourself.",
+        "b1": "The option that allows mixing editions."
       },
       "s5": {
         "heading": "Why the import is blocked",

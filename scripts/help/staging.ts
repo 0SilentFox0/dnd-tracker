@@ -255,7 +255,7 @@ export async function stageFixture(
     campaignId: string,
     { key, userId }: { key: FixtureKey; userId: string }
 ): Promise<Record<string, string>> {
-    if (key === 'grim') return {};
+    if (key === 'grim' || key === 'heroes' || key === 'blank') return {};
 
     await keepSessionLive(campaignId);
 

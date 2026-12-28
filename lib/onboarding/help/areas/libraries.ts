@@ -15,11 +15,27 @@ export const LIBRARIES_ARTICLES: HelpArticleDef[] = [
         ],
         related: ['compendium-import', 'dm-units-balance', 'dm-rule-systems'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'list', count: 3 }] },
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-races' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'lib-skills' },
+                    { kind: 'p' },
+                ],
+            },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-skill-tree' }] },
+            {
+                blocks: [
+                    { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'lib-artifact-set' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'lib-import-buttons' },
+                ],
+            },
         ],
     },
     {
@@ -31,10 +47,25 @@ export const LIBRARIES_ARTICLES: HelpArticleDef[] = [
         related: ['dm-world', 'dm-rule-systems'],
         sections: [
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'list', count: 4 }] },
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'list', count: 4 },
+                    { kind: 'shot', id: 'compendium-file' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'compendium-categories' },
+                ],
+            },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'compendium-editions' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },

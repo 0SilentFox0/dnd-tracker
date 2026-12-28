@@ -229,6 +229,9 @@ async function runStep(page: Page, step: ShotStep) {
     if ('dblclick' in step)
         return locate(page, step.dblclick).dblclick({ timeout: TIMEOUT_MS });
 
+    if ('upload' in step)
+        return page.locator('input[type=file]').setInputFiles(step.upload);
+
     if ('scroll' in step)
         return locate(page, step.scroll).evaluate((el) =>
             el.scrollIntoView({ block: 'start' })
