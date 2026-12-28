@@ -220,6 +220,8 @@ async function settle(page: Page) {
 async function runStep(page: Page, step: ShotStep) {
     if ('press' in step) return page.keyboard.press(step.press);
 
+    if ('pause' in step) return page.waitForTimeout(step.pause);
+
     if ('waitFor' in step)
         return locate(page, step.waitFor).waitFor({ timeout: TIMEOUT_MS });
 

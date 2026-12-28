@@ -7,6 +7,8 @@ export type ShotStep =
     | { click: string; optional?: boolean; force?: boolean }
     | { press: string }
     | { waitFor: string }
+    // for what has no element to wait for, such as an editor moving its caret
+    | { pause: number }
     | { hover: string }
     | { dblclick: string }
     // repo-relative file for the page's file input
@@ -1123,9 +1125,15 @@ export const SHOTS: ShotDef[] = [
             { click: 'text=The Bell Beneath Briarwood >> nth=-1' },
             { click: "button[aria-label='Edit']" },
             { waitFor: 'text=Tag matches' },
+            // turns the static cell into an editor; away from the chip, or the two clicks read as a double one
+            { click: 'text=Courier Tamsin heard' },
             {
                 click: "[data-mention-type=acquaintance]:has-text('Ivo Pell')",
             },
+            // a mention is not selectable: put the caret after it and select backwards
+            { pause: 500 },
+            { press: 'Shift+ArrowLeft' },
+            { pause: 300 },
             { click: "button[aria-label='Acquaintance']" },
             { waitFor: 'text=brass tuning pin and asked' },
         ],
@@ -1143,6 +1151,7 @@ export const SHOTS: ShotDef[] = [
             { click: "button[aria-label='Open page']" },
             { click: "[role=tab]:has-text('Notes')" },
             { waitFor: 'text=hum the third note' },
+            { scroll: '[role=tablist]' },
         ],
         target: '[role=tabpanel]',
         crop: true,
