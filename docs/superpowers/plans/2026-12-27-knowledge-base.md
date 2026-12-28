@@ -169,9 +169,32 @@ Decisions:
 - `AccountShell` no longer lists the knowledge base; the profile dropdown keeps its link, the only entry outside a campaign besides ⌘K.
 - `docsForPath` finds nothing for the help pages themselves and falls back to the quick start: fine.
 
-- [ ] Write the tests: the item is there for both roles and active on a help page; the account menu has no such item; `useHelpHref` in and out of a campaign.
-- [ ] Implement; commit `feat(help): the knowledge base is its own section with a sidebar icon`.
-- [ ] Checkpoint: `next build && next start`, look at it with the owner: rail collapsed and expanded, player role, phone, Ukrainian, light theme.
+- [x] Write the tests: the item is there for both roles and active on a help page; the account menu has no such item; `useHelpHref` in and out of a campaign.
+- [x] Implement; commit `feat(help): the knowledge base is its own section with a sidebar icon`.
+- [x] Checkpoint: `next build && next start`, look at it with the owner: rail collapsed and expanded, player role, phone, Ukrainian, light theme.
+
+### Task 5c: Area cards with art, like the Rules dashboard (owner's request, 2026-12-28)
+
+The knowledge base home shows one picture card per area, in the look of `/campaigns/[id]/dm/rules`; a card opens the area with its articles.
+
+**Files:**
+- Create: `components/hud/ArtCard.tsx` (shared card), `components/help/HelpAreaCard.tsx`, `components/help/HelpAreaView.tsx`, `lib/constants/platform/help-areas.ts` (accent per area), `public/help/areas/<id>.webp`
+- Modify: `components/rules/builder/{GroupCard,RuleGroupArt,frame}.tsx`, `components/help/{HelpBrowser,HelpAreaList,HelpHomeView,HelpArticlePageView}.tsx`, `lib/utils/help/href.ts`, `messages/{uk,en}/common.json` (`helpSearch.areaHints.*`, article count)
+- Test: `ArtCard`, `HelpBrowser` and `href` tests; the existing `GroupCard` tests keep passing
+
+Decisions:
+
+- Art prompts: `docs/superpowers/plans/2026-12-28-help-art-prompts.md`; the owner generates the 12 pictures. Convert to WebP 1600×1200, ≤ 250 KB each. An area without a file shows the accent gradient only, never a broken image and never another section's art.
+- Reuse, do not copy: the art with its mask, the frame, the title style and the 44.444% ratio come out of `RuleGroupArt`/`GroupCard`/`frame.ts` into a shared `components/hud` card; Rules and help both use it. `/dm/rules` must look the same afterwards.
+- Card: picture on the left, area name, one-line hint (max 2 lines), pill with the number of articles for the chosen role, chevron. Grid 1 / 2 / 3 columns at `md` / `xl`, `HELP_AREAS` order. An area with no articles for the role is hidden.
+- Area view is `?area=<id>` on the same page (home and campaign), not a new route: `/help/[slug]` is taken by articles. Real links, so Back, reload and sharing work; an unknown id shows the home. It has a back link, the art in the header, the title, the hint and the area's articles as `HelpRowLink` rows; the role filter keeps working.
+- Links go through `useHelpHref`/`HelpLink`, so the campaign sidebar stays. Search is unchanged and wins over `area` while there is a query. The article page's back link leads to its area.
+- `HelpSettings` stays at the bottom of the home view only.
+- Budgets: `/help` ≤ 376 KB, `/campaigns/[id]/help` ≤ 446 KB. Pictures through `next/image` with `sizes`.
+
+- [ ] Write the tests: a card links to its area and counts articles for the role; `?area=` shows only that area; unknown area falls back; missing art renders the gradient.
+- [ ] Implement; commit `feat(help): area cards with art`.
+- [ ] Checkpoint: build, look at it with the owner next to `/dm/rules`: dark and light theme, 390 px, 1440 px, player role, Ukrainian, home outside a campaign.
 
 ## Part B: screenshots
 
