@@ -15,6 +15,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import type { PusherMessage } from '@/lib/utils/battle/pipeline/pusher-messages';
+import { mulberry32 } from '@/lib/utils/common/rng';
 
 // hoisted above every import: the counter has to be there before lib/db
 const { countQueries } = await vi.hoisted(
@@ -31,8 +32,15 @@ const sent: PusherMessage[] = [];
 
 const depsOf = world.deps;
 
+// the maze and the server's own dice are the same in every run, so the counts are too
+let rng = mulberry32(1);
+
 world.deps = (userId, over) =>
-    depsOf(userId, { publish: (m) => void sent.push(...m), ...over });
+    depsOf(userId, {
+        publish: (m) => void sent.push(...m),
+        rng: () => rng(),
+        ...over,
+    });
 
 const calls = battleCalls(world);
 
@@ -111,6 +119,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())('an hour of play, 5e', () => {
         '%s: what the database, the answers and Pusher send',
         { timeout: 300_000 },
         async (ground, limit) => {
+            rng = mulberry32(1);
+
             await startGround(world, calls, ground, crowd());
 
             const hour = await playHour({
