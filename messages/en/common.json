@@ -141,6 +141,7 @@
       "account": "Account"
     },
     "areaEmpty": "No articles for this role here yet.",
+    "areaBlank": "No articles here yet.",
     "articleCount": "{count, plural, one {# article} other {# articles}}",
     "areaHints": {
       "start": "First steps for the DM and the player",

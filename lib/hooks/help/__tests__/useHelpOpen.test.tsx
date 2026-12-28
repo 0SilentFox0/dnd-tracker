@@ -30,13 +30,14 @@ const withMaps: RailGroup[] = [
 
 const open = (
     target: HelpArticleDef['open'],
-    groups?: RailGroup[]
+    groups?: RailGroup[],
+    isDM = true
 ): string | null =>
     renderHook(() => {
         usePublishCampaignNav({
             campaignId: 'c1',
             groups: groups ?? NONE,
-            isDM: true,
+            isDM,
         });
 
         return useHelpOpen(article(target));
@@ -47,6 +48,14 @@ afterEach(cleanup);
 describe('useHelpOpen', () => {
     it('resolves a rail key to the href of the menu leaf', () => {
         expect(open({ rail: 'maps' }, withMaps)).toBe('/campaigns/c1/dm/maps');
+    });
+
+    it('takes the key of the viewer role', () => {
+        const rail = { rail: { dm: 'maps', player: 'rule-book' } };
+
+        expect(open(rail, withMaps)).toBe('/campaigns/c1/dm/maps');
+        cleanup();
+        expect(open(rail, withMaps, false)).toBeNull();
     });
 
     it('is null when the menu has no such leaf', () => {

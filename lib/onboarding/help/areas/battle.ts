@@ -124,6 +124,7 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         area: 'battle',
         audience: 'player',
         pages: ['/campaigns/[id]/battles/[battleId]'],
+        open: { rail: { dm: 'battles', player: 'battle' } },
         related: ['player-character-sheet', 'player-quickstart', 'dice-style'],
         sections: [
             { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-join' }] },

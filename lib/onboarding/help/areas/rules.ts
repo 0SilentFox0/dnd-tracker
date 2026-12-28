@@ -149,7 +149,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         area: 'rules',
         audience: 'all',
         pages: ['/campaigns/[id]/rules'],
-        open: { rail: 'rule-book' },
+        open: { rail: { dm: 'rules', player: 'rule-book' } },
         related: ['dm-rule-systems', 'player-character-sheet'],
         sections: [
             {

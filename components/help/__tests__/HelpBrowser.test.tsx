@@ -174,8 +174,19 @@ describe('HelpBrowser', () => {
         expect(links()).toEqual(['/help/sheet']);
     });
 
-    it('says that the role has nothing in the open area', () => {
+    it('says that the area has no articles at all', () => {
         setup({ area: 'hero' });
+
+        expect(screen.getByText('common.helpSearch.areaBlank')).toBeTruthy();
+        expect(links()).toEqual([]);
+    });
+
+    it('says that the role has nothing in the open area', () => {
+        setup({
+            role: 'player',
+            area: 'hero',
+            rows: [{ ...ROWS[0], area: 'hero' }],
+        });
 
         expect(screen.getByText('common.helpSearch.areaEmpty')).toBeTruthy();
         expect(links()).toEqual([]);
@@ -195,6 +206,6 @@ describe('HelpBrowser', () => {
         fireEvent.change(field(), { target: { value: '' } });
 
         expect(window.location.search).toBe('?area=hero');
-        expect(screen.getByText('common.helpSearch.areaEmpty')).toBeTruthy();
+        expect(screen.getByText('common.helpSearch.areaBlank')).toBeTruthy();
     });
 });

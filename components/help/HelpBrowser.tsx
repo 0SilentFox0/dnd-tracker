@@ -70,7 +70,10 @@ export function HelpBrowser({
             {search.query.trim() ? (
                 <HelpMatches query={search.query} rows={visible} />
             ) : area ? (
-                <HelpAreaList rows={rowsOf(area)} />
+                <HelpAreaList
+                    rows={rowsOf(area)}
+                    blank={!rows.some((row) => row.area === area)}
+                />
             ) : (
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {HELP_AREAS.map((id) => {

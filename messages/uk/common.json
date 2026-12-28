@@ -141,6 +141,7 @@
       "account": "Акаунт"
     },
     "areaEmpty": "Для цієї ролі тут ще немає статей.",
+    "areaBlank": "Тут ще немає статей.",
     "articleCount": "{count, plural, one {# стаття} few {# статті} many {# статей} other {# статті}}",
     "areaHints": {
       "start": "Перші кроки для ДМ і гравця",

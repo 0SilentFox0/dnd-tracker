@@ -84,7 +84,7 @@ export interface HelpArticleDef {
     audience: OnboardingAudience;
     /** Route patterns the article describes, `[x]` for dynamic segments */
     pages?: string[];
-    open?: { rail: string } | { href: string };
+    open?: { rail: string | Record<OnboardingRole, string> } | { href: string };
     related?: string[];
     sections: { blocks: HelpBlockDef[] }[];
 }

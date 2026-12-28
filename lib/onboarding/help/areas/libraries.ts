@@ -13,6 +13,7 @@ export const LIBRARIES_ARTICLES: HelpArticleDef[] = [
             '/campaigns/[id]/dm/system/skills',
             '/campaigns/[id]/dm/system/skill-trees',
         ],
+        open: { rail: 'races' },
         related: ['compendium-import', 'dm-units-balance', 'dm-rule-systems'],
         sections: [
             { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-races' }] },

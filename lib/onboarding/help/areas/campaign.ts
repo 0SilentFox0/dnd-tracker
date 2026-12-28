@@ -38,6 +38,7 @@ export const CAMPAIGN_ARTICLES: HelpArticleDef[] = [
         area: 'campaign',
         audience: 'all',
         pages: ['/campaigns/[id]'],
+        open: { rail: 'overview' },
         related: ['dm-game-session', 'dm-soundboard'],
         sections: [
             { blocks: [{ kind: 'p' }] },

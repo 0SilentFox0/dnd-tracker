@@ -49,14 +49,20 @@ export function HelpRowLink({
     );
 }
 
-/** Articles of one area */
-export function HelpAreaList({ rows }: { rows: HelpRow[] }) {
+/** Articles of one area; `blank` when it has none for any role */
+export function HelpAreaList({
+    rows,
+    blank,
+}: {
+    rows: HelpRow[];
+    blank: boolean;
+}) {
     const t = useTranslations('common.helpSearch');
 
     if (!rows.length)
         return (
             <p className="ds-inset rounded-xl px-3 py-6 text-center text-sm text-hud-muted">
-                {t('areaEmpty')}
+                {t(blank ? 'areaBlank' : 'areaEmpty')}
             </p>
         );
 

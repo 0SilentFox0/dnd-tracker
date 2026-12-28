@@ -10,6 +10,7 @@ export const MEDIA_ARTICLES: HelpArticleDef[] = [
             '/campaigns/[id]/dm/battles/[battleId]',
             '/campaigns/[id]/battles/[battleId]',
         ],
+        open: { rail: 'battles' },
         related: ['dm-scenario-show', 'dm-battle', 'campaign-call'],
         sections: [
             {

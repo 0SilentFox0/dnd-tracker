@@ -10,7 +10,7 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
             '/campaigns/[id]/character/edit',
             '/campaigns/[id]/dm/characters/[characterId]',
         ],
-        open: { rail: 'my-character' },
+        open: { rail: { dm: 'characters', player: 'my-character' } },
         related: ['player-quickstart', 'player-battle', 'dice-style'],
         sections: [
             {
