@@ -20,16 +20,14 @@ import {
     useMagicPool,
 } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/react/use-text';
-import { canPay } from '@/lib/utils/battle/economy/access';
-import { costOfSpell } from '@/lib/utils/battle/economy/costs';
 import { heroForm } from '@/lib/utils/battle/hud-layout';
 import {
     defaultSlotLevel,
     heroSlotViews,
     slotLevelOpen,
 } from '@/lib/utils/battle/view';
-import { spellActionNotes } from '@/lib/utils/battle/view/dock/action-price';
 import { spellCounter } from '@/lib/utils/battle/view/magic';
+import { quickCast } from '@/lib/utils/battle/view/quick-cast';
 import type { BattleParticipant } from '@/types/battle';
 
 export const HeroCluster = memo(function HeroCluster({
@@ -144,15 +142,9 @@ function HeroSpells({
     return (
         <RecommendedSpells
             {...list}
-            affordable={(s) =>
-                canPay(hero, costOfSpell(s), battle.rules)
-            }
+            affordable={(s) => quickCast(hero, s, battle.rules).affordable}
             notesOf={(s) => {
-                const { price, reason } = spellActionNotes(
-                    hero,
-                    s,
-                    battle.rules
-                );
+                const { price, reason } = quickCast(hero, s, battle.rules);
 
                 return {
                     price: price && text(price),

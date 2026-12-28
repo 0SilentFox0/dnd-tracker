@@ -208,7 +208,10 @@
       "rollNeeded": "Spell roll: {target}+ needed",
       "rollBonusHidden": "The DM knows the bonus",
       "rollAuto": "The server rolls for the spell",
-      "veiled": "Level {level}"
+      "veiled": "Level {level}",
+      "manaWeighed": "{weight} {amount} · {name}: {cost} ({left} left)",
+      "healthWeighed": "Pay {cost} health",
+      "failCost": "A failure costs {price}"
     }
   },
   "gear": {

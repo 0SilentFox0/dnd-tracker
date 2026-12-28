@@ -7,6 +7,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-28-mana-by-weight',
+        date: '2026-12-28',
+        audience: 'dm',
+        href: '/help/dm-magic-payment',
+    },
+    {
         id: '2026-12-27-action-budgets',
         date: '2026-12-27',
         audience: 'dm',

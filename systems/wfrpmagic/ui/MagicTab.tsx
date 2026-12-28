@@ -39,6 +39,8 @@ export function MagicTab() {
 
     const block = SHEET_SLOT.read(sheet.systemSlot);
 
+    const prices = sheet.magicLayer?.prices;
+
     const casting = targetOf(block, 'language', 'magick');
 
     const channelling =
@@ -88,8 +90,9 @@ export function MagicTab() {
                                                 {t('cn', {
                                                     cn: castCnOf(magic, rules),
                                                 })}{' '}
-                                                ·{' '}
-                                                {tk(magic.kind)}
+                                                {prices?.[s.id] &&
+                                                    `(${prices[s.id]}) `}
+                                                · {tk(magic.kind)}
                                             </span>
                                         )}
                                     </li>

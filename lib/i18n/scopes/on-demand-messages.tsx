@@ -15,6 +15,10 @@ const LOADERS = {
         uk: () => import('@/messages/uk/actionBudgets.json'),
         en: () => import('@/messages/en/actionBudgets.json'),
     },
+    rulesWeight: {
+        uk: () => import('@/messages/uk/rulesWeight.json'),
+        en: () => import('@/messages/en/rulesWeight.json'),
+    },
     battle: {
         uk: () => import('@/messages/uk/battle.json'),
         en: () => import('@/messages/en/battle.json'),

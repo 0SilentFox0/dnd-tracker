@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 
 import { InventoryTab } from '../inventory/InventoryTab';
+import { MagicPool } from '../magic/MagicPool';
 import { CharacterLogTab } from '../rest/CharacterLogTab';
 import { CombatTab } from '../tabs/CombatTab';
+import { MagicTab } from '../tabs/MagicTab';
 import type { ProfileTab, ProfileTabId } from '../tabs/ProfileTabs';
 import { SkillsTab } from '../tabs/SkillsTab';
 import { StoryTab } from '../tabs/StoryTab';
@@ -80,7 +82,13 @@ export function viewTabs(
             id: 'magic',
             label: t('magic'),
             icon: <Sparkles />,
-            content: <Magic />,
+            content: (
+                <>
+                    {/* the core tab shows the reserves itself, a system's tab does not */}
+                    {Magic !== MagicTab && <MagicPool />}
+                    <Magic />
+                </>
+            ),
         },
         withItems && {
             id: 'items',

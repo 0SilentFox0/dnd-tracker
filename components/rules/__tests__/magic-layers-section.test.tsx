@@ -99,4 +99,23 @@ describe('MagicLayersSection', () => {
         expect(card('mana').checked).toBe(false);
         expect(card('scale').checked).toBe(true);
     });
+
+    it('a base with weights offers two cards and a rate instead of tables', async () => {
+        const form = formOf({ payment: 'mana', shortfall: 'health' });
+
+        form.data = {
+            ...form.data,
+            system: parseRules({ system: { key: 'wfrp' } }).system,
+        };
+
+        show(form);
+
+        expect(screen.getAllByRole('radio', { name: /\.pay\./ })).toHaveLength(
+            2
+        );
+        expect(await screen.findByText(/rulesWeight\.testSet/)).toBeTruthy();
+        expect(screen.getByText(/4 → 4 · 6 → 6 · 12 → 12/)).toBeTruthy();
+        expect(screen.queryAllByLabelText(/priceLevel/)).toEqual([]);
+        expect(screen.queryByText(`${ns}.rollEnabled`)).toBeNull();
+    });
 });

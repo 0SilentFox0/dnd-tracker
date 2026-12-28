@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 
+import { MagicPool } from '../magic/MagicPool';
 import { MagicTab } from '../tabs/MagicTab';
 import type { EditorState, SystemUi } from './types';
 
@@ -24,7 +25,13 @@ export function MagicEditTab({
 
     const { spellcasting } = state.editor.form;
 
-    if (Ui.MagicTab) return <Ui.MagicTab />;
+    if (Ui.MagicTab)
+        return (
+            <>
+                <MagicPool />
+                <Ui.MagicTab />
+            </>
+        );
 
     return (
         <div className="space-y-5">

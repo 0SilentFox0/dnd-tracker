@@ -134,6 +134,8 @@ export interface SheetMagicLayer {
     /** A copy may sit above the level of its spell */
     raise?: true;
     casts?: Record<string, { options: SheetCastOption[]; reason?: string }>;
+    /** Price of a spell by id, where the price follows the spell's own weight */
+    prices?: Record<string, string>;
 }
 
 export interface CharacterSheet {

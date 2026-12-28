@@ -10,6 +10,7 @@ import { ScalePreview } from './ScalePreview';
 import { LoadingState } from '@/components/common/states';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useScaleSection } from '@/lib/hooks/mechanics';
+import { missingRestEvents } from '@/lib/utils/rules/rest-kinds';
 import type { ScaleConflict } from '@/lib/utils/rules/scales/conflicts';
 
 const ScaleEditor = dynamic(
@@ -56,6 +57,7 @@ export function ScalesPanel({ form }: { form: RulesFormState }) {
                             campaignId={form.campaignId}
                             scale={selected}
                             restsOff={!form.data.outOfCombat.persistResources}
+                            missingRests={missingRestEvents(form.data)}
                             scales={scales}
                         />
                     </div>

@@ -141,6 +141,8 @@ function RollsStep({ book }: { book: Book }) {
 
     const CastTest = useSystemBattleUi().CastTest;
 
+    const text = useText();
+
     const { state, view, actions } = book;
 
     const { selected } = view;
@@ -148,7 +150,14 @@ function RollsStep({ book }: { book: Book }) {
     return (
         <>
             {view.cast && CastTest ? (
-                <CastTest book={book} />
+                <>
+                    <CastTest book={book} />
+                    {view.failPrice && (
+                        <p className="mt-2 text-sm text-hud-muted">
+                            {text(view.failPrice)}
+                        </p>
+                    )}
+                </>
             ) : (
                 <>
                     <SaveRolls

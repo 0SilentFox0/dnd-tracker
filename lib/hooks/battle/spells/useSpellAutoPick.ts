@@ -9,6 +9,7 @@ type BookView = {
     grantLabel(s: BookSpell): unknown;
     slotLeft(level: number): number;
     slot: { options: unknown[] };
+    layered: boolean;
     unpicked(s: BookSpell): boolean;
 };
 
@@ -21,7 +22,7 @@ function castsWithoutChoice(s: BookSpell, view: BookView): boolean {
         !view.verbalBlocked(s) &&
         !view.unpicked(s) &&
         !(
-            s.level > 0 &&
+            (s.level > 0 || view.layered) &&
             !view.grantLabel(s) &&
             (view.noSlot(s) ||
                 (!view.slot.options.length && view.slotLeft(s.level) === 0))

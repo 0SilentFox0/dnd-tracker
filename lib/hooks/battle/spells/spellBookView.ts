@@ -43,6 +43,7 @@ import {
     layerRollHint,
     payBlockReason,
     spellPriceTag,
+    testFailLine,
 } from '@/lib/utils/battle/view/magic';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { groupSpellsByLevel } from '@/lib/utils/spells/group-by-level';
@@ -301,6 +302,18 @@ function rollHintOf(
     return layerRollHint(scene.battle.rules, caster, level);
 }
 
+/** What a failed test of the base would take; `own` is a spell the hero pays for */
+function failPriceOf(
+    scene: Scene,
+    caster: BattleParticipant | null,
+    own: BookSpell | null,
+    slotKey: string | undefined
+) {
+    return caster && own
+        ? testFailLine(scene.battle.rules, caster, own, slotKey)
+        : undefined;
+}
+
 export function buildSpellBookView({
     scene,
     text,
@@ -337,6 +350,8 @@ export function buildSpellBookView({
     });
 
     const layer = caster ? layerOf(caster) : undefined;
+
+    const own = free || selectedGrant ? null : selected;
 
     const checks = spellChecks({
         scene,
@@ -384,6 +399,7 @@ export function buildSpellBookView({
         slotsHidden: magic || replacesSlots(layer?.pay),
         healthChosen: !!layer && !!state.slotKey?.startsWith('hp:'),
         rollHint: rollHintOf(scene, caster, selected, state, slotChoices),
+        failPrice: failPriceOf(scene, caster, own, state.slotKey),
         slotCostLabel: (s: BookSpell) =>
             slotCostLabelOf(s, {
                 price: checks.actionPrice(s),
@@ -392,6 +408,7 @@ export function buildSpellBookView({
                 fallback: {
                     free,
                     universal: universalSlot,
+                    weighed: !!layer?.weight,
                     chosen: slotChoices.find((o) => o.key === state.slotKey)
                         ?.label,
                     paid:
@@ -419,7 +436,8 @@ type SpellBookView = ReturnType<typeof buildSpellBookView>;
 /** The spell cannot be cast now: cast by hand, out of slots or actions, silenced, or over a limit */
 export const castBlocked = (view: SpellBookView, spell: BookSpell) =>
     spell.executionMode === 'manual' ||
-    (spell.level > 0 &&
+    // a marked hero may owe something for a level 0 spell too
+    ((spell.level > 0 || view.layered) &&
         !view.grantLabel(spell) &&
         (view.noSlot(spell) ||
             (!view.slot.options.length && view.slotLeft(spell.level) === 0))) ||

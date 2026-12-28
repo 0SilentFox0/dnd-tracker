@@ -124,13 +124,17 @@ export function spellSlotCostLabel(
         chosen?: LogLine;
         /** Caption of a campaign payment, which spends no slot */
         paid?: LogLine;
+        /** The spell is priced by its own weight, so its level says nothing */
+        weighed?: boolean;
     }
 ): LogLine | null {
-    if (!spellNeedsSlot(spell.level)) return null;
+    if (!opts.weighed && !spellNeedsSlot(spell.level)) return null;
 
     if (opts.free) return textRef('battleWizards.flow.cost.free');
 
     if (opts.paid !== undefined) return opts.paid;
+
+    if (opts.weighed) return null;
 
     if (opts.chosen)
         return textRef('battleWizards.flow.cost.chosen', { slot: opts.chosen });

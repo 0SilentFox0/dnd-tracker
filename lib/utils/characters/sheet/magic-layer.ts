@@ -10,7 +10,7 @@ import {
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
 import { chargePoolOf } from '@/lib/utils/battle/spell/pay/use-pool';
-import { shortageLine } from '@/lib/utils/battle/view/magic';
+import { shortageLine, spellPriceTag } from '@/lib/utils/battle/view/magic';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
@@ -168,6 +168,20 @@ function castsOf(
     );
 }
 
+function pricesOf(
+    p: BattleParticipant,
+    rules: Ruleset,
+    { spells, translate }: MagicSheetInput
+): Record<string, string> {
+    return Object.fromEntries(
+        spells.flatMap((spell) => {
+            const price = spellPriceTag(rules, p, spell);
+
+            return price ? [[spell.id, translate(price as TextRef)]] : [];
+        })
+    );
+}
+
 export function sheetMagic(
     p: BattleParticipant,
     rules: Ruleset,
@@ -197,6 +211,7 @@ export function sheetMagic(
                 uses: usesOf(p, rules, spells),
             }),
             ...(casts && { casts }),
+            ...(layer.weight && { prices: pricesOf(p, rules, input) }),
         },
     };
 }

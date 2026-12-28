@@ -1,3 +1,4 @@
+import { isFree, priceOf } from './price';
 import { castResourceOf } from './resource';
 
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -59,4 +60,20 @@ export function spendShare(
     const after = castResourceOf(rules, cheap)?.spend(cheap, choice) ?? cheap;
 
     return { ...after, spellcasting: { ...after.spellcasting, layer } };
+}
+
+/** What a failed test of the base would take; null where nothing is at stake */
+export function testFailPrice(
+    layer: CastLayer,
+    choice: CastResourceChoice
+): { pay: number; health: number } | null {
+    const share = layer.testFail ?? 'full';
+
+    if (!layer.weight || share === 'none' || isFree(layer, choice)) return null;
+
+    return priceOf(
+        share === 'half' ? halfLayer(layer) : layer,
+        choice,
+        choice.level
+    );
 }

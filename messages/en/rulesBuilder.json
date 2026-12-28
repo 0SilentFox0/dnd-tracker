@@ -217,7 +217,8 @@
         "add": "Changes by"
       },
       "amount": "By how much",
-      "restUnavailable": "These rules have no rests: turn on \"Keep resources between battles\""
+      "restUnavailable": "These rules have no rests: turn on \"Keep resources between battles\"",
+      "restUnavailableBase": "These rules have no such rest"
     },
     "thresholds": {
       "title": "Thresholds",

@@ -1,0 +1,10 @@
+{
+  "rate": "Mana per unit ({weight})",
+  "healthRate": "Health per unit ({weight}) when mana runs short",
+  "testSet": "The system already sets the test.",
+  "testFail": "If the test fails",
+  "rest": "A rest brings all mana back.",
+  "preview": {
+    "mana": "{name}: {max} {pool}. {weight} {amount}: {price}. Enough for {count}."
+  }
+}

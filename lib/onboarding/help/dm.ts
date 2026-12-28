@@ -111,7 +111,7 @@ export const DM_ARTICLES: HelpArticleDef[] = [
             { blocks: [{ kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { blocks: [{ kind: 'p' }] },
         ],
     },

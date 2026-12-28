@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { RadioCards } from '../RadioCards';
 
-import { PAY_CARDS } from '@/lib/utils/rules/magic-layers/cards';
+import { payCardsOf } from '@/lib/utils/rules/magic-layers/cards';
 import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 
 export function PayCards({
@@ -12,11 +12,13 @@ export function PayCards({
     onChange,
     disabled,
     hasTable,
+    weighed,
 }: {
     value: MagicPayment;
     onChange: (payment: MagicPayment) => void;
     disabled: boolean;
     hasTable: boolean;
+    weighed: boolean;
 }) {
     const t = useTranslations('rulesBuilder.magic');
 
@@ -25,7 +27,7 @@ export function PayCards({
             name="rules-magic-payment"
             label={t('payTitle')}
             value={value}
-            options={PAY_CARDS.map((payment) => ({
+            options={payCardsOf(weighed).map((payment) => ({
                 value: payment,
                 label: t(`pay.${payment}.label`),
                 hint: t(

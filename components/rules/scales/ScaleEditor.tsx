@@ -19,17 +19,19 @@ import {
     SCALE_KEEP,
     SCALE_VISIBILITY,
 } from '@/lib/utils/rules/scales/constants';
-import type { Scale } from '@/lib/utils/rules/scales/schema';
+import type { RecoveryEvent, Scale } from '@/lib/utils/rules/scales/schema';
 
 export function ScaleEditor({
     campaignId,
     scale,
     restsOff,
+    missingRests,
     scales,
 }: {
     campaignId: string;
     scale: Scale;
     restsOff: boolean;
+    missingRests: readonly RecoveryEvent[];
     scales: ScaleSectionState;
 }) {
     const t = useTranslations('rulesBuilder.scales.editor');
@@ -114,6 +116,7 @@ export function ScaleEditor({
             <ScaleRecoveryFields
                 scale={scale}
                 restsOff={restsOff}
+                missing={missingRests}
                 onChange={(recovery) => patch({ recovery })}
             />
             <ThresholdEditor

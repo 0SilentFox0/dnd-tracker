@@ -1,11 +1,12 @@
 import type { MagicLayersRules, MagicPayment } from './schema';
 
 import { buildMockMage } from '@/lib/utils/battle/preview/mock-participants';
-import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
-import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { weighingOf, withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
+import { castChoice, priceOf } from '@/lib/utils/battle/spell/pay/choice';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
+import type { CastLayer } from '@/types/battle/cast-layer';
 
 export const PAY_CARDS: readonly MagicPayment[] = [
     'system',
@@ -16,6 +17,32 @@ export const PAY_CARDS: readonly MagicPayment[] = [
     'scale',
     'none',
 ];
+
+/** A base that prices spells by their weight has no slots, copies or charges to offer */
+export const payCardsOf = (weighed: boolean): readonly MagicPayment[] =>
+    weighed ? ['system', 'mana'] : PAY_CARDS;
+
+const EXAMPLE_WEIGHTS = [4, 6, 12];
+
+const TYPICAL_WEIGHT = 6;
+
+/** What spells of a few weights cost by the draft's rate */
+export function weightExamples({ magicLayers }: Ruleset) {
+    const layer: CastLayer = {
+        pay: 'mana',
+        prices: [],
+        healthPrices: [],
+        shortfall: magicLayers.shortfall,
+        top: 0,
+        raise: false,
+        weight: magicLayers.weight,
+    };
+
+    return EXAMPLE_WEIGHTS.map((weight) => ({
+        weight,
+        price: priceOf(layer, { level: 1, weight }, 1).pay,
+    }));
+}
 
 /** Fields of the chosen payment; the hidden ones keep their stored values */
 export function layerFields({ payment, shortfall }: MagicLayersRules) {
@@ -101,6 +128,21 @@ function exampleCast(rules: Ruleset, hero: BattleParticipant) {
         .filter((s) => s.level === spellLevel)
         .reduce((sum, s) => sum + s.max, 0);
 
+    const weighed = !!weighingOf(rules);
+
+    // a base with weights reads the price from the spell itself
+    const casting = weighed
+        ? {
+              magic: {
+                  cn: TYPICAL_WEIGHT,
+                  kind: 'arcane' as const,
+                  overcast: null,
+              },
+          }
+        : undefined;
+
+    const { slotSpells } = hero.spellcasting;
+
     const caster = withMagicLayer(
         {
             ...hero,
@@ -110,6 +152,9 @@ function exampleCast(rules: Ruleset, hero: BattleParticipant) {
                     ...hero.spellcasting.knownSpells,
                     EXAMPLE_SPELL,
                 ],
+                ...(slotSpells && {
+                    slotSpells: [...slotSpells, EXAMPLE_SPELL],
+                }),
             },
         },
         {
@@ -118,19 +163,29 @@ function exampleCast(rules: Ruleset, hero: BattleParticipant) {
                 copies: { [`${spellLevel}:${EXAMPLE_SPELL}`]: places },
             },
             levels: { [EXAMPLE_SPELL]: spellLevel },
+            weights: { [EXAMPLE_SPELL]: TYPICAL_WEIGHT },
         }
     );
 
     const resource = castResourceOf(rules, caster);
 
-    const choice = castChoice(rules, { id: EXAMPLE_SPELL, level: spellLevel });
+    const choice = castChoice(rules, {
+        id: EXAMPLE_SPELL,
+        level: spellLevel,
+        casting,
+    });
 
     const after =
         resource?.canCast(caster, choice).ok === true
             ? resource.spend(caster, choice)
             : undefined;
 
-    return { slots, spellLevel, places, caster, after };
+    const { layer } = caster.spellcasting;
+
+    const weighedPrice =
+        weighed && layer ? priceOf(layer, choice, spellLevel).pay : undefined;
+
+    return { slots, spellLevel, places, caster, after, weighedPrice };
 }
 
 /** What the draft rules give the hero and what one cast takes */
@@ -141,10 +196,8 @@ export function layerExample(
 ): LayerExample {
     const layers = rules.magicLayers;
 
-    const { slots, spellLevel, places, caster, after } = exampleCast(
-        rules,
-        hero
-    );
+    const { slots, spellLevel, places, caster, after, weighedPrice } =
+        exampleCast(rules, hero);
 
     const name = hero.basicInfo.name;
 
@@ -170,26 +223,35 @@ export function layerExample(
         case 'mana': {
             const max = manaLeft(caster)?.max ?? 0;
 
-            const price = layers.prices[spellLevel - 1];
+            const price = weighedPrice ?? layers.prices[spellLevel - 1];
 
-            return line(
-                'mana',
-                {
-                    name,
-                    level,
-                    max,
-                    pool: poolName,
-                    spellLevel,
-                    price,
-                    count: price > 0 ? Math.floor(max / price) : 0,
+            const values = {
+                name,
+                level,
+                max,
+                pool: poolName,
+                price,
+                count: price > 0 ? Math.floor(max / price) : 0,
+            };
+
+            const paid = logged('paidMana', {
+                cost: price,
+                pool: poolName,
+                current: (after && manaLeft(after)?.current) ?? 0,
+                max,
+            });
+
+            if (weighedPrice === undefined)
+                return line('mana', { ...values, spellLevel }, paid);
+
+            return {
+                spellLevel,
+                summary: {
+                    key: 'rulesWeight.preview.mana',
+                    values: { ...values, amount: TYPICAL_WEIGHT },
                 },
-                logged('paidMana', {
-                    cost: price,
-                    pool: poolName,
-                    current: (after && manaLeft(after)?.current) ?? 0,
-                    max,
-                })
-            );
+                ...(paid && { cast: paid }),
+            };
         }
 
         case 'copies':

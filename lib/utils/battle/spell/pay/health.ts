@@ -47,7 +47,12 @@ export function healthResource(layer: CastLayer): RuleSystemMagicResource {
             };
         },
         label: (_, { need }) =>
-            textRef('battleWizards.spell.pay.health', { cost: need }),
+            textRef(
+                layer.weight
+                    ? 'battleWizards.spell.pay.healthWeighed'
+                    : 'battleWizards.spell.pay.health',
+                { cost: need }
+            ),
         paid: (before, after) => {
             const spent = healthSpent(before, after);
 

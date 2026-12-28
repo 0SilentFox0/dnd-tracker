@@ -208,7 +208,10 @@
       "rollNeeded": "Кидок на закляття: потрібно {target}+",
       "rollBonusHidden": "бонус знає ДМ",
       "rollAuto": "Кидок на закляття кине сервер",
-      "veiled": "Рівень {level}"
+      "veiled": "Рівень {level}",
+      "manaWeighed": "{weight} {amount} · {name}: {cost} (лишиться {left})",
+      "healthWeighed": "Заплатити {cost} здоров’я",
+      "failCost": "Провал коштує: {price}"
     }
   },
   "gear": {

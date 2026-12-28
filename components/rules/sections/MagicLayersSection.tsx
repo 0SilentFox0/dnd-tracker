@@ -18,12 +18,19 @@ import { LoadingState } from '@/components/common/states';
 import { HudSegmented } from '@/components/hud';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
 import { useMagicLayers } from '@/lib/hooks/mechanics';
+import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { layerFields } from '@/lib/utils/rules/magic-layers/cards';
 import { canPaySpells } from '@/lib/utils/rules/magic-layers/paying-scale';
 
 const LayerPreview = dynamic(
     () => import('../magic/LayerPreview').then((m) => m.LayerPreview),
     { loading: () => <LoadingState /> }
+);
+
+const WeightFields = onDemand(
+    'rulesWeight',
+    () => import('../magic/WeightFields').then((m) => m.WeightFields),
+    <LoadingState />
 );
 
 /** The controls of the chosen payment */
@@ -155,6 +162,7 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                     }
                     disabled={readOnly || magic.paymentLocked}
                     hasTable={magic.hasTable}
+                    weighed={!!magic.weighing}
                 />
                 {magic.hasCharacters && (
                     <p className="flex gap-2 text-sm text-hud-muted">
@@ -162,11 +170,19 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                         {t('locked')}
                     </p>
                 )}
-                {magic.ready && (
+                {magic.ready && !magic.weighing && (
                     <LayerPreview rules={form.data} hero={magic.hero} />
                 )}
                 <LayerConflicts conflicts={magic.conflicts} />
-                {!readOnly && <LayerFields form={form} magic={magic} />}
+                {magic.weighing ? (
+                    <WeightFields
+                        form={form}
+                        magic={magic}
+                        weighing={magic.weighing}
+                    />
+                ) : (
+                    !readOnly && <LayerFields form={form} magic={magic} />
+                )}
             </div>
         </RulesSection>
     );

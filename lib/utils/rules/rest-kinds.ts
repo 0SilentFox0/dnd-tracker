@@ -1,5 +1,6 @@
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { isInstalled } from '@/lib/utils/rules/systems/lookup';
 import type { RestKind } from '@/lib/utils/rules/systems/types/rest';
 
 /** The rests a campaign has; `shared`: the base has none, one long rest brings only mana back */
@@ -19,4 +20,18 @@ export function restKindsOf(rules: Ruleset): {
         magicLayers.recovery.start === 'full';
 
     return { kinds: shared ? ['long'] : [], shared };
+}
+
+/** Scale recovery events of a rest these rules never hold */
+export function missingRestEvents(
+    rules: Ruleset
+): ('shortRest' | 'longRest')[] {
+    // a base just picked in the draft may still be on its way
+    if (!isInstalled(rules.system)) return [];
+
+    const { kinds } = restKindsOf(rules);
+
+    return (['short', 'long'] as const)
+        .filter((kind) => !kinds.includes(kind))
+        .map((kind) => `${kind}Rest` as const);
 }

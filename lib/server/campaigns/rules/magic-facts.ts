@@ -9,6 +9,7 @@ import {
 } from '@/lib/utils/rules/magic-layers/conflicts';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { MagicFacts } from '@/types/campaign/campaigns';
 
 /** Heroes looked through for one that has spell slots */
@@ -73,6 +74,9 @@ async function heroFacts(
     // beside the search for the example, and built once when it is one of those
     const weakestHero = weakest[0] && build(weakest[0].id);
 
+    // a base that prices by weights has no slots to look for
+    const weighed = !!ruleSystemOf(rules).magic.spellWeight;
+
     let hero: MagicFacts['hero'];
 
     const hp: number[] = [];
@@ -84,7 +88,10 @@ async function heroFacts(
 
         hp.push(participant.combatStats.maxHp);
 
-        if (Object.keys(participant.spellcasting.spellSlots).length > 0) {
+        if (
+            weighed ||
+            Object.keys(participant.spellcasting.spellSlots).length > 0
+        ) {
             hero = participant;
             break;
         }

@@ -137,6 +137,9 @@ export function magicLayerConflicts(
 
     const found: LayerConflict[] = [];
 
+    // with a weight the level tables and the campaign's roll play no part
+    const weighed = !!ruleSystemOf(rules).magic.spellWeight;
+
     const lost = namesOf(abilities, DEAD[payment]);
 
     if (lost.length) found.push({ code: 'noCounterpart', names: lost });
@@ -168,6 +171,7 @@ export function magicLayerConflicts(
         payment === 'health' || (shortfall === 'health' && payment !== 'none');
 
     if (
+        !weighed &&
         paysHealth &&
         facts.lowestMaxHp !== undefined &&
         Math.max(...healthPrices.slice(0, facts.top || 9)) >= facts.lowestMaxHp
@@ -175,6 +179,7 @@ export function magicLayerConflicts(
         found.push({ code: 'healthTooHigh' });
 
     if (
+        !weighed &&
         !facts.hasTable &&
         (payment === 'copies' || (payment === 'mana' && mana.max === 'slots'))
     )
@@ -190,7 +195,7 @@ export function magicLayerConflicts(
     )
         found.push({ code: 'noRaise' });
 
-    if (trivialRoll(rules, facts)) found.push({ code: 'rollTrivial' });
+    if (!weighed && trivialRoll(rules, facts)) found.push({ code: 'rollTrivial' });
 
     return found;
 }

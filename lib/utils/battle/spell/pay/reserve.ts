@@ -35,7 +35,11 @@ export interface ReserveSpec {
         choice: CastResourceChoice,
         level: number
     ): BattleParticipant;
-    label(level: number, quote: Quote): TextRef;
+    label(
+        level: number,
+        quote: Quote,
+        choice: CastResourceChoice
+    ): TextRef;
     /** Whether a cast of `level` can be paid when the spell is not known */
     probe?(caster: BattleParticipant, level: number): boolean;
     /** Level the difference paid for, `'unknown'` when it cannot tell, null when nothing was paid */
@@ -143,7 +147,7 @@ export function reserveResource(spec: ReserveSpec): RuleSystemMagicResource {
                                         castLevel: level,
                                         left: quote.have,
                                         cost: quote.need,
-                                        label: spec.label(level, quote),
+                                        label: spec.label(level, quote, choice),
                                     },
                                 ]
                               : [];

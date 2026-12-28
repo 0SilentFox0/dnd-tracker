@@ -6,6 +6,7 @@ import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { isFree, priceOf } from '@/lib/utils/battle/spell/pay/price';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import { testFailPrice } from '@/lib/utils/battle/spell/pay/share';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
@@ -107,6 +108,35 @@ export function spellPriceTag(
         default:
             return spellCounter(rules, caster, spell);
     }
+}
+
+/** What the test of the base takes when it fails */
+export function testFailLine(
+    rules: Ruleset,
+    caster: BattleParticipant,
+    spell: PricedSpell,
+    slotKey: string | undefined
+): LogLine | undefined {
+    const layer = layerOf(caster);
+
+    const price = layer && testFailPrice(layer, castChoice(rules, spell));
+
+    if (!price) return undefined;
+
+    const byHealth = layer.pay === 'health' || !!slotKey?.startsWith('hp:');
+
+    const taken = byHealth
+        ? textRef('battleWizards.spell.pay.priceHealth', {
+              cost: price.health,
+          })
+        : textRef('battleWizards.spell.pay.price', {
+              name:
+                  rules.magicLayers.mana.name ||
+                  textRef('abilityText.derived.defaultMana'),
+              cost: price.pay,
+          });
+
+    return textRef('battleWizards.spell.pay.failCost', { price: taken });
 }
 
 /** Why a marked hero has nothing to pay the spell with */

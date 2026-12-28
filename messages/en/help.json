@@ -269,7 +269,8 @@
       },
       "s5": {
         "heading": "Why the choice locks",
-        "b0": "Once the campaign has any hero, drafts included, the payment is locked: what is already spent cannot be moved into another reserve. Prices, the reserve, recovery and the roll can still change. So choose before the players create heroes. In Warhammer only the system’s payment is available for now."
+        "b0": "Once the campaign has any hero, drafts included, the payment is locked: what is already spent cannot be moved into another reserve. Prices, the reserve, recovery and the roll can still change. So choose before the players create heroes. Warhammer offers two cards, “As in the system” and “Mana”, described below.",
+        "b1": "Warhammer: the casting test stays, and mana decides how many tries you get. The price is the casting number times your rate; casting number 0 is free, as are miracles and blessings. The maximum is a formula. A failed test costs half, the full price or nothing. “Rest” brings all mana back, “New session” does not."
       },
       "s6": {
         "heading": "A hidden scale",

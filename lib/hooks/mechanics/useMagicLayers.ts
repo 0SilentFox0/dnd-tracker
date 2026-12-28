@@ -58,8 +58,10 @@ export function useMagicLayers(form: RulesFormState) {
         hasTable,
         /** The engine of the draft's base is there to read */
         ready: !!magic,
-        /** A base with a test of its own shows its layers without editing them */
-        readOnly: !!magic?.tested,
+        /** Set where the base prices a spell by its own weight */
+        weighing: magic?.spellWeight,
+        /** A base with a test of its own and no weights shows its layers without editing them */
+        readOnly: !!magic?.tested && !magic.spellWeight,
         /** Unknown until the rules are read, so the payment stays shut till then */
         paymentLocked: !view || !!view.hasCharacters,
         hasCharacters: !!view?.hasCharacters,
