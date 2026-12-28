@@ -34,7 +34,7 @@ vi.mock('@/lib/api/help', () => ({
 import '@/components/help/HelpMatches';
 import type { HelpRow } from '@/components/help/HelpAreaList';
 import { HelpBrowser } from '@/components/help/HelpBrowser';
-import type { OnboardingAudience } from '@/lib/onboarding/types';
+import type { HelpArea, OnboardingAudience } from '@/lib/onboarding/types';
 
 const ROWS: HelpRow[] = (['dm', 'player', 'all'] as const).map((audience) => ({
     slug: audience,
@@ -49,11 +49,26 @@ afterEach(() => {
     window.history.replaceState(null, '', '/help');
 });
 
-function setup(initialRole: OnboardingAudience = 'all', initialQuery = '') {
+function setup({
+    role: initialRole = 'all',
+    query: initialQuery = '',
+    area,
+    rows = ROWS,
+}: {
+    role?: OnboardingAudience;
+    query?: string;
+    area?: HelpArea;
+    rows?: HelpRow[];
+} = {}) {
+    const params = new URLSearchParams({
+        ...(area && { area }),
+        ...(initialQuery && { q: initialQuery }),
+    }).toString();
+
     window.history.replaceState(
         null,
         '',
-        initialQuery ? `/help?q=${initialQuery}` : '/help'
+        params ? `/help?${params}` : '/help'
     );
 
     const client = new QueryClient();
@@ -61,7 +76,8 @@ function setup(initialRole: OnboardingAudience = 'all', initialQuery = '') {
     const ui = () => (
         <QueryClientProvider client={client}>
             <HelpBrowser
-                rows={ROWS}
+                rows={rows}
+                area={area}
                 initialQuery={initialQuery}
                 initialRole={initialRole}
             />
@@ -80,7 +96,7 @@ const field = () => screen.getByRole<HTMLInputElement>('searchbox');
 
 describe('HelpBrowser', () => {
     it('hides the other role and keeps the articles for all', async () => {
-        setup('player');
+        setup({ role: 'player', area: 'maps' });
 
         expect(links()).toEqual(['/help/player', '/help/all']);
 
@@ -93,7 +109,7 @@ describe('HelpBrowser', () => {
     });
 
     it('starts from ?q=, writes it and takes a later navigation', async () => {
-        const { rerender } = setup('all', 'torch');
+        const { rerender } = setup({ query: 'torch' });
 
         expect(field().value).toBe('torch');
         expect(
@@ -114,7 +130,7 @@ describe('HelpBrowser', () => {
     });
 
     it('marks the role of an article that is not for all', async () => {
-        setup();
+        setup({ area: 'maps' });
 
         const names = () =>
             screen.getAllByRole('link').map((a) => a.textContent);
@@ -132,5 +148,53 @@ describe('HelpBrowser', () => {
         expect(names()).toEqual([
             expect.stringContaining(`common.helpSearch.areas.maps · ${role('dm')}`),
         ]);
+    });
+
+    it('shows a card per area with the article count of the role', () => {
+        setup({
+            role: 'dm',
+            rows: [
+                ...ROWS,
+                { ...ROWS[1], slug: 'hero', area: 'hero' } as HelpRow,
+            ],
+        });
+
+        expect(links()).toEqual(['/help?area=maps']);
+        expect(screen.getByRole('link').textContent).toContain(
+            'common.helpSearch.articleCount {"count":2}'
+        );
+    });
+
+    it('lists only the articles of the open area', () => {
+        setup({
+            area: 'hero',
+            rows: [...ROWS, { ...ROWS[2], slug: 'sheet', area: 'hero' } as HelpRow],
+        });
+
+        expect(links()).toEqual(['/help/sheet']);
+    });
+
+    it('says that the role has nothing in the open area', () => {
+        setup({ area: 'hero' });
+
+        expect(screen.getByText('common.helpSearch.areaEmpty')).toBeTruthy();
+        expect(links()).toEqual([]);
+    });
+
+    it('keeps ?area= while searching all areas and returns to it', async () => {
+        setup({ area: 'hero' });
+
+        fireEvent.change(field(), { target: { value: 'torch' } });
+
+        expect(window.location.search).toBe('?area=hero&q=torch');
+
+        await screen.findByRole('list', { name: 'common.helpSearch.results' });
+
+        expect(links()).toHaveLength(3);
+
+        fireEvent.change(field(), { target: { value: '' } });
+
+        expect(window.location.search).toBe('?area=hero');
+        expect(screen.getByText('common.helpSearch.areaEmpty')).toBeTruthy();
     });
 });

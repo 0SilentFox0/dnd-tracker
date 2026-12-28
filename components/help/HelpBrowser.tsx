@@ -6,10 +6,15 @@ import { useTranslations } from 'next-intl';
 
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { LoadingState } from '@/components/common/states';
+import { HelpAreaCard } from '@/components/help/HelpAreaCard';
 import { HelpAreaList, type HelpRow } from '@/components/help/HelpAreaList';
 import { HudChipTabs } from '@/components/hud/page';
 import { useHelpQuery } from '@/lib/hooks/help';
-import type { OnboardingAudience } from '@/lib/onboarding/types';
+import {
+    HELP_AREAS,
+    type HelpArea,
+    type OnboardingAudience,
+} from '@/lib/onboarding/types';
 import { isForRole } from '@/lib/utils/help';
 
 const HelpMatches = dynamic(
@@ -23,10 +28,12 @@ export function HelpBrowser({
     rows,
     initialQuery,
     initialRole,
+    area,
 }: {
     rows: HelpRow[];
     initialQuery: string;
     initialRole: OnboardingAudience;
+    area?: HelpArea;
 }) {
     const t = useTranslations('common.helpSearch');
 
@@ -38,6 +45,8 @@ export function HelpBrowser({
 
     const visible =
         role === 'all' ? rows : rows.filter((row) => isForRole(row, role));
+
+    const rowsOf = (id: HelpArea) => visible.filter((row) => row.area === id);
 
     return (
         <div className="space-y-3">
@@ -60,9 +69,17 @@ export function HelpBrowser({
             />
             {search.query.trim() ? (
                 <HelpMatches query={search.query} rows={visible} />
+            ) : area ? (
+                <HelpAreaList rows={rowsOf(area)} />
             ) : (
-                <div className="-mb-3 gap-3 md:columns-2 xl:columns-3">
-                    <HelpAreaList rows={visible} />
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    {HELP_AREAS.map((id) => {
+                        const count = rowsOf(id).length;
+
+                        return count ? (
+                            <HelpAreaCard key={id} area={id} count={count} />
+                        ) : null;
+                    })}
                 </div>
             )}
         </div>

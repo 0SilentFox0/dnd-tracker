@@ -3,7 +3,7 @@ import { HelpHomeView } from '@/components/help/HelpHomeView';
 export default function HelpPage({
     searchParams,
 }: {
-    searchParams: Promise<{ q?: string | string[] }>;
+    searchParams: Promise<{ q?: string | string[]; area?: string | string[] }>;
 }) {
     return <HelpHomeView searchParams={searchParams} />;
 }

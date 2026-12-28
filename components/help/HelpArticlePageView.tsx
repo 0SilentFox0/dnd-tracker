@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { ChevronLeft } from 'lucide-react';
 
 import { HelpArticleFooter } from '@/components/help/HelpArticleFooter';
 import { HelpLink } from '@/components/help/HelpLink';
@@ -8,6 +9,7 @@ import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { getHelpArticle } from '@/lib/onboarding/help';
+import { helpPath } from '@/lib/utils/help/href';
 import { helpSystemName } from '@/lib/utils/help/system-name';
 
 export async function HelpArticlePageView({ slug }: { slug: string }) {
@@ -17,9 +19,9 @@ export async function HelpArticlePageView({ slug }: { slug: string }) {
 
     const locale = await getRequestLocale();
 
-    const [t, ui, terms] = await Promise.all([
+    const [t, common, terms] = await Promise.all([
         getTranslator(locale, 'help'),
-        getTranslator(locale, 'onboarding'),
+        getTranslator(locale, 'common'),
         getTranslator(locale, 'gameTerms'),
     ]);
 
@@ -35,10 +37,11 @@ export async function HelpArticlePageView({ slug }: { slug: string }) {
                 title={t(`${article.slug}.title`)}
                 actions={
                     <HelpLink
-                        href="/help"
-                        className="ds-interactive text-sm text-hud-accent-fg hover:underline"
+                        href={helpPath(undefined, undefined, article.area)}
+                        className="ds-interactive flex items-center gap-1 rounded-lg text-sm text-hud-accent-fg hover:underline"
                     >
-                        {ui('ui.allHelp')}
+                        <ChevronLeft aria-hidden className="size-4" />
+                        {common(`helpSearch.areas.${article.area}`)}
                     </HelpLink>
                 }
             />

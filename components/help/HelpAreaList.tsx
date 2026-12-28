@@ -6,11 +6,7 @@ import { HelpLink } from '@/components/help/HelpLink';
 import { HelpRowMeta } from '@/components/help/HelpRowMeta';
 import { HelpResultBody } from '@/components/help/search/HelpResultBody';
 import { HudPill } from '@/components/hud/page';
-import {
-    HELP_AREAS,
-    type HelpArea,
-    type OnboardingAudience,
-} from '@/lib/onboarding/types';
+import type { HelpArea, OnboardingAudience } from '@/lib/onboarding/types';
 import type { HelpHit } from '@/lib/utils/help';
 
 export interface HelpRow {
@@ -53,25 +49,22 @@ export function HelpRowLink({
     );
 }
 
+/** Articles of one area */
 export function HelpAreaList({ rows }: { rows: HelpRow[] }) {
     const t = useTranslations('common.helpSearch');
 
-    return HELP_AREAS.map((area) => {
-        const own = rows.filter((row) => row.area === area);
-
-        if (!own.length) return null;
-
+    if (!rows.length)
         return (
-            <section key={area} className="ds-inset mb-3 break-inside-avoid rounded-xl p-2">
-                <h2 className="hud-sc px-3 py-1 text-base text-hud-ink">
-                    {t(`areas.${area}`)}
-                </h2>
-                <ul>
-                    {own.map((row) => (
-                        <HelpRowLink key={row.slug} row={row} />
-                    ))}
-                </ul>
-            </section>
+            <p className="ds-inset rounded-xl px-3 py-6 text-center text-sm text-hud-muted">
+                {t('areaEmpty')}
+            </p>
         );
-    });
+
+    return (
+        <ul className="ds-inset space-y-1 rounded-xl p-2">
+            {rows.map((row) => (
+                <HelpRowLink key={row.slug} row={row} />
+            ))}
+        </ul>
+    );
 }

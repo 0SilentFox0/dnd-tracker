@@ -23,12 +23,19 @@ export function useHelpQuery(initialQuery: string) {
     const set = (next: string) => {
         setState((prev) => ({ ...prev, query: next, written: next }));
 
-        const { pathname } = window.location;
+        const { pathname, search } = window.location;
+
+        const params = new URLSearchParams(search);
+
+        if (next) params.set('q', next);
+        else params.delete('q');
+
+        const rest = params.toString();
 
         window.history.replaceState(
             null,
             '',
-            next ? `${pathname}?q=${encodeURIComponent(next)}` : pathname
+            rest ? `${pathname}?${rest}` : pathname
         );
     };
 
