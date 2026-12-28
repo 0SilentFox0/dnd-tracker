@@ -260,7 +260,8 @@
       },
       "s3": {
         "heading": "In battle and on the sheet",
-        "b0": "The number shows on the hero sheet and next to the battle participant. The player sees it, the DM changes it: in the hero's resources or in the battle tools."
+        "b0": "The number shows on the hero sheet and next to the battle participant. The player sees it, the DM changes it: in the hero's resources or in the battle tools.",
+        "b1": "A scale on the hero sheet, the Combat tab."
       }
     }
   },
@@ -495,11 +496,13 @@
       },
       "s3": {
         "heading": "Notes",
-        "b0": "In the marker panel you see players' public notes and can delete them. Players' private notes are not visible to you."
+        "b0": "In the marker panel you see players' public notes and can delete them. Players' private notes are not visible to you.",
+        "b1": "A player's public note on the marker page."
       },
       "s4": {
         "heading": "Scenario links and mentions",
-        "b0": "A row or a chapter of the scenario can be linked to a place on the map: a \"📍\" chip above the text, and the \"Show on map\" button brings up the map focused on the place. An @Place mention in the text leads to the editor with the marker selected. If the marker was deleted, the chip shows \"Place unavailable\"."
+        "b0": "A row or a chapter of the scenario can be linked to a place on the map: a \"📍\" chip above the text, and the \"Show on map\" button brings up the map focused on the place. An @Place mention in the text leads to the editor with the marker selected. If the marker was deleted, the chip shows \"Place unavailable\".",
+        "b1": "A place bound to a scenario section."
       },
       "s5": {
         "heading": "Sessions, trails and enemies",
@@ -563,7 +566,8 @@
           "i6": "\"Journal\" - the history of rests and resource changes."
         },
         "b2": "The hero sheet on a phone.",
-        "b3": "A new level comes after battles; a level-up marker will appear on the sheet."
+        "b3": "A new level comes after battles; a level-up marker will appear on the sheet.",
+        "b4": "The mark of the choices a new level leaves to make."
       },
       "s3": {
         "heading": "Scene show",
@@ -670,7 +674,8 @@
         "heading": "How to create",
         "b0": "In the scenario editor, select an NPC's name and press \"Acquaintance\". Pick a micro NPC (name, description, avatar) or a full NPC from the campaign's characters. The chip in the text leads to the acquaintance card; an @-mention inserts an existing acquaintance instead of creating a duplicate. One character is one acquaintance.",
         "b1": "The \"Acquaintance\" window: existing ones, micro and full NPC.",
-        "b2": "The acquaintance dialog has a journal: add entries and tie them to scenario sections. The tool is unavailable on hero pages: their chapters open separately and never become \"played\"."
+        "b2": "The acquaintance dialog has a journal: add entries and tie them to scenario sections. The tool is unavailable on hero pages: their chapters open separately and never become \"played\".",
+        "b3": "The acquaintance dialog with a journal entry."
       },
       "s1": {
         "heading": "When players see them",
@@ -756,12 +761,14 @@
       "s2": {
         "heading": "Characteristics, skills, Wounds and Fate",
         "b0": "In Grim d100 (5e) a character has ten characteristics, skills with advances and specializations, Wounds instead of hit points, Move, and Fate and Fortune. Level and archetype are hidden. The sheet shows a characteristics grid and a skills list; Wounds and Move are derived from the characteristics.",
-        "b1": "Grim d100 (5e) units carry the same characteristics field."
+        "b1": "Grim d100 (5e) units carry the same characteristics field.",
+        "b2": "A Grim d100 (5e) hero's characteristics on the sheet."
       },
       "s3": {
         "heading": "Sheet tests, new session and battles",
         "b0": "Click a characteristic or skill to open the test dialog: choose a difficulty and roll a d100. The log records the result, the target number and success levels (SL), and a critical success or failure. The \"New session\" button in the party rest menu restores Fortune to the Fate value.",
-        "b1": "Battles and magic work in Grim d100 (5e): the log records d100 tests, SL and miscasts."
+        "b1": "Battles and magic work in Grim d100 (5e): the log records d100 tests, SL and miscasts.",
+        "b2": "The test dialog after a click on a characteristic."
       },
       "s4": {
         "heading": "Magic",
@@ -772,7 +779,8 @@
       "s5": {
         "heading": "Advancement and experience",
         "b0": "In Grim d100 (5e) a hero spends experience (XP) on characteristics, skills and talents. The \"Advancement\" tab on the sheet shows the available XP, the price of the next step and a \"Buy\" button; the hero's owner and the DM can see it. Prices and limits come from the campaign rules (the \"Advancement\" section), and a talent's price is set in the talent editor (cost per rank and maximum rank).",
-        "b1": "Every purchase goes into the advancement log. The DM can undo the last purchase with the \"Undo\" button: the XP comes back, and undo is blocked if the data was edited by hand after the purchase. Purchased talents work in battle with their effects."
+        "b1": "Every purchase goes into the advancement log. The DM can undo the last purchase with the \"Undo\" button: the XP comes back, and undo is blocked if the data was edited by hand after the purchase. Purchased talents work in battle with their effects.",
+        "b2": "The Advancement tab: available XP and the price of each step."
       },
       "s6": {
         "heading": "Careers",
@@ -783,12 +791,14 @@
       "s7": {
         "heading": "Downtime",
         "b0": "The \"Period passed\" button in the character list (1 to 30 days, choose the heroes) runs downtime in order: endeavours, healing, ailments, then an event from the table. Dead heroes are skipped, unconscious ones do not perform endeavours.",
-        "b1": "Endeavours and ailments are set on the sheet's \"Downtime\" tab. Earned income goes to the purse, successful training gives a discount on the next purchase in Advancement, and the event table is edited in the rules (tables section). Only the latest period can be rolled back, and only until manual changes are made."
+        "b1": "Endeavours and ailments are set on the sheet's \"Downtime\" tab. Earned income goes to the purse, successful training gives a discount on the next purchase in Advancement, and the event table is edited in the rules (tables section). Only the latest period can be rolled back, and only until manual changes are made.",
+        "b2": "The Downtime tab of the hero sheet."
       },
       "s8": {
         "heading": "Corruption and mutations",
         "b0": "The DM grants corruption with a button on the hero's sheet: 1 to 10 points with a reason. The threshold is the Toughness bonus plus the Willpower bonus. An Endurance test is needed only when the total goes above the threshold; exactly at the threshold there is no test, and every further grant above it tests again. A failure gives a mutation (up to 20 per hero); past the limit the grant adds no new mutation.",
-        "b1": "Mutations are rolled on the \"Mutations: body\" and \"Mutations: mind\" tables in the campaign rules (the tables section). A mutation's effects are a characteristic, Move or max Wounds with a sign. Mutations apply on the sheet and in battle. Only the latest grant can be undone, and corruption cannot be granted or undone during an active battle."
+        "b1": "Mutations are rolled on the \"Mutations: body\" and \"Mutations: mind\" tables in the campaign rules (the tables section). A mutation's effects are a characteristic, Move or max Wounds with a sign. Mutations apply on the sheet and in battle. Only the latest grant can be undone, and corruption cannot be granted or undone during an active battle.",
+        "b2": "The Corruption block: points against the threshold, and mutations."
       },
       "s9": {
         "heading": "Rule modules",
@@ -836,7 +846,8 @@
         "heading": "Header",
         "b0": "At the top are your portrait, name, class and level, hit points, armor, initiative and speed; below them are the six abilities with modifiers and the saving throws. A marker next to a saving throw means you are proficient in it.",
         "b1": "The sheet header: hit points, armor, initiative, speed and abilities.",
-        "b2": "When your hero gains a level, a level-up marker appears on the sheet. Press it to open advancement."
+        "b2": "When your hero gains a level, a level-up marker appears on the sheet. Press it to open advancement.",
+        "b3": "The mark of the choices a new level leaves to make."
       },
       "s1": {
         "heading": "Tabs",

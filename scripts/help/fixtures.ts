@@ -237,7 +237,8 @@ export async function ensureFixture(
 
     await invalidateCampaignLists([userId]);
 
-    if (key === 'grim' || key === 'heroes' || key === 'blank') return { id };
+    if (key === 'grim' || key === 'heroes' || key === 'blank')
+        return { ...extras, id };
 
     const ids = demoIds(id);
 

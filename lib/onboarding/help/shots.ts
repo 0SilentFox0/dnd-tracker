@@ -19,7 +19,7 @@ export interface ShotDef {
     /** `newcomer`: a campaign where the signed-in user is a player without a hero yet; `blank`: no heroes or content */
     fixture: 'demo' | 'newcomer' | 'grim' | 'heroes' | 'blank';
     role: OnboardingRole;
-    /** `{id}`, `{battleId}`, `{mazeId}`, `{heroId}` and `{sessionId}` come from the fixture */
+    /** `{id}`, `{battleId}`, `{mazeId}`, `{heroId}`, `{levelUpId}` and `{sessionId}` come from the fixture */
     path: string;
     steps?: ShotStep[];
     /** `null` = the whole screen */
@@ -1094,6 +1094,101 @@ export const SHOTS: ShotDef[] = [
         path: '/campaigns/{id}',
         steps: [{ hover: "a[aria-label='Table rules']" }],
         target: "a[aria-label='Table rules']",
+        crop: true,
+    },
+    {
+        id: 'sheet-level-up',
+        fixture: 'demo',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/characters/{levelUpId}',
+        steps: [{ waitFor: '.sheet-root' }],
+        target: "span:has(> button:text-is('Choose'))",
+        crop: true,
+    },
+    {
+        id: 'sheet-scale',
+        fixture: 'demo',
+        role: 'player',
+        path: '/campaigns/{id}/character?tab=combat',
+        steps: [{ scroll: "section:has-text('Scales') >> nth=-1" }],
+        target: "section:has-text('Scales') >> nth=-1",
+        crop: true,
+    },
+    {
+        id: 'acquaintance-journal',
+        fixture: 'demo',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/scenario',
+        steps: [
+            { click: 'text=The Bell Beneath Briarwood >> nth=-1' },
+            { click: "button[aria-label='Edit']" },
+            { waitFor: 'text=Tag matches' },
+            {
+                click: "[data-mention-type=acquaintance]:has-text('Ivo Pell')",
+            },
+            { click: "button[aria-label='Acquaintance']" },
+            { waitFor: 'text=brass tuning pin and asked' },
+        ],
+        target: '[role=dialog]',
+        crop: true,
+    },
+    {
+        id: 'world-marker-notes',
+        fixture: 'demo',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/world',
+        steps: [
+            { waitFor: '[data-slot=world-tools]' },
+            { click: "button[aria-label='Listening Grove']" },
+            { click: "button[aria-label='Open page']" },
+            { click: "[role=tab]:has-text('Notes')" },
+            { waitFor: 'text=hum the third note' },
+        ],
+        target: '[role=tabpanel]',
+        crop: true,
+        hide: ['[role=tooltip]'],
+    },
+    {
+        id: 'grim-sheet',
+        fixture: 'grim',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/characters/{heroId}',
+        steps: [{ waitFor: '.sheet-root' }],
+        target: "div:has(> button[aria-label$=': Weapon Skill'])",
+        crop: true,
+    },
+    {
+        id: 'grim-test-dialog',
+        fixture: 'grim',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/characters/{heroId}',
+        steps: [{ click: "button[aria-label$=': Weapon Skill']" }],
+        target: '[role=dialog]',
+        crop: true,
+    },
+    {
+        id: 'grim-advancement',
+        fixture: 'grim',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/characters/{heroId}?tab=advancement',
+        steps: [{ scroll: '[data-slot=hud-tabs]' }],
+        target: null,
+    },
+    {
+        id: 'grim-downtime',
+        fixture: 'grim',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/characters/{heroId}?tab=downtime',
+        steps: [{ scroll: '[data-slot=hud-tabs]' }],
+        target: null,
+    },
+    {
+        id: 'grim-corruption',
+        fixture: 'grim',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/characters/{heroId}',
+        steps: [{ scroll: "section:has(h2:text-is('Corruption'))" }],
+        target: "section:has(h2:text-is('Corruption'))",
         crop: true,
     },
 ];

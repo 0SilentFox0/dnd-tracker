@@ -76,6 +76,7 @@ export const START_ARTICLES: HelpArticleDef[] = [
                     { kind: 'list', count: 7 },
                     { kind: 'shot', id: 'hero-sheet-phone' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'sheet-level-up' },
                 ],
             },
             { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'show-button' }] },

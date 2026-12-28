@@ -18,6 +18,7 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                     { kind: 'shot', id: 'sheet-overview' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'sheet-level-up' },
                 ],
             },
             {

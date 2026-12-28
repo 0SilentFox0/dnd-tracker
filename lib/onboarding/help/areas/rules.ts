@@ -16,8 +16,20 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         sections: [
             { blocks: [{ kind: 'p' }] },
             { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'rules-system' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'grim-sheet' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'grim-test-dialog' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },
@@ -25,7 +37,13 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'grim-advancement' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },
@@ -33,8 +51,20 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'grim-downtime' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'grim-corruption' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },
@@ -81,7 +111,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-scale' }] },
         ],
     },
     {

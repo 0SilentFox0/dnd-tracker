@@ -9,6 +9,14 @@ import { demoIds } from '@/lib/server/demo/seed/ids';
 import { buildAndStoreSummary } from '@/lib/server/sessions/summary-store';
 import { sessionDmActor } from '@/lib/utils/api/access/actor';
 import type { FixtureKey } from '@/scripts/help/fixtures';
+import {
+    ensureGrimHero,
+    ensureJournalEntry,
+    ensureLevelUp,
+    ensureMarkerNote,
+    ensureScale,
+    ensureUnseenAcquaintance,
+} from '@/scripts/help/staging-rows';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -255,7 +263,10 @@ export async function stageFixture(
     campaignId: string,
     { key, userId }: { key: FixtureKey; userId: string }
 ): Promise<Record<string, string>> {
-    if (key === 'grim' || key === 'heroes' || key === 'blank') return {};
+    if (key === 'grim')
+        return { heroId: await ensureGrimHero(campaignId, userId) };
+
+    if (key === 'heroes' || key === 'blank') return {};
 
     await keepSessionLive(campaignId);
 
@@ -263,11 +274,16 @@ export async function stageFixture(
         await revealAcquaintances(campaignId);
         await ensureScoutTurn(campaignId);
         await ensurePoisonedScout(campaignId, NARRATOR.id);
+        await ensureUnseenAcquaintance(campaignId, userId);
+        await ensureScale(campaignId);
     }
 
     if (key !== 'demo') return {};
 
     await ensureDraftHero(campaignId);
+    await ensureJournalEntry(campaignId);
+    await ensureNarrator();
+    await ensureMarkerNote(campaignId, NARRATOR.id);
 
     await prisma.campaign.update({
         where: { id: campaignId },
@@ -284,6 +300,7 @@ export async function stageFixture(
         await ensurePoisonedScout(campaignId, userId);
 
     return {
+        levelUpId: await ensureLevelUp(campaignId),
         sessionId: await ensureEndedSession(campaignId),
         mazeId: await ensurePlannedBattle(campaignId, userId),
     };

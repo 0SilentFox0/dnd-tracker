@@ -91,6 +91,7 @@ export const CAMPAIGN_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                     { kind: 'shot', id: 'acquaintance-create' },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'acquaintance-journal' },
                 ],
             },
             {

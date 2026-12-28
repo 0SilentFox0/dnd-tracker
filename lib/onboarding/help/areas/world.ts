@@ -19,8 +19,18 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'world-marker-notes' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'scenario-bindings' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },
