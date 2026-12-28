@@ -54,10 +54,11 @@ function ShotImage({ shot }: { shot: Shot }) {
 
 export function HelpShot({
     shot,
-    zoomable = true,
+    inWindow = false,
 }: {
     shot: Shot;
-    zoomable?: boolean;
+    /** drawn in the search window */
+    inWindow?: boolean;
 }) {
     const t = useTranslations('common.helpSearch.shot');
 
@@ -73,20 +74,18 @@ export function HelpShot({
             className="mx-auto space-y-1.5"
             style={{ maxWidth: shownWidth(shot.meta) }}
         >
-            {zoomable ? (
-                <HudButton
-                    aria-label={t('enlarge')}
-                    onClick={() => {
-                        setLoaded(true);
-                        setOpen(true);
-                    }}
-                    className="block w-full cursor-zoom-in rounded-lg"
-                >
-                    {image}
-                </HudButton>
-            ) : (
-                image
-            )}
+            <HudButton
+                aria-label={t('enlarge')}
+                onClick={(e) => {
+                    // Safari does not focus a clicked button; the zoom returns focus here
+                    e.currentTarget.focus();
+                    setLoaded(true);
+                    setOpen(true);
+                }}
+                className="block w-full cursor-zoom-in rounded-lg"
+            >
+                {image}
+            </HudButton>
             <figcaption className="text-sm text-hud-muted @4xl:text-base">
                 {shot.caption}
             </figcaption>
@@ -95,6 +94,7 @@ export function HelpShot({
                     open={open}
                     onOpenChange={setOpen}
                     title={t('title')}
+                    inWindow={inWindow}
                     description={shot.caption}
                 >
                     <div

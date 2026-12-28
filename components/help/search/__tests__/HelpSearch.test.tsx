@@ -58,7 +58,7 @@ vi.mock('@/lib/api/help', () => ({
 import '@/components/help/search/HelpSearchDialog';
 import { HelpSearchGate } from '@/components/help/search/HelpSearchGate';
 import { useEscape } from '@/lib/hooks/common';
-import { searchWindow } from '@/lib/hooks/help';
+import { searchEscape, searchWindow } from '@/lib/hooks/help';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import common from '@/messages/en/common.json';
 
@@ -215,6 +215,27 @@ describe('help search window', () => {
 
         expect(screen.queryByRole('combobox')).toBeNull();
         expect(onEscape).not.toHaveBeenCalled();
+    });
+
+    it('gives Esc to what is open inside the window first', async () => {
+        setup();
+        hotkey();
+
+        const input = await field();
+
+        const inner = vi.fn();
+
+        const release = searchEscape.hold(inner);
+
+        fireEvent.keyDown(input, { key: 'Escape' });
+
+        expect(inner).toHaveBeenCalledOnce();
+        expect(screen.getByRole('combobox')).toBeTruthy();
+
+        release();
+        fireEvent.keyDown(input, { key: 'Escape' });
+
+        expect(screen.queryByRole('combobox')).toBeNull();
     });
 
     it('closes on a link, even one an unsaved-changes guard stops', async () => {

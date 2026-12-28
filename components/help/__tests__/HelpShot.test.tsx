@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 // preloaded, so that the lazy zoom does not race the query timeout
 import '@/components/help/HelpShotZoom';
 import { HelpShot } from '@/components/help/HelpShot';
+import { searchEscape } from '@/lib/hooks/help';
 
 const shot = {
     id: 'x',
@@ -60,9 +61,16 @@ describe('HelpShot', () => {
         expect(await screen.findByRole('dialog')).toBeTruthy();
     });
 
-    it('is a plain picture when not zoomable', () => {
-        render(<HelpShot shot={shot} zoomable={false} />);
+    it('closes by the Esc of the search window when it is inside it', async () => {
+        render(<HelpShot shot={shot} inWindow />);
+        fireEvent.click(screen.getByRole('button'));
+        await screen.findByRole('dialog');
 
-        expect(screen.queryByRole('button')).toBeNull();
+        act(() => {
+            expect(searchEscape.take()).toBe(true);
+        });
+
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(searchEscape.take()).toBe(false);
     });
 });

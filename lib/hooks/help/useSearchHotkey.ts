@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 
-import { searchWindow, useSearchWindowOpen } from './search-window';
+import {
+    searchEscape,
+    searchWindow,
+    useSearchWindowOpen,
+} from './search-window';
 
 import { matchesChord } from '@/lib/utils/common/browser/hotkey';
 
@@ -30,7 +34,7 @@ export function useSearchHotkey(enabled: boolean) {
             if (e.repeat) return;
 
             if (chord) searchWindow.toggle();
-            else searchWindow.close();
+            else if (!searchEscape.take()) searchWindow.close();
         };
 
         window.addEventListener('keydown', onKey, true);

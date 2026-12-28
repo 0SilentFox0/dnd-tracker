@@ -78,6 +78,9 @@ function HelpSearchPanel() {
 
         if (!article || e.key !== 'Backspace') return;
 
+        // keys of a zoomed shot bubble here through its portal
+        if (!e.currentTarget.contains(e.target as Node)) return;
+
         if ((e.target as Element).closest(TEXT_FIELD)) return;
 
         e.preventDefault();

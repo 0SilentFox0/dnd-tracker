@@ -12,12 +12,12 @@ function Block({
     block,
     base,
     t,
-    zoomable,
+    inWindow,
 }: {
     block: HelpBlockDef;
     base: string;
     t: Translator;
-    zoomable: boolean;
+    inWindow: boolean;
 }) {
     if (block.kind === 'p') return <p>{t(base)}</p>;
 
@@ -27,7 +27,7 @@ function Block({
         return meta ? (
             <HelpShot
                 shot={{ id: block.id, meta, caption: t(base) }}
-                zoomable={zoomable}
+                inWindow={inWindow}
             />
         ) : null;
     }
@@ -162,11 +162,11 @@ function Group({
 export function HelpArticleView({
     article,
     t,
-    zoomableShots = true,
+    inWindow = false,
 }: {
     article: HelpArticleDef;
     t: Translator;
-    zoomableShots?: boolean;
+    inWindow?: boolean;
 }) {
     const render = (base: string, { block, index }: PlacedBlock) => (
         <Block
@@ -174,7 +174,7 @@ export function HelpArticleView({
             block={block}
             base={`${base}.b${index}`}
             t={t}
-            zoomable={zoomableShots}
+            inWindow={inWindow}
         />
     );
 
