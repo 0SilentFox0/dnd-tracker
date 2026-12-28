@@ -169,6 +169,21 @@
         "height": 900,
         "box": null
     },
+    "sheet-story": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "sheet-tabs": {
+        "width": 1194,
+        "height": 600,
+        "box": {
+            "x": 4.02,
+            "y": 13.36,
+            "w": 91.96,
+            "h": 8.67
+        }
+    },
     "show-button": {
         "width": 960,
         "height": 600,

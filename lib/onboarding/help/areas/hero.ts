@@ -13,9 +13,21 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'my-character' },
         related: ['player-quickstart', 'player-battle', 'dice-style'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 6 }] },
-            { blocks: [{ kind: 'p' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'sheet-overview' },
+                    { kind: 'p' },
+                ],
+            },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 6 },
+                    { kind: 'shot', id: 'sheet-tabs' },
+                ],
+            },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-story' }] },
         ],
     },
 ];

@@ -36,7 +36,7 @@ export interface ShotMeta {
 }
 
 /** Captured, the article block comes with its text: an id leaves this list together with that */
-export const AWAITING_ARTICLE: string[] = ['battle-dm-tools', 'sheet-overview', 'world-toolbar'];
+export const AWAITING_ARTICLE: string[] = ['battle-dm-tools', 'world-toolbar'];
 
 /** Each has a file, metadata and, unless awaiting one, a `shot` block in an article */
 export const SHOTS: ShotDef[] = [
@@ -212,6 +212,23 @@ export const SHOTS: ShotDef[] = [
         role: 'player',
         path: '/campaigns/{id}/character',
         steps: [{ waitFor: '.sheet-root' }],
+        target: null,
+    },
+    {
+        id: 'sheet-tabs',
+        fixture: 'demo',
+        role: 'player',
+        path: '/campaigns/{id}/character',
+        steps: [{ scroll: '[data-slot=hud-tabs]' }],
+        target: '[data-slot=hud-tabs] [role=tablist]',
+        crop: true,
+    },
+    {
+        id: 'sheet-story',
+        fixture: 'demo',
+        role: 'player',
+        path: '/campaigns/{id}/character?tab=story',
+        steps: [{ scroll: '[data-slot=hud-tabs]' }],
         target: null,
     },
     {
