@@ -1,1 +1,27 @@
-{}
+{
+    "battle-dm-tools": {
+        "width": 1440,
+        "height": 900,
+        "box": {
+            "x": 71.94,
+            "y": 6.22,
+            "w": 27.22,
+            "h": 34.67
+        }
+    },
+    "sheet-overview": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "world-toolbar": {
+        "width": 1440,
+        "height": 900,
+        "box": {
+            "x": 9.31,
+            "y": 7.11,
+            "w": 26.67,
+            "h": 5.33
+        }
+    }
+}

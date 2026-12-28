@@ -4,7 +4,6 @@ import path from 'node:path';
 import type { BrowserContext } from 'playwright';
 
 import {
-    PENDING_SHOTS,
     type ShotDef,
     type ShotMeta,
     SHOTS,
@@ -29,10 +28,8 @@ const META_FILE = path.join(
 function selected(ids: string[]): ShotDef[] {
     if (!ids.length) return SHOTS;
 
-    const all = [...SHOTS, ...PENDING_SHOTS];
-
     return ids.map((id) => {
-        const def = all.find((shot) => shot.id === id);
+        const def = SHOTS.find((shot) => shot.id === id);
 
         if (!def) throw new Error(`Unknown shot: ${id}`);
 
@@ -96,12 +93,6 @@ async function main() {
     if (args.includes('--login')) return login(baseURL);
 
     const defs = selected(args);
-
-    if (!defs.length) {
-        console.info('No shots to capture: name the ids.');
-
-        return;
-    }
 
     assertSeedTarget(process.env.DATABASE_URL, false);
     assertSignedInBefore();

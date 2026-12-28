@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { HELP_ARTICLES } from '@/lib/onboarding/help';
-import { PENDING_SHOTS, SHOTS } from '@/lib/onboarding/help/shots';
+import { AWAITING_ARTICLE, SHOTS } from '@/lib/onboarding/help/shots';
 import generated from '@/lib/onboarding/help/shots.generated.json';
 
 const DIR = path.join(process.cwd(), 'public', 'help-shots');
@@ -24,7 +24,7 @@ const ids = SHOTS.map((shot) => shot.id).sort();
 
 describe('help shots', () => {
     it('defines every shot of an article, and no other', () => {
-        expect(ids).toEqual(used);
+        expect(ids).toEqual([...used, ...AWAITING_ARTICLE].sort());
     });
 
     it('has a file and metadata for every def, and no orphans', () => {
@@ -42,11 +42,9 @@ describe('help shots', () => {
     });
 
     it('has unique ids and opens only campaign screens', () => {
-        const all = [...SHOTS, ...PENDING_SHOTS];
+        expect(new Set(ids).size).toBe(ids.length);
 
-        expect(new Set(all.map((shot) => shot.id)).size).toBe(all.length);
-
-        for (const shot of all)
+        for (const shot of SHOTS)
             expect(shot.path, shot.id).toMatch(/^\/campaigns\/\{id\}\//);
     });
 });

@@ -27,11 +27,15 @@ export interface ShotMeta {
     box: { x: number; y: number; w: number; h: number } | null;
 }
 
-/** Captured shots: each has a file, metadata and a `shot` block in an article */
-export const SHOTS: ShotDef[] = [];
+/** Captured, the article block comes with its text: an id leaves this list together with that */
+export const AWAITING_ARTICLE: string[] = [
+    'battle-dm-tools',
+    'sheet-overview',
+    'world-toolbar',
+];
 
-/** Not captured yet: `pnpm help:shots <id>`, then move to `SHOTS` together with the article block */
-export const PENDING_SHOTS: ShotDef[] = [
+/** Each has a file, metadata and, unless awaiting one, a `shot` block in an article */
+export const SHOTS: ShotDef[] = [
     {
         id: 'battle-dm-tools',
         fixture: 'demo',

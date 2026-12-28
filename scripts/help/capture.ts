@@ -11,6 +11,12 @@ const VIEWPORTS = {
 
 const TIMEOUT_MS = 20_000;
 
+// the account that captures is not the reader's: a blank avatar instead of its photo
+const ANONYMOUS_STYLE = `
+    a[href="/profile"] > span[aria-hidden] { background: var(--hud-line) !important }
+    a[href="/profile"] > span[aria-hidden] > * { visibility: hidden !important }
+`;
+
 const TOUR_VALUE = /^[a-z]+(\.[a-z0-9-]+)+$/;
 
 export const selectorOf = (value: string) =>
@@ -55,7 +61,7 @@ export function percentBox(
     };
 }
 
-/** English UI, and no onboarding hints: answered here, so nothing is written for the user */
+/** English UI, no onboarding hints and no admin link. Answered here, so nothing is written for the user */
 export async function prepareContext(context: BrowserContext, baseURL: string) {
     await context.addCookies([
         { name: 'NEXT_LOCALE', value: 'en', url: baseURL },
@@ -65,6 +71,9 @@ export async function prepareContext(context: BrowserContext, baseURL: string) {
     );
     await context.route('**/api/onboarding/flags', (route) =>
         route.fulfill({ json: { ok: true } })
+    );
+    await context.route('**/api/admin/me', (route) =>
+        route.fulfill({ json: { isAdmin: false } })
     );
 }
 
@@ -155,7 +164,10 @@ export async function captureShot(
 
     const box = bounds && percentBox(def.id, bounds, frame);
 
-    const png = await page.screenshot({ animations: 'disabled' });
+    const png = await page.screenshot({
+        animations: 'disabled',
+        style: ANONYMOUS_STYLE,
+    });
 
     return {
         webp: await sharp(png).webp({ quality: 80 }).toBuffer(),

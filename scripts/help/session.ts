@@ -1,8 +1,10 @@
+import { execFileSync, spawn } from 'node:child_process';
 import {
     chmodSync,
     existsSync,
     mkdirSync,
     readdirSync,
+    rmSync,
     writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -10,9 +12,20 @@ import { type Browser, type BrowserContext, chromium } from 'playwright';
 
 export const AUTH_FILE = path.join(process.cwd(), '.help-shots', 'auth.json');
 
+const PROFILE_DIR = path.join(process.cwd(), '.help-shots', 'profile');
+
+const CHROME =
+    process.env.HELP_SHOTS_CHROME ??
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
+const LOGIN_TIMEOUT_MS = 30 * 60 * 1000;
+
+const POLL_MS = 2000;
+
+// Chrome writes the cookie file lazily
+const FLUSH_MS = 3000;
 
 const LOGIN_HINT = 'Run `pnpm help:shots --login` and sign in.';
 
@@ -56,33 +69,144 @@ export function assertSignedInBefore(file = AUTH_FILE) {
         throw new Error(`No saved session at ${file}. ${LOGIN_HINT}`);
 }
 
-async function saveSession(context: BrowserContext) {
-    const state = await context.storageState();
+type State = Awaited<ReturnType<BrowserContext['storageState']>>;
+
+/** The session of this app only: a sign-in profile also holds the provider's cookies */
+export function localState(state: State, baseURL: string): State {
+    const { hostname, origin } = new URL(baseURL);
+
+    return {
+        cookies: state.cookies.filter((c) => c.domain === hostname),
+        origins: state.origins.filter((o) => o.origin === origin),
+    };
+}
+
+async function saveSession(context: BrowserContext, baseURL: string) {
+    const state = localState(await context.storageState(), baseURL);
 
     mkdirSync(path.dirname(AUTH_FILE), { recursive: true, mode: 0o700 });
     writeFileSync(AUTH_FILE, JSON.stringify(state), { mode: 0o600 });
     chmodSync(AUTH_FILE, 0o600);
 }
 
-export async function login(baseURL: string) {
-    const browser = await launchBrowser({ headless: false });
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const removeProfile = () =>
+    rmSync(PROFILE_DIR, { recursive: true, force: true, maxRetries: 5 });
+
+/** Reads the names only, never the values */
+function hasAuthCookie(hostname: string): boolean {
+    const file = ['Default/Network/Cookies', 'Default/Cookies']
+        .map((name) => path.join(PROFILE_DIR, name))
+        .find((candidate) => existsSync(candidate));
+
+    if (!file) return false;
+
+    const query = `select count(*) from cookies where host_key='${hostname}' and name like 'sb-%-auth-token%' and name not like '%code-verifier%'`;
 
     try {
-        const context = await browser.newContext({ baseURL });
+        const count = execFileSync(
+            'sqlite3',
+            [`file:${file}?mode=ro&immutable=1`, query],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+        );
 
+        return Number(count) > 0;
+    } catch {
+        // caught in the middle of a write
+        return false;
+    }
+}
+
+/** An ordinary Chrome without automation flags: Google refuses to sign in a driven one */
+async function signInByHand(baseURL: string) {
+    const browser = spawn(
+        CHROME,
+        [
+            `--user-data-dir=${PROFILE_DIR}`,
+            '--no-first-run',
+            '--no-default-browser-check',
+            '--new-window',
+            `${baseURL}/sign-in`,
+        ],
+        { stdio: 'ignore' }
+    );
+
+    let running = true;
+
+    const exited = new Promise<void>((resolve) => {
+        const done = () => {
+            running = false;
+            resolve();
+        };
+
+        browser.once('exit', done);
+        browser.once('error', done);
+    });
+
+    const abort = () => {
+        browser.kill();
+        removeProfile();
+        process.exit(130);
+    };
+
+    process.once('SIGINT', abort);
+    process.once('SIGTERM', abort);
+
+    try {
+        const { hostname } = new URL(baseURL);
+
+        const deadline = Date.now() + LOGIN_TIMEOUT_MS;
+
+        while (!hasAuthCookie(hostname)) {
+            if (!running || Date.now() > deadline)
+                throw new Error('Chrome was closed or timed out before sign-in.');
+
+            await sleep(POLL_MS);
+        }
+
+        await sleep(FLUSH_MS);
+    } finally {
+        browser.kill();
+        await exited;
+        process.off('SIGINT', abort);
+        process.off('SIGTERM', abort);
+    }
+}
+
+async function extractSession(baseURL: string) {
+    const context = await chromium.launchPersistentContext(PROFILE_DIR, {
+        channel: 'chrome',
+        headless: true,
+        // the defaults replace the keychain, and then the cookies cannot be decrypted
+        ignoreDefaultArgs: ['--use-mock-keychain', '--password-store=basic'],
+    });
+
+    try {
         const page = await context.newPage();
 
-        await page.goto('/sign-in');
-        console.info('Sign in (email and password) in the opened window.');
-        await page.waitForURL(
-            (url) =>
-                url.origin === baseURL && url.pathname.startsWith('/campaigns'),
-            { timeout: LOGIN_TIMEOUT_MS }
-        );
-        await saveSession(context);
+        await page.goto(`${baseURL}/campaigns`);
+
+        if (new URL(page.url()).pathname.startsWith('/sign-in'))
+            throw new Error('The sign-in was not accepted by the app.');
+
+        await saveSession(context, baseURL);
+    } finally {
+        await context.close();
+    }
+}
+
+export async function login(baseURL: string) {
+    removeProfile();
+    mkdirSync(PROFILE_DIR, { recursive: true, mode: 0o700 });
+
+    try {
+        console.info('Sign in in the opened Chrome window.');
+        await signInByHand(baseURL);
+        await extractSession(baseURL);
         console.info(`Session saved to ${AUTH_FILE}`);
     } finally {
-        await browser.close();
+        removeProfile();
     }
 }
 
@@ -144,6 +268,6 @@ export async function withSession(
         await run(context, userId);
     } finally {
         // the refresh token rotates: the next run needs the latest one
-        await saveSession(context);
+        await saveSession(context, baseURL);
     }
 }
