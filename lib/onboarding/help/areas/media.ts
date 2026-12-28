@@ -11,6 +11,14 @@ export const MEDIA_ARTICLES: HelpArticleDef[] = [
             '/campaigns/[id]/battles/[battleId]',
         ],
         related: ['dm-scenario-show', 'dm-battle', 'campaign-call'],
-        sections: [{ blocks: [{ kind: 'p' }] }, { blocks: [{ kind: 'p' }] }],
+        sections: [
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-soundboard' },
+                ],
+            },
+            { blocks: [{ kind: 'p' }] },
+        ],
     },
 ];

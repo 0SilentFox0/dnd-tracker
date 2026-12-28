@@ -799,7 +799,8 @@
     "sections": {
       "s0": {
         "heading": "Playing sounds",
-        "b0": "Open the soundboard and tap a pad: the sound plays for every player who has the campaign open. Use the preview button on a pad to hear it only on your device."
+        "b0": "Open the soundboard and tap a pad: the sound plays for every player who has the campaign open. Use the preview button on a pad to hear it only on your device.",
+        "b1": "The \"Soundboard\" in battle: pads with a preview button."
       },
       "s1": {
         "heading": "Your own sounds",
