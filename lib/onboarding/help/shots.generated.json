@@ -454,14 +454,149 @@
             "h": 5
         }
     },
-    "world-toolbar": {
+    "world-generator": {
+        "width": 960,
+        "height": 861,
+        "box": {
+            "x": 23.33,
+            "y": 5.52,
+            "w": 53.33,
+            "h": 88.85
+        }
+    },
+    "world-hero-eyes": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 70,
+            "y": 19.67,
+            "w": 30,
+            "h": 32.67
+        }
+    },
+    "world-interface-editor": {
         "width": 1440,
         "height": 900,
+        "box": null
+    },
+    "world-layers": {
+        "width": 960,
+        "height": 600,
         "box": {
-            "x": 9.31,
-            "y": 7.11,
-            "w": 26.67,
-            "h": 5.33
+            "x": 21.21,
+            "y": 46.67,
+            "w": 10.9,
+            "h": 6.67
+        }
+    },
+    "world-location-page": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "world-map-settings": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 53.13,
+            "y": 72.11,
+            "w": 43.75,
+            "h": 6.67
+        }
+    },
+    "world-player-layers": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 8.96,
+            "y": 19.67,
+            "w": 30,
+            "h": 24.67
+        }
+    },
+    "world-player-notes": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 50.94,
+            "y": 22.33,
+            "w": 48.13,
+            "h": 55.33
+        }
+    },
+    "world-player-trail": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 49.44,
+            "y": 49.08,
+            "w": 1.04,
+            "h": 1.67
+        }
+    },
+    "world-sessions": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 81.3,
+            "y": 56.5,
+            "w": 14.84,
+            "h": 6.67
+        }
+    },
+    "world-settlement-generator": {
+        "width": 960,
+        "height": 861,
+        "box": {
+            "x": 23.33,
+            "y": 5.52,
+            "w": 53.33,
+            "h": 88.85
+        }
+    },
+    "world-terrain-tools": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "world-tile-phone": {
+        "width": 390,
+        "height": 480,
+        "box": {
+            "x": 3.08,
+            "y": 10.03,
+            "w": 93.85,
+            "h": 80
+        }
+    },
+    "world-toolbar": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 13.96,
+            "y": 10.67,
+            "w": 40,
+            "h": 8
+        }
+    },
+    "world-trails": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 35,
+            "y": 19.67,
+            "w": 30,
+            "h": 24.67
+        }
+    },
+    "world-travel": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 75.77,
+            "y": 46.67,
+            "w": 16.23,
+            "h": 6.67
         }
     }
 }

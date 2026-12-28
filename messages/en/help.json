@@ -207,12 +207,14 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" button, \"World map\" tab) or from the map settings. The battle screen has its own layout."
+        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" button, \"World map\" tab) or from the map settings. The battle screen has its own layout.",
+        "b1": "The \"Map interface\" button in the map settings."
       },
       "s1": {
         "heading": "The editor",
         "b0": "Pick a block on the screen or in the list, then its zone and size. You can also drag its corner.",
-        "b1": {
+        "b1": "The layout editor of the world map with its list of blocks.",
+        "b2": {
           "i0": "Ready layouts: \"Standard\" and \"More map\".",
           "i1": "Preview as the DM or a player on three screen sizes.",
           "i2": "The call block is off by default; turn it on to give the video its own place."
@@ -460,12 +462,15 @@
     "sections": {
       "s0": {
         "heading": "Editor",
-        "b0": "\"World map\" in the DM menu: upload a map image, place locations (markers) and draw zones. A marker can lead to a nested map, such as a city inside a continent. Hidden markers and zones are visible only to the DM until you reveal them."
+        "b0": "\"World map\" in the DM menu: upload a map image, place locations (markers) and draw zones. A marker can lead to a nested map, such as a city inside a continent. Hidden markers and zones are visible only to the DM until you reveal them.",
+        "b1": "The map editor toolbar: \"Point\", \"Zone\", \"Entry point\", \"Enemy\" and more."
       },
       "s1": {
         "heading": "Hero travel",
-        "b0": "The \"Travel\" tool moves selected heroes to a point or location. \"Enter\" takes the party to a nested map, \"Exit\" brings it back. Every transition is written to the log; you can mark a rest in it, but it doesn't restore resources yet, it is only a record.",
-        "b1": "The \"Through the hero's eyes\" switch shows the map the way the chosen hero sees it, with their own fog."
+        "b0": "In \"Play\" mode choose heroes and a destination on the map, then press \"Move\". \"Enter\" takes the party to a nested map, \"Leave\" brings it back. Every transition is written to the log; you can mark a rest in it, but it doesn't restore resources yet, it is only a record.",
+        "b1": "The travel panel in \"Play\" mode with \"Pick destination\" and \"Move\".",
+        "b2": "The \"Through a hero's eyes\" switch shows the map the way the chosen hero sees it, with their own fog.",
+        "b3": "The \"Through a hero's eyes\" list: \"DM view\" and the heroes."
       },
       "s2": {
         "heading": "Showing to players",
@@ -482,22 +487,26 @@
       "s5": {
         "heading": "Sessions, trails and enemies",
         "b0": "Start a session in the \"Sessions\" panel: give it a name and a color. While it is active, every hero move is recorded in it and drawn on the map as a trail; the legend lists trails per session, and a click on a step opens its bubble. Ending a session stops recording, and steps made without a session are shown under \"No session\".",
-        "b1": "Drag a hero cluster on the map to move the heroes to a new point; the move is logged as a travel step.",
-        "b2": "The \"Enemy\" tool pins an enemy to the map with a name, icon, color and a private note. Enemies are visible only to you and never reach players."
+        "b1": "The \"Sessions\" list with \"New session\" under the travel log.",
+        "b2": "Drag a hero cluster on the map to move the heroes to a new point; the move is logged as a travel step.",
+        "b3": "The \"Enemy\" tool pins an enemy to the map with a name, icon, color and a private note. Enemies are visible only to you and never reach players."
       },
       "s6": {
         "heading": "Layers",
         "b0": "On the \"Layers\" panel (\"Build\" mode) create a layer: name, color and visibility, which is DM only, everyone or chosen heroes. A new marker goes into the active layer; a marker's layer can be changed in its card. A layer can carry an overlay image: upload it, press \"Position\" and drag it or resize by the corners, and the slider sets opacity. Fog clips the image the same way it clips the map.",
-        "b1": "When deleting a layer with markers, choose to keep the markers (they become visible to everyone who sees the map) or delete them with the layer. \"Through the hero's eyes\" shows layers exactly as the hero sees them."
+        "b1": "The \"Access\" tab of a layer on the \"Layers\" panel.",
+        "b2": "When deleting a layer with markers, choose to keep the markers (they become visible to everyone who sees the map) or delete them with the layer. \"Through a hero's eyes\" shows layers exactly as the hero sees them."
       },
       "s7": {
         "heading": "Location page",
         "b0": "Click “Open page” in a marker bubble: a banner and a Lore tab with rich text, tables and images. Text marked as a secret is hidden from players, and the page is visible exactly when its marker is. Changes save automatically; if the page was changed in another tab meanwhile, the editor offers to reload it.",
-        "b1": "The Facts tab: a template for the place type adds empty fields; tags and fields are visible to all players, so put hidden details in the description with the secret mark. The Inside tab collects places in a zone, the location's quests and the nested map by itself (the DM also sees enemies and scenes that mention the place). A gallery sits under the lore text. On the Inside tab the DM can also attach existing battles (the Launch button starts a prepared battle and shows it on screen) and music tracks (Play). Players never see these blocks."
+        "b1": "A location page: banner, tabs and a secret visible to the DM only.",
+        "b2": "The Facts tab: a template for the place type adds empty fields; tags and fields are visible to all players, so put hidden details in the description with the secret mark. The Inside tab collects places in a zone, the location's quests and the nested map by itself (the DM also sees enemies and scenes that mention the place). A gallery sits under the lore text. On the Inside tab the DM can also attach existing battles (the Launch button starts a prepared battle and shows it on screen) and music tracks (Play). Players never see these blocks."
       },
       "s8": {
         "heading": "Settlement maps",
-        "b0": "A map nested in a marker opens in the settlement editor. “Generate settlement” builds roads, plots, fields, a river, docks and a wall with towers for a hamlet up to a capital (pick the type, style, size and seed; “Another variant” rolls a new seed). The Look switch toggles the top-down schematic and the painted view without moving anything. Hand edits: pick a building, a group of houses, a wall, a road or a dock in the palette; the ghost shows whether it can be placed (red with a reason), Alt places despite a refusal; the eraser removes by click or radius, and the ground brush paints land and water. Where a road crosses a wall, a gate appears by itself; the Gate item places one by hand (it snaps to a wall)."
+        "b0": "A map nested in a marker opens in the settlement editor. “Generate settlement” builds roads, plots, fields, a river, docks and a wall with towers for a hamlet up to a capital (pick the type, style, size and seed; “Another variant” rolls a new seed). The Look switch toggles the top-down schematic and the painted view without moving anything. Hand edits: pick a building, a group of houses, a wall, a road or a dock in the palette; the ghost shows whether it can be placed (red with a reason), Alt places despite a refusal; the eraser removes by click or radius, and the ground brush paints land and water. Where a road crosses a wall, a gate appears by itself; the Gate item places one by hand (it snaps to a wall).",
+        "b1": "The \"Generate a settlement\" window with a preview and \"Open in editor\"."
       }
     }
   },
@@ -592,12 +601,14 @@
     "keywords": "карта світу, де мої герої, відкриті місця, нотатки, world map, where am I, discovered places, map notes, travel trail, layers",
     "sections": {
       "s0": {
-        "heading": "The \"Map\" tile",
-        "b0": "A \"Map\" tile appears on the campaign dashboard once the DM has prepared a map. It shows your heroes and the places they have already discovered; the rest is covered by fog, separate for each player."
+        "heading": "The \"World map\" tile",
+        "b0": "A \"World map\" tile appears on the campaign dashboard once the DM has prepared a map. It shows your heroes and the places they have already discovered; the rest is covered by fog, separate for each player.",
+        "b1": "The \"World map\" tile on the campaign dashboard."
       },
       "s1": {
         "heading": "Notes on places",
-        "b0": "Tap a discovered place: the \"Shared\" tab holds the party's notes, \"Mine\" holds private ones that only you see. A note can be attached to your hero."
+        "b0": "Tap a discovered place and press \"Read more\": the \"Shared\" tab holds the party's notes, \"Mine\" holds private ones that only you see. A note can be attached to your hero.",
+        "b1": "Notes on a place: the \"Shared\" and \"Mine\" tabs."
       },
       "s2": {
         "heading": "Map on the show screen",
@@ -605,11 +616,13 @@
       },
       "s3": {
         "heading": "Trail of your heroes",
-        "b0": "The map draws the trail your own heroes have walked, as a line with steps; tap a step to see the date and who was there. Other heroes' trails and the DM's pins are not shown to you."
+        "b0": "The map draws the trail your own heroes have walked, as a line with steps; tap a step to see the date and who was there. Other heroes' trails and the DM's pins are not shown to you.",
+        "b1": "A step of your heroes' trail on the map."
       },
       "s4": {
         "heading": "Layers",
-        "b0": "The DM can split the map into layers with their own images. You see only the layers opened to you; in the legend at the top left you can toggle them to declutter the map. This is only your own view and changes nothing for other players."
+        "b0": "The DM can split the map into layers with their own images. You see only the layers opened to you; in the legend at the top left you can toggle them to declutter the map. This is only your own view and changes nothing for other players.",
+        "b1": "The legend at the top left with layers and sessions."
       }
     }
   },
@@ -872,7 +885,8 @@
     "sections": {
       "s0": {
         "heading": "Where to start",
-        "b0": "In the world map editor choose Paint to draw from scratch or Generate to roll a random world. On an existing map the buttons sit in the image section of its settings; a new map gets them in the creation dialog once it has a name. A map attached to a marker can be a Region (the world painter, with the settlement generator one level deeper) or a Settlement; a marker with a city, village or castle icon defaults to Settlement."
+        "b0": "In the world map editor choose Paint to draw from scratch or Generate to roll a random world. On an existing map the buttons sit in the image section of its settings; a new map gets them in the creation dialog once it has a name. A map attached to a marker can be a Region (the world painter, with the settlement generator one level deeper) or a Settlement; a marker with a city, village or castle icon defaults to Settlement.",
+        "b1": "The \"Paint\" and \"Generate\" buttons in the map settings."
       },
       "s1": {
         "heading": "Tools",
@@ -883,13 +897,15 @@
           "i3": "Land objects (S): forests, mountains, faction castles and orc yurts; choose a type first, then Random or a specific kind, and set the size.",
           "i4": "Weather (F): paint an effect zone: blizzard, fog, storm, a sandstorm over deserts and more; effects also show in the Muted tone.",
           "i5": "Map style (Y): look of forests and mountains, palette and tone; on narrow screens the panel slides in."
-        }
+        },
+        "b1": "The terrain editor: tools on top, \"Map style\" and \"Save\"."
       },
       "s2": {
         "heading": "Generator",
         "b0": "A seed gives the same world every time; the dice button rolls another one and \"Another variant\" shows the next. Continents, relief, climate and the number of rivers are random for each seed. Pick the colour or ink style before opening the result.",
-        "b1": "The generated draft opens in the editor, so you can fix anything before saving.",
-        "b2": "Tone: on a coloured map with painted symbols you can switch between Muted and Bright in the editor panel. Bright gives lighter land, a clear blue sea with a soft glow along the coast, bigger mountains and no hill or grass symbols. The switch is not available for the ink style."
+        "b1": "The \"Generate a world\" window with a seed and \"Open in editor\".",
+        "b2": "The generated draft opens in the editor, so you can fix anything before saving.",
+        "b3": "Tone: on a coloured map with painted symbols you can switch between Muted and Bright in the editor panel. Bright gives lighter land, a clear blue sea with a soft glow along the coast, bigger mountains and no hill or grass symbols. The switch is not available for the ink style."
       },
       "s3": {
         "heading": "Saving",
