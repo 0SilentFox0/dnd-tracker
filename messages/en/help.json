@@ -23,12 +23,12 @@
       },
       "s2": {
         "heading": "How to invite players",
-        "b0": "The invite code is in the \"Campaign settings\" block on the campaign page. A player enters it on the campaigns page via \"Join a campaign\". The \"New code\" button next to the code creates a new one: the old code and the links you have sent stop working. When you remove a player, the code changes by itself.",
+        "b0": "The invite code is in the campaign page header. A player enters it on the campaigns page via \"Join a campaign\". The \"New code\" button next to the code creates a new one: the old code and the links you have sent stop working. When you remove a player, the code changes by itself.",
         "b1": "The invite code with its copy and \"New code\" buttons."
       },
       "s3": {
         "heading": "Hero drafts",
-        "b0": "A player without a hero creates a draft. It appears in \"Characters\" marked \"pending approval\". You approve it and the hero becomes active, or send it back with a comment.",
+        "b0": "A player without a hero creates a draft. It appears in \"Characters\" under \"Awaiting approval\". You approve it and the hero becomes active, or send it back with a comment.",
         "b1": "A player's draft under \"Awaiting approval\".",
         "b2": "A draft never enters a battle, the balance or the party summary until you approve it."
       }
@@ -559,7 +559,8 @@
           "i2": "\"Magic\" - the spellbook.",
           "i3": "\"Inventory\" - equipment, backpack and money.",
           "i4": "\"Traits\" - levels, choices and the progression tree.",
-          "i5": "\"Story\" - biography, goals (the DM sees them too) and your personal notes (only you see them)."
+          "i5": "\"Story\" - biography, goals (the DM sees them too) and your personal notes (only you see them).",
+          "i6": "\"Journal\" - the history of rests and resource changes."
         },
         "b2": "The hero sheet on a phone.",
         "b3": "A new level comes after battles; a level-up marker will appear on the sheet."
@@ -673,7 +674,7 @@
       },
       "s1": {
         "heading": "When players see them",
-        "b0": "Players see an acquaintance once the section where it was created is marked as played; a journal entry once its own section is played. The section is enabled with the \"Acquaintances are available to players\" switch in the campaign settings. You see everything: hidden items are marked \"Hidden\". Turning the switch on later does not notify players.",
+        "b0": "Players see an acquaintance once the section where it was created is marked as played; a journal entry once its own section is played. The section is enabled with the \"Acquaintances available to players\" switch in the campaign settings. You see everything: hidden items are marked \"Hidden\". Turning the switch on later does not notify players.",
         "b1": "The \"Hidden\" mark: players do not see this one yet.",
         "b2": "The \"Acquaintances available to players\" switch."
       },
@@ -846,7 +847,8 @@
           "i2": "\"Magic\" - spell slots and the spellbook.",
           "i3": "\"Inventory\" - equipment, backpack and money.",
           "i4": "\"Traits\" - choices, race, the progression tree and free skill points.",
-          "i5": "\"Story\" - biography, goals and private notes."
+          "i5": "\"Story\" - biography, goals and private notes.",
+          "i6": "\"Journal\" - the history of rests and resource changes."
         },
         "b2": "The tabs of the hero sheet."
       },
@@ -871,7 +873,7 @@
       "s1": {
         "heading": "Objectives and notes",
         "b0": "Each quest has objectives; finished ones get a checkmark. The DM may keep some objectives hidden until the party learns about them in play. Party notes are visible to all players.",
-        "b1": "\"Track\" pins a quest to the active list so it stays in view. Tracking is personal.",
+        "b1": "\"Track quest\" pins a quest to the active list so it stays in view. Tracking is personal.",
         "b2": "The quest objectives and the \"Track quest\" button."
       }
     }
