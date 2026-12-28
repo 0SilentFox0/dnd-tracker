@@ -1,7 +1,10 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
-import { castChoice, type PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
+import {
+    castChoice,
+    type PricedSpell,
+} from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { isFree, priceOf } from '@/lib/utils/battle/spell/pay/price';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
@@ -147,14 +150,18 @@ export function payBlockReason(
 ): LogLine | undefined {
     const layer = layerOf(caster);
 
-    if (!layer || isFree(layer, castChoice(rules, spell))) return undefined;
+    if (!layer) return undefined;
+
+    const choice = castChoice(rules, spell);
+
+    if (isFree(layer, choice)) return undefined;
 
     const resource = castResourceOf(rules, caster);
 
-    if (!resource || resource.options?.(caster, castChoice(rules, spell))?.length)
+    if (!resource || resource.options?.(caster, choice)?.length)
         return undefined;
 
-    const gate = resource.canCast(caster, castChoice(rules, spell));
+    const gate = resource.canCast(caster, choice);
 
     if (gate.ok || !gate.shortage) return undefined;
 

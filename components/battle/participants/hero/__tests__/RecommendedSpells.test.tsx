@@ -58,6 +58,31 @@ describe('RecommendedSpells', () => {
         });
     });
 
+    it('dims an unpayable spell and says why', async () => {
+        turn.isMyTurn = true;
+
+        render(
+            <RecommendedSpells
+                spells={book({ id: 's1', name: 'Shield', level: 1 })}
+                level={1}
+                affordable={() => false}
+                notesOf={() => ({ reason: 'Бракує мани' })}
+            />
+        );
+
+        const card = screen.getByRole('button', { name: 'Shield' });
+
+        expect(card.getAttribute('aria-disabled')).toBe('true');
+
+        fireEvent.click(card);
+        expect(requestSpellBook).not.toHaveBeenCalled();
+
+        fireEvent.focus(card);
+        expect(
+            (await screen.findAllByText('Бракує мани')).length
+        ).toBeGreaterThan(0);
+    });
+
     it('shows at most 4 spells of the level, native and stronger first', () => {
         turn.isMyTurn = true;
 

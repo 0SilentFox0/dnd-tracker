@@ -11,19 +11,22 @@ import {
     canCastFromSlot,
     castableByGrant,
 } from '@/lib/utils/battle/flows/spell/grants';
+import type { PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
 import { canAfford } from '@/lib/utils/battle/spell/pay/reader';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 
-type SpellRef = { id: string; level: number };
+type SpellRef = PricedSpell & { grantKey?: string };
 
 /** A spell from an ability or an item is paid by its grant, any other by the cast resource */
-const canPayFor = (
+export const canPayFor = (
     p: BattleParticipant,
     spell: SpellRef,
     rules: Pick<Ruleset, 'system'>
 ): boolean =>
+    // an inline grant tile is its own grant
+    !!spell.grantKey ||
     castableByGrant(p, spell.id) ||
     (canCastFromSlot(p, spell.id) && canAfford(rules, p, spell));
 

@@ -5,21 +5,26 @@ import { spellSlotCostLabel } from '@/lib/utils/battle/flows';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { payOptions } from '@/lib/utils/battle/spell/pay/reader';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
+import { canCastAnySpell } from '@/lib/utils/battle/view/dock/hero';
 import { testFailLine } from '@/lib/utils/battle/view/magic';
 import { quickCast } from '@/lib/utils/battle/view/quick-cast';
 import {
     fictionalHero,
     layerExample,
     layerFields,
-    PAY_CARDS,
-    payCardsOf,
     weightExamples,
 } from '@/lib/utils/rules/magic-layers/cards';
 import { magicLayerConflicts } from '@/lib/utils/rules/magic-layers/conflicts';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import {
+    PAY_CARDS,
+    payCardsOf,
+} from '@/lib/utils/rules/magic-layers/payment';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import { missingRestEvents } from '@/lib/utils/rules/rest-kinds';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
 import { caster as wfrpCaster } from '@/systems/wfrpmagic/rules/__tests__/fixtures';
 import type { BattleParticipant } from '@/types/battle';
@@ -89,6 +94,69 @@ describe('quick card of a spell', () => {
         expect(card.reason).toBeUndefined();
     });
 
+    const granted = (p: BattleParticipant): BattleParticipant => ({
+        ...p,
+        spellcasting: {
+            ...p.spellcasting,
+            slotSpells: [],
+            grants: [{ spellId: 'sp', via: 'grant' } as never],
+        },
+    });
+
+    it('is live when an item pays and the reserve is empty', () => {
+        const caster = granted(spent(hero(rules), 24));
+
+        const card = quickCast(caster, spell, rules);
+
+        expect(card.affordable).toBe(true);
+        expect(card.reason).toBeUndefined();
+    });
+
+    it('is live for a d20 wand while no copy is prepared', () => {
+        const copies = parseRules({
+            system: { key: 'dnd5e' },
+            magicLayers: { ...MAGIC_LAYERS_DEFAULTS, payment: 'copies' },
+        });
+
+        const fireball = { id: 'sp', name: 'Fireball', level: 3 } as BookSpell;
+
+        const marked = withMagicLayer(fictionalHero('Мая'), {
+            rules: copies,
+            stored: {},
+        });
+
+        expect(quickCast(marked, fireball, copies).affordable).toBe(false);
+        expect(quickCast(granted(marked), fireball, copies)).toMatchObject({
+            affordable: true,
+            reason: undefined,
+        });
+    });
+
+    it('is live for an inline grant tile', () => {
+        const tile = {
+            id: 'g1',
+            grantKey: 'g1',
+            name: 'Tile',
+            level: 0,
+        } as BookSpell;
+
+        const caster = spent(hero(rules), 24);
+
+        expect(quickCast(caster, tile, rules).affordable).toBe(true);
+        expect(canCastAnySpell(caster, [tile], rules)).toBe(true);
+    });
+
+    it('default rules keep the very same hero and resource', () => {
+        const plain = parseRules({ system: { key: 'dnd5e' } });
+
+        const mage = fictionalHero('Мая');
+
+        expect(withMagicLayer(mage, { rules: plain, stored: {} })).toBe(mage);
+        expect(castResourceOf(plain, mage)).toBe(
+            ruleSystemOf(plain).magic.resource
+        );
+    });
+
     it('a hero without a mark is left as before', () => {
         const card = quickCast(makeParticipant({ id: 'p' }), spell, rules);
 
@@ -104,7 +172,7 @@ describe('texts of a weighed price', () => {
         expect(payOptions(rules, hero(rules), spell)[0]?.label).toMatchObject({
             message: 'battleWizards.spell.pay.manaWeighed',
             params: {
-                weight: { message: 'rest.sheetRoll.difficulty' },
+                weight: { message: 'wfrpMagic.spellWeight' },
                 amount: 6,
                 cost: 6,
                 left: 18,
@@ -173,7 +241,7 @@ describe('rules screen of a base with weights', () => {
             'Мана'
         );
 
-        expect(summary.key).toBe('rulesWeight.preview.mana');
+        expect(summary.values.amount).toBe(6);
         expect(summary.values.max).toBeGreaterThan(0);
         expect(summary.values.price).toBe(6);
         expect(cast).toBeDefined();

@@ -87,6 +87,8 @@ export function toBookSpell(row: BookSpellRow): BookSpell {
         row.componentFlags
     ).data;
 
+    const rules = spellRules(readSpellDefinition(row));
+
     return {
         id,
         name,
@@ -99,6 +101,8 @@ export function toBookSpell(row: BookSpellRow): BookSpell {
         ...(ingredients?.length && { ingredients }),
         ...(componentFlags && { componentFlags }),
         ...(row.components && { components: row.components }),
-        ...spellRules(readSpellDefinition(row)),
+        ...rules,
+        // a row without a casting is known to weigh nothing, unlike a spell that carries none
+        ...(!rules.casting && row.casting !== undefined && { casting: null }),
     };
 }

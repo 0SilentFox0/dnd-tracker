@@ -117,7 +117,7 @@ export interface SpellRules {
     executionMode?: SpellExecutionMode;
     dice?: number;
     cost?: SpellCost;
-    casting?: SpellCastingTime;
+    casting?: SpellCastingTime | null;
     targeting?: SpellTargeting;
     resolution?: SpellResolution;
     spellEffects?: SpellEffect[];

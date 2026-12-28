@@ -1,7 +1,9 @@
 import { canPay } from '@/lib/utils/battle/economy/access';
 import { costOfSpell } from '@/lib/utils/battle/economy/costs';
-import { canAfford, layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { castableByGrant } from '@/lib/utils/battle/flows/spell/grants';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { spellActionNotes } from '@/lib/utils/battle/view/dock/action-price';
+import { canPayFor } from '@/lib/utils/battle/view/dock/hero';
 import { payBlockReason } from '@/lib/utils/battle/view/magic';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -15,12 +17,16 @@ export function quickCast(
 ) {
     const { price, reason } = spellActionNotes(hero, spell, rules);
 
+    const granted = !!spell.grantKey || castableByGrant(hero, spell.id);
+
     return {
         // without a mark the slots are checked by the book, as before
         affordable:
             canPay(hero, costOfSpell(spell), rules) &&
-            (!layerOf(hero) || canAfford(rules, hero, spell)),
+            (!layerOf(hero) || canPayFor(hero, spell, rules)),
         price,
-        reason: reason ?? payBlockReason(rules, hero, spell),
+        reason:
+            reason ??
+            (granted ? undefined : payBlockReason(rules, hero, spell)),
     };
 }

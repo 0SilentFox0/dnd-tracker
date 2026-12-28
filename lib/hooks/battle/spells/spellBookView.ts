@@ -1,5 +1,6 @@
 import type { useBattleSceneData } from '@/lib/hooks/battle/scene/context/useBattleScene';
 import { slotCostLabelOf } from '@/lib/hooks/battle/spells/spell-book-labels';
+import { outOfSlots } from '@/lib/hooks/battle/spells/spell-slot-gate';
 import type { useCastChoices } from '@/lib/hooks/battle/spells/useCastChoices';
 import type { useIngredientPlan } from '@/lib/hooks/battle/spells/useIngredientPlan';
 import type { useSpellBookTargets } from '@/lib/hooks/battle/spells/useSpellBookTargets';
@@ -436,11 +437,7 @@ type SpellBookView = ReturnType<typeof buildSpellBookView>;
 /** The spell cannot be cast now: cast by hand, out of slots or actions, silenced, or over a limit */
 export const castBlocked = (view: SpellBookView, spell: BookSpell) =>
     spell.executionMode === 'manual' ||
-    // a marked hero may owe something for a level 0 spell too
-    ((spell.level > 0 || view.layered) &&
-        !view.grantLabel(spell) &&
-        (view.noSlot(spell) ||
-            (!view.slot.options.length && view.slotLeft(spell.level) === 0))) ||
+    outOfSlots(view, spell) ||
     view.unpicked(spell) ||
     view.costUsed(spell) ||
     view.verbalBlocked(spell) ||

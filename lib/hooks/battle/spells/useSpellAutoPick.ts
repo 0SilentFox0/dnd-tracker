@@ -1,15 +1,14 @@
 import { useState } from 'react';
 
+import {
+    outOfSlots,
+    type SlotGateView,
+} from '@/lib/hooks/battle/spells/spell-slot-gate';
 import type { BookSpell } from '@/types/content/spells';
 
-type BookView = {
+type BookView = SlotGateView & {
     costUsed(s: BookSpell): boolean;
-    noSlot(s: BookSpell): boolean;
     verbalBlocked(s: BookSpell): boolean;
-    grantLabel(s: BookSpell): unknown;
-    slotLeft(level: number): number;
-    slot: { options: unknown[] };
-    layered: boolean;
     unpicked(s: BookSpell): boolean;
 };
 
@@ -21,12 +20,7 @@ function castsWithoutChoice(s: BookSpell, view: BookView): boolean {
         !view.costUsed(s) &&
         !view.verbalBlocked(s) &&
         !view.unpicked(s) &&
-        !(
-            (s.level > 0 || view.layered) &&
-            !view.grantLabel(s) &&
-            (view.noSlot(s) ||
-                (!view.slot.options.length && view.slotLeft(s.level) === 0))
-        )
+        !outOfSlots(view, s)
     );
 }
 
