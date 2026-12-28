@@ -329,15 +329,7 @@ export function buildSpellBookView({
     spells,
     byLevel,
     selected,
-    flags: {
-        magic,
-        attackDice,
-        free,
-        special,
-        bypassCost,
-        bypassReserve,
-        universalSlot,
-    },
+    flags,
     targeting: { state, view: aiming },
     saveTargets,
     source: {
@@ -354,6 +346,8 @@ export function buildSpellBookView({
     castChoices,
     wideningOf,
 }: SpellBookViewInput) {
+    const { magic, attackDice, free, special, universalSlot } = flags;
+
     const order = scene.battle.initiativeOrder;
 
     const map = scene.battle.map ?? null;
@@ -374,7 +368,7 @@ export function buildSpellBookView({
         spells,
         selected,
         state,
-        flags: { free, special, bypassCost, bypassReserve },
+        flags,
         source: { grantsOf, grantOf, canSlot, slotChoices, selectedGrant },
         layer,
     });
