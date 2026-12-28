@@ -15,6 +15,12 @@ const halfLayer = (layer: CastLayer): CastLayer => ({
     ...layer,
     prices: halved(layer.prices),
     healthPrices: halved(layer.healthPrices),
+    ...(layer.weight && {
+        weight: {
+            perUnit: layer.weight.perUnit / 2,
+            healthPerUnit: layer.weight.healthPerUnit / 2,
+        },
+    }),
 });
 
 export const canHalve = (

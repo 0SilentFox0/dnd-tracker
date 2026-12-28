@@ -66,7 +66,13 @@ export function outOfBattle(
         ...p,
         spellcasting: {
             ...p.spellcasting,
-            layer: { ...layer, prices: layer.prices.map(() => 0) },
+            layer: {
+                ...layer,
+                prices: layer.prices.map(() => 0),
+                ...(layer.weight && {
+                    weight: { ...layer.weight, perUnit: 0 },
+                }),
+            },
         },
     };
 }

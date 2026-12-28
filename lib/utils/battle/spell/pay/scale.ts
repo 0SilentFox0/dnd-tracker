@@ -85,13 +85,16 @@ function counted(layer: CastLayer, rules: ScaleRules): ReserveSpec {
         paid: (before, after) => {
             const spent = room(before) - room(after);
 
-            return spent > 0
-                ? layer.prices.indexOf(spent) + 1 || 'unknown'
-                : null;
+            if (spent <= 0) return null;
+
+            return layer.weight
+                ? 'unknown'
+                : layer.prices.indexOf(spent) + 1 || 'unknown';
         },
         // a scale is not burnt a second time by suppression: the spell weakens instead
         remaining: () => 0,
-        hasAvailable: (caster) => !!stateOf(caster) && room(caster) >= cheapest,
+        hasAvailable: (caster) =>
+            !!stateOf(caster) && (!!layer.weight || room(caster) >= cheapest),
     };
 }
 

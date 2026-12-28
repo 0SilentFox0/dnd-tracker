@@ -27,13 +27,15 @@ export function slotOptions(
     caster: BattleParticipant | null,
     spellLevel: number,
     rules: Pick<Ruleset, 'system'>,
-    spellId = ''
+    spellId = '',
+    casting?: object | null
 ): SlotOption[] {
     if (caster && layerOf(caster))
         return casterPicksSlot(caster, rules)
             ? payOptions(rules, caster, {
                   id: spellId,
                   level: spellLevel,
+                  casting,
               }).map(({ key, castLevel, left, label }) => ({
                   key,
                   castLevel,
@@ -97,12 +99,15 @@ export const spellBlockedBySlots = (
     level: number,
     free: boolean,
     rules: Pick<Ruleset, 'system'>,
-    spellId = ''
+    spellId = '',
+    casting?: object | null
 ): boolean => {
-    if (!caster || free || level <= 0) return false;
+    if (!caster || free) return false;
 
     if (layerOf(caster))
-        return !canAfford(rules, caster, { id: spellId, level });
+        return !canAfford(rules, caster, { id: spellId, level, casting });
+
+    if (level <= 0) return false;
 
     return (
         casterPicksSlot(caster, rules) &&

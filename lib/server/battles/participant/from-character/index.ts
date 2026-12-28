@@ -18,6 +18,7 @@ import {
     magicSpellIds,
     namedSpellIds,
     type SpellLevels,
+    weighingOf,
     withMagicLayer,
 } from '@/lib/utils/battle/spell/pay/build';
 import type {
@@ -31,6 +32,7 @@ import {
 import { type Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { withColumnView } from '@/lib/utils/rules/systems/columns/column-view';
+import { SpellCastingTimeSchema } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 
 export { equipmentGearOf };
@@ -40,7 +42,7 @@ function finalizeCharacter(
     character: CharacterFromPrisma,
     build: BuildRefs['build'],
     rules: Ruleset,
-    spells: { levels: SpellLevels; names: Record<string, string> }
+    spells: SpellFacts
 ): BattleParticipant {
     const system = ruleSystemOf(rules);
 
@@ -89,12 +91,58 @@ function finalizeCharacter(
     );
 }
 
+interface SpellFacts {
+    levels: SpellLevels;
+    names: Record<string, string>;
+    weights?: Record<string, number>;
+}
+
+type FactRow = {
+    id: string;
+    level: number;
+    name?: string;
+    casting?: unknown;
+};
+
+function factsOf(
+    rows: FactRow[],
+    rules: Ruleset,
+    named: ReadonlySet<string>
+): SpellFacts {
+    const weighing = weighingOf(rules);
+
+    return {
+        levels: Object.fromEntries(rows.map(({ id, level }) => [id, level])),
+        names: Object.fromEntries(
+            rows.flatMap(({ id, name }) =>
+                named.has(id) && name !== undefined ? [[id, name]] : []
+            )
+        ),
+        ...(weighing && {
+            weights: Object.fromEntries(
+                rows.map(({ id, level, casting }) => [
+                    id,
+                    weighing.of(
+                        {
+                            level,
+                            casting:
+                                SpellCastingTimeSchema.safeParse(casting).data,
+                        },
+                        rules
+                    ),
+                ])
+            ),
+        }),
+    };
+}
+
 async function loadSpells(
     campaignId: string,
     rules: Ruleset,
     knownSpells: readonly string[],
-    stored: unknown
-): Promise<{ levels: SpellLevels; names: Record<string, string> }> {
+    stored: unknown,
+    context: CampaignSpellContext | undefined
+): Promise<SpellFacts> {
     const named = new Set(namedSpellIds(rules, knownSpells, stored));
 
     const ids = [
@@ -103,19 +151,27 @@ async function loadSpells(
 
     if (ids.length === 0) return { levels: {}, names: {} };
 
-    const rows = await prisma.spell.findMany({
-        where: { campaignId, id: { in: ids } },
-        select: { id: true, level: true, name: true },
-    });
+    const weighed = !!weighingOf(rules);
 
-    return {
-        levels: Object.fromEntries(rows.map(({ id, level }) => [id, level])),
-        names: Object.fromEntries(
-            rows.flatMap(({ id, name }) =>
-                named.has(id) ? [[id, name]] : []
-            )
-        ),
-    };
+    // the start of a battle has read every spell of the campaign already
+    const loaded =
+        weighed && named.size === 0 && context?.spells.some((s) => 'casting' in s)
+            ? context.spells.filter((s) => ids.includes(s.id))
+            : undefined;
+
+    const rows =
+        loaded ??
+        (await prisma.spell.findMany({
+            where: { campaignId, id: { in: ids } },
+            select: {
+                id: true,
+                level: true,
+                name: true,
+                ...(weighed && { casting: true }),
+            },
+        }));
+
+    return factsOf(rows, rules, named);
 }
 
 export async function createBattleParticipantFromCharacter(
@@ -172,7 +228,8 @@ export async function createBattleParticipantFromCharacter(
             ...participant.spellcasting.knownSpells,
             ...(participant.spellcasting.slotSpells ?? []),
         ],
-        character.resources
+        character.resources,
+        context
     );
 
     return finalizeCharacter(participant, character, refs.build, rules, spells);

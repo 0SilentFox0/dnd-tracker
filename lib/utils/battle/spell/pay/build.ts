@@ -33,7 +33,16 @@ export interface MagicLayerInput {
     /** The raw `resources` of the sheet: prepared copies are read even when nothing is kept between battles */
     stored: unknown;
     levels?: SpellLevels;
+    /** Spell weights by id, for a base that prices by them */
+    weights?: Readonly<Record<string, number>>;
     names?: Readonly<Record<string, string>>;
+}
+
+/** The system's weighing when the campaign pays by it */
+export function weighingOf(rules: Ruleset) {
+    return rules.magicLayers.payment === 'system'
+        ? undefined
+        : ruleSystemOf(rules).magic.spellWeight;
 }
 
 const marks = (l: MagicLayersRules): boolean =>
@@ -53,6 +62,9 @@ export function magicSpellIds(
     stored: unknown
 ): string[] {
     const { payment, mana } = rules.magicLayers;
+
+    if (weighingOf(rules))
+        return [...new Set([...knownSpells, ...usedCharges(rules, stored)])];
 
     if (payment === 'mana' && mana.max !== 'slots') return [...knownSpells];
 
@@ -88,6 +100,15 @@ function namedSpells({
     return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
 
+// a spell an item or a trait grants brings no reserve of its own
+const knows = (
+    p: BattleParticipant,
+    values: Readonly<Record<string, number>> = {}
+): boolean =>
+    (p.spellcasting.slotSpells ?? p.spellcasting.knownSpells).some(
+        (id) => (values[id] ?? 0) > 0
+    );
+
 function manaPool(
     p: BattleParticipant,
     input: MagicLayerInput,
@@ -100,17 +121,17 @@ function manaPool(
     const priceOfRows = (list: typeof rows) =>
         list.reduce((sum, r) => sum + (prices[r.level - 1] ?? 0) * r.max, 0);
 
-    // a spell an item or a trait grants brings no mana of its own
-    const knowsLeveled = () =>
-        (p.spellcasting.slotSpells ?? p.spellcasting.knownSpells).some(
-            (id) => (input.levels?.[id] ?? 0) > 0
-        );
+    const weighing = weighingOf(input.rules);
+
+    // a base with weights has no slot table to read the maximum from
+    const formula =
+        mana.max === 'slots' ? weighing?.defaultMax : mana.max;
 
     const max = clamp(
-        mana.max === 'slots'
+        !formula
             ? priceOfRows(rows)
-            : knowsLeveled()
-              ? resolveFlat(mana.max, p)
+            : weighing || knows(p, input.levels)
+              ? resolveFlat(formula, p)
               : 0,
         0,
         MAX_MANA
@@ -214,7 +235,10 @@ export function withMagicLayer(
 ): BattleParticipant {
     const layers = input.rules.magicLayers;
 
-    if (!marks(layers)) return p;
+    const weighing = weighingOf(input.rules);
+
+    // under weights only a hero who knows a spell that costs something is marked
+    if (!marks(layers) || (weighing && !knows(p, input.weights))) return p;
 
     const { resource } = ruleSystemOf(input.rules).magic;
 
@@ -228,7 +252,15 @@ export function withMagicLayer(
         top: topSlotLevel(slots),
         raise: resource?.picksSlot(p) ?? false,
         ...(layers.payment === 'mana' &&
-            layers.mana.max === 'slots' && { tabled: true as const }),
+            layers.mana.max === 'slots' &&
+            !weighing && { tabled: true as const }),
+        ...(weighing && {
+            weight: {
+                perUnit: layers.weight.perUnit,
+                healthPerUnit: layers.weight.healthPerUnit,
+            },
+            testFail: layers.weight.testFail,
+        }),
         ...(layers.payment === 'copies' && { places: placesByLevel(slots) }),
     };
 

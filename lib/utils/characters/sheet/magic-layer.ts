@@ -1,6 +1,6 @@
 import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { castChoice, isFree } from '@/lib/utils/battle/spell/pay/choice';
 import {
     COPY_PREFIX,
     MANA_KEY,
@@ -120,7 +120,11 @@ function castsOf(
 
     return Object.fromEntries(
         spells
-            .filter((s) => s.level > 0 && castableOutOfCombat(s))
+            .filter(
+                (s) =>
+                    castableOutOfCombat(s) &&
+                    !isFree(layer, castChoice(rules, s))
+            )
             .map((spell) => {
                 const offered = (
                     resource.options?.(caster, castChoice(rules, spell)) ?? []

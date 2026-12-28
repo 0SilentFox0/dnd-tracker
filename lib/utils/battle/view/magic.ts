@@ -1,9 +1,9 @@
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { spellAttackBonus } from '@/lib/utils/battle/spell/numbers/power';
-import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { castChoice, type PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
-import { priceOf } from '@/lib/utils/battle/spell/pay/price';
+import { isFree, priceOf } from '@/lib/utils/battle/spell/pay/price';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
@@ -67,13 +67,19 @@ export function spellCounter(
 export function spellPriceTag(
     rules: Ruleset,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): LogLine | undefined {
     const layer = layerOf(caster);
 
-    if (!layer || spell.level <= 0) return undefined;
+    if (!layer) return undefined;
 
-    const price = priceOf(layer, { level: spell.level }, spell.level);
+    const choice = castChoice(rules, spell);
+
+    if (isFree(layer, choice)) return undefined;
+
+    if (layer.weight && choice.weight === undefined) return undefined;
+
+    const price = priceOf(layer, choice, spell.level);
 
     switch (layer.pay) {
         case 'mana':
@@ -107,11 +113,11 @@ export function spellPriceTag(
 export function payBlockReason(
     rules: Ruleset,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): LogLine | undefined {
     const layer = layerOf(caster);
 
-    if (!layer || spell.level <= 0) return undefined;
+    if (!layer || isFree(layer, castChoice(rules, spell))) return undefined;
 
     const resource = castResourceOf(rules, caster);
 

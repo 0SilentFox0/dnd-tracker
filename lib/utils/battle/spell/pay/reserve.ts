@@ -1,3 +1,5 @@
+import { isFree } from './price';
+
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type {
     CastResourceChoice,
@@ -64,7 +66,8 @@ function pickLevel(
 
     const picked = Number(tail);
 
-    if (head !== prefix || !picked)
+    // only a weight makes a level 0 cast cost anything
+    if (head !== prefix || (!picked && !(layer.weight && tail === '0')))
         return { ok: false, error: API_ERRORS.SLOT_MISSING };
 
     if (picked < level) return { ok: false, error: API_ERRORS.SLOT_TOO_LOW };
@@ -81,7 +84,10 @@ export function reserveResource(spec: ReserveSpec): RuleSystemMagicResource {
         caster: BattleParticipant,
         choice: CastResourceChoice
     ): CastResourceGate => {
-        if (choice.level <= 0) return { ok: true };
+        if (isFree(layer, choice)) return { ok: true };
+
+        if (layer.weight && choice.weight === undefined)
+            return { ok: false, error: API_ERRORS.SLOT_MISSING };
 
         const picked = pickLevel(spec, choice);
 
@@ -107,11 +113,14 @@ export function reserveResource(spec: ReserveSpec): RuleSystemMagicResource {
         spend: (caster, choice) => {
             const picked = pickLevel(spec, choice);
 
-            return choice.level > 0 && picked.ok
+            return !isFree(layer, choice) && picked.ok
                 ? spec.take(caster, choice, picked.level)
                 : caster;
         },
         slotKeyFor: (caster, level) => {
+            // a level says nothing about a weight: the cast itself asks the price
+            if (layer.weight) return `${prefix}:${level}`;
+
             const can =
                 level > 0 &&
                 (spec.probe?.(caster, level) ??
@@ -120,7 +129,8 @@ export function reserveResource(spec: ReserveSpec): RuleSystemMagicResource {
             return can ? `${prefix}:${level}` : undefined;
         },
         options: (caster, choice) =>
-            choice.level <= 0
+            isFree(layer, choice) ||
+            (layer.weight && choice.weight === undefined)
                 ? []
                 : levelsFor(layer, choice.level)
                       .flatMap((level) => {

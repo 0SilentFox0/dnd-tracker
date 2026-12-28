@@ -16,10 +16,13 @@ import {
 } from '@/lib/utils/battle/spell/cast/steps/pay-cost';
 import type { CastTestPhase } from '@/lib/utils/battle/spell/cast/steps/prepare-cast-test';
 import { spellGesturesFail } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { canHalve, type CastShare } from '@/lib/utils/battle/spell/pay/share';
 import type {
     CastSpellParams,
     CastSpellResult,
 } from '@/lib/utils/battle/types/spell-process';
+import type { BattleParticipant } from '@/types/battle';
 
 export interface CompleteCastInput {
     state: SpellCastState;
@@ -29,6 +32,16 @@ export interface CompleteCastInput {
     phase: CastTestPhase;
     cost: CastCost;
     cast: (params: CastSpellParams) => CastSpellResult;
+}
+
+/** A failed test of the base costs what the campaign says, only where the price follows the weight */
+function testFailShare(
+    caster: BattleParticipant,
+    slotKey: string | undefined
+): CastShare {
+    const share = layerOf(caster)?.testFail ?? 'full';
+
+    return share === 'half' && !canHalve(caster, slotKey) ? 'full' : share;
 }
 
 export function completeCast({
@@ -58,7 +71,9 @@ export function completeCast({
 
     if (settle && (!settle.cast.success || params.cancelledBy !== undefined))
         return fizzleCast(state, {
-            cost,
+            cost: settle.cast.success
+                ? cost
+                : { ...cost, share: testFailShare(readyCaster, cost.slotKey) },
             settle,
             finish,
             ...(settle.cast.success && { cancelledBy: params.cancelledBy }),

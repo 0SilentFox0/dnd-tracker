@@ -131,6 +131,9 @@ export function withVeiledLayer<
             layer: {
                 ...layer,
                 prices: layer.prices.map(() => 0),
+                ...(layer.weight && {
+                    weight: { ...layer.weight, perUnit: 0 },
+                }),
                 veiled: true,
             },
         },

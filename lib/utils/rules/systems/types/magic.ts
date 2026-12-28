@@ -107,6 +107,8 @@ export interface CastResourceChoice {
     slotKey?: string;
     /** Resources kept per spell (copies, charges) pay only for this one */
     spellId?: string;
+    /** The spell's own weight where the base prices by it; absent: unknown, not free */
+    weight?: number;
 }
 
 /** One way to pay for a cast */
@@ -367,8 +369,21 @@ export interface SpellAttackRoll {
     hit: boolean;
 }
 
+export interface RuleSystemSpellWeight {
+    /** 0 is free */
+    of(
+        spell: { level: number; casting?: { magic?: SpellMagic } },
+        rules: Ruleset
+    ): number;
+    label: AppMessageKey;
+    /** The maximum of mana where the campaign names no formula */
+    defaultMax: { formula: string };
+}
+
 export interface RuleSystemMagic {
     resource?: RuleSystemMagicResource;
+    /** A base whose spell level says too little: a campaign's price follows this instead of the level */
+    spellWeight?: RuleSystemSpellWeight;
     /** Attack roll of a spell against a target; absent means the base has none and a spell with an attack hits without a roll */
     attackRoll?(ctx: SpellAttackRollCtx): SpellAttackRoll;
     /** Natural result of a save roll that decides it outright; null for any other roll */

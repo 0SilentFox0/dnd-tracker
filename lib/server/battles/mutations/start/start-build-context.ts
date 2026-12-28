@@ -4,6 +4,7 @@ import { CampaignRole } from '@/lib/constants/campaign/campaigns';
 import { prisma } from '@/lib/db';
 import { dmIdsOf } from '@/lib/server/battles/store/dm-ids';
 import { systemServerOf } from '@/lib/server/systems/lookup';
+import { weighingOf } from '@/lib/utils/battle/spell/pay/build';
 import type {
     CampaignSpellContext,
     CharacterFromPrisma,
@@ -143,15 +144,17 @@ export async function buildCampaignContextForStart(
         ),
     ];
 
-    // the spells of the campaign serve only the modules that teach a hero by group or list
+    // the spells of the campaign serve the modules that teach a hero by group or list, and prices by weight
     const learnsFromList =
         !!systemServerOf(rules).participant?.learnedSpells?.length;
+
+    const weighed = !!weighingOf(rules);
 
     const [races, spells, batchArtifacts] = await Promise.all([
         raceFilters.length > 0
             ? prisma.race.findMany({ where: { campaignId, OR: raceFilters } })
             : [],
-        characters.length > 0 && learnsFromList
+        characters.length > 0 && (learnsFromList || weighed)
             ? prisma.spell.findMany({
                   where: { campaignId },
                   select: {
@@ -159,6 +162,7 @@ export async function buildCampaignContextForStart(
                       level: true,
                       lists: true,
                       spellGroup: { select: { id: true } },
+                      ...(weighed && { casting: true }),
                   },
               })
             : [],

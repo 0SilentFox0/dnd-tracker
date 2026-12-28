@@ -54,12 +54,16 @@ export function manaResource(
         paid: (before, after) => {
             const spent = currentMana(before) - currentMana(after);
 
-            return spent > 0
-                ? layer.prices.indexOf(spent) + 1 || 'unknown'
-                : null;
+            if (spent <= 0) return null;
+
+            return layer.weight
+                ? 'unknown'
+                : layer.prices.indexOf(spent) + 1 || 'unknown';
         },
         remaining: currentMana,
+        // under a weight some spells are free and the rest are asked one by one
         hasAvailable: (caster) =>
-            !!manaLeft(caster) && currentMana(caster) >= cheapest,
+            !!layer.weight ||
+            (!!manaLeft(caster) && currentMana(caster) >= cheapest),
     });
 }

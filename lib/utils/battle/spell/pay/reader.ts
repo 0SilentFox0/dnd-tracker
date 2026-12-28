@@ -1,4 +1,5 @@
-import { castChoice } from './choice';
+import { castChoice, type PricedSpell } from './choice';
+import { isFree } from './price';
 import { castResourceOf } from './resource';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
@@ -12,8 +13,6 @@ import type { CastLayer } from '@/types/battle/cast-layer';
 
 type PayRules = Pick<Ruleset, 'system'> &
     Partial<Pick<Ruleset, 'magicLayers'>>;
-
-type SpellRef = { id: string; level: number };
 
 /** The hero's mark of a campaign payment; creatures never carry one */
 export const layerOf = (caster: BattleParticipant): CastLayer | undefined =>
@@ -30,7 +29,7 @@ export const isFallbackHealth = (
 export const payOptions = (
     rules: PayRules,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): CastOption[] =>
     castResourceOf(rules, caster)?.options?.(
         caster,
@@ -41,13 +40,21 @@ export const payOptions = (
 export function canAfford(
     rules: PayRules,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): boolean {
     const resource = castResourceOf(rules, caster);
 
-    if (!resource || !spellNeedsSlot(spell.level)) return true;
+    if (!resource) return true;
 
-    return layerOf(caster)
-        ? payOptions(rules, caster, spell).length > 0
-        : resource.canCast(caster, castChoice(rules, spell)).ok;
+    const layer = layerOf(caster);
+
+    const choice = castChoice(rules, spell);
+
+    if (!layer)
+        return (
+            !spellNeedsSlot(spell.level) ||
+            resource.canCast(caster, choice).ok
+        );
+
+    return isFree(layer, choice) || payOptions(rules, caster, spell).length > 0;
 }

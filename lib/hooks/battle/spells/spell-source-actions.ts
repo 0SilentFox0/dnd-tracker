@@ -15,7 +15,13 @@ export function spellSourceActions({
     const pick = (s: BookSpell) => {
         const slots =
             !bypassCost && canSlot(s)
-                ? slotOptions(caster, s.level, scene.battle.rules, s.id)
+                ? slotOptions(
+                      caster,
+                      s.level,
+                      scene.battle.rules,
+                      s.id,
+                      s.casting
+                  )
                 : [];
 
         const { grant, slot } = defaultSource(caster, grantsOf(s), {

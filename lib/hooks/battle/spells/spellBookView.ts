@@ -214,7 +214,8 @@ function spellChecks({
                 s.level,
                 bypassCost,
                 scene.battle.rules,
-                s.id
+                s.id,
+                s.casting
             ),
         verbalBlocked: (s: BookSpell) =>
             !!caster &&

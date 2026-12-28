@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/battle/spell/cast/steps/refusals';
 import { testedResolutionOk } from '@/lib/utils/battle/spell/cast/steps/tested-resolution';
 import { castUtility } from '@/lib/utils/battle/spell/cast/steps/utility';
+import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { layerRollMissing } from '@/lib/utils/battle/spell/pay/roll';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
 import type {
@@ -79,6 +80,23 @@ function runCast(params: CastSpellParams, spell: ChosenSpell): CastSpellResult {
             targetsBefore,
         });
 
+    const cost = castCostOf(params);
+
+    const refuse = (asked: ChosenSpell) =>
+        refuseIfUnpayable({
+            params,
+            cost,
+            caster: readyCaster,
+            spell: asked,
+            targetsBefore,
+            flow,
+        });
+
+    // a price by weight is known before the test, so a refusal keeps the dice and the channelled SL
+    const early = layerOf(readyCaster)?.weight ? refuse(spell) : undefined;
+
+    if (early) return early;
+
     const phase = prepareCastTest({
         params,
         source,
@@ -91,16 +109,7 @@ function runCast(params: CastSpellParams, spell: ChosenSpell): CastSpellResult {
         testRoll,
     });
 
-    const cost = castCostOf(params);
-
-    const unpayable = refuseIfUnpayable({
-        params,
-        cost,
-        caster: readyCaster,
-        spell: phase.spell,
-        targetsBefore,
-        flow,
-    });
+    const unpayable = refuse(phase.spell);
 
     if (unpayable) return unpayable;
 
