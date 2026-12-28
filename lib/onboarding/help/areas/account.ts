@@ -9,8 +9,15 @@ export const ACCOUNT_ARTICLES: HelpArticleDef[] = [
         open: { href: '/settings/dice' },
         related: ['player-battle', 'player-character-sheet'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'dice-preview' }] },
+            {
+                blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 4 },
+                    { kind: 'shot', id: 'dice-colors' },
+                    { kind: 'shot', id: 'dice-save' },
+                ],
+            },
             {
                 blocks: [
                     { kind: 'p' },

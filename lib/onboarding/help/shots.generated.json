@@ -104,6 +104,31 @@
             "h": 24.67
         }
     },
+    "dice-colors": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 48.48,
+            "y": 48.9,
+            "w": 42.66,
+            "h": 45
+        }
+    },
+    "dice-preview": {
+        "width": 1440,
+        "height": 900,
+        "box": null
+    },
+    "dice-save": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 69.48,
+            "y": 78.57,
+            "w": 21.67,
+            "h": 8
+        }
+    },
     "hero-draft-form": {
         "width": 1440,
         "height": 900,

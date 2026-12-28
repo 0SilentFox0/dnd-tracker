@@ -819,7 +819,8 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "Every player and DM can give their dice a look of their own. Other people in your campaigns see it when you roll in battle, on the show page or from your character sheet."
+        "b0": "Every player and DM can give their dice a look of their own. Other people in your campaigns see it when you roll in battle, on the show page or from your character sheet.",
+        "b1": "The Dice page with the live preview."
       },
       "s1": {
         "heading": "How to change it",
@@ -829,7 +830,9 @@
           "i1": "Change the material and the colors; any manual edit switches the preset to Custom.",
           "i2": "Optionally upload a square picture and set its opacity.",
           "i3": "Press Save. \"Reset to default\" returns to Classic and removes the picture."
-        }
+        },
+        "b2": "Dice presets and colors.",
+        "b3": "Material, image and the \"Save\" button."
       },
       "s2": {
         "heading": "Good to know",
