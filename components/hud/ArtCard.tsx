@@ -27,6 +27,8 @@ export function ArtBackdrop({
             style={{ '--group-accent': accent } as CSSProperties}
             className={cn(
                 'pointer-events-none absolute inset-y-0 left-0 -z-10 overflow-hidden rounded-l-xl bg-[radial-gradient(120%_120%_at_30%_40%,color-mix(in_srgb,var(--group-accent)_40%,transparent),transparent_70%)] [mask-image:linear-gradient(to_right,#000_55%,transparent)]',
+                // dark art fading into light parchment leaves a grey smear: cut it with a gold line instead
+                'in-data-[palette=parchment]:[mask-image:linear-gradient(to_right,#000_76%,transparent_76%)] in-data-[palette=parchment]:after:absolute in-data-[palette=parchment]:after:inset-y-0 in-data-[palette=parchment]:after:left-[calc(76%-1px)] in-data-[palette=parchment]:after:w-px in-data-[palette=parchment]:after:bg-hud-accent',
                 className
             )}
         >
