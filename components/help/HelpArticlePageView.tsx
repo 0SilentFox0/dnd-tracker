@@ -3,8 +3,9 @@ import { ChevronLeft } from 'lucide-react';
 
 import { HelpArticleFooter } from '@/components/help/HelpArticleFooter';
 import { HelpLink } from '@/components/help/HelpLink';
-import { HudSection } from '@/components/hud/form';
-import { HudPage, HudPageHeader, HudPill } from '@/components/hud/page';
+import { HelpCanvas } from '@/components/help/ornament/HelpCanvas';
+import { HelpIcon } from '@/components/help/ornament/HelpMedallion';
+import { HudPage, HudPill } from '@/components/hud/page';
 import { HelpArticleView } from '@/components/onboarding/HelpArticleView';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { getTranslator } from '@/lib/i18n/translate/translator';
@@ -27,34 +28,48 @@ export async function HelpArticlePageView({ slug }: { slug: string }) {
 
     const system = helpSystemName(article.slug, terms);
 
-    const related = (article.related ?? []).flatMap((id) =>
-        getHelpArticle(id) ? [{ slug: id, title: t(`${id}.title`) }] : []
-    );
+    // drawn here, so the icon map stays out of the client bundle
+    const related = (article.related ?? []).flatMap((id) => {
+        const other = getHelpArticle(id);
+
+        return other
+            ? [
+                  {
+                      slug: id,
+                      title: t(`${id}.title`),
+                      icon: (
+                          <HelpIcon
+                              name={other.icon}
+                              className="size-7 shrink-0"
+                          />
+                      ),
+                  },
+              ]
+            : [];
+    });
 
     return (
-        <HudPage>
-            <HudPageHeader
-                title={t(`${article.slug}.title`)}
-                actions={
+        <HudPage className="max-w-[83rem] min-[1800px]:max-w-[90rem]">
+            <HelpCanvas area={article.area}>
+                <header className="mb-8 space-y-2 @4xl:w-[44%]">
                     <HelpLink
                         href={helpPath(undefined, undefined, article.area)}
-                        className="ds-interactive flex items-center gap-1 rounded-lg text-sm text-hud-accent-fg hover:underline"
+                        className="ds-interactive inline-flex items-center gap-1 rounded-lg text-base text-hud-accent-fg hover:underline"
                     >
                         <ChevronLeft aria-hidden className="size-4" />
                         {common(`helpSearch.areas.${article.area}`)}
                     </HelpLink>
-                }
-            />
-            <HudSection panel>
-                {system && <HudPill tone="meta">{system}</HudPill>}
-                <div className="@container">
-                    <p className="mb-4 max-w-[70ch] text-base text-hud-muted @4xl:text-lg">
+                    <h1 className="help-title hud-sc text-2xl leading-tight sm:text-3xl">
+                        {t(`${article.slug}.title`)}
+                    </h1>
+                    {system && <HudPill tone="meta">{system}</HudPill>}
+                    <p className="text-base text-hud-text sm:text-lg">
                         {t(`${article.slug}.summary`)}
                     </p>
-                    <HelpArticleView article={article} t={t} />
-                    <HelpArticleFooter article={article} related={related} />
-                </div>
-            </HudSection>
+                </header>
+                <HelpArticleView article={article} t={t} />
+                <HelpArticleFooter article={article} related={related} />
+            </HelpCanvas>
         </HudPage>
     );
 }

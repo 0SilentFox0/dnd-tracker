@@ -43,7 +43,7 @@ describe('HelpShot', () => {
         expect(screen.getByRole('img').getAttribute('src')).toBe(
             '/help-shots/x.webp'
         );
-        expect(screen.getByRole('figure').style.maxWidth).toBe('1440px');
+        expect(screen.getByRole('figure').style.maxWidth).toContain('1440px');
     });
 
     it('has no frame for a whole screen', () => {

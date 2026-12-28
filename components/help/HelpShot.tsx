@@ -24,30 +24,32 @@ function ShotImage({ shot }: { shot: Shot }) {
     const { id, meta, caption } = shot;
 
     return (
-        <span className="relative block overflow-hidden rounded-lg border border-hud-line">
-            <Image
-                src={shotSrc(id)}
-                alt={caption}
-                width={meta.width}
-                height={meta.height}
-                // already a WebP at 2x: the optimizer would compress it a second time
-                unoptimized
-                className="h-auto w-full"
-            />
-            {meta.box && (
-                // the pictures are dark in both palettes, so the frame does not follow the parchment accent
-                <span
-                    data-slot="shot-frame"
-                    aria-hidden
-                    className="pointer-events-none absolute rounded-lg border-3 border-amber-300 shadow-[0_0_12px_rgba(0,0,0,.6)]"
-                    style={{
-                        left: `${meta.box.x}%`,
-                        top: `${meta.box.y}%`,
-                        width: `${meta.box.w}%`,
-                        height: `${meta.box.h}%`,
-                    }}
+        <span className="help-frame">
+            <span className="relative block overflow-hidden rounded-lg">
+                <Image
+                    src={shotSrc(id)}
+                    alt={caption}
+                    width={meta.width}
+                    height={meta.height}
+                    // already a WebP at 2x: the optimizer would compress it a second time
+                    unoptimized
+                    className="h-auto w-full"
                 />
-            )}
+                {meta.box && (
+                    // the pictures are dark in both palettes, so the frame does not follow the parchment accent
+                    <span
+                        data-slot="shot-frame"
+                        aria-hidden
+                        className="pointer-events-none absolute rounded-lg border-3 border-amber-300 shadow-[0_0_12px_rgba(0,0,0,.6)]"
+                        style={{
+                            left: `${meta.box.x}%`,
+                            top: `${meta.box.y}%`,
+                            width: `${meta.box.w}%`,
+                            height: `${meta.box.h}%`,
+                        }}
+                    />
+                )}
+            </span>
         </span>
     );
 }
@@ -69,10 +71,17 @@ export function HelpShot({
 
     const image = <ShotImage shot={shot} />;
 
+    const { width, height } = shot.meta;
+
+    // the frame is added around the picture, so the picture itself keeps its own pixels
+    const frame = '2 * var(--help-frame-pad) + 4px';
+
     return (
         <figure
             className="mx-auto space-y-1.5"
-            style={{ maxWidth: shownWidth(shot.meta) }}
+            style={{
+                maxWidth: `calc(${shownWidth(shot.meta)}px + ${frame})`,
+            }}
         >
             <HudButton
                 aria-label={t('enlarge')}
@@ -86,7 +95,7 @@ export function HelpShot({
             >
                 {image}
             </HudButton>
-            <figcaption className="text-sm text-hud-muted @4xl:text-base">
+            <figcaption className="px-1.5 pt-1.5 text-sm text-(--help-caption) @4xl:text-base">
                 {shot.caption}
             </figcaption>
             {loaded && (
@@ -97,9 +106,12 @@ export function HelpShot({
                     inWindow={inWindow}
                     description={shot.caption}
                 >
+                    {/* also narrow enough for the whole shot to fit the window height */}
                     <div
-                        className="mx-auto"
-                        style={{ maxWidth: shot.meta.width }}
+                        className="help-article mx-auto p-1"
+                        style={{
+                            maxWidth: `calc(min(${width}px, (90dvh - 13rem) * ${width / height}) + ${frame})`,
+                        }}
                     >
                         <ShotImage shot={shot} />
                     </div>

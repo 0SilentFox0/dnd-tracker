@@ -46,8 +46,10 @@ describe('buildHelpDocs', () => {
                     slug: 'a',
                     area: 'start',
                     audience: 'all',
+                    icon: 'home',
                     sections: [
                         {
+                            icon: 'home',
                             blocks: [
                                 { kind: 'p' },
                                 { kind: 'list', count: 2 },

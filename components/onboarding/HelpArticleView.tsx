@@ -1,8 +1,10 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, Fragment, type ReactNode } from 'react';
 
+import '@/components/help/ornament/help.css';
 import { HelpKeys } from '@/components/help/HelpKeys';
 import { HelpLink } from '@/components/help/HelpLink';
 import { HelpShot } from '@/components/help/HelpShot';
+import { HelpMedallion } from '@/components/help/ornament/HelpMedallion';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { shotMetaOf, shownWidth } from '@/lib/onboarding/help/shot-meta';
 import type { HelpArticleDef, HelpBlockDef } from '@/lib/onboarding/types';
@@ -44,7 +46,7 @@ function Block({
 
     if (block.kind === 'list') {
         return (
-            <ul className="list-disc space-y-1.5 pl-5">
+            <ul className="help-list space-y-0.5">
                 {Array.from({ length: block.count }, (_, k) => (
                     <li key={k}>{t(`${base}.i${k}`)}</li>
                 ))}
@@ -55,7 +57,7 @@ function Block({
     return (
         <HelpLink
             href={block.href}
-            className="inline-block text-hud-accent-fg hover:underline"
+            className="inline-block text-(--help-title) underline underline-offset-4"
         >
             {t(base)}
         </HelpLink>
@@ -76,6 +78,9 @@ function groupBlocks(blocks: HelpBlockDef[]) {
     }[] = [];
 
     blocks.forEach((block, index) => {
+        // not captured yet: the text around it stays one column
+        if (block.kind === 'shot' && !shotMetaOf(block.id)) return;
+
         const last = groups.at(-1);
 
         if (block.kind === 'shot') {
@@ -117,29 +122,40 @@ function groupBlocks(blocks: HelpBlockDef[]) {
 
 function Group({
     group: { text, shots, after, shotWidth },
+    heading,
     children: render,
 }: {
+    /** heads the first group of a section, in the text column */
+    heading?: ReactNode;
     group: ReturnType<typeof groupBlocks>[number];
     children: (placed: PlacedBlock) => ReactNode;
 }) {
-    const beside = text.length > 0 && shotWidth > 0;
+    const beside = (text.length > 0 || !!heading) && shotWidth > 0;
 
     const column = cn(
-        'max-w-[70ch] space-y-3',
+        'min-w-0 max-w-[70ch] space-y-3.5',
         beside && '@4xl:col-start-1'
     );
 
     return (
         <div
             className={cn(
-                'space-y-3',
+                'space-y-4',
                 beside &&
-                    '@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_minmax(0,min(60%,var(--shot)))] @4xl:grid-rows-[auto_1fr] @4xl:items-start @4xl:gap-x-8 @4xl:gap-y-3 @4xl:space-y-0'
+                    '@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_minmax(0,min(60%,var(--shot)))] @4xl:grid-rows-[auto_1fr] @4xl:items-start @4xl:gap-x-14 @4xl:gap-y-3.5 @4xl:space-y-0'
             )}
-            style={{ '--shot': `${shotWidth}px` } as CSSProperties}
+            style={
+                {
+                    // the frame around a shot: see HelpShot
+                    '--shot': `calc(${shotWidth}px + 2 * var(--help-frame-pad) + 4px)`,
+                } as CSSProperties
+            }
         >
-            {text.length > 0 && (
-                <div className={column}>{text.map(render)}</div>
+            {(text.length > 0 || heading) && (
+                <div className={column}>
+                    {heading}
+                    {text.map(render)}
+                </div>
             )}
             {shots.length > 0 && (
                 <div
@@ -179,22 +195,55 @@ export function HelpArticleView({
     );
 
     return (
-        <div className="@container">
-            <div className="space-y-8 text-base leading-relaxed text-hud-ink @4xl:text-lg">
+        <div className={cn('help-article @container', inWindow && 'help-compact')}>
+            <div
+                className={cn(
+                    'text-base leading-relaxed text-hud-ink',
+                    !inWindow && '@4xl:text-lg'
+                )}
+            >
                 {article.sections.map((section, i) => {
                     const base = `${article.slug}.sections.s${i}`;
 
-                    return (
-                        <section key={i} className="space-y-3">
-                            <h2 className="hud-sc text-xl text-hud-ink @4xl:text-2xl">
+                    const heading = (
+                        <h2
+                            className={cn(
+                                'help-heading hud-sc leading-tight',
+                                inWindow ? 'text-xl' : 'text-xl sm:text-2xl'
+                            )}
+                        >
+                            <HelpMedallion name={section.icon} />
+                            <span className="help-heading-title">
                                 {t(`${base}.heading`)}
-                            </h2>
-                            {groupBlocks(section.blocks).map((group, g) => (
-                                <Group key={g} group={group}>
-                                    {(placed) => render(base, placed)}
-                                </Group>
-                            ))}
-                        </section>
+                            </span>
+                        </h2>
+                    );
+
+                    return (
+                        <Fragment key={i}>
+                            {i > 0 && (
+                                <div
+                                    aria-hidden
+                                    className={cn(
+                                        'help-rule',
+                                        inWindow ? 'my-5' : 'my-6'
+                                    )}
+                                >
+                                    <span />
+                                </div>
+                            )}
+                            <section className="space-y-4">
+                                {groupBlocks(section.blocks).map((group, g) => (
+                                    <Group
+                                        key={g}
+                                        group={group}
+                                        heading={g === 0 ? heading : undefined}
+                                    >
+                                        {(placed) => render(base, placed)}
+                                    </Group>
+                                ))}
+                            </section>
+                        </Fragment>
                     );
                 })}
             </div>

@@ -1,3 +1,4 @@
+import type { HelpIconKey } from '@/lib/constants/platform/help-icons';
 export type OnboardingRole = 'dm' | 'player';
 
 export type OnboardingAudience = OnboardingRole | 'all';
@@ -86,7 +87,8 @@ export interface HelpArticleDef {
     pages?: string[];
     open?: { rail: string | Record<OnboardingRole, string> } | { href: string };
     related?: string[];
-    sections: { blocks: HelpBlockDef[] }[];
+    icon: HelpIconKey;
+    sections: { icon: HelpIconKey; blocks: HelpBlockDef[] }[];
 }
 
 export type ChecklistState = 'open' | 'collapsed' | 'hidden';

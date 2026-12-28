@@ -10,6 +10,7 @@ const article = (open?: HelpArticleDef['open']): HelpArticleDef => ({
     slug: 'a',
     area: 'maps',
     audience: 'all',
+    icon: 'maps',
     open,
     sections: [],
 });

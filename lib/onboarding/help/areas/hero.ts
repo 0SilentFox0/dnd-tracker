@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const HERO_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'player-character-sheet',
+        slug: 'player-character-sheet', icon: 'hero',
         area: 'hero',
         audience: 'all',
         pages: [
@@ -14,7 +14,7 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
         related: ['player-quickstart', 'player-battle', 'dice-style'],
         sections: [
             {
-                blocks: [
+                icon: 'hero', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'sheet-overview' },
                     { kind: 'p' },
@@ -22,13 +22,13 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                blocks: [
+                icon: 'skills', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 7 },
                     { kind: 'shot', id: 'sheet-tabs' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-story' }] },
+            { icon: 'journal', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-story' }] },
         ],
     },
 ];

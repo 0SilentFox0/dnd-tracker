@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const BATTLE_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-units-balance',
+        slug: 'dm-units-balance', icon: 'units',
         area: 'battle',
         audience: 'dm',
         pages: [
@@ -14,24 +14,24 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         related: ['dm-battle', 'dm-battle-plan', 'dm-world'],
         sections: [
             {
-                blocks: [
+                icon: 'units', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'unit-lore' },
                 ],
             },
             {
-                blocks: [
+                icon: 'scales', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-balance' },
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-reserve' }] },
+            { icon: 'sheet', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-reserve' }] },
         ],
     },
     {
-        slug: 'dm-battle',
+        slug: 'dm-battle', icon: 'battle',
         area: 'battle',
         audience: 'dm',
         pages: [
@@ -49,14 +49,14 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         ],
         sections: [
             {
-                blocks: [
+                icon: 'battle', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-list' },
                     { kind: 'shot', id: 'battle-join' },
                 ],
             },
             {
-                blocks: [
+                icon: 'maps', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-doors' },
@@ -66,7 +66,7 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                blocks: [
+                icon: 'time', blocks: [
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'battle-dm-tools' },
                     { kind: 'p' },
@@ -75,15 +75,15 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
                     { kind: 'shot', id: 'battle-crit-setting' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-music' }] },
+            { icon: 'music', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-music' }] },
             {
-                blocks: [
+                icon: 'library', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-maps-page' },
                 ],
             },
             {
-                blocks: [
+                icon: 'world', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'battle-generate' },
@@ -92,7 +92,7 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'dm-battle-plan',
+        slug: 'dm-battle-plan', icon: 'journal',
         area: 'battle',
         audience: 'dm',
         pages: [
@@ -102,16 +102,16 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'battles' },
         related: ['dm-battle', 'dm-units-balance'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'journal', blocks: [{ kind: 'p' }] },
             {
-                blocks: [
+                icon: 'trigger', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'battle-plan-editor' },
                 ],
             },
             {
-                blocks: [
+                icon: 'time', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-plan-pending' },
                     { kind: 'p' },
@@ -120,16 +120,16 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'player-battle',
+        slug: 'player-battle', icon: 'battle',
         area: 'battle',
         audience: 'player',
         pages: ['/campaigns/[id]/battles/[battleId]'],
         open: { rail: { dm: 'battles', player: 'battle' } },
         related: ['player-character-sheet', 'player-quickstart', 'dice-style'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-join' }] },
+            { icon: 'key', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'battle-join' }] },
             {
-                blocks: [
+                icon: 'time', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-initiative' },
                     { kind: 'list', count: 4 },
@@ -139,23 +139,23 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                blocks: [
+                icon: 'spells', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-enemy-card' },
                 ],
             },
             {
-                blocks: [
+                icon: 'skills', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-hero-card' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'skull', blocks: [{ kind: 'p' }] },
         ],
     },
     {
-        slug: 'dm-battle-interface',
+        slug: 'dm-battle-interface', icon: 'settings',
         area: 'battle',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/interface'],
@@ -163,20 +163,20 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
         related: ['dm-battle', 'dm-world-interface'],
         sections: [
             {
-                blocks: [
+                icon: 'help', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-layout-menu' },
                 ],
             },
             {
-                blocks: [
+                icon: 'tools', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-layout-editor' },
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'battle-layout-actions' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { icon: 'battle', blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },
 ];

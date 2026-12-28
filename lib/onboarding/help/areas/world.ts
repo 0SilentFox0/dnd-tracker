@@ -2,37 +2,37 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const WORLD_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-world-map',
+        slug: 'dm-world-map', icon: 'maps',
         area: 'world',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/world'],
         open: { rail: 'world' },
         related: ['dm-world-terrain', 'dm-world-interface', 'player-world-map'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'world-toolbar' }] },
+            { icon: 'tools', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'world-toolbar' }] },
             {
-                blocks: [
+                icon: 'footprint', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-travel' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-hero-eyes' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }] },
             {
-                blocks: [
+                icon: 'journal', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-marker-notes' },
                 ],
             },
             {
-                blocks: [
+                icon: 'scenario', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-bindings' },
                 ],
             },
             {
-                blocks: [
+                icon: 'time', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-sessions' },
                     { kind: 'p' },
@@ -40,21 +40,21 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                blocks: [
+                icon: 'layers', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-layers' },
                     { kind: 'p' },
                 ],
             },
             {
-                blocks: [
+                icon: 'overview', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-location-page' },
                     { kind: 'p' },
                 ],
             },
             {
-                blocks: [
+                icon: 'backgrounds', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-settlement-generator' },
                 ],
@@ -62,7 +62,7 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'player-world-map',
+        slug: 'player-world-map', icon: 'world',
         area: 'world',
         audience: 'player',
         pages: ['/campaigns/[id]/world'],
@@ -70,26 +70,26 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
         related: ['player-acquaintances', 'player-journal'],
         sections: [
             {
-                blocks: [
+                icon: 'maps', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-tile-phone' },
                 ],
             },
             {
-                blocks: [
+                icon: 'journal', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-player-notes' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }] },
             {
-                blocks: [
+                icon: 'footprint', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-player-trail' },
                 ],
             },
             {
-                blocks: [
+                icon: 'layers', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-player-layers' },
                 ],
@@ -97,7 +97,7 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'dm-world-terrain',
+        slug: 'dm-world-terrain', icon: 'tools',
         area: 'world',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/world'],
@@ -105,30 +105,30 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
         related: ['dm-world-map', 'dm-world-interface'],
         sections: [
             {
-                blocks: [
+                icon: 'world', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-map-settings' },
                 ],
             },
             {
-                blocks: [
+                icon: 'tools', blocks: [
                     { kind: 'list', count: 6 },
                     { kind: 'shot', id: 'world-terrain-tools' },
                 ],
             },
             {
-                blocks: [
+                icon: 'dice', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-generator' },
                     { kind: 'p' },
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'save', blocks: [{ kind: 'p' }] },
         ],
     },
     {
-        slug: 'dm-world-interface',
+        slug: 'dm-world-interface', icon: 'settings',
         area: 'world',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/world/interface'],
@@ -136,19 +136,19 @@ export const WORLD_ARTICLES: HelpArticleDef[] = [
         related: ['dm-world-map', 'dm-battle-interface'],
         sections: [
             {
-                blocks: [
+                icon: 'help', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-map-settings' },
                 ],
             },
             {
-                blocks: [
+                icon: 'tools', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'world-interface-editor' },
                     { kind: 'list', count: 3 },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { icon: 'world', blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },
 ];

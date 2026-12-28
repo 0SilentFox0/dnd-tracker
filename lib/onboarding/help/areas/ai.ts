@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const AI_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-ai',
+        slug: 'dm-ai', icon: 'ai',
         area: 'ai',
         audience: 'dm',
         pages: [
@@ -13,11 +13,11 @@ export const AI_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'ai' },
         related: ['dm-scenario-show', 'dm-rules-share', 'compendium-import'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'link', href: '/settings/ai' }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'ai-api-tokens' }] },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'key', blocks: [{ kind: 'p' }, { kind: 'link', href: '/settings/ai' }] },
+            { icon: 'journal', blocks: [{ kind: 'p' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }] },
+            { icon: 'tools', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'ai-api-tokens' }] },
+            { icon: 'graph', blocks: [{ kind: 'p' }] },
         ],
     },
 ];

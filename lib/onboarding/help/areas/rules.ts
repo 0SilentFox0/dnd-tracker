@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const RULES_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-rule-systems',
+        slug: 'dm-rule-systems', icon: 'rules',
         area: 'rules',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/rules', '/campaigns/new'],
@@ -14,73 +14,73 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             'player-rule-book',
         ],
         sections: [
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'rules-system' }] },
+            { icon: 'rules', blocks: [{ kind: 'p' }] },
+            { icon: 'key', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'rules-system' }] },
             {
-                blocks: [
+                icon: 'sheet', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'grim-sheet' },
                 ],
             },
             {
-                blocks: [
+                icon: 'dice', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'grim-test-dialog' },
                 ],
             },
             {
-                blocks: [
+                icon: 'spells', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-grim-spell' },
                     { kind: 'p' },
                 ],
             },
             {
-                blocks: [
+                icon: 'tree', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'grim-advancement' },
                 ],
             },
             {
-                blocks: [
+                icon: 'career', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-grim-careers' },
                     { kind: 'p' },
                 ],
             },
             {
-                blocks: [
+                icon: 'campfire', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'grim-downtime' },
                 ],
             },
             {
-                blocks: [
+                icon: 'skull', blocks: [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'shot', id: 'grim-corruption' },
                 ],
             },
             {
-                blocks: [
+                icon: 'library', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-modules' },
                     { kind: 'p' },
                 ],
             },
             {
-                blocks: [
+                icon: 'tools', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-modules-review' },
                     { kind: 'p' },
                 ],
             },
             {
-                blocks: [
+                icon: 'settings', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-mechanic-editor' },
                     { kind: 'p' },
@@ -90,7 +90,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'dm-scales',
+        slug: 'dm-scales', icon: 'scales',
         area: 'rules',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/rules/[group]'],
@@ -98,24 +98,24 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         related: ['dm-magic-payment', 'dm-rules-share', 'dm-rule-systems'],
         sections: [
             {
-                blocks: [
+                icon: 'help', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-scales-tab' },
                 ],
             },
             {
-                blocks: [
+                icon: 'settings', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 4 },
                     { kind: 'shot', id: 'rules-scale-editor' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-scale' }] },
+            { icon: 'trigger', blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { icon: 'sheet', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-scale' }] },
         ],
     },
     {
-        slug: 'dm-magic-payment',
+        slug: 'dm-magic-payment', icon: 'spells',
         area: 'rules',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/rules/[group]'],
@@ -123,28 +123,28 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         related: ['dm-scales', 'dm-rule-systems'],
         sections: [
             {
-                blocks: [
+                icon: 'spells', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 7 },
                     { kind: 'shot', id: 'rules-payments' },
                 ],
             },
             {
-                blocks: [
+                icon: 'coins', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-mana-prices' },
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
-            { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'time', blocks: [{ kind: 'p' }] },
+            { icon: 'dice', blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { icon: 'campfire', blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
+            { icon: 'key', blocks: [{ kind: 'p' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }] },
         ],
     },
     {
-        slug: 'dm-rules-share',
+        slug: 'dm-rules-share', icon: 'exchange',
         area: 'rules',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/rules'],
@@ -152,21 +152,21 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         related: ['dm-rule-systems', 'dm-scales', 'dm-ai'],
         sections: [
             {
-                blocks: [
+                icon: 'exchange', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-exchange' },
                     { kind: 'list', count: 3 },
                 ],
             },
             {
-                blocks: [
+                icon: 'library', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-import' },
                     { kind: 'list', count: 3 },
                 ],
             },
             {
-                blocks: [
+                icon: 'journal', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-describe' },
                     { kind: 'p' },
@@ -175,7 +175,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'player-rule-book',
+        slug: 'player-rule-book', icon: 'library',
         area: 'rules',
         audience: 'all',
         pages: ['/campaigns/[id]/rules'],
@@ -183,19 +183,19 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         related: ['dm-rule-systems', 'player-character-sheet'],
         sections: [
             {
-                blocks: [
+                icon: 'rules', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'rules-book-menu' },
                 ],
             },
             {
-                blocks: [
+                icon: 'library', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'rules-book' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }] },
         ],
     },
 ];

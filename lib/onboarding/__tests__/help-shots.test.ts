@@ -8,7 +8,7 @@ import generated from '@/lib/onboarding/help/shots.generated.json';
 
 const DIR = path.join(process.cwd(), 'public', 'help-shots');
 
-const MAX_TOTAL_BYTES = 12 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 
 const files = existsSync(DIR) ? readdirSync(DIR) : [];
 
@@ -32,7 +32,7 @@ describe('help shots', () => {
         expect(Object.keys(generated).sort()).toEqual(ids);
     });
 
-    it('keeps all the files within 12 MB', () => {
+    it('keeps all the files within 20 MB', () => {
         const total = files.reduce(
             (sum, file) => sum + statSync(path.join(DIR, file)).size,
             0

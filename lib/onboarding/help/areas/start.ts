@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const START_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-quickstart',
+        slug: 'dm-quickstart', icon: 'home',
         area: 'start',
         audience: 'dm',
         pages: ['/campaigns/[id]'],
@@ -14,22 +14,22 @@ export const START_ARTICLES: HelpArticleDef[] = [
             'player-quickstart',
         ],
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'home', blocks: [{ kind: 'p' }] },
             {
-                blocks: [
+                icon: 'battle', blocks: [
                     { kind: 'list', count: 6 },
                     { kind: 'p' },
                     { kind: 'shot', id: 'campaign-checklist' },
                 ],
             },
             {
-                blocks: [
+                icon: 'acquaintances', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'campaign-invite' },
                 ],
             },
             {
-                blocks: [
+                icon: 'hero', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'characters-pending' },
                     { kind: 'p' },
@@ -38,7 +38,7 @@ export const START_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'player-quickstart',
+        slug: 'player-quickstart', icon: 'home',
         area: 'start',
         audience: 'player',
         pages: [
@@ -55,14 +55,14 @@ export const START_ARTICLES: HelpArticleDef[] = [
         ],
         sections: [
             {
-                blocks: [
+                icon: 'key', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'join-campaign' },
                     { kind: 'link', href: '/campaigns' },
                 ],
             },
             {
-                blocks: [
+                icon: 'scenario', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'hero-draft-start' },
                     { kind: 'list', count: 3 },
@@ -71,7 +71,7 @@ export const START_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                blocks: [
+                icon: 'hero', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 7 },
                     { kind: 'shot', id: 'hero-sheet-phone' },
@@ -79,7 +79,7 @@ export const START_ARTICLES: HelpArticleDef[] = [
                     { kind: 'shot', id: 'sheet-level-up' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'show-button' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'show-button' }] },
         ],
     },
 ];

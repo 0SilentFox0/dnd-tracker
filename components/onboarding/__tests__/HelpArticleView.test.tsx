@@ -23,8 +23,10 @@ describe('HelpArticleView', () => {
                     slug: 's',
                     area: 'battle',
                     audience: 'dm',
+                    icon: 'battle',
                     sections: [
                         {
+                            icon: 'help',
                             blocks: [
                                 { kind: 'p' },
                                 { kind: 'list', count: 2 },
@@ -63,8 +65,10 @@ describe('HelpArticleView', () => {
                     slug: 's',
                     area: 'battle',
                     audience: 'dm',
+                    icon: 'battle',
                     sections: [
                         {
+                            icon: 'help',
                             blocks: [
                                 { kind: 'shot', id: 'x' },
                                 { kind: 'keys', keys: ['Mod-k'] },

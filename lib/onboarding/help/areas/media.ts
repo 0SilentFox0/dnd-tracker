@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const MEDIA_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-soundboard',
+        slug: 'dm-soundboard', icon: 'sound',
         area: 'media',
         audience: 'dm',
         pages: [
@@ -14,12 +14,12 @@ export const MEDIA_ARTICLES: HelpArticleDef[] = [
         related: ['dm-scenario-show', 'dm-battle', 'campaign-call'],
         sections: [
             {
-                blocks: [
+                icon: 'sound', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-soundboard' },
                 ],
             },
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'music', blocks: [{ kind: 'p' }] },
         ],
     },
 ];

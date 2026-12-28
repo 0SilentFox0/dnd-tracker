@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const LIBRARIES_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-world',
+        slug: 'dm-world', icon: 'world',
         area: 'libraries',
         audience: 'all',
         pages: [
@@ -16,23 +16,23 @@ export const LIBRARIES_ARTICLES: HelpArticleDef[] = [
         open: { rail: 'races' },
         related: ['compendium-import', 'dm-units-balance', 'dm-rule-systems'],
         sections: [
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-races' }] },
+            { icon: 'races', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-races' }] },
             {
-                blocks: [
+                icon: 'skills', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'lib-skills' },
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-skill-tree' }] },
+            { icon: 'tree', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'lib-skill-tree' }] },
             {
-                blocks: [
+                icon: 'spells', blocks: [
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'lib-artifact-set' },
                 ],
             },
             {
-                blocks: [
+                icon: 'library', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'lib-import-buttons' },
                 ],
@@ -40,41 +40,41 @@ export const LIBRARIES_ARTICLES: HelpArticleDef[] = [
         ],
     },
     {
-        slug: 'compendium-import',
+        slug: 'compendium-import', icon: 'library',
         area: 'libraries',
         audience: 'dm',
         pages: ['/campaigns/[id]/dm/compendium'],
         open: { rail: 'compendium' },
         related: ['dm-world', 'dm-rule-systems'],
         sections: [
-            { blocks: [{ kind: 'p' }] },
+            { icon: 'library', blocks: [{ kind: 'p' }] },
             {
-                blocks: [
+                icon: 'footprint', blocks: [
                     { kind: 'list', count: 4 },
                     { kind: 'shot', id: 'compendium-file' },
                 ],
             },
             {
-                blocks: [
+                icon: 'rules', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'compendium-categories' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { icon: 'journal', blocks: [{ kind: 'p' }, { kind: 'p' }] },
             {
-                blocks: [
+                icon: 'layers', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'compendium-editions' },
                 ],
             },
             {
-                blocks: [
+                icon: 'key', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
                     { kind: 'p' },
                 ],
             },
-            { blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
+            { icon: 'show', blocks: [{ kind: 'p' }, { kind: 'list', count: 3 }] },
         ],
     },
 ];

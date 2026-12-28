@@ -2,7 +2,7 @@ import type { HelpArticleDef } from '@/lib/onboarding/types';
 
 export const SCENARIO_ARTICLES: HelpArticleDef[] = [
     {
-        slug: 'dm-scenario-show',
+        slug: 'dm-scenario-show', icon: 'scenario',
         area: 'scenario',
         audience: 'dm',
         pages: [
@@ -17,55 +17,55 @@ export const SCENARIO_ARTICLES: HelpArticleDef[] = [
         related: ['dm-soundboard', 'dm-acquaintances', 'dm-game-session'],
         sections: [
             {
-                blocks: [
+                icon: 'scenario', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-page' },
                     { kind: 'list', count: 6 },
                 ],
             },
             {
-                blocks: [
+                icon: 'graph', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-bindings' },
                 ],
             },
             {
-                blocks: [
+                icon: 'show', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
                     { kind: 'shot', id: 'scenario-play-battles' },
                 ],
             },
             {
-                blocks: [
+                icon: 'keyboard', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-hotkeys' },
                     { kind: 'list', count: 7 },
                 ],
             },
             {
-                blocks: [
+                icon: 'tools', blocks: [
                     { kind: 'p' },
                     { kind: 'list', count: 5 },
                     { kind: 'shot', id: 'scenario-sections' },
                 ],
             },
             {
-                blocks: [
+                icon: 'keyboard', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-toolbar' },
                     { kind: 'list', count: 4 },
                 ],
             },
             {
-                blocks: [
+                icon: 'graph', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-graph' },
                     { kind: 'list', count: 3 },
                 ],
             },
             {
-                blocks: [
+                icon: 'journal', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'scenario-more' },
                     { kind: 'list', count: 3 },
