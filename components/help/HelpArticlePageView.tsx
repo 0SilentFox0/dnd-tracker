@@ -32,7 +32,7 @@ export async function HelpArticlePageView({ slug }: { slug: string }) {
     );
 
     return (
-        <HudPage width="narrow">
+        <HudPage>
             <HudPageHeader
                 title={t(`${article.slug}.title`)}
                 actions={
@@ -47,11 +47,13 @@ export async function HelpArticlePageView({ slug }: { slug: string }) {
             />
             <HudSection panel>
                 {system && <HudPill tone="meta">{system}</HudPill>}
-                <p className="mb-3 text-sm text-hud-muted">
-                    {t(`${article.slug}.summary`)}
-                </p>
-                <HelpArticleView article={article} t={t} />
-                <HelpArticleFooter article={article} related={related} />
+                <div className="@container">
+                    <p className="mb-4 max-w-[70ch] text-base text-hud-muted @4xl:text-lg">
+                        {t(`${article.slug}.summary`)}
+                    </p>
+                    <HelpArticleView article={article} t={t} />
+                    <HelpArticleFooter article={article} related={related} />
+                </div>
             </HudSection>
         </HudPage>
     );

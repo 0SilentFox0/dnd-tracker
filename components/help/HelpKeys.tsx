@@ -19,7 +19,7 @@ export function HelpKeys({
                             scope="row"
                             className="py-1.5 pr-4 text-left align-top font-normal whitespace-nowrap"
                         >
-                            <kbd className="ds-inset rounded-sm px-1.5 py-0.5 text-xs">
+                            <kbd className="ds-inset rounded-sm px-1.5 py-0.5 text-sm">
                                 {hotkeyLabel(chord, mac)}
                             </kbd>
                         </th>

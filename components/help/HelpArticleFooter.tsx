@@ -38,7 +38,7 @@ export function HelpArticleFooter({
                             <li key={slug}>
                                 <HelpLink
                                     href={`/help/${slug}`}
-                                    className="ds-interactive inline-block py-1 text-sm text-hud-accent-fg hover:underline"
+                                    className="ds-interactive inline-block py-1 text-base text-hud-accent-fg hover:underline @4xl:text-lg"
                                 >
                                     {title}
                                 </HelpLink>

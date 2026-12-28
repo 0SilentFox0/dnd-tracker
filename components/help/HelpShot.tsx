@@ -6,9 +6,8 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { HudButton } from '@/components/hud';
-import { shotSrc } from '@/lib/onboarding/help/shot-meta';
+import { shotSrc, shownWidth } from '@/lib/onboarding/help/shot-meta';
 import type { ShotMeta } from '@/lib/onboarding/help/shots';
-import { cn } from '@/lib/utils';
 
 const HelpShotZoom = dynamic(
     () => import('./HelpShotZoom').then((m) => m.HelpShotZoom),
@@ -21,7 +20,7 @@ interface Shot {
     caption: string;
 }
 
-function ShotImage({ shot, sizes }: { shot: Shot; sizes: string }) {
+function ShotImage({ shot }: { shot: Shot }) {
     const { id, meta, caption } = shot;
 
     return (
@@ -31,7 +30,8 @@ function ShotImage({ shot, sizes }: { shot: Shot; sizes: string }) {
                 alt={caption}
                 width={meta.width}
                 height={meta.height}
-                sizes={sizes}
+                // already a WebP at 2x: the optimizer would compress it a second time
+                unoptimized
                 className="h-auto w-full"
             />
             {meta.box && (
@@ -66,20 +66,12 @@ export function HelpShot({
     // stays mounted after the first opening, for the exit animation
     const [loaded, setLoaded] = useState(false);
 
-    const portrait = shot.meta.height > shot.meta.width;
-
-    const image = (
-        <ShotImage
-            shot={shot}
-            sizes={portrait ? '20rem' : '(min-width: 48rem) 44rem, 100vw'}
-        />
-    );
+    const image = <ShotImage shot={shot} />;
 
     return (
         <figure
-            className={cn('mx-auto space-y-1', portrait && 'max-w-xs')}
-            // a narrow crop is not blown up past its own pixels
-            style={portrait ? undefined : { maxWidth: shot.meta.width }}
+            className="mx-auto space-y-1.5"
+            style={{ maxWidth: shownWidth(shot.meta) }}
         >
             {zoomable ? (
                 <HudButton
@@ -95,7 +87,7 @@ export function HelpShot({
             ) : (
                 image
             )}
-            <figcaption className="text-xs text-hud-muted">
+            <figcaption className="text-sm text-hud-muted @4xl:text-base">
                 {shot.caption}
             </figcaption>
             {loaded && (
@@ -105,10 +97,12 @@ export function HelpShot({
                     title={t('title')}
                     description={shot.caption}
                 >
-                    <ShotImage
-                        shot={shot}
-                        sizes={portrait ? '24rem' : '96vw'}
-                    />
+                    <div
+                        className="mx-auto"
+                        style={{ maxWidth: shot.meta.width }}
+                    >
+                        <ShotImage shot={shot} />
+                    </div>
                 </HelpShotZoom>
             )}
         </figure>

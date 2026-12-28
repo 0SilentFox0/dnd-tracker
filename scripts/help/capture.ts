@@ -348,7 +348,7 @@ export async function captureShot(
     });
 
     return {
-        webp: await sharp(png).webp({ quality: 80 }).toBuffer(),
+        webp: await sharp(png).webp({ quality: 88 }).toBuffer(),
         meta: { width: region.width, height: region.height, box },
     };
 }

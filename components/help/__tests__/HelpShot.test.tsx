@@ -36,6 +36,15 @@ describe('HelpShot', () => {
         expect(screen.getByRole('figure').textContent).toBe('The DM tools');
     });
 
+    it('serves the file as captured, never wider than its CSS size', () => {
+        render(<HelpShot shot={shot} />);
+
+        expect(screen.getByRole('img').getAttribute('src')).toBe(
+            '/help-shots/x.webp'
+        );
+        expect(screen.getByRole('figure').style.maxWidth).toBe('1440px');
+    });
+
     it('has no frame for a whole screen', () => {
         render(
             <HelpShot shot={{ ...shot, meta: { ...shot.meta, box: null } }} />

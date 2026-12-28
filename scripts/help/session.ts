@@ -257,6 +257,8 @@ export async function withSession(
         baseURL,
         storageState: AUTH_FILE,
         reducedMotion: 'reduce',
+        // shots are saved at 2x for dense screens; ShotMeta stays in CSS pixels
+        deviceScaleFactor: 2,
     });
 
     const page = await context.newPage();
