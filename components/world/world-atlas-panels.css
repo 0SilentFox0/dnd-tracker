@@ -350,10 +350,13 @@
 
 .world-journey-add {
   min-height: 3.6rem;
-  margin: 0;
+  margin: 0 -.25rem 0 0;
   border-radius: 7px 0 0 7px;
   cursor: pointer;
 }
+
+/* The row clips what is outside it */
+.world-journey-result > :focus-visible { outline-offset: -3px; }
 
 .world-journey-add > svg { opacity: .55; }
 
