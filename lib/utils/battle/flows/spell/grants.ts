@@ -232,7 +232,7 @@ export function castLevelOptions(
 
 export interface CostBlockInput {
     caster: BattleParticipant | null;
-    spell: { cost?: string; casting?: SpellCastingTime };
+    spell: { cost?: string; casting?: SpellCastingTime | null };
     definitionCost: string;
     grants: SpellGrant[];
     grant: SpellGrant | undefined;

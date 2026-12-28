@@ -129,7 +129,14 @@ describe('toBookSpell', () => {
 });
 
 describe('toBookSpell, the casting of a row', () => {
-    const base = { id: 's', name: 'S', level: 1, description: null, icon: null, spellGroup: null };
+    const base = {
+        id: 's',
+        name: 'S',
+        level: 1,
+        description: null,
+        icon: null,
+        spellGroup: null,
+    };
 
     it('says a row without one has none, so its weight is known', () => {
         expect(toBookSpell({ ...base, casting: null }).casting).toBeNull();

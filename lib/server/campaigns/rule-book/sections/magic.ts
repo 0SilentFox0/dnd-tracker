@@ -216,9 +216,7 @@ export const magicSection: BookSection = (ctx) => {
     const { payment } = layersInForce(ctx.rules);
 
     // a base with a test of its own never asks for the campaign's roll
-    const rolls = ruleSystemOf(ctx.rules).magic.tested
-        ? []
-        : rollEntries(ctx);
+    const rolls = ruleSystemOf(ctx.rules).magic.tested ? [] : rollEntries(ctx);
 
     // as the system casts: nothing to tell
     if (payment === 'system' && rolls.length === 0) return null;

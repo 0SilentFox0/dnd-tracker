@@ -1,4 +1,7 @@
-import { type RecoveryEvent, REST_EVENTS } from '@/lib/utils/rules/scales/schema';
+import {
+    type RecoveryEvent,
+    REST_EVENTS,
+} from '@/lib/utils/rules/scales/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { isInstalled } from '@/lib/utils/rules/systems/lookup';

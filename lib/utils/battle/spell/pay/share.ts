@@ -51,11 +51,7 @@ export const testFailShare = (
     caster: BattleParticipant,
     slotKey: string | undefined
 ): CastShare =>
-    halvable(
-        caster.spellcasting.layer?.testFail ?? 'full',
-        caster,
-        slotKey
-    );
+    halvable(caster.spellcasting.layer?.testFail ?? 'full', caster, slotKey);
 
 /** Takes `share` of the price of the cast; the caster is expected to afford the full one */
 export function spendShare(
