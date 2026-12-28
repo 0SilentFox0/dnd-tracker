@@ -178,7 +178,7 @@ Decisions:
 The knowledge base home shows one picture card per area, in the look of `/campaigns/[id]/dm/rules`; a card opens the area with its articles.
 
 **Files:**
-- Create: `components/hud/ArtCard.tsx` (shared card), `components/help/HelpAreaCard.tsx`, `components/help/HelpAreaView.tsx`, `lib/constants/platform/help-areas.ts` (accent per area), `public/help/areas/<id>.webp`
+- Create: `components/hud/ArtCard.tsx` (shared card), `components/help/HelpAreaCard.tsx`, `components/help/HelpAreaView.tsx`, `lib/constants/platform/help-areas.ts` (accent per area), `public/help-art/<id>.webp`
 - Modify: `components/rules/builder/{GroupCard,RuleGroupArt,frame}.tsx`, `components/help/{HelpBrowser,HelpAreaList,HelpHomeView,HelpArticlePageView}.tsx`, `lib/utils/help/href.ts`, `messages/{uk,en}/common.json` (`helpSearch.areaHints.*`, article count)
 - Test: `ArtCard`, `HelpBrowser` and `href` tests; the existing `GroupCard` tests keep passing
 
