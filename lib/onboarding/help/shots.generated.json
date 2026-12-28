@@ -34,6 +34,16 @@
             "h": 6
         }
     },
+    "ai-api-tokens": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 20.83,
+            "y": 47.17,
+            "w": 13.45,
+            "h": 6.67
+        }
+    },
     "battle-dm-tools": {
         "width": 1440,
         "height": 900,

@@ -16,7 +16,7 @@ export const AI_ARTICLES: HelpArticleDef[] = [
             { blocks: [{ kind: 'p' }, { kind: 'link', href: '/settings/ai' }] },
             { blocks: [{ kind: 'p' }] },
             { blocks: [{ kind: 'p' }] },
-            { blocks: [{ kind: 'p' }] },
+            { blocks: [{ kind: 'p' }, { kind: 'shot', id: 'ai-api-tokens' }] },
             { blocks: [{ kind: 'p' }] },
         ],
     },

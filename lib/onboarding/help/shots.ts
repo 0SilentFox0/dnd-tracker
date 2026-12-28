@@ -232,6 +232,14 @@ export const SHOTS: ShotDef[] = [
         target: null,
     },
     {
+        id: 'ai-api-tokens',
+        fixture: 'demo',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/ai',
+        target: "button:has-text('Create token')",
+        crop: true,
+    },
+    {
         id: 'battle-dm-tools',
         fixture: 'demo',
         role: 'dm',
