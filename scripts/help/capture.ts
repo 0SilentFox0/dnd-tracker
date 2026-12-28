@@ -2,6 +2,7 @@ import type { BrowserContext, Page } from 'playwright';
 import sharp from 'sharp';
 
 import type { ShotDef, ShotMeta, ShotStep } from '@/lib/onboarding/help/shots';
+import { ACTIVE_PALETTE_KEY, paletteStorageKey } from '@/lib/theme/client';
 import { clamp } from '@/lib/utils/common/clamp';
 
 const VIEWPORTS = {
@@ -11,10 +12,13 @@ const VIEWPORTS = {
 
 const TIMEOUT_MS = 20_000;
 
+const MIN_CROP = { width: 960, height: 600, phoneHeight: 480 };
+
 // the account that captures is not the reader's: a blank avatar instead of its photo
 const ANONYMOUS_STYLE = `
-    a[href="/profile"] > span[aria-hidden] { background: var(--hud-line) !important }
-    a[href="/profile"] > span[aria-hidden] > * { visibility: hidden !important }
+    span[aria-hidden].rounded-full.border-hud-line { background: var(--hud-line) !important }
+    span[aria-hidden].rounded-full.border-hud-line > * { visibility: hidden !important }
+    div.pointer-events-none.fixed[class*="call-dock-h"] { visibility: hidden !important }
 `;
 
 const TOUR_VALUE = /^[a-z]+(\.[a-z0-9-]+)+$/;
@@ -61,8 +65,31 @@ export function percentBox(
     };
 }
 
-/** English UI, no onboarding hints and no admin link. Answered here, so nothing is written for the user */
-export async function prepareContext(context: BrowserContext, baseURL: string) {
+const PALETTE = 'tavern';
+
+/** English dark UI, no onboarding hints and no admin link. Answered here, so nothing is written for the user */
+export async function prepareContext(
+    context: BrowserContext,
+    { baseURL, userId }: { baseURL: string; userId: string }
+) {
+    const settings = { userId, palette: PALETTE };
+
+    // tsx wraps named functions in a helper the page does not have
+    await context.addInitScript('globalThis.__name = (fn) => fn');
+
+    await context.addInitScript(
+        (entries) => {
+            for (const [key, value] of entries)
+                localStorage.setItem(key, value);
+        },
+        [
+            [ACTIVE_PALETTE_KEY, JSON.stringify(settings)],
+            [paletteStorageKey(userId), PALETTE],
+        ]
+    );
+    await context.route('**/api/theme', (route) =>
+        route.fulfill({ json: settings })
+    );
     await context.addCookies([
         { name: 'NEXT_LOCALE', value: 'en', url: baseURL },
     ]);
@@ -75,6 +102,82 @@ export async function prepareContext(context: BrowserContext, baseURL: string) {
     await context.route('**/api/admin/me', (route) =>
         route.fulfill({ json: { isAdmin: false } })
     );
+}
+
+/** What must not show: texts to replace and the avatar picture to blank */
+export interface Redaction {
+    replace: [string, string][];
+    avatars: string[];
+}
+
+// a value is text, not a pattern
+const escaped = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function redact(page: Page, { replace, avatars }: Redaction) {
+    await page.evaluate(
+        ({ rules, pictures }) => {
+            const clean = (text: string) =>
+                rules.reduce(
+                    (out, [pattern, value]) =>
+                        out.replace(new RegExp(pattern, 'gi'), value),
+                    text
+                );
+
+            const walker = document.createTreeWalker(
+                document.body,
+                NodeFilter.SHOW_TEXT
+            );
+
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                const text = node.nodeValue ?? '';
+
+                if (clean(text) !== text) node.nodeValue = clean(text);
+            }
+
+            for (const field of document.querySelectorAll('input, textarea')) {
+                const input = field as HTMLInputElement;
+
+                if (input.type !== 'file') input.value = clean(input.value);
+            }
+
+            for (const img of document.images) {
+                const src = decodeURIComponent(img.currentSrc || img.src);
+
+                if (pictures.some((picture) => src.includes(picture)))
+                    img.style.visibility = 'hidden';
+            }
+        },
+        {
+            rules: replace.map(([from, to]) => [escaped(from), to] as const),
+            pictures: avatars,
+        }
+    );
+}
+
+/** The region saved for a `crop` shot: the target with air around it, never smaller than readable */
+export function cropRegion(
+    box: Box,
+    frame: { width: number; height: number }
+): Box {
+    const pad = 48;
+
+    const side = (from: number, size: number, least: number, max: number) => {
+        const length = Math.round(clamp(size + pad * 2, least, max));
+
+        return {
+            start: Math.round(clamp(from + size / 2 - length / 2, 0, max - length)),
+            length,
+        };
+    };
+
+    const phone = frame.width < MIN_CROP.width;
+
+    const x = side(box.x, box.width, phone ? frame.width : MIN_CROP.width, frame.width);
+
+    const y = side(box.y, box.height, phone ? MIN_CROP.phoneHeight : MIN_CROP.height, frame.height);
+
+    return { x: x.start, y: y.start, width: x.length, height: y.length };
 }
 
 async function settle(page: Page) {
@@ -111,6 +214,14 @@ async function runStep(page: Page, step: ShotStep) {
     if ('hover' in step)
         return locate(page, step.hover).hover({ timeout: TIMEOUT_MS });
 
+    if ('dblclick' in step)
+        return locate(page, step.dblclick).dblclick({ timeout: TIMEOUT_MS });
+
+    if ('scroll' in step)
+        return locate(page, step.scroll).evaluate((el) =>
+            el.scrollIntoView({ block: 'start' })
+        );
+
     if (step.optional) {
         await settle(page);
 
@@ -132,9 +243,35 @@ async function targetOf(page: Page, def: ShotDef) {
     return target;
 }
 
+// lazy pictures arrive after the network goes quiet; a broken one only costs the timeout
+async function imagesLoaded(page: Page) {
+    await page
+        .waitForFunction(
+            () =>
+                [...document.images].every((img) => {
+                    const box = img.getBoundingClientRect();
+
+                    const onScreen =
+                        box.width > 0 &&
+                        box.bottom > 0 &&
+                        box.top < window.innerHeight;
+
+                    return !onScreen || (img.complete && img.naturalWidth > 0);
+                }),
+            undefined,
+            { timeout: TIMEOUT_MS }
+        )
+        .catch(() => {});
+    await page.waitForTimeout(600);
+}
+
 export async function captureShot(
     page: Page,
-    { def, path }: { def: ShotDef; path: string }
+    {
+        def,
+        path,
+        redaction,
+    }: { def: ShotDef; path: string; redaction?: Redaction }
 ): Promise<{ webp: Buffer; meta: ShotMeta }> {
     const frame = VIEWPORTS[def.viewport ?? 'desktop'];
 
@@ -156,21 +293,44 @@ export async function captureShot(
     const target = await targetOf(page, def);
 
     await settle(page);
+    await imagesLoaded(page);
+
+    if (redaction) await redact(page, redaction);
 
     const bounds = target && (await target.boundingBox());
 
     if (target && !bounds)
         throw new Error(`${def.id}: target not found: ${def.target}`);
 
-    const box = bounds && percentBox(def.id, bounds, frame);
+    // checks against the whole screen first: a crop cannot show what the screen does not
+    if (bounds) percentBox(def.id, bounds, frame);
+
+    const region =
+        def.crop && bounds
+            ? cropRegion(bounds, frame)
+            : { x: 0, y: 0, ...frame };
+
+    const box =
+        bounds &&
+        percentBox(
+            def.id,
+            { ...bounds, x: bounds.x - region.x, y: bounds.y - region.y },
+            region
+        );
 
     const png = await page.screenshot({
         animations: 'disabled',
-        style: ANONYMOUS_STYLE,
+        clip: region,
+        style: [
+            ANONYMOUS_STYLE,
+            ...(def.hide ?? []).map(
+                (selector) => `${selector} { visibility: hidden !important }`
+            ),
+        ].join('\n'),
     });
 
     return {
         webp: await sharp(png).webp({ quality: 80 }).toBuffer(),
-        meta: { ...frame, box },
+        meta: { width: region.width, height: region.height, box },
     };
 }

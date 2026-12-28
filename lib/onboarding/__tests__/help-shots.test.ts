@@ -41,10 +41,12 @@ describe('help shots', () => {
         expect(total).toBeLessThanOrEqual(MAX_TOTAL_BYTES);
     });
 
-    it('has unique ids and opens only campaign screens', () => {
+    it('has unique ids and opens only screens that are safe to publish', () => {
         expect(new Set(ids).size).toBe(ids.length);
 
         for (const shot of SHOTS)
-            expect(shot.path, shot.id).toMatch(/^\/campaigns\/\{id\}\//);
+            expect(shot.path, shot.id).toMatch(
+                /^\/(campaigns(\/\{id\}(\/.*)?)?|settings\/(ai|dice))$/
+            );
     });
 });

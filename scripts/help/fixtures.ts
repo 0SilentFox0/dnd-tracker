@@ -5,7 +5,6 @@ import '@/lib/utils/rules/systems/registry';
 import { invalidateCampaignLists } from '@/lib/cache/campaign-list';
 import {
     CampaignKind,
-    CampaignRole,
     CampaignStatus,
     CampaignVisibility,
     DEMO_PROVISIONING_STATUS,
@@ -22,28 +21,31 @@ import { templateLocaleWhere } from '@/lib/server/templates/locale-filter';
 import { prepareCampaignSource } from '@/lib/server/templates/publish/prepare-source';
 import { localizedDefaultAttacks } from '@/lib/utils/rules/defaults';
 import { templateKeyWhere } from '@/lib/utils/templates/registry';
+import type { Redaction } from '@/scripts/help/capture';
+import type { Claims } from '@/scripts/help/session';
+import {
+    asPlayer,
+    ensureNarrator,
+    NARRATOR,
+    stageFixture,
+} from '@/scripts/help/staging';
 
-export type FixtureKey = 'demo' | 'demo-player' | 'grim';
+export type FixtureKey = 'demo' | 'demo-player' | 'newcomer' | 'grim';
 
 export type FixtureVars = Record<string, string>;
-
-/** Stands in as the DM where the shots need the signed-in user as a player. A local row, not an account. */
-const NARRATOR = {
-    id: 'help-shots-narrator',
-    email: 'narrator@help-shots.invalid',
-    displayName: 'Narrator',
-};
 
 export function fixtureKeyOf({
     id,
     fixture,
     role,
 }: Pick<ShotDef, 'id' | 'fixture' | 'role'>): FixtureKey {
-    if (role === 'dm') return fixture;
+    if (fixture === 'newcomer' && role === 'player') return 'newcomer';
+
+    if (role === 'dm' && fixture !== 'newcomer') return fixture;
 
     if (fixture === 'demo') return 'demo-player';
 
-    throw new Error(`${id}: there is no player fixture for “${fixture}”`);
+    throw new Error(`${id}: there is no ${role} fixture for “${fixture}”`);
 }
 
 /** The id marks a campaign as the script's own: no other campaign is ever written */
@@ -101,25 +103,39 @@ async function ensureDm(campaignId: string, userId: string) {
     await activate(campaignId, name);
 }
 
-async function ensurePlayer(campaignId: string, userId: string) {
-    const name = 'Help screenshots (player)';
-
-    if (await isReady(campaignId)) return;
-
-    await prisma.user.upsert({
-        where: { id: NARRATOR.id },
-        create: NARRATOR,
-        update: {},
-    });
+async function buildForPlayer(
+    campaignId: string,
+    { userId, name, hero }: { userId: string; name: string; hero: boolean }
+) {
+    await ensureNarrator();
     await buildDemo(campaignId, { dmId: NARRATOR.id, name });
-    await prisma.campaignMember.create({
-        data: { campaignId, userId, role: CampaignRole.PLAYER },
-    });
-    await prisma.character.update({
-        where: { id: demoIds(campaignId).characters.scout },
-        data: { controlledBy: userId },
-    });
+    await asPlayer(campaignId, userId);
+
+    if (hero)
+        await prisma.character.update({
+            where: { id: demoIds(campaignId).characters.scout },
+            data: { controlledBy: userId },
+        });
+
     await activate(campaignId, name);
+}
+
+async function ensurePlayer(campaignId: string, userId: string) {
+    if (!(await isReady(campaignId)))
+        await buildForPlayer(campaignId, {
+            userId,
+            name: 'Help screenshots (player)',
+            hero: true,
+        });
+}
+
+async function ensureNewcomer(campaignId: string, userId: string) {
+    if (!(await isReady(campaignId)))
+        await buildForPlayer(campaignId, {
+            userId,
+            name: 'Help screenshots (new player)',
+            hero: false,
+        });
 }
 
 async function ensureGrim(campaignId: string, userId: string) {
@@ -158,6 +174,7 @@ async function ensureGrim(campaignId: string, userId: string) {
 const ENSURE = {
     demo: ensureDm,
     'demo-player': ensurePlayer,
+    newcomer: ensureNewcomer,
     grim: ensureGrim,
 } satisfies Record<FixtureKey, unknown>;
 
@@ -178,6 +195,9 @@ export async function ensureFixture(
     const id = campaignIdOf(userId, key);
 
     await ENSURE[key](id, userId);
+
+    const extras = await stageFixture(id, key);
+
     await invalidateCampaignLists([userId]);
 
     if (key === 'grim') return { id };
@@ -185,9 +205,49 @@ export async function ensureFixture(
     const ids = demoIds(id);
 
     return {
+        ...extras,
         id,
         battleId: ids.battles.grove,
         heroId: ids.characters.scout,
+    };
+}
+
+/** What a capture must blank: the values of the signed-in account, from its token and its row */
+export async function redactionOf(claims: Claims): Promise<Redaction> {
+    const user = await prisma.user.findUnique({
+        where: { id: claims.sub },
+        select: { email: true, displayName: true, avatar: true },
+    });
+
+    const meta = claims.user_metadata ?? {};
+
+    const strings = (...values: unknown[]) =>
+        values.filter((v): v is string => typeof v === 'string' && v.length > 2);
+
+    const invites = await prisma.campaign.findMany({
+        where: { members: { some: { userId: claims.sub } } },
+        select: { inviteCode: true },
+    });
+
+    const emails = strings(user?.email, claims.email);
+
+    const names = strings(user?.displayName, meta.full_name, meta.name).flatMap(
+        (name) => [name, ...strings(...name.split(/\s+/))]
+    );
+
+    const bySize = (a: string, b: string) => b.length - a.length;
+
+    return {
+        replace: [
+            ...invites.filter((row) => row.inviteCode).map(
+                (row): [string, string] => [row.inviteCode ?? '', 'ABC123']
+            ),
+            ...emails.map((v): [string, string] => [v, 'dm@example.com']),
+            ...[...new Set([...names, ...emails.map((v) => v.split('@')[0])])]
+                .sort(bySize)
+                .map((v): [string, string] => [v, 'Game Master']),
+        ],
+        avatars: strings(user?.avatar, meta.avatar_url, meta.picture),
     };
 }
 

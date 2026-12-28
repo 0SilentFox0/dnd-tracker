@@ -11,6 +11,7 @@ import {
 import { captureShot, prepareContext } from '@/scripts/help/capture';
 import {
     assertSignedInBefore,
+    type Claims,
     launchBrowser,
     localBaseUrl,
     login,
@@ -57,14 +58,16 @@ function saveShot(id: string, shot: { webp: Buffer; meta: ShotMeta }) {
 
 async function captureAll(
     context: BrowserContext,
-    { userId, defs }: { userId: string; defs: ShotDef[] }
+    { claims, defs }: { claims: Claims; defs: ShotDef[] }
 ) {
     const fixtures = await import('@/scripts/help/fixtures');
 
     try {
+        const redaction = await fixtures.redactionOf(claims);
+
         for (const def of defs) {
             const vars = await fixtures.ensureFixture(
-                userId,
+                claims.sub,
                 fixtures.fixtureKeyOf(def)
             );
 
@@ -77,7 +80,10 @@ async function captureAll(
 
             const page = await context.newPage();
 
-            saveShot(def.id, await captureShot(page, { def, path: target }));
+            saveShot(
+                def.id,
+                await captureShot(page, { def, path: target, redaction })
+            );
             await page.close();
         }
     } finally {
@@ -100,9 +106,9 @@ async function main() {
     const browser = await launchBrowser({ headless: true });
 
     try {
-        await withSession({ browser, baseURL }, async (context, userId) => {
-            await prepareContext(context, baseURL);
-            await captureAll(context, { userId, defs });
+        await withSession({ browser, baseURL }, async (context, claims) => {
+            await prepareContext(context, { baseURL, userId: claims.sub });
+            await captureAll(context, { claims, defs });
         });
     } finally {
         await browser.close();

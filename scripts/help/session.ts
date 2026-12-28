@@ -210,10 +210,16 @@ export async function login(baseURL: string) {
     }
 }
 
-/** The `sub` of the access token in the Supabase session cookie (possibly split into chunks) */
-export function userIdOf(
+export interface Claims {
+    sub: string;
+    email?: string;
+    user_metadata?: Record<string, unknown>;
+}
+
+/** The claims of the access token in the Supabase session cookie (possibly split into chunks) */
+export function claimsOf(
     cookies: readonly { name: string; value: string }[]
-): string {
+): Claims {
     const chunks = cookies
         .flatMap((cookie) => {
             const match = /^sb-.+-auth-token(?:\.(\d+))?$/.exec(cookie.name);
@@ -235,17 +241,17 @@ export function userIdOf(
 
     const token = session ? JSON.parse(session).access_token : undefined;
 
-    const sub = token && JSON.parse(decode(token.split('.')[1])).sub;
+    const claims = token && JSON.parse(decode(token.split('.')[1]));
 
-    if (typeof sub !== 'string')
+    if (typeof claims?.sub !== 'string')
         throw new Error(`The saved session has no user. ${LOGIN_HINT}`);
 
-    return sub;
+    return claims;
 }
 
 export async function withSession(
     { browser, baseURL }: { browser: Browser; baseURL: string },
-    run: (context: BrowserContext, userId: string) => Promise<void>
+    run: (context: BrowserContext, claims: Claims) => Promise<void>
 ) {
     const context = await browser.newContext({
         baseURL,
@@ -260,12 +266,12 @@ export async function withSession(
     if (new URL(page.url()).pathname.startsWith('/sign-in'))
         throw new Error(`The saved session has expired. ${LOGIN_HINT}`);
 
-    const userId = userIdOf(await context.cookies());
+    const claims = claimsOf(await context.cookies());
 
     await page.close();
 
     try {
-        await run(context, userId);
+        await run(context, claims);
     } finally {
         // the refresh token rotates: the next run needs the latest one
         await saveSession(context, baseURL);

@@ -6,17 +6,25 @@ export type ShotStep =
     | { click: string; optional?: boolean }
     | { press: string }
     | { waitFor: string }
-    | { hover: string };
+    | { hover: string }
+    | { dblclick: string }
+    // to the top of the screen
+    | { scroll: string };
 
 export interface ShotDef {
     id: string;
-    fixture: 'demo' | 'grim';
+    /** `newcomer`: a campaign where the signed-in user is a player without a hero yet */
+    fixture: 'demo' | 'newcomer' | 'grim';
     role: OnboardingRole;
-    /** `{id}`, `{battleId}` and `{heroId}` come from the fixture */
+    /** `{id}`, `{battleId}`, `{heroId}` and `{sessionId}` come from the fixture */
     path: string;
     steps?: ShotStep[];
     /** `null` = the whole screen */
     target: string | null;
+    /** Save only the region around the target, so that its labels stay readable */
+    crop?: boolean;
+    /** CSS selectors blanked before the capture: other campaigns, personal values */
+    hide?: string[];
     viewport?: 'desktop' | 'phone';
 }
 
@@ -28,14 +36,18 @@ export interface ShotMeta {
 }
 
 /** Captured, the article block comes with its text: an id leaves this list together with that */
-export const AWAITING_ARTICLE: string[] = [
-    'battle-dm-tools',
-    'sheet-overview',
-    'world-toolbar',
-];
+export const AWAITING_ARTICLE: string[] = ['battle-dm-tools', 'sheet-overview', 'world-toolbar'];
 
 /** Each has a file, metadata and, unless awaiting one, a `shot` block in an article */
 export const SHOTS: ShotDef[] = [
+    {
+        id: 'sheet-overview',
+        fixture: 'demo',
+        role: 'player',
+        path: '/campaigns/{id}/character',
+        steps: [{ waitFor: '.sheet-root' }],
+        target: null,
+    },
     {
         id: 'battle-dm-tools',
         fixture: 'demo',
@@ -50,13 +62,5 @@ export const SHOTS: ShotDef[] = [
         role: 'dm',
         path: '/campaigns/{id}/dm/world',
         target: '[data-slot="world-tools"]',
-    },
-    {
-        id: 'sheet-overview',
-        fixture: 'demo',
-        role: 'dm',
-        path: '/campaigns/{id}/dm/characters/{heroId}',
-        steps: [{ waitFor: '.sheet-root' }],
-        target: null,
     },
 ];
