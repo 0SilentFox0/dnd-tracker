@@ -71,17 +71,23 @@ function cleanStyle(spec: HudBlockSpec, raw: unknown): HudStyle | undefined {
 export function cleanPlace(
     spec: HudBlockSpec,
     raw: Record<string, unknown>
-): Pick<HudPlace, 'm' | 'p' | 's' | 'lock'> {
+): Pick<HudPlace, 'm' | 'p' | 's' | 'lock' | 'see'> {
     const m = cleanMargin(raw.m);
 
     const p = isPx(raw.p, HUD_PADDING_MAX) ? raw.p : 0;
 
     const s = cleanStyle(spec, raw.s);
 
+    const see =
+        spec.copy && !spec.required && (raw.see === 'dm' || raw.see === 'player')
+            ? raw.see
+            : undefined;
+
     return {
         ...(m !== undefined && { m }),
         ...(p > 0 && { p }),
         ...(s && { s }),
         ...(raw.lock === true && { lock: true as const }),
+        ...(see && { see }),
     };
 }

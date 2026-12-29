@@ -42,7 +42,12 @@ export function InterfaceEditor({
         <BattleSceneProvider value={scene}>
             {/* as in battle, a timer block takes the timer off the hero */}
             <HudSlotTargetsContext
-                value={{ timer: !!editor.view.resolved?.placed.timer }}
+                value={{
+                    timer: !!(
+                        editor.view.resolved?.placed.timer ||
+                        editor.view.resolved?.placed['timer~2']
+                    ),
+                }}
             >
                 <LayoutEditorPage
                     campaignId={campaignId}

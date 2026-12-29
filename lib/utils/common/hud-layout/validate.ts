@@ -1,10 +1,11 @@
+import { copyOf, isCopy } from './copies';
 import { overlapsOf } from './rect';
 import { styleIssue } from './style';
 import type { HudBlocksOf, HudRegistry } from './types';
 
 export interface LayoutIssue {
     path: string;
-    code: 'zone' | 'size' | 'required' | 'overlap' | 'style';
+    code: 'zone' | 'size' | 'required' | 'overlap' | 'style' | 'see' | 'copy';
 }
 
 export function layoutIssues<Id extends string>(
@@ -20,6 +21,12 @@ export function layoutIssues<Id extends string>(
         const place = blocks[id];
 
         const spec = registry.blocks[id];
+
+        if (!spec) {
+            if (place) add(id, 'copy');
+
+            continue;
+        }
 
         const { zones, min, max, required } = spec;
 
@@ -40,6 +47,10 @@ export function layoutIssues<Id extends string>(
             add(id, 'size');
 
         if (styleIssue(spec, place.s)) add(id, 'style');
+
+        const paired = isCopy(id) || !!blocks[copyOf(id)];
+
+        if (place.see && (!spec.copy || required || !paired)) add(id, 'see');
     }
 
     for (const [, lesser] of overlapsOf(registry, blocks))

@@ -9,14 +9,19 @@ import {
     HudTargetsContext,
 } from './hud-slot-context';
 
+import { copyOf } from '@/lib/utils/common/hud-layout/copies';
+
 /** Inline outside the grid; inside it, drawn in the block's slot */
 export function InHudHost({
     id,
     inline,
+    copy,
     children,
 }: {
     id: string;
     inline?: boolean;
+    /** drawn in the slot of the block's copy, when there is one */
+    copy?: ReactNode;
     children: ReactNode;
 }) {
     const targets = useContext(HudTargetsContext) as Partial<
@@ -25,12 +30,26 @@ export function InHudHost({
 
     if (!targets || inline) return children;
 
-    const host = targets[id];
+    const portal = (key: string, node: ReactNode) => {
+        const host = targets[key];
 
-    return host
-        ? createPortal(
-              <HudSlotContext value={host.value}>{children}</HudSlotContext>,
-              host.el
-          )
-        : null;
+        return host
+            ? createPortal(
+                  <HudSlotContext value={host.value}>{node}</HudSlotContext>,
+                  host.el,
+                  key
+              )
+            : null;
+    };
+
+    if (copy === undefined) return portal(id, children);
+
+    const second = copyOf(id);
+
+    return (
+        <>
+            {portal(id, children)}
+            {portal(second, copy)}
+        </>
+    );
 }

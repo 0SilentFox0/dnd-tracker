@@ -1,3 +1,4 @@
+import { baseOf, copyOf, isCopy, withCopies } from './copies';
 import { blockersOf } from './rect';
 import { HUD_MARGIN_MAX, HUD_PADDING_MAX } from './spacing';
 import { cleanPlace } from './style';
@@ -8,6 +9,7 @@ import type {
     HudRegistry,
     HudSize,
     HudStyle,
+    HudViewer,
     HudZone,
 } from './types';
 
@@ -87,6 +89,33 @@ export function resizeBlock<Id extends string>(
     return { ...blocks, [id]: at };
 }
 
+/** Without its copy the original is for everyone again; null = it would overlap then */
+function dropCopy<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id
+): HudBlocksOf<Id> | null {
+    const next = { ...blocks };
+
+    delete next[id];
+
+    const origin = baseOf<Id>(id);
+
+    const place = next[origin];
+
+    if (place?.see) {
+        const shown: HudPlace = { ...place };
+
+        delete shown.see;
+
+        if (blockersOf(registry, next, origin, shown).length) return null;
+
+        next[origin] = shown;
+    }
+
+    return next;
+}
+
 /** null = a required or locked block, or no room to switch it on */
 export function toggleBlock<Id extends string>(
     registry: HudRegistry<Id>,
@@ -94,12 +123,18 @@ export function toggleBlock<Id extends string>(
     id: Id,
     on: boolean
 ): HudBlocksOf<Id> | null {
+    // a removed copy has no spec: only `duplicateBlock` brings it back
+    if (isCopy(id) && !blocks[id]) return on ? null : blocks;
+
     const spec = registry.blocks[id];
 
-    if (!on)
-        return spec.required || blocks[id]?.lock
-            ? null
+    if (!on) {
+        if (spec.required || blocks[id]?.lock) return null;
+
+        return isCopy(id)
+            ? dropCopy(registry, blocks, id)
             : { ...blocks, [id]: null };
+    }
 
     if (blocks[id]) return blocks;
 
@@ -128,7 +163,9 @@ export function resetBlock<Id extends string>(
 
     const { default: base } = registry.blocks[id];
 
-    const next = [base, { ...base, z: place.z }].find(
+    const own = { ...base, ...(place.see && { see: place.see }) };
+
+    const next = [own, { ...own, z: place.z }].find(
         (at) => !blockersOf(registry, blocks, id, at).length
     );
 
@@ -187,3 +224,60 @@ export const lockBlock = <Id extends string>(
     id: Id,
     on: boolean
 ) => patched(registry, blocks, id, () => ({ lock: on || undefined }));
+
+/** null = a required block, one without a copy, or it would cover a neighbour */
+export function seeBlock<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
+    see: HudViewer | 'all'
+): HudBlocksOf<Id> | null {
+    const place = blocks[id];
+
+    const paired = isCopy(id) || !!blocks[copyOf(id)];
+
+    if (!place || !paired || registry.blocks[id].required) return null;
+
+    const next = patched(registry, blocks, id, () => ({
+        see: see === 'all' ? undefined : see,
+    }));
+
+    const moved = next[id];
+
+    return moved && !blockersOf(registry, next, id, moved).length ? next : null;
+}
+
+/** A copy for the DM in the first free zone; null = not allowed, already there, or no room */
+export function duplicateBlock<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id
+): HudBlocksOf<Id> | null {
+    const spec = registry.blocks[id];
+
+    const place = blocks[id];
+
+    const copy = copyOf(id);
+
+    if (!spec.copy || isCopy(id) || !place || blocks[copy]) return null;
+
+    const extended = withCopies(registry, { ...blocks, [copy]: true });
+
+    const all = blocks as HudBlocksOf<typeof copy | Id>;
+
+    for (const { w, h } of [spec.default, spec.min])
+        for (const z of spec.zones) {
+            const next: HudPlace = {
+                z,
+                w,
+                h,
+                ...(place.s && { s: place.s }),
+                see: 'dm',
+            };
+
+            if (!blockersOf(extended, all, copy, next).length)
+                return { ...blocks, [copy]: next };
+        }
+
+    return null;
+}

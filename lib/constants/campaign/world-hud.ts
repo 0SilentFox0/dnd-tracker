@@ -41,6 +41,7 @@ export const WORLD_HUD: HudRegistry<WorldBlockId> = {
             default: at('tc', 10, 1),
             px: { row: size(180, 36) },
             audience: 'all',
+            copy: true,
             required: true,
         },
         places: {
@@ -100,6 +101,7 @@ export const WORLD_HUD: HudRegistry<WorldBlockId> = {
             default: at('br2', 8, 1),
             px: { row: size(270, 32) },
             audience: 'all',
+            copy: true,
         },
     },
     priority: [

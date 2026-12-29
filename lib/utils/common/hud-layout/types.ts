@@ -49,7 +49,12 @@ export interface HudPlace extends HudSize {
     p?: number;
     s?: HudStyle;
     lock?: true;
+    /** who sees it; only while the block has a copy */
+    see?: HudViewer;
 }
+
+/** A block or its one copy */
+export type HudKey<Id extends string> = Id | `${Id}~2`;
 
 export type HudViewer = 'dm' | 'player';
 
@@ -70,11 +75,13 @@ export interface HudBlockSpec {
     style?: 'scale';
     /** no frame of its own: the slot draws a backing for one */
     bare?: true;
+    /** may be duplicated: it only shows data */
+    copy?: true;
 }
 
-/** null = switched off, absent = unknown to the stored save */
+/** null = switched off, absent = unknown to the stored save; a copy is only ever a place */
 export type HudBlocksOf<Id extends string> = Partial<
-    Record<Id, HudPlace | null>
+    Record<HudKey<Id>, HudPlace | null>
 >;
 
 export interface HudRegistry<Id extends string> {

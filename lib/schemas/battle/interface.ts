@@ -3,22 +3,31 @@ import { z } from 'zod';
 import { HUD_BLOCKS, HUD_ZONES } from '@/lib/constants/battle/hud';
 import { WORLD_HUD } from '@/lib/constants/campaign/world-hud';
 import {
+    copyOf,
     HUD_FONTS,
     HUD_FRAMES,
     HUD_MARGIN_MAX,
     HUD_PADDING_MAX,
     HUD_SCALES,
     HUD_TEXTS,
+    type HudKey,
+    type HudRegistry,
 } from '@/lib/utils/common/hud-layout';
 import type { HudBlockId, HudZone } from '@/types/battle/interface';
 import type { WorldBlockId } from '@/types/campaign/world-interface';
 
-const blockIds = Object.keys(HUD_BLOCKS) as [HudBlockId, ...HudBlockId[]];
+/** Every block of the screen and the copies it allows */
+function keysOf<Id extends string>(blocks: HudRegistry<Id>['blocks']) {
+    const ids = Object.keys(blocks) as Id[];
 
-const worldBlockIds = Object.keys(WORLD_HUD.blocks) as [
-    WorldBlockId,
-    ...WorldBlockId[],
-];
+    const copies = ids.filter((id) => blocks[id].copy).map(copyOf);
+
+    return [...ids, ...copies] as [HudKey<Id>, ...HudKey<Id>[]];
+}
+
+const blockKeys = keysOf<HudBlockId>(HUD_BLOCKS);
+
+const worldBlockKeys = keysOf<WorldBlockId>(WORLD_HUD.blocks);
 
 const zones = Object.keys(HUD_ZONES) as [HudZone, ...HudZone[]];
 
@@ -40,6 +49,7 @@ const placeSchema = z.strictObject({
     p: z.number().int().min(0).max(HUD_PADDING_MAX).optional(),
     s: styleSchema.optional(),
     lock: z.literal(true).optional(),
+    see: z.enum(['dm', 'player']).optional(),
 });
 
 const baseVersion = z.number().int().min(0);
@@ -52,7 +62,7 @@ export const uiLayoutBodySchema = z.discriminatedUnion('screen', [
         layout: z
             .strictObject({
                 blocks: z
-                    .partialRecord(z.enum(blockIds), placeSchema.nullable())
+                    .partialRecord(z.enum(blockKeys), placeSchema.nullable())
                     .optional(),
                 actions: z.array(z.string().max(32)).max(32).optional(),
             })
@@ -65,7 +75,7 @@ export const uiLayoutBodySchema = z.discriminatedUnion('screen', [
             .strictObject({
                 blocks: z
                     .partialRecord(
-                        z.enum(worldBlockIds),
+                        z.enum(worldBlockKeys),
                         placeSchema.nullable()
                     )
                     .optional(),

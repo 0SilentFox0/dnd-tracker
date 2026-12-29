@@ -56,6 +56,12 @@ export function EditorViewport({
         ? (eyes.view.data?.maps ?? [])
         : (editor.data.maps.data ?? []);
 
+    const crumbs = {
+        maps: crumbMaps,
+        mapId: d.map.id,
+        onOpen: editor.actions.openMap,
+    };
+
     return (
         <div
             ref={areaRef}
@@ -73,14 +79,17 @@ export function EditorViewport({
                 probeRef={probeRef}
                 onDemandClose={onDemandClose}
             >
-                <InHudHost id="crumbs">
+                <InHudHost
+                    id="crumbs"
+                    copy={
+                        <WorldSceneHeading copy>
+                            <WorldCrumbs {...crumbs} />
+                        </WorldSceneHeading>
+                    }
+                >
                     <WorldSceneHeading>
                         <span data-tour="world.crumbs">
-                            <WorldCrumbs
-                                maps={crumbMaps}
-                                mapId={d.map.id}
-                                onOpen={editor.actions.openMap}
-                            />
+                            <WorldCrumbs {...crumbs} />
                         </span>
                     </WorldSceneHeading>
                 </InHudHost>

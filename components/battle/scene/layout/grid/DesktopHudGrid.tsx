@@ -40,7 +40,9 @@ export function useHudSlotBindings(grid: Grid | null) {
 
     const [turn, setTurn] = useState<HudSlotValue | null>(null);
 
-    const timer = !!grid?.hud.placed.timer;
+    const timer = !!(
+        grid?.hud.placed.timer || grid?.hud.placed['timer~2']
+    );
 
     const inGrid = !!grid;
 
@@ -93,14 +95,38 @@ export function DesktopHudGrid({
         bindDock,
     } = slots;
 
+    const logBlock = (['log', 'log~2'] as const).find(
+        (key) => grid.hud.placed[key]
+    );
+
     // a log that has a block of its own folds instead of opening the sheet
-    const menuDrawers = grid.hud.placed.log
+    const menuDrawers = logBlock
         ? {
               ...drawers,
               toggle: (key: SceneDrawerKey) =>
-                  key === 'log' ? toggleHudBlock('log') : drawers.toggle(key),
+                  key === 'log'
+                      ? toggleHudBlock(logBlock)
+                      : drawers.toggle(key),
           }
         : drawers;
+
+    // only the original reorders
+    const initiativeBlock = (block: 'initiative' | 'initiative~2') => (
+        <HudBlock
+            block={block}
+            edge="top"
+            align="center"
+            className="pointer-events-none max-h-full min-h-0 max-w-full"
+        >
+            <InitiativeFit>
+                {block === 'initiative' ? (
+                    <InitiativeTrack onReorder={onReorder} />
+                ) : (
+                    <InitiativeTrack copy />
+                )}
+            </InitiativeFit>
+        </HudBlock>
+    );
 
     const blocks = {
         topbar: <BattleTopBar className="pointer-events-auto" />,
@@ -112,18 +138,8 @@ export function DesktopHudGrid({
                 drawers={menuDrawers}
             />
         ),
-        initiative: (
-            <HudBlock
-                block="initiative"
-                edge="top"
-                align="center"
-                className="pointer-events-none max-h-full min-h-0 max-w-full"
-            >
-                <InitiativeFit>
-                    <InitiativeTrack onReorder={onReorder} />
-                </InitiativeFit>
-            </HudBlock>
-        ),
+        initiative: initiativeBlock('initiative'),
+        'initiative~2': initiativeBlock('initiative~2'),
         hero: hero && (
             <HudBlock
                 block="hero"
@@ -160,8 +176,11 @@ export function DesktopHudGrid({
         ),
         audio: !dmActive && <AudioBlock />,
         timer: <TimerBlock />,
+        'timer~2': <TimerBlock />,
         party: <PartyBlock />,
+        'party~2': <PartyBlock block="party~2" />,
         log: <LogBlock />,
+        'log~2': <LogBlock block="log~2" />,
         tools: <SlotHost bind={setTools} />,
         palette: <SlotHost bind={setPalette} />,
         dm: dmActive && <SlotHost bind={setDm} />,

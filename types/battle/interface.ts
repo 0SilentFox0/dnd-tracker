@@ -1,4 +1,4 @@
-import type { HudBlocksOf } from '@/lib/utils/common/hud-layout/types';
+import type { HudBlocksOf, HudKey } from '@/lib/utils/common/hud-layout/types';
 import type { WorldBlocks } from '@/types/campaign/world-interface';
 
 export type {
@@ -25,6 +25,9 @@ export type HudBlockId =
     | 'party'
     | 'log'
     | 'audio';
+
+/** A block or its copy */
+export type HudBlockKey = HudKey<HudBlockId>;
 
 export type HudBlocks = HudBlocksOf<HudBlockId>;
 

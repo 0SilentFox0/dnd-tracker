@@ -1,4 +1,4 @@
-import type { HudBlocksOf } from '@/lib/utils/common/hud-layout/types';
+import type { HudBlocksOf, HudKey } from '@/lib/utils/common/hud-layout/types';
 
 export type WorldBlockId =
     | 'view'
@@ -10,6 +10,9 @@ export type WorldBlockId =
     | 'call'
     | 'filters'
     | 'legend';
+
+/** A block or its copy */
+export type WorldBlockKey = HudKey<WorldBlockId>;
 
 export type WorldBlocks = HudBlocksOf<WorldBlockId>;
 

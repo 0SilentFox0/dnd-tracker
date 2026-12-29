@@ -1,4 +1,4 @@
-import { type Rect, rectsOverlap, sharesScreen, zoneRect } from './rect';
+import { type Rect, rectsOverlap, zoneRect } from './rect';
 import { fitSpacing } from './spacing';
 import type {
     HudBlocksOf,
@@ -78,17 +78,14 @@ function itemOf<Id extends string>(
     };
 }
 
+// every placed block is on this viewer's screen
 const isFree = <Id extends string>(
-    registry: HudRegistry<Id>,
     placed: Placed<Id>[],
     id: Id,
     cells: Rect
 ) =>
     placed.every(
-        (other) =>
-            other.id === id ||
-            !sharesScreen(registry, id, other.id) ||
-            !rectsOverlap(cells, other.cells)
+        (other) => other.id === id || !rectsOverlap(cells, other.cells)
     );
 
 /** A required block moves to its next free zone instead of folding */
@@ -108,14 +105,13 @@ function seat<Id extends string>(
     for (const zone of tries) {
         const cells = zoneRect({ z: zone, ...min });
 
-        if (isFree(registry, placed, id, cells)) return { id, zone, cells };
+        if (isFree(placed, id, cells)) return { id, zone, cells };
     }
 
     return null;
 }
 
 function grow<Id extends string>(
-    registry: HudRegistry<Id>,
     item: Item<Id>,
     at: Placed<Id>,
     placed: Placed<Id>[]
@@ -128,7 +124,7 @@ function grow<Id extends string>(
 
             const cells = zoneRect({ z: at.zone, w, h });
 
-            if (isFree(registry, placed, item.id, cells)) {
+            if (isFree(placed, item.id, cells)) {
                 best = cells;
                 break;
             }
@@ -154,9 +150,11 @@ export function resolveHud<Id extends string>(
     const items = registry.priority.flatMap((id) => {
         const spec = registry.blocks[id];
 
-        if (spec.audience !== 'all' && spec.audience !== viewer) return [];
-
         const saved = blocks[id] ?? (spec.required ? spec.default : null);
+
+        const audience = saved?.see ?? spec.audience;
+
+        if (audience !== 'all' && audience !== viewer) return [];
 
         return saved ? [itemOf(registry, id, saved, cell)] : [];
     });
@@ -176,7 +174,7 @@ export function resolveHud<Id extends string>(
     for (const at of placed) {
         const item = items.find((i) => i.id === at.id);
 
-        if (item) at.cells = grow(registry, item, at, placed);
+        if (item) at.cells = grow(item, at, placed);
     }
 
     const result: ResolvedHudOf<Id> = { placed: {}, folded, openShare: 100 };

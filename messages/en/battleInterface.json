@@ -1,5 +1,6 @@
 {
   "title": "Battle interface",
+  "copyName": "{name} (copy)",
   "blocks": {
     "topbar": "Round",
     "menu": "Menu",

@@ -13,7 +13,12 @@ import { HudSlotContext } from '@/components/common/hud-grid/hud-slot-context';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
 import { useHudBlock } from '@/lib/hooks/battle';
-import type { HudBlockId, HudZone } from '@/types/battle/interface';
+import { keyName } from '@/lib/utils/common/hud-layout';
+import type {
+    HudBlockId,
+    HudBlockKey,
+    HudZone,
+} from '@/types/battle/interface';
 
 function Frame({ id }: { id: HudBlockId }) {
     const t = useTranslations('battleInterface.blocks');
@@ -48,7 +53,7 @@ export function BlockPreview({
     /** nothing is stored: the battle draws its own screen, not the grid */
     standard: boolean;
     /** what the menu's panels tile would open in battle */
-    panels: readonly HudBlockId[];
+    panels: readonly HudBlockKey[];
 }) {
     const t = useTranslations('battleInterface');
 
@@ -88,7 +93,13 @@ export function BlockPreview({
                         ids={panels}
                         open={null}
                         onPick={() => {}}
-                        nameOf={(other) => t(`blocks.${other}`)}
+                        nameOf={(other) =>
+                            keyName<HudBlockId>(
+                                other,
+                                (own) => t(`blocks.${own}`),
+                                (name) => t('copyName', { name })
+                            )
+                        }
                         label={t('panels.button')}
                     />
                 )}

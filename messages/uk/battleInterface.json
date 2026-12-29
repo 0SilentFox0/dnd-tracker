@@ -1,5 +1,6 @@
 {
   "title": "Інтерфейс бою",
+  "copyName": "{name} (копія)",
   "blocks": {
     "topbar": "Раунд",
     "menu": "Меню",

@@ -12,6 +12,7 @@ import { render } from '@/components/ui/__tests__/uk-intl';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ModeSwitch } from '@/components/world/editor/ModeSwitch';
 import { MapOverlay } from '@/components/world/map/view/MapOverlay';
+import { WorldSceneHeading } from '@/components/world/nav/WorldJourneyHud';
 import type { WorldMapGeometry } from '@/lib/hooks/world';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 
@@ -62,6 +63,46 @@ describe('world blocks in the grid', () => {
 
         expect(strip?.className).toContain('flex-col');
         expect(strip?.className).not.toContain('absolute');
+    });
+});
+
+describe('a copy of a world block', () => {
+    const path = (
+        <InHudHost
+            id="crumbs"
+            copy={
+                <WorldSceneHeading copy>
+                    <span>second</span>
+                </WorldSceneHeading>
+            }
+        >
+            <WorldSceneHeading>
+                <span data-tour="world.crumbs">first</span>
+            </WorldSceneHeading>
+        </InHudHost>
+    );
+
+    it('is drawn in its own slot, without the heading and the tour anchor', () => {
+        const crumbs = host('row');
+
+        const second = host('row');
+
+        render(
+            <HudTargetsContext value={{ crumbs, 'crumbs~2': second }}>
+                {path}
+            </HudTargetsContext>
+        );
+
+        expect(second.el.textContent).toBe('second');
+        expect(crumbs.el.querySelector('h1')).not.toBeNull();
+        expect(second.el.querySelector('h1')).toBeNull();
+        expect(second.el.querySelector('[data-tour]')).toBeNull();
+    });
+
+    it('is not drawn without the grid', () => {
+        render(<HudTargetsContext value={null}>{path}</HudTargetsContext>);
+
+        expect(screen.queryByText('second')).toBeNull();
     });
 });
 

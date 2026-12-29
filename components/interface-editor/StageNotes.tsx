@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import { keyName } from '@/lib/utils/common/hud-layout';
 
 const LOW_MAP_PERCENT = 50;
 
@@ -32,7 +33,13 @@ export function StageNotes<Id extends string>({
             {folded.length > 0 && (
                 <p className="text-hud-muted">
                     {t('editor.folded', {
-                        names: folded.map(nameOf).join(', '),
+                        names: folded
+                            .map((key) =>
+                                keyName<Id>(key, nameOf, (name) =>
+                                    t('copyName', { name })
+                                )
+                            )
+                            .join(', '),
                     })}
                 </p>
             )}

@@ -11,6 +11,7 @@ import {
     HUD_ROWS,
     HUD_ZONES,
     type HudZone,
+    keyName,
     type ZoneState,
 } from '@/lib/utils/common/hud-layout';
 
@@ -44,9 +45,13 @@ export function ZoneMap<Id extends string>({
 
         if (view.zones[zone] === 'busy') return `${name}. ${t('editor.busy')}`;
 
-        return swap && zone !== current
-            ? `${name}. ${t('editor.swap', { name: nameOf(swap) })}`
-            : name;
+        if (!swap || zone === current) return name;
+
+        const other = keyName<Id>(swap, nameOf, (own) =>
+            t('copyName', { name: own })
+        );
+
+        return `${name}. ${t('editor.swap', { name: other })}`;
     };
 
     return (

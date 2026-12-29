@@ -1,9 +1,12 @@
+import { audienceOf, withCopies } from './copies';
 import { zoneStates } from './draft';
 import {
+    duplicateBlock,
     lockBlock,
     planMove,
     resetBlock,
     resizeBlock,
+    seeBlock,
     spaceBlock,
     styleBlock,
     toggleBlock,
@@ -13,6 +16,7 @@ import { overlapsOf } from './rect';
 import { resolveHud } from './resolve';
 import type {
     HudBlocksOf,
+    HudKey,
     HudMargin,
     HudRegistry,
     HudSize,
@@ -22,7 +26,16 @@ import type {
 } from './types';
 import { layoutIssues } from './validate';
 
+export {
+    audienceOf,
+    baseOf,
+    copyOf,
+    isCopy,
+    keyName,
+    withCopies,
+} from './copies';
 export type { ZoneState } from './draft';
+export { duplicateBlock } from './edit';
 export { type Rect, sharesScreen, zoneRect } from './rect';
 export type { HudPlacedBlock, ResolvedHudOf } from './resolve';
 export {
@@ -43,6 +56,7 @@ export {
 export type {
     HudBlocksOf,
     HudBlockSpec,
+    HudKey,
     HudMargin,
     HudPlace,
     HudRegistry,
@@ -54,8 +68,10 @@ export type {
 export type { LayoutIssue } from './validate';
 export { HUD_COLS, HUD_PADDING_PX, HUD_ROWS, HUD_ZONES } from './zones';
 
-/** The geometry bound to one screen's block registry */
+/** The geometry bound to one screen's block registry; copies present in `blocks` join it */
 export function createHudLayout<Id extends string>(registry: HudRegistry<Id>) {
+    type Key = HudKey<Id>;
+
     type Blocks = HudBlocksOf<Id>;
 
     const defaults = Object.fromEntries(
@@ -66,32 +82,45 @@ export function createHudLayout<Id extends string>(registry: HudRegistry<Id>) {
         })
     ) as Blocks;
 
+    // the extended registry with the blocks typed by its keys
+    const of = (blocks: Blocks) =>
+        [
+            withCopies(registry, blocks),
+            blocks as HudBlocksOf<Key>,
+        ] as const;
+
     return {
         registry,
         defaults,
-        overlapsOf: (blocks: Blocks) => overlapsOf(registry, blocks),
+        overlapsOf: (blocks: Blocks) => overlapsOf(...of(blocks)),
         resolveHud: (blocks: Blocks, viewer: HudViewer, box: HudSize) =>
-            resolveHud(registry, blocks, viewer, box),
-        planMove: (blocks: Blocks, id: Id, z: HudZone) =>
-            planMove(registry, blocks, id, z),
-        resizeBlock: (blocks: Blocks, id: Id, size: HudSize) =>
-            resizeBlock(registry, blocks, id, size),
-        toggleBlock: (blocks: Blocks, id: Id, on: boolean) =>
-            toggleBlock(registry, blocks, id, on),
-        resetBlock: (blocks: Blocks, id: Id) =>
-            resetBlock(registry, blocks, id),
+            resolveHud(...of(blocks), viewer, box),
+        planMove: (blocks: Blocks, id: Key, z: HudZone) =>
+            planMove(...of(blocks), id, z),
+        resizeBlock: (blocks: Blocks, id: Key, size: HudSize) =>
+            resizeBlock(...of(blocks), id, size),
+        toggleBlock: (blocks: Blocks, id: Key, on: boolean) =>
+            toggleBlock(...of(blocks), id, on),
+        duplicateBlock: (blocks: Blocks, id: Id) =>
+            duplicateBlock(registry, blocks, id),
+        resetBlock: (blocks: Blocks, id: Key) =>
+            resetBlock(...of(blocks), id),
         spaceBlock: (
             blocks: Blocks,
-            id: Id,
+            id: Key,
             spacing: { m?: HudMargin; p?: number }
-        ) => spaceBlock(registry, blocks, id, spacing),
-        styleBlock: (blocks: Blocks, id: Id, style: HudStyle) =>
-            styleBlock(registry, blocks, id, style),
-        lockBlock: (blocks: Blocks, id: Id, on: boolean) =>
-            lockBlock(registry, blocks, id, on),
-        zoneStates: (blocks: Blocks, id: Id | null) =>
-            zoneStates(registry, blocks, id),
-        layoutIssues: (blocks: Blocks) => layoutIssues(registry, blocks),
+        ) => spaceBlock(...of(blocks), id, spacing),
+        styleBlock: (blocks: Blocks, id: Key, style: HudStyle) =>
+            styleBlock(...of(blocks), id, style),
+        lockBlock: (blocks: Blocks, id: Key, on: boolean) =>
+            lockBlock(...of(blocks), id, on),
+        seeBlock: (blocks: Blocks, id: Key, see: HudViewer | 'all') =>
+            seeBlock(...of(blocks), id, see),
+        audienceOf: (blocks: Blocks, id: Key) =>
+            audienceOf(registry, blocks, id),
+        zoneStates: (blocks: Blocks, id: Key | null) =>
+            zoneStates(...of(blocks), id),
+        layoutIssues: (blocks: Blocks) => layoutIssues(...of(blocks)),
         readBlocks: (raw: Record<string, unknown>) => readBlocks(registry, raw),
     };
 }

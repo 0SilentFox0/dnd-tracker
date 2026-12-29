@@ -41,6 +41,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('tc', 10, 2),
         px: { row: size(200, 78), col: size(64, 200) },
         audience: 'all',
+        copy: true,
         bare: true,
         warnOff: true,
     },
@@ -102,6 +103,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('t2', 5, 1),
         px: { row: size(120, 28) },
         audience: 'all',
+        copy: true,
         bare: true,
         defaultOff: true,
     },
@@ -112,6 +114,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('li', 5, 8),
         px: { row: size(200, 120) },
         audience: 'all',
+        copy: true,
         defaultOff: true,
     },
     log: {
@@ -134,6 +137,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('ri', 6, 8),
         px: { row: size(260, 140) },
         audience: 'all',
+        copy: true,
         defaultOff: true,
     },
     audio: {

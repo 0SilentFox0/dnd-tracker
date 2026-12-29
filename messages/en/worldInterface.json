@@ -1,5 +1,6 @@
 {
   "title": "World map interface",
+  "copyName": "{name} (copy)",
   "blocks": {
     "view": "View",
     "tools": "Tools",

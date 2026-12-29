@@ -94,11 +94,14 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     compact: compactProp,
     vertical: verticalProp,
     wrap = false,
+    copy,
 }: {
     onReorder?: (order: string[]) => void;
     compact?: boolean;
     vertical?: boolean;
     wrap?: boolean;
+    /** a second track: the tour points at the original */
+    copy?: boolean;
 }) {
     const {
         battle,
@@ -169,7 +172,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     const list = (
         <div
             ref={track}
-            data-tour="battle.initiative"
+            data-tour={copy ? undefined : 'battle.initiative'}
             onWheel={(e) => {
                 if (e.deltaY && !e.shiftKey && !vertical)
                     e.currentTarget.scrollLeft += e.deltaY;
