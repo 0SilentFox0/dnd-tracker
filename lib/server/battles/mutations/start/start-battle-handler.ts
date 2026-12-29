@@ -18,19 +18,12 @@ import { textRef } from '@/lib/i18n/translate/text-ref';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { assertJoinGuards } from '@/lib/server/battles/record/participant-sources';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
 import { encounterBudgetOf } from '@/lib/utils/battle/balance/xp-budget';
 import { logFields } from '@/lib/utils/battle/log/lines';
-import { modeEnter } from '@/lib/utils/battle/modes/server';
 import { createBattleParticipantFromUnit } from '@/lib/utils/battle/participant';
 import { instancesAbove } from '@/lib/utils/battle/participant/presence/setup-instances';
 import { drainedAtStart } from '@/lib/utils/battle/spell/pay/build';
-import {
-    calculateInitiative,
-    sortByInitiative,
-} from '@/lib/utils/battle/turn/initiative/initiative';
-import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
-import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
+import { openBattle } from '@/lib/utils/battle/turn/start/open-battle';
 import { type Ruleset } from '@/lib/utils/rules';
 import type {
     BattleParticipant,
@@ -267,49 +260,10 @@ function applyStartOfBattleAndSort(
     map: BattleMapConfig | null,
     rules: Ruleset
 ): { order: BattleParticipant[]; triggerLogEntries: BattleAction[] } {
-    const ctx = { round: 1, rng: Math.random, map, rules };
-
-    const battleStart = runJoinTriggers(
-        // sleeping maze enemies do not trigger at start
-        initiativeOrder.map((p) => modeEnter(map, p)),
-        ctx
+    const { order, opening, joinTests, firstTurn } = openBattle(
+        initiativeOrder,
+        { rng: Math.random, map, rules }
     );
-
-    const roundStart = runAbilities(
-        battleStart.participants,
-        { type: 'roundStart' },
-        ctx
-    );
-
-    const afterStartOfRound = roundStart.participants;
-
-    const allTriggerMessages = [
-        ...battleStart.messages,
-        ...roundStart.messages,
-    ];
-
-    const withCalculatedInitiative = afterStartOfRound.map((participant) => {
-        const calculatedInitiative = calculateInitiative(
-            participant,
-            afterStartOfRound,
-            { rules }
-        );
-
-        return {
-            ...participant,
-            abilities: {
-                ...participant.abilities,
-                initiative: calculatedInitiative,
-            },
-        };
-    });
-
-    const firstTurn = fireFirstTurnMechanics(
-        sortByInitiative(withCalculatedInitiative, rules),
-        ctx
-    );
-
-    const order = firstTurn.participants;
 
     const triggerLogEntries: BattleAction[] = [];
 
@@ -333,35 +287,25 @@ function applyStartOfBattleAndSort(
         stateBefore: undefined,
     });
 
-    if (allTriggerMessages.length > 0)
+    if (opening.length > 0)
         triggerLogEntries.push(
             entry(
                 'triggers-start',
-                [
-                    textRef('battleLog.triggers.battleStart'),
-                    ...allTriggerMessages,
-                ],
+                [textRef('battleLog.triggers.battleStart'), ...opening],
                 []
             )
         );
 
-    if (battleStart.joinTests.lines.length > 0)
+    if (joinTests.lines.length > 0)
         triggerLogEntries.push(
-            entry(
-                'join-tests-start',
-                battleStart.joinTests.lines,
-                battleStart.joinTests.targets
-            )
+            entry('join-tests-start', joinTests.lines, joinTests.targets)
         );
 
-    if (firstTurn.messages.length > 0)
+    if (firstTurn.length > 0)
         triggerLogEntries.push(
             entry(
                 'triggers-turn',
-                [
-                    textRef('battleLog.triggers.turnStart'),
-                    ...firstTurn.messages,
-                ],
+                [textRef('battleLog.triggers.turnStart'), ...firstTurn],
                 []
             )
         );

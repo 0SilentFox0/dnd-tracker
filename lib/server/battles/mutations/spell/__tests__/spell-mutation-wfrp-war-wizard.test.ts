@@ -7,7 +7,7 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { RulesetSchema } from '@/lib/utils/battle/kit';
 import { withMagicLayer } from '@/lib/utils/battle/spell/pay/build';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
@@ -94,7 +94,7 @@ const WITH_MANA = {
 const run = (row: Spell, ps: BattleParticipant[], rules = CANON) => {
     const ctx = context({ participants: ps });
 
-    return createSpellMutation(
+    return serverSpellMutation(
         {
             loadSpell: vi.fn(async () => row),
             loadPool: async () => ({ units: [], races: [] as never }),
@@ -158,8 +158,8 @@ describe('War Wizard cast through the spell mutation', () => {
     it('refuses a second cast once the War Wizard cast closed magic', async () => {
         const spent = withMagicState(hero(true), { noMagicThisTurn: true });
 
-        await expect(
-            run(bolt(2), [spent, goblin])
-        ).rejects.toMatchObject({ message: 'wfrpErrors.warWizardNoMagic' });
+        await expect(run(bolt(2), [spent, goblin])).rejects.toMatchObject({
+            message: 'wfrpErrors.warWizardNoMagic',
+        });
     });
 });

@@ -7,7 +7,7 @@ import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { withPlacement } from '@/lib/utils/battle/pipeline/post-mutation';
 import type {
     BattleMutationContext,
@@ -114,7 +114,7 @@ const battle = (preset: Preset = 'canon5e'): BattleMutationContext => {
 const cast = async (ctx: BattleMutationContext, row: Spell) =>
     settled(
         ctx,
-        await createSpellMutation(
+        await serverSpellMutation(
             {
                 loadSpell: vi.fn(async () => row),
                 loadPool: async () => ({ units: [], races: [] as never }),
@@ -233,7 +233,11 @@ describe('a lasting canon spell is held by its caster', () => {
         const out = withPlacement(
             null,
             { ...gone.scene, participants: gone.participants },
-            { participants: gone.participants, pending: [], events: [] } as never,
+            {
+                participants: gone.participants,
+                pending: [],
+                events: [],
+            } as never,
             false,
             gone.meta.rules
         );
@@ -261,8 +265,16 @@ describe('a lasting canon spell is held by its caster', () => {
 
 describe('nothing is held', () => {
     it.each([
-        ['an instant spell', 'canon5e', { spellEffects: [{ kind: 'heal', amount: 1, target: 'self' }] }],
-        ['a prayer', 'canon5e', { casting: { magic: { cn: 0, kind: 'blessing', overcast: null } } }],
+        [
+            'an instant spell',
+            'canon5e',
+            { spellEffects: [{ kind: 'heal', amount: 1, target: 'self' }] },
+        ],
+        [
+            'a prayer',
+            'canon5e',
+            { casting: { magic: { cn: 0, kind: 'blessing', overcast: null } } },
+        ],
         ['a legacy spell', 'legacy', {}],
     ] as const)('%s', async (_name, preset, over) => {
         const on = await cast(battle(preset), spell('Shell', over));

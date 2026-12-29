@@ -7,7 +7,7 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { slotLevelsFor } from '@/lib/utils/battle/counter/eligibility';
 import { viewerOf } from '@/lib/utils/battle/pipeline/battle-response';
 import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
@@ -20,7 +20,11 @@ import {
     PLAYER_VIEWER,
     sanitizeLogEntry,
 } from '@/lib/utils/battle/view/redaction/visibility';
-import { scaleHero, scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
+import {
+    scaleHero,
+    scaleRules,
+    SECRET,
+} from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -96,25 +100,19 @@ function run(
 ) {
     const base = context({ participants: [caster, goblin], rng: () => 0.5 });
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => bolt,
         loadPool: async () => ({ units: [], races: [] }),
-    })(
-        { ...base, meta: { ...base.meta, rules } },
-        {
-            casterId: 'hero',
-            spellId: 's1',
-            targetIds: ['gob'],
-            diceRolls: [4],
-            ...body,
-        } as never
-    );
+    })({ ...base, meta: { ...base.meta, rules } }, {
+        casterId: 'hero',
+        spellId: 's1',
+        targetIds: ['gob'],
+        diceRolls: [4],
+        ...body,
+    } as never);
 }
 
-const owner = viewerOf({ userId: 'user-1' }, [
-    heroOf(scaleRules()),
-    goblin,
-]);
+const owner = viewerOf({ userId: 'user-1' }, [heroOf(scaleRules()), goblin]);
 
 /** The entries as the log serves them to the viewer */
 const readBy = (
@@ -193,7 +191,9 @@ describe('a scale of the DM pays without reaching a player', () => {
         async (_n, side, controlledBy) => {
             const hero = seer(heroOf(rules));
 
-            const watcher = seer(participant('eye', { controlledBy: 'user-1' }));
+            const watcher = seer(
+                participant('eye', { controlledBy: 'user-1' })
+            );
 
             const out = await run(rules, hero, { preview: true });
 
@@ -258,11 +258,7 @@ describe('a scale of the DM pays without reaching a player', () => {
                 log: lines,
             } as never,
             viewer,
-            redactionCtxOf(
-                { map: null, rules, dmUserIds: [] },
-                [goblin],
-                null
-            )
+            redactionCtxOf({ map: null, rules, dmUserIds: [] }, [goblin], null)
         );
 
         expect(seen.log).toEqual(lines);

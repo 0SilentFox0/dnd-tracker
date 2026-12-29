@@ -82,7 +82,7 @@ export async function planCast(
 
     const { spell, unseen } = opened;
 
-    const terms = await castTerms(ctx, data, opened, serverRolls);
+    const terms = await castTerms(ctx, data, opened, options);
 
     const started = startLongCast(ctx, data, opened, terms);
 
@@ -92,7 +92,14 @@ export async function planCast(
 
     const { source, system, castLevel } = terms;
 
-    assertLayerRoll(ctx, data, caster, source, castLevel ?? spell.level, serverRolls);
+    assertLayerRoll(
+        ctx,
+        data,
+        caster,
+        source,
+        castLevel ?? spell.level,
+        serverRolls
+    );
 
     const resolution = resolveCastTargets(
         ctx,
@@ -253,7 +260,7 @@ async function castTerms(
     ctx: BattleMutationContext,
     data: SpellRequestData,
     { spell, caster, order }: OpenedCast,
-    serverRolls: boolean
+    { serverRolls, deps }: CastPlanOptions
 ): Promise<CastTerms> {
     const { rules } = ctx.meta;
 
@@ -272,7 +279,8 @@ async function castTerms(
         caster,
         spell,
         source,
-        serverRolls
+        serverRolls,
+        deps.parseInput
     );
 
     if (!legendaryAbility && !free && verbalCastBlocked(caster, order, spell))

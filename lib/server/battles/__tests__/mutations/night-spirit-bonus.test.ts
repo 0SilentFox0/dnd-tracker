@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { applyMainActionUsed } from '@/lib/utils/battle/participant';
 import { hasEffectMarker } from '@/lib/utils/battle/participant/state';
@@ -83,8 +83,8 @@ describe('boon of the night spirit: Merge with Shadows', () => {
 
         const h = r.participants.find((p) => p.basicInfo.id === 'hero')!;
 
-        expect(hasEffectMarker(applyMainActionUsed(h, DEFAULT_RULES), 'invisible')).toBe(
-            false
-        );
+        expect(
+            hasEffectMarker(applyMainActionUsed(h, DEFAULT_RULES), 'invisible')
+        ).toBe(false);
     });
 });

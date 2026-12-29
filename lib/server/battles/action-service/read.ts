@@ -19,7 +19,7 @@ import {
     loadAllEvents,
     loadEventsBefore,
     loadRecentEvents,
-} from '@/lib/utils/battle/store';
+} from '@/lib/utils/battle/store/history';
 import { summarizeBattle } from '@/lib/utils/battle/view/summary';
 import { parseRules } from '@/lib/utils/rules/schema';
 

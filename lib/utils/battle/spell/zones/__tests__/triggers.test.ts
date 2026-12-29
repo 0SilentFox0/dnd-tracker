@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { lineOfFire, reachable } from '@/lib/utils/battle/grid';
 import {
@@ -103,6 +104,7 @@ const zoneMap = (
     extra: Partial<Parameters<typeof spellZoneHazard>[0]> = {}
 ) =>
     spellZoneHazard({
+        zoneKey: opaqueZoneKey,
         map: blank,
         spell: spell(zone),
         cells: square(3, 3, 3),
@@ -143,6 +145,7 @@ describe('spellZoneHazard', () => {
         const cells = square(0, 0, 9);
 
         const map = spellZoneHazard({
+            zoneKey: opaqueZoneKey,
             map: blank,
             spell: spell(exitZone),
             cells,
@@ -394,6 +397,7 @@ describe('spellTerrainEffects', () => {
 
     it('стіна лишається до untilRound, блокує рух і зникає', async () => {
         const map = spellTerrainEffects({
+            zoneKey: opaqueZoneKey,
             map: blank,
             effects: [wall],
             spell: sand,
@@ -430,6 +434,7 @@ describe('spellTerrainEffects', () => {
     it('стіна не займає клітинку з учасником', () => {
         expect(
             spellTerrainEffects({
+                zoneKey: opaqueZoneKey,
                 map: blank,
                 effects: [wall],
                 spell: sand,
@@ -453,6 +458,7 @@ describe('spellTerrainEffects', () => {
         };
 
         const map = spellTerrainEffects({
+            zoneKey: opaqueZoneKey,
             map: blank,
             effects: [line],
             spell: sand,

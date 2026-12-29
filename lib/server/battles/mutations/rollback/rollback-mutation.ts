@@ -13,11 +13,11 @@ import type {
     MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { SnapshotState } from '@/lib/utils/battle/store';
+import { BattleRuleError } from '@/lib/utils/battle/store';
 import {
-    BattleRuleError,
     loadSnapshotsFrom,
     restoreParticipantsAt,
-} from '@/lib/utils/battle/store';
+} from '@/lib/utils/battle/store/history';
 import { openUpgradeCheck } from '@/lib/utils/battle/store/open-upgrade-check';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import {

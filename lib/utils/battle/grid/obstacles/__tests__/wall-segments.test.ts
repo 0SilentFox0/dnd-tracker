@@ -8,6 +8,7 @@ import {
 } from '../wall-segments';
 
 import '@/lib/server/systems/registry';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { reachable } from '@/lib/utils/battle/grid/movement/path';
 import { spellTerrainEffects } from '@/lib/utils/battle/spell/terrain-effects';
@@ -20,6 +21,7 @@ const spell = { id: 'w', name: 'W' } as unknown as CastableSpell;
 
 const cast = (concentration = false) =>
     spellTerrainEffects({
+        zoneKey: opaqueZoneKey,
         map: testMap(12, 12),
         effects: [
             {

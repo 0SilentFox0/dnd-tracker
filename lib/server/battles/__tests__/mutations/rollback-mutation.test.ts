@@ -4,9 +4,10 @@ import { context, goblin, hero } from './fixtures';
 
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
-import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import {
     momentumOf,
     sceneOf,
@@ -105,10 +106,7 @@ describe('rollback mutation', () => {
             '1:1': { kind, untilRound: 2 },
         });
 
-        const row = (
-            seq: number,
-            terrain?: ReturnType<typeof cell>
-        ) => ({
+        const row = (seq: number, terrain?: ReturnType<typeof cell>) => ({
             seq,
             state: buildSnapshotState(
                 { ...ctx.scene, status: 'active' },

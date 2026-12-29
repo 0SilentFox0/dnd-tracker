@@ -59,7 +59,10 @@ export function applyCastToMap(
             castingAbilityOf(caster, spell.id, grant?.dcAbility)
         );
 
+    const { zoneKey } = plan.deps;
+
     const zoneMap = spellZoneHazard({
+        zoneKey,
         map,
         spell,
         cells,
@@ -79,6 +82,7 @@ export function applyCastToMap(
         caster.basicInfo.id,
         spell,
         round,
+        zoneKey,
         concentrationOf?.castId
     );
 
@@ -88,6 +92,7 @@ export function applyCastToMap(
 
     const terrainMap =
         spellTerrainEffects({
+            zoneKey,
             map: zoneMap ?? map,
             effects: spell.definition.effects.filter(
                 (e) => e.kind === 'createTerrain'

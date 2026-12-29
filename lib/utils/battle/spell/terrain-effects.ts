@@ -19,7 +19,11 @@ import {
     isOnMap,
     occupiedBy,
 } from '@/lib/utils/battle/grid/occupancy';
-import { withZone, zoneIdOf } from '@/lib/utils/battle/spell/zones/hazard';
+import {
+    withZone,
+    zoneIdOf,
+    type ZoneKey,
+} from '@/lib/utils/battle/spell/zones/hazard';
 import { upcastTrigger } from '@/lib/utils/battle/spell/zones/upcast';
 import type { CastableSpell } from '@/lib/utils/battle/types/spell-process';
 import { expandDice } from '@/lib/utils/common/dice';
@@ -44,6 +48,7 @@ interface TerrainEffectInput {
     dc?: number;
     cellFeet: number;
     castLevel?: number;
+    zoneKey: ZoneKey;
 }
 
 function createTerrainCells(
@@ -149,6 +154,7 @@ export function spellTerrainEffects(
             caster.basicInfo.id,
             spell,
             round,
+            input.zoneKey,
             `${spell.id}#${i}`
         );
 

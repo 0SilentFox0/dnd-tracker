@@ -1,5 +1,3 @@
-import { createHmac } from 'node:crypto';
-
 import { parseCellKey } from '@/lib/utils/battle/grid/geometry';
 import { applyTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { resolveTargeting } from '@/lib/utils/battle/spell/targeting/values';
@@ -30,7 +28,11 @@ interface ZoneHazardInput {
     centre?: GridPoint;
     castKey?: string;
     castLevel?: number;
+    zoneKey: ZoneKey;
 }
+
+/** Hides the caster's id in a zone's key; the server's is keyed with its secret */
+export type ZoneKey = (base: string) => string;
 
 const outranked = (
     old: TerrainCell | undefined,
@@ -137,25 +139,20 @@ export function registerZone({
     };
 }
 
-/** The same key for the same cast, from which nobody without the secret of the server tells the caster */
-const opaqueKey = (base: string) =>
-    `z${createHmac('sha256', process.env.PUSHER_SECRET ?? '')
-        .update(`zone:${base}`)
-        .digest('hex')
-        .slice(0, 20)}`;
-
 export const zoneIdOf = (
     casterId: string | undefined,
     spell: CastableSpell,
     round: number,
+    zoneKey: ZoneKey,
     castKey?: string
 ) => {
     const base = castKey ?? `${casterId ?? 'dm'}:${spell.id}`;
 
-    return `${casterId && base.includes(casterId) ? opaqueKey(base) : base}@${round}`;
+    return `${casterId && base.includes(casterId) ? zoneKey(base) : base}@${round}`;
 };
 
 export function spellZoneHazard({
+    zoneKey,
     map,
     spell,
     cells,
@@ -196,7 +193,7 @@ export function spellZoneHazard({
     const untilRound =
         zone.rounds === undefined ? undefined : round + zone.rounds - 1;
 
-    const zoneId = zoneIdOf(casterId, spell, round, castKey);
+    const zoneId = zoneIdOf(casterId, spell, round, zoneKey, castKey);
 
     const hasTriggers = !!(zone.onEnter || zone.onTurnStart || zone.onExit);
 

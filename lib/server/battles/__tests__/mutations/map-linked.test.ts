@@ -4,9 +4,10 @@ import { context, goblin, hero } from './fixtures';
 
 import { mapWallsMutation } from '@/lib/server/battles/mutations/map-walls/map-walls-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
-import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import type { BattleMapConfig, BattleMapState } from '@/types/battle/grid';
 
 const map: BattleMapConfig = {

@@ -6,7 +6,7 @@ import { castSpellInputSchema } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
 import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { makeEffect, resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
 import {
@@ -39,13 +39,21 @@ export const marked = (type: string, id = type) =>
 export const stance = makeEffect('stance', { endsOn: ['ownAction'] });
 
 export const HIT = ability('jab', { event: 'action' }, [
-    { kind: 'applyCondition', condition: EffectMarker.NO_FREE_ATTACKS,
-        duration: { rounds: 1 }, target: 'self' },
+    {
+        kind: 'applyCondition',
+        condition: EffectMarker.NO_FREE_ATTACKS,
+        duration: { rounds: 1 },
+        target: 'self',
+    },
 ]);
 
 export const QUICK = ability('quick', { event: 'bonusAction' }, [
-    { kind: 'applyCondition', condition: EffectMarker.NO_FREE_ATTACKS,
-        duration: { rounds: 1 }, target: 'self' },
+    {
+        kind: 'applyCondition',
+        condition: EffectMarker.NO_FREE_ATTACKS,
+        duration: { rounds: 1 },
+        target: 'self',
+    },
 ]);
 
 export interface Fighter extends UnitSpec {
@@ -119,7 +127,7 @@ export async function castReaction(
         spellEffects: [],
     };
 
-    const spell = createSpellMutation({
+    const spell = serverSpellMutation({
         loadSpell: async () => row as never,
         loadSpells: async () => [],
         loadInterruptSpells: async () => [],

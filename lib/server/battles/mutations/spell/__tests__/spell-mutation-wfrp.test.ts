@@ -9,7 +9,7 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import { castOf } from '@/systems/wfrp/rules/__tests__/slot-fixtures';
@@ -84,7 +84,7 @@ const run = (
 
     const ctx = context({ participants: [c, goblin] });
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: vi.fn(async () => row),
         loadPool: async () => ({
             units: [],
@@ -323,7 +323,7 @@ describe('spell mutation in WFRP, ingredients', () => {
     const cast = (body: Record<string, unknown>, c: BattleParticipant) => {
         const ctx = context({ participants: [c, goblin] });
 
-        return createSpellMutation({
+        return serverSpellMutation({
             loadSpell: vi.fn(async () => withIngredient),
             loadPool: async () => ({
                 units: [],

@@ -29,10 +29,10 @@ import {
 import { loadCharacterBalanceStats } from '@/lib/server/battles/balance/character-stats';
 import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
@@ -59,7 +59,7 @@ import type {
     RunBattleMutationOptions,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
-import { loadRecentEvents } from '@/lib/utils/battle/store';
+import { loadRecentEvents } from '@/lib/utils/battle/store/history';
 import {
     bonusTargetCandidates,
     needsBonusTarget,
@@ -328,7 +328,7 @@ const ATTACK = {
     access: 'member' as const,
     requireStatus: 'active' as const,
     schema: attackBodySchema,
-    mutate: createAttackMutation({
+    mutate: serverAttackMutation({
         ...summonDeps,
         loadSpells: loadSpellsFromDb,
     }),
@@ -353,7 +353,7 @@ const SPELL = {
     requireStatus: 'active' as const,
     schema: castSpellSchema,
     dryRun: (b: { preview?: boolean }) => b.preview === true,
-    mutate: createSpellMutation({
+    mutate: serverSpellMutation({
         loadSpell: (id, campaignId) =>
             prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,

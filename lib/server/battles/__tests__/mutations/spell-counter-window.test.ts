@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import type { InterruptSpell } from '@/lib/utils/battle/counter/types';
 
@@ -68,9 +68,9 @@ const make = (
     loadInterruptSpells?: (
         ...a: [string, string[]]
     ) => Promise<InterruptSpell[]>,
-    options: Parameters<typeof createSpellMutation>[1] = {}
+    options: Parameters<typeof serverSpellMutation>[1] = {}
 ) =>
-    createSpellMutation(
+    serverSpellMutation(
         {
             loadSpell: vi.fn(async () => spellRow),
             loadPool: async () => ({ units: [], races: [] }),

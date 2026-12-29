@@ -7,8 +7,6 @@ import { BattleStatus } from '@/lib/constants/battle';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
-import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
-import { modeEnter } from '@/lib/utils/battle/modes/server';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -16,12 +14,7 @@ import type {
 import { settleCheckPause } from '@/lib/utils/battle/pipeline/run-battle-mutation/check-pause';
 import { settlePhase } from '@/lib/utils/battle/pipeline/run-battle-mutation/settle';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
-import {
-    calculateInitiative,
-    sortByInitiative,
-} from '@/lib/utils/battle/turn/initiative/initiative';
-import { runJoinTriggers } from '@/lib/utils/battle/turn/round/join-triggers';
-import { fireFirstTurnMechanics } from '@/lib/utils/battle/turn/start/first-turn';
+import { openBattle } from '@/lib/utils/battle/turn/start/open-battle';
 import type { Rng } from '@/lib/utils/common/rng';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -207,8 +200,6 @@ export class Table {
     start(): Promise<boolean> {
         const { participants: field, rules, rng } = this.setup;
 
-        const run = { round: 1, rng, rules, map: this.ctx.meta.map };
-
         return this.apply(
             'start',
             createStartMutation(async () => {
@@ -217,30 +208,12 @@ export class Table {
                     new Set(field.map((p) => p.basicInfo.id))
                 );
 
-                const joined = runJoinTriggers(
-                    aured.map((p) => modeEnter(null, p)),
-                    run
-                ).participants;
-
-                const begun = runAbilities(
-                    joined,
-                    { type: 'roundStart' },
-                    run
-                ).participants;
-
-                const rolled = begun.map((p) => ({
-                    ...p,
-                    abilities: {
-                        ...p.abilities,
-                        initiative: calculateInitiative(p, begun, { rules }),
-                    },
-                }));
-
                 return {
-                    order: fireFirstTurnMechanics(
-                        sortByInitiative(rolled, rules),
-                        run
-                    ).participants,
+                    order: openBattle(aured, {
+                        rng,
+                        rules,
+                        map: this.ctx.meta.map,
+                    }).order,
                     reserve: [],
                     triggerLogEntries: [],
                     heroesRead: [],

@@ -12,19 +12,20 @@ import {
     goblin,
     hero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import {
     attackMutation,
-    createAttackMutation,
-} from '@/lib/server/battles/mutations/attack/attack-mutation';
+    serverAttackMutation,
+} from '@/lib/server/battles/mutations/attack/attack-default';
+import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import { initiativeRollMutation } from '@/lib/server/battles/mutations/initiative/initiative-roll-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { applyScenePatch } from '@/lib/utils/battle/scene-state';
-import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { WFRP_ERRORS } from '@/systems/wfrp/constants/errors';
 import {
@@ -203,7 +204,7 @@ describe('wfrp battle end to end (engine)', () => {
 
         expect(client.events.length).toBeGreaterThan(0);
 
-        const server = await createAttackMutation(undefined, {
+        const server = await serverAttackMutation(undefined, {
             serverRolls: true,
         })(
             { ...ctx, rng: seq(0.995, 0.01) },

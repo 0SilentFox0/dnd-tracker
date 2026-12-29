@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { dismissExpiredSummons } from '@/lib/utils/battle/summon/dismiss';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -119,7 +119,7 @@ const run = (
     ctx.meta = { ...ctx.meta, map };
     ctx.scene.round = round;
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => guard,
         loadPool: async () => ({ units: [], races: [] }),
     })(ctx, {

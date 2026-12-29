@@ -4,11 +4,11 @@ import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-in
 import type { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import type { CounterOffer } from '@/lib/utils/battle/counter/types';
 import type { CritResume } from '@/lib/utils/battle/crit-choice/types';
-import {
-    type BattleMutationContext,
-    BattleOperationError,
-    type MutationResult,
+import type {
+    BattleMutationContext,
+    MutationResult,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { BattleOperationError } from '@/lib/utils/battle/pipeline/run-battle-mutation/types';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { BattleAccessError, BattleRuleError } from '@/lib/utils/battle/store';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -26,8 +26,8 @@ export type AttackRunner = (
 ) => Promise<MutationResult>;
 
 export interface CounterWindowDeps {
-    spell?: (options: SpellOptions) => SpellRunner;
-    attack?: AttackRunner;
+    spell: (options: SpellOptions) => SpellRunner;
+    attack: AttackRunner;
     now?: () => number;
 }
 

@@ -8,7 +8,7 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { createLegendaryMutation } from '@/systems/d20/server/battle/legendary/mutation';
 import { lairStateData, lairStateOf } from '@/systems/lair/rules/state';
@@ -76,7 +76,7 @@ const loadPool = async () => ({ units: [], races: [] });
 const spellDeps = { loadSpell: async () => row, loadPool };
 
 const cast = (p = caster(), extra = {}, isDM = true, turnIndex = 0) =>
-    createSpellMutation(spellDeps)(
+    serverSpellMutation(spellDeps)(
         context({
             participants: [goblin, p],
             isDM,
@@ -212,7 +212,7 @@ describe('lair spell references', () => {
         const out = await createLegendaryMutation({
             loadPool,
             spell: async (ctx, request, resume, replay) =>
-                createSpellMutation(spellDeps, replay)(ctx, request, resume),
+                serverSpellMutation(spellDeps, replay)(ctx, request, resume),
         })(context({ participants: [goblin, p], isDM: true, rng: () => 0.5 }), {
             participantId: 'dragon',
             option: {

@@ -84,7 +84,7 @@ import {
     patchParticipantSchema,
 } from '@/lib/schemas/battle/battles';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { auraZoneMutation } from '@/lib/server/battles/mutations/aura-zone/aura-zone-mutation';
 import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import {
@@ -102,7 +102,7 @@ import {
     revealParticipantMutation,
     revealParticipantSchema,
 } from '@/lib/server/battles/mutations/reveal-participant/reveal-participant-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import {
     unitControlMutation,
@@ -172,7 +172,7 @@ import { mazePlacementError } from '@/lib/utils/battle/modes/maze/movement/place
 import { MAZE_TEXTS } from '@/lib/utils/battle/modes/maze/texts';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { spellTargetingFor } from '@/lib/utils/battle/spell/spell-targeting';
-import { loadRecentEvents } from '@/lib/utils/battle/store';
+import { loadRecentEvents } from '@/lib/utils/battle/store/history';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { checkVictoryConditions } from '@/lib/utils/battle/turn/victory/victory';
 import { rollDiceList } from '@/lib/utils/common/dice';
@@ -670,7 +670,7 @@ const ATTACK = {
     requireStatus: 'active',
     blockedByMode: true,
     schema: attackBodySchema,
-    mutate: createAttackMutation({
+    mutate: serverAttackMutation({
         ...summonDeps,
         loadSpells: loadSpellsFromDb,
     }),
@@ -698,7 +698,7 @@ const SPELL = {
     blockedByMode: true,
     schema: castSpellSchema,
     dryRun: (b: any) => b.preview === true,
-    mutate: createSpellMutation({
+    mutate: serverSpellMutation({
         loadSpell: (id: string, campaignId: string) =>
             prisma.spell.findFirst({ where: { id, campaignId } }),
         ...summonDeps,

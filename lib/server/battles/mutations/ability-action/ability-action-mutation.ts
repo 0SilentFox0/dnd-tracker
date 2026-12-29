@@ -7,7 +7,5 @@ import type { SummonDeps } from '@/lib/utils/battle/summon/ability-summons';
 
 export type AbilityActionBody = z.infer<typeof abilityActionSchema>;
 
-export const createAbilityActionMutation = (deps?: SummonDeps) =>
+export const createAbilityActionMutation = (deps: SummonDeps) =>
     createAbilityUseMutation<AbilityActionBody>('action', deps);
-
-export const abilityActionMutation = createAbilityActionMutation();

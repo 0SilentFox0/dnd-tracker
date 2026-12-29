@@ -6,11 +6,9 @@ import { context, goblin, participant } from './fixtures';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
-import {
-    createSpellMutation,
-    type SpellMutationDeps,
-} from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
+import type { SpellLoaders } from '@/lib/server/battles/mutations/spell/cast-types';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import {
     counterPendingOf,
     redactCounterForPlayers,
@@ -83,7 +81,7 @@ const COUNTER: InterruptSpell = {
     range: 60,
 };
 
-const deps: SpellMutationDeps = {
+const deps: SpellLoaders = {
     loadSpell: async (id) => ROWS[id] ?? null,
     loadPool: async () => ({ units: [], races: [] }),
     loadInterruptSpells: async () => [COUNTER],
@@ -138,14 +136,14 @@ const FAIL = 0;
 const SAVE = 0.999;
 
 function machine(opts: { rng?: number; now?: () => number } = {}) {
-    const spell = (o: Parameters<typeof createSpellMutation>[1]) =>
-        createSpellMutation(deps, {
+    const spell = (o: Parameters<typeof serverSpellMutation>[1]) =>
+        serverSpellMutation(deps, {
             ...o,
             ...(o?.rng &&
                 opts.rng !== undefined && { rng: () => opts.rng as number }),
         });
 
-    return createCounterWindowMutation({ spell, now: opts.now });
+    return serverCounterWindowMutation({ spell, now: opts.now });
 }
 
 async function openWindow(
@@ -155,7 +153,7 @@ async function openWindow(
 ) {
     const base = context({ participants, ...over });
 
-    const out = await createSpellMutation(deps)(base, body);
+    const out = await serverSpellMutation(deps)(base, body);
 
     const pending = counterPendingOf(out.scene?.pendingChoice);
 
@@ -332,7 +330,7 @@ describe('counter-window mutation', () => {
 
         const out = await machine()(as(ctx, dmCtx()), passBy(pending, 'mage'));
 
-        const direct = await createSpellMutation(deps, { skipCounter: true })(
+        const direct = await serverSpellMutation(deps, { skipCounter: true })(
             context({ participants: [hero, goblin, dmMage] }),
             FIRE(),
             undefined,
@@ -461,7 +459,7 @@ describe('counter-window mutation', () => {
 
         const dm = as(ctx, dmCtx());
 
-        const out = await createCounterWindowMutation({
+        const out = await serverCounterWindowMutation({
             spell: (() => async () => {
                 throw new BattleAccessError(404, 'gone');
             }) as never,
@@ -475,7 +473,7 @@ describe('counter-window mutation', () => {
         const { ctx, pending } = await openWindow([hero, goblin, dmMage]);
 
         const spell = vi.fn(
-            (o: Parameters<typeof createSpellMutation>[1]) => async () => {
+            (o: Parameters<typeof serverSpellMutation>[1]) => async () => {
                 throw new BattleRuleError(
                     'action_rejected',
                     `x${o?.skipCounter}`
@@ -485,7 +483,7 @@ describe('counter-window mutation', () => {
 
         const dm = as(ctx, dmCtx());
 
-        const out = await createCounterWindowMutation({
+        const out = await serverCounterWindowMutation({
             spell: spell as never,
         })(dm, passBy(pending, 'mage'));
 

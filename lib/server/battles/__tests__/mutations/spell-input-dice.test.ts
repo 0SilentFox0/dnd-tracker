@@ -6,7 +6,7 @@ import { context, goblin, participant } from './fixtures';
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { castSpellSchema as spellSchema } from '@/lib/schemas/battle/battles';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import type { BattleParticipant } from '@/types/battle';
 
 const plummet = {
@@ -54,7 +54,7 @@ const run = (
     body: Record<string, unknown>,
     ps: BattleParticipant[] = [hero(), goblin]
 ) =>
-    createSpellMutation({
+    serverSpellMutation({
         loadSpell: vi.fn(async () => plummet),
         loadPool: async () => ({
             units: [],

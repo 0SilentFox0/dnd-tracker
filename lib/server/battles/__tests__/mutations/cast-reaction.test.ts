@@ -6,9 +6,9 @@ import { context, goblin, participant } from './fixtures';
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
 import type { CounterWindowBody } from '@/lib/schemas/battle/battles';
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
 import { executeCast } from '@/lib/server/battles/mutations/spell/cast-execute';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import { redactCounterForPlayers } from '@/lib/utils/battle/counter/pending';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -145,7 +145,7 @@ const REQUEST = {
 } as never;
 
 const cast = (ctx: BattleMutationContext, body = REQUEST) =>
-    createSpellMutation(deps)(ctx, body);
+    serverSpellMutation(deps)(ctx, body);
 
 const spy = {
     mayReact: vi.fn(),
@@ -181,8 +181,8 @@ const reactionOf = (
 });
 
 const machine = (over: { now?: () => number } = {}) =>
-    createCounterWindowMutation({
-        spell: (o) => createSpellMutation(deps, o),
+    serverCounterWindowMutation({
+        spell: (o) => serverSpellMutation(deps, o),
         ...over,
     });
 

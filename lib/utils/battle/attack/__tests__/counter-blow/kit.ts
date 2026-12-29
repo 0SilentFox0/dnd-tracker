@@ -1,7 +1,7 @@
 /** One fight driven through the real entry points */
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import {
     makeParticipant,
@@ -247,9 +247,9 @@ export async function withWolf(
     });
 }
 
-const manual = createAttackMutation();
+const manual = serverAttackMutation();
 
-const automatic = createAttackMutation(undefined, { serverRolls: true });
+const automatic = serverAttackMutation(undefined, { serverRolls: true });
 
 export class Fight {
     readonly steps: Step[] = [];
