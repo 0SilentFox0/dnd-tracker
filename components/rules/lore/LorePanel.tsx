@@ -10,6 +10,7 @@ import { LoreChapterEditor } from './LoreChapterEditor';
 import { LoreChapterList } from './LoreChapterList';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
+import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { DraftSaveStatus } from '@/components/rich-page/DraftSaveStatus';
 import { Button } from '@/components/ui/button';
 import {
@@ -171,6 +172,10 @@ function LoreDesk({
 
     return (
         <div className="space-y-4">
+            <OnboardingHint
+                id="dm.world-lore"
+                texts={{ title: t('hint.title'), body: t('hint.body') }}
+            />
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-hud-muted">{t('editor.intro')}</p>
                 <Button asChild variant="outline" size="sm">

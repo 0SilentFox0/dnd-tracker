@@ -1,4 +1,8 @@
 {
+  "2026-12-30-rule-book-spreads": {
+    "title": "Rules and lore as a book",
+    "body": "Rules and spells now turn page by page. The DM describes the world there."
+  },
   "2026-12-27-rules-share": {
     "title": "Mechanics: exchange and words",
     "body": "Save mechanics to a file, carry them between campaigns or describe a new one to the assistant."

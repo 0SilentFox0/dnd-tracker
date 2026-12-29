@@ -24,6 +24,12 @@ const list: OnboardingHintDef[] = [
     { id: 'dm.graph', audience: 'dm', helpSlug: 'dm-scenario-show' },
     { id: 'dm.summaries', audience: 'dm', helpSlug: 'dm-scenario-show' },
     { id: 'dm.show', audience: 'dm', helpSlug: 'dm-scenario-show' },
+    {
+        id: 'dm.world-lore',
+        audience: 'dm',
+        helpSlug: 'dm-world-lore',
+        textsAt: 'ruleBook.lore.hint',
+    },
     { id: 'dm.world', audience: 'dm', helpSlug: 'dm-world-map' },
     {
         id: 'dm.world-interface',

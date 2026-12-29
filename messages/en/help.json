@@ -825,7 +825,8 @@
         "b0": "In the campaign rules, the \"Mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving. The \"Scales\" tab of the same section keeps your own numbers (fatigue, psyche, morale); its ready Morale scale brings the courage and panic mechanics with it.",
         "b1": "A mechanic made from the \"Morale\" template with its preview \"How it plays\".",
         "b2": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
-        "b3": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty counts an extra turn, a turn lost at its start and a strike back from your own mechanics; ready mechanics are not counted. The AI assistant cannot edit mechanics for now."
+        "b3": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty counts an extra turn, a turn lost at its start and a strike back from your own mechanics; ready mechanics are not counted. The AI assistant cannot edit mechanics for now.",
+        "b4": "\"Explanation for players\" is a few plain sentences the player reads in the rule book instead of the automatic description. Next to it you see what the card will look like."
       },
       "s12": {
         "heading": "Actions in a turn",
@@ -889,6 +890,18 @@
         "heading": "Notes and goals",
         "b0": "Your notes are visible only to you. The DM does not read them, so it is safe to write plans and suspicions there. If the hero passes to someone else, they do not see your notes: the notes come back with the hero, unless the new player has saved their own. The DM sees your goals, \"Secret goal\" included, and can change them; the other players do not see them.",
         "b1": "The \"Story\" tab: goals and notes."
+      },
+      "s3": {
+        "heading": "Spellbook",
+        "b0": "The \"Magic\" tab holds your spellbook. The list is on the left, the chosen spell on the right. The same book opens in battle when you pick what to cast.",
+        "b1": {
+          "i0": "The bookmarks of the book are spell levels.",
+          "i1": "Turn pages by clicking the edge of the book, by swiping, or with the ← and → keys.",
+          "i2": "Nothing scrolls: a long list and a long spell go on to the next pages.",
+          "i3": "A spell you pick in the list shows on the right at once.",
+          "i4": "On a phone you see one page: the list first, then the spell."
+        },
+        "b2": "The spellbook on the \"Magic\" tab."
       }
     }
   },
@@ -1046,8 +1059,8 @@
   },
   "player-rule-book": {
     "title": "Table rules",
-    "summary": "What your campaign plays by, in plain words.",
-    "keywords": "правила столу, домашні правила, як тут грають, table rules, rule book, house rules, homebrew, what rules apply, campaign rules",
+    "summary": "A book of what your campaign plays by.",
+    "keywords": "правила столу, домашні правила, як тут грають, table rules, rule book, house rules, campaign rules, turn pages",
     "sections": {
       "s0": {
         "heading": "Where it is",
@@ -1056,17 +1069,77 @@
       },
       "s1": {
         "heading": "What it holds",
-        "b0": "Only what is switched on:",
+        "b0": "The sections come in this order. An empty section is not shown.",
         "b1": {
-          "i0": "The rule system and its modules.",
-          "i1": "The campaign’s mechanics, scales and conditions.",
-          "i2": "How spells are paid and the core numbers."
+          "i0": "World lore: chapters about the world, if the DM wrote them.",
+          "i1": "System: the rule system and modules you play.",
+          "i2": "The mechanics, scales and conditions of your campaign.",
+          "i3": "Magic: what spells are paid with.",
+          "i4": "Core numbers."
         },
-        "b2": "The \"Table rules\" page: system, conditions and core numbers."
+        "b2": "The \"Table rules\" book: contents and open pages."
       },
       "s2": {
+        "heading": "How to turn pages",
+        "b0": "The book fits the screen, so there is nothing to scroll. A long rule, list or table goes on to the next page.",
+        "b1": {
+          "i0": "Click the edge of the book: the left one goes back, the right one forward.",
+          "i1": "On a phone or tablet, swipe sideways.",
+          "i2": "On a keyboard, press ← or →.",
+          "i3": "To jump to a section, pick it in \"Contents\". On a wide screen it is on the left, on a narrow one a button opens it.",
+          "i4": "Search above the book finds a rule by its name or text and opens its page."
+        }
+      },
+      "s3": {
+        "heading": "How to read a rule",
+        "b0": "Rules are laid out the same way. Empty lines are not shown.",
+        "b1": {
+          "i0": "Gist: what the rule is about, in one sentence.",
+          "i1": "When: the moment it applies.",
+          "i2": "What to do: your steps.",
+          "i3": "Result: what happens after a roll or a choice.",
+          "i4": "Example: how it looks in play."
+        },
+        "b2": "The \"Details\" button shows the exact wording of the rule with all the numbers."
+      },
+      "s4": {
         "heading": "What it leaves out",
-        "b0": "Hidden scales and whatever the DM keeps out of the book. Where a mechanic rests on something hidden it says “Only the DM knows the details”. A battle already started plays by the rules it began with."
+        "b0": "Hidden scales, secrets in the lore and whatever the DM keeps out of the book. Where a mechanic rests on something hidden it says “Only the DM knows the details”. A battle already started plays by the rules it began with."
+      }
+    }
+  },
+  "dm-world-lore": {
+    "title": "World lore",
+    "summary": "How the DM describes the campaign world to players.",
+    "keywords": "лор, світ, історія, world lore, setting, history, factions, gods, chapters, secret, rule book",
+    "sections": {
+      "s0": {
+        "heading": "Where to write",
+        "b0": "Open \"Rules\", then the \"World and rest\" group and the \"World lore\" item.",
+        "b1": "The \"World lore\" editor: chapters on the left, text on the right."
+      },
+      "s1": {
+        "heading": "Chapters",
+        "b0": "Six chapters are ready. Under each title is a line on what to tell there.",
+        "b1": {
+          "i0": "About the world.",
+          "i1": "History.",
+          "i2": "Lands and peoples.",
+          "i3": "Powers and factions.",
+          "i4": "Gods and magic.",
+          "i5": "What the heroes know."
+        },
+        "b2": "You can rename a chapter, move it with the arrows or delete it. You can add your own or bring back a deleted ready one. Up to 20 chapters in all."
+      },
+      "s2": {
+        "heading": "How to write",
+        "b0": "The text takes headings, lists, pictures and tables. Mark what players must not know with the \"Secret\" button.",
+        "b1": "The lore saves itself, apart from the rules. If it was changed in another tab meanwhile, the editor offers to reload. Your unsaved text is then replaced, so copy what you need first."
+      },
+      "s3": {
+        "heading": "What players see",
+        "b0": "The lore comes first in the \"Table rules\" book. Players see no secrets and no empty chapters. The \"What players see\" button opens the book.",
+        "b1": "The lore does not travel with the rules: it is not in rule versions, the exchange file, a campaign copy or a template."
       }
     }
   }

@@ -351,6 +351,10 @@
       "reloadTitle": "Reload the lore?",
       "reloadHint": "Your unsaved text is replaced with what the server has now. Copy what you need first.",
       "reload": "Reload"
+    },
+    "hint": {
+      "title": "The world for players",
+      "body": "Start with two short chapters. Players do not see empty ones."
     }
   },
   "validation": {

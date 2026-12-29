@@ -7,6 +7,12 @@ export const WHATS_NEW_BUNDLED = 15;
 
 const CORE_WHATS_NEW: WhatsNewEntry[] = [
     {
+        id: '2026-12-30-rule-book-spreads',
+        date: '2026-12-30',
+        audience: 'all',
+        href: '/help/player-rule-book',
+    },
+    {
         id: '2026-12-29-magic-payment-switch',
         date: '2026-12-29',
         audience: 'dm',

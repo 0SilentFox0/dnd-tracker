@@ -29,6 +29,13 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             { icon: 'journal', blocks: [{ kind: 'p' }, { kind: 'shot', id: 'sheet-story' }] },
+            {
+                icon: 'spells', blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 5 },
+                    { kind: 'shot', id: 'spell-book' },
+                ],
+            },
         ],
     },
 ];

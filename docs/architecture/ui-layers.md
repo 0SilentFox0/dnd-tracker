@@ -107,6 +107,14 @@ CSS у `components/hud/hud.css` (`.hud-form-wide`), сітка `head / rail / no
 
 `components/rich-page` — нейтральний редактор/рідер сторінки (`RichPageBook`, `RichPageEditor`, `RichPageGallery`, таблиці, `facts/FactsEditor`) без доменних типів; доменні шари (`components/world/location`, `components/units`) лише композують його. Сторінка юніта `/dm/units/[unitId]` (вʼю-модель `lib/utils/units/view/page-model.ts`, хук `useUnitPage`) показує профіль (lore, факти, галерея) через `rich-page`; редагується в `components/units/form/UnitProfileEditor` на `/edit` з `useUnitProfileDraft`.
 
+## Книга (`components/common/book`)
+
+Спільна для книги правил і книги заклинань; доменних типів не знає.
+
+- `BookSpread`: палітурка, корінець, краї аркушів, одна або дві сторінки (`right` відсутній — одна), номери. Гортання — `turning.back`/`forward`: прозорі краї-кнопки та свайп (`useBookSwipe`); видимих стрілок немає, клавіші ← → вішає власник.
+- `usePageTurn({ ms? })` → `{ bookRef, turn(direction, commit) }`. Сам рух — `turnPage`/`finishTurn` (`lib/utils/common/browser/page-turn.ts`): над розворотом тимчасовий аркуш із копій сторінок, нарізаний на смуги (на одній сторінці — одна), під ним уже новий вміст. `TURN_MS` 700 мс; новий виклик завершує попередній; `prefers-reduced-motion` — без руху.
+- Прокрутки в книзі немає: вміст ділиться на сторінки (`useSplitBlocks`, `useBookPages`, `lib/utils/common/book/{split,rich-slice}.ts`), а те, що не поділилось, `FitPage` зменшує.
+
 ## Утиліти `.ds-*`
 
 У `hud.css`: поверхні `ds-panel`/`ds-inset`/`ds-raised`, `ds-interactive` (transition), а також контейнерні сітки форм: `ds-fields` (авто-колонки від 15rem; `ds-fields--num` — від 7rem для числових), `ds-span` (на всю ширину сітки), `ds-list-grid` (1 колонка, 2 від ширини контейнера 52rem), `ds-setting-rows` (рядки налаштувань з роздільниками, перемикач/поле справа). Працюють від контейнера (`container-type` на main), а не від вʼюпорта. Тест — `components/hud/__tests__/ds-utilities.test.ts`.
