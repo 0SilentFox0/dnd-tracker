@@ -12,6 +12,7 @@ import { ZoneMarkers } from './ZoneMarkers';
 import { HUD_FRAME_PANEL } from '@/components/hud';
 import {
     type LayoutEditorOf,
+    useDrawnShare,
     useZoomAnchor,
 } from '@/lib/hooks/battle-interface';
 import { useElementSize } from '@/lib/hooks/common';
@@ -69,6 +70,10 @@ export function HudStage<Id extends string>({
             ? resolved?.placed[selected.id]?.px
             : undefined,
     });
+
+    const stageBox = useRef<HTMLDivElement>(null);
+
+    useDrawnShare(stageBox, screen, view.setOpenShare);
 
     const editing = !show.preview;
 
@@ -139,6 +144,7 @@ export function HudStage<Id extends string>({
                             />
                         )}
                         <div
+                            ref={stageBox}
                             className="absolute left-0 top-0 origin-top-left"
                             style={{
                                 width: screen.w,

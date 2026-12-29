@@ -10,8 +10,6 @@ import {
 
 export type Backdrop = { kind: 'standard' } | { kind: 'map'; id: string };
 
-const STANDARD_URL = '/bg/vey-strait-2k.webp';
-
 const STANDARD: Backdrop = { kind: 'standard' };
 
 const NONE: Record<string, Backdrop> = {};
@@ -44,17 +42,38 @@ const store = createStorageValue<Record<string, Backdrop>>(
     }
 );
 
+/** Maps of one name are told apart by a number */
+export function numberSameNames<T extends { name: string }>(maps: T[]): T[] {
+    const total = new Map<string, number>();
+
+    for (const { name } of maps) total.set(name, (total.get(name) ?? 0) + 1);
+
+    const seen = new Map<string, number>();
+
+    return maps.map((map) => {
+        if ((total.get(map.name) ?? 0) < 2) return map;
+
+        const nth = (seen.get(map.name) ?? 0) + 1;
+
+        seen.set(map.name, nth);
+
+        return { ...map, name: `${map.name} (${nth})` };
+    });
+}
+
 /** The stage background; nothing of it goes to the server */
-export function useStageBackdrop(campaignId: string) {
+export function useStageBackdrop(campaignId: string, standardUrl: string) {
     const stored = useStorageValue(store, NONE)[campaignId] ?? STANDARD;
 
     const { data } = useBattleMaps(campaignId);
 
-    const maps = (data ?? []).flatMap(({ id, name, thumbnailUrl, thumb }) => {
-        const url = thumbnailUrl ?? thumb;
+    const maps = numberSameNames(
+        (data ?? []).flatMap(({ id, name, thumbnailUrl, thumb }) => {
+            const url = thumbnailUrl ?? thumb;
 
-        return url ? [{ id, name, url }] : [];
-    });
+            return url ? [{ id, name, url }] : [];
+        })
+    );
 
     const [file, setFile] = useState<string | null>(null);
 
@@ -86,8 +105,8 @@ export function useStageBackdrop(campaignId: string) {
           : stored;
 
     return {
-        url: file ?? map?.url ?? STANDARD_URL,
-        standardUrl: STANDARD_URL,
+        url: file ?? map?.url ?? standardUrl,
+        standardUrl,
         choice,
         maps,
         pick(next: Backdrop) {

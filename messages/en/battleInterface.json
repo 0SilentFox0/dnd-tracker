@@ -60,6 +60,7 @@
     "mapLow": "The blocks cover more than half of the map",
     "folded": "Folded at this size: {names}",
     "gridNote": "After the first change the screen switches to a grid, so other blocks may move slightly",
+    "gridNoteBattle": "After the first change the screen switches to a grid: the DM panel and map tools move down, the map zoom moves left",
     "required": "Required block",
     "show": "Show the “{name}” block",
     "warnOff": "The battle gets awkward without this block",
@@ -145,5 +146,14 @@
     "timer": "Time left for the turn",
     "party": "Health and state of the party",
     "log": "History of the battle"
+  },
+  "preview": {
+    "call": "Only during a call",
+    "spells": {
+      "bolt": "Fire bolt",
+      "ward": "Shield of faith",
+      "mend": "Healing word",
+      "light": "Light"
+    }
   }
 }

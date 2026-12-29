@@ -22,7 +22,12 @@
     "places": {
       "harbor": "Old harbour",
       "tower": "Watchtower",
-      "forest": "Misty forest"
+      "forest": "Misty forest",
+      "grove": "Quiet grove",
+      "marsh": "Dead marsh",
+      "ridge": "Eagle ridge",
+      "crossing": "Stone ford",
+      "ruins": "Bell tower ruins"
     }
   },
   "link": "Map interface",

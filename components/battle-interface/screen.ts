@@ -13,5 +13,6 @@ export const BATTLE_SCREEN: LayoutScreen<HudBlockId> = {
     presets: HUD_PRESETS,
     icons: BLOCK_ICONS,
     frame: { w: 0, h: 0 },
+    backdrop: '/battle-maps/nicolas-tomb.webp',
     actions: ORDERABLE_ACTIONS,
 };

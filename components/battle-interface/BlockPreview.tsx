@@ -8,6 +8,7 @@ import { PREVIEW_CONTENT } from './preview-content';
 import '@/components/battle/hud/battle-hud.css';
 import '@/components/battle/hud/hud-grid.css';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
+import { FoldedPanels } from '@/components/common/hud-grid/FoldedPanels';
 import { HudSlotContext } from '@/components/common/hud-grid/hud-slot-context';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
@@ -38,6 +39,7 @@ export function BlockPreview({
     size,
     look,
     standard,
+    panels,
 }: {
     id: HudBlockId;
     zone: HudZone;
@@ -45,11 +47,17 @@ export function BlockPreview({
     look: Parameters<typeof HudSlot>[0]['look'];
     /** nothing is stored: the battle draws its own screen, not the grid */
     standard: boolean;
+    /** what the menu's panels tile would open in battle */
+    panels: readonly HudBlockId[];
 }) {
+    const t = useTranslations('battleInterface');
+
     const content = PREVIEW_CONTENT[id];
 
     // the DM sees their own folded blocks, as they will in battle
     const folded = useHudBlock(id, true).collapsed && !OWN_FOLD.includes(id);
+
+    const tile = id === 'menu' && panels.length > 0;
 
     const block = folded ? (
         <HudBlock block={id} edge="top" ignoreAll>
@@ -68,11 +76,21 @@ export function BlockPreview({
                 zone={zone}
                 px={{ x: 0, y: 0, ...size }}
                 look={look}
+                row={tile}
             >
                 {standard && SIZED_BY_SLOT.includes(id) ? (
                     <HudSlotContext value={null}>{block}</HudSlotContext>
                 ) : (
                     block
+                )}
+                {tile && (
+                    <FoldedPanels
+                        ids={panels}
+                        open={null}
+                        onPick={() => {}}
+                        nameOf={(other) => t(`blocks.${other}`)}
+                        label={t('panels.button')}
+                    />
                 )}
             </HudSlot>
         </div>

@@ -80,7 +80,7 @@ export function LayoutEditorPage<Id extends string>({
         setEyesFrom(null);
     });
 
-    const backdrop = useStageBackdrop(campaignId);
+    const backdrop = useStageBackdrop(campaignId, def.backdrop);
 
     const eyes = {
         checked: !!eyesFrom,

@@ -39,6 +39,8 @@ export interface LayoutScreen<Id extends string> {
     icons: Record<Id, LucideIcon>;
     /** px the page takes from the window */
     frame: HudSize;
+    /** the picture under the stage until another is picked */
+    backdrop: string;
     /** action ids whose order is part of the layout */
     actions?: readonly string[];
 }
@@ -58,6 +60,9 @@ export function useLayoutEditor<Id extends string>(
     const [screen, setScreen] = useState<HudSize>(DEFAULT_SCREEN);
 
     const [selectedId, select] = useState<Id | null>(null);
+
+    /** null until the stage has measured its previews */
+    const [openShare, setOpenShare] = useState<number | null>(null);
 
     const { current, unsaved } = draft;
 
@@ -87,6 +92,9 @@ export function useLayoutEditor<Id extends string>(
             screen,
             setScreen,
             box,
+            /** 0..100 of the screen the drawn blocks leave open */
+            openShare,
+            setOpenShare,
             resolved: hud.resolveHud(blocks, viewer, box),
             ...hud.zoneStates(blocks, selectedId),
         },

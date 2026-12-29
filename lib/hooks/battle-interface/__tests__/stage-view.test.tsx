@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useStageBackdrop } from '../useStageBackdrop';
+import { numberSameNames, useStageBackdrop } from '../useStageBackdrop';
 import { useStageView } from '../useStageView';
 
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
@@ -20,7 +20,7 @@ function renderBackdrop(campaignId: string, maps: unknown[] = [MAP]) {
 
     client.setQueryData(battleMapKeys.list(campaignId), maps);
 
-    return renderHook(() => useStageBackdrop(campaignId), {
+    return renderHook(() => useStageBackdrop(campaignId, '/standard.webp'), {
         wrapper: ({ children }: { children: ReactNode }) => (
             <QueryClientProvider client={client}>
                 {children}
@@ -78,6 +78,18 @@ describe('useStageView', () => {
         act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }));
 
         expect(result.current.preview).toBe(true);
+    });
+});
+
+describe('numberSameNames', () => {
+    it('numbers only the maps that share a name', () => {
+        const names = numberSameNames([
+            { name: 'Wood' },
+            { name: 'Cave' },
+            { name: 'Wood' },
+        ]).map((m) => m.name);
+
+        expect(names).toEqual(['Wood (1)', 'Cave', 'Wood (2)']);
     });
 });
 

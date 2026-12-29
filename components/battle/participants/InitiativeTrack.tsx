@@ -13,6 +13,7 @@ import {
     useBattleSceneData,
     useInitiativeDrag,
     useScrollToCurrentChip,
+    useWholeChips,
 } from '@/lib/hooks/battle';
 import {
     useElementSize,
@@ -151,7 +152,21 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         instant: reduceMotion,
     });
 
-    return (
+    // in a grid slot the toggle stays outside the scroll box and no portrait is cut
+    const fitted = !!useHudSlot() && !vertical && !wrap;
+
+    useWholeChips(track, fitted, keys.join());
+
+    const toggle = !onReorder && hasNext && (
+        <NextRoundToggle
+            compact={compact}
+            vertical={vertical}
+            shown={showNext}
+            onChange={setShowNext}
+        />
+    );
+
+    const list = (
         <div
             ref={track}
             data-tour="battle.initiative"
@@ -168,7 +183,8 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                       : 'w-full items-center overflow-x-auto overflow-y-hidden',
                 !vertical &&
                     !wrap &&
-                    (compact ? 'gap-1 px-1.5 py-0.5' : 'gap-2 px-3 py-1.5')
+                    (compact ? 'gap-1 px-1.5 py-0.5' : 'gap-2 px-3 py-1.5'),
+                fitted && 'min-w-0'
             )}
         >
             {queue.map((e, i) => {
@@ -236,14 +252,16 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                 );
             })}
             {wrap && <span aria-hidden className="basis-full" />}
-            {!onReorder && hasNext && (
-                <NextRoundToggle
-                    compact={compact}
-                    vertical={vertical}
-                    shown={showNext}
-                    onChange={setShowNext}
-                />
-            )}
+            {!fitted && toggle}
+        </div>
+    );
+
+    if (!fitted) return list;
+
+    return (
+        <div className="pointer-events-auto flex w-full min-w-0 items-center">
+            {list}
+            {toggle}
         </div>
     );
 });

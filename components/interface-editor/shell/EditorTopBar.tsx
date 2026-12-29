@@ -98,6 +98,10 @@ export function EditorTopBar<Id extends string>({
 
     const { view, edit, save, def, draft } = editor;
 
+    // only the battle has blocks that sit elsewhere on the screen without a layout
+    const note =
+        def.key === 'battle' ? 'editor.gridNoteBattle' : 'editor.gridNote';
+
     return (
         <header className="ie-top">
             <Link
@@ -120,9 +124,9 @@ export function EditorTopBar<Id extends string>({
                 {draft.standard && (
                     <p
                         className="min-w-0 truncate text-sm text-hud-muted"
-                        title={t('editor.gridNote')}
+                        title={t(note)}
                     >
-                        {t('editor.gridNote')}
+                        {t(note)}
                     </p>
                 )}
                 <div className="ml-auto flex shrink-0 gap-1">

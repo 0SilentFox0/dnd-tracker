@@ -224,7 +224,10 @@ describe('InterfaceEditor', () => {
         expect(preview('topbar')?.textContent).toContain('battle.topBar.round');
         expect(preview('initiative')?.textContent).toContain('Knight');
         expect(preview('dock')?.textContent).toContain('battle.dock.endTurn');
-        expect(preview('dm')?.textContent).toContain('blocks.dm');
+        expect(preview('dm')?.textContent).toContain('battleDm.heads.battle');
+        expect(preview('palette')?.querySelector('.hud-tool-col')).toBeTruthy();
+        expect(preview('call')?.textContent).toContain('preview.call');
+        expect(preview('hero')?.textContent).toContain('preview.spells.bolt');
 
         click(/presets\.video/, 'radio');
         expect(preview('party')?.textContent).toContain('Knight');
@@ -273,6 +276,25 @@ describe('InterfaceEditor', () => {
 
         expect(has('battle.drawers.settings')).not.toBeNull();
         expect(has('battleDm.drawer.reopen')).toBeNull();
+    });
+
+    it('adds the panels tile beside the menu once the grid is on', () => {
+        renderEditor();
+
+        const tile = () =>
+            screen.getByTestId('stage-menu').querySelector('[data-hud-panels]');
+
+        expect(tile()).toBeNull();
+
+        fireEvent.click(eye('palette'));
+
+        expect(tile()).not.toBeNull();
+        expect(
+            screen
+                .getByTestId('stage-menu')
+                .querySelector<HTMLElement>('[data-hud-slot]')?.style
+                .flexDirection
+        ).toBe('row');
     });
 
     it('opens the layout tab from the zone field', () => {

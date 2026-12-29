@@ -1,4 +1,5 @@
 export { uiLayoutKeys } from './keys';
+export { useDrawnShare } from './useDrawnShare';
 export {
     type LayoutEditorOf,
     type LayoutScreen,

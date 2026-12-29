@@ -43,6 +43,20 @@ describe('HudSlot', () => {
         expect(plain({ zone: 'r2', px })).toBe(PLAIN);
     });
 
+    it('turns into a row that keeps the zone anchor', () => {
+        const view = render(
+            <HudSlot id="menu" zone="tr" px={px} row>
+                <span>x</span>
+            </HudSlot>
+        );
+
+        const { style } = slotOf(view);
+
+        expect(style.flexDirection).toBe('row');
+        expect(style.justifyContent).toBe('flex-end');
+        expect(style.alignItems).toBe('flex-start');
+    });
+
     it('gives its content the size left after padding, over the scale', () => {
         const view = mount({ pad: 10, style: { scale: 115 } });
 

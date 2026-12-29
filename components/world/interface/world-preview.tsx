@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { BookOpen } from 'lucide-react';
 
 import { WORLD_SCREEN } from './screen';
 
@@ -8,16 +9,25 @@ import '@/components/world/world-atlas.css';
 import '@/components/world/world-atlas-tools.css';
 import '@/components/world/hud/world-hud-grid.css';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
+import { HudButton } from '@/components/hud';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
+import { CallSample } from '@/components/interface-editor/stage/CallSample';
 import { ViewControlsStrip } from '@/components/world/editor/ViewControlsStrip';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
 import { WorldToolbar } from '@/components/world/editor/WorldToolbar';
 import { ZoomControls } from '@/components/world/map/view/ZoomControls';
-import { JourneyPlaces } from '@/components/world/nav/JourneyPlaces';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
-import { WorldMapLegend } from '@/components/world/nav/WorldJourneyHud';
+import { WorldFilterLegend } from '@/components/world/nav/WorldFilterLegend';
+import {
+    WorldJourneyHud,
+    WorldMapLegend,
+} from '@/components/world/nav/WorldJourneyHud';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
-import type { HudSize, HudZone } from '@/lib/utils/common/hud-layout';
+import type {
+    HudSize,
+    HudViewer,
+    HudZone,
+} from '@/lib/utils/common/hud-layout';
 import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 import type { WorldBlockId } from '@/types/campaign/world-interface';
 
@@ -42,18 +52,41 @@ const TOOLBAR_CONTEXT = {
     openMap: noop,
 } as unknown as WorldEditorCtx;
 
-const mapOf = (id: string, name: string, parentMapId: string | null) => ({
+const mapOf = (
+    id: string,
+    name: string,
+    parentMapId: string | null,
+    imageUrl = ''
+) => ({
     id,
     name,
     parentMarkerId: null,
     parentMapId,
-    imageUrl: '',
+    imageUrl,
     width: 1,
     height: 1,
 });
 
-/** No banner and no child map: the rows draw icons, nothing is fetched */
-const markerOf = (id: string, name: string): WorldMarker => ({
+/** A picture the app ships, so a sample row fetches nothing of the campaign */
+const PICTURE = '/bg/citadel-960.webp';
+
+/** Rows of every kind: with a map inside, with a banner, bare */
+const PLACES = [
+    { key: 'harbor', child: true },
+    { key: 'tower', child: true },
+    { key: 'grove', child: true },
+    { key: 'forest' },
+    { key: 'marsh' },
+    { key: 'ridge' },
+    { key: 'crossing', banner: true },
+    { key: 'ruins', banner: true },
+] as const;
+
+const markerOf = (
+    id: string,
+    name: string,
+    extra: Partial<WorldMarker>
+): WorldMarker => ({
     id,
     mapId: 'region',
     kind: 'point',
@@ -71,7 +104,49 @@ const markerOf = (id: string, name: string): WorldMarker => ({
     layerId: null,
     labelMode: null,
     fillOpacity: null,
+    ...extra,
 });
+
+function Places({ viewer }: { viewer: HudViewer }) {
+    const t = useTranslations('worldInterface.preview');
+
+    const tj = useTranslations('world.play');
+
+    const markers = PLACES.map((place) =>
+        markerOf(place.key, t(`places.${place.key}`), {
+            childMapId: 'child' in place ? `in-${place.key}` : null,
+            bannerUrl: 'banner' in place ? PICTURE : undefined,
+        })
+    );
+
+    const maps = markers.flatMap((m) =>
+        m.childMapId
+            ? [mapOf(m.childMapId, m.name, 'region', PICTURE)]
+            : []
+    );
+
+    return (
+        <WorldJourneyHud
+            places={{ markers, maps, hidden: new Set() }}
+            actions={{
+                pickMarker: noop,
+                openMap: noop,
+                openTree: noop,
+                addPicture: viewer === 'dm' ? noop : undefined,
+            }}
+            sections={
+                viewer === 'player' && (
+                    <HudButton
+                        className="world-journey-icon"
+                        aria-label={tj('journal')}
+                    >
+                        <BookOpen aria-hidden className="size-4 shrink-0" />
+                    </HudButton>
+                )
+            }
+        />
+    );
+}
 
 function Frame({ id }: { id: WorldBlockId }) {
     const t = useTranslations('worldInterface.blocks');
@@ -79,7 +154,7 @@ function Frame({ id }: { id: WorldBlockId }) {
     return <BlockFrame icon={WORLD_SCREEN.icons[id]} name={t(id)} />;
 }
 
-function Content({ id }: { id: WorldBlockId }) {
+function Content({ id, viewer }: { id: WorldBlockId; viewer: HudViewer }) {
     const t = useTranslations('worldInterface.preview');
 
     const maps: WorldMapSummary[] = [
@@ -106,6 +181,7 @@ function Content({ id }: { id: WorldBlockId }) {
                         snap={{ enabled: true, setEnabled: noop }}
                         layout={OPEN}
                         onSettings={noop}
+                        filters
                     />
                 </WorldEditorContext>
             );
@@ -123,20 +199,15 @@ function Content({ id }: { id: WorldBlockId }) {
                     zoom={{ value: 1, min: 1 }}
                     actions={{ zoomBy: noop, reset: noop }}
                     cover={false}
+                    fullscreen={{ full: false, toggle: noop }}
                 />
             );
         case 'places':
-            return (
-                <div className="ds-panel size-full overflow-hidden p-2">
-                    <JourneyPlaces
-                        markers={(['harbor', 'tower', 'forest'] as const).map(
-                            (key) => markerOf(key, t(`places.${key}`))
-                        )}
-                        maps={maps}
-                        actions={{ pickMarker: noop, openMap: noop }}
-                    />
-                </div>
-            );
+            return <Places viewer={viewer} />;
+        case 'filters':
+            return <WorldFilterLegend>{null}</WorldFilterLegend>;
+        case 'call':
+            return <CallSample />;
         default:
             return <Frame id={id} />;
     }
@@ -147,11 +218,13 @@ export function WorldBlockPreview({
     zone,
     size,
     look,
+    viewer,
 }: {
     id: WorldBlockId;
     zone: HudZone;
     size: HudSize;
     look: Parameters<typeof HudSlot>[0]['look'];
+    viewer: HudViewer;
 }) {
     return (
         <div data-hud-grid="" data-preview={id} inert>
@@ -161,7 +234,7 @@ export function WorldBlockPreview({
                 px={{ x: 0, y: 0, ...size }}
                 look={look}
             >
-                <Content id={id} />
+                <Content id={id} viewer={viewer} />
             </HudSlot>
         </div>
     );

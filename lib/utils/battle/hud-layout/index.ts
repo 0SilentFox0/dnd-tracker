@@ -6,6 +6,7 @@ import type { HudBlockId } from '@/types/battle/interface';
 export { type ZoneState, zoneStates } from './draft';
 export { dockForm, heroForm } from './fit';
 export { battleHud } from './instance';
+export { listedPanels } from './listed-panels';
 export { type ResolvedHud, resolveHud } from './resolve';
 export {
     HUD_PADDING_PX,

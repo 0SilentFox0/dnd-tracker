@@ -5,6 +5,7 @@ import { type Ref, type RefObject, useMemo, useState } from 'react';
 import { BattleCallBlock } from '../BattleCallBlock';
 import { BattleTopBar } from '../BattleTopBar';
 import { HudBlock } from '../HudBlock';
+import { InitiativeFit } from '../InitiativeFit';
 import { SceneTopButtons } from '../SceneShared';
 import { AudioBlock } from './AudioBlock';
 import type { HudHost, HudSlotValue } from './hud-slot-context';
@@ -118,9 +119,9 @@ export function DesktopHudGrid({
                 align="center"
                 className="pointer-events-none max-h-full min-h-0 max-w-full"
             >
-                <div className="pointer-events-auto mx-auto flex min-h-0 w-fit max-w-full flex-col">
+                <InitiativeFit>
                     <InitiativeTrack onReorder={onReorder} />
-                </div>
+                </InitiativeFit>
             </HudBlock>
         ),
         hero: hero && (

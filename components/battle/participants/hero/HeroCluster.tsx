@@ -29,13 +29,17 @@ import {
 import { spellCounter } from '@/lib/utils/battle/view/magic';
 import { quickCast } from '@/lib/utils/battle/view/quick-cast';
 import type { BattleParticipant } from '@/types/battle';
+import type { BookSpell } from '@/types/content/spells';
 
 export const HeroCluster = memo(function HeroCluster({
     hero,
     phone = false,
+    sample,
 }: {
     hero: BattleParticipant;
     phone?: boolean;
+    /** spells to show instead of the hero's own; nothing is loaded then */
+    sample?: BookSpell[];
 }) {
     const [picked, setPicked] = useState<{ heroId: string; level: number }>();
 
@@ -56,10 +60,12 @@ export const HeroCluster = memo(function HeroCluster({
 
     const small = phone || collapsed || !!fit?.small;
 
-    const spells = useBattleSpellLibrary(hero, {
-        isOpen: !small && !viewer.readOnly,
+    const library = useBattleSpellLibrary(hero, {
+        isOpen: !sample && !small && !viewer.readOnly,
         free: false,
     });
+
+    const spells = sample ?? library;
 
     const showRibbon =
         !small &&

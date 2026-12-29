@@ -2,16 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-    AudioLines,
-    CloudSunRain,
-    Music,
-    Swords,
-    Users,
-} from 'lucide-react';
 
 import { AtmosphereBlock } from './AtmosphereBlock';
 import { BattleBlock } from './BattleBlock';
+import { DM_PANEL_CLASS, DmToolsView } from './DmToolsView';
 import { PartyBlock } from './PartyBlock';
 import { MusicBlock, SoundboardBlock } from './SoundBlock';
 
@@ -20,12 +14,8 @@ import { useHudSlotTargets } from '@/components/battle/scene/layout/grid/hud-slo
 import { InHudHost } from '@/components/battle/scene/layout/grid/InHudHost';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
 import { useSystemBattleUi } from '@/components/battle/use-system-battle-ui';
-import { HUD_FRAME_PANEL } from '@/components/hud';
-import { HudTabs } from '@/components/hud/form/HudTabs';
-import { HudSegmented } from '@/components/hud/HudSegmented';
 import {
     type BattlePageDialogs,
-    DM_TABS,
     type DmTab,
     useBattleSceneData,
     type useDmParticipantActions,
@@ -36,7 +26,6 @@ import {
     usePhoneDmDrawer,
 } from '@/lib/hooks/battle';
 import { cn } from '@/lib/utils';
-import type { DmToolsMode } from '@/lib/utils/battle/dm-tools';
 
 export interface DmToolsDrawerProps {
     dm: ReturnType<typeof useDmParticipantActions>;
@@ -49,21 +38,6 @@ export interface DmToolsDrawerProps {
     previewHost?: (el: HTMLDivElement | null) => void;
 }
 
-const TAB_ICONS = {
-    battle: <Swords />,
-    party: <Users />,
-    atmosphere: <CloudSunRain />,
-    music: <Music />,
-    soundboard: <AudioLines />,
-} satisfies Record<DmTab, ReactNode>;
-
-const TAB_TOURS: Partial<Record<DmTab, string>> = {
-    battle: 'battle.dm-actions',
-    party: 'battle.dm-party',
-    music: 'battle.dm-music',
-    soundboard: 'battle.dm-soundboard',
-};
-
 function DmToolsTabs({
     dm,
     dialogs,
@@ -71,8 +45,6 @@ function DmToolsTabs({
     onComplete,
     previewHost,
 }: DmToolsDrawerProps) {
-    const t = useTranslations('battleDm');
-
     const { mode, setMode } = useDmToolsMode();
 
     const inUse = useDmToolsUsage(useSystemBattleUi().participantTools);
@@ -103,47 +75,12 @@ function DmToolsTabs({
         soundboard: <SoundboardBlock />,
     };
 
-    const tabs = DM_TABS.map((id) => ({
-        id,
-        label: t(`blocks.${id}`),
-        icon: TAB_ICONS[id],
-        tour: TAB_TOURS[id],
-        content: (
-            <section data-block={id} className="min-h-0">
-                <h3 className="hud-sc flex items-center gap-2.5 px-3.5 pt-3 pb-2 text-xl font-semibold text-hud-ink after:ml-1.5 after:h-px after:flex-1 after:bg-gradient-to-r after:from-hud-rule after:to-transparent before:size-[7px] before:rotate-45 before:bg-hud-accent-fg">
-                    {t(`heads.${id}`)}
-                </h3>
-                <div className="flex flex-wrap gap-1 px-1 pb-2">{body[id]}</div>
-            </section>
-        ),
-    }));
-
     return (
-        <>
-            <HudTabs
-                tabs={tabs}
-                value={activeTab}
-                onValueChange={setActiveTab}
-                keepMounted
-                styles={{
-                    variant: 'panel',
-                    content: 'min-h-0 max-h-[26rem] overflow-y-auto',
-                }}
-            />
-                <div className="mt-1 flex items-center justify-end gap-2 border-t border-hud-rule pt-2 text-xs text-hud-muted">
-                    <span>{t('drawer.actionSet')}</span>
-                    <HudSegmented<DmToolsMode>
-                        id="dm-tools-mode"
-                        label={t('drawer.actionSet')}
-                        value={mode}
-                        onValueChange={setMode}
-                        options={[
-                            { value: 'simple', label: t('drawer.simple') },
-                            { value: 'advanced', label: t('drawer.advanced') },
-                        ]}
-                    />
-                </div>
-        </>
+        <DmToolsView
+            tab={{ value: activeTab, set: setActiveTab }}
+            mode={{ value: mode, set: setMode }}
+            body={body}
+        />
     );
 }
 
@@ -200,10 +137,7 @@ export function DmToolsDrawer(props: DmToolsDrawerProps) {
 
                         if (!hud.collapsed) hud.toggle();
                     }}
-                    className={cn(
-                        HUD_FRAME_PANEL,
-                        'pointer-events-auto flex min-h-0 flex-col overflow-y-auto p-[11px] pb-4'
-                    )}
+                    className={DM_PANEL_CLASS}
                 >
                     <DmToolsTabs {...props} />
                 </section>

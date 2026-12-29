@@ -79,6 +79,7 @@ export function HudGrid<Id extends string>({
                             hidden={panel ? open !== id : !keep && all}
                             veiled={keep && all}
                             overlay={panel}
+                            row={id === panels.host && listed.length > 0}
                         >
                             {panel && (
                                 <HudButton

@@ -25,6 +25,7 @@ export function HudSlot({
     hidden,
     veiled,
     overlay,
+    row,
     children,
 }: {
     id: string;
@@ -36,6 +37,8 @@ export function HudSlot({
     /** not seen but still laid out */
     veiled?: boolean;
     overlay?: boolean;
+    /** a second tile stands beside the block instead of under it */
+    row?: boolean;
     children: ReactNode;
 }) {
     const { ax, ay } = HUD_ZONES[zone];
@@ -77,8 +80,9 @@ export function HudSlot({
                 top: px.y,
                 width: px.w,
                 height: px.h,
-                alignItems: ALIGN[ax],
-                justifyContent: ALIGN[ay],
+                alignItems: ALIGN[row ? ay : ax],
+                justifyContent: ALIGN[row ? ax : ay],
+                ...(row && { flexDirection: 'row', gap: '0.375rem' }),
                 ...(style?.bg !== undefined &&
                     ({ '--slot-bg': `${style.bg}%` } as CSSProperties)),
                 ...(style?.text !== undefined &&

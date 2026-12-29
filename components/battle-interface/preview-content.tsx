@@ -1,29 +1,26 @@
 'use client';
 
+import { DmPreview } from './dm-preview';
+import { HeroPreview } from './hero-preview';
+import { PalettePreview } from './palette-preview';
+
 import { TurnTimerBar } from '@/components/battle/hud';
 import { BattleLog } from '@/components/battle/log/BattleLog';
 import { MapCameraControls } from '@/components/battle/map/camera/MapCameraControls';
-import { HeroCluster } from '@/components/battle/participants/hero/HeroCluster';
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { RoundBadge } from '@/components/battle/scene/layout/BattleTopBar';
+import { InitiativeFit } from '@/components/battle/scene/layout/InitiativeFit';
 import { SceneTopButtons } from '@/components/battle/scene/layout/SceneShared';
 import { DockPlate } from '@/components/battle/turn/dock/DockPlate';
 import { ActionButtonDefs } from '@/components/hud';
+import { CallSample } from '@/components/interface-editor/stage/CallSample';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useBattleSceneData, useHudBlock } from '@/lib/hooks/battle';
 import { dockBudgets } from '@/lib/utils/battle/view/dock/dock-status';
 import type { HudBlockId } from '@/types/battle/interface';
 
 const noop = () => {};
-
-function Hero() {
-    const {
-        roster: { hero },
-    } = useBattleSceneData();
-
-    return hero && <HeroCluster hero={hero} />;
-}
 
 function Dock() {
     const { collapsed } = useHudBlock('dock', true);
@@ -55,7 +52,7 @@ function Dock() {
     );
 }
 
-/** Blocks that need requests, devices or actions have no entry and are drawn as a frame */
+/** Static stand-ins: nothing here loads or sends; a block with no entry is drawn as a frame */
 export const PREVIEW_CONTENT: Partial<
     Record<HudBlockId, () => React.ReactNode>
 > = {
@@ -68,8 +65,20 @@ export const PREVIEW_CONTENT: Partial<
             drawers={{ toggle: noop, active: null }}
         />
     ),
-    initiative: () => <InitiativeTrack />,
-    hero: () => <Hero />,
+    initiative: () => (
+        <InitiativeFit>
+            <InitiativeTrack />
+        </InitiativeFit>
+    ),
+    hero: () => <HeroPreview />,
+    dm: () => <DmPreview />,
+    palette: () => <PalettePreview />,
+    // the battle puts the button in the slot's top left corner
+    call: () => (
+        <div className="flex size-full items-start">
+            <CallSample />
+        </div>
+    ),
     dock: () => <Dock />,
     tools: () => (
         <MapCameraControls

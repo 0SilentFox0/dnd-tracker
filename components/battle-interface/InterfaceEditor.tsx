@@ -12,6 +12,7 @@ import { LayoutEditorPage } from '@/components/interface-editor/LayoutEditorPage
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { usePreviewScene } from '@/lib/hooks/battle';
 import { useLayoutEditor } from '@/lib/hooks/battle-interface';
+import { listedPanels } from '@/lib/utils/battle/hud-layout';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 
 export function InterfaceEditor({
@@ -28,6 +29,14 @@ export function InterfaceEditor({
     const scene = usePreviewScene(campaignId, rules, editor.view.viewer);
 
     const actionOrder = <ActionOrder editor={editor} />;
+
+    const { resolved, viewer } = editor.view;
+
+    // the standard battle has no grid, so no panels tile
+    const panels =
+        editor.draft.standard || !resolved
+            ? []
+            : listedPanels(editor.draft.blocks, viewer, resolved.folded);
 
     return (
         <BattleSceneProvider value={scene}>
@@ -51,6 +60,7 @@ export function InterfaceEditor({
                             size={size}
                             look={look}
                             standard={editor.draft.standard}
+                            panels={panels}
                         />
                     )}
                     extras={{

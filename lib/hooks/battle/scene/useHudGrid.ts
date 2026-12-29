@@ -2,19 +2,16 @@
 
 import { useMemo } from 'react';
 
-import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
 import { useUiLayout } from '@/lib/hooks/battle-interface';
 import { useElementSize } from '@/lib/hooks/common/measure/useElementSize';
 import { checkSpot } from '@/lib/utils/battle/hud-check-spot';
 import {
     type HudViewer,
+    listedPanels,
     type Rect,
     resolveHud,
 } from '@/lib/utils/battle/hud-layout';
-import type { HudBlockId, HudBlocks } from '@/types/battle/interface';
-
-// what stays reachable from the menu when switched off
-const OFF_PANELS: readonly HudBlockId[] = ['dm', 'log', 'call'];
+import type { HudBlocks } from '@/types/battle/interface';
 
 // the right side sheet: 340px plus its margin
 const SHEET_W = 352;
@@ -71,12 +68,6 @@ function gridFor(
 
     const eye = { x: box.w - EYE, y: box.h - EYE, w: EYE, h: EYE };
 
-    const off = OFF_PANELS.filter((id) => {
-        const { audience } = HUD_BLOCKS[id];
-
-        return blocks[id] === null && (audience === 'all' || audience === viewer);
-    });
-
     const w = Math.min(392, box.w - 24);
 
     const h = Math.min(480, box.h - 120);
@@ -97,7 +88,7 @@ function gridFor(
 
     return {
         hud,
-        panels: [...hud.folded, ...off],
+        panels: listedPanels(blocks, viewer, hud.folded),
         // music switched off still plays and asks for a tap when it must
         audioOff: viewer === 'player' && blocks.audio === null,
         overlay: { x: (box.w - w) / 2, y: (box.h - h) / 2, w, h },

@@ -30,6 +30,7 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
                     zone={zone}
                     size={size}
                     look={look}
+                    viewer={editor.view.viewer}
                 />
             )}
             extras={{

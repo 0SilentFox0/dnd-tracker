@@ -19,7 +19,9 @@ export function StageNotes<Id extends string>({
 
     if (!resolved) return null;
 
-    const { openShare, folded } = resolved;
+    const { folded } = resolved;
+
+    const openShare = editor.view.openShare ?? resolved.openShare;
 
     return (
         <div aria-live="polite" className="space-y-1 text-sm">
