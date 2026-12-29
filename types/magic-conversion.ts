@@ -11,7 +11,13 @@ export type ReserveView =
       }
     | {
           kind: 'slots' | 'copies';
-          rows: { key: string; level: number; left: number; max: number }[];
+          rows: {
+              key: string;
+              level: number;
+              left: number;
+              max: number;
+              apart?: boolean;
+          }[];
       }
     | { kind: 'charges'; left: number; max: number };
 

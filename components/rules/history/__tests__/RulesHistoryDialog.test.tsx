@@ -82,7 +82,13 @@ async function open(isDirty = false) {
         </QueryClientProvider>,
         {
             locale: 'en',
-            namespaces: ['common', 'rules', 'rulesBuilder', 'gameTerms'],
+            namespaces: [
+                'common',
+                'rules',
+                'rulesBuilder',
+                'gameTerms',
+                'validation',
+            ],
         }
     );
 }
@@ -209,7 +215,9 @@ describe('RulesHistoryDialog', () => {
         await openVersion();
         await restoreButton();
 
-        expect(text()).toContain('already removed. Changed sections: [criticals]');
+        expect(text()).toContain(
+            'already removed. Changed sections: [criticals]'
+        );
     });
 
     it('words every warning', async () => {

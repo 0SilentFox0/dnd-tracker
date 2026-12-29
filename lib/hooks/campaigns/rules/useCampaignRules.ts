@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getCampaignRules, updateCampaignRules } from '@/lib/api/rules';
+import { invalidateCampaignExceptRules } from '@/lib/hooks/campaigns/invalidate';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import { REFERENCE_STALE_MS } from '@/lib/providers/query-provider';
 import type { RulesetPatch } from '@/lib/utils/rules';
@@ -28,10 +29,14 @@ export function useUpdateCampaignRules(campaignId: string) {
     return useMutation({
         mutationFn: (patch: RulesetPatch) =>
             updateCampaignRules(campaignId, patch),
-        onSuccess: async (rules) => {
+        onSuccess: async (rules, patch) => {
             await preloadSystem(rules.system);
 
             queryClient.setQueryData(campaignKeys.rules(campaignId), rules);
+
+            // a switch of payment rewrote the heroes too
+            if (patch.conversion)
+                await invalidateCampaignExceptRules(queryClient, campaignId);
         },
     });
 }

@@ -70,7 +70,10 @@ describe('the line of a payment switch', () => {
         );
 
         expect(line.key).toBe('rest.log.magicConvert');
-        expect(line.params).toEqual({ from: 'scale', to: 'mana' });
+        expect(line.textParams).toMatchObject({
+            from: { message: 'rest.log.payment.scale' },
+            to: { message: 'rest.log.payment.mana' },
+        });
         expect(line.textParams?.left).toMatchObject({
             params: { left: 140, max: 270 },
         });

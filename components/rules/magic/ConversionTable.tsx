@@ -21,12 +21,10 @@ function useReserveText() {
             case 'charges':
                 return `${t('magic.pay.charges.label')}: ${view.left} / ${view.max}`;
             default: {
-                const rows = view.rows.map(({ key, level, left, max }) => {
+                const rows = view.rows.map(({ level, left, max, apart }) => {
                     const own = `${level}: ${left}/${max}`;
 
-                    return key === 'pact'
-                        ? `${t('magic.convert.pact')} ${own}`
-                        : own;
+                    return apart ? `${t('magic.convert.apart')} ${own}` : own;
                 });
 
                 return `${t(`magic.convert.${view.kind}`)}: ${rows.join(' · ')}`;
@@ -76,11 +74,18 @@ export function ConversionTable({
 }) {
     const t = useTranslator('rulesBuilder');
 
-    if (!conversion.persists)
-        return <p className="text-hud-muted">{t('magic.convert.everyBattle')}</p>;
+    const empty = conversion.heroes.length === 0 && conversion.idle === 0;
 
     return (
         <div className="space-y-2">
+            {!conversion.persists && (
+                <p className="text-hud-muted">
+                    {t('magic.convert.everyBattle')}
+                </p>
+            )}
+            {empty && conversion.persists && (
+                <p className="text-hud-muted">{t('magic.convert.nothing')}</p>
+            )}
             <ul className="divide-y divide-hud-rule">
                 {conversion.heroes.map((hero) => (
                     <HeroRow key={hero.characterId} hero={hero} />

@@ -17,7 +17,16 @@ export function useSaveStatus(flashMs = SAVED_FLASH_MS) {
             setStatus('saving');
 
             try {
-                if ((await run()) === false) throw new Error('save failed');
+                const result = await run();
+
+                // null: the user called the save off
+                if (result === null) {
+                    setStatus('idle');
+
+                    return false;
+                }
+
+                if (result === false) throw new Error('save failed');
 
                 setStatus('saved');
                 timer.current = setTimeout(() => setStatus('idle'), flashMs);

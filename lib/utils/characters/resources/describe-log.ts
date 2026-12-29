@@ -2,6 +2,7 @@ import type { CharacterLogKindValue } from '@/lib/constants/characters/log';
 import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import type { RestAbilityGain } from '@/lib/utils/characters/resources/rest-abilities';
 import { asRecord } from '@/lib/utils/common/records/json';
+import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
@@ -136,12 +137,23 @@ function resourcesEditLog(
         : { key: 'rest.log.resourcesEdit' };
 }
 
+function restLog(
+    kind: 'short' | 'long',
+    d: Record<string, unknown>
+): DescribedLog {
+    return (
+        restAbilityLog(kind, d) ?? {
+            key: kind === 'short' ? 'rest.log.shortRest' : 'rest.log.longRest',
+        }
+    );
+}
+
 /** What is left of the reserve a payment switch gave */
 function reserveLine(view: ReserveView | undefined): LogLine {
     switch (view?.kind) {
         case 'mana':
             return textRef('rest.log.magicLeft.mana', {
-                name: view.name || textRef('rest.log.magicLeft.manaName'),
+                name: view.name || textRef('rest.log.payment.mana'),
                 left: view.left,
                 max: view.max,
             });
@@ -154,9 +166,9 @@ function reserveLine(view: ReserveView | undefined): LogLine {
         case 'copies':
             return textRef(`rest.log.magicLeft.${view.kind}`, {
                 rows: joinLines(
-                    view.rows.map(({ key, level, left, max }) =>
-                        key === 'pact'
-                            ? textRef('rest.log.magicLeft.pact', {
+                    view.rows.map(({ level, left, max, apart }) =>
+                        apart
+                            ? textRef('rest.log.magicLeft.apart', {
                                   level,
                                   left,
                                   max,
@@ -173,12 +185,16 @@ function reserveLine(view: ReserveView | undefined): LogLine {
 
 function magicConvertLog(d: Record<string, unknown>): DescribedLog {
     // the DM's copy still carries the scale id
-    const payment = (value: unknown) => String(value ?? '').split(':')[0];
+    const payment = (value: unknown) =>
+        textRef(
+            `rest.log.payment.${String(value ?? '').split(':')[0] as MagicPayment}`
+        );
 
     return {
         key: 'rest.log.magicConvert',
-        params: { from: payment(d.from), to: payment(d.to) },
         textParams: {
+            from: payment(d.from),
+            to: payment(d.to),
             left: reserveLine(
                 asRecord(d.view).after as ReserveView | undefined
             ),
@@ -238,14 +254,7 @@ export function describeCharacterLog(
             return { key: 'rest.log.session' };
         case 'short_rest':
         case 'long_rest':
-            return (
-                restAbilityLog(e.kind === 'short_rest' ? 'short' : 'long', d) ?? {
-                    key:
-                        e.kind === 'short_rest'
-                            ? 'rest.log.shortRest'
-                            : 'rest.log.longRest',
-                }
-            );
+            return restLog(e.kind === 'short_rest' ? 'short' : 'long', d);
         case 'rest_closed':
             return { key: 'rest.log.restClosed' };
         case 'xp':

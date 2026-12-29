@@ -11,6 +11,8 @@ export interface ReserveUnit {
     value: number;
     max: number;
     refill?: Refill;
+    /** The system names this set of slots apart from the levels */
+    apart?: boolean;
 }
 
 export type Reserve =

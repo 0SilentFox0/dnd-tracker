@@ -13,6 +13,11 @@ import {
 
 const log = vi.hoisted(() => ({ broken: false }));
 
+// the class rows are cached by Next, which is not running here
+vi.mock('next/cache', () => ({
+    unstable_cache: (load: unknown) => load,
+    revalidateTag: () => undefined,
+}));
 vi.mock('@/lib/pusher/server', () => ({
     pusherServer: { trigger: vi.fn(async () => undefined) },
 }));
@@ -238,6 +243,65 @@ describe.skipIf(!isLocalDevDatabaseEnv())('switching the payment', () => {
         expect(await resources()).toEqual(START);
     });
 
+    it('keeps the share when the mana comes back in tens', async () => {
+        await switchTo('mana');
+        await switchTo('system');
+
+        const tens = [20, 30, 50, 60, 70, 90, 100, 110, 130];
+
+        const patch = {
+            magicLayers: { payment: 'mana' as const, prices: tens },
+        };
+
+        const conversion = (await previewConversion(actor(), patch))!;
+
+        expect(conversion.heroes[0].exact).toBe(false);
+
+        await updateCampaignRules(actor(), {
+            ...patch,
+            conversion: conversion.expected,
+        });
+
+        expect((await resources()).charges).toEqual({ rage, ...mana(130) });
+    });
+
+    it('answers stale instead of waiting for a hero another writer holds', async () => {
+        const { expected } = await preview('mana');
+
+        let release = () => {};
+
+        const held = new Promise<void>((resolve) => {
+            release = resolve;
+        });
+
+        let locked = () => {};
+
+        const taken = new Promise<void>((resolve) => {
+            locked = resolve;
+        });
+
+        const writer = prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM characters WHERE id = ${heroId} FOR UPDATE`;
+            locked();
+            await held;
+        });
+
+        await taken;
+
+        try {
+            await expect(save('mana', expected)).rejects.toMatchObject({
+                message: API_ERRORS.MAGIC_CONVERSION_STALE,
+                status: 409,
+            });
+        } finally {
+            release();
+            await writer;
+        }
+
+        expect(await stored()).toEqual(rulesOf(true));
+        expect(await resources()).toEqual(START);
+    });
+
     it('refuses a rollback whose hero table is out of date', async () => {
         await switchTo('mana');
 
@@ -338,7 +402,28 @@ describe.skipIf(!isLocalDevDatabaseEnv())('switching the payment', () => {
     });
 
     it('prepares copies and spends on them', async () => {
-        await setResources({ slotsSpent: { '1': 2 } });
+        // only a class-mode hero may cast from a higher level, so lower spells fill its places
+        const wizard = await prisma.gameClass.create({
+            data: {
+                campaignId,
+                name: marker,
+                caster: 'full',
+                spellcastingAbility: 'intelligence',
+            },
+        });
+
+        await prisma.campaign.update({
+            where: { id: campaignId },
+            data: { rules: { ...rulesOf(true), classes: { enabled: true } } },
+        });
+
+        await prisma.character.update({
+            where: { id: heroId },
+            data: {
+                classes: [{ classId: wizard.id, level: 5 }],
+                resources: { slotsSpent: { '1': 2 } },
+            },
+        });
 
         const view = await switchTo('copies');
 

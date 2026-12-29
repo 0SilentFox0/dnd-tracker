@@ -2,6 +2,7 @@ import type { Refill, Reserve, ReserveUnit } from './types';
 
 import { slotRows } from '@/lib/utils/battle/spell/pay/add-slots';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
+import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { spellUnits } from '@/lib/utils/battle/spell/pay/units';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
@@ -42,7 +43,13 @@ export function reserveOf(
             'slots',
             slotRows(p.spellcasting.spellSlots)
                 .filter((r) => r.max > 0)
-                .map((r) => ({ ...r, value: valueOf(r.level) }))
+                .map((r) => ({
+                    ...r,
+                    value: valueOf(r.level),
+                    ...(castResourceOf(rules, p)?.poolLabel?.(r.key) && {
+                        apart: true,
+                    }),
+                }))
         );
 
     if (layers.payment === 'mana') {

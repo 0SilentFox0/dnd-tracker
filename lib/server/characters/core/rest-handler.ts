@@ -58,7 +58,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
 import type { CharacterResources } from '@/types/characters/state';
 
-const LOG_KIND = {
+export const REST_LOG_KIND = {
     short: CharacterLogKind.SHORT_REST,
     long: CharacterLogKind.LONG_REST,
     close: CharacterLogKind.REST_CLOSED,
@@ -389,7 +389,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                     campaignId: campaign.id,
                     characterId: u.id,
                     actorUserId: access.userId,
-                    kind: LOG_KIND[body.kind],
+                    kind: REST_LOG_KIND[body.kind],
                     data: gains.has(u.id)
                         ? {
                               restAbilities: (gains.get(u.id) ?? []).map(

@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 import { planConversion,type PreparedConversion } from './plan';
 
@@ -12,6 +12,10 @@ import { writeCharacterLog } from '@/lib/server/characters/log';
 import { ContentError } from '@/lib/server/content/errors';
 
 const stale = () => new ContentError(API_ERRORS.MAGIC_CONVERSION_STALE, 409);
+
+const isLockNotAvailable = (error: unknown): boolean =>
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.meta?.code === '55P03';
 
 /** Writes the heroes of a switch of payment; the caller holds the campaign lock, so no hero can appear */
 export async function applyConversion(
@@ -36,11 +40,15 @@ export async function applyConversion(
         select: { id: true },
     });
 
+    // a hero writer may hold its row while it waits for the campaign: waiting here would deadlock
     const locked = await lockCharacters(
         tx,
         all.map((c) => c.id),
-        campaignId
-    );
+        campaignId,
+        { nowait: true }
+    ).catch((error: unknown) => {
+        throw isLockNotAvailable(error) ? stale() : error;
+    });
 
     // read after the lock: a rest or an edit since the preparation shows here
     const active = await tx.character.findMany({

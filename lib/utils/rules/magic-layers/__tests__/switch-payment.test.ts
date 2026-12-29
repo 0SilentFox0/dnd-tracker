@@ -84,6 +84,46 @@ describe('switchPayment', () => {
         expect(again.mana.max).toEqual(scaledMax);
     });
 
+    it('leaves a stored mana campaign as it is when the cards are clicked through', () => {
+        const stored = layersOf({ payment: 'mana' });
+
+        for (const away of ['system', 'scale', 'copies'] as const) {
+            const opts = { stored, scaleId: 'heat' };
+
+            expect(chain(stored, [away, 'mana'], opts)).toEqual(stored);
+        }
+    });
+
+    it('does the same where spells have weights', () => {
+        const stored = layersOf({ payment: 'mana' });
+
+        expect(
+            chain(stored, ['system', 'mana'], { stored, weighing })
+        ).toEqual(stored);
+    });
+
+    it('takes the tens off on the way back to the stored payment', () => {
+        const stored = layersOf();
+
+        expect(chain(stored, ['mana', 'system'], { stored })).toEqual(stored);
+        expect(
+            chain(stored, ['mana', 'system'], { stored, weighing })
+        ).toEqual(stored);
+    });
+
+    it('keeps the prices the DM has edited on the way back', () => {
+        const stored = layersOf({ payment: 'mana' });
+
+        const prices = [1, 1, 1, 1, 1, 1, 1, 1, 1];
+
+        const edited = {
+            ...chain(stored, ['system'], { stored }),
+            prices,
+        };
+
+        expect(chain(edited, ['mana'], { stored }).prices).toEqual(prices);
+    });
+
     it('keeps a rate or a maximum the DM has edited', () => {
         const rate = layersOf({
             payment: 'mana',

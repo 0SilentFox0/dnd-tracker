@@ -10,6 +10,7 @@ import { CharacterStatus } from '@/lib/constants/characters';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
 import { mergedRules } from '@/lib/server/campaigns/rules/merged-rules';
+import { REST_LOG_KIND } from '@/lib/server/characters/core/rest-handler';
 import { buildRestingParty } from '@/lib/server/characters/core/rest-party';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
@@ -69,9 +70,9 @@ async function lastConversions(
 
     const kinds = [
         CharacterLogKind.MAGIC_CONVERT,
-        CharacterLogKind.SHORT_REST,
-        CharacterLogKind.LONG_REST,
-        CharacterLogKind.SESSION,
+        REST_LOG_KIND.short,
+        REST_LOG_KIND.long,
+        REST_LOG_KIND.session,
     ];
 
     // Prisma's `distinct` would read every matching line into memory
@@ -174,9 +175,9 @@ async function prepareCopies(
                       {
                           ...row,
                           resources: {
-                              ...readResources(row.resources),
+                              ...(row.resources as Prisma.JsonObject),
                               copies: hero.copies,
-                          } as unknown as HeroRow['resources'],
+                          },
                       },
                   ]
                 : [];
@@ -195,6 +196,31 @@ function sideOf(rules: Ruleset, id: string): PreparedConversion['from'] {
     const { payment, mana } = layersInForce(rules);
 
     return { kind: payment, id, mana: { name: mana.name, color: mana.color } };
+}
+
+/** The `max` of the last mana reserve each hero was switched away from */
+async function lastManaSizes(
+    campaignId: string,
+    ids: string[]
+): Promise<Map<string, number>> {
+    if (ids.length === 0) return new Map();
+
+    const rows = await prisma.$queryRaw<
+        { characterId: string; max: unknown }[]
+    >`
+    SELECT DISTINCT ON ("characterId") "characterId", data->'view'->'before'->'max' AS max
+    FROM character_logs
+    WHERE "campaignId" = ${campaignId}
+        AND "characterId" IN (${Prisma.join(ids)})
+        AND kind = ${CharacterLogKind.MAGIC_CONVERT}
+        AND data->'view'->'before'->>'kind' = 'mana'
+    ORDER BY "characterId", "createdAt" DESC`;
+
+    return new Map(
+        rows.flatMap(({ characterId, max }) =>
+            typeof max === 'number' ? [[characterId, max] as const] : []
+        )
+    );
 }
 
 /** Reads and builds everything a switch of payment needs, outside the transaction; null when there is nothing to convert */
@@ -221,11 +247,11 @@ export async function prepareConversion(
 
     const newBuilt = await participantsOf(campaignId, rows, next);
 
-    const [lasts, battles] = await Promise.all([
-        lastConversions(
-            campaignId,
-            rows.map((r) => r.id)
-        ),
+    const ids = rows.map((r) => r.id);
+
+    const [lasts, manaSizes, battles] = await Promise.all([
+        lastConversions(campaignId, ids),
+        lastManaSizes(campaignId, ids),
         prisma.battleScene.count({
             where: { campaignId, status: BattleStatus.ACTIVE },
         }),
@@ -246,6 +272,7 @@ export async function prepareConversion(
             known: [],
             resources: readResources(row.resources),
             lastConvert: lasts.get(row.id) ?? null,
+            manaSize: manaSizes.get(row.id),
         };
     });
 

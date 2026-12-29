@@ -136,7 +136,7 @@ export const API_ERRORS = {
     MECHANIC_DRAFT_LIMIT: 'errors.mechanicDraftLimit',
     MAGIC_PAYMENT_CONFIRM: 'errors.magicPaymentConfirm',
     MAGIC_PAYMENT_IN_BATTLE: 'errors.magicPaymentInBattle',
-    MAGIC_CONVERSION_STALE: 'errors.magicConversionStale',
+    MAGIC_CONVERSION_STALE: 'validation.magicConversionStale',
     RULES_CONDITIONS_LIMIT: 'errors.rulesConditionsLimit',
     RULES_VERSION_NOT_FOUND: 'errors.rulesVersionNotFound',
     RULES_VERSION_UNREADABLE: 'errors.rulesVersionUnreadable',

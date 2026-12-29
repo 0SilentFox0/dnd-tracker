@@ -709,7 +709,6 @@
   "castRollRequired": "Roll for the spell",
   "magicPaymentConfirm": "Changing the payment converts the heroes' reserves. Review it in the campaign rules.",
   "magicPaymentInBattle": "Finish the battle first: it uses the old spell payment.",
-  "magicConversionStale": "The heroes' reserves have just changed. Review the table again.",
   "magicCopiesOverCapacity": "No room for another level {level} copy",
   "magicCopiesUnknownSpell": "Only spells the hero knows can be prepared, at a fitting level",
   "magicCopiesBelowSpent": "Spent copies cannot be removed",

@@ -36,6 +36,8 @@ export interface PreparedHero {
         before: MagicMarks;
         after: MagicMarks;
     } | null;
+    /** Size of the mana reserve the hero last left: waiting mana marks were counted in it */
+    manaSize?: number;
 }
 
 interface PaymentSide {
@@ -89,7 +91,7 @@ const viewOf = (
                 Math.min(charges[MANA_KEY]?.used ?? 0, reserve.max),
         };
 
-    const rows = reserve.units.map(({ key, level, max }) => {
+    const rows = reserve.units.map(({ key, level, max, apart }) => {
         const used =
             key === null
                 ? 0
@@ -102,6 +104,7 @@ const viewOf = (
             level,
             max,
             left: max - Math.min(used, max),
+            ...(apart && { apart }),
         };
     });
 
@@ -150,6 +153,20 @@ const preparedList = ({
         })
         .sort((a, b) => a.level - b.level);
 
+/** Old mana marks coming back into a pool of another size keep their share, not their number */
+function resizedMana(
+    { from, to, manaSize }: PreparedHero,
+    old: MagicMarks,
+    exact: boolean
+): MagicMarks | null {
+    if (to.kind !== 'mana' || !(exact || from.kind === 'none')) return null;
+
+    if (!manaSize || manaSize === to.max || !old.charges?.[MANA_KEY])
+        return null;
+
+    return convertMarks({ ...to, max: manaSize }, to, old);
+}
+
 function planHero(
     prepared: PreparedConversion,
     hero: PreparedHero,
@@ -171,13 +188,16 @@ function planHero(
         last.from === to.id &&
         sameMarks(last.after, sheet);
 
+    const resized = persists
+        ? resizedMana(hero, exact ? last.before : spent, exact)
+        : null;
+
     // nothing to write into: the marks wait on the sheet
     const marks =
         !persists || hero.to.kind === 'none'
             ? sheet
-            : exact
-              ? last.before
-              : convertMarks(hero.from, hero.to, spent);
+            : (resized ??
+              (exact ? last.before : convertMarks(hero.from, hero.to, spent)));
 
     const changed = !sameMarks(sheet, marks) || !!hero.copies;
 
@@ -189,7 +209,7 @@ function planHero(
     return {
         sheet,
         marks,
-        exact,
+        exact: exact && !resized,
         view,
         resources: changed
             ? {

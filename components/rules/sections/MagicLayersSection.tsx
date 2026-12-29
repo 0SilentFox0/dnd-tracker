@@ -128,6 +128,7 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                             switchPayment(layers, payment, {
                                 scaleId: scales[0]?.id,
                                 weighing: magic.weighing,
+                                stored: form.stored.magicLayers,
                             })
                         )
                     }

@@ -15,7 +15,8 @@ export interface LockedCharacter {
 export async function lockCharacters(
     tx: Pick<Prisma.TransactionClient, '$queryRaw'>,
     ids: string[],
-    campaignId?: string
+    campaignId?: string,
+    opts?: { nowait: boolean }
 ): Promise<Map<string, LockedCharacter>> {
     if (ids.length === 0) return new Map();
 
@@ -32,7 +33,7 @@ export async function lockCharacters(
         campaignId === undefined
             ? Prisma.empty
             : Prisma.sql`AND "campaignId" = ${campaignId}`
-    } ORDER BY id FOR UPDATE`;
+    } ORDER BY id FOR UPDATE${opts?.nowait ? Prisma.sql` NOWAIT` : Prisma.empty}`;
 
     return new Map(
         rows.map((r) => [

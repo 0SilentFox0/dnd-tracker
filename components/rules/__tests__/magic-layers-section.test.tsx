@@ -21,15 +21,19 @@ vi.mock('@/lib/api/rules', () => ({
 
 const ns = 'rulesBuilder.magic';
 
-const formOf = (patch: Partial<Ruleset['magicLayers']>) =>
-    ({
+const formOf = (patch: Partial<Ruleset['magicLayers']>) => {
+    const data = {
+        ...parseRules({ system: { key: 'dnd5e' } }),
+        magicLayers: { ...MAGIC_LAYERS_DEFAULTS, ...patch },
+    };
+
+    return {
         campaignId: 'c',
-        data: {
-            ...parseRules({ system: { key: 'dnd5e' } }),
-            magicLayers: { ...MAGIC_LAYERS_DEFAULTS, ...patch },
-        },
+        data,
+        stored: data,
         set: vi.fn(),
-    }) as unknown as RulesFormState & { set: ReturnType<typeof vi.fn> };
+    } as unknown as RulesFormState & { set: ReturnType<typeof vi.fn> };
+};
 
 const show = (form: RulesFormState) =>
     render(

@@ -10,6 +10,8 @@ import { useTranslator } from '@/lib/i18n/react/use-translator';
 export function ConversionDialog({ request }: { request: ConversionRequest }) {
     const t = useTranslator('rulesBuilder');
 
+    const tv = useTranslator('validation');
+
     const { data, stale, confirm, cancel } = request;
 
     if (!data) return null;
@@ -42,7 +44,7 @@ export function ConversionDialog({ request }: { request: ConversionRequest }) {
             <div className="space-y-3">
                 {stale && (
                     <p role="alert" className="text-destructive">
-                        {t('magic.convert.stale')}
+                        {tv('magicConversionStale')}
                     </p>
                 )}
                 <ConversionTable conversion={data} />

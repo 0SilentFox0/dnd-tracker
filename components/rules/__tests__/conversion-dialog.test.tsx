@@ -100,6 +100,8 @@ function Harness() {
                 save
             </button>
             <span>{rules.isDirty ? 'dirty' : 'clean'}</span>
+            <span>{rules.isSaving ? 'saving' : 'still'}</span>
+            <button onClick={rules.reset}>discard</button>
             <ConversionDialog request={rules.conversion} />
         </>
     );
@@ -119,7 +121,10 @@ async function edit(what = 'pay') {
                 <Harness />
             </ConfirmProvider>
         </QueryClientProvider>,
-        { locale: 'en', namespaces: ['common', 'rules', 'rulesBuilder'] }
+        {
+            locale: 'en',
+            namespaces: ['common', 'rules', 'rulesBuilder', 'validation'],
+        }
     );
 
     await click(what);
@@ -163,9 +168,33 @@ describe('the dialog of a payment switch', () => {
         await edit();
         await click('Cancel');
 
-        await waitFor(() => expect(onSaved).toHaveBeenCalledWith(false));
+        await waitFor(() => expect(onSaved).toHaveBeenCalledWith(null));
         expect(updateCampaignRules).not.toHaveBeenCalled();
         expect(screen.getByText('dirty')).toBeTruthy();
+    });
+
+    it('counts as saving while the table loads and keeps the draft', async () => {
+        vi.mocked(previewMagicConversion).mockReturnValue(
+            new Promise(() => {})
+        );
+        await edit();
+
+        expect(await screen.findByText('saving')).toBeTruthy();
+        await click('discard');
+        expect(screen.getByText('dirty')).toBeTruthy();
+    });
+
+    it('lists the maxima where nothing is kept between battles', async () => {
+        const { conversion: table } = conversion(270, 'h1');
+
+        vi.mocked(previewMagicConversion).mockResolvedValue({
+            conversion: { ...table!, persists: false },
+        });
+        await edit();
+
+        await screen.findByRole('button', { name: 'Change payment' });
+        expect(text()).toContain('nothing to convert');
+        expect(text()).toContain('Mana 270 / 270');
     });
 
     it('asks again with new numbers when the heroes moved', async () => {

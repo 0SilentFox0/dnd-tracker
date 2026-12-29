@@ -392,10 +392,10 @@
       "exact": "as it was",
       "prepared": "Prepared: {spells}",
       "everyBattle": "The reserve is full every battle, there is nothing to convert",
-      "stale": "The heroes have just changed. Check again",
       "slots": "Slots",
       "copies": "Copies",
-      "pact": "pact"
+      "apart": "pact",
+      "nothing": "Nothing to convert: no hero has a reserve."
     }
   },
   "actionBudgets": {
