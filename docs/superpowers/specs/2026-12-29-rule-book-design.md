@@ -1,6 +1,6 @@
 # Книга правил на весь екран, лор світу й книга магії
 
-Дата: 2026-12-29. Статус: погоджено власником 29.12.2026, коду немає. План: [2026-12-29-rule-book.md](../plans/2026-12-29-rule-book.md). Гілка: `feat/rule-book` від локального `main` (94a0712cb8).
+Дата: 2026-12-29. Статус: погоджено власником 29.12.2026, коду немає. План: [2026-12-29-rule-book.md](../plans/2026-12-29-rule-book.md). Гілка: `feat/rule-book` від локального `main` (0c5aa62970).
 Референс вигляду: [reference.jpg](assets/rule-book/reference.jpg). Попередній етап: [6а, книга правил](2026-12-27-rules-share-stage6a-design.md).
 
 ## Мета
@@ -196,7 +196,7 @@ interface RuleCard {
 
 Частина 2 потребує лише типу `RuleCard` з частини 1, частина 3 — спільного розвороту з частини 2, частина 4 незалежна до показу в книзі.
 
-**Сусідні гілки:** `feat/rules-resource-switch` (3в) теж міняє `lib/utils/rules/schema.ts`, `feat/interface-editor-redesign` — `components/hud/shell/GameShell.tsx`. Обидві чекають злиття; перед нашим злиттям підтягуємо `main`.
+**Сусідні гілки:** `feat/interface-editor-redesign` міняє `components/hud/shell/GameShell.tsx`, `feat/rules-simulator` (6б) — екран правил; перед нашим злиттям підтягуємо `main`.
 
 ## Поза обсягом
 
