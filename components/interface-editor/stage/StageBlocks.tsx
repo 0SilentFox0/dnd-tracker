@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useRef, useState } from 'react';
+import { Lock } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import { useEscape, usePointerDrag } from '@/lib/hooks/common';
@@ -40,6 +41,7 @@ export function StageBlocks<Id extends string>({
         select(id: HudKey<Id>): void;
         /** blocks a refusal is about */
         blamed: readonly HudKey<Id>[];
+        locked(id: HudKey<Id>): boolean;
     };
     /** `pointer` is in the window */
     drag: {
@@ -137,6 +139,16 @@ export function StageBlocks<Id extends string>({
                         }}
                         {...move.handlers}
                     />
+                )}
+                {!bare && selection.locked(id) && (
+                    <span
+                        data-testid={`locked-${id}`}
+                        aria-hidden
+                        className="pointer-events-none absolute right-0 top-0 flex origin-top-right items-center justify-center rounded-lg border border-hud-accent bg-hud-panel p-1 text-hud-accent-fg"
+                        style={{ scale: String(1 / scale) }}
+                    >
+                        <Lock className="size-4" />
+                    </span>
                 )}
             </div>
         );

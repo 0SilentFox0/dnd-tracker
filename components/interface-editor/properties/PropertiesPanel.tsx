@@ -6,13 +6,19 @@ import { type LucideIcon, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 
 import { PanelHeading } from '../shell/PanelHeading';
 import { StageNotes } from '../StageNotes';
+import { AudienceTab } from './AudienceTab';
 import { GeneralTab } from './GeneralTab';
 import { StyleTab } from './StyleTab';
 
 import { HudIconButton, HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
-import { baseOf, type HudKey } from '@/lib/utils/common/hud-layout';
+import {
+    baseOf,
+    copyOf,
+    type HudKey,
+    isCopy,
+} from '@/lib/utils/common/hud-layout';
 
 type Tab = 'general' | 'style' | 'extra';
 
@@ -44,7 +50,14 @@ export function PropertiesPanel<Id extends string>({
 
     const more = id ? extra[baseOf<Id>(id)] : null;
 
-    const third = more ? t('actionsTab') : null;
+    // a required original is for everyone, so only its copy has the choice
+    const paired =
+        !!id &&
+        (isCopy(id) ||
+            (!!draft.blocks[copyOf(baseOf<Id>(id))] &&
+                !def.hud.registry.blocks[baseOf<Id>(id)].required));
+
+    const third = more ? t('actionsTab') : paired && t('audienceTab');
 
     const shown: Tab = tab === 'extra' && !third ? 'general' : tab;
 
@@ -107,7 +120,8 @@ export function PropertiesPanel<Id extends string>({
                         {shown === 'style' && (
                             <StyleTab editor={editor} id={id} />
                         )}
-                        {shown === 'extra' && more}
+                        {shown === 'extra' &&
+                            (more ?? <AudienceTab editor={editor} id={id} />)}
                     </div>
                     <div className="shrink-0 border-t border-hud-faint-deco pt-3">
                         <Button

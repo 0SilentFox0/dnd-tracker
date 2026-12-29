@@ -89,7 +89,7 @@
     "reset": "Reset layout",
     "resetHint": "Back to the standard interface",
     "tipTitle": "Quick tips",
-    "tip": "Click a block to select it, drag it to another zone and resize it with the handles.",
+    "tip": "Click a block on the stage or in the layers to select it",
     "root": {
       "battle": "Battle screen",
       "world": "World map screen"
@@ -122,7 +122,13 @@
       "locked": "“{name}” is locked",
       "required": "“{name}” is required and stays on the screen",
       "copyKept": "The copy stays: without it the original would cover a neighbour",
-      "noZone": "No zone in that direction"
+      "noZone": "No zone in that direction",
+      "noRoom": "No room for “{name}”",
+      "noCopy": "“{name}” cannot be duplicated: it works only as one",
+      "hasCopy": "“{name}” already has a copy",
+      "off": "Turn “{name}” on first",
+      "seeBlocked": "“{name}” would cover a neighbouring block",
+      "noSelection": "Select a block first"
     },
     "lock": "Position lock",
     "locked": "Locked",
@@ -161,7 +167,34 @@
     "ownPaint": "This block paints its own frame and background",
     "noBacking": "Pick a frame first: without one the block has no background",
     "hiddenBlock": "Turn the block on to change it",
-    "styleUntouched": "The block has its default style"
+    "styleUntouched": "The block has its default style",
+    "lockBlock": "Lock the “{name}” block",
+    "removeCopy": "Remove the “{name}” block",
+    "foldedRow": "Does not fit at {width}",
+    "nothingToAdd": "All blocks are already on the screen",
+    "duplicateNamed": "Duplicate: {name}",
+    "badges": {
+      "all": "All",
+      "dm": "DM",
+      "player": "Players"
+    },
+    "audience": "Who sees it",
+    "audiences": {
+      "all": "Everyone",
+      "dm": "DM",
+      "player": "Players"
+    },
+    "audienceNote": "The original and the copy are set separately",
+    "audienceBlocked": "A dimmed choice would cover a neighbouring block",
+    "tipSelected": "“{name}”: drag it to another zone, pull the handles, the rest is in Properties",
+    "tipDrag": "Release over a highlighted place. Esc cancels",
+    "tipLocked": "“{name}” is locked: unlock it to move or resize",
+    "resetNothing": "The layout is already standard",
+    "duplicate": "Duplicate",
+    "duplicateHint": "A copy for another audience",
+    "lockElement": "Lock block",
+    "unlockElement": "Unlock block",
+    "lockHint": "Prevent changes"
   },
   "conflict": {
     "title": "The layout has changed",

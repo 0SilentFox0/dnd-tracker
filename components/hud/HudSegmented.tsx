@@ -20,7 +20,13 @@ export function HudSegmented<T extends string>({
 }: {
     id: string;
     value: T | null;
-    options: { value: T; label: ReactNode; icon?: ReactNode }[];
+    options: {
+        value: T;
+        label: ReactNode;
+        icon?: ReactNode;
+        /** looks disabled, stays reachable: choosing it lets the owner say why */
+        unavailable?: boolean;
+    }[];
     onValueChange: (v: T) => void;
     label: string;
     disabled?: boolean;
@@ -53,12 +59,13 @@ export function HudSegmented<T extends string>({
                     aria-checked={i === selected}
                     tabIndex={roving.tabIndex(i)}
                     disabled={disabled}
+                    aria-disabled={o.unavailable || undefined}
                     aria-label={o.icon ? String(o.label) : undefined}
                     title={o.icon ? String(o.label) : undefined}
                     onClick={() => onValueChange(o.value)}
                     className={cn(
                         HUD_CHIP_CLASS,
-                        'cursor-pointer disabled:pointer-events-none disabled:opacity-50',
+                        'cursor-pointer disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
                         classNames?.item,
                         i === selected && HUD_CHIP_ACTIVE_CLASS
                     )}

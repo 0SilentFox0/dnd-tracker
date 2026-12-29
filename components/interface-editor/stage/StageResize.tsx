@@ -1,17 +1,13 @@
 'use client';
 
-import { type PointerEvent, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { grownBy } from './stage-math';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { useEscape, usePointerDrag } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import {
-    HUD_ZONES,
-    type HudKey,
-    type HudSize,
-} from '@/lib/utils/common/hud-layout';
+import { HUD_ZONES, type HudSize } from '@/lib/utils/common/hud-layout';
 
 const HIT_PX = 16;
 
@@ -151,9 +147,8 @@ export function StageResize<Id extends string>({
             >
                 {Math.round(px.w)} × {Math.round(px.h)}
             </div>
-            {Object.entries(HANDLES).map(([name, edges]) => {
-                const active =
-                    !place.lock && moves(edges.x, ax) && moves(edges.y, ay);
+            {Object.entries(place.lock ? {} : HANDLES).map(([name, edges]) => {
+                const active = moves(edges.x, ax) && moves(edges.y, ay);
 
                 return (
                     <div
@@ -179,17 +174,6 @@ export function StageResize<Id extends string>({
                             cursor: active ? cursorOf(edges) : undefined,
                         }}
                         {...(active && drag.handlers)}
-                        {...(place.lock &&
-                            selected.id && {
-                                onPointerDown: (e: PointerEvent) =>
-                                    editor.say(
-                                        {
-                                            reason: 'locked',
-                                            name: selected.id as HudKey<Id>,
-                                        },
-                                        { x: e.clientX, y: e.clientY }
-                                    ),
-                            })}
                     >
                         <span
                             className={

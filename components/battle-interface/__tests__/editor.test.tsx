@@ -63,7 +63,9 @@ const pick = (id: string) => fireEvent.click(row(id)[0]);
 
 const eye = (id: string) => row(id)[1] as HTMLButtonElement;
 
-const openTab = (tab: 'general' | 'style' | 'actionsTab') =>
+const openTab = (
+    tab: 'general' | 'style' | 'actionsTab' | 'audienceTab'
+) =>
     click(new RegExp(`editor\\.${tab}$`), 'radio');
 
 const zoneMap = () =>
@@ -219,7 +221,9 @@ describe('InterfaceEditor', () => {
         for (const [id, spec] of Object.entries(HUD_BLOCKS)) {
             if (!screen.queryByTestId(`row-${id}`)) continue;
 
-            expect(eye(id).disabled).toBe(!!spec.required);
+            expect(eye(id).getAttribute('aria-disabled') === 'true').toBe(
+                !!spec.required
+            );
 
             if (spec.required) expect(eye(id).title).toContain('required');
         }
@@ -692,6 +696,63 @@ describe('InterfaceEditor', () => {
 
         fireEvent.click(percent());
         expect(percent().textContent).toBe('100%');
+    });
+
+    const tile = (name: RegExp) => screen.getByRole('button', { name });
+
+    it('locks a block: no handles, a badge, no resize by the keyboard', () => {
+        renderEditor();
+        pick('palette');
+
+        const before = field('width').value;
+
+        fireEvent.click(tile(/editor\.lockElement/));
+
+        expect(screen.getByTestId('locked-palette')).toBeTruthy();
+        expect(screen.queryByTestId('handle-s')).toBeNull();
+        expect(field('width')).toBeDisabled();
+
+        key({ key: 'ArrowRight', shiftKey: true });
+        key({ key: 'Delete' });
+
+        expect(field('width').value).toBe(before);
+        expect(said()).toContain('editor.refuse.locked');
+
+        fireEvent.click(tile(/editor\.unlockElement/));
+        expect(screen.queryByTestId('locked-palette')).toBeNull();
+    });
+
+    it('duplicates a block, selects the copy and removes it by Delete', () => {
+        renderEditor();
+        fireEvent.click(eye('log'));
+        fireEvent.click(tile(/editor\.duplicate$/));
+
+        expect(screen.getByTestId('row-log~2')).toBeTruthy();
+        expect(screen.getByTestId('stage-log~2')).toBeTruthy();
+        openTab('audienceTab');
+        expect(
+            screen.getByRole('radio', { name: /audiences\.dm/ })
+        ).toHaveAttribute('aria-checked', 'true');
+
+        key({ key: 'Delete' });
+
+        expect(screen.queryByTestId('row-log~2')).toBeNull();
+        expect(screen.getByTestId('stage-log')).toBeTruthy();
+
+        key({ code: 'KeyZ', ctrlKey: true });
+        expect(screen.getByTestId('row-log~2')).toBeTruthy();
+    });
+
+    it('says why a block cannot be duplicated', () => {
+        renderEditor();
+        pick('palette');
+
+        const button = tile(/editor\.duplicate$/);
+
+        expect(button.getAttribute('aria-disabled')).toBe('true');
+
+        fireEvent.click(button);
+        expect(said()).toContain('editor.refuse.noCopy');
     });
 
     it('has no empty english texts', () => {

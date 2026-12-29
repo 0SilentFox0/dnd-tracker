@@ -17,6 +17,7 @@ export function refusalText<Key extends string>(
             return t(`editor.refuse.${refusal.reason}`, { px: refusal.px });
         case 'copyKept':
         case 'noZone':
+        case 'noSelection':
             return t(`editor.refuse.${refusal.reason}`);
         default:
             return t(`editor.refuse.${refusal.reason}`, {

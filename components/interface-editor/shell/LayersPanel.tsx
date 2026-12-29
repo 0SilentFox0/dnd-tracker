@@ -1,32 +1,270 @@
 'use client';
 
-import { useState } from 'react';
+import { type MouseEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
     ChevronDown,
+    Copy,
     Eye,
     EyeOff,
     Layers,
+    Lock,
+    LockOpen,
     type LucideIcon,
     Monitor,
     Plus,
 } from 'lucide-react';
 
+import { atElement } from '../at-element';
 import { PanelHeading } from './PanelHeading';
 
 import { HudButton, HudIconButton } from '@/components/hud';
+import { HudPill } from '@/components/hud/page';
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
-import { isCopy } from '@/lib/utils/common/hud-layout';
+import {
+    baseOf,
+    copyOf,
+    type HudKey,
+    isCopy,
+} from '@/lib/utils/common/hud-layout';
 
 const reveal = (row: HTMLLIElement | null) =>
     row?.scrollIntoView?.({ block: 'nearest' });
+
+const ROW_BUTTON =
+    'shrink-0 text-hud-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+
+function LayerRow<Id extends string>({
+    editor,
+    id,
+    nameOf,
+    warnOffText,
+}: {
+    editor: LayoutEditorOf<Id>;
+    id: HudKey<Id>;
+    nameOf(id: HudKey<Id>): string;
+    warnOffText: string;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    const { draft, view, selected, edit, def, say } = editor;
+
+    const base = baseOf<Id>(id);
+
+    const name = nameOf(id);
+
+    const copy = isCopy(id);
+
+    const Icon: LucideIcon = def.icons[base];
+
+    const { registry, toggleBlock, audienceOf } = def.hud;
+
+    const { required, warnOff } = registry.blocks[base];
+
+    const place = draft.blocks[id];
+
+    const on = !!place;
+
+    const locked = !!place?.lock;
+
+    const active = selected.id === id;
+
+    const stuck = !on && !toggleBlock(draft.blocks, id, true);
+
+    const mustStay = required && !copy;
+
+    const folded = !!view.resolved?.folded.includes(id);
+
+    const eyeReason = mustStay
+        ? t('required')
+        : stuck
+          ? t('noRoom')
+          : locked && t('lockedNote');
+
+    const toggle = (e: MouseEvent) => {
+        if (stuck) return say({ reason: 'noRoom', name: id }, atElement(e));
+
+        edit.toggle(id, !on, atElement(e));
+
+        // a block just shown is pointed out on the stage
+        if (!on) selected.select(id);
+    };
+
+    const eyeLabel = t(copy ? 'removeCopy' : 'show', { name });
+
+    const audience = copy ? audienceOf(draft.blocks, id) : null;
+
+    return (
+        <li
+            ref={active ? reveal : undefined}
+            data-testid={`row-${id}`}
+            data-copy={copy || undefined}
+        >
+            <span className="ie-node" aria-hidden />
+            <div
+                className={cn(
+                    'flex items-center rounded-lg border pr-1',
+                    active
+                        ? 'border-hud-accent bg-gradient-to-r from-hud-accent/30 to-hud-accent/10 text-hud-ink'
+                        : 'border-transparent'
+                )}
+            >
+                <HudButton
+                    data-key={id}
+                    aria-label={copy ? name : undefined}
+                    aria-pressed={active}
+                    title={name}
+                    onClick={() => selected.select(id)}
+                    className={cn(
+                        'ie-layer flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-base',
+                        !on && !active && 'text-hud-faint'
+                    )}
+                >
+                    {copy ? (
+                        <Copy className="size-4 shrink-0" aria-hidden />
+                    ) : (
+                        <Icon className="size-5 shrink-0" aria-hidden />
+                    )}
+                    <span className="truncate">
+                        {copy ? nameOf(base) : name}
+                    </span>
+                    {audience && (
+                        <HudPill tone="meta">{t(`badges.${audience}`)}</HudPill>
+                    )}
+                </HudButton>
+                <HudIconButton
+                    aria-label={eyeLabel}
+                    aria-pressed={on}
+                    aria-disabled={!!eyeReason || undefined}
+                    title={eyeReason || eyeLabel}
+                    className={ROW_BUTTON}
+                    onClick={toggle}
+                >
+                    {on || mustStay ? (
+                        <Eye className="size-5" aria-hidden />
+                    ) : (
+                        <EyeOff className="size-5" aria-hidden />
+                    )}
+                </HudIconButton>
+                <HudIconButton
+                    aria-label={t('lockBlock', { name })}
+                    aria-pressed={locked}
+                    aria-disabled={!on || undefined}
+                    title={on ? t('lockBlock', { name }) : t('hiddenBlock')}
+                    className={cn(ROW_BUTTON, locked && 'text-hud-accent-fg')}
+                    onClick={(e) =>
+                        on
+                            ? edit.lock(id, !locked)
+                            : say({ reason: 'off', name: id }, atElement(e))
+                    }
+                >
+                    {locked ? (
+                        <Lock className="size-4" aria-hidden />
+                    ) : (
+                        <LockOpen className="size-4" aria-hidden />
+                    )}
+                </HudIconButton>
+            </div>
+            {on && folded && (
+                <p className="px-2 text-xs text-hud-muted">
+                    {t('foldedRow', { width: view.screen.w })}
+                </p>
+            )}
+            {!on && !required && !copy && warnOff && (
+                <p className="px-2 text-xs text-hud-muted">{warnOffText}</p>
+            )}
+        </li>
+    );
+}
+
+/** Turns hidden blocks on and makes copies */
+function AddMenu<Id extends string>({
+    editor,
+    ids,
+    nameOf,
+}: {
+    editor: LayoutEditorOf<Id>;
+    ids: HudKey<Id>[];
+    nameOf(id: HudKey<Id>): string;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    const { draft, selected, edit, def } = editor;
+
+    const { registry, toggleBlock } = def.hud;
+
+    const originals = ids.filter((id): id is Id => !isCopy(id));
+
+    const off = originals.filter((id) => !draft.blocks[id]);
+
+    const copyable = originals.filter(
+        (id) =>
+            registry.blocks[id].copy &&
+            draft.blocks[id] &&
+            !draft.blocks[copyOf(id)]
+    );
+
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <HudButton
+                    aria-label={t('add')}
+                    title={t('add')}
+                    className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-hud-line bg-hud-inset text-hud-ink"
+                >
+                    <Plus className="size-5" aria-hidden />
+                </HudButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                {!off.length && !copyable.length && (
+                    <DropdownMenuLabel>{t('nothingToAdd')}</DropdownMenuLabel>
+                )}
+                {off.map((id) => {
+                    const fits = !!toggleBlock(draft.blocks, id, true);
+
+                    return (
+                        <DropdownMenuItem
+                            key={id}
+                            disabled={!fits}
+                            onSelect={() => {
+                                edit.toggle(id, true);
+                                selected.select(id);
+                            }}
+                        >
+                            {nameOf(id)}
+                            {!fits && (
+                                <span className="text-xs text-hud-muted">
+                                    {t('noRoom')}
+                                </span>
+                            )}
+                        </DropdownMenuItem>
+                    );
+                })}
+                {!!off.length && !!copyable.length && (
+                    <DropdownMenuSeparator />
+                )}
+                {copyable.map((id) => (
+                    <DropdownMenuItem
+                        key={copyOf(id)}
+                        onSelect={() => edit.duplicate(id)}
+                    >
+                        <Copy aria-hidden />
+                        {t('duplicateNamed', { name: nameOf(id) })}
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
 
 export function LayersPanel<Id extends string>({
     editor,
@@ -34,25 +272,16 @@ export function LayersPanel<Id extends string>({
     warnOffText,
 }: {
     editor: LayoutEditorOf<Id>;
-    nameOf(id: Id): string;
+    nameOf(id: HudKey<Id>): string;
     warnOffText: string;
 }) {
     const t = useTranslations('battleInterface.editor');
 
-    const { draft, view, selected, edit, def } = editor;
+    const { draft, view, def } = editor;
 
     const [open, setOpen] = useState(true);
 
-    const { registry, toggleBlock } = def.hud;
-
-    // rows of copies are not drawn here yet
-    const ids = def.hud
-        .seenBy(draft.blocks, view.viewer)
-        .filter((key): key is Id => !isCopy(key));
-
-    const off = ids.filter((id) => !draft.blocks[id]);
-
-    const fits = (id: Id) => !!toggleBlock(draft.blocks, id, true);
+    const ids = def.hud.seenBy(draft.blocks, view.viewer);
 
     return (
         <section
@@ -60,37 +289,7 @@ export function LayersPanel<Id extends string>({
             className="flex min-h-0 flex-1 flex-col gap-2"
         >
             <PanelHeading icon={Layers} title={t('layers')}>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <HudButton
-                            aria-label={t('add')}
-                            title={t('add')}
-                            disabled={!off.length}
-                            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-hud-line bg-hud-inset text-hud-ink"
-                        >
-                            <Plus className="size-5" aria-hidden />
-                        </HudButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        {off.map((id) => (
-                            <DropdownMenuItem
-                                key={id}
-                                disabled={!fits(id)}
-                                onSelect={() => {
-                                    edit.toggle(id, true);
-                                    selected.select(id);
-                                }}
-                            >
-                                {nameOf(id)}
-                                {!fits(id) && (
-                                    <span className="text-xs text-hud-muted">
-                                        {t('noRoom')}
-                                    </span>
-                                )}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <AddMenu editor={editor} ids={ids} nameOf={nameOf} />
             </PanelHeading>
             <HudButton
                 aria-expanded={open}
@@ -112,81 +311,15 @@ export function LayersPanel<Id extends string>({
                 data-ie-keys=""
                 className="ie-tree -m-1 min-h-0 flex-1 overflow-y-auto p-1"
             >
-                {ids.map((id) => {
-                    const Icon: LucideIcon = def.icons[id];
-
-                    const { required, warnOff } = registry.blocks[id];
-
-                    const on = !!draft.blocks[id];
-
-                    const active = selected.id === id;
-
-                    const name = nameOf(id);
-
-                    const stuck = !on && !fits(id);
-
-                    return (
-                        <li
-                            key={id}
-                            ref={active ? reveal : undefined}
-                            data-testid={`row-${id}`}
-                        >
-                            <span className="ie-node" aria-hidden />
-                            <div
-                                className={cn(
-                                    'flex items-center gap-1 rounded-lg border pr-1',
-                                    active
-                                        ? 'border-hud-accent bg-gradient-to-r from-hud-accent/30 to-hud-accent/10 text-hud-ink'
-                                        : 'border-transparent'
-                                )}
-                            >
-                                <HudButton
-                                    data-key={id}
-                                    aria-pressed={active}
-                                    onClick={() => selected.select(id)}
-                                    className={cn(
-                                        'flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left text-base',
-                                        !on && !active && 'text-hud-faint'
-                                    )}
-                                >
-                                    <Icon
-                                        className="size-5 shrink-0"
-                                        aria-hidden
-                                    />
-                                    <span className="truncate">{name}</span>
-                                </HudButton>
-                                <HudIconButton
-                                    aria-label={t('show', { name })}
-                                    aria-pressed={on}
-                                    title={
-                                        required
-                                            ? t('required')
-                                            : stuck
-                                              ? t('noRoom')
-                                              : t('show', { name })
-                                    }
-                                    disabled={required || stuck}
-                                    className="text-hud-muted"
-                                    onClick={() => edit.toggle(id, !on)}
-                                >
-                                    {on || required ? (
-                                        <Eye className="size-5" aria-hidden />
-                                    ) : (
-                                        <EyeOff
-                                            className="size-5"
-                                            aria-hidden
-                                        />
-                                    )}
-                                </HudIconButton>
-                            </div>
-                            {!on && !required && warnOff && (
-                                <p className="px-2 text-xs text-hud-muted">
-                                    {warnOffText}
-                                </p>
-                            )}
-                        </li>
-                    );
-                })}
+                {ids.map((id) => (
+                    <LayerRow
+                        key={id}
+                        editor={editor}
+                        id={id}
+                        nameOf={nameOf}
+                        warnOffText={warnOffText}
+                    />
+                ))}
             </ul>
         </section>
     );

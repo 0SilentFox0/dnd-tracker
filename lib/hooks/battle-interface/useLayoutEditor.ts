@@ -8,6 +8,8 @@ import { useLayoutSave } from './useLayoutSave';
 
 import { useUnsavedChangesGuard } from '@/lib/hooks/common/confirm/useUnsavedChangesGuard';
 import {
+    baseOf,
+    copyOf,
     type createHudLayout,
     type HudBlocksOf,
     type HudDirection,
@@ -95,6 +97,9 @@ export function useLayoutEditor<Id extends string>(
     const say = (refusal: HudRefusal<Key> | null, at: NoticeAt) =>
         setNotice(refusal && { refusal, at });
 
+    /** a block is on its way under the pointer */
+    const [dragging, setDragging] = useState(false);
+
     /** null until the stage has measured its previews */
     const [openShare, setOpenShare] = useState<number | null>(null);
 
@@ -160,7 +165,7 @@ export function useLayoutEditor<Id extends string>(
         const next = hud.toggleBlock(blocks, id, on);
 
         if (!next) {
-            if (!on) say(refusedOff(id), at);
+            say(on ? { reason: 'noRoom', name: id } : refusedOff(id), at);
 
             return;
         }
@@ -169,6 +174,36 @@ export function useLayoutEditor<Id extends string>(
 
         // a removed copy is gone, unlike a block switched off
         if (!on && isCopy(id) && id === selectedId) setSelected(null);
+    };
+
+    /** why the block cannot be duplicated, short of room; null = it can be tried */
+    const copyBlocked = (id: Key | null): HudRefusal<Key> | null => {
+        if (!id) return { reason: 'noSelection' };
+
+        const base = baseOf<Id>(id);
+
+        if (!hud.registry.blocks[base].copy)
+            return { reason: 'noCopy', name: id };
+
+        if (isCopy(id) || blocks[copyOf(base)])
+            return { reason: 'hasCopy', name: base };
+
+        return blocks[id] ? null : { reason: 'off', name: id };
+    };
+
+    const duplicate = (id: Key | null, at: NoticeAt = 'block') => {
+        const why = copyBlocked(id);
+
+        if (why || !id) return say(why, at);
+
+        const next = hud.duplicateBlock(blocks, id as Id);
+
+        if (!next) return say({ reason: 'noRoom', name: id }, at);
+
+        applyBlocks(next);
+        // a new copy is for the DM, so it is edited from their side
+        setViewer('dm');
+        setSelected(copyOf(id as Id));
     };
 
     return {
@@ -195,6 +230,9 @@ export function useLayoutEditor<Id extends string>(
         notice,
         say,
         spots,
+        dragging,
+        setDragging,
+        copyBlocked,
         /** what a resize to `asked` cells would be refused with */
         check(asked: Partial<HudSize>, at: NoticeAt) {
             if (selectedId) say(ask(asked, selectedId).refusal, at);
@@ -203,6 +241,18 @@ export function useLayoutEditor<Id extends string>(
             move,
             resize,
             toggle,
+            duplicate,
+            /** who sees a block that has a copy, or the copy itself */
+            see(id: Key, value: HudViewer | 'all', at: NoticeAt = 'block') {
+                const next = hud.seeBlock(blocks, id, value);
+
+                if (!next) return say({ reason: 'seeBlocked', name: id }, at);
+
+                applyBlocks(next);
+
+                // follow the block, so that it does not leave the stage
+                if (value !== 'all') setViewer(value);
+            },
             /** to the next zone that way */
             nudge(direction: HudDirection, id: Key) {
                 if (blocks[id]?.lock)

@@ -173,6 +173,7 @@ export function HudStage<Id extends string>({
                                     blamed: editor.notice
                                         ? blamedBy(editor.notice.refusal)
                                         : [],
+                                    locked: (id) => !!draft.blocks[id]?.lock,
                                 }}
                                 drag={dragging}
                                 scale={scale}

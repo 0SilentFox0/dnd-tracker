@@ -26,7 +26,6 @@ export function StageNotes<Id extends string>({
 
     return (
         <div aria-live="polite" className="space-y-1 text-sm">
-            <p>{t('editor.mapVisible', { percent: openShare })}</p>
             {openShare < LOW_MAP_PERCENT && (
                 <p className="text-hud-danger">{t('editor.mapLow')}</p>
             )}

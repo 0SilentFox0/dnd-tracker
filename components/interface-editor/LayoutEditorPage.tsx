@@ -198,7 +198,7 @@ export function LayoutEditorPage<Id extends string>({
                     >
                         <LayersPanel
                             editor={editor}
-                            nameOf={text.nameOf}
+                            nameOf={nameOf}
                             warnOffText={warnOff}
                         />
                         <BackdropCard backdrop={backdrop} />
@@ -234,6 +234,8 @@ export function LayoutEditorPage<Id extends string>({
                 )}
                 {editing ? (
                     <EditorFooter
+                        editor={editor}
+                        nameOf={nameOf}
                         reset={{
                             disabled: draft.standard,
                             run: () => edit.preset('standard'),

@@ -69,6 +69,7 @@ export function useStageDrag<Id extends string>(
             if (!found) return;
 
             say(found.refusal, pointer);
+            editor.setDragging(true);
 
             // a locked block does not come off its place
             if (draft.blocks[id]?.lock) return;
@@ -84,6 +85,7 @@ export function useStageDrag<Id extends string>(
             const found = locate(id, spotsOf(id), pointer);
 
             setDrag(null);
+            editor.setDragging(false);
 
             if (!found) return;
 
@@ -93,6 +95,7 @@ export function useStageDrag<Id extends string>(
         },
         cancel() {
             setDrag(null);
+            editor.setDragging(false);
             say(null, 'block');
         },
     };

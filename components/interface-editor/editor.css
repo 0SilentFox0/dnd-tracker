@@ -332,3 +332,23 @@ html[data-palette='tavern'] .ie-head {
 .ie-swatch[data-swatch='thin'] {
     border: 1px solid currentColor;
 }
+
+.ie-layer {
+    min-height: 2.5rem;
+}
+
+/* a copy stands under its original */
+.ie-tree li[data-copy] {
+    padding-left: 2.25rem;
+}
+
+.ie-medallion-tip {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+@media (max-width: 1439px) {
+    .ie-footer .ie-hint {
+        display: none;
+    }
+}

@@ -13,9 +13,14 @@ import type {
 export type HudRefusal<Key extends string = string> =
     /** `copyKept`: without the copy the original would cover a neighbour */
     | { reason: 'locked' | 'zone' | 'noFit' | 'required'; name: Key }
+    /** turning on, duplicating and «who sees it» */
+    | {
+          reason: 'noRoom' | 'noCopy' | 'hasCopy' | 'off' | 'seeBlocked';
+          name: Key;
+      }
     | { reason: 'busy'; names: Key[] }
     | { reason: 'max' | 'min'; px: number }
-    | { reason: 'copyKept' | 'noZone' };
+    | { reason: 'copyKept' | 'noZone' | 'noSelection' };
 
 /** The blocks a refusal is about, to be outlined */
 export const blamedBy = <Key extends string>(
