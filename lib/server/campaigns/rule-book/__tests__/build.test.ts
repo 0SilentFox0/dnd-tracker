@@ -8,7 +8,7 @@ import { parseRules } from '@/lib/utils/rules/schema';
 import { PRESETS } from '@/lib/utils/rules/systems/catalog';
 import en from '@/messages/en/rules.json';
 import uk from '@/messages/uk/rules.json';
-import type { BookSectionView } from '@/types/rules-share';
+import type { BookSectionView } from '@/types/rule-book';
 
 // the setup replaces the translator with one that returns keys
 vi.unmock('@/lib/i18n/translate/translator');
@@ -50,8 +50,14 @@ const base = { system: { key: 'dnd5e' } };
 const section = (book: BookSectionView[], id: string) =>
     book.find((s) => s.id === id);
 
+const cards = (book: BookSectionView[], id: string) => {
+    const found = section(book, id);
+
+    return found?.kind === 'cards' ? found.cards : [];
+};
+
 const titles = (book: BookSectionView[], id: string) =>
-    section(book, id)?.entries.map((e) => e.title) ?? [];
+    cards(book, id).map((c) => c.title);
 
 const book = (rules: object) => buildRuleBook({ ...base, ...rules }, 'uk');
 
@@ -64,7 +70,7 @@ describe('the rule book', () => {
         const out = await buildRuleBook(base, 'uk');
 
         expect(titles(out, 'system')[0]).toBe('D&D 5e');
-        expect(section(out, 'settings')?.collapsed).toBe(true);
+        expect(section(out, 'settings')).toBeDefined();
         expect(section(out, 'scales')).toBeUndefined();
         expect(section(out, 'conditions')).toBeUndefined();
     });
@@ -117,19 +123,34 @@ describe('the rule book', () => {
             },
         });
 
-        const entry = section(out, 'mechanics')?.entries.find(
-            (e) => e.title === 'Whispers'
+        const entry = cards(out, 'mechanics').find(
+            (c) => c.title === 'Whispers'
         );
 
         expect(entry).toEqual({
             title: 'Whispers',
-            lines: ['Подробиці знає ДМ'],
+            gist: 'Подробиці знає ДМ',
+            secret: true,
         });
         expect(titles(out, 'mechanics')).toContain('Fatigue');
         expect(section(out, 'scales')).toBeUndefined();
         expect(JSON.stringify(out)).not.toMatch(
             /Gloomtide|Dread grows|doom|Unlisted|Hidden hand|-id"/
         );
+    });
+
+    it('keeps the note of a secret mechanic to the DM', async () => {
+        const out = await book({
+            scales: scaleRules('dm').scales,
+            customMechanics: {
+                list: [
+                    onScale('s', 'Whispers', 'doom', { playerNote: 'SECRET' }),
+                ],
+            },
+        });
+
+        expect(titles(out, 'mechanics')).toContain('Whispers');
+        expect(JSON.stringify(out)).not.toContain('SECRET');
     });
 
     it('is plain text whatever the DM typed', async () => {

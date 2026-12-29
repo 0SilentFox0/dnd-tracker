@@ -1,4 +1,9 @@
-import { type BookSection, type BookSectionContext, sectionOf } from './types';
+import {
+    type BookSection,
+    type BookSectionContext,
+    linesCard,
+    sectionOf,
+} from './types';
 
 import { formatText, textRef } from '@/lib/i18n/translate/text-ref';
 import { describeEffects } from '@/lib/server/campaigns/rule-text';
@@ -221,5 +226,9 @@ export const magicSection: BookSection = (ctx) => {
     // as the system casts: nothing to tell
     if (payment === 'system' && rolls.length === 0) return null;
 
-    return sectionOf(ctx.t, 'magic', [paymentEntry(ctx), ...rolls]);
+    return sectionOf(
+        ctx.t,
+        'magic',
+        [paymentEntry(ctx), ...rolls].map(linesCard)
+    );
 };

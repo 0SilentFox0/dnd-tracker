@@ -2,7 +2,7 @@ import { BookSection } from './BookSection';
 
 import { HudPage } from '@/components/hud/page/HudPage';
 import { HudPageHeader } from '@/components/hud/page/HudPageHeader';
-import type { BookSectionView } from '@/types/rules-share';
+import type { BookSectionView } from '@/types/rule-book';
 
 /** Fewer sections are seen at a glance */
 const TOC_FROM = 5;

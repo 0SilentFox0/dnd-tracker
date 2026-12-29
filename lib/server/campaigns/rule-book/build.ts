@@ -12,11 +12,11 @@ import 'server-only';
 import type { Locale } from '@/lib/i18n/config';
 import { formatText } from '@/lib/i18n/translate/text-ref';
 import { getTranslator, type Translator } from '@/lib/i18n/translate/translator';
+import { readsHiddenScale } from '@/lib/server/campaigns/rule-cards';
 import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
-import { scaleIdsOf } from '@/lib/utils/rules/scales/conflicts';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
-import type { BookSectionView } from '@/types/rules-share';
+import type { BookSectionView } from '@/types/rule-book';
 
 /** The order of the page */
 const BOOK_SECTIONS: readonly BookSection[] = [
@@ -46,19 +46,15 @@ function veiledMagicOf(full: Ruleset, shown: Ruleset) {
 }
 
 /** Names of the listed mechanics whose details are the DM's */
-function secretiveNames(t: Translator, rules: Ruleset): string[] {
-    const hidden = hiddenScales(rules);
-
-    return rules.customMechanics.list
-        .filter((m) => {
-            if (!m.enabled || m.inBook === false) return false;
-
-            const used = scaleIdsOf(m.ability);
-
-            return hidden.some((id) => used.has(id));
-        })
+const secretiveNames = (t: Translator, rules: Ruleset): string[] =>
+    rules.customMechanics.list
+        .filter(
+            (m) =>
+                m.enabled &&
+                m.inBook !== false &&
+                readsHiddenScale(m, rules)
+        )
         .map((m) => formatText(t, mechanicLabel(m)));
-}
 
 export async function buildRuleBook(
     stored: unknown,

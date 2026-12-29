@@ -1,6 +1,6 @@
 import { type BookSection, sectionOf } from './types';
 
-import { describeScale } from '@/lib/server/campaigns/rule-text';
+import { scaleCard } from '@/lib/server/campaigns/rule-cards';
 
 export const scalesSection: BookSection = ({ t, rules }) =>
     sectionOf(
@@ -8,5 +8,5 @@ export const scalesSection: BookSection = ({ t, rules }) =>
         'scales',
         rules.scales.list
             .filter((s) => s.enabled && s.visibleTo !== 'dm')
-            .map((s) => describeScale(t, s, rules))
+            .map((s) => scaleCard(t, s, rules))
     );

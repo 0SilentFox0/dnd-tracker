@@ -19,6 +19,7 @@ export const CustomMechanicSchema = z
         appliesTo: z.enum(['all', 'heroes', 'units']),
         /** Absent: shown in the rule book */
         inBook: z.literal(false).optional(),
+        playerNote: z.string().trim().max(600).optional(),
         ability: AbilitySchema,
     })
     .superRefine((m, ctx) => {

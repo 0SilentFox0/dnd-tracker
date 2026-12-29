@@ -1,4 +1,4 @@
-import { type BookSection, sectionOf } from './types';
+import { type BookSection, linesCard, sectionOf } from './types';
 
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { isRecord } from '@/lib/utils/common/records/is-record';
@@ -74,7 +74,5 @@ export const settingsSection: BookSection = ({ t, rules }) => {
             : [];
     });
 
-    const view = sectionOf(t, 'settings', entries);
-
-    return view && { ...view, collapsed: true };
+    return sectionOf(t, 'settings', entries.map(linesCard));
 };

@@ -42,7 +42,35 @@
     },
     "recoveryStart": "{event}: returns to the start",
     "recoveryChange": "{event}: {amount}",
-    "fear": "Fear: negative changes pass over the immune"
+    "fear": "Fear: negative changes pass over the immune",
+    "plain": {
+      "own": "The “{name}” counter, which changes during play.",
+      "range": {
+        "battle": "It goes from {min} to {max}, a battle starts at {start}.",
+        "always": "It goes from {min} to {max}, at first {start}."
+      },
+      "keep": {
+        "battle": "Every battle starts anew.",
+        "always": "The number is kept between battles."
+      },
+      "fear": "Those immune to fear never lose any of it.",
+      "atLeast": "When it is {value} or more, “{name}” applies: {effects}.",
+      "atMost": "When it is {value} or less, “{name}” applies: {effects}.",
+      "atLeastBare": "When it is {value} or more, “{name}” applies.",
+      "atMostBare": "When it is {value} or less, “{name}” applies.",
+      "on": {
+        "shortRest": "After a short rest",
+        "longRest": "After a long rest",
+        "session": "When a new session starts",
+        "day": "When a new day comes",
+        "battleEnd": "After a battle"
+      },
+      "toStart": "{event}, it returns to where it started.",
+      "change": "{event}, it changes by {amount}.",
+      "above": "Above zero",
+      "below": "Below zero",
+      "mayTrigger": "{name} may trigger."
+    }
   },
   "recovery": {
     "shortRest": "Short rest",
@@ -61,7 +89,8 @@
     "dm": "Only the DM sees the number"
   },
   "condition": {
-    "markers": "Also counts as: {names}"
+    "markers": "Also counts as: {names}",
+    "own": "A special condition of this campaign."
   },
   "magic": {
     "pay": {
@@ -129,5 +158,99 @@
       },
       "rest": "A rest brings everything back"
     }
+  },
+  "ready": {
+    "courage": {
+      "gist": "An inspired fighter may act once more.",
+      "when": "At the start of your turn, if morale is 1 or higher.",
+      "steps": {
+        "0": "Roll a d10 and add your morale.",
+        "1": "Some abilities and items add a further bonus to the roll."
+      },
+      "results": {
+        "success": {
+          "label": "11 or more",
+          "text": "an extra turn."
+        },
+        "fail": {
+          "label": "Less",
+          "text": "an ordinary turn."
+        }
+      },
+      "example": "Morale +2, the die shows 9. That makes 11: you go again."
+    },
+    "panic": {
+      "gist": "A frightened fighter may freeze and lose the turn.",
+      "when": "At the start of your turn, if morale is below 0.",
+      "steps": {
+        "0": "Roll a d10 and take away as much as morale is below zero."
+      },
+      "results": {
+        "success": {
+          "label": "1 or more",
+          "text": "you act as usual."
+        },
+        "fail": {
+          "label": "Less than 1",
+          "text": "you lose your turn and your reaction."
+        }
+      },
+      "example": "Morale −2, the die shows 2. That makes 0: the turn is lost."
+    },
+    "counterBlow": {
+      "gist": "Whoever survives a blow may strike back.",
+      "when": "Right after someone attacks you in melee, hit or miss.",
+      "steps": {
+        "0": "The game makes the return strike itself. It uses your reaction, so this usually happens once a round.",
+        "1": "There is no answer to a ranged attack, unless an ability allows it, or when the attacker rolls a 1."
+      },
+      "example": "An orc swings a sword at you. You strike back at once."
+    },
+    "opportunity": {
+      "gist": "You cannot just walk away from an enemy next to you.",
+      "when": "When someone leaves the reach of another’s melee attack.",
+      "steps": {
+        "0": "The one being left strikes once and uses a reaction.",
+        "1": "When a critical effect grants such an attack, no reaction is used."
+      },
+      "example": "You run from a wolf: it bites you as you go."
+    },
+    "courageScale": {
+      "gist": "Shows how much a fighter believes in victory."
+    }
+  },
+  "plain": {
+    "when": {
+      "passive": "All the time",
+      "battleStart": "When a battle starts",
+      "roundStart": "At the start of a round",
+      "roundEnd": "At the end of a round",
+      "turnStart": "At the start of your turn",
+      "turnEnd": "At the end of your turn",
+      "attack": "{role, select, target {When you are attacked} other {When you attack}}",
+      "hit": "{role, select, target {When you are hit} other {When you hit}}",
+      "miss": "{role, select, target {When an attack on you misses} other {When you miss}}",
+      "damageTaken": "{role, select, source {When you deal damage} other {When you take damage}}",
+      "healed": "{role, select, healer {When you heal someone} other {When you are healed}}",
+      "saveResolved": "{role, select, caster {When someone rolls a saving throw against you} other {When you roll a saving throw}}",
+      "moved": "When you move",
+      "kill": "{role, select, killer {When you defeat someone} killerSide {When your side defeats someone} other {When one of yours dies}}",
+      "lethalDamage": "When a blow would take you down",
+      "checkResolved": "After a scale check",
+      "effectExpired": "When an effect ends",
+      "opportunity": "{on, select, leaveReach {When someone leaves your reach} critical {When a critical effect gives you a strike} other {When you get a chance to strike}}",
+      "spellCast": "{role, select, target {When a spell is cast on you} other {When you cast a spell}}",
+      "reaction": "{on, select, damageTaken {As a reaction, when someone takes damage} other {As a reaction, when someone is hit}}",
+      "rest": "During a rest",
+      "bonusAction": "When you spend your bonus action",
+      "action": "When you spend your action"
+    },
+    "if": "{event}, if {condition}.",
+    "sometimes": "{event}, under certain conditions.",
+    "happens": "What happens: {effect}.",
+    "special": "A special effect takes place, see “Details”.",
+    "specialShort": "a special effect, see “Details”",
+    "limits": "Limits: {limits}.",
+    "limited": "It works a limited number of times."
   }
 }
