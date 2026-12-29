@@ -4,7 +4,7 @@ import { sharesScreen as sharesScreenIn } from '@/lib/utils/common/hud-layout';
 import type { HudBlockKey, HudBlocks } from '@/types/battle/interface';
 
 export { type ZoneState, zoneStates } from './draft';
-export { dockForm, heroForm } from './fit';
+export { dockForm, heroForm, heroPortraitNeed } from './fit';
 export { battleHud } from './instance';
 export { listedPanels } from './listed-panels';
 export { type ResolvedHud, resolveHud } from './resolve';

@@ -77,6 +77,39 @@ function Percents({
     );
 }
 
+function PortraitField<Id extends string>({
+    editor,
+    id,
+}: {
+    editor: LayoutEditorOf<Id>;
+    id: HudKey<Id>;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    const short = editor.view.portraitShort(id);
+
+    return (
+        <div className="space-y-1">
+            <Percents
+                id="ie-avatar"
+                label={t('avatar')}
+                values={HUD_AVATARS}
+                value={editor.draft.blocks[id]?.s?.avatar ?? 100}
+                onChange={(avatar) =>
+                    editor.edit.style(id, {
+                        avatar: avatar as HudStyle['avatar'],
+                    })
+                }
+            />
+            {short && (
+                <p role="status" className="text-sm text-hud-muted">
+                    {t(`avatarShort.${short}`)}
+                </p>
+            )}
+        </div>
+    );
+}
+
 export function StyleTab<Id extends string>({
     editor,
     id,
@@ -168,17 +201,7 @@ export function StyleTab<Id extends string>({
                 value={style.scale ?? 100}
                 onChange={(scale) => set({ scale: scale as HudStyle['scale'] })}
             />
-            {spec.portrait && (
-                <Percents
-                    id="ie-avatar"
-                    label={t('avatar')}
-                    values={HUD_AVATARS}
-                    value={style.avatar ?? 100}
-                    onChange={(avatar) =>
-                        set({ avatar: avatar as HudStyle['avatar'] })
-                    }
-                />
-            )}
+            {spec.portrait && <PortraitField editor={editor} id={id} />}
             <div className="border-t border-hud-faint-deco" />
             <Field label={t('font')}>
                 <HudSegmented

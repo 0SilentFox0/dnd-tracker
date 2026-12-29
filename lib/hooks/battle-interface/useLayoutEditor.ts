@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+import { portraitRoom } from './portrait-room';
 import { useLayoutDraft } from './useLayoutDraft';
 import { useLayoutSave } from './useLayoutSave';
+import { type NoticeAt, useRefusalNotice } from './useRefusalNotice';
 
 import { useUnsavedChangesGuard } from '@/lib/hooks/common/confirm/useUnsavedChangesGuard';
 import {
@@ -36,10 +38,7 @@ import type {
 
 const DEFAULT_SCREEN: HudSize = { w: 1920, h: 1080 };
 
-const NOTICE_MS = 4000;
-
-/** Where a refusal is shown: at the pointer, by the selected block, or under a size field */
-export type NoticeAt = { x: number; y: number } | 'block' | 'w' | 'h';
+export type { NoticeAt };
 
 export interface LayoutScreen<Id extends string> {
     key: UiScreen;
@@ -55,6 +54,11 @@ export interface LayoutScreen<Id extends string> {
     backdrop: string;
     /** action ids whose order is part of the layout */
     actions?: readonly string[];
+    /** the content px a block with portraits takes to draw them that much larger */
+    portraitNeed?(
+        id: Id,
+        at: { px: HudSize; wanted: number; timerUnder: boolean }
+    ): Partial<HudSize>;
 }
 
 export function useLayoutEditor<Id extends string>(
@@ -75,27 +79,13 @@ export function useLayoutEditor<Id extends string>(
 
     const [selectedId, setSelected] = useState<Key | null>(null);
 
-    const [notice, setNotice] = useState<{
-        refusal: HudRefusal<Key>;
-        at: NoticeAt;
-    } | null>(null);
-
-    useEffect(() => {
-        if (!notice) return;
-
-        const timer = setTimeout(() => setNotice(null), NOTICE_MS);
-
-        return () => clearTimeout(timer);
-    }, [notice]);
+    const { notice, say, clear } = useRefusalNotice<Key>();
 
     const select = (key: Key | null) => {
-        if (key !== selectedId) setNotice(null);
+        if (key !== selectedId) clear();
 
         setSelected(key);
     };
-
-    const say = (refusal: HudRefusal<Key> | null, at: NoticeAt) =>
-        setNotice(refusal && { refusal, at });
 
     /** a block is on its way under the pointer */
     const [dragging, setDragging] = useState(false);
@@ -135,11 +125,13 @@ export function useLayoutEditor<Id extends string>(
     const applyBlocks = (next: HudBlocksOf<Id>) => {
         if (jsonEqual(next, blocks)) return;
 
-        setNotice(null);
+        clear();
         draft.apply({ ...current, blocks: next });
     };
 
     const resolved = hud.resolveHud(blocks, viewer, box);
+
+    const portrait = portraitRoom(def, blocks, viewer, box);
 
     const spots = (id: Key) => hud.dropSpots(blocks, id, viewer, box);
 
@@ -242,6 +234,7 @@ export function useLayoutEditor<Id extends string>(
             openShare,
             setOpenShare,
             resolved,
+            portraitShort: portrait.short,
             ...hud.zoneStates(blocks, selectedId),
         },
         selected: { id: selectedId, select },
@@ -305,7 +298,7 @@ export function useLayoutEditor<Id extends string>(
                 applyBlocks(hud.spaceBlock(blocks, id, spacing));
             },
             style(id: Key, style: HudStyle) {
-                applyBlocks(hud.styleBlock(blocks, id, style));
+                applyBlocks(portrait.styled(id, style));
             },
             lock(id: Key, on: boolean) {
                 applyBlocks(hud.lockBlock(blocks, id, on));

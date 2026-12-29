@@ -221,7 +221,11 @@
     },
     "editorMode": "Editor",
     "savedAgo": "Saved {ago}",
-    "avatar": "Portrait size"
+    "avatar": "Portrait size",
+    "avatarShort": {
+        "h": "The block height limits the portrait",
+        "w": "The block width limits the portrait"
+    }
   },
   "conflict": {
     "title": "The layout has changed",

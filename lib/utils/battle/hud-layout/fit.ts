@@ -26,6 +26,12 @@ const TIMER_PX = 30;
 
 const RIBBON_PX = 146;
 
+/** Slot px in which the medallion is drawn `portrait` times its full size */
+export const heroPortraitNeed = (portrait: number, timerUnder: boolean) => ({
+    w: MEDAL_PX * portrait,
+    h: MEDAL_PX * portrait + MEDAL_TAIL_PX + (timerUnder ? TIMER_PX : 0),
+});
+
 /** `portrait` = the block's factor: a bigger medallion stays within the slot */
 export function heroForm(
     { w, h }: HudSize,

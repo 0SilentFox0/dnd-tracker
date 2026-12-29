@@ -197,6 +197,59 @@ describe('useLayoutEditor', () => {
         expect(result.current.view.screen).toEqual({ w: 1366, h: 768 });
     });
 
+    const portrait = (result: Hook, avatar: 100 | 150) =>
+        act(() => result.current.edit.style('hero', { avatar }));
+
+    it('grows the hero for a larger portrait in one undo step', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.toggle('call', false));
+        portrait(result, 150);
+
+        expect(result.current.draft.blocks.hero).toMatchObject({
+            h: 5,
+            s: { avatar: 150 },
+        });
+        expect(result.current.view.portraitShort('hero')).toBeNull();
+
+        act(() => result.current.edit.undo());
+
+        expect(result.current.draft.blocks.hero).toEqual(
+            HUD_DEFAULT_BLOCKS.hero
+        );
+    });
+
+    it('keeps the grown block when the portrait goes back to 100%', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.toggle('call', false));
+        portrait(result, 150);
+        portrait(result, 100);
+
+        expect(result.current.draft.blocks.hero?.h).toBe(5);
+    });
+
+    it('says what holds the portrait back when a neighbour stops the growth', () => {
+        const { result } = setup();
+
+        // the call block stands right above the hero
+        portrait(result, 150);
+
+        expect(result.current.draft.blocks.hero?.h).toBe(4);
+        expect(result.current.view.portraitShort('hero')).toBe('h');
+    });
+
+    it('does not resize a locked block for its portrait', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.toggle('call', false));
+        act(() => result.current.edit.lock('hero', true));
+        portrait(result, 150);
+
+        expect(result.current.draft.blocks.hero?.h).toBe(4);
+        expect(result.current.view.portraitShort('hero')).toBe('h');
+    });
+
     it('stores nothing after «standard»', async () => {
         const { result } = setup({
             version: 3,

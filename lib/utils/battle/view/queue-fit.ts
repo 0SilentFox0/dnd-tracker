@@ -79,3 +79,12 @@ export function portraitFit(
 
     return clamp((cross - around) / own, 1, wanted);
 }
+
+/** Cross size at which a full track draws its portraits `wanted` times larger */
+export function trackPortraitNeed(vertical: boolean, wanted: number) {
+    const own = queueItemSize({ compact: false, vertical, wrap: false }, 0, true);
+
+    return vertical
+        ? { w: own * wanted + AROUND.column }
+        : { h: own * wanted + AROUND.row };
+}
