@@ -72,16 +72,21 @@ export function useLayoutSave<Id extends string>(
 
     const once = useSingleFlight();
 
+    /** false = not saved: refused, failed, or a save is already on its way */
     const run = async (layout: ScreenPart<Id> | null, base: number) => {
+        let saved = false;
+
         await once(async () => {
             setPending(true);
 
             try {
-                await write(layout, String(base));
+                saved = await write(layout, String(base));
             } finally {
                 setPending(false);
             }
         });
+
+        return saved;
     };
 
     return { run, pending };

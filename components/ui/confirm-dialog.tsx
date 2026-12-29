@@ -31,11 +31,13 @@ function ConfirmFooter({
     shown,
     busy,
     onCancel,
+    onAlternative,
     onConfirm,
 }: {
     shown: ConfirmOptions;
     busy: boolean;
     onCancel(): void;
+    onAlternative(): void;
     onConfirm(): void;
 }) {
     const t = useTranslations('common');
@@ -45,6 +47,15 @@ function ConfirmFooter({
             {shown.cancelLabel === null ? null : (
                 <Button variant="outline" onClick={onCancel} disabled={busy}>
                     {shown.cancelLabel ?? t('actions.cancel')}
+                </Button>
+            )}
+            {shown.alternativeLabel && (
+                <Button
+                    variant="outline"
+                    onClick={onAlternative}
+                    disabled={busy}
+                >
+                    {shown.alternativeLabel}
                 </Button>
             )}
             <Button variant={shown.destructive ? 'destructive' : 'default'} onClick={onConfirm} disabled={busy}>
@@ -155,6 +166,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                                 current.current?.onCancel?.();
                                 settle(false);
                             }}
+                            onAlternative={() => settle(true)}
                             onConfirm={accept}
                         />
                     }

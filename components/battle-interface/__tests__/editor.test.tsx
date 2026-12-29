@@ -783,3 +783,32 @@ describe('InterfaceEditor action order', () => {
         ).toBeDisabled();
     });
 });
+
+describe('InterfaceEditor reset and leaving', () => {
+    it('takes a full reset back from its message', () => {
+        renderEditor();
+        fireEvent.click(eye('palette'));
+        click(/editor\.reset$/);
+
+        expect(screen.getByTestId('stage-palette')).toBeTruthy();
+
+        click(/editor\.undoReset/);
+
+        expect(screen.queryByTestId('stage-palette')).toBeNull();
+    });
+
+    it('offers to save on the way out', async () => {
+        renderEditor();
+        fireEvent.click(eye('palette'));
+        click(/tabs\.world/, 'link');
+
+        for (const name of [/confirm\.stay/, /confirm\.leaveUnsaved/])
+            expect(
+                await screen.findByRole('button', { name })
+            ).toBeTruthy();
+
+        expect(
+            screen.getByRole('button', { name: /confirm\.saveAndLeave/ })
+        ).toBeTruthy();
+    });
+});

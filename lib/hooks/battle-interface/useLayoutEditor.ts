@@ -110,7 +110,16 @@ export function useLayoutEditor<Id extends string>(
     /** what the blocks are laid over */
     const box = { w: screen.w - def.frame.w, h: screen.h - def.frame.h };
 
-    useUnsavedChangesGuard(!!unsaved);
+    const persist = async () =>
+        !unsaved || save.run(unsaved.layout, unsaved.base);
+
+    useUnsavedChangesGuard(
+        !!unsaved,
+        undefined,
+        undefined,
+        false,
+        persist
+    );
 
     // a change that changes nothing must not switch the grid on
     const applyBlocks = (next: HudBlocksOf<Id>) => {
@@ -311,9 +320,7 @@ export function useLayoutEditor<Id extends string>(
             canRedo: draft.canRedo,
         },
         save: {
-            run: async () => {
-                if (unsaved) await save.run(unsaved.layout, unsaved.base);
-            },
+            run: persist,
             dirty: !!unsaved,
             pending: save.pending,
         },

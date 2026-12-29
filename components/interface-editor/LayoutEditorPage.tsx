@@ -89,6 +89,11 @@ export function LayoutEditorPage<Id extends string>({
 
     const keys = useShortcutLabels();
 
+    /** the message after a full reset, while there is still a reset to take back */
+    const [resetSaid, setResetSaid] = useState(false);
+
+    const resetShown = resetSaid && draft.standard && edit.canUndo;
+
     /** who was looking before «through the player's eyes» */
     const [eyesFrom, setEyesFrom] = useState<HudViewer | null>(null);
 
@@ -238,7 +243,10 @@ export function LayoutEditorPage<Id extends string>({
                         nameOf={nameOf}
                         reset={{
                             disabled: draft.standard,
-                            run: () => edit.preset('standard'),
+                            run: () => {
+                                edit.preset('standard');
+                                setResetSaid(true);
+                            },
                         }}
                         eyes={eyes}
                     />
@@ -256,6 +264,29 @@ export function LayoutEditorPage<Id extends string>({
                                 {t('editor.exitPreview')}
                             </Button>
                         )}
+                    </div>
+                )}
+                {resetShown && (
+                    <div
+                        role="status"
+                        className="ds-panel fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 border border-hud-accent px-3 py-2 text-sm text-hud-ink"
+                    >
+                        {t('editor.resetDone')}
+                        <Button
+                            size="sm"
+                            onClick={() => {
+                                edit.undo();
+                                setResetSaid(false);
+                            }}
+                        >
+                            {t('editor.undoReset')}
+                        </Button>
+                        <HudIconButton
+                            title={t('editor.dismiss')}
+                            onClick={() => setResetSaid(false)}
+                        >
+                            <X className="size-4" aria-hidden />
+                        </HudIconButton>
                     </div>
                 )}
                 {/* the one place a refusal is announced; the bubbles are only seen */}

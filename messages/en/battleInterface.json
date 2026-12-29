@@ -202,7 +202,10 @@
       "dropped": "Action dropped at position {index} of {count}",
       "cancelled": "Move cancelled, position {index} of {count}",
       "instructions": "Space picks an action up, arrows move it, Space drops it, Escape cancels"
-    }
+    },
+    "resetDone": "The layout was reset",
+    "undoReset": "Undo",
+    "dismiss": "Close the message"
   },
   "conflict": {
     "title": "The layout has changed",
