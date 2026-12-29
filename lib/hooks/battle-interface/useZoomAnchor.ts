@@ -1,17 +1,12 @@
 'use client';
 
-import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useLayoutEffect, useRef } from 'react';
 
-import { clampZoom } from './useStageView';
+import { useWheelZoom } from './useWheelZoom';
 
 import type { HudSize } from '@/lib/utils/common/hud-layout';
 
 type Point = { x: number; y: number };
-
-/** zoom factor per wheel px; a line of a mouse wheel counts as this many px */
-const WHEEL = 0.002;
-
-const LINE_PX = 16;
 
 /** Which screen pixel sits in the middle of the scroller */
 function centreOf(box: Element, stage: Element, scale: number): Point {
@@ -26,6 +21,40 @@ function centreOf(box: Element, stage: Element, scale: number): Point {
 }
 
 const middle = (r: Point & HudSize) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+/** Whether the block has to be scrolled back into the box */
+function scrollLost(
+    box: Element,
+    stage: Element,
+    {
+        px,
+        scale,
+        picked,
+    }: { px: Point & HudSize; scale: number; picked: boolean }
+) {
+    const view = box.getBoundingClientRect();
+
+    const at = stage.getBoundingClientRect();
+
+    const left = at.left + px.x * scale - view.left;
+
+    const top = at.top + px.y * scale - view.top;
+
+    const right = left + px.w * scale;
+
+    const bottom = top + px.h * scale;
+
+    // a picked block may be partly out: scrolling would pull it from under the pointer
+    return picked
+        ? right <= 0 ||
+              bottom <= 0 ||
+              left >= box.clientWidth ||
+              top >= box.clientHeight
+        : left < 0 ||
+              top < 0 ||
+              right > box.clientWidth ||
+              bottom > box.clientHeight;
+}
 
 /**
  * Ctrl/Cmd+wheel zooms at the pointer; a zoom step by a button keeps the selected block
@@ -57,54 +86,7 @@ export function useZoomAnchor({
 
     const seen = useRef<{ id: string; at: string } | null>(null);
 
-    /** the screen pixel under the wheeling pointer, and where the pointer is */
-    const pinned = useRef<{ point: Point; at: Point } | null>(null);
-
-    const wheel = useRef<(e: WheelEvent) => void>(() => {});
-
-    const current = useRef(zoom);
-
-    useLayoutEffect(() => {
-        current.current = zoom;
-
-        wheel.current = (e) => {
-            const at = stage.current?.getBoundingClientRect();
-
-            const delta = e.deltaMode ? e.deltaY * LINE_PX : e.deltaY;
-
-            const next = clampZoom(current.current * Math.exp(-delta * WHEEL));
-
-            if (!at || next === current.current) return;
-
-            current.current = next;
-            pinned.current = {
-                point: pinned.current?.point ?? {
-                    x: (e.clientX - at.left) / scale,
-                    y: (e.clientY - at.top) / scale,
-                },
-                at: { x: e.clientX, y: e.clientY },
-            };
-            zoomTo(next);
-        };
-    });
-
-    useEffect(() => {
-        const box = ref.current;
-
-        if (!box) return;
-
-        const onWheel = (e: WheelEvent) => {
-            if (!e.ctrlKey && !e.metaKey) return;
-
-            // otherwise the browser zooms the whole page
-            e.preventDefault();
-            wheel.current(e);
-        };
-
-        box.addEventListener('wheel', onWheel, { passive: false });
-
-        return () => box.removeEventListener('wheel', onWheel);
-    }, []);
+    const pinnedRef = useWheelZoom({ box: ref, stage, scale, zoom, zoomTo });
 
     useLayoutEffect(() => {
         const zoomed = last.current !== zoom;
@@ -132,9 +114,9 @@ export function useZoomAnchor({
             centre.current = target;
         };
 
-        const pin = pinned.current;
+        const pin = pinnedRef.current;
 
-        pinned.current = null;
+        pinnedRef.current = null;
 
         if (zoomed) {
             if (pin) {
@@ -162,30 +144,11 @@ export function useZoomAnchor({
 
         if (!picked && before?.at === now.at) return;
 
-        const view = box.getBoundingClientRect();
-
-        const at = stage.current.getBoundingClientRect();
-
-        const { x, y, w, h } = selected.px;
-
-        const left = at.left + x * scale - view.left;
-
-        const top = at.top + y * scale - view.top;
-
-        const right = left + w * scale;
-
-        const bottom = top + h * scale;
-
-        // a picked block may be partly out: scrolling would pull it from under the pointer
-        const lost = picked
-            ? right <= 0 ||
-              bottom <= 0 ||
-              left >= box.clientWidth ||
-              top >= box.clientHeight
-            : left < 0 ||
-              top < 0 ||
-              right > box.clientWidth ||
-              bottom > box.clientHeight;
+        const lost = scrollLost(box, stage.current, {
+            px: selected.px,
+            scale,
+            picked,
+        });
 
         if (lost) centreOn(middle(selected.px));
     });
