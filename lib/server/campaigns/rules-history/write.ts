@@ -2,7 +2,10 @@ import type { Prisma } from '@prisma/client';
 
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { BattleStatus } from '@/lib/constants/battle';
 import type { RulesVersionSource } from '@/lib/constants/rules-history';
+import { applyConversion } from '@/lib/server/campaigns/rules-history/convert/apply';
+import type { PreparedConversion } from '@/lib/server/campaigns/rules-history/convert/plan';
 import {
     isPaymentLocked,
     type PaymentLockDb,
@@ -22,10 +25,19 @@ export interface RulesWrite {
     authorId: string | null;
     source: RulesVersionSource;
     restoredFrom?: number;
+    /** The heroes of a switch of payment, built before the transaction, and what the DM saw */
+    conversion?: { prepared: PreparedConversion; expected: string };
 }
 
 type Db = PaymentLockDb &
-    Pick<Prisma.TransactionClient, 'campaign' | 'campaignRulesVersion'>;
+    Pick<
+        Prisma.TransactionClient,
+        | 'campaign'
+        | 'campaignRulesVersion'
+        | 'battleScene'
+        | 'characterLog'
+        | '$executeRaw'
+    >;
 
 const content = (rules: unknown) => ({
     rules: rules as Prisma.InputJsonObject,
@@ -53,8 +65,25 @@ export async function writeCampaignRules(
 
     if (hashJson(before) === hashJson(after)) return;
 
-    if (await isPaymentLocked(tx, campaignId, before, after))
-        throw new ContentError(API_ERRORS.MAGIC_PAYMENT_LOCKED, 409);
+    // with heroes, a new payment is written only together with their reserves
+    const heroes = await isPaymentLocked(tx, campaignId, before, after);
+
+    const conversion = heroes ? write.conversion : undefined;
+
+    if (heroes) {
+        const battles = await tx.battleScene.count({
+            where: { campaignId, status: BattleStatus.ACTIVE },
+        });
+
+        if (battles > 0)
+            throw new ContentError(API_ERRORS.MAGIC_PAYMENT_IN_BATTLE, 409);
+
+        if (!conversion)
+            throw new ContentError(API_ERRORS.MAGIC_PAYMENT_CONFIRM, 409);
+
+        if (hashJson(conversion.prepared.before) !== hashJson(before))
+            throw new ContentError(API_ERRORS.MAGIC_CONVERSION_STALE, 409);
+    }
 
     await tx.campaign.update({
         where: { id: campaignId },
@@ -133,5 +162,12 @@ export async function writeCampaignRules(
     if (stale.length > 0)
         await tx.campaignRulesVersion.deleteMany({
             where: { campaignId, number: { in: stale } },
+        });
+
+    if (conversion)
+        await applyConversion(tx, {
+            campaignId,
+            ...conversion,
+            actorUserId: authorId,
         });
 }

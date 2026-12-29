@@ -3,8 +3,14 @@ import {
     type RulesVersionSource,
 } from '@/lib/constants/rules-history';
 
-const touchesSystem = (changed: readonly string[]): boolean =>
-    changed.some((path) => path.startsWith('system.'));
+/** A change of composition or of what spells are paid with stays a version of its own */
+const standsAlone = (changed: readonly string[]): boolean =>
+    changed.some(
+        (path) =>
+            path.startsWith('system.') ||
+            path === 'magicLayers.payment' ||
+            path === 'magicLayers.scale'
+    );
 
 export function canMergeVersion(
     last: {
@@ -26,7 +32,7 @@ export function canMergeVersion(
         !!next.authorId &&
         last.authorId === next.authorId &&
         now.getTime() - last.createdAt.getTime() < RULES_HISTORY.mergeWindowMs &&
-        !touchesSystem(last.changed) &&
-        !touchesSystem(next.changed)
+        !standsAlone(last.changed) &&
+        !standsAlone(next.changed)
     );
 }

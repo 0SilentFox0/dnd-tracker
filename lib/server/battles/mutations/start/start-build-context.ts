@@ -10,7 +10,7 @@ import type {
     CharacterFromPrisma,
 } from '@/lib/utils/battle/types/participant';
 import { inventoryArtifactIds } from '@/lib/utils/items/resolve';
-import { parseRules } from '@/lib/utils/rules/schema';
+import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 
 type UnitRow = { id: string; raceId: string | null };
 
@@ -96,7 +96,9 @@ async function assembleCampaignContext({
 export async function buildCampaignContextForStart(
     campaignId: string,
     characters: CharacterFromPrisma[],
-    units: UnitRow[]
+    units: UnitRow[],
+    /** `rules`: build as under rules the campaign does not have yet */
+    opts: { rules?: Ruleset } = {}
 ): Promise<BuildContextResult> {
     const uniqueRaceNames = [
         ...new Set(characters.map((c) => c.race).filter(Boolean)),
@@ -129,7 +131,7 @@ export async function buildCampaignContextForStart(
         },
     });
 
-    const rules = parseRules(campaign?.rules ?? {});
+    const rules = opts.rules ?? parseRules(campaign?.rules ?? {});
 
     const itemsEnabled = rules.items.enabled;
 

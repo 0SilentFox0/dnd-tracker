@@ -25,7 +25,7 @@ const BLOCKED: Record<RestoreBlock, [string, number]> = {
     systemLocked: [API_ERRORS.SYSTEM_LOCKED, 409],
     modulesInBattle: [API_ERRORS.SYSTEM_MODULES_IN_BATTLE, 409],
     conditionsLimit: [API_ERRORS.RULES_CONDITIONS_LIMIT, 409],
-    paymentLocked: [API_ERRORS.MAGIC_PAYMENT_LOCKED, 409],
+    paymentLocked: [API_ERRORS.MAGIC_PAYMENT_CONFIRM, 409],
 };
 
 export async function restoreRulesVersion(

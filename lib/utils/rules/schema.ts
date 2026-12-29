@@ -248,6 +248,8 @@ export type RulesetPatch = Omit<
     system?: { key?: string; modules?: string[] };
     removeCustomConditions?: string[];
     confirm?: true;
+    /** `expected` of the hero table the DM confirmed when the payment of spells changes */
+    conversion?: string;
     /** sent by the editor: what each section was when the edit began */
     _base?: EditBase;
 };
@@ -297,6 +299,7 @@ export function rulesetPatchSchemaFor(
             .optional();
 
     shape.confirm = z.literal(true).optional();
+    shape.conversion = z.string().max(128).optional();
     shape._base = editBaseSchema;
 
     for (const section of Object.values(sections))
@@ -316,8 +319,12 @@ export type MergeRulesResult =
 
 type MergePatch = Record<
     string,
-    Record<string, unknown> | string[] | true | undefined
-> & { removeCustomConditions?: string[]; confirm?: true };
+    Record<string, unknown> | string[] | string | true | undefined
+> & {
+    removeCustomConditions?: string[];
+    confirm?: true;
+    conversion?: string;
+};
 
 function writeOverRaw(
     raw: unknown,

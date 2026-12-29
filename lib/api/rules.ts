@@ -1,4 +1,4 @@
-import { campaignGet, campaignPatch } from '@/lib/api/client';
+import { campaignGet, campaignPatch, campaignPost } from '@/lib/api/client';
 import type { RulesetPatch } from '@/lib/utils/rules';
 import type {
     ActionFacts,
@@ -6,6 +6,7 @@ import type {
     ConditionUsage,
     MagicFacts,
 } from '@/types/campaign/campaigns';
+import type { MagicConversion } from '@/types/magic-conversion';
 
 export function getCampaignRules(
     campaignId: string
@@ -26,6 +27,17 @@ export function updateCampaignRules(
     patch: RulesetPatch
 ): Promise<CampaignRulesView> {
     return campaignPatch<CampaignRulesView>(campaignId, '/rules', patch);
+}
+
+export function previewMagicConversion(
+    campaignId: string,
+    patch: RulesetPatch
+): Promise<{ conversion: MagicConversion | null }> {
+    return campaignPost<{ conversion: MagicConversion | null }>(
+        campaignId,
+        '/rules/magic-conversion',
+        patch
+    );
 }
 
 export function getCustomConditionUsage(
