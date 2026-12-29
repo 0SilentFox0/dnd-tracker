@@ -10,6 +10,7 @@ import { BackdropCard } from './shell/BackdropCard';
 import { EditorFooter, PlayerEyesSwitch } from './shell/EditorFooter';
 import { EditorTopBar } from './shell/EditorTopBar';
 import { LayersPanel } from './shell/LayersPanel';
+import { ToolPanel } from './shell/ToolPanel';
 import { HudStage } from './stage/HudStage';
 import type { BlockPreviewOf } from './stage/StageBlocks';
 import { refusalText } from './refusal-text';
@@ -173,17 +174,12 @@ export function LayoutEditorPage<Id extends string>({
         >
             <HudPortalClassProvider value={HUD_SURFACE}>
                 {editing && (
-                    <div className="ie-head">
-                        <EditorTopBar
-                            campaignId={campaignId}
-                            title={title}
-                            editor={editor}
-                            stage={stage}
-                        />
-                        {extras.notice && (
-                            <div className="ie-notes">{extras.notice}</div>
-                        )}
-                    </div>
+                    <EditorTopBar
+                        campaignId={campaignId}
+                        title={title}
+                        editor={editor}
+                        onPreview={() => stage.setPreview(true)}
+                    />
                 )}
                 {editing && (
                     <aside
@@ -198,15 +194,27 @@ export function LayoutEditorPage<Id extends string>({
                         <BackdropCard backdrop={backdrop} />
                     </aside>
                 )}
-                <div className="ie-center">
-                    <HudStage
-                        editor={editor}
-                        nameOf={nameOf}
-                        preview={preview}
-                        show={stage}
-                        backdrop={backdrop.url}
-                        refusal={at === 'block' ? refusal : null}
-                    />
+                <div className="ie-mid">
+                    {editing && (
+                        <ToolPanel
+                            campaignId={campaignId}
+                            editor={editor}
+                            stage={stage}
+                        />
+                    )}
+                    {editing && extras.notice && (
+                        <div className="ie-notes">{extras.notice}</div>
+                    )}
+                    <div className="ie-center">
+                        <HudStage
+                            editor={editor}
+                            nameOf={nameOf}
+                            preview={preview}
+                            show={stage}
+                            backdrop={backdrop.url}
+                            refusal={at === 'block' ? refusal : null}
+                        />
+                    </div>
                 </div>
                 {editing && (
                     <aside className={cn('ie-right', PANEL)}>
