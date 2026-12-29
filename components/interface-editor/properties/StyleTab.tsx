@@ -110,6 +110,65 @@ function PortraitField<Id extends string>({
     );
 }
 
+function FontField({
+    value,
+    onChange,
+}: {
+    value: NonNullable<HudStyle['font']>;
+    onChange(font: NonNullable<HudStyle['font']>): void;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    return (
+        <Field label={t('font')}>
+            <HudSegmented
+                id="ie-font"
+                label={t('font')}
+                value={value}
+                options={HUD_FONTS.map((font) => ({
+                    value: font,
+                    label: (
+                        <span style={{ fontFamily: FONT_FAMILY[font] }}>
+                            {t(`fonts.${font}`)}
+                        </span>
+                    ),
+                }))}
+                onValueChange={onChange}
+                classNames={{ root: 'ie-tiles', item: 'ie-tile' }}
+            />
+        </Field>
+    );
+}
+
+function ResetStyle({
+    untouched,
+    onReset,
+}: {
+    untouched: boolean;
+    onReset(): void;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    return (
+        <>
+            <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={untouched}
+                title={untouched ? t('styleUntouched') : undefined}
+                onClick={onReset}
+            >
+                <RotateCcw aria-hidden />
+                {t('resetStyle')}
+            </Button>
+            {untouched && (
+                <p className="text-sm text-hud-muted">{t('styleUntouched')}</p>
+            )}
+        </>
+    );
+}
+
 export function StyleTab<Id extends string>({
     editor,
     id,
@@ -203,23 +262,10 @@ export function StyleTab<Id extends string>({
             />
             {spec.portrait && <PortraitField editor={editor} id={id} />}
             <div className="border-t border-hud-faint-deco" />
-            <Field label={t('font')}>
-                <HudSegmented
-                    id="ie-font"
-                    label={t('font')}
-                    value={style.font ?? 'book'}
-                    options={HUD_FONTS.map((value) => ({
-                        value,
-                        label: (
-                            <span style={{ fontFamily: FONT_FAMILY[value] }}>
-                                {t(`fonts.${value}`)}
-                            </span>
-                        ),
-                    }))}
-                    onValueChange={(font) => set({ font })}
-                    classNames={{ root: 'ie-tiles', item: 'ie-tile' }}
-                />
-            </Field>
+            <FontField
+                value={style.font ?? 'book'}
+                onChange={(font) => set({ font })}
+            />
             <Percents
                 id="ie-text"
                 label={t('textSize')}
@@ -227,20 +273,7 @@ export function StyleTab<Id extends string>({
                 value={style.text ?? 100}
                 onChange={(text) => set({ text: text as HudStyle['text'] })}
             />
-            <Button
-                variant="outline"
-                size="sm"
-                className="w-full"
-                disabled={!place.s}
-                title={place.s ? undefined : t('styleUntouched')}
-                onClick={() => set(RESET)}
-            >
-                <RotateCcw aria-hidden />
-                {t('resetStyle')}
-            </Button>
-            {!place.s && (
-                <p className="text-sm text-hud-muted">{t('styleUntouched')}</p>
-            )}
+            <ResetStyle untouched={!place.s} onReset={() => set(RESET)} />
         </div>
     );
 }

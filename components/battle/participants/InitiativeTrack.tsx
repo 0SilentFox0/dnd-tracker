@@ -1,14 +1,14 @@
 'use client';
 
-import { type CSSProperties, memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronsRight } from 'lucide-react';
 
+import { InitiativeChip } from './InitiativeChip';
 import { RoundDivider } from './RoundDivider';
 
-import { Portrait } from '@/components/battle/hud';
 import { useHudSlot } from '@/components/battle/scene/layout/grid/hud-slot-context';
-import { HudButton, HudIconButton } from '@/components/hud';
+import { HudIconButton } from '@/components/hud';
 import {
     useBattleSceneData,
     useInitiativeDrag,
@@ -24,7 +24,6 @@ import { cn } from '@/lib/utils';
 import {
     currentRoundQueue,
     portraitFit,
-    queueItemSize,
     queueKeys,
     type QueueLayout,
     wrapItemSize,
@@ -207,56 +206,21 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                     );
 
                 return (
-                    <HudButton
+                    <InitiativeChip
                         key={keys[i]}
-                        data-flip={keys[i]}
-                        data-current={e.current ? '' : undefined}
-                        data-initiative-chip=""
-                        style={{ '--i': i } as CSSProperties}
-                        type="button"
-                        data-ux-tile
-                        onClick={() => open(e.participant.basicInfo.id)}
-                        className={cn(
-                            'shrink-0',
-                            dragProps && 'cursor-grab touch-none'
-                        )}
-                        {...dragProps?.(e.participant.basicInfo.id)}
-                    >
-                        <span className="flex flex-col items-center gap-0.5">
-                            <Portrait
-                                fx="track"
-                                key={e.current ? 'current' : 'queued'}
-                                className={cn(
-                                    e.current &&
-                                        'animate-[hud-turn_.6s_ease-out]'
-                                )}
-                                participant={e.participant}
-                                size={Math.round(
-                                    queueItemSize(layout, wrapSize, e.current) *
-                                        portrait
-                                )}
-                                current={e.current}
-                                marks={{
-                                    me:
-                                        !e.current &&
-                                        mine.has(e.participant.basicInfo.id),
-                                    extra: e.kind === 'extra',
-                                }}
-                            />
-                            {e.current && (
-                                <small
-                                    className={cn(
-                                        'hud-sc truncate leading-none font-bold text-[#f3ead2] [text-shadow:0_1px_3px_#000,0_0_2px_#000]',
-                                        compact
-                                            ? 'max-w-14 text-xs'
-                                            : 'max-w-20 text-xs'
-                                    )}
-                                >
-                                    {e.participant.basicInfo.name}
-                                </small>
-                            )}
-                        </span>
-                    </HudButton>
+                        entry={e}
+                        place={{ flip: keys[i], index: i }}
+                        look={{
+                            layout,
+                            wrapSize,
+                            portrait,
+                            me:
+                                !e.current &&
+                                mine.has(e.participant.basicInfo.id),
+                        }}
+                        drag={dragProps?.(e.participant.basicInfo.id)}
+                        onOpen={open}
+                    />
                 );
             })}
             {wrap && <span aria-hidden className="basis-full" />}

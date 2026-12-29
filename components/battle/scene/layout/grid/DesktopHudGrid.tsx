@@ -57,6 +57,40 @@ export function useHudSlotBindings(grid: Grid | null) {
     };
 }
 
+/** The turn controls, the roll result and the buttons docked under them */
+function DockBlock({
+    bind: { setTurn, setResultSlot, bindDock },
+}: {
+    bind: Pick<
+        Parameters<typeof DesktopHudGrid>[0]['slots'],
+        'setTurn' | 'setResultSlot' | 'bindDock'
+    >;
+}) {
+    return (
+        <div className="pointer-events-none flex w-full flex-col items-end gap-2">
+            <PublishSlot bind={setTurn} />
+            <div
+                ref={setResultSlot}
+                className="pointer-events-auto w-[min(370px,100%)] empty:hidden"
+            />
+            <HudBlock
+                block="dock"
+                edge="bottom"
+                align="end"
+                ignoreAll
+                className="relative flex-row items-end"
+                // a handle of its own column, so it never leaves the slot
+                detachedButton="static order-first mr-1 shrink-0 self-end"
+            >
+                <div
+                    ref={bindDock}
+                    className="pointer-events-none flex flex-col items-end gap-2 *:pointer-events-auto"
+                />
+            </HudBlock>
+        </div>
+    );
+}
+
 export function DesktopHudGrid({
     grid,
     slots,
@@ -152,27 +186,7 @@ export function DesktopHudGrid({
             </HudBlock>
         ),
         dock: (
-            <div className="pointer-events-none flex w-full flex-col items-end gap-2">
-                <PublishSlot bind={setTurn} />
-                <div
-                    ref={setResultSlot}
-                    className="pointer-events-auto w-[min(370px,100%)] empty:hidden"
-                />
-                <HudBlock
-                    block="dock"
-                    edge="bottom"
-                    align="end"
-                    ignoreAll
-                    className="relative flex-row items-end"
-                    // a handle of its own column, so it never leaves the slot
-                    detachedButton="static order-first mr-1 shrink-0 self-end"
-                >
-                    <div
-                        ref={bindDock}
-                        className="pointer-events-none flex flex-col items-end gap-2 *:pointer-events-auto"
-                    />
-                </HudBlock>
-            </div>
+            <DockBlock bind={{ setTurn, setResultSlot, bindDock }} />
         ),
         audio: !dmActive && <AudioBlock />,
         timer: <TimerBlock />,

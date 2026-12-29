@@ -106,27 +106,19 @@ function FooterTile({
     );
 }
 
-export function EditorFooter<Id extends string>({
-    editor,
+/** What to do next, by what is selected or dragged */
+function Tip<Id extends string>({
+    editor: { selected, draft, def, dragging },
     nameOf,
-    reset,
-    eyes,
 }: {
     editor: LayoutEditorOf<Id>;
     nameOf(id: HudKey<Id>): string;
-    reset: { disabled: boolean; run(): void };
-    eyes: { checked: boolean; onCheckedChange(on: boolean): void };
 }) {
     const t = useTranslations('battleInterface');
 
-    const { view, selected, draft, def, edit, say, dragging, copyBlocked } =
-        editor;
-
     const { id } = selected;
 
-    const place = id ? draft.blocks[id] : null;
-
-    const locked = !!place?.lock;
+    const locked = !!(id && draft.blocks[id]?.lock);
 
     const tip = dragging
         ? t('editor.tipDrag')
@@ -142,6 +134,44 @@ export function EditorFooter<Id extends string>({
           : locked
             ? t('editor.tipLocked', { name: nameOf(id) })
             : t('editor.tipSelected', { name: nameOf(id) });
+
+    return (
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="ie-medallion ie-medallion-tip" aria-hidden>
+                <BookOpen className="size-5" />
+            </span>
+            <div className="min-w-0 text-sm">
+                <p className="ie-hint hud-sc text-hud-accent-fg">
+                    {t('editor.tipTitle')}
+                </p>
+                <p className="line-clamp-2 text-hud-muted" title={tip}>
+                    {tip}
+                </p>
+            </div>
+        </div>
+    );
+}
+
+export function EditorFooter<Id extends string>({
+    editor,
+    nameOf,
+    reset,
+    eyes,
+}: {
+    editor: LayoutEditorOf<Id>;
+    nameOf(id: HudKey<Id>): string;
+    reset: { disabled: boolean; run(): void };
+    eyes: { checked: boolean; onCheckedChange(on: boolean): void };
+}) {
+    const t = useTranslations('battleInterface');
+
+    const { view, selected, draft, edit, say, copyBlocked } = editor;
+
+    const { id } = selected;
+
+    const place = id ? draft.blocks[id] : null;
+
+    const locked = !!place?.lock;
 
     const share = view.openShare ?? view.resolved?.openShare;
 
@@ -168,19 +198,7 @@ export function EditorFooter<Id extends string>({
                 'ie-footer flex items-center gap-3 px-3 py-2'
             )}
         >
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className="ie-medallion ie-medallion-tip" aria-hidden>
-                    <BookOpen className="size-5" />
-                </span>
-                <div className="min-w-0 text-sm">
-                    <p className="ie-hint hud-sc text-hud-accent-fg">
-                        {t('editor.tipTitle')}
-                    </p>
-                    <p className="line-clamp-2 text-hud-muted" title={tip}>
-                        {tip}
-                    </p>
-                </div>
-            </div>
+            <Tip editor={editor} nameOf={nameOf} />
             {share !== undefined && (
                 <p
                     className={cn(

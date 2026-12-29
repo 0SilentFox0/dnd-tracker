@@ -22,6 +22,28 @@ import {
 
 type Tab = 'general' | 'style' | 'extra';
 
+function BlockHead({
+    icon: Icon,
+    name,
+    about,
+}: {
+    icon: LucideIcon;
+    name: string;
+    about: string;
+}) {
+    return (
+        <div className="flex shrink-0 items-center gap-3 border-b border-hud-faint-deco pb-3">
+            <span className="ie-medallion">
+                <Icon className="size-8" aria-hidden />
+            </span>
+            <div className="min-w-0">
+                <h3 className="text-base font-semibold text-hud-ink">{name}</h3>
+                <p className="text-sm text-hud-muted">{about}</p>
+            </div>
+        </div>
+    );
+}
+
 export function PropertiesPanel<Id extends string>({
     editor,
     text: { nameOf, describe },
@@ -78,19 +100,11 @@ export function PropertiesPanel<Id extends string>({
             </PanelHeading>
             {id && Icon ? (
                 <>
-                    <div className="flex shrink-0 items-center gap-3 border-b border-hud-faint-deco pb-3">
-                        <span className="ie-medallion">
-                            <Icon className="size-8" aria-hidden />
-                        </span>
-                        <div className="min-w-0">
-                            <h3 className="text-base font-semibold text-hud-ink">
-                                {nameOf(id)}
-                            </h3>
-                            <p className="text-sm text-hud-muted">
-                                {describe(id)}
-                            </p>
-                        </div>
-                    </div>
+                    <BlockHead
+                        icon={Icon}
+                        name={nameOf(id)}
+                        about={describe(id)}
+                    />
                     <HudSegmented
                         id="ie-properties-tab"
                         label={t('tabs')}

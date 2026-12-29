@@ -35,7 +35,7 @@ export function HeroPreview() {
                 level: 1,
                 cost: 'action',
                 spellGroup: { icon, color },
-            }) as unknown as BookSpell
+            }) as BookSpell
     );
 
     return (

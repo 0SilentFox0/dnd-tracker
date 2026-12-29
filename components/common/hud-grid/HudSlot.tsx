@@ -22,9 +22,7 @@ export function HudSlot({
     zone,
     px,
     look,
-    hidden,
-    veiled,
-    overlay,
+    state = {},
     row,
     children,
 }: {
@@ -33,15 +31,15 @@ export function HudSlot({
     px: Rect;
     /** per-block spacing and style; without it the markup carries none of it */
     look?: Pick<HudPlacedBlock, 'pad' | 'style' | 'bare'>;
-    hidden?: boolean;
-    /** not seen but still laid out */
-    veiled?: boolean;
-    overlay?: boolean;
+    /** `veiled` is not seen but still laid out */
+    state?: { hidden?: boolean; veiled?: boolean; overlay?: boolean };
     /** a second tile stands beside the block instead of under it */
     row?: boolean;
     children: ReactNode;
 }) {
     const { ax, ay } = HUD_ZONES[zone];
+
+    const { hidden, veiled, overlay } = state;
 
     const side = SIDES[zone[0] as keyof typeof SIDES];
 

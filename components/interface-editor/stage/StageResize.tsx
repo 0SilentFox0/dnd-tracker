@@ -38,6 +38,61 @@ const cursorOf = ({ x, y }: { x: Edge; y: Edge }) => {
     return x === y ? 'nwse-resize' : 'nesw-resize';
 };
 
+/** The stage clips: above the block, else below it, else inside */
+const labelTopOf = (
+    { top, bottom }: { top: number; bottom: number },
+    height: number
+) => {
+    if (top >= LABEL_PX) return top - LABEL_PX;
+
+    return height - bottom >= LABEL_PX ? bottom + 6 : top + 6;
+};
+
+function Handle({
+    name,
+    edges,
+    active,
+    at,
+    drag,
+}: {
+    name: string;
+    edges: { x: Edge; y: Edge };
+    active: boolean;
+    /** the middle of the handle, in window pixels of the stage */
+    at: { x: number; y: number };
+    drag: ReturnType<typeof usePointerDrag<HTMLDivElement>>['handlers'];
+}) {
+    return (
+        <div
+            aria-hidden
+            data-testid={`handle-${name}`}
+            data-handle={name}
+            data-active={active || undefined}
+            // an inert handle still takes the pointer, so pulling it moves nothing
+            className={cn(
+                'absolute z-10 flex touch-none items-center justify-center',
+                !active && 'cursor-default'
+            )}
+            style={{
+                width: HIT_PX,
+                height: HIT_PX,
+                left: at.x - HIT_PX / 2,
+                top: at.y - HIT_PX / 2,
+                cursor: active ? cursorOf(edges) : undefined,
+            }}
+            {...(active && drag)}
+        >
+            <span
+                className={
+                    active
+                        ? 'size-2.5 border-2 border-hud-select bg-[var(--palette-art-ink)]'
+                        : 'size-1.5 border border-hud-muted opacity-70'
+                }
+            />
+        </div>
+    );
+}
+
 /** Handles and size label of the selected block, in window pixels; keys are `useEditorShortcuts` */
 export function StageResize<Id extends string>({
     editor,
@@ -126,17 +181,10 @@ export function StageResize<Id extends string>({
 
     const { ax, ay } = HUD_ZONES[place.z];
 
-    const top = px.y * scale;
-
-    const bottom = (px.y + px.h) * scale;
-
-    // the stage clips: above the block, else below it, else inside
-    const labelTop =
-        top >= LABEL_PX
-            ? top - LABEL_PX
-            : view.box.h * scale - bottom >= LABEL_PX
-              ? bottom + 6
-              : top + 6;
+    const labelTop = labelTopOf(
+        { top: px.y * scale, bottom: (px.y + px.h) * scale },
+        view.box.h * scale
+    );
 
     return (
         <>
@@ -147,44 +195,19 @@ export function StageResize<Id extends string>({
             >
                 {Math.round(px.w)} × {Math.round(px.h)}
             </div>
-            {Object.entries(place.lock ? {} : HANDLES).map(([name, edges]) => {
-                const active = moves(edges.x, ax) && moves(edges.y, ay);
-
-                return (
-                    <div
-                        key={name}
-                        aria-hidden
-                        data-testid={`handle-${name}`}
-                        data-handle={name}
-                        data-active={active || undefined}
-                        // an inert handle still takes the pointer, so pulling it moves nothing
-                        className={cn(
-                            'absolute z-10 flex touch-none items-center justify-center',
-                            !active && 'cursor-default'
-                        )}
-                        style={{
-                            width: HIT_PX,
-                            height: HIT_PX,
-                            left:
-                                (px.x + (px.w * (edges.x + 1)) / 2) * scale -
-                                HIT_PX / 2,
-                            top:
-                                (px.y + (px.h * (edges.y + 1)) / 2) * scale -
-                                HIT_PX / 2,
-                            cursor: active ? cursorOf(edges) : undefined,
-                        }}
-                        {...(active && drag.handlers)}
-                    >
-                        <span
-                            className={
-                                active
-                                    ? 'size-2.5 border-2 border-hud-select bg-[var(--palette-art-ink)]'
-                                    : 'size-1.5 border border-hud-muted opacity-70'
-                            }
-                        />
-                    </div>
-                );
-            })}
+            {Object.entries(place.lock ? {} : HANDLES).map(([name, edges]) => (
+                <Handle
+                    key={name}
+                    name={name}
+                    edges={edges}
+                    active={moves(edges.x, ax) && moves(edges.y, ay)}
+                    at={{
+                        x: (px.x + (px.w * (edges.x + 1)) / 2) * scale,
+                        y: (px.y + (px.h * (edges.y + 1)) / 2) * scale,
+                    }}
+                    drag={drag.handlers}
+                />
+            ))}
         </>
     );
 }

@@ -48,6 +48,51 @@ const STATE_CLASS: Record<ZoneState, string> = {
     foreign: 'hidden',
 };
 
+/** The drawn blocks as outlines, the selected one filled */
+function Outlines<Id extends string>({
+    editor: { view, def },
+    id,
+}: {
+    editor: LayoutEditorOf<Id>;
+    id: HudKey<Id>;
+}) {
+    const placed: ResolvedHudOf<HudKey<Id>>['placed'] =
+        view.resolved?.placed ?? {};
+
+    return (
+        <div aria-hidden className="absolute inset-0">
+            {(Object.keys(placed) as HudKey<Id>[]).map((key) => {
+                const px = placed[key]?.px;
+
+                const Icon: LucideIcon = def.icons[baseOf<Id>(key)];
+
+                return (
+                    px && (
+                        <span
+                            key={key}
+                            data-outline={key}
+                            className={cn(
+                                'absolute flex items-center justify-center overflow-hidden rounded-sm border',
+                                key === id
+                                    ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
+                                    : 'border-hud-faint-deco bg-hud-panel text-hud-faint'
+                            )}
+                            style={{
+                                left: `${(px.x / view.box.w) * 100}%`,
+                                top: `${(px.y / view.box.h) * 100}%`,
+                                width: `${(px.w / view.box.w) * 100}%`,
+                                height: `${(px.h / view.box.h) * 100}%`,
+                            }}
+                        >
+                            <Icon className="size-3" />
+                        </span>
+                    )
+                );
+            })}
+        </div>
+    );
+}
+
 /** The screen in small: the blocks as outlines, and a button on every zone the block may stand in */
 export function ZoneMap<Id extends string>({
     editor,
@@ -87,9 +132,6 @@ export function ZoneMap<Id extends string>({
             : name;
     };
 
-    const placed: ResolvedHudOf<HudKey<Id>>['placed'] =
-        view.resolved?.placed ?? {};
-
     return (
         <div className="space-y-1">
             <div
@@ -98,36 +140,7 @@ export function ZoneMap<Id extends string>({
                 className="ds-inset p-1"
             >
                 <div className="relative">
-                    <div aria-hidden className="absolute inset-0">
-                        {(Object.keys(placed) as HudKey<Id>[]).map((key) => {
-                            const px = placed[key]?.px;
-
-                            const Icon: LucideIcon = def.icons[baseOf<Id>(key)];
-
-                            return (
-                                px && (
-                                    <span
-                                        key={key}
-                                        data-outline={key}
-                                        className={cn(
-                                            'absolute flex items-center justify-center overflow-hidden rounded-sm border',
-                                            key === id
-                                                ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
-                                                : 'border-hud-faint-deco bg-hud-panel text-hud-faint'
-                                        )}
-                                        style={{
-                                            left: `${(px.x / view.box.w) * 100}%`,
-                                            top: `${(px.y / view.box.h) * 100}%`,
-                                            width: `${(px.w / view.box.w) * 100}%`,
-                                            height: `${(px.h / view.box.h) * 100}%`,
-                                        }}
-                                    >
-                                        <Icon className="size-3" />
-                                    </span>
-                                )
-                            );
-                        })}
-                    </div>
+                    <Outlines editor={editor} id={id} />
                     <div className="relative grid grid-cols-7 grid-rows-5 gap-px">
                         {def.hud.registry.blocks[baseOf<Id>(id)].zones.map(
                             (zone) => {
@@ -154,7 +167,7 @@ export function ZoneMap<Id extends string>({
                                             // the block's own outline marks the place; a folded block has none
                                             !here
                                                 ? STATE_CLASS[state]
-                                                : placed[id]
+                                                : view.resolved?.placed[id]
                                                   ? 'border-transparent'
                                                   : 'border-hud-accent bg-hud-accent'
                                         )}

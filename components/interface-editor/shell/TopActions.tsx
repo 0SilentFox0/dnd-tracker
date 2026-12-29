@@ -11,7 +11,7 @@ import {
     useShortcutLabels,
 } from '@/lib/hooks/battle-interface';
 
-const STEP_CLASS = 'rounded-lg text-hud-ink aria-disabled:opacity-40';
+const STEP_CLASS = 'rounded-lg text-hud-ink aria-disabled:opacity-50';
 
 function HistoryButtons<Id extends string>({
     edit,

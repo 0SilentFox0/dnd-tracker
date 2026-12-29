@@ -63,7 +63,7 @@ function Row({
                 {...attributes}
                 {...listeners}
                 aria-label={t('reorder', { name })}
-                className="flex size-9 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-hud-muted pointer-coarse:size-11"
+                className="ie-grip flex shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-hud-muted"
             >
                 <GripVertical className="size-4" aria-hidden />
             </HudButton>

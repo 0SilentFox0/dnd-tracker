@@ -22,7 +22,7 @@ export function withCopies<Id extends string>(
 ): HudRegistry<HudKey<Id>> {
     const present = blocks as Record<string, unknown>;
 
-    const extended = registry as unknown as HudRegistry<HudKey<Id>>;
+    const extended = registry as HudRegistry<HudKey<Id>>;
 
     const originals = registry.priority.filter(
         (id) =>

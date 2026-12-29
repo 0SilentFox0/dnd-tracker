@@ -26,6 +26,34 @@ export type BlockPreviewOf<Id extends string> = (
     look: Pick<HudPlacedBlock, 'pad' | 'style' | 'bare'>
 ) => ReactNode;
 
+/** Keeps its size in the window on a scaled stage */
+function LockBadge({ id, scale }: { id: string; scale: number }) {
+    return (
+        <span
+            data-testid={`locked-${id}`}
+            aria-hidden
+            className="pointer-events-none absolute right-0 top-0 z-50 flex origin-top-right items-center justify-center rounded-lg border border-hud-accent bg-hud-panel p-1 text-hud-accent-fg"
+            style={{ scale: String(1 / scale) }}
+        >
+            <Lock className="size-4" />
+        </span>
+    );
+}
+
+interface StageSelection<Id extends string> {
+    id: HudKey<Id> | null;
+    select(id: HudKey<Id>): void;
+    /** blocks a refusal is about */
+    blamed: readonly HudKey<Id>[];
+    locked(id: HudKey<Id>): boolean;
+}
+
+interface BlockDrag<Id extends string> {
+    move(id: HudKey<Id>, pointer: Point, delta: Point): void;
+    drop(id: HudKey<Id>, pointer: Point): void;
+    cancel(): void;
+}
+
 export function StageBlocks<Id extends string>({
     placed,
     selection,
@@ -36,19 +64,9 @@ export function StageBlocks<Id extends string>({
     bare = false,
 }: {
     placed: ResolvedHudOf<HudKey<Id>>['placed'];
-    selection: {
-        id: HudKey<Id> | null;
-        select(id: HudKey<Id>): void;
-        /** blocks a refusal is about */
-        blamed: readonly HudKey<Id>[];
-        locked(id: HudKey<Id>): boolean;
-    };
+    selection: StageSelection<Id>;
     /** `pointer` is in the window */
-    drag: {
-        move(id: HudKey<Id>, pointer: Point, delta: Point): void;
-        drop(id: HudKey<Id>, pointer: Point): void;
-        cancel(): void;
-    };
+    drag: BlockDrag<Id>;
     /** what the stage is scaled by: the outline keeps its width in the window */
     scale: number;
     nameOf(id: HudKey<Id>): string;
@@ -141,14 +159,7 @@ export function StageBlocks<Id extends string>({
                     />
                 )}
                 {!bare && selection.locked(id) && (
-                    <span
-                        data-testid={`locked-${id}`}
-                        aria-hidden
-                        className="pointer-events-none absolute right-0 top-0 z-50 flex origin-top-right items-center justify-center rounded-lg border border-hud-accent bg-hud-panel p-1 text-hud-accent-fg"
-                        style={{ scale: String(1 / scale) }}
-                    >
-                        <Lock className="size-4" />
-                    </span>
+                    <LockBadge id={id} scale={scale} />
                 )}
             </div>
         );

@@ -76,9 +76,11 @@ export function HudGrid<Id extends string>({
                             zone={at?.zone ?? 'r2'}
                             px={at?.px ?? overlay}
                             look={at}
-                            hidden={panel ? open !== id : !keep && all}
-                            veiled={keep && all}
-                            overlay={panel}
+                            state={{
+                                hidden: panel ? open !== id : !keep && all,
+                                veiled: keep && all,
+                                overlay: panel,
+                            }}
                             row={id === panels.host && listed.length > 0}
                         >
                             {panel && (

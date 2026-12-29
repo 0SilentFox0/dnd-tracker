@@ -41,34 +41,25 @@ const reveal = (row: HTMLLIElement | null) =>
     row?.scrollIntoView?.({ block: 'nearest' });
 
 const ROW_BUTTON =
-    'size-7 shrink-0 text-hud-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+    'ie-row-action shrink-0 text-hud-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 
-function LayerRow<Id extends string>({
+/** The eye and the lock of a row */
+function RowActions<Id extends string>({
     editor,
     id,
-    nameOf,
-    warnOffText,
+    name,
 }: {
     editor: LayoutEditorOf<Id>;
     id: HudKey<Id>;
-    nameOf(id: HudKey<Id>): string;
-    warnOffText: string;
+    name: string;
 }) {
     const t = useTranslations('battleInterface.editor');
 
-    const { draft, view, selected, edit, def, say } = editor;
-
-    const base = baseOf<Id>(id);
-
-    const name = nameOf(id);
+    const { draft, selected, edit, def, say } = editor;
 
     const copy = isCopy(id);
 
-    const Icon: LucideIcon = def.icons[base];
-
-    const { registry, toggleBlock, audienceOf } = def.hud;
-
-    const { required, warnOff } = registry.blocks[base];
+    const { registry, toggleBlock } = def.hud;
 
     const place = draft.blocks[id];
 
@@ -76,13 +67,9 @@ function LayerRow<Id extends string>({
 
     const locked = !!place?.lock;
 
-    const active = selected.id === id;
-
     const stuck = !on && !toggleBlock(draft.blocks, id, true);
 
-    const mustStay = required && !copy;
-
-    const folded = !!view.resolved?.folded.includes(id);
+    const mustStay = registry.blocks[baseOf<Id>(id)].required && !copy;
 
     const eyeReason = mustStay
         ? t('required')
@@ -100,6 +87,79 @@ function LayerRow<Id extends string>({
     };
 
     const eyeLabel = t(copy ? 'removeCopy' : 'show', { name });
+
+    return (
+        <>
+            <HudIconButton
+                aria-label={eyeLabel}
+                aria-pressed={on}
+                aria-disabled={!!eyeReason || undefined}
+                title={eyeReason || eyeLabel}
+                className={ROW_BUTTON}
+                onClick={toggle}
+            >
+                {on || mustStay ? (
+                    <Eye className="size-5" aria-hidden />
+                ) : (
+                    <EyeOff className="size-5" aria-hidden />
+                )}
+            </HudIconButton>
+            <HudIconButton
+                aria-label={t('lockBlock', { name })}
+                aria-pressed={locked}
+                aria-disabled={!on || undefined}
+                title={on ? t('lockBlock', { name }) : t('hiddenBlock')}
+                className={cn(ROW_BUTTON, locked && 'text-hud-accent-fg')}
+                onClick={(e) =>
+                    on
+                        ? edit.lock(id, !locked)
+                        : say({ reason: 'off', name: id }, atElement(e))
+                }
+            >
+                {locked ? (
+                    <Lock className="size-4" aria-hidden />
+                ) : (
+                    <LockOpen className="size-4" aria-hidden />
+                )}
+            </HudIconButton>
+        </>
+    );
+}
+
+function LayerRow<Id extends string>({
+    editor,
+    id,
+    nameOf,
+    warnOffText,
+}: {
+    editor: LayoutEditorOf<Id>;
+    id: HudKey<Id>;
+    nameOf(id: HudKey<Id>): string;
+    warnOffText: string;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    const { draft, view, selected, def } = editor;
+
+    const base = baseOf<Id>(id);
+
+    const name = nameOf(id);
+
+    const copy = isCopy(id);
+
+    const Icon: LucideIcon = def.icons[base];
+
+    const { registry, audienceOf } = def.hud;
+
+    const { required, warnOff } = registry.blocks[base];
+
+    const place = draft.blocks[id];
+
+    const on = !!place;
+
+    const active = selected.id === id;
+
+    const folded = !!view.resolved?.folded.includes(id);
 
     const audience = copy ? audienceOf(draft.blocks, id) : null;
 
@@ -144,38 +204,7 @@ function LayerRow<Id extends string>({
                         <HudPill tone="meta">{t(`badges.${audience}`)}</HudPill>
                     )}
                 </HudButton>
-                <HudIconButton
-                    aria-label={eyeLabel}
-                    aria-pressed={on}
-                    aria-disabled={!!eyeReason || undefined}
-                    title={eyeReason || eyeLabel}
-                    className={ROW_BUTTON}
-                    onClick={toggle}
-                >
-                    {on || mustStay ? (
-                        <Eye className="size-5" aria-hidden />
-                    ) : (
-                        <EyeOff className="size-5" aria-hidden />
-                    )}
-                </HudIconButton>
-                <HudIconButton
-                    aria-label={t('lockBlock', { name })}
-                    aria-pressed={locked}
-                    aria-disabled={!on || undefined}
-                    title={on ? t('lockBlock', { name }) : t('hiddenBlock')}
-                    className={cn(ROW_BUTTON, locked && 'text-hud-accent-fg')}
-                    onClick={(e) =>
-                        on
-                            ? edit.lock(id, !locked)
-                            : say({ reason: 'off', name: id }, atElement(e))
-                    }
-                >
-                    {locked ? (
-                        <Lock className="size-4" aria-hidden />
-                    ) : (
-                        <LockOpen className="size-4" aria-hidden />
-                    )}
-                </HudIconButton>
+                <RowActions editor={editor} id={id} name={name} />
             </div>
             {on && folded && (
                 <p className="px-2 text-xs text-hud-muted">
@@ -297,7 +326,7 @@ export function LayersPanel<Id extends string>({
             <HudButton
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
-                className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg border border-hud-accent/30 bg-gradient-to-b from-hud-accent/25 to-hud-accent/10 px-3 text-left text-base font-semibold text-hud-ink"
+                className="ie-root flex shrink-0 items-center gap-3 rounded-lg border border-hud-accent/30 bg-gradient-to-b from-hud-accent/25 to-hud-accent/10 px-3 text-left text-base font-semibold text-hud-ink"
             >
                 <Monitor className="size-5 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">

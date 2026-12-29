@@ -62,7 +62,6 @@
     "required": "Required block",
     "show": "Show the “{name}” block",
     "warnOff": "The battle gets awkward without this block",
-    "sizeAndPosition": "Size and position",
     "width": "Width",
     "height": "Height",
     "swap": "Swap with “{name}”",

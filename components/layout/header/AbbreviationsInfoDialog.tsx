@@ -65,7 +65,7 @@ function AbbreviationsButton({
                 className={cn(
                     'hover:bg-transparent hover:text-hud-ink',
                     row
-                        ? 'min-h-11 w-full justify-start gap-2 px-2 has-[>svg]:px-2 text-base font-normal text-hud-ink'
+                        ? 'pointer-coarse:min-h-11 w-full justify-start gap-2 px-2 has-[>svg]:px-2 text-base font-normal text-hud-ink'
                         : 'w-8 text-hud-muted'
                 )}
                 title={t('title')}
