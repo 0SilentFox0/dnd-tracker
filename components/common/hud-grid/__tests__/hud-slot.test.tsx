@@ -8,9 +8,9 @@ import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 
 const px = { x: 10, y: 20, w: 300, h: 200 };
 
-// taken from the markup before per-block style existed
+// the body has no box of its own without padding or scale
 const PLAIN =
-    '<div data-hud-slot="log" data-side="right" class="hud-slot-cell" style="left:10px;top:20px;width:300px;height:200px;align-items:flex-end;justify-content:center"><span>x</span></div>';
+    '<div data-hud-slot="log" data-side="right" class="hud-slot-cell" style="left:10px;top:20px;width:300px;height:200px;align-items:flex-end;justify-content:center"><div class="hud-slot-body" style="display:contents"><span>x</span></div></div>';
 
 function Size() {
     const slot = useHudSlot();
@@ -72,6 +72,28 @@ describe('HudSlot', () => {
         expect(parseFloat(body.style.padding)).toBeCloseTo(10 / 1.15);
     });
 
+    it('keeps the content state while the padding comes and goes', () => {
+        const at = (pad: number) => (
+            <HudSlot id="log" zone="r2" px={px} look={{ pad }}>
+                <input aria-label="hp" />
+            </HudSlot>
+        );
+
+        const view = render(at(0));
+
+        const input = view.getByRole('textbox') as HTMLInputElement;
+
+        input.value = '7';
+
+        for (const pad of [8, 0]) {
+            view.rerender(at(pad));
+
+            expect(view.getByRole('textbox')).toBe(input);
+        }
+
+        expect(input.value).toBe('7');
+    });
+
     it('marks frame, background, font and text size on the slot', () => {
         const slot = slotOf(
             mount({
@@ -85,7 +107,9 @@ describe('HudSlot', () => {
         expect(slot.dataset.font).toBe('narrow');
         expect(slot.dataset.text).toBe('120');
         expect(slot.style.getPropertyValue('--hud-text-scale')).toBe('1.2');
-        expect(slot.querySelector('.hud-slot-body')).toBeNull();
+        expect(
+            slot.querySelector<HTMLElement>('.hud-slot-body')!.style.display
+        ).toBe('contents');
     });
 
     it('draws a backing only for a framed block without its own frame', () => {

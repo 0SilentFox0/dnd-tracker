@@ -66,6 +66,8 @@ export function HudSlot({
         [side, w, h, portrait]
     );
 
+    const boxed = pad > 0 || scale !== 1;
+
     const backed =
         look?.bare && (style?.frame === 'thin' || style?.frame === 'ornate');
 
@@ -98,19 +100,20 @@ export function HudSlot({
         >
             {backed && <div aria-hidden className="hud-slot-backing" />}
             <HudSlotContext value={value}>
-                {pad > 0 || scale !== 1 ? (
-                    <div
-                        className="hud-slot-body"
-                        style={{
-                            padding: pad / scale || undefined,
-                            zoom: scale === 1 ? undefined : scale,
-                        }}
-                    >
-                        {children}
-                    </div>
-                ) : (
-                    children
-                )}
+                {/* always there, or toggling it would remount the content */}
+                <div
+                    className="hud-slot-body"
+                    style={
+                        boxed
+                            ? {
+                                  padding: pad / scale || undefined,
+                                  zoom: scale === 1 ? undefined : scale,
+                              }
+                            : { display: 'contents' }
+                    }
+                >
+                    {children}
+                </div>
             </HudSlotContext>
         </div>
     );

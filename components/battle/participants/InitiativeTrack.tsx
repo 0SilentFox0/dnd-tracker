@@ -192,7 +192,8 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                 !vertical &&
                     !wrap &&
                     (compact ? 'gap-1 px-1.5 py-0.5' : 'gap-2 px-3 py-1.5'),
-                fitted && 'min-w-0'
+                fitted &&
+                    'min-w-0 [&>[data-cut]:not(:focus-within)]:pointer-events-none [&>[data-cut]:not(:focus-within)]:opacity-0'
             )}
         >
             {queue.map((e, i) => {
