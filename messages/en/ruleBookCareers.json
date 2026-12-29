@@ -1,0 +1,13 @@
+{
+  "title": "Growing your hero",
+  "gist": "You spend experience to buy characteristics, skills and talents for your hero.",
+  "dearer": "The more you have bought, the more the next purchase costs.",
+  "onlyBasic": "Outside the career only characteristics and basic skills are for sale.",
+  "outside": "Outside the career the price is multiplied by {times}.",
+  "ticks": "Moving to the next career level needs marks: {first} on the first level, {second} on the second, {third} on the third. Purchases within the career give them.",
+  "fee": "The move itself costs {cost} experience.",
+  "price": "up to {upTo}: {cost}",
+  "characteristics": "Characteristic prices: {list}.",
+  "skills": "Skill prices: {list}.",
+  "priceNth": "purchase {upTo}: {cost}"
+}

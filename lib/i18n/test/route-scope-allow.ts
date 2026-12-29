@@ -39,6 +39,14 @@ const ROUTE_SCOPE_LITERAL_EXEMPT: {
         reason: 'validation issue keys, translated where the form shows them',
     },
     {
+        file: 'lib/utils/rules/book/',
+        reason: 'cards of the rule book, translated on the server only',
+    },
+    {
+        file: 'rules/book.ts',
+        reason: 'a module\'s cards of the rule book, translated on the server only',
+    },
+    {
         file: 'lib/utils/rules/section-shapes.ts',
         reason: 'validation issue keys, translated where the form shows them',
     },

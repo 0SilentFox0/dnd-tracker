@@ -1,0 +1,27 @@
+{
+  "title": "Death saves",
+  "gist": "A hero who drops to 0 HP does not die at once but falls unconscious and fights for life.",
+  "when": "At the start of your turn, if you are at 0 HP.",
+  "roll": "The game rolls a d20 for you.",
+  "damage": "Damage to an unconscious hero adds one failure, a critical hit adds two.",
+  "massive": "If the damage left over is at least your maximum health, the hero dies at once.",
+  "units": "Creatures at 0 HP die at once.",
+  "results": {
+    "success": {
+      "label": "10 or more",
+      "text": "Success. Three successes make you stable and the rolls stop."
+    },
+    "fail": {
+      "label": "9 or less",
+      "text": "Failure. Three failures and the hero dies."
+    },
+    "twenty": {
+      "label": "Exactly 20",
+      "text": "You wake up with 1 HP."
+    },
+    "one": {
+      "label": "Exactly 1",
+      "text": "Two failures at once."
+    }
+  }
+}

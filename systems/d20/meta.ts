@@ -113,6 +113,7 @@ export const D20_META = {
     ],
     distance: { unit: 'ft', perCell: 5 },
     i18n: {
+        server: ['ruleBookD20'],
         packs: { battle: ['battleD20'] },
         log: ['moraleLog'],
         legacyKeys: {

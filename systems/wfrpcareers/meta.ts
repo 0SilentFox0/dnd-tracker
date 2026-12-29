@@ -11,6 +11,7 @@ export const WFRPCAREERS_META = {
         characterLogTypes: [{ id: 'career_set' }, { id: 'career_advance' }],
     },
     i18n: {
+        server: ['ruleBookCareers'],
         packs: {
             characterSheet: ['wfrpAdvancement'],
             contentLibrary: ['wfrpCareers'],

@@ -63,7 +63,7 @@ const book = (rules: object) => buildRuleBook({ ...base, ...rules }, 'uk');
 
 /** A message key or an unfilled placeholder that reached the text */
 const RAW =
-    /(abilityRegistry|abilityText|ruleBook|gameTerms|rules|summary)\.[a-z]|\{[a-zA-Z]|undefined|\[object/;
+    /(abilityRegistry|abilityText|ruleBook\w*|gameTerms|rules|summary)\.[a-z]|\{[a-zA-Z]|undefined|\[object/;
 
 describe('the rule book', () => {
     it('of a campaign with no rules of its own tells the system and its numbers', async () => {
@@ -281,18 +281,31 @@ describe('the magic section of the book', () => {
 });
 
 describe('rule book: settings that are words', () => {
-    it('tells the long rest, the initiative mode and the edition', async () => {
+    it('tells the long rest and how initiative is found', async () => {
         const out = await book({
-            outOfCombat: { longRestHitDice: 'all' },
-            initiative: { mode: 'static' },
-            encounters: { edition: '2024' },
+            outOfCombat: {
+                persistResources: true,
+                longRestHitDice: 'all',
+            },
+            classes: { enabled: true },
+            initiative: { mode: 'roll' },
         });
 
         const text = JSON.stringify(section(out, 'settings'));
 
-        expect(text).toContain(uk.sections.initiative.modeStatic);
-        expect(text).toContain('усі кубики хітів');
-        expect(text).toContain('DMG 2024');
+        expect(text).toContain('Гра сама кидає d20');
+        expect(text).toContain('всі кубики хітів');
+        expect(text).not.toContain('DMG');
+    });
+
+    it('says nothing of rests while nothing is kept between battles', async () => {
+        const out = await book({
+            outOfCombat: { persistResources: false },
+        });
+
+        expect(JSON.stringify(section(out, 'settings'))).not.toContain(
+            'відпочинок повертає'
+        );
     });
 });
 

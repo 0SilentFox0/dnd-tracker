@@ -2,6 +2,12 @@ import {
     actionBudgetsReadable,
     withoutUnknownBudgets,
 } from './action-budgets/schema';
+import {
+    actionBudgetsBook,
+    defaultAttacksBook,
+    outOfCombatBook,
+    spellIngredientsBook,
+} from './book/core-cards';
 import { sectionItems } from './section-items';
 import type { RulesSection, SectionsContribution } from './sections';
 
@@ -70,6 +76,7 @@ export const CORE_SECTIONS: SectionsContribution = {
             owner: 'core',
             group: 'advanced',
             mechanic: true,
+            book: defaultAttacksBook,
             items: sectionItems('defaultAttacks', [
                 'meleeName',
                 'rangedName',
@@ -94,6 +101,7 @@ export const CORE_SECTIONS: SectionsContribution = {
             owner: 'core',
             group: 'combat',
             mechanic: true,
+            book: actionBudgetsBook,
             items: sectionItems('actionBudgets'),
             refine: actionBudgetsReadable,
             tidy: withoutUnknownBudgets,
@@ -109,6 +117,7 @@ export const CORE_SECTIONS: SectionsContribution = {
             owner: 'core',
             group: 'magic',
             mechanic: true,
+            book: spellIngredientsBook,
             items: sectionItems('spellIngredients', ['enabled', 'autoPay']),
         },
         magicLayers: {
@@ -121,12 +130,14 @@ export const CORE_SECTIONS: SectionsContribution = {
             owner: 'core',
             group: 'world',
             mechanic: true,
+            book: outOfCombatBook,
             items: sectionItems('outOfCombat', ['persistResources', 'xp']),
         },
         encounters: {
             owner: 'core',
             group: 'world',
             mechanic: true,
+            book: null,
             items: sectionItems('encounters', ['balance', 'unitGroups']),
             merge: mergeEncounters,
         },
@@ -134,6 +145,7 @@ export const CORE_SECTIONS: SectionsContribution = {
             owner: 'core',
             group: 'heroes',
             mechanic: true,
+            book: null,
             items: sectionItems('items', ['enabled']),
         },
     },

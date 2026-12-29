@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SwitchField } from '@/components/ui/switch-field';
+import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/lib/hooks/common';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
@@ -38,6 +39,36 @@ function BookSwitch({
                 onChange(hidden ? { ...shown, inBook: false } : shown);
             }}
         />
+    );
+}
+
+function PlayerNote({
+    mechanic,
+    onChange,
+}: {
+    mechanic: CustomMechanic;
+    onChange: (next: CustomMechanic) => void;
+}) {
+    const t = useTranslations('rules.customMechanics');
+
+    const id = `mechanic-${mechanic.id}-note`;
+
+    return (
+        <div className="space-y-1">
+            <Label htmlFor={id}>{t('playerNote')}</Label>
+            <Textarea
+                id={id}
+                maxLength={600}
+                value={mechanic.playerNote ?? ''}
+                onChange={(e) => {
+                    const { playerNote: _playerNote, ...rest } = mechanic;
+
+                    const playerNote = e.target.value;
+
+                    onChange(playerNote ? { ...rest, playerNote } : rest);
+                }}
+            />
+        </div>
     );
 }
 
@@ -126,6 +157,7 @@ export function MechanicEditor({
                 />
             </div>
             <BookSwitch mechanic={mechanic} onChange={actions.update} />
+            <PlayerNote mechanic={mechanic} onChange={actions.update} />
             <AbilityListEditor
                 display={{ single: true, unnamed: true, mechanic: true }}
                 campaignId={campaignId}

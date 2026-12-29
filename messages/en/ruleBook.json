@@ -9,17 +9,6 @@
     "settings": "Core numbers",
     "magic": "Magic"
   },
-  "system": {
-    "base": "Rule base",
-    "modules": "Modules"
-  },
-  "settings": {
-    "hitDice": {
-      "half": "A long rest restores half the hit dice",
-      "all": "A long rest restores all hit dice"
-    },
-    "edition": "Difficulty thresholds: DMG {edition}"
-  },
   "secret": "Only the DM knows the details",
   "footnote": "A battle already started plays by the rules it began with.",
   "empty": "The campaign plays by the rules of its system as they are.",
@@ -133,7 +122,7 @@
     },
     "roll": {
       "title": "Casting roll",
-      "from": "Spells of level {level} and higher need a roll",
+      "from": "A spell of level {level} or higher works only after a successful roll.",
       "target": "Target: {atLeast}, plus {perLevel} per spell level",
       "bonus": {
         "spellAttack": "Bonus: spell attack",
@@ -142,22 +131,26 @@
         "secret": "Bonus: only the DM knows the details"
       },
       "fail": {
-        "full": "On a failure the full price is paid",
-        "half": "On a failure half the price is paid",
-        "none": "On a failure nothing is paid"
+        "full": "The full price is spent.",
+        "half": "Half the price is spent.",
+        "none": "No price is spent."
       },
-      "effects": "What a failure does: {effects}"
+      "effects": "What a failure does: {effects}",
+      "failLabel": "Failure"
     },
     "weight": {
-      "rate": "Mana per unit ({weight}): {amount}",
-      "healthRate": "Health per unit ({weight}) when mana runs short: {amount}",
+      "rate": "{weight}: {amount} mana for each point.",
+      "healthRate": "When mana runs short, health pays: {amount} for each point of {weight}.",
       "testFail": {
-        "full": "A failed test costs the full price",
-        "half": "A failed test costs half the price",
-        "none": "A failed test costs nothing"
+        "full": "Costs the full price.",
+        "half": "Costs half the price.",
+        "none": "Costs nothing."
       },
-      "rest": "A rest brings everything back"
-    }
+      "rest": "A rest brings everything back",
+      "testFailLabel": "Failed test"
+    },
+    "title": "The price of spells",
+    "byLevel": "The price depends on the spell level, see the table in “Details”."
   },
   "ready": {
     "courage": {
@@ -252,5 +245,56 @@
     "specialShort": "a special effect, see “Details”",
     "limits": "Limits: {limits}.",
     "limited": "It works a limited number of times."
+  },
+  "core": {
+    "attacks": {
+      "title": "Attacks without a weapon",
+      "gist": "Even empty handed you are not helpless.",
+      "melee": "Without a melee weapon you have the attack “{name}”.",
+      "ranged": "Without a ranged weapon you have the attack “{name}”.",
+      "noRanged": "You can only shoot with a weapon."
+    },
+    "budgets": {
+      "title": "Actions in a turn",
+      "gist": "Every turn you have pools of actions, and each action spends its own pool.",
+      "when": "On your turn.",
+      "perTurn": "{name}: {amount} per turn.",
+      "limit": "{use}: no more than {amount} per turn.",
+      "cost": "{use}: {amount} from the “{budget}” pool"
+    },
+    "ingredients": {
+      "title": "Spell materials",
+      "gist": "Some spells need a material and do not work without it.",
+      "when": "When you cast in battle a spell whose material has a price or is used up.",
+      "have": "The material has to be in your inventory. A material that is used up disappears after the cast.",
+      "autoPay": "If a used up material with a known price is missing, the game pays for it with gold from your purse. Otherwise the spell cannot be cast.",
+      "missing": "If a material is missing, the spell cannot be cast.",
+      "returned": "What was used comes back after the battle."
+    },
+    "rest": {
+      "title": "Between battles",
+      "gist": "What you spend in a battle stays spent after it.",
+      "when": "After every battle.",
+      "mana": "Mana comes back. Everything else stays as it is.",
+      "session": "A new game session brings back what is counted per session or per rest.",
+      "short": {
+        "label": "Short rest",
+        "text": "Abilities that recharge on a short rest come back."
+      },
+      "long": {
+        "label": "Long rest",
+        "text": "Every ability that recharges on a rest comes back."
+      }
+    },
+    "titles": {
+      "encounters": "Experience for victory",
+      "items": "Magic items"
+    }
+  },
+  "systemSummary": {
+    "dnd5e": "A fantasy role playing game where a d20 roll decides what you attempt.",
+    "homm": "A simplified d20 game in the world of Heroes of Might and Magic: heroes lead troops into battle.",
+    "wfrp": "A grim fantasy game where a d100 roll decides what you attempt.",
+    "d20": "The base rules: a d20 roll decides what you attempt."
   }
 }

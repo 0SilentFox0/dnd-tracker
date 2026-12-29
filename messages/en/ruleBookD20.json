@@ -1,0 +1,89 @@
+{
+  "faces": {
+    "two": "{from} or {to}",
+    "range": "{from} to {to}"
+  },
+  "criticals": {
+    "title": "Critical hits",
+    "gist": "A very good attack roll hits harder, and a very bad one always misses.",
+    "gistNoFumble": "A very good attack roll hits harder.",
+    "when": "When you roll a d20 to attack.",
+    "abilities": "Some abilities make a lower number on the die critical too.",
+    "rolled": "The die shows {faces}",
+    "hits": "A critical hit: the attack lands.",
+    "effect": "An effect from the critical hit table applies.",
+    "doubleDice": "The damage dice are rolled twice.",
+    "plain": "The damage stays as usual.",
+    "misses": "The attack misses, whatever the bonus.",
+    "failEffect": "A consequence from the fumble table applies.",
+    "table": {
+      "success": "Critical hit table: {list}.",
+      "fail": "Fumble table: {list}."
+    }
+  },
+  "initiative": {
+    "title": "Initiative",
+    "gist": "It decides who goes first: the higher the number, the earlier the turn.",
+    "when": "When a battle starts.",
+    "static": "There is nothing to roll: the number comes from the hero sheet, or from the creature card.",
+    "roll": "The game rolls a d20 and adds your Dexterity modifier and bonuses.",
+    "tie": "On a tie, the higher initiative on the sheet goes first, then the higher Dexterity."
+  },
+  "formulas": {
+    "title": "Saving throw difficulty",
+    "gist": "The difficulty says how hard it is to resist your spell or ability.",
+    "when": "When a target makes a saving throw against you.",
+    "sum": "Add {base}, your proficiency bonus and the ability modifier.",
+    "proficiency": "The proficiency bonus is {prof} at level 1 and grows by 1 {every, plural, =1 {every level} other {every # levels}}.",
+    "beat": "The target resists if it rolls that much or more.",
+    "example": "A level 1 hero with a modifier of {mod}: {base} + {prof} + {mod} = {total}."
+  },
+  "saves": {
+    "title": "Saving throws",
+    "gist": "A saving throw helps you resist: it is a d20 plus the ability modifier.",
+    "proficiency": "If the hero is proficient in that saving throw, the proficiency bonus is added too."
+  },
+  "concentration": {
+    "title": "Concentration",
+    "gist": "Some spells last only while you concentrate on them, and only one at a time.",
+    "when": "When you hold such a spell and take damage.",
+    "roll": "The game rolls a Constitution saving throw for you.",
+    "dc": "The difficulty is half the damage taken, but at least 10.",
+    "dcCapped": "The difficulty is half the damage taken, at least 10 and at most {cap}.",
+    "down": "If you drop to 0 HP, the spell ends at once.",
+    "rage": "Rage breaks concentration at once.",
+    "success": {
+      "label": "Success",
+      "text": "The spell goes on."
+    },
+    "fail": {
+      "label": "Failure",
+      "text": "The spell ends."
+    }
+  },
+  "actions": {
+    "title": "Special actions",
+    "gist": "On your turn you can spend your action on a manoeuvre instead of an attack or a spell.",
+    "when": "On your turn.",
+    "dash": "Dash: move farther.",
+    "disengage": "Disengage: step away without being struck as you leave.",
+    "dodge": "Dodge: you are harder to hit and Dexterity saving throws are easier.",
+    "help": "Help: an ally gets advantage attacking an enemy next to you.",
+    "hide": "Hide: try to slip out of sight.",
+    "ready": "Ready: hold your action for the right moment.",
+    "grapple": "Grapple and Shove: hold or push an enemy next to you.",
+    "standUp": "Stand up: it costs half your movement, not an action.",
+    "contestSave": "Against a Grapple or Shove the target makes a Strength or Dexterity saving throw.",
+    "contestCheck": "For a Grapple or Shove you and the target roll checks against each other."
+  },
+  "rest": {
+    "long": "A long rest restores all health and removes one level of exhaustion.",
+    "longSlots": "A long rest restores all health and spell slots and removes one level of exhaustion.",
+    "hitDice": {
+      "half": "It also returns half of your hit dice, and on a short rest you can spend them to heal.",
+      "all": "It also returns all of your hit dice, and on a short rest you can spend them to heal."
+    }
+  },
+  "autoXp": "After a victory the experience for the defeated enemies is split equally between the heroes.",
+  "attunement": "You can attune to no more than {count, plural, one {# magic item} other {# magic items}}."
+}

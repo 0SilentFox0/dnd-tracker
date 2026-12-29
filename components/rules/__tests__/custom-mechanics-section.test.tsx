@@ -197,6 +197,22 @@ describe('campaign mechanics builder', () => {
         expect(latest[0]?.ability.name).toBe('B');
     });
 
+    it('writes the note for players and drops the field when cleared', async () => {
+        renderWithConfirm(<Harness initial={[courage('A')]} />);
+
+        const note = await screen.findByLabelText(`${ns}.playerNote`, {}, LAZY);
+
+        expect(note.getAttribute('maxlength')).toBe('600');
+
+        fireEvent.change(note, { target: { value: 'Run away' } });
+
+        expect(latest[0]?.playerNote).toBe('Run away');
+
+        fireEvent.change(note, { target: { value: '' } });
+
+        expect(latest[0]).not.toHaveProperty('playerNote');
+    });
+
     it('"who rolls" writes ability.rolls and is absent without a check', async () => {
         renderWithConfirm(<Harness initial={[courage('A')]} />);
 

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { inspirationLine } from './book';
+
 import { type SectionsContribution } from '@/lib/utils/battle/kit';
 
 declare module '@/lib/utils/rules/section-shapes' {
@@ -10,6 +12,12 @@ declare module '@/lib/utils/rules/section-shapes' {
 
 export const INSPIRATION_SECTIONS: SectionsContribution = {
     extend: {
-        outOfCombat: { inspiration: { schema: z.boolean(), default: false } },
+        outOfCombat: {
+            inspiration: {
+                schema: z.boolean(),
+                default: false,
+                bookLine: inspirationLine,
+            },
+        },
     },
 };
