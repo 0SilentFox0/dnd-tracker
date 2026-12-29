@@ -55,6 +55,7 @@ import type richPage from './messages/uk/richPage.json';
 import type ruleBook from './messages/uk/ruleBook.json';
 import type rules from './messages/uk/rules.json';
 import type rulesShare from './messages/uk/rulesShare.json';
+import type rulesSimulator from './messages/uk/rulesSimulator.json';
 import type scenario from './messages/uk/scenario.json';
 import type scenarioDesk from './messages/uk/scenarioDesk.json';
 import type scenarioGraph from './messages/uk/scenarioGraph.json';
@@ -120,6 +121,7 @@ declare module 'next-intl' {
             rules: typeof rules;
             ruleBook: typeof ruleBook;
             rulesShare: typeof rulesShare;
+            rulesSimulator: typeof rulesSimulator;
             battleInterface: typeof import('./messages/uk/battleInterface.json');
             rulesBuilder: typeof import('./messages/uk/rulesBuilder.json');
             skillTree: typeof skillTree;
