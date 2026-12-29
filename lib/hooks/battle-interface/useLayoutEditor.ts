@@ -10,7 +10,9 @@ import { useUnsavedChangesGuard } from '@/lib/hooks/common/confirm/useUnsavedCha
 import type {
     createHudLayout,
     HudBlocksOf,
+    HudMargin,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from '@/lib/utils/common/hud-layout';
@@ -107,6 +109,15 @@ export function useLayoutEditor<Id extends string>(
             },
             resetBlock(id: Id) {
                 applyBlocks(hud.resetBlock(blocks, id));
+            },
+            space(id: Id, spacing: { m?: HudMargin; p?: number }) {
+                applyBlocks(hud.spaceBlock(blocks, id, spacing));
+            },
+            style(id: Id, style: HudStyle) {
+                applyBlocks(hud.styleBlock(blocks, id, style));
+            },
+            lock(id: Id, on: boolean) {
+                applyBlocks(hud.lockBlock(blocks, id, on));
             },
             /** a key outside `presets` is «standard» */
             preset(preset: string) {

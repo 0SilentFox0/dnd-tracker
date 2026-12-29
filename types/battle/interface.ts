@@ -3,8 +3,10 @@ import type { WorldBlocks } from '@/types/campaign/world-interface';
 
 export type {
     HudBlockSpec,
+    HudMargin,
     HudPlace,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from '@/lib/utils/common/hud-layout/types';

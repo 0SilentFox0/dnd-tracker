@@ -13,3 +13,111 @@
 .hud-slot-cell[data-overlay] { z-index: 45; }
 
 [data-hud-grid] [data-hud-call] .call-frame { width: auto; height: auto; flex: 1 1 8rem; aspect-ratio: 16 / 9; }
+
+.hud-slot-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: inherit;
+  align-items: inherit;
+  justify-content: inherit;
+  gap: inherit;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* per-block style: the shared panel classes read the slot; flyouts and dialogs keep their own look */
+.hud-slot-cell[data-bg] { text-shadow: 0 1px 2px var(--palette-page); }
+
+[data-hud-slot]:is([data-frame], [data-bg]) :is(.hud-frame-panel, .hud-glass, .world-glass, .world-ornate):not(:is([data-flyout-open], [role='dialog']) *),
+[data-preview] [data-hud-slot]:is([data-frame], [data-bg]):not([data-hud-slot='timer']) .ds-panel {
+  background: color-mix(in srgb, var(--palette-panel) var(--slot-bg, 100%), transparent);
+}
+
+/* the ornate art paints its own fill: drop it so the colour above shows */
+[data-hud-slot]:is([data-frame], [data-bg]) .hud-frame-panel:not(:is([data-flyout-open], [role='dialog']) *) {
+  border-image: var(--hud-fr-panel) 20 / 20px stretch;
+}
+
+[data-hud-slot][data-frame='ornate'] :is(.hud-glass, .world-glass):not(:is([data-flyout-open], [role='dialog']) *),
+[data-preview] [data-hud-slot][data-frame='ornate']:not([data-hud-slot='timer']) .ds-panel {
+  border: 0 solid transparent;
+  border-radius: 0;
+  border-image: var(--hud-fr-panel) 20 / 20px stretch;
+  box-shadow: none;
+}
+
+[data-hud-slot][data-frame='thin'] :is(.hud-frame-panel, .hud-glass, .world-glass, .world-ornate):not(:is([data-flyout-open], [role='dialog']) *),
+[data-preview] [data-hud-slot][data-frame='thin']:not([data-hud-slot='timer']) .ds-panel {
+  border: 1px solid var(--hud-line);
+  border-image: none;
+  box-shadow: none;
+}
+
+[data-hud-slot][data-frame='none'] :is(.hud-frame-panel, .hud-glass, .world-glass, .world-ornate):not(:is([data-flyout-open], [role='dialog']) *),
+[data-preview] [data-hud-slot][data-frame='none']:not([data-hud-slot='timer']) .ds-panel {
+  border: 0 solid transparent;
+  border-image: none;
+  box-shadow: none;
+  filter: none;
+}
+
+[data-hud-slot]:is([data-frame='thin'], [data-frame='none']) .world-ornate-corner { display: none; }
+
+.hud-slot-backing {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--palette-panel) var(--slot-bg, 100%), transparent);
+}
+
+[data-frame='thin'] > .hud-slot-backing { border: 1px solid var(--hud-line); border-radius: 12px; }
+[data-frame='ornate'] > .hud-slot-backing { border: 0 solid transparent; border-image: var(--hud-fr-panel) 20 / 20px stretch; }
+
+[data-hud-slot][data-font], [data-hud-slot][data-font] .font-hud { font-family: var(--font-body); }
+
+[data-hud-slot][data-font='sans'], [data-hud-slot][data-font='sans'] .font-hud {
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: var(--font-body);
+  --font-hud-sc: var(--font-body);
+  --font-hud-book: var(--font-body);
+  --font-hud-sans: var(--font-body);
+  --font-num: var(--font-body);
+}
+
+[data-hud-slot][data-font='narrow'], [data-hud-slot][data-font='narrow'] .font-hud {
+  --font-body: "Oswald", "Arial Narrow", sans-serif;
+  --font-title: var(--font-body);
+  --font-hud-sc: var(--font-body);
+  --font-hud-book: var(--font-body);
+  --font-hud-sans: var(--font-body);
+  /* only the 500 face is shipped */
+  font-synthesis: none;
+}
+
+/* text size: the factor reaches the Tailwind text-* variables of globals.css */
+[data-hud-slot][data-text] {
+  --text-xs: calc(0.75rem * var(--hud-text-scale));
+  --text-xs--line-height: calc(1rem * var(--hud-text-scale));
+  --text-sm: calc(0.875rem * var(--hud-text-scale));
+  --text-sm--line-height: calc(1.25rem * var(--hud-text-scale));
+  --text-base: calc(1rem * var(--hud-text-scale));
+  --text-base--line-height: calc(1.5rem * var(--hud-text-scale));
+  --text-lg: calc(1.125rem * var(--hud-text-scale));
+  --text-lg--line-height: calc(1.625rem * var(--hud-text-scale));
+  --text-xl: calc(1.375rem * var(--hud-text-scale));
+  --text-xl--line-height: calc(1.75rem * var(--hud-text-scale));
+  --text-2xl: calc(1.75rem * var(--hud-text-scale));
+  --text-2xl--line-height: calc(2.125rem * var(--hud-text-scale));
+  --text-3xl: calc(2.5rem * var(--hud-text-scale));
+  --text-3xl--line-height: calc(2.875rem * var(--hud-text-scale));
+  font-size: calc(1rem * var(--hud-text-scale));
+}
+
+[data-hud-slot][data-text] .leading-4 { line-height: calc(1rem * var(--hud-text-scale)); }
+[data-hud-slot][data-text] .leading-5 { line-height: calc(1.25rem * var(--hud-text-scale)); }
+[data-hud-slot][data-text] .leading-7 { line-height: calc(1.75rem * var(--hud-text-scale)); }
+[data-hud-slot][data-text] .leading-\[17px\] { line-height: calc(17px * var(--hud-text-scale)); }
+[data-hud-slot][data-text] .leading-\[18px\] { line-height: calc(18px * var(--hud-text-scale)); }
+[data-hud-slot][data-text] .h-5.leading-5 { height: calc(1.25rem * var(--hud-text-scale)); }
+[data-hud-slot][data-text] .hud-label { line-height: calc(1rem * var(--hud-text-scale)); }

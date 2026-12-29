@@ -6,6 +6,7 @@ import { HudButton } from '@/components/hud';
 import { usePointerDrag } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type {
+    HudPlacedBlock,
     HudSize,
     HudZone,
     ResolvedHudOf,
@@ -17,7 +18,8 @@ const DRAG_PX = 7;
 export type BlockPreviewOf<Id extends string> = (
     id: Id,
     zone: HudZone,
-    size: HudSize
+    size: HudSize,
+    look: Pick<HudPlacedBlock, 'pad' | 'style' | 'bare'>
 ) => ReactNode;
 
 export function StageBlocks<Id extends string>({
@@ -79,7 +81,7 @@ export function StageBlocks<Id extends string>({
                 className="absolute"
                 style={{ left: px.x, top: px.y, width: px.w, height: px.h }}
             >
-                {preview(id, zone, { w: px.w, h: px.h })}
+                {preview(id, zone, { w: px.w, h: px.h }, at)}
                 {!bare && (
                     <HudButton
                         data-block={id}

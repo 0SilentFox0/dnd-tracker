@@ -60,8 +60,8 @@
   [data-hud-grid] .world-tool-bar.hud-tool-col-v { --hud-cell: 40px; }
 }
 
-[data-hud-grid] .hud-slot-cell > [data-hud-host] { min-height: 0; }
+[data-hud-grid] :is(.hud-slot-cell, .hud-slot-body) > [data-hud-host] { min-height: 0; }
 
 /* the panels tile stands beside the map path, not under it */
 [data-hud-grid] [data-hud-slot="crumbs"] { flex-direction: row; gap: .25rem; align-items: center !important; justify-content: center !important; }
-[data-hud-grid] [data-hud-slot="crumbs"] > [data-hud-host] { width: auto; min-width: 0; flex: 0 1 auto; }
+[data-hud-grid] [data-hud-slot="crumbs"] [data-hud-host] { width: auto; min-width: 0; flex: 0 1 auto; }

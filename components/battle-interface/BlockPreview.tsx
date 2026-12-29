@@ -36,11 +36,13 @@ export function BlockPreview({
     id,
     zone,
     size,
+    look,
     standard,
 }: {
     id: HudBlockId;
     zone: HudZone;
     size: { w: number; h: number };
+    look: Parameters<typeof HudSlot>[0]['look'];
     /** nothing is stored: the battle draws its own screen, not the grid */
     standard: boolean;
 }) {
@@ -61,7 +63,12 @@ export function BlockPreview({
 
     return (
         <div data-hud-grid="" data-preview={id} inert>
-            <HudSlot id={id} zone={zone} px={{ x: 0, y: 0, ...size }}>
+            <HudSlot
+                id={id}
+                zone={zone}
+                px={{ x: 0, y: 0, ...size }}
+                look={look}
+            >
                 {standard && SIZED_BY_SLOT.includes(id) ? (
                     <HudSlotContext value={null}>{block}</HudSlotContext>
                 ) : (

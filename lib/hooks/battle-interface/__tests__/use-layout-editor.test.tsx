@@ -154,6 +154,36 @@ describe('useLayoutEditor', () => {
         expect(result.current.draft.blocks.dm?.z).toBe('l1');
     });
 
+    it('spaces, styles and locks a block, each one a history step', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.space('dm', { m: 8 }));
+        act(() => result.current.edit.style('dm', { bg: 60 }));
+        act(() => result.current.edit.lock('dm', true));
+
+        expect(result.current.draft.blocks.dm).toMatchObject({
+            m: 8,
+            s: { bg: 60 },
+            lock: true,
+        });
+        expect(result.current.view.resolved?.placed.dm?.style).toEqual({
+            bg: 60,
+        });
+
+        act(() => result.current.edit.undo());
+
+        expect(result.current.draft.blocks.dm).not.toHaveProperty('lock');
+    });
+
+    it('does not turn the grid on for a default style', () => {
+        const { result } = setup();
+
+        act(() => result.current.edit.style('dm', { scale: 100 }));
+        act(() => result.current.edit.lock('dm', false));
+
+        expect(result.current.draft.standard).toBe(true);
+    });
+
     it('resolves the screen for the chosen viewer and size', () => {
         const { result } = setup();
 

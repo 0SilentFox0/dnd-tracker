@@ -1,12 +1,22 @@
 import { zoneStates } from './draft';
-import { planMove, resetBlock, resizeBlock, toggleBlock } from './edit';
+import {
+    lockBlock,
+    planMove,
+    resetBlock,
+    resizeBlock,
+    spaceBlock,
+    styleBlock,
+    toggleBlock,
+} from './edit';
 import { readBlocks } from './read';
 import { overlapsOf } from './rect';
 import { resolveHud } from './resolve';
 import type {
     HudBlocksOf,
+    HudMargin,
     HudRegistry,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from './types';
@@ -14,13 +24,30 @@ import { layoutIssues } from './validate';
 
 export type { ZoneState } from './draft';
 export { type Rect, sharesScreen, zoneRect } from './rect';
-export type { ResolvedHudOf } from './resolve';
+export type { HudPlacedBlock, ResolvedHudOf } from './resolve';
+export {
+    fitSpacing,
+    HUD_MARGIN_MAX,
+    HUD_PADDING_MAX,
+    marginSides,
+} from './spacing';
+export {
+    cleanPlace,
+    HUD_BG,
+    HUD_FONTS,
+    HUD_FRAMES,
+    HUD_SCALES,
+    HUD_TEXTS,
+    styleIssue,
+} from './style';
 export type {
     HudBlocksOf,
     HudBlockSpec,
+    HudMargin,
     HudPlace,
     HudRegistry,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from './types';
@@ -53,6 +80,15 @@ export function createHudLayout<Id extends string>(registry: HudRegistry<Id>) {
             toggleBlock(registry, blocks, id, on),
         resetBlock: (blocks: Blocks, id: Id) =>
             resetBlock(registry, blocks, id),
+        spaceBlock: (
+            blocks: Blocks,
+            id: Id,
+            spacing: { m?: HudMargin; p?: number }
+        ) => spaceBlock(registry, blocks, id, spacing),
+        styleBlock: (blocks: Blocks, id: Id, style: HudStyle) =>
+            styleBlock(registry, blocks, id, style),
+        lockBlock: (blocks: Blocks, id: Id, on: boolean) =>
+            lockBlock(registry, blocks, id, on),
         zoneStates: (blocks: Blocks, id: Id | null) =>
             zoneStates(registry, blocks, id),
         layoutIssues: (blocks: Blocks) => layoutIssues(registry, blocks),

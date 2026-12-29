@@ -25,8 +25,30 @@ export interface HudSize {
     h: number;
 }
 
+/** px; one number or each side */
+export type HudMargin =
+    | number
+    | [top: number, right: number, bottom: number, left: number];
+
+/** An absent field is the block's own look; the default values are never stored */
+export interface HudStyle {
+    frame?: 'ornate' | 'thin' | 'none';
+    /** % opacity of the background */
+    bg?: number;
+    /** % of the whole content */
+    scale?: 85 | 100 | 115 | 130;
+    font?: 'book' | 'sans' | 'narrow';
+    /** % of the text alone */
+    text?: 90 | 100 | 110 | 120;
+}
+
 export interface HudPlace extends HudSize {
     z: HudZone;
+    /** shrinks the block inside its cells */
+    m?: HudMargin;
+    p?: number;
+    s?: HudStyle;
+    lock?: true;
 }
 
 export type HudViewer = 'dm' | 'player';
@@ -44,6 +66,10 @@ export interface HudBlockSpec {
     required?: true;
     defaultOff?: true;
     warnOff?: true;
+    /** frame and background cannot be set: the block paints its own */
+    style?: 'scale';
+    /** no frame of its own: the slot draws a backing for one */
+    bare?: true;
 }
 
 /** null = switched off, absent = unknown to the stored save */

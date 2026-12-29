@@ -1,9 +1,11 @@
 import { type Rect, rectsOverlap, sharesScreen, zoneRect } from './rect';
+import { fitSpacing } from './spacing';
 import type {
     HudBlocksOf,
     HudPlace,
     HudRegistry,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from './types';
@@ -13,8 +15,18 @@ import { clamp } from '@/lib/utils/common/clamp';
 
 const GAP_PX = 4;
 
+export interface HudPlacedBlock {
+    zone: HudZone;
+    cells: Rect;
+    /** margins already taken off */
+    px: Rect;
+    pad?: number;
+    style?: HudStyle;
+    bare?: true;
+}
+
 export interface ResolvedHudOf<Id extends string> {
-    placed: Partial<Record<Id, { zone: HudZone; cells: Rect; px: Rect }>>;
+    placed: Partial<Record<Id, HudPlacedBlock>>;
     folded: Id[];
     /** 0..100 */
     openShare: number;
@@ -25,6 +37,8 @@ interface Item<Id extends string> {
     saved: HudPlace;
     min: HudSize;
     want: HudSize;
+    /** px the content needs */
+    floor: HudSize;
 }
 
 interface Placed<Id extends string> {
@@ -41,7 +55,11 @@ function itemOf<Id extends string>(
 ): Item<Id> {
     const { min, max, px } = blocks[id];
 
-    const floor = saved.h > saved.w && px.col ? px.col : px.row;
+    const own = saved.h > saved.w && px.col ? px.col : px.row;
+
+    const scale = (saved.s?.scale ?? 100) / 100;
+
+    const floor = { w: own.w * scale, h: own.h * scale };
 
     const least = {
         w: Math.max(min.w, Math.ceil((floor.w + GAP_PX) / cell.w)),
@@ -51,6 +69,7 @@ function itemOf<Id extends string>(
     return {
         id,
         saved,
+        floor,
         min: least,
         want: {
             w: clamp(saved.w, least.w, Math.max(least.w, max.w)),
@@ -165,16 +184,32 @@ export function resolveHud<Id extends string>(
     let covered = 0;
 
     for (const { id, zone, cells } of placed) {
+        const item = items.find((i) => i.id === id);
+
+        if (!item) continue;
+
+        const { floor, saved } = item;
+
         covered += cells.w * cells.h;
-        result.placed[id] = {
-            zone,
-            cells,
-            px: {
+
+        const { px, pad } = fitSpacing(
+            {
                 x: HUD_PADDING_PX + cells.x * cell.w + GAP_PX / 2,
                 y: HUD_PADDING_PX + cells.y * cell.h + GAP_PX / 2,
                 w: cells.w * cell.w - GAP_PX,
                 h: cells.h * cell.h - GAP_PX,
             },
+            floor,
+            saved
+        );
+
+        result.placed[id] = {
+            zone,
+            cells,
+            px,
+            ...(pad > 0 && { pad }),
+            ...(saved.s && { style: saved.s }),
+            ...(registry.blocks[id].bare && { bare: true as const }),
         };
     }
 

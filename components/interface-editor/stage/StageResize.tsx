@@ -111,7 +111,8 @@ export function StageResize<Id extends string>({
                 {Math.round(px.w)} × {Math.round(px.h)}
             </div>
             {Object.entries(HANDLES).map(([name, edges]) => {
-                const active = moves(edges.x, ax) && moves(edges.y, ay);
+                const active =
+                    !place.lock && moves(edges.x, ax) && moves(edges.y, ay);
 
                 return (
                     <div

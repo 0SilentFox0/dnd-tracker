@@ -1,4 +1,5 @@
 import { blockersOf } from './rect';
+import { cleanPlace } from './style';
 import type { HudBlocksOf, HudPlace, HudRegistry, HudZone } from './types';
 import { HUD_ZONES } from './zones';
 
@@ -13,7 +14,9 @@ function placeOf<Id extends string>(
     id: Id,
     raw: unknown
 ): HudPlace {
-    const { zones, min, max, default: base } = registry.blocks[id];
+    const spec = registry.blocks[id];
+
+    const { zones, min, max, default: base } = spec;
 
     const stored = isRecord(raw) ? raw : {};
 
@@ -29,6 +32,7 @@ function placeOf<Id extends string>(
         z: isZone(stored.z) && zones.includes(stored.z) ? stored.z : base.z,
         w: side('w'),
         h: side('h'),
+        ...cleanPlace(spec, stored),
     };
 }
 
@@ -43,7 +47,7 @@ function freeSeat<Id extends string>(
 
     for (const size of [place, min])
         for (const z of [place.z, ...zones]) {
-            const next = { z, w: size.w, h: size.h };
+            const next = { ...place, z, w: size.w, h: size.h };
 
             if (!blockersOf(registry, blocks, id, next).length) return next;
         }

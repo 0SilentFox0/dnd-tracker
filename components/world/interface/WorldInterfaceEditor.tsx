@@ -24,8 +24,13 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
                 nameOf: (id) => t(`blocks.${id}`),
                 describe: (id) => t(`about.${id}`),
             }}
-            preview={(id, zone, size) => (
-                <WorldBlockPreview id={id} zone={zone} size={size} />
+            preview={(id, zone, size, look) => (
+                <WorldBlockPreview
+                    id={id}
+                    zone={zone}
+                    size={size}
+                    look={look}
+                />
             )}
             extras={{
                 notice: <OnboardingHint id="dm.world-interface" />,

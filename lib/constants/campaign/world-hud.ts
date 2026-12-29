@@ -82,6 +82,7 @@ export const WORLD_HUD: HudRegistry<WorldBlockId> = {
             default: at('bl2', 6, 5),
             px: { row: size(220, 120) },
             audience: 'all',
+            style: 'scale',
             defaultOff: true,
         },
         filters: {

@@ -1,15 +1,19 @@
 import { blockersOf } from './rect';
+import { HUD_MARGIN_MAX, HUD_PADDING_MAX } from './spacing';
+import { cleanPlace } from './style';
 import type {
     HudBlocksOf,
+    HudMargin,
     HudPlace,
     HudRegistry,
     HudSize,
+    HudStyle,
     HudZone,
 } from './types';
 
 import { clamp } from '@/lib/utils/common/clamp';
 
-/** null = not possible: foreign zone, block off, or nothing to swap with */
+/** null = not possible: foreign zone, block off or locked, or nothing to swap with */
 export function planMove<Id extends string>(
     registry: HudRegistry<Id>,
     blocks: HudBlocksOf<Id>,
@@ -18,7 +22,8 @@ export function planMove<Id extends string>(
 ): { blocks: HudBlocksOf<Id>; swap?: Id } | null {
     const place = blocks[id];
 
-    if (!place || !registry.blocks[id].zones.includes(z)) return null;
+    if (!place || place.lock || !registry.blocks[id].zones.includes(z))
+        return null;
 
     const moved: HudPlace = { ...place, z };
 
@@ -31,6 +36,7 @@ export function planMove<Id extends string>(
     if (
         rest.length ||
         !theirs ||
+        theirs.lock ||
         !registry.blocks[other].zones.includes(place.z)
     )
         return null;
@@ -57,7 +63,7 @@ export function resizeBlock<Id extends string>(
 ): HudBlocksOf<Id> {
     const place = blocks[id];
 
-    if (!place) return blocks;
+    if (!place || place.lock) return blocks;
 
     const { min, max } = registry.blocks[id];
 
@@ -81,7 +87,7 @@ export function resizeBlock<Id extends string>(
     return { ...blocks, [id]: at };
 }
 
-/** null = a required block, or no room to switch it on */
+/** null = a required or locked block, or no room to switch it on */
 export function toggleBlock<Id extends string>(
     registry: HudRegistry<Id>,
     blocks: HudBlocksOf<Id>,
@@ -90,7 +96,10 @@ export function toggleBlock<Id extends string>(
 ): HudBlocksOf<Id> | null {
     const spec = registry.blocks[id];
 
-    if (!on) return spec.required ? null : { ...blocks, [id]: null };
+    if (!on)
+        return spec.required || blocks[id]?.lock
+            ? null
+            : { ...blocks, [id]: null };
 
     if (blocks[id]) return blocks;
 
@@ -115,7 +124,7 @@ export function resetBlock<Id extends string>(
 ): HudBlocksOf<Id> {
     const place = blocks[id];
 
-    if (!place) return blocks;
+    if (!place || place.lock) return blocks;
 
     const { default: base } = registry.blocks[id];
 
@@ -125,3 +134,56 @@ export function resetBlock<Id extends string>(
 
     return next ? { ...blocks, [id]: next } : blocks;
 }
+
+/** The block with `patch` over it; a default value clears the field */
+function patched<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
+    patch: (place: HudPlace) => Partial<HudPlace>
+): HudBlocksOf<Id> {
+    const place = blocks[id];
+
+    if (!place) return blocks;
+
+    const next = { ...place, ...patch(place) };
+
+    const { z, w, h } = next;
+
+    const clean = cleanPlace(registry.blocks[id], { ...next });
+
+    return { ...blocks, [id]: { z, w, h, ...clean } };
+}
+
+const within = (value: number, max: number) =>
+    clamp(Math.round(value) || 0, 0, max);
+
+const marginWithin = (m: HudMargin): HudMargin =>
+    typeof m === 'number'
+        ? within(m, HUD_MARGIN_MAX)
+        : (m.map((side) => within(side, HUD_MARGIN_MAX)) as HudMargin);
+
+export const spaceBlock = <Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
+    { m, p }: { m?: HudMargin; p?: number }
+) =>
+    patched(registry, blocks, id, () => ({
+        ...(m !== undefined && { m: marginWithin(m) }),
+        ...(p !== undefined && { p: within(p, HUD_PADDING_MAX) }),
+    }));
+
+export const styleBlock = <Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
+    style: HudStyle
+) => patched(registry, blocks, id, ({ s }) => ({ s: { ...s, ...style } }));
+
+export const lockBlock = <Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id,
+    on: boolean
+) => patched(registry, blocks, id, () => ({ lock: on || undefined }));

@@ -146,14 +146,21 @@ export function WorldBlockPreview({
     id,
     zone,
     size,
+    look,
 }: {
     id: WorldBlockId;
     zone: HudZone;
     size: HudSize;
+    look: Parameters<typeof HudSlot>[0]['look'];
 }) {
     return (
         <div data-hud-grid="" data-preview={id} inert>
-            <HudSlot id={id} zone={zone} px={{ x: 0, y: 0, ...size }}>
+            <HudSlot
+                id={id}
+                zone={zone}
+                px={{ x: 0, y: 0, ...size }}
+                look={look}
+            >
                 <Content id={id} />
             </HudSlot>
         </div>

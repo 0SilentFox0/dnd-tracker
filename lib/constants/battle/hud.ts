@@ -31,6 +31,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('br', 11, 3),
         px: { row: size(306, 96) },
         audience: 'all',
+        style: 'scale',
         required: true,
     },
     initiative: {
@@ -40,6 +41,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('tc', 10, 2),
         px: { row: size(200, 78), col: size(64, 200) },
         audience: 'all',
+        bare: true,
         warnOff: true,
     },
     tools: {
@@ -100,6 +102,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('t2', 5, 1),
         px: { row: size(120, 28) },
         audience: 'all',
+        bare: true,
         defaultOff: true,
     },
     party: {
@@ -140,6 +143,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('r3', 4, 5),
         px: { row: size(150, 40) },
         audience: 'player',
+        style: 'scale',
     },
 };
 

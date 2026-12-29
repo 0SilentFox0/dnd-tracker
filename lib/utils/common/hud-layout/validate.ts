@@ -1,9 +1,10 @@
 import { overlapsOf } from './rect';
+import { styleIssue } from './style';
 import type { HudBlocksOf, HudRegistry } from './types';
 
 export interface LayoutIssue {
     path: string;
-    code: 'zone' | 'size' | 'required' | 'overlap';
+    code: 'zone' | 'size' | 'required' | 'overlap' | 'style';
 }
 
 export function layoutIssues<Id extends string>(
@@ -18,7 +19,9 @@ export function layoutIssues<Id extends string>(
     for (const id of Object.keys(blocks) as Id[]) {
         const place = blocks[id];
 
-        const { zones, min, max, required } = registry.blocks[id];
+        const spec = registry.blocks[id];
+
+        const { zones, min, max, required } = spec;
 
         if (!place) {
             if (required) add(id, 'required');
@@ -35,6 +38,8 @@ export function layoutIssues<Id extends string>(
             place.h > max.h
         )
             add(id, 'size');
+
+        if (styleIssue(spec, place.s)) add(id, 'style');
     }
 
     for (const [, lesser] of overlapsOf(registry, blocks))
