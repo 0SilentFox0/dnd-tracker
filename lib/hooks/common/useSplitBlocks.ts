@@ -9,43 +9,24 @@ import {
     useState,
 } from 'react';
 
-import { type Piece, splitByPrefix } from '@/lib/utils/common/book/split';
+import {
+    type Measured,
+    type Piece,
+    probeBlocks,
+    type SplitBlock,
+    splitIntoPieces,
+} from '@/lib/utils/common/book/split';
 
-export interface SplitBlock {
-    /** Parts the block may be divided into */
-    atoms: number;
-    keepWithNext?: boolean;
-    /** Height to spare on a continuation, for parts that do not add up exactly (text) */
-    slack?: number;
-}
+export type { SplitBlock };
 
-interface Measured {
+interface Keyed extends Measured {
     key: string;
-    gap: number;
-    heights: number[];
-    /** Block index to its prefix heights */
-    prefixes: Record<number, number[]>;
 }
 
 const heightOf = (el: Element) => el.getBoundingClientRect().height;
 
-/** Room on the page for a block that follows its headings */
-function roomFor(
-    blocks: readonly SplitBlock[],
-    measured: Measured,
-    index: number,
-    page: number
-) {
-    let room = page;
-
-    for (let i = index - 1; i >= 0 && blocks[i].keepWithNext; i--)
-        room -= measured.heights[i] + measured.gap;
-
-    return room;
-}
-
 /**
- * Divides the blocks higher than a page. `columnRef` holds every block whole; `probeRef` holds,
+ * Divides the blocks that do not fit their page. `columnRef` holds every block whole; `probeRef` holds,
  * for each of `probes`, the block with its first 0..atoms parts (`data-probe` = block index).
  */
 export function useSplitBlocks(opts: {
@@ -64,7 +45,7 @@ export function useSplitBlocks(opts: {
 
     const probeRef = useRef<HTMLDivElement | null>(null);
 
-    const [measured, setMeasured] = useState<Measured | null>(null);
+    const [measured, setMeasured] = useState<Keyed | null>(null);
 
     const sync = useCallback(() => {
         const column = columnRef.current;
@@ -79,7 +60,7 @@ export function useSplitBlocks(opts: {
             (prefixes[block] ??= []).push(heightOf(el));
         }
 
-        const next: Measured = {
+        const next: Keyed = {
             key: resetKey,
             gap: parseFloat(getComputedStyle(column).rowGap) || 0,
             heights: Array.from(column.children, heightOf),
@@ -109,34 +90,20 @@ export function useSplitBlocks(opts: {
             : null;
 
     const probes = useMemo(
-        () =>
-            current
-                ? blocks.flatMap((block, i) =>
-                      block.atoms > 1 &&
-                      current.heights[i] >
-                          roomFor(blocks, current, i, pageHeight) + 0.5
-                          ? [i]
-                          : []
-                  )
-                : [],
+        () => (current ? probeBlocks(blocks, current, pageHeight) : []),
         [blocks, current, pageHeight]
     );
 
     const pieces = useMemo(
         () =>
-            blocks.flatMap((block, i): Piece[] => {
-                const prefix = current?.prefixes[i];
-
-                if (prefix?.length !== block.atoms + 1 || !probes.includes(i))
-                    return [{ block: i, from: 0, to: block.atoms }];
-
-                return splitByPrefix(prefix, {
-                    first: roomFor(blocks, current!, i, pageHeight),
-                    page: pageHeight,
-                    slack: block.slack,
-                }).map((range) => ({ block: i, ...range }));
-            }),
-        [blocks, current, probes, pageHeight]
+            current
+                ? splitIntoPieces(blocks, current, pageHeight)
+                : blocks.map(({ atoms }, i) => ({
+                      block: i,
+                      from: 0,
+                      to: atoms,
+                  })),
+        [blocks, current, pageHeight]
     );
 
     return { columnRef, probeRef, probes, pieces };

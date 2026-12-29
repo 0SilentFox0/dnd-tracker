@@ -13,7 +13,7 @@ const MIN_QUERY = 2;
 
 const MAX_HITS = 20;
 
-/** One hit per card or lore block, at the first part that holds the query */
+/** One hit per card or lore block, at the first part that holds the query; title matches first */
 export function searchBook(
     sections: readonly BookSectionView[],
     query: string
@@ -23,6 +23,8 @@ export function searchBook(
     if (needle.length < MIN_QUERY) return [];
 
     const has = (text: string) => text.toLocaleLowerCase().includes(needle);
+
+    const titled: BookHit[] = [];
 
     const hits: BookHit[] = [];
 
@@ -60,11 +62,18 @@ export function searchBook(
 
             if (atom < 0) continue;
 
-            hits.push({ section: section.id, block: index, atom, title });
+            const named =
+                (block.kind === 'card' && has(block.card.title)) ||
+                (block.kind === 'chapter' && has(block.title));
 
-            if (hits.length === MAX_HITS) return hits;
+            (named ? titled : hits).push({
+                section: section.id,
+                block: index,
+                atom,
+                title,
+            });
         }
     }
 
-    return hits;
+    return [...titled, ...hits].slice(0, MAX_HITS);
 }

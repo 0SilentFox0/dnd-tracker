@@ -42,6 +42,22 @@ describe('searchBook', () => {
         ]);
     });
 
+    it('puts title matches first', () => {
+        const cards = (...list: [string, string][]): BookSectionView => ({
+            id: 'mechanics',
+            title: 'Rules',
+            kind: 'cards',
+            cards: list.map(([title, gist]) => ({ title, gist })),
+        });
+
+        expect(
+            searchBook(
+                [cards(['Lair', 'after initiative'], ['Initiative', 'd20'])],
+                'initiative'
+            ).map((hit) => hit.title)
+        ).toEqual(['Initiative', 'Lair']);
+    });
+
     it('needs two characters', () => {
         expect(searchBook(sections, 'd')).toEqual([]);
     });

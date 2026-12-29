@@ -19,6 +19,7 @@ import {
     useCampaignLoreSaving,
 } from '@/lib/hooks/campaign-lore';
 import { useConfirm } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 import { EMPTY_DOC, isDocEmpty } from '@/lib/utils/scenario/doc';
 import type {
     CampaignLore,
@@ -214,7 +215,18 @@ function LoreDesk({
                     <p className="text-hud-muted">{t('editor.empty')}</p>
                 )}
             </div>
-            <DraftSaveStatus status={status} reload={() => void reload()} />
+            {/* a lost save must be seen from anywhere in a long chapter */}
+            <div
+                className={cn(
+                    (status.state === 'conflict' || status.state === 'error') &&
+                        'sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page'
+                )}
+            >
+                <DraftSaveStatus
+                    status={status}
+                    reload={() => void reload()}
+                />
+            </div>
         </div>
     );
 }

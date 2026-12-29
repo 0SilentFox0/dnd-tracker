@@ -190,7 +190,9 @@ describe('LorePanel', () => {
         );
         leave();
 
-        await screen.findByRole('alert');
+        const alert = await screen.findByRole('alert');
+
+        expect(alert.parentElement?.className).toContain('sticky');
         expect(rows()[0]).toBe('ruleBook.lore.templates.history');
 
         fireEvent.click(

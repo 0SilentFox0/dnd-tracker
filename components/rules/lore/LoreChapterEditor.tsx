@@ -90,6 +90,7 @@ export function LoreChapterEditor({
                 doc={chapter.doc}
                 image={image}
                 label={title}
+                flush
                 onChange={actions.write}
             />
         </div>

@@ -113,7 +113,8 @@ function Loaded({
     const ownText = (key: string, part: 'label' | 'description') => {
         if (key === 'system') return t(`system.${part}`);
 
-        if (key === LORE_KEY) return tb(`lore.${part}`);
+        if (key === LORE_KEY)
+            return tb(part === 'label' ? 'lore.title' : 'lore.description');
 
         if (key === MODULES_KEY)
             return part === 'label'

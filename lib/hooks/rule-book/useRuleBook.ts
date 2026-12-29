@@ -32,7 +32,10 @@ const HASH = '#book-';
 const TEXT_SLACK = 30;
 
 /** From this page width the list of rules stands in two columns */
-const TWO_COLUMNS = 480;
+const TWO_COLUMNS = 300;
+
+/** Rows of the list of rules that may not be left alone on a page */
+const MIN_LIST_TAIL = 3;
 
 /** Where the reader is: a part of a block, so that a re-layout keeps the place */
 interface Position {
@@ -64,6 +67,11 @@ const splitBlockOf = (block: RuleBlock): SplitBlock => ({
     atoms: blockAtoms(block),
     keepWithNext: block.kind === 'ribbon' || block.kind === 'chapter',
     slack: block.kind === 'node' ? TEXT_SLACK : 0,
+    splitInPlace: block.kind === 'node',
+    ...(block.kind === 'contents' && {
+        minTail: MIN_LIST_TAIL,
+        redundantUpTo: block.entries[block.entries.length - 1].block,
+    }),
 });
 
 export function useRuleBook(
