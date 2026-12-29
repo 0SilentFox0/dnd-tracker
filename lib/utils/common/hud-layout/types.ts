@@ -40,6 +40,8 @@ export interface HudStyle {
     font?: 'book' | 'sans' | 'narrow';
     /** % of the text alone */
     text?: 90 | 100 | 110 | 120;
+    /** % of the portraits alone */
+    avatar?: 80 | 100 | 125 | 150;
 }
 
 export interface HudPlace extends HudSize {
@@ -73,6 +75,8 @@ export interface HudBlockSpec {
     warnOff?: true;
     /** frame and background cannot be set: the block paints its own */
     style?: 'scale';
+    /** has portraits; which sides of its minimum grow with them: `across` = across the track */
+    portrait?: 'whole' | 'across';
     /** no frame of its own: the slot draws a backing for one */
     bare?: true;
     /** may be duplicated: it only shows data */

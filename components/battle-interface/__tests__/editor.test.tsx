@@ -207,7 +207,7 @@ describe('InterfaceEditor', () => {
 
         expect(screen.getByTestId('stage-dm')).toBeTruthy();
 
-        click(/editor\.viewerPlayer/, 'radio');
+        click(/editor\.playerEyes/, 'switch');
 
         expect(screen.queryByTestId('stage-dm')).toBeNull();
         expect(screen.queryByTestId('stage-palette')).toBeNull();
@@ -257,7 +257,7 @@ describe('InterfaceEditor', () => {
 
         expect(preview('timer')?.textContent).toContain('90');
         expect(preview('log')?.textContent).toContain('battle.log');
-        click(/editor\.viewerPlayer/, 'radio');
+        click(/editor\.playerEyes/, 'switch');
 
         expect(fetched).not.toHaveBeenCalled();
     });
@@ -291,7 +291,7 @@ describe('InterfaceEditor', () => {
         expect(has('battle.drawers.log')).not.toBeNull();
         expect(has('battleDm.drawer.reopen')).not.toBeNull();
 
-        click(/editor\.viewerPlayer/, 'radio');
+        click(/editor\.playerEyes/, 'switch');
 
         expect(has('battle.drawers.settings')).not.toBeNull();
         expect(has('battleDm.drawer.reopen')).toBeNull();
@@ -412,8 +412,17 @@ describe('InterfaceEditor', () => {
         for (const name of [/tabs\.battle/, /tabs\.world/])
             expect(screen.getByRole('link', { name })).toBeTruthy();
 
-        for (const name of [/presets\.standard/, /viewerDm/, /viewerPlayer/])
-            expect(screen.getByRole('radio', { name })).toBeTruthy();
+        expect(
+            screen.getByRole('radio', { name: /presets\.standard/ })
+        ).toBeTruthy();
+        expect(screen.queryByRole('radio', { name: /viewer/ })).toBeNull();
+
+        for (const group of ['mode', 'view', 'canvas', 'resolution'])
+            expect(
+                screen.getByRole('group', {
+                    name: new RegExp(`groups\\.${group}`),
+                })
+            ).toBeTruthy();
 
         expect(
             screen.getByRole('combobox', { name: /editor\.screen/ })
@@ -439,13 +448,13 @@ describe('InterfaceEditor', () => {
         expect(screen.getByTestId('row-palette')).toBeTruthy();
     });
 
-    it('looks through the eyes of a player and gives the viewer back', () => {
+    it('looks through the eyes of a player without leaving the editor', () => {
         renderEditor();
 
         click(/editor\.playerEyes/, 'switch');
 
         expect(screen.queryByTestId('stage-dm')).toBeNull();
-        expect(screen.queryByTestId('row-dock')).toBeNull();
+        expect(screen.getByTestId('row-audio')).toBeTruthy();
 
         click(/editor\.playerEyes/, 'switch');
 
@@ -513,13 +522,12 @@ describe('InterfaceEditor', () => {
         expect(screen.queryByTestId('drop-b2')).toBeNull();
     });
 
-    it('keeps the grid note in the top bar, only for the standard layout', () => {
+    it('tips about the grid in the footer while the layout is standard', () => {
         renderEditor();
 
         const note = () => screen.queryByText(/editor\.gridNote/);
 
-        expect(note()?.closest('header')).toBeTruthy();
-        expect(note()?.getAttribute('title')).toContain('gridNote');
+        expect(note()?.closest('footer')).toBeTruthy();
 
         click(/presets\.video/, 'radio');
 
@@ -694,13 +702,40 @@ describe('InterfaceEditor', () => {
     it('shows the zoom and fits back by a press on it', () => {
         renderEditor();
 
-        const percent = () => screen.getByRole('button', { name: /editor\.fit/ });
+        const caption = () =>
+            screen.getByRole('group', { name: /groups\.canvas/ }).textContent;
 
         click(/editor\.zoomIn/);
-        expect(percent().textContent).toBe('125%');
+        expect(caption()).toContain('125%');
 
-        fireEvent.click(percent());
-        expect(percent().textContent).toBe('100%');
+        click(/editor\.fit/);
+        expect(caption()).toContain('100%');
+    });
+
+    it('toggles the grid and the guides by pressed buttons', () => {
+        renderEditor();
+
+        for (const name of [/editor\.grid$/, /editor\.guides$/]) {
+            const button = screen.getByRole('button', { name });
+
+            expect(button.getAttribute('aria-pressed')).toBe('true');
+            fireEvent.click(button);
+            expect(button.getAttribute('aria-pressed')).toBe('false');
+        }
+    });
+
+    it('offers the portrait size only to a block with portraits', () => {
+        renderEditor();
+
+        const field = () =>
+            screen.queryByRole('radiogroup', { name: /editor\.avatar/ });
+
+        pick('hero');
+        openTab('style');
+        expect(field()).toBeTruthy();
+
+        pick('palette');
+        expect(field()).toBeNull();
     });
 
     const tile = (name: RegExp) => screen.getByRole('button', { name });

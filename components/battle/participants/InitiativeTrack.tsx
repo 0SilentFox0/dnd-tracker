@@ -23,6 +23,7 @@ import {
 import { cn } from '@/lib/utils';
 import {
     currentRoundQueue,
+    portraitFit,
     queueItemSize,
     queueKeys,
     type QueueLayout,
@@ -114,6 +115,12 @@ export const InitiativeTrack = memo(function InitiativeTrack({
 
     const { vertical, compact } = layout;
 
+    const slot = useHudSlot();
+
+    const portrait = slot?.portrait
+        ? portraitFit(layout, slot.portrait, vertical ? slot.px.w : slot.px.h)
+        : 1;
+
     const [showNext, setShowNext] = useState(false);
 
     const currentRound = useMemo(
@@ -155,7 +162,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     });
 
     // in a grid slot the toggle stays outside the scroll box and no portrait is cut
-    const fitted = !!useHudSlot() && !vertical && !wrap;
+    const fitted = !!slot && !vertical && !wrap;
 
     useWholeChips(track, fitted, keys.join());
 
@@ -224,10 +231,9 @@ export const InitiativeTrack = memo(function InitiativeTrack({
                                         'animate-[hud-turn_.6s_ease-out]'
                                 )}
                                 participant={e.participant}
-                                size={queueItemSize(
-                                    layout,
-                                    wrapSize,
-                                    e.current
+                                size={Math.round(
+                                    queueItemSize(layout, wrapSize, e.current) *
+                                        portrait
                                 )}
                                 current={e.current}
                                 marks={{

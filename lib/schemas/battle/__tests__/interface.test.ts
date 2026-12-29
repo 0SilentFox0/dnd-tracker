@@ -41,6 +41,25 @@ describe('uiLayoutBodySchema: spacing, style and lock', () => {
         expect(ok({ lock: false })).toBe(false);
     });
 
+    it('takes a portrait size from its steps only', () => {
+        const size = (avatar: number) =>
+            uiLayoutBodySchema.safeParse(body('hero', { s: { avatar } }))
+                .success;
+
+        expect(size(125)).toBe(true);
+        expect(size(110)).toBe(false);
+    });
+
+    it('refuses a portrait size on a block without portraits', () => {
+        const parsed = uiLayoutBodySchema.parse(
+            body('log', { s: { avatar: 125 } })
+        );
+
+        expect(
+            battleHud.layoutIssues(parsed.layout!.blocks ?? {})
+        ).toContainEqual({ path: 'blocks.log', code: 'style' });
+    });
+
     it('leaves an unsupported style to the layout check', () => {
         const parsed = uiLayoutBodySchema.parse(
             body('dock', { s: { frame: 'thin' } })

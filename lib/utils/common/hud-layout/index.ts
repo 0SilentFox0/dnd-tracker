@@ -50,6 +50,7 @@ export {
 } from './spacing';
 export {
     cleanPlace,
+    HUD_AVATARS,
     HUD_BG,
     HUD_FONTS,
     HUD_FRAMES,

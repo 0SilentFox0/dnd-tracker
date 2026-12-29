@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
+import { HudSlotContext } from '@/components/battle/scene/layout/grid/hud-slot-context';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
@@ -166,6 +167,34 @@ describe('InitiativeTrack layouts', () => {
         [
             ...container.querySelectorAll<HTMLElement>('[data-fx-participant]'),
         ].map((el) => el.style.width);
+
+    it('takes the portrait size of its slot', () => {
+        const widths = (portrait?: number) => {
+            const { container, unmount } = render(
+                <HudSlotContext
+                    value={{
+                        side: 'top',
+                        flow: 'row',
+                        px: { w: 800, h: 200 },
+                        portrait,
+                    }}
+                >
+                    <InitiativeTrack />
+                </HudSlotContext>,
+                { wrapper: fakeScene().wrapper }
+            );
+
+            const found = sizes(container);
+
+            unmount();
+
+            return found;
+        };
+
+        expect(widths(1.5)).toEqual(
+            widths().map((width) => `${parseInt(width) * 1.5}px`)
+        );
+    });
 
     it('a wrapped track fits its longest round into one row', () => {
         vi.stubGlobal(

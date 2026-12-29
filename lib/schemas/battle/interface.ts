@@ -4,6 +4,7 @@ import { HUD_BLOCKS, HUD_ZONES } from '@/lib/constants/battle/hud';
 import { WORLD_HUD } from '@/lib/constants/campaign/world-hud';
 import {
     copyOf,
+    HUD_AVATARS,
     HUD_FONTS,
     HUD_FRAMES,
     HUD_MARGIN_MAX,
@@ -39,6 +40,7 @@ const styleSchema = z.strictObject({
     scale: z.literal(HUD_SCALES).optional(),
     font: z.enum(HUD_FONTS).optional(),
     text: z.literal(HUD_TEXTS).optional(),
+    avatar: z.literal(HUD_AVATARS).optional(),
 });
 
 const placeSchema = z.strictObject({

@@ -10,6 +10,7 @@ import { Slider } from '@/components/ui/slider';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import {
     baseOf,
+    HUD_AVATARS,
     HUD_BG,
     HUD_FONTS,
     HUD_FRAMES,
@@ -25,6 +26,7 @@ const RESET: HudStyle = {
     scale: undefined,
     font: undefined,
     text: undefined,
+    avatar: undefined,
 };
 
 const FONT_FAMILY: Record<NonNullable<HudStyle['font']>, string> = {
@@ -166,6 +168,17 @@ export function StyleTab<Id extends string>({
                 value={style.scale ?? 100}
                 onChange={(scale) => set({ scale: scale as HudStyle['scale'] })}
             />
+            {spec.portrait && (
+                <Percents
+                    id="ie-avatar"
+                    label={t('avatar')}
+                    values={HUD_AVATARS}
+                    value={style.avatar ?? 100}
+                    onChange={(avatar) =>
+                        set({ avatar: avatar as HudStyle['avatar'] })
+                    }
+                />
+            )}
             <div className="border-t border-hud-faint-deco" />
             <Field label={t('font')}>
                 <HudSegmented

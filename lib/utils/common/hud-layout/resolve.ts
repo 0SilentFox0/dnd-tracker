@@ -55,11 +55,24 @@ function itemOf<Id extends string>(
 ): Item<Id> {
     const { min, max, px } = blocks[id];
 
-    const own = saved.h > saved.w && px.col ? px.col : px.row;
+    const upright = saved.h > saved.w;
+
+    const own = upright && px.col ? px.col : px.row;
 
     const scale = (saved.s?.scale ?? 100) / 100;
 
-    const floor = { w: own.w * scale, h: own.h * scale };
+    const { portrait } = blocks[id];
+
+    // smaller portraits do not shrink the minimum
+    const grown = Math.max(1, (saved.s?.avatar ?? 100) / 100);
+
+    const grows = (side: 'w' | 'h') =>
+        portrait === 'whole' || (portrait && side === (upright ? 'w' : 'h'));
+
+    const floor = {
+        w: own.w * scale * (grows('w') ? grown : 1),
+        h: own.h * scale * (grows('h') ? grown : 1),
+    };
 
     const least = {
         w: Math.max(min.w, Math.ceil((floor.w + GAP_PX) / cell.w)),

@@ -56,9 +56,16 @@ export function HudSlot({
 
     const h = (px.h - 2 * pad) / scale;
 
+    const portrait = style?.avatar && style.avatar / 100;
+
     const value = useMemo<HudSlotValue>(
-        () => ({ side, flow: h > w ? 'col' : 'row', px: { w, h } }),
-        [side, w, h]
+        () => ({
+            side,
+            flow: h > w ? 'col' : 'row',
+            px: { w, h },
+            ...(portrait && { portrait }),
+        }),
+        [side, w, h, portrait]
     );
 
     const backed =

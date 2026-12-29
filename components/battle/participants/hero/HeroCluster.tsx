@@ -56,7 +56,7 @@ export const HeroCluster = memo(function HeroCluster({
     const timerElsewhere = !!useHudSlotTargets()?.timer;
 
     // the grid sizes the cluster by its block, not by the window
-    const fit = slot && heroForm(slot.px, !timerElsewhere);
+    const fit = slot && heroForm(slot.px, !timerElsewhere, slot.portrait);
 
     const small = phone || collapsed || !!fit?.small;
 

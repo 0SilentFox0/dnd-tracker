@@ -98,3 +98,24 @@ describe('heroForm', () => {
             }
     });
 });
+
+describe('heroForm with a portrait size', () => {
+    const roomy = { w: 900, h: 300 };
+
+    it('scales the medallion alone', () => {
+        expect(heroForm(roomy, true, 1.5).zoom).toBe(1.5);
+        expect(heroForm(roomy, true, 0.8).zoom).toBe(0.8);
+    });
+
+    it('holds a bigger medallion to the slot', () => {
+        const { zoom } = heroForm({ w: 900, h: 198 }, true, 1.5);
+
+        expect(zoom).toBe(1);
+        expect(160 * zoom + 8 + 30).toBeLessThanOrEqual(198);
+    });
+
+    it('drops the ribbon rather than push it under the portrait', () => {
+        expect(heroForm({ w: 560, h: 300 }, true).ribbon).toBe(true);
+        expect(heroForm({ w: 560, h: 300 }, true, 1.5).ribbon).toBe(false);
+    });
+});
