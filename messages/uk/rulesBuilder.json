@@ -46,6 +46,9 @@
     "effects": "Ефекти",
     "battleInterface": "Інтерфейс"
   },
+  "conflicts": {
+    "summary": "Зверніть увагу: {count}"
+  },
   "history": {
     "button": "Історія",
     "title": "Історія правил",

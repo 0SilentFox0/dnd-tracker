@@ -31,7 +31,7 @@ export interface LayerConflict {
     names?: LogLine[];
 }
 
-export interface LayerFacts {
+export interface MagicConflictFacts {
     abilities: readonly MagicAbilityUse[];
     lowestMaxHp?: number;
     hasTable: boolean;
@@ -98,7 +98,7 @@ const namesOf = (
     ),
 ];
 
-function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
+function trivialRoll(rules: Ruleset, facts: MagicConflictFacts): boolean {
     const { roll } = rules.magicLayers;
 
     if (!roll) return false;
@@ -120,7 +120,7 @@ function trivialRoll(rules: Ruleset, facts: LayerFacts): boolean {
 /** Warnings about the payment of spells; saving is never blocked */
 export function magicLayerConflicts(
     rules: Ruleset,
-    facts: LayerFacts
+    facts: MagicConflictFacts
 ): LayerConflict[] {
     const { payment, shortfall, healthPrices, mana } = layersInForce(rules);
 

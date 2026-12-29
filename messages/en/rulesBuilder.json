@@ -46,6 +46,9 @@
     "effects": "Effects",
     "battleInterface": "Interface"
   },
+  "conflicts": {
+    "summary": "Needs attention: {count}"
+  },
   "history": {
     "button": "History",
     "title": "Rules history",
