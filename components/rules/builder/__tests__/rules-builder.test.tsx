@@ -18,7 +18,6 @@ import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
-import type { UiLayoutView } from '@/types/battle/interface';
 
 const save = vi.fn().mockResolvedValue(DEFAULT_RULES);
 
@@ -61,14 +60,7 @@ vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
     useUpdateCampaignRules: () => ({ mutateAsync: save, isPending: false }),
 }));
 
-let layout: UiLayoutView | undefined;
-
-vi.mock('@/lib/hooks/battle-interface/useLoadedUiLayout', () => ({
-    useLoadedUiLayout: () => layout,
-}));
-
 beforeEach(() => {
-    layout = undefined;
     mockMatchMedia(false);
     save.mockClear();
     stored = DEFAULT_RULES;
@@ -146,23 +138,6 @@ describe('RulesDashboard', () => {
         expect(
             document.querySelectorAll('header a[href$="interface"]')
         ).toHaveLength(0);
-        expect(
-            within(tile() as HTMLElement).queryByText(
-                'rulesBuilder.page.changed'
-            )
-        ).toBeNull();
-    });
-
-    it('marks the screen that has a layout of its own, if it is loaded', () => {
-        layout = { version: 1, layout: { v: 1, world: {} } };
-        renderBuilder(<RulesDashboard />);
-
-        const [battle, world] = within(tile() as HTMLElement).getAllByRole(
-            'link'
-        );
-
-        expect(world.textContent).toContain('page.changed');
-        expect(battle.textContent).not.toContain('page.changed');
     });
 
     it.each(['title', 'hint', 'battleHint', 'world'])(

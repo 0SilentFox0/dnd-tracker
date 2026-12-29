@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Map as MapIcon, Swords } from 'lucide-react';
+import { type LucideIcon, Map as MapIcon, Swords } from 'lucide-react';
 
 import { useRulesBuilder } from './builder-context';
 
@@ -13,8 +13,6 @@ import {
     ART_FRAME_CLASS,
 } from '@/components/hud/art-card-classes';
 import { ArtBackdrop } from '@/components/hud/ArtCard';
-import { HudPill } from '@/components/hud/page';
-import { useLoadedUiLayout } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
 
 const EDITORS = [
@@ -36,66 +34,88 @@ export function useInterfaceTileText() {
     };
 }
 
+function EditorEntry({
+    href,
+    icon: Icon,
+    words,
+}: {
+    href: string;
+    icon: LucideIcon;
+    words: { name: string; line: string };
+}) {
+    return (
+        <Link
+            href={href}
+            className="ds-interactive flex min-h-11 w-full items-center gap-3 rounded-lg border border-hud-accent/40 bg-hud-panel px-3 py-2 transition-colors hover:border-hud-accent focus-visible:outline-2 focus-visible:outline-hud-accent lg:w-64 xl:w-80 xl:gap-4 xl:px-5 xl:py-4"
+        >
+            <Icon
+                aria-hidden
+                className="size-6 shrink-0 text-hud-accent-fg xl:size-10"
+            />
+            <span className="min-w-0 flex-1">
+                <span
+                    className={cn(
+                        ART_CARD_TITLE_CLASS,
+                        'block max-xl:text-base max-xl:font-semibold'
+                    )}
+                >
+                    {words.name}
+                </span>
+                <span className="block text-sm text-hud-muted">
+                    {words.line}
+                </span>
+            </span>
+        </Link>
+    );
+}
+
 /** Both layout editors; not a rules group, so it has no sections */
 export function InterfaceTile() {
     const { campaignId } = useRulesBuilder();
 
-    const t = useTranslations('rulesBuilder.page');
-
     const text = useInterfaceTileText();
-
-    const layout = useLoadedUiLayout(campaignId)?.layout;
 
     const id = useId();
 
     return (
-        <section
-            aria-labelledby={id}
-            data-slot="rules-interface"
-            className={cn(
-                ART_FRAME_CLASS,
-                'relative flex flex-col gap-4 py-4 pr-4 pl-[30%] sm:pl-[24%] lg:flex-row lg:items-center xl:pl-[20%]'
-            )}
-        >
-            <ArtBackdrop
-                image={{
-                    src: '/bg/citadel-1672.webp',
-                    sizes: '(min-width: 1280px) 400px, 34vw',
-                }}
-                className="w-[34%] sm:w-[28%] xl:w-[24%]"
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <h2 id={id} className={ART_CARD_TITLE_CLASS}>
-                    {text.title}
-                </h2>
-                <p className={ART_CARD_HINT_CLASS}>{text.hint}</p>
-            </div>
-            <ul className="flex flex-col gap-3 sm:flex-row">
-                {EDITORS.map(({ screen, path, icon: Icon }) => (
-                    <li key={screen} className="flex min-w-0 sm:flex-1">
-                        <Link
-                            href={`/campaigns/${campaignId}/${path}`}
-                            className="ds-interactive flex min-h-11 w-full items-center gap-3 rounded-lg border border-hud-accent/40 bg-hud-panel px-3 py-2 transition-colors hover:border-hud-accent focus-visible:outline-2 focus-visible:outline-hud-accent lg:w-64"
+        <div className="@container">
+            <section
+                aria-labelledby={id}
+                data-slot="rules-interface"
+                className={cn(
+                    ART_FRAME_CLASS,
+                    // xl: as high as a group tile, a third of the row less two gaps at 4:9
+                    'relative flex flex-col gap-4 py-4 pr-4 pl-[30%] sm:pl-[24%] lg:flex-row lg:items-center xl:min-h-[calc((100cqw-2rem)*0.148148)] xl:flex-col xl:items-stretch xl:justify-between xl:pl-[26%]'
+                )}
+            >
+                <ArtBackdrop
+                    image={{
+                        src: '/bg/citadel-1672.webp',
+                        sizes: '(min-width: 1280px) 500px, 34vw',
+                    }}
+                    className="w-[34%] sm:w-[28%] xl:w-[30%]"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-1 xl:flex-none">
+                    <h2 id={id} className={ART_CARD_TITLE_CLASS}>
+                        {text.title}
+                    </h2>
+                    <p className={ART_CARD_HINT_CLASS}>{text.hint}</p>
+                </div>
+                <ul className="flex flex-col gap-3 sm:flex-row xl:gap-4 xl:self-end">
+                    {EDITORS.map((editor) => (
+                        <li
+                            key={editor.screen}
+                            className="flex min-w-0 sm:flex-1"
                         >
-                            <Icon
-                                aria-hidden
-                                className="size-6 shrink-0 text-hud-accent-fg"
+                            <EditorEntry
+                                href={`/campaigns/${campaignId}/${editor.path}`}
+                                icon={editor.icon}
+                                words={text.screens[editor.screen]}
                             />
-                            <span className="min-w-0 flex-1">
-                                <span className="block font-semibold text-hud-ink">
-                                    {text.screens[screen].name}
-                                </span>
-                                <span className="block text-sm text-hud-muted">
-                                    {text.screens[screen].line}
-                                </span>
-                            </span>
-                            {layout?.[screen] && (
-                                <HudPill tone="accent">{t('changed')}</HudPill>
-                            )}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
-        </section>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        </div>
     );
 }
