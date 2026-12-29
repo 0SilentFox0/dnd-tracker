@@ -11,7 +11,7 @@ export function shouldUseGameShell(
         /^\/settings\/[^/]+$/.test(normalized) ||
         /^\/join\/[^/]+$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/(?:dm\/)?world$/.test(normalized) ||
-        /^\/campaigns\/[^/]+\/journal$/.test(normalized) ||
+        /^\/campaigns\/[^/]+\/(journal|rules)$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/help(\/[^/]+)?$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/character$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/dm\/characters\/(?!new$)[^/]+$/.test(normalized) ||

@@ -48,7 +48,7 @@ export async function CampaignGameShell({
         <GameShell
             items={items}
             activeId={active}
-            fit={active === 'world'}
+            fit={active === 'world' || active === 'rule-book'}
             title={title ?? t(`gameNavigation.${active}`)}
             breadcrumbRootLabel={t('gameNavigation.campaign')}
         >

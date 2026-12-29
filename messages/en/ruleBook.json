@@ -1,6 +1,25 @@
 {
   "title": "Table rules",
   "toc": "Contents",
+  "card": {
+    "gist": "Gist",
+    "when": "When",
+    "steps": "What to do",
+    "results": "Result",
+    "example": "Example",
+    "exact": "Details",
+    "continued": "continued"
+  },
+  "screen": {
+    "chapter": "Chapter {number}",
+    "search": "Search the book",
+    "nothing": "Nothing found",
+    "more": "{count} more — narrow the search",
+    "previous": "Previous page",
+    "next": "Next page",
+    "close": "Close",
+    "preview": "What players will see"
+  },
   "sections": {
     "system": "System",
     "mechanics": "Mechanics",

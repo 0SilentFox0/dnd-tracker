@@ -14,7 +14,9 @@ import { SwitchField } from '@/components/ui/switch-field';
 import { Textarea } from '@/components/ui/textarea';
 import { useConfirm } from '@/lib/hooks/common';
 import type { useCustomMechanics } from '@/lib/hooks/mechanics';
+import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import type { RuleCard } from '@/types/rule-book';
 
 const AUDIENCES = ['all', 'heroes', 'units'] as const;
 
@@ -42,11 +44,17 @@ function BookSwitch({
     );
 }
 
+const NotePreview = onDemand<{ card: RuleCard }>('ruleBook', () =>
+    import('@/components/rule-book/NotePreview').then((m) => m.NotePreview)
+);
+
 function PlayerNote({
     mechanic,
+    title,
     onChange,
 }: {
     mechanic: CustomMechanic;
+    title: string;
     onChange: (next: CustomMechanic) => void;
 }) {
     const t = useTranslations('rules.customMechanics');
@@ -68,6 +76,9 @@ function PlayerNote({
                     onChange(playerNote ? { ...rest, playerNote } : rest);
                 }}
             />
+            {mechanic.playerNote && (
+                <NotePreview card={{ title, gist: mechanic.playerNote }} />
+            )}
         </div>
     );
 }
@@ -157,7 +168,11 @@ export function MechanicEditor({
                 />
             </div>
             <BookSwitch mechanic={mechanic} onChange={actions.update} />
-            <PlayerNote mechanic={mechanic} onChange={actions.update} />
+            <PlayerNote
+                mechanic={mechanic}
+                title={shownName}
+                onChange={actions.update}
+            />
             <AbilityListEditor
                 display={{ single: true, unnamed: true, mechanic: true }}
                 campaignId={campaignId}

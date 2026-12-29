@@ -36,6 +36,7 @@ export {
     usePusherConnection,
 } from './usePusherChannel';
 export { useSingleFlight } from './useSingleFlight';
+export { type SplitBlock, useSplitBlocks } from './useSplitBlocks';
 export { useSubmitTicket } from './useSubmitTicket';
 export { type Toast, useToasts } from './useToasts';
 export {
