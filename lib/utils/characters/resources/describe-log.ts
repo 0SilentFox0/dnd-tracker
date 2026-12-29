@@ -184,20 +184,27 @@ function reserveLine(view: ReserveView | undefined): LogLine {
 }
 
 function magicConvertLog(d: Record<string, unknown>): DescribedLog {
+    const view = asRecord(d.view) as Partial<
+        Record<'before' | 'after', ReserveView>
+    >;
+
     // the DM's copy still carries the scale id
-    const payment = (value: unknown) =>
-        textRef(
-            `rest.log.payment.${String(value ?? '').split(':')[0] as MagicPayment}`
+    const payment = (value: unknown, side?: ReserveView) => {
+        const kind = String(value ?? '').split(':')[0] as MagicPayment;
+
+        return textRef(
+            kind === 'system' && side?.kind === 'slots'
+                ? 'rest.log.payment.slots'
+                : `rest.log.payment.${kind}`
         );
+    };
 
     return {
         key: 'rest.log.magicConvert',
         textParams: {
-            from: payment(d.from),
-            to: payment(d.to),
-            left: reserveLine(
-                asRecord(d.view).after as ReserveView | undefined
-            ),
+            from: payment(d.from, view.before),
+            to: payment(d.to, view.after),
+            left: reserveLine(view.after),
         },
     };
 }

@@ -170,6 +170,7 @@
     "magicConvert": "Оплату заклять змінено: {from} → {to}. {left}",
     "payment": {
       "system": "Як у системі",
+      "slots": "Слоти",
       "mana": "Мана",
       "copies": "Підготовлені копії",
       "charges": "Заряди",

@@ -170,6 +170,7 @@
     "magicConvert": "Spell payment changed: {from} → {to}. {left}",
     "payment": {
       "system": "As the system does",
+      "slots": "Slots",
       "mana": "Mana",
       "copies": "Prepared copies",
       "charges": "Charges",

@@ -148,7 +148,14 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             { icon: 'time', blocks: [{ kind: 'p' }] },
             { icon: 'dice', blocks: [{ kind: 'p' }, { kind: 'p' }] },
             { icon: 'campfire', blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }] },
-            { icon: 'key', blocks: [{ kind: 'p' }, { kind: 'list', count: 4 }, { kind: 'p' }] },
+            {
+                icon: 'key', blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 4 },
+                    { kind: 'shot', id: 'rules-payment-switch' },
+                    { kind: 'p' },
+                ],
+            },
             { icon: 'show', blocks: [{ kind: 'p' }] },
         ],
     },

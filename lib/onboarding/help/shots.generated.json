@@ -619,6 +619,16 @@
             "h": 86.29
         }
     },
+    "rules-payment-switch": {
+        "width": 960,
+        "height": 600,
+        "box": {
+            "x": 15,
+            "y": 16,
+            "w": 70,
+            "h": 68
+        }
+    },
     "rules-payments": {
         "width": 1080,
         "height": 600,

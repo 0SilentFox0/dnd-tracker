@@ -152,6 +152,7 @@ describe('the dialog of a payment switch', () => {
 
         await screen.findByRole('button', { name: 'Change payment' });
         expect(text()).toContain('Mana 140 / 270');
+        expect(text()).toContain('Slots → Mana');
         expect(text()).toContain('2 more heroes do not cast');
         expect(updateCampaignRules).not.toHaveBeenCalled();
 

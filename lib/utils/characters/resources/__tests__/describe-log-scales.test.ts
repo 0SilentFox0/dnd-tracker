@@ -78,4 +78,26 @@ describe('the line of a payment switch', () => {
             params: { left: 140, max: 270 },
         });
     });
+
+    it('names slots only when the system side has them', () => {
+        const from = (before: unknown) =>
+            describeCharacterLog(
+                {
+                    kind: 'magic_convert',
+                    data: {
+                        ...switched,
+                        from: 'system',
+                        view: { ...switched.view, before },
+                    },
+                },
+                rules
+            ).textParams?.from;
+
+        expect(from({ kind: 'slots', rows: [] })).toMatchObject({
+            message: 'rest.log.payment.slots',
+        });
+        expect(from({ kind: 'none' })).toMatchObject({
+            message: 'rest.log.payment.system',
+        });
+    });
 });

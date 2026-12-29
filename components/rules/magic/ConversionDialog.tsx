@@ -16,14 +16,17 @@ export function ConversionDialog({ request }: { request: ConversionRequest }) {
 
     if (!data) return null;
 
-    const pay = (kind: typeof data.from) => t(`magic.pay.${kind}.label`);
+    const pay = (kind: typeof data.from, side: 'before' | 'after') =>
+        kind === 'system' && data.heroes.some((h) => h[side].kind === 'slots')
+            ? t('magic.convert.slots')
+            : t(`magic.pay.${kind}.label`);
 
     return (
         <ResponsiveDialog
             open
             onOpenChange={(open) => !open && cancel()}
             title={t('magic.convert.title')}
-            description={`${pay(data.from)} → ${pay(data.to)}`}
+            description={`${pay(data.from, 'before')} → ${pay(data.to, 'after')}`}
             size="lg"
             hud
             footer={
