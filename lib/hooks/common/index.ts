@@ -18,6 +18,7 @@ export {
     type StorageValue,
     useStorageValue,
 } from './storage-value';
+export { useBookPages } from './useBookPages';
 export { useCopyToClipboard } from './useCopyToClipboard';
 export { useDialogSession } from './useDialogSession';
 export { useExpiry } from './useExpiry';
