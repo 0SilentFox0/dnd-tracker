@@ -7,13 +7,13 @@ import { CastDeclaration } from './CastDeclaration';
 
 import { HudButton } from '@/components/hud';
 import { SpellDetail } from '@/components/spells/book/SpellBookPages';
+import { SpellPageFooter } from '@/components/spells/book/SpellPageFooter';
 import {
     castBlocked,
     preparingCast,
     type useSpellBook,
 } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/react/use-text';
-import { cn } from '@/lib/utils';
 import type { SpellTargetMode } from '@/lib/utils/battle/flows';
 import type { BookSpell } from '@/types/content/spells';
 import type { LogLine } from '@/types/text';
@@ -50,7 +50,7 @@ export function SpellDetailPage({
     const preparing = preparingCast(view, selected, pending?.remainingRounds);
 
     return (
-        <div className="relative flex h-full flex-1 flex-col px-5 pt-6 pb-5">
+        <>
             <SpellDetail spell={selected} formula={view.formulaOf(selected)}>
                 <CastNotes
                     book={book}
@@ -58,14 +58,16 @@ export function SpellDetailPage({
                     pendingRounds={pending?.remainingRounds}
                     preparing={preparing}
                 />
-                <CastActions
-                    book={book}
-                    selected={selected}
-                    pending={!!pending}
-                    preparing={preparing}
-                />
+                <SpellPageFooter>
+                    <CastActions
+                        book={book}
+                        selected={selected}
+                        pending={!!pending}
+                        preparing={preparing}
+                    />
+                </SpellPageFooter>
             </SpellDetail>
-        </div>
+        </>
     );
 }
 
@@ -97,10 +99,7 @@ function CastNotes({
             {selected.cost === 'long' && (
                 <p className="mt-3 text-sm">
                     {tw('castingRounds', {
-                        rounds:
-                            pendingRounds ??
-                            view.timing?.rounds ??
-                            0,
+                        rounds: pendingRounds ?? view.timing?.rounds ?? 0,
                     })}
                 </p>
             )}
@@ -162,7 +161,7 @@ function CastActions({
                         ? () => void actions.prepareCast()
                         : actions.toTargets
                 }
-                className={cn(seal, 'sticky bottom-0 mt-auto')}
+                className={seal}
             >
                 <Swords className="size-5" />
                 {preparing

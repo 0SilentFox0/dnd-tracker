@@ -115,7 +115,7 @@ html[data-palette] .spellbook-dialog { --background: var(--palette-background); 
 html[data-palette] .spellbook-dialog input:not([type="checkbox"]):not([type="radio"]) { border-color: var(--hud-line); background-color: color-mix(in srgb, var(--book-ink) 8%, var(--book-page)); color: var(--book-ink); }
 html[data-palette] .spellbook-dialog [class*="border-white/"] { border-color: color-mix(in srgb, var(--book-ink) 35%, transparent); }
 html[data-palette] .spellbook-dialog .spell-book-action { border-color: var(--book-accent); background: var(--book-accent); color: var(--book-page); }
-html[data-palette] .spell-book { background-color: var(--book-page); color: var(--book-ink); box-shadow: inset 14px 0 18px -10px color-mix(in srgb, var(--book-ink) 32%, transparent); }
+html[data-palette] .spell-book { color: var(--book-ink); }
 /* hud utilities resolve their tokens at :root and the dialog around the page has light ink: controls on the page write in book ink */
 html[data-palette] .spell-book {
   --ink: var(--book-ink); --bone: var(--book-ink); --hud-ink: var(--book-ink); --hud-text: var(--book-ink); --hud-bone: var(--book-ink); --hud-muted: var(--book-muted); --muted-foreground: var(--book-muted);

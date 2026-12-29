@@ -8,6 +8,7 @@ import { CastDestination, CastHeroTargets } from './CastTargetFields';
 import { useCastPayment } from './useCastPayment';
 
 import { HudToggleChip } from '@/components/hud';
+import { SpellPageFooter } from '@/components/spells/book/SpellPageFooter';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -179,30 +180,34 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                     {payment.reason}
                 </p>
             )}
-            <Button
-                type="button"
-                disabled={
-                    isPending ||
-                    payment.blocked ||
-                    (targets.travels && !markerId)
-                }
-                onClick={() =>
-                    cast(
-                        castBody({
-                            spellId: spell.id,
-                            ritual,
-                            slotKey: payment.slotKey,
-                            castLevel: picksLevel ? Number(level) : undefined,
-                            targets,
-                            markerId,
-                            characterId,
-                            asked,
-                        })
-                    )
-                }
-            >
-                {t('cast')}
-            </Button>
+            <SpellPageFooter>
+                <Button
+                    type="button"
+                    disabled={
+                        isPending ||
+                        payment.blocked ||
+                        (targets.travels && !markerId)
+                    }
+                    onClick={() =>
+                        cast(
+                            castBody({
+                                spellId: spell.id,
+                                ritual,
+                                slotKey: payment.slotKey,
+                                castLevel: picksLevel
+                                    ? Number(level)
+                                    : undefined,
+                                targets,
+                                markerId,
+                                characterId,
+                                asked,
+                            })
+                        )
+                    }
+                >
+                    {t('cast')}
+                </Button>
+            </SpellPageFooter>
         </div>
     );
 }

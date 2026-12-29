@@ -7,6 +7,7 @@ export {
     type ExternalStore,
     useStore,
 } from './external-store';
+export { useBookKeys } from './input/useBookKeys';
 export { swipeDirection, useBookSwipe } from './input/useBookSwipe';
 export { isLastInScope } from './is-last-in-scope';
 export {
@@ -224,4 +225,5 @@ export {
     type DraftStatus,
     useVersionedDraft,
 } from '@/lib/hooks/common/save/useVersionedDraft';
+export { useColumnPages } from '@/lib/hooks/common/useColumnPages';
 export { usePageTurn } from '@/lib/hooks/common/usePageTurn';

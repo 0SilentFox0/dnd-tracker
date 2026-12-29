@@ -36,7 +36,7 @@ export function SchoolTabs({
         <div
             role="group"
             aria-label={t('schoolsAria')}
-            className="spell-book-tabs sticky top-0 z-10 -mx-5 -mt-4 mb-2 flex flex-wrap items-start gap-1.5 bg-[var(--book-page,#e9dec5)] px-5 pb-1"
+            className="spell-book-tabs mb-1 flex shrink-0 flex-wrap items-start gap-1.5"
         >
             {tabs.map((t) => {
                 const count =

@@ -14,7 +14,12 @@ const CLASPS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 
 function Clasp({ at }: { at: string }) {
     return (
-        <svg className="book-clasp" data-at={at} viewBox="0 0 32 32" aria-hidden>
+        <svg
+            className="book-clasp"
+            data-at={at}
+            viewBox="0 0 32 32"
+            aria-hidden
+        >
             <path d="M0 0H32C30 5 22 4 17 7 12 9 9 12 7 17 4 22 5 30 0 32Z" />
             <circle cx="7" cy="7" r="2.2" />
         </svg>
@@ -36,7 +41,7 @@ function Corner({ at }: { at: string }) {
     );
 }
 
-function Page(props: { side: Side; number?: number; children: ReactNode }) {
+function Page(props: { side: Side; number?: ReactNode; children: ReactNode }) {
     const { side, number, children } = props;
 
     return (
@@ -70,7 +75,7 @@ export function BookSpread(props: {
     left: ReactNode;
     /** Absent: one page. */
     right?: ReactNode;
-    numbers?: { left?: number; right?: number };
+    numbers?: { left?: ReactNode; right?: ReactNode };
     /** A direction without a handler has no edge. */
     turning?: {
         back?: () => void;

@@ -53,9 +53,9 @@ export function SpellRow({
             type="button"
             onClick={() => onPick(spell)}
             className={cn(
-                'spell-book-border flex w-full items-center gap-3 border-b text-left',
+                'spell-book-border flex w-full items-center gap-3 border-b px-2 text-left',
                 size.row,
-                picked && 'spell-book-choice -mx-3 w-[calc(100%+1.5rem)] px-3'
+                picked && 'spell-book-choice'
             )}
         >
             <span
@@ -88,7 +88,7 @@ export function SpellRow({
                         </span>
                     )}
                 </span>
-                <span className="spell-book-quiet block truncate text-sm italic">
+                <span className="spell-book-quiet block truncate text-base italic">
                     {hints}
                 </span>
             </span>

@@ -125,6 +125,9 @@
     "count": "{count} закл."
   },
   "book": {
+    "previousPage": "Попередня сторінка",
+    "nextPage": "Наступна сторінка",
+    "time": "Час накладання",
     "title": "Книга заклинань",
     "allSchools": "Усі",
     "schoolsAria": "Школи магії",
