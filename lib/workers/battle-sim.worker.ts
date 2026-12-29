@@ -18,8 +18,8 @@ self.addEventListener('message', async (e: MessageEvent<SimRequest>) => {
             runs: SIM_LIMITS.runs,
             seed,
             now: () => performance.now(),
-            onProgress: (done, total) =>
-                reply({ type: 'progress', done, total }),
+            onProgress: (done, total, fresh) =>
+                reply({ type: 'progress', done, total, fresh }),
         });
 
         reply({ type: 'done', report });

@@ -57,9 +57,7 @@ function Status({ state }: { state: SimulationState }) {
             </div>
         );
 
-    return phase === 'idle' && state.pack ? (
-        <p role="status">{t('stopped', { done, total })}</p>
-    ) : null;
+    return null;
 }
 
 function SimulatorSession({

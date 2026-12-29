@@ -79,7 +79,9 @@ export function SimulatorResult({
             </p>
             {stopped && (
                 <p className="text-sm text-hud-muted">
-                    {t('timedOut', { count: stored.battles })}
+                    {t(stopped === 'time' ? 'timedOut' : 'stopped', {
+                        count: stored.battles,
+                    })}
                 </p>
             )}
             <HeroRows stored={stored} draft={draft} heroes={heroes} />

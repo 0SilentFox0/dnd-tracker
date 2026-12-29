@@ -9,7 +9,7 @@
   "stop": "Stop",
   "loading": "Preparing the fighters…",
   "progress": "Battles played: {done} of {total}",
-  "stopped": "Stopped: {done} of {total} battles played",
+  "stopped": "Stopped: {count} battles played for each set of rules",
   "timedOut": "Stopped by the time limit: {count} battles played for each set of rules",
   "failed": "The battles could not be played",
   "excluded": "Not counted: movement, the map, cover, healing, summoning",

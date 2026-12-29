@@ -28,6 +28,12 @@ export interface SimBattle {
     heroes: { id: string; down: boolean; damage: number; hpShare: number }[];
 }
 
+/** Battles of both sides, played or still arriving; `draft` stays empty without a draft */
+export interface SimBattles {
+    stored: SimBattle[];
+    draft: SimBattle[];
+}
+
 export interface SideSummary {
     battles: number;
     unfinished: number;
@@ -41,7 +47,7 @@ export interface SimReport {
     stored: SideSummary;
     draft: SideSummary | null;
     verdict: 'better' | 'worse' | 'same' | 'untouched' | null;
-    stopped: 'time' | null;
+    stopped: 'time' | 'user' | null;
 }
 
 export type MoveKind = 'check' | 'bonus' | 'ability' | 'spell' | 'attack';

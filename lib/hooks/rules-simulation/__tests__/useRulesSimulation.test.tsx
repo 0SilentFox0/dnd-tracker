@@ -33,11 +33,16 @@ beforeEach(() => {
             finish = resolve;
         });
 
-        const run = { seed, progress: on.progress, finish, stop: vi.fn() };
+        const run = {
+            seed,
+            progress: on.progress,
+            finish,
+            stop: vi.fn(() => null as object | null),
+        };
 
         runs.push(run);
 
-        return { result: result as never, stop: run.stop };
+        return { result: result as never, stop: run.stop as never };
     });
 });
 
@@ -66,7 +71,21 @@ describe('useRulesSimulation', () => {
         expect(result.current.state.phase).toBe('done');
     });
 
-    it('stops, and drops what comes late', async () => {
+    it('shows what was played when the DM stops', async () => {
+        const { result } = await start();
+
+        const partial = { stopped: 'user' };
+
+        runs[0].stop.mockReturnValue(partial);
+        act(() => result.current.stop());
+
+        expect(result.current.state).toMatchObject({
+            phase: 'done',
+            report: partial,
+        });
+    });
+
+    it('returns to idle before the first battle, and drops what comes late', async () => {
         const { result } = await start();
 
         act(() => result.current.stop());

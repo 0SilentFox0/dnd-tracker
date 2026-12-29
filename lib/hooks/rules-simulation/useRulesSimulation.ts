@@ -10,7 +10,6 @@ import type { RulesetPatch } from '@/lib/utils/rules';
 import { startSimulation } from '@/lib/workers/battle-sim-client';
 
 export interface SimulationState {
-    /** `idle` with `done` above zero: the DM stopped a run */
     phase: 'idle' | 'loading' | 'running' | 'done' | 'failed';
     done: number;
     total: number;
@@ -28,28 +27,41 @@ export function useRulesSimulation(campaignId: string) {
     // an answer of an earlier run is dropped by its number
     const current = useRef(0);
 
-    const kill = useRef<() => void>(undefined);
+    const kill = useRef<() => SimReport | null>(undefined);
 
     const cache = useRef<{ key: string; pack: SimPack; seed: number }>(
         undefined
     );
 
-    const stop = useCallback(() => {
+    /** Kills the run and hands back what it had played */
+    const halt = useCallback(() => {
         current.current += 1;
-        kill.current?.();
+
+        const report = kill.current?.() ?? null;
+
         kill.current = undefined;
-        setState((s) =>
-            s.phase === 'loading' || s.phase === 'running'
-                ? { ...s, phase: 'idle' }
-                : s
-        );
+
+        return report;
     }, []);
 
-    useEffect(() => stop, [stop]);
+    // leaving draws nothing
+    useEffect(() => () => void halt(), [halt]);
+
+    const stop = useCallback(() => {
+        const report = halt();
+
+        setState((s) => {
+            if (s.phase !== 'loading' && s.phase !== 'running') return s;
+
+            return report
+                ? { ...s, phase: 'done', report }
+                : { ...s, phase: 'idle' };
+        });
+    }, [halt]);
 
     const run = useCallback(
         (patch: RulesetPatch, enemies: SimulationRequest['enemies']) => {
-            stop();
+            halt();
 
             const own = current.current;
 
@@ -120,7 +132,7 @@ export function useRulesSimulation(campaignId: string) {
 
             void play();
         },
-        [campaignId, stop]
+        [campaignId, halt]
     );
 
     return { state, run, stop };

@@ -60,3 +60,15 @@ export function verdictOf(
 
     return gain > 0 ? 'better' : 'worse';
 }
+
+/** A null `draft`: the pack has none */
+export const reportOf = (
+    stored: SimBattle[],
+    draft: SimBattle[] | null,
+    stopped: SimReport['stopped']
+): SimReport => ({
+    stored: summarize(stored),
+    draft: draft && summarize(draft),
+    verdict: draft && verdictOf(stored, draft),
+    stopped,
+});

@@ -1,13 +1,23 @@
-import type { SimPack, SimReport } from '@/lib/utils/battle/simulation/types';
+import { reportOf } from '@/lib/utils/battle/simulation/summary';
+import type {
+    SimBattles,
+    SimPack,
+    SimReport,
+} from '@/lib/utils/battle/simulation/types';
 import type { SimReply, SimRequest } from '@/lib/workers/battle-sim/messages';
 
-/** A worker per run; `stop` kills it and rejects `result` with an AbortError */
+/**
+ * A worker per run; `stop` kills it at once, rejects `result` with an AbortError
+ * and returns the report of the battles already received, null before the first one
+ */
 export function startSimulation(
     pack: SimPack,
     seed: number,
     on: { progress(done: number, total: number): void }
-): { result: Promise<SimReport>; stop(): void } {
-    let stop = () => {};
+): { result: Promise<SimReport>; stop(): SimReport | null } {
+    const played: SimBattles = { stored: [], draft: [] };
+
+    let kill = () => {};
 
     const result = new Promise<SimReport>((resolve, reject) => {
         const worker = new Worker(
@@ -20,12 +30,15 @@ export function startSimulation(
             settle();
         };
 
-        stop = () =>
+        kill = () =>
             end(() => reject(new DOMException('Stopped', 'AbortError')));
 
         worker.onmessage = ({ data }: MessageEvent<SimReply>) => {
-            if (data.type === 'progress') on.progress(data.done, data.total);
-            else if (data.type === 'done') end(() => resolve(data.report));
+            if (data.type === 'progress') {
+                played.stored.push(...data.fresh.stored);
+                played.draft.push(...data.fresh.draft);
+                on.progress(data.done, data.total);
+            } else if (data.type === 'done') end(() => resolve(data.report));
             else end(() => reject(new Error(data.message)));
         };
 
@@ -36,6 +49,16 @@ export function startSimulation(
 
         worker.postMessage({ pack, seed } satisfies SimRequest);
     });
+
+    const stop = () => {
+        kill();
+
+        const { stored, draft } = played;
+
+        return stored.length && (!pack.draft || draft.length)
+            ? reportOf(stored, pack.draft ? draft : null, 'user')
+            : null;
+    };
 
     return { result, stop };
 }

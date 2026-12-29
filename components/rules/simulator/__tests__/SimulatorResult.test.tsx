@@ -60,6 +60,15 @@ describe('SimulatorResult', () => {
         expect(screen.getByText('5,2')).toBeTruthy();
     });
 
+    it.each([
+        ['user', /Зупинено: зіграно боїв на кожні правила — 200/],
+        ['time', /Прогін зупинено за часом/],
+    ] as const)('says who stopped the run: %s', async (stopped, text) => {
+        await show({ stopped });
+
+        expect(screen.getByText(text)).toBeTruthy();
+    });
+
     it('names unfinished battles only when there are some', async () => {
         await show({});
 

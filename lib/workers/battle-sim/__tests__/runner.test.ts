@@ -27,7 +27,10 @@ describe('runSimulation', () => {
         });
 
         expect(report).toMatchObject({ verdict: 'untouched', stopped: null });
-        expect(onProgress).toHaveBeenLastCalledWith(6, 6);
+        expect(onProgress).toHaveBeenLastCalledWith(6, 6, {
+            stored: [expect.objectContaining({ finished: true })],
+            draft: [expect.objectContaining({ finished: true })],
+        });
     });
 
     it('stops by time with a summary of what was played', async () => {

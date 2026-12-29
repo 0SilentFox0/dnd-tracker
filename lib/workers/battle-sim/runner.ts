@@ -1,7 +1,8 @@
 import { SIM_LIMITS } from '@/lib/constants/battle/simulation';
-import { summarize, verdictOf } from '@/lib/utils/battle/simulation/summary';
+import { reportOf } from '@/lib/utils/battle/simulation/summary';
 import type {
     SimBattle,
+    SimBattles,
     SimPack,
     SimReport,
 } from '@/lib/utils/battle/simulation/types';
@@ -13,7 +14,8 @@ export async function runSimulation(
         runs: number;
         seed: number;
         now: () => number;
-        onProgress(done: number, total: number): void;
+        /** `fresh` holds the battles played since the last call */
+        onProgress(done: number, total: number, fresh: SimBattles): void;
     }
 ): Promise<SimReport> {
     const { runs, seed, now, onProgress } = opts;
@@ -40,13 +42,11 @@ export async function runSimulation(
         if (pack.draft)
             draft.push(await playBattle(pack.draft, pack.spells, seed + i));
 
-        onProgress(stored.length + draft.length, total);
+        onProgress(stored.length + draft.length, total, {
+            stored: stored.slice(-1),
+            draft: draft.slice(-1),
+        });
     }
 
-    return {
-        stored: summarize(stored),
-        draft: pack.draft ? summarize(draft) : null,
-        verdict: pack.draft ? verdictOf(stored, draft) : null,
-        stopped,
-    };
+    return reportOf(stored, pack.draft ? draft : null, stopped);
 }
