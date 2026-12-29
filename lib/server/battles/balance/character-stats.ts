@@ -4,6 +4,10 @@ import { prisma } from '@/lib/db';
 import { buildCampaignContextForStart } from '@/lib/server/battles/mutations/start/start-build-context';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { systemServerOf } from '@/lib/server/systems/lookup';
+import type {
+    CampaignSpellContext,
+    CharacterFromPrisma,
+} from '@/lib/utils/battle/types/participant';
 import { type Ruleset } from '@/lib/utils/rules';
 import { withoutMechanics } from '@/lib/utils/rules/mechanics/without-mechanics';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -41,6 +45,18 @@ export async function loadCharacterBalanceStats(
     );
 
     if (!context) return [];
+
+    return heroPowerStats(characters, context, rules);
+}
+
+export async function heroPowerStats(
+    characters: CharacterFromPrisma[],
+    context: CampaignSpellContext,
+    rules: Ruleset
+) {
+    const { balance } = systemServerOf(rules);
+
+    if (!balance) return [];
 
     const campaignContext = {
         ...context,

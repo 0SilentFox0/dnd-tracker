@@ -1,5 +1,9 @@
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
-import { loadUnitLibraryStats } from '@/lib/server/battles/balance/unit-library';
+import {
+    loadUnitLibraryStats,
+    type UnitLibraryRows,
+    unitLibraryStats,
+} from '@/lib/server/battles/balance/unit-library';
 import { createBattleParticipantFromCharacter } from '@/lib/server/battles/participant/from-character';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import {
@@ -62,7 +66,9 @@ export async function scaleEnemiesForFairBattle(
     slots: StartSlot[],
     built: BattleParticipant[],
     campaignContext: CampaignSpellContext | undefined,
-    rules: Ruleset
+    rules: Ruleset,
+    /** Rows the caller has read already */
+    libraryRows?: UnitLibraryRows
 ): Promise<BattleParticipant[]> {
     const isEnemyUnit = (s: StartSlot) =>
         s.type === ParticipantSourceType.UNIT &&
@@ -75,7 +81,9 @@ export async function scaleEnemiesForFairBattle(
 
     const model = hitModelOf(rules);
 
-    const library = await loadUnitLibraryStats(campaignId, rules);
+    const library = libraryRows
+        ? await unitLibraryStats(libraryRows, rules)
+        : await loadUnitLibraryStats(campaignId, rules);
 
     const byId = new Map(library.map((u) => [u.unitId, u]));
 
