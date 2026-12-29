@@ -14,6 +14,7 @@ const renderSection = () => {
     const form: RulesFormState = {
         campaignId: 'c1',
         data: DEFAULT_RULES,
+        stored: DEFAULT_RULES,
         isDirty: false,
         set,
     };

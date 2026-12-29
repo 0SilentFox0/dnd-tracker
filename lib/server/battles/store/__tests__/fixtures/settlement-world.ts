@@ -163,10 +163,13 @@ export function settlementWorld(
                 state.inventoryLog.push(...data),
         },
         $executeRaw: async () => 0,
-        $queryRaw: async (_: TemplateStringsArray, ids: Prisma.Sql) =>
-            state.characters
-                .filter((c) => ids.values.includes(c.id))
-                .map((c) => ({ ...c, characteristics: null })),
+        $queryRaw: async (sql: TemplateStringsArray, ids: Prisma.Sql) =>
+            // the stored payment of the campaign: the system's own
+            sql[0].includes('FROM campaigns')
+                ? []
+                : state.characters
+                      .filter((c) => ids.values.includes(c.id))
+                      .map((c) => ({ ...c, characteristics: null })),
     };
 
     const db = {
