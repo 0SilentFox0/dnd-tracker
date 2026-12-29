@@ -201,7 +201,7 @@ export function EditorTopBar<Id extends string>({
 
                             view.setScreen({ w, h });
                         }}
-                        triggerClassName="w-28"
+                        triggerClassName="w-32"
                     />
                 </div>
                 <div className="ie-group" data-pad>
