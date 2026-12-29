@@ -62,9 +62,9 @@ export function BackdropCard({
     return (
         <section
             aria-label={t('background')}
-            className="shrink-0 overflow-hidden rounded-xl border border-hud-accent/50 bg-hud-inset"
+            className="ie-backdrop shrink-0 overflow-hidden rounded-xl border border-hud-accent/50 bg-hud-inset"
         >
-            <span className="relative block h-28 overflow-hidden border-b border-hud-accent/50 [@media(max-height:900px)]:h-16">
+            <span className="ie-backdrop-picture relative block h-28 overflow-hidden border-b border-hud-accent/50">
                 <Image
                     src={url}
                     alt=""
@@ -77,11 +77,12 @@ export function BackdropCard({
             <Button
                 variant="outline"
                 size="sm"
-                className="mx-auto my-2 flex w-fit"
+                className="ie-backdrop-change mx-auto my-2 flex w-fit"
+                title={t('changeImage')}
                 onClick={() => setOpen(true)}
             >
                 <ImageIcon aria-hidden />
-                {t('changeImage')}
+                <span>{t('changeImage')}</span>
             </Button>
             <ResponsiveDialog
                 hud

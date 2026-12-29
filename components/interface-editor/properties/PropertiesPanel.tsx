@@ -108,7 +108,7 @@ export function PropertiesPanel<Id extends string>({
                             item: 'justify-center',
                         }}
                     />
-                    <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+                    <div className="ie-fade -m-1 min-h-0 flex-1 overflow-y-auto p-1">
                         {shown === 'general' && (
                             <GeneralTab
                                 editor={editor}
