@@ -385,6 +385,37 @@ describe('InterfaceEditor', () => {
         expect(screen.queryByTestId('drop-b2')).toBeNull();
     });
 
+    it('keeps the grid note in the top bar, only for the standard layout', () => {
+        renderEditor();
+
+        const note = () => screen.queryByText(/editor\.gridNote/);
+
+        expect(note()?.closest('header')).toBeTruthy();
+        expect(note()?.getAttribute('title')).toContain('gridNote');
+
+        click(/presets\.video/, 'radio');
+
+        expect(note()).toBeNull();
+    });
+
+    it('marks the free and swap zones with an icon, not the busy ones', () => {
+        renderEditor();
+        pick('dock');
+
+        const block = within(screen.getByTestId('stage-dock')).getByRole(
+            'button',
+            { name: /blocks\.dock/ }
+        );
+
+        fireEvent.pointerDown(block, { pointerId: 1, clientX: 0 });
+        fireEvent.pointerMove(block, { pointerId: 1, clientX: 40 });
+
+        expect(screen.getByTestId('drop-b2').querySelector('svg')).not.toBeNull();
+        expect(screen.getByTestId('drop-bl').querySelector('svg')).toBeNull();
+
+        fireEvent.pointerCancel(block, { pointerId: 1, clientX: 40 });
+    });
+
     it('has no empty english texts', () => {
         const texts = (node: unknown): string[] =>
             typeof node === 'string'

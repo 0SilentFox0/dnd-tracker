@@ -36,7 +36,7 @@ const TABS: Record<UiScreen, string> = {
     world: 'dm/world/interface',
 };
 
-const PANEL = cn(HUD_FRAME_PANEL, 'p-4');
+const PANEL = cn(HUD_FRAME_PANEL, 'p-4 [@media(max-height:800px)]:p-3');
 
 export function LayoutEditorPage<Id extends string>({
     campaignId,
@@ -156,21 +156,16 @@ export function LayoutEditorPage<Id extends string>({
         >
             <HudPortalClassProvider value={HUD_SURFACE}>
                 {editing && (
-                    <EditorTopBar
-                        campaignId={campaignId}
-                        title={title}
-                        editor={editor}
-                        stage={stage}
-                    />
-                )}
-                {editing && (
-                    <div className="ie-notes space-y-1">
-                        {draft.standard && (
-                            <p className="text-sm text-hud-muted">
-                                {t('editor.gridNote')}
-                            </p>
+                    <div className="ie-head">
+                        <EditorTopBar
+                            campaignId={campaignId}
+                            title={title}
+                            editor={editor}
+                            stage={stage}
+                        />
+                        {extras.notice && (
+                            <div className="ie-notes">{extras.notice}</div>
                         )}
-                        {extras.notice}
                     </div>
                 )}
                 {editing && (
@@ -215,7 +210,7 @@ export function LayoutEditorPage<Id extends string>({
                 ) : (
                     <div className="ie-exit">
                         {eyesFrom ? (
-                            <PlayerEyesSwitch {...eyes} />
+                            <PlayerEyesSwitch {...eyes} thin />
                         ) : (
                             <Button
                                 variant="outline"

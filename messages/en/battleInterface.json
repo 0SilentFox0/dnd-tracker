@@ -64,6 +64,7 @@
     "show": "Show the “{name}” block",
     "warnOff": "The battle gets awkward without this block",
     "zone": "Zone",
+    "sizeAndPosition": "Size and position",
     "width": "Width",
     "height": "Height",
     "swap": "Swap with “{name}”",

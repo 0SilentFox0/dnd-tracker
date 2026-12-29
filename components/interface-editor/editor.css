@@ -2,7 +2,7 @@
     --ie-side: 280px;
     display: grid;
     grid-template-columns: var(--ie-side) minmax(0, 1fr) var(--ie-side);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 0.5rem;
     height: 100dvh;
     overflow: hidden;
@@ -14,12 +14,90 @@
     .ie-shell {
         --ie-side: 240px;
     }
+
+    .ie-top {
+        grid-template-areas:
+            'logo title actions'
+            'logo tools tools';
+    }
+
+    .ie-group :is(a, [role='radio']) {
+        padding-inline: 0.5rem;
+    }
 }
 
-.ie-top,
-.ie-notes,
+.ie-head,
 .ie-footer {
     grid-column: 1 / -1;
+}
+
+.ie-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+/* a dismissed hint renders nothing */
+.ie-notes:empty {
+    display: none;
+}
+
+.ie-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        'logo title title'
+        'logo tools actions';
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+}
+
+.ie-logo {
+    grid-area: logo;
+}
+
+.ie-title {
+    grid-area: title;
+}
+
+.ie-tools {
+    grid-area: tools;
+}
+
+.ie-actions {
+    grid-area: actions;
+}
+
+.ie-group {
+    display: flex;
+    height: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--hud-line);
+    border-radius: var(--r-lg);
+    padding: 0 0.25rem;
+}
+
+.ie-group[data-pad] {
+    gap: 0.5rem;
+    padding: 0 0.5rem;
+}
+
+.ie-group nav {
+    margin: 0;
+    padding: 0;
+}
+
+.ie-group :is(a:not([aria-current]), [role='radio'][aria-checked='false'], [role='combobox']) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+.ie-group [role='combobox'] {
+    height: 2rem;
 }
 
 .ie-left,
@@ -28,7 +106,7 @@
     flex-direction: column;
     gap: 0.75rem;
     min-height: 0;
-    overflow-y: auto;
+    overflow: hidden;
 }
 
 .ie-center {
@@ -39,7 +117,7 @@
 
 .ie-shell[data-preview] {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
 }
 
 /* the frame's shadow filter would repaint the whole scaled stage */
@@ -48,8 +126,6 @@
 }
 
 .ie-exit {
-    position: fixed;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 20;
+    display: flex;
+    justify-content: flex-end;
 }

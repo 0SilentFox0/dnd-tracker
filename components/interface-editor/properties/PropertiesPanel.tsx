@@ -41,7 +41,7 @@ export function PropertiesPanel<Id extends string>({
     return (
         <section
             aria-label={t('properties')}
-            className="flex flex-1 flex-col gap-3"
+            className="flex min-h-0 flex-1 flex-col gap-3"
         >
             <div className="flex items-center gap-2">
                 <SlidersHorizontal
@@ -84,20 +84,26 @@ export function PropertiesPanel<Id extends string>({
                             { value: 'layout', label: t('layout') },
                         ]}
                         onValueChange={setTab}
+                        classNames={{
+                            root: 'grid shrink-0 grid-cols-2',
+                            item: 'justify-center',
+                        }}
                     />
-                    {tab === 'general' ? (
-                        <GeneralTab editor={editor} id={id} />
-                    ) : (
-                        <PlacementTab
-                            editor={editor}
-                            id={id}
-                            nameOf={nameOf}
-                            extra={extra[id]}
-                        />
-                    )}
+                    <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
+                        {tab === 'general' ? (
+                            <GeneralTab editor={editor} id={id} />
+                        ) : (
+                            <PlacementTab
+                                editor={editor}
+                                id={id}
+                                nameOf={nameOf}
+                                extra={extra[id]}
+                            />
+                        )}
+                    </div>
                     <Button
                         variant="outline"
-                        className="mt-auto shrink-0"
+                        className="shrink-0"
                         disabled={!draft.blocks[id]}
                         onClick={() => edit.resetBlock(id)}
                     >
@@ -106,10 +112,10 @@ export function PropertiesPanel<Id extends string>({
                     </Button>
                 </>
             ) : (
-                <>
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
                     <p className="text-sm text-hud-muted">{t('noSelection')}</p>
                     <StageNotes editor={editor} nameOf={nameOf} />
-                </>
+                </div>
             )}
         </section>
     );

@@ -60,8 +60,8 @@ export function BackdropCard({
     const close = () => setOpen(false);
 
     return (
-        <section aria-label={t('background')} className="ds-inset mt-auto p-2">
-            <span className="relative block aspect-video overflow-hidden rounded-lg">
+        <section aria-label={t('background')} className="ds-inset shrink-0 p-2">
+            <span className="relative block aspect-video overflow-hidden rounded-lg [@media(max-height:900px)]:aspect-auto [@media(max-height:900px)]:h-16">
                 <Image
                     src={url}
                     alt=""

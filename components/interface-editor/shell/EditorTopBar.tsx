@@ -99,61 +99,65 @@ export function EditorTopBar<Id extends string>({
 }) {
     const t = useTranslations('battleInterface');
 
-    const { view, edit, save, def } = editor;
+    const { view, edit, save, def, draft } = editor;
 
     return (
-        <header className="ie-top flex items-center gap-3">
+        <header className="ie-top">
             <Link
                 href={`/campaigns/${campaignId}/dm/rules`}
                 aria-label={t('editor.exit')}
                 title={t('editor.exit')}
-                className="ds-interactive shrink-0 rounded-xl"
+                className="ie-logo ds-interactive rounded-xl"
             >
-                <BrandMark className="size-16" />
+                <BrandMark className="size-12 min-[1440px]:size-16" />
             </Link>
-            <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex items-center gap-3">
-                    <h1 className="hud-sc truncate text-xl text-hud-ink">
-                        {title}
-                    </h1>
-                    <span aria-live="polite">
-                        <HudPill tone={save.dirty ? 'accent' : 'meta'}>
-                            {t(
-                                save.dirty
-                                    ? 'editor.unsaved'
-                                    : 'editor.saved'
-                            )}
-                        </HudPill>
-                    </span>
-                    <div className="ml-auto flex gap-1">
-                        <HudIconButton
-                            title={t('editor.undo')}
-                            disabled={!edit.canUndo}
-                            onClick={edit.undo}
-                        >
-                            <Undo2 className="size-4" aria-hidden />
-                        </HudIconButton>
-                        <HudIconButton
-                            title={t('editor.redo')}
-                            disabled={!edit.canRedo}
-                            onClick={edit.redo}
-                        >
-                            <Redo2 className="size-4" aria-hidden />
-                        </HudIconButton>
-                    </div>
+            <div className="ie-title flex min-w-0 items-center gap-3">
+                <h1 className="hud-sc truncate text-xl text-hud-ink">
+                    {title}
+                </h1>
+                <span aria-live="polite" className="shrink-0">
+                    <HudPill tone={save.dirty ? 'accent' : 'meta'}>
+                        {t(save.dirty ? 'editor.unsaved' : 'editor.saved')}
+                    </HudPill>
+                </span>
+                {draft.standard && (
+                    <p
+                        className="min-w-0 truncate text-sm text-hud-muted"
+                        title={t('editor.gridNote')}
+                    >
+                        {t('editor.gridNote')}
+                    </p>
+                )}
+                <div className="ml-auto flex shrink-0 gap-1">
+                    <HudIconButton
+                        title={t('editor.undo')}
+                        disabled={!edit.canUndo}
+                        onClick={edit.undo}
+                    >
+                        <Undo2 className="size-4" aria-hidden />
+                    </HudIconButton>
+                    <HudIconButton
+                        title={t('editor.redo')}
+                        disabled={!edit.canRedo}
+                        onClick={edit.redo}
+                    >
+                        <Redo2 className="size-4" aria-hidden />
+                    </HudIconButton>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-[1680px]:gap-x-5">
-                    <div className="shrink-0">
-                        <HudChipTabs
-                            ariaLabel={t('tabs.label')}
-                            items={(Object.keys(TABS) as UiScreen[]).map((key) => ({
-                                key,
-                                label: t(`tabs.${key}`),
-                                href: `/campaigns/${campaignId}/${TABS[key]}`,
-                                active: key === def.key,
-                            }))}
-                        />
-                    </div>
+            </div>
+            <div className="ie-tools flex flex-wrap items-center gap-2">
+                <div className="ie-group">
+                    <HudChipTabs
+                        ariaLabel={t('tabs.label')}
+                        items={(Object.keys(TABS) as UiScreen[]).map((key) => ({
+                            key,
+                            label: t(`tabs.${key}`),
+                            href: `/campaigns/${campaignId}/${TABS[key]}`,
+                            active: key === def.key,
+                        }))}
+                    />
+                </div>
+                <div className="ie-group">
                     <HudSegmented
                         id="hud-preset"
                         label={t('editor.presets')}
@@ -165,7 +169,9 @@ export function EditorTopBar<Id extends string>({
                             })
                         )}
                         onValueChange={edit.preset}
+                        classNames={{ root: 'flex-nowrap gap-1' }}
                     />
+                    <span className="h-5 w-px bg-hud-faint-deco" aria-hidden />
                     <HudSegmented
                         id="hud-viewer"
                         label={t('editor.viewer')}
@@ -178,27 +184,27 @@ export function EditorTopBar<Id extends string>({
                             },
                         ]}
                         onValueChange={view.setViewer}
+                        classNames={{ root: 'flex-nowrap gap-1' }}
                     />
-                    <div className="flex items-center gap-1.5">
-                        <Monitor
-                            className="size-4 text-hud-muted"
-                            aria-hidden
-                        />
-                        <SelectField
-                            aria-label={t('editor.screen')}
-                            value={`${view.screen.w}x${view.screen.h}`}
-                            options={SCREENS.map(([w, h]) => ({
-                                value: `${w}x${h}`,
-                                label: `${w}×${h}`,
-                            }))}
-                            onValueChange={(value) => {
-                                const [w, h] = value.split('x').map(Number);
+                </div>
+                <div className="ie-group" data-pad>
+                    <Monitor className="size-4 text-hud-muted" aria-hidden />
+                    <SelectField
+                        aria-label={t('editor.screen')}
+                        value={`${view.screen.w}x${view.screen.h}`}
+                        options={SCREENS.map(([w, h]) => ({
+                            value: `${w}x${h}`,
+                            label: `${w}×${h}`,
+                        }))}
+                        onValueChange={(value) => {
+                            const [w, h] = value.split('x').map(Number);
 
-                                view.setScreen({ w, h });
-                            }}
-                            triggerClassName="w-32"
-                        />
-                    </div>
+                            view.setScreen({ w, h });
+                        }}
+                        triggerClassName="w-28"
+                    />
+                </div>
+                <div className="ie-group" data-pad>
                     <div className="flex items-center">
                         <HudIconButton
                             title={t('editor.zoomOut')}
@@ -219,6 +225,7 @@ export function EditorTopBar<Id extends string>({
                             <Maximize className="size-4" aria-hidden />
                         </HudIconButton>
                     </div>
+                    <span className="h-5 w-px bg-hud-faint-deco" aria-hidden />
                     <StageToggle
                         icon={<Grid3x3 className="size-4" aria-hidden />}
                         label={t('editor.grid')}
@@ -231,27 +238,25 @@ export function EditorTopBar<Id extends string>({
                         checked={stage.guides}
                         onCheckedChange={stage.setGuides}
                     />
-                    <div className="ml-auto flex items-center gap-2">
-                        <Button
-                            variant="outline"
-                            title={t('editor.preview')}
-                            onClick={() => stage.setPreview(true)}
-                        >
-                            <Eye aria-hidden />
-                            <span className={WIDE_ONLY}>
-                                {t('editor.preview')}
-                            </span>
-                        </Button>
-                        <SaveButton
-                            status={save.pending ? 'saving' : 'idle'}
-                            dirty={save.dirty}
-                            onClick={() => void save.run()}
-                        >
-                            <Save className="mr-2 inline size-4" aria-hidden />
-                            {t('editor.save')}
-                        </SaveButton>
-                    </div>
                 </div>
+            </div>
+            <div className="ie-actions flex items-center justify-end gap-2">
+                <Button
+                    variant="outline"
+                    title={t('editor.preview')}
+                    onClick={() => stage.setPreview(true)}
+                >
+                    <Eye aria-hidden />
+                    <span className={WIDE_ONLY}>{t('editor.preview')}</span>
+                </Button>
+                <SaveButton
+                    status={save.pending ? 'saving' : 'idle'}
+                    dirty={save.dirty}
+                    onClick={() => void save.run()}
+                >
+                    <Save className="mr-2 inline size-4" aria-hidden />
+                    {t('editor.save')}
+                </SaveButton>
             </div>
         </header>
     );

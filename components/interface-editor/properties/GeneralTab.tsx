@@ -59,40 +59,53 @@ export function GeneralTab<Id extends string>({
                     {t(required ? 'editor.required' : 'editor.noRoom')}
                 </p>
             )}
-            {px &&
-                place &&
-                sides.map(([side, label]) => (
-                    <Label
-                        key={side}
-                        variant="plain"
-                        className="flex items-center gap-2"
-                    >
-                        <span className="flex-1">{label}</span>
-                        <BoundedNumberInput
-                            key={`${id}-${side}`}
-                            aria-label={label}
-                            value={Math.round(px[side])}
-                            min={0}
-                            max={Math.round(view.box[side])}
-                            onCommit={(value) =>
-                                edit.resize({
-                                    w: place.w,
-                                    h: place.h,
-                                    [side]: cellsOfPx(value, cell[side]),
-                                })
-                            }
-                            className="w-20 text-right"
-                        />
-                        <span className="text-hud-muted">px</span>
-                    </Label>
-                ))}
-            {place && !px && (
-                <p className="text-hud-muted">{t('editor.foldedBlock')}</p>
-            )}
             {place && (
-                <p>
-                    {t('editor.zone')}: {t(`zones.${place.z}`)}
-                </p>
+                <div className="space-y-3 border-t border-hud-faint-deco pt-3">
+                    <h4 className="hud-label">
+                        {t('editor.sizeAndPosition')}
+                    </h4>
+                    {px ? (
+                        sides.map(([side, label]) => (
+                            <Label
+                                key={side}
+                                variant="plain"
+                                className="flex items-center gap-2"
+                            >
+                                <span className="flex-1">{label}</span>
+                                <span className="relative">
+                                    <BoundedNumberInput
+                                        key={`${id}-${side}`}
+                                        aria-label={label}
+                                        value={Math.round(px[side])}
+                                        min={0}
+                                        max={Math.round(view.box[side])}
+                                        onCommit={(value) =>
+                                            edit.resize({
+                                                w: place.w,
+                                                h: place.h,
+                                                [side]: cellsOfPx(
+                                                    value,
+                                                    cell[side]
+                                                ),
+                                            })
+                                        }
+                                        className="w-24 pr-9 text-right"
+                                    />
+                                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-hud-muted">
+                                        px
+                                    </span>
+                                </span>
+                            </Label>
+                        ))
+                    ) : (
+                        <p className="text-hud-muted">
+                            {t('editor.foldedBlock')}
+                        </p>
+                    )}
+                    <p>
+                        {t('editor.zone')}: {t(`zones.${place.z}`)}
+                    </p>
+                </div>
             )}
         </div>
     );

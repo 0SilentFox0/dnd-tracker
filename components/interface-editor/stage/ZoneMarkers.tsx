@@ -1,5 +1,7 @@
 'use client';
 
+import { ArrowLeftRight, Plus } from 'lucide-react';
+
 import { anchorOf } from './stage-math';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
@@ -25,23 +27,29 @@ export function ZoneMarkers<Id extends string>({
 
             const at = anchorOf(zone, view.box);
 
+            const busy = view.zones[zone] === 'busy';
+
+            const Icon = view.swaps[zone] ? ArrowLeftRight : Plus;
+
             return (
                 <div
                     key={zone}
                     aria-hidden
                     data-testid={`drop-${zone}`}
                     className={cn(
-                        'pointer-events-none absolute z-10 size-8 rounded-lg border-2 border-dashed border-hud-accent bg-hud-panel',
-                        view.swaps[zone] && 'border-solid',
-                        view.zones[zone] === 'busy' &&
-                            'border-hud-faint-deco opacity-50'
+                        'pointer-events-none absolute z-10 flex items-center justify-center rounded-lg border-2',
+                        busy
+                            ? 'size-8 border-dashed border-hud-faint-deco bg-hud-panel opacity-50'
+                            : 'size-10 border-hud-accent bg-hud-panel text-hud-accent-fg ring-2 ring-[var(--palette-page)]'
                     )}
                     style={{
                         left: at.x * scale,
                         top: at.y * scale,
                         transform: `translate(${-ax * 100}%, ${-ay * 100}%)`,
                     }}
-                />
+                >
+                    {!busy && <Icon className="size-5" />}
+                </div>
             );
         });
 }

@@ -37,7 +37,10 @@ export function LayersPanel<Id extends string>({
     const fits = (id: Id) => !!toggleBlock(draft.blocks, id, true);
 
     return (
-        <section aria-label={t('layers')} className="space-y-2">
+        <section
+            aria-label={t('layers')}
+            className="flex min-h-0 flex-1 flex-col gap-2"
+        >
             <div className="flex items-center gap-2">
                 <Layers className="size-5 text-hud-accent-fg" aria-hidden />
                 <h2 className="hud-sc flex-1 text-lg text-hud-ink">
@@ -75,7 +78,8 @@ export function LayersPanel<Id extends string>({
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
-            <ul className="space-y-1">
+            {/* the padding keeps focus rings inside the scroller */}
+            <ul className="-m-1 min-h-0 flex-1 space-y-1 overflow-y-auto p-1">
                 {ids.map((id) => {
                     const Icon: LucideIcon = def.icons[id];
 

@@ -10,7 +10,10 @@ import { StageResize } from './StageResize';
 import { ZoneMarkers } from './ZoneMarkers';
 
 import { HUD_FRAME_PANEL } from '@/components/hud';
-import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import {
+    type LayoutEditorOf,
+    useZoomAnchor,
+} from '@/lib/hooks/battle-interface';
 import { useElementSize } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import {
@@ -57,6 +60,16 @@ export function HudStage<Id extends string>({
 
     const scale = fit * show.zoom;
 
+    const { ref: scroller, onScroll } = useZoomAnchor({
+        stage: ref,
+        scale,
+        zoom: show.zoom,
+        screen,
+        selected: selected.id
+            ? resolved?.placed[selected.id]?.px
+            : undefined,
+    });
+
     const editing = !show.preview;
 
     const cell = cellOf(screen);
@@ -95,7 +108,11 @@ export function HudStage<Id extends string>({
     return (
         <div ref={room} className="relative size-full">
             {/* absolute: a zoomed stage must not change the room it is fitted into */}
-            <div className="absolute inset-0 flex overflow-auto">
+            <div
+                ref={scroller}
+                onScroll={onScroll}
+                className="absolute inset-0 flex overflow-auto"
+            >
                 <div
                     className={cn(HUD_FRAME_PANEL, 'ie-frame m-auto shrink-0')}
                     style={{ padding: FRAME_PX }}
