@@ -3,7 +3,6 @@ import { buildStartOrder } from './start-battle-handler';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { BattleStatus } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
-import { takesTurn } from '@/lib/utils/abilities/engine/core/participants';
 import { modeStart } from '@/lib/utils/battle/modes/server';
 import { withoutStartZones } from '@/lib/utils/battle/participant/presence/reserve';
 import type {
@@ -16,26 +15,8 @@ import {
     BattleRuleError,
     dmEvent,
 } from '@/lib/utils/battle/store';
-import {
-    advanceTurn,
-    type AdvanceTurnInput,
-} from '@/lib/utils/battle/turn/advance-turn';
-import { losesTurn } from '@/lib/utils/battle/turn/start/mechanic-turn';
+import { passLostFirstTurn } from '@/lib/utils/battle/turn/start/pass-lost-first-turn';
 import { planHolds } from '@/lib/utils/battle/turn/victory/victory';
-
-/** A mechanic that downs or halts the first to act in the same call passes the turn on */
-function passLostFirstTurn(input: AdvanceTurnInput) {
-    const first = input.participants[input.scene.turnIndex];
-
-    if (
-        first?.battleData.mechanicsTurnRound !== 1 ||
-        first.battleData.pendingChecks?.length ||
-        (takesTurn(first, 1) && !losesTurn(first))
-    )
-        return null;
-
-    return advanceTurn(input);
-}
 
 export function createStartMutation(build = buildStartOrder) {
     return async (ctx: BattleMutationContext): Promise<MutationResult> => {

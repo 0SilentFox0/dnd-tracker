@@ -144,6 +144,7 @@ const SYSTEM_ROOTS = [
     'components/systems/registry.ts',
     'components/systems/install.ts',
     'lib/server/systems/registry.ts',
+    'lib/workers/battle-sim/systems.ts',
     'lib/schemas/characters/systems-hero.ts',
     'lib/utils/rules/systems/content-columns.ts',
     'lib/utils/abilities/schema/system-effects.ts',
@@ -351,6 +352,39 @@ const MODE_OWNED_FILES = [
     'lib/server/battles/mutations/maze-mark/**',
     'lib/server/battles/mutations/move/**',
 ];
+
+// the battle actions run without a database only in the simulation worker
+const BATTLE_ENGINE_LAYER = {
+    files: [
+        'lib/{api,hooks,utils,workers}/**/*.{ts,tsx}',
+        'components/**/*.{ts,tsx}',
+    ],
+    ignores: [
+        'lib/workers/battle-sim/**',
+        '**/__tests__/**',
+        '**/*.test.{ts,tsx}',
+    ],
+    plugins: {
+        'battle-engine': {
+            rules: { zone: builtinRules.get('no-restricted-imports') },
+        },
+    },
+    rules: {
+        'battle-engine/zone': [
+            'error',
+            {
+                patterns: [
+                    {
+                        group: ['@/lib/server/battles/mutations/*/*'],
+                        allowTypeImports: true,
+                        message:
+                            'Дії бою поза сервером кличе лише lib/workers/battle-sim.',
+                    },
+                ],
+            },
+        ],
+    },
+};
 
 const DB_IMPORT_PATH = {
     name: '@/lib/db',
@@ -601,6 +635,7 @@ const eslintConfig = defineConfig([
             ],
         },
     },
+    BATTLE_ENGINE_LAYER,
     {
         files: ['app/**/*.{ts,tsx}', 'components/**/*.{ts,tsx}'],
         ignores: ['app/api/**', 'components/ui/**', '**/__tests__/**'],

@@ -203,6 +203,27 @@ export const ROOT_SPECS: readonly RootSpec[] = [
         ],
     },
     {
+        file: 'lib/workers/battle-sim/systems.ts',
+        blocks: [
+            {
+                layer: (id) => `systems/${id}/index.ts`,
+                name: (id) => `${upper(id)}_MODULE`,
+                line: (id, exists, exported) => {
+                    const ability =
+                        exists(abilityLayer(id)) &&
+                        exported(
+                            abilityLayer(id),
+                            `${upper(id)}_ABILITY_MODULE`
+                        )
+                            ? `, ability: () => import("${at(id, `/rules/ability-install`)}").then((m) => m.${upper(id)}_ABILITY_MODULE)`
+                            : '';
+
+                    return `${id}: { rules: () => import("${at(id)}").then((m) => m.${upper(id)}_MODULE)${ability} },`;
+                },
+            },
+        ],
+    },
+    {
         file: 'lib/server/systems/registry.ts',
         blocks: [
             {
