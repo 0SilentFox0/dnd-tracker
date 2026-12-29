@@ -1,5 +1,5 @@
 import { zoneStates } from './draft';
-import { planMove, resizeBlock, toggleBlock } from './edit';
+import { planMove, resetBlock, resizeBlock, toggleBlock } from './edit';
 import { readBlocks } from './read';
 import { overlapsOf } from './rect';
 import { resolveHud } from './resolve';
@@ -51,6 +51,8 @@ export function createHudLayout<Id extends string>(registry: HudRegistry<Id>) {
             resizeBlock(registry, blocks, id, size),
         toggleBlock: (blocks: Blocks, id: Id, on: boolean) =>
             toggleBlock(registry, blocks, id, on),
+        resetBlock: (blocks: Blocks, id: Id) =>
+            resetBlock(registry, blocks, id),
         zoneStates: (blocks: Blocks, id: Id | null) =>
             zoneStates(registry, blocks, id),
         layoutIssues: (blocks: Blocks) => layoutIssues(registry, blocks),

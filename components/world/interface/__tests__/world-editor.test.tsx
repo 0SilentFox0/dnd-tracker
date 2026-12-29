@@ -50,6 +50,9 @@ function renderEditor() {
 const click = (name: RegExp, role = 'button') =>
     fireEvent.click(screen.getByRole(role, { name }));
 
+const openTab = (tab: 'general' | 'layout') =>
+    click(new RegExp(`editor\\.${tab}$`), 'radio');
+
 const pick = (id: string) =>
     fireEvent.click(
         within(screen.getByTestId(`row-${id}`)).getAllByRole('button')[0]
@@ -75,6 +78,7 @@ describe('WorldInterfaceEditor', () => {
         renderEditor();
 
         pick('places');
+        openTab('layout');
         click(/zones\.l2/);
         click(/editor\.save/);
 
@@ -93,7 +97,9 @@ describe('WorldInterfaceEditor', () => {
         // the default places are too tall to stand above the zoom buttons
         click(/presets\.moreMap/, 'radio');
         pick('places');
+        openTab('layout');
         click(/zones\.r1\..*swap/);
+        openTab('general');
 
         expect(screen.getByText(/zones\.r1/, { selector: 'p' })).toBeTruthy();
 
@@ -107,13 +113,15 @@ describe('WorldInterfaceEditor', () => {
 
         pick('tools');
 
-        const wider = () =>
-            screen.getByRole('button', { name: /editor\.width.*bigger/ });
+        const width = () =>
+            screen.getByRole<HTMLInputElement>('textbox', {
+                name: /editor\.width/,
+            });
 
-        for (let i = 0; i < 40 && !wider().hasAttribute('disabled'); i += 1)
-            fireEvent.click(wider());
+        fireEvent.change(width(), { target: { value: '5000' } });
+        fireEvent.blur(width());
 
-        expect(wider()).toBeDisabled();
+        expect(Number(width().value)).toBeLessThan(1848);
         expect(screen.getByTestId('stage-crumbs')).toBeTruthy();
     });
 
@@ -121,8 +129,8 @@ describe('WorldInterfaceEditor', () => {
         renderEditor();
 
         expect(
-            screen.getByTestId('row-crumbs').querySelector('[role="switch"]')
-        ).toBeNull();
+            within(screen.getByTestId('row-crumbs')).getAllByRole('button')[1]
+        ).toBeDisabled();
     });
 
     it('shows the player neither the view nor the tools', () => {

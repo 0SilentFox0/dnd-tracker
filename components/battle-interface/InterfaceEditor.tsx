@@ -42,6 +42,7 @@ export function InterfaceEditor({
                         title: t('title'),
                         warnOff: t('editor.warnOff'),
                         nameOf: (id) => t(`blocks.${id}`),
+                        describe: (id) => t(`about.${id}`),
                     }}
                     preview={(id, zone, size) => (
                         <BlockPreview id={id} zone={zone} size={size} />
@@ -52,7 +53,7 @@ export function InterfaceEditor({
                                 id="dm.battle-interface"
                             />
                         ),
-                        aside: actionOrder,
+                        blocks: { dock: actionOrder },
                         compact: actionOrder,
                     }}
                 />

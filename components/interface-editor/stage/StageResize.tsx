@@ -8,7 +8,7 @@ import { HUD_ZONES, type HudSize } from '@/lib/utils/common/hud-layout';
 
 const HANDLE_PX = 16;
 
-/** The corner of the selected block away from its anchor; the keyboard way is in `BlockPanel` */
+/** The corner of the selected block away from its anchor; the keyboard way is in `GeneralTab` */
 export function StageResize<Id extends string>({
     editor,
     scale,

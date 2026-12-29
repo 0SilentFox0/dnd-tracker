@@ -66,11 +66,8 @@
     "zone": "Zone",
     "width": "Width",
     "height": "Height",
-    "smaller": "Smaller",
-    "bigger": "Bigger",
     "swap": "Swap with “{name}”",
     "busy": "Taken",
-    "blockList": "Blocks",
     "actionOrder": "Action order",
     "channel": "System action",
     "moveUp": "Move up: {name}",
@@ -91,7 +88,28 @@
     "reset": "Reset layout",
     "resetHint": "Back to the standard interface",
     "tipTitle": "Quick tips",
-    "tip": "Click a block to select it, drag it to another zone and resize it with the handle."
+    "tip": "Click a block to select it, drag it to another zone and resize it with the handle.",
+    "layers": "Layers",
+    "add": "Turn a block on",
+    "noRoom": "No room",
+    "properties": "Properties",
+    "close": "Clear selection",
+    "noSelection": "Select a block on the stage or in the layers to change it",
+    "tabs": "Property tabs",
+    "general": "General",
+    "layout": "Layout",
+    "visibility": "Visibility",
+    "visible": "Visible",
+    "hidden": "Hidden",
+    "hiddenBlock": "Turn the block on to choose its zone",
+    "foldedBlock": "The block is folded at this screen size",
+    "resetBlock": "Reset block",
+    "zoneMap": "Screen zones",
+    "background": "Background",
+    "changeImage": "Change image",
+    "backdropStandard": "Standard",
+    "backdropFile": "File from computer",
+    "backdropNote": "Only you see the background, in the editor"
   },
   "conflict": {
     "title": "The layout has changed",
@@ -107,5 +125,20 @@
   "magic": {
     "pool": "{name}: {current} of {max}",
     "creature": "{name}: {percent}%"
+  },
+  "about": {
+    "topbar": "Round number and the next turn button",
+    "menu": "Battle menu buttons",
+    "dock": "Actions of the current turn",
+    "hero": "Hero portrait, health and effects",
+    "initiative": "The turn order",
+    "dm": "Panel with DM tools and information",
+    "palette": "Tools that edit the map",
+    "call": "Campaign video and voice",
+    "tools": "Map zoom controls",
+    "audio": "Music controls of the player",
+    "timer": "Time left for the turn",
+    "party": "Health and state of the party",
+    "log": "History of the battle"
   }
 }

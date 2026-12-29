@@ -22,6 +22,7 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
                 title: t('title'),
                 warnOff: t('warnOff'),
                 nameOf: (id) => t(`blocks.${id}`),
+                describe: (id) => t(`about.${id}`),
             }}
             preview={(id, zone, size) => (
                 <WorldBlockPreview id={id} zone={zone} size={size} />

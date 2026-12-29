@@ -87,6 +87,7 @@ export function useStageBackdrop(campaignId: string) {
 
     return {
         url: file ?? map?.url ?? STANDARD_URL,
+        standardUrl: STANDARD_URL,
         choice,
         maps,
         pick(next: Backdrop) {

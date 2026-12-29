@@ -16,6 +16,8 @@ import {
     ZoomOut,
 } from 'lucide-react';
 
+import { SWITCH_ON } from './switch-on';
+
 import { HudIconButton, HudSegmented } from '@/components/hud';
 import { HudChipTabs, HudPill } from '@/components/hud/page';
 import { BrandMark } from '@/components/landing/parts';
@@ -78,7 +80,7 @@ function StageToggle({
                 aria-label={label}
                 checked={checked}
                 onCheckedChange={onCheckedChange}
-                className="data-[state=checked]:border-hud-move data-[state=checked]:bg-hud-move"
+                className={SWITCH_ON}
             />
         </Label>
     );

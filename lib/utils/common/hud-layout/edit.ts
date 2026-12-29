@@ -106,3 +106,22 @@ export function toggleBlock<Id extends string>(
 
     return null;
 }
+
+/** The default place, else the default size where the block stands, else nothing changes */
+export function resetBlock<Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<Id>,
+    id: Id
+): HudBlocksOf<Id> {
+    const place = blocks[id];
+
+    if (!place) return blocks;
+
+    const { default: base } = registry.blocks[id];
+
+    const next = [base, { ...base, z: place.z }].find(
+        (at) => !blockersOf(registry, blocks, id, at).length
+    );
+
+    return next ? { ...blocks, [id]: next } : blocks;
+}

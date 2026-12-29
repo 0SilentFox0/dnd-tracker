@@ -105,6 +105,9 @@ export function useLayoutEditor<Id extends string>(
 
                 if (next) applyBlocks(next);
             },
+            resetBlock(id: Id) {
+                applyBlocks(hud.resetBlock(blocks, id));
+            },
             /** a key outside `presets` is «standard» */
             preset(preset: string) {
                 draft.apply(

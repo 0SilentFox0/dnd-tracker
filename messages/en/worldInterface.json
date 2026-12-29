@@ -25,5 +25,16 @@
       "forest": "Misty forest"
     }
   },
-  "link": "Map interface"
+  "link": "Map interface",
+  "about": {
+    "view": "Switch of the map view",
+    "tools": "Tools that edit the map",
+    "crumbs": "Where you are among the maps",
+    "places": "Places you can go to",
+    "work": "Panel of the selected place",
+    "zoom": "Map zoom controls",
+    "call": "Campaign video and voice",
+    "filters": "What the map shows",
+    "legend": "What the marks mean"
+  }
 }

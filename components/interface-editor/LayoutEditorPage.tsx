@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, Redo2, Undo2, X } from 'lucide-react';
 
+import { PropertiesPanel } from './properties/PropertiesPanel';
+import { BackdropCard } from './shell/BackdropCard';
 import { EditorFooter, PlayerEyesSwitch } from './shell/EditorFooter';
 import { EditorTopBar } from './shell/EditorTopBar';
+import { LayersPanel } from './shell/LayersPanel';
 import { HudStage } from './stage/HudStage';
 import type { BlockPreviewOf } from './stage/StageBlocks';
-import { BlockList } from './BlockList';
-import { BlockPanel } from './BlockPanel';
-import { StageNotes } from './StageNotes';
 
 import '@/components/hud/hud.css';
 import '@/components/hud/tool/hud-tool.css';
@@ -47,12 +47,17 @@ export function LayoutEditorPage<Id extends string>({
 }: {
     campaignId: string;
     editor: LayoutEditorOf<Id>;
-    text: { title: string; warnOff: string; nameOf(id: Id): string };
+    text: {
+        title: string;
+        warnOff: string;
+        nameOf(id: Id): string;
+        describe(id: Id): string;
+    };
     preview: BlockPreviewOf<Id>;
     extras?: {
         notice?: ReactNode;
-        /** more panels in the right column */
-        aside?: ReactNode;
+        /** more controls of one block in its properties */
+        blocks?: Partial<Record<Id, ReactNode>>;
         /** what stays editable on a small screen */
         compact?: ReactNode;
     };
@@ -170,15 +175,15 @@ export function LayoutEditorPage<Id extends string>({
                 )}
                 {editing && (
                     <aside
-                        aria-label={t('editor.blockList')}
+                        aria-label={t('editor.layers')}
                         className={cn('ie-left', PANEL)}
                     >
-                        <BlockList
+                        <LayersPanel
                             editor={editor}
                             nameOf={nameOf}
                             warnOffText={warnOff}
                         />
-                        {/* the background card goes to the bottom of this column */}
+                        <BackdropCard backdrop={backdrop} />
                     </aside>
                 )}
                 <div className="ie-center">
@@ -192,9 +197,11 @@ export function LayoutEditorPage<Id extends string>({
                 </div>
                 {editing && (
                     <aside className={cn('ie-right', PANEL)}>
-                        <BlockPanel editor={editor} nameOf={nameOf} />
-                        <StageNotes editor={editor} nameOf={nameOf} />
-                        {extras.aside}
+                        <PropertiesPanel
+                            editor={editor}
+                            text={text}
+                            extra={extras.blocks}
+                        />
                     </aside>
                 )}
                 {editing ? (

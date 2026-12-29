@@ -41,3 +41,6 @@ export function nearestZone(
 /** Cells a side grows by when its free edge is dragged `delta` px; a centred block grows both ways */
 export const grownBy = (delta: number, cell: number, anchor: 0 | 0.5 | 1) =>
     Math.round((delta / cell) * (anchor === 0.5 ? 2 : anchor === 1 ? -1 : 1));
+
+export const cellsOfPx = (px: number, cell: number) =>
+    Math.max(1, Math.round(px / cell));

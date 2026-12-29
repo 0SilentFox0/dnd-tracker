@@ -18,7 +18,7 @@ import { InterfaceEditor } from '../InterfaceEditor';
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
+import { HUD_BLOCKS, HUD_ZONES } from '@/lib/constants/battle/hud';
 import {
     resetHudVisibility,
     toggleHudBlock,
@@ -48,11 +48,27 @@ function renderEditor() {
 const click = (name: RegExp, role = 'button') =>
     fireEvent.click(screen.getByRole(role, { name }));
 
+const row = (id: string) =>
+    within(screen.getByTestId(`row-${id}`)).getAllByRole('button');
+
 /** Picks a block in the list: the stage has a button of the same name */
-const pick = (id: string) =>
-    fireEvent.click(
-        within(screen.getByTestId(`row-${id}`)).getByRole('button')
-    );
+const pick = (id: string) => fireEvent.click(row(id)[0]);
+
+const eye = (id: string) => row(id)[1] as HTMLButtonElement;
+
+const openTab = (tab: 'general' | 'layout') =>
+    click(new RegExp(`editor\\.${tab}$`), 'radio');
+
+const zoneMap = () =>
+    screen.getByRole('group', { name: /editor\.zoneMap/ });
+
+const zoneButton = (name: RegExp) =>
+    within(zoneMap()).getByRole('button', { name });
+
+const field = (side: 'width' | 'height') =>
+    screen.getByRole<HTMLInputElement>('textbox', {
+        name: new RegExp(`editor\\.${side}`),
+    });
 
 beforeEach(() => {
     m.compact = false;
@@ -70,36 +86,106 @@ describe('InterfaceEditor', () => {
         renderEditor();
 
         pick('palette');
-
-        const zone = screen.getByRole('button', { name: /zones\.b2/ });
-
-        fireEvent.click(zone);
+        openTab('layout');
+        fireEvent.click(zoneButton(/zones\.b2/));
+        openTab('general');
 
         expect(screen.getByText(/zones\.b2/, { selector: 'p' })).toBeTruthy();
 
-        const width = () =>
-            screen.getByRole('button', { name: /editor\.width.*bigger/ });
+        const width = field('width');
 
-        const output = () =>
-            width().parentElement?.querySelector('output')?.textContent;
+        const before = width.value;
 
-        const before = Number(output());
+        fireEvent.change(width, { target: { value: '2000' } });
+        fireEvent.keyDown(width, { key: 'Enter' });
 
-        fireEvent.click(width());
+        expect(Number(field('width').value)).toBeGreaterThan(Number(before));
+    });
 
-        expect(Number(output())).toBe(before + 1);
+    it('keeps the number when the field is left empty or wrong', () => {
+        renderEditor();
+        pick('palette');
+
+        const before = field('height').value;
+
+        for (const value of ['', 'abc']) {
+            fireEvent.change(field('height'), { target: { value } });
+            fireEvent.blur(field('height'));
+
+            expect(field('height').value).toBe(before);
+        }
     });
 
     it('does not let a block into a taken zone', () => {
         renderEditor();
 
         pick('dock');
+        openTab('layout');
 
-        const taken = screen.getByRole('button', {
-            name: /zones\.bl\. .*busy/,
-        });
+        expect(zoneButton(/zones\.bl\. .*busy/)).toBeDisabled();
+        expect(
+            within(zoneMap()).getAllByRole('button')
+        ).toHaveLength(Object.keys(HUD_ZONES).length);
+    });
 
-        expect(taken).toBeDisabled();
+    it('keeps the action order on the layout tab of the turn block', () => {
+        renderEditor();
+
+        const order = () =>
+            screen.queryByRole('region', { name: /editor\.actionOrder/ });
+
+        pick('dock');
+        expect(order()).toBeNull();
+
+        openTab('layout');
+        expect(order()).toBeTruthy();
+
+        pick('hero');
+        expect(order()).toBeNull();
+    });
+
+    it('asks for a block when none is selected and clears the selection', () => {
+        renderEditor();
+
+        expect(screen.getByText(/editor\.noSelection/)).toBeTruthy();
+        expect(screen.getByText(/editor\.mapVisible/)).toBeTruthy();
+
+        pick('palette');
+        expect(screen.queryByText(/editor\.noSelection/)).toBeNull();
+
+        click(/editor\.close/);
+        expect(screen.getByText(/editor\.noSelection/)).toBeTruthy();
+    });
+
+    it('switches a block off and on with the eye', () => {
+        renderEditor();
+
+        fireEvent.click(eye('palette'));
+        expect(screen.queryByTestId('stage-palette')).toBeNull();
+
+        pick('palette');
+        expect(screen.queryByRole('textbox', { name: /editor\.width/ })).toBeNull();
+
+        fireEvent.click(eye('palette'));
+        expect(screen.getByTestId('stage-palette')).toBeTruthy();
+    });
+
+    it('offers only the blocks that are off under the plus', () => {
+        renderEditor();
+
+        fireEvent.pointerDown(
+            screen.getByRole('button', { name: /editor\.add/ }),
+            { button: 0, ctrlKey: false }
+        );
+
+        const items = screen
+            .getAllByRole('menuitem')
+            .map((item) => item.textContent);
+
+        expect(items.some((text) => text?.includes('blocks.timer'))).toBe(true);
+        expect(items.some((text) => text?.includes('blocks.palette'))).toBe(
+            false
+        );
     });
 
     it('shows the player neither the DM panel nor the map tools', () => {
@@ -115,15 +201,15 @@ describe('InterfaceEditor', () => {
         expect(screen.getByTestId('stage-audio')).toBeTruthy();
     });
 
-    it('gives the required blocks a lock instead of a switch', () => {
+    it('does not let the eye of a required block be closed', () => {
         renderEditor();
 
         for (const [id, spec] of Object.entries(HUD_BLOCKS)) {
-            const row = screen.queryByTestId(`row-${id}`);
+            if (!screen.queryByTestId(`row-${id}`)) continue;
 
-            if (!row) continue;
+            expect(eye(id).disabled).toBe(!!spec.required);
 
-            expect(!!row.querySelector('[role="switch"]')).toBe(!spec.required);
+            if (spec.required) expect(eye(id).title).toContain('required');
         }
     });
 
@@ -143,10 +229,7 @@ describe('InterfaceEditor', () => {
 
         click(/presets\.standard/, 'radio');
 
-        for (const id of ['timer', 'log'])
-            fireEvent.click(
-                within(screen.getByTestId(`row-${id}`)).getByRole('switch')
-            );
+        for (const id of ['timer', 'log']) fireEvent.click(eye(id));
 
         expect(preview('timer')?.textContent).toContain('90');
         expect(preview('log')?.textContent).toContain('battle.log');
@@ -179,9 +262,7 @@ describe('InterfaceEditor', () => {
 
         expect(bars('hero')).toBe(1);
 
-        fireEvent.click(
-            within(screen.getByTestId('row-timer')).getByRole('switch')
-        );
+        fireEvent.click(eye('timer'));
 
         expect(bars('hero')).toBe(0);
         expect(bars('timer')).toBe(1);
