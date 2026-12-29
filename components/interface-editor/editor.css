@@ -302,3 +302,33 @@ html[data-palette='tavern'] .ie-head {
     padding: 0;
     text-align: left;
 }
+
+/* frame and font choices as tiles */
+.ie-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+.ie-tile {
+    height: auto;
+    min-height: 2.5rem;
+    justify-content: center;
+    padding: 0.25rem;
+}
+
+.ie-swatch {
+    display: block;
+    width: 2.5rem;
+    height: 1.5rem;
+    border-radius: var(--r-lg);
+    background: var(--palette-inset);
+}
+
+.ie-swatch[data-swatch='ornate'] {
+    border: 3px double currentColor;
+}
+
+.ie-swatch[data-swatch='thin'] {
+    border: 1px solid currentColor;
+}

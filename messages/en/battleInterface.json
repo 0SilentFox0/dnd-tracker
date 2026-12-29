@@ -65,7 +65,6 @@
     "required": "Required block",
     "show": "Show the “{name}” block",
     "warnOff": "The battle gets awkward without this block",
-    "zone": "Zone",
     "sizeAndPosition": "Size and position",
     "width": "Width",
     "height": "Height",
@@ -103,11 +102,9 @@
     "noSelection": "Select a block on the stage or in the layers to change it",
     "tabs": "Property tabs",
     "general": "General",
-    "layout": "Layout",
     "visibility": "Visibility",
     "visible": "Visible",
     "hidden": "Hidden",
-    "hiddenBlock": "Turn the block on to choose its zone",
     "foldedBlock": "The block is folded at this screen size",
     "resetBlock": "Reset block",
     "zoneMap": "Screen zones",
@@ -126,7 +123,45 @@
       "required": "“{name}” is required and stays on the screen",
       "copyKept": "The copy stays: without it the original would cover a neighbour",
       "noZone": "No zone in that direction"
-    }
+    },
+    "lock": "Position lock",
+    "locked": "Locked",
+    "unlocked": "Unlocked",
+    "lockedNote": "The block is locked: unlock it to change its zone, size or visibility",
+    "margins": "Margins",
+    "padding": "Padding",
+    "sidesLink": "Set each side on its own",
+    "side": {
+      "top": "Top",
+      "right": "Right",
+      "bottom": "Bottom",
+      "left": "Left"
+    },
+    "marginSide": "Margin: {side}",
+    "zoneCurrent": "{name}. The block is here",
+    "style": "Style",
+    "actionsTab": "Actions",
+    "audienceTab": "Audience",
+    "frame": "Frame",
+    "frames": {
+      "ornate": "Ornate",
+      "thin": "Thin",
+      "none": "None"
+    },
+    "bg": "Background opacity",
+    "scale": "Content size",
+    "font": "Font",
+    "fonts": {
+      "book": "Book",
+      "sans": "Plain",
+      "narrow": "Narrow"
+    },
+    "textSize": "Text size",
+    "resetStyle": "Reset style",
+    "ownPaint": "This block paints its own frame and background",
+    "noBacking": "Pick a frame first: without one the block has no background",
+    "hiddenBlock": "Turn the block on to change it",
+    "styleUntouched": "The block has its default style"
   },
   "conflict": {
     "title": "The layout has changed",

@@ -1,0 +1,210 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import { RotateCcw } from 'lucide-react';
+
+import { HudSegmented } from '@/components/hud';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import {
+    baseOf,
+    HUD_BG,
+    HUD_FONTS,
+    HUD_FRAMES,
+    HUD_SCALES,
+    HUD_TEXTS,
+    type HudKey,
+    type HudStyle,
+} from '@/lib/utils/common/hud-layout';
+
+const RESET: HudStyle = {
+    frame: undefined,
+    bg: undefined,
+    scale: undefined,
+    font: undefined,
+    text: undefined,
+};
+
+const FONT_FAMILY: Record<NonNullable<HudStyle['font']>, string> = {
+    book: 'var(--font-body)',
+    sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    narrow: '"Oswald", "Arial Narrow", sans-serif',
+};
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="space-y-1">
+            <h4 className="text-sm font-semibold text-hud-ink">{label}</h4>
+            {children}
+        </div>
+    );
+}
+
+function Percents({
+    id,
+    label,
+    values,
+    value,
+    onChange,
+}: {
+    id: string;
+    label: string;
+    values: readonly number[];
+    value: number;
+    onChange(value: number): void;
+}) {
+    return (
+        <Field label={label}>
+            <HudSegmented
+                id={id}
+                label={label}
+                value={String(value)}
+                options={values.map((v) => ({
+                    value: String(v),
+                    label: `${v}%`,
+                }))}
+                onValueChange={(v) => onChange(Number(v))}
+                classNames={{
+                    root: 'grid grid-cols-4 gap-1',
+                    item: 'justify-center px-1',
+                }}
+            />
+        </Field>
+    );
+}
+
+export function StyleTab<Id extends string>({
+    editor,
+    id,
+}: {
+    editor: LayoutEditorOf<Id>;
+    id: HudKey<Id>;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    const { draft, edit, def } = editor;
+
+    const place = draft.blocks[id];
+
+    if (!place)
+        return <p className="text-sm text-hud-muted">{t('hiddenBlock')}</p>;
+
+    const spec = def.hud.registry.blocks[baseOf<Id>(id)];
+
+    const style = place.s ?? {};
+
+    /** the frame the block has when none is chosen */
+    const own = spec.bare ? 'none' : 'ornate';
+
+    const painted = spec.style === 'scale';
+
+    const frame = painted ? null : (style.frame ?? own);
+
+    const noBacking = !!spec.bare && frame === 'none';
+
+    const bg = style.bg ?? 100;
+
+    const set = (patch: HudStyle) => edit.style(id, patch);
+
+    return (
+        <div className="space-y-3">
+            {painted && (
+                <p className="text-sm text-hud-muted">{t('ownPaint')}</p>
+            )}
+            <Field label={t('frame')}>
+                <HudSegmented
+                    id="ie-frame"
+                    label={t('frame')}
+                    value={frame}
+                    disabled={painted}
+                    options={HUD_FRAMES.map((value) => ({
+                        value,
+                        label: (
+                            <span className="flex flex-col items-center gap-1">
+                                <span
+                                    className="ie-swatch"
+                                    data-swatch={value}
+                                    aria-hidden
+                                />
+                                {t(`frames.${value}`)}
+                            </span>
+                        ),
+                    }))}
+                    onValueChange={(value) =>
+                        set({ frame: value === own ? undefined : value })
+                    }
+                    classNames={{ root: 'ie-tiles', item: 'ie-tile' }}
+                />
+            </Field>
+            <Field label={t('bg')}>
+                <div className="flex items-center gap-2">
+                    <Slider
+                        aria-label={t('bg')}
+                        aria-valuetext={`${bg}%`}
+                        className="flex-1"
+                        value={bg}
+                        min={HUD_BG[0]}
+                        max={HUD_BG[HUD_BG.length - 1]}
+                        step={10}
+                        disabled={painted || noBacking}
+                        onValueChange={(value) => set({ bg: value })}
+                    />
+                    <span className="w-11 text-right text-sm tabular-nums">
+                        {bg}%
+                    </span>
+                </div>
+                {!painted && noBacking && (
+                    <p className="text-sm text-hud-muted">{t('noBacking')}</p>
+                )}
+            </Field>
+            <Percents
+                id="ie-scale"
+                label={t('scale')}
+                values={HUD_SCALES}
+                value={style.scale ?? 100}
+                onChange={(scale) => set({ scale: scale as HudStyle['scale'] })}
+            />
+            <div className="border-t border-hud-faint-deco" />
+            <Field label={t('font')}>
+                <HudSegmented
+                    id="ie-font"
+                    label={t('font')}
+                    value={style.font ?? 'book'}
+                    options={HUD_FONTS.map((value) => ({
+                        value,
+                        label: (
+                            <span style={{ fontFamily: FONT_FAMILY[value] }}>
+                                {t(`fonts.${value}`)}
+                            </span>
+                        ),
+                    }))}
+                    onValueChange={(font) => set({ font })}
+                    classNames={{ root: 'ie-tiles', item: 'ie-tile' }}
+                />
+            </Field>
+            <Percents
+                id="ie-text"
+                label={t('textSize')}
+                values={HUD_TEXTS}
+                value={style.text ?? 100}
+                onChange={(text) => set({ text: text as HudStyle['text'] })}
+            />
+            <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                disabled={!place.s}
+                title={place.s ? undefined : t('styleUntouched')}
+                onClick={() => set(RESET)}
+            >
+                <RotateCcw aria-hidden />
+                {t('resetStyle')}
+            </Button>
+            {!place.s && (
+                <p className="text-sm text-hud-muted">{t('styleUntouched')}</p>
+            )}
+        </div>
+    );
+}

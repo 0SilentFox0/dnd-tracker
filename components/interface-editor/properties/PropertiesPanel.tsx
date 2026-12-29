@@ -7,14 +7,14 @@ import { type LucideIcon, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { PanelHeading } from '../shell/PanelHeading';
 import { StageNotes } from '../StageNotes';
 import { GeneralTab } from './GeneralTab';
-import { PlacementTab } from './PlacementTab';
+import { StyleTab } from './StyleTab';
 
 import { HudIconButton, HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { baseOf, type HudKey } from '@/lib/utils/common/hud-layout';
 
-type Tab = 'general' | 'layout';
+type Tab = 'general' | 'style' | 'extra';
 
 export function PropertiesPanel<Id extends string>({
     editor,
@@ -26,7 +26,7 @@ export function PropertiesPanel<Id extends string>({
     text: { nameOf(id: HudKey<Id>): string; describe(id: HudKey<Id>): string };
     /** why the last typed size was not taken */
     error?: { side: 'w' | 'h'; text: string } | null;
-    /** more controls of one block, on its layout tab */
+    /** more controls of one block, on a third tab */
     extra?: Partial<Record<Id, ReactNode>>;
 }) {
     const t = useTranslations('battleInterface.editor');
@@ -41,6 +41,12 @@ export function PropertiesPanel<Id extends string>({
         .find((seen) => seen === selected.id);
 
     const Icon: LucideIcon | null = id ? def.icons[baseOf<Id>(id)] : null;
+
+    const more = id ? extra[baseOf<Id>(id)] : null;
+
+    const third = more ? t('actionsTab') : null;
+
+    const shown: Tab = tab === 'extra' && !third ? 'general' : tab;
 
     return (
         <section
@@ -75,10 +81,13 @@ export function PropertiesPanel<Id extends string>({
                     <HudSegmented
                         id="ie-properties-tab"
                         label={t('tabs')}
-                        value={tab}
+                        value={shown}
                         options={[
-                            { value: 'general', label: t('general') },
-                            { value: 'layout', label: t('layout') },
+                            { value: 'general' as Tab, label: t('general') },
+                            { value: 'style' as Tab, label: t('style') },
+                            ...(third
+                                ? [{ value: 'extra' as Tab, label: third }]
+                                : []),
                         ]}
                         onValueChange={setTab}
                         classNames={{
@@ -87,32 +96,36 @@ export function PropertiesPanel<Id extends string>({
                         }}
                     />
                     <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
-                        {tab === 'general' ? (
+                        {shown === 'general' && (
                             <GeneralTab
                                 editor={editor}
                                 id={id}
-                                onZone={() => setTab('layout')}
+                                nameOf={nameOf}
                                 error={error}
                             />
-                        ) : (
-                            <PlacementTab
-                                editor={editor}
-                                id={id}
-                                nameOf={nameOf}
-                                extra={extra[baseOf<Id>(id)]}
-                            />
                         )}
+                        {shown === 'style' && (
+                            <StyleTab editor={editor} id={id} />
+                        )}
+                        {shown === 'extra' && more}
                     </div>
                     <div className="shrink-0 border-t border-hud-faint-deco pt-3">
                         <Button
                             variant="outline"
                             className="w-full"
-                            disabled={!draft.blocks[id]}
+                            disabled={
+                                !draft.blocks[id] || draft.blocks[id]?.lock
+                            }
                             onClick={() => edit.resetBlock(id)}
                         >
                             <RotateCcw aria-hidden />
                             {t('resetBlock')}
                         </Button>
+                        {draft.blocks[id]?.lock && (
+                            <p className="pt-1 text-sm text-hud-muted">
+                                {t('lockedNote')}
+                            </p>
+                        )}
                     </div>
                 </>
             ) : (

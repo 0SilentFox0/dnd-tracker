@@ -25,7 +25,7 @@ import { InterfaceEditor } from '../InterfaceEditor';
 import '@/lib/test/install-systems';
 import '@/components/systems/registry';
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
-import { HUD_BLOCKS, HUD_ZONES } from '@/lib/constants/battle/hud';
+import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
 import {
     resetHudVisibility,
     toggleHudBlock,
@@ -63,7 +63,7 @@ const pick = (id: string) => fireEvent.click(row(id)[0]);
 
 const eye = (id: string) => row(id)[1] as HTMLButtonElement;
 
-const openTab = (tab: 'general' | 'layout') =>
+const openTab = (tab: 'general' | 'style' | 'actionsTab') =>
     click(new RegExp(`editor\\.${tab}$`), 'radio');
 
 const zoneMap = () =>
@@ -93,13 +93,11 @@ describe('InterfaceEditor', () => {
         renderEditor();
 
         pick('palette');
-        openTab('layout');
         fireEvent.click(zoneButton(/zones\.b2/));
-        openTab('general');
 
-        expect(
-            screen.getByRole('button', { name: /editor\.zone:.*zones\.b2/ })
-        ).toBeTruthy();
+        expect(zoneButton(/zones\.b2/).getAttribute('aria-pressed')).toBe(
+            'true'
+        );
 
         const width = field('width');
 
@@ -129,15 +127,20 @@ describe('InterfaceEditor', () => {
         renderEditor();
 
         pick('dock');
-        openTab('layout');
 
-        expect(zoneButton(/zones\.bl\. .*busy/)).toBeDisabled();
+        const taken = zoneButton(/zones\.bl\. .*busy/);
+
+        expect(taken.getAttribute('aria-disabled')).toBe('true');
+
+        fireEvent.click(taken);
+
+        expect(screen.getByTestId('said').textContent).toContain('busy');
         expect(
             within(zoneMap()).getAllByRole('button')
-        ).toHaveLength(Object.keys(HUD_ZONES).length);
+        ).toHaveLength(HUD_BLOCKS.dock.zones.length);
     });
 
-    it('keeps the action order on the layout tab of the turn block', () => {
+    it('keeps the action order on its own tab of the turn block', () => {
         renderEditor();
 
         const order = () =>
@@ -146,7 +149,7 @@ describe('InterfaceEditor', () => {
         pick('dock');
         expect(order()).toBeNull();
 
-        openTab('layout');
+        openTab('actionsTab');
         expect(order()).toBeTruthy();
 
         pick('hero');
@@ -304,12 +307,41 @@ describe('InterfaceEditor', () => {
         ).toBe('row');
     });
 
-    it('opens the layout tab from the zone field', () => {
+    it('sets margins inside the cells and keeps the typed width', () => {
         renderEditor();
         pick('palette');
-        click(/editor\.zone:/);
 
-        expect(zoneMap()).toBeTruthy();
+        const width = () => Number(field('width').value);
+
+        const before = width();
+
+        const margins = screen.getByRole('textbox', {
+            name: /editor\.margins/,
+        });
+
+        fireEvent.change(margins, { target: { value: '20' } });
+        fireEvent.blur(margins);
+
+        expect(before - width()).toBe(40);
+
+        const narrowed = width();
+
+        fireEvent.change(field('width'), {
+            target: { value: String(narrowed) },
+        });
+        fireEvent.blur(field('width'));
+
+        expect(width()).toBe(narrowed);
+    });
+
+    it('offers no frame to a block that paints its own', () => {
+        renderEditor();
+        pick('dock');
+        openTab('style');
+
+        expect(screen.getByRole('radio', { name: /frames\.thin/ })).toBeDisabled();
+        expect(screen.getByRole('slider', { name: /editor\.bg/ })).toBeDisabled();
+        expect(screen.getByText(/editor\.ownPaint/)).toBeTruthy();
     });
 
     it('folds the layer list under the screen row', () => {

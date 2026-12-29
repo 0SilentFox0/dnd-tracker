@@ -50,9 +50,6 @@ function renderEditor() {
 const click = (name: RegExp, role = 'button') =>
     fireEvent.click(screen.getByRole(role, { name }));
 
-const openTab = (tab: 'general' | 'layout') =>
-    click(new RegExp(`editor\\.${tab}$`), 'radio');
-
 const pick = (id: string) =>
     fireEvent.click(
         within(screen.getByTestId(`row-${id}`)).getAllByRole('button')[0]
@@ -78,7 +75,6 @@ describe('WorldInterfaceEditor', () => {
         renderEditor();
 
         pick('places');
-        openTab('layout');
         click(/zones\.l2/);
         click(/editor\.save/);
 
@@ -97,19 +93,20 @@ describe('WorldInterfaceEditor', () => {
         // the default places are too tall to stand above the zoom buttons
         click(/presets\.moreMap/, 'radio');
         pick('places');
-        openTab('layout');
         click(/zones\.r1\..*swap/);
-        openTab('general');
 
-        expect(
-            screen.getByRole('button', { name: /editor\.zone:.*zones\.r1/ })
-        ).toBeTruthy();
+        const here = (zone: string) =>
+            screen
+                .getByRole('button', {
+                    name: new RegExp(`zoneCurrent.*zones\\.${zone}"`),
+                })
+                .getAttribute('aria-pressed');
+
+        expect(here('r1')).toBe('true');
 
         pick('work');
 
-        expect(
-            screen.getByRole('button', { name: /editor\.zone:.*zones\.l1/ })
-        ).toBeTruthy();
+        expect(here('l1')).toBe('true');
     });
 
     it('stops a block at its neighbour', () => {
