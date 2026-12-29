@@ -2,6 +2,8 @@
 
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 
+import './book.css';
+
 const PASSES = 4;
 
 const MIN_ZOOM = 0.2;
@@ -51,8 +53,8 @@ export function FitPage({ children }: { children: ReactNode }) {
     });
 
     return (
-        <div ref={outer} className="rb-fit">
-            <div ref={inner} className="rb-column">
+        <div ref={outer} className="book-fit">
+            <div ref={inner} className="book-column">
                 {children}
             </div>
         </div>

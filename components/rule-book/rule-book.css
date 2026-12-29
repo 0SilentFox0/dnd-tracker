@@ -9,9 +9,6 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 .rb-stage { position: relative; display: flex; flex-direction: column; min-height: 0; max-width: 100%; }
 .rb-book { flex: 1; }
 .rb-page { height: 100%; min-height: 0; }
-.rb-fit { height: 100%; overflow: hidden; }
-.rb-column { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
-.rb-column > div { min-width: 0; }
 /* laid out but never seen: the pages are cut by these heights */
 .book-page.rb-measure { position: absolute; inset: 0 auto auto 0; z-index: -1; display: block; padding: 0; overflow: visible; visibility: hidden; pointer-events: none; box-shadow: none; }
 .book-page.rb-measure::before { content: none; }

@@ -7,10 +7,10 @@ import { TableOfContents } from 'lucide-react';
 import { BookBlockView } from './BookBlockView';
 import { BookContents } from './BookContents';
 import { BookSearch } from './BookSearch';
-import { FitPage } from './FitPage';
 
 import './rule-book.css';
 import { BookSpread } from '@/components/common/book/BookSpread';
+import { FitPage } from '@/components/common/book/FitPage';
 import { Button } from '@/components/ui/button';
 import { SideSheet } from '@/components/ui/side-sheet';
 import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
@@ -210,7 +210,7 @@ export function RuleBook({
             <div className="rb-measure book-page" aria-hidden inert>
                 <div
                     ref={columnRef}
-                    className="rb-column"
+                    className="book-column"
                     style={measureStyle}
                 >
                     {blocks.map((block, i) => (
@@ -225,7 +225,7 @@ export function RuleBook({
                 </div>
                 <div
                     ref={probeRef}
-                    className="rb-column"
+                    className="book-column"
                     style={measureStyle}
                 >
                     {probes.flatMap((i) =>
@@ -241,7 +241,7 @@ export function RuleBook({
                 </div>
                 <div
                     ref={measureRef}
-                    className="rb-column"
+                    className="book-column"
                     style={measureStyle}
                 >
                     {pieces.map((piece) => (

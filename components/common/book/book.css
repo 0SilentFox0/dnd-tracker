@@ -104,6 +104,9 @@
 .book-page[data-side='right']::before { left: 0; border-left: 0; }
 
 .book-page-body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.book-fit { height: 100%; overflow: hidden; }
+.book-column { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
+.book-column > div { min-width: 0; }
 .book-page-body a { color: var(--book-accent-ink); text-decoration: underline; }
 .book-page-number { position: relative; padding-top: 4px; color: var(--book-muted); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 
