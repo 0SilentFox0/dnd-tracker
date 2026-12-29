@@ -28,9 +28,20 @@ const BASES = [
     { ...WFRP_SETUP, spellRows: () => [] as Spell[] },
 ];
 
+// made-up kit abilities that, with no target of their own, take the user's own action away
+const SELF_HARM = new Set(
+    ['stun', 'slow', 'wither', 'daze'].map((id) => `skill:${id}:${id}`)
+);
+
 const sided = (fighters: BattleParticipant[]) =>
     fighters.map((p, i) => ({
         ...p,
+        battleData: {
+            ...p.battleData,
+            resolvedAbilities: p.battleData.resolvedAbilities.filter(
+                (a) => !SELF_HARM.has(a.key)
+            ),
+        },
         basicInfo: {
             ...p.basicInfo,
             side: i < 2 ? ParticipantSide.ALLY : ParticipantSide.ENEMY,

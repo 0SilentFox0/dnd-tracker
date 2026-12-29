@@ -1,6 +1,9 @@
 import type { Spell } from '@prisma/client';
 
-import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
+import {
+    canAttackWithBound,
+    hasPoolAttack,
+} from '@/lib/utils/battle/attack/attacks-left';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import { canPay } from '@/lib/utils/battle/economy/access';
 import {
@@ -269,13 +272,16 @@ function attackMove(
 ): object | null {
     const { actor, rules } = view;
 
-    const weapon = actor.battleData.attacks[0];
+    const { attacks } = actor.battleData;
 
-    if (
-        !weapon ||
-        !(canAttackFromPool(actor) || canPay(actor, ATTACK_COST, rules))
-    )
-        return null;
+    // an extra attack bound to a weapon is lost on any other one
+    const weapon =
+        attacks.find((a) => canAttackWithBound(actor, a)) ??
+        (hasPoolAttack(actor) || canPay(actor, ATTACK_COST, rules)
+            ? attacks[0]
+            : undefined);
+
+    if (!weapon) return null;
 
     const weakest = [...foes].sort((a, b) => hp(a) - hp(b));
 
