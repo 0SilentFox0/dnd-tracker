@@ -77,6 +77,8 @@ export interface HudBlockSpec {
     style?: 'scale';
     /** has portraits; which sides of its minimum grow with them: `across` = across the track */
     portrait?: 'whole' | 'across';
+    /** drawn as plain glass, so its own frame is not the ornate one */
+    frame?: 'thin';
     /** no frame of its own: the slot draws a backing for one */
     bare?: true;
     /** may be duplicated: it only shows data */

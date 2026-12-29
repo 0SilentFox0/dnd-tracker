@@ -67,10 +67,12 @@ export function useLayoutDraft<Id extends string>(
         standard(): ScreenDraft<Id> {
             return draftOfPart<Id>(null, orderable);
         },
-        apply(next: ScreenDraft<Id>) {
+        /** `merge`: part of the previous step, as the ticks of one slider gesture */
+        apply(next: ScreenDraft<Id>, merge = false) {
             if (jsonEqual(next, current)) return;
 
-            history.push(current);
+            if (!merge) history.push(current);
+
             show(next);
         },
         /** edits made while the save was on its way stay, now on top of it */

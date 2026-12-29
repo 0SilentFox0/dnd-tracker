@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { LayoutEditorOf } from './useLayoutEditor';
 
-import { chordBlocked } from '@/lib/hooks/common/input/shortcut-guard';
+import {
+    chordBlocked,
+    underDialog,
+} from '@/lib/hooks/common/input/shortcut-guard';
 import type { HudDirection } from '@/lib/utils/common/hud-layout';
 
 /** Block keys work from the page itself, the stage and the layer list */
@@ -30,11 +33,30 @@ export function useShortcutLabels() {
         : { undo: 'Ctrl+Z', redo: 'Ctrl+Y', save: 'Ctrl+S' };
 }
 
+/** Saves on the next render, which has what a field committed on blur */
+function useSaveSoon(save: () => unknown) {
+    const [asked, setAsked] = useState(0);
+
+    const latest = useRef(save);
+
+    useEffect(() => {
+        latest.current = save;
+    });
+
+    useEffect(() => {
+        if (asked) void latest.current();
+    }, [asked]);
+
+    return () => setAsked((n) => n + 1);
+}
+
 export function useEditorShortcuts<Id extends string>(
     editor: LayoutEditorOf<Id>,
     /** false while the stage is shown without its controls */
     editing: boolean
 ) {
+    const saveSoon = useSaveSoon(editor.save.run);
+
     const handle = (e: KeyboardEvent) => {
         if (e.defaultPrevented || e.altKey) return;
 
@@ -45,7 +67,12 @@ export function useEditorShortcuts<Id extends string>(
             if (e.code === 'KeyS') {
                 e.preventDefault();
 
-                if (!chordBlocked(e) && !e.repeat) void save.run();
+                if (e.repeat || underDialog()) return;
+
+                if (e.target instanceof HTMLInputElement) {
+                    e.target.blur();
+                    saveSoon();
+                } else void save.run();
             } else if (
                 (e.code === 'KeyZ' || e.code === 'KeyY') &&
                 !chordBlocked(e)
@@ -76,7 +103,8 @@ export function useEditorShortcuts<Id extends string>(
 
         const remove = e.key === 'Delete' || e.key === 'Backspace';
 
-        if (!arrow && !remove) return;
+        // the dragged button must stay mounted to get its pointerup
+        if ((!arrow && !remove) || editor.dragging) return;
 
         if (target !== document.body && !target.closest(SCOPE)) return;
 

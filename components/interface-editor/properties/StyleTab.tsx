@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { RotateCcw } from 'lucide-react';
 
@@ -169,6 +169,56 @@ function ResetStyle({
     );
 }
 
+/** One undo step per gesture: only its first change is written to the history */
+function BgField({
+    value,
+    disabled,
+    note,
+    onChange,
+}: {
+    value: number;
+    disabled: boolean;
+    note?: ReactNode;
+    onChange(bg: number, merge: boolean): void;
+}) {
+    const t = useTranslations('battleInterface.editor');
+
+    const written = useRef(false);
+
+    const end = () => {
+        written.current = false;
+    };
+
+    return (
+        <Field label={t('bg')}>
+            <div className="flex items-center gap-2">
+                <Slider
+                    aria-label={t('bg')}
+                    aria-valuetext={`${value}%`}
+                    className="flex-1"
+                    value={value}
+                    min={HUD_BG[0]}
+                    max={HUD_BG[HUD_BG.length - 1]}
+                    step={10}
+                    disabled={disabled}
+                    onValueChange={(next) => {
+                        onChange(next, written.current);
+                        written.current = true;
+                    }}
+                    onPointerUp={end}
+                    onPointerCancel={end}
+                    onKeyUp={end}
+                    onBlur={end}
+                />
+                <span className="w-11 text-right text-sm tabular-nums">
+                    {value}%
+                </span>
+            </div>
+            {note}
+        </Field>
+    );
+}
+
 export function StyleTab<Id extends string>({
     editor,
     id,
@@ -190,7 +240,7 @@ export function StyleTab<Id extends string>({
     const style = place.s ?? {};
 
     /** the frame the block has when none is chosen */
-    const own = spec.bare ? 'none' : 'ornate';
+    const own = spec.frame ?? (spec.bare ? 'none' : 'ornate');
 
     const painted = spec.style === 'scale';
 
@@ -232,27 +282,22 @@ export function StyleTab<Id extends string>({
                     classNames={{ root: 'ie-tiles', item: 'ie-tile' }}
                 />
             </Field>
-            <Field label={t('bg')}>
-                <div className="flex items-center gap-2">
-                    <Slider
-                        aria-label={t('bg')}
-                        aria-valuetext={`${bg}%`}
-                        className="flex-1"
-                        value={bg}
-                        min={HUD_BG[0]}
-                        max={HUD_BG[HUD_BG.length - 1]}
-                        step={10}
-                        disabled={painted || noBacking}
-                        onValueChange={(value) => set({ bg: value })}
-                    />
-                    <span className="w-11 text-right text-sm tabular-nums">
-                        {bg}%
-                    </span>
-                </div>
-                {!painted && noBacking && (
-                    <p className="text-sm text-hud-muted">{t('noBacking')}</p>
-                )}
-            </Field>
+            <BgField
+                key={id}
+                value={bg}
+                disabled={painted || noBacking}
+                note={
+                    !painted &&
+                    noBacking && (
+                        <p className="text-sm text-hud-muted">
+                            {t('noBacking')}
+                        </p>
+                    )
+                }
+                onChange={(value, merge) =>
+                    edit.style(id, { bg: value }, merge)
+                }
+            />
             <Percents
                 id="ie-scale"
                 label={t('scale')}

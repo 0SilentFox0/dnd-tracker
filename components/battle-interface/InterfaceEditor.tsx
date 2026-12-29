@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ActionOrder } from './ActionOrder';
@@ -32,6 +33,12 @@ export function InterfaceEditor({
 
     const { resolved, viewer } = editor.view;
 
+    // as in battle, a timer block takes the timer off the hero
+    const timer = !!(resolved?.placed.timer || resolved?.placed['timer~2']);
+
+    // a new object would redraw every preview, past its memo
+    const targets = useMemo(() => ({ timer }), [timer]);
+
     // the standard battle has no grid, so no panels tile
     const panels =
         editor.draft.standard || !resolved
@@ -40,15 +47,7 @@ export function InterfaceEditor({
 
     return (
         <BattleSceneProvider value={scene}>
-            {/* as in battle, a timer block takes the timer off the hero */}
-            <HudSlotTargetsContext
-                value={{
-                    timer: !!(
-                        editor.view.resolved?.placed.timer ||
-                        editor.view.resolved?.placed['timer~2']
-                    ),
-                }}
-            >
+            <HudSlotTargetsContext value={targets}>
                 <LayoutEditorPage
                     campaignId={campaignId}
                     editor={editor}

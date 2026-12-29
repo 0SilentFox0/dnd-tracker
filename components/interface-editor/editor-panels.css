@@ -222,6 +222,18 @@
     min-height: 2.75rem;
 }
 
+@media (pointer: coarse) {
+    .ie-handle::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--hit-w);
+        height: var(--hit-h);
+        translate: -50% -50%;
+    }
+}
+
 .ie-grip {
     width: 2.25rem;
     height: 2.25rem;

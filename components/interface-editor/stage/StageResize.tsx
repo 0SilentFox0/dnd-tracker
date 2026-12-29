@@ -1,15 +1,21 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { type CSSProperties, useRef, useState } from 'react';
 
 import { grownBy } from './stage-math';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { useEscape, usePointerDrag } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
+import { clamp } from '@/lib/utils/common/clamp';
 import { HUD_ZONES, type HudSize } from '@/lib/utils/common/hud-layout';
 
 const HIT_PX = 16;
+
+/** the touch hit area; no wider than the way to the next handle, half a side of the block */
+const TOUCH_PX = 40;
+
+const touchPx = (side: number) => clamp(side / 2, HIT_PX, TOUCH_PX);
 
 const LABEL_PX = 26;
 
@@ -53,6 +59,7 @@ function Handle({
     edges,
     active,
     at,
+    hit,
     drag,
 }: {
     name: string;
@@ -60,6 +67,7 @@ function Handle({
     active: boolean;
     /** the middle of the handle, in window pixels of the stage */
     at: { x: number; y: number };
+    hit: HudSize;
     drag: ReturnType<typeof usePointerDrag<HTMLDivElement>>['handlers'];
 }) {
     return (
@@ -71,15 +79,19 @@ function Handle({
             // an inert handle still takes the pointer, so pulling it moves nothing
             className={cn(
                 'absolute z-10 flex touch-none items-center justify-center',
-                !active && 'cursor-default'
+                active ? 'ie-handle' : 'cursor-default'
             )}
-            style={{
-                width: HIT_PX,
-                height: HIT_PX,
-                left: at.x - HIT_PX / 2,
-                top: at.y - HIT_PX / 2,
-                cursor: active ? cursorOf(edges) : undefined,
-            }}
+            style={
+                {
+                    width: HIT_PX,
+                    height: HIT_PX,
+                    left: at.x - HIT_PX / 2,
+                    top: at.y - HIT_PX / 2,
+                    cursor: active ? cursorOf(edges) : undefined,
+                    '--hit-w': `${hit.w}px`,
+                    '--hit-h': `${hit.h}px`,
+                } as CSSProperties
+            }
             {...(active && drag)}
         >
             <span
@@ -204,6 +216,10 @@ export function StageResize<Id extends string>({
                     at={{
                         x: (px.x + (px.w * (edges.x + 1)) / 2) * scale,
                         y: (px.y + (px.h * (edges.y + 1)) / 2) * scale,
+                    }}
+                    hit={{
+                        w: touchPx(px.w * scale),
+                        h: touchPx(px.h * scale),
                     }}
                     drag={drag.handlers}
                 />

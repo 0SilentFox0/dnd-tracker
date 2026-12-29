@@ -54,6 +54,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('tr2', 3, 1),
         px: { row: size(170, 42), col: size(44, 150) },
         audience: 'all',
+        frame: 'thin',
     },
     palette: {
         zones: ['l1', 'l2', 'l3', 'li', 'r1', 'r2', 'r3', 'ri', 'b2'],

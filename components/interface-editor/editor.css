@@ -181,21 +181,6 @@ html[data-palette='tavern'] .ie-top {
         line-height: 2.5rem;
     }
 
-    .ie-top .ie-caption {
-        position: static;
-        width: auto;
-        height: auto;
-        overflow: visible;
-        clip-path: none;
-        font-size: var(--text-sm);
-        line-height: var(--text-sm--line-height);
-    }
-
-    .ie-top .ie-panel-group {
-        gap: 0.5rem;
-        padding: 0.75rem clamp(0.5rem, calc((100vw - 1500px) / 20), 1.25rem);
-    }
-
     .ie-actions .ie-rule {
         margin-inline: 0.75rem;
     }

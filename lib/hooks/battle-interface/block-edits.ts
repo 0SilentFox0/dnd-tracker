@@ -25,7 +25,7 @@ export interface EditContext<Id extends string> {
     box: HudSize;
     selectedId: HudKey<Id> | null;
     resolved: ReturnType<LayoutScreen<Id>['hud']['resolveHud']>;
-    applyBlocks(next: HudBlocksOf<Id>): void;
+    applyBlocks(next: HudBlocksOf<Id>, merge?: boolean): void;
     say(refusal: HudRefusal<HudKey<Id>> | null, at: NoticeAt): void;
     setSelected(key: HudKey<Id> | null): void;
     setViewer(viewer: HudViewer): void;
@@ -189,8 +189,8 @@ export function lookEdits<Id extends string>(
         space(id: Key, spacing: { m?: HudMargin; p?: number }) {
             applyBlocks(hud.spaceBlock(blocks, id, spacing));
         },
-        style(id: Key, style: HudStyle) {
-            applyBlocks(portrait.styled(id, style));
+        style(id: Key, style: HudStyle, merge?: boolean) {
+            applyBlocks(portrait.styled(id, style), merge);
         },
         lock(id: Key, on: boolean) {
             applyBlocks(hud.lockBlock(blocks, id, on));

@@ -68,7 +68,7 @@ export function useLayoutEditor<Id extends string>(
 
     type Key = HudKey<Id>;
 
-    const { selectedId, setSelected, select, notice, say, clear } =
+    const { picked, setSelected, select, notice, say, clear } =
         useEditorSelection<Key>();
 
     /** a block is on its way under the pointer */
@@ -81,17 +81,21 @@ export function useLayoutEditor<Id extends string>(
 
     const blocks = current.blocks ?? hud.defaults;
 
+    // a copy that was undone away or a block the viewer does not see is not selected
+    const selectedId =
+        picked && hud.seenBy(blocks, viewer).includes(picked) ? picked : null;
+
     /** what the blocks are laid over */
     const box = { w: screen.w - def.frame.w, h: screen.h - def.frame.h };
 
     const { persist, savedAt } = useLayoutPersist(draft, save);
 
     // a change that changes nothing must not switch the grid on
-    const applyBlocks = (next: HudBlocksOf<Id>) => {
+    const applyBlocks = (next: HudBlocksOf<Id>, merge?: boolean) => {
         if (jsonEqual(next, blocks)) return;
 
         clear();
-        draft.apply({ ...current, blocks: next });
+        draft.apply({ ...current, blocks: next }, merge);
     };
 
     const resolved = hud.resolveHud(blocks, viewer, box);
