@@ -29,6 +29,7 @@ import {
 } from './kit';
 
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
+import { isCounterAction } from '@/lib/utils/battle/action-types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { grappleKey } from '@/systems/d20/rules/actions/grapple/links';
 import { CRITICAL_FAIL_EFFECTS } from '@/systems/d20/rules/crit/attack-table';
@@ -553,4 +554,4 @@ export async function casesOf(way: Way, base: Base): Promise<Case[]> {
 export const struck = (f: MapFight, id: string): number =>
     f.steps
         .flatMap((s) => s.events)
-        .filter((e) => e.type === 'retaliation' && e.actorId === id).length;
+        .filter((e) => isCounterAction(e.type) && e.actorId === id).length;

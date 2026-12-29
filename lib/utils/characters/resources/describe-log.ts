@@ -141,6 +141,9 @@ function restLog(
     kind: 'short' | 'long',
     d: Record<string, unknown>
 ): DescribedLog {
+    if (kind === 'short' && typeof d.spell === 'string')
+        return { key: 'rest.log.shortRestSpell', params: { spell: d.spell } };
+
     return (
         restAbilityLog(kind, d) ?? {
             key: kind === 'short' ? 'rest.log.shortRest' : 'rest.log.longRest',
@@ -311,7 +314,9 @@ export function describeCharacterLog(
                                 ? 'success'
                                 : 'failure'
                             : 'none',
-                    mishap: yes(test && typeof test === 'object' && test.mishap),
+                    mishap: yes(
+                        test && typeof test === 'object' && test.mishap
+                    ),
                 },
             };
         }

@@ -89,6 +89,7 @@
   },
   "actionKinds": {
     "retaliation": "відсіч",
+    "opportunity": "атака можливості",
     "attack": "атака",
     "spell": "заклинання",
     "bonus_action": "бонусна дія",

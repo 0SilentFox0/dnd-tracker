@@ -139,6 +139,7 @@
     "test": "🎲 {label}: {roll} проти {target} · {outcome, select, critical {критичний успіх} success {успіх} failure {провал} other {фатальний провал}}, РУ {sl}{reversed, select, yes { · реверс} other {}}{auto, select, success { · автоуспіх} failure { · автопровал} other {}}",
     "session": "🎭 Нова сесія: Удача відновлена",
     "shortRest": "☕ Короткий відпочинок",
+    "shortRestSpell": "☕ Короткий відпочинок („{spell}“)",
     "longRest": "🛏 Довгий відпочинок",
     "restClosed": "Відпочинок завершено",
     "restAbility": "{kind, select, short {☕ Короткий відпочинок} other {🛏 Довгий відпочинок}} · {abilities}{tempHp, plural, =0 {} other { · тимчасові HP +#}}{healed, plural, =0 {} other { · відновлено HP +#}}{slots, plural, =0 {} other { · відновлено слотів: #}}",

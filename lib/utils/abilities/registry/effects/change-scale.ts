@@ -1,6 +1,7 @@
 import { immuneTo } from './each';
 import type { EffectApplyInput, EffectApplyResult } from './types';
 
+import { ParticipantSide } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { abilityLabel } from '@/lib/utils/abilities/build/resolve';
 import { resolveAmount } from '@/lib/utils/abilities/engine/core/formula/amount';
@@ -20,6 +21,8 @@ import {
 } from '@/lib/utils/abilities/registry/labels';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { mechanicVeil } from '@/lib/utils/battle/log/mechanic-lines';
+import { crossedThresholds } from '@/lib/utils/rules/scales/conflicts';
 import { scaleLabel, scaleVeil } from '@/lib/utils/rules/scales/label';
 
 type ChangeScale = Extract<Effect, { kind: 'changeScale' }>;
@@ -70,15 +73,48 @@ export function applyChangeScale(
         if (next === target) continue;
 
         ps = updateParticipant(ps, id, () => next);
+
+        const to = scaleStateOf(next, effect.scale)?.value ?? 0;
+
+        const veil = scaleVeil(ctx.rules, effect.scale);
+
+        const name = target.basicInfo.name;
+
+        // an enemy's "allies" scale is closed to the party even where the changed one is not
+        const byVeil = mechanicVeil(ctx.rules, i.ability);
+
         messages.push(
-            textRef('abilityText.log.changeScale', {
-                target: target.basicInfo.name,
+            textRef('abilityText.log.changeScaleBy', {
+                ability: abilityLabel(i.ability),
+                target: name,
                 scale: scale ? scaleLabel(scale) : effect.scale,
                 from: state.value,
-                to: scaleStateOf(next, effect.scale)?.value ?? 0,
-                veil: scaleVeil(ctx.rules, effect.scale),
+                to,
+                veil,
+                byVeil:
+                    byVeil === 'allies' &&
+                    owner.basicInfo.side === ParticipantSide.ENEMY
+                        ? 'dm'
+                        : byVeil,
             })
         );
+
+        if (!scale) continue;
+
+        const crossed = crossedThresholds(scale, state.value, to);
+
+        for (const [key, list] of [
+            ['thresholdOff', crossed.off],
+            ['thresholdOn', crossed.on],
+        ] as const)
+            for (const threshold of list)
+                messages.push(
+                    textRef(`abilityText.log.${key}`, {
+                        target: name,
+                        threshold: threshold.name,
+                        veil,
+                    })
+                );
     }
 
     if (blocked.length)

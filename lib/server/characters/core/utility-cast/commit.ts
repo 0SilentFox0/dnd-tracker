@@ -113,6 +113,20 @@ export async function commitUtilityCast(
                 : CharacterLogKind.SPELL_CAST,
             data: log,
         },
+        // the rest the spell grants: a later switch of payment must see it
+        ...(rest?.ids ?? [])
+            .filter(
+                (id) =>
+                    !(id === character.id ? current : rows.get(id)?.resources)
+                        ?.dead
+            )
+            .map((characterId) => ({
+                campaignId: character.campaignId,
+                characterId,
+                actorUserId: access.userId,
+                kind: CharacterLogKind.SHORT_REST,
+                data: { spell: spell.name },
+            })),
     ]);
 
     const moved =
@@ -333,9 +347,7 @@ async function writeResources(
         : scalesAfterCast;
 
     const paid = (sheet: CharacterResources) =>
-        before.spellcasting.layer
-            ? pay(before, after, sheet, planned)
-            : sheet;
+        before.spellcasting.layer ? pay(before, after, sheet, planned) : sheet;
 
     paid(current);
 

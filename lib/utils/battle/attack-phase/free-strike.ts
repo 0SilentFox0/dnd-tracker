@@ -9,6 +9,7 @@ import {
     refundRequests,
 } from '@/lib/utils/battle/actions/opportunity-event';
 import { appendHpChanges } from '@/lib/utils/battle/common/action-flow';
+import { namedStrike } from '@/lib/utils/battle/log/mechanic-lines';
 import type {
     AfterAttackCtx,
     AfterAttackResult,
@@ -79,7 +80,14 @@ export function answerProvocation(
             raised.requests,
             answer ? request : undefined
         ),
-        actions: answer?.actions ?? [],
+        // the foe is not leaving here: the strike answers the fumble
+        actions: (answer?.actions ?? []).map((action) =>
+            namedStrike(action, 'struckBy', {
+                rules,
+                owner,
+                ability: request!.ability,
+            })
+        ),
         sceneState: answer?.sceneState ?? sceneState,
         handled: true,
     };
