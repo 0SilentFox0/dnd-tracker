@@ -1,27 +1,20 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-
 import { anchorOf } from './stage-math';
 
-import { HudIconButton } from '@/components/hud';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
 import { HUD_ZONES, type HudZone } from '@/lib/utils/common/hud-layout';
 
-/** Where the selected block can go; drawn over the scaled stage in screen pixels */
+/** Where the dragged block can be dropped, over the scaled stage; choosing without a pointer is `ZoneMap` */
 export function ZoneMarkers<Id extends string>({
     editor,
     scale,
-    nameOf,
 }: {
     editor: LayoutEditorOf<Id>;
     scale: number;
-    nameOf(id: Id): string;
 }) {
-    const t = useTranslations('battleInterface');
-
-    const { view, selected, draft, edit } = editor;
+    const { view, selected, draft } = editor;
 
     const current = selected.id ? draft.blocks[selected.id]?.z : undefined;
 
@@ -32,32 +25,22 @@ export function ZoneMarkers<Id extends string>({
 
             const at = anchorOf(zone, view.box);
 
-            const swap = view.swaps[zone];
-
-            const busy = view.zones[zone] === 'busy';
-
-            const note = busy
-                ? t('editor.busy')
-                : swap && t('editor.swap', { name: nameOf(swap) });
-
-            const name = t(`zones.${zone}`);
-
             return (
-                <HudIconButton
+                <div
                     key={zone}
-                    title={note ? `${name}. ${note}` : name}
-                    disabled={busy}
+                    aria-hidden
+                    data-testid={`drop-${zone}`}
                     className={cn(
-                        'absolute z-10 rounded-lg border-2 border-dashed border-hud-accent bg-hud-panel',
-                        swap && 'border-solid',
-                        busy && 'border-hud-faint-deco'
+                        'pointer-events-none absolute z-10 size-8 rounded-lg border-2 border-dashed border-hud-accent bg-hud-panel',
+                        view.swaps[zone] && 'border-solid',
+                        view.zones[zone] === 'busy' &&
+                            'border-hud-faint-deco opacity-50'
                     )}
                     style={{
                         left: at.x * scale,
                         top: at.y * scale,
                         transform: `translate(${-ax * 100}%, ${-ay * 100}%)`,
                     }}
-                    onClick={() => edit.move(zone)}
                 />
             );
         });

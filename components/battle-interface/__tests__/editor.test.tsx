@@ -302,7 +302,7 @@ describe('InterfaceEditor', () => {
         click(/editor\.preview/);
 
         expect(screen.queryByTestId('row-palette')).toBeNull();
-        expect(screen.queryByTestId('resize-handle')).toBeNull();
+        expect(screen.queryByTestId('handle-n')).toBeNull();
         expect(screen.queryByRole('button', { name: /zones\./ })).toBeNull();
         expect(screen.getByTestId('stage-palette')).toBeTruthy();
 
@@ -323,6 +323,66 @@ describe('InterfaceEditor', () => {
 
         expect(screen.getByTestId('stage-dm')).toBeTruthy();
         expect(screen.getByTestId('row-dm')).toBeTruthy();
+    });
+
+    const activeHandles = () =>
+        ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].filter((name) =>
+            screen.getByTestId(`handle-${name}`).hasAttribute('data-active')
+        );
+
+    it('moves only the edges away from the anchor', () => {
+        renderEditor();
+
+        pick('hero');
+        expect(activeHandles()).toEqual(['n', 'ne', 'e']);
+
+        pick('initiative');
+        expect(activeHandles()).toEqual(['e', 'se', 's', 'sw', 'w']);
+    });
+
+    it('grows a centred block both ways by its left handle', () => {
+        renderEditor();
+        pick('initiative');
+
+        const width = () => Number(field('width').value);
+
+        const before = width();
+
+        const handle = screen.getByTestId('handle-w');
+
+        fireEvent.pointerDown(handle, { pointerId: 1, clientX: 500 });
+        fireEvent.pointerUp(handle, { pointerId: 1, clientX: 440 });
+
+        // two cells of a 1920 px screen
+        expect(width() - before).toBeGreaterThan(100);
+    });
+
+    it('labels the selection with the pixels of its slot', () => {
+        renderEditor();
+        pick('palette');
+
+        expect(screen.getByTestId('selection-size').textContent).toBe(
+            `${field('width').value} × ${field('height').value}`
+        );
+    });
+
+    it('shows the drop zones only while a block is dragged', () => {
+        renderEditor();
+        pick('palette');
+
+        const block = within(screen.getByTestId('stage-palette')).getByRole(
+            'button',
+            { name: /blocks\.palette/ }
+        );
+
+        expect(screen.queryByTestId('drop-b2')).toBeNull();
+
+        fireEvent.pointerDown(block, { pointerId: 1, clientX: 0 });
+        fireEvent.pointerMove(block, { pointerId: 1, clientX: 40 });
+        expect(screen.getByTestId('drop-b2')).toBeTruthy();
+
+        fireEvent.pointerCancel(block, { pointerId: 1, clientX: 40 });
+        expect(screen.queryByTestId('drop-b2')).toBeNull();
     });
 
     it('has no empty english texts', () => {

@@ -25,8 +25,10 @@ export function StageBlocks<Id extends string>({
     selected,
     onSelect,
     onDrop,
+    onDragging,
     nameOf,
     preview,
+    scale,
     bare = false,
 }: {
     placed: ResolvedHudOf<Id>['placed'];
@@ -34,6 +36,9 @@ export function StageBlocks<Id extends string>({
     onSelect(id: Id): void;
     /** the pointer position in the window */
     onDrop(point: { x: number; y: number }): void;
+    onDragging(on: boolean): void;
+    /** what the stage is scaled by: the outline keeps its width in the window */
+    scale: number;
     nameOf(id: Id): string;
     preview: BlockPreviewOf<Id>;
     /** the blocks alone, as in the game */
@@ -47,7 +52,12 @@ export function StageBlocks<Id extends string>({
             dragged.current = false;
             onSelect(e.currentTarget.dataset.block as Id);
         },
+        onMove: ({ active }) => {
+            if (active) onDragging(true);
+        },
         onEnd: ({ active, current }, _, cancelled) => {
+            onDragging(false);
+
             if (!active || cancelled) return;
 
             dragged.current = true;
@@ -77,8 +87,14 @@ export function StageBlocks<Id extends string>({
                         aria-pressed={selected === id}
                         className={cn(
                             'absolute inset-0 cursor-grab touch-none rounded-xl',
-                            selected === id && 'ring-4 ring-hud-accent'
+                            selected === id &&
+                                'rounded-none outline-solid outline-hud-select'
                         )}
+                        style={
+                            selected === id
+                                ? { outlineWidth: 2 / scale }
+                                : undefined
+                        }
                         onClick={() => {
                             if (!dragged.current) onSelect(id);
                         }}

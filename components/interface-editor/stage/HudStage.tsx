@@ -63,6 +63,8 @@ export function HudStage<Id extends string>({
 
     const [sizing, setSizing] = useState<HudSize | null>(null);
 
+    const [moving, setMoving] = useState(false);
+
     const place = selected.id ? draft.blocks[selected.id] : null;
 
     const ghost =
@@ -132,14 +134,17 @@ export function HudStage<Id extends string>({
                                 selected={selected.id}
                                 onSelect={selected.select}
                                 onDrop={drop}
+                                onDragging={setMoving}
+                                scale={scale}
                                 nameOf={nameOf}
                                 preview={preview}
                                 bare={!editing}
                             />
                             {editing && ghost && (
                                 <div
-                                    className="pointer-events-none absolute rounded-xl border-4 border-dashed border-hud-accent"
+                                    className="pointer-events-none absolute border-dashed border-hud-select"
                                     style={{
+                                        borderWidth: 2 / scale,
                                         left: HUD_PADDING_PX + ghost.x * cell.w,
                                         top: HUD_PADDING_PX + ghost.y * cell.h,
                                         width: ghost.w * cell.w,
@@ -156,11 +161,12 @@ export function HudStage<Id extends string>({
                                     cell={cell}
                                     onPreview={setSizing}
                                 />
-                                <ZoneMarkers
-                                    editor={editor}
-                                    scale={scale}
-                                    nameOf={nameOf}
-                                />
+                                {moving && (
+                                    <ZoneMarkers
+                                        editor={editor}
+                                        scale={scale}
+                                    />
+                                )}
                             </>
                         )}
                     </div>

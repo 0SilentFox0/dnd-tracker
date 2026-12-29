@@ -1,14 +1,44 @@
 'use client';
 
+import { useRef } from 'react';
+
 import { grownBy } from './stage-math';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { usePointerDrag } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
 import { HUD_ZONES, type HudSize } from '@/lib/utils/common/hud-layout';
 
-const HANDLE_PX = 16;
+const HIT_PX = 16;
 
-/** The corner of the selected block away from its anchor; the keyboard way is in `GeneralTab` */
+const LABEL_PX = 26;
+
+type Edge = -1 | 0 | 1;
+
+const HANDLES: Record<string, { x: Edge; y: Edge }> = {
+    nw: { x: -1, y: -1 },
+    n: { x: 0, y: -1 },
+    ne: { x: 1, y: -1 },
+    e: { x: 1, y: 0 },
+    se: { x: 1, y: 1 },
+    s: { x: 0, y: 1 },
+    sw: { x: -1, y: 1 },
+    w: { x: -1, y: 0 },
+};
+
+/** A block grows from its zone, so the edge it is anchored by does not move */
+const moves = (edge: Edge, anchor: 0 | 0.5 | 1) =>
+    edge === 0 || anchor === 0.5 || edge === (anchor === 0 ? 1 : -1);
+
+const cursorOf = ({ x, y }: { x: Edge; y: Edge }) => {
+    if (!x) return 'ns-resize';
+
+    if (!y) return 'ew-resize';
+
+    return x === y ? 'nwse-resize' : 'nesw-resize';
+};
+
+/** Handles and size label of the selected block, in window pixels; the keyboard way is in `GeneralTab` */
 export function StageResize<Id extends string>({
     editor,
     scale,
@@ -24,18 +54,25 @@ export function StageResize<Id extends string>({
 
     const place = selected.id ? draft.blocks[selected.id] : null;
 
+    const dragged = useRef(HANDLES.se);
+
     const sizeAt = (delta: { x: number; y: number }) => {
         if (!place) return null;
 
         const { ax, ay } = HUD_ZONES[place.z];
 
+        const { x, y } = dragged.current;
+
         return {
-            w: place.w + grownBy(delta.x / scale, cell.w, ax),
-            h: place.h + grownBy(delta.y / scale, cell.h, ay),
+            w: place.w + (x ? grownBy(delta.x / scale, cell.w, ax, x) : 0),
+            h: place.h + (y ? grownBy(delta.y / scale, cell.h, ay, y) : 0),
         };
     };
 
     const drag = usePointerDrag<HTMLDivElement>({
+        onStart: (e) => {
+            dragged.current = HANDLES[e.currentTarget.dataset.handle as string];
+        },
         onMove: ({ delta }) => onPreview(sizeAt(delta)),
         onEnd: ({ delta }, _, cancelled) => {
             const next = sizeAt(delta);
@@ -50,23 +87,60 @@ export function StageResize<Id extends string>({
 
     if (!place || !px) return null;
 
-    const left = HUD_ZONES[place.z].ax === 1;
+    const { ax, ay } = HUD_ZONES[place.z];
 
-    const top = HUD_ZONES[place.z].ay === 1;
+    const top = px.y * scale;
+
+    const bottom = (px.y + px.h) * scale;
+
+    // the stage clips: above the block, else below it, else inside
+    const labelTop =
+        top >= LABEL_PX
+            ? top - LABEL_PX
+            : view.box.h * scale - bottom >= LABEL_PX
+              ? bottom + 6
+              : top + 6;
 
     return (
-        <div
-            aria-hidden
-            data-testid="resize-handle"
-            className="absolute z-10 touch-none rounded-sm border border-hud-accent bg-hud-accent"
-            style={{
-                width: HANDLE_PX,
-                height: HANDLE_PX,
-                left: (px.x + (left ? 0 : px.w)) * scale - HANDLE_PX / 2,
-                top: (px.y + (top ? 0 : px.h)) * scale - HANDLE_PX / 2,
-                cursor: left === top ? 'nwse-resize' : 'nesw-resize',
-            }}
-            {...drag.handlers}
-        />
+        <>
+            <div
+                data-testid="selection-size"
+                className="pointer-events-none absolute z-10 -translate-x-1/2 whitespace-nowrap rounded-sm bg-hud-select px-1.5 text-xs font-semibold leading-5 text-[var(--palette-art-ink)] tabular-nums"
+                style={{ left: (px.x + px.w / 2) * scale, top: labelTop }}
+            >
+                {Math.round(px.w)} × {Math.round(px.h)}
+            </div>
+            {Object.entries(HANDLES).map(([name, edges]) => {
+                const active = moves(edges.x, ax) && moves(edges.y, ay);
+
+                return (
+                    <div
+                        key={name}
+                        aria-hidden
+                        data-testid={`handle-${name}`}
+                        data-handle={name}
+                        data-active={active || undefined}
+                        className={cn(
+                            'absolute z-10 flex items-center justify-center',
+                            active ? 'touch-none' : 'pointer-events-none'
+                        )}
+                        style={{
+                            width: HIT_PX,
+                            height: HIT_PX,
+                            left:
+                                (px.x + (px.w * (edges.x + 1)) / 2) * scale -
+                                HIT_PX / 2,
+                            top:
+                                (px.y + (px.h * (edges.y + 1)) / 2) * scale -
+                                HIT_PX / 2,
+                            cursor: active ? cursorOf(edges) : undefined,
+                        }}
+                        {...(active && drag.handlers)}
+                    >
+                        <span className="size-2.5 border-2 border-hud-select bg-[var(--palette-art-ink)]" />
+                    </div>
+                );
+            })}
+        </>
     );
 }
