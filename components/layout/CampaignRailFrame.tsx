@@ -16,6 +16,7 @@ import {
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
+import { AbbreviationsInfoDialog } from '@/components/layout/header/AbbreviationsInfoDialog';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/campaign/rail';
 import { RAIL_ICONS } from '@/lib/constants/campaign/rail-icons';
 import { NOTIFICATION_RAIL_TYPES } from '@/lib/constants/platform/notifications';
@@ -168,7 +169,12 @@ export function CampaignRailFrame({
             >
                 {children}
             </div>
-            {!hidden && <BottomBar {...props} />}
+            {!hidden && (
+                <BottomBar
+                    {...props}
+                    extra={<AbbreviationsInfoDialog row />}
+                />
+            )}
         </div>
     );
 }

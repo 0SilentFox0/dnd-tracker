@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Ellipsis } from 'lucide-react';
@@ -36,7 +36,16 @@ const flatten = (groups: RailProps['groups']): RailViewLeaf[] =>
         g.entries.flatMap((e) => (isViewFlyout(e) ? e.items : [e]))
     );
 
-export function BottomBar({ groups, activeKey, labels, help }: RailProps) {
+export function BottomBar({
+    groups,
+    activeKey,
+    labels,
+    help,
+    extra,
+}: RailProps & {
+    /** one more entry of the sheet that is not a link */
+    extra?: ReactNode;
+}) {
     const [open, setOpen] = useState(false);
 
     const mounted = useSyncExternalStore(subscribe, () => true, () => false);
@@ -134,6 +143,7 @@ export function BottomBar({ groups, activeKey, labels, help }: RailProps) {
                             </li>
                         );
                     })}
+                    {extra && <li className="empty:hidden">{extra}</li>}
                 </ul>
             </ResponsiveDialog>
         </>

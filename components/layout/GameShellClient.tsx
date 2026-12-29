@@ -7,6 +7,7 @@ import {
     HudGameShell,
 } from '@/components/hud';
 import { HeaderActions } from '@/components/layout/header/HeaderActions';
+import { HeaderHomeLink } from '@/components/layout/header/HeaderHomeLink';
 
 export function GameShellClient({
     items,
@@ -29,17 +30,8 @@ export function GameShellClient({
             activeId={activeId}
             header={{ title, breadcrumbRootLabel }}
             fit={fit}
-            actions={
-                <>
-                    <div className="hidden items-center gap-2 sm:flex">
-                        <HeaderActions />
-                    </div>
-                    <div className="game-shell-mobile-actions flex items-center gap-1.5 sm:hidden">
-                        <HeaderActions mode="primary" />
-                    </div>
-                </>
-            }
-            menuActions={<HeaderActions mode="secondary" />}
+            home={<HeaderHomeLink />}
+            actions={<HeaderActions />}
         >
             {children}
         </HudGameShell>
