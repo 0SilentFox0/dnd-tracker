@@ -7,6 +7,7 @@ import { HeroCluster } from '@/components/battle/participants/hero/HeroCluster';
 import { InitiativeTrack } from '@/components/battle/participants/InitiativeTrack';
 import { ParticipantList } from '@/components/battle/participants/ParticipantList';
 import { RoundBadge } from '@/components/battle/scene/layout/BattleTopBar';
+import { SceneTopButtons } from '@/components/battle/scene/layout/SceneShared';
 import { DockPlate } from '@/components/battle/turn/dock/DockPlate';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useBattleSceneData, useHudBlock } from '@/lib/hooks/battle';
@@ -54,6 +55,14 @@ export const PREVIEW_CONTENT: Partial<
     Record<HudBlockId, () => React.ReactNode>
 > = {
     topbar: () => <RoundBadge />,
+    menu: () => (
+        <SceneTopButtons
+            ref={null}
+            className="pointer-events-auto flex gap-1.5"
+            settings={{}}
+            drawers={{ toggle: noop, active: null }}
+        />
+    ),
     initiative: () => <InitiativeTrack />,
     hero: () => <Hero />,
     dock: () => <Dock />,

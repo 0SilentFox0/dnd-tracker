@@ -3,8 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { BookOpen, RotateCcw, UserRound } from 'lucide-react';
 
-import { SWITCH_ON } from './switch-on';
-
 import { HUD_FRAME_PANEL, HudButton } from '@/components/hud';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -46,7 +44,6 @@ export function PlayerEyesSwitch({
                 aria-label={t('editor.playerEyes')}
                 checked={checked}
                 onCheckedChange={onCheckedChange}
-                className={SWITCH_ON}
             />
         </Label>
     );

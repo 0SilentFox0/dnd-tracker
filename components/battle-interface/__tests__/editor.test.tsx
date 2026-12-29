@@ -90,7 +90,9 @@ describe('InterfaceEditor', () => {
         fireEvent.click(zoneButton(/zones\.b2/));
         openTab('general');
 
-        expect(screen.getByText(/zones\.b2/, { selector: 'p' })).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /editor\.zone:.*zones\.b2/ })
+        ).toBeTruthy();
 
         const width = field('width');
 
@@ -236,6 +238,46 @@ describe('InterfaceEditor', () => {
         click(/editor\.viewerPlayer/, 'radio');
 
         expect(fetched).not.toHaveBeenCalled();
+    });
+
+    it('previews the menu as the tiles of the battle', () => {
+        renderEditor();
+
+        const menu = () =>
+            screen.getByTestId('stage-menu');
+
+        const has = (label: string) =>
+            menu().querySelector(`[aria-label*="${label}"]`);
+
+        expect(has('battle.drawers.settings')).not.toBeNull();
+        expect(has('battle.drawers.log')).not.toBeNull();
+        expect(has('battleDm.drawer.reopen')).not.toBeNull();
+
+        click(/editor\.viewerPlayer/, 'radio');
+
+        expect(has('battle.drawers.settings')).not.toBeNull();
+        expect(has('battleDm.drawer.reopen')).toBeNull();
+    });
+
+    it('opens the layout tab from the zone field', () => {
+        renderEditor();
+        pick('palette');
+        click(/editor\.zone:/);
+
+        expect(zoneMap()).toBeTruthy();
+    });
+
+    it('folds the layer list under the screen row', () => {
+        renderEditor();
+
+        const root = screen.getByRole('button', { name: /editor\.root\.battle/ });
+
+        expect(root.getAttribute('aria-expanded')).toBe('true');
+
+        fireEvent.click(root);
+
+        expect(root.getAttribute('aria-expanded')).toBe('false');
+        expect(screen.queryByRole('button', { name: /editor\.show/ })).toBeNull();
     });
 
     it('previews the blocks folded as the viewer keeps them', () => {

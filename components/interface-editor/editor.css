@@ -7,7 +7,12 @@
     height: 100dvh;
     overflow: hidden;
     padding: 0.5rem;
-    background: var(--palette-page);
+    /* no solid fill: the app's page background shows through; this only adds the glow over the footer */
+    background: radial-gradient(
+        70% 28% at 50% 100%,
+        color-mix(in srgb, var(--hud-ember) 12%, transparent),
+        transparent
+    );
 }
 
 @media (max-width: 1439px) {
@@ -77,6 +82,7 @@
     gap: 0.25rem;
     border: 1px solid var(--hud-line);
     border-radius: var(--r-lg);
+    background: var(--palette-panel);
     padding: 0 0.25rem;
 }
 
@@ -128,4 +134,143 @@
 .ie-exit {
     display: flex;
     justify-content: flex-end;
+}
+
+.ie-tree li {
+    position: relative;
+    padding: 0.125rem 0 0.125rem 1.25rem;
+}
+
+/* the trunk; 1.375rem is the middle of a row */
+.ie-tree li::before,
+.ie-tree li::after {
+    content: '';
+    position: absolute;
+    left: 0.375rem;
+    background: var(--hud-line);
+}
+
+.ie-tree li::before {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+}
+
+.ie-tree li:last-child::before {
+    bottom: auto;
+    height: 1.375rem;
+}
+
+.ie-tree li::after {
+    top: 1.375rem;
+    width: 0.875rem;
+    height: 1px;
+}
+
+.ie-node {
+    position: absolute;
+    z-index: 1;
+    top: calc(1.375rem - 0.1875rem);
+    left: 0.1875rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border: 1px solid var(--hud-accent);
+    border-radius: 50%;
+    background: var(--palette-panel);
+}
+
+.ie-medallion {
+    display: flex;
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--hud-accent);
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--hud-accent) 32%, transparent),
+        transparent 75%
+    );
+    color: var(--hud-accent);
+}
+
+.ie-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+}
+
+.ie-tabs > [role='radio'] {
+    height: 2.5rem;
+    min-width: 0;
+    flex: 1 1 0;
+    border-radius: 0;
+    padding-inline: 0.25rem;
+    font-size: 1rem;
+}
+
+.ie-tabs > [role='radio'] + [role='radio'] {
+    margin-left: -1px;
+}
+
+.ie-tabs > :first-child {
+    border-radius: var(--r-lg) 0 0 var(--r-lg);
+}
+
+.ie-tabs > :last-child {
+    border-radius: 0 var(--r-lg) var(--r-lg) 0;
+}
+
+.ie-tabs > [aria-checked='true'] {
+    z-index: 1;
+    border-color: var(--hud-accent);
+    background: var(--hud-accent);
+    box-shadow: none;
+    color: var(--hud-accent-ink);
+}
+
+/* one common column for every control */
+.ie-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 45%;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+@media (max-width: 1439px) {
+    .ie-row {
+        grid-template-columns: minmax(0, 1fr) 55%;
+        gap: 0.375rem;
+    }
+}
+
+.ie-field {
+    display: flex;
+    min-width: 0;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--hud-line);
+    border-radius: var(--r-lg);
+    background: var(--palette-inset);
+    padding-inline: 0.75rem;
+}
+
+.ie-field:focus-within {
+    border-color: var(--hud-accent);
+}
+
+.ie-field input {
+    field-sizing: content;
+    min-width: 1ch;
+    height: auto;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    text-align: left;
 }

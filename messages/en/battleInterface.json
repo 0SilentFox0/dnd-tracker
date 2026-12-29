@@ -90,6 +90,10 @@
     "resetHint": "Back to the standard interface",
     "tipTitle": "Quick tips",
     "tip": "Click a block to select it, drag it to another zone and resize it with the handles.",
+    "root": {
+      "battle": "Battle screen",
+      "world": "World map screen"
+    },
     "layers": "Layers",
     "add": "Turn a block on",
     "noRoom": "No room",

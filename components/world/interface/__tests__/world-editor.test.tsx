@@ -101,11 +101,15 @@ describe('WorldInterfaceEditor', () => {
         click(/zones\.r1\..*swap/);
         openTab('general');
 
-        expect(screen.getByText(/zones\.r1/, { selector: 'p' })).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /editor\.zone:.*zones\.r1/ })
+        ).toBeTruthy();
 
         pick('work');
 
-        expect(screen.getByText(/zones\.l1/, { selector: 'p' })).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /editor\.zone:.*zones\.l1/ })
+        ).toBeTruthy();
     });
 
     it('stops a block at its neighbour', () => {
@@ -159,6 +163,12 @@ describe('WorldInterfaceEditor', () => {
         expect(preview('crumbs')?.textContent).toContain(
             'worldInterface.preview.region'
         );
+        expect(
+            preview('tools')?.querySelector('[data-slot="world-tools"]')
+        ).not.toBeNull();
+        expect(
+            preview('view')?.querySelector('[data-slot="world-mode-switch"]')
+        ).not.toBeNull();
         expect(fetched).not.toHaveBeenCalled();
     });
 

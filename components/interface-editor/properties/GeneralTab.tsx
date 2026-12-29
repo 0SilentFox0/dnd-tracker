@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SWITCH_ON } from '../shell/switch-on';
 import { cellOf, cellsOfPx } from '../stage/stage-math';
 
+import { HudButton } from '@/components/hud';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -13,10 +13,12 @@ import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 export function GeneralTab<Id extends string>({
     editor,
     id,
+    onZone,
 }: {
     editor: LayoutEditorOf<Id>;
     /** the selected block */
     id: Id;
+    onZone(): void;
 }) {
     const t = useTranslations('battleInterface');
 
@@ -40,28 +42,29 @@ export function GeneralTab<Id extends string>({
     ] as const;
 
     return (
-        <div className="space-y-3 text-sm">
-            <div className="flex items-center gap-2">
-                <span className="flex-1">{t('editor.visibility')}</span>
-                <Switch
-                    aria-label={t('editor.visibility')}
-                    checked={!!place}
-                    disabled={required || stuck}
-                    onCheckedChange={(on) => edit.toggle(id, on)}
-                    className={SWITCH_ON}
-                />
-                <span className="text-hud-muted">
-                    {t(place ? 'editor.visible' : 'editor.hidden')}
-                </span>
+        <div className="space-y-3 text-base">
+            <div className="ie-row">
+                <span>{t('editor.visibility')}</span>
+                <div className="flex min-w-0 items-center gap-2">
+                    <Switch
+                        aria-label={t('editor.visibility')}
+                        checked={!!place}
+                        disabled={required || stuck}
+                        onCheckedChange={(on) => edit.toggle(id, on)}
+                    />
+                    <span className="min-w-0 truncate">
+                        {t(place ? 'editor.visible' : 'editor.hidden')}
+                    </span>
+                </div>
             </div>
             {(required || stuck) && (
-                <p className="text-xs text-hud-muted">
+                <p className="text-sm text-hud-muted">
                     {t(required ? 'editor.required' : 'editor.noRoom')}
                 </p>
             )}
             {place && (
                 <div className="space-y-3 border-t border-hud-faint-deco pt-3">
-                    <h4 className="hud-label">
+                    <h4 className="font-semibold text-hud-ink">
                         {t('editor.sizeAndPosition')}
                     </h4>
                     {px ? (
@@ -69,10 +72,10 @@ export function GeneralTab<Id extends string>({
                             <Label
                                 key={side}
                                 variant="plain"
-                                className="flex items-center gap-2"
+                                className="ie-row text-base"
                             >
-                                <span className="flex-1">{label}</span>
-                                <span className="relative">
+                                <span>{label}</span>
+                                <span className="ie-field">
                                     <BoundedNumberInput
                                         key={`${id}-${side}`}
                                         aria-label={label}
@@ -89,11 +92,8 @@ export function GeneralTab<Id extends string>({
                                                 ),
                                             })
                                         }
-                                        className="w-24 pr-9 text-right"
                                     />
-                                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-hud-muted">
-                                        px
-                                    </span>
+                                    <span className="text-hud-muted">px</span>
                                 </span>
                             </Label>
                         ))
@@ -102,9 +102,16 @@ export function GeneralTab<Id extends string>({
                             {t('editor.foldedBlock')}
                         </p>
                     )}
-                    <p>
-                        {t('editor.zone')}: {t(`zones.${place.z}`)}
-                    </p>
+                    <div className="ie-row">
+                        <span>{t('editor.zone')}</span>
+                        <HudButton
+                            aria-label={`${t('editor.zone')}: ${t(`zones.${place.z}`)}`}
+                            onClick={onZone}
+                            className="ie-field py-1 text-left leading-tight"
+                        >
+                            {t(`zones.${place.z}`)}
+                        </HudButton>
+                    </div>
                 </div>
             )}
         </div>

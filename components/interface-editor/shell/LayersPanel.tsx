@@ -1,9 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Eye, EyeOff, Layers, type LucideIcon, Plus } from 'lucide-react';
+import {
+    ChevronDown,
+    Eye,
+    EyeOff,
+    Layers,
+    type LucideIcon,
+    Monitor,
+    Plus,
+} from 'lucide-react';
 
 import { blocksSeenBy } from '../viewer-blocks';
+import { PanelHeading } from './PanelHeading';
 
 import { HudButton, HudIconButton } from '@/components/hud';
 import {
@@ -28,6 +38,8 @@ export function LayersPanel<Id extends string>({
 
     const { draft, view, selected, edit, def } = editor;
 
+    const [open, setOpen] = useState(true);
+
     const { registry, toggleBlock } = def.hud;
 
     const ids = blocksSeenBy(registry, view.viewer);
@@ -41,20 +53,16 @@ export function LayersPanel<Id extends string>({
             aria-label={t('layers')}
             className="flex min-h-0 flex-1 flex-col gap-2"
         >
-            <div className="flex items-center gap-2">
-                <Layers className="size-5 text-hud-accent-fg" aria-hidden />
-                <h2 className="hud-sc flex-1 text-lg text-hud-ink">
-                    {t('layers')}
-                </h2>
+            <PanelHeading icon={Layers} title={t('layers')}>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <HudButton
                             aria-label={t('add')}
                             title={t('add')}
                             disabled={!off.length}
-                            className="flex size-8 items-center justify-center rounded-lg border border-hud-line"
+                            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-hud-line bg-hud-inset text-hud-ink"
                         >
-                            <Plus className="size-4" aria-hidden />
+                            <Plus className="size-5" aria-hidden />
                         </HudButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -77,9 +85,26 @@ export function LayersPanel<Id extends string>({
                         ))}
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div>
+            </PanelHeading>
+            <HudButton
+                aria-expanded={open}
+                onClick={() => setOpen(!open)}
+                className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg border border-hud-accent/30 bg-gradient-to-b from-hud-accent/25 to-hud-accent/10 px-3 text-left text-base font-semibold text-hud-ink"
+            >
+                <Monitor className="size-5 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1 truncate">
+                    {t(`root.${def.key}`)}
+                </span>
+                <ChevronDown
+                    className={cn('size-4 shrink-0', !open && '-rotate-90')}
+                    aria-hidden
+                />
+            </HudButton>
             {/* the padding keeps focus rings inside the scroller */}
-            <ul className="-m-1 min-h-0 flex-1 space-y-1 overflow-y-auto p-1">
+            <ul
+                hidden={!open}
+                className="ie-tree -m-1 min-h-0 flex-1 overflow-y-auto p-1"
+            >
                 {ids.map((id) => {
                     const Icon: LucideIcon = def.icons[id];
 
@@ -95,22 +120,25 @@ export function LayersPanel<Id extends string>({
 
                     return (
                         <li key={id} data-testid={`row-${id}`}>
+                            <span className="ie-node" aria-hidden />
                             <div
                                 className={cn(
-                                    'flex items-center gap-1 rounded-lg pr-1',
-                                    active && 'bg-hud-accent text-hud-accent-ink'
+                                    'flex items-center gap-1 rounded-lg border pr-1',
+                                    active
+                                        ? 'border-hud-accent bg-gradient-to-r from-hud-accent/30 to-hud-accent/10 text-hud-ink'
+                                        : 'border-transparent'
                                 )}
                             >
                                 <HudButton
                                     aria-pressed={active}
                                     onClick={() => selected.select(id)}
                                     className={cn(
-                                        'flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-sm',
+                                        'flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-left text-base',
                                         !on && !active && 'text-hud-faint'
                                     )}
                                 >
                                     <Icon
-                                        className="size-4 shrink-0"
+                                        className="size-5 shrink-0"
                                         aria-hidden
                                     />
                                     <span className="truncate">{name}</span>
@@ -126,13 +154,14 @@ export function LayersPanel<Id extends string>({
                                               : t('show', { name })
                                     }
                                     disabled={required || stuck}
+                                    className="text-hud-muted"
                                     onClick={() => edit.toggle(id, !on)}
                                 >
                                     {on || required ? (
-                                        <Eye className="size-4" aria-hidden />
+                                        <Eye className="size-5" aria-hidden />
                                     ) : (
                                         <EyeOff
-                                            className="size-4"
+                                            className="size-5"
                                             aria-hidden
                                         />
                                     )}

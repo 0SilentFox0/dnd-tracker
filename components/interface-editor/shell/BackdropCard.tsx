@@ -60,8 +60,11 @@ export function BackdropCard({
     const close = () => setOpen(false);
 
     return (
-        <section aria-label={t('background')} className="ds-inset shrink-0 p-2">
-            <span className="relative block aspect-video overflow-hidden rounded-lg [@media(max-height:900px)]:aspect-auto [@media(max-height:900px)]:h-16">
+        <section
+            aria-label={t('background')}
+            className="shrink-0 overflow-hidden rounded-xl border border-hud-accent/50 bg-hud-inset"
+        >
+            <span className="relative block aspect-video overflow-hidden border-b border-hud-accent/50 [@media(max-height:900px)]:aspect-auto [@media(max-height:900px)]:h-16">
                 <Image
                     src={url}
                     alt=""
@@ -70,11 +73,11 @@ export function BackdropCard({
                     className="object-cover"
                 />
             </span>
-            <h2 className="hud-label mt-2">{t('background')}</h2>
+            <h2 className="px-3 pt-2 text-base text-hud-ink">{t('background')}</h2>
             <Button
                 variant="outline"
                 size="sm"
-                className="mt-1 w-full"
+                className="mx-auto my-2 flex w-fit"
                 onClick={() => setOpen(true)}
             >
                 <ImageIcon aria-hidden />

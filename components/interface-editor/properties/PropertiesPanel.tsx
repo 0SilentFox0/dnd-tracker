@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { type LucideIcon, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 
+import { PanelHeading } from '../shell/PanelHeading';
 import { StageNotes } from '../StageNotes';
 import { blocksSeenBy } from '../viewer-blocks';
 import { GeneralTab } from './GeneralTab';
@@ -43,31 +44,24 @@ export function PropertiesPanel<Id extends string>({
             aria-label={t('properties')}
             className="flex min-h-0 flex-1 flex-col gap-3"
         >
-            <div className="flex items-center gap-2">
-                <SlidersHorizontal
-                    className="size-5 text-hud-accent-fg"
-                    aria-hidden
-                />
-                <h2 className="hud-sc flex-1 text-lg text-hud-ink">
-                    {t('properties')}
-                </h2>
+            <PanelHeading icon={SlidersHorizontal} title={t('properties')}>
                 {id && (
                     <HudIconButton
                         title={t('close')}
                         onClick={() => selected.select(null)}
                     >
-                        <X className="size-4" aria-hidden />
+                        <X className="size-5" aria-hidden />
                     </HudIconButton>
                 )}
-            </div>
+            </PanelHeading>
             {id && Icon ? (
                 <>
-                    <div className="flex items-center gap-3">
-                        <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-hud-accent text-hud-accent-fg">
-                            <Icon className="size-6" aria-hidden />
+                    <div className="flex shrink-0 items-center gap-3 border-b border-hud-faint-deco pb-3">
+                        <span className="ie-medallion">
+                            <Icon className="size-8" aria-hidden />
                         </span>
                         <div className="min-w-0">
-                            <h3 className="font-semibold text-hud-ink">
+                            <h3 className="text-base font-semibold text-hud-ink">
                                 {nameOf(id)}
                             </h3>
                             <p className="text-sm text-hud-muted">
@@ -85,13 +79,17 @@ export function PropertiesPanel<Id extends string>({
                         ]}
                         onValueChange={setTab}
                         classNames={{
-                            root: 'grid shrink-0 grid-cols-2',
+                            root: 'ie-tabs shrink-0',
                             item: 'justify-center',
                         }}
                     />
                     <div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
                         {tab === 'general' ? (
-                            <GeneralTab editor={editor} id={id} />
+                            <GeneralTab
+                                editor={editor}
+                                id={id}
+                                onZone={() => setTab('layout')}
+                            />
                         ) : (
                             <PlacementTab
                                 editor={editor}
@@ -101,15 +99,17 @@ export function PropertiesPanel<Id extends string>({
                             />
                         )}
                     </div>
-                    <Button
-                        variant="outline"
-                        className="shrink-0"
-                        disabled={!draft.blocks[id]}
-                        onClick={() => edit.resetBlock(id)}
-                    >
-                        <RotateCcw aria-hidden />
-                        {t('resetBlock')}
-                    </Button>
+                    <div className="shrink-0 border-t border-hud-faint-deco pt-3">
+                        <Button
+                            variant="outline"
+                            className="w-full"
+                            disabled={!draft.blocks[id]}
+                            onClick={() => edit.resetBlock(id)}
+                        >
+                            <RotateCcw aria-hidden />
+                            {t('resetBlock')}
+                        </Button>
+                    </div>
                 </>
             ) : (
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">

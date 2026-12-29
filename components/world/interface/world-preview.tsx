@@ -9,15 +9,38 @@ import '@/components/world/world-atlas-tools.css';
 import '@/components/world/hud/world-hud-grid.css';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
+import { ViewControlsStrip } from '@/components/world/editor/ViewControlsStrip';
+import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
+import { WorldToolbar } from '@/components/world/editor/WorldToolbar';
 import { ZoomControls } from '@/components/world/map/view/ZoomControls';
 import { JourneyPlaces } from '@/components/world/nav/JourneyPlaces';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';
 import { WorldMapLegend } from '@/components/world/nav/WorldJourneyHud';
+import type { WorldEditorCtx } from '@/lib/hooks/world';
 import type { HudSize, HudZone } from '@/lib/utils/common/hud-layout';
 import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 import type { WorldBlockId } from '@/types/campaign/world-interface';
 
 const noop = () => {};
+
+const OPEN = { open: true, set: noop };
+
+const IDLE = { active: false, toggle: noop };
+
+const DRAWING = {
+    tool: 'select' as const,
+    setTool: noop,
+    pinned: { value: false, set: noop },
+    draft: [],
+    undoVertex: noop,
+} as unknown as Parameters<typeof WorldToolbar>[0]['drawing'];
+
+// the toolbar reads only these
+const TOOLBAR_CONTEXT = {
+    detail: null,
+    maps: [],
+    openMap: noop,
+} as unknown as WorldEditorCtx;
 
 const mapOf = (id: string, name: string, parentMapId: string | null) => ({
     id,
@@ -65,6 +88,27 @@ function Content({ id }: { id: WorldBlockId }) {
     ];
 
     switch (id) {
+        case 'view':
+            return (
+                <ViewControlsStrip
+                    layout={OPEN}
+                    mode={{ value: 'build', set: noop }}
+                    tree={IDLE}
+                    layers={IDLE}
+                    eyes={{ heroes: [], value: null, change: noop }}
+                />
+            );
+        case 'tools':
+            return (
+                <WorldEditorContext value={TOOLBAR_CONTEXT}>
+                    <WorldToolbar
+                        drawing={DRAWING}
+                        snap={{ enabled: true, setEnabled: noop }}
+                        layout={OPEN}
+                        onSettings={noop}
+                    />
+                </WorldEditorContext>
+            );
         case 'crumbs':
             return (
                 <div className="world-glass rounded-xl px-3 py-1">
