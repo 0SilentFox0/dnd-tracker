@@ -296,5 +296,21 @@
     "homm": "A simplified d20 game in the world of Heroes of Might and Magic: heroes lead troops into battle.",
     "wfrp": "A grim fantasy game where a d100 roll decides what you attempt.",
     "d20": "The base rules: a d20 roll decides what you attempt."
+  },
+  "lore": {
+    "templates": {
+      "world": "About the world",
+      "history": "History",
+      "lands": "Lands and peoples",
+      "factions": "Powers and factions",
+      "faith": "Gods and magic",
+      "known": "What the heroes know"
+    }
+  },
+  "validation": {
+    "loreImage": "The image is not from this campaign storage",
+    "loreTitle": "Give your chapter a title",
+    "loreDuplicate": "Chapters must not repeat",
+    "loreTooLarge": "The world lore is too large"
   }
 }

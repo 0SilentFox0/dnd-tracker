@@ -18,6 +18,7 @@ export const UPLOAD_TICKET_LIMITS = {
     'world-location-upload': { limit: 120, windowSeconds: TEN_MINUTES },
     'world-unitProfile-upload': { limit: 120, windowSeconds: TEN_MINUTES },
     'world-spellProfile-upload': { limit: 120, windowSeconds: TEN_MINUTES },
+    'world-campaignLore-upload': { limit: 120, windowSeconds: TEN_MINUTES },
     'sound-upload': SOUND_INTAKE_RATE_LIMIT,
     'user-avatar-upload': { limit: 10, windowSeconds: TEN_MINUTES },
     'user-dice-image-upload': { limit: 10, windowSeconds: TEN_MINUTES },

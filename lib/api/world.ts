@@ -138,6 +138,12 @@ export const uploadSpellProfileImage = (
     uploadFailed: (message: string) => string
 ) => uploadWorldImage(campaignId, blob, uploadFailed, 'spellProfile');
 
+export const uploadCampaignLoreImage = (
+    campaignId: string,
+    blob: Blob,
+    uploadFailed: (message: string) => string
+) => uploadWorldImage(campaignId, blob, uploadFailed, 'campaignLore');
+
 export const uploadTerrainMaskImage = (
     campaignId: string,
     blob: Blob,

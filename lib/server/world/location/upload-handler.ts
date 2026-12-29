@@ -9,11 +9,13 @@ import { discardUnusedLocationFile } from '@/lib/server/world/location/file-disc
 import { terrainFileInUse, worldImageInUse } from '@/lib/server/world/map/store';
 import {
     createLocationUploadTicket,
+    createLoreUploadTicket,
     createSpellProfileUploadTicket,
     createTerrainMaskUploadTicket,
     createUnitProfileUploadTicket,
     createWorldMapUploadTicket,
     ownedLocationPath,
+    ownedLorePath,
     ownedSpellProfilePath,
     ownedTerrainMaskPath,
     ownedUnitProfilePath,
@@ -45,6 +47,7 @@ export function issueWorldUploadHandler(req: Request, campaignId: string) {
             unitProfile: createUnitProfileUploadTicket,
             spellProfile: createSpellProfileUploadTicket,
             terrainMask: createTerrainMaskUploadTicket,
+            campaignLore: createLoreUploadTicket,
         }[body.kind];
 
         const ticket = await issue(campaignId, body.contentType);
@@ -69,7 +72,8 @@ export function discardWorldUploadHandler(req: Request, campaignId: string) {
 
         if (
             ownedUnitProfilePath(campaignId, body.imageUrl) ||
-            ownedSpellProfilePath(campaignId, body.imageUrl)
+            ownedSpellProfilePath(campaignId, body.imageUrl) ||
+            ownedLorePath(campaignId, body.imageUrl)
         )
             return NextResponse.json({ ok: true });
 

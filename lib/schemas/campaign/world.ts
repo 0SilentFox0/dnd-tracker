@@ -149,7 +149,14 @@ export const worldUploadRequestSchema = z
             .max(MAX_WORLD_MAP_BYTES, 'world.validation.fileTooLarge'),
         contentType: z.enum(WORLD_MAP_UPLOAD_TYPES),
         kind: z
-            .enum(['map', 'location', 'unitProfile', 'spellProfile', 'terrainMask'])
+            .enum([
+                'map',
+                'location',
+                'unitProfile',
+                'spellProfile',
+                'terrainMask',
+                'campaignLore',
+            ])
             .default('map'),
     })
     .refine(

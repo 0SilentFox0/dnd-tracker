@@ -178,7 +178,13 @@ export type UpdateWorldMarkerData = Partial<
 export type WorldUploadRequest = {
     size: number;
     contentType: 'image/webp' | 'image/jpeg' | 'image/png';
-    kind?: 'map' | 'location' | 'unitProfile' | 'spellProfile' | 'terrainMask';
+    kind?:
+        | 'map'
+        | 'location'
+        | 'unitProfile'
+        | 'spellProfile'
+        | 'terrainMask'
+        | 'campaignLore';
 };
 
 export type RevealShape =
