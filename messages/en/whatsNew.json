@@ -780,5 +780,9 @@
   "2026-12-28-knowledge-base": {
     "title": "Knowledge base: ⌘K finds any feature",
     "body": "Press ⌘K (Ctrl+K) on any screen: search the articles with screenshots and jump straight to the right place."
+  },
+  "2026-12-29-magic-payment-switch": {
+    "title": "Switch spell payment with heroes",
+    "body": "See “before → after”; what was spent keeps its share."
   }
 }

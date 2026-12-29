@@ -268,7 +268,7 @@
   "dm-magic-payment": {
     "title": "What pays for spells",
     "summary": "Slots, mana, copies, charges, health, a scale or nothing: prices, the roll and recovery.",
-    "keywords": "мана, слоти, заряди, вартість заклинання, відновлення, spell slots, mana, spell points, charges, spell cost, casting roll, recovery",
+    "keywords": "мана, слоти, заряди, вартість заклинання, відновлення, spell slots, mana, spell points, charges, spell cost, casting roll, recovery, switch payment",
     "sections": {
       "s0": {
         "heading": "The payments",
@@ -310,9 +310,15 @@
         }
       },
       "s5": {
-        "heading": "Why the choice locks",
-        "b0": "Once the campaign has any hero, drafts included, the payment is locked: what is already spent cannot be moved into another reserve. Prices, the reserve, recovery and the roll can still change. So choose before the players create heroes. Grim d100 (5e) offers two cards, “As the system does” and “Mana”, described below.",
-        "b1": "Grim d100 (5e): the casting test stays, and mana decides how many tries you get. The price is the casting number times your rate; casting number 0 is free, as are miracles and blessings. The maximum is a formula. A failed test costs half, the full price or nothing. “Rest” brings all mana back, “New session” does not."
+        "heading": "Switching the payment with heroes",
+        "b0": "Pick another payment and press “Save”. If the campaign has heroes, the game first shows “before → after” for each of them and waits for “Change payment”. The table has each hero’s reserve before and after and the prepared copies; those who do not cast are counted in one line.",
+        "b1": {
+          "i0": "The same share of what was spent moves over, not the number. Health and scales do not change.",
+          "i1": "To go back, pick the previous payment or a version in “History”. If the hero has not touched the reserve since and its size is the same, the old one returns exactly.",
+          "i2": "After the switch mana is counted in tens: prices 20, 30, 50 and up, in Grim d100 (5e) 10 per point of casting number. Prices you edited stay.",
+          "i3": "The payment cannot change while a battle is running: finish it first."
+        },
+        "b2": "Grim d100 (5e) offers two cards, “As the system does” and “Mana”. The casting test stays, and mana decides how many tries you get. The price is the casting number times your rate; casting number 0 is free, as are miracles and blessings. The maximum is a formula. A failed test costs half, the full price or nothing. “Rest” brings all mana back, “New session” does not."
       },
       "s6": {
         "heading": "A hidden scale",
