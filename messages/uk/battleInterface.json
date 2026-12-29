@@ -145,7 +145,7 @@
     "zoneCurrent": "{name}. Блок тут",
     "style": "Стиль",
     "actionsTab": "Дії",
-    "audienceTab": "Хто бачить",
+    "audienceTab": "Глядачі",
     "frame": "Рамка",
     "frames": {
       "ornate": "Різьблена",
@@ -208,7 +208,14 @@
     "dismiss": "Закрити повідомлення",
     "back": "Назад",
     "undoNone": "Скасовувати нічого",
-    "redoNone": "Повертати нічого"
+    "redoNone": "Повертати нічого",
+    "unlockHint": "Дозволити зміни",
+    "refuseShort": {
+      "noCopy": "Лише один екземпляр",
+      "hasCopy": "Копія вже є",
+      "off": "Блок вимкнено",
+      "noSelection": "Виберіть блок"
+    }
   },
   "conflict": {
     "title": "Розкладку вже змінили",

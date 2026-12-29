@@ -41,7 +41,7 @@ const reveal = (row: HTMLLIElement | null) =>
     row?.scrollIntoView?.({ block: 'nearest' });
 
 const ROW_BUTTON =
-    'shrink-0 text-hud-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
+    'size-7 shrink-0 text-hud-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
 
 function LayerRow<Id extends string>({
     editor,
@@ -112,7 +112,7 @@ function LayerRow<Id extends string>({
             <span className="ie-node" aria-hidden />
             <div
                 className={cn(
-                    'flex items-center rounded-lg border pr-1',
+                    'flex items-center rounded-lg border pr-0.5',
                     active
                         ? 'border-hud-accent bg-gradient-to-r from-hud-accent/30 to-hud-accent/10 text-hud-ink'
                         : 'border-transparent'
@@ -125,14 +125,17 @@ function LayerRow<Id extends string>({
                     title={name}
                     onClick={() => selected.select(id)}
                     className={cn(
-                        'ie-layer flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left text-base',
+                        'ie-layer flex min-w-0 flex-1 items-center gap-1.5 rounded-lg pr-1 pl-1.5 text-left text-base',
                         !on && !active && 'text-hud-faint'
                     )}
                 >
                     {copy ? (
                         <Copy className="size-4 shrink-0" aria-hidden />
                     ) : (
-                        <Icon className="size-5 shrink-0" aria-hidden />
+                        <Icon
+                            className="size-5 shrink-0 max-[1599px]:size-4"
+                            aria-hidden
+                        />
                     )}
                     <span className="truncate">
                         {copy ? nameOf(base) : name}
@@ -224,7 +227,7 @@ function AddMenu<Id extends string>({
                     <Plus className="size-5" aria-hidden />
                 </HudButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="border border-hud-line">
                 {!off.length && !copyable.length && (
                     <DropdownMenuLabel>{t('nothingToAdd')}</DropdownMenuLabel>
                 )}

@@ -20,9 +20,12 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
-import type { HudKey } from '@/lib/utils/common/hud-layout';
+import type { HudKey, HudRefusal } from '@/lib/utils/common/hud-layout';
 
 const LOW_MAP_PERCENT = 50;
+
+/** Refusals of the footer tiles that have a wording short enough for their line */
+const SHORT = ['noCopy', 'hasCopy', 'off', 'noSelection'] as const;
 
 export function PlayerEyesSwitch({
     checked,
@@ -76,15 +79,15 @@ function FooterTile({
     icon: LucideIcon;
     label: string;
     hint: string;
-    /** why it cannot be used now */
-    reason?: string | false | null;
+    /** why it cannot be used now: `short` is shown, `full` is the tooltip */
+    reason?: { short: string; full: string } | false | null;
     onClick(e: MouseEvent): void;
 }) {
     return (
         <HudButton
             aria-label={label}
             aria-disabled={!!reason || undefined}
-            title={reason || hint}
+            title={reason ? reason.full : hint}
             onClick={onClick}
             className="ie-tile-button flex shrink-0 items-center gap-2 rounded-lg border border-hud-line px-2 py-1 text-left aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         >
@@ -96,7 +99,7 @@ function FooterTile({
                     {label}
                 </span>
                 <span className="ie-hint block max-w-48 truncate text-xs text-hud-muted">
-                    {reason || hint}
+                    {reason ? reason.short : hint}
                 </span>
             </span>
         </HudButton>
@@ -142,6 +145,14 @@ export function EditorFooter<Id extends string>({
           ? ({ reason: 'off', name: id } as const)
           : null;
 
+    const why = (refusal: HudRefusal<HudKey<Id>>) => {
+        const full = refusalText(t, refusal, nameOf);
+
+        const key = SHORT.find((reason) => reason === refusal.reason);
+
+        return { full, short: key ? t(`editor.refuseShort.${key}`) : full };
+    };
+
     return (
         <footer
             className={cn(
@@ -180,7 +191,12 @@ export function EditorFooter<Id extends string>({
                 icon={RotateCcw}
                 label={t('editor.reset')}
                 hint={t('editor.resetHint')}
-                reason={reset.disabled && t('editor.resetNothing')}
+                reason={
+                    reset.disabled && {
+                        short: t('editor.resetNothing'),
+                        full: t('editor.resetNothing'),
+                    }
+                }
                 onClick={() => {
                     if (!reset.disabled) reset.run();
                 }}
@@ -189,14 +205,14 @@ export function EditorFooter<Id extends string>({
                 icon={Copy}
                 label={t('editor.duplicate')}
                 hint={t('editor.duplicateHint')}
-                reason={noCopy && refusalText(t, noCopy, nameOf)}
+                reason={noCopy && why(noCopy)}
                 onClick={(e) => edit.duplicate(id, atElement(e))}
             />
             <FooterTile
                 icon={locked ? LockOpen : Lock}
                 label={t(locked ? 'editor.unlockElement' : 'editor.lockElement')}
-                hint={t('editor.lockHint')}
-                reason={lockWhy && refusalText(t, lockWhy, nameOf)}
+                hint={t(locked ? 'editor.unlockHint' : 'editor.lockHint')}
+                reason={lockWhy && why(lockWhy)}
                 onClick={(e) => {
                     if (lockWhy) say(lockWhy, atElement(e));
                     else if (id) edit.lock(id, !locked);

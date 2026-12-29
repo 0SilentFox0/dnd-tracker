@@ -117,7 +117,7 @@ export function EditorTopBar<Id extends string>({
                 <span className="text-sm">{t('editor.back')}</span>
             </Link>
             <div className="ie-title flex min-w-0 items-center gap-3">
-                <h1 className="hud-sc truncate text-xl text-hud-ink">
+                <h1 className="hud-sc shrink-0 text-xl text-hud-ink">
                     {title}
                 </h1>
                 <span aria-live="polite" className="shrink-0">

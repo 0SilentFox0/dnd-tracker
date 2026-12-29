@@ -28,16 +28,16 @@ function SwitchRow({
 }) {
     return (
         <div>
-            <div className="ie-row">
-                <span>{label}</span>
-                <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-h-10 items-center justify-between gap-2">
+                <span className="min-w-0">{label}</span>
+                <div className="flex shrink-0 items-center gap-2">
+                    <span>{state}</span>
                     <Switch
                         aria-label={label}
                         checked={checked}
                         disabled={disabled}
                         onCheckedChange={onChange}
                     />
-                    <span className="min-w-0 truncate">{state}</span>
                 </div>
             </div>
             {reason && <p className="text-sm text-hud-muted">{reason}</p>}

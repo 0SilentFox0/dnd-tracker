@@ -43,7 +43,7 @@ const AT: Record<HudZone, [number, number]> = {
 
 const STATE_CLASS: Record<ZoneState, string> = {
     free: 'border-dashed border-hud-accent',
-    swap: 'border-hud-accent text-hud-accent-fg',
+    swap: 'border-dashed border-hud-accent text-hud-accent-fg',
     busy: 'border-dashed border-hud-faint-deco opacity-60',
     foreign: 'hidden',
 };
@@ -112,7 +112,7 @@ export function ZoneMap<Id extends string>({
                                         className={cn(
                                             'absolute flex items-center justify-center overflow-hidden rounded-sm border',
                                             key === id
-                                                ? 'border-hud-accent bg-hud-accent/20 text-hud-accent-fg'
+                                                ? 'border-hud-accent bg-hud-accent text-hud-accent-ink'
                                                 : 'border-hud-faint-deco bg-hud-panel text-hud-faint'
                                         )}
                                         style={{
@@ -151,9 +151,12 @@ export function ZoneMap<Id extends string>({
                                         title={labelOf(zone)}
                                         className={cn(
                                             'flex h-7 min-w-6 items-center justify-center rounded-sm border pointer-coarse:min-h-0',
-                                            here
-                                                ? 'border-hud-accent bg-hud-accent'
-                                                : STATE_CLASS[state]
+                                            // the block's own outline marks the place; a folded block has none
+                                            !here
+                                                ? STATE_CLASS[state]
+                                                : placed[id]
+                                                  ? 'border-transparent'
+                                                  : 'border-hud-accent bg-hud-accent'
                                         )}
                                         style={{
                                             gridColumnStart: column,

@@ -45,7 +45,10 @@ const TABS: Record<UiScreen, string> = {
     world: 'dm/world/interface',
 };
 
-const PANEL = cn(HUD_FRAME_PANEL, 'p-4 [@media(max-height:800px)]:p-3');
+const PANEL = cn(
+    HUD_FRAME_PANEL,
+    'p-4 max-[1599px]:p-3 [@media(max-height:800px)]:p-3'
+);
 
 export function LayoutEditorPage<Id extends string>({
     campaignId,

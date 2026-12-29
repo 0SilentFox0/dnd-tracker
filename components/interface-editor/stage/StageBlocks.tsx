@@ -144,7 +144,7 @@ export function StageBlocks<Id extends string>({
                     <span
                         data-testid={`locked-${id}`}
                         aria-hidden
-                        className="pointer-events-none absolute right-0 top-0 flex origin-top-right items-center justify-center rounded-lg border border-hud-accent bg-hud-panel p-1 text-hud-accent-fg"
+                        className="pointer-events-none absolute right-0 top-0 z-50 flex origin-top-right items-center justify-center rounded-lg border border-hud-accent bg-hud-panel p-1 text-hud-accent-fg"
                         style={{ scale: String(1 / scale) }}
                     >
                         <Lock className="size-4" />

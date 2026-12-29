@@ -135,11 +135,6 @@ export function PropertiesPanel<Id extends string>({
                             <RotateCcw aria-hidden />
                             {t('resetBlock')}
                         </Button>
-                        {draft.blocks[id]?.lock && (
-                            <p className="pt-1 text-sm text-hud-muted">
-                                {t('lockedNote')}
-                            </p>
-                        )}
                     </div>
                 </>
             ) : (

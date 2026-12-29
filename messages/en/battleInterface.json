@@ -208,7 +208,14 @@
     "dismiss": "Close the message",
     "back": "Back",
     "undoNone": "Nothing to undo",
-    "redoNone": "Nothing to redo"
+    "redoNone": "Nothing to redo",
+    "unlockHint": "Allow changes",
+    "refuseShort": {
+      "noCopy": "Works only as one",
+      "hasCopy": "Already has a copy",
+      "off": "The block is off",
+      "noSelection": "Select a block"
+    }
   },
   "conflict": {
     "title": "The layout has changed",
