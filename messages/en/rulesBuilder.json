@@ -403,5 +403,9 @@
       "threeActions": "Three actions",
       "threeActionsBonusMagic": "Three actions, magic as a bonus"
     }
+  },
+  "lore": {
+    "title": "World lore",
+    "description": "Chapters about the world."
   }
 }

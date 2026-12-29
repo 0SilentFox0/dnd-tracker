@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 
 import { conditionsSection } from './sections/conditions';
+import { loreSection } from './sections/lore';
 import { magicSection } from './sections/magic';
 import { mechanicsSection } from './sections/mechanics';
 import { scalesSection } from './sections/scales';
@@ -16,6 +17,7 @@ import { readsHiddenScale } from '@/lib/server/campaigns/rule-cards';
 import { mechanicLabel } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
+import type { CampaignLore } from '@/types/campaign/lore';
 import type { BookSectionView } from '@/types/rule-book';
 
 /** The order of the page */
@@ -58,7 +60,8 @@ const secretiveNames = (t: Translator, rules: Ruleset): string[] =>
 
 export async function buildRuleBook(
     stored: unknown,
-    locale: Locale
+    locale: Locale,
+    lore?: CampaignLore
 ): Promise<BookSectionView[]> {
     const full = parseRules(stored);
 
@@ -73,5 +76,10 @@ export async function buildRuleBook(
         veiledMagic: veiledMagicOf(full, rules),
     };
 
-    return BOOK_SECTIONS.flatMap((section) => section(ctx) ?? []);
+    const world = lore && loreSection(t, lore);
+
+    return [
+        ...(world ? [world] : []),
+        ...BOOK_SECTIONS.flatMap((section) => section(ctx) ?? []),
+    ];
 }

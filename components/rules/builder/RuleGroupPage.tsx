@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -13,14 +14,23 @@ import { GROUP_ICONS, subgroupIcon } from './group-icons';
 import { ChangesOverview, RulesSaveActions } from './RulesSaveBar';
 import { SubgroupPanel } from './SubgroupPanel';
 
+import { LoadingState } from '@/components/common/states';
 import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { Button } from '@/components/ui/button';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
+import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { ruleSystemLabelKey } from '@/lib/i18n/scopes/system-scope';
 import { cn } from '@/lib/utils';
 import type { SubgroupView } from '@/lib/utils/rules/builder/group-view';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
+import { LORE_KEY } from '@/lib/utils/rules/builder/lore-entry';
+
+const LorePanel = onDemand<{ campaignId: string; active: boolean }>(
+    ['ruleBook', 'richPage', 'scenario'],
+    () => import('../lore/LorePanel').then((m) => m.LorePanel),
+    <LoadingState variant="form" count={1} />
+);
 
 function SubgroupMenu({
     group,
@@ -129,6 +139,12 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
 
     const effects = useEffectRows(current?.sectionKeys ?? []);
 
+    const loreShown = current?.id === LORE_KEY;
+
+    const [loreOpened, setLoreOpened] = useState(false);
+
+    if (loreShown && !loreOpened) setLoreOpened(true);
+
     if (!view) notFound();
 
     const Icon = GROUP_ICONS[group];
@@ -208,7 +224,16 @@ export function RuleGroupPage({ group }: { group: RulesGroup }) {
                             {`‹ ${tc('actions.back')}`}
                         </Button>
                     )}
-                    {current && (
+                    {/* hidden, not unmounted: unsaved and conflicting text stays */}
+                    {loreOpened && (
+                        <div hidden={!loreShown}>
+                            <LorePanel
+                                campaignId={campaignId}
+                                active={loreShown}
+                            />
+                        </div>
+                    )}
+                    {current && !loreShown && (
                         <SubgroupPanel
                             key={current.id}
                             sectionKeys={current.sectionKeys}

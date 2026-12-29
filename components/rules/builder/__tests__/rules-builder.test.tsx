@@ -299,6 +299,7 @@ describe('RuleGroupPage', () => {
     });
 
     it('lists the hit dice of a long rest after what modules add to resources', () => {
+        search = new URLSearchParams('section=outOfCombat');
         renderBuilder(<RuleGroupPage group="world" />);
 
         const switches = () =>
@@ -324,6 +325,7 @@ describe('RuleGroupPage', () => {
     });
 
     it('notes an item that depends on a switched-off rule and links to it', () => {
+        search = new URLSearchParams('section=outOfCombat');
         renderBuilder(<RuleGroupPage group="world" />);
 
         const notes = document.querySelector<HTMLElement>(
@@ -345,6 +347,15 @@ describe('RuleGroupPage', () => {
         expect(
             document.querySelector('[data-slot="rules-dependencies"]')
         ).toBeNull();
+    });
+
+    it('opens the world group with the lore, outside the rules form', () => {
+        renderBuilder(<RuleGroupPage group="world" />);
+
+        expect(
+            screen.getByRole('button', { name: 'rulesBuilder.lore.title' })
+        ).toHaveAttribute('aria-current', 'true');
+        expect(document.querySelector('.hud-form')).toBeNull();
     });
 
     it('404s for a group the composition does not have', () => {

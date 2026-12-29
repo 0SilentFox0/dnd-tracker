@@ -403,5 +403,9 @@
       "threeActions": "Три дії",
       "threeActionsBonusMagic": "Три дії, магія бонусна"
     }
+  },
+  "lore": {
+    "title": "Лор світу",
+    "description": "Глави про світ."
   }
 }

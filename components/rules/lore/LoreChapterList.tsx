@@ -1,0 +1,97 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Plus } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+    LORE_CHAPTERS_MAX,
+    LORE_TEMPLATES,
+} from '@/lib/constants/campaign/lore';
+import { cn } from '@/lib/utils';
+import type { LoreChapter, LoreTemplate } from '@/types/campaign/lore';
+
+export function LoreChapterList({
+    chapters,
+    selectedId,
+    titleOf,
+    onSelect,
+    onAdd,
+}: {
+    chapters: LoreChapter[];
+    selectedId: string | undefined;
+    titleOf: (chapter: LoreChapter) => string;
+    onSelect: (id: string) => void;
+    onAdd: (template?: LoreTemplate) => void;
+}) {
+    const t = useTranslations('ruleBook.lore');
+
+    const missing = LORE_TEMPLATES.filter(
+        (template) => !chapters.some((c) => c.id === template)
+    );
+
+    return (
+        <div className="space-y-2">
+            <nav aria-label={t('editor.chapters')}>
+                <ul className="flex flex-col gap-0.5">
+                    {chapters.map((chapter) => (
+                        <li key={chapter.id}>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                aria-current={
+                                    chapter.id === selectedId
+                                        ? 'true'
+                                        : undefined
+                                }
+                                onClick={() => onSelect(chapter.id)}
+                                className={cn(
+                                    'w-full justify-start border border-transparent text-left text-base text-hud-muted',
+                                    chapter.id === selectedId &&
+                                        'border-hud-accent/45 bg-hud-accent/10 text-hud-ink'
+                                )}
+                            >
+                                <span className="min-w-0 truncate">
+                                    {titleOf(chapter)}
+                                </span>
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        disabled={chapters.length >= LORE_CHAPTERS_MAX}
+                    >
+                        <Plus aria-hidden />
+                        {t('editor.add')}
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                    <DropdownMenuItem onSelect={() => onAdd()}>
+                        {t('editor.own')}
+                    </DropdownMenuItem>
+                    {missing.map((template) => (
+                        <DropdownMenuItem
+                            key={template}
+                            onSelect={() => onAdd(template)}
+                        >
+                            {t(`templates.${template}`)}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+    );
+}

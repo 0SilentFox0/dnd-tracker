@@ -342,3 +342,56 @@ describe('the magic section of a base that prices by weight', () => {
         expect(await text({ payment: 'copies', roll }, 'en')).toBe('null');
     });
 });
+
+describe('the lore of the book', () => {
+    const para = (text: string) => ({
+        type: 'paragraph',
+        content: [{ type: 'text', text }],
+    });
+
+    const lore = {
+        version: 1,
+        chapters: [
+            {
+                id: 'world',
+                template: 'world' as const,
+                title: '',
+                doc: {
+                    type: 'doc' as const,
+                    content: [
+                        para('Open sea'),
+                        { type: 'secret', content: [para('SECRET')] },
+                    ],
+                },
+            },
+            {
+                id: 'history',
+                template: 'history' as const,
+                title: '',
+                doc: { type: 'doc' as const, content: [] },
+            },
+        ],
+    };
+
+    it('comes first, without secrets and empty chapters', async () => {
+        const out = await buildRuleBook(base, 'uk', lore);
+
+        expect(out[0]).toMatchObject({
+            id: 'lore',
+            title: 'Лор світу',
+            kind: 'lore',
+            chapters: [{ id: 'world', title: 'Про світ' }],
+        });
+        expect(out.slice(1)).toEqual(await buildRuleBook(base, 'uk'));
+        expect(JSON.stringify(out)).not.toContain('SECRET');
+    });
+
+    it('is absent while nothing is written', async () => {
+        const out = await buildRuleBook(base, 'uk', {
+            version: 0,
+            chapters: lore.chapters.slice(1),
+        });
+
+        expect(section(out, 'lore')).toBeUndefined();
+    });
+});

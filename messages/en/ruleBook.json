@@ -7,7 +7,8 @@
     "scales": "Scales",
     "conditions": "Conditions",
     "settings": "Core numbers",
-    "magic": "Magic"
+    "magic": "Magic",
+    "lore": "World lore"
   },
   "secret": "Only the DM knows the details",
   "footnote": "A battle already started plays by the rules it began with.",
@@ -305,6 +306,32 @@
       "factions": "Powers and factions",
       "faith": "Gods and magic",
       "known": "What the heroes know"
+    },
+    "prompts": {
+      "world": "What world is this, and what makes it unusual?",
+      "history": "Which events still shape the lives of people?",
+      "lands": "Who lives where, and how do they see one another?",
+      "factions": "Who holds power, and who wants it?",
+      "faith": "What do people believe in, and how do they treat magic?",
+      "known": "Where does the adventure begin, and what does everyone know?"
+    },
+    "editor": {
+      "intro": "Players read this in the rule book. They see no secrets and no empty chapters.",
+      "playerView": "What players see",
+      "chapters": "Chapters",
+      "add": "Add chapter",
+      "own": "Own chapter",
+      "newChapter": "New chapter",
+      "title": "Chapter title",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Delete chapter",
+      "removeTitle": "Delete the chapter \"{title}\"?",
+      "removeHint": "Its text is deleted with it.",
+      "empty": "No chapters yet.",
+      "reloadTitle": "Reload the lore?",
+      "reloadHint": "Your unsaved text is replaced with what the server has now. Copy what you need first.",
+      "reload": "Reload"
     }
   },
   "validation": {

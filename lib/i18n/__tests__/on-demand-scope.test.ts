@@ -37,4 +37,12 @@ describe('texts loaded on demand', () => {
             )
         ).toBe('battle');
     });
+
+    it('one import may bring several namespaces', () => {
+        expect(
+            parse('components/rules/builder/RuleGroupPage.tsx').onDemand.get(
+                'components/rules/lore/LorePanel.tsx'
+            )
+        ).toBe('ruleBook richPage scenario');
+    });
 });
