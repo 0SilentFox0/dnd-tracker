@@ -110,7 +110,7 @@ export function DesktopHudGrid({
           }
         : drawers;
 
-    // only the original reorders
+    // the copy shows the same queue, but only the original reorders
     const initiativeBlock = (block: 'initiative' | 'initiative~2') => (
         <HudBlock
             block={block}
@@ -122,7 +122,7 @@ export function DesktopHudGrid({
                 {block === 'initiative' ? (
                     <InitiativeTrack onReorder={onReorder} />
                 ) : (
-                    <InitiativeTrack copy />
+                    <InitiativeTrack copy onReorder={onReorder} />
                 )}
             </InitiativeFit>
         </HudBlock>

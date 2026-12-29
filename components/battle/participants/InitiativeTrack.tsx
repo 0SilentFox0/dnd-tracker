@@ -100,7 +100,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
     compact?: boolean;
     vertical?: boolean;
     wrap?: boolean;
-    /** a second track: the tour points at the original */
+    /** a second track: no drag, and the tour points at the original */
     copy?: boolean;
 }) {
     const {
@@ -139,9 +139,8 @@ export const InitiativeTrack = memo(function InitiativeTrack({
 
     const dragProps = useInitiativeDrag(
         (battle.initiativeOrder ?? []).map((p) => p.basicInfo.id),
-        onReorder
+        copy ? undefined : onReorder
     );
-
 
     const wrapSize = useMemo(
         () => wrapItemSize(queue, wrap ? trackSize.width : 0),

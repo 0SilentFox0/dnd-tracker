@@ -134,6 +134,17 @@ describe('InitiativeTrack line', () => {
         expect(container.querySelector('[data-next-round-toggle]')).toBeNull();
     });
 
+    it('a copy shows the same queue as the original, without drag', () => {
+        const { container } = render(
+            <InitiativeTrack copy onReorder={vi.fn()} />,
+            { wrapper: fakeScene({ isMyTurn: false }).wrapper }
+        );
+
+        expect(container.querySelectorAll('button').length).toBe(5);
+        expect(container.querySelector('[data-round-divider]')).not.toBeNull();
+        expect(container.querySelector('[data-pid]')).toBeNull();
+    });
+
     it('vertical compact track with onReorder is draggable and has no toggle', () => {
         const { container } = render(
             <InitiativeTrack compact vertical onReorder={vi.fn()} />,
