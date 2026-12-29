@@ -34,16 +34,21 @@
   background: color-mix(in srgb, var(--palette-panel) var(--slot-bg, 100%), transparent);
 }
 
-/* the ornate art paints its own fill: drop it so the colour above shows */
+/* the ornate art has a fill of its own: its line-only copy lets the colour above reach the frame */
 [data-hud-slot]:is([data-frame], [data-bg]) .hud-frame-panel:not(:is([data-flyout-open], [role='dialog']) *) {
-  border-image: var(--hud-fr-panel) 20 / 20px stretch;
+  border-image: var(--hud-fr-panel-line) 20 / 20px stretch;
+}
+
+/* 16px keeps the colour's corners under the chamfered line */
+[data-hud-slot]:is([data-frame='ornate'], [data-bg]:not([data-frame])) .hud-frame-panel:not(:is([data-flyout-open], [role='dialog']) *) {
+  border-radius: 16px;
 }
 
 [data-hud-slot][data-frame='ornate'] :is(.hud-glass, .world-glass):not(:is([data-flyout-open], [role='dialog']) *),
 [data-preview] [data-hud-slot][data-frame='ornate']:not([data-hud-slot^='timer']) .ds-panel {
   border: 0 solid transparent;
-  border-radius: 0;
-  border-image: var(--hud-fr-panel) 20 / 20px stretch;
+  border-radius: 16px;
+  border-image: var(--hud-fr-panel-line) 20 / 20px stretch;
   box-shadow: none;
 }
 
@@ -72,7 +77,7 @@
 }
 
 [data-frame='thin'] > .hud-slot-backing { border: 1px solid var(--hud-line); border-radius: 12px; }
-[data-frame='ornate'] > .hud-slot-backing { border: 0 solid transparent; border-image: var(--hud-fr-panel) 20 / 20px stretch; }
+[data-frame='ornate'] > .hud-slot-backing { border: 0 solid transparent; border-radius: 16px; border-image: var(--hud-fr-panel-line) 20 / 20px stretch; }
 
 [data-hud-slot][data-font], [data-hud-slot][data-font] .font-hud { font-family: var(--font-body); }
 
