@@ -184,23 +184,53 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "There is one layout per campaign: the DM chooses which blocks the battle screen has, where they stand and how big they are. It opens from \"Rules\" or from the settings menu in a battle.",
+        "b0": "There is one battle layout per campaign. The DM decides which blocks the screen has, where they stand, how big they are and how they look. The editor opens from \"Rules\" (the \"Interface\" tile, \"Battle\") or from the settings menu in a battle.",
         "b1": "The \"Battle interface\" item in the battle settings menu."
       },
       "s1": {
-        "heading": "The editor",
-        "b0": "Pick a block on the screen or in the list, then a zone and a size. The size can be dragged by the corner.",
-        "b1": "The layout editor: the battle screen on the left, the block list on the right.",
+        "heading": "The editor screen",
+        "b0": "The editor takes the whole window. The compass at the top left goes back to \"Rules\"; you are asked about unsaved changes.",
+        "b1": "The editor: layers on the left, the stage in the middle, properties on the right.",
         "b2": {
-          "i0": "Ready layouts: \"Standard\", \"More map\", \"With video\".",
-          "i1": "Preview as the DM or a player at three screen sizes.",
-          "i2": "The order of actions also sets the order of the digit hotkeys."
-        },
-        "b3": "The \"Action order\" list with its arrows."
+          "i0": "Top row: the save state, \"Editor\" / \"Preview\", undo and redo, \"Save\".",
+          "i1": "Tool panel above the map: \"Mode\" (Battle / World map), \"View\" (\"Standard\", \"More map\", \"With video\"), \"Canvas\" (zoom, \"Grid\", \"Guides\") and \"Screen\" (four sizes).",
+          "i2": "\"Layers\" on the left: every block and the \"Background\" card. \"Properties\" on the right: the tabs of the selected block.",
+          "i3": "Bottom bar: a tip, how much of the map is visible, \"Reset layout\", \"Duplicate\", \"Lock block\", \"Player's eyes\"."
+        }
       },
       "s2": {
+        "heading": "Blocks on the stage",
+        "b0": {
+          "i0": "Drag a block to another zone: it takes the nearest free one or swaps places. A note by the pointer says why it cannot.",
+          "i1": "Pull the handles to resize. The handles on the sides free of the zone work; the size in px shows by the block.",
+          "i2": "Keys: arrows move to the next zone, Shift with arrows resizes by a cell, Delete switches the block off, Esc deselects or cancels a drag.",
+          "i3": "Zoom: the buttons on the tool panel or Ctrl / ⌘ with the mouse wheel; \"Fit\" brings back the whole stage."
+        }
+      },
+      "s3": {
+        "heading": "Layers, lock and copies",
+        "b0": "Click a row in \"Layers\" to select a block. The eye turns it on and off, the lock forbids moving, resizing and switching off. \"+\" adds blocks that are off.",
+        "b1": "\"Duplicate\" makes a second copy of initiative, the turn timer, the party or the log, with its own place, size and style. Once there is a copy, the \"Audience\" tab sets who sees each one: everyone, the DM or the players. A new copy is for the DM only."
+      },
+      "s4": {
+        "heading": "Properties and style",
+        "b0": "\"General\": visibility, lock, zone, width and height in px, margins (0–40 px, all sides together or each one) and padding (0–32 px). Spacing shrinks the block inside its cells.",
+        "b1": "\"Style\": frame, background opacity, content size, font, text size and, for the hero and initiative, portrait size. \"Turn\" and \"Music\" paint their own frame and background, so those cannot be changed.",
+        "b2": "The \"Style\" tab of the selected block."
+      },
+      "s5": {
+        "heading": "Actions, preview and saving",
+        "b0": "The order of turn actions is set on the \"Actions\" tab of the \"Turn\" block: drag an action by its grip. The order also sets the digit hotkeys.",
+        "b1": "The \"Actions\" tab with the \"Action order\" list.",
+        "b2": {
+          "i0": "\"Preview\" hides the panels, Esc brings them back. \"Player's eyes\" shows what players will see.",
+          "i1": "\"Reset layout\" brings back the standard interface; you can undo it.",
+          "i2": "Stage background: the standard picture, a campaign map or a file from your computer. Only you see it, in the editor."
+        }
+      },
+      "s6": {
         "heading": "In the battle",
-        "b0": "A saved layout reaches open battles without a reload. Blocks that do not fit or are switched off open from the menu. A phone keeps its own screen and takes only the order of actions.",
+        "b0": "A saved layout reaches open battles without a reload. Blocks that do not fit or are switched off open from the menu. The layout is edited on a computer; a phone keeps its own screen and takes only the order of actions.",
         "b1": "\"Standard\" brings back the current screen."
       }
     }
@@ -212,20 +242,26 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" tile, \"World map\") or from the map settings. The battle screen has its own layout.",
+        "b0": "There is one world map layout per campaign: the DM decides which blocks the map has, where they stand, how big they are and how they look. The editor opens from \"Rules\" (the \"Interface\" tile, \"World map\") or from the map settings. The battle screen has its own layout.",
         "b1": "The \"Map interface\" button in the map settings."
       },
       "s1": {
         "heading": "The editor",
-        "b0": "Pick a block on the screen or in the list, then its zone and size. You can also drag its corner.",
-        "b1": "The layout editor of the world map with its list of blocks.",
+        "b0": "The editor takes the whole window: the save state, \"Preview\" and \"Save\" at the top, the tool panel over the map under them, \"Layers\" on the left, \"Properties\" on the right, quick actions at the bottom.",
+        "b1": "The layout editor of the world map.",
         "b2": {
-          "i0": "Ready layouts: \"Standard\" and \"More map\".",
-          "i1": "Preview as the DM or a player on three screen sizes.",
-          "i2": "The call block is off by default; turn it on to give the video its own place."
+          "i0": "Ready views: \"Standard\" and \"More map\". \"Screen\" switches between four sizes.",
+          "i1": "Drag a block to another zone and pull its handles to resize it. Zoom the stage with the buttons or Ctrl / ⌘ with the wheel.",
+          "i2": "In \"Layers\" the eye turns a block on, the lock protects it, \"+\" adds blocks that are off. The \"Call\" block is off by default.",
+          "i3": "\"Player's eyes\" and \"Preview\" show the screen without the editor; \"Reset layout\" brings back the standard one."
         }
       },
       "s2": {
+        "heading": "Spacing, style and copies",
+        "b0": "\"General\" sets the zone, size and spacing, \"Style\" the frame, background opacity, content size, font and text size.",
+        "b1": "\"Duplicate\" makes a copy of the map path or the legend with its own place and style. The \"Audience\" tab sets who sees each one: everyone, the DM or the players. The original path stays for everyone."
+      },
+      "s3": {
         "heading": "On the map",
         "b0": "A saved layout reaches open maps without a reload. Blocks that do not fit open from the \"Panels\" button next to the map path. The map tree and the layers open in the place of \"Where to next\".",
         "b1": "The grid works on screens from 1024 px; phones and tablets keep their own screen. \"Standard\" brings back the current one."
@@ -840,6 +876,11 @@
         "b2": "Example: three actions and one bonus action a turn. An attack and a move cost 1 action each, and a spell costs 1 bonus action. A hero can strike twice, move once and cast one spell. This is the ready set “Three actions, magic as a bonus”. When movement has a price, a turn starts with none: each move action gives a distance equal to speed.",
         "b3": "The reaction stays one per round. The rules are the same for heroes and creatures. A spell’s or ability’s own “price in actions” outweighs the table. If a turn brings several attacks, enemies of a new battle have more HP and hit weaker (except in balance by experience).",
         "b4": "A campaign without its own actions plays as before. A battle already started keeps its own copy of the rules, so changes apply to new battles only. In Grim d100 (5e) actions cannot be changed yet."
+      },
+      "s13": {
+        "heading": "Game interface",
+        "b0": "The \"Interface\" tile on the \"Rules\" page opens the editor of the battle screen (\"Battle\") or of the world map (\"World map\"): there you place the blocks and set their size and style.",
+        "b1": "The \"Interface\" tile on the \"Rules\" page."
       }
     }
   },
