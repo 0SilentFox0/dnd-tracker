@@ -6,6 +6,7 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { requireCharacterAccess } from '@/lib/server/characters/access';
 import { castUtilityFor } from '@/lib/server/characters/core/utility-cast/handler';
+import { ContentError } from '@/lib/server/content/errors';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { hideScales } from '@/lib/utils/characters/resources/scales';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
@@ -102,6 +103,16 @@ const lockCharacters = vi.fn();
 
 vi.mock('@/lib/server/characters/lock', () => ({
     lockCharacters: (...a: unknown[]) => lockCharacters(...a),
+}));
+
+vi.mock('@/lib/server/campaigns/lock', () => ({
+    lockCampaignRow: vi.fn(),
+}));
+
+const assertSamePayment = vi.fn();
+
+vi.mock('@/lib/server/characters/payment-guard', () => ({
+    assertSamePayment: (...a: unknown[]) => assertSamePayment(...a),
 }));
 
 const prepareSpellTravel = vi.fn();
@@ -460,6 +471,21 @@ describe('castUtilityFor', () => {
             expect(res.resources.slotsSpent).toEqual({ '1': 2 });
             expect(res.log.test).toMatchObject({ success: true });
         });
+    });
+
+    it('409 when the campaign has switched the payment, nothing is written', async () => {
+        assertSamePayment.mockRejectedValueOnce(
+            new ContentError(API_ERRORS.MAGIC_POOL_CHANGED, 409)
+        );
+
+        await expect(
+            castUtilityFor(gate(), { spellId: 's1' })
+        ).rejects.toMatchObject({
+            status: 409,
+            message: API_ERRORS.MAGIC_POOL_CHANGED,
+        });
+        expect(tx.character.update).not.toHaveBeenCalled();
+        expect(writeCharacterLog).not.toHaveBeenCalled();
     });
 
     it('a cantrip spends nothing', async () => {

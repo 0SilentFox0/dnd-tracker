@@ -98,7 +98,7 @@
       "systemLocked": "The rule system cannot be changed: the campaign has heroes or creatures",
       "modulesInBattle": "The set of modules cannot be changed during an active battle",
       "conditionsLimit": "With the conditions that stay there would be more than 50: remove some first",
-      "paymentLocked": "The spell payment cannot change while the campaign has heroes"
+      "paymentInBattle": "The spell payment cannot be changed during an active battle"
     }
   },
   "scales": {

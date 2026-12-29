@@ -56,6 +56,7 @@ const preview = (
     made: [],
     same: false,
     expected: 'h',
+    conversion: null,
     restore: { changes: [], warnings: [], blocked: null, ...restore },
     ...over,
 });
@@ -241,6 +242,7 @@ describe('RulesHistoryDialog', () => {
         ['unreadable', /can no longer be restored/],
         ['systemLocked', /has heroes or creatures/],
         ['modulesInBattle', /during an active battle/],
+        ['paymentInBattle', /payment cannot be changed during/],
         ['conditionsLimit', /more than 50/],
     ] as const)('explains the block %s', async (blocked, message) => {
         api.preview.mockResolvedValue(preview({}, { blocked }));

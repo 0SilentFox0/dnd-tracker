@@ -7,6 +7,8 @@ import type { RulesVersionSource } from '@/lib/constants/rules-history';
 import { prisma } from '@/lib/db';
 import { findCustomConditionUsage } from '@/lib/server/campaigns/rules/condition-usage';
 import { systemBoundContent } from '@/lib/server/campaigns/rules/rules';
+import { planConversion } from '@/lib/server/campaigns/rules-history/convert/plan';
+import { prepareConversion } from '@/lib/server/campaigns/rules-history/convert/prepare';
 import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import type { CustomConditionKey } from '@/lib/utils/abilities/schema/kinds';
@@ -190,10 +192,16 @@ export async function readRulesVersion(
         planFor(prisma, campaignId, current, version.rules),
     ]);
 
+    const prepared =
+        next && !restore.blocked
+            ? await prepareConversion(campaignId, current, next)
+            : null;
+
     return {
         number: version.number,
         made,
         restore,
+        conversion: prepared && planConversion(prepared).view,
         same: !!next && hashJson(next) === hashJson(current),
         expected: hashJson(current),
     };

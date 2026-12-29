@@ -37,6 +37,8 @@ import { CharacterStatus, CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { updateCampaignRules } from '@/lib/server/campaigns/rules/rules';
 import { previewConversion } from '@/lib/server/campaigns/rules-history/convert/prepare';
+import { readRulesVersion } from '@/lib/server/campaigns/rules-history/read';
+import { restoreRulesVersion } from '@/lib/server/campaigns/rules-history/restore';
 import { restParty } from '@/lib/server/characters/core/rest-handler';
 import { isLocalDevDatabaseEnv } from '@/lib/server/test-support/local-db';
 import { sessionDmActor } from '@/lib/utils/api/access/actor';
@@ -217,6 +219,43 @@ describe.skipIf(!isLocalDevDatabaseEnv())('switching the payment', () => {
 
         expect(view.heroes[0].exact).toBe(true);
         expect(await resources()).toEqual(START);
+    });
+
+    it('restores a version with the exact reserve', async () => {
+        await switchTo('mana');
+
+        const version = await readRulesVersion(actor(), '1');
+
+        expect(version.restore.blocked).toBeNull();
+        expect(version.conversion?.heroes[0].exact).toBe(true);
+
+        await restoreRulesVersion(actor(), '1', {
+            expected: version.expected,
+            conversion: version.conversion!.expected,
+        });
+
+        expect(await stored()).toEqual(rulesOf(true));
+        expect(await resources()).toEqual(START);
+    });
+
+    it('refuses a rollback whose hero table is out of date', async () => {
+        await switchTo('mana');
+
+        const version = await readRulesVersion(actor(), '1');
+
+        await setResources({ charges: mana(20) });
+
+        await expect(
+            restoreRulesVersion(actor(), '1', {
+                expected: version.expected,
+                conversion: version.conversion!.expected,
+            })
+        ).rejects.toMatchObject({
+            message: API_ERRORS.MAGIC_CONVERSION_STALE,
+            status: 409,
+        });
+        expect(await stored()).toMatchObject(patchOf('mana'));
+        expect(await resources()).toEqual({ charges: mana(20) });
     });
 
     it('recounts after a cast', async () => {

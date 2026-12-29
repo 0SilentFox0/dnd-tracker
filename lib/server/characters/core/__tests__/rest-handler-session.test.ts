@@ -35,6 +35,12 @@ vi.mock('@/lib/server/campaigns/game-clock', () => ({
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: (...a: unknown[]) => assertNotInActiveBattle(...a),
 }));
+vi.mock('@/lib/server/campaigns/lock', () => ({
+    lockCampaignRow: vi.fn(),
+}));
+vi.mock('@/lib/server/characters/payment-guard', () => ({
+    assertSamePayment: vi.fn(),
+}));
 vi.mock('@/lib/server/characters/log', () => ({
     writeCharacterLog: (...a: unknown[]) => writeCharacterLog(...a),
 }));

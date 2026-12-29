@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import type { PreparedConversion, PreparedHero } from './plan';
 import { planConversion } from './plan';
 
@@ -63,23 +65,26 @@ async function lastConversions(
     campaignId: string,
     ids: string[]
 ): Promise<Map<string, NonNullable<PreparedHero['lastConvert']>>> {
-    const rows = await prisma.characterLog.findMany({
-        where: {
-            campaignId,
-            characterId: { in: ids },
-            kind: {
-                in: [
-                    CharacterLogKind.MAGIC_CONVERT,
-                    CharacterLogKind.SHORT_REST,
-                    CharacterLogKind.LONG_REST,
-                    CharacterLogKind.SESSION,
-                ],
-            },
-        },
-        distinct: ['characterId'],
-        orderBy: { createdAt: 'desc' },
-        select: { characterId: true, kind: true, data: true },
-    });
+    if (ids.length === 0) return new Map();
+
+    const kinds = [
+        CharacterLogKind.MAGIC_CONVERT,
+        CharacterLogKind.SHORT_REST,
+        CharacterLogKind.LONG_REST,
+        CharacterLogKind.SESSION,
+    ];
+
+    // Prisma's `distinct` would read every matching line into memory
+    const rows = await prisma.$queryRaw<
+        { characterId: string; kind: string; data: unknown }[]
+    >`
+    SELECT DISTINCT ON ("characterId") "characterId", kind,
+        CASE WHEN kind = ${CharacterLogKind.MAGIC_CONVERT} THEN data END AS data
+    FROM character_logs
+    WHERE "campaignId" = ${campaignId}
+        AND "characterId" IN (${Prisma.join(ids)})
+        AND kind IN (${Prisma.join(kinds)})
+    ORDER BY "characterId", "createdAt" DESC`;
 
     return new Map(
         rows.flatMap(({ characterId, kind, data }) => {

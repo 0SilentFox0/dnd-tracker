@@ -123,3 +123,67 @@ describe('persistCharacterResources: additions', () => {
         expect(tx.character.update).not.toHaveBeenCalled();
     });
 });
+
+describe('persistCharacterResources: a payment switched since the battle started', () => {
+    const before = { hp: 12, slotsSpent: { '1': 1 } };
+
+    const fought = (): BattleParticipant => {
+        const p = hero();
+
+        return {
+            ...p,
+            combatStats: { ...p.combatStats, currentHp: 7 },
+            spellcasting: {
+                ...p.spellcasting,
+                spellSlots: { '1': { max: 4, current: 1 } },
+            },
+        };
+    };
+
+    const complete = async (payment: string | null) => {
+        const tx = {
+            character: { update: vi.fn(async (_: unknown) => ({})) },
+            characterLog: {
+                createMany: vi.fn(async () => ({ count: 0 })),
+                findMany: vi.fn(async () => []),
+            },
+            $queryRaw: vi
+                .fn()
+                .mockResolvedValueOnce([
+                    { id: 'ch-a', resources: before, characteristics: null },
+                ])
+                .mockResolvedValueOnce([{ payment, scale: null }]),
+        };
+
+        await persistCharacterResources(
+            tx as never,
+            {
+                campaignId: 'c1',
+                battleId: 'b1',
+                rules: rules(DEFAULT_RULES, true),
+            },
+            [fought()]
+        );
+
+        return (
+            tx.character.update.mock.calls[0][0] as {
+                data: { resources: Record<string, unknown> };
+            }
+        ).data.resources;
+    };
+
+    it('writes health and keeps the magic marks of the sheet', async () => {
+        const written = await complete('mana');
+
+        expect(written.hp).toBe(7);
+        expect(written.slotsSpent).toEqual(before.slotsSpent);
+        expect(written.charges).toBeUndefined();
+    });
+
+    it('writes the slots of the battle when nothing was switched', async () => {
+        const written = await complete(null);
+
+        expect(written.hp).toBe(7);
+        expect(written.slotsSpent).toEqual({ '1': 3 });
+    });
+});

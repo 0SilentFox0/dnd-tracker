@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
 import { API_ERRORS } from '@/lib/constants/api-errors';
+import { ContentError } from '@/lib/server/content/errors';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { WFRP_RULES } from '@/systems/wfrp/rules/rules-preset';
@@ -21,6 +22,12 @@ vi.mock('@/lib/server/characters/lock', () => ({
     lockCharacters: vi.fn(async () => new Map()),
 }));
 vi.mock('@/lib/server/characters/log', () => ({ writeCharacterLog: vi.fn() }));
+vi.mock('@/lib/server/campaigns/lock', () => ({
+    lockCampaignRow: vi.fn(),
+}));
+vi.mock('@/lib/server/characters/payment-guard', () => ({
+    assertSamePayment: vi.fn(),
+}));
 vi.mock('@/lib/server/characters/participant', () => ({
     buildCharacterParticipant: vi.fn(async () => ({
         participant: { combatStats: { maxHp: 12 } },
@@ -34,6 +41,12 @@ const { assertNotInActiveBattle } = await import(
 );
 
 const { lockCharacters } = await import('@/lib/server/characters/lock');
+
+const { assertSamePayment } = await import(
+    '@/lib/server/characters/payment-guard'
+);
+
+const { lockCampaignRow } = await import('@/lib/server/campaigns/lock');
 
 const gate = (rules: Ruleset) =>
     ({
@@ -112,5 +125,39 @@ describe('editResourcesFor and a starting battle', () => {
             undefined,
             { character: { update } }
         );
+    });
+});
+
+describe('editResourcesFor and a switched payment', () => {
+    beforeEach(() => vi.clearAllMocks());
+
+    it('409 for an edit of the reserve, nothing is written', async () => {
+        vi.mocked(assertSamePayment).mockRejectedValueOnce(
+            new ContentError(API_ERRORS.MAGIC_POOL_CHANGED, 409)
+        );
+
+        await expect(
+            editResourcesFor(gate(DEFAULT_RULES), { slotsSpent: {} })
+        ).rejects.toMatchObject({
+            status: 409,
+            message: API_ERRORS.MAGIC_POOL_CHANGED,
+        });
+        expect(update).not.toHaveBeenCalled();
+
+        const [campaign] = vi.mocked(lockCampaignRow).mock.invocationCallOrder;
+
+        const [heroes] = vi.mocked(lockCharacters).mock.invocationCallOrder;
+
+        const [asked] = vi.mocked(assertSamePayment).mock.invocationCallOrder;
+
+        expect(campaign).toBeLessThan(heroes);
+        expect(asked).toBeGreaterThan(heroes);
+    });
+
+    it('an edit of health reads no payment', async () => {
+        await editResourcesFor(gate(DEFAULT_RULES), { hp: 3 });
+
+        expect(assertSamePayment).not.toHaveBeenCalled();
+        expect(lockCampaignRow).not.toHaveBeenCalled();
     });
 });

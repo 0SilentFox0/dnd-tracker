@@ -15,7 +15,7 @@ export const POST = (req: Request, ctx: RouteCtx) =>
             if (body instanceof NextResponse) return body;
 
             return NextResponse.json(
-                await restoreRulesVersion(actor, params.number, body.expected)
+                await restoreRulesVersion(actor, params.number, body)
             );
         }
     );
