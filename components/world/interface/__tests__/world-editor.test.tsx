@@ -172,6 +172,15 @@ describe('WorldInterfaceEditor', () => {
         expect(fetched).not.toHaveBeenCalled();
     });
 
+    it('draws the work panel as a panel, not as a blank frame', () => {
+        renderEditor();
+
+        const work = screen.getByTestId('stage-work');
+
+        expect(work.querySelector('.world-ornate .world-panel-header')).toBeTruthy();
+        expect(work.textContent).toContain('preview.placeAbout');
+    });
+
     it('only explains itself on a phone', () => {
         m.compact = true;
         renderEditor();

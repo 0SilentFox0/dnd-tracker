@@ -1,17 +1,24 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, MapPin, X } from 'lucide-react';
 
 import { WORLD_SCREEN } from './screen';
 
 import '@/components/world/world-atlas.css';
 import '@/components/world/world-atlas-tools.css';
+import '@/components/world/world-atlas-panels.css';
 import '@/components/world/hud/world-hud-grid.css';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { HudButton } from '@/components/hud';
+import { HudSection } from '@/components/hud/form';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
 import { CallSample } from '@/components/interface-editor/stage/CallSample';
+import { Label } from '@/components/ui/label';
+import { LabeledInput } from '@/components/ui/labeled-input';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
+import { WorldPanelHeader } from '@/components/world/editor/panels/WorldPanelHeader';
 import { ViewControlsStrip } from '@/components/world/editor/ViewControlsStrip';
 import { WorldEditorContext } from '@/components/world/editor/WorldEditorContext';
 import { WorldToolbar } from '@/components/world/editor/WorldToolbar';
@@ -22,6 +29,7 @@ import {
     WorldJourneyHud,
     WorldMapLegend,
 } from '@/components/world/nav/WorldJourneyHud';
+import { OrnatePanel } from '@/components/world/OrnatePanel';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
 import type {
     HudSize,
@@ -148,6 +156,82 @@ function Places({ viewer }: { viewer: HudViewer }) {
     );
 }
 
+/** The place panel with a sample place; the real one needs a map and saves as you type */
+function WorkPanel({ viewer }: { viewer: HudViewer }) {
+    const t = useTranslations('worldInterface.preview');
+
+    const tw = useTranslations('world');
+
+    const name = t('places.harbor');
+
+    return (
+        <OrnatePanel
+            as="aside"
+            className="world-game-side-panel world-game-details"
+        >
+            <HudButton
+                className="world-ornate-close flex size-10 items-center justify-center"
+                aria-label={tw('editor.closePanel')}
+            >
+                <X aria-hidden className="size-5" />
+            </HudButton>
+            <div className="world-ornate-scroll">
+                <div className="world-settings">
+                    <WorldPanelHeader
+                        badge={
+                            <MapPin
+                                className="size-6 text-[var(--palette-primary-foreground)]"
+                                aria-hidden
+                            />
+                        }
+                        title={name}
+                        subtitle={tw('editor.markerSubtitle', {
+                            shape: tw('shape.point'),
+                            map: t('region'),
+                        })}
+                    />
+                    <HudSection title={tw('editor.basic')}>
+                        <div className="space-y-4">
+                            <LabeledInput
+                                label={tw('name')}
+                                value={name}
+                                readOnly
+                            />
+                            <Label
+                                variant="plain"
+                                className="block space-y-1.5 text-base"
+                            >
+                                {tw('editor.description')}
+                                <Textarea value={t('placeAbout')} readOnly />
+                            </Label>
+                            {viewer === 'dm' && (
+                                <Label
+                                    variant="plain"
+                                    className="flex min-h-11 items-center justify-between gap-3 text-base"
+                                >
+                                    {tw('editor.knownLocation')}
+                                    <Switch size="lg" checked />
+                                </Label>
+                            )}
+                        </div>
+                    </HudSection>
+                    {viewer === 'dm' && (
+                        <HudSection title={tw('editor.forDm')}>
+                            <Label
+                                variant="plain"
+                                className="block space-y-1.5 text-base"
+                            >
+                                {tw('editor.dmNote')}
+                                <Textarea value="" readOnly />
+                            </Label>
+                        </HudSection>
+                    )}
+                </div>
+            </div>
+        </OrnatePanel>
+    );
+}
+
 function Frame({ id }: { id: WorldBlockId }) {
     const t = useTranslations('worldInterface.blocks');
 
@@ -204,6 +288,8 @@ function Content({ id, viewer }: { id: WorldBlockId; viewer: HudViewer }) {
             );
         case 'places':
             return <Places viewer={viewer} />;
+        case 'work':
+            return <WorkPanel viewer={viewer} />;
         case 'filters':
             return <WorldFilterLegend>{null}</WorldFilterLegend>;
         case 'call':
