@@ -275,6 +275,13 @@ describe('InterfaceEditor', () => {
 
         fireEvent.click(eye('palette'));
 
+        // the default width is enough for the cell labels
+        expect(dock().hasAttribute('data-tight')).toBe(false);
+
+        pick('dock');
+        fireEvent.change(field('width'), { target: { value: '400' } });
+        fireEvent.keyDown(field('width'), { key: 'Enter' });
+
         expect(dock().hasAttribute('data-tight')).toBe(true);
     });
 
@@ -536,18 +543,19 @@ describe('InterfaceEditor', () => {
 
     it('marks the free and swap zones with an icon, not the busy ones', () => {
         renderEditor();
-        pick('dock');
+        pick('palette');
 
-        const block = within(screen.getByTestId('stage-dock')).getByRole(
+        const block = within(screen.getByTestId('stage-palette')).getByRole(
             'button',
-            { name: /blocks\.dock/ }
+            { name: /blocks\.palette/ }
         );
 
         fireEvent.pointerDown(block, { pointerId: 1, clientX: 0 });
         fireEvent.pointerMove(block, { pointerId: 1, clientX: 40 });
 
         expect(screen.getByTestId('drop-b2').querySelector('svg')).not.toBeNull();
-        expect(screen.getByTestId('drop-bl').querySelector('svg')).toBeNull();
+        // the DM panel stands there and has nowhere to swap to
+        expect(screen.getByTestId('drop-r1').querySelector('svg')).toBeNull();
 
         fireEvent.pointerCancel(block, { pointerId: 1, clientX: 40 });
     });

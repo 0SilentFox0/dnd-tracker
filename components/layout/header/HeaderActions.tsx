@@ -29,8 +29,8 @@ export function HeaderActions() {
             <HelpSearchButton />
             {sessionUser?.email && <WhatsNewButton />}
             {sessionUser?.email && <NotificationBell />}
-            {/* on a phone it is in the «More» sheet */}
-            <div className="hidden sm:block">
+            {/* on a phone the «More» sheet of the campaign bottom bar has it */}
+            <div className="max-sm:[html:has([data-rail-bar])_&]:hidden">
                 <AbbreviationsInfoDialog />
             </div>
             {isAdmin && (
