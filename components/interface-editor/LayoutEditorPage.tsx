@@ -12,6 +12,8 @@ import { EditorTopBar } from './shell/EditorTopBar';
 import { LayersPanel } from './shell/LayersPanel';
 import { HudStage } from './stage/HudStage';
 import type { BlockPreviewOf } from './stage/StageBlocks';
+import { refusalText } from './refusal-text';
+import { RefusalBubble } from './RefusalBubble';
 
 import '@/components/hud/hud.css';
 import '@/components/hud/tool/hud-tool.css';
@@ -23,12 +25,19 @@ import { HudPortalClassProvider } from '@/components/ui/portal-class';
 import { SaveButton } from '@/components/ui/save-button';
 import {
     type LayoutEditorOf,
+    useEditorShortcuts,
+    useShortcutLabels,
     useStageBackdrop,
     useStageView,
 } from '@/lib/hooks/battle-interface';
 import { useIsCompact } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import type { HudViewer } from '@/lib/utils/common/hud-layout';
+import {
+    baseOf,
+    type HudKey,
+    type HudViewer,
+    keyName,
+} from '@/lib/utils/common/hud-layout';
 import type { UiScreen } from '@/types/battle/interface';
 
 const TABS: Record<UiScreen, string> = {
@@ -62,13 +71,23 @@ export function LayoutEditorPage<Id extends string>({
         compact?: ReactNode;
     };
 }) {
-    const { title, warnOff, nameOf } = text;
+    const { title, warnOff } = text;
 
     const t = useTranslations('battleInterface');
 
     const compact = useIsCompact();
 
-    const { edit, save, draft, def, view } = editor;
+    const { edit, save, draft, def, view, notice } = editor;
+
+    /** copies are named after their originals */
+    const nameOf = (key: HudKey<Id>) =>
+        keyName<Id>(key, text.nameOf, (name) => t('copyName', { name }));
+
+    const refusal = notice && refusalText(t, notice.refusal, nameOf);
+
+    const at = notice?.at;
+
+    const keys = useShortcutLabels();
 
     /** who was looking before «through the player's eyes» */
     const [eyesFrom, setEyesFrom] = useState<HudViewer | null>(null);
@@ -81,6 +100,8 @@ export function LayoutEditorPage<Id extends string>({
     });
 
     const backdrop = useStageBackdrop(campaignId, def.backdrop);
+
+    useEditorShortcuts(editor, !compact && !stage.preview);
 
     const eyes = {
         checked: !!eyesFrom,
@@ -110,14 +131,16 @@ export function LayoutEditorPage<Id extends string>({
                     actions={
                         <>
                             <HudIconButton
-                                title={t('editor.undo')}
+                                aria-label={t('editor.undo')}
+                                title={`${t('editor.undo')} (${keys.undo})`}
                                 disabled={!edit.canUndo}
                                 onClick={edit.undo}
                             >
                                 <Undo2 className="size-4" aria-hidden />
                             </HudIconButton>
                             <HudIconButton
-                                title={t('editor.redo')}
+                                aria-label={t('editor.redo')}
+                                title={`${t('editor.redo')} (${keys.redo})`}
                                 disabled={!edit.canRedo}
                                 onClick={edit.redo}
                             >
@@ -175,7 +198,7 @@ export function LayoutEditorPage<Id extends string>({
                     >
                         <LayersPanel
                             editor={editor}
-                            nameOf={nameOf}
+                            nameOf={text.nameOf}
                             warnOffText={warnOff}
                         />
                         <BackdropCard backdrop={backdrop} />
@@ -188,13 +211,23 @@ export function LayoutEditorPage<Id extends string>({
                         preview={preview}
                         show={stage}
                         backdrop={backdrop.url}
+                        refusal={at === 'block' ? refusal : null}
                     />
                 </div>
                 {editing && (
                     <aside className={cn('ie-right', PANEL)}>
                         <PropertiesPanel
                             editor={editor}
-                            text={text}
+                            text={{
+                                nameOf,
+                                describe: (key) =>
+                                    text.describe(baseOf<Id>(key)),
+                            }}
+                            error={
+                                refusal && (at === 'w' || at === 'h')
+                                    ? { side: at, text: refusal }
+                                    : null
+                            }
                             extra={extras.blocks}
                         />
                     </aside>
@@ -222,6 +255,22 @@ export function LayoutEditorPage<Id extends string>({
                             </Button>
                         )}
                     </div>
+                )}
+                {/* the one place a refusal is announced; the bubbles are only seen */}
+                <p
+                    data-testid="said"
+                    role="status"
+                    aria-live="polite"
+                    className="sr-only"
+                >
+                    {refusal}
+                </p>
+                {refusal && typeof at === 'object' && (
+                    <RefusalBubble
+                        text={refusal}
+                        className="fixed"
+                        style={{ left: at.x + 14, top: at.y + 18 }}
+                    />
                 )}
             </HudPortalClassProvider>
         </div>

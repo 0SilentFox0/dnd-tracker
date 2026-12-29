@@ -6,23 +6,26 @@ import { type LucideIcon, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 
 import { PanelHeading } from '../shell/PanelHeading';
 import { StageNotes } from '../StageNotes';
-import { blocksSeenBy } from '../viewer-blocks';
 import { GeneralTab } from './GeneralTab';
 import { PlacementTab } from './PlacementTab';
 
 import { HudIconButton, HudSegmented } from '@/components/hud';
 import { Button } from '@/components/ui/button';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import { baseOf, type HudKey } from '@/lib/utils/common/hud-layout';
 
 type Tab = 'general' | 'layout';
 
 export function PropertiesPanel<Id extends string>({
     editor,
     text: { nameOf, describe },
+    error,
     extra = {},
 }: {
     editor: LayoutEditorOf<Id>;
-    text: { nameOf(id: Id): string; describe(id: Id): string };
+    text: { nameOf(id: HudKey<Id>): string; describe(id: HudKey<Id>): string };
+    /** why the last typed size was not taken */
+    error?: { side: 'w' | 'h'; text: string } | null;
     /** more controls of one block, on its layout tab */
     extra?: Partial<Record<Id, ReactNode>>;
 }) {
@@ -33,11 +36,11 @@ export function PropertiesPanel<Id extends string>({
     const { view, selected, draft, edit, def } = editor;
 
     // a block the viewer does not see has nothing to edit
-    const id = blocksSeenBy(def.hud.registry, view.viewer).find(
-        (seen) => seen === selected.id
-    );
+    const id = def.hud
+        .seenBy(draft.blocks, view.viewer)
+        .find((seen) => seen === selected.id);
 
-    const Icon: LucideIcon | null = id ? def.icons[id] : null;
+    const Icon: LucideIcon | null = id ? def.icons[baseOf<Id>(id)] : null;
 
     return (
         <section
@@ -89,13 +92,14 @@ export function PropertiesPanel<Id extends string>({
                                 editor={editor}
                                 id={id}
                                 onZone={() => setTab('layout')}
+                                error={error}
                             />
                         ) : (
                             <PlacementTab
                                 editor={editor}
                                 id={id}
                                 nameOf={nameOf}
-                                extra={extra[id]}
+                                extra={extra[baseOf<Id>(id)]}
                             />
                         )}
                     </div>

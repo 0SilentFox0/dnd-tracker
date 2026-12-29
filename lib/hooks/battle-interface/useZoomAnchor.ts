@@ -1,10 +1,17 @@
 'use client';
 
-import { type RefObject, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+
+import { clampZoom } from './useStageView';
 
 import type { HudSize } from '@/lib/utils/common/hud-layout';
 
 type Point = { x: number; y: number };
+
+/** zoom factor per wheel px; a line of a mouse wheel counts as this many px */
+const WHEEL = 0.002;
+
+const LINE_PX = 16;
 
 /** Which screen pixel sits in the middle of the scroller */
 function centreOf(box: Element, stage: Element, scale: number): Point {
@@ -18,11 +25,17 @@ function centreOf(box: Element, stage: Element, scale: number): Point {
     };
 }
 
-/** A zoom step keeps the selected block centred, else the point that was in the middle */
+const middle = (r: Point & HudSize) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+/**
+ * Ctrl/Cmd+wheel zooms at the pointer; a zoom step by a button keeps the selected block
+ * centred; a selected block that moves or is picked out of sight is brought back.
+ */
 export function useZoomAnchor({
     stage,
     scale,
     zoom,
+    zoomTo,
     screen,
     selected,
 }: {
@@ -30,9 +43,10 @@ export function useZoomAnchor({
     /** window px per screen px */
     scale: number;
     zoom: number;
+    zoomTo(next: number): void;
     screen: HudSize;
     /** the selected block, in screen pixels */
-    selected?: Point & HudSize;
+    selected?: { id: string; px: Point & HudSize };
 }) {
     const ref = useRef<HTMLDivElement>(null);
 
@@ -41,24 +55,139 @@ export function useZoomAnchor({
 
     const last = useRef(zoom);
 
+    const seen = useRef<{ id: string; at: string } | null>(null);
+
+    /** the screen pixel under the wheeling pointer, and where the pointer is */
+    const pinned = useRef<{ point: Point; at: Point } | null>(null);
+
+    const wheel = useRef<(e: WheelEvent) => void>(() => {});
+
+    const current = useRef(zoom);
+
     useLayoutEffect(() => {
-        if (last.current === zoom) return;
+        current.current = zoom;
+
+        wheel.current = (e) => {
+            const at = stage.current?.getBoundingClientRect();
+
+            const delta = e.deltaMode ? e.deltaY * LINE_PX : e.deltaY;
+
+            const next = clampZoom(current.current * Math.exp(-delta * WHEEL));
+
+            if (!at || next === current.current) return;
+
+            current.current = next;
+            pinned.current = {
+                point: pinned.current?.point ?? {
+                    x: (e.clientX - at.left) / scale,
+                    y: (e.clientY - at.top) / scale,
+                },
+                at: { x: e.clientX, y: e.clientY },
+            };
+            zoomTo(next);
+        };
+    });
+
+    useEffect(() => {
+        const box = ref.current;
+
+        if (!box) return;
+
+        const onWheel = (e: WheelEvent) => {
+            if (!e.ctrlKey && !e.metaKey) return;
+
+            // otherwise the browser zooms the whole page
+            e.preventDefault();
+            wheel.current(e);
+        };
+
+        box.addEventListener('wheel', onWheel, { passive: false });
+
+        return () => box.removeEventListener('wheel', onWheel);
+    }, []);
+
+    useLayoutEffect(() => {
+        const zoomed = last.current !== zoom;
 
         last.current = zoom;
+
+        const before = seen.current;
+
+        const now = selected && {
+            id: selected.id,
+            at: Object.values(selected.px).join(),
+        };
+
+        seen.current = now ?? null;
 
         const box = ref.current;
 
         if (!box || !stage.current) return;
 
-        const target = selected
-            ? { x: selected.x + selected.w / 2, y: selected.y + selected.h / 2 }
-            : (centre.current ?? { x: screen.w / 2, y: screen.h / 2 });
+        const centreOn = (target: Point) => {
+            const from = centreOf(box, stage.current as Element, scale);
 
-        const now = centreOf(box, stage.current, scale);
+            box.scrollLeft += (target.x - from.x) * scale;
+            box.scrollTop += (target.y - from.y) * scale;
+            centre.current = target;
+        };
 
-        box.scrollLeft += (target.x - now.x) * scale;
-        box.scrollTop += (target.y - now.y) * scale;
-        centre.current = target;
+        const pin = pinned.current;
+
+        pinned.current = null;
+
+        if (zoomed) {
+            if (pin) {
+                const at = stage.current.getBoundingClientRect();
+
+                box.scrollLeft += at.left + pin.point.x * scale - pin.at.x;
+                box.scrollTop += at.top + pin.point.y * scale - pin.at.y;
+                centre.current = centreOf(box, stage.current, scale);
+            } else
+                centreOn(
+                    selected
+                        ? middle(selected.px)
+                        : (centre.current ?? {
+                              x: screen.w / 2,
+                              y: screen.h / 2,
+                          })
+                );
+
+            return;
+        }
+
+        if (!selected || !now || zoom <= 1) return;
+
+        const picked = before?.id !== now.id;
+
+        if (!picked && before?.at === now.at) return;
+
+        const view = box.getBoundingClientRect();
+
+        const at = stage.current.getBoundingClientRect();
+
+        const { x, y, w, h } = selected.px;
+
+        const left = at.left + x * scale - view.left;
+
+        const top = at.top + y * scale - view.top;
+
+        const right = left + w * scale;
+
+        const bottom = top + h * scale;
+
+        // a picked block may be partly out: scrolling would pull it from under the pointer
+        const lost = picked
+            ? right <= 0 ||
+              bottom <= 0 ||
+              left >= box.clientWidth ||
+              top >= box.clientHeight
+            : left < 0 ||
+              top < 0 ||
+              right > box.clientWidth ||
+              bottom > box.clientHeight;
+
+        if (lost) centreOn(middle(selected.px));
     });
 
     const onScroll = () => {

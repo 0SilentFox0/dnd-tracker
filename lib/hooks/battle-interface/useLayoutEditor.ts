@@ -1,20 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 import { useLayoutDraft } from './useLayoutDraft';
 import { useLayoutSave } from './useLayoutSave';
 
 import { useUnsavedChangesGuard } from '@/lib/hooks/common/confirm/useUnsavedChangesGuard';
-import type {
-    createHudLayout,
-    HudBlocksOf,
-    HudMargin,
-    HudSize,
-    HudStyle,
-    HudViewer,
-    HudZone,
+import {
+    type createHudLayout,
+    type HudBlocksOf,
+    type HudDirection,
+    type HudKey,
+    type HudMargin,
+    type HudRefusal,
+    type HudSize,
+    type HudStyle,
+    type HudViewer,
+    type HudZone,
+    isCopy,
+    spotTowards,
 } from '@/lib/utils/common/hud-layout';
 import {
     orderedIds,
@@ -28,6 +33,11 @@ import type {
 } from '@/types/battle/interface';
 
 const DEFAULT_SCREEN: HudSize = { w: 1920, h: 1080 };
+
+const NOTICE_MS = 4000;
+
+/** Where a refusal is shown: at the pointer, by the selected block, or under a size field */
+export type NoticeAt = { x: number; y: number } | 'block' | 'w' | 'h';
 
 export interface LayoutScreen<Id extends string> {
     key: UiScreen;
@@ -59,7 +69,31 @@ export function useLayoutEditor<Id extends string>(
 
     const [screen, setScreen] = useState<HudSize>(DEFAULT_SCREEN);
 
-    const [selectedId, select] = useState<Id | null>(null);
+    type Key = HudKey<Id>;
+
+    const [selectedId, setSelected] = useState<Key | null>(null);
+
+    const [notice, setNotice] = useState<{
+        refusal: HudRefusal<Key>;
+        at: NoticeAt;
+    } | null>(null);
+
+    useEffect(() => {
+        if (!notice) return;
+
+        const timer = setTimeout(() => setNotice(null), NOTICE_MS);
+
+        return () => clearTimeout(timer);
+    }, [notice]);
+
+    const select = (key: Key | null) => {
+        if (key !== selectedId) setNotice(null);
+
+        setSelected(key);
+    };
+
+    const say = (refusal: HudRefusal<Key> | null, at: NoticeAt) =>
+        setNotice(refusal && { refusal, at });
 
     /** null until the stage has measured its previews */
     const [openShare, setOpenShare] = useState<number | null>(null);
@@ -75,8 +109,66 @@ export function useLayoutEditor<Id extends string>(
 
     // a change that changes nothing must not switch the grid on
     const applyBlocks = (next: HudBlocksOf<Id>) => {
-        if (!jsonEqual(next, blocks))
-            draft.apply({ ...current, blocks: next });
+        if (jsonEqual(next, blocks)) return;
+
+        setNotice(null);
+        draft.apply({ ...current, blocks: next });
+    };
+
+    const resolved = hud.resolveHud(blocks, viewer, box);
+
+    const spots = (id: Key) => hud.dropSpots(blocks, id, viewer, box);
+
+    const move = (
+        z: HudZone,
+        at: NoticeAt = 'block',
+        id: Key | null = selectedId) => {
+        if (!id) return;
+
+        const plan = hud.planMove(blocks, id, z);
+
+        if (plan) applyBlocks(plan.blocks);
+        else say(hud.moveRefusal(blocks, id, z), at);
+    };
+
+    const ask = (asked: Partial<HudSize>, id: Key) =>
+        hud.askSize(blocks, id, asked, viewer, box);
+
+    const resize = (
+        asked: Partial<HudSize>,
+        at: NoticeAt = 'block',
+        id: Key | null = selectedId
+    ) => {
+        if (!id) return;
+
+        const { blocks: next, refusal } = ask(asked, id);
+
+        applyBlocks(next);
+        say(refusal, at);
+    };
+
+    const refusedOff = (id: Key): HudRefusal<Key> => {
+        if (!isCopy(id) && hud.registry.blocks[id as Id].required)
+            return { reason: 'required', name: id };
+
+        return blocks[id]?.lock
+            ? { reason: 'locked', name: id }
+            : { reason: 'copyKept' };
+    };
+
+    const toggle = (id: Key, on: boolean, at: NoticeAt = 'block') => {
+        const next = hud.toggleBlock(blocks, id, on);
+
+        if (!next) {
+            if (!on) say(refusedOff(id), at);
+
+            return;
+        }
+
+        applyBlocks(next);
+
+        // a removed copy is gone, unlike a block switched off
+        if (!on && isCopy(id) && id === selectedId) setSelected(null);
     };
 
     return {
@@ -95,36 +187,58 @@ export function useLayoutEditor<Id extends string>(
             /** 0..100 of the screen the drawn blocks leave open */
             openShare,
             setOpenShare,
-            resolved: hud.resolveHud(blocks, viewer, box),
+            resolved,
             ...hud.zoneStates(blocks, selectedId),
         },
         selected: { id: selectedId, select },
+        /** the last refused edit; null after a few seconds or the next change */
+        notice,
+        say,
+        spots,
+        /** what a resize to `asked` cells would be refused with */
+        check(asked: Partial<HudSize>, at: NoticeAt) {
+            if (selectedId) say(ask(asked, selectedId).refusal, at);
+        },
         edit: {
-            move(z: HudZone) {
-                const plan =
-                    selectedId && hud.planMove(blocks, selectedId, z);
+            move,
+            resize,
+            toggle,
+            /** to the next zone that way */
+            nudge(direction: HudDirection, id: Key) {
+                if (blocks[id]?.lock)
+                    return say({ reason: 'locked', name: id }, 'block');
 
-                if (plan) applyBlocks(plan.blocks);
-            },
-            resize(size: HudSize) {
-                if (selectedId)
-                    applyBlocks(hud.resizeBlock(blocks, selectedId, size));
-            },
-            toggle(id: Id, on: boolean) {
-                const next = hud.toggleBlock(blocks, id, on);
+                const spot = spotTowards(spots(id), direction);
 
-                if (next) applyBlocks(next);
+                if (!spot) return say({ reason: 'noZone' }, 'block');
+
+                if (spot.refusal) say(spot.refusal, 'block');
+                else move(spot.zone, 'block', id);
             },
-            resetBlock(id: Id) {
+            /** one cell: right and down make it bigger */
+            grow(direction: HudDirection, id: Key) {
+                const size = resolved?.placed[id]?.cells ?? blocks[id];
+
+                if (!size) return;
+
+                const side =
+                    direction === 'left' || direction === 'right' ? 'w' : 'h';
+
+                const step =
+                    direction === 'right' || direction === 'down' ? 1 : -1;
+
+                resize({ [side]: size[side] + step }, 'block', id);
+            },
+            resetBlock(id: Key) {
                 applyBlocks(hud.resetBlock(blocks, id));
             },
-            space(id: Id, spacing: { m?: HudMargin; p?: number }) {
+            space(id: Key, spacing: { m?: HudMargin; p?: number }) {
                 applyBlocks(hud.spaceBlock(blocks, id, spacing));
             },
-            style(id: Id, style: HudStyle) {
+            style(id: Key, style: HudStyle) {
                 applyBlocks(hud.styleBlock(blocks, id, style));
             },
-            lock(id: Id, on: boolean) {
+            lock(id: Key, on: boolean) {
                 applyBlocks(hud.lockBlock(blocks, id, on));
             },
             /** a key outside `presets` is «standard» */

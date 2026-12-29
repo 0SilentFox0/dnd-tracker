@@ -31,13 +31,17 @@ import {
 } from '@/components/world/nav/WorldJourneyHud';
 import { OrnatePanel } from '@/components/world/OrnatePanel';
 import type { WorldEditorCtx } from '@/lib/hooks/world';
-import type {
-    HudSize,
-    HudViewer,
-    HudZone,
+import {
+    baseOf,
+    type HudSize,
+    type HudViewer,
+    type HudZone,
 } from '@/lib/utils/common/hud-layout';
 import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
-import type { WorldBlockId } from '@/types/campaign/world-interface';
+import type {
+    WorldBlockId,
+    WorldBlockKey,
+} from '@/types/campaign/world-interface';
 
 const noop = () => {};
 
@@ -300,27 +304,27 @@ function Content({ id, viewer }: { id: WorldBlockId; viewer: HudViewer }) {
 }
 
 export function WorldBlockPreview({
-    id,
+    id: key,
     zone,
     size,
     look,
     viewer,
 }: {
-    id: WorldBlockId;
+    id: WorldBlockKey;
     zone: HudZone;
     size: HudSize;
     look: Parameters<typeof HudSlot>[0]['look'];
     viewer: HudViewer;
 }) {
     return (
-        <div data-hud-grid="" data-preview={id} inert>
+        <div data-hud-grid="" data-preview={key} inert>
             <HudSlot
-                id={id}
+                id={key}
                 zone={zone}
                 px={{ x: 0, y: 0, ...size }}
                 look={look}
             >
-                <Content id={id} viewer={viewer} />
+                <Content id={baseOf<WorldBlockId>(key)} viewer={viewer} />
             </HudSlot>
         </div>
     );

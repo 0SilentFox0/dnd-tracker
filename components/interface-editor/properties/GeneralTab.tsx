@@ -9,16 +9,19 @@ import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import { baseOf, type HudKey } from '@/lib/utils/common/hud-layout';
 
 export function GeneralTab<Id extends string>({
     editor,
     id,
     onZone,
+    error,
 }: {
     editor: LayoutEditorOf<Id>;
     /** the selected block */
-    id: Id;
+    id: HudKey<Id>;
     onZone(): void;
+    error?: { side: 'w' | 'h'; text: string } | null;
 }) {
     const t = useTranslations('battleInterface');
 
@@ -32,7 +35,7 @@ export function GeneralTab<Id extends string>({
 
     const cell = cellOf(view.box);
 
-    const { required } = registry.blocks[id];
+    const { required } = registry.blocks[baseOf<Id>(id)];
 
     const stuck = !place && !toggleBlock(draft.blocks, id, true);
 
@@ -69,8 +72,8 @@ export function GeneralTab<Id extends string>({
                     </h4>
                     {px ? (
                         sides.map(([side, label]) => (
+                            <div key={side}>
                             <Label
-                                key={side}
                                 variant="plain"
                                 className="ie-row text-base"
                             >
@@ -83,19 +86,31 @@ export function GeneralTab<Id extends string>({
                                         min={0}
                                         max={Math.round(view.box[side])}
                                         onCommit={(value) =>
-                                            edit.resize({
-                                                w: place.w,
-                                                h: place.h,
-                                                [side]: cellsOfPx(
-                                                    value,
-                                                    cell[side]
-                                                ),
-                                            })
+                                            edit.resize(
+                                                {
+                                                    [side]: cellsOfPx(
+                                                        value,
+                                                        cell[side]
+                                                    ),
+                                                },
+                                                side,
+                                                id
+                                            )
                                         }
                                     />
                                     <span className="text-hud-muted">px</span>
                                 </span>
                             </Label>
+                            {error?.side === side && (
+                                <p
+                                    aria-hidden
+                                    data-testid="refusal"
+                                    className="text-right text-sm text-hud-danger"
+                                >
+                                    {error.text}
+                                </p>
+                            )}
+                            </div>
                         ))
                     ) : (
                         <p className="text-hud-muted">

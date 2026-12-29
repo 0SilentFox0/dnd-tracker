@@ -24,20 +24,6 @@ export function anchorOf(zone: HudZone, screen: HudSize) {
     };
 }
 
-export function nearestZone(
-    zones: readonly HudZone[],
-    point: { x: number; y: number },
-    screen: HudSize
-): HudZone | undefined {
-    const distance = (zone: HudZone) => {
-        const at = anchorOf(zone, screen);
-
-        return Math.hypot(at.x - point.x, at.y - point.y);
-    };
-
-    return [...zones].sort((a, b) => distance(a) - distance(b))[0];
-}
-
 /** Cells a side grows by when its handle on the `edge` side is dragged `delta` px; a centred block grows both ways */
 export const grownBy = (
     delta: number,

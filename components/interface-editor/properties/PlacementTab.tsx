@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ZoneMap } from './ZoneMap';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+import type { HudKey } from '@/lib/utils/common/hud-layout';
 
 export function PlacementTab<Id extends string>({
     editor,
@@ -14,8 +15,8 @@ export function PlacementTab<Id extends string>({
     extra,
 }: {
     editor: LayoutEditorOf<Id>;
-    id: Id;
-    nameOf(id: Id): string;
+    id: HudKey<Id>;
+    nameOf(id: HudKey<Id>): string;
     extra?: ReactNode;
 }) {
     const t = useTranslations('battleInterface.editor');

@@ -12,7 +12,6 @@ import {
     Plus,
 } from 'lucide-react';
 
-import { blocksSeenBy } from '../viewer-blocks';
 import { PanelHeading } from './PanelHeading';
 
 import { HudButton, HudIconButton } from '@/components/hud';
@@ -24,6 +23,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
+import { isCopy } from '@/lib/utils/common/hud-layout';
 
 const reveal = (row: HTMLLIElement | null) =>
     row?.scrollIntoView?.({ block: 'nearest' });
@@ -45,7 +45,10 @@ export function LayersPanel<Id extends string>({
 
     const { registry, toggleBlock } = def.hud;
 
-    const ids = blocksSeenBy(registry, view.viewer);
+    // rows of copies are not drawn here yet
+    const ids = def.hud
+        .seenBy(draft.blocks, view.viewer)
+        .filter((key): key is Id => !isCopy(key));
 
     const off = ids.filter((id) => !draft.blocks[id]);
 
@@ -106,6 +109,7 @@ export function LayersPanel<Id extends string>({
             {/* the padding keeps focus rings inside the scroller */}
             <ul
                 hidden={!open}
+                data-ie-keys=""
                 className="ie-tree -m-1 min-h-0 flex-1 overflow-y-auto p-1"
             >
                 {ids.map((id) => {
@@ -137,6 +141,7 @@ export function LayersPanel<Id extends string>({
                                 )}
                             >
                                 <HudButton
+                                    data-key={id}
                                     aria-pressed={active}
                                     onClick={() => selected.select(id)}
                                     className={cn(

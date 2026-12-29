@@ -13,7 +13,7 @@ import { HudSlotContext } from '@/components/common/hud-grid/hud-slot-context';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
 import { useHudBlock } from '@/lib/hooks/battle';
-import { keyName } from '@/lib/utils/common/hud-layout';
+import { baseOf, isCopy, keyName } from '@/lib/utils/common/hud-layout';
 import type {
     HudBlockId,
     HudBlockKey,
@@ -39,14 +39,14 @@ const SIZED_BY_SLOT: readonly HudBlockId[] = [
 
 /** The block as the battle draws it, inside a slot of the same pixels; must sit in a `BattleSceneProvider` */
 export function BlockPreview({
-    id,
+    id: key,
     zone,
     size,
     look,
     standard,
     panels,
 }: {
-    id: HudBlockId;
+    id: HudBlockKey;
     zone: HudZone;
     size: { w: number; h: number };
     look: Parameters<typeof HudSlot>[0]['look'];
@@ -57,27 +57,29 @@ export function BlockPreview({
 }) {
     const t = useTranslations('battleInterface');
 
+    const id = baseOf<HudBlockId>(key);
+
     const content = PREVIEW_CONTENT[id];
 
     // the DM sees their own folded blocks, as they will in battle
-    const folded = useHudBlock(id, true).collapsed && !OWN_FOLD.includes(id);
+    const folded = useHudBlock(key, true).collapsed && !OWN_FOLD.includes(id);
 
     const tile = id === 'menu' && panels.length > 0;
 
     const block = folded ? (
-        <HudBlock block={id} edge="top" ignoreAll>
+        <HudBlock block={key} edge="top" ignoreAll>
             {null}
         </HudBlock>
     ) : content ? (
-        content()
+        content(isCopy(key))
     ) : (
         <Frame id={id} />
     );
 
     return (
-        <div data-hud-grid="" data-preview={id} inert>
+        <div data-hud-grid="" data-preview={key} inert>
             <HudSlot
-                id={id}
+                id={key}
                 zone={zone}
                 px={{ x: 0, y: 0, ...size }}
                 look={look}

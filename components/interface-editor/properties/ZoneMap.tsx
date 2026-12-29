@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { refusalText } from '../refusal-text';
+
 import { HudButton } from '@/components/hud';
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
@@ -10,8 +12,8 @@ import {
     HUD_COLS,
     HUD_ROWS,
     HUD_ZONES,
+    type HudKey,
     type HudZone,
-    keyName,
     type ZoneState,
 } from '@/lib/utils/common/hud-layout';
 
@@ -30,11 +32,11 @@ export function ZoneMap<Id extends string>({
 }: {
     editor: LayoutEditorOf<Id>;
     current: HudZone;
-    nameOf(id: Id): string;
+    nameOf(id: HudKey<Id>): string;
 }) {
     const t = useTranslations('battleInterface');
 
-    const { view, edit } = editor;
+    const { view, edit, draft, def, selected } = editor;
 
     const [pointed, setPointed] = useState<HudZone | null>(null);
 
@@ -43,15 +45,15 @@ export function ZoneMap<Id extends string>({
 
         const name = t(`zones.${zone}`);
 
-        if (view.zones[zone] === 'busy') return `${name}. ${t('editor.busy')}`;
+        if (view.zones[zone] === 'busy' && selected.id) {
+            const why = def.hud.moveRefusal(draft.blocks, selected.id, zone);
+
+            return why ? `${name}. ${refusalText(t, why, nameOf)}` : name;
+        }
 
         if (!swap || zone === current) return name;
 
-        const other = keyName<Id>(swap, nameOf, (own) =>
-            t('copyName', { name: own })
-        );
-
-        return `${name}. ${t('editor.swap', { name: other })}`;
+        return `${name}. ${t('editor.swap', { name: nameOf(swap) })}`;
     };
 
     return (
@@ -93,7 +95,7 @@ export function ZoneMap<Id extends string>({
                                     top: `${(y / HUD_ROWS) * 100}%`,
                                     transform: `translate(${-ax * 100}%, ${-ay * 100}%)`,
                                 }}
-                                onClick={() => edit.move(zone)}
+                                onClick={() => edit.move(zone, 'block')}
                                 onPointerEnter={() => setPointed(zone)}
                                 onPointerLeave={() => setPointed(null)}
                                 onFocus={() => setPointed(zone)}

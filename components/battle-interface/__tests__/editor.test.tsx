@@ -2,7 +2,14 @@
  * @vitest-environment happy-dom
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({ compact: false }));
@@ -494,6 +501,165 @@ describe('InterfaceEditor', () => {
         expect(screen.getByTestId('drop-bl').querySelector('svg')).toBeNull();
 
         fireEvent.pointerCancel(block, { pointerId: 1, clientX: 40 });
+    });
+
+    const said = () => screen.getByTestId('said').textContent;
+
+    const key = (init: KeyboardEventInit, target: Element = document.body) =>
+        act(() => void fireEvent.keyDown(target, init));
+
+    const stageButton = (id: string) =>
+        within(screen.getByTestId(`stage-${id}`)).getByRole('button', {
+            name: new RegExp(`blocks\\.${id}`),
+        });
+
+    /** happy-dom lays nothing out, so window px are screen px */
+    const dragTo = (id: string, x: number, y: number) => {
+        const block = stageButton(id);
+
+        fireEvent.pointerDown(block, { pointerId: 1 });
+        fireEvent.pointerMove(block, { pointerId: 1, clientX: x, clientY: y });
+
+        return () =>
+            fireEvent.pointerUp(block, {
+                pointerId: 1,
+                clientX: x,
+                clientY: y,
+            });
+    };
+
+    it('shows a copy and the footprint while a block is dragged', () => {
+        renderEditor();
+
+        // the right edge, below the DM panel's top
+        const drop = dragTo('palette', 20, 700);
+
+        expect(screen.getByTestId('drag-ghost')).toBeTruthy();
+
+        drop();
+
+        expect(screen.queryByTestId('drag-ghost')).toBeNull();
+    });
+
+    it('leaves a block dropped far from every zone and says why', () => {
+        renderEditor();
+        pick('initiative');
+
+        const before = stageButton('initiative').parentElement?.style.cssText;
+
+        dragTo('initiative', 900, 600)();
+
+        expect(stageButton('initiative').parentElement?.style.cssText).toBe(
+            before
+        );
+        expect(said()).toContain('editor.refuse.zone');
+    });
+
+    it('cancels a drag with Escape and keeps the selection', () => {
+        renderEditor();
+        dragTo('palette', 300, 300);
+
+        key({ key: 'Escape' });
+
+        expect(screen.queryByTestId('drag-ghost')).toBeNull();
+        expect(screen.getByTestId('selection-size')).toBeTruthy();
+    });
+
+    it('does not move a block by a handle on an anchored edge', () => {
+        renderEditor();
+        pick('initiative');
+
+        const size = screen.getByTestId('selection-size').textContent;
+
+        const handle = screen.getByTestId('handle-n');
+
+        fireEvent.pointerDown(handle, { pointerId: 1 });
+        fireEvent.pointerUp(handle, { pointerId: 1, clientY: 200 });
+        fireEvent.click(handle);
+
+        expect(screen.getByTestId('selection-size').textContent).toBe(size);
+    });
+
+    it('deselects by Escape and by a click on the empty stage', () => {
+        renderEditor();
+        pick('palette');
+        key({ key: 'Escape' });
+
+        expect(screen.queryByTestId('selection-size')).toBeNull();
+
+        pick('palette');
+        fireEvent.click(screen.getByTestId('hud-stage'));
+
+        expect(screen.queryByTestId('selection-size')).toBeNull();
+    });
+
+    it('undoes and redoes by the keyboard, but not from a field', () => {
+        renderEditor();
+        pick('palette');
+
+        const width = () => field('width').value;
+
+        const before = width();
+
+        key({ key: 'ArrowRight', code: 'ArrowRight', shiftKey: true });
+
+        const after = width();
+
+        expect(after).not.toBe(before);
+
+        key({ code: 'KeyZ', ctrlKey: true }, field('width'));
+        expect(width()).toBe(after);
+
+        key({ code: 'KeyZ', ctrlKey: true });
+        expect(width()).toBe(before);
+
+        key({ code: 'KeyZ', metaKey: true, shiftKey: true });
+        expect(width()).toBe(after);
+
+        key({ code: 'KeyZ', ctrlKey: true });
+        key({ code: 'KeyY', ctrlKey: true });
+        expect(width()).toBe(after);
+    });
+
+    it('hides a block by Delete and says why a required one stays', () => {
+        renderEditor();
+        pick('palette');
+        key({ key: 'Delete' });
+
+        expect(eye('palette').getAttribute('aria-pressed')).toBe('false');
+
+        const [required] = Object.entries(HUD_BLOCKS).find(
+            ([, spec]) => spec.required
+        ) as [string, unknown];
+
+        pick(required);
+        key({ key: 'Backspace' });
+
+        expect(said()).toContain('editor.refuse.required');
+    });
+
+    it('says under the field why a typed width was not taken', () => {
+        renderEditor();
+        pick('palette');
+
+        fireEvent.change(field('width'), { target: { value: '5000' } });
+        fireEvent.blur(field('width'));
+
+        expect(screen.getByTestId('refusal').textContent).toMatch(
+            /editor\.refuse\.(max|busy)/
+        );
+    });
+
+    it('shows the zoom and fits back by a press on it', () => {
+        renderEditor();
+
+        const percent = () => screen.getByRole('button', { name: /editor\.fit/ });
+
+        click(/editor\.zoomIn/);
+        expect(percent().textContent).toBe('125%');
+
+        fireEvent.click(percent());
+        expect(percent().textContent).toBe('100%');
     });
 
     it('has no empty english texts', () => {

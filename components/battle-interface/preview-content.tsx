@@ -54,7 +54,7 @@ function Dock() {
 
 /** Static stand-ins: nothing here loads or sends; a block with no entry is drawn as a frame */
 export const PREVIEW_CONTENT: Partial<
-    Record<HudBlockId, () => React.ReactNode>
+    Record<HudBlockId, (copy: boolean) => React.ReactNode>
 > = {
     topbar: () => <RoundBadge />,
     menu: () => (
@@ -65,9 +65,9 @@ export const PREVIEW_CONTENT: Partial<
             drawers={{ toggle: noop, active: null }}
         />
     ),
-    initiative: () => (
+    initiative: (copy) => (
         <InitiativeFit>
-            <InitiativeTrack />
+            <InitiativeTrack copy={copy} />
         </InitiativeFit>
     ),
     hero: () => <HeroPreview />,

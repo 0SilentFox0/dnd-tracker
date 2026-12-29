@@ -1,5 +1,6 @@
 import { audienceOf, withCopies } from './copies';
 import { zoneStates } from './draft';
+import { dropSpots } from './drop';
 import {
     duplicateBlock,
     lockBlock,
@@ -13,6 +14,7 @@ import {
 } from './edit';
 import { readBlocks } from './read';
 import { overlapsOf } from './rect';
+import { askSize, moveRefusal } from './refusal';
 import { resolveHud } from './resolve';
 import type {
     HudBlocksOf,
@@ -35,8 +37,10 @@ export {
     withCopies,
 } from './copies';
 export type { ZoneState } from './draft';
+export { type HudDirection, type HudDropSpot, spotAt, spotTowards } from './drop';
 export { duplicateBlock } from './edit';
 export { type Rect, sharesScreen, zoneRect } from './rect';
+export { blamedBy, type HudRefusal } from './refusal';
 export type { HudPlacedBlock, ResolvedHudOf } from './resolve';
 export {
     fitSpacing,
@@ -118,6 +122,34 @@ export function createHudLayout<Id extends string>(registry: HudRegistry<Id>) {
             seeBlock(...of(blocks), id, see),
         audienceOf: (blocks: Blocks, id: Key) =>
             audienceOf(registry, blocks, id),
+        /** what the viewer has to edit, a copy after its original */
+        seenBy: (blocks: Blocks, viewer: HudViewer): Key[] =>
+            registry.priority.flatMap((id) => {
+                const copy: Key = `${id}~2`;
+
+                const keys: Key[] = blocks[copy] ? [id, copy] : [id];
+
+                return keys.filter((key) => {
+                    const audience = audienceOf(registry, blocks, key);
+
+                    return audience === 'all' || audience === viewer;
+                });
+            }),
+        moveRefusal: (blocks: Blocks, id: Key, z: HudZone) =>
+            moveRefusal(...of(blocks), id, z),
+        askSize: (
+            blocks: Blocks,
+            id: Key,
+            asked: Partial<HudSize>,
+            viewer: HudViewer,
+            box: HudSize
+        ) => askSize(...of(blocks), id, asked, viewer, box),
+        dropSpots: (
+            blocks: Blocks,
+            id: Key,
+            viewer: HudViewer,
+            box: HudSize
+        ) => dropSpots(...of(blocks), id, viewer, box),
         zoneStates: (blocks: Blocks, id: Key | null) =>
             zoneStates(...of(blocks), id),
         layoutIssues: (blocks: Blocks) => layoutIssues(...of(blocks)),

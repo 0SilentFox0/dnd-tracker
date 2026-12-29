@@ -1,11 +1,12 @@
 'use client';
 
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
 import { HudButton } from '@/components/hud';
-import { usePointerDrag } from '@/lib/hooks/common';
+import { useEscape, usePointerDrag } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type {
+    HudKey,
     HudPlacedBlock,
     HudSize,
     HudZone,
@@ -14,9 +15,11 @@ import type {
 
 const DRAG_PX = 7;
 
+type Point = { x: number; y: number };
+
 /** The block as its screen draws it, inside a slot of the same pixels */
 export type BlockPreviewOf<Id extends string> = (
-    id: Id,
+    id: HudKey<Id>,
     zone: HudZone,
     size: HudSize,
     look: Pick<HudPlacedBlock, 'pad' | 'style' | 'bare'>
@@ -24,55 +27,84 @@ export type BlockPreviewOf<Id extends string> = (
 
 export function StageBlocks<Id extends string>({
     placed,
-    selected,
-    onSelect,
-    onDrop,
-    onDragging,
+    selection,
+    drag,
     nameOf,
     preview,
     scale,
     bare = false,
 }: {
-    placed: ResolvedHudOf<Id>['placed'];
-    selected: Id | null;
-    onSelect(id: Id): void;
-    /** the pointer position in the window */
-    onDrop(point: { x: number; y: number }): void;
-    onDragging(on: boolean): void;
+    placed: ResolvedHudOf<HudKey<Id>>['placed'];
+    selection: {
+        id: HudKey<Id> | null;
+        select(id: HudKey<Id>): void;
+        /** blocks a refusal is about */
+        blamed: readonly HudKey<Id>[];
+    };
+    /** `pointer` is in the window */
+    drag: {
+        move(id: HudKey<Id>, pointer: Point, delta: Point): void;
+        drop(id: HudKey<Id>, pointer: Point): void;
+        cancel(): void;
+    };
     /** what the stage is scaled by: the outline keeps its width in the window */
     scale: number;
-    nameOf(id: Id): string;
+    nameOf(id: HudKey<Id>): string;
     preview: BlockPreviewOf<Id>;
     /** the blocks alone, as in the game */
     bare?: boolean;
 }) {
     const dragged = useRef(false);
 
+    const [dragging, setDragging] = useState(false);
+
+    const keyOf = (el: HTMLElement) => el.dataset.key as HudKey<Id>;
+
     const move = usePointerDrag<HTMLButtonElement>({
         threshold: DRAG_PX,
         onStart: (e) => {
             dragged.current = false;
-            onSelect(e.currentTarget.dataset.block as Id);
+            selection.select(keyOf(e.currentTarget));
         },
-        onMove: ({ active }) => {
-            if (active) onDragging(true);
-        },
-        onEnd: ({ active, current }, _, cancelled) => {
-            onDragging(false);
+        onMove: ({ active, current, delta }, e) => {
+            if (!active) return;
 
-            if (!active || cancelled) return;
+            setDragging(true);
+            drag.move(keyOf(e.currentTarget), current, delta);
+        },
+        onEnd: ({ active, current }, e, cancelled) => {
+            setDragging(false);
+
+            if (!active) return;
 
             dragged.current = true;
-            onDrop(current);
+
+            if (cancelled) drag.cancel();
+            else drag.drop(keyOf(e.currentTarget), current);
         },
     });
 
-    return (Object.keys(placed) as Id[]).map((id) => {
+    useEscape(
+        dragging,
+        () => {
+            move.cancel();
+            dragged.current = true;
+            setDragging(false);
+            drag.cancel();
+        },
+        { capture: true }
+    );
+
+    return (Object.keys(placed) as HudKey<Id>[]).map((id) => {
         const at = placed[id];
 
         if (!at) return null;
 
         const { px, zone } = at;
+
+        const selected = selection.id === id;
+
+        const blamed = selection.blamed.includes(id);
 
         return (
             <div
@@ -84,21 +116,24 @@ export function StageBlocks<Id extends string>({
                 {preview(id, zone, { w: px.w, h: px.h }, at)}
                 {!bare && (
                     <HudButton
-                        data-block={id}
+                        data-block=""
+                        data-key={id}
+                        data-blamed={blamed || undefined}
                         aria-label={nameOf(id)}
-                        aria-pressed={selected === id}
+                        aria-pressed={selected}
                         className={cn(
                             'absolute inset-0 cursor-grab touch-none rounded-xl',
-                            selected === id &&
-                                'rounded-none outline-solid outline-hud-select'
+                            selected &&
+                                'rounded-none outline-solid outline-hud-select',
+                            blamed && 'outline-solid outline-hud-danger'
                         )}
                         style={
-                            selected === id
-                                ? { outlineWidth: 2 / scale }
+                            selected || blamed
+                                ? { outlineWidth: (blamed ? 4 : 2) / scale }
                                 : undefined
                         }
                         onClick={() => {
-                            if (!dragged.current) onSelect(id);
+                            if (!dragged.current) selection.select(id);
                         }}
                         {...move.handlers}
                     />

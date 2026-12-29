@@ -2,7 +2,9 @@
 
 import { useRef, useState } from 'react';
 
-import { cellOf, nearestZone } from './stage-math';
+import { RefusalBubble } from '../RefusalBubble';
+import { DragPreview } from './DragPreview';
+import { cellOf } from './stage-math';
 import { StageBackdrop } from './StageBackdrop';
 import { type BlockPreviewOf, StageBlocks } from './StageBlocks';
 import { StageGuides } from './StageGuides';
@@ -13,14 +15,16 @@ import { HUD_FRAME_PANEL } from '@/components/hud';
 import {
     type LayoutEditorOf,
     useDrawnShare,
+    useStageDrag,
     useZoomAnchor,
 } from '@/lib/hooks/battle-interface';
 import { useElementSize } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import {
+    blamedBy,
     HUD_PADDING_PX,
+    type HudKey,
     type HudSize,
-    type HudZone,
     zoneRect,
 } from '@/lib/utils/common/hud-layout';
 
@@ -33,15 +37,24 @@ export function HudStage<Id extends string>({
     preview,
     show,
     backdrop,
+    refusal,
 }: {
     editor: LayoutEditorOf<Id>;
-    nameOf(id: Id): string;
+    nameOf(id: HudKey<Id>): string;
     preview: BlockPreviewOf<Id>;
-    show: { zoom: number; grid: boolean; guides: boolean; preview: boolean };
+    show: {
+        zoom: number;
+        zoomTo(next: number): void;
+        grid: boolean;
+        guides: boolean;
+        preview: boolean;
+    };
     /** the picture's address */
     backdrop: string;
+    /** why the last edit of the selected block was refused */
+    refusal?: string | null;
 }) {
-    const { view, selected, edit, draft, def } = editor;
+    const { view, selected, draft, def } = editor;
 
     const { box: screen, resolved } = view;
 
@@ -61,14 +74,20 @@ export function HudStage<Id extends string>({
 
     const scale = fit * show.zoom;
 
+    const selectedPx = selected.id
+        ? resolved?.placed[selected.id]?.px
+        : undefined;
+
     const { ref: scroller, onScroll } = useZoomAnchor({
         stage: ref,
         scale,
         zoom: show.zoom,
+        zoomTo: show.zoomTo,
         screen,
-        selected: selected.id
-            ? resolved?.placed[selected.id]?.px
-            : undefined,
+        selected:
+            selected.id && selectedPx
+                ? { id: selected.id, px: selectedPx }
+                : undefined,
     });
 
     const stageBox = useRef<HTMLDivElement>(null);
@@ -79,43 +98,37 @@ export function HudStage<Id extends string>({
 
     const cell = cellOf(screen);
 
-    const [sizing, setSizing] = useState<HudSize | null>(null);
+    const [sizing, setSizing] = useState<Partial<HudSize> | null>(null);
 
-    const [moving, setMoving] = useState(false);
+    const { drag, ...dragging } = useStageDrag(editor, ref, scale);
 
     const place = selected.id ? draft.blocks[selected.id] : null;
 
     const ghost =
         sizing && selected.id && place
             ? zoneRect(
-                  def.hud.resizeBlock(draft.blocks, selected.id, sizing)[
-                      selected.id
-                  ] ?? place
+                  def.hud.resizeBlock(draft.blocks, selected.id, {
+                      w: place.w,
+                      h: place.h,
+                      ...sizing,
+                  })[selected.id] ?? place
               )
             : null;
-
-    const drop = ({ x, y }: { x: number; y: number }) => {
-        if (!ref.current) return;
-
-        const box = ref.current.getBoundingClientRect();
-
-        const zone = nearestZone(
-            (Object.keys(view.zones) as HudZone[]).filter(
-                (z) => view.zones[z] === 'free' || view.zones[z] === 'swap'
-            ),
-            { x: (x - box.left) / scale, y: (y - box.top) / scale },
-            screen
-        );
-
-        if (zone) edit.move(zone);
-    };
 
     return (
         <div ref={room} className="relative size-full">
             {/* absolute: a zoomed stage must not change the room it is fitted into */}
             <div
                 ref={scroller}
+                data-ie-keys=""
                 onScroll={onScroll}
+                onClick={(e) => {
+                    const hit = (e.target as Element).closest(
+                        '[data-block], [data-handle]'
+                    );
+
+                    if (!hit) selected.select(null);
+                }}
                 className="absolute inset-0 flex overflow-auto"
             >
                 <div
@@ -154,15 +167,28 @@ export function HudStage<Id extends string>({
                         >
                             <StageBlocks
                                 placed={resolved?.placed ?? {}}
-                                selected={selected.id}
-                                onSelect={selected.select}
-                                onDrop={drop}
-                                onDragging={setMoving}
+                                selection={{
+                                    id: selected.id,
+                                    select: selected.select,
+                                    blamed: editor.notice
+                                        ? blamedBy(editor.notice.refusal)
+                                        : [],
+                                }}
+                                drag={dragging}
                                 scale={scale}
                                 nameOf={nameOf}
                                 preview={preview}
                                 bare={!editing}
                             />
+                            {editing && drag && (
+                                <DragPreview
+                                    drag={drag}
+                                    placed={resolved?.placed ?? {}}
+                                    preview={preview}
+                                    nameOf={nameOf}
+                                    scale={scale}
+                                />
+                            )}
                             {editing && ghost && (
                                 <div
                                     className="pointer-events-none absolute border-dashed border-hud-select"
@@ -184,7 +210,23 @@ export function HudStage<Id extends string>({
                                     cell={cell}
                                     onPreview={setSizing}
                                 />
-                                {moving && (
+                                {refusal && selectedPx && (
+                                    <RefusalBubble
+                                        text={refusal}
+                                        className="absolute -translate-x-1/2 -translate-y-1/2"
+                                        style={{
+                                            left:
+                                                (selectedPx.x +
+                                                    selectedPx.w / 2) *
+                                                scale,
+                                            top:
+                                                (selectedPx.y +
+                                                    selectedPx.h / 2) *
+                                                scale,
+                                        }}
+                                    />
+                                )}
+                                {drag && (
                                     <ZoneMarkers
                                         editor={editor}
                                         scale={scale}

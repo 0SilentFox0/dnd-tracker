@@ -9,11 +9,14 @@ const CONTENT = '[data-preview] > [data-hud-slot] > *';
 
 /** What the previews paint: the slot's own children, not the slot */
 const contentOf = (root: HTMLElement) =>
-    [...root.querySelectorAll<HTMLElement>(CONTENT)].flatMap((el) =>
-        el.classList.contains('hud-slot-body')
-            ? ([...el.children] as HTMLElement[])
-            : [el]
-    );
+    [...root.querySelectorAll<HTMLElement>(CONTENT)]
+        // the copy under the pointer is not on the screen
+        .filter((el) => !el.closest('[data-ghost]'))
+        .flatMap((el) =>
+            el.classList.contains('hud-slot-body')
+                ? ([...el.children] as HTMLElement[])
+                : [el]
+        );
 
 /** Measures the previews on the stage and reports how much of the screen stays open */
 export function useDrawnShare(

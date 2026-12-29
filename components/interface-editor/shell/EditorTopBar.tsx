@@ -7,7 +7,6 @@ import {
     Eye,
     Grid3x3,
     Magnet,
-    Maximize,
     Monitor,
     Redo2,
     Save,
@@ -16,7 +15,7 @@ import {
     ZoomOut,
 } from 'lucide-react';
 
-import { HudIconButton, HudSegmented } from '@/components/hud';
+import { HudButton, HudIconButton, HudSegmented } from '@/components/hud';
 import { HudChipTabs, HudPill } from '@/components/hud/page';
 import { BrandMark } from '@/components/landing/parts';
 import { Button } from '@/components/ui/button';
@@ -24,9 +23,10 @@ import { Label } from '@/components/ui/label';
 import { SaveButton } from '@/components/ui/save-button';
 import { SelectField } from '@/components/ui/select-field';
 import { Switch } from '@/components/ui/switch';
-import type {
-    LayoutEditorOf,
-    useStageView,
+import {
+    type LayoutEditorOf,
+    useShortcutLabels,
+    type useStageView,
 } from '@/lib/hooks/battle-interface';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { UiScreen } from '@/types/battle/interface';
@@ -98,6 +98,8 @@ export function EditorTopBar<Id extends string>({
 
     const { view, edit, save, def, draft } = editor;
 
+    const keys = useShortcutLabels();
+
     // only the battle has blocks that sit elsewhere on the screen without a layout
     const note =
         def.key === 'battle' ? 'editor.gridNoteBattle' : 'editor.gridNote';
@@ -131,14 +133,16 @@ export function EditorTopBar<Id extends string>({
                 )}
                 <div className="ml-auto flex shrink-0 gap-1">
                     <HudIconButton
-                        title={t('editor.undo')}
+                        aria-label={t('editor.undo')}
+                        title={`${t('editor.undo')} (${keys.undo})`}
                         disabled={!edit.canUndo}
                         onClick={edit.undo}
                     >
                         <Undo2 className="size-4" aria-hidden />
                     </HudIconButton>
                     <HudIconButton
-                        title={t('editor.redo')}
+                        aria-label={t('editor.redo')}
+                        title={`${t('editor.redo')} (${keys.redo})`}
                         disabled={!edit.canRedo}
                         onClick={edit.redo}
                     >
@@ -213,17 +217,19 @@ export function EditorTopBar<Id extends string>({
                         >
                             <ZoomOut className="size-4" aria-hidden />
                         </HudIconButton>
+                        <HudButton
+                            aria-label={t('editor.fit')}
+                            title={t('editor.fit')}
+                            onClick={stage.fit}
+                            className="h-8 min-w-12 rounded-lg px-1 text-center text-sm text-hud-text tabular-nums"
+                        >
+                            {Math.round(stage.zoom * 100)}%
+                        </HudButton>
                         <HudIconButton
                             title={t('editor.zoomIn')}
                             onClick={stage.zoomIn}
                         >
                             <ZoomIn className="size-4" aria-hidden />
-                        </HudIconButton>
-                        <HudIconButton
-                            title={t('editor.fit')}
-                            onClick={stage.fit}
-                        >
-                            <Maximize className="size-4" aria-hidden />
                         </HudIconButton>
                     </div>
                     <span className="h-5 w-px bg-hud-faint-deco" aria-hidden />
@@ -251,6 +257,7 @@ export function EditorTopBar<Id extends string>({
                     <span className={WIDE_ONLY}>{t('editor.preview')}</span>
                 </Button>
                 <SaveButton
+                    title={`${t('editor.save')} (${keys.save})`}
                     status={save.pending ? 'saving' : 'idle'}
                     dirty={save.dirty}
                     onClick={() => void save.run()}

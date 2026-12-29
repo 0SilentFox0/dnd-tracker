@@ -113,12 +113,19 @@ html[data-palette='tavern'] .ie-head {
 .ie-group nav {
     margin: 0;
     padding: 0;
+    /* a scroller would clip the focus ring */
+    overflow: visible;
 }
 
 .ie-group :is(a:not([aria-current]), [role='radio'][aria-checked='false'], [role='combobox']) {
     border-color: transparent;
     background: transparent;
     box-shadow: none;
+}
+
+/* after the rule above, which also clears the ring */
+.ie-group :is(a, [role='radio']):focus-visible {
+    box-shadow: var(--focus);
 }
 
 .ie-group [role='combobox'] {

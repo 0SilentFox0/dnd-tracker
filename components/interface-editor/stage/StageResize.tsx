@@ -1,13 +1,17 @@
 'use client';
 
-import { useRef } from 'react';
+import { type PointerEvent, useRef, useState } from 'react';
 
 import { grownBy } from './stage-math';
 
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
-import { usePointerDrag } from '@/lib/hooks/common';
+import { useEscape, usePointerDrag } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
-import { HUD_ZONES, type HudSize } from '@/lib/utils/common/hud-layout';
+import {
+    HUD_ZONES,
+    type HudKey,
+    type HudSize,
+} from '@/lib/utils/common/hud-layout';
 
 const HIT_PX = 16;
 
@@ -38,7 +42,7 @@ const cursorOf = ({ x, y }: { x: Edge; y: Edge }) => {
     return x === y ? 'nwse-resize' : 'nesw-resize';
 };
 
-/** Handles and size label of the selected block, in window pixels; the keyboard way is in `GeneralTab` */
+/** Handles and size label of the selected block, in window pixels; keys are `useEditorShortcuts` */
 export function StageResize<Id extends string>({
     editor,
     scale,
@@ -48,7 +52,8 @@ export function StageResize<Id extends string>({
     editor: LayoutEditorOf<Id>;
     scale: number;
     cell: HudSize;
-    onPreview(size: HudSize | null): void;
+    /** the sides being dragged, in cells */
+    onPreview(size: Partial<HudSize> | null): void;
 }) {
     const { view, selected, draft, edit } = editor;
 
@@ -56,32 +61,68 @@ export function StageResize<Id extends string>({
 
     const dragged = useRef(HANDLES.se);
 
+    const placed = selected.id
+        ? view.resolved?.placed[selected.id]
+        : undefined;
+
+    const [sizing, setSizing] = useState(false);
+
+    /** only the sides the handle has moved by a cell or more */
     const sizeAt = (delta: { x: number; y: number }) => {
-        if (!place) return null;
+        if (!place || !placed) return null;
 
         const { ax, ay } = HUD_ZONES[place.z];
 
         const { x, y } = dragged.current;
 
-        return {
-            w: place.w + (x ? grownBy(delta.x / scale, cell.w, ax, x) : 0),
-            h: place.h + (y ? grownBy(delta.y / scale, cell.h, ay, y) : 0),
-        };
+        const byX = x ? grownBy(delta.x / scale, cell.w, ax, x) : 0;
+
+        const byY = y ? grownBy(delta.y / scale, cell.h, ay, y) : 0;
+
+        return byX || byY
+            ? {
+                  ...(byX && { w: placed.cells.w + byX }),
+                  ...(byY && { h: placed.cells.h + byY }),
+              }
+            : null;
+    };
+
+    const stop = () => {
+        setSizing(false);
+        onPreview(null);
     };
 
     const drag = usePointerDrag<HTMLDivElement>({
         onStart: (e) => {
             dragged.current = HANDLES[e.currentTarget.dataset.handle as string];
         },
-        onMove: ({ delta }) => onPreview(sizeAt(delta)),
-        onEnd: ({ delta }, _, cancelled) => {
+        onMove: ({ delta, current }) => {
             const next = sizeAt(delta);
 
-            onPreview(null);
+            setSizing(true);
+            onPreview(next);
 
-            if (next && !cancelled) edit.resize(next);
+            if (next) editor.check(next, current);
+            else editor.say(null, current);
+        },
+        onEnd: ({ delta, current }, _, cancelled) => {
+            const next = sizeAt(delta);
+
+            stop();
+
+            if (next && !cancelled) edit.resize(next, current);
         },
     });
+
+    useEscape(
+        sizing,
+        () => {
+            drag.cancel();
+            stop();
+            editor.say(null, 'block');
+        },
+        { capture: true }
+    );
 
     const px = selected.id ? view.resolved?.placed[selected.id]?.px : undefined;
 
@@ -121,9 +162,10 @@ export function StageResize<Id extends string>({
                         data-testid={`handle-${name}`}
                         data-handle={name}
                         data-active={active || undefined}
+                        // an inert handle still takes the pointer, so pulling it moves nothing
                         className={cn(
-                            'absolute z-10 flex items-center justify-center',
-                            active ? 'touch-none' : 'pointer-events-none'
+                            'absolute z-10 flex touch-none items-center justify-center',
+                            !active && 'cursor-default'
                         )}
                         style={{
                             width: HIT_PX,
@@ -137,8 +179,25 @@ export function StageResize<Id extends string>({
                             cursor: active ? cursorOf(edges) : undefined,
                         }}
                         {...(active && drag.handlers)}
+                        {...(place.lock &&
+                            selected.id && {
+                                onPointerDown: (e: PointerEvent) =>
+                                    editor.say(
+                                        {
+                                            reason: 'locked',
+                                            name: selected.id as HudKey<Id>,
+                                        },
+                                        { x: e.clientX, y: e.clientY }
+                                    ),
+                            })}
                     >
-                        <span className="size-2.5 border-2 border-hud-select bg-[var(--palette-art-ink)]" />
+                        <span
+                            className={
+                                active
+                                    ? 'size-2.5 border-2 border-hud-select bg-[var(--palette-art-ink)]'
+                                    : 'size-1.5 border border-hud-muted opacity-70'
+                            }
+                        />
                     </div>
                 );
             })}

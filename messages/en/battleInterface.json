@@ -70,7 +70,6 @@
     "width": "Width",
     "height": "Height",
     "swap": "Swap with “{name}”",
-    "busy": "Taken",
     "actionOrder": "Action order",
     "channel": "System action",
     "moveUp": "Move up: {name}",
@@ -116,7 +115,18 @@
     "changeImage": "Change image",
     "backdropStandard": "Standard",
     "backdropFile": "File from computer",
-    "backdropNote": "Only you see the background, in the editor"
+    "backdropNote": "Only you see the background, in the editor",
+    "refuse": {
+      "busy": "Taken: {names}",
+      "noFit": "“{name}” does not fit there",
+      "zone": "“{name}” cannot stand there",
+      "max": "Maximum {px} px",
+      "min": "Minimum {px} px",
+      "locked": "“{name}” is locked",
+      "required": "“{name}” is required and stays on the screen",
+      "copyKept": "The copy stays: without it the original would cover a neighbour",
+      "noZone": "No zone in that direction"
+    }
   },
   "conflict": {
     "title": "The layout has changed",

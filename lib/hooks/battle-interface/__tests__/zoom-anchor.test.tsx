@@ -1,12 +1,14 @@
 /**
  * @vitest-environment happy-dom
  */
-import { cleanup, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useZoomAnchor } from '../useZoomAnchor';
 
 const SCREEN = { w: 1000, h: 600 };
+
+const zoomTo = vi.fn();
 
 /** A 500×300 scroller over a stage drawn at `scale`, both at the window's corner */
 function setup(selected?: { x: number; y: number; w: number; h: number }) {
@@ -40,7 +42,8 @@ function setup(selected?: { x: number; y: number; w: number; h: number }) {
                 scale: scale.current,
                 zoom,
                 screen: SCREEN,
-                selected,
+                zoomTo,
+                selected: selected && { id: 'dm', px: selected },
             });
 
             anchor.ref.current = box;
@@ -53,7 +56,10 @@ function setup(selected?: { x: number; y: number; w: number; h: number }) {
     return { box, hook };
 }
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    zoomTo.mockClear();
+});
 
 describe('useZoomAnchor', () => {
     it('keeps the middle of the screen in the middle', () => {
@@ -74,6 +80,30 @@ describe('useZoomAnchor', () => {
 
         // screen x 600 of the 1000, at 0.75 px each, less half of the scroller
         expect(box.scrollLeft).toBe(200);
+    });
+
+    it('zooms by Ctrl+wheel and leaves a plain wheel to scrolling', () => {
+        const box = document.createElement('div');
+
+        const stage = document.createElement('div');
+
+        renderHook(() => {
+            const anchor = useZoomAnchor({
+                stage: { current: stage },
+                scale: 1,
+                zoom: 1,
+                screen: SCREEN,
+                zoomTo,
+            });
+
+            anchor.ref.current = box;
+        });
+
+        fireEvent.wheel(box, { deltaY: -100 });
+        expect(zoomTo).not.toHaveBeenCalled();
+
+        fireEvent.wheel(box, { deltaY: -100, ctrlKey: true });
+        expect(zoomTo.mock.calls[0][0]).toBeGreaterThan(1);
     });
 
     it('centres the selected block', () => {
