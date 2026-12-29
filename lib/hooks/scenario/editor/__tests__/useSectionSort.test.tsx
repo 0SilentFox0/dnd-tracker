@@ -17,6 +17,8 @@ import type { ScenarioContent } from '@/types/campaign/scenario';
 
 afterEach(cleanup);
 
+const texts = (key: string) => key;
+
 const drop = (active: string, over: string | null) =>
     ({ active: { id: active }, over: over ? { id: over } : null }) as never;
 
@@ -31,7 +33,7 @@ function Item({ id }: { id: string }) {
 }
 
 function List() {
-    const sort = useSectionSort(['a', 'b'], () => {});
+    const sort = useSectionSort(['a', 'b'], () => {}, texts);
 
     return (
         <DndContext sensors={sort.sensors}>
@@ -69,7 +71,7 @@ describe('section sorting', () => {
         const move = vi.fn();
 
         const { result } = renderHook(() =>
-            useSectionSort(['a', 'b', 'c'], move)
+            useSectionSort(['a', 'b', 'c'], move, texts)
         );
 
         result.current.onDragEnd(drop('a', 'c'));

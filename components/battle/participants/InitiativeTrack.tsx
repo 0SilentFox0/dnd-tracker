@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useState, type WheelEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronsRight } from 'lucide-react';
 
@@ -71,6 +71,10 @@ function currentKeyOf(
     const index = queue.findIndex((e) => e.kind !== 'round' && e.current);
 
     return index < 0 ? null : keys[index];
+}
+
+function scrollSideways(e: WheelEvent<HTMLDivElement>) {
+    if (e.deltaY && !e.shiftKey) e.currentTarget.scrollLeft += e.deltaY;
 }
 
 /** Inside a grid slot the block decides the direction and the size of the chips */
@@ -178,10 +182,7 @@ export const InitiativeTrack = memo(function InitiativeTrack({
         <div
             ref={track}
             data-tour={copy ? undefined : 'battle.initiative'}
-            onWheel={(e) => {
-                if (e.deltaY && !e.shiftKey && !vertical)
-                    e.currentTarget.scrollLeft += e.deltaY;
-            }}
+            onWheel={vertical ? undefined : scrollSideways}
             className={cn(
                 'pointer-events-auto relative flex [scrollbar-width:none]',
                 vertical

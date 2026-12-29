@@ -28,7 +28,7 @@ function Row({
     name: string;
     number: number;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const {
         attributes,
@@ -75,7 +75,9 @@ function Row({
 }
 
 export function ActionOrder({ editor }: { editor: LayoutEditorOf<HudBlockId> }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
+
+    const sortTexts = useTranslations('interfaceEditor.editor.sort');
 
     const actions = useTranslations('battle.actions');
 
@@ -97,7 +99,7 @@ export function ActionOrder({ editor }: { editor: LayoutEditorOf<HudBlockId> }) 
             next.splice(index, 0, id);
             editor.edit.order(next);
         },
-        'battleInterface.editor.sort'
+        sortTexts
     );
 
     return (

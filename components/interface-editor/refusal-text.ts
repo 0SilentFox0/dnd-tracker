@@ -3,7 +3,7 @@ import type { useTranslations } from 'next-intl';
 import type { HudRefusal } from '@/lib/utils/common/hud-layout';
 
 export function refusalText<Key extends string>(
-    t: ReturnType<typeof useTranslations<'battleInterface'>>,
+    t: ReturnType<typeof useTranslations<'interfaceEditor'>>,
     refusal: HudRefusal<Key>,
     nameOf: (key: Key) => string
 ) {

@@ -57,7 +57,7 @@ export function GeneralTab<Id extends string>({
     nameOf(id: HudKey<Id>): string;
     error?: { side: 'w' | 'h'; text: string } | null;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { view, draft, edit, def } = editor;
 

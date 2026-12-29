@@ -32,7 +32,7 @@ export function useLayoutSave<Id extends string>(
         dropped(): void;
     }
 ) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const queryClient = useQueryClient();
 

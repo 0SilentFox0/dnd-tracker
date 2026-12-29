@@ -158,7 +158,14 @@ describe('WorldInterfaceEditor', () => {
         expect(preview('places')?.textContent).toContain(
             'worldInterface.preview.places.harbor'
         );
-        expect(preview('places')?.querySelector('img')).toBeNull();
+
+        const pictures = [...preview('places')!.querySelectorAll('img')];
+
+        expect(pictures.length).toBeGreaterThan(0);
+
+        // only the picture the app ships, none of the campaign's
+        for (const img of pictures)
+            expect(img.getAttribute('src')).toContain('citadel-960.webp');
         expect(preview('crumbs')?.textContent).toContain(
             'worldInterface.preview.region'
         );

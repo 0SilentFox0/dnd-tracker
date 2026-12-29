@@ -60,6 +60,8 @@ export function LayoutEditorPage<Id extends string>({
 
     const t = useTranslations('battleInterface');
 
+    const te = useTranslations('interfaceEditor');
+
     const compact = useIsCompact();
 
     const { def, notice } = editor;
@@ -68,7 +70,7 @@ export function LayoutEditorPage<Id extends string>({
     const nameOf = (key: HudKey<Id>) =>
         keyName<Id>(key, text.nameOf, (name) => t('copyName', { name }));
 
-    const refusal = notice && refusalText(t, notice.refusal, nameOf);
+    const refusal = notice && refusalText(te, notice.refusal, nameOf);
 
     const stage = useStageView();
 

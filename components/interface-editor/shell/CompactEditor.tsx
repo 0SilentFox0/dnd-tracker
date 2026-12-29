@@ -32,7 +32,7 @@ export function CompactEditor<Id extends string>({
     title: string;
     children?: ReactNode;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const keys = useShortcutLabels();
 

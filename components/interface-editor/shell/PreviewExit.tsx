@@ -16,7 +16,7 @@ export function PreviewExit({
     eyes: ComponentProps<typeof PlayerEyesSwitch>;
     onExit(): void;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     return (
         <div className="ie-exit">

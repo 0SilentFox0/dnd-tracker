@@ -14,7 +14,7 @@ export function StageNotes<Id extends string>({
     editor: LayoutEditorOf<Id>;
     nameOf(id: HudKey<Id>): string;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const { resolved } = editor.view;
 

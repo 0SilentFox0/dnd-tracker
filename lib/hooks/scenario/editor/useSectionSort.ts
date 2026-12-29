@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
 import {
     type Announcements,
     type DragEndEvent,
@@ -13,16 +12,17 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
+type SortTexts = (
+    key: 'pickedUp' | 'moved' | 'dropped' | 'cancelled' | 'instructions',
+    values?: { index: number; count: number }
+) => string;
+
 export function useSectionSort(
     ids: string[],
     onMove: (id: string, index: number) => void,
-    /** texts for screen readers; another sortable list brings its own */
-    namespace:
-        | 'scenarioDesk.sections.sort'
-        | 'battleInterface.editor.sort' = 'scenarioDesk.sections.sort'
+    /** screen-reader texts, from the caller's namespace */
+    t: SortTexts
 ) {
-    const t = useTranslations(namespace);
-
     const sensors = useSensors(
         // not PointerSensor: it takes the touch first, and the browser's pan cancels it
         useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),

@@ -53,7 +53,7 @@ function RowActions<Id extends string>({
     id: HudKey<Id>;
     name: string;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { draft, selected, edit, def, say } = editor;
 
@@ -137,7 +137,7 @@ function LayerRow<Id extends string>({
     nameOf(id: HudKey<Id>): string;
     warnOffText: string;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { draft, view, selected, def } = editor;
 
@@ -228,7 +228,7 @@ function AddMenu<Id extends string>({
     ids: HudKey<Id>[];
     nameOf(id: HudKey<Id>): string;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { draft, selected, edit, def } = editor;
 
@@ -307,7 +307,7 @@ export function LayersPanel<Id extends string>({
     nameOf(id: HudKey<Id>): string;
     warnOffText: string;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { draft, view, def } = editor;
 

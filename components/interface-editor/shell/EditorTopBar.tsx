@@ -20,7 +20,7 @@ export function EditorTopBar<Id extends string>({
     editor: LayoutEditorOf<Id>;
     onPreview(): void;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const { save } = editor;
 

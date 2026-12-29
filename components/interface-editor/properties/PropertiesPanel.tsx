@@ -57,7 +57,7 @@ export function PropertiesPanel<Id extends string>({
     /** more controls of one block, on a third tab */
     extra?: Partial<Record<Id, ReactNode>>;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const [tab, setTab] = useState<Tab>('general');
 

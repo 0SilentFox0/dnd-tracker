@@ -8,6 +8,7 @@ import {
     chordBlocked,
     underDialog,
 } from '@/lib/hooks/common/input/shortcut-guard';
+import { useEscape } from '@/lib/hooks/common/input/useEscape';
 import type { HudDirection } from '@/lib/utils/common/hud-layout';
 
 /** Block keys work from the page itself, the stage and the layer list */
@@ -88,15 +89,6 @@ export function useEditorShortcuts<Id extends string>(
 
         if (!editing || chordBlocked(e)) return;
 
-        if (e.key === 'Escape') {
-            if (!selected.id) return;
-
-            e.preventDefault();
-            selected.select(null);
-
-            return;
-        }
-
         const target = e.target as HTMLElement;
 
         const arrow = ARROWS[e.key];
@@ -125,6 +117,17 @@ export function useEditorShortcuts<Id extends string>(
         else if (e.shiftKey) edit.grow(arrow, id);
         else edit.nudge(arrow, id);
     };
+
+    useEscape(
+        editing && !!editor.selected.id,
+        (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey || chordBlocked(e)) return;
+
+            e.preventDefault();
+            editor.selected.select(null);
+        },
+        { target: 'window', preventDefault: false }
+    );
 
     const latest = useRef(handle);
 

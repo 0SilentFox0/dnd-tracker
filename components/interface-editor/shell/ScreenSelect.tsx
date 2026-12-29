@@ -18,7 +18,7 @@ export function ScreenSelect<Id extends string>({
 }: {
     view: LayoutEditorOf<Id>['view'];
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     return (
         <div className="relative">

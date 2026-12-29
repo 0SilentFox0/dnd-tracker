@@ -16,7 +16,7 @@ export function SaveState({
     dirty: boolean;
     at: number | null;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const locale = useLocale();
 

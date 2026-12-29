@@ -84,7 +84,7 @@ function PortraitField<Id extends string>({
     editor: LayoutEditorOf<Id>;
     id: HudKey<Id>;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const short = editor.view.portraitShort(id);
 
@@ -117,7 +117,7 @@ function FontField({
     value: NonNullable<HudStyle['font']>;
     onChange(font: NonNullable<HudStyle['font']>): void;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     return (
         <Field label={t('font')}>
@@ -147,7 +147,7 @@ function ResetStyle({
     untouched: boolean;
     onReset(): void;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     return (
         <>
@@ -181,7 +181,7 @@ function BgField({
     note?: ReactNode;
     onChange(bg: number, merge: boolean): void;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const written = useRef(false);
 
@@ -226,7 +226,7 @@ export function StyleTab<Id extends string>({
     editor: LayoutEditorOf<Id>;
     id: HudKey<Id>;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { draft, edit, def } = editor;
 

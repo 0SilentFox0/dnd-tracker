@@ -99,7 +99,7 @@ function Tool({
 }
 
 function CanvasTools({ stage }: { stage: ReturnType<typeof useStageView> }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const percent = `${Math.round(stage.zoom * 100)}%`;
 
@@ -149,7 +149,7 @@ export function ToolPanel<Id extends string>({
     editor: LayoutEditorOf<Id>;
     stage: ReturnType<typeof useStageView>;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const { view, edit, def } = editor;
 

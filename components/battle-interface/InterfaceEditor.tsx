@@ -25,6 +25,8 @@ export function InterfaceEditor({
 }) {
     const t = useTranslations('battleInterface');
 
+    const te = useTranslations('interfaceEditor');
+
     const editor = useLayoutEditor(campaignId, BATTLE_SCREEN);
 
     const scene = usePreviewScene(campaignId, rules, editor.view.viewer);
@@ -53,9 +55,9 @@ export function InterfaceEditor({
                     editor={editor}
                     text={{
                         title: t('title'),
-                        warnOff: t('editor.warnOff'),
+                        warnOff: te('editor.warnOff'),
                         nameOf: (id) => t(`blocks.${id}`),
-                        describe: (id) => t(`about.${id}`),
+                        describe: (id) => te(`about.${id}`),
                     }}
                     preview={(id, zone, size, look) => (
                         <BlockPreview

@@ -16,7 +16,7 @@ export function AudienceTab<Id extends string>({
     editor: LayoutEditorOf<Id>;
     id: HudKey<Id>;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { draft, edit, def } = editor;
 

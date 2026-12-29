@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 /** The call block: a button in a small slot, the room in a large one */
 export function CallSample() {
-    const t = useTranslations('battleInterface.preview');
+    const t = useTranslations('interfaceEditor.preview');
 
     const box = useHudSlot();
 

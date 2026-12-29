@@ -11,7 +11,7 @@ import { useStageView } from '../useStageView';
 
 import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 
-const STANDARD = '/bg/vey-strait-2k.webp';
+const STANDARD = '/standard.webp';
 
 const MAP = { id: 'm1', name: 'Cave', thumb: '/battle-maps/cave.webp' };
 
@@ -20,7 +20,7 @@ function renderBackdrop(campaignId: string, maps: unknown[] = [MAP]) {
 
     client.setQueryData(battleMapKeys.list(campaignId), maps);
 
-    return renderHook(() => useStageBackdrop(campaignId, '/standard.webp'), {
+    return renderHook(() => useStageBackdrop(campaignId, STANDARD), {
         wrapper: ({ children }: { children: ReactNode }) => (
             <QueryClientProvider client={client}>
                 {children}

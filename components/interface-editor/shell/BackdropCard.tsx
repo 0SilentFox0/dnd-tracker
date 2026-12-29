@@ -51,7 +51,7 @@ export function BackdropCard({
 }: {
     backdrop: ReturnType<typeof useStageBackdrop>;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const [open, setOpen] = useState(false);
 

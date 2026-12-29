@@ -14,7 +14,7 @@ export function ResetToast({
     onUndo(): void;
     onDismiss(): void;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     return (
         <div

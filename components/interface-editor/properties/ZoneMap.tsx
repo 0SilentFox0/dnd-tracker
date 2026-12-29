@@ -104,7 +104,7 @@ export function ZoneMap<Id extends string>({
     id: HudKey<Id>;
     nameOf(id: HudKey<Id>): string;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const { view, edit, draft, def } = editor;
 

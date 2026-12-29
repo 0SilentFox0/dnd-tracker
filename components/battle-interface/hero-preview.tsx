@@ -18,7 +18,7 @@ const SLOTS = { '1': { max: 4, current: 3 }, '2': { max: 2, current: 2 } };
 
 /** A caster, so a wide slot shows what fills it: the spell ribbon */
 export function HeroPreview() {
-    const t = useTranslations('battleInterface.preview.spells');
+    const t = useTranslations('interfaceEditor.preview.spells');
 
     const {
         roster: { hero },

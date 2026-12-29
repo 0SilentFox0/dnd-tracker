@@ -102,7 +102,11 @@ describe('useZoomAnchor', () => {
         fireEvent.wheel(box, { deltaY: -100 });
         expect(zoomTo).not.toHaveBeenCalled();
 
-        fireEvent.wheel(box, { deltaY: -100, ctrlKey: true });
+        // happy-dom's WheelEvent drops the modifier keys
+        const chord = new WheelEvent('wheel', { deltaY: -100 });
+
+        Object.defineProperty(chord, 'ctrlKey', { value: true });
+        fireEvent(box, chord);
         expect(zoomTo.mock.calls[0][0]).toBeGreaterThan(1);
     });
 

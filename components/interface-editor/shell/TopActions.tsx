@@ -18,7 +18,7 @@ function HistoryButtons<Id extends string>({
 }: {
     edit: LayoutEditorOf<Id>['edit'];
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const keys = useShortcutLabels();
 
@@ -60,7 +60,7 @@ export function TopActions<Id extends string>({
     editor: LayoutEditorOf<Id>;
     onPreview(): void;
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     const { edit, save } = editor;
 

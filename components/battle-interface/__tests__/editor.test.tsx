@@ -279,7 +279,8 @@ describe('InterfaceEditor', () => {
         expect(dock().hasAttribute('data-tight')).toBe(false);
 
         pick('dock');
-        fireEvent.change(field('width'), { target: { value: '400' } });
+        // under 660 px the labels go, under 440 the plate folds instead
+        fireEvent.change(field('width'), { target: { value: '500' } });
         fireEvent.keyDown(field('width'), { key: 'Enter' });
 
         expect(dock().hasAttribute('data-tight')).toBe(true);

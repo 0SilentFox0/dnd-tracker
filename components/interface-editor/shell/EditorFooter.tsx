@@ -37,7 +37,7 @@ export function PlayerEyesSwitch({
     /** one line, for the row under the stage in preview */
     thin?: boolean;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     return (
         <Label
@@ -114,7 +114,7 @@ function Tip<Id extends string>({
     editor: LayoutEditorOf<Id>;
     nameOf(id: HudKey<Id>): string;
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const { id } = selected;
 
@@ -163,7 +163,7 @@ export function EditorFooter<Id extends string>({
     reset: { disabled: boolean; run(): void };
     eyes: { checked: boolean; onCheckedChange(on: boolean): void };
 }) {
-    const t = useTranslations('battleInterface');
+    const t = useTranslations('interfaceEditor');
 
     const { view, selected, draft, edit, say, copyBlocked } = editor;
 

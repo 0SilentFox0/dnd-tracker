@@ -28,7 +28,7 @@ export function EditorLeft<Id extends string>({
     warnOffText: string;
     backdrop: ComponentProps<typeof BackdropCard>['backdrop'];
 }) {
-    const t = useTranslations('battleInterface.editor');
+    const t = useTranslations('interfaceEditor.editor');
 
     return (
         <aside aria-label={t('layers')} className={cn('ie-left', PANEL)}>
