@@ -41,12 +41,6 @@ html[data-palette='tavern'] .ie-head {
 }
 
 @media (max-width: 1439px) {
-    .ie-top {
-        grid-template-areas:
-            'logo title actions'
-            'logo tools tools';
-    }
-
     .ie-group :is(a, [role='radio']) {
         padding-inline: 0.5rem;
     }
@@ -81,6 +75,15 @@ html[data-palette='tavern'] .ie-head {
 
 .ie-logo {
     grid-area: logo;
+}
+
+/* too narrow for undo, preview and save beside the tools */
+@media (max-width: 1679px) {
+    .ie-shell .ie-top {
+        grid-template-areas:
+            'logo title actions'
+            'logo tools tools';
+    }
 }
 
 .ie-title {

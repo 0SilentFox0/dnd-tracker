@@ -205,7 +205,10 @@
     },
     "resetDone": "The layout was reset",
     "undoReset": "Undo",
-    "dismiss": "Close the message"
+    "dismiss": "Close the message",
+    "back": "Back",
+    "undoNone": "Nothing to undo",
+    "redoNone": "Nothing to redo"
   },
   "conflict": {
     "title": "The layout has changed",

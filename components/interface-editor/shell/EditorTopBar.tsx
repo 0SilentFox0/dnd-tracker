@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
+    ArrowLeft,
     Eye,
     Grid3x3,
     Magnet,
@@ -17,7 +18,6 @@ import {
 
 import { HudButton, HudIconButton, HudSegmented } from '@/components/hud';
 import { HudChipTabs, HudPill } from '@/components/hud/page';
-import { BrandMark } from '@/components/landing/parts';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { SaveButton } from '@/components/ui/save-button';
@@ -111,9 +111,10 @@ export function EditorTopBar<Id extends string>({
                 href={`/campaigns/${campaignId}/dm/rules`}
                 aria-label={t('editor.exit')}
                 title={t('editor.exit')}
-                className="ie-logo ds-interactive rounded-xl"
+                className="ie-logo ds-interactive flex flex-col items-center gap-0.5 rounded-xl border border-hud-line bg-hud-panel px-3 py-2 text-hud-ink"
             >
-                <BrandMark className="size-12 min-[1440px]:size-16" />
+                <ArrowLeft className="size-6" aria-hidden />
+                <span className="text-sm">{t('editor.back')}</span>
             </Link>
             <div className="ie-title flex min-w-0 items-center gap-3">
                 <h1 className="hud-sc truncate text-xl text-hud-ink">
@@ -132,24 +133,6 @@ export function EditorTopBar<Id extends string>({
                         {t(note)}
                     </p>
                 )}
-                <div className="ml-auto flex shrink-0 gap-1">
-                    <HudIconButton
-                        aria-label={t('editor.undo')}
-                        title={`${t('editor.undo')} (${keys.undo})`}
-                        disabled={!edit.canUndo}
-                        onClick={edit.undo}
-                    >
-                        <Undo2 className="size-4" aria-hidden />
-                    </HudIconButton>
-                    <HudIconButton
-                        aria-label={t('editor.redo')}
-                        title={`${t('editor.redo')} (${keys.redo})`}
-                        disabled={!edit.canRedo}
-                        onClick={edit.redo}
-                    >
-                        <Redo2 className="size-4" aria-hidden />
-                    </HudIconButton>
-                </div>
             </div>
             <div className="ie-tools flex flex-wrap items-center gap-2">
                 <div className="ie-group">
@@ -177,7 +160,8 @@ export function EditorTopBar<Id extends string>({
                         onValueChange={edit.preset}
                         classNames={{ root: 'flex-nowrap gap-1' }}
                     />
-                    <span className="h-5 w-px bg-hud-faint-deco" aria-hidden />
+                </div>
+                <div className="ie-group">
                     <HudSegmented
                         id="hud-viewer"
                         label={t('editor.viewer')}
@@ -249,6 +233,36 @@ export function EditorTopBar<Id extends string>({
                 </div>
             </div>
             <div className="ie-actions flex items-center justify-end gap-2">
+                <div className="flex gap-1">
+                    <HudIconButton
+                        size="md"
+                        aria-label={t('editor.undo')}
+                        title={
+                            edit.canUndo
+                                ? `${t('editor.undo')} (${keys.undo})`
+                                : t('editor.undoNone')
+                        }
+                        aria-disabled={!edit.canUndo || undefined}
+                        className="text-hud-ink aria-disabled:opacity-40"
+                        onClick={edit.undo}
+                    >
+                        <Undo2 className="size-5" aria-hidden />
+                    </HudIconButton>
+                    <HudIconButton
+                        size="md"
+                        aria-label={t('editor.redo')}
+                        title={
+                            edit.canRedo
+                                ? `${t('editor.redo')} (${keys.redo})`
+                                : t('editor.redoNone')
+                        }
+                        aria-disabled={!edit.canRedo || undefined}
+                        className="text-hud-ink aria-disabled:opacity-40"
+                        onClick={edit.redo}
+                    >
+                        <Redo2 className="size-5" aria-hidden />
+                    </HudIconButton>
+                </div>
                 <Button
                     variant="outline"
                     title={t('editor.preview')}
