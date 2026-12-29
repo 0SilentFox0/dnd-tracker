@@ -12,6 +12,7 @@ import { HudIconButton } from '@/components/hud';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { useMagicResources } from '@/lib/hooks/characters';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { SheetMagicLayer } from '@/types/characters/sheet';
 
 /** The reserves a campaign payment keeps on the hero */
@@ -96,7 +97,7 @@ function ManaRow({ pool }: { pool: NonNullable<SheetMagicLayer['pool']> }) {
     const step = max >= 100 ? 10 : 1;
 
     const setLeft = (left: number) =>
-        magic.setMana(pool, Math.max(0, Math.min(max, left)));
+        magic.setMana(pool, clamp(left, 0, max));
 
     return (
         <div className="flex flex-wrap items-end gap-2">
