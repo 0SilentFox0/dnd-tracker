@@ -54,10 +54,12 @@ export function scaleSearchEntries(
 
 const norm = (value: string) => value.toLocaleLowerCase().trim();
 
-export function searchRules(
-    index: readonly RulesSearchEntry[],
-    query: string
-): RulesSearchEntry[] {
+export function searchRules<
+    Entry extends Pick<
+        RulesSearchEntry,
+        'label' | 'description' | 'keywords'
+    >,
+>(index: readonly Entry[], query: string): Entry[] {
     const words = norm(query).split(/\s+/).filter(Boolean);
 
     if (words.length === 0) return [...index];

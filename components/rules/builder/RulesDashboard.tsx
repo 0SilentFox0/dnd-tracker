@@ -9,6 +9,7 @@ import { RulesTocFilter } from '../RulesTocFilter';
 import { useRulesBuilder } from './builder-context';
 import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
+import { InterfaceTile } from './InterfaceTile';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 import { RulesSearchResults } from './RulesSearchResults';
 
@@ -56,11 +57,6 @@ export function RulesDashboard() {
                             {tRules('ruleBook.playerView')}
                         </Link>
                     </Button>
-                    <Button asChild variant="outline">
-                        <Link href={`/campaigns/${campaignId}/dm/interface`}>
-                            {t('builder.battleInterface')}
-                        </Link>
-                    </Button>
                     <Button type="button" variant="outline" disabled>
                         {t('builder.presets')}
                         <ChevronDown aria-hidden />
@@ -81,6 +77,7 @@ export function RulesDashboard() {
                                 </li>
                             ))}
                     </ul>
+                    <InterfaceTile />
                     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {views
                             .filter(

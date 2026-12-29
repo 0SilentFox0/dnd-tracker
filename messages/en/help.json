@@ -212,7 +212,7 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" button, \"World map\" tab) or from the map settings. The battle screen has its own layout.",
+        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" tile, \"World map\") or from the map settings. The battle screen has its own layout.",
         "b1": "The \"Map interface\" button in the map settings."
       },
       "s1": {

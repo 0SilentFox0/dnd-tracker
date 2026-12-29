@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { useRulesBuilder } from './builder-context';
+import { InterfaceTile, useInterfaceTileText } from './InterfaceTile';
 
 import { ART_FRAME_CLASS, ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { useText } from '@/lib/i18n/react/use-text';
@@ -23,6 +24,8 @@ export function RulesSearchResults({ query }: { query: string }) {
     const tReady = useTranslations('rules.readyMechanics');
 
     const text = useText();
+
+    const tile = useInterfaceTileText();
 
     const { form, active, views, labelOf, descriptionOf, hrefOf } =
         useRulesBuilder();
@@ -63,6 +66,24 @@ export function RulesSearchResults({ query }: { query: string }) {
         query
     );
 
+    const screens = Object.values(tile.screens);
+
+    const hasTile =
+        searchRules(
+            [
+                {
+                    label: tile.title,
+                    description: tile.hint,
+                    keywords: screens
+                        .flatMap(({ name, line }) => [name, line])
+                        .join(' '),
+                },
+            ],
+            query
+        ).length > 0;
+
+    if (results.length === 0 && hasTile) return <InterfaceTile />;
+
     if (results.length === 0)
         return (
             <p className="py-6 text-center text-hud-muted">
@@ -71,30 +92,33 @@ export function RulesSearchResults({ query }: { query: string }) {
         );
 
     return (
-        <ul
-            className={cn(ART_FRAME_CLASS, 'divide-y divide-hud-edge')}
-            data-slot="rules-results"
-        >
-            {results.map((entry) => (
-                <li key={entry.key}>
-                    <Link
-                        href={`${hrefOf(entry.group, entry.subgroup)}${entry.tab ? `&tab=${entry.tab}` : ''}`}
-                        className="block px-4 py-3 hover:bg-hud-panel-2"
-                    >
-                        <span className="flex flex-wrap items-baseline gap-x-3">
-                            <span className={cn(ART_TITLE_CLASS, 'text-lg')}>
-                                {entry.label}
+        <div className="space-y-4">
+            {hasTile && <InterfaceTile />}
+            <ul
+                className={cn(ART_FRAME_CLASS, 'divide-y divide-hud-edge')}
+                data-slot="rules-results"
+            >
+                {results.map((entry) => (
+                    <li key={entry.key}>
+                        <Link
+                            href={`${hrefOf(entry.group, entry.subgroup)}${entry.tab ? `&tab=${entry.tab}` : ''}`}
+                            className="block px-4 py-3 hover:bg-hud-panel-2"
+                        >
+                            <span className="flex flex-wrap items-baseline gap-x-3">
+                                <span className={cn(ART_TITLE_CLASS, 'text-lg')}>
+                                    {entry.label}
+                                </span>
+                                <span className="text-xs text-hud-muted">
+                                    {t(`groups.${entry.group}`)}
+                                </span>
                             </span>
-                            <span className="text-xs text-hud-muted">
-                                {t(`groups.${entry.group}`)}
+                            <span className="line-clamp-2 text-base text-hud-muted">
+                                {entry.description}
                             </span>
-                        </span>
-                        <span className="line-clamp-2 text-base text-hud-muted">
-                            {entry.description}
-                        </span>
-                    </Link>
-                </li>
-            ))}
-        </ul>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </div>
     );
 }

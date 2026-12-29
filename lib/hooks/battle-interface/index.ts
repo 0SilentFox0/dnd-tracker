@@ -7,6 +7,7 @@ export {
     type NoticeAt,
     useLayoutEditor,
 } from './useLayoutEditor';
+export { useLoadedUiLayout } from './useLoadedUiLayout';
 export { type Backdrop, useStageBackdrop } from './useStageBackdrop';
 export { useStageDrag } from './useStageDrag';
 export { useStageView } from './useStageView';
