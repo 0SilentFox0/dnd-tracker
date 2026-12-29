@@ -160,7 +160,6 @@
     "saveRoll": "Saving throw",
     "book": {
       "title": "Spellbook",
-      "toList": "To the list",
       "reaction": "Reaction: {trigger}",
       "castingRounds": "{rounds, plural, one {# round} other {# rounds}} of casting · an action and concentration are needed every turn",
       "startCasting": "Start casting",

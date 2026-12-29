@@ -132,7 +132,7 @@ export default function SpellBattlePreviewPanel({
                 <div
                     className={cn(
                         book &&
-                            'spell-book-border mb-2 rounded-sm border p-[3px]'
+                            'spell-book-border @container mb-2 rounded-sm border p-[3px]'
                     )}
                 >
                     <div
@@ -141,11 +141,13 @@ export default function SpellBattlePreviewPanel({
                         className={cn(
                             'relative grid gap-x-6 py-3',
                             book
-                                ? 'px-7 py-5 outline outline-1 -outline-offset-[1px] outline-[color-mix(in_srgb,var(--book-accent,#7a2a1f)_50%,transparent)]'
+                                ? 'gap-y-1.5 px-2 py-3 @[18rem]:px-7 @[18rem]:py-5 outline outline-1 -outline-offset-[1px] outline-[color-mix(in_srgb,var(--book-accent,#7a2a1f)_50%,transparent)]'
                                 : 'mb-2',
-                            others.length
-                                ? 'grid-cols-2'
-                                : 'grid-cols-1 justify-items-center'
+                            !others.length
+                                ? 'grid-cols-1 justify-items-center'
+                                : book
+                                  ? 'grid-cols-1 @[18rem]:grid-cols-2'
+                                  : 'grid-cols-2'
                         )}
                         style={
                             book

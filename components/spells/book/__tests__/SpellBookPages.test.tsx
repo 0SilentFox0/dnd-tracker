@@ -38,3 +38,20 @@ describe('SpellDetail utility badge', () => {
         expect(screen.getByText('preview')).toBeTruthy();
     });
 });
+
+describe('SpellDetail texts', () => {
+    it('renders markdown and translates a known casting time', () => {
+        render(
+            <SpellDetail
+                spell={{
+                    ...spell('native'),
+                    description: 'A **bold** word',
+                    casting: { text: '1minute' },
+                }}
+            />
+        );
+
+        expect(screen.getByText('bold').tagName).toBe('STRONG');
+        expect(screen.queryByText('1minute')).toBeNull();
+    });
+});

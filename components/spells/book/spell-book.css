@@ -16,8 +16,14 @@
 .sb-flow { height: 100%; columns: 1; column-gap: 40px; column-fill: auto; translate: calc(var(--sb-page, 0) * (-100% - 40px)) 0; orphans: 2; widows: 2; }
 .sb-keep, .sb-flow :is(img, button, label, table) { break-inside: avoid; }
 .sb-footer { flex: none; }
-.sb-footer:not(:empty) { padding-top: 8px; }
-.sb-back { flex: none; height: 36px; background: var(--book-page); font-size: 14px; }
+.sb-footer { display: flex; align-items: flex-start; gap: 8px; }
+.sb-footer:has(button, p) { padding-top: 8px; }
+.sb-footer-slot { flex: 1; min-width: 0; }
+.sb-back { display: flex; flex: none; width: 44px; height: 48px; align-items: center; justify-content: center; border-width: 1px; }
+.sb-head { display: flex; flex-direction: column; }
+.sb-tab { height: 32px; }
+.sb-tab:hover { height: 36px; }
+.sb-tab-active, .sb-tab-active:hover { height: 44px; }
 /* rows have fixed heights, the pages are counted by them */
 .sb-list .book-column { gap: 0; }
 
@@ -25,15 +31,36 @@
   .sb .book-shell { --book-margin: 22px; }
 }
 
+/* low windows: the level and the school tabs share a row */
+@media (max-height: 760px) {
+  .sb-head { flex-direction: row-reverse; align-items: flex-start; gap: 8px; }
+  .sb-head .spell-book-tabs { flex: 1; justify-content: flex-end; margin-bottom: 0; }
+  .sb-tab, .sb-tab:hover { height: 28px; }
+  .sb-tab-active, .sb-tab-active:hover { height: 34px; }
+  .sb-list-title { display: none; }
+}
+
 /* a phone on its side */
 @media (max-height: 500px) {
   .spellbook-dialog[data-slot='dialog-content'] { padding: 6px; gap: 4px; }
-  .sb .book-shell { --book-board: 6px; --book-leaves: 9px; }
-  .sb .book-page { padding-top: 14px; padding-bottom: 4px; font-size: 16px; }
+  /* still read out, not seen */
+  .spellbook-dialog[data-slot='dialog-content'] > [data-slot='dialog-header'] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sb .book-shell { --book-board: 6px; --book-leaves: 9px; --book-margin: 30px; }
+  .sb .book-page { padding-top: 10px; padding-bottom: 2px; font-size: 16px; }
+  .sb .book-page::before { inset: 6px; }
+  .sb .book-page-number { padding-top: 0; font-size: 14px; line-height: 18px; }
   .sb .book-corner, .sb .book-clasp { display: none; }
-  .sb-list-title { display: none; }
-  .sb-marks { top: 4px; bottom: 4px; gap: 2px; }
+  /* room for the close button of the dialog above */
+  .sb-marks { top: 40px; bottom: 4px; gap: 2px; }
   .sb-mark { padding-bottom: 2px; }
   .sb-mark-label { flex-direction: row; gap: 3px; }
-  .sb-back { height: 28px; }
+  .sb-spell-head { gap: 8px; }
+  .sb-spell-head > span { width: 40px; height: 40px; }
+  .sb-spell-head > span :is(img, svg) { width: 28px; height: 28px; }
+  .sb-desc { margin-top: 8px; font-size: 17px; line-height: 22px; }
+  .sb-facts { margin-top: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sb-facts > div { min-height: 0; padding: 0 8px; border-right-width: 0; line-height: 20px; }
+  .sb .spell-book-seal { height: 40px; font-size: 16px; }
+  .sb-footer:has(button, p) { padding-top: 4px; }
+  .sb-back { height: 44px; }
 }

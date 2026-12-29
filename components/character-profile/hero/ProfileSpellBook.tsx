@@ -44,7 +44,7 @@ export function ProfileSpellBook({
         <ResponsiveDialog
             open={open}
             onOpenChange={onOpenChange}
-            title={showDetail && !wide ? t('toList') : t('title')}
+            title={t('title')}
             size="lg"
             className={cn(
                 HUD_SURFACE,

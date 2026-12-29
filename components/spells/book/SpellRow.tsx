@@ -7,9 +7,12 @@ import { useSpellLabels } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
 import type { BookSpell } from '@/types/content/spells';
 
-const SIZES = {
-    wide: { row: 'h-[84px]', frame: 'size-16', icon: 'size-[52px]', px: 52 },
-    narrow: { row: 'h-[72px]', frame: 'size-11', icon: 'size-[30px]', px: 30 },
+const sizeOf = (row: number) => {
+    if (row >= 84) return { frame: 'size-16', icon: 'size-[52px]', px: 52 };
+
+    return row >= 64
+        ? { frame: 'size-11', icon: 'size-[30px]', px: 30 }
+        : { frame: 'size-9', icon: 'size-6', px: 24 };
 };
 
 interface SpellRowExtras {
@@ -20,14 +23,14 @@ interface SpellRowExtras {
 export function SpellRow({
     spell,
     school,
-    wide,
+    height,
     picked,
     extras = {},
     onPick,
 }: {
     spell: BookSpell;
     school: { name: string; color?: string | null };
-    wide: boolean;
+    height: number;
     picked: boolean;
     extras?: SpellRowExtras;
     onPick: (spell: BookSpell) => void;
@@ -38,7 +41,7 @@ export function SpellRow({
 
     const { formula, badge } = extras;
 
-    const size = wide ? SIZES.wide : SIZES.narrow;
+    const size = sizeOf(height);
 
     const hints = [
         spell.resolution?.kind === 'save' && t('hintSave'),
@@ -52,9 +55,10 @@ export function SpellRow({
         <HudButton
             type="button"
             onClick={() => onPick(spell)}
+            style={{ height }}
             className={cn(
                 'spell-book-border flex w-full items-center gap-3 border-b px-2 text-left',
-                size.row,
+                height < 64 && 'leading-5',
                 picked && 'spell-book-choice'
             )}
         >

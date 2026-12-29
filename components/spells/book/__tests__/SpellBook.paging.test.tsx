@@ -64,3 +64,26 @@ describe('SpellBookPages turning', () => {
         expect(overlay().childElementCount).toBe(0);
     });
 });
+
+describe('SpellBookPages on one page', () => {
+    it('has a single way back, at the foot of the spell page', () => {
+        const run = vi.fn();
+
+        render(
+            <SpellBookPages
+                byLevel={byLevel}
+                page={{ level: 1, slotOf: () => 1, onLevel: vi.fn() }}
+                pick={{ pickedId: 'a', onPick: vi.fn() }}
+                layout={{
+                    wide: false,
+                    showDetail: true,
+                    back: { label: 'Back', run },
+                }}
+                detail={<p>detail</p>}
+            />
+        );
+
+        expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(1);
+    });
+});
+

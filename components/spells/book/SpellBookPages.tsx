@@ -1,13 +1,14 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
 import './spell-book.css';
 import { BookSpread } from '@/components/common/book/BookSpread';
-import { HudButton } from '@/components/hud';
 import { HudPill } from '@/components/hud/page';
+import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
 import { LevelBookmarks } from '@/components/spells/book/LevelBookmarks';
 import { SpellDetailPages } from '@/components/spells/book/SpellDetailPages';
 import { SpellListPage } from '@/components/spells/book/SpellListPage';
@@ -16,6 +17,7 @@ import { SpellIcon } from '@/components/spells/SpellIcon';
 import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import { useColumnPages } from '@/lib/hooks/common';
 import {
+    useCastingTimeText,
     useSchoolFilter,
     useSpellBookTurns,
     useSpellLabels,
@@ -23,6 +25,7 @@ import {
 } from '@/lib/hooks/spells';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { cn } from '@/lib/utils';
+import { markdownToDoc } from '@/lib/utils/scenario/markdown/parse';
 import {
     anyBattleMapEffectsOf,
     isUtilitySpell,
@@ -70,10 +73,10 @@ export function SpellBookPages({
 
     const filter = useSchoolFilter(byLevel, level);
 
-    const [listHeight, setListHeight] = useState(0);
+    const [listRoom, setListRoom] = useState({ height: 0, width: 0 });
 
     const list = useSpellPages(filter.shown, {
-        height: listHeight,
+        room: listRoom,
         wide,
         headings: filter.isAll,
         resetKey: `${level}:${filter.school}`,
@@ -104,15 +107,23 @@ export function SpellBookPages({
             level={level}
             filter={filter}
             rows={list.rows}
-            wide={wide}
+            metrics={list.metrics}
             pick={{ ...pick, onPick: turns.toSpell }}
             onSchool={turns.toSchool}
-            onHeight={setListHeight}
+            onRoom={setListRoom}
         />
     );
 
     const detailPage = detail ? (
-        <SpellDetailPages flowRef={setFlow} columns={columns}>
+        <SpellDetailPages
+            flowRef={setFlow}
+            columns={columns}
+            back={
+                !wide && showDetail && back
+                    ? { label: back.label, run: turns.leave }
+                    : undefined
+            }
+        >
             {detail}
         </SpellDetailPages>
     ) : (
@@ -151,15 +162,6 @@ export function SpellBookPages({
                     },
                 }}
             />
-            {!wide && showDetail && back && (
-                <HudButton
-                    type="button"
-                    onClick={turns.leave}
-                    className="sb-back spell-book spell-book-accent hud-sc"
-                >
-                    {back.label}
-                </HudButton>
-            )}
         </div>
     );
 }
@@ -196,6 +198,15 @@ export function SpellDetail({
 
     const labels = useSpellLabels();
 
+    const castingText = useCastingTimeText();
+
+    const campaignId = useParams<{ id?: string }>()?.id ?? '';
+
+    const description = useMemo(
+        () => markdownToDoc(spell.description ?? ''),
+        [spell.description]
+    );
+
     const effectsOf = { effects: spell.spellEffects ?? [] };
 
     const rows = [
@@ -221,7 +232,7 @@ export function SpellDetail({
                 : labels.resolution({ kind: 'auto' }),
         ],
         [t('cost'), labels.cost(spell.cost ?? 'action')],
-        ...(spell.casting?.text ? [[t('time'), spell.casting.text]] : []),
+        ...(spell.casting?.text ? [[t('time'), castingText(spell.casting.text)]] : []),
     ];
 
     const dropCap =
@@ -229,7 +240,7 @@ export function SpellDetail({
 
     return (
         <>
-            <div className="sb-keep flex items-center gap-4">
+            <div className="sb-keep sb-spell-head flex items-center gap-4">
                 <span className="spell-book-border spell-book-accent flex size-16 items-center justify-center border bg-[color-mix(in_srgb,var(--book-accent,#7a2a1f)_10%,transparent)]">
                     <SpellIcon
                         spell={spell}
@@ -262,9 +273,9 @@ export function SpellDetail({
                     <HudPill tone="meta">{t('mapOnly')}</HudPill>
                 )}
             {spell.description && (
-                <p
+                <div
                     className={cn(
-                        'mt-4 border-l-4 pl-4 text-xl leading-7 font-medium italic',
+                        'sb-desc mt-4 space-y-2 border-l-4 pl-4 text-xl leading-7 font-medium italic',
                         dropCap
                     )}
                     style={{
@@ -272,13 +283,16 @@ export function SpellDetail({
                         color: 'var(--book-ink, #3b2716)',
                     }}
                 >
-                    {spell.description}
-                </p>
+                    <ScenarioRichText
+                        doc={description}
+                        campaignId={campaignId}
+                    />
+                </div>
             )}
             {spell.executionMode !== 'manual' && (
                 <div
                     data-keep
-                    className="sb-keep spell-book-border mt-4 grid grid-cols-2 border-t"
+                    className="sb-keep sb-facts spell-book-border mt-4 grid grid-cols-2 border-t"
                 >
                     {rows.map(([a, b]) => (
                         <div

@@ -237,9 +237,8 @@
     "castFailed": "Could not cast the spell.",
     "castTestPassed": "Test passed.",
     "castTestFailed": "Test failed.",
-    "toList": "← To the list",
     "title": "Spellbook",
-    "back": "← Back"
+    "back": "Back"
   },
   "transfer": {
     "confirm": "Give “{artifact}” to {hero}?",

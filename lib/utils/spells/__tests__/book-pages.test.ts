@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     paginateSpells,
     SPELL_ROW,
+    spellListMetrics,
     type SpellSchoolGroup,
 } from '@/lib/utils/spells/book-pages';
 
@@ -63,5 +64,41 @@ describe('paginateSpells', () => {
         });
 
         expect(page.every((r) => r.kind === 'spell')).toBe(true);
+    });
+
+    it('shares a row between two columns and fits more spells on a page', () => {
+        const two = { height: 172, row: 48, heading: 28, columns: 2 };
+
+        const [first] = paginateSpells([group('a', 9)], two);
+
+        expect(spellIds([first])).toHaveLength(6);
+    });
+
+    it('starts a new school on a new row', () => {
+        const two = { height: 152, row: 48, heading: 28, columns: 2 };
+
+        const pages = paginateSpells([group('a', 1), group('b', 1)], two);
+
+        expect(pages).toHaveLength(1);
+        expect(pages[0]).toHaveLength(4);
+    });
+});
+
+describe('spellListMetrics', () => {
+    it('shrinks rows with the room and goes to two columns when wide and low', () => {
+        expect(spellListMetrics({ height: 250, width: 600 }, false)).toEqual({
+            ...SPELL_ROW.low,
+            columns: 2,
+        });
+        expect(spellListMetrics({ height: 430, width: 500 }, true)).toEqual({
+            ...SPELL_ROW.compact,
+            columns: 1,
+        });
+        expect(spellListMetrics({ height: 700, width: 500 }, true).row).toBe(
+            SPELL_ROW.wide
+        );
+        expect(spellListMetrics({ height: 0, width: 0 }, false).row).toBe(
+            SPELL_ROW.narrow
+        );
     });
 });

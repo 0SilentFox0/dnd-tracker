@@ -4,14 +4,14 @@ import { useMemo, useState } from 'react';
 
 import {
     paginateSpells,
-    SPELL_ROW,
+    spellListMetrics,
     type SpellSchoolGroup,
 } from '@/lib/utils/spells/book-pages';
 
 export function useSpellPages(
     groups: SpellSchoolGroup[],
     opts: {
-        height: number;
+        room: { height: number; width: number };
         wide: boolean;
         /** Default: true */
         headings?: boolean;
@@ -19,18 +19,23 @@ export function useSpellPages(
         resetKey?: string;
     }
 ) {
-    const { height, wide, headings = true, resetKey = '' } = opts;
+    const { room, wide, headings = true, resetKey = '' } = opts;
 
     const [stored, setStored] = useState({ key: resetKey, page: 0 });
+
+    const { row, heading, columns } = spellListMetrics(room, wide);
+
+    const { height } = room;
 
     const sheets = useMemo(
         () =>
             paginateSpells(groups, {
                 height,
-                row: wide ? SPELL_ROW.wide : SPELL_ROW.narrow,
-                heading: headings ? SPELL_ROW.school : 0,
+                row,
+                heading: headings ? heading : 0,
+                columns,
             }),
-        [groups, height, wide, headings]
+        [groups, height, row, heading, headings, columns]
     );
 
     const pages = Math.max(1, sheets.length);
@@ -38,6 +43,7 @@ export function useSpellPages(
     const page = Math.min(stored.key === resetKey ? stored.page : 0, pages - 1);
 
     return {
+        metrics: { row, heading, columns },
         rows: sheets[page] ?? [],
         page,
         pages,

@@ -5,6 +5,24 @@ import { useLayoutEffect, useState } from 'react';
 /** Must match `column-gap` of the flow */
 const GAP = 40;
 
+function scaleTallBlocks(flow: HTMLElement) {
+    const keeps = [...flow.querySelectorAll<HTMLElement>('[data-keep]')];
+
+    for (const el of keeps) el.style.zoom = '';
+
+    // inside columns a tall block is already cut up and reports the page height
+    flow.style.columns = 'auto';
+
+    const heights = keeps.map((el) => el.getBoundingClientRect().height);
+
+    flow.style.columns = '';
+
+    keeps.forEach((el, i) => {
+        if (flow.clientHeight > 0 && heights[i] > flow.clientHeight)
+            el.style.zoom = String(flow.clientHeight / heights[i]);
+    });
+}
+
 /**
  * Pages of live content: the flow is one CSS column of fixed height, what does not fit goes to
  * further columns. Unlike measured copies this keeps a single instance of stateful controls.
@@ -24,16 +42,7 @@ export function useColumnPages(resetKey: string) {
         const measure = () => {
             if (!flow.clientWidth) return;
 
-            for (const el of flow.querySelectorAll<HTMLElement>(
-                '[data-keep]'
-            )) {
-                el.style.zoom = '';
-
-                const height = el.getBoundingClientRect().height;
-
-                if (flow.clientHeight > 0 && height > flow.clientHeight)
-                    el.style.zoom = String(flow.clientHeight / height);
-            }
+            scaleTallBlocks(flow);
 
             const count = Math.max(
                 1,

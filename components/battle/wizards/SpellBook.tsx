@@ -46,7 +46,7 @@ export function SpellBook({ book }: { book: Book }) {
             <ResponsiveDialog
                 open={open}
                 onOpenChange={(o) => !o && actions.close()}
-                title={showDetail && !wide ? `← ${tw('toList')}` : tw('title')}
+                title={tw('title')}
                 size="lg"
                 className={cn(
                     HUD_SURFACE,
@@ -84,7 +84,7 @@ export function SpellBook({ book }: { book: Book }) {
                         showDetail,
                         back: canGoBack(state)
                             ? {
-                                  label: `← ${tc('back')}`,
+                                  label: tc('back'),
                                   run: actions.back,
                               }
                             : undefined,

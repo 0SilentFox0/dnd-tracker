@@ -128,6 +128,8 @@
     "previousPage": "Попередня сторінка",
     "nextPage": "Наступна сторінка",
     "time": "Час накладання",
+        "minutes": "{n} хв",
+        "hours": "{n} год",
     "title": "Книга заклинань",
     "allSchools": "Усі",
     "schoolsAria": "Школи магії",
