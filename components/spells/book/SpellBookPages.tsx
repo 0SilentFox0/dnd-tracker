@@ -119,7 +119,7 @@ export function SpellBookPages({
             flowRef={setFlow}
             columns={columns}
             back={
-                !wide && showDetail && back
+                !wide && showDetail && back && turns.leave
                     ? { label: back.label, run: turns.leave }
                     : undefined
             }
