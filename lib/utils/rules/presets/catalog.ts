@@ -1,3 +1,5 @@
+import { RULE_PRESET_IDS, type RulePresetId } from './ids';
+
 import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 import { ACTION_BUDGET_PRESETS } from '@/lib/utils/rules/action-budgets/presets';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
@@ -15,20 +17,12 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import { metaOf } from '@/lib/utils/rules/systems/meta';
 
-export const RULE_PRESET_IDS = [
-    'threeActions',
-    'manaThreeActions',
-    'darkRoad',
-    'fightingSpirit',
-    'windsMana',
-] as const;
-
-export type RulePresetId = (typeof RULE_PRESET_IDS)[number];
-
 export type PresetSections = Pick<
     Ruleset,
     'actionBudgets' | 'magicLayers' | 'scales' | 'customMechanics'
 >;
+
+export { RULE_PRESET_IDS, type RulePresetId };
 
 /** Translates the names a preset stores in the campaign */
 export type PresetText = (key: AppMessageKey) => string;

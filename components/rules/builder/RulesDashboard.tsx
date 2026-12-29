@@ -3,18 +3,20 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ChevronDown } from 'lucide-react';
 
 import { RulesTocFilter } from '../RulesTocFilter';
 import { useRulesBuilder } from './builder-context';
+import { ConflictSummary } from './ConflictSummary';
 import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 import { RulesSearchResults } from './RulesSearchResults';
+import { SimulatorButton } from './SimulatorButton';
 
 import { ART_TITLE_CLASS } from '@/components/hud/art-card-classes';
 import { HudPage } from '@/components/hud/page';
 import { RulesHistoryDialog } from '@/components/rules/history/RulesHistoryDialog';
+import { LazyPresetMenu } from '@/components/rules/presets/LazyPresetMenu';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
@@ -51,6 +53,7 @@ export function RulesDashboard() {
                         labelOf={labelOf}
                         onRestored={rules.reset}
                     />
+                    <SimulatorButton />
                     <Button asChild variant="outline">
                         <Link href={`/campaigns/${campaignId}/rules`}>
                             {tRules('ruleBook.playerView')}
@@ -61,13 +64,11 @@ export function RulesDashboard() {
                             {t('builder.battleInterface')}
                         </Link>
                     </Button>
-                    <Button type="button" variant="outline" disabled>
-                        {t('builder.presets')}
-                        <ChevronDown aria-hidden />
-                    </Button>
+                    <LazyPresetMenu />
                 </div>
             </header>
             <RulesUnsavedStrip />
+            <ConflictSummary />
             {query.trim() ? (
                 <RulesSearchResults query={query} />
             ) : (

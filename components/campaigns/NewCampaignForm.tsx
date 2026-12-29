@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { TemplatePicker } from '@/components/campaigns/templates/TemplatePicker';
 import { HudForm, HudFormPage, HudSection } from '@/components/hud/form';
+import { LazyPresetPicker } from '@/components/rules/presets/LazyPresetPicker';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
@@ -17,6 +18,7 @@ import {
 } from '@/lib/hooks/campaigns';
 import { useFormGuard, useNavigateFresh, useNotify } from '@/lib/hooks/common';
 import { errorMessage } from '@/lib/utils/common/error-message';
+import type { RulePresetId } from '@/lib/utils/rules/presets/ids';
 import { moduleCatalog } from '@/lib/utils/rules/systems/catalog';
 
 /** Opens the new campaign, or says why there is none */
@@ -57,12 +59,23 @@ export function NewCampaignForm() {
         selection,
         setSelection,
         name: templateName,
+        system: templateSystem,
         isLoading: templatesLoading,
     } = useTemplateSelection();
 
     const defaultSystem = moduleCatalog().presets[0]?.key;
 
     const needsSystem = !selection.file && !selection.templateId;
+
+    const [rulesPreset, setRulesPreset] = useState<RulePresetId>();
+
+    // an imported file brings its rules as they are
+    const presetSystem =
+        selection.file || templatesLoading
+            ? undefined
+            : needsSystem
+              ? defaultSystem
+              : templateSystem;
 
     const create = useCreateCampaign();
 
@@ -71,7 +84,12 @@ export function NewCampaignForm() {
     const loading = create.isPending || importCampaign.isPending;
 
     useFormGuard(
-        !!(formData.name || formData.description || selection.file),
+        !!(
+            formData.name ||
+            formData.description ||
+            selection.file ||
+            rulesPreset
+        ),
         create.isSuccess || importCampaign.isSuccess
     );
 
@@ -94,6 +112,7 @@ export function NewCampaignForm() {
                 contentLocale: selection.contentLocale,
                 ...(needsSystem &&
                     defaultSystem && { system: { key: defaultSystem } }),
+                ...(presetSystem && rulesPreset && { rulesPreset }),
             },
             outcome
         );
@@ -163,6 +182,13 @@ export function NewCampaignForm() {
                     </div>
                 </HudSection>
                 <TemplatePicker value={selection} onChange={setSelection} />
+                {presetSystem && (
+                    <LazyPresetPicker
+                        system={presetSystem}
+                        value={rulesPreset}
+                        onChange={setRulesPreset}
+                    />
+                )}
             </HudForm>
         </HudFormPage>
     );

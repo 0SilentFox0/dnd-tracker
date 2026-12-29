@@ -28,5 +28,20 @@
   "mechanics": {
     "fatigue": "A battle tires",
     "psyche": "An ally falls"
+  },
+  "unchanged": "The rules are already like this",
+  "refused": {
+    "tooManyMechanics": "Too many mechanics of your own: the preset does not fit. Remove a few.",
+    "tooManyScales": "Too many scales of your own: the preset does not fit. Remove a few."
+  },
+  "confirm": {
+    "sections": "These sections change:",
+    "unsaved": "Your unsaved changes in them will be replaced.",
+    "apply": "Apply"
+  },
+  "picker": {
+    "title": "Rules",
+    "hint": "You can change the preset later on the rules screen.",
+    "standardHint": "The rules of the template as they are."
   }
 }

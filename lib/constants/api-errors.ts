@@ -104,6 +104,7 @@ export const API_ERRORS = {
     INVALID_RULES: 'errors.invalidRules',
     SYSTEM_LOCKED: 'errors.systemLocked',
     SYSTEM_WITH_TEMPLATE: 'errors.systemWithTemplate',
+    RULES_PRESET_UNAVAILABLE: 'errors.rulesPresetUnavailable',
     SYSTEM_LEVELS_UNSUPPORTED: 'errors.systemLevelsUnsupported',
     EFFECT_OUTSIDE_COMPOSITION: 'errors.effectOutsideComposition',
     LIMIT_OUTSIDE_COMPOSITION: 'errors.limitOutsideComposition',
