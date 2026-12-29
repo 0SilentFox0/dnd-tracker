@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, type LucideIcon } from 'lucide-react';
 
 import { refusalText } from '../refusal-text';
 
@@ -13,6 +13,7 @@ import {
     baseOf,
     type HudKey,
     type HudZone,
+    type ResolvedHudOf,
     type ZoneState,
 } from '@/lib/utils/common/hud-layout';
 
@@ -86,7 +87,8 @@ export function ZoneMap<Id extends string>({
             : name;
     };
 
-    const placed = view.resolved?.placed ?? {};
+    const placed: ResolvedHudOf<HudKey<Id>>['placed'] =
+        view.resolved?.placed ?? {};
 
     return (
         <div className="space-y-1">
@@ -100,7 +102,7 @@ export function ZoneMap<Id extends string>({
                         {(Object.keys(placed) as HudKey<Id>[]).map((key) => {
                             const px = placed[key]?.px;
 
-                            const Icon = def.icons[baseOf<Id>(key)];
+                            const Icon: LucideIcon = def.icons[baseOf<Id>(key)];
 
                             return (
                                 px && (

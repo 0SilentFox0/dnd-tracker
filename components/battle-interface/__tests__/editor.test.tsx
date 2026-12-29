@@ -225,7 +225,12 @@ describe('InterfaceEditor', () => {
                 !!spec.required
             );
 
-            if (spec.required) expect(eye(id).title).toContain('required');
+            if (!spec.required) continue;
+
+            fireEvent.click(eye(id));
+            expect(screen.getByTestId('said').textContent).toContain(
+                'editor.refuse.required'
+            );
         }
     });
 

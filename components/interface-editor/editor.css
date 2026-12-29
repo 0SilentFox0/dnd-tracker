@@ -172,6 +172,7 @@ html[data-palette='tavern'] .ie-head {
     --ie-mid: 1.3125rem;
     position: relative;
     padding-left: 1.25rem;
+    scroll-margin-bottom: 1.5rem;
 }
 
 /* the trunk */

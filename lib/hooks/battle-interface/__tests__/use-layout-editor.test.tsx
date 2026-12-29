@@ -60,7 +60,7 @@ const toggleTimer = (result: Hook) =>
     act(() => result.current.edit.toggle('timer', true));
 
 const startSave = (result: Hook) => {
-    let done: Promise<void> | undefined;
+    let done: Promise<unknown> | undefined;
 
     act(() => {
         done = result.current.save.run();

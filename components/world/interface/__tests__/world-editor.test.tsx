@@ -130,8 +130,10 @@ describe('WorldInterfaceEditor', () => {
         renderEditor();
 
         expect(
-            within(screen.getByTestId('row-crumbs')).getAllByRole('button')[1]
-        ).toBeDisabled();
+            within(screen.getByTestId('row-crumbs'))
+                .getAllByRole('button')[1]
+                .getAttribute('aria-disabled')
+        ).toBe('true');
     });
 
     it('shows the player neither the view nor the tools', () => {
