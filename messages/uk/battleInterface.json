@@ -71,8 +71,6 @@
     "swap": "Помінятися з блоком «{name}»",
     "actionOrder": "Порядок дій",
     "channel": "Дія системи",
-    "moveUp": "Вище: {name}",
-    "moveDown": "Нижче: {name}",
     "desktopOnly": "Розкладку блоків можна змінити на комп’ютері",
     "presets": "Готові розкладки",
     "unsaved": "Є незбережені зміни",
@@ -194,7 +192,17 @@
     "duplicateHint": "Копія блоку для іншого глядача",
     "lockElement": "Замкнути блок",
     "unlockElement": "Відімкнути блок",
-    "lockHint": "Заборонити зміни"
+    "lockHint": "Заборонити зміни",
+    "reorder": "Перемістити: {name}",
+    "defaultOrder": "Типовий порядок",
+    "orderIsDefault": "Порядок типовий",
+    "sort": {
+      "pickedUp": "Дію {index} з {count} піднято",
+      "moved": "Дія на місці {index} з {count}",
+      "dropped": "Дію опущено на місце {index} з {count}",
+      "cancelled": "Перенесення скасовано, місце {index} з {count}",
+      "instructions": "Пробіл — підняти дію, стрілки — перемістити, пробіл — опустити, Escape — скасувати"
+    }
   },
   "conflict": {
     "title": "Розкладку вже змінили",

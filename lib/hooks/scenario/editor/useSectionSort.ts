@@ -15,9 +15,13 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 
 export function useSectionSort(
     ids: string[],
-    onMove: (id: string, index: number) => void
+    onMove: (id: string, index: number) => void,
+    /** texts for screen readers; another sortable list brings its own */
+    namespace:
+        | 'scenarioDesk.sections.sort'
+        | 'battleInterface.editor.sort' = 'scenarioDesk.sections.sort'
 ) {
-    const t = useTranslations('scenarioDesk.sections.sort');
+    const t = useTranslations(namespace);
 
     const sensors = useSensors(
         // not PointerSensor: it takes the touch first, and the browser's pan cancels it

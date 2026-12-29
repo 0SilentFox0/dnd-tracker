@@ -764,3 +764,22 @@ describe('InterfaceEditor', () => {
         expect(texts(en).filter((text) => !text.trim())).toEqual([]);
     });
 });
+
+describe('InterfaceEditor action order', () => {
+    it('lists a grip per action and offers the default order', () => {
+        renderEditor();
+        pick('dock');
+        openTab('actionsTab');
+
+        const list = screen.getByRole('region', {
+            name: /editor\.actionOrder/,
+        });
+
+        expect(
+            within(list).getAllByRole('button', { name: /editor\.reorder/ })
+        ).toHaveLength(list.querySelectorAll('[data-action]').length);
+        expect(
+            within(list).getByRole('button', { name: /editor\.defaultOrder/ })
+        ).toBeDisabled();
+    });
+});
