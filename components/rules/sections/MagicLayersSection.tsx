@@ -21,6 +21,7 @@ import { useMagicLayers } from '@/lib/hooks/mechanics';
 import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { layerFields } from '@/lib/utils/rules/magic-layers/cards';
 import { canPaySpells } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { switchPayment } from '@/lib/utils/rules/magic-layers/switch-payment';
 
 const LayerPreview = dynamic(
     () => import('../magic/LayerPreview').then((m) => m.LayerPreview),
@@ -69,7 +70,7 @@ function LayerFields({
                 <PriceTable
                     title={tr('prices')}
                     values={layers.prices}
-                    range={[0, 99]}
+                    range={[0, 999]}
                     onChange={(prices) => set({ prices })}
                 />
             )}
@@ -127,17 +128,12 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                 <PayCards
                     value={layers.payment}
                     onChange={(payment) =>
-                        set({
-                            payment,
-                            ...(payment === 'scale' &&
-                                !layers.scale &&
-                                scales[0] && {
-                                    scale: {
-                                        id: scales[0].id,
-                                        change: 'spend',
-                                    },
-                                }),
-                        })
+                        set(
+                            switchPayment(layers, payment, {
+                                scaleId: scales[0]?.id,
+                                weighing: magic.weighing,
+                            })
+                        )
                     }
                     disabled={readOnly || magic.paymentLocked}
                     hasTable={magic.hasTable}

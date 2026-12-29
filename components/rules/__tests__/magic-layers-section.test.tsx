@@ -7,7 +7,10 @@ import { MagicLayersSection } from '../sections/MagicLayersSection';
 
 import '@/lib/test/install-systems';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
-import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import {
+    MAGIC_LAYERS_DEFAULTS,
+    MANA_PRICES,
+} from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 
 const view = { hasCharacters: false };
@@ -61,6 +64,33 @@ describe('MagicLayersSection', () => {
         expect(form.set).toHaveBeenCalledWith('magicLayers', {
             ...form.data.magicLayers,
             payment: 'mana',
+        });
+    });
+
+    it('choosing mana puts its prices in tens into the draft', () => {
+        const form = formOf({});
+
+        show(form);
+        fireEvent.click(card('mana'));
+
+        expect(form.set).toHaveBeenCalledWith('magicLayers', {
+            ...form.data.magicLayers,
+            payment: 'mana',
+            prices: [...MANA_PRICES],
+        });
+    });
+
+    it('renaming mana leaves the old prices alone', () => {
+        const form = formOf({ payment: 'mana' });
+
+        show(form);
+        fireEvent.change(screen.getByLabelText(`${ns}.manaName`), {
+            target: { value: 'Essence' },
+        });
+
+        expect(form.set).toHaveBeenCalledWith('magicLayers', {
+            ...form.data.magicLayers,
+            mana: { ...form.data.magicLayers.mana, name: 'Essence' },
         });
     });
 

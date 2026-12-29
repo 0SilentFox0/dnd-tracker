@@ -22,7 +22,9 @@ import {
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { RuleSystemSpellWeight } from '@/lib/utils/rules/systems/types';
 
-const RATE_RANGE: [number, number] = [0.25, 10];
+const RATE_RANGE: [number, number] = [0.25, 100];
+
+const HEALTH_RATE_RANGE: [number, number] = [0.25, 10];
 
 type Weight = MagicLayersRules['weight'];
 
@@ -129,7 +131,7 @@ export function WeightFields(props: WeightProps) {
                 <NumberField
                     label={t('healthRate', { weight })}
                     value={layers.weight.healthPerUnit}
-                    range={RATE_RANGE}
+                    range={HEALTH_RATE_RANGE}
                     decimal
                     onCommit={(healthPerUnit) => setWeight({ healthPerUnit })}
                 />

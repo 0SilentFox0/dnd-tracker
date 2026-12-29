@@ -23,7 +23,7 @@ export { MAX_MANA };
 const byLevel = (min: number, max: number) =>
     z.array(z.number().int().min(min).max(max)).length(9);
 
-const weightRate = z.number().min(0.25).max(10);
+const weightRate = (max: number) => z.number().min(0.25).max(max);
 
 const RollSchema = z.object({
     bonus: z.union([
@@ -49,7 +49,7 @@ export const MagicLayersShape = z.strictObject({
     payment: z.enum(MAGIC_PAYMENTS),
     shortfall: z.enum(['refuse', 'health']),
     /** Mana or scale price by spell level */
-    prices: byLevel(0, 99),
+    prices: byLevel(0, 999),
     healthPrices: byLevel(1, 99),
     mana: z.object({
         /** Empty: the built-in word for mana */
@@ -79,14 +79,14 @@ export const MagicLayersShape = z.strictObject({
             z.enum(['none', 'half', 'all']),
             z.number().int().min(0).max(MAX_MANA),
         ]),
-        perRound: z.number().int().min(0).max(99),
+        perRound: z.number().int().min(0).max(999),
         start: z.enum(['full', 'empty']),
     }),
     roll: RollSchema.nullable(),
     /** Only for a base whose spells have a weight of their own */
     weight: z.object({
-        perUnit: weightRate,
-        healthPerUnit: weightRate,
+        perUnit: weightRate(100),
+        healthPerUnit: weightRate(10),
         testFail: z.enum(['full', 'half', 'none']),
     }),
 });

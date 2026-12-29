@@ -6,6 +6,7 @@ import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
+import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
 import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 
@@ -105,7 +106,7 @@ export const resourcesEditSchema = z
         ).optional(),
         reset: z.literal(true).optional(),
         charges: boundedRecord(
-            z.number().int().min(0).max(999),
+            z.number().int().min(0).max(MAX_MANA),
             LIST_LIMITS.keys,
             z.string().min(1).max(300)
         ).optional(),
