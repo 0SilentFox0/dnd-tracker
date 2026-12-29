@@ -221,3 +221,4 @@ export {
     type DraftStatus,
     useVersionedDraft,
 } from '@/lib/hooks/common/save/useVersionedDraft';
+export { usePageTurn } from '@/lib/hooks/common/usePageTurn';
