@@ -104,7 +104,7 @@ function withStandardEntries(
     return { scales, customMechanics };
 }
 
-/** The rules of the system's template; the system, the attack names and the DM's conditions stay */
+/** The rules of the system's template; the system, game tables, attack names and the DM's conditions stay */
 export function applyStandard(rules: Ruleset): {
     rules: Ruleset;
     changed: (keyof Ruleset)[];
@@ -117,6 +117,8 @@ export function applyStandard(rules: Ruleset): {
         ...standard,
         ...withStandardEntries(rules, standard),
         system: rules.system,
+        // `initialRules` has none, so the template's crit tables would be emptied
+        tables: rules.tables,
         defaultAttacks: rules.defaultAttacks,
         conditions: { ...standard.conditions, custom },
     };

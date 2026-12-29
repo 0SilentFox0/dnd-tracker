@@ -204,11 +204,6 @@ describe('limits', () => {
     });
 });
 
-// the template ships game tables that `initialRules` does not have
-const KNOWN_DIFFERENCES: Record<string, string[]> = {
-    'grim-d100': ['tables'],
-};
-
 describe('applyStandard', () => {
     it.each(Object.entries(MANIFESTS))(
         'matches the rules of %s',
@@ -228,15 +223,9 @@ describe('applyStandard', () => {
                 apply(template, offeredPresets(template)[0].id).rules
             );
 
-            const skipped = [
-                'defaultAttacks',
-                ...(KNOWN_DIFFERENCES[key] ?? []),
-            ];
-
-            const comparable = (value: Ruleset) =>
-                Object.fromEntries(
-                    Object.entries(value).filter(([s]) => !skipped.includes(s))
-                );
+            // the attack names are the campaign's own
+            const comparable = ({ defaultAttacks: _, ...rest }: Ruleset) =>
+                rest;
 
             expect(comparable(rules)).toEqual(comparable(template));
         }
