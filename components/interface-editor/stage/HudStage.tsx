@@ -132,7 +132,7 @@ export function HudStage<Id extends string>({
                 className="absolute inset-0 flex overflow-auto"
             >
                 <div
-                    className={cn(HUD_FRAME_PANEL, 'ie-frame m-auto shrink-0')}
+                    className={cn(HUD_FRAME_PANEL, 'ie-frame mx-auto mb-auto shrink-0')}
                     style={{ padding: FRAME_PX }}
                 >
                     <div
