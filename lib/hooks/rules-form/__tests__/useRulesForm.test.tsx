@@ -231,7 +231,7 @@ describe('useRulesForm', () => {
             })
         );
 
-        let saving!: Promise<boolean>;
+        let saving!: Promise<boolean | null>;
 
         act(() => {
             saving = result.current.save();
@@ -340,7 +340,7 @@ describe('useRulesForm', () => {
 
         levels(7);
 
-        let saving = Promise.resolve(true);
+        let saving = Promise.resolve<boolean | null>(true);
 
         act(() => {
             saving = result.current.save();

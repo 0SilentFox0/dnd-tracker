@@ -113,6 +113,20 @@ export const RULES_SHOTS: ShotDef[] = [
         target: null,
     },
     {
+        id: 'rules-payment-switch',
+        fixture: 'demo',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/rules/magic',
+        steps: [
+            { click: "button:has-text('What pays for spells')" },
+            { click: "label:has-text('One shared reserve')" },
+            { click: "button:has-text('Save')" },
+            { waitFor: "[role=dialog] >> text=Change payment" },
+        ],
+        target: '[role=dialog]',
+        crop: true,
+    },
+    {
         id: 'rules-exchange',
         fixture: 'demo',
         role: 'dm',

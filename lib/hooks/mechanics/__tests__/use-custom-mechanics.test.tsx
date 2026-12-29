@@ -12,7 +12,7 @@ const added = (key: string) => {
     const data = parseRules({ system: { key } });
 
     const hook = renderHook(() =>
-        useCustomMechanics({ campaignId: 'c', data, isDirty: false, set })
+        useCustomMechanics({ campaignId: 'c', data, stored: data, isDirty: false, set })
     );
 
     act(() => hook.result.current.actions.add('courageCheck'));

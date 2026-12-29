@@ -37,7 +37,7 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/interface': 90,
     '[id]/rules': 23,
     // the campaign mechanics builder embeds the ability editor; its scales section edits them
-    '[id]/dm/rules': 68,
+    '[id]/dm/rules': 68.2,
     // screen-reader texts of section drag and drop (scenarioDesk.sections.sort)
     '[id]/dm/scenario': 59,
     '[id]/dm/show': 50,
@@ -65,5 +65,5 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
 
 /** uk gzip budget (KB) of a route plus one role's extra namespaces, keyed `route:role` */
 export const ROLE_BUDGETS_KB: Record<string, number> = {
-    '[id]:player': 62,
+    '[id]:player': 62.2,
 };

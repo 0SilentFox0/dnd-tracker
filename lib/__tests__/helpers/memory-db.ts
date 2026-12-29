@@ -324,6 +324,20 @@ const rawSql =
         if (/SELECT id, .+ FROM campaigns WHERE id = \?/.test(text))
             return tables.find('campaign', { where: { id: params[0] } });
 
+        if (/rules->'magicLayers'.+ FROM campaigns WHERE id = \?/.test(text))
+            return tables
+                .find('campaign', { where: { id: params[0] } })
+                .map((row) => {
+                    const layers = (
+                        row as { rules?: { magicLayers?: Row } | null }
+                    ).rules?.magicLayers;
+
+                    return {
+                        payment: layers?.payment ?? null,
+                        scale: layers?.scale ?? null,
+                    };
+                });
+
         if (/FROM characters WHERE id IN/.test(text))
             return tables.find('character', { where: { id: { in: params } } });
 

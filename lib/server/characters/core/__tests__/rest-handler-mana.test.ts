@@ -40,11 +40,21 @@ vi.mock('@/lib/server/campaigns/game-clock', () => ({
 vi.mock('@/lib/server/characters/battle-lock', () => ({
     assertNotInActiveBattle: (...a: unknown[]) => assertNotInActiveBattle(...a),
 }));
+vi.mock('@/lib/server/campaigns/lock', () => ({
+    lockCampaignRow: vi.fn(),
+}));
+vi.mock('@/lib/server/characters/payment-guard', () => ({
+    assertSamePayment: vi.fn(),
+}));
 vi.mock('@/lib/server/characters/log', () => ({
     writeCharacterLog: (...a: unknown[]) => writeCharacterLog(...a),
 }));
 
 const { restParty } = await import('../rest-handler');
+
+const { assertSamePayment } = await import(
+    '@/lib/server/characters/payment-guard'
+);
 
 const { applyWorldRest } = await import('@/lib/server/world/travel/rest');
 
@@ -191,6 +201,18 @@ describe('the rest of a base that has none, with mana', () => {
         await expect(rest('long', r)).rejects.toMatchObject({
             message: API_ERRORS.REST_KIND_UNSUPPORTED,
         });
+    });
+
+    it('409 when the campaign has switched the payment, nothing is written', async () => {
+        vi.mocked(assertSamePayment).mockRejectedValueOnce(
+            new ContentError(API_ERRORS.MAGIC_POOL_CHANGED, 409)
+        );
+
+        await expect(rest('long')).rejects.toMatchObject({
+            message: API_ERRORS.MAGIC_POOL_CHANGED,
+        });
+        expect(write).not.toHaveBeenCalled();
+        expect(writeCharacterLog).not.toHaveBeenCalled();
     });
 
     it('writes nothing for a hero in a battle', async () => {

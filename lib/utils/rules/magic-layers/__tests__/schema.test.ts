@@ -4,7 +4,9 @@ import { MAGIC_LAYERS_DEFAULTS } from '../defaults';
 import { MagicLayersShape } from '../schema';
 
 import { castSpellInputSchema } from '@/lib/schemas/battle/battles';
+import { resourcesEditSchema } from '@/lib/schemas/characters/out-of-combat';
 import { isMagicPool, MANA_KEY, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
+import { CharacterResourcesSchema } from '@/lib/utils/characters/resources/schema';
 import { parseRules } from '@/lib/utils/rules/schema';
 
 const roll = {
@@ -55,7 +57,7 @@ describe('magicLayers section', () => {
     it.each([
         ['prices', Array(8).fill(1)],
         ['prices', Array(10).fill(1)],
-        ['prices', [...Array(8).fill(1), 100]],
+        ['prices', [...Array(8).fill(1), 1000]],
         ['healthPrices', [...Array(8).fill(1), 0]],
     ])('refuses %s %j', (item, value) => {
         expect(
@@ -64,6 +66,21 @@ describe('magicLayers section', () => {
                 [item]: value,
             }).success
         ).toBe(false);
+    });
+});
+
+describe('limits of mana counted in tens', () => {
+    const fits = (used: number) => [
+        CharacterResourcesSchema.safeParse({
+            charges: { [MANA_KEY]: { used, rest: 'long' } },
+        }).success,
+        resourcesEditSchema.safeParse({ charges: { [MANA_KEY]: used } })
+            .success,
+    ];
+
+    it('holds 9999 spent mana and no more', () => {
+        expect(fits(9999)).toEqual([true, true]);
+        expect(fits(10000)).toEqual([false, false]);
     });
 });
 

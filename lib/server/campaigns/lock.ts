@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 
-export type CampaignLockMode = 'update' | 'no-key-update';
+export type CampaignLockMode = 'update' | 'no-key-update' | 'key-share';
 
 export interface LockedCampaign {
     id: string;
@@ -15,6 +15,11 @@ export async function lockCampaignRow(
     campaignId: string,
     mode: CampaignLockMode = 'update'
 ): Promise<LockedCampaign[]> {
+    if (mode === 'key-share')
+        return tx.$queryRaw<
+            LockedCampaign[]
+        >`SELECT id, "baseSourceId", "baseVersion", "contentVersion" FROM campaigns WHERE id = ${campaignId} FOR KEY SHARE`;
+
     return mode === 'no-key-update'
         ? tx.$queryRaw<
               LockedCampaign[]

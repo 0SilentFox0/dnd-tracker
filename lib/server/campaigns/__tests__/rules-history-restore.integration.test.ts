@@ -42,7 +42,9 @@ const stored = async () =>
 const restore = async (number: number) => {
     const preview = await readRulesVersion(actor(), String(number));
 
-    return restoreRulesVersion(actor(), String(number), preview.expected);
+    return restoreRulesVersion(actor(), String(number), {
+        expected: preview.expected,
+    });
 };
 
 const condition = {
@@ -157,7 +159,7 @@ describe.skipIf(!isLocalDevDatabaseEnv())('rules rollback', () => {
         const before = await stored();
 
         await expect(
-            restoreRulesVersion(actor(), '1', expected)
+            restoreRulesVersion(actor(), '1', { expected })
         ).rejects.toMatchObject({
             message: API_ERRORS.RULES_CHANGED,
             status: 409,

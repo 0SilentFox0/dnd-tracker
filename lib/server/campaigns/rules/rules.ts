@@ -5,11 +5,15 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { RulesVersionSource } from '@/lib/constants/rules-history';
 import { prisma } from '@/lib/db';
 import { findCustomConditionUsage } from '@/lib/server/campaigns/rules/condition-usage';
+import { mergedRules } from '@/lib/server/campaigns/rules/merged-rules';
 import {
     assertModuleChange,
     assertValidSystem,
 } from '@/lib/server/campaigns/rules/modules';
-import { writeCampaignRules } from '@/lib/server/campaigns/rules-history/write';
+import {
+    type RulesWrite,
+    writeCampaignRules,
+} from '@/lib/server/campaigns/rules-history/write';
 import { assertCan } from '@/lib/server/content/access';
 import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { assertEffectsInComposition } from '@/lib/server/content/effects-guard';
@@ -26,9 +30,9 @@ import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
 import { isConditionUsed } from '@/lib/utils/rules/condition-usage';
 import { stripPlayerHiddenRules } from '@/lib/utils/rules/player-hidden';
 import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
-import { mergeRules, parseRules } from '@/lib/utils/rules/schema';
+import { parseRules } from '@/lib/utils/rules/schema';
 import { getRule } from '@/lib/utils/rules/sections';
-import { composition, storedModules } from '@/lib/utils/rules/systems/catalog';
+import { composition } from '@/lib/utils/rules/systems/catalog';
 import type {
     CampaignRulesView,
     ConditionUsage,
@@ -85,12 +89,41 @@ export async function readCampaignRules(
     };
 }
 
+/** Builds the heroes before the transaction; only a DM who saw the table can confirm */
+async function preparedConversion(
+    actor: Actor,
+    patch: RulesetPatch
+): Promise<RulesWrite['conversion']> {
+    const { conversion: expected } = patch;
+
+    if (!expected || actor.via === 'token' || currentContentWrite()) return;
+
+    const { raw, rules } = await loadStoredRules(actor.campaignId);
+
+    if (patch.system?.key && patch.system.key !== rules.system.key) return;
+
+    // lazy: most readers of the rules have no use for the participant builder
+    const { prepareConversion } = await import(
+        '@/lib/server/campaigns/rules-history/convert/prepare'
+    );
+
+    const prepared = await prepareConversion(
+        actor.campaignId,
+        raw,
+        mergedRules(raw, patch).after
+    );
+
+    return prepared ? { prepared, expected } : undefined;
+}
+
 export async function updateCampaignRules(
     actor: Actor,
     patch: RulesetPatch,
     source?: RulesVersionSource
 ): Promise<CampaignRulesView> {
     assertCan(actor, CONTENT_OPERATIONS['rules.update'].need);
+
+    const conversion = await preparedConversion(actor, patch);
 
     return withCampaignContentWrite(actor.campaignId, async (tx) => {
         const { raw, rules: current } = await loadStoredRules(actor.campaignId);
@@ -127,14 +160,17 @@ export async function updateCampaignRules(
         )
             throw new ContentError(API_ERRORS.SYSTEM_LOCKED, 409);
 
-        const { confirm, _base, ...rest } = patch;
+        const {
+            confirm,
+            _base,
+            conversion: _conversion,
+            ...rest
+        } = patch;
 
         assertUnchanged(_base, rest, editViewOf(current));
 
         const keyChanged =
             !!patch.system?.key && patch.system.key !== current.system.key;
-
-        let modules: string[] | undefined;
 
         if (patch.system?.modules || keyChanged) {
             const next = {
@@ -153,22 +189,9 @@ export async function updateCampaignRules(
                 next,
                 confirm === true
             );
-
-            modules = patch.system?.modules && storedModules(next);
         }
 
-        const merged = mergeRules(
-            current,
-            modules ? { ...rest, system: { ...rest.system, modules } } : rest,
-            raw
-        );
-
-        if (!merged.ok)
-            throw new ContentError(
-                API_ERRORS.INVALID_RULES,
-                400,
-                merged.issues
-            );
+        const merged = mergedRules(raw, patch);
 
         if (patch.customMechanics?.list)
             assertEffectsInComposition(
@@ -180,7 +203,8 @@ export async function updateCampaignRules(
         await writeCampaignRules(tx, {
             campaignId: actor.campaignId,
             before: raw,
-            after: (merged.stored ?? merged.rules) as Prisma.InputJsonObject,
+            after: merged.after,
+            conversion,
             authorId: actor.userId,
             // an assistant acting through MCP also has a token actor
             source:

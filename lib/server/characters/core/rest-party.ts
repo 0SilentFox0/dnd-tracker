@@ -7,6 +7,7 @@ import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { loadFeatsById } from '@/lib/utils/battle/participant/sources/load-feats';
 import type { CampaignSpellContext } from '@/lib/utils/battle/types/participant';
 import type { RestAbilityMember } from '@/lib/utils/characters/resources/rest-abilities';
+import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
 
@@ -37,12 +38,14 @@ function sharedFeats(
 /** One context for the whole party: a campaign write reads reference tables past the cache, and per hero they are megabytes. */
 export async function buildRestingParty(
     campaignId: string,
-    rows: HeroRow[]
+    rows: HeroRow[],
+    rules?: Ruleset
 ): Promise<RestingParty> {
     const { campaignContext: base } = await buildCampaignContextForStart(
         campaignId,
         rows,
-        []
+        [],
+        { rules }
     );
 
     if (!base) return { members: [], classesById: {} };

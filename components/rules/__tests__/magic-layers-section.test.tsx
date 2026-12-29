@@ -7,14 +7,11 @@ import { MagicLayersSection } from '../sections/MagicLayersSection';
 
 import '@/lib/test/install-systems';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
-import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import {
+    MAGIC_LAYERS_DEFAULTS,
+    MANA_PRICES,
+} from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
-
-const view = { hasCharacters: false };
-
-vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
-    useCampaignRules: () => ({ data: view }),
-}));
 
 vi.mock('@/lib/api/rules', () => ({
     getMagicFacts: async () => ({
@@ -24,15 +21,19 @@ vi.mock('@/lib/api/rules', () => ({
 
 const ns = 'rulesBuilder.magic';
 
-const formOf = (patch: Partial<Ruleset['magicLayers']>) =>
-    ({
+const formOf = (patch: Partial<Ruleset['magicLayers']>) => {
+    const data = {
+        ...parseRules({ system: { key: 'dnd5e' } }),
+        magicLayers: { ...MAGIC_LAYERS_DEFAULTS, ...patch },
+    };
+
+    return {
         campaignId: 'c',
-        data: {
-            ...parseRules({ system: { key: 'dnd5e' } }),
-            magicLayers: { ...MAGIC_LAYERS_DEFAULTS, ...patch },
-        },
+        data,
+        stored: data,
         set: vi.fn(),
-    }) as unknown as RulesFormState & { set: ReturnType<typeof vi.fn> };
+    } as unknown as RulesFormState & { set: ReturnType<typeof vi.fn> };
+};
 
 const show = (form: RulesFormState) =>
     render(
@@ -46,10 +47,7 @@ const card = (payment: string) =>
         name: new RegExp(`${ns}\\.pay\\.${payment}\\.label`),
     }) as HTMLInputElement;
 
-afterEach(() => {
-    cleanup();
-    view.hasCharacters = false;
-});
+afterEach(cleanup);
 
 describe('MagicLayersSection', () => {
     it('choosing a card keeps the fields of the others', () => {
@@ -64,19 +62,31 @@ describe('MagicLayersSection', () => {
         });
     });
 
-    it('with heroes the cards are shut and the prices are not', () => {
-        view.hasCharacters = true;
+    it('choosing mana puts its prices in tens into the draft', () => {
+        const form = formOf({});
 
-        show(formOf({ payment: 'mana' }));
+        show(form);
+        fireEvent.click(card('mana'));
 
-        expect(card('mana').disabled).toBe(true);
-        expect(card('system').disabled).toBe(true);
-        expect(screen.getByText(`${ns}.locked`)).toBeTruthy();
-        expect(
-            screen
-                .getAllByLabelText(/priceLevel/)
-                .every((el) => !(el as HTMLInputElement).disabled)
-        ).toBe(true);
+        expect(form.set).toHaveBeenCalledWith('magicLayers', {
+            ...form.data.magicLayers,
+            payment: 'mana',
+            prices: [...MANA_PRICES],
+        });
+    });
+
+    it('renaming mana leaves the old prices alone', () => {
+        const form = formOf({ payment: 'mana' });
+
+        show(form);
+        fireEvent.change(screen.getByLabelText(`${ns}.manaName`), {
+            target: { value: 'Essence' },
+        });
+
+        expect(form.set).toHaveBeenCalledWith('magicLayers', {
+            ...form.data.magicLayers,
+            mana: { ...form.data.magicLayers.mana, name: 'Essence' },
+        });
     });
 
     it('warns and still lets the change through', async () => {

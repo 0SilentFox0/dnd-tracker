@@ -21,6 +21,7 @@ export {
     type RefKindSpec,
 } from '@/lib/server/campaigns/campaign-refs';
 export { advanceGameClock } from '@/lib/server/campaigns/game-clock';
+export { lockCampaignRow } from '@/lib/server/campaigns/lock';
 export {
     type CharacterGate,
     type CharacterRow,
@@ -42,6 +43,7 @@ export {
     memberScope,
     orThrow,
 } from '@/lib/server/characters/operation-runner';
+export { assertSamePayment } from '@/lib/server/characters/payment-guard';
 export { defineResource } from '@/lib/server/content/define-resource';
 export { ContentError, parseInput } from '@/lib/server/content/errors';
 export { nameTaken } from '@/lib/server/content/name-taken';

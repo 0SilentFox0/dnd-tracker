@@ -28,6 +28,7 @@
   "systemRequired": "Choose a template or a rule system",
   "tooManySpellZones": "Too many spell zones",
   "systemModuleConfirm": "This module changes how existing heroes are calculated: confirm the change",
+  "magicConversionStale": "The heroes have just changed. Check again",
   "rulesChanged": "The rules have just been changed. Check again",
   "worldNestedExists": "The marker already has a nested map",
   "worldMoveCycle": "A map cannot be moved into its own branch",

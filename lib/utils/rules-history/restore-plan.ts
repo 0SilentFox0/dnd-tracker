@@ -149,8 +149,13 @@ export function planRestore({
     if (facts.systemLocked && after.rules.system.key !== now.rules.system.key)
         blocked = 'systemLocked';
     else if (facts.inBattle && change.changed) blocked = 'modulesInBattle';
-    else if (!blocked && facts.hasCharacters && paymentChanged(current, next))
-        blocked = 'paymentLocked';
+    else if (
+        !blocked &&
+        facts.hasCharacters &&
+        facts.inBattle &&
+        paymentChanged(current, next)
+    )
+        blocked = 'paymentInBattle';
 
     // over the limit the parsed list is empty, which would show every condition as removed
     const shown =

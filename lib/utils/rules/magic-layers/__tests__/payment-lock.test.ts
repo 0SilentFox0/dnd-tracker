@@ -94,10 +94,10 @@ describe('planRestore and the payment lock', () => {
             },
         });
 
-    it('blocks another payment once there are heroes, with the changes shown', () => {
-        const result = plan({ hasCharacters: true });
+    it('blocks another payment of heroes during a battle, with the changes shown', () => {
+        const result = plan({ hasCharacters: true, inBattle: true });
 
-        expect(result.blocked).toBe('paymentLocked');
+        expect(result.blocked).toBe('paymentInBattle');
         expect(result.changes.length).toBeGreaterThan(0);
     });
 

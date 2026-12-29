@@ -214,6 +214,21 @@ describe('POST arcane-recovery', () => {
         expect(prisma.character.update).not.toHaveBeenCalled();
     });
 
+    it('409 when the campaign has switched the payment', async () => {
+        await setup(open);
+        vi.mocked(prisma.$queryRaw)
+            // the campaign key share, the locked hero, the stored payment
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([])
+            .mockResolvedValueOnce([{ payment: 'mana' }]);
+
+        const res = await post({ picks: { '1': 1 } });
+
+        expect(res.status).toBe(409);
+        expect((await res.json()).error).toBe(API_ERRORS.MAGIC_POOL_CHANGED);
+        expect(prisma.character.update).not.toHaveBeenCalled();
+    });
+
     it('409 for a second use before the long rest', async () => {
         await setup({
             ...open,

@@ -1,5 +1,6 @@
 import type { RulesVersionSource } from '@/lib/constants/rules-history';
 import type { PublicUser } from '@/types/campaign/campaigns';
+import type { MagicConversion } from '@/types/magic-conversion';
 import type { LogLine } from '@/types/text';
 
 export type RuleChange = { section: string; item: string } & (
@@ -22,7 +23,7 @@ export type RestoreBlock =
     | 'systemLocked'
     | 'modulesInBattle'
     | 'conditionsLimit'
-    | 'paymentLocked';
+    | 'paymentInBattle';
 
 export interface RestorePlan {
     /** `null` only for `unreadable` */
@@ -50,6 +51,8 @@ export interface RulesVersionPreview {
     restore: Omit<RestorePlan, 'next'>;
     /** The rollback would not change the stored rules */
     same: boolean;
+    /** The heroes' reserves after the rollback; `null` when the payment does not change */
+    conversion: MagicConversion | null;
     /** Hash of the rules the DM is shown, sent back with the rollback */
     expected: string;
 }

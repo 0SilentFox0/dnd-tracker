@@ -11,6 +11,7 @@ import { ApiError } from '@/lib/api/client';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
+import type { MagicConversion } from '@/types/magic-conversion';
 import type {
     RulesVersionPreview,
     RulesVersionSummary,
@@ -56,6 +57,7 @@ const preview = (
     made: [],
     same: false,
     expected: 'h',
+    conversion: null,
     restore: { changes: [], warnings: [], blocked: null, ...restore },
     ...over,
 });
@@ -80,7 +82,13 @@ async function open(isDirty = false) {
         </QueryClientProvider>,
         {
             locale: 'en',
-            namespaces: ['common', 'rules', 'rulesBuilder', 'gameTerms'],
+            namespaces: [
+                'common',
+                'rules',
+                'rulesBuilder',
+                'gameTerms',
+                'validation',
+            ],
         }
     );
 }
@@ -207,7 +215,9 @@ describe('RulesHistoryDialog', () => {
         await openVersion();
         await restoreButton();
 
-        expect(text()).toContain('already removed. Changed sections: [criticals]');
+        expect(text()).toContain(
+            'already removed. Changed sections: [criticals]'
+        );
     });
 
     it('words every warning', async () => {
@@ -241,6 +251,7 @@ describe('RulesHistoryDialog', () => {
         ['unreadable', /can no longer be restored/],
         ['systemLocked', /has heroes or creatures/],
         ['modulesInBattle', /during an active battle/],
+        ['paymentInBattle', /payment cannot be changed during/],
         ['conditionsLimit', /more than 50/],
     ] as const)('explains the block %s', async (blocked, message) => {
         api.preview.mockResolvedValue(preview({}, { blocked }));
@@ -271,8 +282,55 @@ describe('RulesHistoryDialog', () => {
         fireEvent.click(await restoreButton());
 
         await waitFor(() => expect(onRestored).toHaveBeenCalled());
-        expect(api.restore).toHaveBeenCalledWith('c1', 2, 'h');
+        expect(api.restore).toHaveBeenCalledWith('c1', 2, { expected: 'h' });
         expect(await screen.findByText('Current')).toBeTruthy();
+    });
+
+    const conversion: MagicConversion = {
+        from: 'system',
+        to: 'mana',
+        persists: true,
+        idle: 0,
+        inBattle: false,
+        expected: 'table',
+        heroes: [
+            {
+                characterId: 'h1',
+                name: 'Maya',
+                level: 5,
+                before: {
+                    kind: 'slots',
+                    rows: [{ key: '1', level: 1, left: 4, max: 4 }],
+                },
+                after: {
+                    kind: 'mana',
+                    name: '',
+                    color: '#000',
+                    left: 140,
+                    max: 270,
+                },
+                exact: true,
+            },
+        ],
+    };
+
+    it('shows the heroes of a payment rollback and sends their table back', async () => {
+        api.preview.mockResolvedValue(preview({ conversion }));
+        api.restore.mockResolvedValue({ system: { key: 'dnd5e' } });
+        await openVersion();
+        await restoreButton();
+
+        expect(text()).toContain('Mana 140 / 270');
+        expect(text()).toContain('as it was');
+        expect(text()).toContain('spell reserve come back');
+
+        fireEvent.click(await restoreButton());
+
+        await waitFor(() => expect(onRestored).toHaveBeenCalled());
+        expect(api.restore).toHaveBeenCalledWith('c1', 2, {
+            expected: 'h',
+            conversion: 'table',
+        });
     });
 
     it('asks to check again when the rules moved', async () => {

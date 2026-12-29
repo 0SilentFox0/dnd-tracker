@@ -8,6 +8,7 @@ import {
     type CharacterLogInput,
     writeCharacterLog,
 } from '@/lib/server/characters/log';
+import { storedPayment } from '@/lib/server/characters/payment-guard';
 import type {
     BattleSettlement,
     SettledCharacter,
@@ -26,6 +27,11 @@ import {
     scalesAfterBattle,
 } from '@/lib/utils/characters/resources/scales';
 import type { Ruleset } from '@/lib/utils/rules';
+import {
+    marksOf,
+    withMarks,
+} from '@/lib/utils/rules/magic-layers/convert/marks';
+import { paymentOf } from '@/lib/utils/rules/magic-layers/payment-lock';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import {
     readStoredColumn,
@@ -188,6 +194,11 @@ export async function persistCharacterResources(
         battle.campaignId
     );
 
+    // a battle rolled back and completed again may still count in the payment switched away from
+    const oldPayment =
+        persistResources &&
+        (await storedPayment(tx, battle.campaignId)) !== paymentOf(battle.rules);
+
     const logs: Array<{ entry: CharacterLogInput; unchanged: boolean }> = [];
 
     const settled: BattleSettlement = { ...undone };
@@ -201,9 +212,13 @@ export async function persistCharacterResources(
 
         const outcome = battleResultOutcome(before, hero, battle.rules);
 
+        const spent = oldPayment
+            ? withMarks(outcome.resources, marksOf(before))
+            : outcome.resources;
+
         const gained = addBattleGains(
             {
-                resources: persistResources ? outcome.resources : before,
+                resources: persistResources ? spent : before,
                 records: undone[row.id]?.system,
             },
             hero,
@@ -241,9 +256,7 @@ export async function persistCharacterResources(
             await clearRerollToken(tx, battle.rules, row);
 
         if (persistResources)
-            logs.push(
-                resultLog(battle, row.id, before, outcome.resources, hero)
-            );
+            logs.push(resultLog(battle, row.id, before, spent, hero));
     }
 
     await writeCharacterLog(

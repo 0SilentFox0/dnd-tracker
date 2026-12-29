@@ -166,7 +166,26 @@
     "careerRevertedNoName": "↩ Відкат зміни кар'єри",
     "careerAdvance": "🧭 Новий рівень кар'єри: {tier}",
     "advanceUndo": "↩ Відкат розвитку: {key} {to} → {from} (+{cost} досвіду)",
-    "restAbilityMagic": "{kind, select, short {☕ Короткий відпочинок} other {🛏 Довгий відпочинок}} · {abilities}{tempHp, plural, =0 {} other { · тимчасові HP +#}}{healed, plural, =0 {} other { · відновлено HP +#}}{slots, plural, =0 {} other { · відновлено слотів: #}}{reserve, plural, =0 {} other { · повернено запас магії: #}}{idle, select, yes { · на закляття не подіяло} other {}}"
+    "restAbilityMagic": "{kind, select, short {☕ Короткий відпочинок} other {🛏 Довгий відпочинок}} · {abilities}{tempHp, plural, =0 {} other { · тимчасові HP +#}}{healed, plural, =0 {} other { · відновлено HP +#}}{slots, plural, =0 {} other { · відновлено слотів: #}}{reserve, plural, =0 {} other { · повернено запас магії: #}}{idle, select, yes { · на закляття не подіяло} other {}}",
+    "magicConvert": "Оплату заклять змінено: {from} → {to}. {left}",
+    "payment": {
+      "system": "Як у системі",
+      "slots": "Слоти",
+      "mana": "Мана",
+      "copies": "Підготовлені копії",
+      "charges": "Заряди",
+      "health": "Здоров’я",
+      "scale": "Шкала",
+      "none": "Без оплати"
+    },
+    "magicLeft": {
+      "mana": "{name} {left} / {max}",
+      "charges": "Заряди: {left} / {max}",
+      "slots": "Слоти: {rows}",
+      "copies": "Копії: {rows}",
+      "apart": "пакт {level}: {left}/{max}",
+      "none": "Без запасу"
+    }
   },
   "clock": {
     "badge": "День {day}, {time}",

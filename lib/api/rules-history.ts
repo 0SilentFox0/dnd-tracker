@@ -19,10 +19,10 @@ export const getRulesVersion = (
 export const restoreRulesVersion = (
     campaignId: string,
     number: number,
-    expected: string
+    body: { expected: string; conversion?: string }
 ): Promise<CampaignRulesView> =>
     campaignPost<CampaignRulesView>(
         campaignId,
         `/rules/versions/${number}/restore`,
-        { expected }
+        body
     );

@@ -210,3 +210,25 @@ describe('planRestore', () => {
         ]);
     });
 });
+
+describe('planRestore and the payment of spells', () => {
+    const toMana = { system, magicLayers: { payment: 'mana' } };
+
+    const heroes = { facts: { hasCharacters: true } };
+
+    it('lets another payment pass, the heroes are converted', () => {
+        expect(plan({ system }, toMana, heroes).blocked).toBeNull();
+    });
+
+    it('waits for the battle while there are heroes', () => {
+        const facts = { facts: { hasCharacters: true, inBattle: true } };
+
+        expect(plan({ system }, toMana, facts).blocked).toBe(
+            'paymentInBattle'
+        );
+        expect(plan(toMana, toMana, facts).blocked).toBeNull();
+        expect(
+            plan({ system }, toMana, { facts: { inBattle: true } }).blocked
+        ).toBeNull();
+    });
+});

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { advanceGameClock } from '@/lib/server/campaigns/game-clock';
+import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import type { UtilityCastPlan } from '@/lib/server/characters/core/utility-cast/plan';
 import { planRestBenefit } from '@/lib/server/characters/core/utility-cast/rest';
@@ -17,6 +18,7 @@ import {
     type LockedCharacter,
 } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
+import { assertSamePayment } from '@/lib/server/characters/payment-guard';
 import { ContentError, toJsonInput } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { slotsSpentAfterCast } from '@/lib/utils/characters/resources/cast-spend';
@@ -150,9 +152,17 @@ async function lockCast(
         ]),
     ];
 
+    await lockCampaignRow(tx, character.campaignId, 'key-share');
+
     const rows = await lockCharacters(tx, [
         ...new Set([...ids, ...(plan.arrival?.ids ?? [])]),
     ]);
+
+    await assertSamePayment(
+        tx,
+        character.campaignId,
+        plan.gate.access.campaign.rules
+    );
 
     await assertNotInActiveBattle(
         character.campaignId,

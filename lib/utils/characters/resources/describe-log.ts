@@ -2,6 +2,7 @@ import type { CharacterLogKindValue } from '@/lib/constants/characters/log';
 import { joinLines, textRef } from '@/lib/i18n/translate/text-ref';
 import type { RestAbilityGain } from '@/lib/utils/characters/resources/rest-abilities';
 import { asRecord } from '@/lib/utils/common/records/json';
+import type { MagicPayment } from '@/lib/utils/rules/magic-layers/schema';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
@@ -10,6 +11,7 @@ import {
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
 import type { CharacterLogEntry } from '@/types/characters/operations';
+import type { ReserveView } from '@/types/magic-conversion';
 import type { LogLine } from '@/types/text';
 
 type CoreLogKind = Exclude<
@@ -135,6 +137,78 @@ function resourcesEditLog(
         : { key: 'rest.log.resourcesEdit' };
 }
 
+function restLog(
+    kind: 'short' | 'long',
+    d: Record<string, unknown>
+): DescribedLog {
+    return (
+        restAbilityLog(kind, d) ?? {
+            key: kind === 'short' ? 'rest.log.shortRest' : 'rest.log.longRest',
+        }
+    );
+}
+
+/** What is left of the reserve a payment switch gave */
+function reserveLine(view: ReserveView | undefined): LogLine {
+    switch (view?.kind) {
+        case 'mana':
+            return textRef('rest.log.magicLeft.mana', {
+                name: view.name || textRef('rest.log.payment.mana'),
+                left: view.left,
+                max: view.max,
+            });
+        case 'charges':
+            return textRef('rest.log.magicLeft.charges', {
+                left: view.left,
+                max: view.max,
+            });
+        case 'slots':
+        case 'copies':
+            return textRef(`rest.log.magicLeft.${view.kind}`, {
+                rows: joinLines(
+                    view.rows.map(({ level, left, max, apart }) =>
+                        apart
+                            ? textRef('rest.log.magicLeft.apart', {
+                                  level,
+                                  left,
+                                  max,
+                              })
+                            : `${level}: ${left}/${max}`
+                    ),
+                    ' · '
+                ),
+            });
+        default:
+            return textRef('rest.log.magicLeft.none');
+    }
+}
+
+function magicConvertLog(d: Record<string, unknown>): DescribedLog {
+    const view = asRecord(d.view) as Partial<
+        Record<'before' | 'after', ReserveView>
+    >;
+
+    // the DM's copy still carries the scale id
+    const payment = (value: unknown, side?: ReserveView) => {
+        const kind = String(value ?? '').split(':')[0] as MagicPayment;
+
+        return textRef(
+            kind === 'system' && side?.kind === 'slots'
+                ? 'rest.log.payment.slots'
+                : `rest.log.payment.${kind}`
+        );
+    };
+
+    return {
+        key: 'rest.log.magicConvert',
+        textParams: {
+            from: payment(d.from, view.before),
+            to: payment(d.to, view.after),
+            left: reserveLine(view.after),
+        },
+    };
+}
+
 /** A line written before a builtin module was switched off keeps its describer */
 const describersOf = ({ system }: Ruleset) =>
     [system, { key: system.key, modules: [] }].flatMap(
@@ -187,14 +261,7 @@ export function describeCharacterLog(
             return { key: 'rest.log.session' };
         case 'short_rest':
         case 'long_rest':
-            return (
-                restAbilityLog(e.kind === 'short_rest' ? 'short' : 'long', d) ?? {
-                    key:
-                        e.kind === 'short_rest'
-                            ? 'rest.log.shortRest'
-                            : 'rest.log.longRest',
-                }
-            );
+            return restLog(e.kind === 'short_rest' ? 'short' : 'long', d);
         case 'rest_closed':
             return { key: 'rest.log.restClosed' };
         case 'xp':
@@ -220,6 +287,8 @@ export function describeCharacterLog(
             };
         case 'resources_edit':
             return resourcesEditLog(d, rules);
+        case 'magic_convert':
+            return magicConvertLog(d);
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
         case 'spell_cast': {

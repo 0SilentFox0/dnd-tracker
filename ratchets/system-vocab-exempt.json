@@ -198,7 +198,7 @@
     "lib/utils/characters/generate/backstory.en.ts": 1,
     "lib/utils/characters/generate/backstory.uk.ts": 1,
     "lib/utils/characters/resources/battle.ts": 1,
-    "lib/utils/characters/resources/describe-log.ts": 6,
+    "lib/utils/characters/resources/describe-log.ts": 5,
     "lib/utils/characters/resources/edit.ts": 3,
     "lib/utils/characters/resources/hp.ts": 1,
     "lib/utils/characters/resources/rest-benefit.ts": 2,

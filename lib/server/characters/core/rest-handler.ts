@@ -24,6 +24,7 @@ import {
     type LockedCharacter,
 } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
+import { assertSamePayment } from '@/lib/server/characters/payment-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     afterContentCommit,
@@ -57,7 +58,7 @@ import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { HeroClassRow } from '@/types/characters/hero-classes';
 import type { CharacterResources } from '@/types/characters/state';
 
-const LOG_KIND = {
+export const REST_LOG_KIND = {
     short: CharacterLogKind.SHORT_REST,
     long: CharacterLogKind.LONG_REST,
     close: CharacterLogKind.REST_CLOSED,
@@ -231,14 +232,22 @@ function restHero(
     };
 }
 
-/** The clock tick locks the campaign before the heroes: a rest that crosses a day must take them in the same order */
-async function lockClockFirst(
+/**
+ * The campaign is locked before the heroes: the clock tick of a rest that crosses a day and
+ * a payment switch both take them in that order.
+ */
+async function lockCampaignFirst(
     tx: Prisma.TransactionClient,
     campaign: { id: string; rules: Ruleset },
     kind: RestInput['kind']
 ) {
-    if (restMinutesOf(kind) > 0 && hasDayScale(campaign.rules))
-        await lockCampaignRow(tx, campaign.id, 'no-key-update');
+    const ticks = restMinutesOf(kind) > 0 && hasDayScale(campaign.rules);
+
+    await lockCampaignRow(
+        tx,
+        campaign.id,
+        ticks ? 'no-key-update' : 'key-share'
+    );
 }
 
 type HeroResources = Pick<RestedHero, 'id' | 'resources'>;
@@ -334,9 +343,11 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
         await loadRestingHeroes(campaign, ids, body.kind);
 
     const updated = await prisma.$transaction(async (tx) => {
-        await lockClockFirst(tx, campaign, body.kind);
+        await lockCampaignFirst(tx, campaign, body.kind);
 
         const locked = await lockCharacters(tx, ids);
+
+        await assertSamePayment(tx, campaign.id, campaign.rules);
 
         await assertNotInActiveBattle(campaign.id, ids, undefined, tx);
 
@@ -378,7 +389,7 @@ export async function restParty(access: CampaignAccessResult, body: RestInput) {
                     campaignId: campaign.id,
                     characterId: u.id,
                     actorUserId: access.userId,
-                    kind: LOG_KIND[body.kind],
+                    kind: REST_LOG_KIND[body.kind],
                     data: gains.has(u.id)
                         ? {
                               restAbilities: (gains.get(u.id) ?? []).map(

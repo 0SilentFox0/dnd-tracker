@@ -1479,6 +1479,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/rules/magic-conversion',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'preview of a payment switch, DM decision, not assistant-exposed',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/rules/magic-facts',
         methods: ['GET'],
         task: 0,

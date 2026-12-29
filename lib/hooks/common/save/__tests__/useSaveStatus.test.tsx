@@ -32,6 +32,19 @@ describe('useSaveStatus', () => {
         expect(result.current.status).toBe('idle');
     });
 
+    it('goes back to idle when the user called the save off', async () => {
+        const { result } = renderHook(() => useSaveStatus());
+
+        let ok: boolean | undefined;
+
+        await act(async () => {
+            ok = await result.current.track(async () => null);
+        });
+
+        expect(ok).toBe(false);
+        expect(result.current.status).toBe('idle');
+    });
+
     it('reports error and returns false when the save rejects', async () => {
         const { result } = renderHook(() => useSaveStatus());
 

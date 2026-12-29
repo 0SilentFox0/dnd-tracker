@@ -4,11 +4,13 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
 import type { ResourcesEditInput } from '@/lib/schemas/characters/out-of-combat';
+import { lockCampaignRow } from '@/lib/server/campaigns/lock';
 import type { CharacterGate } from '@/lib/server/characters/access';
 import { assertNotInActiveBattle } from '@/lib/server/characters/battle-lock';
 import { lockCharacters } from '@/lib/server/characters/lock';
 import { writeCharacterLog } from '@/lib/server/characters/log';
 import { buildCharacterParticipant } from '@/lib/server/characters/participant';
+import { assertSamePayment } from '@/lib/server/characters/payment-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import {
     restUses,
@@ -116,12 +118,13 @@ export async function editResourcesFor(
     if (!rules.outOfCombat.persistResources && !alwaysKept)
         throw new ContentError(API_ERRORS.OOC_RESOURCES_DISABLED, 409);
 
-    const built =
-        body.hp !== undefined ||
-        body.hpChange !== undefined ||
+    const writesMagic =
         body.charges !== undefined ||
         body.slotsSpent !== undefined ||
-        body.copies !== undefined
+        body.copies !== undefined;
+
+    const built =
+        body.hp !== undefined || body.hpChange !== undefined || writesMagic
             ? (await buildCharacterParticipant(character, { maxLevel, rules }))
                   .participant
             : null;
@@ -134,9 +137,16 @@ export async function editResourcesFor(
             : undefined;
 
     const after = await prisma.$transaction(async (tx) => {
+        // the log below needs the campaign's key share: a payment switch locks the campaign before the heroes
+        if (writesMagic)
+            await lockCampaignRow(tx, character.campaignId, 'key-share');
+
         const before =
             (await lockCharacters(tx, [character.id])).get(character.id)
                 ?.resources ?? readResources(character.resources);
+
+        if (writesMagic)
+            await assertSamePayment(tx, character.campaignId, rules);
 
         await assertNotInActiveBattle(
             character.campaignId,

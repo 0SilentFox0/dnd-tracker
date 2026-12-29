@@ -248,7 +248,7 @@
   "sync": {
     "profileSkipped": "Profile of {name} skipped: it references content that is not linked to this campaign",
     "compendiumNotSynced": "The DM compendium materials are not part of the source-sync scopes; update them with a repeated JSON import or manually",
-    "paymentSkipped": "The spell payment was not updated: the campaign already has heroes"
+    "paymentSkipped": "Spell payment was not updated: the campaign already has heroes. Change it in the campaign rules"
   },
   "joinLink": {
     "title": "Join the campaign",

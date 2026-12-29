@@ -4,8 +4,10 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import {
     assertNotInActiveBattle,
+    assertSamePayment,
     type CharacterGate,
     ContentError,
+    lockCampaignRow,
     lockCharacters,
     prisma,
     writeCharacterLog,
@@ -61,9 +63,13 @@ export async function arcaneRecoveryFor(
     });
 
     const result = await prisma.$transaction(async (tx) => {
+        await lockCampaignRow(tx, character.campaignId, 'key-share');
+
         const current =
             (await lockCharacters(tx, [character.id])).get(character.id)
                 ?.resources ?? readResources(character.resources);
+
+        await assertSamePayment(tx, character.campaignId, rules);
 
         await assertNotInActiveBattle(
             character.campaignId,

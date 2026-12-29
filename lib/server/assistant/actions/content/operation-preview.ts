@@ -141,7 +141,11 @@ const PREVIEWS: Partial<Record<string, (c: PreviewCtx) => void>> = {
 function previewRulesUpdate({ root, body, t, warnings, field }: PreviewCtx) {
     const before = parseRules(asRecord(root.campaign).rules);
 
-    const { confirm: _confirm, ...patch } = RulesetPatchSchema.parse(body);
+    const {
+        confirm: _confirm,
+        conversion: _conversion,
+        ...patch
+    } = RulesetPatchSchema.parse(body);
 
     if (
         patch.system?.modules ||

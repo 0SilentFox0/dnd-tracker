@@ -12,6 +12,7 @@ import { HudIconButton } from '@/components/hud';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { useMagicResources } from '@/lib/hooks/characters';
+import { clamp } from '@/lib/utils/common/clamp';
 import type { SheetMagicLayer } from '@/types/characters/sheet';
 
 /** The reserves a campaign payment keeps on the hero */
@@ -93,6 +94,11 @@ function ManaRow({ pool }: { pool: NonNullable<SheetMagicLayer['pool']> }) {
 
     const { name, current, max } = pool;
 
+    const step = max >= 100 ? 10 : 1;
+
+    const setLeft = (left: number) =>
+        magic.setMana(pool, clamp(left, 0, max));
+
     return (
         <div className="flex flex-wrap items-end gap-2">
             <MagicPoolBar
@@ -107,15 +113,15 @@ function ManaRow({ pool }: { pool: NonNullable<SheetMagicLayer['pool']> }) {
             {canEdit && (
                 <div className="flex items-center gap-1">
                     <HudIconButton
-                        aria-label={t('manaSpend', { name })}
+                        aria-label={t('manaSpend', { name, step })}
                         disabled={magic.isPending || current <= 0}
-                        onClick={() => magic.setMana(pool, current - 1)}
+                        onClick={() => setLeft(current - step)}
                     >
                         <Minus className="size-4" />
                     </HudIconButton>
                     <BoundedNumberInput
                         aria-label={t('manaSet', { name })}
-                        className="w-16 text-center"
+                        className="w-20 text-center"
                         value={current}
                         min={0}
                         max={max}
@@ -123,9 +129,9 @@ function ManaRow({ pool }: { pool: NonNullable<SheetMagicLayer['pool']> }) {
                         onCommit={(left) => magic.setMana(pool, left)}
                     />
                     <HudIconButton
-                        aria-label={t('manaRestore', { name })}
+                        aria-label={t('manaRestore', { name, step })}
                         disabled={magic.isPending || current >= max}
-                        onClick={() => magic.setMana(pool, current + 1)}
+                        onClick={() => setLeft(current + step)}
                     >
                         <Plus className="size-4" />
                     </HudIconButton>

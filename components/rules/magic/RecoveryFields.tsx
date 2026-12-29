@@ -94,7 +94,7 @@ export function RecoveryFields({
                         label={t('perRound')}
                         description={t('perRoundHint')}
                         value={recovery.perRound}
-                        range={[0, 99]}
+                        range={[0, 999]}
                         onCommit={(perRound) => set({ perRound })}
                     />
                     <div className="space-y-1">

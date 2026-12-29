@@ -34,6 +34,8 @@ function VersionStep({
 }: VersionStepProps) {
     const t = useTranslator('rulesBuilder');
 
+    const tv = useTranslator('validation');
+
     const { date } = useVersionLabels(labelOf);
 
     const content = () => {
@@ -48,7 +50,9 @@ function VersionStep({
             <>
                 {restore.isStale && (
                     <p role="alert" className="text-destructive">
-                        {t('history.stale')}
+                        {restore.isReserveStale
+                            ? tv('magicConversionStale')
+                            : t('history.stale')}
                     </p>
                 )}
                 <VersionPreview
@@ -58,7 +62,11 @@ function VersionStep({
                 />
                 {offered && (
                     <p className="text-sm text-hud-muted">
-                        {t('history.note')}
+                        {t(
+                            preview.data.conversion
+                                ? 'history.noteMagic'
+                                : 'history.note'
+                        )}
                     </p>
                 )}
                 {offered && isDirty && (

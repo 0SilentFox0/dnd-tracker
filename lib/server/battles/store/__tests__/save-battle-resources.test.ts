@@ -176,7 +176,8 @@ describe('saveBattle: resources write-back', () => {
             scene: COMPLETE,
         });
 
-        expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
+        // the lock of the heroes and the read of the campaign's payment
+        expect(tx.$queryRaw).toHaveBeenCalledTimes(2);
         expect(tx.character.findMany).not.toHaveBeenCalled();
         expect(tx.character.update).toHaveBeenCalledTimes(1);
         expect(tx.character.update).toHaveBeenCalledWith({

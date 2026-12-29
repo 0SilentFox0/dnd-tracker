@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useMagicConversion } from './useMagicConversion';
+
 import {
     useCampaignRules,
     useUpdateCampaignRules,
@@ -18,6 +20,7 @@ import {
 } from '@/lib/utils/content/edit-patch';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
+import { paymentChanged } from '@/lib/utils/rules/magic-layers/payment-lock';
 import { MagicLayersShape } from '@/lib/utils/rules/magic-layers/schema';
 import { CustomMechanicSchema } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
@@ -26,6 +29,8 @@ import type { CampaignRulesView } from '@/types/campaign/campaigns';
 export interface RulesFormState {
     campaignId: string;
     data: Ruleset;
+    /** The rules the server has */
+    stored: Ruleset;
     /** The draft holds changes the server has not seen */
     isDirty: boolean;
     set: <K extends keyof Ruleset>(key: K, value: Ruleset[K]) => void;
@@ -135,38 +140,23 @@ const hasBrokenMechanic = (data: Ruleset | undefined): boolean =>
 const hasBrokenScale = (data: Ruleset | undefined): boolean =>
     !data?.scales.list.every((s) => ScaleSchema.safeParse(s).success);
 
-export function useRulesForm(
-    campaignId: string,
-    opts?: RulesFormOptions
-) {
-    const query = useCampaignRules(campaignId, opts);
-
-    const update = useUpdateCampaignRules(campaignId);
-
-    const notify = useNotify();
-
-    const t = useTranslations('rules');
-
-    const contentSave = useContentSave();
-
+/** The unsaved edits over the server's rules */
+function useRulesDraft(campaignId: string, server: Ruleset | undefined) {
     const [changes, setChanges] = useState<Partial<Ruleset>>({});
 
     // the section as it was when its edit began: a refetch does not move it
     const [bases, setBases] = useState<EditBase>({});
 
-    const server = query.data;
-
     const data: Ruleset | undefined = server && shownRules(server, changes);
 
     const dirtyKeys = editedKeys(changes, server);
-
-    useUnsavedChangesGuard(dirtyKeys.length > 0, undefined, opts?.keeps);
 
     const form: RulesFormState | null =
         server && data
             ? {
                   campaignId,
                   data,
+                  stored: server,
                   isDirty: dirtyKeys.length > 0,
                   set: (key, value) => {
                       if (!(key in changes))
@@ -183,11 +173,43 @@ export function useRulesForm(
               }
             : null;
 
+    return { changes, setChanges, bases, setBases, data, dirtyKeys, form };
+}
+
+export function useRulesForm(
+    campaignId: string,
+    opts?: RulesFormOptions
+) {
+    const query = useCampaignRules(campaignId, opts);
+
+    const update = useUpdateCampaignRules(campaignId);
+
+    const notify = useNotify();
+
+    const t = useTranslations('rules');
+
+    const contentSave = useContentSave();
+
+    const conversion = useMagicConversion(campaignId, update.mutateAsync);
+
+    const server = query.data;
+
+    const { changes, setChanges, bases, setBases, data, dirtyKeys, form } =
+        useRulesDraft(campaignId, server);
+
+    useUnsavedChangesGuard(dirtyKeys.length > 0, undefined, opts?.keeps);
+
     const invalid =
         (dirtyKeys.includes('customMechanics') && hasBrokenMechanic(data)) ||
         (dirtyKeys.includes('scales') && hasBrokenScale(data)) ||
         (dirtyKeys.includes('magicLayers') &&
             !MagicLayersShape.safeParse(data?.magicLayers).success);
+
+    /** Another payment converts the heroes: the DM confirms their table first */
+    const write = (patch: RulesetPatch) =>
+        patch.magicLayers && server && data && paymentChanged(server, data)
+            ? conversion.write(patch)
+            : update.mutateAsync(patch);
 
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;
@@ -206,9 +228,9 @@ export function useRulesForm(
                         dirtyKeys.map((key) => [key, bases[key]])
                     ),
                 },
-                async ({ _base, ...rest }) =>
-                    Object.keys(rest).length > 0
-                        ? update.mutateAsync({ ...rest, _base })
+                async (body) =>
+                    Object.keys(body).some((key) => key !== '_base')
+                        ? write(body)
                         : // every section was given up: theirs is read anew
                           (await query.refetch()).data,
                 undefined,
@@ -216,6 +238,9 @@ export function useRulesForm(
             );
 
             if (!result) return false;
+
+            // the DM closed the hero table: not a failure
+            if (result.saved === null) return null;
 
             setChanges((prev) => editedSince(prev, sent));
 
@@ -241,16 +266,22 @@ export function useRulesForm(
     return {
         form,
         save,
-        isSaving: update.isPending,
+        conversion: conversion.request,
+        isSaving: update.isPending || conversion.isSwitching,
         isDirty: dirtyKeys.length > 0,
         isInvalid: invalid,
         systemLocked: query.data?.systemLocked ?? false,
         isLoading: query.isLoading,
         loadError: query.isError ? query.error : null,
         reload: () => void query.refetch(),
-        reset: () => setChanges({}),
+        // a draft on its way through the hero table is written once confirmed
+        reset: () => {
+            if (!conversion.isSwitching) setChanges({});
+        },
         dirtyKeys,
-        resetKey: (key: keyof Ruleset) =>
-            setChanges((prev) => withoutKey(prev, key)),
+        resetKey: (key: keyof Ruleset) => {
+            if (!conversion.isSwitching)
+                setChanges((prev) => withoutKey(prev, key));
+        },
     };
 }

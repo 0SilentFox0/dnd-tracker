@@ -28,7 +28,7 @@ import { updateCampaignRules } from '@/lib/server/campaigns/rules/rules';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 
-const actor = { campaignId: 'c1' } as Actor;
+const actor = { campaignId: 'c1', via: 'session' } as Actor;
 
 const system = { key: 'dnd5e' };
 
@@ -45,45 +45,73 @@ const stored = (magicLayers?: Record<string, unknown>) =>
 const characters = (count: number) =>
     db.character.count.mockResolvedValue(count);
 
-describe('the payment of spells is locked once there are heroes', () => {
+const toMana = { magicLayers: { payment: 'mana' as const } };
+
+const nothingWritten = () => {
+    expect(db.campaign.update).not.toHaveBeenCalled();
+    expect(db.campaignRulesVersion.create).not.toHaveBeenCalled();
+};
+
+describe('a new payment of spells with heroes in the campaign', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         stored();
         db.unit.count.mockResolvedValue(0);
+        db.battleScene.count.mockResolvedValue(0);
     });
 
-    it('answers 409 and writes neither the rules nor a version', async () => {
+    it('asks for a confirmation and writes neither the rules nor a version', async () => {
         characters(1);
 
-        await expect(
-            updateCampaignRules(actor, { magicLayers: { payment: 'mana' } })
-        ).rejects.toMatchObject({
-            message: API_ERRORS.MAGIC_PAYMENT_LOCKED,
-            status: 409,
-        });
-        expect(db.campaign.update).not.toHaveBeenCalled();
-        expect(db.campaignRulesVersion.create).not.toHaveBeenCalled();
+        await expect(updateCampaignRules(actor, toMana)).rejects.toMatchObject(
+            { message: API_ERRORS.MAGIC_PAYMENT_CONFIRM, status: 409 }
+        );
+        nothingWritten();
         // every character counts: a draft, a fighter, the DM's own
         expect(db.character.count).toHaveBeenLastCalledWith({
             where: { campaignId: 'c1' },
         });
     });
 
-    it('locks the way back to the payment of the system too', async () => {
+    it('asks on the way back to the payment of the system too', async () => {
         stored({ payment: 'mana' });
         characters(1);
 
         await expect(
             updateCampaignRules(actor, { magicLayers: { payment: 'system' } })
         ).rejects.toMatchObject({ status: 409 });
+        nothingWritten();
     });
 
-    it('takes a full row lock before it counts the heroes', async () => {
+    it('waits for the active battle', async () => {
+        characters(1);
+        db.battleScene.count.mockResolvedValue(1);
+
+        await expect(updateCampaignRules(actor, toMana)).rejects.toMatchObject(
+            { message: API_ERRORS.MAGIC_PAYMENT_IN_BATTLE, status: 409 }
+        );
+        nothingWritten();
+    });
+
+    it('does not take a confirmation from a token', async () => {
+        characters(1);
+
+        await expect(
+            updateCampaignRules(
+                { ...actor, via: 'token' } as Actor,
+                { ...toMana, conversion: 'seen' }
+            )
+        ).rejects.toMatchObject({
+            message: API_ERRORS.MAGIC_PAYMENT_CONFIRM,
+            status: 409,
+        });
+        nothingWritten();
+    });
+
+    it('passes without characters, under a full row lock taken before the count', async () => {
         characters(0);
 
-        await updateCampaignRules(actor, {
-            magicLayers: { payment: 'mana' },
-        });
+        await updateCampaignRules(actor, toMana);
 
         const [sql] = db.$queryRaw.mock.calls[0] as [TemplateStringsArray];
 

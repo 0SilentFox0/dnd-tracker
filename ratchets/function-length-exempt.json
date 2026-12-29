@@ -278,7 +278,7 @@
     "lib/utils/canvas/terrain/world/pass.ts#createWorldPass": 157,
     "lib/utils/canvas/terrain/world/relief-pass.ts#createReliefPass": 157,
     "lib/utils/canvas/terrain/world/scatter/feed.ts#createScatterFeed": 135,
-    "lib/utils/characters/resources/describe-log.ts#describeCharacterLog": 135,
+    "lib/utils/characters/resources/describe-log.ts#describeCharacterLog": 127,
     "lib/utils/characters/sheet/build-sheet.ts#buildCharacterSheet": 151,
     "lib/utils/common/arithmetic.ts#evaluateArithmetic": 190,
     "lib/utils/compendium-import/parse.ts#scan": 136,

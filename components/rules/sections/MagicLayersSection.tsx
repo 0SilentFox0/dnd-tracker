@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Lock } from 'lucide-react';
 
 import { ChargesFields } from '../magic/ChargesFields';
 import { LayerConflicts } from '../magic/LayerConflicts';
@@ -21,6 +20,7 @@ import { useMagicLayers } from '@/lib/hooks/mechanics';
 import { onDemand } from '@/lib/i18n/scopes/on-demand-messages';
 import { layerFields } from '@/lib/utils/rules/magic-layers/cards';
 import { canPaySpells } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { switchPayment } from '@/lib/utils/rules/magic-layers/switch-payment';
 
 const LayerPreview = dynamic(
     () => import('../magic/LayerPreview').then((m) => m.LayerPreview),
@@ -61,7 +61,6 @@ function LayerFields({
                 <ScaleFields
                     chosen={layers.scale}
                     scales={scales}
-                    locked={magic.paymentLocked}
                     onChange={(scale) => set({ scale })}
                 />
             )}
@@ -69,7 +68,7 @@ function LayerFields({
                 <PriceTable
                     title={tr('prices')}
                     values={layers.prices}
-                    range={[0, 99]}
+                    range={[0, 999]}
                     onChange={(prices) => set({ prices })}
                 />
             )}
@@ -113,8 +112,6 @@ function LayerFields({
 }
 
 export function MagicLayersSection({ form }: { form: RulesFormState }) {
-    const t = useTranslations('rulesBuilder.magic');
-
     const magic = useMagicLayers(form);
 
     const { layers, set, readOnly } = magic;
@@ -127,28 +124,18 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                 <PayCards
                     value={layers.payment}
                     onChange={(payment) =>
-                        set({
-                            payment,
-                            ...(payment === 'scale' &&
-                                !layers.scale &&
-                                scales[0] && {
-                                    scale: {
-                                        id: scales[0].id,
-                                        change: 'spend',
-                                    },
-                                }),
-                        })
+                        set(
+                            switchPayment(layers, payment, {
+                                scaleId: scales[0]?.id,
+                                weighing: magic.weighing,
+                                stored: form.stored.magicLayers,
+                            })
+                        )
                     }
-                    disabled={readOnly || magic.paymentLocked}
+                    disabled={readOnly}
                     hasTable={magic.hasTable}
                     weighed={!!magic.weighing}
                 />
-                {magic.hasCharacters && (
-                    <p className="flex gap-2 text-sm text-hud-muted">
-                        <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
-                        {t('locked')}
-                    </p>
-                )}
                 {magic.ready && !magic.weighing && (
                     <LayerPreview rules={form.data} hero={magic.hero} />
                 )}

@@ -36,7 +36,10 @@ export type SyncDb = TemplateDb &
         | 'characterInventory'
         | 'characterSkills'
         | 'skillTreeProgress'
+        | 'battleScene'
+        | 'characterLog'
         | '$queryRaw'
+        | '$executeRaw'
     >;
 
 const asState = (v: unknown): SyncState => {
