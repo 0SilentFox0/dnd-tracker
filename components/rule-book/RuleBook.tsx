@@ -1,18 +1,16 @@
 'use client';
 
-import { type CSSProperties, useMemo, useState } from 'react';
+import { type CSSProperties, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { TableOfContents } from 'lucide-react';
 
 import { BookBlockView } from './BookBlockView';
-import { BookContents } from './BookContents';
 import { BookSearch } from './BookSearch';
+import { SECTION_ICONS } from './section-icons';
 
 import './rule-book.css';
+import { BookBookmarks } from '@/components/common/book/BookBookmarks';
 import { BookSpread } from '@/components/common/book/BookSpread';
 import { FitPage } from '@/components/common/book/FitPage';
-import { Button } from '@/components/ui/button';
-import { SideSheet } from '@/components/ui/side-sheet';
 import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
 import { useRuleBook } from '@/lib/hooks/rule-book';
 import type { Piece } from '@/lib/utils/common/book/split';
@@ -20,13 +18,11 @@ import type { BookSectionId, BookSectionView } from '@/types/rule-book';
 
 const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
 
-const SIDE_CONTENTS = '(min-width: 1280px) and (min-height: 620px)';
-
-/** The bar above the book */
+/** The row of bookmarks and search above the book */
 const BAR = 52;
 
 /** Must match the perspective of the turn in book.css */
-const PERSPECTIVE = 4000;
+const PERSPECTIVE = 4500;
 
 /** The turning sheet rises above the book by perspective; this much keeps it under the header */
 function roomAbove(height: number, pageWidth: number) {
@@ -49,8 +45,6 @@ export function RuleBook({
 
     const single = useMediaQuery(ONE_PAGE);
 
-    const sideContents = useMediaQuery(SIDE_CONTENTS, true);
-
     const step = single ? 1 : 2;
 
     const { ref: areaRef, size: area } = useElementSize<HTMLDivElement>();
@@ -58,8 +52,6 @@ export function RuleBook({
     const { ref: pageRef, size: page } = useElementSize<HTMLDivElement>({
         contentBox: true,
     });
-
-    const [contentsOpen, setContentsOpen] = useState(false);
 
     const notes = useMemo(() => {
         const last = sections[sections.length - 1].id;
@@ -105,6 +97,7 @@ export function RuleBook({
             to={piece.to}
             section={{ id: section.id, number: sectionIndex + 1 }}
             campaignId={campaignId}
+            onOpen={(block) => actions.open(section.id, block)}
         />
     );
 
@@ -118,20 +111,13 @@ export function RuleBook({
         ) : null;
     };
 
-    const contents = (
-        <BookContents
-            sections={sections}
-            current={{ section: section.id, blocks: paging.visible }}
-            onOpen={(id, block) => {
-                setContentsOpen(false);
-                actions.open(id, block);
-            }}
-        />
-    );
+    const room = roomAbove(area.height, area.width / step);
 
-    const bookWidth = Math.min(area.width, single ? 640 : 1360);
-
-    const room = roomAbove(area.height, bookWidth / step);
+    const bookmarks = sections.map(({ id, title }) => ({
+        id,
+        label: title,
+        icon: SECTION_ICONS[id],
+    }));
 
     const measureStyle = { width: page.width };
 
@@ -143,27 +129,15 @@ export function RuleBook({
             <h1 ref={headingRef} tabIndex={-1} className="sr-only">
                 {section.title}
             </h1>
-            <aside className="rb-aside">{contents}</aside>
             <div ref={areaRef} className="rb-main">
-                <div
-                    className="rb-stage"
-                    style={{
-                        width: bookWidth || '100%',
-                        paddingTop: room,
-                    }}
-                >
+                <div className="rb-stage" style={{ paddingTop: room }}>
                     <div className="rb-bar" style={{ top: room - BAR }}>
-                        {!sideContents && (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                className="rb-contents-open"
-                                onClick={() => setContentsOpen(true)}
-                            >
-                                <TableOfContents aria-hidden />
-                                {t('toc')}
-                            </Button>
-                        )}
+                        <BookBookmarks
+                            items={bookmarks}
+                            active={section.id}
+                            onOpen={(id) => actions.open(id as BookSectionId)}
+                            label={t('screen.sections')}
+                        />
                         <BookSearch
                             query={search.query}
                             onQuery={search.setQuery}
@@ -251,16 +225,6 @@ export function RuleBook({
                     ))}
                 </div>
             </div>
-            <SideSheet
-                open={contentsOpen && !sideContents}
-                onOpenChange={setContentsOpen}
-                side="left"
-                title={t('toc')}
-                closeLabel={t('screen.close')}
-                className="rb-sheet z-[60]"
-            >
-                {contents}
-            </SideSheet>
         </div>
     );
 }

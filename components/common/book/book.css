@@ -107,6 +107,30 @@
 .book-fit { height: 100%; overflow: hidden; }
 .book-column { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
 .book-column > div { min-width: 0; }
+.book-marks { flex: 1; align-self: flex-end; min-width: 0; font-family: var(--font-hud-book), Georgia, serif; }
+.book-marks > ul, .book-marks-probe > div { display: flex; align-items: flex-end; gap: 3px; }
+.book-marks > ul > li { display: flex; flex: none; }
+.book-marks > ul > li[data-active] { flex: 0 1 auto; min-width: 44px; }
+/* the lower 10px are tucked under the book, which comes later in the page */
+.book-mark { display: flex; flex: none; align-items: center; justify-content: center; gap: 7px; min-width: 40px; max-width: 100%; height: 50px; padding: 0 12px 10px; border: 1px solid color-mix(in srgb, var(--book-gold) 45%, transparent); border-bottom: 0; border-radius: 7px 7px 0 0; background: var(--book-inset); color: var(--book-inset-ink); font-size: 16px; white-space: nowrap; box-shadow: inset 0 3px 0 rgb(255 225 170 / .08), inset 0 -16px 12px -8px rgb(0 0 0 / .5); }
+.book-mark:hover { background: var(--book-inset); color: var(--book-gold-ink); }
+.book-mark svg { flex: none; width: 18px; height: 18px; color: var(--book-gold-ink); }
+.book-mark > span { overflow: hidden; text-overflow: ellipsis; }
+.book-mark[aria-current] { height: 58px; border-color: var(--book-gold); color: var(--book-gold-ink); font-weight: 700; box-shadow: inset 0 0 0 2px var(--book-inset), inset 0 0 0 3px color-mix(in srgb, var(--book-gold) 60%, transparent), inset 0 -16px 12px -8px rgb(0 0 0 / .5); }
+.book-marks[data-compact] li:not([data-active]) .book-mark { width: 44px; padding-inline: 0; }
+.book-marks-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
+.book-marks-probe > div { width: max-content; }
+.book-marks-probe .book-mark { font-weight: 700; }
+@media (pointer: coarse) {
+  .book-mark { min-width: 44px; height: 54px; }
+  .book-mark[aria-current] { height: 60px; }
+}
+@media (max-width: 480px) {
+  .book-marks > ul { gap: 1px; }
+  .book-mark[aria-current] { padding-inline: 6px; }
+  .book-marks[data-compact] .book-mark[aria-current] svg { display: none; }
+}
+
 .book-page-body a { color: var(--book-accent-ink); text-decoration: underline; }
 .book-page-number { position: relative; padding-top: 4px; color: var(--book-muted); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -213,7 +237,7 @@
   .book-ribbon-title { font-size: 26px; }
 }
 
-.book-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 4000px; }
+.book-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; perspective: 4500px; }
 
 .book-spread[data-pages='one'] .book-overlay { perspective-origin: 0 50%; }
 

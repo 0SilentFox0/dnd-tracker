@@ -10,10 +10,13 @@ import {
     useSyncExternalStore,
 } from 'react';
 
-import { shortcutBlocked } from '@/lib/hooks/common/input/shortcut-guard';
+import { useBookKeys } from '@/lib/hooks/common/input/useBookKeys';
 import { useBookPages } from '@/lib/hooks/common/useBookPages';
 import { usePageTurn } from '@/lib/hooks/common/usePageTurn';
-import { type SplitBlock, useSplitBlocks } from '@/lib/hooks/common/useSplitBlocks';
+import {
+    type SplitBlock,
+    useSplitBlocks,
+} from '@/lib/hooks/common/useSplitBlocks';
 import { finishTurn } from '@/lib/utils/common/browser/page-turn';
 import {
     blockAtoms,
@@ -27,6 +30,9 @@ const HASH = '#book-';
 
 /** Text parts are lines, their pieces may come out a line higher than measured */
 const TEXT_SLACK = 30;
+
+/** From this page width the list of rules stands in two columns */
+const TWO_COLUMNS = 480;
 
 /** Where the reader is: a part of a block, so that a re-layout keeps the place */
 interface Position {
@@ -98,9 +104,11 @@ export function useRuleBook(
 
     const section = sections[sectionIndex];
 
+    const columns = pageWidth >= TWO_COLUMNS ? 2 : 1;
+
     const blocks = useMemo(
-        () => sectionBlocks(section, notes?.[section.id]),
-        [section, notes]
+        () => sectionBlocks(section, notes?.[section.id], columns),
+        [section, notes, columns]
     );
 
     const splitBlocks = useMemo(() => blocks.map(splitBlockOf), [blocks]);
@@ -201,6 +209,8 @@ export function useRuleBook(
 
     const actions = { next, prev, open };
 
+    useBookKeys({ back: prev, forward: next });
+
     const latest = useRef(actions);
 
     useLayoutEffect(() => {
@@ -223,20 +233,6 @@ export function useRuleBook(
 
         return () => window.removeEventListener('hashchange', onHash);
     }, [sections]);
-
-    useEffect(() => {
-        const onKey = (e: KeyboardEvent) => {
-            if (e.defaultPrevented || shortcutBlocked(e)) return;
-
-            if (e.key === 'ArrowRight') latest.current.next?.();
-
-            if (e.key === 'ArrowLeft') latest.current.prev?.();
-        };
-
-        window.addEventListener('keydown', onKey);
-
-        return () => window.removeEventListener('keydown', onKey);
-    }, []);
 
     const hits = useMemo(() => searchBook(sections, query), [sections, query]);
 

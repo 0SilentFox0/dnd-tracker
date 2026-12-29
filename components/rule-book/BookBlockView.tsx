@@ -7,6 +7,7 @@ import { RuleCardView } from './RuleCardView';
 
 import { OptimizedImage } from '@/components/common/entity/images/OptimizedImage';
 import { ScenarioRichText } from '@/components/scenario/page/ScenarioRichText';
+import { Button } from '@/components/ui/button';
 import { sliceRich } from '@/lib/utils/common/book/rich-slice';
 import type { RuleBlock } from '@/lib/utils/rule-book/blocks';
 import type { RichNode } from '@/types/campaign/scenario';
@@ -52,12 +53,14 @@ export function BookBlockView({
     to,
     section,
     campaignId,
+    onOpen,
 }: {
     block: RuleBlock;
     from: number;
     to: number;
     section: { id: BookSectionId; number: number };
     campaignId: string;
+    onOpen: (block: number) => void;
 }) {
     const t = useTranslations('ruleBook.screen');
 
@@ -78,6 +81,31 @@ export function BookBlockView({
                         }}
                         aria-hidden
                     />
+                </div>
+            );
+        case 'contents':
+            return (
+                <div
+                    className="rb-section-list"
+                    style={{ '--rb-columns': block.columns } as CSSProperties}
+                >
+                    <p className="rb-section-list-title">{t('inSection')}</p>
+                    <ul>
+                        {block.entries
+                            .slice(from * block.columns, to * block.columns)
+                            .map((entry) => (
+                                <li key={entry.block}>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        className="rb-entry"
+                                        onClick={() => onOpen(entry.block)}
+                                    >
+                                        {entry.title}
+                                    </Button>
+                                </li>
+                            ))}
+                    </ul>
                 </div>
             );
         case 'chapter':

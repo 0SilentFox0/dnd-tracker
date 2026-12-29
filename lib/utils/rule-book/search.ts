@@ -34,7 +34,12 @@ export function searchBook(
 
             if (block.kind === 'card') title = block.card.title;
 
-            if (block.kind === 'ribbon' || block.kind === 'note') continue;
+            if (
+                block.kind === 'ribbon' ||
+                block.kind === 'contents' ||
+                block.kind === 'note'
+            )
+                continue;
 
             let atom = -1;
 

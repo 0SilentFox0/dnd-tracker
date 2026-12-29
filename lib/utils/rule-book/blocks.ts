@@ -6,8 +6,15 @@ export type CardPart =
     | { field: 'gist' | 'when' | 'example' }
     | { field: 'steps' | 'results'; index: number };
 
+/** A rule of a section: where it stands among the blocks of the section */
+export interface RuleEntry {
+    block: number;
+    title: string;
+}
+
 export type RuleBlock =
     | { kind: 'ribbon'; title: string }
+    | { kind: 'contents'; entries: RuleEntry[]; columns: number }
     | { kind: 'chapter'; title: string }
     | { kind: 'card'; card: RuleCard }
     | { kind: 'node'; node: RichNode }
@@ -68,19 +75,32 @@ export function partTexts(block: RuleBlock): string[] {
             return [block.title];
         case 'note':
             return [block.text];
+        case 'contents':
+            return Array.from(
+                { length: Math.ceil(block.entries.length / block.columns) },
+                () => ''
+            );
     }
 }
 
-export const blockAtoms = (block: RuleBlock): number =>
-    block.kind === 'node'
-        ? richAtoms(block.node)
-        : block.kind === 'card'
-          ? cardParts(block.card).length
-          : 1;
+export function blockAtoms(block: RuleBlock): number {
+    switch (block.kind) {
+        case 'node':
+            return richAtoms(block.node);
+        case 'card':
+            return cardParts(block.card).length;
+        case 'contents':
+            return Math.ceil(block.entries.length / block.columns);
+        default:
+            return 1;
+    }
+}
 
 export function sectionBlocks(
     section: BookSectionView,
-    notes: readonly string[] = []
+    notes: readonly string[] = [],
+    /** Columns of the list of rules, which is divided by rows */
+    columns = 1
 ): RuleBlock[] {
     const body: RuleBlock[] =
         section.kind === 'cards'
@@ -92,21 +112,33 @@ export function sectionBlocks(
                   ),
               ]);
 
+    const titled = body.flatMap((block, at) =>
+        block.kind === 'chapter'
+            ? [{ at, title: block.title }]
+            : block.kind === 'card'
+              ? [{ at, title: block.card.title }]
+              : []
+    );
+
+    const contents: RuleBlock[] =
+        titled.length > 1
+            ? [
+                  {
+                      kind: 'contents',
+                      columns,
+                      // the ribbon and the list itself stand before the body
+                      entries: titled.map(({ at, title }) => ({
+                          block: at + 2,
+                          title,
+                      })),
+                  },
+              ]
+            : [];
+
     return [
         { kind: 'ribbon', title: section.title },
+        ...contents,
         ...body,
         ...notes.map((text): RuleBlock => ({ kind: 'note', text })),
     ];
 }
-
-/** The entries of a section in the contents */
-export const sectionEntries = (
-    section: BookSectionView
-): { block: number; title: string }[] =>
-    sectionBlocks(section).flatMap((block, i) =>
-        block.kind === 'chapter'
-            ? [{ block: i, title: block.title }]
-            : block.kind === 'card'
-              ? [{ block: i, title: block.card.title }]
-              : []
-    );

@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import {
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { BookBlockView } from '@/components/rule-book/BookBlockView';
 import { RuleBook } from '@/components/rule-book/RuleBook';
 import type { BookSectionView } from '@/types/rule-book';
 
@@ -69,5 +76,56 @@ describe('RuleBook', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Panic/ }));
         expect(shown()).toBe('Mechanics');
+    });
+
+    it('has a bookmark per section and no contents panel', () => {
+        open();
+
+        const nav = screen.getByRole('navigation');
+
+        expect(within(nav).getAllByRole('button')).toHaveLength(2);
+        expect(document.querySelector('aside')).toBeNull();
+    });
+
+    it('opens a section by its bookmark and marks it', () => {
+        open();
+
+        const mark = screen.getByRole('button', { name: 'Mechanics' });
+
+        fireEvent.click(mark);
+
+        expect(shown()).toBe('Mechanics');
+        expect(mark.getAttribute('aria-current')).toBe('true');
+        expect(
+            screen
+                .getByRole('button', { name: 'System' })
+                .getAttribute('aria-current')
+        ).toBeNull();
+    });
+
+    it('lists the rules of a section, a row opens the rule', () => {
+        const onOpen = vi.fn();
+
+        render(
+            <BookBlockView
+                block={{
+                    kind: 'contents',
+                    columns: 2,
+                    entries: [
+                        { block: 2, title: 'Panic' },
+                        { block: 3, title: 'Rage' },
+                    ],
+                }}
+                from={0}
+                to={1}
+                section={{ id: 'mechanics', number: 1 }}
+                campaignId="c"
+                onOpen={onOpen}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Rage' }));
+
+        expect(onOpen).toHaveBeenCalledWith(3);
     });
 });

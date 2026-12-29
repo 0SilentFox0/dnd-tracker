@@ -4,43 +4,40 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 [data-shell-fit] { display: flex; flex-direction: column; height: calc(100dvh - var(--rail-bottom-active, 0px)); overflow: clip; }
 [data-shell-fit] > .game-shell-header { flex: none; }
 
-.rb-screen { position: relative; display: flex; flex: 1; min-height: 0; gap: 16px; padding: 0 16px 10px; overflow: clip; }
-.rb-main { display: flex; flex: 1; min-width: 0; min-height: 0; justify-content: center; }
-.rb-stage { position: relative; display: flex; flex-direction: column; min-height: 0; max-width: 100%; }
+.rb-screen { position: relative; display: flex; flex: 1; min-height: 0; padding: 0 16px 10px; overflow: clip; }
+.rb-main { display: flex; flex: 1; min-width: 0; min-height: 0; }
+.rb-stage { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 0; }
 .rb-book { flex: 1; }
 .rb-page { height: 100%; min-height: 0; }
+.rb-screen .book-column { width: 100%; max-width: 46em; margin-inline: auto; }
 /* laid out but never seen: the pages are cut by these heights */
 .book-page.rb-measure { position: absolute; inset: 0 auto auto 0; z-index: -1; display: block; padding: 0; overflow: visible; visibility: hidden; pointer-events: none; box-shadow: none; }
 .book-page.rb-measure::before { content: none; }
 
-.rb-bar { position: absolute; z-index: 10; inset-inline: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 46px; }
-.rb-contents-open { margin-right: auto; gap: 8px; color: var(--hud-ink); }
-.rb-search { position: relative; width: min(320px, 100%); min-width: 0; }
+.rb-bar { position: absolute; inset-inline: 0; display: flex; align-items: flex-end; gap: 8px; height: 62px; padding-inline: 44px 30px; }
+.rb-search { position: relative; z-index: 10; flex: none; width: min(300px, 30%); margin-bottom: 14px; }
+.rb-search-open { flex: none; width: 44px; height: 44px; margin-bottom: 12px; color: var(--hud-ink); }
+.rb-search[data-open] { position: absolute; inset-inline: 0; bottom: 12px; display: flex; width: auto; gap: 4px; margin: 0; }
+.rb-search[data-open] > div { flex: 1; background: var(--hud-panel-2); border-radius: 8px; }
+.rb-search[data-open] > .rb-search-open { margin: 0; background: var(--hud-panel-2); }
 .rb-hits { position: absolute; top: calc(100% + 6px); right: 0; width: max(100%, 280px); max-width: calc(100vw - 16px); padding: 6px; border: 1px solid var(--book-gold); border-radius: 8px; background: var(--book-inset); color: var(--book-inset-ink); box-shadow: 0 16px 40px rgb(0 0 0 / .6); }
 .rb-hit { display: flex; width: 100%; height: auto; min-height: 40px; justify-content: space-between; gap: 12px; color: inherit; text-align: left; white-space: normal; }
 .rb-hit small { flex: none; color: var(--book-gold-ink); }
 .rb-hits-note { padding: 8px 12px; font-size: 14px; }
 
-.rb-aside { display: flex; flex: none; width: 272px; min-height: 0; padding-top: 12px; }
-@media (max-width: 1279px), (max-height: 619px) { .rb-aside { display: none; } }
-.rb-contents { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 14px 10px; border: 1px solid color-mix(in srgb, var(--book-gold) 70%, transparent); border-radius: 10px; background: var(--book-inset); color: var(--book-inset-ink); box-shadow: inset 0 0 0 4px var(--book-inset), inset 0 0 0 5px color-mix(in srgb, var(--book-gold) 30%, transparent), 0 10px 30px rgb(0 0 0 / .4); font-family: var(--font-hud-book), Georgia, serif; }
-.rb-contents-title { margin: 0 6px 8px; padding-bottom: 8px; border-bottom: 1px solid color-mix(in srgb, var(--book-gold) 55%, transparent); color: var(--book-gold-ink); font-size: 22px; font-weight: 700; }
-.rb-contents-list { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--book-gold) 50%, transparent) transparent; }
-.rb-contents-section, .rb-contents-entry { display: flex; width: 100%; height: auto; justify-content: flex-start; text-align: left; white-space: normal; color: inherit; }
-.rb-contents-section { min-height: 42px; gap: 12px; border: 1px solid transparent; font-size: 17px; }
-.rb-contents-section svg { width: 20px; height: 20px; color: var(--book-gold-ink); }
-.rb-contents-section[aria-current] { border-color: var(--book-gold); background: color-mix(in srgb, var(--book-gold) 32%, transparent); color: var(--book-inset-ink); }
-.rb-contents-entries { margin: 2px 0 6px 21px; border-left: 1px solid color-mix(in srgb, var(--book-gold) 45%, transparent); }
-.rb-contents-entry { min-height: 30px; padding: 3px 10px 3px 18px; font-size: 15px; font-weight: 400; }
-.rb-contents-entry[aria-current] { color: var(--book-gold-ink); font-weight: 700; }
-.rb-sheet { width: min(320px, 88vw); }
-.rb-sheet .rb-contents { border: 0; border-radius: 0; box-shadow: none; }
-.rb-sheet .rb-contents-title { display: none; }
-
 .rb-opening { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
 .rb-art { height: calc(var(--rb-page-h) * .24); border: 1px solid var(--book-gold); border-radius: 6px; background-position: center; background-size: cover; box-shadow: inset 0 0 0 1px var(--book-inset), 0 4px 10px -4px rgb(50 25 8 / .55); }
 .rb-heading { padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--book-gold) 75%, transparent); font-size: 26px; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .rb-chapter { text-align: center; }
+.rb-section-list { display: flex; flex-direction: column; gap: 6px; }
+.rb-section-list-title { color: var(--book-accent-ink); font-weight: 700; }
+.rb-section-list ul { display: grid; grid-template-columns: repeat(var(--rb-columns), minmax(0, 1fr)); column-gap: 24px; }
+.rb-section-list li { display: flex; border-bottom: 1px solid color-mix(in srgb, var(--book-gold) 45%, transparent); }
+.rb-entry { justify-content: flex-start; width: 100%; height: auto; min-height: 40px; padding: 6px 4px; border-radius: 4px; color: var(--book-ink); font-family: inherit; font-size: inherit; font-weight: 400; line-height: 1.3; text-align: left; white-space: normal; }
+.rb-entry:hover { background: color-mix(in srgb, var(--book-gold) 18%, transparent); color: var(--book-ink); }
+@media (pointer: coarse) {
+  .rb-entry { min-height: 44px; }
+}
 .rb-card { display: flex; flex-direction: column; gap: 8px; }
 .rb-who { padding-top: 2px; color: var(--book-muted); font-size: 16px; font-style: italic; }
 .rb-label { color: var(--book-accent-ink); font-weight: 700; }
@@ -80,5 +77,6 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 
 @media (max-width: 640px) {
   .rb-screen { padding: 0 6px 6px; }
+  .rb-bar { gap: 4px; padding-inline: 2px; }
   .rb-heading { font-size: 23px; }
 }
