@@ -63,9 +63,7 @@ describe('convertMarks', () => {
 
         expect(after.spent * 270).toBeLessThanOrEqual(130 * after.total);
 
-        for (const u of to.kind === 'none' || to.kind === 'mana'
-            ? []
-            : to.units)
+        for (const u of to.units)
             if (u.key)
                 expect(marks.charges?.[u.key]?.used ?? 0).toBeLessThanOrEqual(
                     u.max
