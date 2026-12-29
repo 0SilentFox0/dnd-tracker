@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import {
     isFullBleedRoute,
+    isInterfaceEditorRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
 import { AUTH_SCREENS } from '@/lib/constants/platform/site';
@@ -20,6 +21,7 @@ export function HeaderGate() {
     if (
         shouldUseGameShell(pathname) ||
         isFullBleedRoute(pathname) ||
+        isInterfaceEditorRoute(pathname) ||
         pathname?.startsWith('/admin') ||
         AUTH_SCREENS.some((p) => pathname?.startsWith(p))
     )
