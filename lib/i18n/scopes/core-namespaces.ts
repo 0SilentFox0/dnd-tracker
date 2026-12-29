@@ -32,6 +32,7 @@ export const CAMPAIGN_NAMESPACES = [
     'ruleBook',
     'rulesShare',
     'rulesSimulator',
+    'rulePresets',
     'scenario',
     'scenarioGraph',
     'scenarioDesk',

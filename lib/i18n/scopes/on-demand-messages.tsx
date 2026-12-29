@@ -23,6 +23,10 @@ const LOADERS = {
         uk: () => import('@/messages/uk/rulesSimulator.json'),
         en: () => import('@/messages/en/rulesSimulator.json'),
     },
+    rulePresets: {
+        uk: () => import('@/messages/uk/rulePresets.json'),
+        en: () => import('@/messages/en/rulePresets.json'),
+    },
     battle: {
         uk: () => import('@/messages/uk/battle.json'),
         en: () => import('@/messages/en/battle.json'),

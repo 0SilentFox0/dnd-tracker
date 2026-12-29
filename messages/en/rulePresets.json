@@ -1,0 +1,32 @@
+{
+  "standard": {
+    "name": "Standard",
+    "description": "The rules of our template. Your mechanics and scales are switched off, not deleted."
+  },
+  "presets": {
+    "threeActions": {
+      "name": "Three actions",
+      "description": "Three actions a turn, and moving costs one too."
+    },
+    "manaThreeActions": {
+      "name": "Mana and three actions",
+      "description": "Three actions, spells on the bonus one; mana instead of slots, a little returns every round."
+    },
+    "darkRoad": {
+      "name": "Dark road",
+      "description": "Heroes tire and lose their nerve, and spells cost health."
+    },
+    "fightingSpirit": {
+      "name": "Fighting spirit",
+      "description": "A courage scale with courage and panic checks, and the counter blow."
+    },
+    "windsMana": {
+      "name": "Mana of the winds",
+      "description": "Mana by the difficulty of a spell, health covers what is missing."
+    }
+  },
+  "mechanics": {
+    "fatigue": "A battle tires",
+    "psyche": "An ally falls"
+  }
+}
