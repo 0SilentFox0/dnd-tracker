@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Lock } from 'lucide-react';
 
 import { ChargesFields } from '../magic/ChargesFields';
 import { LayerConflicts } from '../magic/LayerConflicts';
@@ -62,7 +61,6 @@ function LayerFields({
                 <ScaleFields
                     chosen={layers.scale}
                     scales={scales}
-                    locked={magic.paymentLocked}
                     onChange={(scale) => set({ scale })}
                 />
             )}
@@ -114,8 +112,6 @@ function LayerFields({
 }
 
 export function MagicLayersSection({ form }: { form: RulesFormState }) {
-    const t = useTranslations('rulesBuilder.magic');
-
     const magic = useMagicLayers(form);
 
     const { layers, set, readOnly } = magic;
@@ -135,16 +131,10 @@ export function MagicLayersSection({ form }: { form: RulesFormState }) {
                             })
                         )
                     }
-                    disabled={readOnly || magic.paymentLocked}
+                    disabled={readOnly}
                     hasTable={magic.hasTable}
                     weighed={!!magic.weighing}
                 />
-                {magic.hasCharacters && (
-                    <p className="flex gap-2 text-sm text-hud-muted">
-                        <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
-                        {t('locked')}
-                    </p>
-                )}
                 {magic.ready && !magic.weighing && (
                     <LayerPreview rules={form.data} hero={magic.hero} />
                 )}

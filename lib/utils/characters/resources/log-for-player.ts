@@ -34,12 +34,26 @@ function hiddenEdit(data: LogData, rules: Ruleset): LogData {
         : { ...data, before, after };
 }
 
+/** A payment switch names a scale by its id, which may be a hidden one */
+function unnamedScales(data: LogData): LogData {
+    const cut = (v: unknown) =>
+        typeof v === 'string' && v.startsWith('scale:') ? 'scale' : v;
+
+    const from = cut(data.from);
+
+    const to = cut(data.to);
+
+    return from === data.from && to === data.to ? data : { ...data, from, to };
+}
+
 /** `secret`: the DM sent the hero to a place on a layer their player does not see. */
 export function logDataForPlayer(
-    data: LogData,
+    stored: LogData,
     seesPlace: (place: LoggedPlace) => boolean,
     rules?: Ruleset
 ): LogData {
+    const data = unnamedScales(stored);
+
     if (rules && data.before !== undefined) return hiddenEdit(data, rules);
 
     const travel = travelOf(data);

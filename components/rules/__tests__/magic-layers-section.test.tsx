@@ -13,12 +13,6 @@ import {
 } from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
 
-const view = { hasCharacters: false };
-
-vi.mock('@/lib/hooks/campaigns/rules/useCampaignRules', () => ({
-    useCampaignRules: () => ({ data: view }),
-}));
-
 vi.mock('@/lib/api/rules', () => ({
     getMagicFacts: async () => ({
         abilities: [{ name: 'Siphon', uses: ['slots'] }],
@@ -49,10 +43,7 @@ const card = (payment: string) =>
         name: new RegExp(`${ns}\\.pay\\.${payment}\\.label`),
     }) as HTMLInputElement;
 
-afterEach(() => {
-    cleanup();
-    view.hasCharacters = false;
-});
+afterEach(cleanup);
 
 describe('MagicLayersSection', () => {
     it('choosing a card keeps the fields of the others', () => {
@@ -92,21 +83,6 @@ describe('MagicLayersSection', () => {
             ...form.data.magicLayers,
             mana: { ...form.data.magicLayers.mana, name: 'Essence' },
         });
-    });
-
-    it('with heroes the cards are shut and the prices are not', () => {
-        view.hasCharacters = true;
-
-        show(formOf({ payment: 'mana' }));
-
-        expect(card('mana').disabled).toBe(true);
-        expect(card('system').disabled).toBe(true);
-        expect(screen.getByText(`${ns}.locked`)).toBeTruthy();
-        expect(
-            screen
-                .getAllByLabelText(/priceLevel/)
-                .every((el) => !(el as HTMLInputElement).disabled)
-        ).toBe(true);
     });
 
     it('warns and still lets the change through', async () => {

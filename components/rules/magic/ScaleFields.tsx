@@ -13,14 +13,11 @@ type Chosen = MagicLayersRules['scale'];
 export function ScaleFields({
     chosen,
     scales,
-    locked,
     onChange,
 }: {
     chosen: Chosen;
     /** Those that can pay */
     scales: readonly Scale[];
-    /** With heroes in the campaign another scale is another reserve */
-    locked: boolean;
     onChange: (scale: Chosen) => void;
 }) {
     const t = useTranslations('rulesBuilder.magic');
@@ -43,7 +40,6 @@ export function ScaleFields({
                 <SelectField
                     aria-label={t('scaleSelect')}
                     className="w-52"
-                    disabled={locked}
                     value={chosen?.id ?? ''}
                     options={scales.map((s) => ({
                         value: s.id,

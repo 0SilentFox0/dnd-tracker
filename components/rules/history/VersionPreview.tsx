@@ -2,6 +2,7 @@
 
 import { TriangleAlert } from 'lucide-react';
 
+import { ConversionTable } from '../magic/ConversionTable';
 import { ChangeRow } from './ChangeRow';
 import { type SectionLabel, useVersionLabels } from './useVersionLabels';
 
@@ -149,6 +150,9 @@ export function VersionPreview({
                         {warningText(warning)}
                     </p>
                 ))}
+                {preview.conversion && (
+                    <ConversionTable conversion={preview.conversion} />
+                )}
                 {blocked && (
                     <p role="alert" className="text-destructive">
                         {t(`history.blocked.${blocked}`)}

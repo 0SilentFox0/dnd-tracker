@@ -73,6 +73,7 @@
     "ifRestored": "If you restore it",
     "same": "Matches the current rules",
     "note": "Only the rules come back. Heroes, their resources and started battles do not change.",
+    "noteMagic": "The rules and the spell reserve come back. Health, levels and battles in progress do not change.",
     "cancel": "Cancel",
     "restore": "Restore",
     "unsaved": "Save or discard your changes first",
@@ -350,7 +351,6 @@
     "failEffects": "What happens to the caster",
     "rollChance": "Chance to fail: {percent}%",
     "balanceNote": "Battle balance does not account for mana.",
-    "locked": "The spell payment cannot change while the campaign has heroes. Prices, the reserve and recovery can.",
     "preview": {
       "title": "Example",
       "heroName": "Maya",
@@ -381,7 +381,22 @@
       "noRaise": "Casting at a higher level does not work: the cap is 0",
       "rollTrivial": "The roll cannot be failed or cannot be passed"
     },
-    "scaleOutside": "Outside battle only a scale kept between battles pays."
+    "scaleOutside": "Outside battle only a scale kept between battles pays.",
+    "convert": {
+      "title": "Change how spells are paid?",
+      "confirm": "Change payment",
+      "hero": "{name}, level {level}",
+      "note": "What was spent moved over in the same share. Health and scales do not change.",
+      "idle": "{count, plural, one {# more hero does not cast} other {# more heroes do not cast}}.",
+      "noReserve": "No reserve",
+      "exact": "as it was",
+      "prepared": "Prepared: {spells}",
+      "everyBattle": "The reserve is full every battle, there is nothing to convert",
+      "stale": "The heroes have just changed. Check again",
+      "slots": "Slots",
+      "copies": "Copies",
+      "pact": "pact"
+    }
   },
   "actionBudgets": {
     "presets": {

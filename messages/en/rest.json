@@ -166,7 +166,17 @@
     "careerRevertedNoName": "↩ Career change undone",
     "careerAdvance": "🧭 Career tier reached: {tier}",
     "advanceUndo": "↩ Advance undone: {key} {to} → {from} (+{cost} XP)",
-    "restAbilityMagic": "{kind, select, short {☕ Short rest} other {🛏 Long rest}} · {abilities}{tempHp, plural, =0 {} other { · temp HP +#}}{healed, plural, =0 {} other { · healed +#}}{slots, plural, =0 {} other { · slots restored: #}}{reserve, plural, =0 {} other { · magic reserve restored: #}}{idle, select, yes { · no effect on spells} other {}}"
+    "restAbilityMagic": "{kind, select, short {☕ Short rest} other {🛏 Long rest}} · {abilities}{tempHp, plural, =0 {} other { · temp HP +#}}{healed, plural, =0 {} other { · healed +#}}{slots, plural, =0 {} other { · slots restored: #}}{reserve, plural, =0 {} other { · magic reserve restored: #}}{idle, select, yes { · no effect on spells} other {}}",
+    "magicConvert": "Spell payment changed: {from, select, mana {Mana} copies {Prepared copies} charges {Charges} health {Health} scale {Scale} none {No payment} other {As the system does}} → {to, select, mana {Mana} copies {Prepared copies} charges {Charges} health {Health} scale {Scale} none {No payment} other {As the system does}}. {left}",
+    "magicLeft": {
+      "mana": "{name} {left} / {max}",
+      "manaName": "Mana",
+      "charges": "Charges: {left} / {max}",
+      "slots": "Slots: {rows}",
+      "copies": "Copies: {rows}",
+      "pact": "pact {level}: {left}/{max}",
+      "none": "No reserve"
+    }
   },
   "clock": {
     "badge": "Day {day}, {time}",

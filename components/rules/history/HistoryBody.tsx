@@ -48,7 +48,11 @@ function VersionStep({
             <>
                 {restore.isStale && (
                     <p role="alert" className="text-destructive">
-                        {t('history.stale')}
+                        {t(
+                            restore.isReserveStale
+                                ? 'magic.convert.stale'
+                                : 'history.stale'
+                        )}
                     </p>
                 )}
                 <VersionPreview
@@ -58,7 +62,11 @@ function VersionStep({
                 />
                 {offered && (
                     <p className="text-sm text-hud-muted">
-                        {t('history.note')}
+                        {t(
+                            preview.data.conversion
+                                ? 'history.noteMagic'
+                                : 'history.note'
+                        )}
                     </p>
                 )}
                 {offered && isDirty && (

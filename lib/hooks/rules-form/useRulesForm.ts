@@ -1,11 +1,17 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useQueryClient } from '@tanstack/react-query';
 
+import { useMagicConversion } from './useMagicConversion';
+
+import { ApiError } from '@/lib/api/client';
+import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
     useCampaignRules,
     useUpdateCampaignRules,
 } from '@/lib/hooks/campaigns';
+import { invalidateCampaignExceptRules } from '@/lib/hooks/campaigns/invalidate';
 import {
     useContentSave,
     useNotify,
@@ -18,6 +24,7 @@ import {
 } from '@/lib/utils/content/edit-patch';
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
+import { paymentChanged } from '@/lib/utils/rules/magic-layers/payment-lock';
 import { MagicLayersShape } from '@/lib/utils/rules/magic-layers/schema';
 import { CustomMechanicSchema } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
@@ -135,6 +142,13 @@ const hasBrokenMechanic = (data: Ruleset | undefined): boolean =>
 const hasBrokenScale = (data: Ruleset | undefined): boolean =>
     !data?.scales.list.every((s) => ScaleSchema.safeParse(s).success);
 
+const isStaleConversion = (error: unknown): boolean =>
+    error instanceof ApiError &&
+    error.errorKey === API_ERRORS.MAGIC_CONVERSION_STALE;
+
+/** The DM closed the hero table: nothing is written */
+const CANCELLED = Symbol('cancelled');
+
 export function useRulesForm(
     campaignId: string,
     opts?: RulesFormOptions
@@ -148,6 +162,10 @@ export function useRulesForm(
     const t = useTranslations('rules');
 
     const contentSave = useContentSave();
+
+    const queryClient = useQueryClient();
+
+    const conversion = useMagicConversion(campaignId);
 
     const [changes, setChanges] = useState<Partial<Ruleset>>({});
 
@@ -189,6 +207,44 @@ export function useRulesForm(
         (dirtyKeys.includes('magicLayers') &&
             !MagicLayersShape.safeParse(data?.magicLayers).success);
 
+    /** Another payment converts the heroes: the DM confirms their table first */
+    const write = async ({
+        _base,
+        ...patch
+    }: RulesetPatch): Promise<CampaignRulesView | typeof CANCELLED> => {
+        const switches =
+            !!patch.magicLayers &&
+            !!server &&
+            !!data &&
+            paymentChanged(server, data);
+
+        if (!switches) return update.mutateAsync({ ...patch, _base });
+
+        for (let stale = false; ; stale = true) {
+            const answer = await conversion.ask(patch, { stale });
+
+            if (!answer) return CANCELLED;
+
+            try {
+                const saved = await update.mutateAsync({
+                    ...patch,
+                    _base,
+                    ...(answer.expected && { conversion: answer.expected }),
+                });
+
+                if (answer.expected)
+                    await invalidateCampaignExceptRules(
+                        queryClient,
+                        campaignId
+                    );
+
+                return saved;
+            } catch (error) {
+                if (!isStaleConversion(error)) throw error;
+            }
+        }
+    };
+
     const save = async () => {
         if (!data || dirtyKeys.length === 0) return true;
 
@@ -206,16 +262,16 @@ export function useRulesForm(
                         dirtyKeys.map((key) => [key, bases[key]])
                     ),
                 },
-                async ({ _base, ...rest }) =>
-                    Object.keys(rest).length > 0
-                        ? update.mutateAsync({ ...rest, _base })
+                async (body) =>
+                    Object.keys(body).some((key) => key !== '_base')
+                        ? write(body)
                         : // every section was given up: theirs is read anew
                           (await query.refetch()).data,
                 undefined,
                 opts?.labelOf
             );
 
-            if (!result) return false;
+            if (!result || result.saved === CANCELLED) return false;
 
             setChanges((prev) => editedSince(prev, sent));
 
@@ -241,6 +297,7 @@ export function useRulesForm(
     return {
         form,
         save,
+        conversion: conversion.request,
         isSaving: update.isPending,
         isDirty: dirtyKeys.length > 0,
         isInvalid: invalid,

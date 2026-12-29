@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 
+import { ConversionDialog } from './magic/ConversionDialog';
 import { RulesBook } from './RulesBook';
 
 import { ErrorState, LoadingState } from '@/components/common/states';
@@ -25,11 +26,14 @@ export function RulesForm({
     if (rules.isLoading || !rules.form) return <LoadingState />;
 
     return (
-        <RulesBook
-            campaignId={campaignId}
-            title={title}
-            rules={rules}
-            form={rules.form}
-        />
+        <>
+            <RulesBook
+                campaignId={campaignId}
+                title={title}
+                rules={rules}
+                form={rules.form}
+            />
+            <ConversionDialog request={rules.conversion} />
+        </>
     );
 }

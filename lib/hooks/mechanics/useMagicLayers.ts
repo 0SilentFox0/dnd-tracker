@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getMagicFacts } from '@/lib/api/rules';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
-import { useCampaignRules } from '@/lib/hooks/campaigns/rules/useCampaignRules';
 import type { RulesFormState } from '@/lib/hooks/rules-form';
 import { topSlotLevel } from '@/lib/utils/battle/spell/pay/add-slots';
 import {
@@ -19,8 +18,6 @@ import { isInstalled } from '@/lib/utils/rules/systems/lookup';
 
 export function useMagicLayers(form: RulesFormState) {
     const { campaignId, data } = form;
-
-    const view = useCampaignRules(campaignId).data;
 
     const facts = useQuery({
         queryKey: campaignKeys.magicFacts(campaignId),
@@ -63,9 +60,6 @@ export function useMagicLayers(form: RulesFormState) {
         weighing: magic?.spellWeight,
         /** A base with a test of its own and no weights shows its layers without editing them */
         readOnly: !!magic?.tested && !magic.spellWeight,
-        /** Unknown until the rules are read, so the payment stays shut till then */
-        paymentLocked: !view || !!view.hasCharacters,
-        hasCharacters: !!view?.hasCharacters,
         conflicts,
         hero,
     };

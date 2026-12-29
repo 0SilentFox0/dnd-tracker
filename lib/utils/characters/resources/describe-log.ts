@@ -10,6 +10,7 @@ import {
     type ModuleVocabId,
 } from '@/lib/utils/rules/systems/vocab';
 import type { CharacterLogEntry } from '@/types/characters/operations';
+import type { ReserveView } from '@/types/magic-conversion';
 import type { LogLine } from '@/types/text';
 
 type CoreLogKind = Exclude<
@@ -135,6 +136,56 @@ function resourcesEditLog(
         : { key: 'rest.log.resourcesEdit' };
 }
 
+/** What is left of the reserve a payment switch gave */
+function reserveLine(view: ReserveView | undefined): LogLine {
+    switch (view?.kind) {
+        case 'mana':
+            return textRef('rest.log.magicLeft.mana', {
+                name: view.name || textRef('rest.log.magicLeft.manaName'),
+                left: view.left,
+                max: view.max,
+            });
+        case 'charges':
+            return textRef('rest.log.magicLeft.charges', {
+                left: view.left,
+                max: view.max,
+            });
+        case 'slots':
+        case 'copies':
+            return textRef(`rest.log.magicLeft.${view.kind}`, {
+                rows: joinLines(
+                    view.rows.map(({ key, level, left, max }) =>
+                        key === 'pact'
+                            ? textRef('rest.log.magicLeft.pact', {
+                                  level,
+                                  left,
+                                  max,
+                              })
+                            : `${level}: ${left}/${max}`
+                    ),
+                    ' · '
+                ),
+            });
+        default:
+            return textRef('rest.log.magicLeft.none');
+    }
+}
+
+function magicConvertLog(d: Record<string, unknown>): DescribedLog {
+    // the DM's copy still carries the scale id
+    const payment = (value: unknown) => String(value ?? '').split(':')[0];
+
+    return {
+        key: 'rest.log.magicConvert',
+        params: { from: payment(d.from), to: payment(d.to) },
+        textParams: {
+            left: reserveLine(
+                asRecord(d.view).after as ReserveView | undefined
+            ),
+        },
+    };
+}
+
 /** A line written before a builtin module was switched off keeps its describer */
 const describersOf = ({ system }: Ruleset) =>
     [system, { key: system.key, modules: [] }].flatMap(
@@ -220,6 +271,8 @@ export function describeCharacterLog(
             };
         case 'resources_edit':
             return resourcesEditLog(d, rules);
+        case 'magic_convert':
+            return magicConvertLog(d);
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
         case 'spell_cast': {

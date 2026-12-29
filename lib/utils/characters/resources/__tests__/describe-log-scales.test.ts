@@ -37,3 +37,42 @@ describe('the line of a DM resource edit', () => {
         expect(line).toEqual({ key: 'rest.log.resourcesEdit' });
     });
 });
+
+describe('the line of a payment switch', () => {
+    const switched = {
+        from: 'scale:doom',
+        to: 'mana',
+        before: {},
+        after: {},
+        view: {
+            before: { kind: 'none' },
+            after: {
+                kind: 'mana',
+                name: '',
+                color: '#000',
+                left: 140,
+                max: 270,
+            },
+        },
+    };
+
+    it('gives a player no scale id', () => {
+        const seen = logDataForPlayer(switched, () => true, rules);
+
+        expect(seen.from).toBe('scale');
+        expect(JSON.stringify(seen)).not.toContain('doom');
+    });
+
+    it('names the kinds and what is left', () => {
+        const line = describeCharacterLog(
+            { kind: 'magic_convert', data: switched },
+            rules
+        );
+
+        expect(line.key).toBe('rest.log.magicConvert');
+        expect(line.params).toEqual({ from: 'scale', to: 'mana' });
+        expect(line.textParams?.left).toMatchObject({
+            params: { left: 140, max: 270 },
+        });
+    });
+});

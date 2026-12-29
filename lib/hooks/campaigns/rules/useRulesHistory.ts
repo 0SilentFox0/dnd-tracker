@@ -24,8 +24,13 @@ import type {
     RulesVersionSummary,
 } from '@/types/rules-history';
 
+const isReserveStaleError = (error: unknown): boolean =>
+    error instanceof ApiError &&
+    error.errorKey === API_ERRORS.MAGIC_CONVERSION_STALE;
+
 const isStaleError = (error: unknown): boolean =>
-    error instanceof ApiError && error.errorKey === API_ERRORS.RULES_CHANGED;
+    isReserveStaleError(error) ||
+    (error instanceof ApiError && error.errorKey === API_ERRORS.RULES_CHANGED);
 
 export interface RulesHistory {
     list: {
@@ -44,6 +49,8 @@ export interface RulesHistory {
         run: () => Promise<boolean>;
         isPending: boolean;
         isStale: boolean;
+        /** Stale because the heroes' reserves moved, not the rules */
+        isReserveStale: boolean;
     };
 }
 
@@ -76,11 +83,12 @@ export function useRulesHistory(
     const mutation = useMutation({
         mutationFn: ({
             number,
-            expected,
+            ...body
         }: {
             number: number;
             expected: string;
-        }) => restoreRulesVersion(campaignId, number, expected),
+            conversion?: string;
+        }) => restoreRulesVersion(campaignId, number, body),
         onSuccess: async (view) => {
             await preloadSystem(view.system);
 
@@ -114,6 +122,9 @@ export function useRulesHistory(
             await mutation.mutateAsync({
                 number: data.number,
                 expected: data.expected,
+                ...(data.conversion && {
+                    conversion: data.conversion.expected,
+                }),
             });
 
             return true;
@@ -148,6 +159,7 @@ export function useRulesHistory(
             isStale:
                 isStaleError(mutation.error) &&
                 mutation.variables?.number === selected,
+            isReserveStale: isReserveStaleError(mutation.error),
         },
     };
 }

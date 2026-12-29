@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { CORE_EDITORS } from '../editors';
+import { ConversionDialog } from '../magic/ConversionDialog';
 import { useMechanicText } from '../mechanic-text';
 import { RulesChangesContext } from '../RulesChanges';
 import { RulesPathsProvider, rulesSlotsOf } from '../RulesPaths';
@@ -145,6 +146,7 @@ function Loaded({
                     }}
                 >
                     {children}
+                    <ConversionDialog request={rules.conversion} />
                 </RulesPathsProvider>
             </RulesChangesContext.Provider>
         </BuilderContext.Provider>
