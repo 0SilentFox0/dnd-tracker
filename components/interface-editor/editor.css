@@ -135,6 +135,17 @@ html[data-palette='tavern'] .ie-head {
     border-color: var(--hud-line);
 }
 
+.ie-panel :is(a[aria-current], [role='radio'][aria-checked='true']),
+.ie-actions .ie-chosen {
+    border: 1px solid var(--hud-accent-fg);
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--hud-accent) 42%, var(--palette-panel)),
+        color-mix(in srgb, var(--hud-accent) 14%, var(--palette-panel))
+    );
+    color: var(--hud-ink);
+}
+
 .ie-group {
     display: flex;
     gap: 0.125rem;
@@ -460,5 +471,50 @@ html[data-palette='tavern'] .ie-head {
 
     .ie-footer .line-clamp-2 {
         -webkit-line-clamp: 1;
+    }
+}
+
+/* a large window: the top bar at full size */
+@media (min-width: 1600px) and (min-height: 900px) {
+    .ie-compass {
+        width: 4rem;
+        height: 4rem;
+    }
+
+    .ie-title h1 {
+        font-size: 2rem;
+        line-height: 2.5rem;
+    }
+
+    .ie-top .ie-caption {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+    }
+
+    .ie-top .ie-panel-group {
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+    }
+
+    .ie-actions .ie-rule {
+        margin-inline: 0.75rem;
+    }
+
+    .ie-top :is(a, button, [role='radio']) {
+        font-size: var(--text-base);
+    }
+
+    .ie-panel :is(a, [role='radio'], .ie-screen.ie-screen) {
+        height: 2.5rem;
+    }
+
+    .ie-panel .ie-tool {
+        width: 2.5rem;
+        height: 2.5rem;
     }
 }
