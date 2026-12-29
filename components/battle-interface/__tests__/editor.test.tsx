@@ -240,6 +240,22 @@ describe('InterfaceEditor', () => {
         expect(fetched).not.toHaveBeenCalled();
     });
 
+    it('draws the turn block in full until the grid is switched on', () => {
+        renderEditor();
+
+        const dock = () =>
+            screen
+                .getByTestId('stage-dock')
+                .querySelector('.hud-dock') as Element;
+
+        expect(dock().hasAttribute('data-tight')).toBe(false);
+        expect(document.querySelectorAll('#actCore')).toHaveLength(1);
+
+        fireEvent.click(eye('palette'));
+
+        expect(dock().hasAttribute('data-tight')).toBe(true);
+    });
+
     it('previews the menu as the tiles of the battle', () => {
         renderEditor();
 

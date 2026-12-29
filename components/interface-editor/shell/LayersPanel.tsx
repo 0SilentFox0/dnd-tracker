@@ -25,6 +25,9 @@ import {
 import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
 
+const reveal = (row: HTMLLIElement | null) =>
+    row?.scrollIntoView?.({ block: 'nearest' });
+
 export function LayersPanel<Id extends string>({
     editor,
     nameOf,
@@ -119,7 +122,11 @@ export function LayersPanel<Id extends string>({
                     const stuck = !on && !fits(id);
 
                     return (
-                        <li key={id} data-testid={`row-${id}`}>
+                        <li
+                            key={id}
+                            ref={active ? reveal : undefined}
+                            data-testid={`row-${id}`}
+                        >
                             <span className="ie-node" aria-hidden />
                             <div
                                 className={cn(

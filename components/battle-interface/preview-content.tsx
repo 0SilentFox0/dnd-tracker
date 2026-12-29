@@ -9,6 +9,7 @@ import { ParticipantList } from '@/components/battle/participants/ParticipantLis
 import { RoundBadge } from '@/components/battle/scene/layout/BattleTopBar';
 import { SceneTopButtons } from '@/components/battle/scene/layout/SceneShared';
 import { DockPlate } from '@/components/battle/turn/dock/DockPlate';
+import { ActionButtonDefs } from '@/components/hud';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { useBattleSceneData, useHudBlock } from '@/lib/hooks/battle';
 import { dockBudgets } from '@/lib/utils/battle/view/dock/dock-status';
@@ -33,20 +34,24 @@ function Dock() {
     } = useBattleSceneData();
 
     return (
-        <DockPlate
-            status={{
-                actionUsed: false,
-                bonusAvailable: true,
-                reactionAvailable: true,
-                exhausted: false,
-                budgets: hero ? dockBudgets(hero, rules) : undefined,
-            }}
-            economy={{ bonusAction: true, reaction: true }}
-            move={{ used: 10, max: 30 }}
-            compact={collapsed}
-            keepEnd
-            on={{ actions: noop, end: noop }}
-        />
+        <>
+            {/* the gradients of the hexagon; in battle the action dock mounts them */}
+            <ActionButtonDefs />
+            <DockPlate
+                status={{
+                    actionUsed: false,
+                    bonusAvailable: true,
+                    reactionAvailable: true,
+                    exhausted: false,
+                    budgets: hero ? dockBudgets(hero, rules) : undefined,
+                }}
+                economy={{ bonusAction: true, reaction: true }}
+                move={{ used: 10, max: 30 }}
+                compact={collapsed}
+                keepEnd
+                on={{ actions: noop, end: noop }}
+            />
+        </>
     );
 }
 

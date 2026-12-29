@@ -64,7 +64,7 @@ export function BackdropCard({
             aria-label={t('background')}
             className="shrink-0 overflow-hidden rounded-xl border border-hud-accent/50 bg-hud-inset"
         >
-            <span className="relative block aspect-video overflow-hidden border-b border-hud-accent/50 [@media(max-height:900px)]:aspect-auto [@media(max-height:900px)]:h-16">
+            <span className="relative block h-28 overflow-hidden border-b border-hud-accent/50 [@media(max-height:900px)]:h-16">
                 <Image
                     src={url}
                     alt=""

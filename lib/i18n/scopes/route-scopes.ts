@@ -265,6 +265,7 @@ export const ROUTE_SCOPES = {
         'battleInterface',
         'worldInterface',
         'story',
+        'worldEditor',
     ],
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],

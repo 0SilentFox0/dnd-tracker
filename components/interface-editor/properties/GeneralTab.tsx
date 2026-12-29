@@ -107,9 +107,12 @@ export function GeneralTab<Id extends string>({
                         <HudButton
                             aria-label={`${t('editor.zone')}: ${t(`zones.${place.z}`)}`}
                             onClick={onZone}
-                            className="ie-field py-1 text-left leading-tight"
+                            title={t(`zones.${place.z}`)}
+                            className="ie-field text-left"
                         >
-                            {t(`zones.${place.z}`)}
+                            <span className="truncate">
+                                {t(`zones.${place.z}`)}
+                            </span>
                         </HudButton>
                     </div>
                 </div>

@@ -45,7 +45,12 @@ export function InterfaceEditor({
                         describe: (id) => t(`about.${id}`),
                     }}
                     preview={(id, zone, size) => (
-                        <BlockPreview id={id} zone={zone} size={size} />
+                        <BlockPreview
+                            id={id}
+                            zone={zone}
+                            size={size}
+                            standard={editor.draft.standard}
+                        />
                     )}
                     extras={{
                         notice: (
