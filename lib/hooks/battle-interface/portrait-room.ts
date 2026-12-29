@@ -2,6 +2,7 @@ import type { LayoutScreen } from './useLayoutEditor';
 
 import {
     baseOf,
+    copyOf,
     type HudBlocksOf,
     type HudKey,
     type HudSize,
@@ -31,7 +32,11 @@ export function portraitRoom<Id extends string>(
 
         if (!portraitNeed || wanted <= 1) return null;
 
-        const timerUnder = !Object.hasOwn(resolve(at)?.placed ?? {}, 'timer');
+        const placed: object = resolve(at)?.placed ?? {};
+
+        const timerUnder = !['timer', copyOf('timer')].some((key) =>
+            Object.hasOwn(placed, key)
+        );
 
         return (px) => portraitNeed(baseOf<Id>(id), { px, wanted, timerUnder });
     };
