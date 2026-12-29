@@ -53,9 +53,6 @@
     "saved": "Saved",
     "undo": "Undo",
     "redo": "Redo",
-    "viewer": "View as",
-    "viewerDm": "DM",
-    "viewerPlayer": "Player",
     "screen": "Screen size",
     "mapVisible": "{percent}% of the map stays visible",
     "mapLow": "The blocks cover more than half of the map",
@@ -215,7 +212,16 @@
       "hasCopy": "Already has a copy",
       "off": "The block is off",
       "noSelection": "Select a block"
-    }
+    },
+    "groups": {
+      "mode": "Mode",
+      "view": "View",
+      "canvas": "Canvas tools",
+      "resolution": "Resolution"
+    },
+    "editorMode": "Editor",
+    "savedAgo": "Saved {ago}",
+    "avatar": "Portrait size"
   },
   "conflict": {
     "title": "The layout has changed",

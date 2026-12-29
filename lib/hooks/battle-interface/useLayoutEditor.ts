@@ -110,8 +110,18 @@ export function useLayoutEditor<Id extends string>(
     /** what the blocks are laid over */
     const box = { w: screen.w - def.frame.w, h: screen.h - def.frame.h };
 
-    const persist = async () =>
-        !unsaved || save.run(unsaved.layout, unsaved.base);
+    /** when this visit last saved */
+    const [savedAt, setSavedAt] = useState<number | null>(null);
+
+    const persist = async () => {
+        if (!unsaved) return true;
+
+        const saved = await save.run(unsaved.layout, unsaved.base);
+
+        if (saved) setSavedAt(Date.now());
+
+        return saved;
+    };
 
     useUnsavedChangesGuard(
         !!unsaved,
@@ -323,6 +333,7 @@ export function useLayoutEditor<Id extends string>(
             run: persist,
             dirty: !!unsaved,
             pending: save.pending,
+            savedAt,
         },
     };
 }

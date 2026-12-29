@@ -35,7 +35,6 @@ import { cn } from '@/lib/utils';
 import {
     baseOf,
     type HudKey,
-    type HudViewer,
     keyName,
 } from '@/lib/utils/common/hud-layout';
 import type { UiScreen } from '@/types/battle/interface';
@@ -97,30 +96,17 @@ export function LayoutEditorPage<Id extends string>({
 
     const resetShown = resetSaid && draft.standard && edit.canUndo;
 
-    /** who was looking before «through the player's eyes» */
-    const [eyesFrom, setEyesFrom] = useState<HudViewer | null>(null);
-
-    const stage = useStageView(() => {
-        if (!eyesFrom) return;
-
-        view.setViewer(eyesFrom);
-        setEyesFrom(null);
-    });
+    const stage = useStageView();
 
     const backdrop = useStageBackdrop(campaignId, def.backdrop);
 
     useEditorShortcuts(editor, !compact && !stage.preview);
 
+    /** the one control of who the editor shows the screen to */
     const eyes = {
-        checked: !!eyesFrom,
-        onCheckedChange: (on: boolean) => {
-            if (on) {
-                setEyesFrom(view.viewer);
-                view.setViewer('player');
-            }
-
-            stage.setPreview(on);
-        },
+        checked: view.viewer === 'player',
+        onCheckedChange: (on: boolean) =>
+            view.setViewer(on ? 'player' : 'dm'),
     };
 
     if (compact) {
@@ -255,18 +241,15 @@ export function LayoutEditorPage<Id extends string>({
                     />
                 ) : (
                     <div className="ie-exit">
-                        {eyesFrom ? (
-                            <PlayerEyesSwitch {...eyes} thin />
-                        ) : (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => stage.setPreview(false)}
-                            >
-                                <X aria-hidden />
-                                {t('editor.exitPreview')}
-                            </Button>
-                        )}
+                        <PlayerEyesSwitch {...eyes} thin />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => stage.setPreview(false)}
+                        >
+                            <X aria-hidden />
+                            {t('editor.exitPreview')}
+                        </Button>
                     </div>
                 )}
                 {resetShown && (

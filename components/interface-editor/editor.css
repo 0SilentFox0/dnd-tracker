@@ -54,12 +54,6 @@ html[data-palette='tavern'] .ie-head {
     }
 }
 
-@media (max-width: 1439px) {
-    .ie-group :is(a, [role='radio']) {
-        padding-inline: 0.5rem;
-    }
-}
-
 .ie-head,
 .ie-footer {
     grid-column: 1 / -1;
@@ -81,74 +75,73 @@ html[data-palette='tavern'] .ie-head {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-        'logo title title'
-        'logo tools actions';
+        'logo title actions'
+        'logo panel panel';
     align-items: center;
     gap: 0.375rem 0.75rem;
 }
 
 .ie-logo {
     grid-area: logo;
-}
-
-/* too narrow for undo, preview and save beside the tools */
-@media (max-width: 1679px) {
-    .ie-shell .ie-top {
-        grid-template-areas:
-            'logo title actions'
-            'logo tools tools';
-    }
+    align-self: center;
 }
 
 .ie-title {
     grid-area: title;
 }
 
-.ie-tools {
-    grid-area: tools;
-}
-
 .ie-actions {
     grid-area: actions;
 }
 
-.ie-group {
+.ie-panel {
+    grid-area: panel;
     display: flex;
-    height: 2.5rem;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    justify-self: start;
     border: 1px solid var(--hud-line);
     border-radius: var(--r-lg);
     background: var(--palette-panel);
-    padding: 0 0.25rem;
 }
 
-.ie-group[data-pad] {
-    gap: 0.5rem;
-    padding: 0 0.5rem;
+.ie-panel-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.375rem 0.75rem;
 }
 
-.ie-group nav {
+/* the thin gold line between groups */
+.ie-panel-group + .ie-panel-group::before {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    left: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--hud-accent) 50%, transparent);
+}
+
+.ie-panel nav {
     margin: 0;
     padding: 0;
     /* a scroller would clip the focus ring */
     overflow: visible;
 }
 
-.ie-group :is(a:not([aria-current]), [role='radio'][aria-checked='false'], [role='combobox']) {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
+/* every choice is a button of its own */
+.ie-panel :is(a:not([aria-current]), [role='radio'][aria-checked='false']) {
+    border-color: var(--hud-line);
 }
 
-/* after the rule above, which also clears the ring */
-.ie-group :is(a, [role='radio']):focus-visible {
-    box-shadow: var(--focus);
-}
-
-.ie-group [role='combobox'] {
-    height: 2rem;
+.ie-group {
+    display: flex;
+    gap: 0.125rem;
+    border: 1px solid var(--hud-line);
+    border-radius: var(--r-lg);
+    background: var(--palette-panel);
+    padding: 0 0.125rem;
 }
 
 .ie-left,
@@ -390,6 +383,18 @@ html[data-palette='tavern'] .ie-head {
 }
 
 @media (max-height: 900px) {
+    .ie-caption {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .ie-panel-group {
+        padding-block: 0.25rem;
+    }
+
     .ie-tree li {
         --ie-mid: 1.125rem;
     }

@@ -15,20 +15,14 @@ const ZOOM_STEP = 0.25;
 export const clampZoom = (zoom: number) => clamp(zoom, MIN_ZOOM, MAX_ZOOM);
 
 /** How the editor shows its stage; nothing here is stored */
-export function useStageView(onPreviewEnd?: () => void) {
+export function useStageView() {
     const [zoom, setZoom] = useState(1);
 
     const [grid, setGrid] = useState(true);
 
     const [guides, setGuides] = useState(true);
 
-    const [preview, setPreviewState] = useState(false);
-
-    const setPreview = (on: boolean) => {
-        setPreviewState(on);
-
-        if (!on) onPreviewEnd?.();
-    };
+    const [preview, setPreview] = useState(false);
 
     // Escape of an open dialog belongs to the dialog
     useEscape(

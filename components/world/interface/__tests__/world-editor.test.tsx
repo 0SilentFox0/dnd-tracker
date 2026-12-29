@@ -139,7 +139,7 @@ describe('WorldInterfaceEditor', () => {
     it('shows the player neither the view nor the tools', () => {
         renderEditor();
 
-        click(/editor\.viewerPlayer/, 'radio');
+        click(/editor\.playerEyes/, 'switch');
 
         for (const id of ['view', 'tools']) {
             expect(screen.queryByTestId(`stage-${id}`)).toBeNull();

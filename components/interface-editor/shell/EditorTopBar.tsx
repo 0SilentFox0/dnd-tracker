@@ -1,14 +1,20 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
-    ArrowLeft,
+    CircleCheck,
     Eye,
+    Frame,
     Grid3x3,
+    LayoutGrid,
     Magnet,
+    Map as MapIcon,
+    Maximize,
     Monitor,
+    Pencil,
+    Proportions,
     Redo2,
     Save,
     Undo2,
@@ -16,18 +22,20 @@ import {
     ZoomOut,
 } from 'lucide-react';
 
-import { HudButton, HudIconButton, HudSegmented } from '@/components/hud';
-import { HudChipTabs, HudPill } from '@/components/hud/page';
+import { HudIconButton, HudSegmented } from '@/components/hud';
+import { HudChipTabs } from '@/components/hud/page';
+import { CompassMark } from '@/components/scenario/desk/ornaments';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { SaveButton } from '@/components/ui/save-button';
 import { SelectField } from '@/components/ui/select-field';
-import { Switch } from '@/components/ui/switch';
 import {
     type LayoutEditorOf,
     useShortcutLabels,
     type useStageView,
 } from '@/lib/hooks/battle-interface';
+import { useNow } from '@/lib/hooks/common';
+import { cn } from '@/lib/utils';
+import { formatRelative } from '@/lib/utils/common/format/relative-time';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { UiScreen } from '@/types/battle/interface';
 
@@ -43,8 +51,7 @@ const SCREENS = [
     [2560, 1440],
 ] as const;
 
-/** Words that give way to icons on a narrower window */
-const WIDE_ONLY = 'max-[1679px]:sr-only';
+const MINUTE_MS = 60_000;
 
 function presetOf<Id extends string>({ draft, def }: LayoutEditorOf<Id>) {
     if (draft.standard) return 'standard';
@@ -56,31 +63,134 @@ function presetOf<Id extends string>({ draft, def }: LayoutEditorOf<Id>) {
     return match ?? null;
 }
 
-function StageToggle({
+function SaveState({ dirty, at }: { dirty: boolean; at: number | null }) {
+    const t = useTranslations('battleInterface.editor');
+
+    const locale = useLocale();
+
+    const now = useNow(MINUTE_MS, !dirty && !!at);
+
+    const ago =
+        at && now - at >= MINUTE_MS
+            ? formatRelative(new Date(at).toISOString(), locale, now, 'short')
+            : null;
+
+    return (
+        <span
+            aria-live="polite"
+            className={cn(
+                'flex shrink-0 items-center gap-2 text-sm',
+                dirty ? 'text-hud-accent-fg' : 'text-hud-good'
+            )}
+        >
+            {dirty ? (
+                <span
+                    className="size-2 rounded-full bg-hud-accent"
+                    aria-hidden
+                />
+            ) : (
+                <CircleCheck className="size-5" aria-hidden />
+            )}
+            {dirty ? t('unsaved') : ago ? t('savedAgo', { ago }) : t('saved')}
+        </span>
+    );
+}
+
+/** One captioned group of the tool panel */
+function Group({
     icon,
-    label,
-    checked,
-    onCheckedChange,
+    caption,
+    children,
 }: {
     icon: ReactNode;
+    caption: string;
+    children: ReactNode;
+}) {
+    const id = useId();
+
+    return (
+        <div role="group" aria-labelledby={id} className="ie-panel-group">
+            <p
+                id={id}
+                className="ie-caption flex items-center gap-1.5 text-xs text-hud-muted"
+            >
+                {icon}
+                {caption}
+            </p>
+            <div className="flex items-center gap-1.5">{children}</div>
+        </div>
+    );
+}
+
+function Tool({
+    label,
+    title = label,
+    pressed,
+    onClick,
+    children,
+}: {
     label: string;
-    checked: boolean;
-    onCheckedChange(on: boolean): void;
+    title?: string;
+    /** a toggle; absent = a plain action */
+    pressed?: boolean;
+    onClick(): void;
+    children: ReactNode;
 }) {
     return (
-        <Label
-            variant="plain"
-            title={label}
-            className="flex cursor-pointer items-center gap-1.5 text-sm text-hud-text"
+        <HudIconButton
+            aria-label={label}
+            title={title}
+            aria-pressed={pressed}
+            className={cn(
+                'border border-hud-line text-hud-ink',
+                pressed &&
+                    'border-hud-accent bg-hud-accent/20 text-hud-accent-fg'
+            )}
+            onClick={onClick}
         >
-            {icon}
-            <span className={WIDE_ONLY}>{label}</span>
-            <Switch
-                aria-label={label}
-                checked={checked}
-                onCheckedChange={onCheckedChange}
-            />
-        </Label>
+            {children}
+        </HudIconButton>
+    );
+}
+
+function CanvasTools({ stage }: { stage: ReturnType<typeof useStageView> }) {
+    const t = useTranslations('battleInterface.editor');
+
+    const percent = `${Math.round(stage.zoom * 100)}%`;
+
+    return (
+        <Group
+            icon={<Frame className="size-3.5" aria-hidden />}
+            caption={`${t('groups.canvas')} · ${percent}`}
+        >
+            <Tool label={t('zoomOut')} onClick={stage.zoomOut}>
+                <ZoomOut className="size-4" aria-hidden />
+            </Tool>
+            <Tool label={t('zoomIn')} onClick={stage.zoomIn}>
+                <ZoomIn className="size-4" aria-hidden />
+            </Tool>
+            <Tool
+                label={t('fit')}
+                title={`${t('fit')} · ${percent}`}
+                onClick={stage.fit}
+            >
+                <Maximize className="size-4" aria-hidden />
+            </Tool>
+            <Tool
+                label={t('grid')}
+                pressed={stage.grid}
+                onClick={() => stage.setGrid(!stage.grid)}
+            >
+                <Grid3x3 className="size-4" aria-hidden />
+            </Tool>
+            <Tool
+                label={t('guides')}
+                pressed={stage.guides}
+                onClick={() => stage.setGuides(!stage.guides)}
+            >
+                <Magnet className="size-4" aria-hidden />
+            </Tool>
+        </Group>
     );
 }
 
@@ -97,143 +207,44 @@ export function EditorTopBar<Id extends string>({
 }) {
     const t = useTranslations('battleInterface');
 
-    const { view, edit, save, def, draft } = editor;
+    const { view, edit, save, def } = editor;
 
     const keys = useShortcutLabels();
-
-    // only the battle has blocks that sit elsewhere on the screen without a layout
-    const note =
-        def.key === 'battle' ? 'editor.gridNoteBattle' : 'editor.gridNote';
 
     return (
         <header className="ie-top">
             <Link
                 href={`/campaigns/${campaignId}/dm/rules`}
-                aria-label={t('editor.exit')}
-                title={t('editor.exit')}
-                className="ie-logo ds-interactive flex flex-col items-center gap-0.5 rounded-xl border border-hud-line bg-hud-panel px-3 py-2 text-hud-ink"
+                aria-label={t('editor.back')}
+                title={t('editor.back')}
+                className="ie-logo ds-interactive rounded-full text-hud-accent-fg"
             >
-                <ArrowLeft className="size-6" aria-hidden />
-                <span className="text-sm">{t('editor.back')}</span>
+                <CompassMark
+                    className="size-14 [--sd-bg:var(--palette-page)]"
+                />
             </Link>
             <div className="ie-title flex min-w-0 items-center gap-3">
-                <h1 className="hud-sc shrink-0 text-xl text-hud-ink">
+                <h1 className="truncate text-2xl font-semibold text-hud-ink">
                     {title}
                 </h1>
-                <span aria-live="polite" className="shrink-0">
-                    <HudPill tone={save.dirty ? 'accent' : 'meta'}>
-                        {t(save.dirty ? 'editor.unsaved' : 'editor.saved')}
-                    </HudPill>
-                </span>
-                {draft.standard && (
-                    <p
-                        className="min-w-0 truncate text-sm text-hud-muted"
-                        title={t(note)}
-                    >
-                        {t(note)}
-                    </p>
-                )}
-            </div>
-            <div className="ie-tools flex flex-wrap items-center gap-2">
-                <div className="ie-group">
-                    <HudChipTabs
-                        ariaLabel={t('tabs.label')}
-                        items={(Object.keys(TABS) as UiScreen[]).map((key) => ({
-                            key,
-                            label: t(`tabs.${key}`),
-                            href: `/campaigns/${campaignId}/${TABS[key]}`,
-                            active: key === def.key,
-                        }))}
-                    />
-                </div>
-                <div className="ie-group">
-                    <HudSegmented
-                        id="hud-preset"
-                        label={t('editor.presets')}
-                        value={presetOf(editor)}
-                        options={['standard', ...Object.keys(def.presets)].map(
-                            (value) => ({
-                                value,
-                                label: t(`presets.${value as 'standard'}`),
-                            })
-                        )}
-                        onValueChange={edit.preset}
-                        classNames={{ root: 'flex-nowrap gap-1' }}
-                    />
-                </div>
-                <div className="ie-group">
-                    <HudSegmented
-                        id="hud-viewer"
-                        label={t('editor.viewer')}
-                        value={view.viewer}
-                        options={[
-                            { value: 'dm', label: t('editor.viewerDm') },
-                            {
-                                value: 'player',
-                                label: t('editor.viewerPlayer'),
-                            },
-                        ]}
-                        onValueChange={view.setViewer}
-                        classNames={{ root: 'flex-nowrap gap-1' }}
-                    />
-                </div>
-                <div className="ie-group" data-pad>
-                    <Monitor className="size-4 text-hud-muted" aria-hidden />
-                    <SelectField
-                        aria-label={t('editor.screen')}
-                        value={`${view.screen.w}x${view.screen.h}`}
-                        options={SCREENS.map(([w, h]) => ({
-                            value: `${w}x${h}`,
-                            label: `${w}×${h}`,
-                        }))}
-                        onValueChange={(value) => {
-                            const [w, h] = value.split('x').map(Number);
-
-                            view.setScreen({ w, h });
-                        }}
-                        triggerClassName="w-32"
-                    />
-                </div>
-                <div className="ie-group" data-pad>
-                    <div className="flex items-center">
-                        <HudIconButton
-                            title={t('editor.zoomOut')}
-                            onClick={stage.zoomOut}
-                        >
-                            <ZoomOut className="size-4" aria-hidden />
-                        </HudIconButton>
-                        <HudButton
-                            aria-label={t('editor.fit')}
-                            title={t('editor.fit')}
-                            onClick={stage.fit}
-                            className="h-8 min-w-12 rounded-lg px-1 text-center text-sm text-hud-text tabular-nums"
-                        >
-                            {Math.round(stage.zoom * 100)}%
-                        </HudButton>
-                        <HudIconButton
-                            title={t('editor.zoomIn')}
-                            onClick={stage.zoomIn}
-                        >
-                            <ZoomIn className="size-4" aria-hidden />
-                        </HudIconButton>
-                    </div>
-                    <span className="h-5 w-px bg-hud-faint-deco" aria-hidden />
-                    <StageToggle
-                        icon={<Grid3x3 className="size-4" aria-hidden />}
-                        label={t('editor.grid')}
-                        checked={stage.grid}
-                        onCheckedChange={stage.setGrid}
-                    />
-                    <StageToggle
-                        icon={<Magnet className="size-4" aria-hidden />}
-                        label={t('editor.guides')}
-                        checked={stage.guides}
-                        onCheckedChange={stage.setGuides}
-                    />
-                </div>
+                <span className="h-6 w-px bg-hud-faint-deco" aria-hidden />
+                <SaveState dirty={save.dirty} at={save.savedAt} />
             </div>
             <div className="ie-actions flex items-center justify-end gap-2">
-                <div className="flex gap-1">
+                <Button aria-pressed>
+                    <Pencil aria-hidden />
+                    {t('editor.editorMode')}
+                </Button>
+                <Button
+                    variant="outline"
+                    aria-pressed={false}
+                    onClick={() => stage.setPreview(true)}
+                >
+                    <Eye aria-hidden />
+                    {t('editor.preview')}
+                </Button>
+                <span className="h-6 w-px bg-hud-faint-deco" aria-hidden />
+                <div className="ie-group">
                     <HudIconButton
                         size="md"
                         aria-label={t('editor.undo')}
@@ -263,14 +274,6 @@ export function EditorTopBar<Id extends string>({
                         <Redo2 className="size-5" aria-hidden />
                     </HudIconButton>
                 </div>
-                <Button
-                    variant="outline"
-                    title={t('editor.preview')}
-                    onClick={() => stage.setPreview(true)}
-                >
-                    <Eye aria-hidden />
-                    <span className={WIDE_ONLY}>{t('editor.preview')}</span>
-                </Button>
                 <SaveButton
                     title={`${t('editor.save')} (${keys.save})`}
                     status={save.pending ? 'saving' : 'idle'}
@@ -280,6 +283,61 @@ export function EditorTopBar<Id extends string>({
                     <Save className="mr-2 inline size-4" aria-hidden />
                     {t('editor.save')}
                 </SaveButton>
+            </div>
+            <div className="ie-panel">
+                <Group
+                    icon={<MapIcon className="size-3.5" aria-hidden />}
+                    caption={t('editor.groups.mode')}
+                >
+                    <HudChipTabs
+                        ariaLabel={t('tabs.label')}
+                        items={(Object.keys(TABS) as UiScreen[]).map((key) => ({
+                            key,
+                            label: t(`tabs.${key}`),
+                            href: `/campaigns/${campaignId}/${TABS[key]}`,
+                            active: key === def.key,
+                        }))}
+                    />
+                </Group>
+                <Group
+                    icon={<LayoutGrid className="size-3.5" aria-hidden />}
+                    caption={t('editor.groups.view')}
+                >
+                    <HudSegmented
+                        id="hud-preset"
+                        label={t('editor.presets')}
+                        value={presetOf(editor)}
+                        options={['standard', ...Object.keys(def.presets)].map(
+                            (value) => ({
+                                value,
+                                label: t(`presets.${value as 'standard'}`),
+                            })
+                        )}
+                        onValueChange={edit.preset}
+                        classNames={{ root: 'flex-nowrap' }}
+                    />
+                </Group>
+                <CanvasTools stage={stage} />
+                <Group
+                    icon={<Proportions className="size-3.5" aria-hidden />}
+                    caption={t('editor.groups.resolution')}
+                >
+                    <Monitor className="size-4 text-hud-muted" aria-hidden />
+                    <SelectField
+                        aria-label={t('editor.screen')}
+                        value={`${view.screen.w}x${view.screen.h}`}
+                        options={SCREENS.map(([w, h]) => ({
+                            value: `${w}x${h}`,
+                            label: `${w}×${h}`,
+                        }))}
+                        onValueChange={(value) => {
+                            const [w, h] = value.split('x').map(Number);
+
+                            view.setScreen({ w, h });
+                        }}
+                        triggerClassName="h-8 w-32"
+                    />
+                </Group>
             </div>
         </header>
     );

@@ -119,7 +119,8 @@ export function EditorFooter<Id extends string>({
 }) {
     const t = useTranslations('battleInterface');
 
-    const { view, selected, draft, edit, say, dragging, copyBlocked } = editor;
+    const { view, selected, draft, def, edit, say, dragging, copyBlocked } =
+        editor;
 
     const { id } = selected;
 
@@ -130,7 +131,14 @@ export function EditorFooter<Id extends string>({
     const tip = dragging
         ? t('editor.tipDrag')
         : !id
-          ? t('editor.tip')
+          ? // only the battle has blocks that sit elsewhere without a layout
+            draft.standard
+              ? t(
+                    def.key === 'battle'
+                        ? 'editor.gridNoteBattle'
+                        : 'editor.gridNote'
+                )
+              : t('editor.tip')
           : locked
             ? t('editor.tipLocked', { name: nameOf(id) })
             : t('editor.tipSelected', { name: nameOf(id) });

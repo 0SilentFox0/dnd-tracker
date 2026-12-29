@@ -55,15 +55,12 @@ describe('useStageView', () => {
     });
 
     it('leaves the preview on Escape', () => {
-        const ended = vi.fn();
-
-        const { result } = renderHook(() => useStageView(ended));
+        const { result } = renderHook(() => useStageView());
 
         act(() => result.current.setPreview(true));
         act(() => void fireEvent.keyDown(document.body, { key: 'Escape' }));
 
         expect(result.current.preview).toBe(false);
-        expect(ended).toHaveBeenCalledTimes(1);
     });
 
     it('keeps the preview while a dialog takes Escape', () => {
