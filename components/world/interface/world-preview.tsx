@@ -8,7 +8,7 @@ import '@/components/world/world-atlas.css';
 import '@/components/world/world-atlas-tools.css';
 import '@/components/world/hud/world-hud-grid.css';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
-import { BlockFrame } from '@/components/interface-editor/BlockFrame';
+import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
 import { ZoomControls } from '@/components/world/map/view/ZoomControls';
 import { JourneyPlaces } from '@/components/world/nav/JourneyPlaces';
 import { WorldCrumbs } from '@/components/world/nav/WorldCrumbs';

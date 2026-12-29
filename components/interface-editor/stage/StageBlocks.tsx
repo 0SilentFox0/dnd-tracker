@@ -27,6 +27,7 @@ export function StageBlocks<Id extends string>({
     onDrop,
     nameOf,
     preview,
+    bare = false,
 }: {
     placed: ResolvedHudOf<Id>['placed'];
     selected: Id | null;
@@ -35,6 +36,8 @@ export function StageBlocks<Id extends string>({
     onDrop(point: { x: number; y: number }): void;
     nameOf(id: Id): string;
     preview: BlockPreviewOf<Id>;
+    /** the blocks alone, as in the game */
+    bare?: boolean;
 }) {
     const dragged = useRef(false);
 
@@ -67,19 +70,21 @@ export function StageBlocks<Id extends string>({
                 style={{ left: px.x, top: px.y, width: px.w, height: px.h }}
             >
                 {preview(id, zone, { w: px.w, h: px.h })}
-                <HudButton
-                    data-block={id}
-                    aria-label={nameOf(id)}
-                    aria-pressed={selected === id}
-                    className={cn(
-                        'absolute inset-0 cursor-grab touch-none rounded-xl',
-                        selected === id && 'ring-4 ring-hud-accent'
-                    )}
-                    onClick={() => {
-                        if (!dragged.current) onSelect(id);
-                    }}
-                    {...move.handlers}
-                />
+                {!bare && (
+                    <HudButton
+                        data-block={id}
+                        aria-label={nameOf(id)}
+                        aria-pressed={selected === id}
+                        className={cn(
+                            'absolute inset-0 cursor-grab touch-none rounded-xl',
+                            selected === id && 'ring-4 ring-hud-accent'
+                        )}
+                        onClick={() => {
+                            if (!dragged.current) onSelect(id);
+                        }}
+                        {...move.handlers}
+                    />
+                )}
             </div>
         );
     });

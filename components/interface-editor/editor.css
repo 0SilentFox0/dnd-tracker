@@ -1,0 +1,55 @@
+.ie-shell {
+    --ie-side: 280px;
+    display: grid;
+    grid-template-columns: var(--ie-side) minmax(0, 1fr) var(--ie-side);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0.5rem;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0.5rem;
+    background: var(--palette-page);
+}
+
+@media (max-width: 1439px) {
+    .ie-shell {
+        --ie-side: 240px;
+    }
+}
+
+.ie-top,
+.ie-notes,
+.ie-footer {
+    grid-column: 1 / -1;
+}
+
+.ie-left,
+.ie-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.ie-center {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+}
+
+.ie-shell[data-preview] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+}
+
+/* the frame's shadow filter would repaint the whole scaled stage */
+.ie-frame.hud-frame-panel {
+    filter: none;
+}
+
+.ie-exit {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 20;
+}

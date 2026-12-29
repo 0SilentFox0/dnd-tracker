@@ -24,6 +24,7 @@ import {
     toggleHudBlock,
 } from '@/lib/hooks/battle/scene/hud/useHudVisibility';
 import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
+import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import en from '@/messages/en/battleInterface.json';
 
@@ -33,6 +34,7 @@ function renderEditor() {
     const client = new QueryClient();
 
     client.setQueryData(uiLayoutKeys.view('c1'), { version: 0, layout: null });
+    client.setQueryData(battleMapKeys.list('c1'), []);
 
     return render(
         <QueryClientProvider client={client}>
@@ -149,7 +151,6 @@ describe('InterfaceEditor', () => {
         expect(preview('timer')?.textContent).toContain('90');
         expect(preview('log')?.textContent).toContain('battle.log');
         click(/editor\.viewerPlayer/, 'radio');
-        click(/1366/, 'radio');
 
         expect(fetched).not.toHaveBeenCalled();
     });
@@ -194,6 +195,53 @@ describe('InterfaceEditor', () => {
         expect(
             screen.getByRole('region', { name: /editor\.actionOrder/ })
         ).toBeTruthy();
+    });
+
+    it('shows the whole top bar', () => {
+        renderEditor();
+
+        for (const name of [/tabs\.battle/, /tabs\.world/])
+            expect(screen.getByRole('link', { name })).toBeTruthy();
+
+        for (const name of [/presets\.standard/, /viewerDm/, /viewerPlayer/])
+            expect(screen.getByRole('radio', { name })).toBeTruthy();
+
+        expect(
+            screen.getByRole('combobox', { name: /editor\.screen/ })
+        ).toBeTruthy();
+        expect(
+            screen.getByRole('button', { name: /editor\.save/ })
+        ).toBeTruthy();
+    });
+
+    it('hides the panels, handles and zones in preview', () => {
+        renderEditor();
+
+        pick('palette');
+        click(/editor\.preview/);
+
+        expect(screen.queryByTestId('row-palette')).toBeNull();
+        expect(screen.queryByTestId('resize-handle')).toBeNull();
+        expect(screen.queryByRole('button', { name: /zones\./ })).toBeNull();
+        expect(screen.getByTestId('stage-palette')).toBeTruthy();
+
+        click(/editor\.exitPreview/);
+
+        expect(screen.getByTestId('row-palette')).toBeTruthy();
+    });
+
+    it('looks through the eyes of a player and gives the viewer back', () => {
+        renderEditor();
+
+        click(/editor\.playerEyes/, 'switch');
+
+        expect(screen.queryByTestId('stage-dm')).toBeNull();
+        expect(screen.queryByTestId('row-dock')).toBeNull();
+
+        click(/editor\.playerEyes/, 'switch');
+
+        expect(screen.getByTestId('stage-dm')).toBeTruthy();
+        expect(screen.getByTestId('row-dm')).toBeTruthy();
     });
 
     it('has no empty english texts', () => {

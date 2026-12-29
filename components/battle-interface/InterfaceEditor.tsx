@@ -50,7 +50,6 @@ export function InterfaceEditor({
                         notice: (
                             <OnboardingHint
                                 id="dm.battle-interface"
-                                className="mb-3"
                             />
                         ),
                         aside: actionOrder,

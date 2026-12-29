@@ -9,7 +9,7 @@ import '@/components/battle/hud/battle-hud.css';
 import '@/components/battle/hud/hud-grid.css';
 import { HudBlock } from '@/components/battle/scene/layout/HudBlock';
 import { HudSlot } from '@/components/common/hud-grid/HudSlot';
-import { BlockFrame } from '@/components/interface-editor/BlockFrame';
+import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
 import { useHudBlock } from '@/lib/hooks/battle';
 import type { HudBlockId, HudZone } from '@/types/battle/interface';
 

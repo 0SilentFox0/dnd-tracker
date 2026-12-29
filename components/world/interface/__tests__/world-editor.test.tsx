@@ -28,6 +28,7 @@ import { WorldInterfaceEditor } from '../WorldInterfaceEditor';
 
 import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { uiLayoutKeys } from '@/lib/hooks/battle-interface';
+import { battleMapKeys } from '@/lib/hooks/battle-maps/keys';
 
 const fetched = vi.fn();
 
@@ -35,6 +36,7 @@ function renderEditor() {
     const client = new QueryClient();
 
     client.setQueryData(uiLayoutKeys.view('c1'), { version: 2, layout: null });
+    client.setQueryData(battleMapKeys.list('c1'), []);
 
     return render(
         <QueryClientProvider client={client}>

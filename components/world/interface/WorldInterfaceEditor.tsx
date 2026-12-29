@@ -27,9 +27,7 @@ export function WorldInterfaceEditor({ campaignId }: { campaignId: string }) {
                 <WorldBlockPreview id={id} zone={zone} size={size} />
             )}
             extras={{
-                notice: (
-                    <OnboardingHint id="dm.world-interface" className="mb-3" />
-                ),
+                notice: <OnboardingHint id="dm.world-interface" />,
             }}
         />
     );
