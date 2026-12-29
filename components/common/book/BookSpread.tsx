@@ -1,10 +1,25 @@
+'use client';
+
 import type { ReactNode, RefObject } from 'react';
 
 import './book.css';
+import { Button } from '@/components/ui/button';
+import { useBookSwipe } from '@/lib/hooks/common';
 
 type Side = 'left' | 'right' | 'single';
 
-const LEAVES = [1, 2, 3];
+const DIRECTIONS = ['back', 'forward'] as const;
+
+const CLASPS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+
+function Clasp({ at }: { at: string }) {
+    return (
+        <svg className="book-clasp" data-at={at} viewBox="0 0 32 32" aria-hidden>
+            <path d="M0 0H32C30 5 22 4 17 7 12 9 9 12 7 17 4 22 5 30 0 32Z" />
+            <circle cx="7" cy="7" r="2.2" />
+        </svg>
+    );
+}
 
 function Corner({ at }: { at: string }) {
     return (
@@ -56,30 +71,45 @@ export function BookSpread(props: {
     /** Absent: one page. */
     right?: ReactNode;
     numbers?: { left?: number; right?: number };
+    /** A direction without a handler has no edge. */
+    turning?: {
+        back?: () => void;
+        forward?: () => void;
+        labels: { back: string; forward: string };
+    };
     className?: string;
 }) {
-    const { bookRef, left, right, numbers, className } = props;
+    const { bookRef, left, right, numbers, turning, className } = props;
 
     const single = right === undefined;
 
+    const swipe = useBookSwipe({
+        back: turning?.back,
+        forward: turning?.forward,
+    });
+
     return (
-        <div className={className ? `book-shell ${className}` : 'book-shell'}>
+        <div
+            className={className ? `book-shell ${className}` : 'book-shell'}
+            data-pages={single ? 'one' : 'two'}
+            {...swipe}
+        >
+            {CLASPS.map((at) => (
+                <Clasp key={at} at={at} />
+            ))}
             <div
                 ref={bookRef}
                 className="book-spread"
                 data-pages={single ? 'one' : 'two'}
             >
-                {(single ? ['right'] : ['left', 'right']).map((side) =>
-                    LEAVES.map((depth) => (
-                        <span
-                            key={`${side}-${depth}`}
-                            className="book-leaf"
-                            data-at={side}
-                            data-depth={depth}
-                            aria-hidden
-                        />
-                    ))
-                )}
+                {(single ? ['right'] : ['left', 'right']).map((side) => (
+                    <span
+                        key={side}
+                        className="book-stack"
+                        data-at={side}
+                        aria-hidden
+                    />
+                ))}
                 <Page side={single ? 'single' : 'left'} number={numbers?.left}>
                     {left}
                 </Page>
@@ -95,6 +125,20 @@ export function BookSpread(props: {
                     inert
                 />
             </div>
+            {DIRECTIONS.map(
+                (direction) =>
+                    turning?.[direction] && (
+                        <Button
+                            key={direction}
+                            type="button"
+                            variant="ghost"
+                            className="book-edge"
+                            data-direction={direction}
+                            aria-label={turning.labels[direction]}
+                            onClick={turning[direction]}
+                        />
+                    )
+            )}
         </div>
     );
 }

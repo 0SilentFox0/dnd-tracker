@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
-import { act, render, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BookSpread } from '@/components/common/book/BookSpread';
@@ -79,5 +79,82 @@ describe('BookSpread', () => {
         expect(commit).toHaveBeenCalledTimes(1);
         expect(root.querySelector('.book-strip')).toBeNull();
         window.matchMedia = matchMedia;
+    });
+});
+
+describe('BookSpread turning', () => {
+    const labels = { back: 'Previous page', forward: 'Next page' };
+
+    const setup = (turning: { back?: () => void; forward?: () => void }) => {
+        const view = render(
+            <BookSpread
+                bookRef={{ current: null }}
+                left={<a href="#x">link</a>}
+                turning={{ ...turning, labels }}
+            />
+        );
+
+        const swipe = (dx: number, dy = 0, pointerType = 'touch') => {
+            const link = view.getByText('link');
+
+            const at = { isPrimary: true, pointerType };
+
+            fireEvent.pointerDown(link, { ...at, clientX: 200, clientY: 200 });
+            fireEvent.pointerUp(link, {
+                ...at,
+                clientX: 200 + dx,
+                clientY: 200 + dy,
+            });
+        };
+
+        return { view, swipe };
+    };
+
+    it('shows an edge only for a direction with a handler', () => {
+        const forward = vi.fn();
+
+        const { view } = setup({ forward });
+
+        expect(view.queryByLabelText(labels.back)).toBeNull();
+        fireEvent.click(view.getByLabelText(labels.forward));
+        expect(forward).toHaveBeenCalledTimes(1);
+        expect(view.container.querySelector('.book-spread button')).toBeNull();
+    });
+
+    it('turns on a horizontal swipe by touch or pen', () => {
+        const back = vi.fn();
+
+        const forward = vi.fn();
+
+        const { swipe } = setup({ back, forward });
+
+        swipe(-80);
+        swipe(80, 20, 'pen');
+
+        expect(forward).toHaveBeenCalledTimes(1);
+        expect(back).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a mouse drag, a short move and a mostly vertical one', () => {
+        const forward = vi.fn();
+
+        const { swipe } = setup({ forward });
+
+        swipe(-80, 0, 'mouse');
+        swipe(-40);
+        swipe(-80, 60);
+
+        expect(forward).not.toHaveBeenCalled();
+    });
+
+    it('swallows the click that ends a swipe, not the next one', () => {
+        const { view, swipe } = setup({ forward: vi.fn() });
+
+        swipe(-80);
+
+        const link = view.getByText('link');
+
+        expect(fireEvent.click(link, { detail: 1 })).toBe(false);
+        expect(fireEvent.click(link, { detail: 1 })).toBe(true);
     });
 });

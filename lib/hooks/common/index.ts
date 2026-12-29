@@ -7,6 +7,7 @@ export {
     type ExternalStore,
     useStore,
 } from './external-store';
+export { swipeDirection, useBookSwipe } from './input/useBookSwipe';
 export { isLastInScope } from './is-last-in-scope';
 export {
     createKeyedStorage,
