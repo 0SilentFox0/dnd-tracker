@@ -1077,7 +1077,7 @@
           "i3": "Magic: what spells are paid with.",
           "i4": "Core numbers."
         },
-        "b2": "The \"Table rules\" book: contents and open pages."
+        "b2": "The \"Table rules\" book: section bookmarks and open pages."
       },
       "s2": {
         "heading": "How to turn pages",
@@ -1086,7 +1086,7 @@
           "i0": "Click the edge of the book: the left one goes back, the right one forward.",
           "i1": "On a phone or tablet, swipe sideways.",
           "i2": "On a keyboard, press ← or →.",
-          "i3": "To jump to a section, pick it in \"Contents\". On a wide screen it is on the left, on a narrow one a button opens it.",
+          "i3": "Sections open with the bookmarks that stick out of the book. The first page of a section lists its rules: press a line to open the rule.",
           "i4": "Search above the book finds a rule by its name or text and opens its page."
         }
       },
