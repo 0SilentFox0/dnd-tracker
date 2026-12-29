@@ -28,7 +28,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         zones: ['br', 'br2', 'bc', 'bl2', 'bl'],
         min: size(5, 2),
         max: size(14, 5),
-        default: at('br', 11, 3),
+        default: at('br', 12, 3),
         px: { row: size(306, 96) },
         audience: 'all',
         style: 'scale',

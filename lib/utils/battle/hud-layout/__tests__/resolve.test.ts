@@ -70,7 +70,7 @@ describe('defaults and presets', () => {
                 (v) => resolveHud(blocks, v, { w: 1920, h: 960 })?.openShare
             );
 
-        expect(share(HUD_DEFAULT_BLOCKS)).toEqual([60, 74]);
+        expect(share(HUD_DEFAULT_BLOCKS)).toEqual([59, 73]);
         expect(share(HUD_PRESETS.moreMap)).toEqual([80, 88]);
         expect(share(HUD_PRESETS.video)).toEqual([54, 61]);
     });

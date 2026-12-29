@@ -123,7 +123,7 @@ describe('useLayoutEditor', () => {
         act(() => result.current.selected.select('dock'));
         act(() => result.current.edit.move('br'));
         act(() => result.current.edit.toggle('dock', false));
-        act(() => result.current.edit.resize({ w: 11, h: 3 }));
+        act(() => result.current.edit.resize({ w: 12, h: 3 }));
 
         expect(result.current.draft.standard).toBe(true);
     });

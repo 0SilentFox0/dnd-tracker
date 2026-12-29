@@ -17,6 +17,21 @@ const SCREENS = [
 const DOCK_PX = { full: 148, short: 114, low: 92 };
 
 describe('dockForm', () => {
+    it('gives the default slot the full form at 1920x1080', () => {
+        for (const viewer of ['dm', 'player'] as const) {
+            const px = resolveHud(HUD_DEFAULT_BLOCKS, viewer, {
+                w: 1920,
+                h: 1080,
+            })!.placed.dock!.px;
+
+            expect(dockForm(px)).toEqual({
+                compact: false,
+                tight: false,
+                height: 'full',
+            });
+        }
+    });
+
     it('keeps the turn block inside its slot on every preset and screen', () => {
         for (const blocks of [
             HUD_DEFAULT_BLOCKS,
