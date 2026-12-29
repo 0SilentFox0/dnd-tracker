@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BLOCK_ICONS } from './block-icons';
@@ -14,6 +15,7 @@ import { HudSlot } from '@/components/common/hud-grid/HudSlot';
 import { BlockFrame } from '@/components/interface-editor/stage/BlockFrame';
 import { useHudBlock } from '@/lib/hooks/battle';
 import { baseOf, isCopy, keyName } from '@/lib/utils/common/hud-layout';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type {
     HudBlockId,
     HudBlockKey,
@@ -38,7 +40,7 @@ const SIZED_BY_SLOT: readonly HudBlockId[] = [
 ];
 
 /** The block as the battle draws it, inside a slot of the same pixels; must sit in a `BattleSceneProvider` */
-export function BlockPreview({
+function BlockPreviewBase({
     id: key,
     zone,
     size,
@@ -109,3 +111,6 @@ export function BlockPreview({
         </div>
     );
 }
+
+/** Props are plain data: skipped while a drag re-renders the editor */
+export const BlockPreview = memo(BlockPreviewBase, jsonEqual);

@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, MapPin, X } from 'lucide-react';
 
@@ -37,6 +38,7 @@ import {
     type HudViewer,
     type HudZone,
 } from '@/lib/utils/common/hud-layout';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { WorldMapSummary, WorldMarker } from '@/types/campaign/world';
 import type {
     WorldBlockId,
@@ -49,20 +51,22 @@ const OPEN = { open: true, set: noop };
 
 const IDLE = { active: false, toggle: noop };
 
-const DRAWING = {
-    tool: 'select' as const,
+const DRAWING: Parameters<typeof WorldToolbar>[0]['drawing'] = {
+    tool: 'select',
     setTool: noop,
-    pinned: { value: false, set: noop },
+    pinned: { value: false },
     draft: [],
     undoVertex: noop,
-} as unknown as Parameters<typeof WorldToolbar>[0]['drawing'];
+};
 
 // the toolbar reads only these
-const TOOLBAR_CONTEXT = {
+const TOOLBAR_READS: Partial<WorldEditorCtx> = {
     detail: null,
     maps: [],
     openMap: noop,
-} as unknown as WorldEditorCtx;
+};
+
+const TOOLBAR_CONTEXT = TOOLBAR_READS as WorldEditorCtx;
 
 const mapOf = (
     id: string,
@@ -303,7 +307,7 @@ function Content({ id, viewer }: { id: WorldBlockId; viewer: HudViewer }) {
     }
 }
 
-export function WorldBlockPreview({
+function WorldBlockPreviewBase({
     id: key,
     zone,
     size,
@@ -329,3 +333,6 @@ export function WorldBlockPreview({
         </div>
     );
 }
+
+/** Props are plain data: skipped while a drag re-renders the editor */
+export const WorldBlockPreview = memo(WorldBlockPreviewBase, jsonEqual);
