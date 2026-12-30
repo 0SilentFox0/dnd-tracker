@@ -28,14 +28,11 @@
       "initiative": "Ініц",
       "speed": "Швидк",
       "toHit": "Влуч",
-      "proficiency": "Майст",
       "wounds": "Рани",
       "move": "Рух",
       "fate": "Доля",
       "fortune": "Удача",
-      "sin": "Гріх",
-      "hitDice": "Кістки",
-      "passive": "Пасив"
+      "sin": "Гріх"
     },
     "wounds": "Рани",
     "move": "Рух (кроком/бігом)",
@@ -75,7 +72,6 @@
     "saveRoll": "Рятівний кидок: {ability}",
     "saveShort": "Рятунок",
     "skills": "НАВИЧКИ",
-    "passiveChip": "{skill} (пасивне)",
     "languages": "Мови: {list}",
     "proficiencies": "Володіння: {list}",
     "untrained": "Навичка не розвинена: тест неможливий",

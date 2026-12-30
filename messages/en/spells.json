@@ -30,9 +30,6 @@
       "colored": "With color"
     }
   },
-  "groupDialog": {
-    "title": "School of magic"
-  },
   "groupForm": {
     "editTitle": "School of magic",
     "editAside": "School color and icon",
@@ -73,10 +70,7 @@
     "levelShort": "Level",
     "removeFromGroup": "Remove from group",
     "moveToGroup": "Move to group",
-    "copied": "Copied",
     "copyId": "Copy ID",
-    "expand": "Expand details",
-    "collapse": "Collapse details",
     "menu": "Spell actions",
     "level": "Spell level",
     "concentration": "Concentration",
@@ -377,7 +371,6 @@
     "all": "All spells"
   },
   "view": {
-    "back": "Back to spells",
     "edit": "Edit",
     "copyId": "Copy ID",
     "print": "Print",
@@ -390,9 +383,7 @@
       "off": "Not a ritual"
     },
     "material": "Materials",
-    "description": "Description",
     "higherLevels": "At higher levels",
-    "classes": "Classes",
     "knownBy": "Known by",
     "flow": {
       "title": "Spell mechanics",
@@ -425,9 +416,7 @@
     "upcast": {
       "slot": "Slot",
       "dice": "Dice"
-    },
-    "loading": "Loading spell…",
-    "notFound": "Spell not found"
+    }
   },
   "validation": {
     "profileImage": "An image in the profile must be uploaded to this campaign's storage",

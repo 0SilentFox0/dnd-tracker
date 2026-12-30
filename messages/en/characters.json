@@ -20,16 +20,9 @@
     }
   },
   "form": {
-    "title": "Create a new character",
-    "aside": "Fill in the character's basic information",
-    "submit": "Create character",
-    "tabs": {
-      "combat": "Combat"
-    },
     "sections": {
       "abilityScores": "Ability scores",
       "combatParams": "Combat parameters",
-      "personalAbility": "Personal ability",
       "fromClass": "From class",
       "savingThrows": "Saving throws",
       "skills": "Skills"
@@ -72,7 +65,6 @@
       "subclass": "Subclass",
       "noSubclass": "No subclass",
       "notFound": "Class not found — choose another",
-      "fromLevel": "from level {level}",
       "add": "Add class",
       "totalLevel": "Total level: {level}",
       "hitDice": "Hit dice: {dice}",

@@ -28,14 +28,11 @@
       "initiative": "Init",
       "speed": "Speed",
       "toHit": "Hit",
-      "proficiency": "Prof",
       "wounds": "Wnd",
       "move": "Move",
       "fate": "Fate",
       "fortune": "Fort",
-      "sin": "Sin",
-      "hitDice": "Dice",
-      "passive": "Pass"
+      "sin": "Sin"
     },
     "wounds": "Wounds",
     "move": "Move (walk/run)",
@@ -75,7 +72,6 @@
     "saveRoll": "{ability} saving throw",
     "saveShort": "Save",
     "skills": "SKILLS",
-    "passiveChip": "{skill} (passive)",
     "languages": "Languages: {list}",
     "proficiencies": "Proficiencies: {list}",
     "untrained": "Untrained skill: the test is not possible",

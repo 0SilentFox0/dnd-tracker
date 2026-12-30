@@ -55,9 +55,7 @@
     "sin": "Sin",
     "fortune": "Fortune",
     "fate": "Fate",
-    "scales": "Scales",
-    "mana": "{name} (of {max})",
-    "manaSpent": "{name}: spent"
+    "scales": "Scales"
   },
   "sheetRoll": {
     "roll": "Roll",
@@ -73,10 +71,6 @@
     },
     "fortune": {
       "label": "Fortune",
-      "off": "Off",
-      "advantage": "Advantage",
-      "reroll": "Reroll",
-      "notFail": "I Will Not Fail",
       "used": "Fortune spent",
       "usedNotFail": "Fate spent"
     },

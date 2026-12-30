@@ -55,9 +55,7 @@
     "sin": "Гріх",
     "fortune": "Удача",
     "fate": "Доля",
-    "scales": "Шкали",
-    "mana": "{name} (з {max})",
-    "manaSpent": "{name}: витрачено"
+    "scales": "Шкали"
   },
   "sheetRoll": {
     "roll": "Кинути",
@@ -73,10 +71,6 @@
     },
     "fortune": {
       "label": "Удача",
-      "off": "Вимк.",
-      "advantage": "Перевага",
-      "reroll": "Перекинути",
-      "notFail": "Я не зазнаю невдачі",
       "used": "Витрачено Удачу",
       "usedNotFail": "Витрачено Долю"
     },
