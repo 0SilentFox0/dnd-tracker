@@ -159,7 +159,6 @@
     "notMaze": "This battle is not a maze",
     "notReady": "The maze is not ready yet",
     "dark": "Darkness — nobody can act",
-    "darkSkip": "Darkness — the turn is skipped",
     "wallBetween": "There is a wall between you",
     "aimOutOfSight": "The point is out of sight",
     "moveBlocked": "You cannot go there: a wall, occupied, or not enough steps",

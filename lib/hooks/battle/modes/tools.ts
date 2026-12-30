@@ -1,7 +1,7 @@
 'use client';
 
 import { useMazeModeTools } from './maze/useMazeModeTools';
-import { useMazeDarkAutoSkip, useMazePlaceUnit } from './maze';
+import { useMazePlaceUnit } from './maze';
 
 import { activeMapMode, type MapModeKey } from '@/lib/utils/battle/modes';
 import type { AddParticipantData } from '@/types/battle/actions';
@@ -43,8 +43,4 @@ export function useModeDmPlace(
     return (results as ByMode<(body: AddParticipantData) => void>)[
         activeMapMode(map).key
     ];
-}
-
-export function useModeAutoSkip(): void {
-    void ({ maze: useMazeDarkAutoSkip() } satisfies Record<MapModeKey, void>);
 }

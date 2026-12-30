@@ -1,6 +1,5 @@
 export {
     type ModeTools,
-    useModeAutoSkip,
     useModeDmPlace,
     useModeTools,
 } from './tools';

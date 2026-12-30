@@ -5,7 +5,6 @@ export {
     useIllusionGroups,
 } from './useIllusionGroups';
 export { type MazeCellStroke, useMazeCellStroke } from './useMazeCellStroke';
-export { useMazeDarkAutoSkip } from './useMazeDarkAutoSkip';
 export { type MazeEdgeStroke, useMazeEdgeStroke } from './useMazeEdgeStroke';
 export {
     type MazeLookTools,
