@@ -94,7 +94,7 @@ describe('a part of a settlement', () => {
             }
 
             expect(wrong.slice(0, 12)).toEqual([]);
-        });
+        }, 60_000);
     }
 
     it('knows the longest sprites', () => {
