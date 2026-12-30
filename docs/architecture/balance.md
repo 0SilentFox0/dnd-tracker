@@ -51,3 +51,7 @@ The rules screen plays 200 battles under the saved rules and 200 under the draft
 **Not counted:** movement, the map, cover, healing, summoning, spells without damage, players' decisions. Reaction and counter windows are closed unused; Fate, held dice and critical choices are answered «no» by replaying the action, so the hit lands and a critical without a choice brings a random effect.
 
 **Known limits** (30.12.2026). Under three-action presets HOMM enemies get much more HP and hit weaker (pace compensation above), and fights are noticeably harder than under «Standard». The largest HOMM setup (8 + 20) does not finish in 60 s (48–150 battles of 200). Fair scaling builds fights the party is meant to win, so under «Standard» wins are often close to 100 %.
+
+## Темп відносно бази
+
+Темп (`paceOf`, `lib/utils/battle/balance/pace.ts`) для своїх дій кампанії — це кількість атак за хід, поділена на кількість атак у власному ході бази (`attacksAgainst`, `attacks-per-turn.ts`; база без `combat.actionRules` = 1, тож для d20 числа не змінилися). Дій, слабших за базові, темп менший за 1 (2 атаки проти 3 = 0,67); нуль атак рахується як 1, щоб не ділити на нуль.
