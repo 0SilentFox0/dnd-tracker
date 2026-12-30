@@ -44,7 +44,8 @@ export function SpellListPage({
 
     const tg = useTranslator('gameTerms');
 
-    const { ref, size } = useElementSize<HTMLDivElement>();
+    // the layout size: the bounding box is shrunk while the dialog zooms in
+    const { ref, size } = useElementSize<HTMLDivElement>({ contentBox: true });
 
     useEffect(() => {
         if (size.height > 0) onRoom(size);

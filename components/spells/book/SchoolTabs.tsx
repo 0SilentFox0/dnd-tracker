@@ -1,5 +1,5 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Layers } from 'lucide-react';
 
 import { HudButton } from '@/components/hud';
 import {
@@ -9,7 +9,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { spellSchoolColor } from '@/lib/constants/spells/spells';
-import { ALL_SCHOOLS } from '@/lib/hooks/spells';
+import { ALL_SCHOOLS, useSchoolTabsLayout } from '@/lib/hooks/spells';
 import {
     contrastTextColor,
     normalizeHexColor,
@@ -39,31 +39,9 @@ export function SchoolTabs({
         })),
     ];
 
-    const boxRef = useRef<HTMLDivElement | null>(null);
+    const { boxRef, probeRef, layout } = useSchoolTabsLayout();
 
-    const fullRef = useRef<HTMLDivElement | null>(null);
-
-    const [compact, setCompact] = useState(false);
-
-    useLayoutEffect(() => {
-        const box = boxRef.current;
-
-        const full = fullRef.current;
-
-        if (!box || !full) return;
-
-        const sync = () =>
-            setCompact(full.offsetWidth > box.clientWidth + 0.5);
-
-        sync();
-
-        const observer = new ResizeObserver(sync);
-
-        observer.observe(box);
-        observer.observe(full);
-
-        return () => observer.disconnect();
-    }, []);
+    const compact = layout === 'compact';
 
     const counted = (name: string) =>
         name === ALL_SCHOOLS ? undefined : countOf(name);
@@ -83,15 +61,13 @@ export function SchoolTabs({
                 ref={boxRef}
                 role="group"
                 aria-label={t('schoolsAria')}
-                data-compact={compact || undefined}
-                className="spell-book-tabs relative mb-1 flex min-w-0 shrink-0 items-start gap-1.5 data-[compact]:gap-0.5"
+                data-layout={layout}
+                className="spell-book-tabs relative mb-1 flex min-w-0 shrink-0 items-start gap-x-1.5 gap-y-0.5"
             >
                 {tabs.map((tab) => {
                     const count = counted(tab.name);
 
                     const current = active === tab.name;
-
-                    const small = compact && !current && count !== undefined;
 
                     const name =
                         count === undefined
@@ -100,51 +76,53 @@ export function SchoolTabs({
 
                     const backgroundColor = normalizeHexColor(tab.color);
 
-                    const button = (
-                        <HudButton
-                            type="button"
-                            aria-pressed={current}
-                            aria-label={small ? name : undefined}
-                            onClick={() => onPick(tab.name)}
-                            style={{
-                                backgroundColor,
-                                color: contrastTextColor(backgroundColor),
-                            }}
-                            className={cn(
-                                'sb-tab hud-sc flex items-start justify-center pt-1 text-sm font-bold whitespace-nowrap [clip-path:polygon(0_0,100%_0,100%_100%,50%_82%,0_100%)]',
-                                current
-                                    ? 'sb-tab-active min-w-0 px-3'
-                                    : 'shrink-0 px-3',
-                                compact && 'px-1.5',
-                                small && 'min-w-6 px-1'
-                            )}
-                        >
-                            {small ? (
-                                <span className="font-sans text-xs">
-                                    {count}
-                                </span>
-                            ) : (
-                                face(tab.label, count)
-                            )}
-                        </HudButton>
-                    );
-
-                    return small ? (
+                    return (
                         <Tooltip key={tab.name}>
-                            <TooltipTrigger asChild>{button}</TooltipTrigger>
-                            <TooltipContent>{name}</TooltipContent>
+                            <TooltipTrigger asChild>
+                                <HudButton
+                                    type="button"
+                                    aria-pressed={current}
+                                    aria-label={compact ? name : undefined}
+                                    onClick={() => onPick(tab.name)}
+                                    style={{
+                                        backgroundColor,
+                                        color: contrastTextColor(
+                                            backgroundColor
+                                        ),
+                                    }}
+                                    className={cn(
+                                        'sb-tab hud-sc flex items-start justify-center px-3 pt-1 text-sm font-bold whitespace-nowrap [clip-path:polygon(0_0,100%_0,100%_100%,50%_82%,0_100%)]',
+                                        current
+                                            ? 'sb-tab-active min-w-0'
+                                            : 'shrink-0',
+                                        compact && 'min-w-0 flex-1 px-0.5'
+                                    )}
+                                >
+                                    {!compact ? (
+                                        face(tab.label, count)
+                                    ) : count === undefined ? (
+                                        <Layers
+                                            aria-hidden
+                                            className="size-4"
+                                        />
+                                    ) : (
+                                        <span className="font-sans text-xs">
+                                            {count}
+                                        </span>
+                                    )}
+                                </HudButton>
+                            </TooltipTrigger>
+                            {compact && <TooltipContent>{name}</TooltipContent>}
                         </Tooltip>
-                    ) : (
-                        <Fragment key={tab.name}>{button}</Fragment>
                     );
                 })}
-                {/* all the names at once: tells whether they fit */}
+                {/* all the names at once: tells how many rows they take */}
                 <div
                     aria-hidden
                     inert
-                    className="pointer-events-none invisible absolute h-0 w-0 overflow-hidden"
+                    className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden"
                 >
-                    <div ref={fullRef} className="flex w-max gap-1.5">
+                    <div ref={probeRef} className="flex flex-wrap gap-x-1.5">
                         {tabs.map((tab) => (
                             <span
                                 key={tab.name}

@@ -24,6 +24,10 @@
 .sb-tab { height: 32px; }
 .sb-tab:hover { height: 36px; }
 .sb-tab-active, .sb-tab-active:hover { height: 44px; }
+/* two rows: nothing grows on hover, or the page below would be cut anew */
+.spell-book-tabs[data-layout='rows'] { flex-wrap: wrap; }
+.spell-book-tabs[data-layout='rows'] .sb-tab { height: 32px; }
+.spell-book-tabs[data-layout='rows'] .sb-tab-active { height: 36px; }
 /* rows have fixed heights, the pages are counted by them */
 .sb-list .book-column { gap: 0; }
 
@@ -38,6 +42,13 @@
   .sb-tab, .sb-tab:hover { height: 28px; }
   .sb-tab-active, .sb-tab-active:hover { height: 34px; }
   .sb-list-title { display: none; }
+}
+
+/* after the low window rules: a finger needs the full height */
+@media (pointer: coarse), (max-width: 640px) {
+  .spell-book-tabs[data-layout='compact'] .sb-tab { height: 44px; }
+  /* all one height here: the open school is told by a frame */
+  .spell-book-tabs[data-layout='compact'] .sb-tab-active { box-shadow: inset 0 0 0 3px currentColor; }
 }
 
 /* a phone on its side */
