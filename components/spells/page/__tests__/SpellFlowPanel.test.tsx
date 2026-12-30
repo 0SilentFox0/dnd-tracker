@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { SpellFlowPanel } from '../SpellFlowPanel';
 import { NS, spell } from './fixtures';
 
+import { campaignRulesWrapper } from '@/components/spells/__tests__/campaign-rules-wrapper';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
 import { spellFlowModel } from '@/lib/utils/spells/flow-model';
@@ -14,11 +15,15 @@ enableRealIntl();
 
 afterEach(cleanup);
 
+const Rules = campaignRulesWrapper();
+
 const render = (s: Spell) =>
-    renderWithIntl(<SpellFlowPanel flow={spellFlowModel(s)} />, {
-        locale: 'en',
-        namespaces: NS,
-    });
+    renderWithIntl(
+        <Rules>
+            <SpellFlowPanel flow={spellFlowModel(s)} />
+        </Rules>,
+        { locale: 'en', namespaces: NS }
+    );
 
 describe('SpellFlowPanel', () => {
     it('shows only the no-rules line for manual spells', async () => {

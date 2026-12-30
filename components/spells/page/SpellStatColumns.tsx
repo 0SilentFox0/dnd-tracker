@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { SpellPrice } from '@/components/spells/SpellPrice';
+import SpellPrice from '@/components/spells/SpellPrice';
 import { useSpellFacts } from '@/lib/hooks/spells';
 import type { PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
 import type { SpellCardModel } from '@/lib/utils/spells/card-model';

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+    act,
     cleanup,
     fireEvent,
     render as renderBare,
@@ -140,7 +141,7 @@ describe('SpellCard', () => {
         expect(screen.getByRole('menuitem', { name: /card\.copyId/ })).toBeTruthy();
     });
 
-    it('shows the price only where the campaign pays its own way', () => {
+    it('shows the price only where the campaign pays its own way', async () => {
         const card = (
             <SpellCard
                 spell={spellListRow(spell())}
@@ -148,11 +149,6 @@ describe('SpellCard', () => {
                 spellGroups={GROUPS}
             />
         );
-
-        const { container } = render(card);
-
-        expect(container.querySelector('[data-spell-price]')).toBeNull();
-        cleanup();
 
         render(
             card,
@@ -162,6 +158,14 @@ describe('SpellCard', () => {
             })
         );
 
-        expect(screen.getByText(/spells\.price\.named/)).toBeTruthy();
+        expect(await screen.findByText(/spells\.price\.named/)).toBeTruthy();
+        cleanup();
+
+        // the lazy price is loaded by now, so an empty card means there is none
+        const { container } = render(card);
+
+        await act(async () => {});
+
+        expect(container.querySelector('[data-spell-price]')).toBeNull();
     });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { lazy, memo, Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
@@ -19,7 +19,6 @@ import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
-import { SpellPrice } from '@/components/spells/SpellPrice';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
@@ -37,6 +36,9 @@ interface SpellCardProps {
     };
     'data-tour'?: string;
 }
+
+// the rule systems a price reads stay out of the list's first load
+const SpellPrice = lazy(() => import('@/components/spells/SpellPrice'));
 
 export const SpellCard = memo(function SpellCard({
     spell,
@@ -109,7 +111,9 @@ export const SpellCard = memo(function SpellCard({
                             {spell.lead}
                         </p>
                     )}
-                    <SpellPrice spell={spell} />
+                    <Suspense fallback={null}>
+                        <SpellPrice spell={spell} />
+                    </Suspense>
                     <SpellCardMeta spell={spell} />
                     <SpellClasses classes={spell.classes} />
                 </div>

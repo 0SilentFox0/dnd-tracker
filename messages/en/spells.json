@@ -415,6 +415,7 @@
         "resolution": "Check: {value}",
         "dice": "Dice: {value}",
         "upcast": "Higher slot: {change}",
+        "upcastLevel": "Higher level: {change}",
         "upcastTargets": "{count, plural, one {+# target} other {+# targets}}",
         "systemTest": "Test: {test}"
       }

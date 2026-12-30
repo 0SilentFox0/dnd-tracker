@@ -415,6 +415,7 @@
         "resolution": "Перевірка: {value}",
         "dice": "Кубики: {value}",
         "upcast": "Вища комірка: {change}",
+        "upcastLevel": "Вищий рівень: {change}",
         "upcastTargets": "{count, plural, one {+# ціль} few {+# цілі} many {+# цілей} other {+# цілі}}",
         "systemTest": "Тест: {test}"
       }
