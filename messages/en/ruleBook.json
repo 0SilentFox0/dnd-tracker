@@ -338,6 +338,11 @@
     "editor": {
       "intro": "Players read this in the rule book. They see no secrets and no empty chapters.",
       "autosave": "Saves by itself · {state}",
+      "hasSecret": "Holds a secret",
+      "hidden": {
+          "empty": "empty, hidden from players",
+          "secretOnly": "only secrets, hidden from players"
+      },
       "playerView": "What players see",
       "chapters": "Chapters",
       "add": "Add chapter",

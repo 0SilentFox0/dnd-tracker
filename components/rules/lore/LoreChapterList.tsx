@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Plus } from 'lucide-react';
+import { Plus, VenetianMask } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +15,7 @@ import {
     LORE_TEMPLATES,
 } from '@/lib/constants/campaign/lore';
 import { cn } from '@/lib/utils';
+import { loreVisibility } from '@/lib/utils/campaign/lore-visibility';
 import type { LoreChapter, LoreTemplate } from '@/types/campaign/lore';
 
 export function LoreChapterList({
@@ -42,30 +43,52 @@ export function LoreChapterList({
         <div className="space-y-2">
             <nav aria-label={t('editor.chapters')}>
                 <ul className="flex flex-col gap-0.5">
-                    {chapters.map((chapter) => (
-                        <li key={chapter.id}>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                aria-current={
-                                    chapter.id === selectedId
-                                        ? 'true'
-                                        : undefined
-                                }
-                                disabled={locked && chapter.id !== selectedId}
-                                onClick={() => onSelect(chapter.id)}
-                                className={cn(
-                                    'w-full justify-start border border-transparent text-left text-base text-hud-muted',
-                                    chapter.id === selectedId &&
-                                        'border-hud-accent/45 bg-hud-accent/10 text-hud-ink'
-                                )}
-                            >
-                                <span className="min-w-0 truncate">
-                                    {titleOf(chapter)}
-                                </span>
-                            </Button>
-                        </li>
-                    ))}
+                    {chapters.map((chapter) => {
+                        const seen = loreVisibility(chapter.doc);
+
+                        return (
+                            <li key={chapter.id}>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    aria-current={
+                                        chapter.id === selectedId
+                                            ? 'true'
+                                            : undefined
+                                    }
+                                    disabled={
+                                        locked && chapter.id !== selectedId
+                                    }
+                                    onClick={() => onSelect(chapter.id)}
+                                    className={cn(
+                                        'h-auto min-h-10 w-full justify-start border border-transparent py-1.5 text-left text-base text-hud-muted',
+                                        chapter.id === selectedId &&
+                                            'border-hud-accent/45 bg-hud-accent/10 text-hud-ink'
+                                    )}
+                                >
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate">
+                                            {titleOf(chapter)}
+                                        </span>
+                                        {(seen === 'empty' ||
+                                            seen === 'secretOnly') && (
+                                            <span className="block text-xs font-normal whitespace-normal text-hud-faint">
+                                                {t(`editor.hidden.${seen}`)}
+                                            </span>
+                                        )}
+                                    </span>
+                                    {seen === 'mixed' && (
+                                        <VenetianMask
+                                            role="img"
+                                            aria-hidden={false}
+                                            aria-label={t('editor.hasSecret')}
+                                            className="size-4 shrink-0"
+                                        />
+                                    )}
+                                </Button>
+                            </li>
+                        );
+                    })}
                 </ul>
             </nav>
             <DropdownMenu>

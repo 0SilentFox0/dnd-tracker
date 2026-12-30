@@ -112,7 +112,7 @@ const open = async () => {
 const rows = () =>
     within(screen.getByRole('navigation', { hidden: true }))
         .getAllByRole('button', { hidden: true })
-        .map((el) => el.textContent);
+        .map((el) => el.querySelector('span > span')?.textContent);
 
 const sent = () =>
     (api.save.mock.calls.at(-1)?.[1] as CampaignLoreUpdate).chapters;
@@ -139,6 +139,22 @@ describe('LorePanel', () => {
         expect(
             screen.getByText('ruleBook.lore.prompts.world')
         ).toBeTruthy();
+    });
+
+    it('marks a chapter players do not get', async () => {
+        await open();
+
+        const nav = () => screen.getByRole('navigation');
+
+        expect(
+            within(nav()).getAllByText('ruleBook.lore.editor.hidden.empty')
+        ).toHaveLength(LORE_TEMPLATES.length);
+
+        fireEvent.click(screen.getByRole('button', { name: /^write / }));
+
+        expect(
+            within(nav()).getAllByText('ruleBook.lore.editor.hidden.empty')
+        ).toHaveLength(LORE_TEMPLATES.length - 1);
     });
 
     it('saves a new order, with the title left to the reader', async () => {
