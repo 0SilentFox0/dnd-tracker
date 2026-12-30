@@ -48,7 +48,9 @@ export interface SideSummary {
 export interface SimReport {
     stored: SideSummary;
     draft: SideSummary | null;
-    verdict: 'better' | 'worse' | 'same' | 'untouched' | null;
+    /** `better` / `worse` speak of wins only; `shorter` / `longer`: wins alike, rounds not */
+    verdict:
+        'better' | 'worse' | 'shorter' | 'longer' | 'same' | 'untouched' | null;
     stopped: 'time' | 'user' | null;
 }
 

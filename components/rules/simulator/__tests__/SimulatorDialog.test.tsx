@@ -13,7 +13,10 @@ const sim = vi.hoisted(() => ({ run: vi.fn(), stop: vi.fn() }));
 
 vi.mock('@/lib/hooks/rules-simulation', () => ({
     useRulesSimulation: vi.fn(),
-    useSimulationEnemies: () => ({ selection: { from: 'auto' } }),
+    useSimulationEnemies: () => ({
+        selection: { from: 'auto' },
+        pending: false,
+    }),
 }));
 
 enableRealIntl();
@@ -34,6 +37,10 @@ const show = (hasHeroes: boolean, open = true) =>
         <SimulatorDialog
             campaignId="c1"
             patch={{}}
+            choice={{
+                value: { source: 'auto', battleId: '', picks: [] },
+                set: () => {},
+            }}
             hasHeroes={hasHeroes}
             open={open}
             onOpenChange={() => {}}

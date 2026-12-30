@@ -12,7 +12,7 @@ import type { RulesetPatch } from '@/lib/utils/rules';
 export function SimulatorButton() {
     const t = useTranslations('rulesBuilder');
 
-    const { campaignId, rules } = useRulesBuilder();
+    const { campaignId, rules, enemyChoice } = useRulesBuilder();
 
     const [patch, setPatch] = useState<RulesetPatch | null>(null);
 
@@ -30,6 +30,7 @@ export function SimulatorButton() {
                 <LazySimulatorWindow
                     campaignId={campaignId}
                     patch={patch}
+                    choice={enemyChoice}
                     onClose={() => setPatch(null)}
                 />
             )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
 import { BattleStatus } from '@/lib/constants/battle';
 import { SIM_LIMITS } from '@/lib/constants/battle/simulation';
@@ -11,47 +11,73 @@ import { clamp } from '@/lib/utils/common/clamp';
 
 export type EnemySource = SimulationRequest['enemies']['from'];
 
-/** The enemies the DM asks for; the lists are read only while the picker is open */
-export function useSimulationEnemies(campaignId: string, open: boolean) {
-    const [source, setSource] = useState<EnemySource>('auto');
+type Pick = { unitId: string; quantity: number };
 
-    const [battleId, setBattleId] = useState('');
+export interface EnemyChoice {
+    source: EnemySource;
+    battleId: string;
+    picks: Pick[];
+}
 
-    const [picks, setPicks] = useState<{ unitId: string; quantity: number }[]>(
-        []
-    );
+/** Held above the dialog, so the choice outlives it */
+export interface EnemyChoiceState {
+    value: EnemyChoice;
+    set: Dispatch<SetStateAction<EnemyChoice>>;
+}
+
+/** The enemies the DM asks for; the lists are read only for a manual choice */
+export function useSimulationEnemies(
+    campaignId: string,
+    { value, set }: EnemyChoiceState
+) {
+    const { source, battleId } = value;
 
     const battles = useBattleBriefs(campaignId, {
-        enabled: open && source === 'battle',
+        enabled: source === 'battle',
     });
 
-    const units = useUnitsCompact(campaignId, {
-        enabled: open && source === 'list',
-    });
+    const units = useUnitsCompact(campaignId, { enabled: source === 'list' });
+
+    const prepared =
+        battles.data?.filter((b) => b.status === BattleStatus.PREPARED) ?? [];
 
     const nameOf = new Map(units.data?.map((u) => [u.id, u.name]));
 
+    // a creature or a battle may be gone since it was chosen
+    const picks = units.data
+        ? value.picks.filter((p) => nameOf.has(p.unitId))
+        : value.picks;
+
+    const gone = !!battles.data && !prepared.some((b) => b.id === battleId);
+
+    const pending = battles.isLoading || units.isLoading;
+
     const total = picks.reduce((sum, p) => sum + p.quantity, 0);
 
-    const selection: SimulationRequest['enemies'] | null =
-        source === 'auto'
-            ? { from: 'auto' }
-            : source === 'battle'
-              ? battleId
-                  ? { from: 'battle', battleId }
-                  : null
-              : total > 0 && total <= SIM_LIMITS.enemies
-                ? { from: 'list', units: picks }
-                : null;
+    const selection: SimulationRequest['enemies'] | null = pending
+        ? null
+        : source === 'auto'
+          ? { from: 'auto' }
+          : source === 'battle'
+            ? battleId && !gone
+                ? { from: 'battle', battleId }
+                : null
+            : total > 0 && total <= SIM_LIMITS.enemies
+              ? { from: 'list', units: picks }
+              : null;
+
+    const setPicks = (next: (prev: Pick[]) => Pick[]) =>
+        set((prev) => ({ ...prev, picks: next(prev.picks) }));
 
     return {
+        pending,
         source,
-        setSource,
-        battleId,
-        setBattleId,
-        battles:
-            battles.data?.filter((b) => b.status === BattleStatus.PREPARED) ??
-            [],
+        setSource: (source: EnemySource) =>
+            set((prev) => ({ ...prev, source })),
+        battleId: gone ? '' : battleId,
+        setBattleId: (battleId: string) =>
+            set((prev) => ({ ...prev, battleId })),
+        battles: prepared,
         units: units.data ?? [],
         picks: picks.map((p) => ({ ...p, name: nameOf.get(p.unitId) ?? '' })),
         total,

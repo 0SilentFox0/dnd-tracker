@@ -1120,7 +1120,7 @@
         "b1": "Enemies are picked for you. Press “Change” to take the roster of a prepared battle or to choose creatures (up to 20).",
         "b2": {
           "i0": "Look at the win rate, the rounds and the heroes standing. Each hero is listed below.",
-          "i1": "“No visible difference” means the gap may be chance.",
+          "i1": "The line under the table is about wins, and if they are alike, about rounds. “No visible difference” means the gap may be chance.",
           "i2": "“Stop” shows what was played. A run takes a minute at most."
         }
       },

@@ -42,9 +42,11 @@ const show = (report: Partial<SimReport>) =>
 
 describe('SimulatorResult', () => {
     it.each([
-        ['better', 'Краще для героїв'],
-        ['worse', 'Гірше для героїв'],
-        ['same', /Різниці не видно: 200 боїв/],
+        ['better', 'Герої перемагають частіше'],
+        ['worse', 'Герої перемагають рідше'],
+        ['shorter', /Перемог приблизно однаково.*коротші/],
+        ['longer', /Перемог приблизно однаково.*довші/],
+        ['same', 'Різниці в перемогах і раундах не видно (боїв: 200)'],
         ['untouched', 'Бій цих змін не бачить'],
     ] as const)('words the verdict %s', async (verdict, text) => {
         await show({ verdict });

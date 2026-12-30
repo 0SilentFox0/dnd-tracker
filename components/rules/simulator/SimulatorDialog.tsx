@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { EnemyPicker } from './EnemyPicker';
@@ -9,6 +9,7 @@ import { SimulatorResult } from './SimulatorResult';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import {
+    type EnemyChoiceState,
     type SimulationState,
     useRulesSimulation,
     useSimulationEnemies,
@@ -19,6 +20,7 @@ import type { RulesetPatch } from '@/lib/utils/rules';
 export interface SimulatorDialogProps {
     campaignId: string;
     patch: RulesetPatch;
+    choice: EnemyChoiceState;
     hasHeroes: boolean;
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -63,6 +65,7 @@ function Status({ state }: { state: SimulationState }) {
 function SimulatorSession({
     campaignId,
     patch,
+    choice,
     hasHeroes,
     onOpenChange,
 }: SimulatorDialogProps) {
@@ -70,16 +73,30 @@ function SimulatorSession({
 
     const { state, run, stop } = useRulesSimulation(campaignId);
 
-    const [picking, setPicking] = useState(false);
+    const [picking, setPicking] = useState(choice.value.source !== 'auto');
 
-    const enemies = useSimulationEnemies(campaignId, picking);
+    const enemies = useSimulationEnemies(campaignId, choice);
+
+    const opening = useRef(true);
 
     const firstRun = useEffectEvent(() => {
-        if (hasHeroes) run(patch, { from: 'auto' });
+        if (!opening.current || enemies.pending) return;
+
+        opening.current = false;
+
+        if (hasHeroes && enemies.selection) run(patch, enemies.selection);
     });
 
-    // only the opening starts a run by itself, later ones are asked for
-    useEffect(() => firstRun(), []);
+    // StrictMode remounts after killing the first run
+    useEffect(
+        () => () => {
+            opening.current = true;
+        },
+        []
+    );
+
+    // only the opening starts a run by itself, once a kept choice is checked
+    useEffect(() => firstRun(), [enemies.pending]);
 
     const busy = state.phase === 'loading' || state.phase === 'running';
 

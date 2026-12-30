@@ -7,6 +7,9 @@ import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 
 const Z_95 = 1.96;
 
+// below it the normal approximation of the rounds test is too generous
+const MIN_ROUNDS_SAMPLE = 30;
+
 const mean = <T>(list: readonly T[], of: (item: T) => number): number =>
     list.length ? list.reduce((sum, x) => sum + of(x), 0) / list.length : 0;
 
@@ -34,7 +37,37 @@ export function summarize(battles: SimBattle[]): SideSummary {
 
 const wins = (battles: SimBattle[]) => battles.filter((b) => b.won).length;
 
-/** Two-proportion test of the win rates; `untouched` when no battle differs at all */
+/** Welch's test of the mean length of a battle */
+function lengthOf(
+    stored: SimBattle[],
+    draft: SimBattle[]
+): 'shorter' | 'longer' | 'same' {
+    if (Math.min(stored.length, draft.length) < MIN_ROUNDS_SAMPLE)
+        return 'same';
+
+    const stats = (battles: SimBattle[]) => {
+        const m = mean(battles, (b) => b.rounds);
+
+        const squares = battles.reduce((sum, b) => sum + (b.rounds - m) ** 2, 0);
+
+        return { m, error: squares / (battles.length - 1) / battles.length };
+    };
+
+    const a = stats(stored);
+
+    const b = stats(draft);
+
+    const gain = b.m - a.m;
+
+    if (Math.abs(gain) <= Z_95 * Math.sqrt(a.error + b.error)) return 'same';
+
+    return gain > 0 ? 'longer' : 'shorter';
+}
+
+/**
+ * Two-proportion test of the win rates, then of the rounds when wins do not differ;
+ * `untouched` when no battle differs at all
+ */
 export function verdictOf(
     stored: SimBattle[],
     draft: SimBattle[]
@@ -57,7 +90,7 @@ export function verdictOf(
 
     const gain = wins(draft) / n2 - wins(stored) / n1;
 
-    if (Math.abs(gain) <= bound) return 'same';
+    if (Math.abs(gain) <= bound) return lengthOf(stored, draft);
 
     return gain > 0 ? 'better' : 'worse';
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { CORE_EDITORS } from '../editors';
@@ -13,6 +13,10 @@ import { ErrorState } from '@/components/common/states';
 import { RulesRouteSkeleton } from '@/components/rules/skeleton/RulesRouteSkeleton';
 import { systemUiOf } from '@/components/systems';
 import { type RulesFormState, useRulesForm } from '@/lib/hooks/rules-form';
+import type {
+    EnemyChoice,
+    EnemyChoiceState,
+} from '@/lib/hooks/rules-simulation';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicKey } from '@/lib/utils/rules';
 import { buildGroupViews } from '@/lib/utils/rules/builder/group-view';
@@ -47,6 +51,12 @@ export function RulesBuilderProvider({
 
     const t = useTranslator('rules');
 
+    const [enemies, setEnemies] = useState<EnemyChoice>({
+        source: 'auto',
+        battleId: '',
+        picks: [],
+    });
+
     const rules = useRulesForm(campaignId, {
         keeps: (url) =>
             url.pathname.startsWith(`/campaigns/${campaignId}/dm/rules`),
@@ -60,7 +70,12 @@ export function RulesBuilderProvider({
     if (rules.isLoading || !rules.form) return <RulesRouteSkeleton />;
 
     return (
-        <Loaded campaignId={campaignId} rules={rules} form={rules.form}>
+        <Loaded
+            campaignId={campaignId}
+            rules={rules}
+            form={rules.form}
+            enemyChoice={{ value: enemies, set: setEnemies }}
+        >
             {children}
         </Loaded>
     );
@@ -70,11 +85,13 @@ function Loaded({
     campaignId,
     rules,
     form,
+    enemyChoice,
     children,
 }: {
     campaignId: string;
     rules: ReturnType<typeof useRulesForm>;
     form: RulesFormState;
+    enemyChoice: EnemyChoiceState;
     children: ReactNode;
 }) {
     const t = useTranslator('rules');
@@ -132,6 +149,7 @@ function Loaded({
 
     const value: RulesBuilder = {
         campaignId,
+        enemyChoice,
         rules,
         form,
         active,

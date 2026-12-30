@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useRulesBuilder } from '../builder-context';
 import { RuleGroupPage } from '../RuleGroupPage';
 import { RulesBuilderProvider } from '../RulesBuilder';
 import { RulesDashboard } from '../RulesDashboard';
@@ -15,6 +16,7 @@ import { RulesDashboard } from '../RulesDashboard';
 import '@/components/systems/registry';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
 import { renderWithConfirm } from '@/components/ui/__tests__/render-with-confirm';
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
@@ -251,6 +253,39 @@ describe('RulesDashboard', () => {
 
         expect(
             await screen.findByText('rulesBuilder.builder.noResults')
+        ).toBeTruthy();
+    });
+});
+
+function EnemyProbe({ id }: { id: string }) {
+    const { value, set } = useRulesBuilder().enemyChoice;
+
+    return (
+        <button
+            key={id}
+            type="button"
+            onClick={() => set((prev) => ({ ...prev, source: 'list' }))}
+        >
+            {id}:{value.source}
+        </button>
+    );
+}
+
+describe('the simulator choice', () => {
+    it('outlives a change of the rules page', () => {
+        const page = (id: string) => (
+            <RulesBuilderProvider campaignId="c1">
+                <EnemyProbe key={id} id={id} />
+            </RulesBuilderProvider>
+        );
+
+        const { rerender } = renderWithConfirm(page('dashboard'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'dashboard:auto' }));
+        rerender(<ConfirmProvider>{page('group')}</ConfirmProvider>);
+
+        expect(
+            screen.getByRole('button', { name: 'group:list' })
         ).toBeTruthy();
     });
 });
