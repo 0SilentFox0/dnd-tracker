@@ -1,4 +1,8 @@
 {
+  "2026-12-30-rules-simulator": {
+    "title": "Presets and a simulator",
+    "body": "Ready sets of rules, and 200 battles to compare a draft with the saved ones."
+  },
   "2026-12-27-rules-share": {
     "title": "Mechanics: exchange and words",
     "body": "Save mechanics to a file, carry them between campaigns or describe a new one to the assistant."

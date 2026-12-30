@@ -37,3 +37,17 @@ Summon targets (units a spell or ability summons by `unitId`, `summonedUnitIds` 
 ## WFRP hit model
 
 The wfrp `hitModel` (`systems/wfrp/rules/combat/damage/hit-model.ts`): `durability` also scales by the defender's TB (on top of AP and Ward), so wfrp fair scaling changes even for units without Traits. The `damage` formula no longer adds SB to `noSb` weapons or to participants with no attacks.
+
+## Simulator (rules constructor 6b)
+
+The rules screen plays 200 battles under the saved rules and 200 under the draft and compares them. It measures the rules, it does not predict a particular fight, and it changes nothing.
+
+**Pack.** `POST /api/campaigns/[id]/rules/simulation` (DM session, rate limited; `lib/server/campaigns/rules-simulation/`) writes nothing. It builds both sides from the same rows: active heroes (up to 8, rested: full health and reserve, only prepared copies kept) and enemies (up to 20) picked by `pickEnemyRoster` under the saved rules, taken from a prepared battle or named by the DM. Enemies are scaled separately per side by the start's own code (not in XP mode). Reserved units of a prepared battle count for that scaling but do not fight; allies of the roster are not taken. A draft that switches the base system is refused.
+
+**Worker** (`lib/workers/battle-sim*`, `lib/constants/battle/simulation.ts`). The DM's browser plays the pack with the production mutations on a table in memory (`table.ts`, see [battle.md](battle.md#engine-without-the-database)); `Math.random` is seeded per battle and `Date.now` fixed, so the same pack and seed give the same numbers. Limits: 200 battles a side, 50 rounds a battle (a longer one is unfinished), 12 moves a turn, 60 s a run; sides alternate, so a cut leaves samples of equal size. «Run again» reuses the pack with new seeds. The verdict is a two-proportion test of the win rates (95 %): `better`, `worse`, `same`, or `untouched` when no battle differs at all.
+
+**Tactics** (`lib/utils/battle/simulation/tactics.ts`, shared with `scripts/sim`), the same for both sides: answer open checks, a bonus ability, a creature's limited ability, the damage spell that pays off best (never leaving less than a quarter of health), an attack on the weakest foe.
+
+**Not counted:** movement, the map, cover, healing, summoning, spells without damage, players' decisions. Reaction and counter windows are closed unused; Fate, held dice and critical choices are answered «no» by replaying the action, so the hit lands and a critical without a choice brings a random effect.
+
+**Known limits** (30.12.2026). Under three-action presets HOMM enemies get much more HP and hit weaker (pace compensation above), and fights are noticeably harder than under «Standard». The largest HOMM setup (8 + 20) does not finish in 60 s (48–150 battles of 200). Fair scaling builds fights the party is meant to win, so under «Standard» wins are often close to 100 %.

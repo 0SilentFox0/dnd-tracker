@@ -110,6 +110,10 @@ Initiative functions (`scoreInitiative`, `calculateInitiative`, `compareInitiati
 
 **DM initiative operations** (`lib/server/battles/mutations/initiative/`, `ACTIVE` battle, not `awaiting_dm`): `initiative-roll` (`roll-initiative.ts`: d20 + DEX + `initiativeBonus` + `collectModifiers("initiative")` for every non-reserve, non-object participant, ≥1000 stays static, ties broken by an rng key; extra-turn slots dropped; works in `static` mode too) and `initiative-reorder` (`{ order: string[] }`, validated permutation; no-op without an event when unchanged). Both keep the round; the roll gives the turn to the first in the new order, the reorder leaves `turnIndex` unchanged; both return `reordered: true`. The roll event carries `actionDetails.diceRolls` (one `kind: "initiative"` group, capped by `MAX_INITIATIVE_DICE`), so every client plays the dice FX through `diceThrowsOf`. Rollback restores the order from `battle_snapshots`.
 
+## Engine without the database
+
+The actions of a fight (attack, spell, bonus action, ability, `check-roll`, counter window) are built by `create*Mutation(deps)` in their `<action>-mutation.ts`, which imports no database, server systems or `node:crypto`; loaders, summon pool, input parsing and the zone key come as `deps`. The server wiring lives beside them in `<action>-default.ts` (`attackMutation`, `serverSpellMutation`, …): routes and tests import that one. The second consumer is the battle simulator's worker ([balance.md](balance.md#simulator-rules-constructor-6b)); `lib/__tests__/battle-sim-graph.test.ts` keeps `lib/db`, `server-only` and `node:crypto` out of its graph, so a new dependency of a mutation goes into `deps`.
+
 ## Пауза на перевірку (`check-roll`, етап 1a)
 
 Сам ефект — [abilities.md](abilities.md).
@@ -594,6 +598,12 @@ Spell reducer/payload facade — `flows/spell-flow.ts` (guards — `spell-flow-g
 - **Видимість:** сервер вирізає числа (`view/redaction/scales.ts`), рядки журналу несуть `veil`. ДМ змінює число операцією учасника (`patch-participant`, поле `scales`).
 - **Паритет з модулем моралі:** відповіді видаленого модуля записані в `lib/__tests__/courage-parity/{table,random}.recorded.json`; тести поруч грають ті самі бої на шкалі й порівнюють HP, порядок ходів, реакції та кидки (`PARITY_REPORT=<файл>` пише таблицю відмінностей). Відомі відмінності: число, змінене посеред ходу, перевіряється з наступного; обʼєкти числа не мають; полеглий і піднятий на початку ходу герой не кидає.
 - **Розпочаті бої** зі станом модуля переводить `upgradeBattleScales` під час читання (`upgrade-ready-scales.ts`, таблиця `takeover` у `scales/ready/catalog.ts`).
+
+## Журнал називає причину (етап 6б)
+
+- Зміну шкали механікою (`changeScaleBy`), удар у відповідь і вільний удар (`namedStrike`, `log/mechanic-lines.ts`) підписано назвою механіки; перетин порога шкали дає окремий рядок `thresholdOn`/`thresholdOff`. Чому механіка **не** спрацювала, журнал не пише.
+- **Вуаль назви** (`mechanicVeil`) іде за найприхованішою шкалою, з якою працює механіка; механіка, якої не знайти, — лише ДМ. Гравець бачить текст-двійник (`*Hidden`, `stateChanged`), рядки `dm`-шкали не називають ні її, ні порога (`log-secrets.ts`). Відомі давні витоки, не виправлені: ударів, що чекають у черзі (`pendingChecks`, `strike`), свій бік отримує назву механіки, а `abilityText.log.immune` називає вміння механіки з прихованою шкалою.
+- Удар нагоди має власний тип дії `opportunity` (`action-types.ts`), а не тег відсічі.
 
 ## Шари магії в бою (`magicLayers`, етап 3б)
 
