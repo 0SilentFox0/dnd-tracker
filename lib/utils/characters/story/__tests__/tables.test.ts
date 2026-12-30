@@ -9,10 +9,10 @@ import {
 } from '../types';
 
 import { LOCALES } from '@/lib/i18n/config';
+import enStory from '@/messages/en/heroStory.json';
 import en from '@/messages/en/wfrpCreation.json';
-import enStory from '@/messages/en/wfrpStory.json';
+import ukStory from '@/messages/uk/heroStory.json';
 import uk from '@/messages/uk/wfrpCreation.json';
-import ukStory from '@/messages/uk/wfrpStory.json';
 import { APPEARANCE_COLOURS } from '@/systems/wfrp/rules/species/colours';
 
 const FORBIDDEN = /Reikland|Altdorf|Sigmar|Ranald|Empire|Імпері|Рейкл/i;
@@ -40,23 +40,16 @@ const textOf = (m: (typeof locales)[keyof typeof locales], key: string) =>
 const fixedRng = (roll: number) => () => (roll - 1 + 0.5) / 100;
 
 describe('story tables', () => {
-    it.each(STORY_QUESTIONS)('%s has 10 ascending rows ending at 100', (q) => {
-        const rows = STORY_TABLES[q];
-
-        expect(rows).toHaveLength(10);
-
-        rows.forEach((row, i) => {
-            if (i > 0) expect(row.max).toBeGreaterThan(rows[i - 1].max);
-        });
-
-        expect(rows[9].max).toBe(100);
+    it.each(STORY_QUESTIONS)('%s has 10 rows, all reachable', (q) => {
+        expect(STORY_TABLES[q]).toHaveLength(10);
+        expect(rollStory(q, () => 0)).toBe(`tables.${q}.1`);
+        expect(rollStory(q, () => 0.999999)).toBe(`tables.${q}.10`);
     });
 
     it('rollStory picks the row by roll', () => {
         const r = rollStory('origin', fixedRng(37));
 
-        expect(r.roll).toBe(37);
-        expect(r.key).toBe('tables.origin.4');
+        expect(r).toBe('tables.origin.4');
     });
 
     describe.each(LOCALES)('%s texts', (locale) => {
@@ -64,7 +57,7 @@ describe('story tables', () => {
 
         const keys = [
             ...STORY_QUESTIONS.flatMap((q) =>
-                STORY_TABLES[q].map((row) => row.key)
+                STORY_TABLES[q]
             ),
             ...APPEARANCE_COLOURS.flatMap((c) => [
                 `story.colours.${c}`,

@@ -50,7 +50,7 @@ describe('route scope model', () => {
             ])
         );
         expect(routeNamespaces('[id]/character/draft', wfrp)).toEqual(
-            expect.arrayContaining(['wfrpCreation', 'wfrpStory'])
+            expect.arrayContaining(['wfrpCreation', 'heroStory'])
         );
         expect(routeNamespaces('[id]/dm/rules', wfrp)).toEqual(
             expect.arrayContaining([
@@ -108,7 +108,6 @@ describe('route scope model', () => {
         });
 
         expect(draft).not.toContain('wfrpCreation');
-        expect(draft).not.toContain('wfrpStory');
     });
 
     it('the magic texts leave with their module, a battle keeps them for its log', () => {

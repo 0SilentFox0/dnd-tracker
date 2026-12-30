@@ -10,7 +10,7 @@ export const WFRPCREATION_META = {
     i18n: {
         server: ['wfrpTrappings'],
         packs: { contentLibrary: ['wfrpCreation'] },
-        pages: { draft: ['wfrpCreation', 'wfrpStory'] },
+        pages: { draft: ['wfrpCreation'] },
     },
     whatsNew: [
         {

@@ -47,6 +47,9 @@ export const SYSTEM_UI_KIT = [
     '@/components/quiz/board/BoardPanel',
     '@/components/quiz/board/BoardSection',
     '@/components/quiz/board/BoardEmpty',
+    '@/components/quiz/story/HeroStoryBoard',
+    '@/components/quiz/story/StoryBiography',
+    '@/components/quiz/story/StoryBoard',
 ];
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

@@ -1,5 +1,4 @@
 import type { ComposedStory } from './compose';
-import { WFRP_DRAFT_GOALS_MAX } from './types';
 
 /** `quizGoals` are the goals the answers have already offered: one that is gone from the identity was removed by hand and stays removed */
 export function resolveStoryIdentity<
@@ -9,11 +8,13 @@ export function resolveStoryIdentity<
     composed,
     bgTouched,
     quizGoals,
+    goalsMax,
 }: {
     identity: I;
     composed: ComposedStory;
     bgTouched: boolean;
     quizGoals: string[];
+    goalsMax: number;
 }): { identity: I; quizGoals: string[] } {
     const goals = identity.goals ?? [];
 
@@ -28,7 +29,7 @@ export function resolveStoryIdentity<
         .filter(
             (g) => !removed.includes(g) && !kept.some((x) => x.text === g.text)
         )
-        .slice(0, Math.max(0, WFRP_DRAFT_GOALS_MAX - kept.length));
+        .slice(0, Math.max(0, goalsMax - kept.length));
 
     return {
         identity: {

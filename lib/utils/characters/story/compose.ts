@@ -1,4 +1,9 @@
-import { STORY_BLOCKS, type StoryAnswers, type StoryQuestionId } from './types';
+import {
+    STORY_BLOCKS,
+    type StoryAnswers,
+    type StoryGoal,
+    type StoryQuestionId,
+} from './types';
 
 import type { GoalKind } from '@/lib/constants/characters';
 
@@ -12,7 +17,7 @@ export const GOAL_QUESTIONS = {
 
 export interface ComposedStory {
     background: string;
-    goals: { text: string; kind: GoalKind }[];
+    goals: StoryGoal[];
     truncated: boolean;
 }
 

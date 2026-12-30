@@ -5,11 +5,11 @@ import { useTranslations } from 'next-intl';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Button } from '@/components/ui/button';
 import { FormField } from '@/components/ui/labeled-input';
-import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 import {
     APPEARANCE_COLOURS,
     type AppearanceColour,
-} from '@/systems/wfrpcreation/rules/story';
+} from '@/systems/wfrp/rules/public';
+import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 type Appearance = NonNullable<SpeciesProfile['appearance']>;
 

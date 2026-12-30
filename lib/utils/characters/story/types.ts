@@ -1,3 +1,5 @@
+import type { GoalKind } from '@/lib/constants/characters';
+
 export const STORY_QUESTIONS = [
     'origin',
     'family',
@@ -16,8 +18,6 @@ export const STORY_QUESTIONS = [
     'ambitionLong',
 ] as const;
 
-export const WFRP_DRAFT_GOALS_MAX = 5;
-
 export const APPEARANCE_QUESTIONS = ['age', 'height', 'eyes', 'hair'] as const;
 
 export type RolledQuestionId = (typeof STORY_QUESTIONS)[number];
@@ -35,6 +35,11 @@ export type StoryBlockId =
     | 'memory'
     | 'self'
     | 'appearance';
+
+export interface StoryGoal {
+    text: string;
+    kind: GoalKind;
+}
 
 export const STORY_BLOCKS: {
     id: StoryBlockId;

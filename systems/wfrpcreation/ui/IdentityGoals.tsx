@@ -7,7 +7,7 @@ import type { WfrpDraftFormState } from './types';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/limits';
 
 export function IdentityGoals({ form }: { form: WfrpDraftFormState }) {
     const t = useTranslations('wfrpCreation.identity');

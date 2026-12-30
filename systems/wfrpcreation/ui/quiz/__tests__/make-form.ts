@@ -125,6 +125,15 @@ export function makeForm(over: FormOver = {}): WfrpDraftFormState {
                 ? { ...form[key], ...patch }
                 : patch;
 
+    const story = form.story as WfrpDraftFormState['story'];
+
+    form.story = {
+        ...story,
+        shown:
+            over.story?.shown ??
+            ((id: keyof typeof story.answers) => story.answers[id] ?? ''),
+    };
+
     return form as unknown as WfrpDraftFormState;
 }
 

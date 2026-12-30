@@ -253,7 +253,7 @@ describe('WfrpDraftForm', () => {
         step('story');
 
         expect(
-            screen.getByRole('textbox', { name: 'wfrpStory.questions.origin' })
+            screen.getByRole('textbox', { name: 'heroStory.questions.origin' })
         ).toBeInTheDocument();
         expect(currentStep()).toContain('steps.story');
 
@@ -351,7 +351,7 @@ describe('WfrpDraftForm', () => {
         fill();
         step('story');
         fireEvent.change(
-            screen.getByRole('textbox', { name: 'wfrpStory.questions.origin' }),
+            screen.getByRole('textbox', { name: 'heroStory.questions.origin' }),
             { target: { value: 'the river port' } }
         );
         fireEvent.click(create());
@@ -454,7 +454,7 @@ describe('WfrpDraftForm', () => {
         expect(
             screen.getByText('wfrpCreation.identity.reopenNote')
         ).toBeInTheDocument();
-        expect(screen.queryByText(/wfrpStory\.questions/)).toBeNull();
+        expect(screen.queryByText(/heroStory\.questions/)).toBeNull();
         expect(
             screen.queryByRole('button', { name: 'characterQuiz.continue' })
         ).toBeNull();

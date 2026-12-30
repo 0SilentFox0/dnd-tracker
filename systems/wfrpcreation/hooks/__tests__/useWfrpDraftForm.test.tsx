@@ -17,7 +17,7 @@ import {
     createWfrpDraft,
     updateWfrpDraftIdentity,
 } from '@/systems/wfrpcreation/api/draft';
-import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/story';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/limits';
 
 const push = vi.hoisted(() => vi.fn());
 
@@ -581,7 +581,7 @@ describe('useWfrpDraftForm', () => {
             leave(form);
 
             expect(form.current.identity.values.background).toContain(
-                'wfrpStory.sentences.origin'
+                'heroStory.sentences.origin'
             );
             expect(form.current.identity.quiz.canReplace).toBe(false);
         });
@@ -594,7 +594,7 @@ describe('useWfrpDraftForm', () => {
 
             await create(form);
 
-            expect(sent()?.background).toContain('wfrpStory.sentences.origin');
+            expect(sent()?.background).toContain('heroStory.sentences.origin');
             expect(sent()?.goals).toEqual([{ text: 'Get rich', kind: 'main' }]);
         });
 
@@ -623,7 +623,7 @@ describe('useWfrpDraftForm', () => {
 
             await create(form);
 
-            expect(sent()?.background).toContain('wfrpStory.sentences.origin');
+            expect(sent()?.background).toContain('heroStory.sentences.origin');
             expect(sent()?.goals).toBeUndefined();
         });
 

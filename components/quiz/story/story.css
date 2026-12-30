@@ -1,0 +1,33 @@
+/* The story board of the hero quiz: same --u unit and edges as components/quiz/quiz.css */
+.quiz-answer { display: flex; flex-direction: column; gap: calc(6 * var(--u)); }
+.quiz-answer label { font-size: max(14px, calc(17 * var(--u))); line-height: 1.25; color: var(--hud-ink); }
+.quiz-answer > div { display: flex; align-items: flex-start; gap: calc(10 * var(--u)); }
+.quiz-answer textarea { flex: 1 1 0; min-width: 0; font-size: max(16px, calc(17 * var(--u))); line-height: 1.4; }
+.quiz-die { flex: none; border-radius: calc(9 * var(--u)); color: var(--hud-accent-fg); background: var(--palette-inset); box-shadow: inset 0 0 0 1px var(--quiz-edge); }
+.quiz-die:hover { box-shadow: inset 0 0 0 1px var(--quiz-edge-hover); }
+.quiz-die svg { width: 55%; height: 55%; }
+.quiz-biography { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
+.quiz-biography-text { display: flex; flex-direction: column; }
+.quiz-biography textarea { min-height: 9em; font-size: max(16px, calc(17 * var(--u))); line-height: 1.45; }
+.quiz-goals { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+
+@media (min-width: 768px) {
+  /* the fields share the height of the panel, so a part with four questions fits too */
+  .quiz-answer { flex: 1 1 0; min-height: 0; max-height: calc(136 * var(--u)); }
+  .quiz-answer[data-short] { max-height: calc(80 * var(--u)); }
+  .quiz-answer > div { flex: 1 1 0; min-height: 0; }
+  .quiz-answer textarea { height: 100%; min-height: 0; resize: none; }
+  :is(.quiz-answer, .quiz-biography) textarea { font-size: max(14px, calc(17 * var(--u))); }
+
+  /* the field takes the height that the rest of the panel leaves */
+  .quiz-biography { flex: 1 1 0; min-height: 0; }
+  .quiz-biography-text { flex: 1 1 0; min-height: 9em; }
+  .quiz-biography textarea { flex: 1 1 0; min-height: 0; resize: none; }
+  /* a long list of goals scrolls by itself */
+  .quiz-goals { flex: 0 1 auto; min-height: 0; max-height: 40%; overflow-y: auto; }
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  /* the answers need the width more than the list of parts */
+  .quiz-board.quiz-story[data-board] { grid-template-columns: 41% minmax(0, 1fr); }
+}

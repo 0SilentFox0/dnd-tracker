@@ -1,26 +1,46 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { type useRollReveal, useTranslator } from '@/lib/hooks/systems-kit';
-import type { Rng } from '@/lib/utils/common/rng';
-import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
-import { rollAppearance } from '@/systems/wfrpcreation/rules/story/appearance';
-import { composeStory } from '@/systems/wfrpcreation/rules/story/compose';
-import { rollStory } from '@/systems/wfrpcreation/rules/story/tables';
+import type { RollStep } from '@/lib/hooks/characters/play/useRollReveal';
+import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     APPEARANCE_QUESTIONS,
+    composeStory,
     type RolledQuestionId,
+    rollStory,
     STORY_BLOCKS,
     STORY_QUESTIONS,
     type StoryAnswers,
     type StoryQuestionId,
-} from '@/systems/wfrpcreation/rules/story/types';
+} from '@/lib/utils/characters/story';
+import type { Rng } from '@/lib/utils/common/rng';
 
-type Reveal = ReturnType<typeof useRollReveal<string>>;
+export type StoryRollKey = `story-${StoryQuestionId}`;
 
-type Appearance = SpeciesProfile['appearance'];
+/** What `useRollReveal` gives, narrowed to the keys of the story */
+export interface StoryReveal {
+    rolling: boolean;
+    settled: ReadonlySet<string>;
+    display: Partial<Record<string, string | number>>;
+    start(steps: RollStep<StoryRollKey>[]): void;
+}
+
+/** The looks a system can roll; without it the story asks nothing about them */
+export interface StoryAppearance {
+    /** A new value drops the answers about the looks */
+    key: string;
+    text(id: StoryQuestionId): string | undefined;
+}
 
 const isRolled = (id: StoryQuestionId): id is RolledQuestionId =>
     (STORY_QUESTIONS as readonly string[]).includes(id);
+
+const withoutAppearance = (answers: StoryAnswers): StoryAnswers =>
+    Object.fromEntries(
+        Object.entries(answers).filter(
+            ([id]) =>
+                !(APPEARANCE_QUESTIONS as readonly string[]).includes(id)
+        )
+    );
 
 export function useStoryQuiz({
     rng,
@@ -28,12 +48,10 @@ export function useStoryQuiz({
     reveal,
 }: {
     rng: Rng;
-    appearance?: Appearance;
-    reveal?: Reveal;
+    appearance?: StoryAppearance;
+    reveal?: StoryReveal;
 }) {
-    const t = useTranslator('wfrpStory');
-
-    const tc = useTranslator('wfrpCreation');
+    const t = useTranslator('heroStory');
 
     const [answers, setAnswers] = useState<StoryAnswers>({});
 
@@ -45,37 +63,19 @@ export function useStoryQuiz({
         [appearance]
     );
 
-    const appearanceKey = appearance ? JSON.stringify(appearance) : '';
+    const appearanceKey = appearance?.key ?? '';
 
     const [seenKey, setSeenKey] = useState(appearanceKey);
 
     if (seenKey !== appearanceKey) {
         setSeenKey(appearanceKey);
-        setAnswers((prev) =>
-            Object.fromEntries(
-                Object.entries(prev).filter(
-                    ([id]) =>
-                        !(APPEARANCE_QUESTIONS as readonly string[]).includes(
-                            id
-                        )
-                )
-            )
-        );
+        setAnswers(withoutAppearance);
     }
 
     const textFor = useCallback(
-        (id: StoryQuestionId): string | undefined => {
-            if (isRolled(id)) return t(rollStory(id, rng).key);
-
-            if (!appearance) return undefined;
-
-            const { value } = rollAppearance(appearance, id, rng);
-
-            if (id === 'eyes') return tc(`story.colours.${value}`);
-
-            return id === 'hair' ? tc(`story.hairColours.${value}`) : value;
-        },
-        [t, tc, rng, appearance]
+        (id: StoryQuestionId) =>
+            isRolled(id) ? t(rollStory(id, rng)) : appearance?.text(id),
+        [t, rng, appearance]
     );
 
     const set = useCallback(
@@ -122,20 +122,37 @@ export function useStoryQuiz({
     );
 
     const compose = useCallback(() => {
-        const visible = new Set<StoryQuestionId>(
-            blocks.flatMap((b) => b.questions)
-        );
+        const visible = new Set<string>(blocks.flatMap((b) => b.questions));
 
         return composeStory(
             Object.fromEntries(
-                Object.entries(answers).filter(([id]) =>
-                    visible.has(id as StoryQuestionId)
-                )
+                Object.entries(answers).filter(([id]) => visible.has(id))
             ),
-            (id, answer) =>
-                t(`sentences.${id}`, { answer })
+            (id, answer) => t(`sentences.${id}`, { answer })
         );
     }, [answers, blocks, t]);
 
-    return { answers, set, roll, rollAll, blocks, compose };
+    /** The answer as the field shows it: the dice may still spin over it */
+    const shown = (id: StoryQuestionId): string => {
+        const key = `story-${id}`;
+
+        const spinning = reveal?.rolling && !reveal.settled.has(key);
+
+        return String(
+            (spinning ? reveal.display[key] : undefined) ?? answers[id] ?? ''
+        );
+    };
+
+    return {
+        answers,
+        answered: Object.values(answers).some((a) => a.trim()),
+        set,
+        roll,
+        rollAll,
+        blocks,
+        compose,
+        shown,
+    };
 }
+
+export type StoryQuizView = ReturnType<typeof useStoryQuiz>;

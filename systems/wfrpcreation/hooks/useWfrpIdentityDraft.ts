@@ -1,16 +1,15 @@
 import { useState } from 'react';
 
-import type { useStoryQuiz } from './useStoryQuiz';
-
+import { type StoryQuizView, useStoryIdentity } from '@/lib/hooks/systems-kit';
 import type { WfrpDraftIdentityInput } from '@/systems/wfrpcreation/api/draft';
-import { resolveStoryIdentity } from '@/systems/wfrpcreation/rules/story/resolve';
+import { WFRP_DRAFT_GOALS_MAX } from '@/systems/wfrpcreation/rules/limits';
 
 export function useWfrpIdentityDraft({
     initialIdentity,
     story,
 }: {
     initialIdentity?: WfrpDraftIdentityInput;
-    story: ReturnType<typeof useStoryQuiz>;
+    story: StoryQuizView;
 }) {
     const [identity, setIdentity] = useState<WfrpDraftIdentityInput>(
         initialIdentity ?? { name: '' }
@@ -18,54 +17,28 @@ export function useWfrpIdentityDraft({
 
     const [opened] = useState(identity);
 
-    const [bgTouched, setBgTouched] = useState(false);
-
-    const [applied, setApplied] = useState({
-        answers: story.answers,
-        goals: [] as string[],
-    });
-
-    const composed = story.compose();
-
-    /** Returns the identity to submit: the state holds it only after the next render */
-    const applyStory = () => {
-        if (applied.answers === story.answers) return identity;
-
-        const next = resolveStoryIdentity({
-            identity,
-            composed,
-            bgTouched,
-            quizGoals: applied.goals,
+    const { values, set, quiz, apply } =
+        useStoryIdentity<WfrpDraftIdentityInput>({
+            story,
+            value: identity,
+            onChange: (patch) => setIdentity((prev) => ({ ...prev, ...patch })),
+            goalsMax: WFRP_DRAFT_GOALS_MAX,
         });
 
-        setApplied({ answers: story.answers, goals: next.quizGoals });
-        setIdentity(next.identity);
-
-        return next.identity;
-    };
-
     const view = {
-        values: identity,
+        values,
+        // the story fields go through the hook, it remembers a hand-typed biography
         set: (patch: Partial<WfrpDraftIdentityInput>) => {
-            if ('background' in patch) setBgTouched(true);
+            const { background, goals, ...rest } = patch;
 
-            setIdentity((prev) => ({ ...prev, ...patch }));
+            if ('background' in patch) set({ background });
+
+            if ('goals' in patch) set({ goals });
+
+            setIdentity((prev) => ({ ...prev, ...rest }));
         },
-        quiz: {
-            truncated: composed.truncated,
-            canReplace:
-                bgTouched &&
-                !!composed.background &&
-                composed.background !== (identity.background ?? ''),
-            replace: () => {
-                setIdentity((prev) => ({
-                    ...prev,
-                    background: composed.background,
-                }));
-                setBgTouched(false);
-            },
-        },
+        quiz,
     };
 
-    return { identity, edited: identity !== opened, view, applyStory };
+    return { identity, edited: identity !== opened, view, applyStory: apply };
 }

@@ -24,6 +24,7 @@ const resolve = (over: Partial<Input>) =>
         composed: composed(''),
         bgTouched: false,
         quizGoals: [],
+        goalsMax: 5,
         ...over,
     });
 
