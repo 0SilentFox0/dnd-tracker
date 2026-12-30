@@ -12,6 +12,7 @@ import './rule-book.css';
 import { BookBookmarks } from '@/components/common/book/BookBookmarks';
 import { BookSpread } from '@/components/common/book/BookSpread';
 import { FitPage } from '@/components/common/book/FitPage';
+import { roomAbove } from '@/components/common/book/room-above';
 import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
 import { useRuleBook } from '@/lib/hooks/rule-book';
 import type { Piece } from '@/lib/utils/common/book/split';
@@ -22,14 +23,10 @@ const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
 /** The row of bookmarks and search above the book */
 const BAR = 52;
 
-/** Must match the perspective of the turn in book.css */
-const PERSPECTIVE = 4500;
+function SectionMark({ id }: { id: BookSectionId }) {
+    const Icon = SECTION_ICONS[id];
 
-/** The turning sheet rises above the book by perspective; this much keeps it under the header */
-function roomAbove(height: number, pageWidth: number) {
-    const k = (0.72 * pageWidth) / (PERSPECTIVE - pageWidth);
-
-    return Math.max(BAR, Math.ceil((height * k) / (2 + k)) + 8);
+    return <Icon aria-hidden />;
 }
 
 /** Sections that exist in every campaign */
@@ -112,12 +109,13 @@ export function RuleBook({
         ) : null;
     };
 
-    const room = roomAbove(area.height, area.width / step);
+    // keeps the turning sheet under the header
+    const room = Math.max(BAR, roomAbove(area.height, area.width / step));
 
     const bookmarks = sections.map(({ id, title }) => ({
         id,
         label: title,
-        icon: SECTION_ICONS[id],
+        mark: <SectionMark id={id} />,
     }));
 
     return (
