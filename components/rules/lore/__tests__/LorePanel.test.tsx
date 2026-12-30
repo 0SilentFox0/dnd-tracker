@@ -26,6 +26,7 @@ vi.mock('@/lib/api/campaign-lore', () => ({
 }));
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn() }),
+    useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock('@/lib/hooks/world', () => ({
     useRichPageImage: () => ({ upload: vi.fn(), uploading: false }),
@@ -69,6 +70,7 @@ const fresh = (): CampaignLore => ({
 
 beforeEach(() => {
     mockMatchMedia(false);
+    window.history.replaceState(null, '', '/');
     api.get.mockReset().mockResolvedValue(fresh());
     api.save.mockReset().mockImplementation(
         async (_id: string, update: CampaignLoreUpdate) => ({
@@ -155,6 +157,32 @@ describe('LorePanel', () => {
         expect(
             within(nav()).getAllByText('ruleBook.lore.editor.hidden.empty')
         ).toHaveLength(LORE_TEMPLATES.length - 1);
+    });
+
+    it('keeps the open chapter in the address and in the player link', async () => {
+        window.history.replaceState(null, '', '/?chapter=history');
+
+        await open();
+
+        const link = () =>
+            screen
+                .getByRole('link', { name: 'ruleBook.lore.editor.playerView' })
+                .getAttribute('href');
+
+        expect(screen.getByText('ruleBook.lore.prompts.history')).toBeTruthy();
+        expect(link()).toBe('/campaigns/c1/rules?view=player#book-lore');
+
+        fireEvent.click(screen.getByRole('button', { name: /^write / }));
+        expect(link()).toBe(
+            '/campaigns/c1/rules?view=player#book-lore/history'
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /ruleBook\.lore\.templates\.lands/,
+            })
+        );
+        expect(window.location.search).toBe('?chapter=lands');
     });
 
     it('saves a new order, with the title left to the reader', async () => {

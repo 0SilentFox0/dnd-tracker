@@ -17,11 +17,14 @@ import {
     useCampaignLore,
     useCampaignLoreDraft,
     useCampaignLoreSaving,
+    useLoreAddressChapter,
+    useLoreAddressSync,
     useLoreBookLink,
     useLoreChapters,
 } from '@/lib/hooks/campaign-lore';
 import { useConfirm } from '@/lib/hooks/common';
 import { useRichPageImage } from '@/lib/hooks/world';
+import { loreVisibility } from '@/lib/utils/campaign/lore-visibility';
 import type { CampaignLore } from '@/types/campaign/lore';
 
 export function LorePanel({
@@ -96,7 +99,13 @@ function LoreDesk({
         index,
         titleOf,
         actions: chapterActions,
-    } = useLoreChapters(chapters, (next) => edit({ chapters: next }));
+    } = useLoreChapters(
+        chapters,
+        (next) => edit({ chapters: next }),
+        useLoreAddressChapter()
+    );
+
+    useLoreAddressSync(chapter?.id, active);
 
     const image = useRichPageImage(campaignId, 'campaignLore');
 
@@ -106,7 +115,14 @@ function LoreDesk({
         if (!active) void flush();
     }, [active, flush]);
 
-    const book = useLoreBookLink(campaignId, status.state, flush);
+    const seen = chapter && loreVisibility(chapter.doc);
+
+    const book = useLoreBookLink(
+        campaignId,
+        status.state,
+        flush,
+        seen === 'open' || seen === 'mixed' ? chapter?.id : undefined
+    );
 
     const reload = async () => {
         const ok = await confirm({

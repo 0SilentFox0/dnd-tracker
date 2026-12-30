@@ -9,11 +9,15 @@ import type { DraftState } from '@/lib/hooks/common/save/useVersionedDraft';
 export function useLoreBookLink(
     campaignId: string,
     state: DraftState,
-    flush: () => Promise<boolean>
+    flush: () => Promise<boolean>,
+    /** Left out when players do not get the open chapter */
+    chapterId?: string
 ) {
     const navigate = useNavigateFresh();
 
-    const href = `/campaigns/${campaignId}/rules#book-lore`;
+    const chapter = chapterId ? `/${chapterId}` : '';
+
+    const href = `/campaigns/${campaignId}/rules?view=player#book-lore${chapter}`;
 
     const onClick = (e: MouseEvent) => {
         if (state === 'saved' || state === 'conflict') return;
