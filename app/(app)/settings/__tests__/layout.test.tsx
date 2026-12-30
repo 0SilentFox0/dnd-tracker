@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import HelpLayout from '@/app/(app)/help/layout';
+import SoundsLayout from '@/app/(app)/library/sounds/layout';
 import ProfileLayout from '@/app/(app)/profile/layout';
 import SettingsLayout from '@/app/(app)/settings/layout';
 
@@ -11,6 +13,18 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth', () => ({
     getAccountSeed: () => Promise.resolve(mocks.seed),
+    getSessionUserId: () => Promise.resolve(mocks.seed?.user.id ?? null),
+}));
+vi.mock('@/components/layout/GameShellClient', () => ({
+    GameShellClient: ({ children }: { children: React.ReactNode }) => (
+        <div data-testid="game-shell">{children}</div>
+    ),
+}));
+vi.mock('@/lib/i18n/locale/request-locale', () => ({
+    getRequestLocale: () => Promise.resolve('uk'),
+}));
+vi.mock('@/lib/i18n/translate/translator', () => ({
+    getTranslator: () => Promise.resolve((key: string) => key),
 }));
 vi.mock('@/lib/server/campaigns/pages/has-dm-role', () => ({
     hasDmRole: () => Promise.resolve(false),
@@ -42,13 +56,15 @@ afterEach(() => {
 });
 
 describe.each([
-    ['profile', ProfileLayout],
-    ['settings', SettingsLayout],
-])('%s layout', (_name, Layout) => {
+    ['profile', ProfileLayout, 'account-shell'],
+    ['settings', SettingsLayout, 'account-shell'],
+    ['sound library', SoundsLayout, 'account-shell'],
+    ['help', HelpLayout, 'game-shell'],
+])('%s layout', (_name, Layout, shell) => {
     const html = async () =>
         renderToStaticMarkup(await Layout({ children: <main>page</main> }));
 
-    it('wraps the account shell in the rail of the last campaign', async () => {
+    it('wraps the shell in the rail of the last campaign', async () => {
         mocks.lastRail.mockResolvedValue({ rail: {}, initialExpanded: false });
 
         const markup = await html();
@@ -56,7 +72,7 @@ describe.each([
         expect(mocks.lastRail).toHaveBeenCalledWith('u1');
         expect(markup.indexOf('rail-frame')).toBeGreaterThan(-1);
         expect(markup.indexOf('rail-frame')).toBeLessThan(
-            markup.indexOf('account-shell')
+            markup.indexOf(shell)
         );
     });
 

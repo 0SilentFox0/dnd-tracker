@@ -10,13 +10,14 @@ import type { LoreChapter, LoreTemplate } from '@/types/campaign/lore';
 /** The open chapter of the lore draft and what may be done with the chapters */
 export function useLoreChapters(
     chapters: LoreChapter[],
-    setChapters: (chapters: LoreChapter[]) => void
+    setChapters: (chapters: LoreChapter[]) => void,
+    initialId?: string
 ) {
     const t = useTranslations('ruleBook.lore');
 
     const confirm = useConfirm();
 
-    const [selectedId, setSelectedId] = useState(chapters[0]?.id);
+    const [selectedId, setSelectedId] = useState(initialId ?? chapters[0]?.id);
 
     const chapter = chapters.find((c) => c.id === selectedId) ?? chapters[0];
 

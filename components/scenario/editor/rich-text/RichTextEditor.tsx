@@ -7,6 +7,7 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { setAutoMentionIndex } from './auto-mention';
 import { buildExtensions } from './extensions';
 import { setContentKeepingCaret } from './keep-caret';
+import { normalizeOnMount } from './normalize-on-mount';
 
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import type { AutoMentionIndex } from '@/lib/utils/scenario/mentions/auto-mentions';
@@ -37,7 +38,8 @@ export function RichTextEditor({
         [mentions.search, tableNode]
     );
 
-    const emitted = useRef<RichDoc | null>(null);
+    // the doc the editor already holds: the one it was built from or the one it last emitted
+    const emitted = useRef<RichDoc | null>(doc);
 
     const editor = useEditor({
         extensions,
@@ -47,6 +49,7 @@ export function RichTextEditor({
         editorProps: {
             attributes: { 'aria-label': label, class: 'sb-editor' },
         },
+        onMount: normalizeOnMount,
         onUpdate: ({ editor: e }) => {
             const next = e.getJSON() as RichDoc;
 
@@ -58,7 +61,7 @@ export function RichTextEditor({
     // The draft hook retains dirty local content on a remote conflict. A changed
     // doc here is an accepted clean update or an explicit reload by the DM.
     useEffect(() => {
-        // what was typed here comes back as the same object
+        // what was typed here comes back as the same object; a schema-normalised first doc is no change
         if (doc === emitted.current) return;
 
         emitted.current = null;

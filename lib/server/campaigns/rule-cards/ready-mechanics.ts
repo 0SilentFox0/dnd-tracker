@@ -30,6 +30,45 @@ export function isHandWritten(
     return !scale || !rules.scales.list.find((s) => s.ready === scale)?.name;
 }
 
+/** Levels past this add nothing on a d10 */
+const DIE = 10;
+
+/** What a player needs to roll at each level of the courage scale; `undefined` where there is nothing to add */
+export function readyChances(
+    t: Translator,
+    id: ReadyMechanicId,
+    rules: Ruleset
+): string[] | undefined {
+    if (id !== 'courage' && id !== 'panic') return undefined;
+
+    const scale = rules.scales.list.find((s) => s.ready === 'courage');
+
+    if (!scale) return undefined;
+
+    const levels = Math.min(
+        id === 'courage' ? scale.max : -scale.min,
+        id === 'courage' ? DIE - 1 : DIE
+    );
+
+    const lines = Array.from({ length: Math.max(levels, 0) }, (_, i) => {
+        const level = i + 1;
+
+        const form = level === 1 ? 'first' : level === 2 ? 'second' : 'more';
+
+        // the check passes on 11 or more with morale, and on 1 or more when morale is below zero
+        return t(`ruleBook.ready.${id}.chance.${form}`, {
+            level,
+            need: DIE + 1 - level,
+        });
+    });
+
+    if (!lines.length) return undefined;
+
+    return id === 'courage'
+        ? [...lines, t('ruleBook.ready.courage.chance.note')]
+        : lines;
+}
+
 export function readyCard(
     t: Translator,
     id: ReadyMechanicId

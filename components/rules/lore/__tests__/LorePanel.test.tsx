@@ -26,6 +26,7 @@ vi.mock('@/lib/api/campaign-lore', () => ({
 }));
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn() }),
+    useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock('@/lib/hooks/world', () => ({
     useRichPageImage: () => ({ upload: vi.fn(), uploading: false }),
@@ -69,6 +70,7 @@ const fresh = (): CampaignLore => ({
 
 beforeEach(() => {
     mockMatchMedia(false);
+    window.history.replaceState(null, '', '/');
     api.get.mockReset().mockResolvedValue(fresh());
     api.save.mockReset().mockImplementation(
         async (_id: string, update: CampaignLoreUpdate) => ({
@@ -79,7 +81,11 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+let slot: HTMLElement;
+
 const open = async () => {
+    slot = document.body.appendChild(document.createElement('div'));
+
     const client = new QueryClient({
         defaultOptions: { queries: { retry: false } },
     });
@@ -87,7 +93,11 @@ const open = async () => {
     const tree = (active: boolean) => (
         <QueryClientProvider client={client}>
             <ConfirmProvider>
-                <LorePanel campaignId="c1" active={active} />
+                <LorePanel
+                    campaignId="c1"
+                    active={active}
+                    statusSlot={slot}
+                />
             </ConfirmProvider>
         </QueryClientProvider>
     );
@@ -104,7 +114,7 @@ const open = async () => {
 const rows = () =>
     within(screen.getByRole('navigation', { hidden: true }))
         .getAllByRole('button', { hidden: true })
-        .map((el) => el.textContent);
+        .map((el) => el.querySelector('span > span')?.textContent);
 
 const sent = () =>
     (api.save.mock.calls.at(-1)?.[1] as CampaignLoreUpdate).chapters;
@@ -131,6 +141,48 @@ describe('LorePanel', () => {
         expect(
             screen.getByText('ruleBook.lore.prompts.world')
         ).toBeTruthy();
+    });
+
+    it('marks a chapter players do not get', async () => {
+        await open();
+
+        const nav = () => screen.getByRole('navigation');
+
+        expect(
+            within(nav()).getAllByText('ruleBook.lore.editor.hidden.empty')
+        ).toHaveLength(LORE_TEMPLATES.length);
+
+        fireEvent.click(screen.getByRole('button', { name: /^write / }));
+
+        expect(
+            within(nav()).getAllByText('ruleBook.lore.editor.hidden.empty')
+        ).toHaveLength(LORE_TEMPLATES.length - 1);
+    });
+
+    it('keeps the open chapter in the address and in the player link', async () => {
+        window.history.replaceState(null, '', '/?chapter=history');
+
+        await open();
+
+        const link = () =>
+            screen
+                .getByRole('link', { name: 'rules.ruleBook.playerView' })
+                .getAttribute('href');
+
+        expect(screen.getByText('ruleBook.lore.prompts.history')).toBeTruthy();
+        expect(link()).toBe('/campaigns/c1/rules?view=player#book-lore');
+
+        fireEvent.click(screen.getByRole('button', { name: /^write / }));
+        expect(link()).toBe(
+            '/campaigns/c1/rules?view=player#book-lore/history'
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', {
+                name: /ruleBook\.lore\.templates\.lands/,
+            })
+        );
+        expect(window.location.search).toBe('?chapter=lands');
     });
 
     it('saves a new order, with the title left to the reader', async () => {
@@ -178,6 +230,29 @@ describe('LorePanel', () => {
             await screen.findByText(/ruleBook\.lore\.editor\.removeHint/)
         ).toBeTruthy();
         expect(rows()).toHaveLength(LORE_TEMPLATES.length - 1);
+    });
+
+    it('tells in the header that it saves, and saves again on request', async () => {
+        api.save.mockRejectedValueOnce(new ApiError('down', 500, '/lore'));
+
+        const { leave } = await open();
+
+        expect(within(slot).getByRole('status').textContent).toBe(
+            'ruleBook.lore.editor.autosave {"state":"richPage.draft.saved"}'
+        );
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'ruleBook.lore.editor.down' })
+        );
+        leave();
+
+        fireEvent.click(
+            await screen.findByRole('button', {
+                name: 'richPage.draft.retry',
+            })
+        );
+
+        await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2));
     });
 
     it('stops on a conflict and keeps the local text until a confirmed reload', async () => {

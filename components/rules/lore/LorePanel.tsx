@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { type ComponentProps, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Eye } from 'lucide-react';
@@ -16,20 +17,25 @@ import {
     useCampaignLore,
     useCampaignLoreDraft,
     useCampaignLoreSaving,
+    useLoreAddressChapter,
+    useLoreAddressSync,
     useLoreBookLink,
     useLoreChapters,
 } from '@/lib/hooks/campaign-lore';
 import { useConfirm } from '@/lib/hooks/common';
 import { useRichPageImage } from '@/lib/hooks/world';
-import { cn } from '@/lib/utils';
+import { loreVisibility } from '@/lib/utils/campaign/lore-visibility';
 import type { CampaignLore } from '@/types/campaign/lore';
 
 export function LorePanel({
     campaignId,
     active,
+    statusSlot,
 }: {
     campaignId: string;
     active: boolean;
+    /** Where the page header shows that the text saves by itself */
+    statusSlot: HTMLElement | null;
 }) {
     const saving = useCampaignLoreSaving(campaignId);
 
@@ -55,7 +61,67 @@ export function LorePanel({
         return <LoadingState variant="form" count={1} />;
 
     return (
-        <LoreDesk campaignId={campaignId} lore={lore.data} active={active} />
+        <LoreDesk
+            campaignId={campaignId}
+            lore={lore.data}
+            active={active}
+            statusSlot={statusSlot}
+        />
+    );
+}
+
+/** The autosave line of the page header, or the bar of a lost save */
+function LoreStatus({
+    status,
+    slot,
+    actions,
+}: {
+    status: ComponentProps<typeof DraftSaveStatus>['status'];
+    slot: HTMLElement | null;
+    actions: { reload: () => Promise<unknown>; retry: () => Promise<unknown> };
+}) {
+    const t = useTranslations('ruleBook.lore');
+
+    const tDraft = useTranslations('richPage.draft');
+
+    const confirm = useConfirm();
+
+    const reload = async () => {
+        const ok = await confirm({
+            title: t('editor.reloadTitle'),
+            description: t('editor.reloadHint'),
+            confirmLabel: t('editor.reload'),
+            destructive: true,
+        });
+
+        if (ok) await actions.reload();
+    };
+
+    const { state } = status;
+
+    // a lost save must be seen from anywhere in a long chapter
+    if (state === 'conflict' || state === 'error')
+        return (
+            <div
+                data-float-bar="page"
+                className="sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page"
+            >
+                <DraftSaveStatus
+                    status={status}
+                    reload={() => void reload()}
+                    retry={() => void actions.retry()}
+                />
+            </div>
+        );
+
+    return (
+        slot &&
+        createPortal(
+            <p role="status" className="text-sm text-hud-muted">
+                {t('editor.autosave', { state: tDraft(state) })}
+            </p>,
+            slot
+        )
     );
 }
 
@@ -63,14 +129,16 @@ function LoreDesk({
     campaignId,
     lore,
     active,
+    statusSlot,
 }: {
     campaignId: string;
     lore: CampaignLore;
     active: boolean;
+    statusSlot: HTMLElement | null;
 }) {
     const t = useTranslations('ruleBook.lore');
 
-    const confirm = useConfirm();
+    const tRules = useTranslations('rules');
 
     const { values, edit, status, actions } = useCampaignLoreDraft(
         campaignId,
@@ -84,7 +152,13 @@ function LoreDesk({
         index,
         titleOf,
         actions: chapterActions,
-    } = useLoreChapters(chapters, (next) => edit({ chapters: next }));
+    } = useLoreChapters(
+        chapters,
+        (next) => edit({ chapters: next }),
+        useLoreAddressChapter()
+    );
+
+    useLoreAddressSync(chapter?.id, active);
 
     const image = useRichPageImage(campaignId, 'campaignLore');
 
@@ -94,20 +168,14 @@ function LoreDesk({
         if (!active) void flush();
     }, [active, flush]);
 
-    const book = useLoreBookLink(campaignId, status.state, flush);
+    const seen = chapter && loreVisibility(chapter.doc);
 
-    const reload = async () => {
-        const ok = await confirm({
-            title: t('editor.reloadTitle'),
-            description: t('editor.reloadHint'),
-            confirmLabel: t('editor.reload'),
-            destructive: true,
-        });
-
-        if (ok) await actions.reload();
-    };
-
-    const stuck = status.state === 'conflict' || status.state === 'error';
+    const book = useLoreBookLink(
+        campaignId,
+        status.state,
+        flush,
+        seen === 'open' || seen === 'mixed' ? chapter?.id : undefined
+    );
 
     return (
         <div className="space-y-4">
@@ -120,7 +188,7 @@ function LoreDesk({
                 <Button asChild variant="outline" size="sm">
                     <Link href={book.href} onClick={book.onClick}>
                         <Eye aria-hidden />
-                        {t('editor.playerView')}
+                        {tRules('ruleBook.playerView')}
                     </Link>
                 </Button>
             </div>
@@ -158,19 +226,11 @@ function LoreDesk({
                     <p className="text-hud-muted">{t('editor.empty')}</p>
                 )}
             </div>
-            {/* a lost save must be seen from anywhere in a long chapter */}
-            <div
-                data-float-bar={stuck ? 'page' : undefined}
-                className={cn(
-                    stuck &&
-                        'sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page'
-                )}
-            >
-                <DraftSaveStatus
-                    status={status}
-                    reload={() => void reload()}
-                />
-            </div>
+            <LoreStatus
+                status={status}
+                slot={active ? statusSlot : null}
+                actions={{ reload: actions.reload, retry: flush }}
+            />
         </div>
     );
 }

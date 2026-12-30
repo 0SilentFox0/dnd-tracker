@@ -79,6 +79,11 @@ const railProps = (
 
     const helpHref = `/campaigns/${rail.campaignId}/help`;
 
+    // the public knowledge base is the same Help entry
+    const inHelp = [helpHref, '/help'].some(
+        (href) => pathname === href || pathname.startsWith(`${href}/`)
+    );
+
     return {
         groups,
         activeKey: activeRailKey(pathname, rail.groups),
@@ -87,8 +92,7 @@ const railProps = (
             href: helpHref,
             icon: RAIL_ICONS.help,
             label: rail.labels.help,
-            active:
-                pathname === helpHref || pathname.startsWith(`${helpHref}/`),
+            active: inHelp,
         },
     };
 };

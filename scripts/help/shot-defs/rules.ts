@@ -237,8 +237,8 @@ export const RULES_SHOTS: ShotDef[] = [
         fixture: 'demo',
         role: 'player',
         path: '/campaigns/{id}',
-        steps: [{ hover: "a[aria-label='Table rules']" }],
-        target: "a[aria-label='Table rules']",
+        steps: [{ hover: "a[aria-label='Campaign book']" }],
+        target: "a[aria-label='Campaign book']",
         crop: true,
     },
 ];

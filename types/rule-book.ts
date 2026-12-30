@@ -9,6 +9,10 @@ export interface RuleCard {
     results?: { label: string; text: string }[];
     example?: string;
     exact?: string[];
+    /** `exact` holds the engine's own formula, sent to the DM only */
+    formula?: true;
+    /** `steps` are facts about the thing, not actions */
+    facts?: true;
     secret?: true;
 }
 

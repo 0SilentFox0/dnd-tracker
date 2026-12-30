@@ -127,7 +127,7 @@ export function QuickAttackCard({ quick }: { quick: QuickAttackModel }) {
                         </p>
                     )}
                     {view.error && (
-                        <p role="alert" className="text-sm text-[#e9a08f]">
+                        <p role="alert" className="text-sm text-hud-bad">
                             {text(view.error)}
                         </p>
                     )}

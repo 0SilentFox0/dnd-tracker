@@ -5,5 +5,6 @@ export {
     useCampaignLoreDraft,
     useCampaignLoreSaving,
 } from './useCampaignLoreDraft';
+export { useLoreAddressChapter, useLoreAddressSync } from './useLoreAddress';
 export { useLoreBookLink } from './useLoreBookLink';
 export { useLoreChapters } from './useLoreChapters';

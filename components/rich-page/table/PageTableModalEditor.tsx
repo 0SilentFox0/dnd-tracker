@@ -8,6 +8,7 @@ import { TableToolbar } from './TableToolbar';
 import { replaceTableNode } from './write-back';
 
 import { buildExtensions } from '@/components/scenario/editor/rich-text/extensions';
+import { normalizeOnMount } from '@/components/scenario/editor/rich-text/normalize-on-mount';
 
 const noMentions = async () => [];
 
@@ -52,6 +53,7 @@ export function PageTableModalEditor({
         content: { type: 'doc', content: [table] },
         immediatelyRender: false,
         editorProps: { attributes: { class: 'sb-editor' } },
+        onMount: normalizeOnMount,
         onUpdate: ({ editor: mini }) => {
             const next = mini.getJSON().content?.[0];
 

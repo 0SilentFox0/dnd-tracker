@@ -355,8 +355,8 @@
     "copy": "Copy \"{name}\" to yours",
     "restore": "Restore the standard \"{name}\"",
     "restoreTitle": "Restore the standard \"{name}\"? Your changes will be lost.",
-    "hideFromBook": "Keep out of the rule book",
-    "hideFromBookHint": "Players do not see it in the table rules; in battle it works as usual",
+    "hideFromBook": "Keep out of the campaign book",
+    "hideFromBookHint": "Players do not see it in the campaign book; in battle it works as usual",
     "playerNote": "Explanation for players"
   },
   "readyMechanics": {
@@ -378,6 +378,6 @@
     }
   },
   "ruleBook": {
-    "playerView": "View as a player"
+    "playerView": "What players see"
   }
 }

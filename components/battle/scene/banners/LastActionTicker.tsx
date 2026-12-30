@@ -48,7 +48,7 @@ export const LastActionTicker = memo(function LastActionTicker({
         <HudButton
             type="button"
             onClick={onOpenLog}
-            className="mx-4 flex h-10 w-[calc(100%-2rem)] items-center gap-2 border-y border-white/10 text-left text-sm text-hud-text"
+            className="mx-4 flex h-10 w-[calc(100%-2rem)] items-center gap-2 border-y border-hud-line text-left text-sm text-hud-text"
         >
             {actor && <Portrait participant={actor} size={24} />}
             <span className="max-w-[45%] shrink-0 truncate">
@@ -64,7 +64,7 @@ export const LastActionTicker = memo(function LastActionTicker({
                 </>
             )}
             {change !== 0 && (
-                <b className={change > 0 ? 'text-[#e9a08f]' : 'text-[#8fd07a]'}>
+                <b className={change > 0 ? 'text-hud-bad' : 'text-hud-good'}>
                     {signedDelta(-change)}
                 </b>
             )}
