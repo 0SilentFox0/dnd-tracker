@@ -11,6 +11,7 @@ import type { Spell } from '@/types/content/spells';
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+    useParams: () => ({ id: 'c1' }),
     usePathname: () => '/',
     useSearchParams: () => new URLSearchParams(),
 }));

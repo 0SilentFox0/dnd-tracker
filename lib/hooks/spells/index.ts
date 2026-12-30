@@ -29,6 +29,7 @@ export {
 } from '@/lib/hooks/spells/list/useSchoolFilter';
 export { useSpellSelection } from '@/lib/hooks/spells/list/useSpellSelection';
 export { useSpellsList } from '@/lib/hooks/spells/list/useSpellsList';
+export { useCampaignPricing } from '@/lib/hooks/spells/text/useCampaignPricing';
 export { useCastingTimeText } from '@/lib/hooks/spells/text/useCastingTimeText';
 export { useComponentsLine } from '@/lib/hooks/spells/text/useComponentsLine';
 export { useSpellFacts } from '@/lib/hooks/spells/text/useSpellFacts';

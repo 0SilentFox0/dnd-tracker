@@ -1,8 +1,9 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { useSpellLabels } from '@/lib/hooks/spells';
+import { useCampaignPricing, useSpellLabels } from '@/lib/hooks/spells';
 import { cn } from '@/lib/utils';
 import type { SpellFlowStep } from '@/lib/utils/spells/flow-model';
 
@@ -10,6 +11,10 @@ export function SpellFlowSteps({ steps }: { steps: SpellFlowStep[] }) {
     const t = useTranslations('spells.view.flow.step');
 
     const labels = useSpellLabels();
+
+    const campaignId = useParams<{ id?: string }>()?.id ?? '';
+
+    const { byLevel } = useCampaignPricing(campaignId);
 
     const text = (step: SpellFlowStep) => {
         if (step.kind === 'targeting')
@@ -29,7 +34,7 @@ export function SpellFlowSteps({ steps }: { steps: SpellFlowStep[] }) {
             .filter(Boolean)
             .join(', ');
 
-        return t('upcast', { change });
+        return t(byLevel ? 'upcastLevel' : 'upcast', { change });
     };
 
     return (

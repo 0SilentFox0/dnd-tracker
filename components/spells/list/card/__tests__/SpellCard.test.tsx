@@ -1,13 +1,28 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render as renderBare,
+    screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SpellCard } from '../SpellCard';
 
+import '@/lib/test/install-systems';
+import { campaignRulesWrapper } from '@/components/spells/__tests__/campaign-rules-wrapper';
 import { spellListRow } from '@/lib/utils/spells/list-row';
 import type { Spell, SpellGroup } from '@/types/content/spells';
 
 afterEach(cleanup);
+
+vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'c1' }) }));
+
+const render = (
+    ui: Parameters<typeof renderBare>[0],
+    wrapper = campaignRulesWrapper()
+) => renderBare(ui, { wrapper });
 
 const spell = (over: Partial<Spell> = {}): Spell =>
     ({
@@ -124,5 +139,33 @@ describe('SpellCard', () => {
 
         expect(edit.getAttribute('href')).toBe('/campaigns/c1/dm/spells/s1/edit');
         expect(screen.getByRole('menuitem', { name: /card\.copyId/ })).toBeTruthy();
+    });
+
+    it('shows the price only where the campaign pays its own way', async () => {
+        const card = (
+            <SpellCard
+                spell={spellListRow(spell())}
+                campaignId="c1"
+                spellGroups={GROUPS}
+            />
+        );
+
+        render(
+            card,
+            campaignRulesWrapper({
+                payment: 'mana',
+                prices: [1, 1, 2, 3, 4, 5, 6, 7, 8],
+            })
+        );
+
+        expect(await screen.findByText(/spells\.price\.named/)).toBeTruthy();
+        cleanup();
+
+        // the lazy price is loaded by now, so an empty card means there is none
+        const { container } = render(card);
+
+        await act(async () => {});
+
+        expect(container.querySelector('[data-spell-price]')).toBeNull();
     });
 });

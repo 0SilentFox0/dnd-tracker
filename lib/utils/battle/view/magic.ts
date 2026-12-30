@@ -6,7 +6,8 @@ import {
     type PricedSpell,
 } from '@/lib/utils/battle/spell/pay/choice';
 import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
-import { isFree, priceOf } from '@/lib/utils/battle/spell/pay/price';
+import { isFree } from '@/lib/utils/battle/spell/pay/price';
+import { priceTagOf } from '@/lib/utils/battle/spell/pay/price-tag';
 import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { testFailPrice } from '@/lib/utils/battle/spell/pay/share';
@@ -75,41 +76,23 @@ export function spellPriceTag(
 ): LogLine | undefined {
     const layer = layerOf(caster);
 
-    if (!layer) return undefined;
+    const tag = layer && priceTagOf(rules, layer, castChoice(rules, spell));
 
-    const choice = castChoice(rules, spell);
-
-    if (isFree(layer, choice)) return undefined;
-
-    if (layer.weight && choice.weight === undefined) return undefined;
-
-    const price = priceOf(layer, choice, spell.level);
-
-    switch (layer.pay) {
+    switch (tag?.kind) {
         case 'mana':
+        case 'scale':
             return textRef('battleWizards.spell.pay.price', {
-                name:
-                    rules.magicLayers.mana.name ||
-                    textRef('abilityText.derived.defaultMana'),
-                cost: price.pay,
+                name: tag.name ?? textRef('abilityText.derived.defaultMana'),
+                cost: tag.cost,
             });
-        case 'scale': {
-            const paying = layer.veiled ? undefined : payingScale(rules);
-
-            return (
-                paying &&
-                textRef('battleWizards.spell.pay.price', {
-                    name: scaleLabel(paying.scale),
-                    cost: `${paying.change === 'gain' ? '+' : '−'}${price.pay}`,
-                })
-            );
-        }
         case 'health':
             return textRef('battleWizards.spell.pay.priceHealth', {
-                cost: price.health,
+                cost: tag.cost,
             });
-        default:
+        case 'counted':
             return spellCounter(rules, caster, spell);
+        default:
+            return undefined;
     }
 }
 

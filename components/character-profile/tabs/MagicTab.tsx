@@ -221,6 +221,7 @@ export function MagicTab() {
                         spells={sheet.spells}
                         slots={sheet.slots ?? []}
                         hideSlots={replacesSlots(sheet.magicLayer?.pay)}
+                        prices={sheet.magicLayer?.prices}
                         open={open}
                         onOpenChange={setOpen}
                     />

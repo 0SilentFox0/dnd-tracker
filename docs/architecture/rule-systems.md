@@ -511,6 +511,7 @@ W4 (`canon5e`; тести `systems/wfrp/__tests__/canon/{second-attack,disengage
   - **Мана ×10:** `MANA_SCALE`/`MANA_PRICES` (`magic-layers/defaults.ts`), застосовує лише `switchPayment` у чернетці форми; ціни, які правив ДМ, не чіпає. Типові числа в коді не множте: кампанії, що вже грають на мані, змінилися б.
 - **Гравцям** `veilMagic` (`player-hidden.ts`) ховає приховану шкалу з ціною, а також формули, що її читають.
 - **Ціна за вагою закляття** (Warhammer, `wfrpmagic`): база каже `magic.spellWeight { of, label, defaultMax }`; `0` — безкоштовно. `pay/choice.ts` кладе вагу в `CastResourceChoice`, ціну рахує лише `priceOf` (`weight.perUnit`, `weight.healthPerUnit`), провалена проба бази платить `weight.testFail`. Кидок кампанії тут не питається. Екран правил: картки «Як у системі» й «Мана», поля — `components/rules/magic/WeightFields.tsx` (тексти `rulesWeight` довантажуються з ним). База з `magic.tested` без ваги показує картки лише для читання.
+- **Де видно ціну:** усюди з `priceTagOf` (`battle/spell/pay/price-tag.ts`, числа лише з `priceOf`): бойова книга й аркуш героя (`spellPriceTag`), бібліотека, сторінка й таблиця підсилення без заклинача (`utils/spells/campaign-price.ts`, самі правила кампанії; копії й «як у системі» — нічого).
 - **Відпочинок** (`rules/rest-kinds.ts`): екрани й сервер питають `restKindsOf(rules)`, а не `rest.kinds`. База без власного відпочинку з оплатою маною дістає один довгий (`shared`), що повертає лише ману.
 
 ## Розділ `actionBudgets` (етап 2б)

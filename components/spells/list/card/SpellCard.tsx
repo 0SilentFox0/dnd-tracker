@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { lazy, memo, Suspense } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
@@ -36,6 +36,9 @@ interface SpellCardProps {
     };
     'data-tour'?: string;
 }
+
+// the rule systems a price reads stay out of the list's first load
+const SpellPrice = lazy(() => import('@/components/spells/SpellPrice'));
 
 export const SpellCard = memo(function SpellCard({
     spell,
@@ -108,6 +111,9 @@ export const SpellCard = memo(function SpellCard({
                             {spell.lead}
                         </p>
                     )}
+                    <Suspense fallback={null}>
+                        <SpellPrice spell={spell} />
+                    </Suspense>
                     <SpellCardMeta spell={spell} />
                     <SpellClasses classes={spell.classes} />
                 </div>

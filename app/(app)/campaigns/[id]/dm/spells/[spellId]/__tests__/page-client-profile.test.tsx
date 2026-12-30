@@ -26,6 +26,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/lib/api/spell-profile', () => api);
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+    useParams: () => ({ id: 'c1' }),
     usePathname: () => '/',
     useSearchParams: () => new URLSearchParams(),
 }));

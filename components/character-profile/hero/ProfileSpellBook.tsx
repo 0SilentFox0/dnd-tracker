@@ -18,12 +18,15 @@ export function ProfileSpellBook({
     spells,
     slots,
     hideSlots,
+    prices,
     open,
     onOpenChange,
 }: {
     spells: BookSpell[];
     slots: { level: number; count: number }[];
     hideSlots?: boolean;
+    /** By spell id, where the campaign's own payment has an amount to name */
+    prices?: Record<string, string>;
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
@@ -37,6 +40,8 @@ export function ProfileSpellBook({
         book.selected ?? (wide ? book.byLevel[book.level]?.[0] : null) ?? null;
 
     const showDetail = !!book.selected;
+
+    const price = preview && prices?.[preview.id];
 
     return (
         <ResponsiveDialog
@@ -60,6 +65,7 @@ export function ProfileSpellBook({
                 pick={{
                     pickedId: preview?.id ?? null,
                     onPick: book.pick,
+                    badgeOf: (spell) => prices?.[spell.id],
                 }}
                 layout={{
                     wide,
@@ -69,7 +75,16 @@ export function ProfileSpellBook({
                 detail={
                     preview && (
                         <>
-                            <SpellDetail spell={preview} />
+                            <SpellDetail spell={preview}>
+                                {price && (
+                                    <p
+                                        data-spell-price
+                                        className="mt-3 text-base font-semibold"
+                                    >
+                                        {price}
+                                    </p>
+                                )}
+                            </SpellDetail>
                             {castableOutOfCombat(preview) && (
                                 <UtilityCastButton
                                     key={preview.id}

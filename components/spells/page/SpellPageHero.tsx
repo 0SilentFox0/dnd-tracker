@@ -111,7 +111,7 @@ export function SpellPageHero({
                             className="size-16 shrink-0"
                         />
                     </header>
-                    <SpellStatColumns model={card} />
+                    <SpellStatColumns model={card} spell={spell} />
                     {children}
                     {card.material && (
                         <p className="flex items-start gap-2 text-sm break-words text-hud-muted">

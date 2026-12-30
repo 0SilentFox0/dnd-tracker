@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpellPageHero } from '../SpellPageHero';
 import { NS, spell } from './fixtures';
 
+import '@/lib/test/install-systems';
+import { campaignRulesWrapper } from '@/components/spells/__tests__/campaign-rules-wrapper';
 import { ContentAccessProvider } from '@/lib/hooks/common';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { renderWithIntl } from '@/lib/i18n/test/render-with-intl';
@@ -13,10 +15,18 @@ import type { Spell } from '@/types/content/spells';
 
 enableRealIntl();
 
+vi.mock('next/navigation', () => ({ useParams: () => ({ id: 'c1' }) }));
+
 afterEach(cleanup);
 
-const render = (s: Spell, canEdit = true, moveToGroup = vi.fn()) =>
+const render = (
+    s: Spell,
+    canEdit = true,
+    moveToGroup = vi.fn(),
+    Rules = campaignRulesWrapper()
+) =>
     renderWithIntl(
+        <Rules>
         <ContentAccessProvider canEdit={canEdit}>
             <SpellPageHero
                 spell={s}
@@ -28,7 +38,8 @@ const render = (s: Spell, canEdit = true, moveToGroup = vi.fn()) =>
                 }}
                 actions={{ moveToGroup }}
             />
-        </ContentAccessProvider>,
+        </ContentAccessProvider>
+        </Rules>,
         { locale: 'en', namespaces: NS }
     );
 
@@ -98,5 +109,24 @@ describe('SpellPageHero', () => {
         const line = container.querySelector('p');
 
         expect(line?.textContent?.match(/Evocation/g)).toHaveLength(1);
+    });
+
+    it('names the price in the campaign’s own words', async () => {
+        const { DEFAULT_RULES } = await import(
+            '@/lib/utils/rules/__tests__/fixtures/default-rules'
+        );
+
+        const { container } = await render(
+            spell(),
+            true,
+            vi.fn(),
+            campaignRulesWrapper({
+                payment: 'mana',
+                prices: [2, 3, 4, 5, 6, 7, 8, 9, 10],
+                mana: { ...DEFAULT_RULES.magicLayers.mana, name: 'Energy' },
+            })
+        );
+
+        expect(container).toHaveTextContent('Energy: 2');
     });
 });

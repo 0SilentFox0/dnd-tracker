@@ -322,7 +322,7 @@
       },
       "s1": {
         "heading": "Prices and the reserve",
-        "b0": "Mana, scale and health prices are set for every spell level. The mana maximum comes from the hero’s slot table or from your formula. You can rename and recolour the reserve. Charges and copies are counted one by one.",
+        "b0": "Mana, scale and health prices are set for every spell level. The mana maximum comes from the hero’s slot table or from your formula. You can rename and recolour the reserve. Charges and copies are counted one by one. The price shows in the spellbook in battle and on the hero’s sheet, and for the DM also in the library and on the spell page.",
         "b1": "Mana settings: price by level, the reserve name, colour and maximum.",
         "b2": "Cantrips, a ritual out of battle and a free DM cast cost nothing. Items and scrolls spend their own charges, and ingredients are needed as before. Creatures in a mana campaign show mana as a percentage, but they cast as many spells as before."
       },
