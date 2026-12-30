@@ -20,11 +20,13 @@ export function BookBar({
     sections,
     active,
     onOpen,
+    onFound,
 }: {
     top: number;
     sections: BookSectionView[];
     active: BookSectionId;
     onOpen: (id: BookSectionId, block?: number, atom?: number) => void;
+    onFound: (word: string) => void;
 }) {
     const t = useTranslations('ruleBook.screen');
 
@@ -45,7 +47,10 @@ export function BookBar({
             />
             <BookSearch
                 sections={sections}
-                onPick={(hit) => onOpen(hit.section, hit.block, hit.atom)}
+                onPick={(hit, word) => {
+                    onOpen(hit.section, hit.block, hit.atom);
+                    onFound(word);
+                }}
             />
         </div>
     );

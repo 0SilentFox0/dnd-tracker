@@ -10,7 +10,7 @@ import { useBookCopies } from './useBookCopies';
 import './rule-book.css';
 import { roomAbove } from '@/components/common/book/room-above';
 import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
-import { useBookNotes, useRuleBook } from '@/lib/hooks/rule-book';
+import { useBookNotes, useFoundWord, useRuleBook } from '@/lib/hooks/rule-book';
 import type { BookSectionView } from '@/types/rule-book';
 
 const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
@@ -62,6 +62,8 @@ export function RuleBook({
         notes,
     });
 
+    const flash = useFoundWord(bookRef);
+
     const { view, refs, content } = useBookCopies({
         campaignId,
         section: { id: section.id, number: sectionIndex + 1 },
@@ -93,6 +95,7 @@ export function RuleBook({
                         sections={sections}
                         active={section.id}
                         onOpen={actions.open}
+                        onFound={flash}
                     />
                     <BookSheets
                         bookRef={bookRef}

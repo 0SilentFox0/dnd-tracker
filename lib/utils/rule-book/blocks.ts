@@ -1,4 +1,4 @@
-import { richAtoms, richText } from '@/lib/utils/common/book/rich-slice';
+import { richAtoms } from '@/lib/utils/common/book/rich-slice';
 import type { RichNode } from '@/types/campaign/scenario';
 import type { BookSectionView, RuleCard } from '@/types/rule-book';
 
@@ -35,7 +35,7 @@ export function cardParts(card: RuleCard): CardPart[] {
     ];
 }
 
-function partText(card: RuleCard, part: CardPart): string {
+export function partText(card: RuleCard, part: CardPart): string {
     if (part.field === 'steps') return card.steps![part.index];
 
     if (part.field === 'results') {
@@ -45,42 +45,6 @@ function partText(card: RuleCard, part: CardPart): string {
     }
 
     return card[part.field] ?? '';
-}
-
-/** The searchable text of each part of a block; its length is the number of parts */
-export function partTexts(block: RuleBlock): string[] {
-    switch (block.kind) {
-        case 'card': {
-            const { card } = block;
-
-            const [first, ...rest] = cardParts(card).map((p) =>
-                partText(card, p)
-            );
-
-            return [[card.title, card.who, first].filter(Boolean).join(' '), ...rest];
-        }
-
-        case 'node': {
-            const count = richAtoms(block.node);
-
-            const whole = richText(block.node);
-
-            return Array.from({ length: count }, (_, i) =>
-                i === 0 ? whole : ''
-            );
-        }
-
-        case 'chapter':
-        case 'ribbon':
-            return [block.title];
-        case 'note':
-            return [block.text];
-        case 'contents':
-            return Array.from(
-                { length: Math.ceil(block.entries.length / block.columns) },
-                () => ''
-            );
-    }
 }
 
 export function blockAtoms(block: RuleBlock): number {

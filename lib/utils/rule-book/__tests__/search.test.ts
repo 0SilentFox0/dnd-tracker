@@ -37,8 +37,26 @@ const sections: BookSectionView[] = [
 describe('searchBook', () => {
     it('finds lore and card fields and points at the part', () => {
         expect(searchBook(sections, 'DRAGON')).toEqual([
-            { section: 'lore', block: 2, atom: 1, title: 'North' },
-            { section: 'mechanics', block: 1, atom: 1, title: 'Panic' },
+            {
+                section: 'lore',
+                block: 2,
+                atom: 1,
+                title: 'North',
+                count: 1,
+                snippet: {
+                    before: 'Snow. A ',
+                    match: 'dragon',
+                    after: ' sleeps.',
+                },
+            },
+            {
+                section: 'mechanics',
+                block: 1,
+                atom: 1,
+                title: 'Panic',
+                count: 1,
+                snippet: { before: 'A ', match: 'dragon', after: ' roars' },
+            },
         ]);
     });
 
@@ -56,6 +74,50 @@ describe('searchBook', () => {
                 'initiative'
             ).map((hit) => hit.title)
         ).toEqual(['Initiative', 'Lair']);
+    });
+
+    it('gives one row per chapter with the number of matches', () => {
+        const paragraph = (text: string) => ({
+            type: 'paragraph',
+            content: [{ type: 'text', text }],
+        });
+
+        const hits = searchBook(
+            [
+                {
+                    id: 'lore',
+                    title: 'Lore',
+                    kind: 'lore',
+                    chapters: [
+                        {
+                            id: 'a',
+                            title: 'Lantern wars',
+                            doc: {
+                                type: 'doc',
+                                content: [
+                                    paragraph('A lantern, a lantern.'),
+                                    paragraph('One more lantern.'),
+                                ],
+                            },
+                        },
+                        {
+                            id: 'b',
+                            title: 'Peace',
+                            doc: {
+                                type: 'doc',
+                                content: [paragraph('The last lantern.')],
+                            },
+                        },
+                    ],
+                },
+            ],
+            'lantern'
+        );
+
+        expect(hits.map(({ title, count }) => [title, count])).toEqual([
+            ['Lantern wars', 4],
+            ['Peace', 1],
+        ]);
     });
 
     it('needs two characters', () => {

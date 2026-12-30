@@ -1125,11 +1125,11 @@
         "heading": "How to turn pages",
         "b0": "The book fits the screen, so there is nothing to scroll. A long rule, list or table goes on to the next page.",
         "b1": {
-          "i0": "Click the edge of the book: the left one goes back, the right one forward.",
+          "i0": "Click the edge of the book: the left one goes back, the right one forward. A folded corner means there is another page.",
           "i1": "On a phone or tablet, swipe sideways.",
           "i2": "On a keyboard, press ← or →.",
           "i3": "Sections open with the bookmarks on top of the book. A long section starts with an \"In this section\" list: press a line to open the rule.",
-          "i4": "Search above the book finds a rule by its name or text and opens its page."
+          "i4": "Search above the book lists rules and chapters with a line of their text. Press a row or Enter to open the page."
         }
       },
       "s3": {

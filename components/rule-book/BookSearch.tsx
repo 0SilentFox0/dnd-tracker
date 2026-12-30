@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { type KeyboardEvent, useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Search, X } from 'lucide-react';
 
@@ -11,8 +11,12 @@ import { useBookSearch } from '@/lib/hooks/rule-book';
 import type { BookHit } from '@/lib/utils/rule-book/search';
 import type { BookSectionView } from '@/types/rule-book';
 
-/** As many as fit a phone without scrolling */
-const SHOWN = 7;
+/** As many as fit the window without scrolling */
+const SHOWN = { low: 3, middle: 4, high: 6 };
+
+const LOW = '(max-height: 500px)';
+
+const MIDDLE = '(max-height: 720px)';
 
 /** A phone, upright or on its side: the field opens from an icon */
 const ICON_ONLY = '(max-width: 640px), (max-height: 500px)';
@@ -22,11 +26,17 @@ export function BookSearch({
     onPick,
 }: {
     sections: BookSectionView[];
-    onPick: (hit: BookHit) => void;
+    onPick: (hit: BookHit, word: string) => void;
 }) {
     const t = useTranslations('ruleBook.screen');
 
     const compact = useMediaQuery(ICON_ONLY);
+
+    const low = useMediaQuery(LOW);
+
+    const middle = useMediaQuery(MIDDLE);
+
+    const shown = SHOWN[low ? 'low' : middle ? 'middle' : 'high'];
 
     const { query, setQuery, hits } = useBookSearch(sections);
 
@@ -44,6 +54,25 @@ export function BookSearch({
 
     const titleOf = (hit: BookHit) =>
         sections.find((s) => s.id === hit.section)?.title;
+
+    const pick = (hit: BookHit) => {
+        onPick(hit, query.trim());
+        close();
+    };
+
+    const keys = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') close();
+
+        // Enter on a focused row or button is its own click
+        if (
+            e.key === 'Enter' &&
+            e.target instanceof HTMLInputElement &&
+            hits[0]
+        ) {
+            e.preventDefault();
+            pick(hits[0]);
+        }
+    };
 
     if (compact && !open)
         return (
@@ -63,7 +92,7 @@ export function BookSearch({
             ref={compact ? focusField : undefined}
             className="rb-search"
             data-open={compact || undefined}
-            onKeyDown={(e) => e.key === 'Escape' && close()}
+            onKeyDown={keys}
         >
             <SearchInput
                 value={query}
@@ -76,25 +105,34 @@ export function BookSearch({
                     {hits.length === 0 && (
                         <li className="rb-hits-note">{t('nothing')}</li>
                     )}
-                    {hits.slice(0, SHOWN).map((hit) => (
+                    {hits.slice(0, shown).map((hit) => (
                         <li key={`${hit.section}-${hit.block}`}>
                             <Button
                                 type="button"
                                 variant="ghost"
                                 className="rb-hit"
-                                onClick={() => {
-                                    onPick(hit);
-                                    close();
-                                }}
+                                onClick={() => pick(hit)}
                             >
-                                <span>{hit.title}</span>
-                                <small>{titleOf(hit)}</small>
+                                <span className="rb-hit-head">
+                                    <span>{hit.title}</span>
+                                    <small>
+                                        {titleOf(hit)}
+                                        {hit.count > 1 && ` · ${hit.count}×`}
+                                    </small>
+                                </span>
+                                {hit.snippet && (
+                                    <span className="rb-hit-snippet">
+                                        {hit.snippet.before}
+                                        <mark>{hit.snippet.match}</mark>
+                                        {hit.snippet.after}
+                                    </span>
+                                )}
                             </Button>
                         </li>
                     ))}
-                    {hits.length > SHOWN && (
+                    {hits.length > shown && (
                         <li className="rb-hits-note">
-                            {t('more', { count: hits.length - SHOWN })}
+                            {t('more', { count: hits.length - shown })}
                         </li>
                     )}
                 </ul>
