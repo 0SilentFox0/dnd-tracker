@@ -1,24 +1,18 @@
-import { openCheckRolls } from './start-check';
+import type { Spell } from '@prisma/client';
 
+import '@/lib/server/systems/registry';
+import { SIM_LIMITS } from '@/lib/constants/battle/simulation';
 import { prisma } from '@/lib/db';
-import { canAttackFromPool } from '@/lib/utils/battle/attack/attacks-left';
-import { canPay } from '@/lib/utils/battle/economy/access';
 import {
-    ATTACK_COST,
-    costOfAbility,
-    costOfSpell,
-} from '@/lib/utils/battle/economy/costs';
-import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
-import { usableAbilities } from '@/lib/utils/battle/view';
+    chooseMove,
+    withoutAbilities,
+} from '@/lib/utils/battle/simulation/tactics';
+import type { MoveKind, SimMove } from '@/lib/utils/battle/simulation/types';
 import { ACTION_BUDGET_PRESETS } from '@/lib/utils/rules/action-budgets/presets';
 import type { ActionBudgetsRules } from '@/lib/utils/rules/action-budgets/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { ResolvedAbility } from '@/types/abilities';
 import type { BattleScene } from '@/types/api';
 import type { BattleParticipant } from '@/types/battle';
-
-/** Guards against an act that costs nothing and can be repeated */
-const TURN_STEP_LIMIT = 12;
 
 export function actionSection(name: string): ActionBudgetsRules | undefined {
     if (!name) return undefined;
@@ -72,104 +66,10 @@ export interface TurnDeps {
     rules: Ruleset;
     scene(): BattleScene;
     alive(p: BattleParticipant): boolean;
-    abilityTargets(
-        actor: BattleParticipant,
-        ability: ResolvedAbility,
-        foes: BattleParticipant[]
-    ): string[] | null;
-    bonus(body: object): Promise<number>;
-    ability(body: object): Promise<number>;
+    spells: ReadonlyMap<string, Spell>;
     abilityUsed(name: string): void;
-    /** Null when no spell can be paid */
-    spell(
-        actor: BattleParticipant,
-        foes: BattleParticipant[],
-        payable: (row: Parameters<typeof toCastableSpell>[0]) => boolean
-    ): Promise<number | null>;
-    attack(
-        actor: BattleParticipant,
-        foes: BattleParticipant[]
-    ): Promise<number>;
-    check(body: object): Promise<number>;
+    send(move: SimMove, actor: BattleParticipant): Promise<number>;
     end(): Promise<number>;
-}
-
-type Move = (
-    actor: BattleParticipant,
-    foes: BattleParticipant[]
-) => Promise<number | null>;
-
-function movesOf(deps: TurnDeps): Array<[string, Move]> {
-    const { rules } = deps;
-
-    const used = new Set<string>();
-
-    const ofUnit =
-        (
-            trigger: 'bonusAction' | 'action',
-            send: (body: object) => Promise<number>
-        ): Move =>
-        async (actor, foes) => {
-            if (actor.basicInfo.sourceType !== 'unit') return null;
-
-            for (const ability of usableAbilities(
-                actor,
-                trigger,
-                deps.scene().currentRound
-            )) {
-                if (trigger === 'action' && !ability.limits?.perBattle)
-                    continue;
-
-                if (
-                    used.has(ability.key) ||
-                    !canPay(actor, costOfAbility(ability), rules)
-                )
-                    continue;
-
-                const targets = deps.abilityTargets(actor, ability, foes);
-
-                if (!targets) continue;
-
-                used.add(ability.key);
-
-                const status = await send({
-                    participantId: actor.basicInfo.id,
-                    abilityKey: ability.key,
-                    targetParticipantIds: targets,
-                });
-
-                if (status === 200 && trigger === 'action')
-                    deps.abilityUsed(ability.name);
-
-                return status;
-            }
-
-            return null;
-        };
-
-    return [
-        ['bonus', ofUnit('bonusAction', deps.bonus)],
-        ['ability', ofUnit('action', deps.ability)],
-        [
-            'spell',
-            (actor, foes) =>
-                deps.spell(actor, foes, (row) =>
-                    canPay(
-                        actor,
-                        costOfSpell(toCastableSpell(row).definition),
-                        rules
-                    )
-                ),
-        ],
-        [
-            'attack',
-            async (actor, foes) =>
-                actor.battleData.attacks[0] &&
-                (canAttackFromPool(actor) || canPay(actor, ATTACK_COST, rules))
-                    ? deps.attack(actor, foes)
-                    : null,
-        ],
-    ];
 }
 
 /** Acts until nothing can be paid, then ends the turn unless it has passed on by itself */
@@ -188,48 +88,44 @@ export async function spendTurn(actorId: string, deps: TurnDeps) {
             : null;
     };
 
-    const moves = movesOf(deps);
+    const refused = new Set<MoveKind>();
 
-    const refused = new Set<string>();
+    const used = new Set<string>();
 
-    for (let step = 0; step < TURN_STEP_LIMIT; step++) {
+    for (let step = 0; step < SIM_LIMITS.turnSteps; step++) {
         const actor = current();
 
         if (!actor || !deps.alive(actor)) break;
 
-        const order = deps.scene().initiativeOrder;
+        const move = chooseMove(
+            {
+                actor: withoutAbilities(actor, used),
+                order: deps.scene().initiativeOrder,
+                round,
+                rules: deps.rules,
+                spells: deps.spells,
+            },
+            refused
+        );
 
-        const checks = openCheckRolls(order);
+        if (!move) break;
 
-        if (checks && !refused.has('check')) {
-            if ((await deps.check(checks)) !== 200) refused.add('check');
-
+        if ((await deps.send(move, actor)) !== 200) {
+            refused.add(move.kind);
             continue;
         }
 
-        const foes = order.filter(
-            (p) => p.basicInfo.side !== actor.basicInfo.side && deps.alive(p)
+        if (!('abilityKey' in move.body)) continue;
+
+        const key = String(move.body.abilityKey);
+
+        used.add(key);
+
+        const ability = actor.battleData.resolvedAbilities.find(
+            (a) => a.key === key
         );
 
-        if (foes.length === 0) break;
-
-        let acted = false;
-
-        for (const [kind, move] of moves) {
-            if (refused.has(kind)) continue;
-
-            const status = await move(actor, foes);
-
-            if (status === null) continue;
-
-            if (status !== 200) refused.add(kind);
-
-            acted = true;
-
-            break;
-        }
-
-        if (!acted) break;
+        if (ability && move.kind === 'ability') deps.abilityUsed(ability.name);
     }
 
     if (current()) await deps.end();

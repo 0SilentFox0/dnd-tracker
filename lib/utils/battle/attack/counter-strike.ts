@@ -62,7 +62,7 @@ export function counterStrike(
         battleId,
         rng,
         bonusPercent: weapon.bonusPercent,
-        label: counterActionType(),
+        label: input.provoked ? 'opportunity' : counterActionType(),
         entered: input.entered,
     });
 

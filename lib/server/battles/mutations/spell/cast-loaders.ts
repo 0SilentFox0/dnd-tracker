@@ -1,7 +1,7 @@
 import type { Spell } from '@prisma/client';
 
 import type { SpellRequestData } from '@/lib/schemas/battle/battles';
-import type { SpellMutationDeps } from '@/lib/server/battles/mutations/spell/cast-types';
+import type { SpellLoaders } from '@/lib/server/battles/mutations/spell/cast-types';
 import {
     interruptSpellsIn,
     knownSpellIds,
@@ -18,7 +18,7 @@ export function castLoaders(
         participants,
     }: Pick<BattleMutationContext, 'scene' | 'participants'>,
     { spellId, pickedId, preview }: SpellRequestData
-): SpellMutationDeps {
+): SpellLoaders {
     let spells: Promise<Spell[]> | undefined;
 
     const pools = new Map<string, Promise<SummonPool>>();

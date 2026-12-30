@@ -55,9 +55,7 @@
     "sin": "Sin",
     "fortune": "Fortune",
     "fate": "Fate",
-    "scales": "Scales",
-    "mana": "{name} (of {max})",
-    "manaSpent": "{name}: spent"
+    "scales": "Scales"
   },
   "sheetRoll": {
     "roll": "Roll",
@@ -73,10 +71,6 @@
     },
     "fortune": {
       "label": "Fortune",
-      "off": "Off",
-      "advantage": "Advantage",
-      "reroll": "Reroll",
-      "notFail": "I Will Not Fail",
       "used": "Fortune spent",
       "usedNotFail": "Fate spent"
     },
@@ -139,6 +133,7 @@
     "test": "🎲 {label}: {roll} vs {target} · {outcome, select, critical {critical success} success {success} failure {failure} other {fumble}}, SL {sl}{reversed, select, yes { · reversed} other {}}{auto, select, success { · auto success} failure { · auto failure} other {}}",
     "session": "🎭 New session: Fortune restored",
     "shortRest": "☕ Short rest",
+    "shortRestSpell": "☕ Short rest (“{spell}”)",
     "longRest": "🛏 Long rest",
     "restClosed": "Rest ended",
     "restAbility": "{kind, select, short {☕ Short rest} other {🛏 Long rest}} · {abilities}{tempHp, plural, =0 {} other { · temp HP +#}}{healed, plural, =0 {} other { · healed +#}}{slots, plural, =0 {} other { · slots restored: #}}",

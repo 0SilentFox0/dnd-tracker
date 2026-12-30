@@ -1,8 +1,8 @@
-import { hashJson } from '@/lib/utils/battle/store/stable-json';
 import type {
     BattleSceneState,
     ScenePatch,
 } from '@/lib/utils/battle/store/types';
+import { stableStringify } from '@/lib/utils/common/records/stable-stringify';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
@@ -37,7 +37,8 @@ export const sceneStatePatch = (
     before: SystemSlot | undefined,
     after: SystemSlot | null | undefined
 ): { sceneState?: SystemSlot | null } =>
-    after === undefined || hashJson(before ?? null) === hashJson(after)
+    after === undefined ||
+    stableStringify(before ?? null) === stableStringify(after)
         ? {}
         : { sceneState: after };
 

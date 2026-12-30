@@ -7,13 +7,10 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { AttackType } from '@/lib/constants/battle';
 import { attackBodySchema } from '@/lib/schemas/battle/battles';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { budgetsLeft } from '@/lib/utils/battle/economy/access';
-import {
-    costOfAbility,
-    costOfSpell,
-} from '@/lib/utils/battle/economy/costs';
+import { costOfAbility, costOfSpell } from '@/lib/utils/battle/economy/costs';
 import { priceOf } from '@/lib/utils/battle/economy/price';
 import {
     type ActionRules,
@@ -113,22 +110,24 @@ const at = (rules: Ruleset, participants: BattleParticipant[], round = 1) => {
 const heroOf = (ps: BattleParticipant[]) =>
     ps.find((p) => p.basicInfo.id === 'hero') as BattleParticipant;
 
-const attackMutation = createAttackMutation({
+const attackMutation = serverAttackMutation({
     loadSpells: async () => [],
     loadPool: async () => ({ units: [], races: [] }),
 });
 
 const attack = async (rules: Ruleset, ps: BattleParticipant[]) =>
-    (await attackMutation(
-        at(rules, ps),
-        attackBodySchema.parse({
-            attackerId: 'hero',
-            targetId: 'gob',
-            attackId: 'sword',
-            d20Roll: 15,
-            damageRolls: [4],
-        })
-    )).participants;
+    (
+        await attackMutation(
+            at(rules, ps),
+            attackBodySchema.parse({
+                attackerId: 'hero',
+                targetId: 'gob',
+                attackId: 'sword',
+                d20Roll: 15,
+                damageRolls: [4],
+            })
+        )
+    ).participants;
 
 const cast = async (
     rules: Ruleset,
@@ -147,7 +146,7 @@ const cast = async (
         isDM?: boolean;
     } = {}
 ) => {
-    const out = await createSpellMutation({
+    const out = await serverSpellMutation({
         loadSpell: async () => row,
         loadPool: async () => ({ units: [], races: [] }),
     })(
@@ -257,9 +256,11 @@ describe('the price of an act', () => {
         } as never);
 
     it('is the explicit one of the content above the campaign row', () => {
-        expect(priceIn(costOfSpell({ cost: 'action', casting: { actionAmount: 2 } }))).toEqual(
-            { budget: 'main', amount: 2 }
-        );
+        expect(
+            priceIn(
+                costOfSpell({ cost: 'action', casting: { actionAmount: 2 } })
+            )
+        ).toEqual({ budget: 'main', amount: 2 });
     });
 
     it('keeps a written bonus action unless the campaign replaces it', () => {
@@ -273,9 +274,10 @@ describe('the price of an act', () => {
             budget: 'minor',
             amount: 1,
         });
-        expect(
-            priceIn(bonus, { ...section, recorded: 'replace' })
-        ).toEqual({ budget: 'main', amount: 2 });
+        expect(priceIn(bonus, { ...section, recorded: 'replace' })).toEqual({
+            budget: 'main',
+            amount: 2,
+        });
     });
 
     it('tells an ability of an item from any other', () => {

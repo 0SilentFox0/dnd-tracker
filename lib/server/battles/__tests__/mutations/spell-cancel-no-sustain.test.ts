@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import { D6POOL_RESOLVED } from '@/lib/__tests__/fixtures/d6pool/definition';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import type { BattleParticipant } from '@/types/battle';
 
 vi.mock('@/lib/utils/rules/systems', async (importOriginal) => ({
@@ -50,7 +50,7 @@ describe('cancelling a long cast on a system without concentration', () => {
 
         const ctx = context({ participants: [hero, goblin] });
 
-        const out = await createSpellMutation({
+        const out = await serverSpellMutation({
             loadSpell: async () => row,
             loadPool: async () => ({ units: [], races: [] }),
         })(ctx, {

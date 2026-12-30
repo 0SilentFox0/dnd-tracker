@@ -7,14 +7,14 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 export function applyFreeStrike(
     i: EffectApplyInput<FreeStrikeEffect>
 ): EffectApplyResult {
-    const { key, limits, effects } = i.ability;
+    const { key, name, label, limits, effects } = i.ability;
 
     // `Effect` is spell-compatible, so it does not list this kind
     const kinds: string[] = effects.map((e) => e.kind);
 
     i.ctx.onFreeStrike?.({
         ownerId: i.ownerId,
-        ability: { key, limits },
+        ability: { key, name, label, limits },
         usesReaction: i.effect.usesReaction,
         refundable: kinds.length === 1 && kinds[0] === i.effect.kind,
     });

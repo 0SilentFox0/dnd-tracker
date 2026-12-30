@@ -2,6 +2,7 @@ import type { Spell } from '@prisma/client';
 
 import type { SpellRequestData } from '@/lib/schemas/battle/battles';
 import type { InterruptSpell } from '@/lib/utils/battle/counter/types';
+import type { ParseInput } from '@/lib/utils/battle/pipeline/parse-input';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { casterSpellDice } from '@/lib/utils/battle/spell/numbers/caster-dice';
 import { splitSaveRolls } from '@/lib/utils/battle/spell/numbers/save-rolls';
@@ -22,7 +23,11 @@ export interface SpellMutationDeps extends SummonDeps {
         campaignId: string,
         ids: string[]
     ): Promise<InterruptSpell[]>;
+    parseInput: ParseInput;
+    zoneKey: (base: string) => string;
 }
+
+export type SpellLoaders = Omit<SpellMutationDeps, 'parseInput' | 'zoneKey'>;
 
 export type Spellcast = ReturnType<typeof toCastableSpell>;
 

@@ -19,9 +19,9 @@ import {
 } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
-import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
+import { createCheckRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import {
@@ -125,7 +125,7 @@ export class Battle {
 
     private turnStart = new Map<string, number>();
 
-    private readonly attack = createAttackMutation(
+    private readonly attack = serverAttackMutation(
         {
             loadPool: async () => ({ units: [], races: [] }),
             loadSpells: async () => [],
@@ -412,7 +412,7 @@ export class Battle {
         const from = this.drawn.length;
 
         await this.apply((ctx) =>
-            checkRollMutation(
+            createCheckRollMutation(this.pool)(
                 ctx,
                 checkRollSchema.parse({
                     rolls: [
@@ -422,8 +422,7 @@ export class Battle {
                             dice: 'auto',
                         },
                     ],
-                }),
-                this.pool
+                })
             )
         );
 

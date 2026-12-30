@@ -10,6 +10,7 @@ import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import type { AnyEffect, Effect } from '@/lib/utils/abilities/schema';
 import { flowSegments, joinSegments } from '@/lib/utils/abilities/segments';
 import { summarizeAbility } from '@/lib/utils/abilities/summarize-ability';
+import { HIDDEN_TEXT } from '@/lib/utils/battle/view/redaction/hidden-text';
 import { durationRef } from '@/lib/utils/duration/format';
 import { withScaleNames } from '@/lib/utils/rules/scales/label';
 import type { ActiveEffect, BattleParticipant } from '@/types/battle';
@@ -84,12 +85,23 @@ export function effectLines(
     ]);
 }
 
+/** `Ability (owner)`; nothing when the reader may not know the ability */
+export function effectSourceText({ source }: ActiveEffect): string | null {
+    if (!source || source.abilityName === HIDDEN_TEXT) return null;
+
+    return source.abilityName
+        ? `${source.abilityName} (${source.name})`
+        : source.name;
+}
+
 export function effectSummary(
     e: ActiveEffect,
     t: Translator,
     scales?: NamedScales
 ): LogLine[] {
     const what = effectLines(e, t, undefined, scales);
+
+    const from = effectSourceText(e);
 
     return [
         ...what,
@@ -122,14 +134,8 @@ export function effectSummary(
               : textRef('battle.view.effects.durationLeft', {
                     duration: durationRef(e.duration),
                 }),
-        ...(e.source
-            ? [
-                  textRef('battle.view.effects.from', {
-                      source: e.source.abilityName
-                          ? `${e.source.abilityName} (${e.source.name})`
-                          : e.source.name,
-                  }),
-              ]
+        ...(from
+            ? [textRef('battle.view.effects.from', { source: from })]
             : []),
     ]
         .filter(Boolean)

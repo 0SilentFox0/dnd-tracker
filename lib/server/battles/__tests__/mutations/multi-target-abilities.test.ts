@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { context, participant } from './fixtures';
 
 import { AttackType, ParticipantSide } from '@/lib/constants/battle';
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import { resolved, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { toggleAbilityTarget } from '@/lib/utils/battle/validation/ability-targets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';

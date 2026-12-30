@@ -281,6 +281,7 @@ export function resolveServerAttack(raw: ServerAttackInput): {
         currentRound: round,
         critFlavor,
         title: labelsOf(label).title,
+        ...(label === 'opportunity' && { type: label }),
         rules: flow.ctx.rules,
     });
 

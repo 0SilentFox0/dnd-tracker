@@ -5,7 +5,7 @@ import '@/lib/server/systems/registry';
 import { ParticipantSide, ParticipantSourceType } from '@/lib/constants/battle';
 import { textOf } from '@/lib/i18n/test/text';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { makeParticipant, seq } from '@/lib/utils/abilities/__tests__/fixtures';
 import { allowedEffectKinds } from '@/lib/utils/abilities/editor';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
@@ -103,7 +103,8 @@ function cast(
         caster,
         def,
         resolveTargeting(def.definition.targeting, null),
-        targetIds, { map: null, rules: DEFAULT_RULES }
+        targetIds,
+        { map: null, rules: DEFAULT_RULES }
     );
 
     if (!resolved.ok) throw new Error(textOf(resolved.error));
@@ -281,7 +282,7 @@ describe('Слово лікування (healing-word)', () => {
             raceModifiers: [],
         } as unknown as Spell;
 
-        const m = createSpellMutation({
+        const m = serverSpellMutation({
             loadSpell: vi.fn(async () => row),
             loadPool: async () => ({ units: [], races: [] }),
         });
@@ -635,7 +636,7 @@ describe('Шторм природи (nature-storm)', () => {
             raceModifiers: [],
         } as unknown as Spell;
 
-        const m = createSpellMutation({
+        const m = serverSpellMutation({
             loadSpell: vi.fn(async () => row),
             loadPool: async () => ({ units: [], races: [] }),
         });
@@ -798,7 +799,7 @@ describe('Прикликання (Фенікс, елементалі)', () => {
                 raceModifiers: [],
             } as unknown as Spell;
 
-            const m = createSpellMutation({
+            const m = serverSpellMutation({
                 loadSpell: vi.fn(async () => row),
                 loadPool: async () => ({
                     units: [

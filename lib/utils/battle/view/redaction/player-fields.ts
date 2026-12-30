@@ -398,7 +398,7 @@ export const DELTA_FIELDS = publicFields<ClientBattleDelta>({
     setup: 'hidden',
     log: 'projected',
     cancelledFrom: 'public',
-    knowledge: 'public',
+    knowledge: 'projected',
     plan: 'hidden',
     planState: 'hidden',
     redacted: 'public',

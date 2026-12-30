@@ -1,4 +1,5 @@
 import { projectFields } from './field-rules';
+import { hiddenNamesOf, scrubParticipant } from './hidden-names';
 import { HP_BUCKET, PROJECTED_MAX_HP } from './hp-bucket';
 import {
     ABILITY_FIELDS,
@@ -229,6 +230,11 @@ function redactOne(
     };
 }
 
+const namesByReader = (rules: Ruleset) => ({
+    own: hiddenNamesOf(rules),
+    other: hiddenNamesOf(rules, { allies: true }),
+});
+
 /** Server-side: what `viewer` may learn about each participant; own and ally participants stay whole but for effect DCs, the rest is projected (HP to a health bucket, no AC/scores/ext). */
 export function redactParticipantsForViewer(
     viewer: Viewer,
@@ -239,10 +245,21 @@ export function redactParticipantsForViewer(
 
     const redact = slotRedactor(rules);
 
+    const names = namesByReader(rules);
+
     const redacted = participants.map((p) =>
         isExact(p, viewer)
-            ? withShownScales(withHiddenDcs(p), rules, controlledBy(p, viewer))
-            : redactOne(p, redact, rules)
+            ? // the own check keeps its title, see `veiledCheck`
+              scrubParticipant(
+                  withShownScales(
+                      withHiddenDcs(p),
+                      rules,
+                      controlledBy(p, viewer)
+                  ),
+                  names.own,
+                  { skip: 'fallback' }
+              )
+            : scrubParticipant(redactOne(p, redact, rules), names.other)
     );
 
     return redacted.some((p, i) => p !== participants[i])
@@ -374,15 +391,24 @@ export function redactPatchesForViewer(
 
     const byId = new Map(participants.map((p) => [p.basicInfo.id, p]));
 
+    const names = namesByReader(rules);
+
     const redacted = patches.map((patch) => {
         const owner = byId.get(patch.id);
 
         return owner && !isExact(owner, viewer)
-            ? redactPatch(patch, owner, redact, rules)
-            : withShownScales(
-                  withHiddenDcs(patch),
-                  rules,
-                  !!owner && controlledBy(owner, viewer)
+            ? scrubParticipant(
+                  redactPatch(patch, owner, redact, rules),
+                  names.other
+              )
+            : scrubParticipant(
+                  withShownScales(
+                      withHiddenDcs(patch),
+                      rules,
+                      !!owner && controlledBy(owner, viewer)
+                  ),
+                  names.own,
+                  { skip: 'fallback' }
               );
     });
 

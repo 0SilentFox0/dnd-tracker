@@ -89,6 +89,7 @@
   },
   "actionKinds": {
     "retaliation": "retaliation",
+    "opportunity": "opportunity attack",
     "attack": "attack",
     "spell": "spell",
     "bonus_action": "bonus action",

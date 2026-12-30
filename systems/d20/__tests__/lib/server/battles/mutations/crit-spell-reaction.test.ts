@@ -7,8 +7,8 @@ import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -107,14 +107,14 @@ const foe = strong(
     )
 );
 
-const attack = createAttackMutation({
+const attack = serverAttackMutation({
     loadPool: async () => ({ units: [], races: [] }),
     loadSpells: async () => [],
 });
 
 const critChoice = createCritChoiceMutation({
     attack,
-    spell: createSpellMutation({
+    spell: serverSpellMutation({
         loadPool: async () => ({ units: [], races: [] }),
         loadSpell: vi.fn(),
     }),

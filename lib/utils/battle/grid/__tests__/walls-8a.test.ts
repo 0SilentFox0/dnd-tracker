@@ -4,6 +4,7 @@ import { floodRoom } from '../../fog/reveal';
 import { sightBlockingCells } from '../../vision/shadowcast';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { ringCells } from '@/lib/utils/battle/grid/areas/ring';
 import { reachable } from '@/lib/utils/battle/grid/movement/path';
@@ -20,6 +21,7 @@ const spell = { id: 'w', name: 'W' } as unknown as CastableSpell;
 
 const run = (effect: Partial<CreateTerrainEffect>, cells = ['5:5']) =>
     spellTerrainEffects({
+        zoneKey: opaqueZoneKey,
         map: testMap(12, 12),
         effects: [
             {
@@ -126,6 +128,7 @@ describe('terrain overlay on a zone', () => {
         });
 
         const map = spellTerrainEffects({
+            zoneKey: opaqueZoneKey,
             map: base,
             effects: [
                 {

@@ -31,26 +31,22 @@ export async function loadSystemOperation(
 
     const deps: BattleOperationDeps = {
         attack: async (ctx, request, resume, replay) => {
-            const { createAttackMutation } = await import(
-                '@/lib/server/battles/mutations/attack/attack-mutation'
+            const { serverAttackMutation } = await import(
+                '@/lib/server/battles/mutations/attack/attack-default'
             );
 
-            return createAttackMutation(undefined, replay)(
+            return serverAttackMutation(undefined, replay)(
                 ctx,
                 request,
                 resume
             );
         },
         spell: async (ctx, request, resume, replay) => {
-            const { createSpellMutation } = await import(
-                '@/lib/server/battles/mutations/spell/spell-mutation'
+            const { serverSpellMutation } = await import(
+                '@/lib/server/battles/mutations/spell/spell-default'
             );
 
-            return createSpellMutation(undefined, replay)(
-                ctx,
-                request,
-                resume
-            );
+            return serverSpellMutation(undefined, replay)(ctx, request, resume);
         },
     };
 

@@ -12,9 +12,6 @@ import {
     reactionSpellsIn,
     reactorSpellIds,
 } from '@/lib/server/battles/reactions/load-reaction-spells';
-import { loadSpellsFromDb } from '@/lib/server/battles/spell/load-spells-db';
-import { loadSummonPool } from '@/lib/server/battles/summon-pool';
-import { parseSystemInput } from '@/lib/server/battles/system-input';
 import { findFlags } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import {
     findParticipant,
@@ -40,6 +37,7 @@ import type {
     CritResume,
 } from '@/lib/utils/battle/crit-choice/types';
 import { lineText, withLines } from '@/lib/utils/battle/log/lines';
+import type { ParseInput } from '@/lib/utils/battle/pipeline/parse-input';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -72,12 +70,8 @@ export interface AttackMutationDeps extends SummonDeps {
         ids: string[],
         answers: string[]
     ): Promise<Spell[]>;
+    parseInput: ParseInput;
 }
-
-const defaultDeps: AttackMutationDeps = {
-    loadPool: loadSummonPool,
-    loadSpells: loadSpellsFromDb,
-};
 
 function hitSpellIds(
     { participants }: BattleMutationContext,
@@ -150,7 +144,7 @@ interface AttackRequest {
 }
 
 export function createAttackMutation(
-    deps: AttackMutationDeps = defaultDeps,
+    deps: AttackMutationDeps,
     options: { serverRolls?: boolean } = {}
 ) {
     return async (
@@ -194,7 +188,7 @@ async function runAttack({
 
     const data = {
         ...rest,
-        system: await parseSystemInput(
+        system: await deps.parseInput(
             ctx.meta.rules,
             'attackInput',
             rest,
@@ -358,5 +352,3 @@ async function strike(
         events: [...events, ...advanced.actions.map(battleActionToEvent)],
     };
 }
-
-export const attackMutation = createAttackMutation();

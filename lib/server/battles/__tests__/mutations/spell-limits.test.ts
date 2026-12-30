@@ -7,7 +7,7 @@ import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ParticipantSide } from '@/lib/constants/battle';
 import { castSpellSchema } from '@/lib/schemas/battle/battles';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import {
     D20,
     hit,
@@ -45,7 +45,7 @@ const caster = participant(
 );
 
 const cast = (p: BattleParticipant = caster, extra = {}, isDM = false) =>
-    createSpellMutation({
+    serverSpellMutation({
         loadSpell: vi.fn(async () => row),
         loadPool: async () => ({ units: [], races: [] }),
     })(
@@ -60,7 +60,9 @@ const cast = (p: BattleParticipant = caster, extra = {}, isDM = false) =>
     );
 
 const hero = (out: { participants: BattleParticipant[] }) =>
-    out.participants.find((p) => p.basicInfo.id === 'hero') as BattleParticipant;
+    out.participants.find(
+        (p) => p.basicInfo.id === 'hero'
+    ) as BattleParticipant;
 
 const key = spellUsageKey('bolt');
 
@@ -96,9 +98,8 @@ describe('spell limits gate', () => {
 
         expect(out.participants).toEqual(expect.any(Array));
         expect(
-            out.participants
-                .find((p) => p.basicInfo.id === 'hero')
-                ?.battleData.abilityUsage?.[key]
+            out.participants.find((p) => p.basicInfo.id === 'hero')?.battleData
+                .abilityUsage?.[key]
         ).toBeUndefined();
     });
 

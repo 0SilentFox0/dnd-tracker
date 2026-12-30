@@ -37,6 +37,7 @@ const ICON: Partial<Record<BattleAction['actionType'], LucideIcon>> = {
     skip_turn: Hourglass,
     morale_skip: Frown,
     retaliation: Shield,
+    opportunity: Shield,
 };
 
 export const LogEntryCard = memo(function LogEntryCard({

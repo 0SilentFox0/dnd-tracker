@@ -630,8 +630,8 @@ describe('move mutation', () => {
             expect(
                 out.events.some(
                     (e) =>
-                        e.type === 'retaliation' &&
-                        eventTextOf(e)?.startsWith('Атака можливості: Гоблін')
+                        e.type === 'opportunity' &&
+                        eventTextOf(e)?.includes('Атака можливості: Гоблін')
                 )
             ).toBe(true);
             expect(
@@ -726,7 +726,7 @@ describe('move mutation', () => {
                 Math.max(Math.abs(stop.x - 1), Math.abs(stop.y - 2))
             );
             expect(
-                out.events.filter((e) => e.type === 'retaliation')
+                out.events.filter((e) => e.type === 'opportunity')
             ).toHaveLength(1);
         });
 

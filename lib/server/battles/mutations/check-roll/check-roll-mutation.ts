@@ -2,7 +2,6 @@ import { type Entry, type Roll, rollEntry } from './roll-entry';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { CheckRollInput } from '@/lib/schemas/battle/battles';
-import { loadSummonPool } from '@/lib/server/battles/summon-pool';
 import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
 import { controls } from '@/lib/utils/battle/common/control';
@@ -27,8 +26,6 @@ import type { BattleParticipant } from '@/types/battle';
 import type { BattleAction } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
-const defaultDeps: SummonDeps = { loadPool: loadSummonPool };
-
 const entryKey = (participantId: string, checkId: string) =>
     `${participantId} ${checkId}`;
 
@@ -43,7 +40,10 @@ function entryOf(
 
     const check = roller && openChecksOf(roller).find((c) => c.id === checkId);
 
-    if (!roller || (!check && !openAtStart.has(entryKey(participantId, checkId))))
+    if (
+        !roller ||
+        (!check && !openAtStart.has(entryKey(participantId, checkId)))
+    )
         throw new BattleRuleError('action_rejected', API_ERRORS.CHECK_STALE);
 
     if (!controls(ctx, roller))
@@ -52,10 +52,14 @@ function entryOf(
     return check;
 }
 
-export async function checkRollMutation(
+export const createCheckRollMutation =
+    (deps: SummonDeps) => (ctx: BattleMutationContext, data: CheckRollInput) =>
+        checkRolls(ctx, data, deps);
+
+async function checkRolls(
     ctx: BattleMutationContext,
     { rolls }: CheckRollInput,
-    deps: SummonDeps = defaultDeps
+    deps: SummonDeps
 ): Promise<MutationResult> {
     const rng = rngOf(ctx);
 

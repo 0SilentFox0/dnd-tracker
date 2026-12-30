@@ -353,6 +353,7 @@
     "GET /api/campaigns/[id]/rules/magic-facts": "dm",
     "GET /api/campaigns/[id]/rules/pack": "dm",
     "POST /api/campaigns/[id]/rules/pack": "dm",
+    "POST /api/campaigns/[id]/rules/simulation": "dm",
     "GET /api/campaigns/[id]/rules/versions": "dm",
     "GET /api/campaigns/[id]/rules/versions/[number]": "dm",
     "POST /api/campaigns/[id]/rules/versions/[number]/restore": "dm",

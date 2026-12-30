@@ -6,7 +6,8 @@ export type ShotStep =
     // `force`: for map tokens, which let the pointer through to their cell
     | { click: string; optional?: boolean; force?: boolean }
     | { press: string }
-    | { waitFor: string }
+    // `timeout` in ms: for what takes longer than the usual wait, such as a simulation
+    | { waitFor: string; timeout?: number }
     // for what has no element to wait for, such as an editor moving its caret
     | { pause: number }
     | { hover: string }

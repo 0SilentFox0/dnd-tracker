@@ -10,11 +10,11 @@ import {
     goblin as baseGoblin,
     hero as baseHero,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
 import { resetMutation } from '@/lib/server/battles/mutations/reset/reset-mutation';
 import { createRollbackMutation } from '@/lib/server/battles/mutations/rollback/rollback-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { critNameRef } from '@/lib/utils/battle/attack/crit/critical';
 import { critPendingOf } from '@/lib/utils/battle/crit-choice/pending';
@@ -24,8 +24,9 @@ import type {
     PipelineDeps,
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import type { PendingChoice } from '@/lib/utils/battle/store';
-import { diffParticipants, splitParticipant } from '@/lib/utils/battle/store';
+import { diffParticipants } from '@/lib/utils/battle/store';
 import { buildSnapshotState } from '@/lib/utils/battle/store/snapshot-state';
+import { splitParticipant } from '@/lib/utils/battle/store/split-participant';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { critEffectsFor } from '@/systems/d20/rules/crit/catalog';
 import { createCritChoiceMutation } from '@/systems/d20/server/battle/crit-choice-mutation';
@@ -58,7 +59,7 @@ const deps = {
     loadSpell: async () => null,
 };
 
-const attack = createAttackMutation(deps);
+const attack = serverAttackMutation(deps);
 
 const dmOnly =
     (
@@ -70,7 +71,7 @@ const dmOnly =
 const critChoice = dmOnly(
     createCritChoiceMutation({
         attack,
-        spell: createSpellMutation(deps),
+        spell: serverSpellMutation(deps),
     })
 );
 
@@ -210,7 +211,7 @@ describe('crit-choice mutation', () => {
     it('серверні кидки асистента: після вибору атака повторюється з serverRolls', async () => {
         const c = { ...on(), rng: () => 0.99 };
 
-        const serverAttack = createAttackMutation(deps, { serverRolls: true });
+        const serverAttack = serverAttackMutation(deps, { serverRolls: true });
 
         const out = await serverAttack(c, body({ d20Roll: 1 }));
 
@@ -223,7 +224,7 @@ describe('crit-choice mutation', () => {
         const mutation = dmOnly(
             createCritChoiceMutation({
                 attack: replayAttack,
-                spell: createSpellMutation(deps),
+                spell: serverSpellMutation(deps),
             })
         );
 

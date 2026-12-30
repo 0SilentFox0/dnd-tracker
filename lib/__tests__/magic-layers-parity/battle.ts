@@ -20,10 +20,10 @@ import {
     castSpellInputSchema,
 } from '@/lib/schemas/battle/battles';
 import { context } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { completeMutation } from '@/lib/server/battles/mutations/complete/complete-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { createStartMutation } from '@/lib/server/battles/mutations/start/start-mutation';
 import { applyBakedAuras } from '@/lib/utils/abilities/build/bake';
 import { runAbilities } from '@/lib/utils/abilities/engine/core/run/run-abilities';
@@ -275,16 +275,17 @@ async function play(setup: Setup, dice: Dice) {
         })
     );
 
-    const spellMutation = createSpellMutation(undefined, { serverRolls: true });
+    const spellMutation = serverSpellMutation(undefined, { serverRolls: true });
 
-    const attackMutation = createAttackMutation(undefined, {
+    const attackMutation = serverAttackMutation(undefined, {
         serverRolls: true,
     });
 
     const others = (of: BattleParticipant, sameSide: boolean) =>
         ctx.participants.filter(
             (p) =>
-                p !== of && (p.basicInfo.side === of.basicInfo.side) === sameSide
+                p !== of &&
+                (p.basicInfo.side === of.basicInfo.side) === sameSide
         );
 
     const windows = () =>
@@ -394,7 +395,11 @@ async function play(setup: Setup, dice: Dice) {
 
         const foes = others(attacker, false);
 
-        if (decide() < 0.35 && attacker.battleData.attacks.length && foes.length)
+        if (
+            decide() < 0.35 &&
+            attacker.battleData.attacks.length &&
+            foes.length
+        )
             await apply(`attack ${attacker.basicInfo.id}`, (c) =>
                 attackMutation(
                     c,
@@ -430,7 +435,9 @@ async function afterBattle(
     participants: BattleParticipant[],
     rules: Ruleset
 ) {
-    const p = participants.find((x) => x.basicInfo.id === sheet.id) as BattleParticipant;
+    const p = participants.find(
+        (x) => x.basicInfo.id === sheet.id
+    ) as BattleParticipant;
 
     const outcome = battleResultOutcome(
         readResources(sheet.row.resources),

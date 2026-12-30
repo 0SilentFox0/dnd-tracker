@@ -37,7 +37,7 @@ import { BattleAccessError } from '@/lib/utils/battle/store';
 
 const { DM, MEMBER, CURRENT_CONTROLLER } = BattleAccess;
 
-const abilityOperation = <T,>(load: () => Promise<Loaded<T>>) =>
+const abilityOperation = <T>(load: () => Promise<Loaded<T>>) =>
     operation({
         access: MEMBER,
         blockedByMode: true,
@@ -49,7 +49,7 @@ const OPERATIONS: Record<string, Loader> = {
     ...MAP_OPERATIONS,
     'ability-action': abilityOperation(async () => {
         const { abilityActionMutation } = await import(
-            '@/lib/server/battles/mutations/ability-action/ability-action-mutation'
+            '@/lib/server/battles/mutations/ability-action/ability-action-default'
         );
 
         return {
@@ -66,7 +66,7 @@ const OPERATIONS: Record<string, Loader> = {
         rateLimitScope: 'abilityAction',
         load: async () => {
             const { checkRollMutation } = await import(
-                '@/lib/server/battles/mutations/check-roll/check-roll-mutation'
+                '@/lib/server/battles/mutations/check-roll/check-roll-default'
             );
 
             return { schema: checkRollSchema, mutate: checkRollMutation };
@@ -77,13 +77,13 @@ const OPERATIONS: Record<string, Loader> = {
         allowWhileCritPending: true,
         rateLimitScope: 'spell',
         load: async () => {
-            const { createCounterWindowMutation } = await import(
-                '@/lib/server/battles/mutations/counter-window/counter-window-mutation'
+            const { serverCounterWindowMutation } = await import(
+                '@/lib/server/battles/mutations/counter-window/counter-window-default'
             );
 
             return {
                 schema: counterWindowSchema,
-                mutate: createCounterWindowMutation(),
+                mutate: serverCounterWindowMutation(),
             };
         },
     }),
@@ -110,7 +110,7 @@ const OPERATIONS: Record<string, Loader> = {
         rateLimitScope: 'attack',
         load: async () => {
             const { attackMutation } = await import(
-                '@/lib/server/battles/mutations/attack/attack-mutation'
+                '@/lib/server/battles/mutations/attack/attack-default'
             );
 
             return { schema: attackBodySchema, mutate: attackMutation };
@@ -143,7 +143,7 @@ const OPERATIONS: Record<string, Loader> = {
         rateLimitScope: 'bonusAction',
         load: async () => {
             const { bonusActionMutation } = await import(
-                '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation'
+                '@/lib/server/battles/mutations/bonus-action/bonus-action-default'
             );
 
             return { schema: bonusActionSchema, mutate: bonusActionMutation };
@@ -380,11 +380,11 @@ const OPERATIONS: Record<string, Loader> = {
         dryRun: (body) => body.preview === true,
         respond: 'response',
         load: async () => {
-            const { createSpellMutation } = await import(
-                '@/lib/server/battles/mutations/spell/spell-mutation'
+            const { spellMutation } = await import(
+                '@/lib/server/battles/mutations/spell/spell-default'
             );
 
-            return { schema: castSpellSchema, mutate: createSpellMutation() };
+            return { schema: castSpellSchema, mutate: spellMutation };
         },
     }),
     start: operation({

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { pruneExpiredTerrain } from '@/lib/utils/battle/grid/obstacles/terrain';
 import { fireTrigger } from '@/lib/utils/battle/spell/zones/fire';
@@ -67,6 +68,7 @@ const square = Array.from(
 
 const cast = (zone: SpellZone) =>
     spellZoneHazard({
+        zoneKey: opaqueZoneKey,
         map: blank,
         spell: spell(zone),
         cells: square,
@@ -78,9 +80,7 @@ const cast = (zone: SpellZone) =>
     }) as BattleMapConfig;
 
 const boom = {
-    effects: [
-        { kind: 'dealDamage' as const, amount: 3, damageType: 'fire' },
-    ],
+    effects: [{ kind: 'dealDamage' as const, amount: 3, damageType: 'fire' }],
 };
 
 describe('8a zone creation', () => {
@@ -119,9 +119,7 @@ describe('8a zone creation', () => {
     it('zoneHasRuntime sees new fields', () => {
         expect(zoneHasRuntime({ rounds: 3 })).toBe(false);
         expect(zoneHasRuntime({ rounds: 3, suppress: 'magic' })).toBe(true);
-        expect(zoneHasRuntime({ onRound: [{ round: 2, ...boom }] })).toBe(
-            true
-        );
+        expect(zoneHasRuntime({ onRound: [{ round: 2, ...boom }] })).toBe(true);
     });
 
     it('a timeless trap has no untilRound and survives pruning', () => {

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { context, goblin, participant } from './fixtures';
 
 import { ParticipantSide } from '@/lib/constants/battle';
-import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
-import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
+import { abilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-default';
+import { bonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-default';
 import { courageIn, withCourage } from '@/lib/test/courage';
 import { panicked } from '@/lib/test/courage';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';

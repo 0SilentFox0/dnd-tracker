@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { castSpellSchema } from '@/lib/schemas/battle/battles';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { runBattleMutation } from '@/lib/server/battles/run-mutation';
 import { eventTextOf } from '@/lib/utils/battle/log/__tests__/event-text';
 import type { BattleParticipant, SpellGrant } from '@/types/battle';
@@ -61,7 +61,7 @@ const cast = (
     data: Record<string, unknown> = {},
     spell = row
 ) =>
-    createSpellMutation({
+    serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })(context({ participants: [caster, goblin], rng: () => 0.5 }), {
@@ -90,7 +90,7 @@ describe('monster spell grants', () => {
 
         const caster = monster({ key: 'long-source', pool, cost: 1 });
 
-        const mutate = createSpellMutation({
+        const mutate = serverSpellMutation({
             loadSpell: async () => spell,
             loadPool: async () => ({ units: [], races: [] }),
         });
@@ -174,7 +174,7 @@ describe('monster spell grants', () => {
             casting: { trigger: 'when hit' },
         };
 
-        const mutation = createSpellMutation({
+        const mutation = serverSpellMutation({
             loadSpell: async () => reaction as Spell,
             loadPool: async () => ({ units: [], races: [] }),
         });
@@ -579,7 +579,7 @@ describe('monster spell grants', () => {
                     params: { id: 'c1', battleId: 'b1' },
                     access: 'member',
                     schema: castSpellSchema,
-                    mutate: createSpellMutation({
+                    mutate: serverSpellMutation({
                         loadSpell: async () => row,
                         loadPool: async () => ({ units: [], races: [] }),
                     }),

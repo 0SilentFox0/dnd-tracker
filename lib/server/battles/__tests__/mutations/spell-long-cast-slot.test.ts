@@ -5,7 +5,7 @@ import { context, goblin, participant } from './fixtures';
 
 import '@/lib/server/systems/registry';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import type { BattleParticipant } from '@/types/battle';
 
 const spell = {
@@ -45,7 +45,7 @@ const begin = (c: BattleParticipant) => {
 
     ctx.scene.round = 1;
 
-    return createSpellMutation({
+    return serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     })(ctx, {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import '@/lib/server/systems/registry';
 import { ParticipantSide } from '@/lib/constants/battle';
+import { opaqueZoneKey } from '@/lib/server/battles/spell/zone-key';
 import { createMockParticipant } from '@/lib/utils/battle/__tests__/fixtures/mock-participant';
 import { placed, testMap } from '@/lib/utils/battle/__tests__/fixtures/placed';
 import { attackSegment } from '@/lib/utils/battle/grid/obstacles/wall-segments';
@@ -58,6 +59,7 @@ const effect = (withRemnant: boolean): CreateTerrainEffect =>
 
 const cast = (withRemnant: boolean, castLevel = 6) =>
     spellTerrainEffects({
+        zoneKey: opaqueZoneKey,
         map: testMap(12, 12),
         effects: [effect(withRemnant)],
         spell,

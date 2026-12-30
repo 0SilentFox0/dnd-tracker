@@ -19,10 +19,14 @@ import {
 
 import '@/lib/server/systems/registry';
 import { EffectMarker } from '@/lib/constants/battle';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { moveMutation } from '@/lib/server/battles/mutations/move/move-mutation';
 import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-turn-mutation';
-import { BOW, FLAIL, SWORD } from '@/lib/utils/battle/attack/__tests__/counter-blow/kit';
+import {
+    BOW,
+    FLAIL,
+    SWORD,
+} from '@/lib/utils/battle/attack/__tests__/counter-blow/kit';
 import { refundStrike } from '@/lib/utils/battle/checks/strike-refund';
 import { canStartAttack } from '@/lib/utils/battle/interaction/can-start-attack';
 import { MANEUVER_RUNNERS } from '@/lib/utils/battle/maneuvers';
@@ -38,7 +42,7 @@ const quickened = ability('quickened', { event: 'passive' }, [
     { kind: 'modifyStat', stat: 'actionsPerTurn', flat: 1 },
 ]);
 
-const attack = createAttackMutation(undefined, { serverRolls: true });
+const attack = serverAttackMutation(undefined, { serverRolls: true });
 
 const swing = (attackerId: string, targetId: string) => ({
     attackerId,
@@ -94,8 +98,7 @@ describe('a lost action with a pool of extra actions', () => {
 });
 
 describe('a dive', () => {
-    const diver = () =>
-        fighter({ id: 'a', data: { pendingExtraActions: 2 } });
+    const diver = () => fighter({ id: 'a', data: { pendingExtraActions: 2 } });
 
     it('raises the flag and leaves the pool alone', () => {
         const out = MANEUVER_RUNNERS.dive([diver(), fighter({ id: 'b' })], {
@@ -132,10 +135,7 @@ describe('the start of a turn', () => {
 
         expect(stateOf(out.participants, 'b')).toEqual({
             flags: flags(false, true, true),
-            effects: [
-                EffectMarker.NO_BONUS_ACTION,
-                EffectMarker.NO_REACTION,
-            ],
+            effects: [EffectMarker.NO_BONUS_ACTION, EffectMarker.NO_REACTION],
         });
     });
 
@@ -154,10 +154,7 @@ describe('the start of a turn', () => {
         expect(stateOf(out.participants, 'b')).toEqual({
             flags: flags(false, false, false),
             pool: 0,
-            effects: [
-                EffectMarker.NO_BONUS_ACTION,
-                EffectMarker.NO_REACTION,
-            ],
+            effects: [EffectMarker.NO_BONUS_ACTION, EffectMarker.NO_REACTION],
         });
     });
 });
@@ -267,7 +264,7 @@ describe('states that last until an own action', () => {
             { participantId: 'a', to: { x: 0, y: 2 } }
         );
 
-        expect(out.events?.some((e) => e.type === 'retaliation')).toBe(true);
+        expect(out.events?.some((e) => e.type === 'opportunity')).toBe(true);
         expect(stateOf(out.participants, 'b')).toEqual({
             flags: flags(false, false, true),
             effects: [],
@@ -279,7 +276,10 @@ describe('states that last until an own action', () => {
             id: 'b',
             enemy: true,
             attacks: [SWORD, FLAIL, BOW],
-            data: { readied: { kind: 'attack', round: 1 }, activeEffects: [stance] },
+            data: {
+                readied: { kind: 'attack', round: 1 },
+                activeEffects: [stance],
+            },
         });
 
         const out = coreActionMutation(fight([fighter({ id: 'a' }), holder]), {
@@ -335,13 +335,17 @@ describe('a strike back and the reaction', () => {
             data: { strikeBacks: used },
         });
 
-        const out = refundStrike([owner], {
-            ownerId: 'b',
-            abilityKey: riposte.key,
-            ability: riposte,
-            counted: true,
-            allowed: 2,
-        } as never, rules);
+        const out = refundStrike(
+            [owner],
+            {
+                ownerId: 'b',
+                abilityKey: riposte.key,
+                ability: riposte,
+                counted: true,
+                allowed: 2,
+            } as never,
+            rules
+        );
 
         expect(stateOf(out, 'b')).toEqual({
             flags: flags(false, false, stillSpent),

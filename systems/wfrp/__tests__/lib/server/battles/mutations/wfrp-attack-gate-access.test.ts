@@ -7,7 +7,7 @@ import {
     context,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
+import { serverAttackMutation } from '@/lib/server/battles/mutations/attack/attack-default';
 import { BattleAccessError } from '@/lib/utils/battle/store';
 import { DEFAULT_CHARACTERISTICS } from '@/systems/wfrp/rules/characteristics/keys';
 import { wfrpAbilitiesOf } from '@/systems/wfrp/rules/combat/participant';
@@ -109,7 +109,7 @@ const attack = (
     return {
         ctx,
         before,
-        out: createAttackMutation()(
+        out: serverAttackMutation()(
             ctx,
             attackBodySchema.parse({
                 attackerId,

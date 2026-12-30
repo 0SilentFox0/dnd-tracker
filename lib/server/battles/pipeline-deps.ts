@@ -20,16 +20,19 @@ import {
     createScopedDatabase,
 } from '@/lib/server/content/write-context';
 import { clearShowBattle } from '@/lib/server/show/show-store';
-import { BATTLE_RATE_LIMITS, checkRateLimit } from '@/lib/utils/api/request/rate-limit';
+import {
+    BATTLE_RATE_LIMITS,
+    checkRateLimit,
+} from '@/lib/utils/api/request/rate-limit';
 import { redactionCtxOf } from '@/lib/utils/battle/pipeline/redaction-ctx';
 import type { PipelineDeps } from '@/lib/utils/battle/pipeline/run-battle-mutation';
+import { BattleAccessError } from '@/lib/utils/battle/store';
 import {
-    BattleAccessError,
     loadAllEvents,
     loadEventsBefore,
     loadKnowledgeEvents,
     loadRecentEvents,
-} from '@/lib/utils/battle/store';
+} from '@/lib/utils/battle/store/history';
 import { summarizeKnowledge } from '@/lib/utils/battle/view/redaction/knowledge';
 
 function recheckAccessWith(
@@ -93,7 +96,10 @@ export const defaultPipelineDeps: PipelineDeps = {
             after(() =>
                 writeBattleAudioCommand(campaignId, battleId, cmd).catch(
                     (error) =>
-                        console.error('[battle-plan] audio command failed', error)
+                        console.error(
+                            '[battle-plan] audio command failed',
+                            error
+                        )
                 )
             )
         );

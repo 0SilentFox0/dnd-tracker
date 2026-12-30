@@ -4,7 +4,7 @@ import { creature, effect, entry, withData, world } from './world';
 
 import '@/lib/server/systems/registry';
 import { AttackType, CombatStatus } from '@/lib/constants/battle';
-import { checkRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
+import { createCheckRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
 import { getBattleOperation } from '@/lib/server/battles/operations/operations';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import { openChecksOf } from '@/lib/utils/battle/checks/queue';
@@ -79,11 +79,16 @@ describe('check-roll', () => {
         expect(openChecksOf(w.get('hero'))).toHaveLength(1);
     });
 
-    it.each([[[11]], [[5, 5]]])('refuses the dice %j of a d10', async (dice) => {
-        const w = world([hero(['c1']), goblin()]);
+    it.each([[[11]], [[5, 5]]])(
+        'refuses the dice %j of a d10',
+        async (dice) => {
+            const w = world([hero(['c1']), goblin()]);
 
-        expect((await w.roll([['hero', 'c1', dice]], 'u1')).status).toBe(400);
-    });
+            expect((await w.roll([['hero', 'c1', dice]], 'u1')).status).toBe(
+                400
+            );
+        }
+    );
 
     it('answers a second click with a refusal and changes nothing', async () => {
         const w = world([hero(['c1']), goblin()]);
@@ -136,7 +141,11 @@ describe('check-roll', () => {
         const w = world([
             withData(hero(['c1']), {
                 pendingChecks: [
-                    entry('c1', 'goblin', owner.battleData.resolvedAbilities![0].key),
+                    entry(
+                        'c1',
+                        'goblin',
+                        owner.battleData.resolvedAbilities![0].key
+                    ),
                 ],
             }),
             {
@@ -155,7 +164,7 @@ describe('check-roll', () => {
 
         const { scene, meta, participants, pending } = w.loaded();
 
-        await checkRollMutation(
+        await createCheckRollMutation({ loadPool })(
             {
                 scene,
                 meta,
@@ -171,8 +180,7 @@ describe('check-roll', () => {
                 userId: 'dm',
                 isDM: true,
             },
-            { rolls: [{ participantId: 'hero', checkId: 'c1', dice: [1] }] },
-            { loadPool }
+            { rolls: [{ participantId: 'hero', checkId: 'c1', dice: [1] }] }
         );
 
         expect(loadPool).toHaveBeenCalledWith(
@@ -211,7 +219,10 @@ describe('the pause', () => {
 
         const res = await w.send('next-turn');
 
-        expect(res).toMatchObject({ status: 422, json: { code: 'check_pending' } });
+        expect(res).toMatchObject({
+            status: 422,
+            json: { code: 'check_pending' },
+        });
     });
 
     it('lets the DM kill the one who is waited for, and the held turn goes on', async () => {
@@ -375,7 +386,12 @@ describe('turn timer', () => {
 describe('privacy', () => {
     it('tells a player who waits for which ability, without the numbers', () => {
         const [seen] = redactParticipantsForViewer(
-            { userId: 'u1', isDM: false, readOnly: false, canSeeEnemyHp: false },
+            {
+                userId: 'u1',
+                isDM: false,
+                readOnly: false,
+                canSeeEnemyHp: false,
+            },
             [goblin(['c1'])],
             DEFAULT_RULES
         );

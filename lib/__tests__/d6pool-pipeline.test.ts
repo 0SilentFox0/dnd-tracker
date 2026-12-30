@@ -19,7 +19,7 @@ let runGuardedBattleOperationCore: typeof import('@/lib/utils/battle/pipeline/ru
 
 let attackBodySchema: typeof import('@/lib/schemas/battle/battles').attackBodySchema;
 
-let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-mutation').attackMutation;
+let attackMutation: typeof import('@/lib/server/battles/mutations/attack/attack-default').attackMutation;
 
 let nextTurnMutation: typeof import('@/lib/server/battles/mutations/next-turn/next-turn-mutation').nextTurnMutation;
 
@@ -49,7 +49,7 @@ beforeAll(async () => {
     ));
     ({ attackBodySchema } = await import('@/lib/schemas/battle/battles'));
     ({ attackMutation } = await import(
-        '@/lib/server/battles/mutations/attack/attack-mutation'
+        '@/lib/server/battles/mutations/attack/attack-default'
     ));
     ({ nextTurnMutation } = await import(
         '@/lib/server/battles/mutations/next-turn/next-turn-mutation'

@@ -23,6 +23,8 @@ const CORE_ACTION_TYPES = [
         id: 'opportunity',
         counter: true,
         serverLabel: true,
+        fx: 'attack',
+        logged: true,
         label: {
             title: 'battleLog.offTurn.titles.opportunity',
             noun: 'battleLog.offTurn.nouns.opportunity',

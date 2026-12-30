@@ -19,8 +19,8 @@ import {
     withEffect,
 } from './fog-fixtures';
 
-import { createCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-mutation';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverCounterWindowMutation } from '@/lib/server/battles/mutations/counter-window/counter-window-default';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { battleErrorResponse } from '@/lib/server/battles/run-mutation';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
 import type { BattleParticipant } from '@/types/battle';
@@ -46,9 +46,13 @@ describe('a refused target gives nothing away', () => {
     it.each([
         [
             'the caster may not harm anybody',
-            [withEffect(hero, {
-                effects: [{ type: 'no_hostile_spells', value: 1 }],
-            } as never), near, far],
+            [
+                withEffect(hero, {
+                    effects: [{ type: 'no_hostile_spells', value: 1 }],
+                } as never),
+                near,
+                far,
+            ],
             row({ targeting: { kind: 'ally' } }),
         ],
         ['the wrong side', party, row({ targeting: { kind: 'ally' } })],
@@ -135,9 +139,7 @@ describe('a round that only prepares a long cast', () => {
     it('goes on without a target, with one in sight and for the DM', async () => {
         expect(roundsLeft(await prepare(party)())).toBe(2);
         expect(roundsLeft(await prepare(party)('near'))).toBe(2);
-        expect(
-            roundsLeft(await prepare(party, { isDM: true })('far'))
-        ).toBe(2);
+        expect(roundsLeft(await prepare(party, { isDM: true })('far'))).toBe(2);
     });
 });
 
@@ -220,7 +222,7 @@ describe('other sources of a spell', () => {
             },
         };
 
-        const opened = await createSpellMutation(deps)(
+        const opened = await serverSpellMutation(deps)(
             contextOf(D20, [mage, guard], { isDM: true, userId: 'dm' }),
             {
                 casterId: 'far',
@@ -234,16 +236,13 @@ describe('other sources of a spell', () => {
 
         const ctx = contextOf(D20, opened.participants);
 
-        const out = await createCounterWindowMutation({
-            spell: (options) => createSpellMutation(deps, options),
-        })(
-            { ...ctx, scene: { ...ctx.scene, pendingChoice } },
-            {
-                action: 'cast',
-                windowId: counterPendingOf(pendingChoice)?.shown.windowId,
-                reactorId: 'hero',
-            } as never
-        );
+        const out = await serverCounterWindowMutation({
+            spell: (options) => serverSpellMutation(deps, options),
+        })({ ...ctx, scene: { ...ctx.scene, pendingChoice } }, {
+            action: 'cast',
+            windowId: counterPendingOf(pendingChoice)?.shown.windowId,
+            reactorId: 'hero',
+        } as never);
 
         expect(
             out.participants.find((p) => p.basicInfo.id === 'hero')
@@ -283,7 +282,9 @@ describe('other sources of a spell', () => {
             await answer(
                 cast(D20, row(), [hero, near, banished], { targetIds: ['far'] })
             )
-        ).toMatchObject({ message: expect.not.stringMatching(/targetMissing/) });
+        ).toMatchObject({
+            message: expect.not.stringMatching(/targetMissing/),
+        });
     });
 
     it('answers 422', async () => {

@@ -7,7 +7,7 @@ import {
     goblin,
     participant,
 } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { zoneCasterTurnStart } from '@/lib/utils/battle/spell/zones/schedule';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { BattleParticipant } from '@/types/battle';
@@ -63,7 +63,12 @@ const place = (
 
 describe('cast of a carrying zone', () => {
     it('creatures restrained by the cast move with the drifting zone', async () => {
-        const hero = place(participant('hero', { controlledBy: 'user-1' }), 2, 10, ['w1']);
+        const hero = place(
+            participant('hero', { controlledBy: 'user-1' }),
+            2,
+            10,
+            ['w1']
+        );
 
         const gob = place(goblin, 10, 10);
 
@@ -79,7 +84,7 @@ describe('cast of a carrying zone', () => {
             meta: { ...context().meta, map, rules: DEFAULT_RULES },
         });
 
-        const out = await createSpellMutation({
+        const out = await serverSpellMutation({
             loadSpell: vi.fn(async () => whirl),
             loadPool: async () => ({
                 units: [],
@@ -112,7 +117,9 @@ describe('cast of a carrying zone', () => {
             rules: DEFAULT_RULES,
         });
 
-        const after = drifted.participants.find((p) => p.basicInfo.id === 'gob');
+        const after = drifted.participants.find(
+            (p) => p.basicInfo.id === 'gob'
+        );
 
         expect(after?.battleData.position).not.toEqual({ x: 10, y: 10 });
     });

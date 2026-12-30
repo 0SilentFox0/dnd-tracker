@@ -2,8 +2,11 @@ import type { Spell } from '@prisma/client';
 
 import '@/lib/server/systems/registry';
 import { CombatStatus, ParticipantSide } from '@/lib/constants/battle';
-import { context, participant } from '@/lib/server/battles/__tests__/mutations/fixtures';
-import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
+import {
+    context,
+    participant,
+} from '@/lib/server/battles/__tests__/mutations/fixtures';
+import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-default';
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
 import { mazeMap } from '@/lib/utils/battle/modes/maze/__tests__/fixtures';
 import type { BattleMutationContext } from '@/lib/utils/battle/pipeline/run-battle-mutation';
@@ -19,7 +22,11 @@ export const D20 = parseRules(initialRules({ key: 'dnd5e' }));
 
 const VISION = 3;
 
-export const FOG: FogState = { mode: 'vision', revealed: [], visionRadius: VISION };
+export const FOG: FogState = {
+    mode: 'vision',
+    revealed: [],
+    visionRadius: VISION,
+};
 
 export const MAP: BattleMapConfig = {
     cols: 30,
@@ -60,7 +67,11 @@ export const area = (over: Record<string, unknown> = {}) =>
         targeting: { kind: 'area', side: 'enemy', maxTargets: 3, ...over },
     });
 
-export const at = (p: BattleParticipant, x: number, y = 2): BattleParticipant => ({
+export const at = (
+    p: BattleParticipant,
+    x: number,
+    y = 2
+): BattleParticipant => ({
     ...p,
     battleData: { ...p.battleData, position: { x, y } },
 });
@@ -154,7 +165,7 @@ export const UNLIT: [string, Over][] = [
 ];
 
 export const mutation = (spell: Spell) =>
-    createSpellMutation({
+    serverSpellMutation({
         loadSpell: async () => spell,
         loadPool: async () => ({ units: [], races: [] }),
     });
@@ -176,10 +187,7 @@ export const cast = (
     body: Record<string, unknown>,
     over?: Over
 ) =>
-    mutation(spell)(
-        contextOf(rules, participants, over),
-        request(rules, body)
-    );
+    mutation(spell)(contextOf(rules, participants, over), request(rules, body));
 
 export const answer = (run: Promise<unknown>) =>
     run.then(

@@ -153,3 +153,21 @@ export const activeThresholds = <
     thresholds.filter((t) =>
         t.when === 'atLeast' ? value >= t.value : value <= t.value
     );
+
+/** The thresholds a change of value switched on and off */
+export function crossedThresholds<
+    T extends Pick<Scale['thresholds'][number], 'when' | 'value'>,
+>(
+    scale: { thresholds: readonly T[] },
+    from: number,
+    to: number
+): { on: T[]; off: T[] } {
+    const before = activeThresholds(scale.thresholds, from);
+
+    const after = activeThresholds(scale.thresholds, to);
+
+    return {
+        on: after.filter((t) => !before.includes(t)),
+        off: before.filter((t) => !after.includes(t)),
+    };
+}
