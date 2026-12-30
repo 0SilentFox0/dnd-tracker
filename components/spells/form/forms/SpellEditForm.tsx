@@ -23,6 +23,7 @@ import {
     useUpdateSpell,
 } from '@/lib/hooks/spells';
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
+import { useSystemLimits } from '@/lib/hooks/systems';
 import {
     spellEditPatch,
     spellFormIssue,
@@ -73,6 +74,8 @@ export function SpellEditForm({
 
     const form = useSpellFormState(query.data);
 
+    const limits = useSystemLimits(id);
+
     const { data: spellGroups = [] } = useSpellGroups(id);
 
     const updateSpellMutation = useUpdateSpell(id, spellId);
@@ -91,7 +94,7 @@ export function SpellEditForm({
 
         if (updateSpellMutation.isPending) return;
 
-        const problem = spellFormIssue(form.data);
+        const problem = spellFormIssue(form.data, limits, form.seed);
 
         if (problem) {
             void notify(issueText(problem));

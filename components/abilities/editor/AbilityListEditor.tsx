@@ -11,6 +11,7 @@ import { StoredIssues } from './StoredIssues';
 
 import { HudSection } from '@/components/hud/form';
 import { MechanicScopeContext } from '@/lib/hooks/abilities';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { withFreshIds } from '@/lib/utils/abilities/editor';
 import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
@@ -74,15 +75,20 @@ export function AbilityListEditor({
         value[0]?.id ?? null
     );
 
+    const rules = useCampaignRules(campaignId).data;
+
+    const [stored] = useState(value);
+
     const validation = useMemo(
         () =>
             validateAbilities(value, {
+                limits: { rules, stored },
                 classColumns,
                 itemCharges,
                 attacks: performChoices?.attacks,
                 spellIds: performChoices?.spells.map((s) => s.id),
             }),
-        [value, classColumns, itemCharges, performChoices]
+        [value, classColumns, itemCharges, performChoices, rules, stored]
     );
 
     const errorCount = Object.keys(validation.errorsByPath).length;

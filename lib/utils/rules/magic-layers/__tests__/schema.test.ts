@@ -56,7 +56,7 @@ describe('magicLayers section', () => {
 
     it.each([
         ['prices', Array(8).fill(1)],
-        ['prices', Array(10).fill(1)],
+        ['prices', Array(11).fill(1)],
         ['prices', [...Array(8).fill(1), 1000]],
         ['healthPrices', [...Array(8).fill(1), 0]],
     ])('refuses %s %j', (item, value) => {

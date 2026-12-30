@@ -20,7 +20,7 @@ describe('createSpellSchema level', () => {
             createSpellSchema.safeParse({ ...minimal, level: 9 }).success
         ).toBe(true);
         expect(
-            createSpellSchema.safeParse({ ...minimal, level: 10 }).success
+            createSpellSchema.safeParse({ ...minimal, level: 11 }).success
         ).toBe(false);
     });
 });

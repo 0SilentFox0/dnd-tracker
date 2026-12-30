@@ -13,7 +13,7 @@ describe('spell flags and perTarget schemas', () => {
             }).success
         ).toBe(true);
         expect(
-            StaticEffectSchema.safeParse({ kind: 'flag', flag: 'spellImmunity', maxLevel: 10 }).success
+            StaticEffectSchema.safeParse({ kind: 'flag', flag: 'spellImmunity', maxLevel: 11 }).success
         ).toBe(false);
         expect(
             StaticEffectSchema.safeParse({ kind: 'flag', flag: 'spellImmunity' }).success

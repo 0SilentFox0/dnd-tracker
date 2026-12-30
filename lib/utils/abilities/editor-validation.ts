@@ -3,6 +3,12 @@ import { issueParams } from '@/lib/i18n/translate/translate-issue';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { AbilitiesSchema, AbilitySchema } from '@/lib/utils/abilities/schema';
 import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
+import { limitOf,type LimitRules } from '@/lib/utils/rules/systems/limits';
+import {
+    changedLimitValues,
+    limitIssue,
+    nestedLimitValues,
+} from '@/lib/utils/rules/systems/nested-limits';
 import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 export type AbilityError = string | { message: string; params?: ErrorParams };
@@ -14,6 +20,8 @@ export function validateAbilities(
         itemCharges?: boolean;
         attacks?: readonly { name: string }[];
         spellIds?: readonly string[];
+        /** The campaign's rules narrow what the schema admits; `stored` values are kept */
+        limits?: { rules: LimitRules; stored?: readonly unknown[] };
     } = {}
 ): { ok: boolean; errorsByPath: Record<string, AbilityError[]> } {
     const errorsByPath: Record<string, AbilityError[]> = {};
@@ -32,6 +40,19 @@ export function validateAbilities(
                 issue.message,
                 issueParams(issue as { message: string; params?: ErrorParams })
             );
+
+    for (const { kind, value, place, path = [] } of changedLimitValues(
+        nestedLimitValues(list),
+        nestedLimitValues(opts.limits?.stored)
+    )) {
+        const issue = limitIssue(
+            value,
+            limitOf(opts.limits?.rules, kind, place)
+        );
+
+        // replaces what the schema said about its wider bound
+        if (issue) errorsByPath[path.join('.')] = [issue];
+    }
 
     list.forEach((raw, i) => {
         const one = AbilitySchema.safeParse(raw);
