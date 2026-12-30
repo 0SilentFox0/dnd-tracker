@@ -629,5 +629,12 @@
     "deleted": "Шкалу видалено",
     "disabled": "{name} (вимкнена)",
     "none": "У кампанії ще немає шкал"
+  },
+  "checkDegrees": {
+    "branchCriticalSuccess": "Критичний успіх",
+    "branchCriticalFailure": "Критичний провал",
+    "addCriticalSuccess": "+ ефект критичного успіху",
+    "addCriticalFailure": "+ ефект критичного провалу",
+    "critIdle": "У цій системі немає ступенів успіху: критичні гілки не спрацюють."
   }
 }

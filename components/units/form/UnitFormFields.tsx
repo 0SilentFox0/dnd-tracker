@@ -100,6 +100,7 @@ export function unitFormTabs({
                         formData={formData}
                         spells={spells}
                         onChange={change}
+                        limits={editor.options.limits}
                     />
                 ) : (
                     <UnitKnownSpells

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { target } from './base';
 
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import {
     AmountSchema,
     FormulaSchema,
@@ -12,7 +13,7 @@ export const RestoreSpellSlotSchema = z
         kind: z.literal('restoreSpellSlot'),
         count: z.number().int().min(1),
         level: z.literal('cast').optional(),
-        maxSlotLevel: z.number().int().min(1).max(9).optional(),
+        maxSlotLevel: z.number().int().min(1).max(SPELL_RANK_CAP).optional(),
         ...target,
     })
     .refine((e) => e.maxSlotLevel === undefined || e.level === 'cast', {
@@ -23,7 +24,7 @@ export const RestoreSpellSlotSchema = z
 export const RestoreSpellSlotLevelsSchema = z.object({
     kind: z.literal('restoreSpellSlotLevels'),
     budget: z.union([z.number().int().min(1), FormulaSchema]),
-    maxSlotLevel: z.number().int().min(1).max(9),
+    maxSlotLevel: z.number().int().min(1).max(SPELL_RANK_CAP),
 });
 
 export const DrainSpellSlotSchema = z.object({

@@ -146,6 +146,7 @@ function settleEndSaves(
                 targetId,
                 ability: save.ability,
                 success: save.success,
+                degree: save.degree,
             }),
             ctx
         );

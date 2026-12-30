@@ -13,6 +13,7 @@ import { describeEffects } from '@/lib/server/campaigns/rule-text';
 import { signed } from '@/lib/utils/common/format/format';
 import { layerFields } from '@/lib/utils/rules/magic-layers/cards';
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import { restKindsOf } from '@/lib/utils/rules/rest-kinds';
 import { scaleLabel } from '@/lib/utils/rules/scales/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -107,7 +108,7 @@ function reserveLines(ctx: BookSectionContext): string[] {
 function priceTables(ctx: BookSectionContext): string[] {
     const { t, rules } = ctx;
 
-    const { prices, healthPrices, charges } = rules.magicLayers;
+    const { prices, healthPrices, charges } = byRank(rules, rules.magicLayers);
 
     const shown = layerFields(layersInForce(rules));
 

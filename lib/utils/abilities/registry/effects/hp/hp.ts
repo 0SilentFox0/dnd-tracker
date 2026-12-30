@@ -13,8 +13,14 @@ import {
 import { isSpellAbility } from '@/lib/utils/abilities/engine/core/spell-ability';
 import { fallDamageNegated } from '@/lib/utils/abilities/engine/effects/fall-damage';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
-import type { EffectApplyInput, EffectApplyResult } from '@/lib/utils/abilities/registry/effects/types';
-import { amountSegment, damageTypeSegment } from '@/lib/utils/abilities/registry/labels';
+import type {
+    EffectApplyInput,
+    EffectApplyResult,
+} from '@/lib/utils/abilities/registry/effects/types';
+import {
+    amountSegment,
+    damageTypeSegment,
+} from '@/lib/utils/abilities/registry/labels';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
 import {
@@ -24,6 +30,7 @@ import {
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
 import { isLethal, lethalAmount } from '@/lib/utils/battle/damage/lethal';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { forgoDice } from '@/lib/utils/common/dice';
@@ -133,6 +140,27 @@ function rawDamage(
     return { amount, lethal };
 }
 
+/** Immunity left nothing, or else the system softened the damage away */
+const noDamageLine = (
+    ability: Parameters<typeof abilityLabel>[0],
+    target: BattleParticipant,
+    {
+        resisted,
+        damageType,
+    }: { resisted: number; damageType: string | undefined }
+) =>
+    resisted <= 0
+        ? textRef('abilityText.log.immuneTo', {
+              ability: abilityLabel(ability),
+              target: target.basicInfo.name,
+              type: damageType ?? '',
+          })
+        : textRef('abilityText.log.damage', {
+              ability: abilityLabel(ability),
+              target: target.basicInfo.name,
+              amount: 0,
+          });
+
 export function applyDealDamage(
     input: EffectApplyInput<Of<'dealDamage'>>
 ): EffectApplyResult {
@@ -169,7 +197,7 @@ export function applyDealDamage(
 
         const damageType = damageTypeOf(input);
 
-        const { amount: dealt, perTurnSpent } = resistAbilityDamage(input, {
+        const { amount: resisted, perTurnSpent } = resistAbilityDamage(input, {
             target: t,
             attacker: owner,
             participants: ps,
@@ -183,13 +211,21 @@ export function applyDealDamage(
             ps = replaceParticipant(ps, t);
         }
 
+        const dealt = lethal
+            ? resisted
+            : mitigateBySystem({
+                  target: t,
+                  amount: resisted,
+                  damageType,
+                  source: ctx.damageSource ?? 'ability',
+                  attacker: owner,
+                  rules: ctx.rules,
+                  rng: ctx.rng,
+              }).amount;
+
         if (dealt <= 0) {
             messages.push(
-                textRef('abilityText.log.immuneTo', {
-                    ability: abilityLabel(ability),
-                    target: t.basicInfo.name,
-                    type: damageType ?? '',
-                })
+                noDamageLine(ability, t, { resisted, damageType })
             );
             continue;
         }

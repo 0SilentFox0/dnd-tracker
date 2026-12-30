@@ -9,12 +9,13 @@ import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { Ruleset } from '@/lib/utils/rules';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
-import type { BattleMapConfig } from '@/types/battle/grid';
+import type { BattleMapConfig, PendingHit } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
 
 interface PendingCtx {
@@ -22,6 +23,46 @@ interface PendingCtx {
     rng: Rng;
     rules: Ruleset;
     map: BattleMapConfig | null | undefined;
+}
+
+/** The damage a due hit deals after the target's resistances and the system's softening */
+function pendingDamage(
+    hit: PendingHit,
+    {
+        target,
+        caster,
+        participants,
+        ctx,
+    }: {
+        target: BattleParticipant;
+        caster: BattleParticipant;
+        participants: BattleParticipant[];
+        ctx: PendingCtx;
+    }
+) {
+    const { finalDamage: resisted, perTurnSpent } = applyResistance(
+        target,
+        hit.amount,
+        hit.damageType,
+        {
+            participants,
+            fromSpell: true,
+            school: hit.school,
+            rules: ctx.rules,
+        }
+    );
+
+    const finalDamage = mitigateBySystem({
+        target,
+        amount: resisted,
+        damageType: hit.damageType,
+        source: 'pending',
+        attacker: caster,
+        rules: ctx.rules,
+        rng: ctx.rng,
+    }).amount;
+
+    return { finalDamage, perTurnSpent };
 }
 
 export function resolvePendingHits(
@@ -71,17 +112,12 @@ export function resolvePendingHits(
             continue;
         }
 
-        const { finalDamage, perTurnSpent } = applyResistance(
+        const { finalDamage, perTurnSpent } = pendingDamage(hit, {
             target,
-            hit.amount,
-            hit.damageType,
-            {
-                participants: next,
-                fromSpell: true,
-                school: hit.school,
-                rules: ctx.rules,
-            }
-        );
+            caster,
+            participants: next,
+            ctx,
+        });
 
         next = replaceParticipant(
             next,

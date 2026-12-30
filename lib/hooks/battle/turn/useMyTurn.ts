@@ -62,7 +62,7 @@ export function useMyTurn(hero: BattleParticipant, systemRoll: boolean) {
 
     const hasMagic =
         (!tested &&
-            (castResourceOf(battle.rules, hero)?.hasAvailable(hero) ??
+            (castResourceOf(battle.rules, hero, null)?.hasAvailable(hero) ??
                 false)) ||
         (knownSpells.length > 0
             ? canCastAnySpell(hero, knownSpells, battle.rules)

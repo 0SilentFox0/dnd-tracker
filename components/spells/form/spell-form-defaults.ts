@@ -1,4 +1,5 @@
 import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
+import { MAX_SPELL_LEVEL } from '@/lib/constants/spells/spells';
 import {
     SPELL_COST_KEYS as COST_KEYS,
     SPELL_SAVE_ON_SUCCESS_KEYS,
@@ -12,7 +13,14 @@ export type { SpellFormData };
 
 export const getDefaultSpellFormData = defaultSpellForm;
 
-export const SPELL_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** The levels to pick from; a stored one above the system's highest stays listed */
+export const spellLevelsUpTo = (max: number, current: number) => {
+    const levels = Array.from({ length: max + 1 }, (_, i) => i);
+
+    return current > max ? [...levels, current] : levels;
+};
+
+export const SPELL_LEVELS = spellLevelsUpTo(MAX_SPELL_LEVEL, 0);
 
 export const SPELL_COST_KEYS = [...COST_KEYS];
 

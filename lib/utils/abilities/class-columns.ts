@@ -1,6 +1,7 @@
 import type { ErrorParams } from '@/lib/constants/api-errors';
 import type { Ability } from '@/lib/utils/abilities/schema';
 import { type AnyEffect } from '@/lib/utils/abilities/schema';
+import { checkBranches } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import type { OwnerColumn } from '@/types/characters/hero-classes';
 
 type Path = (string | number)[];
@@ -43,11 +44,8 @@ function effectRefs(e: AnyEffect, path: Path): ColumnRef[] {
     if (e.kind === 'check')
         return [
             ...keyRefs(e, ['bonus', 'atLeast'], path),
-            ...e.success.flatMap((o, i) =>
-                effectRefs(o, [...path, 'success', i])
-            ),
-            ...(e.failure ?? []).flatMap((o, i) =>
-                effectRefs(o, [...path, 'failure', i])
+            ...checkBranches(e).flatMap(({ key, effects }) =>
+                effects.flatMap((o, i) => effectRefs(o, [...path, key, i]))
             ),
         ];
 

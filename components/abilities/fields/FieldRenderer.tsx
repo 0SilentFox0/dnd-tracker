@@ -13,7 +13,7 @@ import { NumberListField } from './NumberListField';
 import { SaveAbilityField } from './SaveAbilityField';
 import { SaveEndsField } from './SaveEndsField';
 import { ScaleSelectField } from './ScaleSelectField';
-import { SelectInput } from './SelectInput';
+import { MetaSelect, SelectInput } from './SelectInput';
 import { SpellPickerField } from './SpellPickerField';
 import { SpellSchoolField } from './SpellSchoolField';
 import { StatSelect } from './StatSelect';
@@ -96,7 +96,7 @@ export function FieldRenderer({
             case 'strings':
                 return <TextField {...props} />;
             case 'select':
-                return <SelectInput {...props} />;
+                return <MetaSelect {...props} />;
             case 'target':
                 return (
                     <SelectInput

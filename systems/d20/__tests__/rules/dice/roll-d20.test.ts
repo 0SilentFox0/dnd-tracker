@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { seq } from '@/lib/utils/abilities/__tests__/fixtures';
-import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
+import { rollD20WithMode } from '@/systems/_shared/rules/d20roll/roll-d20';
 
 describe('rollD20WithMode', () => {
     it('normal rolls a single die', () => {

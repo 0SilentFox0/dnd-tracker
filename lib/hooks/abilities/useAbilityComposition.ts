@@ -38,13 +38,16 @@ import {
     MANEUVERS,
     STAT_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
-import { hasSaves } from '@/lib/utils/rules/saves';
+import { hasDegrees, hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import {
     type Composition,
     composition,
     moduleMetaOf,
 } from '@/lib/utils/rules/systems/catalog';
+import { limitOf } from '@/lib/utils/rules/systems/limits';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 const NO_LIMITS: ReadonlySet<string> = new Set();
@@ -64,6 +67,8 @@ export function useAbilityComposition(campaignId: string) {
 
         const slots = !system || hasSpellSlots({ system });
 
+        const degrees = !!system && hasDegrees({ system });
+
         const freeStrikes = !c || !!moduleMetaOf(c.base)?.freeStrikes;
 
         const offers = (word: string) =>
@@ -77,6 +82,20 @@ export function useAbilityComposition(campaignId: string) {
             (tempHp || !needsTempHp(e)) &&
             offers(e.flag ?? e.kind);
 
+        const skills = system && ruleSystemOf({ system }).sheet?.skills;
+
+        const ownSkills = skills?.length
+            ? new Set<string>(skills.map((s) => s.id))
+            : null;
+
+        /** A skill picker offers the campaign's skills */
+        const offersOption = (field: FieldMeta, value: string) =>
+            offers(value) &&
+            (!ownSkills ||
+                !/(^|\.)skills?$/.test(field.name) ||
+                !isSkillKey(value) ||
+                ownSkills.has(value));
+
         /** A new effect whose default option means nothing here takes the first that does */
         const fitted = (effect: Effect): Effect =>
             effect.kind === 'maneuver' && !offers(effect.maneuver)
@@ -89,6 +108,9 @@ export function useAbilityComposition(campaignId: string) {
         return {
             composition: c,
             tempHp,
+            degrees,
+            /** The range of the DC of an ability's own save */
+            saveDc: limitOf(system && { system }, 'dc', { min: 1, max: 30 }),
             /** Whether the word (a field, trigger, condition or option) means anything in these rules */
             offers,
             offersKind: (kind: string) => inside({ kind }),
@@ -97,16 +119,21 @@ export function useAbilityComposition(campaignId: string) {
                 fitted(changeEffectKind(...args)),
             offersField: (field: FieldMeta, effect: object) =>
                 ((tempHp || !field.needsTempHp) &&
+                    (degrees || !field.needsDegrees) &&
                     offers(field.name.split('.')[0])) ||
                 getAtPath(effect, field.name) !== undefined,
             narrowed: (field: FieldMeta, effect: object): FieldMeta =>
-                field.options?.some(({ value }) => !offers(value))
+                field.options?.some(
+                    ({ value }) => !offersOption(field, value)
+                )
                     ? {
                           ...field,
                           options: field.options.filter(
                               ({ value }) =>
-                                  offers(value) ||
-                                  value === getAtPath(effect, field.name)
+                                  offersOption(field, value) ||
+                                  [getAtPath(effect, field.name)]
+                                      .flat()
+                                      .includes(value)
                           ),
                       }
                     : field,

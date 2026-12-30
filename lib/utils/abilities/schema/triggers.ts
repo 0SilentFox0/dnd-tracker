@@ -5,6 +5,7 @@ import { SYSTEM_TRIGGER_SCHEMAS } from './system-triggers';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
 
 export { isActionScopedTrigger } from './kinds';
@@ -94,7 +95,7 @@ export const TriggerSchema = z.discriminatedUnion('event', [
             .optional(),
         school: z.string().min(1).optional(),
         spellLevels: z
-            .array(z.number().int().min(1).max(9))
+            .array(z.number().int().min(1).max(SPELL_RANK_CAP))
             .max(LIST_LIMITS.parts)
             .min(1)
             .optional(),

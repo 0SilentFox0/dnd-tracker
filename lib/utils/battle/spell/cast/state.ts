@@ -3,6 +3,7 @@ import type { SummonRequest } from '@/lib/utils/abilities/engine/core/types';
 import type { Suppression } from '@/lib/utils/abilities/engine/effects/suppression';
 import type { Effect, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { ActionFlow } from '@/lib/utils/battle/common/action-flow';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import { newBattleAction } from '@/lib/utils/battle/common/new-action';
 import { logFields } from '@/lib/utils/battle/log/lines';
 import type { OpenSpellHit } from '@/lib/utils/battle/spell/cast/hit/spell-hit';
@@ -41,7 +42,7 @@ export interface Outcome {
     /** Passed the spell's tested resolution and takes only the reduced damage: no rider effects */
     resisted?: true;
     attack?: { kind: AttackType; crit: boolean };
-    save?: { success: boolean; margin: number };
+    save?: { success: boolean; margin: number; degree?: Degree };
 }
 
 export interface SuppressionRoll {

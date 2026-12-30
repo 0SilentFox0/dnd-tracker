@@ -6,6 +6,10 @@ import { NumberInput } from '@/components/ui/number-input';
 import { SelectField } from '@/components/ui/select-field';
 import type { CharacterSystemColumn } from '@/lib/constants/stat-columns';
 import { useText } from '@/lib/i18n/react/use-text';
+import {
+    DEFAULT_LIMITS,
+    type Range,
+} from '@/lib/utils/rules/systems/limits';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
 import type { RuleSystemDefinition } from '@/lib/utils/rules/systems/types';
 import type { Race } from '@/types/content/races';
@@ -32,7 +36,7 @@ const NUMBER_FIELDS: Array<{
     /** Saved for an emptied field: left out of the PATCH, the old value would come back */
     emptyValue?: number;
 }> = [
-    { key: 'level', required: true, min: 1, max: 30 },
+    { key: 'level', required: true },
     { key: 'armorClass', column: 'armorClass', required: true, min: 0 },
     { key: 'maxHp', required: true, min: 1 },
     { key: 'speed', column: 'speed', required: true, min: 0 },
@@ -46,13 +50,17 @@ const GRID_SIZES = ['1', '2', '3', '4'] as const;
 
 interface UnitBasicInfoProps {
     formData: Partial<Unit>;
-    options: { races: Race[]; systemDef?: RuleSystemDefinition };
+    options: {
+        races: Race[];
+        systemDef?: RuleSystemDefinition;
+        limits?: { unitLevel: Range };
+    };
     onChange: (data: Partial<Unit>) => void;
 }
 
 export function UnitBasicInfo({
     formData,
-    options: { races, systemDef },
+    options: { races, systemDef, limits },
     onChange,
 }: UnitBasicInfoProps) {
     const t = useTranslations('units.basic');
@@ -65,9 +73,11 @@ export function UnitBasicInfo({
 
     const owned = systemDef && statColumnsOf(systemDef);
 
+    const level = limits?.unitLevel ?? DEFAULT_LIMITS.unitLevel;
+
     const fields = NUMBER_FIELDS.filter(
         ({ column }) => !column || !owned || owned.has(column)
-    );
+    ).map((field) => (field.key === 'level' ? { ...field, ...level } : field));
 
     return (
         <div className="ds-fields">

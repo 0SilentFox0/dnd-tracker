@@ -392,5 +392,6 @@
     "loreTitle": "Give your chapter a title",
     "loreDuplicate": "Chapters must not repeat",
     "loreTooLarge": "The world lore is too large"
-  }
+  },
+  "critBranchesIdle": "This system has no degrees of success: the critical branches will not run."
 }

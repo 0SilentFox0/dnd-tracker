@@ -17,7 +17,7 @@ export type EntryWarning =
           code: 'unknownFields' | 'unknownVariables' | 'conditionOutside';
           names: string[];
       }
-    | { code: 'iconDropped' | 'renamed' };
+    | { code: 'iconDropped' | 'renamed' | 'critBranches' };
 
 export interface RuleText {
     title: string;

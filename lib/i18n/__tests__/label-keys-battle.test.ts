@@ -3,11 +3,11 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { CombatStatus } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
 import { actionsOf } from '@/lib/utils/battle/actions/access';
 import { HEALTH_LABEL } from '@/lib/utils/battle/view';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 describe('battle has translations', () => {
     expectLabelKeys('battle', 'view.health', Object.keys(HEALTH_LABEL));
@@ -40,7 +40,7 @@ describe('battle has translations', () => {
     expectLabelKeys(
         'gameTerms',
         'damageTypes',
-        DAMAGE_ELEMENT_OPTIONS.map((o) => o.value)
+        moduleVocab('damageTypes').map((o) => o.id)
     );
     expectLabelKeys('battleCommon', 'weather', [...WEATHER_KINDS, 'clear']);
     expectLabelKeys('spells', 'fx.badges', [

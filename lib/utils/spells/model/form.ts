@@ -6,6 +6,11 @@ import { issueParams } from '@/lib/i18n/translate/translate-issue';
 import { createSpellSchema } from '@/lib/schemas/content/spells';
 import { parseSpellFx } from '@/lib/utils/battle/fx/spell-fx-schema';
 import { type EditPatch, editPatch } from '@/lib/utils/content/edit-patch';
+import {
+    DEFAULT_LIMITS,
+    type SystemLimits,
+} from '@/lib/utils/rules/systems/limits';
+import { limitIssue } from '@/lib/utils/rules/systems/nested-limits';
 import type { Spell, SpellFormData } from '@/types/content/spells';
 
 export function defaultSpellForm(): SpellFormData {
@@ -249,8 +254,12 @@ export interface SpellFormIssue {
     params?: ErrorParams;
 }
 
-/** First problem the server schema would reject, or null; `fieldKey`/`message` are translation keys. */
-export function spellFormIssue(form: SpellFormData): SpellFormIssue | null {
+/** First problem the server would reject, or null; `fieldKey`/`message` are translation keys. */
+export function spellFormIssue(
+    form: SpellFormData,
+    { spellRank }: Pick<Required<SystemLimits>, 'spellRank'> = DEFAULT_LIMITS,
+    stored?: Pick<SpellFormData, 'level'>
+): SpellFormIssue | null {
     if (!form.name.trim())
         return {
             fieldKey: null,
@@ -259,9 +268,18 @@ export function spellFormIssue(form: SpellFormData): SpellFormIssue | null {
 
     const parsed = createSpellSchema.safeParse(payloadInput(form));
 
-    if (parsed.success) return null;
+    const issue = parsed.error?.issues[0];
 
-    const issue = parsed.error.issues[0];
+    // the schema admits the widest rank of any system; a stored one is saved back as it is
+    const rank =
+        form.level === stored?.level
+            ? undefined
+            : limitIssue(form.level, spellRank);
+
+    if (rank && issue?.path[0] !== 'name')
+        return { fieldKey: issueFieldKey(['level']), ...rank };
+
+    if (!issue) return null;
 
     return {
         fieldKey: issueFieldKey(issue.path),

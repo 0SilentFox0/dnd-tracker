@@ -1,6 +1,7 @@
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { ContentError } from '@/lib/server/content/errors';
+import { assertEffectLimits } from '@/lib/server/content/system-limits';
 import {
     effectKey,
     type EffectOwnership,
@@ -28,6 +29,8 @@ export function assertEffectsInComposition(
     own: EffectOwnership = SYSTEM_EFFECT_OWNERSHIP
 ): void {
     if (!abilities?.length) return;
+
+    assertEffectLimits(system, abilities, existing);
 
     const c = composition(system);
 

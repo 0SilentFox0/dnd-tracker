@@ -13,10 +13,12 @@ import {
     updateSpellSchema,
 } from '@/lib/schemas';
 import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { parseInput, toJsonInput } from '@/lib/server/content/errors';
 import { ContentError } from '@/lib/server/content/errors';
+import { spellLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
@@ -25,6 +27,7 @@ import { loadBookSpellsByIds } from '@/lib/server/spells/book-spells-by-ids';
 import { resolveIngredientsUpdate } from '@/lib/server/spells/ingredients-update';
 import { readSpellRows } from '@/lib/server/spells/read-spells';
 import { saveKeysOf } from '@/lib/utils/abilities/saves-in-system';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { assertManualActivation } from '@/lib/utils/spells/model/execution';
 import {
     UTILITY_ONLY_ISSUE,
@@ -44,6 +47,17 @@ const effectOwners = ({ spellEffects, resolution, targeting }: SpellMechanics) =
     spellEffects?.length || saveKeysOf([resolution, targeting]).length
         ? [{ effects: spellEffects ?? [], resolution, targeting }]
         : undefined;
+
+const checkLimits = (
+    actor: Actor,
+    value: CreateSpellInput | UpdateSpellInput,
+    stored: SpellRow | null
+) =>
+    assertCampaignLimits(
+        actor,
+        spellLimitValues(value),
+        stored ? spellLimitValues(stored) : []
+    );
 
 export const spellsResource = defineResource<
     SpellRow,
@@ -84,8 +98,10 @@ export const spellsResource = defineResource<
             ...(purpose === 'read' && { include: withGroup }),
         }),
     effectOwnersOf: (value) => effectOwners(value as SpellMechanics),
+    checkLimits,
     create: async (actor, data) => {
         await assertCampaignEffects(actor, effectOwners(data));
+        await checkLimits(actor, data, null);
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.groupId,
         });
@@ -167,6 +183,7 @@ export const spellsResource = defineResource<
                 },
             ])
         );
+        await checkLimits(actor, data, existing);
         await assertCampaignRefs(actor.campaignId, {
             spellGroup: data.groupId,
         });

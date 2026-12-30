@@ -5,10 +5,8 @@ import {
     ABILITY_SCORE_CAP,
     type AbilityKey,
 } from '@/lib/constants/abilities';
-import {
-    SKILL_KEYS,
-    type SkillKey,
-} from '@/lib/utils/rules/systems/skill-keys';
+import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 import {
     isUnmet,
     type Requirement,
@@ -173,19 +171,21 @@ export function skillRows(
 ): SkillRow[] {
     const isExpertise = choice.kind === 'expertise';
 
-    return (choice.skills?.length ? choice.skills : SKILL_KEYS).map((skill) => {
-        const picked = value.some((p) => p.id === skill);
+    return (choice.skills?.length ? choice.skills : D20_SKILL_KEYS).map(
+        (skill) => {
+            const picked = value.some((p) => p.id === skill);
 
-        const known = proficient.has(skill);
+            const known = proficient.has(skill);
 
-        return {
-            skill,
-            available: !isExpertise || known || picked,
-            owned:
-                !isExpertise &&
-                (picked ? (skillCounts?.get(skill) ?? 0) > 1 : known),
-        };
-    });
+            return {
+                skill,
+                available: !isExpertise || known || picked,
+                owned:
+                    !isExpertise &&
+                    (picked ? (skillCounts?.get(skill) ?? 0) > 1 : known),
+            };
+        }
+    );
 }
 
 export interface SpellPool {

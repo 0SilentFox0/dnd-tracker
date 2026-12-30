@@ -1,13 +1,16 @@
 import { chargesResource } from './charges';
+import type { PricedSpell } from './choice';
 import { copiesResource } from './copies';
 import { healthResource, withHealth } from './health';
 import { manaResource } from './mana';
+import { ownPayOf } from './own-pay';
 import { reserveResource } from './reserve';
 import { scaleResource } from './scale';
 
 import { ParticipantSourceType } from '@/lib/constants/battle';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { RuleSystemMagicResource } from '@/lib/utils/rules/systems/types';
@@ -51,7 +54,7 @@ function layerResource(
         case 'copies':
             return copiesResource(layer);
         case 'charges':
-            return chargesResource(layer, layers);
+            return chargesResource(layer, byRank(rules, layers));
         case 'health':
             return healthResource(layer);
         case 'scale':
@@ -61,11 +64,16 @@ function layerResource(
     }
 }
 
-/** What pays for the caster's spells: the system's resource unless the campaign marked the hero otherwise */
+/** The base's own resource of the spell, else what the hero is marked with; `null`: their spells in general */
 export function castResourceOf(
     rules: ResourceRules,
-    caster: BattleParticipant
+    caster: BattleParticipant,
+    spell: PricedSpell | null
 ): RuleSystemMagicResource | undefined {
+    const own = ownPayOf(rules, spell);
+
+    if (own) return own;
+
     const layer = caster.spellcasting?.layer;
 
     if (!layer || caster.basicInfo.sourceType === ParticipantSourceType.UNIT)

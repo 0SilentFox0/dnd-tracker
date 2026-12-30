@@ -9,6 +9,7 @@ import { BattleStatus } from '@/lib/constants/battle';
 import { CharacterStatus } from '@/lib/constants/characters';
 import { CharacterLogKind } from '@/lib/constants/characters/log';
 import { prisma } from '@/lib/db';
+import { isOwnPaidRow } from '@/lib/server/campaigns/own-paid-row';
 import { mergedRules } from '@/lib/server/campaigns/rules/merged-rules';
 import { REST_LOG_KIND } from '@/lib/server/characters/core/rest-handler';
 import { buildRestingParty } from '@/lib/server/characters/core/rest-party';
@@ -34,6 +35,7 @@ import {
 } from '@/lib/utils/rules/magic-layers/payment-lock';
 import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { MagicConversion } from '@/types/magic-conversion';
 
@@ -142,9 +144,16 @@ export async function autoCopiesFor(
         (
             await prisma.spell.findMany({
                 where: { campaignId, id: { in: ids } },
-                select: { id: true, level: true, name: true },
+                select: {
+                    id: true,
+                    level: true,
+                    name: true,
+                    ...(ruleSystemOf(rules).magic.ownPay && { casting: true }),
+                },
             })
-        ).map((s) => [s.id, s])
+        )
+            .filter((s) => !isOwnPaidRow(rules, s))
+            .map((s) => [s.id, s])
     );
 
     return new Map(

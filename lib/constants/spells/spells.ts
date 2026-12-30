@@ -10,6 +10,9 @@ export const SPELL_IDS_QUERY_MAX = 200;
 
 export const MAX_SPELL_LEVEL = 9;
 
+/** The highest rank any system may have; request schemas admit it */
+export const SPELL_RANK_CAP = 10;
+
 export const ROMAN_NUMERALS = [
     '0',
     'I',
@@ -28,7 +31,7 @@ export function spellLevelName(
     level: number,
     t: (key: string) => string
 ): string {
-    return level >= 0 && level <= MAX_SPELL_LEVEL
+    return level >= 0 && level <= SPELL_RANK_CAP
         ? t(`spellLevels.${level}`)
         : String(level);
 }

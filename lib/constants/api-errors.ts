@@ -108,6 +108,7 @@ export const API_ERRORS = {
     SYSTEM_LEVELS_UNSUPPORTED: 'errors.systemLevelsUnsupported',
     EFFECT_OUTSIDE_COMPOSITION: 'errors.effectOutsideComposition',
     LIMIT_OUTSIDE_COMPOSITION: 'errors.limitOutsideComposition',
+    LIMIT_EXCEEDED: 'errors.limitExceeded',
     TEMP_HP_UNSUPPORTED: 'errors.tempHpUnsupported',
     SAVES_UNSUPPORTED: 'errors.savesUnsupported',
     SLOTS_UNSUPPORTED: 'errors.slotsUnsupported',

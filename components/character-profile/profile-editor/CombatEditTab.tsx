@@ -51,7 +51,10 @@ export function CombatEditTab({
                         classMode={state.heroClassMode}
                     />
                 ) : (
-                    <CharacterSkillsSection skills={form.skills} />
+                    <CharacterSkillsSection
+                        skills={form.skills}
+                        list={def.sheet?.skills}
+                    />
                 ))}
         </div>
     );

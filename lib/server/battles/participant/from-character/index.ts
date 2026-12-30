@@ -9,6 +9,7 @@ import { assembleParticipant } from './stats';
 
 import { type ParticipantSide } from '@/lib/constants/battle';
 import { prisma } from '@/lib/db';
+import { isOwnPaidRow } from '@/lib/server/campaigns/own-paid-row';
 import { bakePassives } from '@/lib/utils/abilities/build/bake';
 import { resolveLimitFormulas } from '@/lib/utils/abilities/build/limit-formulas';
 import { withScales } from '@/lib/utils/abilities/build/scales';
@@ -95,6 +96,7 @@ interface SpellFacts {
     levels: SpellLevels;
     names: Record<string, string>;
     weights?: Record<string, number>;
+    own?: ReadonlySet<string>;
 }
 
 type FactRow = {
@@ -112,6 +114,13 @@ function factsOf(
     const weighing = weighingOf(rules);
 
     return {
+        ...(ruleSystemOf(rules).magic.ownPay && {
+            own: new Set(
+                rows
+                    .filter((row) => isOwnPaidRow(rules, row))
+                    .map((row) => row.id)
+            ),
+        }),
         levels: Object.fromEntries(rows.map(({ id, level }) => [id, level])),
         names: Object.fromEntries(
             rows.flatMap(({ id, name }) =>
@@ -153,9 +162,13 @@ async function loadSpells(
 
     const weighed = !!weighingOf(rules);
 
+    const readsCasting = weighed || !!ruleSystemOf(rules).magic.ownPay;
+
     // the start of a battle has read every spell of the campaign already
     const loaded =
-        weighed && named.size === 0 && context?.spells.some((s) => 'casting' in s)
+        readsCasting &&
+        named.size === 0 &&
+        context?.spells.some((s) => 'casting' in s)
             ? context.spells.filter((s) => ids.includes(s.id))
             : undefined;
 
@@ -167,7 +180,7 @@ async function loadSpells(
                 id: true,
                 level: true,
                 name: true,
-                ...(weighed && { casting: true }),
+                ...(readsCasting && { casting: true }),
             },
         }));
 

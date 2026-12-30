@@ -4,6 +4,7 @@ import { textRef } from '@/lib/i18n/translate/text-ref';
 import { findParticipant } from '@/lib/utils/abilities/engine/core/participants';
 import { conditionKeysOf } from '@/lib/utils/abilities/engine/core/run/condition-keys';
 import { applyRollUses } from '@/lib/utils/abilities/engine/core/run/usage';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import { diceBonusLine } from '@/lib/utils/battle/common/dice-bonus-line';
 import {
     emitAndSettle,
@@ -13,6 +14,7 @@ import { getEffectiveArmorClass } from '@/lib/utils/battle/participant/helpers';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { absentSaveLine } from '@/lib/utils/battle/saves/none';
+import { saveVerdict, signedMargin } from '@/lib/utils/battle/saves/verdict';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { ZoneTrigger } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
@@ -20,6 +22,8 @@ import type { BattleParticipant } from '@/types/battle';
 export interface ZoneSave {
     success: boolean;
     margin: number;
+    damageFactor: number;
+    degree?: Degree;
 }
 
 const targetNow = (run: ZoneRun, { target }: ZoneHit): BattleParticipant =>
@@ -39,7 +43,7 @@ export function rollZoneSave(
     if (saves.absent) {
         run.messages.push(absentSaveLine(target, src.spellName));
 
-        return { success: true, margin: 0 };
+        return { success: true, margin: 0, damageFactor: 0.5 };
     }
 
     const res = saves.roll({
@@ -67,16 +71,29 @@ export function rollZoneSave(
     if (res.bonusDice?.length)
         run.messages.push(diceBonusLine(target.basicInfo.name, res.bonusDice));
 
+    const verdict = saveVerdict({
+        result: res,
+        dc: src.dc,
+        onSuccess: 'half',
+        evasive: false,
+        turned: false,
+        target: saver,
+        rules: ctx.rules,
+    });
+
+    const { success, degree, damageFactor } = verdict;
+
     run.messages.push(
-        textRef('battleLog.spellFx.zoneSave', {
-            target: target.basicInfo.name,
-            spell: src.spellName,
-            ability: ability.toUpperCase(),
-            total: res.total,
-            dc: src.dc ?? '-',
-            dcOf: src.casterId,
-            success: String(res.success),
-        })
+        verdict.line ??
+            textRef('battleLog.spellFx.zoneSave', {
+                target: target.basicInfo.name,
+                spell: src.spellName,
+                ability: ability.toUpperCase(),
+                total: res.total,
+                dc: src.dc ?? '-',
+                dcOf: src.casterId,
+                success: String(success),
+            })
     );
 
     const settled = emitAndSettle(
@@ -85,7 +102,8 @@ export function rollZoneSave(
             actorId: src.casterId,
             targetId: target.basicInfo.id,
             ability,
-            success: res.success,
+            success,
+            degree,
         }),
         ctx
     );
@@ -95,9 +113,15 @@ export function rollZoneSave(
         run.messages.push(...settled.messages);
     }
 
+    const margin = src.dc === undefined ? 0 : res.total - src.dc;
+
+    if (degree === undefined) return { success, margin, damageFactor };
+
     return {
-        success: res.success,
-        margin: src.dc === undefined ? 0 : res.total - src.dc,
+        success,
+        margin: signedMargin(success, margin),
+        damageFactor,
+        degree,
     };
 }
 

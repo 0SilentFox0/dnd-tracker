@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { flagBase, linkableFlagBase } from './base';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 
 export const SPELL_FLAG_SCHEMAS = [
     z.object({
@@ -13,7 +14,7 @@ export const SPELL_FLAG_SCHEMAS = [
             .max(LIST_LIMITS.refs)
             .min(1)
             .optional(),
-        maxLevel: z.number().int().min(0).max(9).optional(),
+        maxLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
         upcastLevel: z.literal(true).optional(),
     }),
     z
@@ -42,7 +43,12 @@ export const SPELL_FLAG_SCHEMAS = [
         ...flagBase,
         flag: z.literal('noSpellcasting'),
         // own spells up to this level stay castable; granted ones stay banned
-        allowOwnUpToLevel: z.number().int().min(0).max(9).optional(),
+        allowOwnUpToLevel: z
+            .number()
+            .int()
+            .min(0)
+            .max(SPELL_RANK_CAP)
+            .optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('noRestBenefit') }),
     z.object({ ...flagBase, flag: z.literal('noFallDamage') }),

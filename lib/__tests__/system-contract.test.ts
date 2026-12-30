@@ -23,7 +23,11 @@ import {
     systemNamespaces,
 } from '@/lib/utils/rules/systems/meta';
 import { importSpecs } from '@/scripts/shared/system-ratchet/import-specs';
-import { readRequires } from '@/scripts/shared/system-requires.mjs';
+import {
+    isSystemDir,
+    readRequires,
+    SHARED_DIR,
+} from '@/scripts/shared/system-requires.mjs';
 import { PACK_HOOKS, SYSTEM_MODULE } from '@/scripts/templates/systems';
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -44,11 +48,12 @@ describe('system exhaustiveness', () => {
     it('systems/* folders are the meta modules, each with meta.ts and index.ts', () => {
         const folders = fs
             .readdirSync(path.join(ROOT, 'systems'), { withFileTypes: true })
-            .filter((d) => d.isDirectory())
+            .filter((d) => d.isDirectory() && isSystemDir(d.name))
             .map((d) => d.name)
             .sort();
 
         expect(folders).toEqual(SYSTEM_META.map((m) => m.module).sort());
+        expect(SYSTEM_META.map((m) => m.module)).not.toContain(SHARED_DIR);
 
         for (const id of folders)
             for (const file of ['meta.ts', 'index.ts'])

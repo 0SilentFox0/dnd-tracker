@@ -7,6 +7,7 @@ import {
     describeMechanic,
     describeScale,
 } from '@/lib/server/campaigns/rule-text';
+import { checkOddsOf } from '@/lib/utils/rules/mechanics/check-odds';
 import { mechanicConflicts } from '@/lib/utils/rules/mechanics/mechanic-conflicts';
 import { previewOdds } from '@/lib/utils/rules/mechanics/mechanic-preview';
 import { scaleConflicts } from '@/lib/utils/rules/scales/conflicts';
@@ -73,7 +74,7 @@ function oddsLines(
         PREVIEW_RUNS
     );
 
-    const line = (key: keyof typeof odds) =>
+    const line = (key: Exclude<keyof typeof odds, 'check'>) =>
         t(`rules.customMechanics.preview.${key}`, {
             percent: Math.round(odds[key] * 100),
         });
@@ -83,6 +84,11 @@ function oddsLines(
         ...(['extraTurn', 'skipsTurn', 'strikesBack'] as const)
             .filter((key) => odds[key] > 0)
             .map(line),
+        ...checkOddsOf(odds).map(({ key, share }) =>
+            t(`rulesBuilder.checkOdds.${key}`, {
+                percent: Math.round(share * 100),
+            })
+        ),
         t('rules.customMechanics.preview.runs', { runs: PREVIEW_RUNS }),
     ];
 }

@@ -46,7 +46,7 @@ const choice = (rules: Ruleset, slotKey?: string) =>
     castChoice(rules, { id: 'bolt', level: 1 }, slotKey);
 
 const resourceOf = (rules: Ruleset, p: BattleParticipant) =>
-    castResourceOf(rules, p)!;
+    castResourceOf(rules, p, null)!;
 
 describe('a scale pays for a spell', () => {
     it('empties the slots of the hero', () => {
@@ -95,9 +95,11 @@ describe('a scale pays for a spell', () => {
 
         const p = hero(rules);
 
-        expect(valueOf(spendShare(rules, p, choice(rules), 'half'))).toBe(
-            83 - 19
-        );
+        const spell = { id: 'bolt', level: 1 };
+
+        expect(
+            valueOf(spendShare(rules, p, spell, choice(rules), 'half'))
+        ).toBe(83 - 19);
 
         const health: Ruleset = {
             ...rules,

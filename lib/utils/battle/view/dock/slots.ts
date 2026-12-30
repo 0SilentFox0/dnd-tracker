@@ -32,9 +32,9 @@ export function spellTier(level: number): SpellTier {
     return TIERS[clamp(level, 0, 9)];
 }
 
-export type SlotLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type SlotLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
-const SLOT_LEVELS: SlotLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const SLOT_LEVELS: SlotLevel[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export function slotLevels(
     p: BattleParticipant

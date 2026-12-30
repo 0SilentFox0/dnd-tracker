@@ -39,7 +39,7 @@
 | `actionFlags.hasExtraTurn` + `takeExtraTurn` (`turn/advance-turn.ts`) | додатковий хід |
 | `forcedAction: halt` | пропуск ходу, новий ефект не потрібен |
 | `RuleSystemMagicResource` (`types-magic.ts`) | оплата заклять (етап 3) |
-| `combat.economy` зі [специфікації ORC 2e, хвиля 1](2026-12-24-orc-2e-wave1-core-shared.md) | бюджети дій (етап 2) |
+| `combat.economy` зі [специфікації ORC 2e, хвиля 1](../../archive/superpowers/specs/2026-12-24-orc-2e-wave1-core-shared.md) | бюджети дій (етап 2) |
 | `CharacterResources` із відкритими ключами, `ResourcePoolSpec` | мана і шкали без міграції |
 | `DiceGrid`, `DamageDice`, `AiRollButton` (`components/battle/hud/DiceInput.tsx`), `allowWhileCritPending` | вікно кидка й пауза бою |
 | `HudBlock`, `useHudBlock` | блоки інтерфейсу (етап 5) |

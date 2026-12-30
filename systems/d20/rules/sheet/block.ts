@@ -67,7 +67,7 @@ export const d20SheetBlock: SheetBlock = (ctx) => {
 
     const skillLevels = effectiveSkillLevels(
         c.skills,
-        d20HalfProficiency(classes ?? [])
+        d20HalfProficiency(classes ?? []) ? D20_SKILLS.map((s) => s.id) : []
     );
 
     const skills = D20_SKILLS.map(({ id: key, ability }) => {

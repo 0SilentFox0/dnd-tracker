@@ -40,7 +40,7 @@ import {
     READY_MECHANIC_IDS,
     type ReadyMechanicId,
 } from '@/lib/utils/rules/mechanics/ready/ids';
-import { hasSaves } from '@/lib/utils/rules/saves';
+import { hasDegrees, hasSaves } from '@/lib/utils/rules/saves';
 import {
     DEFAULT_SCALE_BOUND,
     READY_SCALES,
@@ -91,6 +91,9 @@ function offeredBy(rules: Ruleset) {
         (hasSpellSlots(rules) || !needsSlots(w)) &&
         !MECHANIC_FORBIDDEN.keys.includes(w);
 
+    const field = (f: FieldMeta) =>
+        (hasDegrees(rules) || !f.needsDegrees) && word(f.name.split('.')[0]);
+
     const effect = (e: { kind: string; flag?: string }) =>
         isEffectInComposition(e, c, SYSTEM_EFFECT_OWNERSHIP) &&
         (hasTempHp(rules) || !needsTempHp(e)) &&
@@ -110,7 +113,7 @@ function offeredBy(rules: Ruleset) {
         !foreignEvents.has(e) &&
         word(e);
 
-    return { c, word, effect, event };
+    return { c, word, field, effect, event };
 }
 
 type Offered = ReturnType<typeof offeredBy>;
@@ -131,7 +134,7 @@ const rowText = (
     name: string,
     fields: readonly FieldMeta[]
 ) => {
-    const shown = fields.filter((f) => offered.word(f.name.split('.')[0]));
+    const shown = fields.filter(offered.field);
 
     return shown.length
         ? `${name}(${shown.map((f) => fieldText(offered, f)).join(', ')})`

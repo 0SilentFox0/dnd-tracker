@@ -222,6 +222,67 @@ export const D20_META = {
             { id: 'stealth', ability: 'dexterity' },
             { id: 'survival', ability: 'wisdom' },
         ],
+        damageTypes: [
+            {
+                id: 'fire',
+                label: 'gameTerms.damageTypes.fire',
+            },
+            {
+                id: 'cold',
+                label: 'gameTerms.damageTypes.cold',
+            },
+            {
+                id: 'lightning',
+                label: 'gameTerms.damageTypes.lightning',
+            },
+            {
+                id: 'acid',
+                label: 'gameTerms.damageTypes.acid',
+            },
+            {
+                id: 'poison',
+                label: 'gameTerms.damageTypes.poison',
+            },
+            {
+                id: 'necrotic',
+                label: 'gameTerms.damageTypes.necrotic',
+            },
+            {
+                id: 'radiant',
+                label: 'gameTerms.damageTypes.radiant',
+            },
+            {
+                id: 'thunder',
+                label: 'gameTerms.damageTypes.thunder',
+            },
+            {
+                id: 'psychic',
+                label: 'gameTerms.damageTypes.psychic',
+            },
+            {
+                id: 'force',
+                label: 'gameTerms.damageTypes.force',
+            },
+            {
+                id: 'bludgeoning',
+                family: 'physical',
+                label: 'gameTerms.damageTypes.bludgeoning',
+            },
+            {
+                id: 'piercing',
+                family: 'physical',
+                label: 'gameTerms.damageTypes.piercing',
+            },
+            {
+                id: 'slashing',
+                family: 'physical',
+                label: 'gameTerms.damageTypes.slashing',
+            },
+            {
+                id: 'bleed',
+                label: 'gameTerms.damageTypes.bleed',
+            },
+        ],
         unitRatings: [
             { id: '0', value: 0 },
             { id: '1/8', value: 0.125 },

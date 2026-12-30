@@ -1,3 +1,5 @@
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
+
 export enum ArtifactRarity {
     COMMON = 'common',
     UNCOMMON = 'uncommon',
@@ -107,16 +109,21 @@ export const ITEM_LIMITS = {
     specialName: 100,
     specialDescription: 1000,
     cost: [0, 50],
-    castLevel: [0, 9],
+    castLevel: [0, SPELL_RANK_CAP],
     dc: [1, 40],
     attackBonus: [-10, 30],
-    upcastMaxLevel: [1, 9],
+    upcastMaxLevel: [1, SPELL_RANK_CAP],
     upcastExtraCost: [1, 50],
     options: 50,
     label: 60,
     spells: 500,
     keyPattern: /^[a-z][a-z0-9_-]{0,39}$/,
 } as const;
+
+export const ITEM_DC_RANGE = {
+    min: ITEM_LIMITS.dc[0],
+    max: ITEM_LIMITS.dc[1],
+};
 
 export const ITEM_KINDS = ['weapon', 'armor', 'shield'] as const;
 

@@ -9,7 +9,7 @@ import {
     stableJson,
 } from '@/lib/server/systems/kit/compendium';
 import { array, num, object, str } from '@/lib/utils/common/records/json-read';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 
 export const effectiveEdition = (value: unknown, fallback: unknown): Edition =>
     value === 'classic' || value === 'one'
@@ -28,7 +28,7 @@ export const ABILITIES: Readonly<Record<string, string>> = {
 };
 export const SAVE_HALF = /\bhalf as much damage\b/i;
 export const SKILLS = Object.fromEntries(
-    SKILL_KEYS.map((s) => [s.toLowerCase(), s])
+    D20_SKILL_KEYS.map((s) => [s.toLowerCase(), s])
 );
 export const titled = (v: string): string =>
     v
@@ -154,7 +154,7 @@ export function skills(
 
         const { count, from } =
             row.any !== undefined
-                ? { count: num(row.any), from: [...SKILL_KEYS] }
+                ? { count: num(row.any), from: [...D20_SKILL_KEYS] }
                 : skillChoice(
                       row.choose,
                       `${ctx.path}.skillProficiencies[${i}].choose`,

@@ -19,6 +19,7 @@ import {
 import {
     buildSpellResultFx,
     castDetailsOf,
+    castSavesOf,
     wasCountered,
 } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
@@ -52,24 +53,18 @@ export function useSpellCastSubmit({
     const finish = (changes: HpChanges, seen: Set<number>, live = true) => {
         if (live) dispatch({ type: 'SUCCESS' });
 
+        const log = scene.readBattle()?.battleLog ?? [];
+
+        const by = caster?.basicInfo.id;
+
         result.show(
             buildSpellResultFx(
                 selected?.name ?? t('fallbackName'),
                 changes,
                 state.targetIds.length,
-                caster
-                    ? castDetailsOf(
-                          scene.readBattle()?.battleLog ?? [],
-                          seen,
-                          caster.basicInfo.id
-                      )
-                    : undefined,
-                !!caster &&
-                    wasCountered(
-                        scene.readBattle()?.battleLog ?? [],
-                        seen,
-                        caster.basicInfo.id
-                    )
+                by ? castDetailsOf(log, seen, by) : undefined,
+                !!by && wasCountered(log, seen, by),
+                by ? castSavesOf(log, seen, by) : undefined
             )
         );
         onDone?.();

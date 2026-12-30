@@ -4,6 +4,8 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { AttackType, RECHARGE_THRESHOLDS } from '@/lib/constants/battle';
 import { WEAPON_TRAITS } from '@/lib/constants/content/weapon-traits';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
+import { DC_CAP, UNIT_LEVEL_FLOOR } from '@/lib/constants/system-limits';
 import { SystemDataSchema } from '@/lib/schemas/common';
 import { AbilitiesSchema } from '@/lib/utils/abilities/schema';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
@@ -131,8 +133,8 @@ export const UnitSpellGrantSchema = z
                 z.literal(RECHARGE_THRESHOLDS[2]),
             ])
             .optional(),
-        castLevel: z.number().int().min(1).max(9).optional(),
-        dc: z.number().int().min(5).max(30).optional(),
+        castLevel: z.number().int().min(1).max(SPELL_RANK_CAP).optional(),
+        dc: z.number().int().min(1).max(DC_CAP).optional(),
         attackBonus: z.number().int().min(-5).max(20).optional(),
         legendaryOnly: z.boolean().optional(),
     })
@@ -149,7 +151,7 @@ export const UnitSpellGrantSchema = z
 export const UnitSpellcastingSchema = z
     .object({
         ability: z.enum(ABILITY_KEYS).optional(),
-        dc: z.number().int().min(5).max(30).optional(),
+        dc: z.number().int().min(1).max(DC_CAP).optional(),
         attackBonus: z.number().int().min(-5).max(20).optional(),
         spells: z
             .array(UnitSpellGrantSchema)
@@ -181,7 +183,7 @@ const monsterCreateFields = {
 };
 
 const unitStatFields = {
-    level: z.number().min(1).max(30).default(1),
+    level: z.number().min(UNIT_LEVEL_FLOOR).max(30).default(1),
     strength: z.number().min(1).max(30).default(10),
     dexterity: z.number().min(1).max(30).default(10),
     constitution: z.number().min(1).max(30).default(10),
@@ -225,7 +227,7 @@ export const createUnitSchema = z.object({
 export const updateUnitSchema = z.object({
     name: z.string().trim().min(1).max(100).optional(),
     raceId: z.string().min(1).nullable().optional(),
-    level: z.number().min(1).max(30).optional(),
+    level: z.number().min(UNIT_LEVEL_FLOOR).max(30).optional(),
     strength: z.number().min(1).max(30).optional(),
     dexterity: z.number().min(1).max(30).optional(),
     constitution: z.number().min(1).max(30).optional(),

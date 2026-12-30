@@ -18,7 +18,7 @@ import {
 } from '@/lib/utils/battle/spell/pay/choice';
 import {
     isFallbackHealth,
-    layerOf,
+    layerFor,
     payOptions,
 } from '@/lib/utils/battle/spell/pay/reader';
 import { isGrantLive } from '@/lib/utils/battle/spell/source/inline-grant';
@@ -52,15 +52,16 @@ export function slotLevelsFor(
 ): number[] {
     const slots = p.spellcasting?.spellSlots ?? {};
 
-    const levels = layerOf(p)
-        ? payOptions(rules, p, spell).flatMap((o) =>
-              isFallbackHealth(p, o.key) ? [] : [o.castLevel]
-          )
-        : slotRestoreOrder(slots).flatMap((key) => {
-              const chosen = resolveChosenSlot(p, spell.level, key);
+    const levels =
+        layerFor(rules, p, spell)
+            ? payOptions(rules, p, spell).flatMap((o) =>
+                  isFallbackHealth(p, o.key) ? [] : [o.castLevel]
+              )
+            : slotRestoreOrder(slots).flatMap((key) => {
+                  const chosen = resolveChosenSlot(p, spell.level, key);
 
-              return chosen.ok ? [chosen.castLevel] : [];
-          });
+                  return chosen.ok ? [chosen.castLevel] : [];
+              });
 
     return [...new Set(levels)].sort((a, b) => a - b);
 }
@@ -115,7 +116,7 @@ function offerFor(
     if (!p.spellcasting.knownSpells.includes(spell.id)) return null;
 
     // a free cast costs a campaign payment nothing, so it needs no level of it
-    const layer = layerOf(p);
+    const layer = layerFor(args.rules, p, spell);
 
     if (layer && isFree(layer, castChoice(args.rules, spell)))
         return { ...base, slotLevels: [] };

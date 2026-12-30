@@ -297,7 +297,7 @@ describe('readers of a campaign payment', () => {
                 participants: [caster, participant('orc')],
                 groupId: 'chaos',
                 cost: {
-                    resource: castResourceOf(DEFAULT_RULES, caster),
+                    resource: castResourceOf(DEFAULT_RULES, caster, null),
                     choice: castChoice(DEFAULT_RULES, spell),
                 },
                 rng: () => 0.9,

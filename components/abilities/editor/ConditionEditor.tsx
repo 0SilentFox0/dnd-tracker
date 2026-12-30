@@ -148,7 +148,9 @@ export function ConditionEditor({
 
     const tr = useTranslator('abilityRegistry');
 
-    const { offers } = useAbilityComposition(useAbilityEditor().campaignId);
+    const { offers, degrees } = useAbilityComposition(
+        useAbilityEditor().campaignId
+    );
 
     const withScale = useScaleDefaults();
 
@@ -209,7 +211,12 @@ export function ConditionEditor({
                 />
             ) : (
                 <div className="grid grid-cols-6 items-end gap-2 [&>*]:min-w-0">
-                    {CONDITION_REGISTRY[condition.type].fields.map((f) => (
+                    {CONDITION_REGISTRY[condition.type].fields.filter(
+                        (f) =>
+                            !f.needsDegrees ||
+                            degrees ||
+                            getAtPath(condition, f.name) !== undefined
+                    ).map((f) => (
                         <FieldRenderer
                             key={f.name}
                             meta={f}

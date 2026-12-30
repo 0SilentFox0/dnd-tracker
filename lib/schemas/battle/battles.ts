@@ -5,9 +5,9 @@ import {
     MAP_EDGES_PER_OP,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { BATTLE_SETUP_LIMITS } from '@/lib/constants/battle/units';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { systemInputSchema } from '@/lib/schemas/battle/attack-body';
 import {
     setupParticipantSchema,
@@ -27,6 +27,7 @@ import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
+import { vocabIds } from '@/lib/utils/rules/systems/vocab';
 
 export { attackBodyInputSchema, attackBodySchema } from '@/lib/schemas/battle/attack-body';
 export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/maps/grid-keys';
@@ -108,10 +109,11 @@ export const moveSchema = z.object({
     returnToStart: z.literal(true).optional(),
 });
 
-const HAZARD_DAMAGE_TYPES = DAMAGE_ELEMENT_OPTIONS.map((o) => o.value) as [
-    string,
-    ...string[],
-];
+/** Any system's type; the write checks the one of the campaign */
+const hazardDamageType = z
+    .string()
+    .max(40)
+    .refine((id) => vocabIds('damageTypes').has(id));
 
 export const mapTerrainSchema = z.object({
     cells: z
@@ -128,7 +130,7 @@ export const mapTerrainSchema = z.object({
             damage: z
                 .object({
                     dice: z.string().regex(HAZARD_DICE_PATTERN),
-                    type: z.enum(HAZARD_DAMAGE_TYPES),
+                    type: hazardDamageType,
                 })
                 .optional(),
         })
@@ -213,7 +215,7 @@ const castSpellShape = {
     legendaryKey: z.string().min(1).optional(),
     spellId: z.string(),
     grantKey: z.string().min(1).max(300).optional(),
-    castLevel: z.number().int().min(0).max(9).optional(),
+    castLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     targetIds: z.array(z.string()).max(LIST_LIMITS.targets).default([]),
     targetCell: mapCellSchema.optional(),
     passengerId: z.string().min(1).max(64).optional(),
@@ -250,7 +252,7 @@ const castSpellShape = {
     inputCount: z.number().int().min(0).max(40).optional(),
     slotKey: z
         .string()
-        .regex(/^([1-9]|pact|(pay|hp):[0-9])$/)
+        .regex(/^([1-9]|10|pact|(pay|hp):([0-9]|10))$/)
         .optional(),
     castRoll: z.number().int().min(1).max(100).optional(),
     serverRoll: z.literal(true).optional(),
@@ -272,7 +274,7 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         action: z.literal('counter'),
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),
-        slotLevel: z.number().int().min(0).max(9).optional(),
+        slotLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     }),
     z.object({
         action: z.literal('react'),
@@ -284,7 +286,7 @@ export const counterWindowSchema = z.discriminatedUnion('action', [
         windowId: counterWindowIdSchema,
         reactorId: z.string().min(1),
         optionId: z.string().min(1).max(200),
-        slotLevel: z.number().int().min(0).max(9).optional(),
+        slotLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     }),
     z.object({
         action: z.literal('pass'),

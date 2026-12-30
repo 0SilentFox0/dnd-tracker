@@ -26,7 +26,10 @@ import { applyEffect } from '@/lib/utils/abilities/registry/effects';
 import type { NonRandomEffect } from '@/lib/utils/abilities/schema';
 import { emitAndSettle } from '@/lib/utils/battle/common/emit-events';
 import { removeSpellZones } from '@/lib/utils/battle/grid/obstacles/terrain';
-import { hasOwnDamage } from '@/lib/utils/battle/spell/cast/effect-queries';
+import {
+    hasOwnDamage,
+    isDamageEffect,
+} from '@/lib/utils/battle/spell/cast/effect-queries';
 import { hasTag } from '@/lib/utils/battle/spell/zones/barrier';
 import { tagCarried } from '@/lib/utils/battle/spell/zones/carry';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -226,18 +229,23 @@ function applyZoneEffects(
 
     const rolled = src.dice ? rollDice(src.dice, rng) : undefined;
 
-    const event = {
+    const factor = save?.damageFactor ?? 1;
+
+    // a factor above one multiplies damage only, never healing or an applied effect
+    const eventOf = (effectFactor: number) => ({
         type: 'spellCast' as const,
         phase: 'after' as const,
         actorId: src.casterId,
         targetIds: [targetId],
         ...(rolled !== undefined && {
-            roll: save?.success ? Math.floor(rolled / 2) : rolled,
+            roll: Math.floor(rolled * effectFactor),
         }),
-    };
+    });
 
-    const halved = (effect: NonRandomEffect): NonRandomEffect =>
-        save?.success && effect.kind === 'dealDamage' && hasOwnDamage(effect)
+    const event = eventOf(Math.min(1, factor));
+
+    const scaled = (effect: NonRandomEffect): NonRandomEffect =>
+        factor !== 1 && effect.kind === 'dealDamage' && hasOwnDamage(effect)
             ? {
                   ...effect,
                   amount: Math.floor(
@@ -249,12 +257,16 @@ function applyZoneEffects(
                           rng,
                           participants: run.participants,
                           rules,
-                      }) / 2
+                      }) * factor
                   ),
               }
             : effect;
 
-    const applyOne = (effect: NonRandomEffect, i: number) => {
+    const applyOne = (
+        effect: NonRandomEffect,
+        i: number,
+        rollFactor = factor
+    ) => {
         const r = applyEffect({
             participants: run.participants,
             ability: zoneAbility(src),
@@ -262,8 +274,8 @@ function applyZoneEffects(
             ownerId: src.casterId,
             effect,
             targetIds: [targetId],
-            event,
-            ctx: { round, rng, map, rules },
+            event: isDamageEffect(effect) ? eventOf(rollFactor) : event,
+            ctx: { round, rng, map, rules, damageSource: 'zone' },
         });
 
         run.participants = r.participants;
@@ -291,15 +303,15 @@ function applyZoneEffects(
     };
 
     trigger.effects.forEach((effect, i) => {
-        if (effect.kind !== 'when') return applyOne(halved(effect), i);
+        if (effect.kind !== 'when') return applyOne(scaled(effect), i);
 
         const current =
             findParticipant(run.participants, src.casterId) ?? owner;
 
         // a branch that asks for the save already names its own amount for each result
-        const taken = conditionReadsSave(effect.if)
-            ? (branch: NonRandomEffect) => branch
-            : halved;
+        const readsSave = conditionReadsSave(effect.if);
+
+        const taken = readsSave ? (branch: NonRandomEffect) => branch : scaled;
 
         // the creature in the zone stands as actor so `actorIsEnemy` splits foes from allies
         whenBranch(effect, {
@@ -308,7 +320,9 @@ function applyZoneEffects(
             participants: run.participants,
             event: { ...event, actorId: targetId },
             ctx: { rules, map, save },
-        }).forEach((branch) => applyOne(taken(branch), i));
+        }).forEach((branch) =>
+            applyOne(taken(branch), i, readsSave ? Math.min(1, factor) : factor)
+        );
     });
 }
 

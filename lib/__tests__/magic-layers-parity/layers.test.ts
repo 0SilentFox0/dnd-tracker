@@ -114,7 +114,7 @@ function problemsOf(step: Step, rules: Ruleset, scene: never): string[] {
         if (!layer || p.combatStats.currentHp <= 0) continue;
 
         for (let level = 1; level <= 9; level++) {
-            const paid = spendShare(rules, p, {
+            const paid = spendShare(rules, p, { id: 'any', level }, {
                 level,
                 slotKey: `hp:${level}`,
             });

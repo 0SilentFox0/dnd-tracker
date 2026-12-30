@@ -122,6 +122,12 @@ const FROZEN: Record<VocabKind, string[]> = {
         ...['0', '1/8', '1/4', '1/2'],
         ...Array.from({ length: 30 }, (_, i) => String(i + 1)),
     ],
+    damageTypes: [
+        ...['fire', 'cold', 'lightning', 'acid', 'poison', 'necrotic'],
+        ...['radiant', 'thunder', 'psychic', 'force', 'bludgeoning'],
+        ...['piercing', 'slashing', 'bleed'],
+    ],
+    skillPatterns: [],
 };
 
 const ids = (kind: VocabKind) => moduleVocab(kind).map((e) => e.id);

@@ -11,6 +11,7 @@ import { StoredIssues } from './StoredIssues';
 
 import { HudSection } from '@/components/hud/form';
 import { MechanicScopeContext } from '@/lib/hooks/abilities';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { withFreshIds } from '@/lib/utils/abilities/editor';
 import { validateAbilities } from '@/lib/utils/abilities/editor-validation';
 import type { ConversionIssue } from '@/lib/utils/abilities/schema';
@@ -38,19 +39,30 @@ interface AbilityListEditorProps {
     onValidityChange?: (ok: boolean, errorCount: number) => void;
 }
 
-function invalidAbilityIds(
-    errorsByPath: Record<string, unknown>,
-    value: Ability[]
-) {
-    const ids = new Set<string>();
+type ListContext = Pick<
+    AbilityListEditorProps,
+    'classColumns' | 'itemCharges' | 'performChoices'
+> & { limits: NonNullable<Parameters<typeof validateAbilities>[1]>['limits'] };
 
-    for (const key of Object.keys(errorsByPath)) {
+function checkList(
+    value: Ability[],
+    { performChoices, ...context }: ListContext
+) {
+    const checked = validateAbilities(value, {
+        ...context,
+        attacks: performChoices?.attacks,
+        spellIds: performChoices?.spells.map((s) => s.id),
+    });
+
+    const invalidIds = new Set<string>();
+
+    for (const key of Object.keys(checked.errorsByPath)) {
         const id = value[Number(key.split('.')[0])]?.id;
 
-        if (id) ids.add(id);
+        if (id) invalidIds.add(id);
     }
 
-    return ids;
+    return { ...checked, invalidIds };
 }
 
 export function AbilityListEditor({
@@ -74,23 +86,22 @@ export function AbilityListEditor({
         value[0]?.id ?? null
     );
 
+    const rules = useCampaignRules(campaignId).data;
+
+    const [stored] = useState(value);
+
     const validation = useMemo(
         () =>
-            validateAbilities(value, {
+            checkList(value, {
+                limits: { rules, stored },
                 classColumns,
                 itemCharges,
-                attacks: performChoices?.attacks,
-                spellIds: performChoices?.spells.map((s) => s.id),
+                performChoices,
             }),
-        [value, classColumns, itemCharges, performChoices]
+        [value, classColumns, itemCharges, performChoices, rules, stored]
     );
 
     const errorCount = Object.keys(validation.errorsByPath).length;
-
-    const invalidIds = useMemo(
-        () => invalidAbilityIds(validation.errorsByPath, value),
-        [validation.errorsByPath, value]
-    );
 
     const current = value.find((a) => a.id === selectedId) ?? value[0] ?? null;
 
@@ -148,7 +159,7 @@ export function AbilityListEditor({
                 <AbilityChips
                     abilities={value}
                     selectedId={current?.id ?? null}
-                    invalidIds={invalidIds}
+                    invalidIds={validation.invalidIds}
                     onSelect={setSelectedId}
                     onAdd={single ? undefined : () => setPickerOpen(true)}
                 />

@@ -13,6 +13,7 @@ import {
     useSpellIssueText,
 } from '@/lib/hooks/spells';
 import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
+import { useSystemLimits } from '@/lib/hooks/systems';
 import { formToPayload, spellFormIssue } from '@/lib/utils/spells/model/form';
 
 const FORM_ID = 'spell-form';
@@ -32,6 +33,8 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
 
     const form = useSpellFormState();
 
+    const limits = useSystemLimits(id);
+
     const { data: spellGroups = [] } = useSpellGroups(id);
 
     const createSpellMutation = useCreateSpell(id);
@@ -47,7 +50,7 @@ export function SpellCreateForm({ campaignId: id }: { campaignId: string }) {
 
         if (saving) return;
 
-        const problem = spellFormIssue(form.data);
+        const problem = spellFormIssue(form.data, limits);
 
         if (problem) {
             void notify(issueText(problem));

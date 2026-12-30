@@ -629,5 +629,12 @@
     "deleted": "Scale deleted",
     "disabled": "{name} (disabled)",
     "none": "The campaign has no scales yet"
+  },
+  "checkDegrees": {
+    "branchCriticalSuccess": "Critical success",
+    "branchCriticalFailure": "Critical failure",
+    "addCriticalSuccess": "+ critical success effect",
+    "addCriticalFailure": "+ critical failure effect",
+    "critIdle": "This system has no degrees of success: the critical branches will not run."
   }
 }

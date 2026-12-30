@@ -54,6 +54,8 @@ export interface EconomyReset {
     extra: number;
     /** Writes `pendingExtraActions` even when 0 is already meant by the absent key */
     writePool?: boolean;
+    /** Single actions of the main budget the turn loses as it starts, after `extra` and `lost` */
+    take?: number;
 }
 
 export interface RuleSystemEconomy {

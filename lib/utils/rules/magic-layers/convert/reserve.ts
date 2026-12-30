@@ -4,8 +4,9 @@ import { slotRows } from '@/lib/utils/battle/spell/pay/add-slots';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { spellUnits } from '@/lib/utils/battle/spell/pay/units';
-import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
+import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { AbilityPool, BattleParticipant } from '@/types/battle';
 
@@ -15,7 +16,9 @@ export function unitPrices(before: Ruleset, after: Ruleset): readonly number[] {
         .map(layersInForce)
         .find((l) => l.payment === 'mana');
 
-    return DEFAULT_PRICES.map((price, i) => mana?.prices[i] || price);
+    return byRank(after, MAGIC_LAYERS_DEFAULTS).prices.map(
+        (price, i) => mana?.prices[i] || price
+    );
 }
 
 const refillOf = ({ rest, regain }: AbilityPool): Refill => ({
@@ -46,7 +49,7 @@ export function reserveOf(
                 .map((r) => ({
                     ...r,
                     value: valueOf(r.level),
-                    ...(castResourceOf(rules, p)?.poolLabel?.(r.key) && {
+                    ...(castResourceOf(rules, p, null)?.poolLabel?.(r.key) && {
                         apart: true,
                     }),
                 }))

@@ -15,6 +15,7 @@ import type {
     RuleSystemConditionSet,
 } from '@/lib/utils/rules/systems/types/conditions';
 import type { RuleSystemHeroBuild } from '@/lib/utils/rules/systems/types/hero';
+import type { SystemLimits } from '@/lib/utils/rules/systems/types/limits';
 import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types/magic';
 import type { RuleSystemParticipant } from '@/lib/utils/rules/systems/types/participant';
 import type { RuleSystemRest } from '@/lib/utils/rules/systems/types/rest';
@@ -237,6 +238,8 @@ export interface RuleSystemDefinition {
     combat: RuleSystemCombat;
     conditionSet: RuleSystemConditionSet;
     conditions?: RuleSystemConditions;
+    /** Ranges of spell ranks, DCs, unit levels and action prices; absent keys are the default ones */
+    limits?: SystemLimits;
     /** Absent = no slots, save DCs or upcasting */
     magic?: RuleSystemMagic;
     advancement?: RuleSystemAdvancement;
@@ -367,6 +370,7 @@ export type * from '@/lib/utils/rules/systems/types/combat';
 export type * from '@/lib/utils/rules/systems/types/conditions';
 export type * from '@/lib/utils/rules/systems/types/hero';
 export type * from '@/lib/utils/rules/systems/types/hit';
+export type * from '@/lib/utils/rules/systems/types/limits';
 export type * from '@/lib/utils/rules/systems/types/magic';
 export type * from '@/lib/utils/rules/systems/types/participant';
 export type * from '@/lib/utils/rules/systems/types/sheet';

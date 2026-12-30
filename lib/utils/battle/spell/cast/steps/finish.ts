@@ -31,7 +31,7 @@ import {
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
 import { healthSpent } from '@/lib/utils/battle/spell/pay/health';
 import { paidLines } from '@/lib/utils/battle/spell/pay/lines';
-import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { layerFor } from '@/lib/utils/battle/spell/pay/reader';
 import { type CastShare, spendShare } from '@/lib/utils/battle/spell/pay/share';
 import { spendGrantMove } from '@/lib/utils/battle/spell/source/grant-move';
 import type { CastSpellResult } from '@/lib/utils/battle/types/spell-process';
@@ -80,14 +80,24 @@ export function spendCastCost(
 
         const spend = (p: BattleParticipant) =>
             cost.share === 'half'
-                ? spendShare(state.flow.ctx.rules, p, choice, 'half')
+                ? spendShare(
+                      state.flow.ctx.rules,
+                      p,
+                      state.spell,
+                      choice,
+                      'half'
+                  )
                 : resource.spend(p, choice);
 
         caster = spend(unpaid);
 
         const paid = resource.paidLevel?.(unpaid, caster, choice) ?? null;
 
-        const layered = !!layerOf(unpaid);
+        const layered = !!layerFor(
+            state.flow.ctx.rules,
+            unpaid,
+            state.spell
+        );
 
         // a payment with no price still casts at a level
         const level =

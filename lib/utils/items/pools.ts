@@ -72,3 +72,7 @@ export function itemPools(
 
     return out;
 }
+
+/** A pool whose spend stays on the sheet after the battle or the cast */
+export const isPersistedPool = (key: string) =>
+    !isConsumablePool(key) && !isCastPool(key);

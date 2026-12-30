@@ -384,6 +384,12 @@ export interface RuleSystemMagic {
     resource?: RuleSystemMagicResource;
     /** A base whose spell level says too little: a campaign's price follows this instead of the level */
     spellWeight?: RuleSystemSpellWeight;
+    /** A spell the base pays for itself: no campaign payment, copies, charges or health on a shortfall */
+    ownPay?(spell: {
+        id: string;
+        level: number;
+        casting?: object | null;
+    }): RuleSystemMagicResource | undefined;
     /** Attack roll of a spell against a target; absent means the base has none and a spell with an attack hits without a roll */
     attackRoll?(ctx: SpellAttackRollCtx): SpellAttackRoll;
     /** Natural result of a save roll that decides it outright; null for any other roll */

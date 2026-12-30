@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { withCast } from '@/lib/utils/abilities/schema/cast-value';
 import { DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
@@ -121,5 +122,5 @@ export const ZoneTeleportSchema = z.object({
 });
 
 export const ZoneSpellBlockSchema = z.object({
-    maxLevel: z.number().int().min(0).max(9).optional(),
+    maxLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
 });

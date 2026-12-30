@@ -5,10 +5,15 @@ import { useQuery } from '@tanstack/react-query';
 import { getActionFacts } from '@/lib/api/rules';
 import { campaignKeys } from '@/lib/hooks/campaigns/keys';
 import type { RulesFormState } from '@/lib/hooks/rules-form';
-import { attacksOf } from '@/lib/utils/battle/balance/attacks-per-turn';
+import {
+    attacksAgainst,
+    attacksOf,
+} from '@/lib/utils/battle/balance/attacks-per-turn';
+import { actionRulesOf } from '@/lib/utils/battle/economy/rules';
 import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import { actionBudgetConflicts } from '@/lib/utils/rules/action-budgets/conflicts';
 import { nextBudget } from '@/lib/utils/rules/action-budgets/defaults';
+import { ownFromBase } from '@/lib/utils/rules/action-budgets/own-from-base';
 import {
     type ActionBudgetsRules,
     MAIN_BUDGET,
@@ -44,6 +49,13 @@ export function useActionBudgets(form: RulesFormState) {
         ? ruleSystemOf(data).combat
         : undefined;
 
+    const baseActions = combat
+        ? actionRulesOf({ system: data.system })
+        : null;
+
+    // in the system mode the turn is the base's, not the section's defaults
+    const played = (combat && actionRulesOf(data)) || section;
+
     const set = (patch: Partial<ActionBudgetsRules>) =>
         form.set(
             'actionBudgets',
@@ -61,8 +73,16 @@ export function useActionBudgets(form: RulesFormState) {
         /** The base's own turn cannot be changed */
         readOnly: !!combat && !combat.actionUses,
         conflicts: actionBudgetConflicts(data, facts ?? NO_FACTS),
+        /** The base has actions of its own: the ready sets would replace them */
+        ownsActions: !!baseActions,
+        setMode: (mode: ActionBudgetsRules['mode']) => {
+            if (mode === 'own' && combat)
+                form.set('actionBudgets', ownFromBase(data));
+            else set({ mode });
+        },
         pace: {
-            attacks: attacksOf(section),
+            attacks: attacksOf(played),
+            multiplier: attacksAgainst(played, baseActions),
             scalesEnemies: data.encounters.balance === 'fair',
         },
         set,

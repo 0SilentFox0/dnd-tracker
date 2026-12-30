@@ -17,7 +17,8 @@ import {
 } from '@/lib/utils/abilities/engine/effects/marks';
 import type { Condition, ConditionSubject } from '@/lib/utils/abilities/schema';
 import { armorWornMatches } from '@/lib/utils/artifacts/worn-armor';
-import { turnUntouched } from '@/lib/utils/battle/economy/access';
+import type { Degree } from '@/lib/utils/battle/common/degree';
+import { turnUntouched } from '@/lib/utils/battle/economy/of';
 import { cellFeetOf } from '@/lib/utils/battle/grid/cell-feet';
 import { cellKey, gridOf } from '@/lib/utils/battle/grid/geometry';
 import { cellsOf } from '@/lib/utils/battle/grid/occupancy';
@@ -54,7 +55,7 @@ export interface ConditionContext {
     /** Light sources for `inLight`; collected by the caller (conditions cannot import the ability engine). */
     emitters?: LightSource[];
     /** Save of the current target in this cast or zone tick; absent outside a save */
-    save?: { success: boolean; margin: number };
+    save?: { success: boolean; margin: number; degree?: Degree };
 }
 
 function subjects(
@@ -229,6 +230,8 @@ export function evaluateCondition(
             const s = ctx.save;
 
             if (!s) return false;
+
+            if (c.degree !== undefined && s.degree !== c.degree) return false;
 
             if (c.result === 'fail')
                 return !s.success && -s.margin >= (c.byAtLeast ?? 1);

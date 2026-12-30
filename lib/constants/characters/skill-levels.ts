@@ -1,4 +1,8 @@
-import { SKILL_KEYS, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import {
+    isSkillKey,
+    SKILL_KEYS,
+    type SkillKey,
+} from '@/lib/utils/rules/systems/skill-keys';
 
 export type SkillLevel = 0 | 0.5 | 1 | 2;
 
@@ -19,7 +23,11 @@ export function readSkillLevels(
 
     const out: Partial<Record<SkillKey, SkillLevel>> = {};
 
-    for (const skill of SKILL_KEYS) {
+    // listed skills first, in the order of the sheet, then open keys
+    for (const skill of new Set([
+        ...SKILL_KEYS,
+        ...Object.keys(record).filter(isSkillKey),
+    ])) {
         const level = skillLevelOf(record[skill]);
 
         if (level !== null) out[skill] = level;
@@ -48,13 +56,15 @@ export const nextManualLevel = (
     return levels.find((l) => l > base) ?? 0;
 };
 
+/** `halved`: the skills of the system that get half proficiency where untrained */
 export const effectiveSkillLevels = (
     raw: unknown,
-    half: boolean
+    halved: readonly SkillKey[]
 ): Partial<Record<SkillKey, SkillLevel>> => {
     const manual = readSkillLevels(raw);
 
-    return half
-        ? Object.fromEntries(SKILL_KEYS.map((s) => [s, manual[s] ?? 0.5]))
-        : manual;
+    return {
+        ...manual,
+        ...Object.fromEntries(halved.map((s) => [s, manual[s] ?? 0.5])),
+    };
 };

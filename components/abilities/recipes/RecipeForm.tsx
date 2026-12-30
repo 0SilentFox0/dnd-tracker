@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useRecipeText } from '@/lib/hooks/abilities';
+import { useDamageTypeOptions } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type {
     ParamDef,
     Recipe,
     RecipeValues,
 } from '@/lib/utils/abilities/templates';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 interface RecipeFormProps {
     recipe: Recipe;
@@ -41,6 +43,36 @@ export const recipeOptionKey = (p: ParamDef, value: string) => {
     return `${field === 'damageType' ? 'damageTypes' : optionSetKey(field)}.${value}`;
 };
 
+type Translate = ReturnType<typeof useTranslator>;
+
+function optionLabel(
+    p: ParamDef,
+    value: string,
+    {
+        recipe,
+        root,
+        tr,
+    }: { recipe: Recipe; root: Translate; tr: Translate }
+) {
+    if (recipe.textKey)
+        return root(`${recipe.textKey}.options.${p.key}.${value}`);
+
+    if (p.kind === 'damageType') {
+        const type = moduleVocab('damageTypes').find((t) => t.id === value);
+
+        // a type named elsewhere has no word in the registry texts
+        if (type && type.label !== `gameTerms.damageTypes.${value}`)
+            return root(type.label);
+    }
+
+    const key = recipeOptionKey(p, value);
+
+    if (!key)
+        return p.key === 'delta' && Number(value) > 0 ? `+${value}` : value;
+
+    return tr(key);
+}
+
 export function RecipeForm({
     recipe,
     values,
@@ -56,17 +88,7 @@ export function RecipeForm({
 
     const text = useRecipeText();
 
-    const optionLabel = (p: ParamDef, value: string) => {
-        if (recipe.textKey)
-            return root(`${recipe.textKey}.options.${p.key}.${value}`);
-
-        const key = recipeOptionKey(p, value);
-
-        if (!key)
-            return p.key === 'delta' && Number(value) > 0 ? `+${value}` : value;
-
-        return tr(key);
-    };
+    const damageTypes = useDamageTypeOptions();
 
     const diceIssues = issues.filter((i) => i === DICE_ISSUE);
 
@@ -77,15 +99,20 @@ export function RecipeForm({
 
         const value = String(values[p.key] ?? '');
 
-        if (p.options) {
+        const options =
+            p.kind === 'damageType'
+                ? damageTypes.map((o) => o.value)
+                : p.options;
+
+        if (options) {
             return (
                 <SelectField
                     id={id}
                     value={value}
                     onValueChange={(v) => onChange(p.key, v)}
-                    options={p.options.map((o) => ({
+                    options={options.map((o) => ({
                         value: o,
-                        label: optionLabel(p, o),
+                        label: optionLabel(p, o, { recipe, root, tr }),
                     }))}
                 />
             );

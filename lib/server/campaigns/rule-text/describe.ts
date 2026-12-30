@@ -4,7 +4,10 @@ import type { Translator } from '@/lib/i18n/translate/translator';
 import { describeEffect } from '@/lib/utils/abilities/registry/effects';
 import { typedConditionLabel } from '@/lib/utils/abilities/registry/labels';
 import type { Effect } from '@/lib/utils/abilities/schema/effects/effects';
-import { hasCheck } from '@/lib/utils/abilities/schema/effects/nested-effects';
+import {
+    hasCheck,
+    hasCriticalBranch,
+} from '@/lib/utils/abilities/schema/effects/nested-effects';
 import {
     abilityRegistryOf,
     joinSegments,
@@ -21,6 +24,7 @@ import {
     type CustomMechanic,
     mechanicLabel,
 } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { hasDegrees } from '@/lib/utils/rules/saves';
 import {
     type Scale,
     scaleLabel,
@@ -64,6 +68,9 @@ export function describeMechanic(
             .filter((part) => part.length > 0)
             .map((part) => named(part, rules))
     );
+
+    if (hasCriticalBranch(m.ability.effects) && !hasDegrees(rules))
+        lines.push(t('ruleBook.critBranchesIdle'));
 
     const note = [
         t(`ruleBook.appliesTo.${m.appliesTo}`),

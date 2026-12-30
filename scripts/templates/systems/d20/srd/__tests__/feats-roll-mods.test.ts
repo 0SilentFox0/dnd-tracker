@@ -10,7 +10,7 @@ import {
 import { AbilitySchema } from '@/lib/utils/abilities/schema';
 import type { Ruleset } from '@/lib/utils/rules';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
-import { rollModsFor } from '@/systems/d20/rules/dice/roll-mods';
+import { rollModsFor } from '@/systems/_shared/rules/d20roll/roll-mods';
 
 const feats = readSrdData().feats;
 

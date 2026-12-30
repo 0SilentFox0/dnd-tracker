@@ -1,5 +1,4 @@
 import { D20_MATH } from '../attack/roll';
-import { rollD20WithMode } from '../dice/roll-d20';
 import { selfOrAllyWith } from './self-or-ally';
 
 import {
@@ -17,6 +16,7 @@ import {
     withActiveEffects,
 } from '@/lib/utils/battle/kit';
 import { diceAverage, rollDice } from '@/lib/utils/common/dice';
+import { rollD20WithMode } from '@/systems/_shared/rules/d20roll/roll-d20';
 import type { ActiveEffect, BattleAttack, BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';

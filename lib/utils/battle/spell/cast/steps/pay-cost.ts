@@ -25,7 +25,7 @@ export function castCostOf(params: CastSpellParams): CastCost {
     return {
         resource:
             !isDMCast && !params.isLegendaryCast && !params.grant
-                ? castResourceOf(params.rules, params.caster)
+                ? castResourceOf(params.rules, params.caster, params.spell)
                 : undefined,
         slotKey: params.slotKey,
         isDMCast,

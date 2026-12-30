@@ -3,6 +3,7 @@ import { healFlagsOf } from '@/lib/utils/abilities/engine/core/heal-flags';
 import { withActiveEffects } from '@/lib/utils/abilities/engine/core/participants';
 import { effectName } from '@/lib/utils/battle/common/terms';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { weakenedAmount } from '@/lib/utils/battle/spell/numbers/weaken';
 import { rollDice } from '@/lib/utils/common/dice';
@@ -54,7 +55,21 @@ export function applyDOTEffects(
                 { participants, fromSpell, rules, rng, perTurnSpent }
             );
 
-            const { finalDamage } = resisted;
+            const finalDamage = mitigateBySystem({
+                target: participant,
+                amount: resisted.finalDamage,
+                damageType,
+                source: 'dot',
+                attacker: participants.find(
+                    (p) => p.basicInfo.id === effect.source?.participantId
+                ),
+                rules,
+                rng,
+            }).amount;
+
+            const raised =
+                finalDamage > resisted.finalDamage &&
+                finalDamage > damagePerRound;
 
             perTurnSpent ||= !!resisted.perTurnSpent;
             damage += finalDamage;
@@ -62,7 +77,7 @@ export function applyDOTEffects(
             if (finalDamage > 0) dealt.push(effect);
 
             damageMessages.push(
-                finalDamage === damagePerRound
+                finalDamage === damagePerRound || raised
                     ? textRef('battleLog.turn.dot', {
                           name: participant.basicInfo.name,
                           damage: finalDamage,
@@ -216,9 +231,7 @@ export const countDownAtTurnEnd = (p: BattleParticipant) =>
     countDown(
         p,
         (e) =>
-            !e.clock &&
-            !!e.armed &&
-            (e.duration <= 1 || !!e.expireAtTurnEnd),
+            !e.clock && !!e.armed && (e.duration <= 1 || !!e.expireAtTurnEnd),
         (e) => {
             if (!e.armed || e.clock) return e;
 

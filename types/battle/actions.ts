@@ -5,6 +5,7 @@ import {
     type ParticipantSourceTypeValue,
 } from '@/lib/constants/battle';
 import type { ModuleActionType } from '@/lib/utils/battle/action-types';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { SpellFx } from '@/lib/utils/battle/fx';
 import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
@@ -115,6 +116,7 @@ export interface BattleAction {
             ability: string;
             roll: number;
             result: 'success' | 'fail';
+            degree?: Degree;
             mode?: 'advantage' | 'disadvantage';
             rolls?: number[];
             autoFail?: boolean;

@@ -1,5 +1,5 @@
 import { MIN_PACE } from '@/lib/constants/battle/balance';
-import { attacksOf } from '@/lib/utils/battle/balance/attacks-per-turn';
+import { attacksAgainst } from '@/lib/utils/battle/balance/attacks-per-turn';
 import { actionRulesOf } from '@/lib/utils/battle/economy/rules';
 import {
     type CustomMechanic,
@@ -16,11 +16,13 @@ function ownActions(rules: Ruleset) {
     return actions && actions === rules.actionBudgets ? actions : null;
 }
 
-/** How many attacks a turn can buy; 0 when none, 1 for a system turn */
+/** Attacks a turn can buy against the base's own turn; 0 when none, 1 for a system turn */
 export function attacksPerTurn(rules: Ruleset): number {
     const actions = ownActions(rules);
 
-    return actions ? attacksOf(actions) : 1;
+    if (!actions) return 1;
+
+    return attacksAgainst(actions, actionRulesOf({ system: rules.system }));
 }
 
 interface Chances {
@@ -78,7 +80,7 @@ function sidePace(
 
 function countPace(rules: Ruleset): PartyPace {
     // no attack to buy still counts as one, so nothing divides by zero
-    const attacks = Math.max(1, attacksPerTurn(rules));
+    const attacks = attacksPerTurn(rules) || 1;
 
     const mechanics = ownMechanics(rules.customMechanics.list)
         .filter((m) => m.enabled)

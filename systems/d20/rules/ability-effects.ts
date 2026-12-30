@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
+import type { RollModifier } from '@/systems/_shared/rules/d20roll/roll-mods';
+
+export type { RollModifier };
 
 export const ROLL_MOD_ROLLS = [
     'attack',
@@ -73,7 +76,7 @@ export const RollModifierSchema = z
             if (allowed.includes(f) ? !present : present)
                 issue(ctx, f, 'rollModFields');
         }
-    });
+    }) satisfies z.ZodType<RollModifier>;
 
 export const D20GrappleSchema = z.strictObject({
     kind: z.literal('d20Grapple'),
@@ -81,5 +84,3 @@ export const D20GrappleSchema = z.strictObject({
 });
 
 export const D20_EFFECT_SCHEMAS = [RollModifierSchema, D20GrappleSchema] as const;
-
-export type RollModifier = z.infer<typeof RollModifierSchema>;

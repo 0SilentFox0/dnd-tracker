@@ -355,9 +355,12 @@ function applyOne(state: SpellCastState, effect: Effect, at: EffectAt): void {
         baseFor(state, effect, id) +
         (isDamageEffect(effect) ? (outcome.critExtra ?? 0) : 0);
 
+    // a factor above one multiplies damage only, never healing or an applied effect
     const roll = Math.floor(
         (outcome.halfMiss ? Math.floor(base / 2) : base) *
-            outcome.factor *
+            (isDamageEffect(effect)
+                ? outcome.factor
+                : Math.min(1, outcome.factor)) *
             (isDamageEffect(effect) ? outcome.raceMultiplier : 1)
     );
 

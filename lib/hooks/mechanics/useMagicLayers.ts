@@ -13,6 +13,7 @@ import {
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { limitOf } from '@/lib/utils/rules/systems/limits';
 import { isInstalled } from '@/lib/utils/rules/systems/lookup';
 
 export function useMagicLayers(form: RulesFormState) {
@@ -45,6 +46,8 @@ export function useMagicLayers(form: RulesFormState) {
         set: (patch: Partial<MagicLayersRules>) =>
             form.set('magicLayers', { ...data.magicLayers, ...patch }),
         hasTable,
+        /** How many rows the level tables have */
+        ranks: limitOf(magic ? data : undefined, 'spellRank').max,
         /** The engine of the draft's base is there to read */
         ready: !!magic,
         /** Set where the base prices a spell by its own weight */

@@ -13,6 +13,7 @@ import type {
 } from '@/lib/utils/abilities/engine/core/types';
 import { newCheckId } from '@/lib/utils/abilities/registry/effects/check';
 import type { AnyEffect } from '@/lib/utils/abilities/schema';
+import { checkBranches } from '@/lib/utils/abilities/schema/effects/nested-effects';
 import { ContentError } from '@/lib/utils/api/content-error';
 import type { EnteredStrike } from '@/lib/utils/battle/attack/server-attack';
 import { resolveCheck } from '@/lib/utils/battle/checks/resolve';
@@ -115,7 +116,9 @@ function lastCheckOf(
     if (
         slots.length !== 1 ||
         effect?.kind !== 'check' ||
-        ![...effect.success, ...(effect.failure ?? [])].some(givesOrTakesTurn)
+        !checkBranches(effect)
+            .flatMap((b) => b.effects)
+            .some(givesOrTakesTurn)
     )
         return undefined;
 

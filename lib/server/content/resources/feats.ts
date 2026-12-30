@@ -11,8 +11,10 @@ import {
     addedIds,
     assertCampaignRefs,
 } from '@/lib/server/campaigns/campaign-refs';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { ContentError } from '@/lib/server/content/errors';
+import { nestedLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
@@ -21,6 +23,7 @@ import { featNameTaken } from '@/lib/server/feats/feat-name';
 import { featInUse } from '@/lib/server/feats/feat-usage';
 import { systemContent } from '@/lib/server/systems/registry';
 import { abilitiesJson } from '@/lib/utils/abilities/read';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { toInputJson } from '@/lib/utils/common/records/json';
 import { toFeatData, toFeatEditData } from '@/lib/utils/feats/row';
 import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
@@ -39,6 +42,17 @@ async function assertNameFree(
             name,
         });
 }
+
+const checkLimits = (
+    actor: Actor,
+    value: CreateInput | UpdateInput,
+    stored: FeatRow | null
+) =>
+    assertCampaignLimits(
+        actor,
+        nestedLimitValues(value.choices),
+        nestedLimitValues(stored?.choices)
+    );
 
 export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
     kind: 'feats',
@@ -59,8 +73,10 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
     editView: toFeatEditData,
     find: (actor, id) =>
         prisma.feat.findFirst({ where: { id, campaignId: actor.campaignId } }),
+    checkLimits,
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
+        await checkLimits(actor, data, null);
         await assertNameFree(actor.campaignId, data.name);
         await assertCampaignRefs(actor.campaignId, {
             spell: columns.choiceSpellIds(data.choices),
@@ -88,6 +104,7 @@ export const featsResource = defineResource<FeatRow, CreateInput, UpdateInput>({
             data.abilities,
             storedEffectOwners(existing.abilities)
         );
+        await checkLimits(actor, data, existing);
         await assertCampaignRefs(actor.campaignId, {
             spell: addedIds(
                 columns.choiceSpellIds(data.choices),

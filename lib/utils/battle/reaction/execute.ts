@@ -155,7 +155,7 @@ function runSpellOption(
                 ? chosen.slotLevel
                 : option.slotLevels[0];
 
-        slotKey = castResourceOf(flow.ctx.rules, reactor)?.slotKeyFor(
+        slotKey = castResourceOf(flow.ctx.rules, reactor, spell)?.slotKeyFor(
             reactor,
             level
         );

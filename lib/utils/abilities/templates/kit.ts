@@ -6,9 +6,9 @@ import type {
     RecipeValues,
 } from './types';
 
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { newEffect } from '@/lib/utils/abilities/editor';
 import type { Effect, EffectKind, Trigger } from '@/lib/utils/abilities/schema';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 import { SPELL_EFFECT_TRIGGER } from '@/lib/utils/spells/editor/spell-only';
 import type { SpellEffect } from '@/lib/utils/spells/model/schema';
 
@@ -19,7 +19,8 @@ export const range = (from: number, to: number, step = 1) =>
         String(from + i * step)
     );
 
-const DAMAGE_TYPES = DAMAGE_ELEMENT_OPTIONS.map((o) => o.value);
+// every system's: the form narrows them to the campaign's
+const DAMAGE_TYPES = moduleVocab('damageTypes').map((t) => t.id);
 
 export const fx = (
     kind: EffectKind,

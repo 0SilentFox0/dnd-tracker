@@ -9,8 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { HAZARD_DICE_PATTERN } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type { BattleMapEditor } from '@/lib/hooks/battles';
+import { useDamageTypeOptions } from '@/lib/hooks/systems';
 import type { SetupTool } from '@/lib/utils/battle/grid';
 
 const TOOLS: SetupTool[] = ['blocked', 'wall', 'hazard', 'erase'];
@@ -26,16 +26,11 @@ export function MapCellToolsSection({
 }) {
     const t = useTranslations('battleSetup.map');
 
-    const tDamage = useTranslations('gameTerms.damageTypes');
+    const damageOptions = useDamageTypeOptions();
 
     const { mode, tool } = editor.state;
 
     const { brush, actions } = editor;
-
-    const damageOptions = DAMAGE_ELEMENT_OPTIONS.map(({ value }) => ({
-        value,
-        label: tDamage(value),
-    }));
 
     return (
         <div

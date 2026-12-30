@@ -1,12 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-
 import { MultiSelectField } from '@/components/abilities/fields/MultiSelectField';
 import { BoundedNumberInput } from '@/components/ui/bounded-number-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
+import { useDamageTypeOptions } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import {
     SEGMENT_TYPE_KEYS,
@@ -27,14 +25,9 @@ export function TerrainSegmentEditor({
 }: TerrainSegmentEditorProps) {
     const t = useTranslator('editors');
 
-    const tDamage = useTranslations('gameTerms.damageTypes');
+    const options = useDamageTypeOptions();
 
     const f = (key: string) => t(`spellEffects.fields.createTerrain.${key}`);
-
-    const options = DAMAGE_ELEMENT_OPTIONS.map(({ value }) => ({
-        value,
-        label: tDamage(value),
-    }));
 
     return (
         <div className="col-span-6 space-y-2 rounded-lg border border-dashed p-2">

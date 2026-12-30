@@ -34,6 +34,10 @@ export interface FieldMeta {
     visibleWhen?: (value: Record<string, unknown>) => boolean;
     /** Not offered by rules without temporary hit points */
     needsTempHp?: true;
+    /** Not offered by rules without degrees of success */
+    needsDegrees?: true;
+    /** A `select` whose stored value is a number */
+    numeric?: true;
     /** For `strings` over structured items: how an item is shown and how a typed token maps back (reusing the previous item keeps its other fields). */
     listCodec?: {
         show: (item: unknown) => string;

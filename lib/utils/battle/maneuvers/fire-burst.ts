@@ -15,9 +15,37 @@ import {
 import { isAdjacentOnMap, isOnMap } from '@/lib/utils/battle/grid';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
+import { saveVerdict } from '@/lib/utils/battle/saves/verdict';
 import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
+
+const fireNote = ({
+    total,
+    dc,
+    dcOf,
+    success,
+    evasive,
+}: {
+    total: number;
+    dc?: number;
+    dcOf: string;
+    success: boolean;
+    evasive: boolean;
+}) => {
+    const evaded = success
+        ? 'battleLog.maneuver.evaded'
+        : 'battleLog.maneuver.evadedHalf';
+
+    const passed = success ? textRef('battleLog.maneuver.half') : '';
+
+    return textRef('battleLog.maneuver.fireNote', {
+        total,
+        dc: dc ?? '—',
+        dcOf,
+        detail: evasive ? textRef(evaded) : passed,
+    });
+};
 
 export function fireBurst(
     ps: BattleParticipant[],
@@ -108,29 +136,29 @@ export function fireBurst(
 
         const evasive = saves.evasion.has(ps, t);
 
+        const { success, damageFactor } = saveVerdict(
+            {
+                result,
+                dc,
+                onSuccess: 'half',
+                evasive,
+                turned: !rolled.success && result.success,
+                target: participant,
+                rules: input.rules,
+            },
+            evasive ? saves.evasion.factor(result.success, true) : undefined
+        );
+
+        const dcOf = actor.basicInfo.id;
+
         notes.set(
             t.basicInfo.id,
-            textRef('battleLog.maneuver.fireNote', {
-                total: rolled.total,
-                dc: dc ?? '—',
-                dcOf: actor.basicInfo.id,
-                detail: evasive
-                    ? textRef(
-                          result.success
-                              ? 'battleLog.maneuver.evaded'
-                              : 'battleLog.maneuver.evadedHalf'
-                      )
-                    : result.success
-                      ? textRef('battleLog.maneuver.half')
-                      : '',
-            })
+            fireNote({ total: rolled.total, dc, dcOf, success, evasive })
         );
 
         return {
             targetId: t.basicInfo.id,
-            amount: Math.floor(
-                full * saves.evasion.factor(result.success, evasive)
-            ),
+            amount: Math.floor(full * damageFactor),
         };
     });
 

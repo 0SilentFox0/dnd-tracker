@@ -5,6 +5,7 @@ import { MAP_BIOMES } from '@/lib/constants/battle/map-biomes';
 import { MAP_LIMITS } from '@/lib/constants/battle/map-limits';
 import { MAP_MOTION_MAX_SPEED } from '@/lib/constants/battle/motion';
 import { WEATHER_KINDS } from '@/lib/constants/battle/weather';
+import { DC_CAP } from '@/lib/constants/system-limits';
 import { startZonesSchema } from '@/lib/schemas/battle/starts';
 import { hexColorSchema } from '@/lib/schemas/common';
 import { battleTerrainCellSchema } from '@/lib/schemas/maps/battle-terrain-cell';
@@ -95,7 +96,7 @@ export const battleMapObject = z.object({
             casterId: z.string().max(SPELL_ID_MAX),
             spellId: z.string().max(SPELL_ID_MAX),
             spellName: z.string().max(120),
-            dc: z.number().int().min(1).max(40),
+            dc: z.number().int().min(1).max(DC_CAP),
             side: z.enum(['enemies', 'all']),
             dice: z.string().max(20).optional(),
             centre: mapCellSchema.optional(),

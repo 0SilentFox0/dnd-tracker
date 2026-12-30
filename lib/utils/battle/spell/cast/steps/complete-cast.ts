@@ -61,7 +61,15 @@ export function completeCast({
         return fizzleCast(state, {
             cost: settle.cast.success
                 ? cost
-                : { ...cost, share: testFailShare(readyCaster, cost.slotKey) },
+                : {
+                      ...cost,
+                      share: testFailShare(
+                          readyCaster,
+                          cost.slotKey,
+                          state.spell,
+                          state.flow.ctx.rules
+                      ),
+                  },
             settle,
             finish,
             ...(settle.cast.success && { cancelledBy: params.cancelledBy }),

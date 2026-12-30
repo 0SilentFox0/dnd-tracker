@@ -1,3 +1,4 @@
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { QueueEntry } from '@/lib/utils/battle/view/queue';
 import type { CounterOutcome } from '@/lib/utils/battle/view/results/counter-outcome';
 import type { CritEffectFx } from '@/lib/utils/battle/view/results/crit-outcome';
@@ -44,6 +45,7 @@ export type ResultFx =
           changes: { name: string; change: number }[];
           targetCount: number;
           system?: SystemSlot;
+          saves?: { targetId: string; success: boolean; degree?: Degree }[];
       }
     | { kind: 'system'; module: string; data: unknown };
 

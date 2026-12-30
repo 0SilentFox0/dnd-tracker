@@ -9,11 +9,15 @@ type Asked = { system: SystemSelection };
 
 const ownsTurn = (rules: Asked) => !!ruleSystemOf(rules).combat.actionUses;
 
+// the three-action sets would replace the base's own actions
+const offersActions = (rules: Asked) =>
+    ownsTurn(rules) && !ruleSystemOf(rules).combat.actionRules;
+
 const spendsResource = (rules: Asked) => !!ruleSystemOf(rules).magic.resource;
 
 export const PRESET_OFFERED: Record<RulePresetId, (rules: Asked) => boolean> = {
-    threeActions: ownsTurn,
-    manaThreeActions: (rules) => ownsTurn(rules) && spendsResource(rules),
+    threeActions: offersActions,
+    manaThreeActions: (rules) => offersActions(rules) && spendsResource(rules),
     darkRoad: (rules) => ownsTurn(rules) && spendsResource(rules),
     fightingSpirit: (rules) =>
         ownsTurn(rules) &&

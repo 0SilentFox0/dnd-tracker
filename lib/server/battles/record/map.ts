@@ -7,7 +7,10 @@ import type { battleMapSchema } from '@/lib/schemas';
 import { storedRecord } from '@/lib/schemas/stored-json';
 import { campaignMapMaxSide } from '@/lib/server/battle-maps/campaign-limits';
 import { getMap, getMapMeta } from '@/lib/server/battle-maps/library-service';
+import { loadRules } from '@/lib/server/campaigns/rules/rules';
+import { assertLoadedLimits } from '@/lib/server/content/campaign-limits';
 import { ContentError } from '@/lib/server/content/errors';
+import { zoneLimitValues } from '@/lib/server/content/system-limits';
 import { resolveMapBackgroundForPersistence } from '@/lib/supabase/storage/battle-map-storage';
 import {
     mergeLibraryHeader,
@@ -114,6 +117,12 @@ export async function mapForWrite(
     current?: Prisma.JsonValue
 ) {
     if (!map) return map;
+
+    await assertLoadedLimits(
+        async () => (await loadRules(campaignId)).system,
+        zoneLimitValues(map),
+        zoneLimitValues(current)
+    );
 
     const previous =
         current &&

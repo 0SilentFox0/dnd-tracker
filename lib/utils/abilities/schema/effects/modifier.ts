@@ -5,6 +5,7 @@ import { LinkedToConditionSchema } from './state';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import {
     FlatSchema,
     ScaleIdSchema,
@@ -17,7 +18,7 @@ import {
     statFlag,
     type StatKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
@@ -51,11 +52,11 @@ export const ModifyStatSchema = z
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
         saveAbility: z.enum(ABILITY_KEYS).optional(),
-        skill: z.enum(SKILL_KEYS).optional(),
+        skill: skillKeySchema.optional(),
         checkAbility: z.enum(ABILITY_KEYS).optional(),
         roll: DiceBonusSchema.optional(),
         spellLevels: z
-            .array(z.number().int().min(1).max(9))
+            .array(z.number().int().min(1).max(SPELL_RANK_CAP))
             .max(LIST_LIMITS.parts)
             .min(1)
             .optional(),

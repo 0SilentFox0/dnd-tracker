@@ -298,3 +298,50 @@ describe('public surface of a base', () => {
         expect(parseKind("rows: [{ kind: 'careers' }]")).toBeUndefined();
     });
 });
+
+describe('shared layer of systems', () => {
+    const SHARED = '@/systems/_shared/**';
+
+    const sharedZone = async (file: string) =>
+        (
+            (await configOf(file)).rules['shared/zone']?.[1]?.patterns ?? []
+        ).flatMap((p) => p.group ?? []);
+
+    it('imports no system', async () => {
+        const { groups } = await restricted('systems/_shared/rules/x.ts');
+
+        expect(groups).toEqual(
+            expect.arrayContaining([
+                '@/systems/d20/**',
+                '@/systems/wfrp/**',
+            ])
+        );
+    });
+
+    it.each([
+        'lib/utils/battle/foo.ts',
+        'components/characters/Foo.tsx',
+        'app/api/campaigns/foo/route.ts',
+        ...SYSTEM_ROOTS.filter(
+            (f) =>
+                /^(app|components|lib|types|scripts)\//.test(f) &&
+                !f.startsWith('scripts/templates/systems/')
+        ),
+        ...readImportsExempt().map((e) => e.file),
+    ])('%s does not take it', async (file) => {
+        expect(await sharedZone(file)).toContain(SHARED);
+    });
+
+    it.each(['d20', 'wfrp'])('%s takes it', async (id) => {
+        const file = `systems/${id}/rules/x.ts`;
+
+        expect((await restricted(file)).groups).not.toContain(SHARED);
+        expect(await sharedZone(file)).toEqual([]);
+    });
+
+    it('keeps systems apart from each other', async () => {
+        expect((await restricted('systems/d20/rules/x.ts')).groups).toContain(
+            '@/systems/wfrp/**'
+        );
+    });
+});

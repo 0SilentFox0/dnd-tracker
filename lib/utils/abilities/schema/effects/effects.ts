@@ -252,14 +252,24 @@ export const CheckSchema = z
         atLeast: FlatSchema,
         success: z.array(NonRandomEffectSchema).max(4),
         failure: z.array(NonRandomEffectSchema).max(4).optional(),
+        /** Run only where the base has degrees; empty leaves the plain branch of the same side */
+        criticalSuccess: z.array(NonRandomEffectSchema).max(4).optional(),
+        criticalFailure: z.array(NonRandomEffectSchema).max(4).optional(),
         /** Whose check it is: the label of the window and the address of `checkResolved` */
         scale: ScaleIdSchema.optional(),
         ...target,
     })
-    .refine((e) => e.success.length > 0 || !!e.failure?.length, {
+    .refine(
+        (e) =>
+            e.success.length > 0 ||
+            !!e.failure?.length ||
+            !!e.criticalSuccess?.length ||
+            !!e.criticalFailure?.length,
+        {
         path: ['success'],
         message: 'abilities.validation.checkEmpty',
-    });
+    }
+    );
 
 export const BaseEffectSchema = z.discriminatedUnion('kind', [
     ...BASE_EFFECTS,

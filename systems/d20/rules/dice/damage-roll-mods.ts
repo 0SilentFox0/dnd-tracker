@@ -1,13 +1,4 @@
 import {
-    claim,
-    lineOf,
-    type RollModEntry,
-    rollModsFor,
-    sumOf,
-    trackerOf,
-} from './roll-mods';
-
-import {
     attackKindOf,
     attackSourceOf,
     type RollModUse,
@@ -18,6 +9,14 @@ import type {
     DamageDiceAdjust,
     DamageDiceCtx,
 } from '@/lib/utils/rules/systems/types';
+import {
+    claim,
+    lineOf,
+    type RollModEntry,
+    rollModsFor,
+    sumOf,
+    trackerOf,
+} from '@/systems/_shared/rules/d20roll/roll-mods';
 import type { LogLine } from '@/types/text';
 
 export function applyDamageRollMods(i: {

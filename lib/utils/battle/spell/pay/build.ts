@@ -16,6 +16,7 @@ import { readResources } from '@/lib/utils/characters/resources/schema';
 import { clamp } from '@/lib/utils/common/clamp';
 import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
 import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -37,6 +38,8 @@ export interface MagicLayerInput {
     /** Spell weights by id, for a base that prices by them */
     weights?: Readonly<Record<string, number>>;
     names?: Readonly<Record<string, string>>;
+    /** Spells the base pays for itself: no copies and no charges are kept for them */
+    own?: ReadonlySet<string>;
 }
 
 /** The system's weighing when the campaign pays by it */
@@ -91,10 +94,11 @@ export function namedSpellIds(
 function namedSpells({
     levels = {},
     names = {},
+    own,
 }: MagicLayerInput): CastLayer['spells'] {
-    const entries = Object.entries(names).map(
-        ([id, name]) => [id, { name, level: levels[id] ?? 0 }] as const
-    );
+    const entries = Object.entries(names)
+        .filter(([id]) => !own?.has(id))
+        .map(([id, name]) => [id, { name, level: levels[id] ?? 0 }] as const);
 
     return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }
@@ -113,7 +117,10 @@ function manaPool(
     input: MagicLayerInput,
     shortKeys: readonly string[]
 ): AbilityPool | undefined {
-    const { mana, prices, recovery } = input.rules.magicLayers;
+    const { mana, prices, recovery } = byRank(
+        input.rules,
+        input.rules.magicLayers
+    );
 
     const rows = slotRows(p.spellcasting.spellSlots);
 
@@ -191,7 +198,7 @@ function copyPools(
     )) {
         const { level, spellId } = splitCopy(key);
 
-        if (!known.has(spellId)) continue;
+        if (!known.has(spellId) || input.own?.has(spellId)) continue;
 
         const atLevel = rows.filter((r) => r.level === level);
 
@@ -220,8 +227,8 @@ function chargePools(input: MagicLayerInput): Record<string, AbilityPool> {
         usedCharges(input.rules, input.stored).flatMap((id) => {
             const level = input.levels?.[id] ?? 0;
 
-            return level > 0
-                ? [[spellUseKey(id), freshPool(input.rules.magicLayers, level)]]
+            return level > 0 && !input.own?.has(id)
+                ? [[spellUseKey(id), freshPool(byRank(input.rules, input.rules.magicLayers), level)]]
                 : [];
         })
     );

@@ -17,11 +17,19 @@ import {
     prunePlanState,
     rosterOf,
 } from '@/lib/utils/battle/plan/validate';
+import { hasDamageType } from '@/lib/utils/rules/systems/damage-types';
 import {
     EMPTY_PLAN_STATE,
     type PlanAction,
     type PlanTrigger,
 } from '@/types/battle/plan';
+
+const hazardTypes = (triggers: readonly PlanTrigger[] | undefined) =>
+    (triggers ?? []).flatMap((t) =>
+        t.actions.flatMap((a) =>
+            a.type === 'terrain' && a.damage ? [a.damage.type] : []
+        )
+    );
 
 const backgroundUrls = (triggers: readonly PlanTrigger[] | undefined) =>
     (triggers ?? []).flatMap((t) =>
@@ -57,6 +65,17 @@ export function createPlanUpdateMutation(campaignId: string) {
                 API_ERRORS.BATTLE_PLAN_INVALID_REF,
                 issues
             );
+
+        const kept = new Set(hazardTypes(ctx.meta.plan?.triggers));
+
+        if (
+            hazardTypes(triggers).some(
+                (type) =>
+                    !kept.has(type) &&
+                    !hasDamageType(ctx.meta.rules.system, type)
+            )
+        )
+            throw new BattleOperationError(422, API_ERRORS.INVALID_BODY);
 
         const stored: PlanTrigger[] = [];
 

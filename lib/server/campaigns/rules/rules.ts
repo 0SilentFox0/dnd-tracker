@@ -19,6 +19,7 @@ import { assertUnchanged } from '@/lib/server/content/assert-unchanged';
 import { assertEffectsInComposition } from '@/lib/server/content/effects-guard';
 import { ContentError } from '@/lib/server/content/errors';
 import { CONTENT_OPERATIONS } from '@/lib/server/content/operations/operations';
+import { assertMagicLayerLimits } from '@/lib/server/content/system-limits';
 import { withCampaignContentWrite } from '@/lib/server/content/write';
 import { currentContentWrite } from '@/lib/server/content/write-context';
 import {
@@ -198,6 +199,13 @@ export async function updateCampaignRules(
                 merged.rules.system,
                 merged.rules.customMechanics.list.map((m) => m.ability),
                 current.customMechanics.list.map((m) => m.ability)
+            );
+
+        if (patch.magicLayers)
+            assertMagicLayerLimits(
+                merged.rules.system,
+                merged.rules.magicLayers,
+                current.magicLayers
             );
 
         await writeCampaignRules(tx, {

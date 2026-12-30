@@ -673,6 +673,13 @@
   "weaponReloading": "The weapon is reloading",
   "effectOutsideComposition": "The effect belongs to a module outside this campaign's rule system",
   "limitOutsideComposition": "The rules of this campaign have no such limit: a rest, a legendary action or a lair action",
+  "limitExceeded": "Value outside the rules ({kind}): from {min} to {max}",
+  "limitKinds": {
+    "spellRank": "spell rank",
+    "dc": "difficulty class",
+    "unitLevel": "creature level",
+    "actionAmount": "price in actions"
+  },
   "tempHpUnsupported": "The rules of this campaign have no temporary HP",
   "savesUnsupported": "The rules of this campaign have no saving throws: remove them from the ability or the spell",
   "slotsUnsupported": "The rules of this campaign have no spell slots: remove their effects from the ability or the spell",

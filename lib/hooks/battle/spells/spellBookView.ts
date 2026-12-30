@@ -25,6 +25,7 @@ import {
 import { passengerCandidates } from '@/lib/utils/battle/spell/cast/movement/move-self';
 import { verbalCastBlocked } from '@/lib/utils/battle/spell/cast/steps/spell-failure';
 import { creatureMana } from '@/lib/utils/battle/spell/pay/creature-mana';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import {
     isFallbackHealth,
     layerOf,
@@ -114,7 +115,7 @@ function paidCaption(
     spell: BookSpell,
     slotKey: string | undefined
 ) {
-    if (!caster || !layerOf(caster)) return undefined;
+    if (!caster || !layerOf(caster) || ownPayOf(rules, spell)) return undefined;
 
     const options = payOptions(rules, caster, spell);
 
@@ -215,8 +216,11 @@ function spellChecks({
                 bypassCost ||
                     spells.some((s) => s.level === level && !!grantOf(s))
             ),
+        ownPaid: (s: BookSpell) => !!ownPayOf(scene.battle.rules, s),
         noSlot: (s: BookSpell) =>
-            (!canSlot(s) || (!!caster && !!layerOf(caster))) &&
+            (!canSlot(s) ||
+                (!!caster && !!layerOf(caster)) ||
+                !!ownPayOf(scene.battle.rules, s)) &&
             spellBlockedBySlots(
                 caster,
                 s.level,

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 
+import { systemDirNames } from './system-requires.mjs';
 import {
     at,
     CLOSE,
@@ -321,11 +322,7 @@ export const systemIdsIn = (root: string): string[] => {
 
     if (!fs.existsSync(dir)) return [];
 
-    const ids = fs
-        .readdirSync(dir, { withFileTypes: true })
-        .filter((d) => d.isDirectory())
-        .map((d) => d.name)
-        .sort();
+    const ids = systemDirNames(dir).sort();
 
     for (const id of ids)
         if (!fs.existsSync(path.join(root, metaLayer(id))))

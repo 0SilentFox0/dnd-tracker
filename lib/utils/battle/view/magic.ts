@@ -8,25 +8,24 @@ import {
 import { copyKey, spellUseKey } from '@/lib/utils/battle/spell/pay/keys';
 import { isFree } from '@/lib/utils/battle/spell/pay/price';
 import { priceTagOf } from '@/lib/utils/battle/spell/pay/price-tag';
-import { layerOf } from '@/lib/utils/battle/spell/pay/reader';
+import { layerFor } from '@/lib/utils/battle/spell/pay/reader';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import { testFailPrice } from '@/lib/utils/battle/spell/pay/share';
 import { payingScale } from '@/lib/utils/rules/magic-layers/paying-scale';
+import { layersInForce } from '@/lib/utils/rules/magic-layers/payment';
 import { scaleLabel } from '@/lib/utils/rules/scales/label';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine, TextRef } from '@/types/text';
 
-type SpellRef = { id: string; level: number };
-
 /** Uses left of one spell; only the payments by copies and charges count per spell */
 function spellCount(
     rules: Ruleset,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): { left: number; uses?: number } | null {
-    const layer = layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     if (!layer || spell.level <= 0) return null;
 
@@ -43,7 +42,7 @@ function spellCount(
 
     if (layer.pay !== 'charges') return null;
 
-    const uses = rules.magicLayers.charges.uses[spell.level - 1] ?? 0;
+    const uses = layersInForce(rules).charges.uses[spell.level - 1] ?? 0;
 
     const key = spellUseKey(spell.id);
 
@@ -54,7 +53,7 @@ function spellCount(
 export function spellCounter(
     rules: Ruleset,
     caster: BattleParticipant,
-    spell: SpellRef
+    spell: PricedSpell
 ): LogLine | undefined {
     const count = spellCount(rules, caster, spell);
 
@@ -74,7 +73,7 @@ export function spellPriceTag(
     caster: BattleParticipant,
     spell: PricedSpell
 ): LogLine | undefined {
-    const layer = layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     const tag = layer && priceTagOf(rules, layer, castChoice(rules, spell));
 
@@ -103,7 +102,7 @@ export function testFailLine(
     spell: PricedSpell,
     slotKey: string | undefined
 ): LogLine | undefined {
-    const layer = layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     const price = layer && testFailPrice(layer, castChoice(rules, spell));
 
@@ -131,7 +130,7 @@ export function payBlockReason(
     caster: BattleParticipant,
     spell: PricedSpell
 ): LogLine | undefined {
-    const layer = layerOf(caster);
+    const layer = layerFor(rules, caster, spell);
 
     if (!layer) return undefined;
 
@@ -139,7 +138,7 @@ export function payBlockReason(
 
     if (isFree(layer, choice)) return undefined;
 
-    const resource = castResourceOf(rules, caster);
+    const resource = castResourceOf(rules, caster, spell);
 
     if (!resource || resource.options?.(caster, choice)?.length)
         return undefined;

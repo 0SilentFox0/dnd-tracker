@@ -7,12 +7,14 @@ import {
     spellUseKey,
     splitCopy,
 } from '@/lib/utils/battle/spell/pay/keys';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { usedOf } from '@/lib/utils/battle/spell/pay/pool-use';
 import { castResourceOf, manaLeft } from '@/lib/utils/battle/spell/pay/resource';
 import { chargePoolOf } from '@/lib/utils/battle/spell/pay/use-pool';
 import { shortageLine, spellPriceTag } from '@/lib/utils/battle/view/magic';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
+import { byRank } from '@/lib/utils/rules/magic-layers/ranks';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
@@ -86,9 +88,14 @@ function usesOf(
     spells: BookSpell[]
 ): NonNullable<SheetMagicLayer['uses']> {
     return spells.flatMap((spell) => {
-        if (spell.level <= 0) return [];
+        if (spell.level <= 0 || ownPayOf(rules, spell)) return [];
 
-        const pool = chargePoolOf(p, rules.magicLayers, spell.id, spell.level);
+        const pool = chargePoolOf(
+            p,
+            byRank(rules, rules.magicLayers),
+            spell.id,
+            spell.level
+        );
 
         const used = usedOf(p, spellUseKey(spell.id));
 
@@ -111,7 +118,7 @@ function castsOf(
 ): SheetMagicLayer['casts'] {
     const caster = outOfBattle(p, rules);
 
-    const resource = castResourceOf(rules, caster);
+    const resource = castResourceOf(rules, caster, null);
 
     // where the system pays, its own level picker stays and only health is added
     const system = layer.pay === 'system';
@@ -123,6 +130,8 @@ function castsOf(
             .filter(
                 (s) =>
                     castableOutOfCombat(s) &&
+                    // the base's own payment has no picker of the campaign
+                    !ownPayOf(rules, s) &&
                     !isFree(layer, castChoice(rules, s))
             )
             .map((spell) => {

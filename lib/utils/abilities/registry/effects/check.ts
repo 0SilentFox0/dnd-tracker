@@ -15,7 +15,9 @@ import type { AbilityRunContext } from '@/lib/utils/abilities/engine/core/types'
 import { amountSegment } from '@/lib/utils/abilities/registry/labels';
 import type { CheckEffect, Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
+import { checkDegree } from '@/lib/utils/battle/checks/degree';
 import { MAX_PENDING_CHECKS } from '@/lib/utils/battle/checks/queue';
+import { isPass } from '@/lib/utils/battle/common/degree';
 import { parseDice, rollDiceList } from '@/lib/utils/common/dice';
 import { scaleVeil, strictestVeil } from '@/lib/utils/rules/scales/label';
 import type { BattleParticipant } from '@/types/battle';
@@ -91,7 +93,25 @@ export function settleCheck(
 
     const total = sum + check.bonus;
 
-    const passed = total >= check.atLeast;
+    const degree = checkDegree(i.ctx.rules, check, roll.rolls);
+
+    const passed =
+        degree === undefined ? total >= check.atLeast : isPass(degree);
+
+    i.ctx.onCheck?.(degree ?? (passed ? 2 : 1));
+
+    const critical =
+        degree === 3
+            ? i.effect.criticalSuccess
+            : degree === 0
+              ? i.effect.criticalFailure
+              : undefined;
+
+    const branch = critical?.length
+        ? critical
+        : passed
+          ? i.effect.success
+          : (i.effect.failure ?? []);
 
     const minus = check.bonus < 0;
 
@@ -107,7 +127,14 @@ export function settleCheck(
                   scale,
                   // a failure nothing hangs on is not one
                   result:
-                      passed || !i.effect.failure?.length ? 'success' : 'fail',
+                      passed ||
+                      !(
+                          i.effect.failure?.length ||
+                          (degree !== undefined &&
+                              i.effect.criticalFailure?.length)
+                      )
+                          ? 'success'
+                          : 'fail',
               })
           )
         : i.participants;
@@ -127,6 +154,7 @@ export function settleCheck(
                 total,
                 atLeast: check.atLeast,
                 auto: roll.auto ? 'yes' : '',
+                degree: degree ?? '',
                 ...(veil && { veil }),
             }),
         ],
@@ -134,7 +162,7 @@ export function settleCheck(
 
     runBranch(
         i,
-        passed ? i.effect.success : (i.effect.failure ?? []),
+        branch,
         [roll.rollerId],
         result,
         apply
@@ -246,5 +274,19 @@ export function describeCheck(
             hasFailure: e.failure?.length ? 'yes' : 'no',
             failure: branch(e.failure ?? []),
         }),
+        ...(e.criticalSuccess?.length
+            ? [
+                  seg('summary.effects.checkCriticalSuccess', {
+                      effects: branch(e.criticalSuccess),
+                  }),
+              ]
+            : []),
+        ...(e.criticalFailure?.length
+            ? [
+                  seg('summary.effects.checkCriticalFailure', {
+                      effects: branch(e.criticalFailure),
+                  }),
+              ]
+            : []),
     ];
 }

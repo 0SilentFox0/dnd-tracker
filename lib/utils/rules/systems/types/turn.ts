@@ -126,6 +126,8 @@ export interface RuleSystemTurn {
     /** Reads legacy scene columns into the scene slot (load and rollback) */
     /** Client turn gate (a check before the first action) */
     startCheck?: TurnStartCheck;
+    /** Single main actions the participant loses as its turn starts */
+    actionsLost?(p: BattleParticipant, rules: Ruleset): number;
     /** Before the turn passes on */
     beforeAdvance?: readonly TurnHook<TurnAdvanceCtx>[];
     /** Gates before a participant acts or ends its turn; the first block wins */

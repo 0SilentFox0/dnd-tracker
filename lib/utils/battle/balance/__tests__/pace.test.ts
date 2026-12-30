@@ -23,6 +23,7 @@ import type { ActionBudgetsRules } from '@/lib/utils/rules/action-budgets/schema
 import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { MECHANIC_TEMPLATES } from '@/lib/utils/rules/mechanics/mechanic-templates';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
 
 const budgets = (
     perTurn: number,
@@ -298,4 +299,41 @@ describe('unit numbers under a pace', () => {
         // four strikes a turn: three of the multiattack and a single one
         expect(scaling.base.dpr).toBeCloseTo((stats.dpr / 3) * 4 * 2);
     });
+});
+
+describe('pace against a base with actions of its own', () => {
+    const withBase = (run: () => void) => {
+        const { combat } = ruleSystemOf(DEFAULT_RULES);
+
+        const before = combat.actionRules;
+
+        combat.actionRules = {
+            budgets: [budgetRow('main', 0, 2)],
+            costs: {},
+            limits: [],
+        };
+
+        try {
+            run();
+        } finally {
+            combat.actionRules = before;
+        }
+    };
+
+    it.each([
+        [2, 1],
+        [4, 2],
+        [3, 1.5],
+    ])('%i own actions count as %f', (n, pace) =>
+        withBase(() =>
+            expect(paceOf(rulesWith(budgets(n))).heroes).toBe(pace)
+        )
+    );
+
+    it('once takes the same ratio', () =>
+        withBase(() =>
+            expect(
+                paceOf(rulesWith(budgets(4, { extraAttacks: 'once' })))
+            ).toEqual({ heroes: 2, units: 2, once: 2 })
+        ));
 });

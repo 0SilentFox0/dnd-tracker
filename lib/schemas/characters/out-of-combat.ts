@@ -3,12 +3,13 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { CONDITION_LIMITS } from '@/lib/constants/battle';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { SCALE_ID_RE } from '@/lib/utils/abilities/schema/kinds';
 import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
 import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
 
@@ -28,7 +29,7 @@ const extra = boundedRecord(z.unknown(), LIST_LIMITS.parts).optional();
 export const sheetRollSchema = z.union([
     d20Roll.extend({
         kind: z.literal('check'),
-        skill: z.enum(SKILL_KEYS),
+        skill: skillKeySchema,
     }),
     d20Roll.extend({
         kind: z.literal('check'),
@@ -134,12 +135,12 @@ export const resourcesEditSchema = z
 
 export const utilityCastSchema = z.object({
     spellId: z.string().min(1),
-    castLevel: z.number().int().min(0).max(9).optional(),
+    castLevel: z.number().int().min(0).max(SPELL_RANK_CAP).optional(),
     ritual: z.literal(true).optional(),
     /** A way of paying other than the default one of the level */
     slotKey: z
         .string()
-        .regex(/^(pay|hp):[0-9]$/)
+        .regex(/^(pay|hp):([0-9]|10)$/)
         .optional(),
     targetCharacterIds: z.array(z.string().min(1)).min(1).max(20).optional(),
     question: z.string().trim().max(500).optional(),

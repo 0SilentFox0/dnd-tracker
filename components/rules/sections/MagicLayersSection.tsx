@@ -43,7 +43,7 @@ function LayerFields({
 }) {
     const tr = useTranslations('rules.sections.magicLayers');
 
-    const { layers, set } = magic;
+    const { layers, set, ranks } = magic;
 
     const fields = layerFields(layers);
 
@@ -68,6 +68,7 @@ function LayerFields({
                 <PriceTable
                     title={tr('prices')}
                     values={layers.prices}
+                    ranks={ranks}
                     range={[0, 999]}
                     onChange={(prices) => set({ prices })}
                 />
@@ -76,6 +77,7 @@ function LayerFields({
                 <PriceTable
                     title={tr('healthPrices')}
                     values={layers.healthPrices}
+                    ranks={ranks}
                     range={[1, 99]}
                     onChange={(healthPrices) =>
                         set({ healthPrices })
@@ -92,6 +94,7 @@ function LayerFields({
             {fields.charges && (
                 <ChargesFields
                     charges={layers.charges}
+                    ranks={ranks}
                     onChange={(charges) => set({ charges })}
                 />
             )}
@@ -105,6 +108,7 @@ function LayerFields({
             <RollFields
                 campaignId={form.campaignId}
                 roll={layers.roll}
+                ranks={ranks}
                 onChange={(roll) => set({ roll })}
             />
         </>

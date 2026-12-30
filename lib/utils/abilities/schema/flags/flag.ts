@@ -8,6 +8,7 @@ import { SPELL_FLAG_SCHEMAS } from './spell';
 
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
 import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
 import { AnyConditionSchema } from '@/lib/utils/abilities/schema/effects/condition';
 import {
@@ -17,15 +18,13 @@ import {
     SENSE_FLAG_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
 import { SYSTEM_FLAG_SCHEMAS } from '@/lib/utils/abilities/schema/system-flags';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 export const AbilityKeySchema = z.enum(ABILITY_KEYS);
 
-const SkillKeySchema = z.enum(SKILL_KEYS);
-
 const SkillsOrAll = z.union([
     z.literal('all'),
-    z.array(SkillKeySchema).max(LIST_LIMITS.parts).min(1),
+    z.array(skillKeySchema).max(LIST_LIMITS.parts).min(1),
 ]);
 
 const AbilitiesOrAll = z.union([
@@ -150,7 +149,7 @@ export const FlagSchema = z.discriminatedUnion('flag', [
             .optional(),
         school: z.string().min(1).optional(),
         maxTargets: z.number().int().min(2).optional(),
-        maxLevel: z.number().int().min(1).max(9).optional(),
+        maxLevel: z.number().int().min(1).max(SPELL_RANK_CAP).optional(),
     }),
     z.object({ ...flagBase, flag: z.literal('attackHitsAllEnemies') }),
     z.object({ ...flagBase, flag: z.literal('seeEnemyHp') }),

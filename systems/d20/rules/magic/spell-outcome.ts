@@ -1,6 +1,6 @@
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { spellCardModel, type SpellCardSource } from '@/lib/utils/systems-kit/spells';
 import { readSpellDefinition } from '@/lib/utils/systems-kit/spells';
+import { D20_META } from '@/systems/d20/meta';
 
 export type SpellOutcome =
     | { kind: 'damage'; dice: string; type: string | null }
@@ -24,7 +24,7 @@ export function spellOutcome(spell: SpellCardSource): SpellOutcome | null {
     return {
         kind: 'damage',
         dice,
-        type: DAMAGE_ELEMENT_OPTIONS.some((o) => o.value === type)
+        type: D20_META.vocab.damageTypes.some((t) => t.id === type)
             ? (type ?? null)
             : null,
     };

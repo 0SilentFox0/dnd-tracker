@@ -13,9 +13,11 @@ import {
     addedIds,
     assertCampaignRefs,
 } from '@/lib/server/campaigns/campaign-refs';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { detachRefs } from '@/lib/server/content/detach-refs';
 import { ContentError } from '@/lib/server/content/errors';
+import { nestedLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
@@ -24,6 +26,7 @@ import { raceNameTaken } from '@/lib/server/races/race-name';
 import { updateRaceCascade } from '@/lib/server/races/update-race';
 import { readAbilities } from '@/lib/utils/abilities/read';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import { toInputJson } from '@/lib/utils/common/records/json';
 import { toRace } from '@/lib/utils/races/to-race';
 import { SYSTEM_CONTENT_COLUMNS as columns } from '@/lib/utils/rules/systems/content-columns';
@@ -38,6 +41,17 @@ async function assertNameFree(
             name,
         });
 }
+
+const checkLimits = (
+    actor: Actor,
+    value: z.infer<typeof createRaceSchema | typeof updateRaceSchema>,
+    stored: RaceRow | null
+) =>
+    assertCampaignLimits(
+        actor,
+        nestedLimitValues(value.choices),
+        nestedLimitValues(stored?.choices)
+    );
 
 export const racesResource = defineResource<
     RaceRow,
@@ -65,8 +79,10 @@ export const racesResource = defineResource<
 
         return toRace(row, { abilities, abilityIssues: issues });
     },
+    checkLimits,
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
+        await checkLimits(actor, data, null);
         await assertNameFree(actor.campaignId, data.name);
         await assertCampaignRefs(actor.campaignId, {
             mainSkill: data.availableSkills,
@@ -111,6 +127,7 @@ export const racesResource = defineResource<
             data.abilities,
             storedEffectOwners(existing.abilities)
         );
+        await checkLimits(actor, data, existing);
 
         if (data.name !== undefined)
             await assertNameFree(actor.campaignId, data.name, existing.id);

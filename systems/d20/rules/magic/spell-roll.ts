@@ -4,7 +4,7 @@ import type {
     SpellAttackRoll,
     SpellAttackRollCtx,
 } from '@/lib/utils/rules/systems/types';
-import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
+import { rollD20WithMode } from '@/systems/_shared/rules/d20roll/roll-d20';
 
 export function d20SpellAttackRoll(ctx: SpellAttackRollCtx): SpellAttackRoll {
     const { roll, rolls } = rollD20WithMode(ctx.mode, ctx.rng, ctx.presetRoll);

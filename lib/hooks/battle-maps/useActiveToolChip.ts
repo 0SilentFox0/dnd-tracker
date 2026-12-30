@@ -2,27 +2,23 @@
 
 import { useTranslations } from 'next-intl';
 
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type { BattleMapEditor } from '@/lib/hooks/battles';
+import { useDamageTypeOptions } from '@/lib/hooks/systems';
 
 export function useActiveToolChip(editor: BattleMapEditor) {
     const t = useTranslations('battleSetup.map');
 
-    const tDamage = useTranslations('gameTerms.damageTypes');
+    const damageTypes = useDamageTypeOptions();
 
     const { tool } = editor.state;
 
     const { brush, actions } = editor;
 
-    const element = DAMAGE_ELEMENT_OPTIONS.find(
-        (o) => o.value === brush.damageType
-    )?.value;
+    const element = damageTypes.find((o) => o.value === brush.damageType);
 
     const detail =
         tool === 'hazard' && brush.dice.trim()
-            ? [brush.dice.trim(), element && tDamage(element)]
-                  .filter(Boolean)
-                  .join(' ')
+            ? [brush.dice.trim(), element?.label].filter(Boolean).join(' ')
             : undefined;
 
     return {

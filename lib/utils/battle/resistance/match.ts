@@ -1,14 +1,16 @@
 import type { ResistanceOptions } from './types';
 
-import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/battle/damage';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
+import { isPhysicalType } from '@/lib/utils/rules/systems/damage-types';
 import type { BattleParticipant } from '@/types/battle';
 
 export function matchesDamageType(
     flagType: string,
     damageType: string,
-    fromSpell: boolean
+    fromSpell: boolean,
+    system?: SystemSelection
 ): boolean {
     const t = damageType.toLowerCase();
 
@@ -17,7 +19,7 @@ export function matchesDamageType(
     return (
         f === 'all' ||
         f === t ||
-        (f === 'physical' && PHYSICAL_DAMAGE_TYPES.includes(t)) ||
+        (f === 'physical' && isPhysicalType(system, t)) ||
         (f === 'spell' && (fromSpell || t === 'spell' || t === 'magic'))
     );
 }
@@ -46,7 +48,12 @@ export function ignoreSources(
             e.flag?.flag === 'ignoreResistance' &&
             (!e.flag.damageTypes ||
                 e.flag.damageTypes.some((t) =>
-                    matchesDamageType(t, damageType, opts.fromSpell === true)
+                    matchesDamageType(
+                        t,
+                        damageType,
+                        opts.fromSpell === true,
+                        opts.rules?.system
+                    )
                 ))
     );
 }
@@ -73,7 +80,8 @@ export function allResistances(
         matchesDamageType(
             e.flag.damageType,
             damageType,
-            opts.fromSpell === true
+            opts.fromSpell === true,
+            opts.rules?.system
         )
             ? [{ label: e.label, percent: e.flag.percent, icon: e.icon }]
             : []

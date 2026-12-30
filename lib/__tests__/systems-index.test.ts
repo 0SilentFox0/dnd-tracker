@@ -254,6 +254,14 @@ describe('systems index', () => {
         );
     });
 
+    it('does not take the shared layer for a system', () => {
+        const root = fixture(['alpha']);
+
+        fs.mkdirSync(path.join(root, 'systems/_shared'));
+
+        expect(systemIdsIn(root)).toEqual(['alpha']);
+    });
+
     it('rejects a root with the wrong number of generated blocks', async () => {
         const root = fixture(['alpha']);
 

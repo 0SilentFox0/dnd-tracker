@@ -8,8 +8,11 @@ import {
     ItemSpellFields,
 } from '@/components/artifacts/casting/ItemSpellFields';
 import { Button } from '@/components/ui/button';
+import { ITEM_DC_RANGE } from '@/lib/constants/content/artifacts';
 import { useSpellRefs } from '@/lib/hooks/spells';
+import { usePageLimitRules } from '@/lib/hooks/systems';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
+import { limitOf, systemLimitsOf } from '@/lib/utils/rules/systems/limits';
 
 export function ItemCastingFields({
     campaignId,
@@ -21,6 +24,13 @@ export function ItemCastingFields({
     onChange: (patch: Partial<ItemStats>) => void;
 }) {
     const t = useTranslations('artifacts.casting');
+
+    const rules = usePageLimitRules();
+
+    const limits = {
+        rank: systemLimitsOf(rules).spellRank.max,
+        dc: limitOf(rules, 'dc', ITEM_DC_RANGE),
+    };
 
     const { data: library = [] } = useSpellRefs(campaignId);
 
@@ -62,6 +72,7 @@ export function ItemCastingFields({
                     key={spell.spellId}
                     spell={spell}
                     library={library}
+                    limits={limits}
                     onPatch={(patch) => patchSpell(index, patch)}
                     onRemove={() =>
                         onChange({

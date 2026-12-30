@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
+import { DC_CAP } from '@/lib/constants/system-limits';
 import { AbilityTargetSchema, AmountSchema, DurationSchema } from '@/lib/utils/abilities/schema/common';
 import {
     CONDITION_KEY_RE,
@@ -8,7 +9,7 @@ import {
     DICE_RE,
     DOT_TICKS,
 } from '@/lib/utils/abilities/schema/kinds';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 const target = { target: AbilityTargetSchema.optional() };
 
@@ -37,8 +38,8 @@ export const DotSchema = z.object({
     tick: z.enum(DOT_TICKS).optional(),
     endCheck: z
         .object({
-            skill: z.enum(SKILL_KEYS),
-            dc: z.number().int().min(1).max(40),
+            skill: skillKeySchema,
+            dc: z.number().int().min(1).max(DC_CAP),
         })
         .optional(),
     ...target,

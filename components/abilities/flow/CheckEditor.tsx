@@ -18,8 +18,23 @@ import type {
     EffectKind,
     Trigger,
 } from '@/lib/utils/abilities/schema';
+import {
+    type CheckBranch,
+    checkBranches,
+    hasCriticalBranch,
+} from '@/lib/utils/abilities/schema/effects/nested-effects';
 
 type Branch = CheckEffect['success'];
+
+const BRANCH_LABELS = {
+    success: ['branchSuccess', 'addSuccess'],
+    failure: ['branchFailure', 'addFailure'],
+} as const;
+
+const CRITICAL_LABELS = {
+    criticalSuccess: ['branchCriticalSuccess', 'addCriticalSuccess'],
+    criticalFailure: ['branchCriticalFailure', 'addCriticalFailure'],
+} as const;
 
 /** `summon` needs a map cell nobody can pick while a check waits; the rest do not nest */
 const NOT_INSIDE: readonly string[] = ['summon', 'randomOf', 'when', 'check'];
@@ -46,9 +61,19 @@ export function CheckEditor({
 }: CheckEditorProps) {
     const t = useTranslations('abilities.effect');
 
-    const kinds = useAbilityComposition(useAbilityEditor().campaignId)
-        .kinds(trigger)
-        .filter((k) => !NOT_INSIDE.includes(k));
+    const tDegrees = useTranslations('abilityEditor.checkDegrees');
+
+    const offer = useAbilityComposition(useAbilityEditor().campaignId);
+
+    const kinds = offer.kinds(trigger).filter((k) => !NOT_INSIDE.includes(k));
+
+    const shown = (key: CheckBranch) =>
+        key === 'success' ||
+        key === 'failure' ||
+        offer.degrees ||
+        !!effect[key]?.length;
+
+    const idle = !offer.degrees && hasCriticalBranch([effect]);
 
     const fields = EFFECT_REGISTRY.check.fields.filter(
         (f) => f.input !== 'effects'
@@ -57,17 +82,22 @@ export function CheckEditor({
     // the editors are typed by the spell-compatible `Effect`
     const change = (next: AnyEffect) => onChange(next as Effect);
 
-    const branch = (key: 'success' | 'failure') => (
+    const labels = (key: CheckBranch) => {
+        const [heading, add] =
+            key === 'success' || key === 'failure'
+                ? BRANCH_LABELS[key].map((k) => t(k))
+                : CRITICAL_LABELS[key].map((k) => tDegrees(k));
+
+        return { heading, add };
+    };
+
+    const branch = (key: CheckBranch) => (
         <NestedEffectsEditor
+            key={key}
             effects={(effect[key] ?? []) as Effect[]}
             path={`${path}.${key}`}
             limits={{ min: 0, max: 4 }}
-            labels={{
-                heading: t(
-                    key === 'success' ? 'branchSuccess' : 'branchFailure'
-                ),
-                add: t(key === 'success' ? 'addSuccess' : 'addFailure'),
-            }}
+            labels={labels(key)}
             create={() => newEffect('heal', trigger)}
             onChange={(next) =>
                 change({
@@ -94,8 +124,14 @@ export function CheckEditor({
                     onChange={(v) => change(setAtPath(effect, f.name, v))}
                 />
             ))}
-            {branch('success')}
-            {branch('failure')}
+            {checkBranches(effect)
+                .filter(({ key }) => shown(key))
+                .map(({ key }) => branch(key))}
+            {idle && (
+                <p className="col-span-full text-xs text-muted-foreground">
+                    {tDegrees('critIdle')}
+                </p>
+            )}
         </>
     );
 }

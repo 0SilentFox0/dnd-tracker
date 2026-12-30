@@ -10,6 +10,22 @@ import { seg, type Segment } from '@/lib/utils/abilities/segments';
 
 const listParam = (items: readonly string[]) => items.join(', ');
 
+function saveResultSegment(
+    c: Extract<Condition, { type: 'saveResult' }>
+): Segment {
+    const base = seg('summary.conditions.saveResult', {
+        result: c.result,
+        byAtLeast: c.byAtLeast ?? 0,
+    });
+
+    return c.degree === undefined
+        ? base
+        : seg('summary.conditions.saveResultDegree', {
+              base,
+              degree: seg(`summary.conditions.degrees.${c.degree}`),
+          });
+}
+
 export function describeCondition(c: Condition): Segment[] {
     const who = (w: ConditionSubject) => seg(`summary.conditions.who.${w}`);
 
@@ -76,12 +92,7 @@ export function describeCondition(c: Condition): Segment[] {
                 }),
             ];
         case 'saveResult':
-            return [
-                seg('summary.conditions.saveResult', {
-                    result: c.result,
-                    byAtLeast: c.byAtLeast ?? 0,
-                }),
-            ];
+            return [saveResultSegment(c)];
         case 'onTerrain':
             return [
                 seg('summary.conditions.onTerrain', {

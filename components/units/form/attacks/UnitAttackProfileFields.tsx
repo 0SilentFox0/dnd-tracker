@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { LabeledInput } from '@/components/ui/labeled-input';
 import { SelectField } from '@/components/ui/select-field';
 import { AttackType } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
+import { useDamageTypeOptions } from '@/lib/hooks/systems';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { attackKindShown } from '@/lib/utils/units/attack-form';
 import type { UnitAttack } from '@/types/content/units';
@@ -26,7 +26,7 @@ export function UnitAttackProfileFields({
 }: UnitAttackFieldsProps) {
     const t = useTranslations('units.attacks');
 
-    const tDamage = useTranslations('gameTerms.damageTypes');
+    const damageTypes = useDamageTypeOptions();
 
     const patch = (next: Partial<UnitAttack>) =>
         onChange({ ...attack, ...next });
@@ -73,10 +73,7 @@ export function UnitAttackProfileFields({
                         patch({ damageType: value || DEFAULT_DAMAGE_TYPE })
                     }
                     placeholder={t('damageTypePlaceholder')}
-                    options={DAMAGE_ELEMENT_OPTIONS.map((opt) => ({
-                        value: opt.value,
-                        label: tDamage(opt.value),
-                    }))}
+                    options={damageTypes}
                 />
             </div>
             <LabeledInput

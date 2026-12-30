@@ -11,11 +11,11 @@ import {
     withSelf,
 } from '@/lib/utils/battle/kit';
 import type { SaveRollInput, SaveRollMode, SaveRollResult, SaveSource } from '@/lib/utils/systems-kit/battle';
-import { rollD20WithMode } from '@/systems/d20/rules/dice/roll-d20';
+import { rollD20WithMode } from '@/systems/_shared/rules/d20roll/roll-d20';
 import {
     applyD20RollMods,
     rollModsFor,
-} from '@/systems/d20/rules/dice/roll-mods';
+} from '@/systems/_shared/rules/d20roll/roll-mods';
 import {
     ARMOR_PENALTY_LABEL,
     armorPenalty,

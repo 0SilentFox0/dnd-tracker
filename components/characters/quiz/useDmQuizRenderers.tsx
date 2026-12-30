@@ -165,6 +165,7 @@ export function useDmQuizRenderers(
                     view: null,
                     scores: abilityScores.data,
                     manual: skills.data.skills,
+                    skills: system.sheet?.skills ?? [],
                     saves: {
                         manual: skills.data.savingThrows,
                         fromClass: skills.classSaves,

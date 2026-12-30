@@ -3,6 +3,7 @@ import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import {
     cellKey,
     footprint,
@@ -199,7 +200,15 @@ export function hazardHit(
         rng,
     });
 
-    const damage = resisted.finalDamage;
+    const damage = mitigateBySystem({
+        target: p,
+        amount: resisted.finalDamage,
+        damageType: hazard.type,
+        source: 'hazard',
+        attacker: owner,
+        rules,
+        rng,
+    }).amount;
 
     const hurt = applyRawDamage(
         resisted.perTurnSpent ? markPerTurnSpent(p) : p,
@@ -233,9 +242,12 @@ export function hazardHit(
         }),
         damage,
         consequences: c.messages,
-        events: damageEvents({ before: p, after: hurt }, {
-            actorId: hazard.casterId ?? null,
-            damageType: hazard.type,
-        }),
+        events: damageEvents(
+            { before: p, after: hurt },
+            {
+                actorId: hazard.casterId ?? null,
+                damageType: hazard.type,
+            }
+        ),
     };
 }

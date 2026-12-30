@@ -125,7 +125,7 @@ function pickShape(args: {
 
     const upcast =
         caster &&
-        casterPicksSlot(caster, rules) &&
+        casterPicksSlot(caster, rules, s) &&
         opts.castLevel !== undefined &&
         s.upcastTargets
             ? s.upcastTargets *

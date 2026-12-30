@@ -12,6 +12,7 @@ import {
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { AttackRollResult } from '@/lib/utils/battle/types/attack';
@@ -76,7 +77,15 @@ export function handleMiss(
             }
         );
 
-        actualGuaranteedDamage = resisted.finalDamage;
+        actualGuaranteedDamage = mitigateBySystem({
+            target,
+            amount: resisted.finalDamage,
+            damageType: attack.damageType ?? 'physical',
+            source: 'extra',
+            attacker: getP(flow, attackerId),
+            rules: flow.ctx.rules,
+            rng: flow.ctx.rng,
+        }).amount;
 
         put(
             flow,

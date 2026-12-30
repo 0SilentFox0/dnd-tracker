@@ -152,7 +152,7 @@ describe('quick card of a spell', () => {
         const mage = fictionalHero('Мая');
 
         expect(withMagicLayer(mage, { rules: plain, stored: {} })).toBe(mage);
-        expect(castResourceOf(plain, mage)).toBe(
+        expect(castResourceOf(plain, mage, null)).toBe(
             ruleSystemOf(plain).magic.resource
         );
     });

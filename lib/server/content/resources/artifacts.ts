@@ -24,14 +24,17 @@ import {
 import { systemStatsOrThrow } from '@/lib/server/artifacts/system-stats';
 import { assertCampaignRefs } from '@/lib/server/campaigns/campaign-refs';
 import { loadRules } from '@/lib/server/campaigns/rules/rules';
+import { assertCampaignLimits } from '@/lib/server/content/campaign-limits';
 import { defineResource } from '@/lib/server/content/define-resource';
 import { embedRows } from '@/lib/server/content/embeds';
 import { ContentError } from '@/lib/server/content/errors';
+import { itemLimitValues } from '@/lib/server/content/system-limits';
 import {
     assertCampaignEffects,
     storedEffectOwners,
 } from '@/lib/server/content/traits-guard';
 import { abilitiesJson, withAbilityIssues } from '@/lib/utils/abilities/read';
+import type { Actor } from '@/lib/utils/api/access/actor';
 import {
     type ArmorStats,
     armorStatsColumns,
@@ -41,6 +44,7 @@ import {
     type WeaponStats,
     weaponStatsColumns,
 } from '@/lib/utils/artifacts/weapon-stats';
+import { itemStatsFromRow } from '@/lib/utils/items/item-row';
 import { type ItemStats, itemStatsColumns } from '@/lib/utils/items/item-stats';
 
 const ARMOR_TYPES = new Set<string>(Object.values(ArmorModifierType));
@@ -113,6 +117,19 @@ async function systemStatsColumn(
 const withEmbeds = async <T extends ArtifactRow>(row: T) =>
     (await embedRows('artifacts', row.campaignId, [row]))[0];
 
+const checkLimits = (
+    actor: Actor,
+    value: z.infer<
+        typeof createArtifactSchema | typeof patchArtifactSchema
+    >,
+    stored: ArtifactRow | null
+) =>
+    assertCampaignLimits(
+        actor,
+        itemLimitValues(value.item),
+        stored ? itemLimitValues(itemStatsFromRow(stored)) : []
+    );
+
 export const artifactsResource = defineResource<
     ArtifactRow,
     z.infer<typeof createArtifactSchema>,
@@ -172,8 +189,10 @@ export const artifactsResource = defineResource<
                   ),
               };
     },
+    checkLimits,
     async create(actor, data) {
         await assertCampaignEffects(actor, data.abilities);
+        await checkLimits(actor, data, null);
         await assertCampaignRefs(actor.campaignId, {
             artifactSet: data.setId,
             spell: data.item?.spells?.map(({ spellId }) => spellId),
@@ -226,6 +245,7 @@ export const artifactsResource = defineResource<
             data.abilities,
             storedEffectOwners(existing.abilities)
         );
+        await checkLimits(actor, data, existing);
         await assertCampaignRefs(actor.campaignId, {
             artifactSet: data.setId,
             spell: data.item?.spells?.map(({ spellId }) => spellId),

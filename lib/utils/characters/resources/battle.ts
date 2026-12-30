@@ -3,7 +3,7 @@ import { readResources } from './schema';
 
 import { CombatStatus } from '@/lib/constants/battle';
 import { shortRegainOf } from '@/lib/utils/abilities/engine/core/run/usage';
-import { isCastPool, isConsumablePool } from '@/lib/utils/items/pools';
+import { isPersistedPool } from '@/lib/utils/items/pools';
 import type { Ruleset } from '@/lib/utils/rules';
 import { storedInspiration } from '@/lib/utils/rules/reroll-token-on';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
@@ -33,9 +33,6 @@ export function storedCharacterState(
         inspiration: storedInspiration(rules, character),
     };
 }
-
-const isPersistedPool = (key: string) =>
-    !isConsumablePool(key) && !isCastPool(key);
 
 function withCharges(
     p: BattleParticipant,

@@ -2,6 +2,8 @@ import type { SystemSlot } from '@/lib/utils/rules/systems/slot';
 import type { BattleAction } from '@/types/battle/actions';
 import type { ResultFx } from '@/types/battle/scene';
 
+type SpellSaves = Extract<ResultFx, { kind: 'spell' }>['saves'];
+
 type HpChange = {
     participantId: string;
     participantName: string;
@@ -30,7 +32,8 @@ export function buildSpellResultFx(
     changes: HpChange[],
     targetCount: number,
     system?: SystemSlot,
-    countered?: boolean
+    countered?: boolean,
+    saves?: SpellSaves
 ): ResultFx {
     return {
         kind: 'spell',
@@ -39,6 +42,7 @@ export function buildSpellResultFx(
         changes: hpTotals(changes),
         targetCount,
         ...(system && { system }),
+        ...(saves && { saves }),
     };
 }
 
@@ -55,6 +59,29 @@ export function castDetailsOf(
             e.actionType === 'spell' &&
             e.actionDetails?.system
     )?.actionDetails?.system;
+}
+
+/** Saves of the caster's new log entry; undefined unless the system judged them by degrees */
+export function castSavesOf(
+    log: BattleAction[],
+    seen: Set<number>,
+    actorId: string
+): SpellSaves | undefined {
+    const throws = log.findLast(
+        (e) =>
+            !seen.has(e.actionIndex) &&
+            e.actorId === actorId &&
+            e.actionType === 'spell' &&
+            e.actionDetails?.savingThrows
+    )?.actionDetails.savingThrows;
+
+    if (!throws?.some((s) => s.degree !== undefined)) return undefined;
+
+    return throws.map((s) => ({
+        targetId: s.participantId,
+        success: s.result === 'success',
+        ...(s.degree !== undefined && { degree: s.degree }),
+    }));
 }
 
 export const wasCountered = (

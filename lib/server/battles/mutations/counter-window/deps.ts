@@ -66,7 +66,10 @@ export function counterRequest(args: {
     const level = slotLevelChoice ?? offer.slotLevels[0];
 
     const slotKey = offer.slotLevels.includes(level)
-        ? castResourceOf(rules, reactor)?.slotKeyFor(reactor, level)
+        ? castResourceOf(rules, reactor, {
+              id: offer.spellId,
+              level,
+          })?.slotKeyFor(reactor, level)
         : undefined;
 
     if (!slotKey)

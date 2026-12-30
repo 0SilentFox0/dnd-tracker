@@ -20,6 +20,8 @@ import type {
     DamageCtx,
     DamagedHook,
     DamageResult,
+    MitigateDamageInput,
+    MitigateStep,
     ResolveAttackCtx,
     ResolvedAttack,
     RuleSystemHitModel,
@@ -31,6 +33,7 @@ import type { RuleSystemTurn } from './turn';
 import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { DamageConsequencesResult } from '@/lib/utils/battle/damage/consequences';
 import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import type { DieFx } from '@/lib/utils/battle/fx/dice/types';
@@ -223,7 +226,10 @@ export interface RuleSystemCombat {
     /** Ranks participants with equal initiative: higher wins */
     tieBreak(p: BattleParticipant): number;
     /** A turn of several actions that is the base's own, without the campaign's section */
-    actionRules?: Pick<ActionBudgetsRules, 'budgets' | 'costs' | 'limits'>;
+    actionRules?: Pick<ActionBudgetsRules, 'budgets' | 'costs' | 'limits'> & {
+        /** 'lose': another paid act closes the cells bought and not walked; absent means 'keep' */
+        moveRest?: 'keep' | 'lose';
+    };
     /** What the campaign may put a price on; absent: the base's turn cannot be changed */
     actionUses?: readonly {
         use: ActionUse;
@@ -254,6 +260,10 @@ export interface RuleSystemCombat {
     ): { label: LogLine; target: number };
     /** Crit-dice rule and, when `ctx.hit` is set, the system's own damage mitigation of that hit */
     damage(ctx: DamageCtx): DamageResult;
+    /** Softens (or raises) damage that skips `damage` and the spell soak, after resistances */
+    mitigate?(
+        input: MitigateDamageInput
+    ): { amount: number; steps: MitigateStep[] } | undefined;
     /** Net percent of the non-immune resistance (+) and vulnerability (−) flags matching a hit; absent means they add up */
     combineResistance?(percents: readonly number[], rules: Ruleset): number;
     /** A tick of damage over time counts only the hit points it took; absent means its overkill counts too */
@@ -275,6 +285,13 @@ export interface RuleSystemCombat {
     /** Absent means `noReactions` */
     reactions?: RuleSystemReactions;
     saves?: RuleSystemSaves;
+    /** Degrees of success of saves and checks; `natural` is the die of a single-die roll. Absent: pass or fail */
+    degree?(input: {
+        total: number;
+        target: number;
+        natural: number | null;
+        rules: Ruleset;
+    }): Degree;
     proficiency?: RuleSystemProficiency;
     /** Hooks after each strike of an attack, base first, then modules */
     afterAttack?: readonly AfterAttackHook[];
