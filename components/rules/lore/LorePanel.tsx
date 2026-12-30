@@ -85,6 +85,8 @@ function LoreDesk({
 
     const tDraft = useTranslations('richPage.draft');
 
+    const tRules = useTranslations('rules');
+
     const confirm = useConfirm();
 
     const { values, edit, status, actions } = useCampaignLoreDraft(
@@ -150,7 +152,7 @@ function LoreDesk({
                 <Button asChild variant="outline" size="sm">
                     <Link href={book.href} onClick={book.onClick}>
                         <Eye aria-hidden />
-                        {t('editor.playerView')}
+                        {tRules('ruleBook.playerView')}
                     </Link>
                 </Button>
             </div>

@@ -53,7 +53,7 @@ export function RulesDashboard() {
                         onRestored={rules.reset}
                     />
                     <Button asChild variant="outline">
-                        <Link href={`/campaigns/${campaignId}/rules`}>
+                        <Link href={`/campaigns/${campaignId}/rules?view=player`}>
                             {tRules('ruleBook.playerView')}
                         </Link>
                     </Button>

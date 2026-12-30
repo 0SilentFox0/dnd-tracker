@@ -166,7 +166,7 @@ describe('LorePanel', () => {
 
         const link = () =>
             screen
-                .getByRole('link', { name: 'ruleBook.lore.editor.playerView' })
+                .getByRole('link', { name: 'rules.ruleBook.playerView' })
                 .getAttribute('href');
 
         expect(screen.getByText('ruleBook.lore.prompts.history')).toBeTruthy();

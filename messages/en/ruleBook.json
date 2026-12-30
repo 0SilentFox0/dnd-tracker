@@ -365,7 +365,6 @@
           "empty": "empty, hidden from players",
           "secretOnly": "only secrets, hidden from players"
       },
-      "playerView": "What players see",
       "chapters": "Chapters",
       "add": "Add chapter",
       "own": "Own chapter",
