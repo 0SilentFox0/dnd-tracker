@@ -50,7 +50,7 @@ export function EditorBottom<Id extends string>({
                     reset={{
                         disabled: draft.clean,
                         run: () => {
-                            edit.preset('standard');
+                            edit.reset();
                             setResetSaid(true);
                         },
                     }}

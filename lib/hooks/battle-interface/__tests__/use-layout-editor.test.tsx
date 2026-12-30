@@ -112,7 +112,7 @@ describe('useLayoutEditor block content', () => {
         expect(result.current.draft.parts).toEqual({});
     });
 
-    it('keeps the content under a preset and clears it with the reset', () => {
+    it('keeps content and order under any preset, «standard» too; reset clears', () => {
         const { result } = setup();
 
         hideLog(result);
@@ -120,9 +120,17 @@ describe('useLayoutEditor block content', () => {
 
         expect(result.current.draft.parts.menu).toEqual({ hidden: ['log'] });
 
+        act(() => result.current.edit.order(reversed));
         act(() => result.current.edit.preset('standard'));
 
+        expect(result.current.draft.standard).toBe(true);
+        expect(result.current.draft.parts.menu).toEqual({ hidden: ['log'] });
+        expect(result.current.draft.actions).toEqual(reversed);
+
+        act(() => result.current.edit.reset());
+
         expect(result.current.draft.parts).toEqual({});
+        expect(result.current.draft.actions).toEqual(ORDERABLE_ACTIONS);
         expect(result.current.draft.clean).toBe(true);
     });
 

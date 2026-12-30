@@ -66,13 +66,18 @@ export function draftEdits<Id extends string>(
                 parts: withPartList(def.parts, current.parts, block, list),
             });
         },
-        /** a key outside `presets` is «standard» */
+        /** a key outside `presets` is «standard»; the content stays */
         preset(preset: string) {
-            draft.apply(
-                Object.hasOwn(def.presets, preset)
-                    ? { ...current, blocks: def.presets[preset] }
-                    : draft.standard()
-            );
+            draft.apply({
+                ...current,
+                blocks: Object.hasOwn(def.presets, preset)
+                    ? def.presets[preset]
+                    : null,
+            });
+        },
+        /** places, content and order all go */
+        reset() {
+            draft.apply(draft.standard());
         },
         order(ids: string[]) {
             draft.apply({
