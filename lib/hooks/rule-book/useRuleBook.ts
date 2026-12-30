@@ -244,8 +244,6 @@ export function useRuleBook(
 
     const hits = useMemo(() => searchBook(sections, query), [sections, query]);
 
-    const shown = pages.slice(page, page + step);
-
     return {
         section,
         sectionIndex,
@@ -253,15 +251,7 @@ export function useRuleBook(
         atomsOf: (block: number) => splitBlocks[block]?.atoms,
         pieces,
         probes: split.probes,
-        paging: {
-            pages,
-            page,
-            shown,
-            /** Blocks seen on the open spread */
-            visible: shown.flatMap(({ from, to }) =>
-                pieces.slice(from, to).map((p) => p.block)
-            ),
-        },
+        paging: { pages, page },
         bookRef,
         headingRef,
         columnRef: split.columnRef,

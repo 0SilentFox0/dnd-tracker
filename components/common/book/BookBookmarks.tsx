@@ -53,7 +53,7 @@ export function BookBookmarks({
         observer.observe(full);
 
         return () => observer.disconnect();
-    }, [items]);
+    }, []);
 
     return (
         <TooltipProvider>

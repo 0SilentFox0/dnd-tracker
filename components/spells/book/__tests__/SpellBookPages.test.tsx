@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SpellDetail } from '@/components/spells/book/SpellBookPages';
+import { SpellDetail } from '@/components/spells/book/SpellDetail';
 import type { BookSpell } from '@/types/content/spells';
 
 vi.mock('@/components/spells/preview/SpellBattlePreview', () => ({

@@ -111,7 +111,7 @@
     "components/scenario/play/RowPlayControls.tsx#RowPlayControls": 126,
     "components/soundboard/library/PresetList.tsx#PresetList": 127,
     "components/soundboard/library/RecordDialog.tsx#RecordForm": 127,
-    "components/spells/book/SpellBookPages.tsx#SpellDetail": 128,
+    "components/spells/book/SpellDetail.tsx#SpellDetail": 128,
     "components/spells/form/effects/editors/CreateTerrainEditor.tsx#CreateTerrainEditor": 123,
     "components/spells/form/effects/editors/GrantCastEditor.tsx#GrantCastEditor": 124,
     "components/spells/form/effects/editors/SheetEffectEditor.tsx#SheetEffectEditor": 154,

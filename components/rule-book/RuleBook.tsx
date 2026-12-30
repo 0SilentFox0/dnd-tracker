@@ -4,6 +4,7 @@ import { type CSSProperties, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { BookBlockView } from './BookBlockView';
+import { BookMeasure } from './BookMeasure';
 import { BookSearch } from './BookSearch';
 import { SECTION_ICONS } from './section-icons';
 
@@ -119,8 +120,6 @@ export function RuleBook({
         icon: SECTION_ICONS[id],
     }));
 
-    const measureStyle = { width: page.width };
-
     return (
         <div
             className="rb-screen"
@@ -181,50 +180,12 @@ export function RuleBook({
                     />
                 </div>
             </div>
-            <div className="rb-measure book-page" aria-hidden inert>
-                <div
-                    ref={columnRef}
-                    className="book-column"
-                    style={measureStyle}
-                >
-                    {blocks.map((block, i) => (
-                        <div key={`${section.id}:${i}`}>
-                            {view({
-                                block: i,
-                                from: 0,
-                                to: Number.MAX_SAFE_INTEGER,
-                            })}
-                        </div>
-                    ))}
-                </div>
-                <div
-                    ref={probeRef}
-                    className="book-column"
-                    style={measureStyle}
-                >
-                    {probes.flatMap((i) =>
-                        Array.from(
-                            { length: (atomsOf(i) ?? 0) + 1 },
-                            (_, k) => (
-                                <div key={`${i}:${k}`} data-probe={i}>
-                                    {view({ block: i, from: 0, to: k })}
-                                </div>
-                            )
-                        )
-                    )}
-                </div>
-                <div
-                    ref={measureRef}
-                    className="book-column"
-                    style={measureStyle}
-                >
-                    {pieces.map((piece) => (
-                        <div key={`${section.id}:${piece.block}:${piece.from}`}>
-                            {view(piece)}
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <BookMeasure
+                sectionId={section.id}
+                width={page.width}
+                refs={{ columnRef, probeRef, measureRef }}
+                content={{ blocks, pieces, probes, atomsOf, view }}
+            />
         </div>
     );
 }

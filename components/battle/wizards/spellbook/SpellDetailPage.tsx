@@ -6,7 +6,7 @@ import { Swords } from 'lucide-react';
 import { CastDeclaration } from './CastDeclaration';
 
 import { HudButton } from '@/components/hud';
-import { SpellDetail } from '@/components/spells/book/SpellBookPages';
+import { SpellDetail } from '@/components/spells/book/SpellDetail';
 import { SpellPageFooter } from '@/components/spells/book/SpellPageFooter';
 import {
     castBlocked,
@@ -50,24 +50,22 @@ export function SpellDetailPage({
     const preparing = preparingCast(view, selected, pending?.remainingRounds);
 
     return (
-        <>
-            <SpellDetail spell={selected} formula={view.formulaOf(selected)}>
-                <CastNotes
+        <SpellDetail spell={selected} formula={view.formulaOf(selected)}>
+            <CastNotes
+                book={book}
+                selected={selected}
+                pendingRounds={pending?.remainingRounds}
+                preparing={preparing}
+            />
+            <SpellPageFooter>
+                <CastActions
                     book={book}
                     selected={selected}
-                    pendingRounds={pending?.remainingRounds}
+                    pending={!!pending}
                     preparing={preparing}
                 />
-                <SpellPageFooter>
-                    <CastActions
-                        book={book}
-                        selected={selected}
-                        pending={!!pending}
-                        preparing={preparing}
-                    />
-                </SpellPageFooter>
-            </SpellDetail>
-        </>
+            </SpellPageFooter>
+        </SpellDetail>
     );
 }
 

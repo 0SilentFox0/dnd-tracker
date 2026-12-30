@@ -5,10 +5,8 @@ import { useTranslations } from 'next-intl';
 import { UtilityCastButton } from './UtilityCastButton';
 
 import { HUD_SURFACE } from '@/components/hud';
-import {
-    SpellBookPages,
-    SpellDetail,
-} from '@/components/spells/book/SpellBookPages';
+import { SpellBookPages } from '@/components/spells/book/SpellBookPages';
+import { SpellDetail } from '@/components/spells/book/SpellDetail';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import { useSpellBrowser } from '@/lib/hooks/characters';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/hooks/common';

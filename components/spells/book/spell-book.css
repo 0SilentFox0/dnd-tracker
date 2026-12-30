@@ -15,8 +15,7 @@
 /* one column of the page height: what does not fit goes to further columns, a page each (gap as in useColumnPages) */
 .sb-flow { height: 100%; columns: 1; column-gap: 40px; column-fill: auto; translate: calc(var(--sb-page, 0) * (-100% - 40px)) 0; orphans: 2; widows: 2; }
 .sb-keep, .sb-flow :is(img, button, label, table) { break-inside: avoid; }
-.sb-footer { flex: none; }
-.sb-footer { display: flex; align-items: flex-start; gap: 8px; }
+.sb-footer { display: flex; flex: none; align-items: flex-start; gap: 8px; }
 .sb-footer:has(button, p) { padding-top: 8px; }
 .sb-footer-slot { flex: 1; min-width: 0; }
 .sb-back { display: flex; flex: none; width: 44px; height: 48px; align-items: center; justify-content: center; border-width: 1px; }

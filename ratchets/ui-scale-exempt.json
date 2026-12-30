@@ -38,7 +38,7 @@
     "components/soundboard/library/PresetEditor.tsx": 1,
     "components/spells/book/LevelBookmarks.tsx": 1,
     "components/spells/book/SchoolTabs.tsx": 2,
-    "components/spells/book/SpellBookPages.tsx": 1,
+    "components/spells/book/SpellDetail.tsx": 1,
     "components/spells/list/SelectedSpellsList.tsx": 1,
     "components/spells/preview/SpellBattlePreviewPanel.tsx": 1,
     "components/ui/disclosure.tsx": 1,

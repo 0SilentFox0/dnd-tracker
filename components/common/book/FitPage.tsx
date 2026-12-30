@@ -8,11 +8,34 @@ const PASSES = 4;
 
 const MIN_ZOOM = 0.2;
 
+function fit(frame: HTMLElement, content: HTMLElement) {
+    let zoom = 1;
+
+    content.style.zoom = '';
+
+    for (let pass = 0; pass < PASSES && frame.clientHeight > 0; pass++) {
+        const over = Math.max(
+            content.scrollHeight / (frame.clientHeight / zoom),
+            content.scrollWidth / content.clientWidth
+        );
+
+        if (!(over > 1.005) || zoom <= MIN_ZOOM) break;
+
+        zoom = Math.max(MIN_ZOOM, zoom / over);
+        content.style.zoom = String(zoom);
+    }
+}
+
 /** The last resort: what could not be divided is scaled down, never cut */
 export function FitPage({ children }: { children: ReactNode }) {
     const outer = useRef<HTMLDivElement | null>(null);
 
     const inner = useRef<HTMLDivElement | null>(null);
+
+    // the content may change with any render
+    useLayoutEffect(() => {
+        if (outer.current && inner.current) fit(outer.current, inner.current);
+    });
 
     useLayoutEffect(() => {
         const frame = outer.current;
@@ -21,36 +44,18 @@ export function FitPage({ children }: { children: ReactNode }) {
 
         if (!frame || !content) return;
 
-        const fit = () => {
-            let zoom = 1;
+        const refit = () => fit(frame, content);
 
-            content.style.zoom = '';
-
-            for (let pass = 0; pass < PASSES && frame.clientHeight > 0; pass++) {
-                const over = Math.max(
-                    content.scrollHeight / (frame.clientHeight / zoom),
-                    content.scrollWidth / content.clientWidth
-                );
-
-                if (!(over > 1.005) || zoom <= MIN_ZOOM) break;
-
-                zoom = Math.max(MIN_ZOOM, zoom / over);
-                content.style.zoom = String(zoom);
-            }
-        };
-
-        fit();
-
-        const observer = new ResizeObserver(fit);
+        const observer = new ResizeObserver(refit);
 
         observer.observe(frame);
-        content.addEventListener('load', fit, true);
+        content.addEventListener('load', refit, true);
 
         return () => {
             observer.disconnect();
-            content.removeEventListener('load', fit, true);
+            content.removeEventListener('load', refit, true);
         };
-    });
+    }, []);
 
     return (
         <div ref={outer} className="book-fit">
