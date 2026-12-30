@@ -223,11 +223,11 @@ describe('menu content set by the layout', () => {
         menu(false);
 
         fireEvent.click(
-            screen.getByRole('button', { name: 'Показати панель ведучого' })
+            screen.getByRole('button', { name: 'Інструменти ДМ' })
         );
 
         expect(getHudVisibility().collapsed.dm).toBe(false);
-        expect(button('Показати панель ведучого')).toBeNull();
+        expect(button('Інструменти ДМ')).toBeNull();
     });
 
     it('names the hidden log button for the tour', () => {

@@ -231,7 +231,7 @@
       "s6": {
         "heading": "In the battle",
         "b0": "A saved layout reaches open battles without a reload. Blocks that do not fit or are switched off open from the menu. The layout is edited on a computer; a phone keeps its own screen and takes only the order of actions.",
-        "b1": "\"Standard\" brings back the current screen."
+        "b1": "\"Standard\" brings back the current placement and keeps the content of the blocks. \"Reset layout\" clears it all."
       }
     }
   },
@@ -264,7 +264,7 @@
       "s3": {
         "heading": "On the map",
         "b0": "A saved layout reaches open maps without a reload. Blocks that do not fit open from the \"Panels\" button next to the map path. The map tree and the layers open in the place of \"Where to next\".",
-        "b1": "The grid works on screens from 1024 px; phones and tablets keep their own screen. \"Standard\" brings back the current one."
+        "b1": "The grid works on screens from 1024 px; phones and tablets keep their own screen. \"Standard\" brings back the current placement."
       }
     }
   },

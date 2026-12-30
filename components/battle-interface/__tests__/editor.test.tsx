@@ -1028,12 +1028,12 @@ describe('InterfaceEditor size controls', () => {
         const reset = () =>
             screen.getByRole('button', { name: /editor\.resetStyle/ });
 
-        const portrait = (name: string) =>
-            fireEvent.click(
-                within(
-                    screen.getByRole('radiogroup', { name: /editor\.avatar$/ })
-                ).getByRole('radio', { name })
-            );
+        const size = (name: string) =>
+            within(
+                screen.getByRole('radiogroup', { name: /editor\.avatar$/ })
+            ).getByRole('radio', { name });
+
+        const portrait = (name: string) => fireEvent.click(size(name));
 
         const undo = () =>
             fireEvent.keyDown(document.body, {
@@ -1049,8 +1049,12 @@ describe('InterfaceEditor size controls', () => {
         expect(reset()).toBeDisabled();
 
         undo();
+
+        expect(size('125%')).toBeChecked();
+
         undo();
 
+        expect(size('100%')).toBeChecked();
         expect(reset()).toBeEnabled();
     });
 });
