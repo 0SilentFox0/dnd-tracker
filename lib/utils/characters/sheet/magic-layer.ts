@@ -211,7 +211,10 @@ export function sheetMagic(
                 uses: usesOf(p, rules, spells),
             }),
             ...(casts && { casts }),
-            ...(layer.weight && { prices: pricesOf(p, rules, input) }),
+            // a prepared copy is counted, not priced
+            ...(layer.pay !== 'copies' && {
+                prices: pricesOf(p, rules, input),
+            }),
         },
     };
 }

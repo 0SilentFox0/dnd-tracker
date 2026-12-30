@@ -5,6 +5,7 @@ import { ConversionTable } from './ConversionTable';
 import { Button } from '@/components/ui/button';
 import { ResponsiveDialog } from '@/components/ui/responsive-dialog';
 import type { ConversionRequest } from '@/lib/hooks/rules-form';
+import { useText } from '@/lib/i18n/react/use-text';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 export function ConversionDialog({ request }: { request: ConversionRequest }) {
@@ -12,14 +13,22 @@ export function ConversionDialog({ request }: { request: ConversionRequest }) {
 
     const tv = useTranslator('validation');
 
-    const { data, stale, confirm, cancel } = request;
+    const text = useText();
+
+    const { data, stale, names, confirm, cancel } = request;
 
     if (!data) return null;
 
-    const pay = (kind: typeof data.from, side: 'before' | 'after') =>
-        kind === 'system' && data.heroes.some((h) => h[side].kind === 'slots')
+    const pay = (kind: typeof data.from, side: 'before' | 'after') => {
+        const own = names[side];
+
+        if (own) return text(own);
+
+        return kind === 'system' &&
+            data.heroes.some((h) => h[side].kind === 'slots')
             ? t('magic.convert.slots')
             : t(`magic.pay.${kind}.label`);
+    };
 
     return (
         <ResponsiveDialog

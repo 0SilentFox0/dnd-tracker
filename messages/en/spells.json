@@ -122,8 +122,8 @@
     "previousPage": "Previous page",
     "nextPage": "Next page",
     "time": "Casting time",
-        "minutes": "{n} min",
-        "hours": "{n} h",
+    "minutes": "{n} min",
+    "hours": "{n} h",
     "title": "Spellbook",
     "allSchools": "All",
     "schoolsAria": "Schools of magic",
@@ -421,11 +421,18 @@
     },
     "upcast": {
       "slot": "Slot",
-      "dice": "Dice"
+      "dice": "Dice",
+      "level": "Level"
     }
   },
   "validation": {
     "profileImage": "An image in the profile must be uploaded to this campaign's storage",
     "profileTooLarge": "The profile text is too large"
+  },
+  "price": {
+    "named": "{name}: {cost}",
+    "mana": "Mana",
+    "health": "Price: {cost} HP",
+    "charges": "Uses: {uses}"
   }
 }

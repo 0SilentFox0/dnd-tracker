@@ -8,14 +8,22 @@ import { API_ERRORS } from '@/lib/constants/api-errors';
 import type { RulesetPatch } from '@/lib/utils/rules';
 import type { CampaignRulesView } from '@/types/campaign/campaigns';
 import type { MagicConversion } from '@/types/magic-conversion';
+import type { LogLine } from '@/types/text';
 
 export interface ConversionRequest {
     /** null: nothing is asked */
     data: MagicConversion | null;
     /** The heroes changed while the DM was looking */
     stale: boolean;
+    /** The campaign's names of the old and the new reserve */
+    names: ReserveNames;
     confirm: () => void;
     cancel: () => void;
+}
+
+export interface ReserveNames {
+    before?: LogLine;
+    after?: LogLine;
 }
 
 type Answer = { expected?: string } | null;
@@ -34,6 +42,8 @@ export function useMagicConversion(
     } | null>(null);
 
     const [isSwitching, setSwitching] = useState(false);
+
+    const [names, setNames] = useState<ReserveNames>({});
 
     const resolver = useRef<((answer: Answer) => void) | null>(null);
 
@@ -76,11 +86,12 @@ export function useMagicConversion(
     };
 
     /** Sends a patch that changes the payment; null when nothing was written */
-    const write = async ({
-        _base,
-        ...patch
-    }: RulesetPatch): Promise<CampaignRulesView | null> => {
+    const write = async (
+        { _base, ...patch }: RulesetPatch,
+        named: ReserveNames = {}
+    ): Promise<CampaignRulesView | null> => {
         setSwitching(true);
+        setNames(named);
 
         try {
             for (let stale = false; ; stale = true) {
@@ -106,6 +117,7 @@ export function useMagicConversion(
     const request: ConversionRequest = {
         data: shown?.data ?? null,
         stale: !!shown?.stale,
+        names,
         confirm: () => settle({ expected: shown?.data.expected }),
         cancel: () => settle(null),
     };

@@ -19,6 +19,7 @@ import { ORNATE_CARD_CLASS } from '@/components/common/entity/ornate-card';
 import { OrnateCorners } from '@/components/common/entity/OrnateCorners';
 import { HudCard } from '@/components/hud/page';
 import { SpellIcon } from '@/components/spells/SpellIcon';
+import { SpellPrice } from '@/components/spells/SpellPrice';
 import { useCanEditContent } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
 import type { SpellListRow } from '@/lib/utils/spells/list-row';
@@ -108,6 +109,7 @@ export const SpellCard = memo(function SpellCard({
                             {spell.lead}
                         </p>
                     )}
+                    <SpellPrice spell={spell} />
                     <SpellCardMeta spell={spell} />
                     <SpellClasses classes={spell.classes} />
                 </div>

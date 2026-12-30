@@ -122,8 +122,8 @@
     "previousPage": "Попередня сторінка",
     "nextPage": "Наступна сторінка",
     "time": "Час накладання",
-        "minutes": "{n} хв",
-        "hours": "{n} год",
+    "minutes": "{n} хв",
+    "hours": "{n} год",
     "title": "Книга заклинань",
     "allSchools": "Усі",
     "schoolsAria": "Школи магії",
@@ -421,11 +421,18 @@
     },
     "upcast": {
       "slot": "Комірка",
-      "dice": "Кубики"
+      "dice": "Кубики",
+      "level": "Рівень"
     }
   },
   "validation": {
     "profileImage": "Зображення в профілі має бути завантажене у сховище цієї кампанії",
     "profileTooLarge": "Текст профілю завеликий"
+  },
+  "price": {
+    "named": "{name}: {cost}",
+    "mana": "Мана",
+    "health": "Ціна: {cost} HP",
+    "charges": "Застосувань: {uses}"
   }
 }

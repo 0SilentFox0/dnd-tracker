@@ -90,6 +90,17 @@ function Harness() {
                 onClick={() =>
                     set('magicLayers', {
                         ...layers,
+                        payment: 'mana',
+                        mana: { ...layers.mana, name: 'Energy' },
+                    })
+                }
+            >
+                rename
+            </button>
+            <button
+                onClick={() =>
+                    set('magicLayers', {
+                        ...layers,
                         prices: layers.prices.map((p) => p + 1),
                     })
                 }
@@ -163,6 +174,13 @@ describe('the dialog of a payment switch', () => {
             'c1',
             expect.objectContaining({ conversion: 'h1' })
         );
+    });
+
+    it('heads the table with the campaign’s own name', async () => {
+        await edit('rename');
+
+        await screen.findByRole('button', { name: 'Change payment' });
+        expect(text()).toContain('Slots → Energy');
     });
 
     it('keeps the draft when cancelled', async () => {

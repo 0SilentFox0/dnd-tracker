@@ -21,6 +21,7 @@ import {
 import { type Ruleset, type RulesetPatch } from '@/lib/utils/rules';
 import { editViewOf } from '@/lib/utils/rules/builder/edit-view';
 import { paymentChanged } from '@/lib/utils/rules/magic-layers/payment-lock';
+import { reserveNameOf } from '@/lib/utils/rules/magic-layers/reserve-name';
 import { MagicLayersShape } from '@/lib/utils/rules/magic-layers/schema';
 import { CustomMechanicSchema } from '@/lib/utils/rules/mechanics/custom-mechanics';
 import { ScaleSchema } from '@/lib/utils/rules/scales/schema';
@@ -208,7 +209,10 @@ export function useRulesForm(
     /** Another payment converts the heroes: the DM confirms their table first */
     const write = (patch: RulesetPatch) =>
         patch.magicLayers && server && data && paymentChanged(server, data)
-            ? conversion.write(patch)
+            ? conversion.write(patch, {
+                  before: reserveNameOf(server),
+                  after: reserveNameOf(data),
+              })
             : update.mutateAsync(patch);
 
     const save = async () => {

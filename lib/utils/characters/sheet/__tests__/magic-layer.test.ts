@@ -84,6 +84,14 @@ describe('sheetMagic', () => {
         expect(layer.casts?.bolt?.options[0]?.label).toContain('"cost":2');
     });
 
+    it('prices spells by every payment with an amount, never a copy', () => {
+        const priced = magicOf(hero({}, { [MANA_KEY]: pool(6) }))!;
+
+        expect(priced.prices?.ward).toContain('"cost":3');
+        expect(magicOf(hero({ pay: 'copies' }))!.prices).toBeUndefined();
+        expect(magicOf(hero({ pay: 'system' }))!.prices).toEqual({});
+    });
+
     it('says why a spell cannot be paid', () => {
         const layer = magicOf(
             hero({}, { [MANA_KEY]: pool(2) }, { [MANA_KEY]: 1 })

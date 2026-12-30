@@ -3,7 +3,7 @@ import type { CastLayer } from '@/types/battle/cast-layer';
 
 /** A cast that takes nothing: by the weight where the layer has one, by the level otherwise */
 export const isFree = (
-    layer: CastLayer,
+    layer: Pick<CastLayer, 'weight'>,
     choice: CastResourceChoice
 ): boolean => (layer.weight ? choice.weight === 0 : choice.level <= 0);
 
@@ -13,7 +13,7 @@ const weighed = (weight: number, rate: number): number =>
 
 /** What a cast of `level` costs in the main reserve and in health; the only place a price comes from */
 export function priceOf(
-    layer: CastLayer,
+    layer: Pick<CastLayer, 'pay' | 'weight' | 'prices' | 'healthPrices'>,
     choice: CastResourceChoice,
     level: number
 ): { pay: number; health: number } {
