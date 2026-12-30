@@ -1,7 +1,10 @@
 import { useTranslations } from 'next-intl';
 
 import { BookBookmarks } from '@/components/common/book/BookBookmarks';
-import { spellLevelRoman } from '@/lib/constants/spells/spells';
+import {
+    SPELL_LEVEL_SILK,
+    spellLevelRoman,
+} from '@/lib/constants/spells/spells';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 
 const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
@@ -29,6 +32,7 @@ export function LevelBookmarks({
     ).map((l) => ({
         id: String(l),
         label: tg(`spellLevels.${l}`),
+        color: SPELL_LEVEL_SILK[l],
         mark: (
             <span className="sb-level">
                 <b>{spellLevelRoman(l)}</b>
@@ -45,7 +49,7 @@ export function LevelBookmarks({
 
     return (
         <BookBookmarks
-            names="active"
+            names="none"
             className="sb-levels"
             items={items}
             active={String(level)}

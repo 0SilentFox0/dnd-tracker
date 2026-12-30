@@ -1,6 +1,12 @@
 'use client';
 
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import {
+    type CSSProperties,
+    type ReactNode,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 import './book.css';
 import { Button } from '@/components/ui/button';
@@ -10,6 +16,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { silkTone } from '@/lib/theme/silk';
 import { cn } from '@/lib/utils';
 
 export interface BookBookmark {
@@ -18,29 +25,22 @@ export interface BookBookmark {
     /** Stands before the name, and alone without it */
     mark?: ReactNode;
     count?: ReactNode;
-    /** A small sign in this colour */
+    /** The colour of the ribbon, toned to silk here */
     color?: string;
     ariaLabel?: string;
 }
 
 /**
  * Which ribbons carry their name: `fit` all of them when there is room, else the open one;
- * `active` the open one when there is room; `all` and `none` as said.
+ * `all` and `none` as said.
  */
-export type BookmarkNames = 'fit' | 'active' | 'all' | 'none';
+export type BookmarkNames = 'fit' | 'all' | 'none';
 
 function Face({ item, named }: { item: BookBookmark; named: boolean }) {
-    const { mark, color, label, count } = item;
+    const { mark, label, count } = item;
 
     return (
         <>
-            {color && (
-                <i
-                    aria-hidden
-                    className="book-mark-dot"
-                    style={{ backgroundColor: color }}
-                />
-            )}
             {mark}
             {named && <span className="book-mark-name">{label}</span>}
             {count !== undefined && (
@@ -48,6 +48,14 @@ function Face({ item, named }: { item: BookBookmark; named: boolean }) {
             )}
         </>
     );
+}
+
+function dyeOf(color: string | undefined) {
+    if (!color) return undefined;
+
+    const { rest, lit } = silkTone(color);
+
+    return { '--silk': rest, '--silk-lit': lit } as CSSProperties;
 }
 
 function Ribbon({
@@ -80,7 +88,7 @@ function Ribbon({
     );
 
     return (
-        <li data-active={current || undefined}>
+        <li data-active={current || undefined} style={dyeOf(item.color)}>
             {hinted ? (
                 <Tooltip>
                     <TooltipTrigger asChild>{mark}</TooltipTrigger>
@@ -119,7 +127,7 @@ export function BookBookmarks({
 
     const [tight, setTight] = useState(false);
 
-    const probed = names === 'fit' || names === 'active';
+    const probed = names === 'fit';
 
     useLayoutEffect(() => {
         const nav = navRef.current;
@@ -144,8 +152,6 @@ export function BookBookmarks({
         if (names === 'all') return true;
 
         if (names === 'none') return false;
-
-        if (names === 'active') return current && !tight;
 
         return current || !tight;
     };
@@ -177,13 +183,7 @@ export function BookBookmarks({
                         <div ref={fullRef}>
                             {items.map((item) => (
                                 <span key={item.id} className="book-mark">
-                                    <Face
-                                        item={item}
-                                        named={
-                                            names === 'fit' ||
-                                            item.id === active
-                                        }
-                                    />
+                                    <Face item={item} named />
                                 </span>
                             ))}
                         </div>

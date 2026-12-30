@@ -4,8 +4,10 @@ import { Layers } from 'lucide-react';
 import { BookBookmarks } from '@/components/common/book/BookBookmarks';
 import { spellSchoolColor } from '@/lib/constants/spells/spells';
 import { ALL_SCHOOLS } from '@/lib/hooks/spells';
-import { normalizeHexColor } from '@/lib/theme/contrast-text-color';
 import { NO_SCHOOL } from '@/lib/utils/spells/group-by-school';
+
+/** Burgundy leather */
+const ALL_SCHOOLS_SILK = '#6e1f24';
 
 export function SchoolBookmarks({
     schools,
@@ -28,6 +30,7 @@ export function SchoolBookmarks({
             id: ALL_SCHOOLS,
             label: t('allSchools'),
             mark: <Layers aria-hidden />,
+            color: ALL_SCHOOLS_SILK,
         },
         ...schools.map((school) => {
             const label =
@@ -38,7 +41,7 @@ export function SchoolBookmarks({
             return {
                 id: school.name,
                 label,
-                color: normalizeHexColor(spellSchoolColor(school)),
+                color: spellSchoolColor(school),
                 count,
                 ariaLabel: `${label} ${count}`,
             };

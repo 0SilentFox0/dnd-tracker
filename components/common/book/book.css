@@ -109,39 +109,78 @@
 .book-column > div { min-width: 0; }
 .book-marks { flex: 1; align-self: flex-end; min-width: 0; font-family: var(--font-hud-book), Georgia, serif; }
 .book-marks > ul, .book-marks-probe > div { display: flex; align-items: flex-end; gap: 3px; }
-.book-marks > ul > li { display: flex; flex: none; }
-.book-marks > ul > li[data-active] { flex: 0 1 auto; min-width: 44px; }
-/* the lower 10px are tucked under the book, which comes later in the page */
-.book-mark { display: flex; flex: none; align-items: center; justify-content: center; gap: 7px; min-width: 40px; max-width: 100%; height: 50px; padding: 0 12px 10px; border: 1px solid color-mix(in srgb, var(--book-gold) 45%, transparent); border-bottom: 0; border-radius: 7px 7px 0 0; background: var(--book-inset); color: var(--book-inset-ink); font-size: 16px; white-space: nowrap; box-shadow: inset 0 3px 0 rgb(255 225 170 / .08), inset 0 -16px 12px -8px rgb(0 0 0 / .5); }
-.book-mark:hover { background: var(--book-inset); color: var(--book-gold-ink); }
+/* the shadow is cast by the li: the cut of the silk would clip it on the ribbon itself */
+.book-marks > ul > li { display: flex; flex: none; filter: drop-shadow(1px 2px 2px rgb(0 0 0 / .6)); }
+.book-marks > ul > li[data-active] { flex: 0 1 auto; min-width: 44px; filter: drop-shadow(2px 3px 4px rgb(0 0 0 / .7)); }
+
+/* a silk ribbon: the button keeps the whole box to be hit and focused, only the cloth behind it is cut */
+.book-mark { --cloth: var(--silk, var(--book-inset)); --thread: color-mix(in srgb, var(--book-gold-ink) 55%, transparent); --thread-w: 1px; --cut: 8px; position: relative; isolation: isolate; display: flex; flex: none; align-items: center; justify-content: center; gap: 7px; min-width: 40px; max-width: 100%; height: 50px; padding: var(--cut) 12px 10px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #fff2cf; font-size: 16px; white-space: nowrap; text-shadow: 0 1px 1px rgb(0 0 0 / .45); transition: translate .15s ease-out; }
+.book-mark:hover { background: transparent; color: #fff2cf; translate: 0 -3px; }
+.book-mark:focus-visible { outline: 2px solid var(--book-gold-ink); outline-offset: -2px; }
+.book-mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--rest, 0px) 0 0;
+  clip-path: polygon(0 0, 50% var(--cut), 100% 0, 100% 100%, 0 100%);
+  background-color: var(--cloth);
+  background-image:
+    /* two gold threads along the long edges */
+    linear-gradient(to right, transparent 2px, var(--thread) 2px calc(2px + var(--thread-w)), transparent 0 calc(100% - 2px - var(--thread-w)), var(--thread) 0 calc(100% - 2px), transparent 0),
+    /* the fold where the ribbon goes under the cover */
+    linear-gradient(to top, rgb(0 0 0 / .55), rgb(0 0 0 / .25) 11px, rgb(255 255 255 / .08) 13px, transparent 18px),
+    /* sheen across, then the weave */
+    linear-gradient(to right, rgb(0 0 0 / .3), rgb(255 255 255 / .1) 30%, transparent 55%, rgb(255 255 255 / .05) 72%, rgb(0 0 0 / .28)),
+    repeating-linear-gradient(to right, rgb(255 255 255 / .035) 0 1px, rgb(0 0 0 / .08) 1px 2px, transparent 2px 3px);
+}
 .book-mark svg { flex: none; width: 18px; height: 18px; color: var(--book-gold-ink); }
 .book-mark > span { overflow: hidden; text-overflow: ellipsis; }
-.book-mark[aria-current] { height: 58px; border-color: var(--book-gold); color: var(--book-gold-ink); font-weight: 700; box-shadow: inset 0 0 0 2px var(--book-inset), inset 0 0 0 3px color-mix(in srgb, var(--book-gold) 60%, transparent), inset 0 -16px 12px -8px rgb(0 0 0 / .5); }
+.book-mark[aria-current] { --cloth: var(--silk-lit, var(--book-inset)); --thread: var(--book-gold-ink); --thread-w: 2px; --rest: 0px; height: 60px; font-weight: 700; }
+/* ribbons rest at slightly different lengths; what can be hit stays the same */
+.book-marks > ul > li:nth-child(3n) .book-mark:not([aria-current]) { --rest: 3px; }
+.book-marks > ul > li:nth-child(3n + 2) .book-mark:not([aria-current]) { --rest: 1px; }
 .book-marks[data-compact] li:not([data-active]) .book-mark { width: 44px; padding-inline: 0; }
 .book-marks-probe { position: absolute; width: 0; height: 0; overflow: hidden; visibility: hidden; }
 .book-marks-probe > div { width: max-content; }
 .book-marks-probe .book-mark { font-weight: 700; }
 @media (pointer: coarse) {
   .book-mark { min-width: 44px; height: 54px; }
-  .book-mark[aria-current] { height: 60px; }
+  .book-mark[aria-current] { height: 62px; }
 }
 @media (max-width: 480px) {
   .book-marks > ul { gap: 1px; }
   .book-mark[aria-current] { padding-inline: 6px; }
   .book-marks[data-compact] .book-mark[aria-current] svg { display: none; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .book-mark { transition: none; }
+  .book-mark:hover { translate: none; }
+}
 
-.book-mark-dot { flex: none; width: 9px; height: 9px; rotate: 45deg; box-shadow: 0 0 0 1px rgb(255 225 170 / .35); }
-.book-mark-count { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; opacity: .85; }
+.book-mark-count { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
 
 /* out of the left edge: the right 10px are tucked under the book */
 .book-marks[data-side='left'] { align-self: stretch; min-height: 0; }
 .book-marks[data-side='left'] > ul { flex-direction: column; align-items: flex-end; height: 100%; min-height: 0; gap: 4px; }
-/* in a low window they share the height evenly */
-.book-marks[data-side='left'] > ul > li { flex: 0 1 46px; width: calc(100% - 10px); min-width: 0; min-height: 0; }
+/* in a low window they share the height evenly; the open one is pulled clearly further */
+.book-marks[data-side='left'] > ul > li { flex: 0 1 46px; width: calc(100% - 18px); min-width: 0; min-height: 0; }
+.book-marks[data-side='left'] > ul > li:nth-child(3n) { width: calc(100% - 22px); }
+.book-marks[data-side='left'] > ul > li:nth-child(3n + 2) { width: calc(100% - 20px); }
 .book-marks[data-side='left'] > ul > li[data-active] { flex: 0 1 46px; width: 100%; }
-.book-marks[data-side='left'] .book-mark { justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; height: 100%; min-height: 0; padding: 0 16px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--book-gold) 45%, transparent); border-right: 0; border-radius: 7px 0 0 7px; box-shadow: inset 3px 0 0 rgb(255 225 170 / .08), inset -16px 0 12px -8px rgb(0 0 0 / .5); }
-.book-marks[data-side='left'] .book-mark[aria-current] { border-color: var(--book-gold); box-shadow: inset 0 0 0 2px var(--book-inset), inset 0 0 0 3px color-mix(in srgb, var(--book-gold) 60%, transparent), inset -16px 0 12px -8px rgb(0 0 0 / .5); }
+.book-marks[data-side='left'] .book-mark { --rest: 0px; justify-content: flex-start; gap: 6px; width: 100%; min-width: 0; height: 100%; min-height: 0; padding: 0 16px 0 calc(var(--cut) + 6px); }
+.book-marks[data-side='left'] .book-mark:hover { translate: -3px 0; }
+.book-marks[data-side='left'] .book-mark::before {
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--cut) 50%);
+  background-image:
+    linear-gradient(to bottom, transparent 2px, var(--thread) 2px calc(2px + var(--thread-w)), transparent 0 calc(100% - 2px - var(--thread-w)), var(--thread) 0 calc(100% - 2px), transparent 0),
+    linear-gradient(to left, rgb(0 0 0 / .55), rgb(0 0 0 / .25) 11px, rgb(255 255 255 / .08) 13px, transparent 20px),
+    linear-gradient(to bottom, rgb(0 0 0 / .22), rgb(255 255 255 / .1) 30%, transparent 55%, rgb(255 255 255 / .05) 72%, rgb(0 0 0 / .3)),
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / .035) 0 1px, rgb(0 0 0 / .08) 1px 2px, transparent 2px 3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-marks[data-side='left'] .book-mark:hover { translate: none; }
+}
 .book-marks[data-side='left'] .book-mark-name { flex: 1; min-width: 0; text-align: left; }
 
 .book-page-body a { color: var(--book-accent-ink); text-decoration: underline; }

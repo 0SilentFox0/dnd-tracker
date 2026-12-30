@@ -33,6 +33,20 @@ export function spellLevelName(
         : String(level);
 }
 
+/** Ribbon silk of the levels I to IX after the cantrips: from calm to rich */
+export const SPELL_LEVEL_SILK = [
+    '#5d6b7d',
+    '#56793f',
+    '#1f7a6d',
+    '#2a639c',
+    '#4a48a8',
+    '#75429b',
+    '#9c3577',
+    '#a92f3d',
+    '#ae5522',
+    '#94701a',
+] as const;
+
 export function spellLevelRoman(level: number): string {
     return ROMAN_NUMERALS[Math.max(0, level)] ?? String(level);
 }
