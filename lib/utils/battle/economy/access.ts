@@ -54,8 +54,11 @@ function closeMoves(
     const bought =
         baseMovement(p, rules) * (p.battleData.actionBudget?.uses?.move ?? 0);
 
+    // bought cells are walked first, granted ones after
+    const closed = p.battleData.movementClosed ?? 0;
+
     const lost = clamp(
-        bought - (p.battleData.movementUsed ?? 0),
+        bought - closed - (p.battleData.movementUsed ?? 0),
         0,
         remainingMovement(p, rules)
     );
@@ -67,6 +70,7 @@ function closeMoves(
               battleData: {
                   ...p.battleData,
                   extraMovement: (p.battleData.extraMovement ?? 0) - lost,
+                  movementClosed: closed + lost,
               },
           }
         : p;

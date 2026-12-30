@@ -439,6 +439,8 @@ export interface BattleParticipantBattleData extends ScaleBattleState {
     mazeWakeRound?: number;
     movementUsed?: number;
     extraMovement?: number;
+    /** Bought cells already closed by another act under `moveRest: 'lose'` */
+    movementClosed?: number;
     readied?: { kind: 'attack'; round: number };
     turnStartPosition?: GridPoint;
     returnedThisTurn?: boolean;

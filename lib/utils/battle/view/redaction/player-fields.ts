@@ -160,6 +160,7 @@ const CORE_BATTLE_DATA: FieldRules<
     escaped: 'public',
     movementUsed: 'public',
     extraMovement: 'hidden',
+    movementClosed: 'hidden',
     readied: 'public',
     turnStartPosition: 'public',
     returnedThisTurn: 'public',

@@ -15,6 +15,7 @@ import { coreEconomy } from '@/lib/utils/battle/economy/core';
 import type { ActionCost } from '@/lib/utils/battle/economy/types';
 import { remainingMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { resetTurnFlags } from '@/lib/utils/battle/turn/start/turn-flags';
+import { resetTurnState } from '@/lib/utils/battle/turn/turn-state';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { ResolvedRuleSystem } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
@@ -165,6 +166,64 @@ describe('the rest of a move', () => {
         expect(remainingMovement(p, rules)).toBe(2);
     });
 
+    /** One more paid act, paid for by an extra action */
+    const strike = (p: BattleParticipant) =>
+        spendOwnAction(economy().grant(p, 1), ATTACK, rules);
+
+    const buy = (p: BattleParticipant) =>
+        economy().spend(economy().grant(p, 1), MOVE, rules);
+
+    const granted = (p: BattleParticipant, cells: number) => ({
+        ...p,
+        battleData: {
+            ...p.battleData,
+            extraMovement: (p.battleData.extraMovement ?? 0) + cells,
+        },
+    });
+
+    it('closes once however many acts follow', () => {
+        const before = walked(2);
+
+        expect(remainingMovement(before, rules)).toBe(5);
+
+        const first = strike(before);
+
+        const second = strike(first);
+
+        expect(remainingMovement(first, rules)).toBe(2);
+        expect(remainingMovement(second, rules)).toBe(2);
+        expect(second.battleData.movementUsed).toBe(3);
+    });
+
+    it('gives a whole speed and the grant to a move bought after two acts', () => {
+        const p = buy(strike(strike(walked(2))));
+
+        expect(remainingMovement(p, rules)).toBe(8);
+        expect(remainingMovement(strike(p), rules)).toBe(2);
+    });
+
+    it('keeps a grant received after the first act', () => {
+        const p = strike(granted(strike(walked()), 2));
+
+        expect(remainingMovement(p, rules)).toBe(2);
+    });
+
+    it('is forgotten as a new turn starts', () => {
+        const closed = strike(walked());
+
+        const next = economy().reset(
+            { ...closed, battleData: resetTurnState(closed, { rules }) },
+            { rules, lost: [], extra: 0, take: 0 }
+        );
+
+        expect(next.battleData.movementClosed).toBeUndefined();
+
+        const bought = buy(next);
+
+        expect(remainingMovement(bought, rules)).toBe(6);
+        expect(remainingMovement(strike(bought), rules)).toBe(0);
+    });
+
     it('stays after a reaction', () => {
         const p = spendOwnAction(walked(), { kind: 'reaction' }, rules);
 
@@ -186,6 +245,7 @@ describe('the rest of a move', () => {
             const p = spendOwnAction(walked(), ATTACK, rules);
 
             expect(remainingMovement(p, rules)).toBe(3);
+            expect(p.battleData).not.toHaveProperty('movementClosed');
         } finally {
             base.system = undefined;
         }
