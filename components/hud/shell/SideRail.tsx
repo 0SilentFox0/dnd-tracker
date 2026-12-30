@@ -174,7 +174,7 @@ function RailFooterLink({
     link,
     expanded,
 }: {
-    link: SideRailProps['settings'] & { active?: boolean };
+    link: SideRailProps['settings'];
     expanded: boolean;
 }) {
     return (

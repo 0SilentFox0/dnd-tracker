@@ -45,7 +45,7 @@ export interface RailProps {
 
 export interface SideRailProps extends RailProps {
     home: { href: string; icon: RailIcon };
-    settings: { href: string; icon: RailIcon; label: string };
+    settings: { href: string; icon: RailIcon; label: string; active?: boolean };
     brand: { href: string; label: string; mark: ReactNode };
     expansion: { expanded: boolean; onToggle: () => void };
 }
