@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest';
 import '@/lib/test/install-systems';
 import campaign from '@/data/templates/demo-5e/campaign.json';
 import heroes from '@/data/templates/demo-5e/heroes.json';
+import lore from '@/data/templates/demo-5e/lore.json';
 import scenario from '@/data/templates/demo-5e/scenario.json';
 import world from '@/data/templates/demo-5e/world.json';
+import { LORE_TEMPLATES } from '@/lib/constants/campaign/lore';
 import {
     CALLOUT_KINDS,
     MARK_TYPES,
@@ -18,6 +20,7 @@ import { demoPack } from '@/lib/server/demo/pack';
 import { demoIds } from '@/lib/server/demo/seed/ids';
 import { demoIdOf, resolveTokens } from '@/lib/server/demo/seed/tokens';
 import { updateLocationPageSchema } from '@/lib/server/world/location/page-schema';
+import { loreVisibility } from '@/lib/utils/campaign/lore-visibility';
 import type { RichNode, ScenarioContent } from '@/types/campaign/scenario';
 
 const ids = demoIds('c'.repeat(25));
@@ -46,7 +49,19 @@ describe('demo pack', () => {
             heroes,
             scenario,
             world,
+            lore,
         }));
+
+    it('fills every ready lore chapter, each with text for players', () => {
+        const { lore: chapters } = demoPack();
+
+        expect(chapters.flatMap((c) => c.template ?? [])).toEqual([
+            ...LORE_TEMPLATES,
+        ]);
+
+        for (const { doc } of chapters)
+            expect(loreVisibility(doc)).toMatch(/open|mixed/);
+    });
 
     it('leaves no token after resolving', () =>
         expect(JSON.stringify(pack)).not.toMatch(/"(?:demo|srd):/));

@@ -1,4 +1,4 @@
-import type { SeedCtx, Tx } from './lib';
+import { json, type SeedCtx, type Tx } from './lib';
 
 export async function seedExtras(tx: Tx, { campaignId, pack }: SeedCtx) {
     await tx.campaignTrack.createMany({
@@ -24,5 +24,8 @@ export async function seedExtras(tx: Tx, { campaignId, pack }: SeedCtx) {
                 sortOrder: index,
             }))
         ),
+    });
+    await tx.campaignLore.create({
+        data: { campaignId, chapters: json(pack.lore) },
     });
 }

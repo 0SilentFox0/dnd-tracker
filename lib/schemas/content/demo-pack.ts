@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import { PAGE_KINDS } from '@/lib/constants/campaign/scenario';
 import { LOCATION_TEMPLATE_KEYS } from '@/lib/constants/campaign/world-location-templates';
+import { loreChaptersSchema } from '@/lib/schemas/campaign/lore';
 import { questSchema } from '@/lib/schemas/campaign/quests';
 import {
     richDocSchemaWith,
@@ -194,6 +195,7 @@ export const DemoPackSchema = z.strictObject({
             youtubeId: z.string().regex(/^[\w-]{11}$/),
         })
     ),
+    lore: loreChaptersSchema,
 });
 
 export type DemoPack = z.infer<typeof DemoPackSchema>;

@@ -1,6 +1,7 @@
 import battles from '@/data/templates/demo-5e/battles.json';
 import campaign from '@/data/templates/demo-5e/campaign.json';
 import heroes from '@/data/templates/demo-5e/heroes.json';
+import lore from '@/data/templates/demo-5e/lore.json';
 import manifest from '@/data/templates/demo-5e/manifest.json';
 import quests from '@/data/templates/demo-5e/quests.json';
 import rules from '@/data/templates/demo-5e/rules.json';
@@ -27,4 +28,5 @@ export const demoPack = (): DemoPack =>
         battles,
         quests,
         tracks,
+        lore,
     }));

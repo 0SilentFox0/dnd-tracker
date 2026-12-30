@@ -122,7 +122,7 @@ describe('demo seed module hooks', () => {
         });
     });
 
-    it('clears the history of rules', async () => {
+    it('clears the history of rules and the lore', async () => {
         h.cleared.length = 0;
 
         const { buildDemoCampaign } = await import(
@@ -132,5 +132,6 @@ describe('demo seed module hooks', () => {
         await buildDemoCampaign({ campaignId: 'c1', userId: 'u1' });
 
         expect(h.cleared).toContain('campaignRulesVersion');
+        expect(h.cleared).toContain('campaignLore');
     });
 });
