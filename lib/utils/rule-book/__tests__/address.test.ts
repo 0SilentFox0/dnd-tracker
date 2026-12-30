@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { addressOf, placeOfAddress } from '@/lib/utils/rule-book/address';
-import { chapterAt, sectionBlocks } from '@/lib/utils/rule-book/blocks';
+import {
+    chapterAt,
+    runningTitle,
+    sectionBlocks,
+} from '@/lib/utils/rule-book/blocks';
 import type { BookSectionView } from '@/types/rule-book';
 
 const lore: BookSectionView = {
@@ -22,6 +26,14 @@ describe('book address', () => {
         expect(place).toEqual({ section: 'lore', block: 4, atom: 0 });
         expect(chapterAt(sectionBlocks(lore), 5)?.id).toBe('history');
         expect(chapterAt(sectionBlocks(lore), 1)).toBeUndefined();
+    });
+
+    it('names the chapter a page continues, not the one it opens', () => {
+        const blocks = sectionBlocks(lore);
+
+        expect(runningTitle(blocks, 3)).toBe('world');
+        expect(runningTitle(blocks, 4)).toBeUndefined();
+        expect(runningTitle(blocks, 0)).toBeUndefined();
     });
 
     it('keeps section links and falls back to the start', () => {

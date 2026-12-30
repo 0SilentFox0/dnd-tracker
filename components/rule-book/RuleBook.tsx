@@ -12,6 +12,7 @@ import './rule-book.css';
 import { roomAbove } from '@/components/common/book/room-above';
 import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
 import { useBookNotes, useFoundWord, useRuleBook } from '@/lib/hooks/rule-book';
+import { runningTitle } from '@/lib/utils/rule-book/blocks';
 import type { BookSectionView } from '@/types/rule-book';
 
 const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
@@ -113,7 +114,13 @@ export function RuleBook({
                         bookRef={bookRef}
                         pageRef={pageRef}
                         single={single}
-                        section={{ id: section.id, paging, pieces, view }}
+                        section={{
+                            id: section.id,
+                            paging,
+                            pieces,
+                            view,
+                            runningOf: (first) => runningTitle(blocks, first),
+                        }}
                         turns={{ back: actions.prev, forward: actions.next }}
                     />
                 </div>

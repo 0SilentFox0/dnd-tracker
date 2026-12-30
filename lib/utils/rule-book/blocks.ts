@@ -125,3 +125,9 @@ export const blockOfChapter = (section: BookSectionView, id: string) =>
             (block) => block.kind === 'chapter' && block.id === id
         )
     );
+
+/** Named beside the number of a page that does not begin with the title of its chapter */
+export const runningTitle = (blocks: readonly RuleBlock[], first: number) =>
+    blocks[first]?.kind === 'chapter'
+        ? undefined
+        : chapterAt(blocks, first)?.title;

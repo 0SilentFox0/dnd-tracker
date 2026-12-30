@@ -10,6 +10,8 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 .rb-stage { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 0; }
 .rb-book { flex: 1; }
 .rb-page { height: 100%; min-height: 0; }
+.rb-book .book-page-number { display: flex; justify-content: center; gap: 12px; white-space: nowrap; }
+.rb-running { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: italic; }
 .rb-screen .book-column { width: 100%; max-width: 46em; margin-inline: auto; }
 /* laid out but never seen: the pages are cut by these heights */
 .book-page.rb-measure { position: absolute; inset: 0 auto auto 0; z-index: -1; display: block; padding: 0; overflow: visible; visibility: hidden; pointer-events: none; box-shadow: none; }
