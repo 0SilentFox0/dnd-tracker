@@ -50,6 +50,21 @@ describe('resetTurnState', () => {
 
         expect('movementUsed' in next && next.movementUsed).toBeFalsy();
     });
+
+    it('writes closedMoves only when it was set', () => {
+        const p = placed('a', { side: 'ally', at: { x: 0, y: 0 } });
+
+        const walked = {
+            ...p,
+            battleData: {
+                ...p.battleData,
+                closedMoves: { uses: 1, walkedAt: 3 },
+            },
+        };
+
+        expect(resetTurnState(p, { rules })).not.toHaveProperty('closedMoves');
+        expect(resetTurnState(walked, { rules }).closedMoves).toBeUndefined();
+    });
 });
 
 describe('resetTurnState legendary', () => {
