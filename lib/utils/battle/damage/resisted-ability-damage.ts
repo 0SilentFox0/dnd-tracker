@@ -7,6 +7,7 @@ import type { Downed } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import { rngOf } from '@/lib/utils/common/rng';
@@ -55,7 +56,7 @@ export function dealResistedDamage(
 
     if (!target) return null;
 
-    const { finalDamage, perTurnSpent } = applyResistance(
+    const { finalDamage: resisted, perTurnSpent } = applyResistance(
         target,
         amount,
         damageType,
@@ -67,6 +68,16 @@ export function dealResistedDamage(
                 : undefined,
         }
     );
+
+    const finalDamage = mitigateBySystem({
+        target,
+        amount: resisted,
+        damageType,
+        source: 'ability',
+        attacker: opts.actorId ? findParticipant(ps, opts.actorId) : undefined,
+        rules: opts.rules,
+        rng: rngOf(opts),
+    }).amount;
 
     const spentTarget = perTurnSpent ? markPerTurnSpent(target) : target;
 
@@ -95,10 +106,13 @@ export function dealResistedDamage(
         dealt: finalDamage,
         downed: isActive(target) && !isActive(c.participant),
         messages: c.messages,
-        events: damageEvents({ before: target, after: hurt }, {
-            actorId: opts.actorId ?? null,
-            damageType,
-        }),
+        events: damageEvents(
+            { before: target, after: hurt },
+            {
+                actorId: opts.actorId ?? null,
+                damageType,
+            }
+        ),
     };
 }
 

@@ -275,7 +275,7 @@ function applyZoneEffects(
             effect,
             targetIds: [targetId],
             event: isDamageEffect(effect) ? eventOf(rollFactor) : event,
-            ctx: { round, rng, map, rules },
+            ctx: { round, rng, map, rules, damageSource: 'zone' },
         });
 
         run.participants = r.participants;
@@ -311,9 +311,7 @@ function applyZoneEffects(
         // a branch that asks for the save already names its own amount for each result
         const readsSave = conditionReadsSave(effect.if);
 
-        const taken = readsSave
-            ? (branch: NonRandomEffect) => branch
-            : scaled;
+        const taken = readsSave ? (branch: NonRandomEffect) => branch : scaled;
 
         // the creature in the zone stands as actor so `actorIsEnemy` splits foes from allies
         whenBranch(effect, {
@@ -323,11 +321,7 @@ function applyZoneEffects(
             event: { ...event, actorId: targetId },
             ctx: { rules, map, save },
         }).forEach((branch) =>
-            applyOne(
-                taken(branch),
-                i,
-                readsSave ? Math.min(1, factor) : factor
-            )
+            applyOne(taken(branch), i, readsSave ? Math.min(1, factor) : factor)
         );
     });
 }

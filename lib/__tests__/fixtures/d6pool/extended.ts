@@ -34,6 +34,27 @@ export const d6Degree: NonNullable<RuleSystemCombat['degree']> = ({
 /** Damage share of a degree, from the critical failure to the critical success */
 const DEGREE_FACTOR = [2, 1, 0.5, 0] as const;
 
+/** Takes 1 off all damage; a target marked `weak` takes 2 more instead */
+export const d6Mitigate: NonNullable<RuleSystemCombat['mitigate']> = ({
+    target,
+    amount,
+}) => {
+    const weak = (
+        D6POOL_SLOT.read(target.battleData.system) as
+            | { weak?: true }
+            | undefined
+    )?.weak;
+
+    const value = weak ? 2 : -1;
+
+    return {
+        amount: amount + value,
+        steps: [
+            { key: 'd6pool-soak', value, label: 'd6 soak', side: 'target' },
+        ],
+    };
+};
+
 /** d6 saves judged by degrees: one die against the DC */
 export const D6POOL_SAVES: RuleSystemSaves = {
     ...noSaves,
@@ -96,6 +117,7 @@ export const D6POOL_EXTENDED: ResolvedRuleSystem = d6poolWith({
     },
     combat: {
         degree: d6Degree,
+        mitigate: d6Mitigate,
         saves: D6POOL_SAVES,
         actionRules: {
             budgets: [budgetRow('main', 0, 2)],

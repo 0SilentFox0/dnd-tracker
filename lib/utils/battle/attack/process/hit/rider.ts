@@ -24,6 +24,7 @@ import {
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
 import { removeEffects } from '@/lib/utils/battle/conditions/query';
 import { applyBalanceDamageMultiplier } from '@/lib/utils/battle/damage/balance-multiplier';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import {
     creatureTypeIn,
     creatureTypeOf,
@@ -259,20 +260,30 @@ function riderDamage(
         `🎲 ${rider.name}: ${dice} = ${rolled} (${state.damageType})`
     );
 
-    if (resisted.finalDamage <= 0) return;
+    const { amount: dealt } = mitigateBySystem({
+        target,
+        amount: resisted.finalDamage,
+        damageType: state.damageType,
+        source: 'rider',
+        attacker,
+        rules: flow.ctx.rules,
+        rng: flow.ctx.rng,
+    });
 
-    put(flow, applyRawDamage(getP(flow, targetId), resisted.finalDamage));
+    if (dealt <= 0) return;
+
+    put(flow, applyRawDamage(getP(flow, targetId), dealt));
     applyFlowDamage(
         flow,
         target,
-        resisted.finalDamage,
+        dealt,
         crit,
         undefined,
         state.damageType,
         attackerId
     );
     flow.messages.push(
-        `💥 ${rider.name}: ${target.basicInfo.name} −${resisted.finalDamage} HP`
+        `💥 ${rider.name}: ${target.basicInfo.name} −${dealt} HP`
     );
 }
 

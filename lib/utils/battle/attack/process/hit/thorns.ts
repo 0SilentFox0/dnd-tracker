@@ -10,6 +10,7 @@ import {
     settleDowned,
 } from '@/lib/utils/battle/common/action-flow';
 import { attackKindOf } from '@/lib/utils/battle/common/attack-kind';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { dealsNoDamage } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
@@ -45,16 +46,23 @@ export function applyThorns(
 
         if (resisted.perTurnSpent) put(flow, markPerTurnSpent(attacker));
 
-        if (resisted.finalDamage <= 0) continue;
+        const { amount: dealt } = mitigateBySystem({
+            target: attacker,
+            amount: resisted.finalDamage,
+            damageType: f.damageType,
+            source: 'thorns',
+            attacker: getP(flow, a.targetId),
+            rules: flow.ctx.rules,
+            rng: flow.ctx.rng,
+        });
 
-        put(
-            flow,
-            applyRawDamage(getP(flow, a.attackerId), resisted.finalDamage)
-        );
+        if (dealt <= 0) continue;
+
+        put(flow, applyRawDamage(getP(flow, a.attackerId), dealt));
         applyFlowDamage(
             flow,
             attacker,
-            resisted.finalDamage,
+            dealt,
             false,
             undefined,
             f.damageType,
@@ -64,7 +72,7 @@ export function applyThorns(
             textRef('battleLog.attack.thorns', {
                 target: getP(flow, a.targetId).basicInfo.name,
                 attacker: attacker.basicInfo.name,
-                damage: resisted.finalDamage,
+                damage: dealt,
                 type: f.damageType,
             })
         );

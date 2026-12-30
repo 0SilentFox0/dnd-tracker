@@ -1,6 +1,7 @@
 import { BATTLE_CONSTANTS, CombatStatus } from '@/lib/constants/battle';
 import { dropBreakOnDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import type { AttackKind } from '@/lib/utils/abilities/schema';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { autoUnconscious } from '@/lib/utils/battle/participant/state';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { clamp } from '@/lib/utils/common/clamp';
@@ -81,8 +82,22 @@ export function applyResistanceForAdditional(
         );
 
         perTurnSpent ||= !!additionalResistance.perTurnSpent;
-        totalAdditionalDamage += additionalResistance.finalDamage;
-        additionalDamageBreakdown.push(...additionalResistance.breakdown);
+
+        const mitigated = mitigateBySystem({
+            target,
+            amount: additionalResistance.finalDamage,
+            damageType: additionalDamage.type,
+            source: 'extra',
+            attacker: carry.attacker,
+            rules,
+            rng: carry.rng ?? Math.random,
+        });
+
+        totalAdditionalDamage += mitigated.amount;
+        additionalDamageBreakdown.push(
+            ...additionalResistance.breakdown,
+            ...mitigated.steps.map((s) => s.label)
+        );
     }
 
     return { totalAdditionalDamage, additionalDamageBreakdown, perTurnSpent };

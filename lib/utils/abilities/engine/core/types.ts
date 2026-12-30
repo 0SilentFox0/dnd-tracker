@@ -24,6 +24,8 @@ export interface AbilityRunContext {
     rules: Ruleset;
     crit?: CritPicker;
     aim?: GridPoint;
+    /** Set by a zone trigger, so the base can tell its damage from an ability's */
+    damageSource?: 'zone';
     /** Casts that are this very action: what they granted waits for the next one */
     ownCasts?: readonly string[];
     /** Preview, simulator and tests only: a check is rolled here instead of queued */

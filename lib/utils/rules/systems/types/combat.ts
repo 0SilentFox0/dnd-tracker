@@ -20,6 +20,8 @@ import type {
     DamageCtx,
     DamagedHook,
     DamageResult,
+    MitigateDamageInput,
+    MitigateStep,
     ResolveAttackCtx,
     ResolvedAttack,
     RuleSystemHitModel,
@@ -258,6 +260,10 @@ export interface RuleSystemCombat {
     ): { label: LogLine; target: number };
     /** Crit-dice rule and, when `ctx.hit` is set, the system's own damage mitigation of that hit */
     damage(ctx: DamageCtx): DamageResult;
+    /** Softens (or raises) damage that skips `damage` and the spell soak, after resistances */
+    mitigate?(
+        input: MitigateDamageInput
+    ): { amount: number; steps: MitigateStep[] } | undefined;
     /** Net percent of the non-immune resistance (+) and vulnerability (−) flags matching a hit; absent means they add up */
     combineResistance?(percents: readonly number[], rules: Ruleset): number;
     /** A tick of damage over time counts only the hit points it took; absent means its overkill counts too */

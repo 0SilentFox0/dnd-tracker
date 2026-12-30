@@ -125,6 +125,27 @@ export interface MitigateResult {
     attackerUpdate?(attacker: BattleParticipant): BattleParticipant;
 }
 
+export type DamageSource =
+    | 'ability'
+    | 'zone'
+    | 'dot'
+    | 'hazard'
+    | 'pending'
+    | 'rider'
+    | 'thorns'
+    | 'extra';
+
+export interface MitigateDamageInput {
+    target: BattleParticipant;
+    /** Positive: what the resistances left */
+    amount: number;
+    damageType?: string;
+    source: DamageSource;
+    attacker?: BattleParticipant;
+    rules: Ruleset;
+    rng: Rng;
+}
+
 export interface DamageCtx {
     rules: Ruleset;
     crit: boolean;

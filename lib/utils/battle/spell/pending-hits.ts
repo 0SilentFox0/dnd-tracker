@@ -9,6 +9,7 @@ import type { Rng } from '@/lib/utils/abilities/engine/core/types';
 import { applyRawDamage } from '@/lib/utils/abilities/engine/effects/hp';
 import { applyDamageConsequences } from '@/lib/utils/battle/damage/consequences';
 import { damageEvents } from '@/lib/utils/battle/damage/damage-events';
+import { mitigateBySystem } from '@/lib/utils/battle/damage/system-mitigate';
 import { applyResistance } from '@/lib/utils/battle/resistance';
 import { markPerTurnSpent } from '@/lib/utils/battle/resistance/reductions';
 import type { Ruleset } from '@/lib/utils/rules';
@@ -71,7 +72,7 @@ export function resolvePendingHits(
             continue;
         }
 
-        const { finalDamage, perTurnSpent } = applyResistance(
+        const { finalDamage: resisted, perTurnSpent } = applyResistance(
             target,
             hit.amount,
             hit.damageType,
@@ -82,6 +83,16 @@ export function resolvePendingHits(
                 rules: ctx.rules,
             }
         );
+
+        const finalDamage = mitigateBySystem({
+            target,
+            amount: resisted,
+            damageType: hit.damageType,
+            source: 'pending',
+            attacker: caster,
+            rules: ctx.rules,
+            rng: ctx.rng,
+        }).amount;
 
         next = replaceParticipant(
             next,
@@ -115,10 +126,13 @@ export function resolvePendingHits(
 
         next = c.participants;
         events.push(
-            ...damageEvents({ before: target, after: hurt }, {
-                actorId: casterId,
-                damageType: hit.damageType,
-            })
+            ...damageEvents(
+                { before: target, after: hurt },
+                {
+                    actorId: casterId,
+                    damageType: hit.damageType,
+                }
+            )
         );
         messages.push(...c.messages);
 
