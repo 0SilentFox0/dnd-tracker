@@ -174,7 +174,7 @@ async function buildSide(
 
     const raw = [...(await buildHeroes(heroes, context)), ...units];
 
-    const built = encounterBudgetOf(rules)
+    const scaled = encounterBudgetOf(rules)
         ? raw
         : await scaleEnemiesForFairBattle(
               campaignId,
@@ -184,6 +184,18 @@ async function buildSide(
               rules,
               library
           );
+
+    // as at a real start: the reserve counts for scaling and then leaves the field
+    const waiting = new Set(
+        enemies.flatMap(({ unit, quantity, reserved }) =>
+            Array.from(
+                { length: reserved },
+                (_, i) => `unit:${unit.id}:${quantity - i}`
+            )
+        )
+    );
+
+    const built = scaled.filter((p) => !waiting.has(p.basicInfo.id));
 
     const fighters = applyBakedAuras(
         built,
@@ -323,10 +335,16 @@ export async function buildSimPack(
             draftSide ? [storedSide, draftSide] : [storedSide]
         ),
         heroes: heroes.map((h) => ({ id: `hero:${h.id}`, name: h.name })),
-        enemies: enemies.map(({ unit, quantity }) => ({
-            unitId: unit.id,
-            name: unit.name,
-            quantity,
-        })),
+        enemies: enemies.flatMap(({ unit, quantity, reserved }) =>
+            quantity > reserved
+                ? [
+                      {
+                          unitId: unit.id,
+                          name: unit.name,
+                          quantity: quantity - reserved,
+                      },
+                  ]
+                : []
+        ),
     };
 }

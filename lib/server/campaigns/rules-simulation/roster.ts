@@ -34,6 +34,8 @@ import type { Ruleset } from '@/lib/utils/rules/schema';
 export interface EnemyPick {
     unitId: string;
     quantity: number;
+    /** of the quantity: how many wait off the field */
+    reserved?: number;
 }
 
 /** A hero comes to the simulation rested: of the stored state only the prepared copies stay */
@@ -65,6 +67,7 @@ const storedSlot = z.object({
     type: z.string(),
     side: z.string().optional(),
     quantity: z.number().optional(),
+    reserved: z.number().optional(),
 });
 
 async function battlePicks(
@@ -85,7 +88,13 @@ async function battlePicks(
 
         return p?.type === ParticipantSourceType.UNIT &&
             p.side !== ParticipantSide.ALLY
-            ? [{ unitId: p.id, quantity: p.quantity || 1 }]
+            ? [
+                  {
+                      unitId: p.id,
+                      quantity: p.quantity || 1,
+                      reserved: Math.min(p.reserved ?? 0, p.quantity || 1),
+                  },
+              ]
             : [];
     });
 }
@@ -121,12 +130,19 @@ export async function namedPicks(
             ? enemies.units
             : await battlePicks(campaignId, enemies.battleId);
 
-    const byUnit = new Map<string, number>();
+    const byUnit = new Map<string, Required<EnemyPick>>();
 
-    for (const { unitId, quantity } of picks)
-        byUnit.set(unitId, (byUnit.get(unitId) ?? 0) + quantity);
+    for (const { unitId, quantity, reserved = 0 } of picks) {
+        const seen = byUnit.get(unitId);
 
-    return [...byUnit].map(([unitId, quantity]) => ({ unitId, quantity }));
+        byUnit.set(unitId, {
+            unitId,
+            quantity: quantity + (seen?.quantity ?? 0),
+            reserved: reserved + (seen?.reserved ?? 0),
+        });
+    }
+
+    return [...byUnit.values()];
 }
 
 export async function loadSimEnemies(campaignId: string, picks: EnemyPick[]) {
@@ -143,13 +159,13 @@ export async function loadSimEnemies(campaignId: string, picks: EnemyPick[]) {
 
     const byId = new Map(rows.map((u) => [u.id, u]));
 
-    const found = picks.flatMap(({ unitId, quantity }) => {
+    const found = picks.flatMap(({ unitId, quantity, reserved = 0 }) => {
         const unit = byId.get(unitId);
 
-        return unit ? [{ unit, quantity }] : [];
+        return unit ? [{ unit, quantity, reserved }] : [];
     });
 
-    if (found.length === 0)
+    if (found.every((e) => e.reserved >= e.quantity))
         throw new ContentError(API_ERRORS.SIMULATION_NO_ENEMIES, 422);
 
     return found;

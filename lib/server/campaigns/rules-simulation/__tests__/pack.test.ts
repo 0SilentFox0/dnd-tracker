@@ -292,6 +292,39 @@ describe('buildSimPack', () => {
         ]);
     });
 
+    it('leaves the reserve of a prepared battle off the field', async () => {
+        const slot = { id: UNITS[0].id, type: 'unit', side: 'enemy' };
+
+        db.battles = [
+            {
+                id: 'b1',
+                campaignId: 'c1',
+                status: 'prepared',
+                participants: [{ ...slot, quantity: 4, reserved: 2 }],
+            },
+        ];
+
+        const request = {
+            rules: {},
+            enemies: { from: 'battle' as const, battleId: 'b1' },
+        };
+
+        const pack = await buildSimPack(actor, request);
+
+        expect(pack.stored.fighters.map((f) => f.basicInfo.id)).toEqual([
+            'hero:h1',
+            `unit:${UNITS[0].id}:1`,
+            `unit:${UNITS[0].id}:2`,
+        ]);
+        expect(pack.enemies).toMatchObject([{ quantity: 2 }]);
+
+        db.battles[0].participants = [{ ...slot, quantity: 2, reserved: 2 }];
+
+        await expect(buildSimPack(actor, request)).rejects.toMatchObject({
+            message: API_ERRORS.SIMULATION_NO_ENEMIES,
+        });
+    });
+
     it('refuses more than twenty enemies in total', async () => {
         await expect(
             buildSimPack(
