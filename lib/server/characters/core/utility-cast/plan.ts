@@ -34,7 +34,7 @@ import { toCastableSpell } from '@/lib/utils/battle/spell/to-castable';
 import { outOfBattle } from '@/lib/utils/characters/resources/magic';
 import type { Ruleset } from '@/lib/utils/rules';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { assertCastRank } from '@/lib/utils/rules/systems/limits';
+import { assertCastRank } from '@/lib/utils/rules/systems/assert-limits';
 import type { CastShortage } from '@/lib/utils/rules/systems/types';
 import {
     asksDm,

@@ -9,11 +9,10 @@ import {
 } from '@/components/artifacts/casting/ItemSpellFields';
 import { Button } from '@/components/ui/button';
 import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
-import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useSpellRefs } from '@/lib/hooks/spells';
-import { useSystemLimits } from '@/lib/hooks/systems';
+import { usePageLimitRules } from '@/lib/hooks/systems';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
-import { limitOf } from '@/lib/utils/rules/systems/limits';
+import { limitOf, systemLimitsOf } from '@/lib/utils/rules/systems/limits';
 
 const ITEM_DC = { min: ITEM_LIMITS.dc[0], max: ITEM_LIMITS.dc[1] };
 
@@ -28,9 +27,7 @@ export function ItemCastingFields({
 }) {
     const t = useTranslations('artifacts.casting');
 
-    const rules = useCampaignRules(campaignId).data;
-
-    const systemLimits = useSystemLimits(campaignId);
+    const rules = usePageLimitRules();
 
     const { data: library = [] } = useSpellRefs(campaignId);
 
@@ -73,7 +70,7 @@ export function ItemCastingFields({
                     spell={spell}
                     library={library}
                     limits={{
-                        rank: systemLimits.spellRank.max,
+                        rank: systemLimitsOf(rules).spellRank.max,
                         dc: limitOf(rules, 'dc', ITEM_DC),
                     }}
                     onPatch={(patch) => patchSpell(index, patch)}

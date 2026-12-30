@@ -42,7 +42,7 @@ import {
 import { rngOf } from '@/lib/utils/common/rng';
 import { LAYER_ROLL_SIDES } from '@/lib/utils/rules/magic-layers/defaults';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
-import { assertCastRank } from '@/lib/utils/rules/systems/limits';
+import { assertCastRank } from '@/lib/utils/rules/systems/assert-limits';
 import type { BattleParticipant } from '@/types/battle';
 
 export interface CastPlanOptions {

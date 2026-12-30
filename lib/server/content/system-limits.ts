@@ -2,9 +2,9 @@ import 'server-only';
 import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { MagicLayersRules } from '@/lib/utils/rules/magic-layers/schema';
+import { assertWithinSystemLimits } from '@/lib/utils/rules/systems/assert-limits';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
-    assertWithinSystemLimits,
     limitOf,
     type Range,
 } from '@/lib/utils/rules/systems/limits';

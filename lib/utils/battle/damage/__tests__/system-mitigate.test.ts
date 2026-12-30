@@ -392,7 +392,10 @@ describe.each(Object.entries(SOURCES))('%s damage', (_, { source, deal }) => {
     });
 
     it('never revives an immunity', () => {
-        withHook();
+        // abilities' damage meets no resistances unless the base says so
+        base.system = d6poolWith({
+            combat: { mitigate: hook, resistsAbilityDamage: () => true },
+        });
 
         expect(deal(weak(immune(victim()))).lost).toBe(0);
         expect(hook).not.toHaveBeenCalled();

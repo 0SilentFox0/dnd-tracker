@@ -1,22 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { D6POOL_EXTENDED } from '@/lib/__tests__/fixtures/d6pool/extended';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    assertCastRank,
-    assertWithinSystemLimits,
-    DEFAULT_LIMITS,
-    limitOf,
-    systemLimitsOf,
-} from '@/lib/utils/rules/systems/limits';
+import { assertCastRank, assertWithinSystemLimits } from '@/lib/utils/rules/systems/assert-limits';
+import { DEFAULT_LIMITS, limitOf, systemLimitsOf } from '@/lib/utils/rules/systems/limits';
 
 vi.mock('@/lib/utils/rules/systems/lookup', async (orig) => {
     const actual =
         await orig<typeof import('@/lib/utils/rules/systems/lookup')>();
-
-    const { D6POOL_EXTENDED } = await import(
-        '@/lib/__tests__/fixtures/d6pool/extended'
-    );
 
     return {
         ...actual,

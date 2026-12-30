@@ -7,4 +7,4 @@ export { useCompendiumAvailable } from './useCompendiumAvailable';
 export { type CurrencyView, useCurrency } from './useCurrency';
 export { useDamageTypeOptions } from './useDamageTypeOptions';
 export { useRuleSystem } from './useRuleSystem';
-export { useSystemLimits } from './useSystemLimits';
+export { usePageLimitRules, useSystemLimits } from './useSystemLimits';

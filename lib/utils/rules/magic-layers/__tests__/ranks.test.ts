@@ -5,6 +5,7 @@ import { unitPrices } from '../convert/reserve';
 import type { MagicMarks, Reserve, ReserveUnit } from '../convert/types';
 
 import '@/lib/test/install-systems';
+import { d6poolWith } from '@/lib/__tests__/fixtures/d6pool/extended';
 import { MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
 import { scaleRules } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { MAGIC_LAYERS_DEFAULTS } from '@/lib/utils/rules/magic-layers/defaults';
@@ -20,16 +21,12 @@ vi.mock('@/lib/utils/rules/systems/lookup', async (orig) => {
     const actual =
         await orig<typeof import('@/lib/utils/rules/systems/lookup')>();
 
-    const { d6poolWith } = await import(
-        '@/lib/__tests__/fixtures/d6pool/extended'
-    );
-
-    const ten = d6poolWith({ limits: { spellRank: { min: 0, max: 10 } } });
-
     return {
         ...actual,
         ruleSystemOf: (rules: Parameters<typeof actual.ruleSystemOf>[0]) =>
-            rules.system.key === 'd6pool' ? ten : actual.ruleSystemOf(rules),
+            rules.system.key === 'd6pool'
+                ? d6poolWith({ limits: { spellRank: { min: 0, max: 10 } } })
+                : actual.ruleSystemOf(rules),
     };
 });
 

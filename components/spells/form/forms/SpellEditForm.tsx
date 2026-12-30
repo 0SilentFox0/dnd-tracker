@@ -19,14 +19,15 @@ import {
     useDeleteSpell,
     useSpell,
     useSpellGroups,
+    useSpellIssueText,
     useUpdateSpell,
 } from '@/lib/hooks/spells';
-import {
-    useSpellFormCheck,
-    useSpellFormState,
-} from '@/lib/hooks/spells/useSpellFormState';
+import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
+import { usePageLimitRules } from '@/lib/hooks/systems';
+import { systemLimitsOf } from '@/lib/utils/rules/systems/limits';
 import {
     spellEditPatch,
+    spellFormIssue,
     spellGroupsOf,
 } from '@/lib/utils/spells/model/form';
 
@@ -68,11 +69,13 @@ export function SpellEditForm({
 
     const viewHref = `${listHref}/${spellId}`;
 
+    const issueText = useSpellIssueText();
+
     const query = useSpell(id, spellId);
 
     const form = useSpellFormState(query.data);
 
-    const checkForm = useSpellFormCheck(id);
+    const limits = systemLimitsOf(usePageLimitRules());
 
     const { data: spellGroups = [] } = useSpellGroups(id);
 
@@ -92,10 +95,10 @@ export function SpellEditForm({
 
         if (updateSpellMutation.isPending) return;
 
-        const problem = checkForm(form.data, form.seed);
+        const problem = spellFormIssue(form.data, limits, form.seed);
 
         if (problem) {
-            void notify(problem);
+            void notify(issueText(problem));
 
             return;
         }
@@ -118,9 +121,7 @@ export function SpellEditForm({
     const handleDelete = () => {
         deleteSpellMutation.mutate(undefined, {
             onSuccess: () => router.push(listHref),
-            onError: (error) => {
-                console.error('Error deleting spell:', error);
-            },
+            onError: (error) => console.error('Error deleting spell:', error),
         });
     };
 
