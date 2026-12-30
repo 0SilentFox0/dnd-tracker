@@ -212,6 +212,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
                     { kind: 'p' },
+                    { kind: 'shot', id: 'rules-presets' },
                 ],
             },
             {
@@ -219,6 +220,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'list', count: 3 },
+                    { kind: 'shot', id: 'rules-simulator' },
                 ],
             },
             { icon: 'help', blocks: [{ kind: 'p' }, { kind: 'p' }] },
