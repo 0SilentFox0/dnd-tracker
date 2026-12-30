@@ -9,8 +9,10 @@ import {
     bonusActionSchema,
     castSpellSchema,
     checkRollSchema,
+    type SpellRequestData,
 } from '@/lib/schemas/battle/battles';
 import { createAbilityActionMutation } from '@/lib/server/battles/mutations/ability-action/ability-action-mutation';
+import type { AttackBody } from '@/lib/server/battles/mutations/attack/attack-input';
 import { createAttackMutation } from '@/lib/server/battles/mutations/attack/attack-mutation';
 import { createBonusActionMutation } from '@/lib/server/battles/mutations/bonus-action/bonus-action-mutation';
 import { createCheckRollMutation } from '@/lib/server/battles/mutations/check-roll/check-roll-mutation';
@@ -19,6 +21,10 @@ import { nextTurnMutation } from '@/lib/server/battles/mutations/next-turn/next-
 import { createSpellMutation } from '@/lib/server/battles/mutations/spell/spell-mutation';
 import { interruptSpellsIn } from '@/lib/server/battles/reactions/load-reaction-spells';
 import { counterPendingOf } from '@/lib/utils/battle/counter/pending';
+import {
+    type CritPending,
+    critPendingOf,
+} from '@/lib/utils/battle/crit-choice/pending';
 import type {
     BattleMutationContext,
     MutationResult,
@@ -49,8 +55,12 @@ import type { BattleParticipant } from '@/types/battle';
 
 const CLOCK = 1_700_000_000_000;
 
-/** Guards against a fight that stops moving */
-const ITERATION_LIMIT = 5000;
+/** Cuts an endless loop only: twice what a full turn of every fighter in every round takes */
+export const iterationLimit = (fighters: number) =>
+    2 * fighters * SIM_LIMITS.rounds * (SIM_LIMITS.turnSteps + 1);
+
+/** Answers can open a further window, never this many in a row */
+const WINDOW_CHAIN = 20;
 
 type Mutate = (
     ctx: BattleMutationContext
@@ -105,6 +115,38 @@ export function actionsOf(side: SimSide, spells: Spell[], campaignId: string) {
             createAttackMutation(attackDeps, replay)(ctx, body, resume),
     });
 
+    // no held die or negation is taken, a critical without a choice brings a random effect
+    const refuse = (
+        ctx: BattleMutationContext,
+        { shown, hidden }: CritPending
+    ) => {
+        const requester = {
+            ...ctx,
+            userId: hidden.userId,
+            isDM: hidden.isDM,
+        };
+
+        const resume = {
+            seed: hidden.seed,
+            choices: {},
+            reactionChoices: hidden.reactionChoices,
+        };
+
+        const replay = { serverRolls: hidden.serverRolls };
+
+        return shown.action === 'attack'
+            ? createAttackMutation(attackDeps, replay)(
+                  requester,
+                  hidden.request as AttackBody,
+                  resume
+              )
+            : createSpellMutation(spellDeps, replay)(
+                  requester,
+                  hidden.request as SpellRequestData,
+                  resume
+              );
+    };
+
     const move = ({ kind, body }: SimMove): Mutate => {
         switch (kind) {
             case 'attack':
@@ -120,11 +162,14 @@ export function actionsOf(side: SimSide, spells: Spell[], campaignId: string) {
         }
     };
 
-    return { move, window };
+    return { move, window, refuse };
 }
 
 export class Table {
     ctx: BattleMutationContext;
+
+    /** Windows nothing could answer: the action behind each is lost */
+    dropped = 0;
 
     constructor(side: SimSide, campaignId: string) {
         this.ctx = {
@@ -252,26 +297,38 @@ export class Table {
 /** The simplest answer to an open window: nobody uses it */
 async function closeWindow(
     table: Table,
-    window: ReturnType<typeof actionsOf>['window']
-) {
+    { window, refuse }: ReturnType<typeof actionsOf>
+): Promise<boolean> {
     const choice = table.ctx.scene.pendingChoice;
 
     const pending = counterPendingOf(choice) ?? reactionPendingOf(choice);
 
-    const closed =
-        !!pending &&
-        (await table.apply((c) =>
+    if (pending)
+        return table.apply((c) =>
             window(c, {
                 action: 'closeAll',
                 windowId: pending.shown.windowId,
             })
-        ));
+        );
 
-    if (!closed)
+    const crit = critPendingOf(choice);
+
+    return !!crit && table.apply((c) => refuse(c, crit));
+}
+
+async function settleWindows(
+    table: Table,
+    actions: ReturnType<typeof actionsOf>
+) {
+    for (let i = 0; table.ctx.scene.pendingChoice; i++) {
+        if (i < WINDOW_CHAIN && (await closeWindow(table, actions))) continue;
+
+        table.dropped++;
         table.ctx = {
             ...table.ctx,
             scene: { ...table.ctx.scene, pendingChoice: null },
         };
+    }
 }
 
 const vitality = (p: BattleParticipant) => hp(p) + p.combatStats.tempHp;
@@ -311,7 +368,9 @@ async function fight(
 
     let turn = noTurn();
 
-    for (let i = 0; i < ITERATION_LIMIT; i++) {
+    const limit = iterationLimit(table.ctx.participants.length);
+
+    for (let i = 0; i < limit; i++) {
         const { scene } = table.ctx;
 
         if (
@@ -320,8 +379,9 @@ async function fight(
         )
             break;
 
+        // a turn that passes on can open one too
         if (scene.pendingChoice) {
-            await closeWindow(table, actions.window);
+            await settleWindows(table, actions);
             continue;
         }
 
@@ -358,6 +418,8 @@ async function fight(
         const before = table.ctx.participants;
 
         const done = await table.apply(actions.move(move));
+
+        await settleWindows(table, actions);
 
         if (move.kind !== 'check') turn.steps++;
 
@@ -435,6 +497,7 @@ export async function playBattle(
             finished,
             rounds: Math.min(scene.round, SIM_LIMITS.rounds),
             heroes,
+            ...(table.dropped && { dropped: table.dropped }),
         };
     } finally {
         Math.random = random;

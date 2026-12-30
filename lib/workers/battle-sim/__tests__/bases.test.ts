@@ -62,6 +62,7 @@ describe.each(BASES)('a simulated battle of $name', (base) => {
             );
 
             expect(battle.rounds).toBeLessThanOrEqual(SIM_LIMITS.rounds);
+            expect(battle.dropped).toBeUndefined();
             expect(
                 battle.heroes.reduce((sum, h) => sum + h.damage, 0)
             ).toBeGreaterThan(0);

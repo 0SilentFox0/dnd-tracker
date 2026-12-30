@@ -26,6 +26,8 @@ export interface SimBattle {
     finished: boolean;
     rounds: number;
     heroes: { id: string; down: boolean; damage: number; hpShare: number }[];
+    /** Set only when a window could not be answered; tests expect none */
+    dropped?: number;
 }
 
 /** Battles of both sides, played or still arriving; `draft` stays empty without a draft */

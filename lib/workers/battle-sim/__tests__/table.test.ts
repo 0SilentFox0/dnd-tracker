@@ -7,7 +7,7 @@ import { ParticipantSide } from '@/lib/constants/battle';
 import { SIM_LIMITS } from '@/lib/constants/battle/simulation';
 import { resolved } from '@/lib/utils/abilities/__tests__/fixtures';
 import type { AnyEffect } from '@/lib/utils/abilities/schema/effects/effects';
-import { playBattle } from '@/lib/workers/battle-sim/table';
+import { iterationLimit, playBattle } from '@/lib/workers/battle-sim/table';
 
 const hasty = () => {
     const p = duelist('a', ParticipantSide.ALLY, { hp: 60 });
@@ -39,6 +39,14 @@ describe('playBattle', () => {
 
         expect(await playBattle(duel(), [], 5)).toEqual(first);
         expect(first.finished).toBe(true);
+    });
+
+    it('never cuts a battle of the largest size before the round limit', () => {
+        const fighters = SIM_LIMITS.heroes + SIM_LIMITS.enemies;
+
+        expect(iterationLimit(fighters)).toBeGreaterThan(
+            fighters * SIM_LIMITS.rounds * (SIM_LIMITS.turnSteps + 1)
+        );
     });
 
     it('gives Math.random and Date.now back', async () => {
