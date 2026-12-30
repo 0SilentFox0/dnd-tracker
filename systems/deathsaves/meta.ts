@@ -8,5 +8,5 @@ export const DEATHSAVES_META = {
     requires: ['d20'],
     claims: ['combat.onZeroHp'],
     toggle: 'free',
-    i18n: { rules: ['rulesDeathSaves'] },
+    i18n: { rules: ['rulesDeathSaves'], server: ['ruleBookDeathSaves'] },
 } as const satisfies SystemMeta;

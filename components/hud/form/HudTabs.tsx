@@ -51,8 +51,51 @@ interface HudTabsProps<T extends string> {
     value: T;
     onValueChange: (id: T) => void;
     header?: ReactNode;
+    /** Order of the tab list alone; the panels keep the order of `tabs` in the DOM */
+    listOrder?: readonly T[];
     keepMounted?: boolean;
     styles?: HudTabsStyles;
+}
+
+function TabPanels<T extends string>({
+    tabs,
+    value,
+    mounted,
+    dir,
+    styles,
+}: {
+    tabs: HudTab<T>[];
+    value: T;
+    mounted: boolean;
+    dir?: ReturnType<typeof useTabDirection>;
+    styles: HudTabsStyles;
+}) {
+    const { variant } = styles;
+
+    const panel = variant === 'panel';
+
+    return tabs.map((tab) => (
+        <TabsContent
+            key={tab.id}
+            value={tab.id}
+            data-tab-id={tab.id}
+            data-dir={dir}
+            forceMount={mounted ? true : undefined}
+            {...(panel && { hidden: tab.id !== value })}
+            className={cn(
+                variant === 'rail' || panel
+                    ? 'mt-0 py-1'
+                    : variant === 'line'
+                      ? 'mt-0 py-3'
+                      : 'mt-0 px-4 py-3 [.hud-form-wide_&]:max-sm:px-0',
+                variant === 'sheet' && 'motion-panel',
+                mounted && 'data-[state=inactive]:hidden',
+                styles.content
+            )}
+        >
+            {tab.content}
+        </TabsContent>
+    ));
 }
 
 export function HudTabs<T extends string>({
@@ -60,6 +103,7 @@ export function HudTabs<T extends string>({
     value,
     onValueChange,
     header,
+    listOrder,
     keepMounted = false,
     styles = {},
 }: HudTabsProps<T>) {
@@ -79,7 +123,11 @@ export function HudTabs<T extends string>({
 
     const vertical = useMediaQuery(RAIL_QUERY[railFrom]) && rail;
 
-    const shown = tabs.filter((tab) => !tab.hidden);
+    const listed = listOrder
+        ? listOrder.flatMap((id) => tabs.filter((tab) => tab.id === id))
+        : tabs;
+
+    const shown = listed.filter((tab) => !tab.hidden);
 
     const order = shown.map((tab) => tab.id);
 
@@ -122,12 +170,11 @@ export function HudTabs<T extends string>({
             ) : (
                 <div
                     className={cn(
-                        line ? 'shrink-0 border-b border-hud-rule' : 'sticky z-20',
                         line
-                            ? null
+                            ? 'shrink-0 border-b border-hud-rule'
                             : sheet
-                              ? 'top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page px-4 py-2'
-                              : 'top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
+                              ? 'sticky z-20 top-[calc(var(--shell-header-h)/var(--sheet-zoom,1)+var(--sheet-actions-h,0px))] border-b border-hud-rule bg-hud-page px-4 py-2'
+                              : 'sticky z-20 top-[env(safe-area-inset-top,0px)] border-b border-hud-rule bg-hud-page/[.97]'
                     )}
                 >
                     {header}
@@ -158,28 +205,13 @@ export function HudTabs<T extends string>({
                 )}
                 {...(sheet ? swipe : {})}
             >
-                {tabs.map((tab) => (
-                    <TabsContent
-                        key={tab.id}
-                        value={tab.id}
-                        data-tab-id={tab.id}
-                        data-dir={sheet ? dir : undefined}
-                        forceMount={mounted ? true : undefined}
-                        {...(panel && { hidden: tab.id !== value })}
-                        className={cn(
-                            rail || panel
-                                ? 'mt-0 py-1'
-                                : line
-                                  ? 'mt-0 py-3'
-                                  : 'mt-0 px-4 py-3 [.hud-form-wide_&]:max-sm:px-0',
-                            sheet && 'motion-panel',
-                            mounted && 'data-[state=inactive]:hidden',
-                            styles.content
-                        )}
-                    >
-                        {tab.content}
-                    </TabsContent>
-                ))}
+                <TabPanels
+                    tabs={tabs}
+                    value={value}
+                    mounted={mounted}
+                    dir={sheet ? dir : undefined}
+                    styles={styles}
+                />
             </div>
         </Tabs>
     );

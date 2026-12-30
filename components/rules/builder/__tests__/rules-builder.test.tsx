@@ -128,6 +128,41 @@ describe('RulesDashboard', () => {
         );
     });
 
+    const tile = () =>
+        document.querySelector<HTMLElement>('[data-slot="rules-interface"]');
+
+    const tileHrefs = () =>
+        within(tile() as HTMLElement)
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('href'));
+
+    const editors = [
+        '/campaigns/c1/dm/interface',
+        '/campaigns/c1/dm/world/interface',
+    ];
+
+    it('has a tile with both interface editors instead of a header button', () => {
+        renderBuilder(<RulesDashboard />);
+
+        expect(tileHrefs()).toEqual(editors);
+        expect(
+            document.querySelectorAll('header a[href$="interface"]')
+        ).toHaveLength(0);
+    });
+
+    it.each(['title', 'hint', 'battleHint', 'world'])(
+        'finds the interface tile by its %s',
+        (key) => {
+            renderBuilder(<RulesDashboard />);
+
+            fireEvent.change(screen.getByRole('searchbox'), {
+                target: { value: `builder.interface.${key}` },
+            });
+
+            expect(tileHrefs()).toEqual(editors);
+        }
+    );
+
     it('has separate slim cards for modules and mechanics', () => {
         renderBuilder(<RulesDashboard />);
 
@@ -305,6 +340,7 @@ describe('RuleGroupPage', () => {
     });
 
     it('lists the hit dice of a long rest after what modules add to resources', () => {
+        search = new URLSearchParams('section=outOfCombat');
         renderBuilder(<RuleGroupPage group="world" />);
 
         const switches = () =>
@@ -330,6 +366,7 @@ describe('RuleGroupPage', () => {
     });
 
     it('notes an item that depends on a switched-off rule and links to it', () => {
+        search = new URLSearchParams('section=outOfCombat');
         renderBuilder(<RuleGroupPage group="world" />);
 
         const notes = document.querySelector<HTMLElement>(
@@ -351,6 +388,15 @@ describe('RuleGroupPage', () => {
         expect(
             document.querySelector('[data-slot="rules-dependencies"]')
         ).toBeNull();
+    });
+
+    it('opens the world group with the lore, outside the rules form', () => {
+        renderBuilder(<RuleGroupPage group="world" />);
+
+        expect(
+            screen.getByRole('button', { name: 'rulesBuilder.lore.title' })
+        ).toHaveAttribute('aria-current', 'true');
+        expect(document.querySelector('.hud-form')).toBeNull();
     });
 
     it('404s for a group the composition does not have', () => {

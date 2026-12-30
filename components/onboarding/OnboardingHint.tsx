@@ -16,9 +16,12 @@ import { cn } from '@/lib/utils';
 export function OnboardingHint({
     id,
     className,
+    texts,
 }: {
     id: string;
     className?: string;
+    /** For a hint with `textsAt` */
+    texts?: { title: string; body: string };
 }) {
     const t = useTranslator('onboarding');
 
@@ -44,9 +47,11 @@ export function OnboardingHint({
             />
             <div className="min-w-0 flex-1">
                 <p className="font-medium text-hud-ink">
-                    {t(`hints.${id}.title`)}
+                    {texts?.title ?? t(`hints.${id}.title`)}
                 </p>
-                <p className="text-hud-muted">{t(`hints.${id}.body`)}</p>
+                <p className="text-hud-muted">
+                    {texts?.body ?? t(`hints.${id}.body`)}
+                </p>
                 {hint.helpSlug && (
                     <HelpLink
                         href={`/help/${hint.helpSlug}`}

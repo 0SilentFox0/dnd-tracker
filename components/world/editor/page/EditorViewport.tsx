@@ -20,6 +20,27 @@ import { useWorldControlsLayout } from '@/lib/hooks/world';
 import type { PickedCard } from '@/lib/utils/world/pick-card';
 import type { WorldMapDetail } from '@/types/campaign/world';
 
+function ZoneDraftActions({
+    drawing,
+}: {
+    drawing: EditorPage['editor']['tools']['drawing'];
+}) {
+    const t = useTranslations('world');
+
+    const tc = useTranslations('common.actions');
+
+    return (
+        <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
+            <Button disabled={drawing.draft.length < 3} onClick={drawing.finish}>
+                {t('toolbar.done')}
+            </Button>
+            <Button variant="outline" onClick={drawing.cancel}>
+                {tc('cancel')}
+            </Button>
+        </div>
+    );
+}
+
 export function EditorViewport({
     page,
     d,
@@ -38,8 +59,6 @@ export function EditorViewport({
 }) {
     const t = useTranslations('world');
 
-    const tc = useTranslations('common.actions');
-
     const { editor, isDesktop } = page;
 
     const { eyes, drawing, mode, snap } = editor.tools;
@@ -55,6 +74,12 @@ export function EditorViewport({
     const crumbMaps = eyes.asHeroId
         ? (eyes.view.data?.maps ?? [])
         : (editor.data.maps.data ?? []);
+
+    const crumbs = {
+        maps: crumbMaps,
+        mapId: d.map.id,
+        onOpen: editor.actions.openMap,
+    };
 
     return (
         <div
@@ -73,14 +98,17 @@ export function EditorViewport({
                 probeRef={probeRef}
                 onDemandClose={onDemandClose}
             >
-                <InHudHost id="crumbs">
+                <InHudHost
+                    id="crumbs"
+                    copy={
+                        <WorldSceneHeading copy>
+                            <WorldCrumbs {...crumbs} />
+                        </WorldSceneHeading>
+                    }
+                >
                     <WorldSceneHeading>
                         <span data-tour="world.crumbs">
-                            <WorldCrumbs
-                                maps={crumbMaps}
-                                mapId={d.map.id}
-                                onOpen={editor.actions.openMap}
-                            />
+                            <WorldCrumbs {...crumbs} />
                         </span>
                     </WorldSceneHeading>
                 </InHudHost>
@@ -113,20 +141,7 @@ export function EditorViewport({
                 </InHudHost>
                 {!eyes.asHeroId && <EditorBuildHud page={page} d={d} hud={hud} />}
                 {drawing.tool === 'zone' && drawing.draft.length > 0 ? (
-                    <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
-                        <Button
-                            disabled={drawing.draft.length < 3}
-                            onClick={drawing.finish}
-                        >
-                            {t('toolbar.done')}
-                        </Button>
-                        <Button
-                            variant="outline"
-                            onClick={drawing.cancel}
-                        >
-                            {tc('cancel')}
-                        </Button>
-                    </div>
+                    <ZoneDraftActions drawing={drawing} />
                 ) : null}
                 {children}
             </WorldHud>

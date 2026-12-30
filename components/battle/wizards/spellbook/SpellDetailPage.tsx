@@ -6,14 +6,15 @@ import { Swords } from 'lucide-react';
 import { CastDeclaration } from './CastDeclaration';
 
 import { HudButton } from '@/components/hud';
-import { SpellDetail } from '@/components/spells/book/SpellBookPages';
+import { SpellDetail } from '@/components/spells/book/SpellDetail';
+import { SpellPageFooter } from '@/components/spells/book/SpellPageFooter';
+import { CAST_REASON_FOOTER_FITS } from '@/lib/constants/spells/spells';
 import {
     castBlocked,
     preparingCast,
     type useSpellBook,
 } from '@/lib/hooks/battle';
 import { useText } from '@/lib/i18n/react/use-text';
-import { cn } from '@/lib/utils';
 import type { SpellTargetMode } from '@/lib/utils/battle/flows';
 import type { BookSpell } from '@/types/content/spells';
 import type { LogLine } from '@/types/text';
@@ -50,22 +51,22 @@ export function SpellDetailPage({
     const preparing = preparingCast(view, selected, pending?.remainingRounds);
 
     return (
-        <div className="relative flex h-full flex-1 flex-col px-5 pt-6 pb-5">
-            <SpellDetail spell={selected} formula={view.formulaOf(selected)}>
-                <CastNotes
-                    book={book}
-                    selected={selected}
-                    pendingRounds={pending?.remainingRounds}
-                    preparing={preparing}
-                />
+        <SpellDetail spell={selected} formula={view.formulaOf(selected)}>
+            <CastNotes
+                book={book}
+                selected={selected}
+                pendingRounds={pending?.remainingRounds}
+                preparing={preparing}
+            />
+            <SpellPageFooter>
                 <CastActions
                     book={book}
                     selected={selected}
                     pending={!!pending}
                     preparing={preparing}
                 />
-            </SpellDetail>
-        </div>
+            </SpellPageFooter>
+        </SpellDetail>
     );
 }
 
@@ -97,17 +98,12 @@ function CastNotes({
             {selected.cost === 'long' && (
                 <p className="mt-3 text-sm">
                     {tw('castingRounds', {
-                        rounds:
-                            pendingRounds ??
-                            view.timing?.rounds ??
-                            0,
+                        rounds: pendingRounds ?? view.timing?.rounds ?? 0,
                     })}
                 </p>
             )}
-            {state.error && (
-                <p role="alert" className="text-sm text-red-700">
-                    {text(state.error)}
-                </p>
+            {state.error && text(state.error).length > CAST_REASON_FOOTER_FITS && (
+                <p className="text-sm text-red-700">{text(state.error)}</p>
             )}
             {view.grantLabel(selected) && (
                 <p className="mt-3 text-sm font-semibold">
@@ -162,7 +158,7 @@ function CastActions({
                         ? () => void actions.prepareCast()
                         : actions.toTargets
                 }
-                className={cn(seal, 'sticky bottom-0 mt-auto')}
+                className={seal}
             >
                 <Swords className="size-5" />
                 {preparing
@@ -171,6 +167,11 @@ function CastActions({
                         : tw('startCasting')
                     : tw(`targets.${targetsKey(state.pick?.targetMode)}`)}
             </HudButton>
+            {state.error && (
+                <p role="alert" className="line-clamp-2 text-xs text-red-700">
+                    {text(state.error)}
+                </p>
+            )}
             {payBlock && (
                 <p className="text-xs text-red-700">{text(payBlock)}</p>
             )}

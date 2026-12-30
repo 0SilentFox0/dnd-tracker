@@ -33,4 +33,5 @@ export const WORLD_SCREEN: LayoutScreen<WorldBlockId> = {
     },
     // the collapsed campaign rail and the header
     frame: { w: 72, h: 49 },
+    backdrop: '/bg/vey-strait-2k.webp',
 };

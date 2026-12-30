@@ -21,7 +21,7 @@ export function swipeTarget(
     return order[dx < 0 ? i + 1 : i - 1] ?? null;
 }
 
-function insideScroller(target: EventTarget | null, stop: HTMLElement) {
+export function insideScroller(target: EventTarget | null, stop: HTMLElement) {
     for (
         let el = target as HTMLElement | null;
         el && el !== stop;

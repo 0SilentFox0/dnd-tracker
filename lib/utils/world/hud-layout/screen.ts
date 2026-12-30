@@ -3,6 +3,7 @@ import { worldHud } from '.';
 import type { HudSize, HudViewer, Rect } from '@/lib/utils/common/hud-layout';
 import type {
     WorldBlockId,
+    WorldBlockKey,
     WorldBlocks,
 } from '@/types/campaign/world-interface';
 
@@ -18,7 +19,7 @@ export interface WorldOpen {
 export interface WorldGrid {
     placed: NonNullable<ReturnType<typeof worldHud.resolveHud>>['placed'];
     /** folded blocks and the switched-off panels, only those with content */
-    listed: WorldBlockId[];
+    listed: WorldBlockKey[];
     /** opened by the screen with no place for it; travel never, it would cover the map */
     demand: 'places' | 'work' | null;
     /** px kept free below for the floating call */

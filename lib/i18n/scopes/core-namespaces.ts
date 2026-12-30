@@ -57,6 +57,7 @@ export const CAMPAIGN_NAMESPACES = [
     'abilityText',
     'battleTerms',
     'battleInterface',
+    'interfaceEditor',
     'worldInterface',
 ] as const;
 

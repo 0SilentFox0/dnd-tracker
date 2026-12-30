@@ -1,3 +1,4 @@
+import { LORE_UPLOAD_PREFIX } from '@/lib/constants/campaign/lore';
 import {
     LOCATION_UPLOAD_PREFIX,
     MAX_WORLD_MAP_BYTES,
@@ -69,6 +70,19 @@ export const listSpellProfileFiles = (campaignId: string) =>
     worldMaps.list(spellProfileOwner(campaignId));
 export const removeSpellProfileObjects = (campaignId: string, names: string[]) =>
     worldMaps.removeNames(spellProfileOwner(campaignId), names);
+
+const loreOwner = (campaignId: string) => `${campaignId}/${LORE_UPLOAD_PREFIX}`;
+
+export const createLoreUploadTicket = (
+    campaignId: string,
+    contentType: WorldUploadRequest['contentType']
+) => worldMaps.createTicket(loreOwner(campaignId), contentType);
+export const ownedLorePath = (campaignId: string, url: string) =>
+    worldMaps.ownedPath(loreOwner(campaignId), url);
+export const listLoreFiles = (campaignId: string) =>
+    worldMaps.list(loreOwner(campaignId));
+export const removeLoreObjects = (campaignId: string, names: string[]) =>
+    worldMaps.removeNames(loreOwner(campaignId), names);
 
 const terrainMaskOwner = (campaignId: string) =>
     `${campaignId}/${TERRAIN_MASK_UPLOAD_PREFIX}`;

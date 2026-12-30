@@ -168,6 +168,7 @@
     "undead": "Undead"
   },
   "abbreviations": {
+    "short": "Abbreviations",
     "title": "Abbreviations reference",
     "srOnly": "Abbreviations information",
     "description": "What the ability and stat abbreviations mean",
@@ -496,7 +497,7 @@
     },
     "lair": {
       "name": "Lair actions",
-      "summary": "Lair actions at the start of a round (initiative 20)."
+      "summary": "Lair actions at the start of a round, on initiative 20."
     },
     "wfrpcareers": {
       "name": "Careers and advancement",

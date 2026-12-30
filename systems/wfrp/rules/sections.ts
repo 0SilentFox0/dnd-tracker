@@ -18,6 +18,7 @@ export const WFRP_SECTIONS: SectionsContribution = {
             owner: 'wfrp',
             group: 'world',
             mechanic: true,
+            book: null,
             items: itemsFromShape(EditionRulesSchema.shape, {
                 preset: 'legacy',
             }),

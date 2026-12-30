@@ -1444,6 +1444,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'active',
     },
     {
+        route: 'campaigns/[id]/lore',
+        methods: ['GET', 'PATCH'],
+        task: 0,
+        adapter: 'campaign lore editor, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/interface',
         methods: ['GET', 'PUT'],
         task: 0,

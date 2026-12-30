@@ -184,24 +184,54 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "There is one layout per campaign: the DM chooses which blocks the battle screen has, where they stand and how big they are. It opens from \"Rules\" or from the settings menu in a battle.",
+        "b0": "There is one battle layout per campaign. The DM decides which blocks the screen has, where they stand, how big they are and how they look. The editor opens from \"Rules\" (the \"Interface\" tile, \"Battle\") or from the settings menu in a battle.",
         "b1": "The \"Battle interface\" item in the battle settings menu."
       },
       "s1": {
-        "heading": "The editor",
-        "b0": "Pick a block on the screen or in the list, then a zone and a size. The size can be dragged by the corner.",
-        "b1": "The layout editor: the battle screen on the left, the block list on the right.",
+        "heading": "The editor screen",
+        "b0": "The editor takes the whole window. The compass at the top left goes back to \"Rules\"; you are asked about unsaved changes.",
+        "b1": "The editor: layers on the left, the stage in the middle, properties on the right.",
         "b2": {
-          "i0": "Ready layouts: \"Standard\", \"More map\", \"With video\".",
-          "i1": "Preview as the DM or a player at three screen sizes.",
-          "i2": "The order of actions also sets the order of the digit hotkeys."
-        },
-        "b3": "The \"Action order\" list with its arrows."
+          "i0": "Top row: the save state, \"Editor\" / \"Preview\", undo and redo, \"Save\".",
+          "i1": "Tool panel above the map: \"Mode\" (Battle / World map), \"View\" (\"Standard\", \"More map\", \"With video\"), \"Canvas\" (zoom, \"Grid\", \"Guides\") and \"Screen\" (four sizes).",
+          "i2": "\"Layers\" on the left: every block and the \"Background\" card. \"Properties\" on the right: the tabs of the selected block.",
+          "i3": "Bottom bar: a tip, how much of the map is visible, \"Reset layout\", \"Duplicate\", \"Lock block\", \"Player's eyes\"."
+        }
       },
       "s2": {
+        "heading": "Blocks on the stage",
+        "b0": {
+          "i0": "Drag a block to another zone: it takes the nearest free one or swaps places. A note by the pointer says why it cannot.",
+          "i1": "Pull the handles to resize. The handles on the sides free of the zone work; the size in px shows by the block.",
+          "i2": "Keys: arrows move to the next zone, Shift with arrows resizes by a cell, Delete switches the block off, Esc deselects or cancels a drag.",
+          "i3": "Zoom: the buttons on the tool panel or Ctrl / ⌘ with the mouse wheel; \"Fit\" brings back the whole stage."
+        }
+      },
+      "s3": {
+        "heading": "Layers, lock and copies",
+        "b0": "Click a row in \"Layers\" to select a block. The eye turns it on and off, the lock forbids moving, resizing and switching off. \"+\" adds blocks that are off.",
+        "b1": "\"Duplicate\" makes a second copy of initiative, the turn timer, the party or the log, with its own place, size and style. Once there is a copy, the \"Audience\" tab sets who sees each one: everyone, the DM or the players. A new copy is for the DM only."
+      },
+      "s4": {
+        "heading": "Properties and style",
+        "b0": "\"General\": visibility, lock, zone, width and height in px, margins (0–40 px, all sides together or each one) and padding (0–32 px). Spacing shrinks the block inside its cells.",
+        "b1": "\"Style\": frame, background opacity, content size, font, text size and, for the hero and initiative, portrait size. \"Turn\" and \"Music\" paint their own frame and background, so those cannot be changed.",
+        "b2": "The \"Style\" tab of the selected block."
+      },
+      "s5": {
+        "heading": "Actions, preview and saving",
+        "b0": "The order of turn actions is set on the \"Content\" tab of the \"Turn\" block: drag an action by its grip. The order also sets the digit hotkeys. The \"Content\" tab of \"DM panel\", \"Menu\" and \"Map tools\" also lets you reorder their tabs, buttons and tools, or hide them with the eye.",
+        "b1": "The \"Content\" tab with the \"Action order\" list.",
+        "b2": {
+          "i0": "\"Preview\" hides the panels, Esc brings them back. \"Player's eyes\" shows what players will see.",
+          "i1": "\"Reset layout\" brings back the standard interface; you can undo it.",
+          "i2": "Stage background: the standard picture, a campaign map or a file from your computer. Only you see it, in the editor."
+        }
+      },
+      "s6": {
         "heading": "In the battle",
-        "b0": "A saved layout reaches open battles without a reload. Blocks that do not fit or are switched off open from the menu. A phone keeps its own screen and takes only the order of actions.",
-        "b1": "\"Standard\" brings back the current screen."
+        "b0": "A saved layout reaches open battles without a reload. Blocks that do not fit or are switched off open from the menu. The layout is edited on a computer; a phone keeps its own screen and takes only the order of actions.",
+        "b1": "\"Standard\" brings back the current placement and keeps the content of the blocks. \"Reset layout\" clears it all."
       }
     }
   },
@@ -212,23 +242,29 @@
     "sections": {
       "s0": {
         "heading": "What it is",
-        "b0": "One layout per campaign: the DM sets which blocks the world map has, where they stand and how big they are. It opens from \"Rules\" (the \"Interface\" button, \"World map\" tab) or from the map settings. The battle screen has its own layout.",
+        "b0": "There is one world map layout per campaign: the DM decides which blocks the map has, where they stand, how big they are and how they look. The editor opens from \"Rules\" (the \"Interface\" tile, \"World map\") or from the map settings. The battle screen has its own layout.",
         "b1": "The \"Map interface\" button in the map settings."
       },
       "s1": {
         "heading": "The editor",
-        "b0": "Pick a block on the screen or in the list, then its zone and size. You can also drag its corner.",
-        "b1": "The layout editor of the world map with its list of blocks.",
+        "b0": "The editor takes the whole window: the save state, \"Preview\" and \"Save\" at the top, the tool panel over the map under them, \"Layers\" on the left, \"Properties\" on the right, quick actions at the bottom.",
+        "b1": "The layout editor of the world map.",
         "b2": {
-          "i0": "Ready layouts: \"Standard\" and \"More map\".",
-          "i1": "Preview as the DM or a player on three screen sizes.",
-          "i2": "The call block is off by default; turn it on to give the video its own place."
+          "i0": "Ready views: \"Standard\" and \"More map\". \"Screen\" switches between four sizes.",
+          "i1": "Drag a block to another zone and pull its handles to resize it. Zoom the stage with the buttons or Ctrl / ⌘ with the wheel.",
+          "i2": "In \"Layers\" the eye turns a block on, the lock protects it, \"+\" adds blocks that are off. The \"Call\" block is off by default.",
+          "i3": "\"Player's eyes\" and \"Preview\" show the screen without the editor; \"Reset layout\" brings back the standard one."
         }
       },
       "s2": {
+        "heading": "Spacing, style and copies",
+        "b0": "\"General\" sets the zone, size and spacing, \"Style\" the frame, background opacity, content size, font and text size.",
+        "b1": "\"Duplicate\" makes a copy of the map path or the legend with its own place and style. The \"Audience\" tab sets who sees each one: everyone, the DM or the players. The original path stays for everyone."
+      },
+      "s3": {
         "heading": "On the map",
         "b0": "A saved layout reaches open maps without a reload. Blocks that do not fit open from the \"Panels\" button next to the map path. The map tree and the layers open in the place of \"Where to next\".",
-        "b1": "The grid works on screens from 1024 px; phones and tablets keep their own screen. \"Standard\" brings back the current one."
+        "b1": "The grid works on screens from 1024 px; phones and tablets keep their own screen. \"Standard\" brings back the current placement."
       }
     }
   },
@@ -825,7 +861,8 @@
         "b0": "In the campaign rules, the \"Mechanics\" section, you can build your own combat rule: when it fires, which roll it checks and what happens on success and failure. Start from the \"Morale\" or \"Blank\" template and choose whom it applies to: everyone, heroes or creatures. The preview shows log lines and how often the mechanic fires, and conflict warnings do not stop you from saving. The \"Scales\" tab of the same section keeps your own numbers (fatigue, psyche, morale); its ready Morale scale brings the courage and panic mechanics with it.",
         "b1": "A mechanic made from the \"Morale\" template with its preview \"How it plays\".",
         "b2": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
-        "b3": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty counts an extra turn, a turn lost at its start and a strike back from your own mechanics; ready mechanics are not counted. The AI assistant cannot edit mechanics for now."
+        "b3": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty counts an extra turn, a turn lost at its start and a strike back from your own mechanics; ready mechanics are not counted. The AI assistant cannot edit mechanics for now.",
+        "b4": "\"Explanation for players\" is a few plain sentences the player reads in the rule book instead of the automatic description. Next to it you see what the card will look like."
       },
       "s12": {
         "heading": "Actions in a turn",
@@ -840,6 +877,11 @@
         "b2": "Example: three actions and one bonus action a turn. An attack and a move cost 1 action each, and a spell costs 1 bonus action. A hero can strike twice, move once and cast one spell. This is the ready set “Three actions, magic as a bonus”. When movement has a price, a turn starts with none: each move action gives a distance equal to speed.",
         "b3": "The reaction stays one per round. The rules are the same for heroes and creatures. A spell’s or ability’s own “price in actions” outweighs the table. If a turn brings several attacks, enemies of a new battle have more HP and hit weaker (except in balance by experience).",
         "b4": "A campaign without its own actions plays as before. A battle already started keeps its own copy of the rules, so changes apply to new battles only. In Grim d100 (5e) actions cannot be changed yet."
+      },
+      "s13": {
+        "heading": "Game interface",
+        "b0": "The \"Interface\" tile on the \"Rules\" page opens the editor of the battle screen (\"Battle\") or of the world map (\"World map\"): there you place the blocks and set their size and style.",
+        "b1": "The \"Interface\" tile on the \"Rules\" page."
       }
     }
   },
@@ -889,6 +931,19 @@
         "heading": "Notes and goals",
         "b0": "Your notes are visible only to you. The DM does not read them, so it is safe to write plans and suspicions there. If the hero passes to someone else, they do not see your notes: the notes come back with the hero, unless the new player has saved their own. The DM sees your goals, \"Secret goal\" included, and can change them; the other players do not see them.",
         "b1": "The \"Story\" tab: goals and notes."
+      },
+      "s3": {
+        "heading": "Spellbook",
+        "b0": "On the \"Magic\" tab press \"Spellbook\". The list is on the left, the chosen spell on the right. The same book opens in battle when you pick what to cast.",
+        "b1": {
+          "i0": "The ribbons on top are spell levels: a Roman numeral and the slots left. The name of the open level is in the page heading.",
+          "i1": "The ribbons on the left are schools of magic, each in its colour: press one to see only that school, or \"All\". On a narrow screen a ribbon keeps the count, and the school is named beside the level.",
+          "i2": "Turn pages by clicking the edge of the book, by swiping, or with the ← and → keys.",
+          "i3": "Nothing scrolls: a long list and a long spell go on to the next pages.",
+          "i4": "A spell you pick in the list shows on the right at once.",
+          "i5": "On a phone you see one page: the list first, then the spell. The arrow on the spell page leads back."
+        },
+        "b2": "The spellbook: level and school bookmarks and the page of a spell."
       }
     }
   },
@@ -1078,8 +1133,8 @@
   },
   "player-rule-book": {
     "title": "Table rules",
-    "summary": "What your campaign plays by, in plain words.",
-    "keywords": "правила столу, домашні правила, як тут грають, table rules, rule book, house rules, homebrew, what rules apply, campaign rules",
+    "summary": "A book of what your campaign plays by.",
+    "keywords": "правила столу, домашні правила, як тут грають, table rules, rule book, house rules, campaign rules, turn pages",
     "sections": {
       "s0": {
         "heading": "Where it is",
@@ -1088,17 +1143,77 @@
       },
       "s1": {
         "heading": "What it holds",
-        "b0": "Only what is switched on:",
+        "b0": "The sections come in this order. An empty section is not shown.",
         "b1": {
-          "i0": "The rule system and its modules.",
-          "i1": "The campaign’s mechanics, scales and conditions.",
-          "i2": "How spells are paid and the core numbers."
+          "i0": "World lore: chapters about the world, if the DM wrote them.",
+          "i1": "System: the rule system and modules you play.",
+          "i2": "The mechanics, scales and conditions of your campaign.",
+          "i3": "Magic: what spells are paid with.",
+          "i4": "Core numbers."
         },
-        "b2": "The \"Table rules\" page: system, conditions and core numbers."
+        "b2": "The \"Table rules\" book: section bookmarks and open pages."
       },
       "s2": {
+        "heading": "How to turn pages",
+        "b0": "The book fits the screen, so there is nothing to scroll. A long rule, list or table goes on to the next page.",
+        "b1": {
+          "i0": "Click the edge of the book: the left one goes back, the right one forward.",
+          "i1": "On a phone or tablet, swipe sideways.",
+          "i2": "On a keyboard, press ← or →.",
+          "i3": "Sections open with the bookmarks on top of the book. A long section starts with an \"In this section\" list: press a line to open the rule.",
+          "i4": "Search above the book finds a rule by its name or text and opens its page."
+        }
+      },
+      "s3": {
+        "heading": "How to read a rule",
+        "b0": "Rules are laid out the same way. Empty lines are not shown.",
+        "b1": {
+          "i0": "Gist: what the rule is about, in one sentence.",
+          "i1": "When: the moment it applies.",
+          "i2": "What to do: your steps.",
+          "i3": "Result: what happens after a roll or a choice.",
+          "i4": "Example: how it looks in play."
+        },
+        "b2": "The \"Details\" button shows the exact wording of the rule with all the numbers."
+      },
+      "s4": {
         "heading": "What it leaves out",
-        "b0": "Hidden scales and whatever the DM keeps out of the book. Where a mechanic rests on something hidden it says “Only the DM knows the details”. A battle already started plays by the rules it began with."
+        "b0": "Hidden scales, secrets in the lore and whatever the DM keeps out of the book. Where a mechanic rests on something hidden it says “Only the DM knows the details”. A battle already started plays by the rules it began with."
+      }
+    }
+  },
+  "dm-world-lore": {
+    "title": "World lore",
+    "summary": "How the DM describes the campaign world to players.",
+    "keywords": "лор, світ, історія, world lore, setting, history, factions, gods, chapters, secret, rule book",
+    "sections": {
+      "s0": {
+        "heading": "Where to write",
+        "b0": "Open \"Rules\", then the \"World and rest\" group and the \"World lore\" item.",
+        "b1": "The \"World lore\" editor: chapters on the left, text on the right."
+      },
+      "s1": {
+        "heading": "Chapters",
+        "b0": "Six chapters are ready. Under each title is a line on what to tell there.",
+        "b1": {
+          "i0": "About the world.",
+          "i1": "History.",
+          "i2": "Lands and peoples.",
+          "i3": "Powers and factions.",
+          "i4": "Gods and magic.",
+          "i5": "What the heroes know."
+        },
+        "b2": "You can rename a chapter, move it with the arrows or delete it. You can add your own or bring back a deleted ready one. Up to 20 chapters in all."
+      },
+      "s2": {
+        "heading": "How to write",
+        "b0": "The text takes headings, lists, pictures and tables. Mark what players must not know with the \"Secret\" button.",
+        "b1": "The lore saves itself, apart from the rules. If it was changed in another tab meanwhile, the editor offers to reload. Your unsaved text is then replaced, so copy what you need first."
+      },
+      "s3": {
+        "heading": "What players see",
+        "b0": "The lore comes first in the \"Table rules\" book. Players see no secrets and no empty chapters. The \"What players see\" button opens the book.",
+        "b1": "The lore does not travel with the rules: it is not in rule versions, the exchange file, a campaign copy or a template."
       }
     }
   }

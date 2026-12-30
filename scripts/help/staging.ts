@@ -13,6 +13,7 @@ import {
     ensureGrimHero,
     ensureJournalEntry,
     ensureLevelUp,
+    ensureLore,
     ensureMarkerNote,
     ensureScale,
     ensureUnseenAcquaintance,
@@ -269,6 +270,7 @@ export async function stageFixture(
     if (key === 'heroes' || key === 'blank') return {};
 
     await keepSessionLive(campaignId);
+    await ensureLore(campaignId);
 
     if (key === 'demo-player') {
         await revealAcquaintances(campaignId);

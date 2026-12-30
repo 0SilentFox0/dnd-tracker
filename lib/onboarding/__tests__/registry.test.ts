@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LOCALES } from '@/lib/i18n/config';
+import { LOCALES,type Namespace } from '@/lib/i18n/config';
 import { localSource } from '@/lib/i18n/scopes/local-source';
 import { DM_STEPS, PLAYER_STEPS } from '@/lib/onboarding/checklists';
 import { FLAG_KEY_RE, hintKey } from '@/lib/onboarding/flag-keys';
@@ -147,9 +147,21 @@ describe('onboarding registry', () => {
                     expect(onboarding, k).toHaveProperty([k]);
             }
 
-            for (const id of Object.keys(HINTS)) {
-                expect(onboarding, id).toHaveProperty([`hints.${id}.title`]);
-                expect(onboarding, id).toHaveProperty([`hints.${id}.body`]);
+            for (const { id, textsAt } of Object.values(HINTS)) {
+                const [ns, ...path] = textsAt?.split('.') ?? [
+                    'onboarding',
+                    'hints',
+                    id,
+                ];
+
+                const texts = flatten(
+                    await localSource.load(locale, ns as Namespace)
+                );
+
+                for (const field of ['title', 'body'])
+                    expect(texts, id).toHaveProperty([
+                        [...path, field].join('.'),
+                    ]);
             }
 
             for (const e of WHATS_NEW) {
@@ -183,8 +195,8 @@ describe('onboarding registry', () => {
                         k.split('.').slice(3).join('.')
                     ),
                 ].forEach((f) => allowed.add(`checklist.player.${s.id}.${f}`));
-            for (const id of Object.keys(HINTS))
-                ['title', 'body'].forEach((f) =>
+            for (const { id, textsAt } of Object.values(HINTS))
+                (textsAt ? [] : ['title', 'body']).forEach((f) =>
                     allowed.add(`hints.${id}.${f}`)
                 );
 

@@ -140,6 +140,27 @@ describe('CampaignRailFrame expansion', () => {
         expect(screen.getByRole('link', { name: 'skip' }) ?? null).toBeTruthy();
     });
 
+    it('remembers the campaign for the pages outside it', () => {
+        pathname = '/campaigns/c1';
+        render(<CampaignRailFrame rail={rail} initialExpanded={false}>x</CampaignRailFrame>);
+
+        expect(document.cookie).toContain('campaign-rail-last=c1');
+    });
+
+    it.each([
+        ['/profile', []],
+        ['/settings/dice', ['/settings/preferences']],
+    ])('marks the active link on %s', (path, hrefs) => {
+        pathname = path;
+        render(<CampaignRailFrame rail={rail} initialExpanded={false}>x</CampaignRailFrame>);
+
+        const current = screen
+            .queryAllByRole('link')
+            .filter((a) => a.getAttribute('aria-current') === 'page');
+
+        expect(current.map((a) => a.getAttribute('href'))).toEqual(hrefs);
+    });
+
     it('DM rail never asks for notifications', () => {
         pathname = '/campaigns/c1';
         render(<CampaignRailFrame rail={rail} initialExpanded={false}>x</CampaignRailFrame>);

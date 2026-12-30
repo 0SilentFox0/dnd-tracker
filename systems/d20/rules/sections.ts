@@ -1,5 +1,17 @@
 import { z } from 'zod';
 
+import {
+    actionsBook,
+    attunementLine,
+    autoXpLine,
+    concentrationBook,
+    criticalsBook,
+    formulasBook,
+    initiativeBook,
+    longRestLine,
+    savesBook,
+} from './book';
+
 import { type SectionsContribution } from '@/lib/utils/battle/kit';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { CUSTOM_CONDITION_KEY_RE } from '@/lib/utils/systems-kit/ability-schema';
@@ -69,6 +81,7 @@ export const D20_SECTIONS: SectionsContribution = {
             owner: 'd20',
             group: 'combat',
             mechanic: true,
+            book: criticalsBook,
             items: sectionItems('criticals'),
             refine: (v) =>
                 typeof v.critOn !== 'number' ||
@@ -80,18 +93,15 @@ export const D20_SECTIONS: SectionsContribution = {
             owner: 'd20',
             group: 'checks',
             mechanic: true,
+            book: formulasBook,
             items: sectionItems('formulas'),
         },
         initiative: {
             owner: 'd20',
             group: 'combat',
             mechanic: true,
-            items: withBookLine(
-                sectionItems('initiative'),
-                'mode',
-                (t, mode) =>
-                    `${t('rules.sections.initiative.mode')}: ${t(`rules.sections.initiative.${mode === 'roll' ? 'modeRoll' : 'modeStatic'}`)}`
-            ),
+            book: initiativeBook,
+            items: sectionItems('initiative'),
             refine: (v) =>
                 typeof v.heroMin !== 'number' ||
                 typeof v.heroMax !== 'number' ||
@@ -102,12 +112,14 @@ export const D20_SECTIONS: SectionsContribution = {
             owner: 'd20',
             group: 'checks',
             mechanic: true,
+            book: savesBook,
             items: sectionItems('saves'),
         },
         concentration: {
             owner: 'd20',
             group: 'combat',
             mechanic: true,
+            book: concentrationBook,
             items: sectionItems('concentration'),
         },
         conditions: {
@@ -128,12 +140,14 @@ export const D20_SECTIONS: SectionsContribution = {
             owner: 'd20',
             group: 'combat',
             mechanic: true,
+            book: actionsBook,
             items: sectionItems('actions', ['enabled', 'variant']),
         },
         classes: {
             owner: 'd20',
             group: 'heroes',
             mechanic: true,
+            book: null,
             items: sectionItems('classes'),
         },
     },
@@ -151,14 +165,17 @@ export const D20_SECTIONS: SectionsContribution = {
                 ])
             ),
             'longRestHitDice',
-            (t, dice) => t(`ruleBook.settings.hitDice.${dice}`)
+            longRestLine
         ),
         encounters: withBookLine(
             sectionItems('encounters', ['edition', 'autoXp']),
-            'edition',
-            (t, edition) =>
-                t('ruleBook.settings.edition', { edition: String(edition) })
+            'autoXp',
+            autoXpLine
         ),
-        items: sectionItems('items', ['attunementLimit']),
+        items: withBookLine(
+            sectionItems('items', ['attunementLimit']),
+            'attunementLimit',
+            attunementLine
+        ),
     },
 };

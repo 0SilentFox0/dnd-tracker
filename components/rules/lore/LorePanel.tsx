@@ -1,0 +1,176 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Eye } from 'lucide-react';
+
+import { LoreChapterEditor } from './LoreChapterEditor';
+import { LoreChapterList } from './LoreChapterList';
+
+import { ErrorState, LoadingState } from '@/components/common/states';
+import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
+import { DraftSaveStatus } from '@/components/rich-page/DraftSaveStatus';
+import { Button } from '@/components/ui/button';
+import {
+    useCampaignLore,
+    useCampaignLoreDraft,
+    useCampaignLoreSaving,
+    useLoreBookLink,
+    useLoreChapters,
+} from '@/lib/hooks/campaign-lore';
+import { useConfirm } from '@/lib/hooks/common';
+import { useRichPageImage } from '@/lib/hooks/world';
+import { cn } from '@/lib/utils';
+import type { CampaignLore } from '@/types/campaign/lore';
+
+export function LorePanel({
+    campaignId,
+    active,
+}: {
+    campaignId: string;
+    active: boolean;
+}) {
+    const saving = useCampaignLoreSaving(campaignId);
+
+    const [ready, setReady] = useState(false);
+
+    // the draft is seeded once, with a read made after any write left by the last editor
+    const lore = useCampaignLore(campaignId, { enabled: !ready && !saving });
+
+    const fresh =
+        lore.isFetchedAfterMount && !lore.isFetching && !lore.isError;
+
+    if (!ready && fresh && !saving) setReady(true);
+
+    if (!ready && lore.isError)
+        return (
+            <ErrorState
+                error={lore.error}
+                onRetry={() => void lore.refetch()}
+            />
+        );
+
+    if (!ready || !lore.data)
+        return <LoadingState variant="form" count={1} />;
+
+    return (
+        <LoreDesk campaignId={campaignId} lore={lore.data} active={active} />
+    );
+}
+
+function LoreDesk({
+    campaignId,
+    lore,
+    active,
+}: {
+    campaignId: string;
+    lore: CampaignLore;
+    active: boolean;
+}) {
+    const t = useTranslations('ruleBook.lore');
+
+    const confirm = useConfirm();
+
+    const { values, edit, status, actions } = useCampaignLoreDraft(
+        campaignId,
+        lore
+    );
+
+    const { chapters } = values;
+
+    const {
+        chapter,
+        index,
+        titleOf,
+        actions: chapterActions,
+    } = useLoreChapters(chapters, (next) => edit({ chapters: next }));
+
+    const image = useRichPageImage(campaignId, 'campaignLore');
+
+    const { flush } = actions;
+
+    useEffect(() => {
+        if (!active) void flush();
+    }, [active, flush]);
+
+    const book = useLoreBookLink(campaignId, status.state, flush);
+
+    const reload = async () => {
+        const ok = await confirm({
+            title: t('editor.reloadTitle'),
+            description: t('editor.reloadHint'),
+            confirmLabel: t('editor.reload'),
+            destructive: true,
+        });
+
+        if (ok) await actions.reload();
+    };
+
+    const stuck = status.state === 'conflict' || status.state === 'error';
+
+    return (
+        <div className="space-y-4">
+            <OnboardingHint
+                id="dm.world-lore"
+                texts={{ title: t('hint.title'), body: t('hint.body') }}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-hud-muted">{t('editor.intro')}</p>
+                <Button asChild variant="outline" size="sm">
+                    <Link href={book.href} onClick={book.onClick}>
+                        <Eye aria-hidden />
+                        {t('editor.playerView')}
+                    </Link>
+                </Button>
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-[13rem_minmax(0,1fr)]">
+                <LoreChapterList
+                    chapters={chapters}
+                    selectedId={chapter?.id}
+                    titleOf={titleOf}
+                    // a picture on its way lands in the open chapter only
+                    locked={image.uploading}
+                    onSelect={chapterActions.select}
+                    onAdd={chapterActions.add}
+                />
+                {chapter ? (
+                    <LoreChapterEditor
+                        key={chapter.id}
+                        campaignId={campaignId}
+                        image={image}
+                        chapter={chapter}
+                        title={titleOf(chapter)}
+                        position={{
+                            first: index === 0,
+                            last: index === chapters.length - 1,
+                        }}
+                        actions={{
+                            rename: (title) =>
+                                chapterActions.change(chapter.id, { title }),
+                            write: (doc) =>
+                                chapterActions.change(chapter.id, { doc }),
+                            move: chapterActions.move,
+                            remove: () => void chapterActions.remove(chapter),
+                        }}
+                    />
+                ) : (
+                    <p className="text-hud-muted">{t('editor.empty')}</p>
+                )}
+            </div>
+            {/* a lost save must be seen from anywhere in a long chapter */}
+            <div
+                data-float-bar={stuck ? 'page' : undefined}
+                className={cn(
+                    stuck &&
+                        'sticky bottom-[var(--rail-bottom-active,0px)] z-20 rounded-lg bg-hud-page'
+                )}
+            >
+                <DraftSaveStatus
+                    status={status}
+                    reload={() => void reload()}
+                />
+            </div>
+        </div>
+    );
+}

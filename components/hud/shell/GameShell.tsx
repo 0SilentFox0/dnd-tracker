@@ -18,7 +18,7 @@ export function HudGameShell({
     activeId,
     header,
     actions,
-    menuActions,
+    home,
     fit,
     children,
 }: {
@@ -26,7 +26,7 @@ export function HudGameShell({
     activeId: string;
     header: { title: string; breadcrumbRootLabel?: string };
     actions: ReactNode;
-    menuActions?: ReactNode;
+    home: ReactNode;
     fit?: boolean;
     children: ReactNode;
 }) {
@@ -37,19 +37,7 @@ export function HudGameShell({
     const content = (
         <>
             <HudShellHeader
-                menu={
-                    menuActions
-                        ? {
-                              label: t('openMenu'),
-                              className: 'sm:hidden',
-                              content: (
-                                  <div className="flex gap-2 [&_button]:size-10">
-                                      {menuActions}
-                                  </div>
-                              ),
-                          }
-                        : undefined
-                }
+                home={home}
                 breadcrumb={
                     <nav
                         aria-label={t('breadcrumb')}

@@ -58,6 +58,7 @@ vi.mock('@/lib/hooks/notifications', () => ({
 }));
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ replace: h.replace, push: vi.fn() }),
+    useParams: () => ({ id: 'c1' }),
 }));
 vi.mock('@/systems/wfrp/ui/equipment/EquippedArmourSummary', () => ({
     EquippedArmourSummary: () => <div data-testid="wfrp-equipped-summary" />,

@@ -14,11 +14,18 @@ import { HudGrid } from '@/components/common/hud-grid/HudGrid';
 import { SlotHost } from '@/components/common/hud-grid/SlotHost';
 import { WORLD_HUD } from '@/lib/constants/campaign/world-hud';
 import type { WorldGrid } from '@/lib/hooks/world';
-import type { WorldBlockId } from '@/types/campaign/world-interface';
+import { copyOf, keyName } from '@/lib/utils/common/hud-layout';
+import type {
+    WorldBlockId,
+    WorldBlockKey,
+} from '@/types/campaign/world-interface';
 
-const IDS = WORLD_HUD.priority;
+const IDS: WorldBlockKey[] = [
+    ...WORLD_HUD.priority,
+    ...WORLD_HUD.priority.filter((id) => WORLD_HUD.blocks[id].copy).map(copyOf),
+];
 
-type Hosts = Partial<Record<WorldBlockId, HudHost | null>>;
+type Hosts = Partial<Record<WorldBlockKey, HudHost | null>>;
 
 /**
  * Draws the slots over the map area and hands them to the blocks. Always mounted around the area:
@@ -47,15 +54,15 @@ export function WorldHud({
                     (host: HudHost | null) =>
                         setHosts((all) => ({ ...all, [id]: host })),
                 ])
-            ) as Record<WorldBlockId, (host: HudHost | null) => void>
+            ) as Record<WorldBlockKey, (host: HudHost | null) => void>
     );
 
     const drawn = useMemo(
         () =>
             grid
                 ? [
-                      ...new Set<WorldBlockId>([
-                          ...(Object.keys(grid.placed) as WorldBlockId[]),
+                      ...new Set<WorldBlockKey>([
+                          ...(Object.keys(grid.placed) as WorldBlockKey[]),
                           ...grid.listed,
                           ...(grid.demand ? [grid.demand] : []),
                       ]),
@@ -98,6 +105,13 @@ export function WorldHud({
 
     const demand = grid?.demand;
 
+    const nameOf = (key: WorldBlockKey) =>
+        keyName<WorldBlockId>(
+            key,
+            (id) => t(`blocks.${id}`),
+            (name) => t('copyName', { name })
+        );
+
     return (
         <HudTargetsContext value={grid && (live || ready) ? hosts : null}>
             {probeRef && (
@@ -109,7 +123,7 @@ export function WorldHud({
             )}
             {children}
             {grid && (
-                <HudGrid<WorldBlockId>
+                <HudGrid<WorldBlockKey>
                     ids={IDS}
                     placed={grid.placed}
                     blocks={blocks}
@@ -117,7 +131,7 @@ export function WorldHud({
                         listed: grid.listed,
                         host: 'crumbs',
                         overlay: grid.overlay,
-                        nameOf: (id) => t(`blocks.${id}`),
+                        nameOf,
                         labels: {
                             button: t('panels.button'),
                             close: t('panels.close'),

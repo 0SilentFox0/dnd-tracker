@@ -9,7 +9,7 @@ import {
     HudTargetsContext,
     useHudPanels as useAnyHudPanels,
 } from '@/components/common/hud-grid/hud-slot-context';
-import type { HudBlockId } from '@/types/battle/interface';
+import type { HudBlockKey } from '@/types/battle/interface';
 
 export {
     type HudHost,
@@ -37,6 +37,6 @@ export const HudSlotTargetsContext =
 
 export const useHudSlotTargets = () => useContext(HudSlotTargetsContext);
 
-export type HudPanels = AnyHudPanels<HudBlockId>;
+export type HudPanels = AnyHudPanels<HudBlockKey>;
 
 export const useHudPanels = () => useAnyHudPanels() as HudPanels | null;

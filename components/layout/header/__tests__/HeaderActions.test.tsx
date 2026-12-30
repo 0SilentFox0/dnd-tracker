@@ -19,7 +19,7 @@ vi.mock('@/components/campaigns/WatchShowButton', () => ({
     WatchShowButton: () => null,
 }));
 vi.mock('@/components/layout/header/AbbreviationsInfoDialog', () => ({
-    AbbreviationsInfoDialog: () => null,
+    AbbreviationsInfoDialog: () => <span data-testid="abbreviations" />,
 }));
 vi.mock('@/components/notifications/NotificationBell', () => ({
     NotificationBell: () => null,
@@ -63,5 +63,17 @@ describe('HeaderActions admin link', () => {
         render(<HeaderActions />);
 
         expect(useIsAdmin).toHaveBeenCalledWith(undefined);
+    });
+});
+
+describe('HeaderActions abbreviations', () => {
+    it('hides the button on a phone only beside the campaign bottom bar', () => {
+        useIsAdmin.mockReset().mockReturnValue(false);
+
+        render(<HeaderActions />);
+
+        expect(
+            screen.getByTestId('abbreviations').parentElement?.className
+        ).toBe('max-sm:[html:has([data-rail-bar])_&]:hidden');
     });
 });

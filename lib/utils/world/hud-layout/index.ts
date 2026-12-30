@@ -5,13 +5,13 @@ import {
 } from '@/lib/utils/common/hud-layout';
 import { hudPlace as at } from '@/lib/utils/common/hud-layout/zones';
 import type {
-    WorldBlockId,
+    WorldBlockKey,
     WorldBlocks,
 } from '@/types/campaign/world-interface';
 
 export const worldHud = createHudLayout(WORLD_HUD);
 
-export type ResolvedWorldHud = ResolvedHudOf<WorldBlockId>;
+export type ResolvedWorldHud = ResolvedHudOf<WorldBlockKey>;
 
 /** «Standard» stores nothing */
 export const WORLD_PRESETS: Record<'moreMap', WorldBlocks> = {

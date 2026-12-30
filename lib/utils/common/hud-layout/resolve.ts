@@ -1,9 +1,11 @@
-import { type Rect, rectsOverlap, sharesScreen, zoneRect } from './rect';
+import { type Rect, rectsOverlap, zoneRect } from './rect';
+import { fitSpacing } from './spacing';
 import type {
     HudBlocksOf,
     HudPlace,
     HudRegistry,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from './types';
@@ -13,8 +15,18 @@ import { clamp } from '@/lib/utils/common/clamp';
 
 const GAP_PX = 4;
 
+export interface HudPlacedBlock {
+    zone: HudZone;
+    cells: Rect;
+    /** margins already taken off */
+    px: Rect;
+    pad?: number;
+    style?: HudStyle;
+    bare?: true;
+}
+
 export interface ResolvedHudOf<Id extends string> {
-    placed: Partial<Record<Id, { zone: HudZone; cells: Rect; px: Rect }>>;
+    placed: Partial<Record<Id, HudPlacedBlock>>;
     folded: Id[];
     /** 0..100 */
     openShare: number;
@@ -25,6 +37,8 @@ interface Item<Id extends string> {
     saved: HudPlace;
     min: HudSize;
     want: HudSize;
+    /** px the content needs */
+    floor: HudSize;
 }
 
 interface Placed<Id extends string> {
@@ -41,7 +55,24 @@ function itemOf<Id extends string>(
 ): Item<Id> {
     const { min, max, px } = blocks[id];
 
-    const floor = saved.h > saved.w && px.col ? px.col : px.row;
+    const upright = saved.h > saved.w;
+
+    const own = upright && px.col ? px.col : px.row;
+
+    const scale = (saved.s?.scale ?? 100) / 100;
+
+    const { portrait } = blocks[id];
+
+    // smaller portraits do not shrink the minimum
+    const grown = Math.max(1, (saved.s?.avatar ?? 100) / 100);
+
+    const grows = (side: 'w' | 'h') =>
+        portrait === 'whole' || (portrait && side === (upright ? 'w' : 'h'));
+
+    const floor = {
+        w: own.w * scale * (grows('w') ? grown : 1),
+        h: own.h * scale * (grows('h') ? grown : 1),
+    };
 
     const least = {
         w: Math.max(min.w, Math.ceil((floor.w + GAP_PX) / cell.w)),
@@ -51,6 +82,7 @@ function itemOf<Id extends string>(
     return {
         id,
         saved,
+        floor,
         min: least,
         want: {
             w: clamp(saved.w, least.w, Math.max(least.w, max.w)),
@@ -59,17 +91,14 @@ function itemOf<Id extends string>(
     };
 }
 
+// every placed block is on this viewer's screen
 const isFree = <Id extends string>(
-    registry: HudRegistry<Id>,
     placed: Placed<Id>[],
     id: Id,
     cells: Rect
 ) =>
     placed.every(
-        (other) =>
-            other.id === id ||
-            !sharesScreen(registry, id, other.id) ||
-            !rectsOverlap(cells, other.cells)
+        (other) => other.id === id || !rectsOverlap(cells, other.cells)
     );
 
 /** A required block moves to its next free zone instead of folding */
@@ -89,14 +118,13 @@ function seat<Id extends string>(
     for (const zone of tries) {
         const cells = zoneRect({ z: zone, ...min });
 
-        if (isFree(registry, placed, id, cells)) return { id, zone, cells };
+        if (isFree(placed, id, cells)) return { id, zone, cells };
     }
 
     return null;
 }
 
 function grow<Id extends string>(
-    registry: HudRegistry<Id>,
     item: Item<Id>,
     at: Placed<Id>,
     placed: Placed<Id>[]
@@ -109,7 +137,7 @@ function grow<Id extends string>(
 
             const cells = zoneRect({ z: at.zone, w, h });
 
-            if (isFree(registry, placed, item.id, cells)) {
+            if (isFree(placed, item.id, cells)) {
                 best = cells;
                 break;
             }
@@ -135,9 +163,11 @@ export function resolveHud<Id extends string>(
     const items = registry.priority.flatMap((id) => {
         const spec = registry.blocks[id];
 
-        if (spec.audience !== 'all' && spec.audience !== viewer) return [];
-
         const saved = blocks[id] ?? (spec.required ? spec.default : null);
+
+        const audience = saved?.see ?? spec.audience;
+
+        if (audience !== 'all' && audience !== viewer) return [];
 
         return saved ? [itemOf(registry, id, saved, cell)] : [];
     });
@@ -157,7 +187,7 @@ export function resolveHud<Id extends string>(
     for (const at of placed) {
         const item = items.find((i) => i.id === at.id);
 
-        if (item) at.cells = grow(registry, item, at, placed);
+        if (item) at.cells = grow(item, at, placed);
     }
 
     const result: ResolvedHudOf<Id> = { placed: {}, folded, openShare: 100 };
@@ -165,16 +195,32 @@ export function resolveHud<Id extends string>(
     let covered = 0;
 
     for (const { id, zone, cells } of placed) {
+        const item = items.find((i) => i.id === id);
+
+        if (!item) continue;
+
+        const { floor, saved } = item;
+
         covered += cells.w * cells.h;
-        result.placed[id] = {
-            zone,
-            cells,
-            px: {
+
+        const { px, pad } = fitSpacing(
+            {
                 x: HUD_PADDING_PX + cells.x * cell.w + GAP_PX / 2,
                 y: HUD_PADDING_PX + cells.y * cell.h + GAP_PX / 2,
                 w: cells.w * cell.w - GAP_PX,
                 h: cells.h * cell.h - GAP_PX,
             },
+            floor,
+            saved
+        );
+
+        result.placed[id] = {
+            zone,
+            cells,
+            px,
+            ...(pad > 0 && { pad }),
+            ...(saved.s && { style: saved.s }),
+            ...(registry.blocks[id].bare && { bare: true as const }),
         };
     }
 

@@ -17,6 +17,10 @@ import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type { MechanicKey } from '@/lib/utils/rules';
 import { buildGroupViews } from '@/lib/utils/rules/builder/group-view';
 import {
+    LORE_KEY,
+    LORE_SECTION,
+} from '@/lib/utils/rules/builder/lore-entry';
+import {
     MODULES_KEY,
     MODULES_SECTION,
 } from '@/lib/utils/rules/builder/modules-entry';
@@ -75,6 +79,8 @@ function Loaded({
 }) {
     const t = useTranslator('rules');
 
+    const tb = useTranslator('rulesBuilder');
+
     const text = useMechanicText();
 
     const { system } = form.data;
@@ -85,9 +91,11 @@ function Loaded({
 
     const hasModules = moduleToggles(system).length > 0;
 
-    const active = hasModules
-        ? { ...sections, [MODULES_KEY]: MODULES_SECTION }
-        : sections;
+    const active = {
+        ...sections,
+        [LORE_KEY]: LORE_SECTION,
+        ...(hasModules ? { [MODULES_KEY]: MODULES_SECTION } : {}),
+    };
 
     const editors: RulesBuilder['editors'] = {
         ...CORE_EDITORS,
@@ -97,6 +105,7 @@ function Loaded({
     const views = buildGroupViews(
         [
             'system',
+            LORE_KEY,
             ...(Object.keys(sections) as MechanicKey[]).filter(
                 (key) => sections[key].mechanic && editors[key]
             ),
@@ -107,6 +116,9 @@ function Loaded({
 
     const ownText = (key: string, part: 'label' | 'description') => {
         if (key === 'system') return t(`system.${part}`);
+
+        if (key === LORE_KEY)
+            return tb(part === 'label' ? 'lore.title' : 'lore.description');
 
         if (key === MODULES_KEY)
             return part === 'label'

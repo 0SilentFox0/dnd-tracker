@@ -356,7 +356,8 @@
     "restore": "Restore the standard \"{name}\"",
     "restoreTitle": "Restore the standard \"{name}\"? Your changes will be lost.",
     "hideFromBook": "Keep out of the rule book",
-    "hideFromBookHint": "Players do not see it in the table rules; in battle it works as usual"
+    "hideFromBookHint": "Players do not see it in the table rules; in battle it works as usual",
+    "playerNote": "Explanation for players"
   },
   "readyMechanics": {
     "counterBlow": {

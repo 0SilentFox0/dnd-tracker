@@ -233,9 +233,8 @@
     "castFailed": "Не вдалося скастувати закляття.",
     "castTestPassed": "Тест пройдено.",
     "castTestFailed": "Тест провалено.",
-    "toList": "← До списку",
     "title": "Книга заклинань",
-    "back": "← Назад"
+    "back": "Назад"
   },
   "transfer": {
     "confirm": "Передати «{artifact}» герою {hero}?",

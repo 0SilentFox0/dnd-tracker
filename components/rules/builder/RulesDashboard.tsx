@@ -9,6 +9,7 @@ import { RulesTocFilter } from '../RulesTocFilter';
 import { useRulesBuilder } from './builder-context';
 import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
+import { InterfaceTile } from './InterfaceTile';
 import { LazyConflictSummary } from './LazyConflictSummary';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 import { SimulatorButton } from './SimulatorButton';
@@ -63,11 +64,6 @@ export function RulesDashboard() {
                             {tRules('ruleBook.playerView')}
                         </Link>
                     </Button>
-                    <Button asChild variant="outline">
-                        <Link href={`/campaigns/${campaignId}/dm/interface`}>
-                            {t('builder.battleInterface')}
-                        </Link>
-                    </Button>
                     <LazyPresetMenu />
                 </div>
             </header>
@@ -86,6 +82,7 @@ export function RulesDashboard() {
                                 </li>
                             ))}
                     </ul>
+                    <InterfaceTile />
                     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {views
                             .filter(

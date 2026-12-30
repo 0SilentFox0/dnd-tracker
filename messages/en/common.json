@@ -8,7 +8,12 @@
     "confirm": "Confirm",
     "failed": "Could not complete the action",
     "unsavedTitle": "You have unsaved changes. Leave without saving?",
-    "leave": "Leave"
+    "leave": "Leave",
+    "unsavedText": "Leaving without saving drops the changes",
+    "stay": "Stay",
+    "leaveUnsaved": "Leave without saving",
+    "saveAndLeave": "Save and leave",
+    "savedTitle": "Unsaved changes"
   },
   "notify": {
     "title": "Notice",
@@ -179,7 +184,6 @@
     "joinBattleAria": "Join the battle"
   },
   "gameNavigation": {
-    "openMenu": "Open actions menu",
     "breadcrumb": "Current screen",
     "campaigns": "Campaigns",
     "campaign": "Campaign",

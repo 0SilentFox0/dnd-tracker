@@ -33,11 +33,11 @@ export const ROUTE_BUDGETS_KB: Partial<Record<RouteKey, number>> = {
     '[id]/dm/print': 84,
     '[id]/dm/races': 82,
     '[id]/dm/races/[raceId]': 83,
-    // the block previews are real battle components
-    '[id]/dm/interface': 90,
-    '[id]/rules': 23,
+    // the block previews are real battle components, plus the full editor's own texts
+    '[id]/dm/interface': 94,
+    '[id]/rules': 29,
     // the campaign mechanics builder embeds the ability editor; its scales section edits them
-    '[id]/dm/rules': 68.2,
+    '[id]/dm/rules': 68.3,
     // screen-reader texts of section drag and drop (scenarioDesk.sections.sort)
     '[id]/dm/scenario': 59,
     '[id]/dm/show': 50,

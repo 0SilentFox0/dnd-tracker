@@ -181,12 +181,19 @@ export function WorldJourneyHud({
     );
 }
 
-export function WorldSceneHeading({ children }: { children: ReactNode }) {
+export function WorldSceneHeading({
+    copy,
+    children,
+}: {
+    /** the page keeps one heading: the original's */
+    copy?: boolean;
+    children: ReactNode;
+}) {
     const t = useTranslations('world');
 
     return (
         <div className="world-scene-heading world-glass">
-            <h1 className="sr-only">{t('title')}</h1>
+            {!copy && <h1 className="sr-only">{t('title')}</h1>}
             {children}
         </div>
     );

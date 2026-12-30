@@ -1,6 +1,6 @@
 /* Two account palettes (DS section 13) share one token surface. Battle participants and school hues remain semantic. */
 :root {
-  --hud-fr-panel: url("/hud/frames/tavern/panel.svg"); --hud-fr-lit: url("/hud/frames/tavern/lit.svg"); --hud-fr-next: url("/hud/frames/tavern/next.svg"); --hud-fr-dock: url("/hud/frames/tavern/dock.svg"); --hud-fr-card: url("/hud/frames/tavern/card.svg"); --hud-fr-card-lit: url("/hud/frames/tavern/card-lit.svg");
+  --hud-fr-panel: url("/hud/frames/tavern/panel.svg"); --hud-fr-panel-line: url("/hud/frames/tavern/panel-line.svg"); --hud-fr-lit: url("/hud/frames/tavern/lit.svg"); --hud-fr-next: url("/hud/frames/tavern/next.svg"); --hud-fr-dock: url("/hud/frames/tavern/dock.svg"); --hud-fr-card: url("/hud/frames/tavern/card.svg"); --hud-fr-card-lit: url("/hud/frames/tavern/card-lit.svg");
 }
 
 html[data-palette] {
@@ -55,8 +55,8 @@ html[data-palette="tavern"] {
   --hud-accent: #c9b37a; --hud-accent-fg: #e6c25a; --hud-accent-2: #a38d4c; --hud-accent-ink: #1a140f;
   --hud-crimson: #b3312c; --hud-crimson-2: #7c1e1d; --hud-crimson-fg: #e66a58; --hud-crimson-ink: #fbefe9;
   --hud-hp: #b8352c; --hud-hp-2: #8a211c;
-  --hud-ember: #f0a040; --hud-move: #22b062; --hud-lit-ink: #ffe7a8;
-  --hud-fr-panel: url("/hud/frames/tavern/panel.svg"); --hud-fr-lit: url("/hud/frames/tavern/lit.svg"); --hud-fr-next: url("/hud/frames/tavern/next.svg"); --hud-fr-dock: url("/hud/frames/tavern/dock.svg"); --hud-fr-card: url("/hud/frames/tavern/card.svg"); --hud-fr-card-lit: url("/hud/frames/tavern/card-lit.svg");
+  --hud-ember: #f0a040; --hud-move: #22b062; --hud-select: #3b9eff; --hud-lit-ink: #ffe7a8;
+  --hud-fr-panel: url("/hud/frames/tavern/panel.svg"); --hud-fr-panel-line: url("/hud/frames/tavern/panel-line.svg"); --hud-fr-lit: url("/hud/frames/tavern/lit.svg"); --hud-fr-next: url("/hud/frames/tavern/next.svg"); --hud-fr-dock: url("/hud/frames/tavern/dock.svg"); --hud-fr-card: url("/hud/frames/tavern/card.svg"); --hud-fr-card-lit: url("/hud/frames/tavern/card-lit.svg");
   --hud-act-bronze-1: #e9cd86; --hud-act-bronze-2: #7a5f2c; --hud-act-bronze-3: #4a3819; --hud-act-bronze-4: #d6b565;
   --hud-act-gold-1: #ffe9a8; --hud-act-gold-2: #e6b84f; --hud-act-gold-3: #ffcf70;
   --hud-act-core-1: #3a2a18; --hud-act-core-2: #1c140d; --hud-act-core-3: #0f0b07;
@@ -66,7 +66,7 @@ html[data-palette="tavern"] {
   --hud-sh-btn: 0 1px 0 rgba(0, 0, 0, .55), 0 4px 10px -4px rgba(0, 0, 0, .7);
   --grain-op: .32; --grain-mode: overlay;
   --hud-info: #9fc1df; --hud-danger: #d0705c; --hud-bad: #ff8a7a; --hud-good: #a8d48f; --hud-good-dim: #7fa86a;
-  --book-cover: #3a2016; --book-cover-ink: #e9dec5; --book-cover-muted: #c9b99f; --book-page: #e9dec5; --book-ink: #2a2018; --book-muted: #6b5942; --book-quiet: #6b5a45; --book-rule: #2a2018; --book-accent: #7a2a1f; --book-accent-ink: #7a2a1f; --book-choice: #9c2a1d; --book-wash: #9c2a1d;
+  --book-cover: #2f1c0f; --book-cover-ink: #ecdcb8; --book-cover-muted: #c6b08a; --book-page: #e6d0a6; --book-ink: #2a1c0f; --book-muted: #5c4830; --book-quiet: #58452f; --book-rule: #3d2a16; --book-accent: #6a4012; --book-accent-ink: #62390f; --book-choice: #80540f; --book-wash: #80540f; --book-gold: #a67c33; --book-gold-ink: #e8c36a; --book-inset: #2c1b0e; --book-inset-ink: #ecdcb8;
   color-scheme: dark;
 }
 
@@ -76,8 +76,8 @@ html[data-palette="parchment"] {
   --hud-rule: rgba(55, 38, 20, .12); --hud-line: rgba(55, 38, 20, .25); --hud-hi: rgba(255, 255, 255, .75);
   --hud-crimson: #a12b28; --hud-crimson-2: #761d1b; --hud-crimson-fg: #a12b28; --hud-crimson-ink: #fff4ef;
   --hud-hp: #b0332a; --hud-hp-2: #84231d;
-  --hud-ember: #c2701c; --hud-move: #2f8a4c; --hud-lit-ink: #3a2606;
-  --hud-fr-panel: url("/hud/frames/parchment/panel.svg"); --hud-fr-lit: url("/hud/frames/parchment/lit.svg"); --hud-fr-next: url("/hud/frames/parchment/next.svg"); --hud-fr-dock: url("/hud/frames/parchment/dock.svg"); --hud-fr-card: url("/hud/frames/parchment/card.svg"); --hud-fr-card-lit: url("/hud/frames/parchment/card-lit.svg");
+  --hud-ember: #c2701c; --hud-move: #2f8a4c; --hud-select: #0b63c5; --hud-lit-ink: #3a2606;
+  --hud-fr-panel: url("/hud/frames/parchment/panel.svg"); --hud-fr-panel-line: url("/hud/frames/parchment/panel-line.svg"); --hud-fr-lit: url("/hud/frames/parchment/lit.svg"); --hud-fr-next: url("/hud/frames/parchment/next.svg"); --hud-fr-dock: url("/hud/frames/parchment/dock.svg"); --hud-fr-card: url("/hud/frames/parchment/card.svg"); --hud-fr-card-lit: url("/hud/frames/parchment/card-lit.svg");
   --hud-act-bronze-1: #c9a560; --hud-act-bronze-2: #6a4d12; --hud-act-bronze-3: #4a3608; --hud-act-bronze-4: #a98238;
   --hud-act-gold-1: #fbe9b0; --hud-act-gold-2: #d9a441; --hud-act-gold-3: #f0cf85;
   --audio-btn-top: var(--palette-panel-2); --hud-tile-top: var(--palette-panel-2); --audio-btn-ink: var(--hud-accent-fg); --audio-btn-ink-hover: var(--hud-ink); --audio-play-ink: var(--hud-accent); --audio-play-ink-hover: var(--hud-ink);
@@ -90,7 +90,7 @@ html[data-palette="parchment"] {
   --hud-sh-btn: 0 1px 0 rgba(70, 45, 20, .2), 0 4px 10px -5px rgba(70, 45, 20, .35);
   --grain-op: .5; --grain-mode: multiply;
   --hud-info: #355c83; --hud-danger: #a04030; --hud-bad: #a23227; --hud-good: #3f6938; --hud-good-dim: #476a40;
-  --book-cover: #67401f; --book-cover-ink: #fff3d1; --book-cover-muted: #e8cda6; --book-page: #faf3e4; --book-ink: #30271c; --book-muted: #79674d; --book-quiet: #6e5c44; --book-rule: #806b50; --book-accent: #a12b28; --book-accent-ink: #8f2522; --book-choice: #9a5136; --book-wash: #855334;
+  --book-cover: #4c2d15; --book-cover-ink: #fff3d1; --book-cover-muted: #e3cba2; --book-page: #efdcb4; --book-ink: #2e2012; --book-muted: #665036; --book-quiet: #5f4b33; --book-rule: #7a5f3d; --book-accent: #7a4a12; --book-accent-ink: #704210; --book-choice: #8a5a14; --book-wash: #7d5420; --book-gold: #ac8236; --book-gold-ink: #f0cd7a; --book-inset: #3a2413; --book-inset-ink: #f6e8c8;
   color-scheme: light;
 }
 
@@ -111,11 +111,11 @@ html[data-palette="parchment"] .hud-frame-next { text-shadow: none; }
 html[data-palette="parchment"] .hud-frame-next > svg { color: var(--hud-ember); }
 html[data-palette] .hud-page, html[data-palette] .hud-surface { color: var(--hud-bone); }
 html[data-palette="parchment"] .skill-progression { background: radial-gradient(120% 80% at 50% 0, var(--palette-card), var(--palette-page)); }
-html[data-palette] .spellbook-dialog { --background: var(--palette-background); --foreground: var(--palette-foreground); --card: var(--palette-card); --card-foreground: var(--palette-foreground); --popover: var(--palette-card); --popover-foreground: var(--palette-foreground); --primary: var(--book-accent); --primary-foreground: var(--palette-primary-foreground); --muted-foreground: var(--book-cover-muted); --border: var(--hud-line); --input: var(--hud-line); --ring: var(--book-accent); --ink: var(--book-cover-ink); --bone: var(--book-cover-ink); --hud-muted: var(--book-cover-muted); background: var(--book-cover) !important; color: var(--book-cover-ink) !important; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 2px color-mix(in srgb, var(--book-cover-ink) 70%, transparent) !important; }
+html[data-palette] .spellbook-dialog { --background: var(--palette-background); --foreground: var(--palette-foreground); --card: var(--palette-card); --card-foreground: var(--palette-foreground); --popover: var(--palette-card); --popover-foreground: var(--palette-foreground); --primary: var(--book-accent); --primary-foreground: var(--palette-primary-foreground); --muted-foreground: var(--book-cover-muted); --border: var(--hud-line); --input: var(--hud-line); --ring: var(--book-gold); --ink: var(--book-cover-ink); --bone: var(--book-cover-ink); --hud-muted: var(--book-cover-muted); background: var(--book-cover) !important; color: var(--book-cover-ink) !important; box-shadow: 0 30px 80px rgba(0,0,0,.55), inset 0 0 0 2px color-mix(in srgb, var(--book-cover-ink) 70%, transparent) !important; }
+html[data-palette] .spellbook-dialog :is(h2, [data-slot="dialog-close"]) { color: var(--book-cover-ink); opacity: 1; }
 html[data-palette] .spellbook-dialog input:not([type="checkbox"]):not([type="radio"]) { border-color: var(--hud-line); background-color: color-mix(in srgb, var(--book-ink) 8%, var(--book-page)); color: var(--book-ink); }
 html[data-palette] .spellbook-dialog [class*="border-white/"] { border-color: color-mix(in srgb, var(--book-ink) 35%, transparent); }
-html[data-palette] .spellbook-dialog .spell-book-action { border-color: var(--book-accent); background: var(--book-accent); color: var(--book-page); }
-html[data-palette] .spell-book { background-color: var(--book-page); color: var(--book-ink); box-shadow: inset 14px 0 18px -10px color-mix(in srgb, var(--book-ink) 32%, transparent); }
+html[data-palette] .spell-book { color: var(--book-ink); }
 /* hud utilities resolve their tokens at :root and the dialog around the page has light ink: controls on the page write in book ink */
 html[data-palette] .spell-book {
   --ink: var(--book-ink); --bone: var(--book-ink); --hud-ink: var(--book-ink); --hud-text: var(--book-ink); --hud-bone: var(--book-ink); --hud-muted: var(--book-muted); --muted-foreground: var(--book-muted);

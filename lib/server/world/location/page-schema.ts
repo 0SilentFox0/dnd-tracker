@@ -11,9 +11,11 @@ import {
     LOCATION_TAGS_MAX,
 } from '@/lib/constants/campaign/world';
 import { LOCATION_TEMPLATE_KEYS } from '@/lib/constants/campaign/world-location-templates';
-import { richDocSchemaWith } from '@/lib/schemas/campaign/scenario';
+import {
+    hostedImageOk,
+    richDocSchemaWith,
+} from '@/lib/schemas/campaign/scenario';
 import { urlField } from '@/lib/schemas/common';
-import { hostedImageOk } from '@/lib/server/profiles/profile-schema';
 
 const richDocSchema = richDocSchemaWith(
     hostedImageOk,

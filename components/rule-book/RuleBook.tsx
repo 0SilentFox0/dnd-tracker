@@ -1,46 +1,114 @@
-import { BookSection } from './BookSection';
+'use client';
 
-import { HudPage } from '@/components/hud/page/HudPage';
-import { HudPageHeader } from '@/components/hud/page/HudPageHeader';
-import type { BookSectionView } from '@/types/rules-share';
+import type { CSSProperties } from 'react';
 
-/** Fewer sections are seen at a glance */
-const TOC_FROM = 5;
+import { BookBar } from './BookBar';
+import { BookMeasure } from './BookMeasure';
+import { BookSheets } from './BookSheets';
+import { useBookCopies } from './useBookCopies';
+
+import './rule-book.css';
+import { roomAbove } from '@/components/common/book/room-above';
+import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
+import { useBookNotes, useRuleBook } from '@/lib/hooks/rule-book';
+import type { BookSectionView } from '@/types/rule-book';
+
+const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
+
+/** The row of bookmarks and search above the book */
+const BAR = 52;
+
+// rounding of glyph boxes must not push the last line over the edge
+const RESERVE = 2;
 
 export function RuleBook({
+    campaignId,
     sections,
-    labels,
 }: {
+    campaignId: string;
     sections: BookSectionView[];
-    labels: { title: string; toc: string; empty: string; footnote: string };
 }) {
+    const single = useMediaQuery(ONE_PAGE);
+
+    const step = single ? 1 : 2;
+
+    const { ref: areaRef, size: area } = useElementSize<HTMLDivElement>();
+
+    const { ref: pageRef, size: page } = useElementSize<HTMLDivElement>({
+        contentBox: true,
+    });
+
+    const notes = useBookNotes(sections);
+
+    const {
+        section,
+        sectionIndex,
+        blocks,
+        atomsOf,
+        pieces,
+        probes,
+        paging,
+        actions,
+        openBlock,
+        bookRef,
+        headingRef,
+        columnRef,
+        probeRef,
+        measureRef,
+    } = useRuleBook(sections, {
+        step,
+        pageHeight: Math.max(0, page.height - RESERVE),
+        pageWidth: page.width,
+        notes,
+    });
+
+    const { view, refs, content } = useBookCopies({
+        campaignId,
+        section: { id: section.id, number: sectionIndex + 1 },
+        blocks,
+        atomsOf,
+        pieces,
+        probes,
+        openBlock,
+        columnRef,
+        probeRef,
+        measureRef,
+    });
+
+    // keeps the turning sheet under the header
+    const room = Math.max(BAR, roomAbove(area.height, area.width / step));
+
     return (
-        <HudPage width="narrow">
-            <HudPageHeader title={labels.title}>
-                {sections.length >= TOC_FROM && (
-                    <nav aria-label={labels.toc}>
-                        <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                            {sections.map(({ id, title }) => (
-                                <li key={id}>
-                                    <a
-                                        href={`#book-${id}`}
-                                        className="text-hud-accent-fg underline-offset-4 hover:underline"
-                                    >
-                                        {title}
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </nav>
-                )}
-            </HudPageHeader>
-            {sections.every(({ id }) => id === 'system') && (
-                <p className="text-hud-muted">{labels.empty}</p>
-            )}
-            {sections.map((section) => (
-                <BookSection key={section.id} section={section} />
-            ))}
-            <p className="text-sm text-hud-muted">{labels.footnote}</p>
-        </HudPage>
+        <div
+            className="rb-screen"
+            style={{ '--rb-page-h': `${page.height || 600}px` } as CSSProperties}
+        >
+            <h1 ref={headingRef} tabIndex={-1} className="sr-only">
+                {section.title}
+            </h1>
+            <div ref={areaRef} className="rb-main">
+                <div className="rb-stage" style={{ paddingTop: room }}>
+                    <BookBar
+                        top={room - BAR}
+                        sections={sections}
+                        active={section.id}
+                        onOpen={actions.open}
+                    />
+                    <BookSheets
+                        bookRef={bookRef}
+                        pageRef={pageRef}
+                        single={single}
+                        section={{ id: section.id, paging, pieces, view }}
+                        turns={{ back: actions.prev, forward: actions.next }}
+                    />
+                </div>
+            </div>
+            <BookMeasure
+                sectionId={section.id}
+                width={page.width}
+                refs={refs}
+                content={content}
+            />
+        </div>
     );
 }

@@ -13,6 +13,18 @@ const CORE_WHATS_NEW: WhatsNewEntry[] = [
         href: '/help/dm-rules-simulator',
     },
     {
+        id: '2026-12-30-rule-book-spreads',
+        date: '2026-12-30',
+        audience: 'all',
+        href: '/help/player-rule-book',
+    },
+    {
+        id: '2026-12-29-interface-editor',
+        date: '2026-12-29',
+        audience: 'dm',
+        href: '/help/dm-battle-interface',
+    },
+    {
         id: '2026-12-29-magic-payment-switch',
         date: '2026-12-29',
         audience: 'dm',

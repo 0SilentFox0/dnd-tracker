@@ -13,6 +13,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             'dm-rules-share',
             'dm-rules-simulator',
             'player-rule-book',
+            'dm-battle-interface',
         ],
         sections: [
             { icon: 'rules', blocks: [{ kind: 'p' }] },
@@ -86,6 +87,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'shot', id: 'rules-mechanic-editor' },
                     { kind: 'p' },
                     { kind: 'p' },
+                    { kind: 'p' },
                 ],
             },
             {
@@ -95,6 +97,12 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'p' },
+                ],
+            },
+            {
+                icon: 'maps', blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-interface' },
                 ],
             },
         ],
@@ -222,7 +230,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
         audience: 'all',
         pages: ['/campaigns/[id]/rules'],
         open: { rail: { dm: 'rules', player: 'rule-book' } },
-        related: ['dm-rule-systems', 'player-character-sheet'],
+        related: ['dm-world-lore', 'dm-rule-systems', 'player-character-sheet'],
         sections: [
             {
                 icon: 'rules', blocks: [
@@ -233,11 +241,44 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             {
                 icon: 'library', blocks: [
                     { kind: 'p' },
-                    { kind: 'list', count: 3 },
+                    { kind: 'list', count: 5 },
                     { kind: 'shot', id: 'rules-book' },
                 ],
             },
+            { icon: 'journal', blocks: [{ kind: 'p' }, { kind: 'list', count: 5 }] },
+            {
+                icon: 'rules', blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 5 },
+                    { kind: 'p' },
+                ],
+            },
             { icon: 'show', blocks: [{ kind: 'p' }] },
+        ],
+    },
+    {
+        slug: 'dm-world-lore', icon: 'journal',
+        area: 'rules',
+        audience: 'dm',
+        pages: ['/campaigns/[id]/dm/rules/[group]'],
+        open: { rail: 'rules' },
+        related: ['player-rule-book', 'dm-rule-systems', 'dm-world-map'],
+        sections: [
+            {
+                icon: 'journal', blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'lore-editor' },
+                ],
+            },
+            {
+                icon: 'library', blocks: [
+                    { kind: 'p' },
+                    { kind: 'list', count: 6 },
+                    { kind: 'p' },
+                ],
+            },
+            { icon: 'tools', blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            { icon: 'show', blocks: [{ kind: 'p' }, { kind: 'p' }] },
         ],
     },
 ];

@@ -57,3 +57,34 @@ export function queueItemSize(
 
     return current ? 48 : 38;
 }
+
+/** px a track takes across itself besides the current portrait: paddings, and the name under it in a row */
+const AROUND = { column: 8, compactRow: 18, row: 26 };
+
+/** The asked portrait factor; a bigger one is held to what the track's cross size has room for */
+export function portraitFit(
+    layout: Pick<QueueLayout, 'compact' | 'vertical'>,
+    wanted: number,
+    cross: number
+): number {
+    if (wanted <= 1) return wanted;
+
+    const around = layout.vertical
+        ? AROUND.column
+        : layout.compact
+          ? AROUND.compactRow
+          : AROUND.row;
+
+    const own = queueItemSize({ ...layout, wrap: false }, 0, true);
+
+    return clamp((cross - around) / own, 1, wanted);
+}
+
+/** Cross size at which a full track draws its portraits `wanted` times larger */
+export function trackPortraitNeed(vertical: boolean, wanted: number) {
+    const own = queueItemSize({ compact: false, vertical, wrap: false }, 0, true);
+
+    return vertical
+        ? { w: own * wanted + AROUND.column }
+        : { h: own * wanted + AROUND.row };
+}

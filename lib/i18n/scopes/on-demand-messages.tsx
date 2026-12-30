@@ -31,6 +31,18 @@ const LOADERS = {
         uk: () => import('@/messages/uk/battle.json'),
         en: () => import('@/messages/en/battle.json'),
     },
+    richPage: {
+        uk: () => import('@/messages/uk/richPage.json'),
+        en: () => import('@/messages/en/richPage.json'),
+    },
+    ruleBook: {
+        uk: () => import('@/messages/uk/ruleBook.json'),
+        en: () => import('@/messages/en/ruleBook.json'),
+    },
+    scenario: {
+        uk: () => import('@/messages/uk/scenario.json'),
+        en: () => import('@/messages/en/scenario.json'),
+    },
 } satisfies Record<string, Record<Locale, Loader>>;
 
 export type OnDemandNamespace = keyof typeof LOADERS;
@@ -62,7 +74,7 @@ function load(
  * An effect rather than Suspense: a suspended lazy section stalls React's test `act`.
  */
 export function onDemand<P extends object>(
-    namespace: OnDemandNamespace,
+    namespace: OnDemandNamespace | readonly OnDemandNamespace[],
     component: () => Promise<ComponentType<P>>,
     fallback: ReactNode = null
 ): ComponentType<P> {
@@ -77,8 +89,16 @@ export function onDemand<P extends object>(
         useEffect(() => {
             let live = true;
 
-            Promise.all([component(), load(locale, namespace)]).then(
-                ([Component, messages]) => {
+            Promise.all([
+                component(),
+                ...[namespace].flat().map((ns) => load(locale, ns)),
+            ]).then(
+                ([Component, ...parts]) => {
+                    const messages = Object.assign(
+                        {},
+                        ...parts
+                    ) as AbstractIntlMessages;
+
                     if (live) setLoaded({ Component, messages });
                 },
                 (error: unknown) => {

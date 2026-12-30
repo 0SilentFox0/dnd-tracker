@@ -1,11 +1,12 @@
 import { battleHud } from './instance';
 
 import { sharesScreen as sharesScreenIn } from '@/lib/utils/common/hud-layout';
-import type { HudBlockId } from '@/types/battle/interface';
+import type { HudBlockKey, HudBlocks } from '@/types/battle/interface';
 
 export { type ZoneState, zoneStates } from './draft';
-export { dockForm, heroForm } from './fit';
+export { dockForm, heroForm, heroPortraitNeed } from './fit';
 export { battleHud } from './instance';
+export { listedPanels } from './listed-panels';
 export { type ResolvedHud, resolveHud } from './resolve';
 export {
     HUD_PADDING_PX,
@@ -19,5 +20,8 @@ export type { HudViewer } from '@/types/battle/interface';
 export const { overlapsOf, planMove, resizeBlock, toggleBlock, layoutIssues } =
     battleHud;
 
-export const sharesScreen = (a: HudBlockId, b: HudBlockId) =>
-    sharesScreenIn(battleHud.registry, a, b);
+export const sharesScreen = (
+    blocks: HudBlocks,
+    a: HudBlockKey,
+    b: HudBlockKey
+) => sharesScreenIn(battleHud.registry, blocks, a, b);

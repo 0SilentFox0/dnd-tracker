@@ -7,6 +7,8 @@ export {
     type ExternalStore,
     useStore,
 } from './external-store';
+export { useBookKeys } from './input/useBookKeys';
+export { swipeDirection, useBookSwipe } from './input/useBookSwipe';
 export { isLastInScope } from './is-last-in-scope';
 export {
     createKeyedStorage,
@@ -18,6 +20,7 @@ export {
     type StorageValue,
     useStorageValue,
 } from './storage-value';
+export { useBookPages } from './useBookPages';
 export { useCopyToClipboard } from './useCopyToClipboard';
 export { useDialogSession } from './useDialogSession';
 export { useExpiry } from './useExpiry';
@@ -34,6 +37,7 @@ export {
     usePusherConnection,
 } from './usePusherChannel';
 export { useSingleFlight } from './useSingleFlight';
+export { type SplitBlock, useSplitBlocks } from './useSplitBlocks';
 export { useSubmitTicket } from './useSubmitTicket';
 export { type Toast, useToasts } from './useToasts';
 export {
@@ -221,3 +225,5 @@ export {
     type DraftStatus,
     useVersionedDraft,
 } from '@/lib/hooks/common/save/useVersionedDraft';
+export { useColumnPages } from '@/lib/hooks/common/useColumnPages';
+export { usePageTurn } from '@/lib/hooks/common/usePageTurn';

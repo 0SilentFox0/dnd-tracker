@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent } from '@testing-library/react';
+import { cleanup, fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BattleMapPanel } from '../BattleMapPanel';
@@ -8,8 +8,10 @@ import { BattleMapPanel } from '../BattleMapPanel';
 import '@/lib/test/install-systems';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { fakeScene } from '@/lib/hooks/battle/__tests__/fake-scene';
+import { HudPartsContext } from '@/lib/hooks/battle-interface';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
+import type { HudParts } from '@/lib/utils/common/hud-layout/parts';
 
 vi.mock('@/components/battle/use-system-battle-ui', () => ({
     useSystemBattleUi: () => ({}),
@@ -48,7 +50,10 @@ vi.mock('@/lib/hooks/common', async (orig) => ({
     useCoarsePointer: () => touch.on,
 }));
 
-function panel(isDM: boolean, opts: { playerView?: boolean } = {}) {
+function panel(
+    isDM: boolean,
+    opts: { playerView?: boolean; parts?: HudParts } = {}
+) {
     const scene = fakeScene({
         isDM,
         playerView: opts.playerView,
@@ -62,15 +67,21 @@ function panel(isDM: boolean, opts: { playerView?: boolean } = {}) {
 
     const onBusyChange = vi.fn();
 
-    const view = render(
+    const tree = (parts?: HudParts) => (
         <Wrapper>
             <TooltipProvider>
-                <BattleMapPanel onBusyChange={onBusyChange} />
+                <HudPartsContext value={parts}>
+                    <BattleMapPanel onBusyChange={onBusyChange} />
+                </HudPartsContext>
             </TooltipProvider>
         </Wrapper>
     );
 
-    return { ...view, onBusyChange };
+    const view = render(tree(opts.parts));
+
+    const setParts = (parts: HudParts) => view.rerender(tree(parts));
+
+    return { ...view, onBusyChange, setParts };
 }
 
 const tile = (view: ReturnType<typeof panel>, name: string) =>
@@ -425,5 +436,61 @@ describe('BattleMapPanel palette', () => {
                 }) as HTMLButtonElement
             ).disabled
         ).toBe(false);
+    });
+});
+
+describe('BattleMapPanel palette content set by the layout', () => {
+    it('drops a hidden group and follows the stored order', () => {
+        const view = panel(true, {
+            parts: {
+                palette: {
+                    order: ['environment', 'place'],
+                    hidden: ['draw'],
+                },
+            },
+        });
+
+        expect(view.queryByRole('button', { name: 'Малювання' })).toBeNull();
+
+        const buttons = within(view.getByRole('toolbar'))
+            .getAllByRole('button')
+            .map((el) => el.getAttribute('aria-label'));
+
+        expect(buttons.slice(0, 2)).toEqual(['Середовище', 'Поставити']);
+    });
+
+    it('shows a hidden group only while its tool is in hand', () => {
+        const view = panel(true);
+
+        openGroup(view, 'Малювання');
+        fireEvent.click(tile(view, 'Стерти'));
+        view.setParts({ palette: { hidden: ['draw'] } });
+
+        expect(tile(view, 'Малювання')).toBeTruthy();
+
+        openGroup(view, 'Малювання');
+        fireEvent.click(tile(view, 'Стерти'));
+
+        expect(view.queryByRole('button', { name: 'Малювання' })).toBeNull();
+    });
+
+    it('draws the available groups when this map has none of the visible ones', () => {
+        const view = panel(true, {
+            parts: {
+                palette: {
+                    hidden: [
+                        'place',
+                        'draw',
+                        'environment',
+                        'look',
+                        'map',
+                        'mode',
+                    ],
+                },
+            },
+        });
+
+        expect(tile(view, 'Поставити')).toBeTruthy();
+        expect(tile(view, 'Малювання')).toBeTruthy();
     });
 });

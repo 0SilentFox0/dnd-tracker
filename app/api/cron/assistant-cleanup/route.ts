@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { cleanupAssistantData } from '@/lib/server/assistant/cleanup';
 import { cleanupBattleSnapshots } from '@/lib/server/battles/cleanup';
+import { sweepAllOrphanLoreFiles } from '@/lib/server/campaigns/lore/file-sweep';
 import { type CronStep, runCronSteps } from '@/lib/server/cron/run-steps';
 import { cleanupStaleDemoCopies } from '@/lib/server/demo';
 import { sweepOrphanFeedbackImages } from '@/lib/server/feedback/sweep';
@@ -56,6 +57,7 @@ const STEPS: CronStep[] = [
         name: 'spell-profile-files',
         run: productionOnly(sweepAllOrphanSpellProfileFiles),
     },
+    { name: 'lore-files', run: productionOnly(sweepAllOrphanLoreFiles) },
     {
         name: 'feedback-images',
         run: productionOnly((signal) =>

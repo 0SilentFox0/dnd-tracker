@@ -3,12 +3,14 @@ import type { z } from 'zod';
 import type { Translator } from '@/lib/i18n/translate/translator';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import type { RulesGroup } from '@/lib/utils/rules/builder/groups';
+import type { Ruleset } from '@/lib/utils/rules/section-shapes';
 import { type Composition } from '@/lib/utils/rules/systems/catalog';
 import {
     CompositionError,
     compositionOrder,
 } from '@/lib/utils/rules/systems/composition/compose';
 import { SYSTEM_META, type SystemMeta } from '@/lib/utils/rules/systems/meta';
+import type { RuleCard } from '@/types/rule-book';
 
 export interface RulesItem<T = unknown> {
     schema: z.ZodType<T>;
@@ -17,8 +19,12 @@ export interface RulesItem<T = unknown> {
     upgrade?(legacy: unknown): T | undefined;
     /** The item only matters while every listed rule holds; paths are `section.item` */
     dependsOn?: readonly RuleDependency[];
-    /** How the players' rule book words a value that is neither a switch nor a number */
-    bookLine?(t: Translator, value: unknown): string;
+    /** The rule book line of an item a module added to a section it does not own */
+    bookLine?(
+        t: Translator,
+        value: unknown,
+        rules: Ruleset
+    ): string | undefined;
 }
 
 export interface RuleDependency {
@@ -27,6 +33,13 @@ export interface RuleDependency {
     equals?: unknown;
 }
 
+
+/** The players' card of a section; `null`: nothing to tell under these rules */
+export type SectionBook = (
+    t: Translator,
+    values: Record<string, unknown>,
+    rules: Ruleset
+) => RuleCard | null;
 
 export interface RulesSection {
     /** Module id or "core" */
@@ -38,6 +51,8 @@ export interface RulesSection {
     /** Drops what contradicts another item of the section, when stored rules are read */
     tidy?(value: Record<string, unknown>): Record<string, unknown>;
     mechanic: boolean;
+    /** `null`: the players need nothing from this section */
+    book?: SectionBook | null;
     /** Dashboard group; a section without one lands under "advanced" */
     group?: RulesGroup;
     /** Menu entry inside the group page; defaults to the section key */

@@ -11,7 +11,7 @@ export function shouldUseGameShell(
         /^\/settings\/[^/]+$/.test(normalized) ||
         /^\/join\/[^/]+$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/(?:dm\/)?world$/.test(normalized) ||
-        /^\/campaigns\/[^/]+\/journal$/.test(normalized) ||
+        /^\/campaigns\/[^/]+\/(journal|rules)$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/help(\/[^/]+)?$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/character$/.test(normalized) ||
         /^\/campaigns\/[^/]+\/dm\/characters\/(?!new$)[^/]+$/.test(normalized) ||
@@ -28,11 +28,20 @@ export function isFullBleedRoute(pathname: string | null | undefined): boolean {
     );
 }
 
+export function isInterfaceEditorRoute(
+    pathname: string | null | undefined
+): boolean {
+    return /^\/campaigns\/[^/]+\/dm\/(world\/)?interface$/.test(
+        pathname?.replace(/\/$/, '') ?? ''
+    );
+}
+
 export function isRailHiddenRoute(pathname: string | null | undefined): boolean {
     if (!pathname) return false;
 
     return (
         isFullBleedRoute(pathname) ||
+        isInterfaceEditorRoute(pathname) ||
         /^\/campaigns\/[^/]+\/dm\/print(\/.*)?$/.test(pathname.replace(/\/$/, ''))
     );
 }

@@ -46,6 +46,8 @@ export interface OnboardingHintDef {
     id: string;
     audience: OnboardingAudience;
     helpSlug?: string;
+    /** Catalog path of `title`/`body` for a hint whose texts load with its screen; the screen passes them in */
+    textsAt?: string;
 }
 
 export interface WhatsNewEntry {

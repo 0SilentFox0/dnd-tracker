@@ -1,4 +1,5 @@
 import { isAdvancedSkill } from './canon';
+import { CAREER_ADVANCE_XP } from './canon-tracks';
 import type { AdvancementRules } from './rules';
 import { advanceModFor, type PurchaseMods } from './talent-mods';
 
@@ -32,7 +33,7 @@ export type CareerAdvanceResult =
 /** XP price of Advance Career / Change Career (canon5e); undefined = free */
 export type CareerCharge = { cost: number; available: number };
 
-export const CAREER_ADVANCE_XP = 100;
+export { CAREER_ADVANCE_XP };
 
 export const CAREER_CHANGE_SAME_CLASS_XP = 100;
 

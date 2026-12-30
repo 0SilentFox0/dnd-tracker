@@ -31,26 +31,46 @@ function ConfirmFooter({
     shown,
     busy,
     onCancel,
+    onAlternative,
     onConfirm,
 }: {
     shown: ConfirmOptions;
     busy: boolean;
     onCancel(): void;
+    onAlternative(): void;
     onConfirm(): void;
 }) {
     const t = useTranslations('common');
 
-    return (
+    const buttons = (
         <>
             {shown.cancelLabel === null ? null : (
                 <Button variant="outline" onClick={onCancel} disabled={busy}>
                     {shown.cancelLabel ?? t('actions.cancel')}
                 </Button>
             )}
+            {shown.alternativeLabel && (
+                <Button
+                    variant="outline"
+                    onClick={onAlternative}
+                    disabled={busy}
+                >
+                    {shown.alternativeLabel}
+                </Button>
+            )}
             <Button variant={shown.destructive ? 'destructive' : 'default'} onClick={onConfirm} disabled={busy}>
                 {busy ? '…' : (shown.confirmLabel ?? t('confirm.confirm'))}
             </Button>
         </>
+    );
+
+    if (!shown.alternativeLabel) return buttons;
+
+    // the phone sheet lays its footer out as a row: three buttons stack there
+    return (
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            {buttons}
+        </div>
     );
 }
 
@@ -146,6 +166,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                         )
                     }
                     size="sm"
+                    className={
+                        shown.alternativeLabel ? 'max-w-xl' : undefined
+                    }
                     dismissible={!busy}
                     footer={
                         <ConfirmFooter
@@ -155,6 +178,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                                 current.current?.onCancel?.();
                                 settle(false);
                             }}
+                            onAlternative={() => settle(true)}
                             onConfirm={accept}
                         />
                     }

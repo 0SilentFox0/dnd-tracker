@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
     terrain: vi.fn(),
     units: vi.fn(),
     spells: vi.fn(),
+    lore: vi.fn(),
     feedback: vi.fn(),
     uploads: vi.fn(),
 }));
@@ -41,6 +42,9 @@ vi.mock('@/lib/server/units/profile-file-sweep', () => ({
 }));
 vi.mock('@/lib/server/spells/profile-file-sweep', () => ({
     sweepAllOrphanSpellProfileFiles: m.spells,
+}));
+vi.mock('@/lib/server/campaigns/lore/file-sweep', () => ({
+    sweepAllOrphanLoreFiles: m.lore,
 }));
 vi.mock('@/lib/server/feedback/sweep', () => ({
     sweepOrphanFeedbackImages: m.feedback,
@@ -127,6 +131,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
                 m.terrain,
                 m.units,
                 m.spells,
+                m.lore,
                 m.feedback,
                 m.uploads,
             ])
@@ -158,7 +163,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
         }
     );
 
-    it.each(['demo', 'locations', 'terrain', 'units', 'spells', 'feedback'] as const)(
+    it.each(['demo', 'locations', 'terrain', 'units', 'spells', 'lore', 'feedback'] as const)(
         'the %s step gets the signal that stops it',
         async (name) => {
             await call('s3cret');
@@ -206,7 +211,7 @@ describe('GET /api/cron/assistant-cleanup', () => {
             new Promise((resolve) => setTimeout(() => resolve({ deleted: 0 }), ms));
 
         for (const step of Object.values(m))
-            step.mockImplementation(() => wait(21_700));
+            step.mockImplementation(() => wait(19_900));
         m.uploads.mockReturnValue(new Promise(() => {}));
 
         const startedAt = Date.now();

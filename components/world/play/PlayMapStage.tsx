@@ -44,6 +44,12 @@ export function PlayMapStage({
 
     const { areaRef, probeRef, grid } = hud;
 
+    const crumbs = {
+        maps: view.maps,
+        mapId: view.map.id,
+        onOpen: play.openMap,
+    };
+
     return (
         <div
             ref={areaRef}
@@ -58,14 +64,17 @@ export function PlayMapStage({
         >
             <WorldHud grid={grid} probeRef={probeRef} onDemandClose={() => play.details.set(false)}>
                 <PlayFilters play={play} trail={trail} />
-                <InHudHost id="crumbs">
+                <InHudHost
+                    id="crumbs"
+                    copy={
+                        <WorldSceneHeading copy>
+                            <WorldCrumbs {...crumbs} />
+                        </WorldSceneHeading>
+                    }
+                >
                     <WorldSceneHeading>
                         <span data-tour="world.crumbs">
-                            <WorldCrumbs
-                                maps={view.maps}
-                                mapId={view.map.id}
-                                onOpen={play.openMap}
-                            />
+                            <WorldCrumbs {...crumbs} />
                         </span>
                     </WorldSceneHeading>
                 </InHudHost>
@@ -74,7 +83,10 @@ export function PlayMapStage({
                     play={play}
                     onJournal={() => journal.set(true)}
                 />
-                <InHudHost id="legend">
+                <InHudHost
+                    id="legend"
+                    copy={<WorldMapLegend fog={view.fog} />}
+                >
                     <WorldMapLegend fog={view.fog} />
                 </InHudHost>
                 <WorldMapView

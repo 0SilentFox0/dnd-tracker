@@ -1,5 +1,6 @@
 import {
     Blocks,
+    BookOpen,
     Cog,
     Crosshair,
     Crown,
@@ -41,6 +42,7 @@ export const GROUP_ICONS: Record<RulesGroup, LucideIcon> = {
 /** Core sections only: module sections fall back to their group icon */
 const SUBGROUP_ICONS: Partial<Record<string, LucideIcon>> = {
     system: Scale,
+    lore: BookOpen,
     criticals: Sparkle,
     initiative: Zap,
     concentration: Crosshair,

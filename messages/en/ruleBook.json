@@ -1,24 +1,34 @@
 {
   "title": "Table rules",
-  "toc": "Contents",
+  "card": {
+    "gist": "Gist",
+    "when": "When",
+    "steps": "What to do",
+    "results": "Result",
+    "example": "Example",
+    "exact": "Details",
+    "continued": "continued"
+  },
+  "screen": {
+    "inSection": "In this section",
+    "sections": "Sections",
+    "chapter": "Chapter {number}",
+    "search": "Search the book",
+    "nothing": "Nothing found",
+    "more": "{count} more — narrow the search",
+    "previous": "Previous page",
+    "next": "Next page",
+    "close": "Close",
+    "preview": "What players will see"
+  },
   "sections": {
     "system": "System",
     "mechanics": "Mechanics",
     "scales": "Scales",
     "conditions": "Conditions",
     "settings": "Core numbers",
-    "magic": "Magic"
-  },
-  "system": {
-    "base": "Rule base",
-    "modules": "Modules"
-  },
-  "settings": {
-    "hitDice": {
-      "half": "A long rest restores half the hit dice",
-      "all": "A long rest restores all hit dice"
-    },
-    "edition": "Difficulty thresholds: DMG {edition}"
+    "magic": "Magic",
+    "lore": "World lore"
   },
   "secret": "Only the DM knows the details",
   "footnote": "A battle already started plays by the rules it began with.",
@@ -42,7 +52,35 @@
     },
     "recoveryStart": "{event}: returns to the start",
     "recoveryChange": "{event}: {amount}",
-    "fear": "Fear: negative changes pass over the immune"
+    "fear": "Fear: negative changes pass over the immune",
+    "plain": {
+      "own": "The “{name}” counter, which changes during play.",
+      "range": {
+        "battle": "It goes from {min} to {max}, a battle starts at {start}.",
+        "always": "It goes from {min} to {max}, at first {start}."
+      },
+      "keep": {
+        "battle": "Every battle starts anew.",
+        "always": "The number is kept between battles."
+      },
+      "fear": "Those immune to fear never lose any of it.",
+      "atLeast": "When it is {value} or more, “{name}” applies: {effects}.",
+      "atMost": "When it is {value} or less, “{name}” applies: {effects}.",
+      "atLeastBare": "When it is {value} or more, “{name}” applies.",
+      "atMostBare": "When it is {value} or less, “{name}” applies.",
+      "on": {
+        "shortRest": "After a short rest",
+        "longRest": "After a long rest",
+        "session": "When a new session starts",
+        "day": "When a new day comes",
+        "battleEnd": "After a battle"
+      },
+      "toStart": "{event}, it returns to where it started.",
+      "change": "{event}, it changes by {amount}.",
+      "above": "Above zero",
+      "below": "Below zero",
+      "mayTrigger": "{name} may trigger."
+    }
   },
   "recovery": {
     "shortRest": "Short rest",
@@ -61,7 +99,8 @@
     "dm": "Only the DM sees the number"
   },
   "condition": {
-    "markers": "Also counts as: {names}"
+    "markers": "Also counts as: {names}",
+    "own": "A special condition of this campaign."
   },
   "magic": {
     "pay": {
@@ -104,7 +143,7 @@
     },
     "roll": {
       "title": "Casting roll",
-      "from": "Spells of level {level} and higher need a roll",
+      "from": "A spell of level {level} or higher works only after a successful roll.",
       "target": "Target: {atLeast}, plus {perLevel} per spell level",
       "bonus": {
         "spellAttack": "Bonus: spell attack",
@@ -113,21 +152,216 @@
         "secret": "Bonus: only the DM knows the details"
       },
       "fail": {
-        "full": "On a failure the full price is paid",
-        "half": "On a failure half the price is paid",
-        "none": "On a failure nothing is paid"
+        "full": "The full price is spent.",
+        "half": "Half the price is spent.",
+        "none": "No price is spent."
       },
-      "effects": "What a failure does: {effects}"
+      "effects": "What a failure does: {effects}",
+      "failLabel": "Failure"
     },
     "weight": {
-      "rate": "Mana per unit ({weight}): {amount}",
-      "healthRate": "Health per unit ({weight}) when mana runs short: {amount}",
+      "rate": "{weight}: {amount} mana for each point.",
+      "healthRate": "When mana runs short, health pays: {amount} for each point of {weight}.",
       "testFail": {
-        "full": "A failed test costs the full price",
-        "half": "A failed test costs half the price",
-        "none": "A failed test costs nothing"
+        "full": "Costs the full price.",
+        "half": "Costs half the price.",
+        "none": "Costs nothing."
       },
-      "rest": "A rest brings everything back"
+      "rest": "A rest brings everything back",
+      "testFailLabel": "Failed test"
+    },
+    "title": "The price of spells",
+    "byLevel": "The price depends on the spell level, see the table in “Details”."
+  },
+  "ready": {
+    "courage": {
+      "gist": "An inspired fighter may act once more at the end of the round.",
+      "when": "At the start of your turn, if morale is 1 or higher.",
+      "steps": {
+        "0": "Roll a d10 and add your morale.",
+        "1": "Some abilities and items add a further bonus to the roll."
+      },
+      "results": {
+        "success": {
+          "label": "11 or more",
+          "text": "an extra turn at the end of the round."
+        },
+        "fail": {
+          "label": "Less",
+          "text": "an ordinary turn."
+        }
+      },
+      "example": "Morale +2, the die shows 9. That makes 11: you go again at the end of the round."
+    },
+    "panic": {
+      "gist": "A frightened fighter may freeze and lose the turn.",
+      "when": "At the start of your turn, if morale is below 0.",
+      "steps": {
+        "0": "Roll a d10 and take away as much as morale is below zero."
+      },
+      "results": {
+        "success": {
+          "label": "1 or more",
+          "text": "you act as usual."
+        },
+        "fail": {
+          "label": "Less than 1",
+          "text": "you lose your turn and your reaction."
+        }
+      },
+      "example": "Morale −2, the die shows 2. That makes 0: the turn is lost."
+    },
+    "counterBlow": {
+      "gist": "Whoever survives a blow may strike back.",
+      "when": "Right after someone attacks you in melee, hit or miss.",
+      "steps": {
+        "0": "The game makes the return strike itself. It uses your reaction, so this usually happens once a round.",
+        "1": "There is no answer to a ranged attack, unless an ability allows it, or when the attacker rolls a 1."
+      },
+      "example": "An orc swings a sword at you. You strike back at once."
+    },
+    "opportunity": {
+      "gist": "You cannot just walk away from an enemy next to you.",
+      "when": "When someone leaves the reach of another’s melee attack.",
+      "steps": {
+        "0": "The one being left strikes once and uses a reaction.",
+        "1": "When a critical effect grants such an attack, no reaction is used."
+      },
+      "example": "You run from a wolf: it bites you as you go."
+    },
+    "courageScale": {
+      "gist": "Shows how much a fighter believes in victory."
     }
+  },
+  "plain": {
+    "when": {
+      "passive": "All the time",
+      "battleStart": "When a battle starts",
+      "roundStart": "At the start of a round",
+      "roundEnd": "At the end of a round",
+      "turnStart": "At the start of your turn",
+      "turnEnd": "At the end of your turn",
+      "attack": "{role, select, target {When you are attacked} other {When you attack}}",
+      "hit": "{role, select, target {When you are hit} other {When you hit}}",
+      "miss": "{role, select, target {When an attack on you misses} other {When you miss}}",
+      "damageTaken": "{role, select, source {When you deal damage} other {When you take damage}}",
+      "healed": "{role, select, healer {When you heal someone} other {When you are healed}}",
+      "saveResolved": "{role, select, caster {When someone rolls a saving throw against you} other {When you roll a saving throw}}",
+      "moved": "When you move",
+      "kill": "{role, select, killer {When you defeat someone} killerSide {When your side defeats someone} other {When one of yours dies}}",
+      "lethalDamage": "When a blow would take you down",
+      "checkResolved": "After a scale check",
+      "effectExpired": "When an effect ends",
+      "opportunity": "{on, select, leaveReach {When someone leaves your reach} critical {When a critical effect gives you a strike} other {When you get a chance to strike}}",
+      "spellCast": "{role, select, target {When a spell is cast on you} other {When you cast a spell}}",
+      "reaction": "{on, select, damageTaken {As a reaction, when someone takes damage} other {As a reaction, when someone is hit}}",
+      "rest": "During a rest",
+      "bonusAction": "When you spend your bonus action",
+      "action": "When you spend your action"
+    },
+    "if": "{event}, if {condition}.",
+    "sometimes": "{event}, under certain conditions.",
+    "happens": "What happens: {effect}.",
+    "special": "A special effect takes place, see “Details”.",
+    "specialShort": "a special effect, see “Details”",
+    "limits": "Limits: {limits}.",
+    "limited": "It works a limited number of times."
+  },
+  "core": {
+    "attacks": {
+      "title": "Attacks without a weapon",
+      "gist": "Even empty handed you are not helpless.",
+      "melee": "Without a melee weapon you have the attack “{name}”.",
+      "ranged": "Without a ranged weapon you have the attack “{name}”.",
+      "noRanged": "You can only shoot with a weapon."
+    },
+    "budgets": {
+      "title": "Actions in a turn",
+      "gist": "Every turn you have pools of actions, and each action spends its own pool.",
+      "when": "On your turn.",
+      "perTurn": "{name}: {amount} per turn.",
+      "limit": "{use}: no more than {amount} per turn.",
+      "cost": "{use}: {amount} from the “{budget}” pool"
+    },
+    "ingredients": {
+      "title": "Spell materials",
+      "gist": "Some spells need a material and do not work without it.",
+      "when": "When you cast in battle a spell whose material has a price or is used up.",
+      "have": "The material has to be in your inventory. A material that is used up disappears after the cast.",
+      "autoPay": "If a used up material with a known price is missing, the game pays for it with gold from your purse. Otherwise the spell cannot be cast.",
+      "missing": "If a material is missing, the spell cannot be cast.",
+      "returned": "What was used comes back after the battle."
+    },
+    "rest": {
+      "title": "Between battles",
+      "gist": "What you spend in a battle stays spent after it.",
+      "when": "After every battle.",
+      "mana": "Mana comes back. Everything else stays as it is.",
+      "session": "A new game session brings back what is counted per session or per rest.",
+      "short": {
+        "label": "Short rest",
+        "text": "Abilities that recharge on a short rest come back."
+      },
+      "long": {
+        "label": "Long rest",
+        "text": "Every ability that recharges on a rest comes back."
+      }
+    },
+    "titles": {
+      "encounters": "Experience for victory",
+      "items": "Magic items"
+    }
+  },
+  "systemSummary": {
+    "dnd5e": "A fantasy role playing game where a d20 roll decides what you attempt.",
+    "homm": "A simplified d20 game in the world of Heroes of Might and Magic: heroes lead troops into battle.",
+    "wfrp": "A grim fantasy game where a d100 roll decides what you attempt.",
+    "d20": "The base rules: a d20 roll decides what you attempt."
+  },
+  "lore": {
+    "templates": {
+      "world": "About the world",
+      "history": "History",
+      "lands": "Lands and peoples",
+      "factions": "Powers and factions",
+      "faith": "Gods and magic",
+      "known": "What the heroes know"
+    },
+    "prompts": {
+      "world": "What world is this, and what makes it unusual?",
+      "history": "Which events still shape the lives of people?",
+      "lands": "Who lives where, and how do they see one another?",
+      "factions": "Who holds power, and who wants it?",
+      "faith": "What do people believe in, and how do they treat magic?",
+      "known": "Where does the adventure begin, and what does everyone know?"
+    },
+    "editor": {
+      "intro": "Players read this in the rule book. They see no secrets and no empty chapters.",
+      "playerView": "What players see",
+      "chapters": "Chapters",
+      "add": "Add chapter",
+      "own": "Own chapter",
+      "newChapter": "New chapter",
+      "title": "Chapter title",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Delete chapter",
+      "removeTitle": "Delete the chapter \"{title}\"?",
+      "removeHint": "Its text is deleted with it.",
+      "empty": "No chapters yet.",
+      "reloadTitle": "Reload the lore?",
+      "reloadHint": "Your unsaved text is replaced with what the server has now. Copy what you need first.",
+      "reload": "Reload"
+    },
+    "hint": {
+      "title": "The world for players",
+      "body": "Start with two short chapters. Players do not see empty ones."
+    }
+  },
+  "validation": {
+    "loreImage": "The image is not from this campaign storage",
+    "loreTitle": "Give your chapter a title",
+    "loreDuplicate": "Chapters must not repeat",
+    "loreTooLarge": "The world lore is too large"
   }
 }

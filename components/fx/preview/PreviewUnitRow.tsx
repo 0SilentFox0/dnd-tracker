@@ -118,7 +118,11 @@ export function PreviewUnitRow({
             </span>
             <span className="min-w-0 flex-1">
                 <span
-                    className={cn('block truncate', fallen && tone.fallenName)}
+                    className={cn(
+                        'block',
+                        book ? 'break-words' : 'truncate',
+                        fallen && tone.fallenName
+                    )}
                 >
                     {name}
                 </span>

@@ -10,6 +10,7 @@ export interface Comparable {
     ready?: string;
     enabled?: boolean;
     inBook?: boolean;
+    playerNote?: string;
     ability?: { id?: string; name?: string };
 }
 
@@ -57,6 +58,7 @@ function content(entry: Comparable): string {
         key: _key,
         enabled: _enabled,
         inBook: _inBook,
+        playerNote: _playerNote,
         name,
         ability,
         ...rest

@@ -13,22 +13,29 @@ const PICKER = '[role="menu"], [role="listbox"], [role="combobox"]';
 
 const suppressions = createExternalStore(0);
 
-/** Modifier chords (Ctrl/Cmd+key) are only blocked while typing or under an open dialog. */
-export function chordBlocked(e: KeyboardEvent): boolean {
+export const underDialog = () => !!document.querySelector(DIALOG);
+
+/** Modifier chords (Ctrl/Cmd+key) are only blocked while typing or under an open dialog other than the one around `own`. */
+export function chordBlocked(e: KeyboardEvent, own?: Element | null): boolean {
     const target = e.target as HTMLElement | null;
 
     if (target?.closest?.(TYPING) || target?.isContentEditable) return true;
 
-    return !!document.querySelector(DIALOG);
+    return Array.from(document.querySelectorAll(DIALOG)).some(
+        (dialog) => !own || !dialog.contains(own)
+    );
 }
 
 /** Single-key shortcuts must not fire while typing, with a modifier held, or under an open dialog, menu or select. */
-export function shortcutBlocked(e: KeyboardEvent): boolean {
+export function shortcutBlocked(
+    e: KeyboardEvent,
+    own?: Element | null
+): boolean {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return true;
 
     const target = e.target as Partial<Element> | null;
 
-    return !!target?.closest?.(PICKER) || chordBlocked(e);
+    return !!target?.closest?.(PICKER) || chordBlocked(e, own);
 }
 
 /** True while a surface that binds the same single keys (e.g. the show editor) is mounted. */
