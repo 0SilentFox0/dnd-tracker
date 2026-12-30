@@ -862,7 +862,7 @@
         "b1": "A mechanic made from the \"Morale\" template with its preview \"How it plays\".",
         "b2": "When the player rolls, the battle waits: enter the result in the window or press Auto-roll. A hero is rolled by their player, creatures by the DM, and the DM can roll for anyone. \"Auto at once\" rolls without a pause. A participant gets at most one extra turn per round.",
         "b3": "Changes apply to battles you start after saving. Players can see these rules, but not the check thresholds of creatures. The battle difficulty counts an extra turn, a turn lost at its start and a strike back from your own mechanics; ready mechanics are not counted. The AI assistant cannot edit mechanics for now.",
-        "b4": "\"Explanation for players\" is a few plain sentences the player reads in the rule book instead of the automatic description. Next to it you see what the card will look like."
+        "b4": "\"Explanation for players\" is a few plain sentences the player reads in the campaign book instead of the automatic description. Next to it you see what the card will look like."
       },
       "s12": {
         "heading": "Actions in a turn",
@@ -1100,14 +1100,14 @@
     }
   },
   "player-rule-book": {
-    "title": "Table rules",
+    "title": "Campaign book",
     "summary": "A book of what your campaign plays by.",
-    "keywords": "правила столу, домашні правила, як тут грають, table rules, rule book, house rules, campaign rules, turn pages",
+    "keywords": "campaign book, rules, правила столу, домашні правила, як тут грають, table rules, rule book, house rules, campaign rules, turn pages",
     "sections": {
       "s0": {
         "heading": "Where it is",
-        "b0": "The “Table rules” item in the campaign menu. The DM sees exactly the same page.",
-        "b1": "\"Table rules\" in the campaign menu."
+        "b0": "The “Campaign book” item in the campaign menu. The DM sees exactly the same page.",
+        "b1": "\"Campaign book\" in the campaign menu."
       },
       "s1": {
         "heading": "What it holds",
@@ -1119,7 +1119,7 @@
           "i3": "Magic: what spells are paid with.",
           "i4": "Core numbers."
         },
-        "b2": "The \"Table rules\" book: section bookmarks and open pages."
+        "b2": "The \"Campaign book\": section bookmarks and open pages."
       },
       "s2": {
         "heading": "How to turn pages",
@@ -1180,7 +1180,7 @@
       },
       "s3": {
         "heading": "What players see",
-        "b0": "The lore comes first in the \"Table rules\" book. Players see no secrets and no empty chapters. The \"What players see\" button opens the book.",
+        "b0": "The lore comes first in the \"Campaign book\". Players see no secrets and no empty chapters. The \"What players see\" button opens the book.",
         "b1": "The lore does not travel with the rules: it is not in rule versions, the exchange file, a campaign copy or a template."
       }
     }

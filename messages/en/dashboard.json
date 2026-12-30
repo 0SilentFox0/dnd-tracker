@@ -127,9 +127,9 @@
       "keywords": "world, map"
     },
     "rule-book": {
-      "title": "Table rules",
+      "title": "Campaign book",
       "subtitle": "What the campaign plays by",
-      "keywords": "rules, mechanics, scales, conditions"
+      "keywords": "rules, table rules, book, lore, mechanics, scales, conditions"
     }
   },
   "pendingSubtitle": "{subtitle} · {count} awaiting approval",
