@@ -264,7 +264,7 @@ describe('states that last until an own action', () => {
             { participantId: 'a', to: { x: 0, y: 2 } }
         );
 
-        expect(out.events?.some((e) => e.type === 'retaliation')).toBe(true);
+        expect(out.events?.some((e) => e.type === 'opportunity')).toBe(true);
         expect(stateOf(out.participants, 'b')).toEqual({
             flags: flags(false, false, true),
             effects: [],
