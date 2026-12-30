@@ -10,15 +10,33 @@ import { useConfirm } from './useConfirm';
 const MODIFIED = (e: MouseEvent) =>
     e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
 
+type CommonT = ReturnType<typeof useTranslations<'common'>>;
+
+/** True when it is fine to leave; with `save` the question also offers to save first. */
 const askToLeave = (
     confirm: ConfirmFn,
-    t: (key: 'confirm.unsavedTitle' | 'confirm.leave') => string
+    t: CommonT,
+    save?: () => Promise<boolean>
 ) =>
-    confirm({
-        title: t('confirm.unsavedTitle'),
-        confirmLabel: t('confirm.leave'),
-        destructive: true,
-    });
+    confirm(
+        save
+            ? {
+                  title: t('confirm.savedTitle'),
+                  description: t('confirm.unsavedText'),
+                  cancelLabel: t('confirm.stay'),
+                  alternativeLabel: t('confirm.leaveUnsaved'),
+                  confirmLabel: t('confirm.saveAndLeave'),
+                  // a failed save keeps the page
+                  onConfirm: async () => {
+                      if (!(await save())) throw new Error(t('confirm.failed'));
+                  },
+              }
+            : {
+                  title: t('confirm.unsavedTitle'),
+                  confirmLabel: t('confirm.leave'),
+                  destructive: true,
+              }
+    );
 
 // one question answers for every guard on the page; the value marks a form that leaves after its own save
 const guards = new Map<() => void, boolean>();
@@ -32,7 +50,9 @@ export function useUnsavedChangesGuard(
     onLeave?: () => void,
     /** True for a link the draft survives: a page of the same editor */
     keeps?: (url: URL) => boolean,
-    ownForm = false
+    ownForm = false,
+    /** saves the draft, for «save and leave»; false when it did not */
+    save?: () => Promise<boolean>
 ): () => Promise<boolean> {
     const t = useTranslations('common');
 
@@ -40,10 +60,10 @@ export function useUnsavedChangesGuard(
 
     const confirm = useConfirm();
 
-    const latest = useRef({ router, confirm, t, onLeave, keeps });
+    const latest = useRef({ router, confirm, t, onLeave, keeps, save });
 
     useEffect(() => {
-        latest.current = { router, confirm, t, onLeave, keeps };
+        latest.current = { router, confirm, t, onLeave, keeps, save };
     });
 
     useEffect(() => {
@@ -83,16 +103,18 @@ export function useUnsavedChangesGuard(
             // a guard may go quiet while the question is open: a repeated save is on its way
             const asked = [...guards.keys()];
 
-            void askToLeave(latest.current.confirm, latest.current.t).then(
-                (ok) => {
-                    if (!ok) return;
+            void askToLeave(
+                latest.current.confirm,
+                latest.current.t,
+                latest.current.save
+            ).then((ok) => {
+                if (!ok) return;
 
-                    asked.forEach((notify) => notify());
-                    latest.current.router.push(
-                        url.pathname + url.search + url.hash
-                    );
-                }
-            );
+                asked.forEach((notify) => notify());
+                latest.current.router.push(
+                    url.pathname + url.search + url.hash
+                );
+            });
         };
 
         guards.set(leave, ownForm);
@@ -108,7 +130,12 @@ export function useUnsavedChangesGuard(
 
     return useCallback(
         async () =>
-            !active || askToLeave(latest.current.confirm, latest.current.t),
+            !active ||
+            askToLeave(
+                latest.current.confirm,
+                latest.current.t,
+                latest.current.save
+            ),
         [active]
     );
 }

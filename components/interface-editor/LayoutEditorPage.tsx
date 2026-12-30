@@ -2,31 +2,35 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Redo2, Undo2 } from 'lucide-react';
 
-import { BlockList } from './BlockList';
-import { BlockPanel } from './BlockPanel';
-import { HudStage } from './HudStage';
-import type { BlockPreviewOf } from './StageBlocks';
-import { StageControls } from './StageControls';
-import { StageNotes } from './StageNotes';
+import { CompactEditor } from './shell/CompactEditor';
+import { EditorBottom } from './shell/EditorBottom';
+import { EditorMiddle } from './shell/EditorMiddle';
+import { EditorLeft, EditorRight } from './shell/EditorSides';
+import { EditorTopBar } from './shell/EditorTopBar';
+import { RefusalSaid } from './shell/RefusalSaid';
+import type { BlockPreviewOf } from './stage/StageBlocks';
+import { refusalText } from './refusal-text';
 
-import { HudIconButton } from '@/components/hud';
+import '@/components/hud/hud.css';
+import '@/components/hud/tool/hud-tool.css';
+import './editor.css';
+import './editor-panels.css';
+import { HUD_SURFACE } from '@/components/hud';
+import { HudPortalClassProvider } from '@/components/ui/portal-class';
 import {
-    HudChipTabs,
-    HudPage,
-    HudPageHeader,
-    HudSplit,
-} from '@/components/hud/page';
-import { SaveButton } from '@/components/ui/save-button';
-import type { LayoutEditorOf } from '@/lib/hooks/battle-interface';
+    type LayoutEditorOf,
+    useEditorShortcuts,
+    useStageBackdrop,
+    useStageView,
+} from '@/lib/hooks/battle-interface';
 import { useIsCompact } from '@/lib/hooks/common';
-import type { UiScreen } from '@/types/battle/interface';
-
-const TABS: Record<UiScreen, string> = {
-    battle: 'dm/interface',
-    world: 'dm/world/interface',
-};
+import { cn } from '@/lib/utils';
+import {
+    baseOf,
+    type HudKey,
+    keyName,
+} from '@/lib/utils/common/hud-layout';
 
 export function LayoutEditorPage<Id extends string>({
     campaignId,
@@ -37,102 +41,107 @@ export function LayoutEditorPage<Id extends string>({
 }: {
     campaignId: string;
     editor: LayoutEditorOf<Id>;
-    text: { title: string; warnOff: string; nameOf(id: Id): string };
+    text: {
+        title: string;
+        warnOff: string;
+        nameOf(id: Id): string;
+        describe(id: Id): string;
+    };
     preview: BlockPreviewOf<Id>;
     extras?: {
         notice?: ReactNode;
-        /** more panels under the block list */
-        aside?: ReactNode;
+        /** more controls of one block in its properties */
+        blocks?: Partial<Record<Id, ReactNode>>;
         /** what stays editable on a small screen */
         compact?: ReactNode;
     };
 }) {
-    const { title, warnOff, nameOf } = text;
+    const { title, warnOff } = text;
 
     const t = useTranslations('battleInterface');
 
+    const te = useTranslations('interfaceEditor');
+
     const compact = useIsCompact();
 
-    const { edit, save, draft, def } = editor;
+    const { def, notice } = editor;
 
-    const actions = (
-        <>
-            <HudIconButton
-                title={t('editor.undo')}
-                disabled={!edit.canUndo}
-                onClick={edit.undo}
+    /** copies are named after their originals */
+    const nameOf = (key: HudKey<Id>) =>
+        keyName<Id>(key, text.nameOf, (name) => t('copyName', { name }));
+
+    const refusal = notice && refusalText(te, notice.refusal, nameOf);
+
+    const stage = useStageView();
+
+    const backdrop = useStageBackdrop(campaignId, def.backdrop);
+
+    useEditorShortcuts(editor, !compact && !stage.preview);
+
+    if (compact) {
+        return (
+            <CompactEditor
+                campaignId={campaignId}
+                editor={editor}
+                title={title}
             >
-                <Undo2 className="size-4" aria-hidden />
-            </HudIconButton>
-            <HudIconButton
-                title={t('editor.redo')}
-                disabled={!edit.canRedo}
-                onClick={edit.redo}
-            >
-                <Redo2 className="size-4" aria-hidden />
-            </HudIconButton>
-            <SaveButton
-                status={save.pending ? 'saving' : 'idle'}
-                dirty={save.dirty}
-                label={t('editor.save')}
-                onClick={() => void save.run()}
-            />
-        </>
-    );
+                {extras.notice}
+                {extras.compact}
+            </CompactEditor>
+        );
+    }
+
+    const editing = !stage.preview;
 
     return (
-        <HudPage width={compact ? 'narrow' : 'wide'}>
-            <HudPageHeader
-                title={title}
-                subtitle={
-                    compact
-                        ? t('editor.desktopOnly')
-                        : draft.standard && t('editor.gridNote')
-                }
-                actions={actions}
-            />
-            <HudChipTabs
-                ariaLabel={t('tabs.label')}
-                items={(Object.keys(TABS) as UiScreen[]).map((key) => ({
-                    key,
-                    label: t(`tabs.${key}`),
-                    href: `/campaigns/${campaignId}/${TABS[key]}`,
-                    active: key === def.key,
-                }))}
-            />
-            {extras.notice}
-            {compact ? (
-                extras.compact
-            ) : (
-                <HudSplit
-                    aside={{
-                        title: t('editor.blockList'),
-                        width: 'md',
-                        mobile: 'stack',
-                        content: (
-                            <div className="space-y-3">
-                                <BlockPanel editor={editor} nameOf={nameOf} />
-                                <BlockList
-                                    editor={editor}
-                                    nameOf={nameOf}
-                                    warnOffText={warnOff}
-                                />
-                                {extras.aside}
-                            </div>
-                        ),
-                    }}
-                >
-                    <div className="space-y-3">
-                        <StageControls editor={editor} />
-                        <HudStage
-                            editor={editor}
-                            nameOf={nameOf}
-                            preview={preview}
-                        />
-                        <StageNotes editor={editor} nameOf={nameOf} />
-                    </div>
-                </HudSplit>
-            )}
-        </HudPage>
+        <div
+            className={cn(HUD_SURFACE, 'hud-page ie-shell')}
+            data-preview={editing ? undefined : ''}
+        >
+            <HudPortalClassProvider value={HUD_SURFACE}>
+                {editing && (
+                    <EditorTopBar
+                        campaignId={campaignId}
+                        title={title}
+                        editor={editor}
+                        onPreview={() => stage.setPreview(true)}
+                    />
+                )}
+                {editing && (
+                    <EditorLeft
+                        editor={editor}
+                        nameOf={nameOf}
+                        warnOffText={warnOff}
+                        backdrop={backdrop}
+                    />
+                )}
+                <EditorMiddle
+                    campaignId={campaignId}
+                    editor={editor}
+                    stage={stage}
+                    backdrop={backdrop.url}
+                    preview={preview}
+                    text={{ nameOf, refusal }}
+                    notice={extras.notice}
+                />
+                {editing && (
+                    <EditorRight
+                        editor={editor}
+                        text={{
+                            nameOf,
+                            describe: (key) => text.describe(baseOf<Id>(key)),
+                        }}
+                        refusal={refusal}
+                        extra={extras.blocks}
+                    />
+                )}
+                <EditorBottom
+                    editor={editor}
+                    nameOf={nameOf}
+                    stage={stage}
+                />
+                <RefusalSaid text={refusal} at={notice?.at} />
+            </HudPortalClassProvider>
+        </div>
     );
 }

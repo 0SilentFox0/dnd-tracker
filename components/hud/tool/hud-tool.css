@@ -71,14 +71,14 @@
 
 .hud-frame-next {
   height: 50px;
-  font-size: 19px;
+  font-size: calc(19px * var(--hud-text-scale, 1));
 }
 
 @media (max-width: 767px) {
   .hud-frame-next {
     height: 36px;
-    font-size: 15px;
-    line-height: 1rem;
+    font-size: calc(15px * var(--hud-text-scale, 1));
+    line-height: calc(1rem * var(--hud-text-scale, 1));
   }
 }
 

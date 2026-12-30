@@ -16,6 +16,7 @@ import {
     isRailHiddenRoute,
     shouldUseGameShell,
 } from '@/components/layout/game-shell-route';
+import { AbbreviationsInfoDialog } from '@/components/layout/header/AbbreviationsInfoDialog';
 import {
     RAIL_CAMPAIGN_COOKIE,
     RAIL_EXPANDED_COOKIE,
@@ -92,14 +93,16 @@ const railProps = (
     };
 };
 
-const SkipLink = ({ label }: { label: string }) => (
-    <a
-        href="#campaign-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
-    >
-        {label}
-    </a>
-);
+function SkipLink({ label }: { label: string }) {
+    return (
+        <a
+            href="#campaign-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[60] focus:rounded-lg focus:border focus:border-hud-accent focus:bg-hud-panel focus:px-3 focus:py-2 focus:text-hud-accent-fg"
+        >
+            {label}
+        </a>
+    );
+}
 
 export function CampaignRailFrame({
     rail,
@@ -189,7 +192,12 @@ export function CampaignRailFrame({
             >
                 {children}
             </div>
-            {!hidden && <BottomBar {...props} />}
+            {!hidden && (
+                <BottomBar
+                    {...props}
+                    extra={<AbbreviationsInfoDialog row />}
+                />
+            )}
         </div>
     );
 }

@@ -10,6 +10,8 @@ export interface ConfirmOptions {
     onCancel?: () => void;
     destructive?: boolean;
     onConfirm?: () => Promise<unknown>;
+    /** a second way to say yes, without `onConfirm` */
+    alternativeLabel?: string;
     /** Aborting closes the dialog as cancelled (e.g. the owner unmounted). */
     signal?: AbortSignal;
 }

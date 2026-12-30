@@ -1,10 +1,11 @@
 {
   "title": "World map interface",
+  "copyName": "{name} (copy)",
   "blocks": {
     "view": "View",
     "tools": "Tools",
     "crumbs": "Map path",
-    "places": "Where to next",
+    "places": "Where next",
     "work": "Work panel",
     "zoom": "Zoom",
     "call": "Call",
@@ -22,8 +23,25 @@
     "places": {
       "harbor": "Old harbour",
       "tower": "Watchtower",
-      "forest": "Misty forest"
-    }
+      "forest": "Misty forest",
+      "grove": "Quiet grove",
+      "marsh": "Dead marsh",
+      "ridge": "Eagle ridge",
+      "crossing": "Stone ford",
+      "ruins": "Bell tower ruins"
+    },
+    "placeAbout": "Fishing boats and a lighthouse on the cape"
   },
-  "link": "Map interface"
+  "link": "Map interface",
+  "about": {
+    "view": "Switch of the map view",
+    "tools": "Tools that edit the map",
+    "crumbs": "Where you are among the maps",
+    "places": "Places you can go to",
+    "work": "Panel of the selected place",
+    "zoom": "Map zoom controls",
+    "call": "Campaign video and voice",
+    "filters": "What the map shows",
+    "legend": "What the marks mean"
+  }
 }

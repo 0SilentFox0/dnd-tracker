@@ -1,3 +1,4 @@
+import type { HudPartsSpec } from '@/lib/utils/common/hud-layout/parts';
 import {
     hudPlace as at,
     hudSize as size,
@@ -21,6 +22,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         max: size(16, 6),
         default: at('bl', 13, 4),
         px: { row: size(90, 90) },
+        portrait: 'whole',
         audience: 'all',
         warnOff: true,
     },
@@ -28,9 +30,10 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         zones: ['br', 'br2', 'bc', 'bl2', 'bl'],
         min: size(5, 2),
         max: size(14, 5),
-        default: at('br', 11, 3),
+        default: at('br', 12, 3),
         px: { row: size(306, 96) },
         audience: 'all',
+        style: 'scale',
         required: true,
     },
     initiative: {
@@ -39,7 +42,10 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         max: size(20, 12),
         default: at('tc', 10, 2),
         px: { row: size(200, 78), col: size(64, 200) },
+        portrait: 'across',
         audience: 'all',
+        copy: true,
+        bare: true,
         warnOff: true,
     },
     tools: {
@@ -49,6 +55,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('tr2', 3, 1),
         px: { row: size(170, 42), col: size(44, 150) },
         audience: 'all',
+        frame: 'thin',
     },
     palette: {
         zones: ['l1', 'l2', 'l3', 'li', 'r1', 'r2', 'r3', 'ri', 'b2'],
@@ -100,6 +107,8 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('t2', 5, 1),
         px: { row: size(120, 28) },
         audience: 'all',
+        copy: true,
+        bare: true,
         defaultOff: true,
     },
     party: {
@@ -109,6 +118,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('li', 5, 8),
         px: { row: size(200, 120) },
         audience: 'all',
+        copy: true,
         defaultOff: true,
     },
     log: {
@@ -131,6 +141,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('ri', 6, 8),
         px: { row: size(260, 140) },
         audience: 'all',
+        copy: true,
         defaultOff: true,
     },
     audio: {
@@ -140,6 +151,7 @@ export const HUD_BLOCKS: Record<HudBlockId, HudBlockSpec> = {
         default: at('r3', 4, 5),
         px: { row: size(150, 40) },
         audience: 'player',
+        style: 'scale',
     },
 };
 
@@ -159,6 +171,28 @@ export const HUD_PRIORITY: readonly HudBlockId[] = [
     'log',
     'audio',
 ];
+
+/** What a block is made of, in the default order: the battle, the editor, Zod and the reader share it */
+export const HUD_PARTS = {
+    dm: { ids: ['battle', 'party', 'atmosphere', 'music', 'soundboard'] },
+    menu: { ids: ['reopen', 'search', 'settings', 'log'], fixed: ['settings'] },
+    palette: {
+        ids: [
+            'place',
+            'draw',
+            'edges',
+            'environment',
+            'look',
+            'map',
+            'mode',
+        ],
+    },
+} as const satisfies Record<string, HudPartsSpec>;
+
+export type HudPartsBlock = keyof typeof HUD_PARTS;
+
+export type HudPartId<B extends HudPartsBlock> =
+    (typeof HUD_PARTS)[B]['ids'][number];
 
 /** The editor's starting point; «standard» itself stores nothing */
 export const HUD_DEFAULT_BLOCKS: HudBlocks = Object.fromEntries(

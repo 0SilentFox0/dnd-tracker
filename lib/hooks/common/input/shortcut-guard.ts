@@ -13,6 +13,8 @@ const PICKER = '[role="menu"], [role="listbox"], [role="combobox"]';
 
 const suppressions = createExternalStore(0);
 
+export const underDialog = () => !!document.querySelector(DIALOG);
+
 /** Modifier chords (Ctrl/Cmd+key) are only blocked while typing or under an open dialog other than the one around `own`. */
 export function chordBlocked(e: KeyboardEvent, own?: Element | null): boolean {
     const target = e.target as HTMLElement | null;

@@ -121,6 +121,7 @@ declare module 'next-intl' {
             ruleBook: typeof ruleBook;
             rulesShare: typeof rulesShare;
             battleInterface: typeof import('./messages/uk/battleInterface.json');
+            interfaceEditor: typeof import('./messages/uk/interfaceEditor.json');
             rulesBuilder: typeof import('./messages/uk/rulesBuilder.json');
             skillTree: typeof skillTree;
             reference: typeof reference;

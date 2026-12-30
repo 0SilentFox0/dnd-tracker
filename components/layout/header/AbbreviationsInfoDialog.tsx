@@ -12,32 +12,46 @@ import {
     type Abbreviations,
     useCampaignAbbreviations,
 } from '@/lib/hooks/abbreviations';
+import { cn } from '@/lib/utils';
 
 const ALL: Abbreviations = {
     abilities: CORE_ABILITY_SCORES.map(({ key }) => key),
     stats: ['hitPoints', 'armorClass', 'spellSaveDC'],
 };
 
-export function AbbreviationsInfoDialog() {
+/** `row` = an entry of the «More» sheet, with its name beside the icon */
+export function AbbreviationsInfoDialog({ row }: { row?: boolean }) {
     const campaignId = useParams<{ id?: string }>()?.id;
 
     return campaignId ? (
-        <CampaignAbbreviations campaignId={campaignId} />
+        <CampaignAbbreviations campaignId={campaignId} row={row} />
     ) : (
-        <AbbreviationsButton shown={ALL} />
+        <AbbreviationsButton shown={ALL} row={row} />
     );
 }
 
-function CampaignAbbreviations({ campaignId }: { campaignId: string }) {
+function CampaignAbbreviations({
+    campaignId,
+    row,
+}: {
+    campaignId: string;
+    row?: boolean;
+}) {
     const shown = useCampaignAbbreviations(campaignId) ?? ALL;
 
     // the rules of a base without these short names leave nothing to open
     return shown.abilities.length || shown.stats.length ? (
-        <AbbreviationsButton shown={shown} />
+        <AbbreviationsButton shown={shown} row={row} />
     ) : null;
 }
 
-function AbbreviationsButton({ shown }: { shown: Abbreviations }) {
+function AbbreviationsButton({
+    shown,
+    row,
+}: {
+    shown: Abbreviations;
+    row?: boolean;
+}) {
     const t = useTranslations('gameTerms.abbreviations');
 
     const [open, setOpen] = useState(false);
@@ -47,12 +61,19 @@ function AbbreviationsButton({ shown }: { shown: Abbreviations }) {
             <Button
                 onClick={() => setOpen(true)}
                 variant="ghost"
-                size="icon"
-                className="w-8 text-hud-muted hover:bg-transparent hover:text-hud-ink"
+                size={row ? 'default' : 'icon'}
+                className={cn(
+                    'hover:bg-transparent hover:text-hud-ink',
+                    row
+                        ? 'pointer-coarse:min-h-11 w-full justify-start gap-2 px-2 has-[>svg]:px-2 text-base font-normal text-hud-ink'
+                        : 'w-8 text-hud-muted'
+                )}
                 title={t('title')}
             >
-                <Info className="h-4 w-4" />
-                <span className="sr-only">{t('srOnly')}</span>
+                <Info className="size-4 shrink-0" />
+                <span className={row ? 'truncate' : 'sr-only'}>
+                    {t(row ? 'short' : 'srOnly')}
+                </span>
             </Button>
             <ResponsiveDialog
                 open={open}

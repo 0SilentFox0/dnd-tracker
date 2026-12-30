@@ -2,6 +2,15 @@ import type { ShotDef } from '@/lib/onboarding/help/shots';
 
 export const RULES_SHOTS: ShotDef[] = [
     {
+        id: 'rules-interface',
+        fixture: 'demo',
+        role: 'dm',
+        path: '/campaigns/{id}/dm/rules',
+        steps: [{ waitFor: '[data-slot=rules-interface]' }],
+        target: '[data-slot=rules-interface]',
+        crop: true,
+    },
+    {
         id: 'rules-system',
         fixture: 'demo',
         role: 'dm',

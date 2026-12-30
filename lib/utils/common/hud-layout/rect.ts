@@ -1,4 +1,5 @@
-import type { HudBlocksOf, HudPlace, HudRegistry } from './types';
+import { audienceOf } from './copies';
+import type { HudBlocksOf, HudBlockSpec, HudPlace, HudRegistry } from './types';
 import { HUD_COLS, HUD_ROWS, HUD_ZONES } from './zones';
 
 import { clamp } from '@/lib/utils/common/clamp';
@@ -29,17 +30,21 @@ export function zoneRect({ z, w, h }: HudPlace): Rect {
 export const rectsOverlap = (a: Rect, b: Rect) =>
     a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-export function sharesScreen<Id extends string>(
-    { blocks }: HudRegistry<Id>,
-    a: Id,
-    b: Id
-): boolean {
-    const first = blocks[a].audience;
+type Audience = HudBlockSpec['audience'];
 
-    const second = blocks[b].audience;
+const meet = (a: Audience, b: Audience) =>
+    a === 'all' || b === 'all' || a === b;
 
-    return first === 'all' || second === 'all' || first === second;
-}
+export const sharesScreen = <Id extends string>(
+    registry: HudRegistry<Id>,
+    blocks: HudBlocksOf<string>,
+    a: string,
+    b: string
+) =>
+    meet(
+        audienceOf(registry, blocks, a),
+        audienceOf(registry, blocks, b)
+    );
 
 /** Saved blocks sharing a screen with `id` that the place would cover */
 export function blockersOf<Id extends string>(
@@ -50,13 +55,15 @@ export function blockersOf<Id extends string>(
 ): Id[] {
     const rect = zoneRect(place);
 
+    const own = place.see ?? registry.blocks[id].audience;
+
     return registry.priority.filter((other) => {
         const at = blocks[other];
 
         return (
             other !== id &&
             !!at &&
-            sharesScreen(registry, id, other) &&
+            meet(own, audienceOf(registry, blocks, other)) &&
             rectsOverlap(rect, zoneRect(at))
         );
     });

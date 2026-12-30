@@ -6,10 +6,15 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
     ['minute', 60_000],
 ];
 
-export function formatRelative(iso: string, locale: string, now: number) {
+export function formatRelative(
+    iso: string,
+    locale: string,
+    now: number,
+    style: Intl.RelativeTimeFormatStyle = 'long'
+) {
     const diff = Date.parse(iso) - now;
 
-    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style });
 
     for (const [unit, ms] of UNITS)
         if (Math.abs(diff) >= ms)

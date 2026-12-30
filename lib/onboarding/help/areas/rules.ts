@@ -12,6 +12,7 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
             'dm-magic-payment',
             'dm-rules-share',
             'player-rule-book',
+            'dm-battle-interface',
         ],
         sections: [
             { icon: 'rules', blocks: [{ kind: 'p' }] },
@@ -95,6 +96,12 @@ export const RULES_ARTICLES: HelpArticleDef[] = [
                     { kind: 'p' },
                     { kind: 'p' },
                     { kind: 'p' },
+                ],
+            },
+            {
+                icon: 'maps', blocks: [
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'rules-interface' },
                 ],
             },
         ],

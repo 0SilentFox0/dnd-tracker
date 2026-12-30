@@ -1,10 +1,14 @@
-import type { HudBlocksOf } from '@/lib/utils/common/hud-layout/types';
+import type { HudPartsBlock } from '@/lib/constants/battle/hud';
+import type { HudParts } from '@/lib/utils/common/hud-layout/parts';
+import type { HudBlocksOf, HudKey } from '@/lib/utils/common/hud-layout/types';
 import type { WorldBlocks } from '@/types/campaign/world-interface';
 
 export type {
     HudBlockSpec,
+    HudMargin,
     HudPlace,
     HudSize,
+    HudStyle,
     HudViewer,
     HudZone,
 } from '@/lib/utils/common/hud-layout/types';
@@ -24,6 +28,9 @@ export type HudBlockId =
     | 'log'
     | 'audio';
 
+/** A block or its copy */
+export type HudBlockKey = HudKey<HudBlockId>;
+
 export type HudBlocks = HudBlocksOf<HudBlockId>;
 
 export type HudPresetKey = 'standard' | 'moreMap' | 'video';
@@ -31,7 +38,11 @@ export type HudPresetKey = 'standard' | 'moreMap' | 'video';
 /** No `blocks` = the screen without a layout */
 export interface UiLayout {
     v: 1;
-    battle?: { blocks?: HudBlocks; actions?: string[] };
+    battle?: {
+        blocks?: HudBlocks;
+        actions?: string[];
+        parts?: HudParts<HudPartsBlock>;
+    };
     world?: { blocks?: WorldBlocks };
 }
 

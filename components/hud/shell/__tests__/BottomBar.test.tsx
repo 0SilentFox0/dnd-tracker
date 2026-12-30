@@ -97,6 +97,24 @@ describe('BottomBar', () => {
         expect(link.getAttribute('aria-current')).toBe('page');
     });
 
+    it('shows an extra entry only in the sheet', () => {
+        render(
+            <BottomBar
+                groups={groups}
+                activeKey={null}
+                labels={labels}
+                help={help}
+                extra={<button type="button">Abbreviations</button>}
+            />
+        );
+
+        expect(screen.queryByText('Abbreviations')).toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: 'more' }));
+
+        expect(screen.getByRole('button', { name: 'Abbreviations' })).toBeTruthy();
+    });
+
     it('marks an unread leaf with a dot and a spoken suffix', () => {
         const unread: RailViewGroup[] = [
             { id: 'game', entries: [{ ...leaf('overview', 'Overview'), unread: true }] },

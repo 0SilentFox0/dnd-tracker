@@ -28,8 +28,8 @@ export const CAMPAIGN_BASE = [
     'call',
 ] as const satisfies readonly Namespace[];
 
-/** uk gzip budget (KB) of the base alone; routes and system packs have their own */
-export const CAMPAIGN_BASE_LIMIT_KB = 20.48;
+/** uk gzip budget (KB) of the base alone; routes and system packs have their own. 20.6: the shared save-and-leave dialog texts */
+export const CAMPAIGN_BASE_LIMIT_KB = 20.6;
 
 export const PACKS = {
     campaigns: ['campaigns'],
@@ -98,7 +98,7 @@ export const PACKS = {
     characterQuiz: ['characterQuiz'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
-    battleInterface: ['battleInterface'],
+    battleInterface: ['battleInterface', 'interfaceEditor'],
     worldInterface: ['worldInterface'],
     ai: ['ai'],
     units: ['units'],
@@ -266,6 +266,7 @@ export const ROUTE_SCOPES = {
         'battleInterface',
         'worldInterface',
         'story',
+        'worldEditor',
     ],
     '[id]/dm/music': STORY,
     '[id]/dm/ai': ['ai'],
@@ -352,6 +353,8 @@ const SPELL_GROUP_EDIT_DROP = [
 const CLASSES_DROP = ['classes'] as const satisfies readonly Namespace[];
 
 const ROUTE_CORE_DROP: Partial<Record<RouteKey, readonly Namespace[]>> = {
+    // the live battle reads only the block names; the editor texts stay out
+    '[id]/battles': ['interfaceEditor'],
     '[id]/character/draft': PACKS.contentTransfer,
     '[id]/character/new': PACKS.contentTransfer,
     '[id]/character/edit': PACKS.contentTransfer,

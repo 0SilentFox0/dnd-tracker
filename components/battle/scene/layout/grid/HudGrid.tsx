@@ -7,9 +7,15 @@ import '@/components/battle/hud/hud-grid.css';
 import { HudGrid as SharedHudGrid } from '@/components/common/hud-grid/HudGrid';
 import { HUD_BLOCKS } from '@/lib/constants/battle/hud';
 import { useHudAllHidden, type useHudGrid } from '@/lib/hooks/battle';
-import type { HudBlockId } from '@/types/battle/interface';
+import { copyOf, keyName } from '@/lib/utils/common/hud-layout';
+import type { HudBlockId, HudBlockKey } from '@/types/battle/interface';
 
-const IDS = Object.keys(HUD_BLOCKS) as HudBlockId[];
+const BASE_IDS = Object.keys(HUD_BLOCKS) as HudBlockId[];
+
+const IDS: HudBlockKey[] = [
+    ...BASE_IDS,
+    ...BASE_IDS.filter((id) => HUD_BLOCKS[id].copy).map(copyOf),
+];
 
 type Grid = NonNullable<ReturnType<typeof useHudGrid>['grid']>;
 
@@ -20,7 +26,7 @@ export function HudGrid({
 }: {
     grid: Grid;
     /** a block with no node is not drawn; `menu` also gets the panels tile */
-    blocks: Partial<Record<HudBlockId, ReactNode>>;
+    blocks: Partial<Record<HudBlockKey, ReactNode>>;
     bindCheck: (el: HTMLDivElement | null) => void;
 }) {
     const t = useTranslations('battleInterface');
@@ -28,6 +34,13 @@ export function HudGrid({
     const allHidden = useHudAllHidden();
 
     const { check } = grid;
+
+    const nameOf = (key: HudBlockKey) =>
+        keyName<HudBlockId>(
+            key,
+            (id) => t(`blocks.${id}`),
+            (name) => t('copyName', { name })
+        );
 
     return (
         <SharedHudGrid
@@ -38,7 +51,7 @@ export function HudGrid({
                 listed: grid.panels,
                 host: 'menu',
                 overlay: grid.overlay,
-                nameOf: (id) => t(`blocks.${id}`),
+                nameOf,
                 labels: {
                     button: t('panels.button'),
                     close: t('panels.close'),

@@ -39,7 +39,7 @@ export function FoldedPanels<Id extends string>({
                     data-hud-panels=""
                     aria-label={label}
                     title={label}
-                    className={cn(HUD_TOP_TILE, 'pointer-events-auto')}
+                    className={cn(HUD_TOP_TILE, 'pointer-events-auto shrink-0')}
                 >
                     <LayoutPanelLeft className="size-6" aria-hidden />
                 </HudIconButton>

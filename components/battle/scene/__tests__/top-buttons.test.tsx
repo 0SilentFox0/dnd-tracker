@@ -3,7 +3,8 @@
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BattleLogButton } from '../top/BattleLogButton';
+import { SceneTopButtons } from '../layout/SceneShared';
+import { BattleLogButton, useLogHotkey } from '../top/BattleLogButton';
 import { BattleSettingsButton } from '../top/BattleSettingsButton';
 import { DmReopenButton } from '../top/DmReopenButton';
 
@@ -15,6 +16,7 @@ import {
     resetHudVisibility,
     toggleHudBlock,
 } from '@/lib/hooks/battle/scene/hud/useHudVisibility';
+import { HudPartsContext } from '@/lib/hooks/battle-interface';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { render } from '@/lib/i18n/test/render-uk';
 
@@ -29,13 +31,19 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+function LogHotkey({ onToggle }: { onToggle(): void }) {
+    useLogHotkey(onToggle);
+
+    return null;
+}
+
 describe('BattleLogButton', () => {
     it('L toggles the log, but not while typing in an input', () => {
         const onToggle = vi.fn();
 
         render(
             <>
-                <BattleLogButton open={false} onToggle={onToggle} />
+                <LogHotkey onToggle={onToggle} />
                 <input aria-label="field" />
             </>
         );
@@ -173,5 +181,66 @@ describe('DmReopenButton on phone', () => {
 
         expect(view.queryByRole('button')).toBeNull();
         expect(localStorage.getItem('dm-tools-layout')).toBeNull();
+    });
+});
+
+describe('menu content set by the layout', () => {
+    const menu = (phone: boolean, toggle = vi.fn()) =>
+        render(
+            <HudPartsContext
+                value={{ menu: { hidden: ['reopen', 'search', 'log'] } }}
+            >
+                <SceneTopButtons
+                    ref={null}
+                    className=""
+                    phone={phone}
+                    settings={{}}
+                    drawers={{ toggle, active: null }}
+                />
+            </HudPartsContext>,
+            { wrapper: fakeScene({ isDM: true }).wrapper }
+        );
+
+    const button = (name: string | RegExp) =>
+        screen.queryByRole('button', { name });
+
+    it('drops hidden buttons and keeps the log hotkey', () => {
+        const toggle = vi.fn();
+
+        menu(false, toggle);
+
+        expect(button('Журнал')).toBeNull();
+        expect(button('База знань')).toBeNull();
+        expect(button('Налаштування')).toBeTruthy();
+
+        fireEvent.keyDown(window, { code: 'KeyL' });
+
+        expect(toggle).toHaveBeenCalledWith('log');
+    });
+
+    it('draws the reopen button while the DM panel is folded', () => {
+        toggleHudBlock('dm');
+        menu(false);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Інструменти ДМ' })
+        );
+
+        expect(getHudVisibility().collapsed.dm).toBe(false);
+        expect(button('Інструменти ДМ')).toBeNull();
+    });
+
+    it('names the hidden log button for the tour', () => {
+        const view = menu(false);
+
+        expect(
+            view.container.querySelector('[data-tour-hidden~="battle.log"]')
+        ).toBeTruthy();
+    });
+
+    it('keeps the DM drawer button on a phone', () => {
+        menu(true);
+
+        expect(button('Панель ведучого')).toBeTruthy();
     });
 });

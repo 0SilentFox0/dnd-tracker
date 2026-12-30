@@ -169,11 +169,26 @@ export const BATTLE_ARTICLES: HelpArticleDef[] = [
                 ],
             },
             {
-                icon: 'tools', blocks: [
+                icon: 'maps', blocks: [
                     { kind: 'p' },
                     { kind: 'shot', id: 'battle-layout-editor' },
-                    { kind: 'list', count: 3 },
+                    { kind: 'list', count: 4 },
+                ],
+            },
+            { icon: 'tools', blocks: [{ kind: 'list', count: 4 }] },
+            { icon: 'layers', blocks: [{ kind: 'p' }, { kind: 'p' }] },
+            {
+                icon: 'settings', blocks: [
+                    { kind: 'p' },
+                    { kind: 'p' },
+                    { kind: 'shot', id: 'battle-layout-style' },
+                ],
+            },
+            {
+                icon: 'save', blocks: [
+                    { kind: 'p' },
                     { kind: 'shot', id: 'battle-layout-actions' },
+                    { kind: 'list', count: 3 },
                 ],
             },
             { icon: 'battle', blocks: [{ kind: 'p' }, { kind: 'p' }] },

@@ -96,7 +96,7 @@ export function EditorBuildHud({
                     }}
                 />
             )}
-            <InHudHost id="legend">
+            <InHudHost id="legend" copy={<WorldMapLegend fog={false} />}>
                 <WorldMapLegend fog={false} />
             </InHudHost>
         </>

@@ -44,7 +44,14 @@
     "ruleSystem": "Rule system",
     "change": "Change",
     "effects": "Effects",
-    "battleInterface": "Interface"
+    "interface": {
+      "title": "Interface",
+      "hint": "Where the blocks of the game screens stand, how big they are and how they look.",
+      "battle": "Battle",
+      "battleHint": "Panels of the battle screen",
+      "world": "World map",
+      "worldHint": "Panels of the world map"
+    }
   },
   "history": {
     "button": "History",

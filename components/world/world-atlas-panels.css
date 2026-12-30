@@ -251,7 +251,7 @@
   margin: 0;
   font-family: var(--font-hud-book), Georgia, serif;
   min-width: 0;
-  font-size: 1.35rem;
+  font-size: calc(1.35rem * var(--hud-text-scale, 1));
   font-weight: 600;
   line-height: 1.1;
   white-space: normal;
@@ -309,7 +309,7 @@
 
 .world-journey-place > :last-child { min-width: 0; flex: 1; }
 
-.world-journey-place > :last-child > :first-child { font-size: 1.05rem; line-height: 1.15; }
+.world-journey-place > :last-child > :first-child { font-size: calc(1.05rem * var(--hud-text-scale, 1)); line-height: 1.15; }
 
 /* The picture bleeds from the row's edge at full height and dissolves into the text, like the art of a rule card */
 .world-journey-thumb {
@@ -398,6 +398,6 @@
 }
 
 @media (width < 90rem) and (width >= 64rem) {
-  .world-journey-heading { font-size: 1.15rem; }
+  .world-journey-heading { font-size: calc(1.15rem * var(--hud-text-scale, 1)); }
   .world-journey-sections { --hud-cell: 2.3rem; }
 }
