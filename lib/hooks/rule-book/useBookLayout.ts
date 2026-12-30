@@ -7,6 +7,7 @@ import {
     type SplitBlock,
     useSplitBlocks,
 } from '@/lib/hooks/common/useSplitBlocks';
+import { richText } from '@/lib/utils/common/book/rich-slice';
 import {
     blockAtoms,
     type RuleBlock,
@@ -55,6 +56,9 @@ function rowsOf(block: RuleBlock) {
         : undefined;
 }
 
+/** Characters: a longer paragraph before a list is a text of its own, moving it would leave a hole */
+const LEAD_IN_MAX = 160;
+
 const isList = (block: RuleBlock | undefined) =>
     block?.kind === 'node' &&
     (block.node.type === 'bulletList' || block.node.type === 'orderedList');
@@ -73,6 +77,7 @@ const splitBlockOf = (
     introduces:
         block.kind === 'node' &&
         block.node.type === 'paragraph' &&
+        richText(block.node).length <= LEAD_IN_MAX &&
         isList(blocks[at + 1]),
     slack: block.kind === 'node' ? TEXT_SLACK : 0,
     splitInPlace: block.kind === 'node',

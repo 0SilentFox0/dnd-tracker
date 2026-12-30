@@ -250,7 +250,7 @@
     },
     "courageScale": {
       "keep": "Morale is not kept after a battle.",
-      "allies": "Only your allies see your morale.",
+      "allies": "Only your allies and the DM see your morale.",
       "fear": "If you are immune to fear, your morale never drops.",
       "gist": "Shows how much a fighter believes in victory. Abilities, spells and items change it."
     }
