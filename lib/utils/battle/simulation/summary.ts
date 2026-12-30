@@ -3,6 +3,7 @@ import type {
     SimBattle,
     SimReport,
 } from '@/lib/utils/battle/simulation/types';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 
 const Z_95 = 1.96;
 
@@ -46,7 +47,7 @@ export function verdictOf(
 
     if (
         n1 === n2 &&
-        stored.every((b, i) => JSON.stringify(b) === JSON.stringify(draft[i]))
+        stored.every((b, i) => jsonEqual(b, draft[i]))
     )
         return 'untouched';
 

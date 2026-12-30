@@ -21,14 +21,16 @@ describe('core and module action types', () => {
             expect(isCounterAction(t)).toBe(false);
     });
 
-    it('only retaliation renders as an attack', () => {
+    it('both counter types render as an attack, other module types do not', () => {
         expect(isAttackFxAction('retaliation')).toBe(true);
-        expect(isAttackFxAction('opportunity')).toBe(false);
+        expect(isAttackFxAction('opportunity')).toBe(true);
+        expect(isAttackFxAction('morale_skip')).toBe(false);
     });
 
     it('logged module types are the ones stored in the log', () =>
         expect([...moduleLoggedActionTypes()].sort()).toEqual([
             'morale_skip',
+            'opportunity',
             'retaliation',
         ]));
 

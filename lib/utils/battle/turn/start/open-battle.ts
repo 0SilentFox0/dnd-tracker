@@ -24,7 +24,7 @@ export function openBattle(
 } {
     const run = { round: 1, ...ctx };
 
-    // sleeping maze enemies do not trigger at start
+    // a creature that sleeps under its map mode does not trigger at start
     const joined = runJoinTriggers(
         field.map((p) => modeEnter(ctx.map, p)),
         run

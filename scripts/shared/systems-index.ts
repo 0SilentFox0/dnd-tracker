@@ -3,6 +3,7 @@ import path from 'node:path';
 import * as prettier from 'prettier';
 
 import {
+    at,
     CLOSE,
     contentKindsIn,
     d20PresetsIn,
@@ -43,8 +44,6 @@ export interface RootSpec {
     derived?: true;
     blocks: BlockSpec[];
 }
-
-const at = (id: string, rest = '') => `@/systems/${id}${rest}`;
 
 const abilityLayer = (id: string) => `systems/${id}/rules/ability-install.ts`;
 

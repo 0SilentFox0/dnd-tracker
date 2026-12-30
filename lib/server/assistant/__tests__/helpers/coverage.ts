@@ -1486,6 +1486,13 @@ export const ASSISTANT_ROUTE_COVERAGE: readonly RouteCoverage[] = [
         state: 'planned',
     },
     {
+        route: 'campaigns/[id]/rules/simulation',
+        methods: ['POST'],
+        task: 0,
+        adapter: 'pack for the rules simulator, DM UI only, not assistant-exposed',
+        state: 'planned',
+    },
+    {
         route: 'campaigns/[id]/rules/magic-facts',
         methods: ['GET'],
         task: 0,

@@ -1,5 +1,5 @@
 import type { RootSpec } from './systems-index';
-import { upper } from './systems-index-facts';
+import { at, upper } from './systems-index-facts';
 
 type Line = NonNullable<RootSpec['blocks'][number]['line']>;
 
@@ -35,7 +35,7 @@ const lazyLine =
             `${upper(id)}_ABILITY_MODULE`
         );
 
-        return `${id}: { rules: () => import("@/systems/${id}").then((m) => m.${upper(id)}_MODULE)${ui}${ability} },`;
+        return `${id}: { rules: () => import("${at(id)}").then((m) => m.${upper(id)}_MODULE)${ui}${ability} },`;
     };
 
 const lazyRoot = (file: string, withUi: boolean): RootSpec => ({

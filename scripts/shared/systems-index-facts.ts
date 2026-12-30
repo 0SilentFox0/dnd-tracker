@@ -18,6 +18,8 @@ const BLOCK_RE = new RegExp(`${OPEN}\\n[\\s\\S]*?${CLOSE}`);
 
 export const upper = (id: string) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_');
 
+export const at = (id: string, rest = '') => `@/systems/${id}${rest}`;
+
 export const metaLayer = (id: string) => `systems/${id}/meta.ts`;
 
 async function loadMeta(root: string, id: string): Promise<SystemMeta> {
