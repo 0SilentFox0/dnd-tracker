@@ -318,6 +318,38 @@ describe('DmToolsDrawer content set by the layout', () => {
         expect(document.querySelector('[data-block="atmosphere"]')).toBe(world);
     });
 
+    it('reorders the strip alone: no body moves, typed text and focus stay', () => {
+        const view = arranged({});
+
+        const bodies = () =>
+            [...document.querySelectorAll('[data-block]')].map((el) =>
+                el.getAttribute('data-block')
+            );
+
+        const before = bodies();
+
+        const field = document.createElement('input');
+
+        document.querySelector('[data-block="battle"]')!.append(field);
+        field.value = '12';
+        field.focus();
+
+        view.set({ dm: { order: ['soundboard', 'music', 'battle'] } });
+
+        expect(tabs().slice(0, 3)).toEqual(['Звуки', 'Музика', 'Бій']);
+        expect(bodies()).toEqual(before);
+        expect(document.activeElement).toBe(field);
+        expect(field.value).toBe('12');
+    });
+
+    it('names the tour anchors of hidden tabs', () => {
+        arranged({ dm: { hidden: ['music'] } });
+
+        expect(
+            document.querySelector('[data-tour-hidden~="battle.dm-music"]')
+        ).not.toBeNull();
+    });
+
     it('keeps the strip with one tab', () => {
         arranged({
             dm: { hidden: ['party', 'atmosphere', 'music', 'soundboard'] },

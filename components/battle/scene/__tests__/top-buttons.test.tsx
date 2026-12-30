@@ -218,6 +218,26 @@ describe('menu content set by the layout', () => {
         expect(toggle).toHaveBeenCalledWith('log');
     });
 
+    it('draws the reopen button while the DM panel is folded', () => {
+        toggleHudBlock('dm');
+        menu(false);
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Показати панель ведучого' })
+        );
+
+        expect(getHudVisibility().collapsed.dm).toBe(false);
+        expect(button('Показати панель ведучого')).toBeNull();
+    });
+
+    it('names the hidden log button for the tour', () => {
+        const view = menu(false);
+
+        expect(
+            view.container.querySelector('[data-tour-hidden~="battle.log"]')
+        ).toBeTruthy();
+    });
+
     it('keeps the DM drawer button on a phone', () => {
         menu(true);
 

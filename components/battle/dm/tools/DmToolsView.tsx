@@ -14,6 +14,7 @@ import {
 import { HUD_FRAME_PANEL } from '@/components/hud';
 import { HudTabs } from '@/components/hud/form/HudTabs';
 import { HudSegmented } from '@/components/hud/HudSegmented';
+import { HUD_PARTS } from '@/lib/constants/battle/hud';
 import type { DmTab } from '@/lib/hooks/battle';
 import { useHudParts } from '@/lib/hooks/battle-interface';
 import { cn } from '@/lib/utils';
@@ -55,8 +56,12 @@ export function DmToolsView({
 
     const value = parts.shown.includes(tab.value) ? tab.value : parts.shown[0];
 
-    // hidden tabs stay mounted, so that what they play goes on
-    const tabs = parts.all.map((id) => {
+    const hiddenTours = HUD_PARTS.dm.ids
+        .filter((id) => !parts.shown.includes(id))
+        .flatMap((id) => TAB_TOURS[id] ?? []);
+
+    // hidden tabs stay mounted and no body moves: a moved iframe reloads
+    const tabs = HUD_PARTS.dm.ids.map((id) => {
         const Icon = DM_TAB_ICONS[id];
 
         return {
@@ -78,8 +83,12 @@ export function DmToolsView({
 
     return (
         <>
+            {hiddenTours.length > 0 && (
+                <span hidden data-tour-hidden={hiddenTours.join(' ')} />
+            )}
             <HudTabs
                 tabs={tabs}
+                listOrder={parts.all}
                 value={value}
                 onValueChange={tab.set}
                 keepMounted

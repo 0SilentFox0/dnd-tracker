@@ -87,7 +87,6 @@
     "components/dice/DiceRoller.tsx#DiceRoller": 163,
     "components/dice/die-factory.ts#createDieFactory": 144,
     "components/dice/engine.ts#createDiceEngine": 138,
-    "components/hud/form/HudTabs.tsx#HudTabs": 131,
     "components/maps/editor/EditorSidebar.tsx#EditorSidebar": 134,
     "components/maps/editor/MapWorkbench.tsx#MapWorkbench": 175,
     "components/maps/editor/TilePalettePanel.tsx#TilePalettePanel": 150,

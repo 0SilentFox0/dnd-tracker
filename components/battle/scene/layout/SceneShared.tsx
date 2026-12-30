@@ -24,6 +24,7 @@ import type { HudPartId } from '@/lib/constants/battle/hud';
 import {
     useBattleSceneChrome,
     useBattleSceneData,
+    useHudBlock,
     useSceneDrawers,
 } from '@/lib/hooks/battle';
 import {
@@ -90,6 +91,8 @@ export function SceneTopButtons({
 
     const parts = useHudParts('menu');
 
+    const { collapsed: dmFolded } = useHudBlock('dm');
+
     const toggleLog = () => drawers.toggle('log');
 
     useLogHotkey(toggleLog);
@@ -113,12 +116,16 @@ export function SceneTopButtons({
         log: <BattleLogButton open={log.open} onToggle={toggleLog} />,
     };
 
-    // on a phone this button is the only way to the DM drawer
+    // the only way back to the DM drawer of a phone and to a folded DM panel
     const drawn = (id: HudPartId<'menu'>) =>
-        parts.shown.includes(id) || (!!phone && id === 'reopen');
+        parts.shown.includes(id) || (id === 'reopen' && (!!phone || dmFolded));
 
     return (
-        <div ref={ref} className={className}>
+        <div
+            ref={ref}
+            className={className}
+            data-tour-hidden={drawn('log') ? undefined : 'battle.log'}
+        >
             {parts.all.map((id) => (
                 <Fragment key={id}>
                     {id === 'search' && <BattleDmViewTile phone={phone} />}
