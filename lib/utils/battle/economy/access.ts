@@ -12,6 +12,7 @@ import type {
 } from '@/lib/utils/battle/economy/types';
 import {
     baseMovement,
+    movementBudget,
     remainingMovement,
 } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { endOwnActionStates } from '@/lib/utils/battle/participant/own-action';
@@ -38,42 +39,99 @@ export const canPay = (
     rules: Ruleset
 ): boolean => blockOf(p, cost, rules) === null;
 
-/** Under the base's `moveRest: 'lose'` a paid act closes the bought cells not walked yet */
+/** The section of a base whose `moveRest` closes unwalked moves */
+const losing = (rules: Ruleset) => {
+    const section = actionRulesOf(rules);
+
+    return section?.moveRest === 'lose' ? section : null;
+};
+
+/** Cells of the moves bought since the last closing, and those of them walked */
+function openMoves(p: BattleParticipant, rules: Ruleset) {
+    const closed = p.battleData.closedMoves;
+
+    const uses = p.battleData.actionBudget?.uses?.move ?? 0;
+
+    return {
+        uses,
+        closedUses: closed?.uses ?? 0,
+        cells: baseMovement(p, rules) * (uses - (closed?.uses ?? 0)),
+        walked: (p.battleData.movementUsed ?? 0) - (closed?.walkedAt ?? 0),
+    };
+}
+
+const withClosedMoves = (
+    p: BattleParticipant,
+    uses: number,
+    walkedAt: number
+): BattleParticipant => ({
+    ...p,
+    battleData: { ...p.battleData, closedMoves: { uses, walkedAt } },
+});
+
+/** With no bought cells left to walk, what was walked before this move is not walked on it */
+function markPurchase(
+    before: BattleParticipant,
+    after: BattleParticipant,
+    rules: Ruleset
+): BattleParticipant {
+    if (!losing(rules)) return after;
+
+    // walking buys after the step: what is over the old budget is already on the new move
+    const walkedAt = Math.min(
+        before.battleData.movementUsed ?? 0,
+        movementBudget(before, rules)
+    );
+
+    const { uses, cells, walked } = openMoves(
+        {
+            ...before,
+            battleData: { ...before.battleData, movementUsed: walkedAt },
+        },
+        rules
+    );
+
+    return walked < cells || (!uses && !walkedAt)
+        ? after
+        : withClosedMoves(after, uses, walkedAt);
+}
+
+/** A paid act closes the bought cells not walked yet; granted movement stays */
 function closeMoves(
     p: BattleParticipant,
     cost: ActionCost,
     rules: Ruleset
 ): BattleParticipant {
-    if (cost.kind === 'reaction' || cost.use === 'move') return p;
+    const section = losing(rules);
 
-    const section = actionRulesOf(rules);
+    if (!section || priceOf(cost, section).amount <= 0) return p;
 
-    if (section?.moveRest !== 'lose' || priceOf(cost, section).amount <= 0)
-        return p;
+    const { uses, closedUses, cells, walked } = openMoves(p, rules);
 
-    const bought =
-        baseMovement(p, rules) * (p.battleData.actionBudget?.uses?.move ?? 0);
+    if (uses <= closedUses) return p;
 
-    // bought cells are walked first, granted ones after
-    const closed = p.battleData.movementClosed ?? 0;
+    const lost = clamp(cells - walked, 0, remainingMovement(p, rules));
 
-    const lost = clamp(
-        bought - closed - (p.battleData.movementUsed ?? 0),
-        0,
-        remainingMovement(p, rules)
-    );
+    const closed = withClosedMoves(p, uses, p.battleData.movementUsed ?? 0);
 
-    // granted movement stays, so `movementUsed` keeps telling the cells walked
     return lost > 0
         ? {
-              ...p,
+              ...closed,
               battleData: {
-                  ...p.battleData,
+                  ...closed.battleData,
                   extraMovement: (p.battleData.extraMovement ?? 0) - lost,
-                  movementClosed: closed + lost,
               },
           }
-        : p;
+        : closed;
+}
+
+/** `spend` of the economy that also keeps track of the moves bought */
+export function spendMove(
+    p: BattleParticipant,
+    cost: ActionCost,
+    rules: Ruleset
+): BattleParticipant {
+    return markPurchase(p, economyOf(rules).spend(p, cost, rules), rules);
 }
 
 export function spendOwnAction(
@@ -81,7 +139,12 @@ export function spendOwnAction(
     cost: ActionCost,
     rules: Ruleset
 ): BattleParticipant {
+    if (cost.use === 'move' && cost.kind !== 'reaction')
+        return endOwnActionStates(spendMove(p, cost, rules));
+
     const spent = economyOf(rules).spend(p, cost, rules);
 
-    return endOwnActionStates(closeMoves(spent, cost, rules));
+    return endOwnActionStates(
+        cost.kind === 'reaction' ? spent : closeMoves(spent, cost, rules)
+    );
 }

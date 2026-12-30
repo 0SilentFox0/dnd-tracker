@@ -1,4 +1,4 @@
-import { economyOf } from '@/lib/utils/battle/economy/access';
+import { economyOf, spendMove } from '@/lib/utils/battle/economy/access';
 import { priceOf } from '@/lib/utils/battle/economy/price';
 import { actionRulesOf } from '@/lib/utils/battle/economy/rules';
 import type { ActionCost } from '@/lib/utils/battle/economy/types';
@@ -34,12 +34,10 @@ function buyWhile(
 ): BattleParticipant {
     if (!buys(p, rules) || baseMovement(p, rules) <= 0) return p;
 
-    const economy = economyOf(rules);
-
     let next = p;
 
     while (wants(next) && mayBuy(next, rules))
-        next = economy.spend(next, MOVE, rules);
+        next = spendMove(next, MOVE, rules);
 
     return next;
 }
@@ -84,7 +82,7 @@ export function payWalk(
     for (let n = movesFor(before, walked, rules); n > 0; n--) {
         if (!mayBuy(next, rules)) break;
 
-        next = economyOf(rules).spend(next, MOVE, rules);
+        next = spendMove(next, MOVE, rules);
     }
 
     return next;

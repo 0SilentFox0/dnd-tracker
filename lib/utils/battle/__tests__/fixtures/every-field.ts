@@ -293,7 +293,7 @@ export const everyParticipant = (slots: {
         mazeWakeRound: 2,
         movementUsed: 10,
         extraMovement: 5,
-        movementClosed: 3,
+        closedMoves: { uses: 1, walkedAt: 3 },
         readied: { kind: 'attack', round: 1 },
         turnStartPosition: { x: 1, y: 1 },
         returnedThisTurn: true,

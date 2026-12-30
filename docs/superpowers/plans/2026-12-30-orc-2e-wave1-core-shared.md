@@ -22,7 +22,7 @@
 | 2 | `roll-mods.ts` пише тексти `battleD20.rollMods.*` | Ключі лишаються. Куди їх винести, вирішує хвиля 2, коли з'явиться другий споживач |
 | 3 | З main прийшла ціна заклять: `priceTagOf`, `spellPriceTag`, `campaignPriceTag`, `levelPriceRow` читають шар напряму, повз `castResourceOf` | Шов 7 охоплює і їх: закляття з `ownPay` не має цінника кампанії (задача 8) |
 | 4 | Після «мани ×10» ціни кампанії можуть бути вдесятеро більші за типові; 10-та ціна «з типових» вийшла б дешевшою за 9-ту | 10-та ціна = типова (15), помножена на відношення 9-ї ціни кампанії до типової 9-ї; заряди: 10-те число = 9-те |
-| 5 | `movementUsed` читають умови й формули («пройшов N клітинок») | `moveRest: 'lose'` зменшує `extraMovement` (може стати від'ємним) і рахує закрите в `movementClosed`, а `movementUsed` лишається чесним |
+| 5 | `movementUsed` читають умови й формули («пройшов N клітинок») | `moveRest: 'lose'` зменшує `extraMovement` (може стати від'ємним) і тримає позначку в `closedMoves`, а `movementUsed` лишається чесним |
 | 6 | Розширення Zod до рангу 10 пропустило б ранг 10 у здібностях d20 | Перевірку робить наявний прохід ефектів `lib/server/content/effects-guard.ts`; уже збережені значення дозволені |
 | 7 | `previewOdds` не рахує гілок перевірки взагалі | Додається `check` із частками чотирьох гілок |
 | 8 | `countPace` піднімає темп до 1 | Для своїх дій, слабших за базові, темп стає меншим за 1 (2 проти 3 → 0,67); d20 це не зачіпає |
@@ -117,7 +117,7 @@ export const d6poolWith(patch: { combat?: Partial<RuleSystemCombat>; magic?: Par
 
 **Рішення:**
 - Порядок у `reset`: `extra` → `lost` → `take`. Бюджети: `spent.main += min(take, залишок)`. `coreEconomy`: застосувати `spendMain` `min(take, mainLeft)` разів, тож додаткова дія з пулу гаситься першою. `take` передає лише другий, остаточний виклик у `turn-flags.ts`.
-- `moveRest: 'lose'` діє у `spendOwnAction` (`access.ts`), коли `kind !== 'reaction'`, `use !== 'move'` і ціна > 0. Втрата = `min(remainingMovement, max(0, baseMovement × uses.move − movementClosed − movementUsed))`, віднімається від `extraMovement` і додається до `battleData.movementClosed` (без нього друга дія забрала б подарований рух; скидається разом з `extraMovement`). Подарований рух лишається. Перевірити читачів `extraMovement`: від'ємне не показується гравцеві; `turn-state.ts` скидає його щоходу.
+- `moveRest: 'lose'` діє у `spendOwnAction` (`access.ts`), коли `kind !== 'reaction'`, `use !== 'move'` і ціна > 0. Втрата = `min(remainingMovement, max(0, baseMovement × (uses.move − closedMoves.uses) − (movementUsed − closedMoves.walkedAt)))`, віднімається від `extraMovement`; після цього всі рухи закриті. Покупка руху, коли відкритих клітинок не лишилося, ставить `walkedAt` там, де їх почнуть проходити (подароване, пройдене раніше, не рахується); `closedMoves` скидається разом з `extraMovement`. Подарований рух лишається. Перевірити читачів `extraMovement`: від'ємне не показується гравцеві; `turn-state.ts` скидає його щоходу.
 - «Свої» дії кампанії не успадковують `moveRest`: це канон бази, а не поле розділу.
 - Незайманий розділ = рівний `ACTION_BUDGETS_DEFAULTS` без `mode`. Змінений розділ при поверненні на «свої» лишається, як був. Скопійований розділ отримує `recorded: 'keep'`, `extraAttacks: 'each'`.
 - Екран у режимі системи показує `actionRulesOf(data) ?? section`, темп — за тими самими даними.

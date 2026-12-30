@@ -12,6 +12,7 @@ import {
     spendOwnAction,
 } from '@/lib/utils/battle/economy/access';
 import { coreEconomy } from '@/lib/utils/battle/economy/core';
+import { payMove } from '@/lib/utils/battle/economy/move';
 import type { ActionCost } from '@/lib/utils/battle/economy/types';
 import { remainingMovement } from '@/lib/utils/battle/grid/movement/movement-budget';
 import { resetTurnFlags } from '@/lib/utils/battle/turn/start/turn-flags';
@@ -216,12 +217,60 @@ describe('the rest of a move', () => {
             { rules, lost: [], extra: 0, take: 0 }
         );
 
-        expect(next.battleData.movementClosed).toBeUndefined();
+        expect(next.battleData.closedMoves).toBeUndefined();
 
         const bought = buy(next);
 
         expect(remainingMovement(bought, rules)).toBe(6);
         expect(remainingMovement(strike(bought), rules)).toBe(0);
+    });
+
+    const walk = (p: BattleParticipant, cells: number) => ({
+        ...p,
+        battleData: {
+            ...p.battleData,
+            movementUsed: (p.battleData.movementUsed ?? 0) + cells,
+        },
+    });
+
+    const act = (p: BattleParticipant, cost: ActionCost) =>
+        spendOwnAction(economy().grant(p, 1), cost, rules);
+
+    it.each([
+        [2, 0],
+        [1, 1],
+    ])(
+        'counts %i granted cells walked before a purchase against no bought one',
+        (early, left) => {
+            const moved = walk(act(granted(fresh(), 2), ATTACK), early);
+
+            const p = act(walk(act(moved, MOVE), 3), ATTACK);
+
+            expect(remainingMovement(p, rules)).toBe(left);
+        }
+    );
+
+    it('keeps the mark of the first of two moves bought in a row', () => {
+        const moved = walk(granted(fresh(), 2), 1);
+
+        const p = act(walk(act(act(moved, MOVE), MOVE), 3), ATTACK);
+
+        expect(remainingMovement(p, rules)).toBe(1);
+    });
+
+    it('marks a move bought by walking where the granted cells end', () => {
+        const p = payMove(walk(granted(fresh(), 2), 5), rules);
+
+        expect(remainingMovement(p, rules)).toBe(3);
+        expect(remainingMovement(act(p, ATTACK), rules)).toBe(0);
+    });
+
+    it('starts a new mark once the bought cells are walked out', () => {
+        const spent = walk(act(granted(fresh(), 2), MOVE), 8);
+
+        const p = act(walk(act(spent, MOVE), 3), ATTACK);
+
+        expect(remainingMovement(p, rules)).toBe(0);
     });
 
     it('stays after a reaction', () => {
@@ -245,7 +294,7 @@ describe('the rest of a move', () => {
             const p = spendOwnAction(walked(), ATTACK, rules);
 
             expect(remainingMovement(p, rules)).toBe(3);
-            expect(p.battleData).not.toHaveProperty('movementClosed');
+            expect(p.battleData).not.toHaveProperty('closedMoves');
         } finally {
             base.system = undefined;
         }

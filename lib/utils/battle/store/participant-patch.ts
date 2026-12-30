@@ -55,7 +55,7 @@ const CORE_PATCHABLE_FIELDS = {
         // of the snapshot, reset by the start of a turn: a whole participant for them would not fit a message
         'legendary',
         'extraMovement',
-        'movementClosed',
+        'closedMoves',
         'readied',
         'attacksLeft',
         'boundAttacks',
@@ -84,7 +84,7 @@ const CLEARABLE: ReadonlySet<string> = new Set([
     'restrictedActions',
     'returnedThisTurn',
     'extraMovement',
-    'movementClosed',
+    'closedMoves',
     'readied',
     'attacksLeft',
     'boundAttacks',
