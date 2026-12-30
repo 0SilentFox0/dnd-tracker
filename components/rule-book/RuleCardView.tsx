@@ -18,17 +18,18 @@ function Label({ children }: { children: ReactNode }) {
     return <span className="rb-label">{children}</span>;
 }
 
-function Exact({ lines }: { lines: string[] }) {
+function Exact({ lines, formula }: { lines: string[]; formula?: true }) {
     const t = useTranslations('ruleBook.card');
 
     return (
         <Popover>
             <PopoverTrigger asChild>
                 <Button type="button" variant="ghost" className="rb-exact">
-                    {t('exact')} <span aria-hidden>→</span>
+                    {t(formula ? 'formula' : 'exact')}{' '}
+                    <span aria-hidden>→</span>
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="rb-exact-list">
+            <PopoverContent className="rb-exact-list" collisionPadding={12}>
                 <ul>
                     {lines.map((line, i) => (
                         <li key={i}>{line}</li>
@@ -94,7 +95,7 @@ export function RuleCardView({
             {steps.length > 0 && (
                 <div>
                     <p>
-                        <Label>{t('steps')}</Label>
+                        <Label>{t(card.facts ? 'how' : 'steps')}</Label>
                     </p>
                     <ul className="rb-list">
                         {steps.map((i) => (
@@ -125,7 +126,7 @@ export function RuleCardView({
                 </aside>
             )}
             {end === all.length && !!card.exact?.length && (
-                <Exact lines={card.exact} />
+                <Exact lines={card.exact} formula={card.formula} />
             )}
         </article>
     );

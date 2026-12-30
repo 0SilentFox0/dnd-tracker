@@ -76,18 +76,34 @@ function courageResults(
     );
 }
 
-export function scaleCard(t: Translator, s: Scale, rules: Ruleset): RuleCard {
+export function scaleCard(
+    t: Translator,
+    s: Scale,
+    rules: Ruleset,
+    viewer: { dm: boolean } = { dm: false }
+): RuleCard {
     const title = formatText(t, scaleLabel(s));
 
     const standard = s.ready === 'courage' && !s.name;
 
+    const untouched =
+        standard &&
+        !s.description &&
+        !s.thresholds.length &&
+        !s.recovery.length;
+
+    const own = 'ruleBook.ready.courageScale';
+
+    const exact = () => nonEmpty(describeScale(t, s, rules).lines);
+
     return {
         title,
+        facts: true,
         who: t(`ruleBook.appliesTo.${s.appliesTo}`),
         gist:
             s.description ||
             (standard
-                ? t('ruleBook.ready.courageScale.gist')
+                ? t(`${own}.gist`)
                 : t('ruleBook.scale.plain.own', { name: title })),
         steps: [
             t(`ruleBook.scale.plain.range.${s.keep}`, {
@@ -95,13 +111,21 @@ export function scaleCard(t: Translator, s: Scale, rules: Ruleset): RuleCard {
                 max: bound(s.max),
                 start: bound(s.start),
             }),
-            t(`ruleBook.scale.plain.keep.${s.keep}`),
-            `${t(`ruleBook.visibility.${s.visibleTo}`)}.`,
-            ...(s.fear ? [t('ruleBook.scale.plain.fear')] : []),
+            standard && s.keep === 'battle'
+                ? t(`${own}.keep`)
+                : t(`ruleBook.scale.plain.keep.${s.keep}`),
+            standard && s.visibleTo === 'allies'
+                ? t(`${own}.allies`)
+                : `${t(`ruleBook.visibility.${s.visibleTo}`)}.`,
+            ...(s.fear
+                ? [t(standard ? `${own}.fear` : 'ruleBook.scale.plain.fear')]
+                : []),
             ...s.thresholds.map((x) => thresholdStep(t, x, rules)),
             ...s.recovery.map((x) => recoveryStep(t, x)),
         ],
         results: courageResults(t, s, rules),
-        exact: nonEmpty(describeScale(t, s, rules).lines),
+        ...(!untouched
+            ? { exact: exact() }
+            : viewer.dm && { exact: exact(), formula: true }),
     };
 }

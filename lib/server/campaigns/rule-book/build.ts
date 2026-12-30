@@ -61,7 +61,8 @@ const secretiveNames = (t: Translator, rules: Ruleset): string[] =>
 export async function buildRuleBook(
     stored: unknown,
     locale: Locale,
-    lore?: CampaignLore
+    lore?: CampaignLore,
+    viewer: { dm: boolean } = { dm: false }
 ): Promise<BookSectionView[]> {
     const full = parseRules(stored);
 
@@ -72,6 +73,7 @@ export async function buildRuleBook(
     const ctx = {
         t,
         rules,
+        viewer,
         secretive: secretiveNames(t, full),
         veiledMagic: veiledMagicOf(full, rules),
     };

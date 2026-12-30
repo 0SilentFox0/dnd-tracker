@@ -48,7 +48,13 @@ const rules: Ruleset = {
 /** A message key, a placeholder or a scale id */
 const RAW = /abilityRegistry\.|ruleBook\.|summary\.|gameTerms\.|rules\.|qzx|undefined/;
 
-const visible = ({ exact: _exact, secret: _secret, ...card }: RuleCard) =>
+const visible = ({
+    exact: _exact,
+    secret: _secret,
+    formula: _formula,
+    facts: _facts,
+    ...card
+}: RuleCard) =>
     Object.values(card).flatMap((value) =>
         Array.isArray(value)
             ? value.flatMap((v) =>
@@ -159,6 +165,37 @@ describe.each(LOCALES)('rule cards in %s', (locale) => {
         };
 
         expect(mechanicCard(t, panic, renamed).example).toBeUndefined();
+    });
+
+    it('keeps the formula of a standard rule for the DM', () => {
+        for (const id of READY_MECHANIC_IDS) {
+            const m = READY_MECHANICS[id].build(rules);
+
+            const player = mechanicCard(t, m, rules);
+
+            const dm = mechanicCard(t, m, rules, { dm: true });
+
+            expect(player.formula).toBeUndefined();
+            expect(dm.formula).toBe(true);
+            expect(dm.exact?.length).toBeGreaterThan(0);
+
+            for (const line of player.exact ?? [])
+                expect(dm.exact).not.toContain(line);
+        }
+
+        expect(scaleCard(t, courage, rules).exact).toBeUndefined();
+        expect(scaleCard(t, courage, rules, { dm: true }).formula).toBe(true);
+    });
+
+    it('tells a player the rolls of each morale level', () => {
+        const chances = (id: 'courage' | 'panic') =>
+            mechanicCard(t, READY_MECHANICS[id].build(rules), rules).exact;
+
+        // three levels, and for courage a note about bonuses
+        expect(chances('courage')).toHaveLength(4);
+        expect(chances('panic')).toHaveLength(3);
+        expect(chances('courage')?.[0]).toContain('10');
+        expect(chances('panic')?.[2]).toContain('3');
     });
 
     it('takes the note of the DM as the gist', () => {

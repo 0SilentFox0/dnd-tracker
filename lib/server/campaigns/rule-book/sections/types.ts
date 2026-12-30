@@ -6,6 +6,8 @@ export type BookSectionContext = {
     t: Translator;
     /** Already cut to what a player may read */
     rules: Ruleset;
+    /** The DM's own view: may carry engine formulas */
+    viewer: { dm: boolean };
     secretive: readonly string[];
     /** Parts of the spell payment that come from a DM-only scale */
     veiledMagic: { scale: boolean; max: boolean; bonus: boolean };
