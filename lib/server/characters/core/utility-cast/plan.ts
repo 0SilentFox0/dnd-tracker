@@ -18,6 +18,7 @@ import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
 import { castMishap } from '@/lib/utils/battle/spell/cast/steps/cast-test';
 import { castChoice } from '@/lib/utils/battle/spell/pay/choice';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { castResourceOf } from '@/lib/utils/battle/spell/pay/resource';
 import {
     layerRollDue,
@@ -190,14 +191,18 @@ function payForCast(
 
     const level = castLevel ?? spell.level;
 
-    const weighed = !!participant.spellcasting.layer?.weight;
+    const own = ownPayOf(rules, spell);
+
+    const layer = own ? undefined : participant.spellcasting.layer;
+
+    const weighed = !!layer?.weight;
 
     if (level < spell.level)
         throw new ContentError(API_ERRORS.SLOT_TOO_LOW, 422);
 
     const resource =
         (level > 0 || weighed) && !ritual
-            ? castResourceOf(rules, participant)
+            ? castResourceOf(rules, participant, spell)
             : undefined;
 
     if (!resource)
@@ -212,8 +217,6 @@ function payForCast(
 
     const picks = resource.picksSlot(participant);
 
-    const { layer } = participant.spellcasting;
-
     const reserve = !!layer && layer.pay !== 'system';
 
     // never health by default: it is paid only when the body names it
@@ -225,9 +228,9 @@ function payForCast(
                 : resource.slotKeyFor(participant, level)
             : undefined);
 
-    const own = ruleSystemOf(rules).magic.resource;
+    const slots = own ?? ruleSystemOf(rules).magic.resource;
 
-    if (picks && !slotKey && own?.picksSlot(participant))
+    if (picks && !slotKey && slots?.picksSlot(participant))
         throw new ContentError(API_ERRORS.OOC_CAST_NO_SLOT, 409);
 
     const choice = castChoice(rules, spell, slotKey);
@@ -246,12 +249,12 @@ function payForCast(
         (weighed ? rollCastTest(built, spell, rules) : undefined);
 
     const share = onSheet.share
-        ? halvable(onSheet.share, participant, slotKey)
+        ? halvable(onSheet.share, participant, slotKey, spell, rules)
         : roll && !roll.success
-          ? testFailShare(participant, slotKey)
+          ? testFailShare(participant, slotKey, spell, rules)
           : undefined;
 
-    const after = spendShare(rules, participant, choice, share);
+    const after = spendShare(rules, participant, spell, choice, share);
 
     const slotsBefore = participant.spellcasting.spellSlots;
 

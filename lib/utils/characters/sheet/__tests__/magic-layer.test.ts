@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { sheetMagic } from '../magic-layer';
 
+import '@/lib/test/install-systems';
+import { d6OwnPay, d6poolWith } from '@/lib/__tests__/fixtures/d6pool/extended';
 import { enableRealIntl } from '@/lib/i18n/test/next-intl-mock';
 import { makeParticipant } from '@/lib/utils/abilities/__tests__/fixtures';
 import { copyKey, MANA_KEY } from '@/lib/utils/battle/spell/pay/keys';
@@ -9,9 +11,26 @@ import { withVeiledLayer } from '@/lib/utils/battle/view/redaction/scales';
 import { scaleHero, scaleRules, SECRET } from '@/lib/utils/rules/__tests__/fixtures/scale-payment';
 import { DEFAULT_PRICES } from '@/lib/utils/rules/magic-layers/defaults';
 import { parseRules } from '@/lib/utils/rules/schema';
+import type { ResolvedRuleSystem } from '@/lib/utils/rules/systems';
 import type { BattleParticipant } from '@/types/battle';
 import type { CastLayer } from '@/types/battle/cast-layer';
 import type { BookSpell } from '@/types/content/spells';
+
+const base = vi.hoisted(() => ({
+    system: undefined as ResolvedRuleSystem | undefined,
+}));
+
+vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => {
+    const real = await importOriginal<
+        typeof import('@/lib/utils/rules/systems/lookup')
+    >();
+
+    return {
+        ...real,
+        ruleSystemOf: (rules: Parameters<typeof real.ruleSystemOf>[0]) =>
+            base.system ?? real.ruleSystemOf(rules),
+    };
+});
 
 const rules = parseRules({ system: { key: 'dnd5e' } });
 
@@ -189,6 +208,44 @@ describe('sheetMagic', () => {
 
         expect(layer?.casts?.bolt?.options).toEqual([
             { key: 'pay:1', label: 'battleWizards.spell.pay.veiled' },
+        ]);
+    });
+});
+
+describe('a spell the base pays for itself', () => {
+    const own: BookSpell = {
+        id: 'edge-bolt',
+        name: 'Edge bolt',
+        level: 1,
+        executionMode: 'utility',
+    };
+
+    const magicOf = (pay: CastLayer['pay']) => {
+        base.system = d6poolWith({ magic: { ownPay: d6OwnPay } });
+
+        const { magicLayer } = sheetMagic(hero({ pay }), rules, {
+            spells: [...spells, own],
+            casts: true,
+            translate: (ref) => JSON.stringify(ref),
+        });
+
+        base.system = undefined;
+
+        return magicLayer;
+    };
+
+    it('has no price and no picker of the campaign', () => {
+        const magic = magicOf('mana');
+
+        expect(magic?.prices).toHaveProperty('bolt');
+        expect(magic?.prices).not.toHaveProperty('edge-bolt');
+        expect(magic?.casts).not.toHaveProperty('edge-bolt');
+    });
+
+    it('has no charges of its own', () => {
+        expect(magicOf('charges')?.uses?.map((u) => u.spellId)).toEqual([
+            'bolt',
+            'ward',
         ]);
     });
 });

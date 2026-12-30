@@ -1,13 +1,32 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import '@/lib/test/install-systems';
+import { d6OwnPay, d6poolWith } from '@/lib/__tests__/fixtures/d6pool/extended';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { ResolvedRuleSystem } from '@/lib/utils/rules/systems';
 import {
     campaignPriceTag,
     levelPriceRow,
     paysWithoutSlots,
 } from '@/lib/utils/spells/campaign-price';
+
+const base = vi.hoisted(() => ({
+    system: undefined as ResolvedRuleSystem | undefined,
+}));
+
+vi.mock('@/lib/utils/rules/systems/lookup', async (importOriginal) => {
+    const real =
+        await importOriginal<
+            typeof import('@/lib/utils/rules/systems/lookup')
+        >();
+
+    return {
+        ...real,
+        ruleSystemOf: (rules: Parameters<typeof real.ruleSystemOf>[0]) =>
+            base.system ?? real.ruleSystemOf(rules),
+    };
+});
 
 type Layers = Ruleset['magicLayers'];
 
@@ -96,5 +115,24 @@ describe('campaignPriceTag', () => {
         ).toBeUndefined();
         expect(paysWithoutSlots(rules({ payment: 'charges' }))).toBe(true);
         expect(paysWithoutSlots(rules())).toBe(false);
+    });
+});
+
+describe('a spell the base pays for itself', () => {
+    const own = { id: 'edge-bolt', level: 2 };
+
+    const payments = ['mana', 'health', 'charges'] as const;
+
+    it.each(payments)('shows no price of the campaign by %s', (payment) => {
+        base.system = d6poolWith({ magic: { ownPay: d6OwnPay } });
+
+        const r = rules({ payment, prices, healthPrices: prices });
+
+        expect(campaignPriceTag(r, own)).toBeUndefined();
+        expect(levelPriceRow(r, [1, 2], own)).toBeUndefined();
+        expect(paysWithoutSlots(r, own)).toBe(false);
+        expect(campaignPriceTag(r, spell)).toBeDefined();
+        expect(paysWithoutSlots(r, spell)).toBe(true);
+        base.system = undefined;
     });
 });

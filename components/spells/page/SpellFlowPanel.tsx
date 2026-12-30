@@ -8,6 +8,7 @@ import { SpellUpcastTable } from './SpellUpcastTable';
 
 import { AbilityFlow } from '@/components/abilities/flow/AbilityFlow';
 import { HudPanel } from '@/components/hud/page';
+import type { PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
 import type { SpellFlowModel } from '@/lib/utils/spells/flow-model';
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
@@ -28,7 +29,13 @@ function Branch({ title, children }: { title: string; children: ReactNode }) {
     );
 }
 
-export function SpellFlowPanel({ flow }: { flow: SpellFlowModel }) {
+export function SpellFlowPanel({
+    flow,
+    spell,
+}: {
+    flow: SpellFlowModel;
+    spell?: PricedSpell;
+}) {
     const t = useTranslations('spells.view.flow');
 
     const effects = flow.effects.map((summary, i) => (
@@ -50,7 +57,7 @@ export function SpellFlowPanel({ flow }: { flow: SpellFlowModel }) {
                         </div>
                     </Column>
                     <Column title={t('howItWorks')}>
-                        <SpellFlowSteps steps={flow.steps} />
+                        <SpellFlowSteps steps={flow.steps} spell={spell} />
                     </Column>
                     <Column title={t('effect')}>
                         {split?.kind === 'save' && (
@@ -83,7 +90,12 @@ export function SpellFlowPanel({ flow }: { flow: SpellFlowModel }) {
                                 })}
                             </p>
                         )}
-                        {flow.upcast && <SpellUpcastTable upcast={flow.upcast} />}
+                        {flow.upcast && (
+                            <SpellUpcastTable
+                                upcast={flow.upcast}
+                                spell={spell}
+                            />
+                        )}
                     </Column>
                 </div>
             )}

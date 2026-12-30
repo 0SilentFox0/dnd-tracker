@@ -208,7 +208,7 @@ export function chooseSlot(
 ): ChosenSlot {
     const { legendaryAbility, free, grant } = source;
 
-    const resource = castResourceOf(ctx.meta.rules, caster);
+    const resource = castResourceOf(ctx.meta.rules, caster, spell);
 
     const chosen =
         resource &&
@@ -313,7 +313,7 @@ export function beginLongCast(
 ):
     | { result: MutationResult }
     | { caster: BattleParticipant; order: BattleParticipant[] } {
-    const resource = castResourceOf(ctx.meta.rules, caster);
+    const resource = castResourceOf(ctx.meta.rules, caster, spell);
 
     const gate =
         opts.hasGrant || !resource

@@ -3,6 +3,7 @@ import {
     castChoice,
     type PricedSpell,
 } from '@/lib/utils/battle/spell/pay/choice';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import {
     type PricedLayer,
     type PriceTag,
@@ -40,7 +41,7 @@ export function campaignPriceTag(
     rules: PriceRules,
     spell: PricedSpell
 ): TextRef | undefined {
-    const layer = campaignLayer(rules);
+    const layer = ownPayOf(rules, spell) ? undefined : campaignLayer(rules);
 
     const tag = layer && priceTagOf(rules, layer, castChoice(rules, spell));
 
@@ -65,9 +66,12 @@ export function campaignPriceTag(
 /** A row of prices by spell level, where the price follows the level */
 export function levelPriceRow(
     rules: PriceRules,
-    levels: readonly number[]
+    levels: readonly number[],
+    spell?: PricedSpell
 ): { label: TextRef | string; costs: (number | string)[] } | undefined {
-    const layer = campaignLayer(rules);
+    const layer = ownPayOf(rules, spell ?? null)
+        ? undefined
+        : campaignLayer(rules);
 
     if (!layer || layer.weight || layer.pay === 'charges') return undefined;
 
@@ -90,5 +94,10 @@ export function levelPriceRow(
 }
 
 /** The campaign counts spells by something other than the slots of the base */
-export const paysWithoutSlots = (rules: PriceRules): boolean =>
-    !!rules.magicLayers && layersInForce(rules).payment !== 'system';
+export const paysWithoutSlots = (
+    rules: PriceRules,
+    spell?: PricedSpell
+): boolean =>
+    !ownPayOf(rules, spell ?? null) &&
+    !!rules.magicLayers &&
+    layersInForce(rules).payment !== 'system';

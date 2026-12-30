@@ -4,18 +4,21 @@ import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { useCampaignPricing } from '@/lib/hooks/spells';
+import type { PricedSpell } from '@/lib/utils/battle/spell/pay/choice';
 import type { SpellFlowModel } from '@/lib/utils/spells/flow-model';
 
 export function SpellUpcastTable({
     upcast,
+    spell,
 }: {
     upcast: NonNullable<SpellFlowModel['upcast']>;
+    spell?: PricedSpell;
 }) {
     const t = useTranslations('spells.view.upcast');
 
     const campaignId = useParams<{ id?: string }>()?.id ?? '';
 
-    const pricing = useCampaignPricing(campaignId);
+    const pricing = useCampaignPricing(campaignId, spell);
 
     const price = pricing.priceRow(upcast.levels);
 

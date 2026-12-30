@@ -10,7 +10,7 @@ import {
 } from '@/lib/utils/spells/campaign-price';
 
 /** What the campaign takes for spells, for screens with no caster; rules are one cached query */
-export function useCampaignPricing(campaignId: string) {
+export function useCampaignPricing(campaignId: string, spell?: PricedSpell) {
     const { data: rules } = useCampaignRules(campaignId);
 
     const text = useText();
@@ -21,9 +21,9 @@ export function useCampaignPricing(campaignId: string) {
 
             return tag && text(tag);
         },
-        byLevel: !!rules && paysWithoutSlots(rules),
-        priceRow: (levels: readonly number[]) => {
-            const row = rules && levelPriceRow(rules, levels);
+        byLevel: !!rules && paysWithoutSlots(rules, spell),
+        priceRow: (levels: readonly number[], priced = spell) => {
+            const row = rules && levelPriceRow(rules, levels, priced);
 
             return row && { label: text(row.label), costs: row.costs };
         },

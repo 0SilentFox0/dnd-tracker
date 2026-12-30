@@ -49,7 +49,7 @@ export function reserveOf(
                 .map((r) => ({
                     ...r,
                     value: valueOf(r.level),
-                    ...(castResourceOf(rules, p)?.poolLabel?.(r.key) && {
+                    ...(castResourceOf(rules, p, null)?.poolLabel?.(r.key) && {
                         apart: true,
                     }),
                 }))

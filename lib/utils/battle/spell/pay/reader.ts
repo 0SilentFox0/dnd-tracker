@@ -1,4 +1,5 @@
 import { castChoice, type PricedSpell } from './choice';
+import { ownPayOf } from './own-pay';
 import { isFree } from './price';
 import { castResourceOf } from './resource';
 
@@ -31,7 +32,7 @@ export const payOptions = (
     caster: BattleParticipant,
     spell: PricedSpell
 ): CastOption[] =>
-    castResourceOf(rules, caster)?.options?.(
+    castResourceOf(rules, caster, spell)?.options?.(
         caster,
         castChoice(rules, spell)
     ) ?? [];
@@ -42,11 +43,11 @@ export function canAfford(
     caster: BattleParticipant,
     spell: PricedSpell
 ): boolean {
-    const resource = castResourceOf(rules, caster);
+    const resource = castResourceOf(rules, caster, spell);
 
     if (!resource) return true;
 
-    const layer = layerOf(caster);
+    const layer = ownPayOf(rules, spell) ? undefined : layerOf(caster);
 
     const choice = castChoice(rules, spell);
 

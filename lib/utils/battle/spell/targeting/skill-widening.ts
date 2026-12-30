@@ -198,7 +198,7 @@ export const upcastExtra = (
 ): number =>
     (mapCtx.castLevel !== undefined &&
     mapCtx.upcastTargets &&
-    casterPicksSlot(caster, mapCtx.rules)
+    casterPicksSlot(caster, mapCtx.rules, spell)
         ? mapCtx.upcastTargets *
           ruleSystemOf(mapCtx.rules).magic.upcast.steps(
               spell.level,

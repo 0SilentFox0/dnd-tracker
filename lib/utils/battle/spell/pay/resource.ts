@@ -1,7 +1,9 @@
 import { chargesResource } from './charges';
+import type { PricedSpell } from './choice';
 import { copiesResource } from './copies';
 import { healthResource, withHealth } from './health';
 import { manaResource } from './mana';
+import { ownPayOf } from './own-pay';
 import { reserveResource } from './reserve';
 import { scaleResource } from './scale';
 
@@ -62,11 +64,16 @@ function layerResource(
     }
 }
 
-/** What pays for the caster's spells: the system's resource unless the campaign marked the hero otherwise */
+/** The base's own resource of the spell, else what the hero is marked with; `null`: their spells in general */
 export function castResourceOf(
     rules: ResourceRules,
-    caster: BattleParticipant
+    caster: BattleParticipant,
+    spell: PricedSpell | null
 ): RuleSystemMagicResource | undefined {
+    const own = ownPayOf(rules, spell);
+
+    if (own) return own;
+
     const layer = caster.spellcasting?.layer;
 
     if (!layer || caster.basicInfo.sourceType === ParticipantSourceType.UNIT)

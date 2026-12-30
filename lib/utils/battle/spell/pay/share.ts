@@ -1,3 +1,5 @@
+import type { PricedSpell } from './choice';
+import { ownPayOf } from './own-pay';
 import { isFree, priceOf } from './price';
 import { castResourceOf } from './resource';
 
@@ -42,21 +44,34 @@ const canHalve = (
 export const halvable = (
     share: CastShare,
     caster: BattleParticipant,
-    slotKey: string | undefined
+    slotKey: string | undefined,
+    spell: PricedSpell,
+    rules: Pick<Ruleset, 'system'>
 ): CastShare =>
-    share === 'half' && !canHalve(caster, slotKey) ? 'full' : share;
+    share === 'half' && (ownPayOf(rules, spell) || !canHalve(caster, slotKey))
+        ? 'full'
+        : share;
 
 /** The share of the price a failed test of the base takes */
 export const testFailShare = (
     caster: BattleParticipant,
-    slotKey: string | undefined
+    slotKey: string | undefined,
+    spell: PricedSpell,
+    rules: Pick<Ruleset, 'system'>
 ): CastShare =>
-    halvable(caster.spellcasting.layer?.testFail ?? 'full', caster, slotKey);
+    halvable(
+        caster.spellcasting.layer?.testFail ?? 'full',
+        caster,
+        slotKey,
+        spell,
+        rules
+    );
 
 /** Takes `share` of the price of the cast; the caster is expected to afford the full one */
 export function spendShare(
     rules: Pick<Ruleset, 'system' | 'magicLayers'>,
     caster: BattleParticipant,
+    spell: PricedSpell,
     choice: CastResourceChoice,
     share: CastShare = 'full'
 ): BattleParticipant {
@@ -64,15 +79,19 @@ export function spendShare(
 
     if (share === 'none') return caster;
 
-    if (share === 'full' || !layer)
-        return castResourceOf(rules, caster)?.spend(caster, choice) ?? caster;
+    if (share === 'full' || !layer || ownPayOf(rules, spell))
+        return (
+            castResourceOf(rules, caster, spell)?.spend(caster, choice) ??
+            caster
+        );
 
     const cheap = {
         ...caster,
         spellcasting: { ...caster.spellcasting, layer: halfLayer(layer) },
     };
 
-    const after = castResourceOf(rules, cheap)?.spend(cheap, choice) ?? cheap;
+    const after =
+        castResourceOf(rules, cheap, spell)?.spend(cheap, choice) ?? cheap;
 
     return { ...after, spellcasting: { ...after.spellcasting, layer } };
 }

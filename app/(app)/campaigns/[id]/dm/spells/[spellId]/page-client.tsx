@@ -46,7 +46,7 @@ export function SpellPageClient({
                                     query={profile}
                                 />
                             </HudPanel>
-                            <SpellFlowPanel flow={flow} />
+                            <SpellFlowPanel flow={flow} spell={spell} />
                             <SpellKnownBy units={knownBy} unitHref={hrefs.unit} />
                         </div>
                     )

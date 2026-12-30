@@ -16,6 +16,7 @@ import { assertCan } from '@/lib/server/content/access';
 import { ContentError } from '@/lib/server/content/errors';
 import type { Actor } from '@/lib/utils/api/access/actor';
 import { NEED } from '@/lib/utils/api/access/need';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import { isRecord } from '@/lib/utils/common/records/is-record';
 import { autoCopies } from '@/lib/utils/rules/magic-layers/convert/copies';
@@ -34,6 +35,8 @@ import {
 } from '@/lib/utils/rules/magic-layers/payment-lock';
 import type { Ruleset, RulesetPatch } from '@/lib/utils/rules/schema';
 import { parseRules } from '@/lib/utils/rules/schema';
+import { ruleSystemOf } from '@/lib/utils/rules/systems';
+import { SpellCastingTimeSchema } from '@/lib/utils/spells/model/schema';
 import type { BattleParticipant } from '@/types/battle';
 import type { MagicConversion } from '@/types/magic-conversion';
 
@@ -142,9 +145,24 @@ export async function autoCopiesFor(
         (
             await prisma.spell.findMany({
                 where: { campaignId, id: { in: ids } },
-                select: { id: true, level: true, name: true },
+                select: {
+                    id: true,
+                    level: true,
+                    name: true,
+                    ...(ruleSystemOf(rules).magic.ownPay && { casting: true }),
+                },
             })
-        ).map((s) => [s.id, s])
+        )
+            .filter(
+                (s) =>
+                    !ownPayOf(rules, {
+                        id: s.id,
+                        level: s.level,
+                        casting: SpellCastingTimeSchema.safeParse(s.casting)
+                            .data,
+                    })
+            )
+            .map((s) => [s.id, s])
     );
 
     return new Map(

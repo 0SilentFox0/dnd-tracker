@@ -115,7 +115,7 @@ function affordable(
 ): boolean {
     if (!canPay(actor, costOfSpell(spell.definition), rules)) return false;
 
-    const resource = castResourceOf(rules, actor);
+    const resource = castResourceOf(rules, actor, spell);
 
     if (!resource) return true;
 

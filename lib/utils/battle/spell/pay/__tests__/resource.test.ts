@@ -65,7 +65,7 @@ function hero(patch: Partial<CastLayer>, sheet: Sheet = {}): BattleParticipant {
 }
 
 const resourceOf = (p: BattleParticipant) => {
-    const resource = castResourceOf(rules, p);
+    const resource = castResourceOf(rules, p, null);
 
     if (!resource) throw new Error('no resource');
 
@@ -138,7 +138,7 @@ describe('castResourceOf', () => {
     const system = ruleSystemOf(rules).magic.resource;
 
     it('is the system resource itself without a mark', () => {
-        expect(castResourceOf(rules, makeParticipant({ id: 'c' }))).toBe(
+        expect(castResourceOf(rules, makeParticipant({ id: 'c' }), null)).toBe(
             system
         );
     });
@@ -148,7 +148,7 @@ describe('castResourceOf', () => {
 
         unit.basicInfo.sourceType = ParticipantSourceType.UNIT;
 
-        expect(castResourceOf(rules, unit)).toBe(system);
+        expect(castResourceOf(rules, unit, null)).toBe(system);
     });
 
     it('lets a free payment through', () => {

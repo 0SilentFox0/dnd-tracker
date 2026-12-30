@@ -86,7 +86,7 @@ const cast = (
 ) => {
     const choice = castChoice(rules, { id: `s${level}`, level }, slotKey);
 
-    return castResourceOf(rules, p)?.spend(p, choice) ?? p;
+    return castResourceOf(rules, p, null)?.spend(p, choice) ?? p;
 };
 
 const usedMana = (p: BattleParticipant) =>

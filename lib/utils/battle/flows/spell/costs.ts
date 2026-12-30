@@ -2,6 +2,7 @@ import type { SlotOption } from './flow-types';
 
 import { spellLevelRoman } from '@/lib/constants/spells/spells';
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { ownPayOf } from '@/lib/utils/battle/spell/pay/own-pay';
 import {
     canAfford,
     isFallbackHealth,
@@ -30,26 +31,31 @@ export function slotOptions(
     spellId = '',
     casting?: object | null
 ): SlotOption[] {
-    if (caster && layerOf(caster))
-        return casterPicksSlot(caster, rules)
-            ? payOptions(rules, caster, {
-                  id: spellId,
-                  level: spellLevel,
-                  casting,
-              }).map(({ key, castLevel, left, label }) => ({
-                  key,
-                  castLevel,
-                  left,
-                  label,
-                  ...(isFallbackHealth(caster, key) && {
-                      explicit: true as const,
-                  }),
-              }))
+    const spell = { id: spellId, level: spellLevel, casting };
+
+    if (caster && (layerOf(caster) || ownPayOf(rules, spell)))
+        return casterPicksSlot(caster, rules, spell)
+            ? payOptions(rules, caster, spell).map(
+                  ({ key, castLevel, left, label }) => ({
+                      key,
+                      castLevel,
+                      left,
+                      label,
+                      ...(isFallbackHealth(caster, key) && {
+                          explicit: true as const,
+                      }),
+                  })
+              )
             : [];
 
     const slots = caster?.spellcasting?.spellSlots;
 
-    if (!caster || !slots || !casterPicksSlot(caster, rules) || spellLevel < 1)
+    if (
+        !caster ||
+        !slots ||
+        !casterPicksSlot(caster, rules, spell) ||
+        spellLevel < 1
+    )
         return [];
 
     return slotRestoreOrder(slots).flatMap((key) => {
@@ -67,7 +73,7 @@ export function slotOptions(
                 castLevel,
                 left,
                 label: textRef(
-                    castResourceOf(rules, caster)?.poolLabel?.(key) ??
+                    castResourceOf(rules, caster, null)?.poolLabel?.(key) ??
                         'battleWizards.flow.slot.circle',
                     { level: castLevel }
                 ),
@@ -104,13 +110,15 @@ export const spellBlockedBySlots = (
 ): boolean => {
     if (!caster || free) return false;
 
-    if (layerOf(caster))
-        return !canAfford(rules, caster, { id: spellId, level, casting });
+    const spell = { id: spellId, level, casting };
+
+    if (layerOf(caster) || ownPayOf(rules, spell))
+        return !canAfford(rules, caster, spell);
 
     if (level <= 0) return false;
 
     return (
-        casterPicksSlot(caster, rules) &&
+        casterPicksSlot(caster, rules, spell) &&
         !casterUsesUniversalSlot(caster) &&
         slotOptions(caster, level, rules).length === 0
     );

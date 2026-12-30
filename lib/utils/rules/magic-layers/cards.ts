@@ -143,7 +143,7 @@ function exampleCast(rules: Ruleset, hero: BattleParticipant) {
         }
     );
 
-    const resource = castResourceOf(rules, caster);
+    const resource = castResourceOf(rules, caster, null);
 
     // the made-up spell has no casting of its own to weigh
     const choice = {

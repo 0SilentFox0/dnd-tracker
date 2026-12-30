@@ -1,16 +1,21 @@
 import { D6POOL_RESOLVED, D6POOL_SLOT } from './definition';
 
 import { textRef } from '@/lib/i18n/translate/text-ref';
+import { poolLeft } from '@/lib/utils/abilities/engine/core/run/usage';
 import { type Degree, isPass } from '@/lib/utils/battle/common/degree';
 import { noSaves } from '@/lib/utils/battle/saves/none';
 import type { RuleSystemSaves } from '@/lib/utils/battle/saves/types';
+import { takeFromPool } from '@/lib/utils/battle/spell/pay/pool-use';
 import { rollDie } from '@/lib/utils/common/dice';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { budgetRow } from '@/lib/utils/rules/action-budgets/defaults';
 import type { ResolvedRuleSystem } from '@/lib/utils/rules/systems';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types/combat';
 import type { SystemLimits } from '@/lib/utils/rules/systems/types/limits';
-import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types/magic';
+import type {
+    RuleSystemMagic,
+    RuleSystemMagicResource,
+} from '@/lib/utils/rules/systems/types/magic';
 
 export const d6Degree: NonNullable<RuleSystemCombat['degree']> = ({
     total,
@@ -54,6 +59,21 @@ export const d6Mitigate: NonNullable<RuleSystemCombat['mitigate']> = ({
         ],
     };
 };
+
+/** `edge-bolt` is paid with a point of the edge pool, whatever the campaign pays spells with */
+export const D6POOL_EDGE_PAY: RuleSystemMagicResource = {
+    picksSlot: () => false,
+    canCast: (p) =>
+        (poolLeft(p, 'edge') ?? 0) > 0
+            ? { ok: true }
+            : { ok: false, error: 'no edge left' },
+    spend: (p) => takeFromPool(p, 'edge', 1),
+    slotKeyFor: () => undefined,
+    hasAvailable: (p) => (poolLeft(p, 'edge') ?? 0) > 0,
+};
+
+export const d6OwnPay: NonNullable<RuleSystemMagic['ownPay']> = ({ id }) =>
+    id === 'edge-bolt' ? D6POOL_EDGE_PAY : undefined;
 
 /** d6 saves judged by degrees: one die against the DC */
 export const D6POOL_SAVES: RuleSystemSaves = {
@@ -109,6 +129,7 @@ export const d6poolWith = (patch: {
 
 /** Every optional hook at once; grows with the core's seams */
 export const D6POOL_EXTENDED: ResolvedRuleSystem = d6poolWith({
+    magic: { ownPay: d6OwnPay },
     limits: {
         spellRank: { min: 0, max: 3 },
         dc: { min: 1, max: 12 },

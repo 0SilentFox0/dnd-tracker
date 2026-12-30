@@ -64,7 +64,13 @@ export function layerRoll(
 
     const { cost, effects } = roll.onFail;
 
-    const paid = halvable(cost, state.caster, params.slotKey);
+    const paid = halvable(
+        cost,
+        state.caster,
+        params.slotKey,
+        state.spell,
+        params.rules
+    );
 
     return {
         passed,
