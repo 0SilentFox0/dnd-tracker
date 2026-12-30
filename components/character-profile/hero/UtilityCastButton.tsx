@@ -131,15 +131,22 @@ function PaymentChips({
 function CastFooter({
     disabled,
     onCast,
-    reason,
+    reason: refused,
+    failure,
     destination,
 }: {
     disabled: boolean;
     onCast: () => void;
     reason: string | undefined;
+    failure: Error | null;
     destination?: { any: boolean; choose: () => void };
 }) {
     const t = useTranslations('characterProfile.spellBook');
+
+    const tStates = useTranslations('common.states');
+
+    const reason =
+        refused ?? (failure ? errorMessage(failure, tStates('error')) : null);
 
     return (
         <SpellPageFooter>
@@ -224,8 +231,6 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
             ?.querySelector<HTMLElement>('button, select, input')
             ?.focus({ preventScroll: true });
 
-    const tStates = useTranslations('common.states');
-
     const [picked, setPicked] = useState(String(spell.level));
 
     const [ritual, setRitual] = useState(false);
@@ -304,12 +309,8 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                         })
                     )
                 }
-                reason={
-                    payment.reason ??
-                    (targets.travels && destinations.isError
-                        ? errorMessage(destinations.error, tStates('error'))
-                        : undefined)
-                }
+                reason={payment.reason}
+                failure={targets.travels ? destinations.error : null}
                 destination={
                     targets.travels && !markerId && destinations.data
                         ? {

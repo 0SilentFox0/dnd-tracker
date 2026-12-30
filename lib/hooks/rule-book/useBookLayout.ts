@@ -58,7 +58,10 @@ function rowsOf(block: RuleBlock) {
 const splitBlockOf = (block: RuleBlock): SplitBlock => ({
     atoms: blockAtoms(block),
     rows: rowsOf(block),
-    keepWithNext: block.kind === 'ribbon' || block.kind === 'chapter',
+    keepWithNext:
+        block.kind === 'ribbon' ||
+        block.kind === 'chapter' ||
+        (block.kind === 'node' && block.node.type === 'heading'),
     slack: block.kind === 'node' ? TEXT_SLACK : 0,
     splitInPlace: block.kind === 'node',
     ...(block.kind === 'contents' && {
