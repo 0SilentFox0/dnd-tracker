@@ -17,9 +17,11 @@ function scaleTallBlocks(flow: HTMLElement) {
 
     flow.style.columns = '';
 
+    const room = parseFloat(getComputedStyle(flow).height);
+
     keeps.forEach((el, i) => {
-        if (flow.clientHeight > 0 && heights[i] > flow.clientHeight)
-            el.style.zoom = String(flow.clientHeight / heights[i]);
+        if (room > 0 && heights[i] > room)
+            el.style.zoom = String(room / heights[i]);
     });
 }
 

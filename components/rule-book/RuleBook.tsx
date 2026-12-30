@@ -18,6 +18,9 @@ const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
 /** The row of bookmarks and search above the book */
 const BAR = 52;
 
+// rounding of glyph boxes must not push the last line over the edge
+const RESERVE = 2;
+
 export function RuleBook({
     campaignId,
     sections,
@@ -54,7 +57,7 @@ export function RuleBook({
         measureRef,
     } = useRuleBook(sections, {
         step,
-        pageHeight: page.height,
+        pageHeight: Math.max(0, page.height - RESERVE),
         pageWidth: page.width,
         notes,
     });

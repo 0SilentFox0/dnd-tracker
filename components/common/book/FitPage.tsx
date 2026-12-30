@@ -8,6 +8,9 @@ const PASSES = 4;
 
 const MIN_ZOOM = 0.2;
 
+// fractional and untouched by the 3D turn, unlike clientHeight and the client rect
+const heightOf = (el: HTMLElement) => parseFloat(getComputedStyle(el).height);
+
 function fit(frame: HTMLElement, content: HTMLElement) {
     let zoom = 1;
 
@@ -15,11 +18,11 @@ function fit(frame: HTMLElement, content: HTMLElement) {
 
     for (let pass = 0; pass < PASSES && frame.clientHeight > 0; pass++) {
         const over = Math.max(
-            content.scrollHeight / (frame.clientHeight / zoom),
+            (heightOf(content) * zoom) / heightOf(frame),
             content.scrollWidth / content.clientWidth
         );
 
-        if (!(over > 1.005) || zoom <= MIN_ZOOM) break;
+        if (!(over > 1.001) || zoom <= MIN_ZOOM) break;
 
         zoom = Math.max(MIN_ZOOM, zoom / over);
         content.style.zoom = String(zoom);

@@ -103,8 +103,9 @@
 .book-page[data-side='left']::before { right: 0; border-right: 0; }
 .book-page[data-side='right']::before { left: 0; border-left: 0; }
 
-.book-page-body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-.book-fit { height: 100%; overflow: hidden; }
+/* the clip stands off the content: shadows, borders and glyph tails that touch the edge stay whole */
+.book-page-body { position: relative; flex: 1; min-height: 0; margin: -12px; padding: 12px; overflow: hidden; }
+.book-fit { height: 100%; }
 .book-column { display: flex; flex-direction: column; gap: 16px; overflow-wrap: break-word; }
 .book-column > div { min-width: 0; }
 .book-marks { flex: 1; align-self: flex-end; min-width: 0; font-family: var(--font-hud-book), Georgia, serif; }

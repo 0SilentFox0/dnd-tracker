@@ -27,7 +27,8 @@
 .spellbook-dialog[data-slot='sheet'] > div:has(.sb) { padding: 0 6px max(6px, env(safe-area-inset-bottom)); }
 
 .sb-list, .sb-detail { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.sb-viewport { flex: 1; min-height: 0; overflow: clip; }
+/* room for what touches the edge; the column gap stays wider than this */
+.sb-viewport { flex: 1; min-height: 0; margin: -12px; padding: 12px; overflow: clip; }
 /* one column of the page height: what does not fit goes to further columns, a page each (gap as in useColumnPages) */
 .sb-flow { height: 100%; columns: 1; column-gap: 40px; column-fill: auto; translate: calc(var(--sb-page, 0) * (-100% - 40px)) 0; orphans: 2; widows: 2; }
 .sb-keep, .sb-flow :is(img, button, label, table) { break-inside: avoid; }
@@ -35,7 +36,8 @@
 .sb-footer:has(button, p) { padding-top: 8px; }
 .sb-footer-slot { flex: 1; min-width: 0; }
 .sb-back { display: flex; flex: none; width: 44px; height: 48px; align-items: center; justify-content: center; border-width: 1px; }
-.sb-head { display: flex; flex-direction: column; }
+/* above the bleed of the viewport */
+.sb-head { position: relative; z-index: 1; display: flex; flex-direction: column; }
 /* rows have fixed heights, the pages are counted by them */
 .sb-list .book-column { gap: 0; }
 
