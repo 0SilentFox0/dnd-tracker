@@ -75,7 +75,6 @@
     "saveRoll": "Рятівний кидок: {ability}",
     "saveShort": "Рятунок",
     "skills": "НАВИЧКИ",
-    "passiveChip": "{skill} (пасивне)",
     "languages": "Мови: {list}",
     "proficiencies": "Володіння: {list}",
     "untrained": "Навичка не розвинена: тест неможливий",

@@ -75,7 +75,6 @@
     "saveRoll": "{ability} saving throw",
     "saveShort": "Save",
     "skills": "SKILLS",
-    "passiveChip": "{skill} (passive)",
     "languages": "Languages: {list}",
     "proficiencies": "Proficiencies: {list}",
     "untrained": "Untrained skill: the test is not possible",
