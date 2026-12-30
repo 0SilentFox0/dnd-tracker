@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 
 import { RulesTocFilter } from '../RulesTocFilter';
 import { useRulesBuilder } from './builder-context';
-import { ConflictSummary } from './ConflictSummary';
 import { RULES_PAGE_CLASS } from './frame';
 import { GroupCard } from './GroupCard';
+import { LazyConflictSummary } from './LazyConflictSummary';
 import { RulesUnsavedStrip } from './RulesSaveBar';
 import { RulesSearchResults } from './RulesSearchResults';
 import { SimulatorButton } from './SimulatorButton';
@@ -68,7 +68,7 @@ export function RulesDashboard() {
                 </div>
             </header>
             <RulesUnsavedStrip />
-            <ConflictSummary />
+            <LazyConflictSummary />
             {query.trim() ? (
                 <RulesSearchResults query={query} />
             ) : (
