@@ -97,7 +97,7 @@ export function RuleBook({
             {preview && (
                 <PlayerViewStrip
                     campaignId={campaignId}
-                    chapter={chapter}
+                    place={{ section: section.id, chapter }}
                     noLore={preview.noLore}
                 />
             )}

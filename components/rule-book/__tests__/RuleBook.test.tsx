@@ -102,6 +102,9 @@ describe('RuleBook', () => {
 
         fireEvent.keyDown(window, { key: 'ArrowRight' });
         expect(window.location.hash).toBe('#book-system');
+        expect(screen.getByRole('link').getAttribute('href')).toBe(
+            '/campaigns/c/dm/rules/world?section=lore&chapter=history'
+        );
     });
 
     it('keeps the arrows quiet in the search and finds a card', () => {
