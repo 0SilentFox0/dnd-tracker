@@ -6,10 +6,14 @@ import { serverSpellMutation } from '@/lib/server/battles/mutations/spell/spell-
 
 export const serverCounterWindowMutation = (
     deps: Partial<CounterWindowDeps> = {}
-) =>
-    createCounterWindowMutation({
+) => {
+    const mutate = createCounterWindowMutation({
         spell: (options) => serverSpellMutation(undefined, options),
         attack: (ctx, body, resume, replay) =>
             serverAttackMutation(undefined, replay)(ctx, body, resume),
         ...deps,
     });
+
+    // Declared here so route-guards sees the replayed cast and attack behind this operation
+    return (...args: Parameters<typeof mutate>) => mutate(...args);
+};

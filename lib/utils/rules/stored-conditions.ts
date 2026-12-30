@@ -8,3 +8,12 @@ const NONE: Custom = [];
 export const storedCustomConditions = (
     source: Partial<Pick<Ruleset, 'conditions'>> | undefined
 ): Custom => source?.conditions?.custom ?? NONE;
+
+/** `section` with the DM's own conditions of `source` */
+export const withStoredConditions = (
+    section: Ruleset['conditions'],
+    source: Pick<Ruleset, 'conditions'>
+): Ruleset['conditions'] => ({
+    ...section,
+    custom: source.conditions.custom,
+});

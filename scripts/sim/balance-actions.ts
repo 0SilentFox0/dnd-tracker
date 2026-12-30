@@ -1,5 +1,6 @@
 import type { Spell } from '@prisma/client';
 
+import '@/lib/server/systems/registry';
 import { SIM_LIMITS } from '@/lib/constants/battle/simulation';
 import { prisma } from '@/lib/db';
 import {

@@ -3,10 +3,7 @@
 import { useSimNumbers } from './useSimNumbers';
 
 import { useTranslator } from '@/lib/i18n/react/use-translator';
-import type {
-    SideSummary,
-    SimPack,
-} from '@/lib/utils/battle/simulation/types';
+import type { SideSummary, SimPack } from '@/lib/utils/battle/simulation/types';
 
 const COLUMNS = ['downRate', 'damage', 'hpShare'] as const;
 
@@ -46,7 +43,7 @@ export function HeroRows({
                     return (
                         <li
                             key={hero.id}
-                            className={`rounded-md border border-hud-rule p-3 sm:rounded-none sm:border-0 sm:border-t sm:px-0 sm:py-1.5 ${GRID}`}
+                            className={`rounded-lg border border-hud-rule p-3 sm:rounded-none sm:border-0 sm:border-t sm:px-0 sm:py-1.5 ${GRID}`}
                         >
                             <p className="truncate text-hud-ink">
                                 {heroes.find((h) => h.id === hero.id)?.name}

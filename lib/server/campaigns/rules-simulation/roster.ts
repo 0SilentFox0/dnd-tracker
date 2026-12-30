@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import 'server-only';
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import {
@@ -28,7 +30,6 @@ import type {
 } from '@/lib/utils/battle/types/participant';
 import { readResources } from '@/lib/utils/characters/resources/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
-import type { BattlePreparationParticipant } from '@/types/battle';
 
 export interface EnemyPick {
     unitId: string;
@@ -59,6 +60,13 @@ export async function loadSimHeroes(campaignId: string, heroIds?: string[]) {
     return rows;
 }
 
+const storedSlot = z.object({
+    id: z.string(),
+    type: z.string(),
+    side: z.string().optional(),
+    quantity: z.number().optional(),
+});
+
 async function battlePicks(
     campaignId: string,
     battleId: string
@@ -70,17 +78,16 @@ async function battlePicks(
 
     if (!battle) throw new ContentError(API_ERRORS.BATTLE_NOT_FOUND, 404);
 
-    const setup = Array.isArray(battle.participants)
-        ? (battle.participants as unknown as BattlePreparationParticipant[])
-        : [];
+    const rows = Array.isArray(battle.participants) ? battle.participants : [];
 
-    return setup
-        .filter(
-            (p) =>
-                p.type === ParticipantSourceType.UNIT &&
-                p.side !== ParticipantSide.ALLY
-        )
-        .map((p) => ({ unitId: p.id, quantity: p.quantity || 1 }));
+    return rows.flatMap((row) => {
+        const p = storedSlot.safeParse(row).data;
+
+        return p?.type === ParticipantSourceType.UNIT &&
+            p.side !== ParticipantSide.ALLY
+            ? [{ unitId: p.id, quantity: p.quantity || 1 }]
+            : [];
+    });
 }
 
 /** The enemies the simulator picks itself, weighed by the saved rules */

@@ -8,6 +8,7 @@ import { READY_MECHANICS } from '@/lib/utils/rules/mechanics/ready/catalog';
 import { freeScaleId } from '@/lib/utils/rules/scales/free-id';
 import type { Scale } from '@/lib/utils/rules/scales/schema';
 import { parseRules, type Ruleset } from '@/lib/utils/rules/schema';
+import { withStoredConditions } from '@/lib/utils/rules/stored-conditions';
 
 /** The DM's own entries stay switched off; ready ones come back as `standard` has them */
 function restored<T extends { id: string; ready?: string; enabled: boolean }>(
@@ -111,8 +112,6 @@ export function applyStandard(rules: Ruleset): {
 } {
     const standard = parseRules(initialRules(rules.system));
 
-    const { custom } = rules.conditions;
-
     const next: Ruleset = {
         ...standard,
         ...withStandardEntries(rules, standard),
@@ -120,7 +119,7 @@ export function applyStandard(rules: Ruleset): {
         // `initialRules` has none, so the template's crit tables would be emptied
         tables: rules.tables,
         defaultAttacks: rules.defaultAttacks,
-        conditions: { ...standard.conditions, custom },
+        conditions: withStoredConditions(standard.conditions, rules),
     };
 
     return {

@@ -212,6 +212,32 @@ function magicConvertLog(d: Record<string, unknown>): DescribedLog {
     };
 }
 
+function spellCastLog(d: Record<string, unknown>): DescribedLog {
+    const test = d.test as { success?: boolean; mishap?: boolean };
+
+    const travel = d.travel as SpellTravel | undefined;
+
+    if (travel && typeof travel === 'object')
+        return describeSpellTravel(String(d.name ?? ''), travel);
+
+    return {
+        key: 'rest.log.spellCast',
+        params: {
+            spell: String(d.name ?? ''),
+            level: typeof d.castLevel === 'number' ? d.castLevel : 0,
+            ritual: d.ritual ? 'yes' : 'no',
+            test:
+                test && typeof test === 'object'
+                    ? test.success
+                        ? 'success'
+                        : 'failure'
+                    : 'none',
+            mishap:
+                test && typeof test === 'object' && test.mishap ? 'yes' : 'no',
+        },
+    };
+}
+
 /** A line written before a builtin module was switched off keeps its describer */
 const describersOf = ({ system }: Ruleset) =>
     [system, { key: system.key, modules: [] }].flatMap(
@@ -263,8 +289,9 @@ export function describeCharacterLog(
         case 'session':
             return { key: 'rest.log.session' };
         case 'short_rest':
+            return restLog('short', d);
         case 'long_rest':
-            return restLog(e.kind === 'short_rest' ? 'short' : 'long', d);
+            return restLog('long', d);
         case 'rest_closed':
             return { key: 'rest.log.restClosed' };
         case 'xp':
@@ -294,32 +321,8 @@ export function describeCharacterLog(
             return magicConvertLog(d);
         case 'choices_edit':
             return { key: 'rest.log.choicesEdit' };
-        case 'spell_cast': {
-            const test = d.test as { success?: boolean; mishap?: boolean };
-
-            const travel = d.travel as SpellTravel | undefined;
-
-            if (travel && typeof travel === 'object')
-                return describeSpellTravel(String(d.name ?? ''), travel);
-
-            return {
-                key: 'rest.log.spellCast',
-                params: {
-                    spell: String(d.name ?? ''),
-                    level: num('castLevel'),
-                    ritual: yes(d.ritual),
-                    test:
-                        test && typeof test === 'object'
-                            ? test.success
-                                ? 'success'
-                                : 'failure'
-                            : 'none',
-                    mishap: yes(
-                        test && typeof test === 'object' && test.mishap
-                    ),
-                },
-            };
-        }
+        case 'spell_cast':
+            return spellCastLog(d);
         case 'dm_request':
             return {
                 key: 'rest.log.dmRequest',

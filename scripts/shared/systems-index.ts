@@ -12,6 +12,7 @@ import {
     OPEN,
     upper,
 } from './systems-index-facts';
+import { LAZY_ROOT_SPECS } from './systems-index-lazy-roots';
 import { imp, SCHEMA_ROOT_SPECS } from './systems-index-schema-roots';
 
 interface BlockSpec {
@@ -172,57 +173,7 @@ export const ROOT_SPECS: readonly RootSpec[] = [
             },
         ],
     },
-    {
-        file: 'components/systems/install.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/index.ts`,
-                name: (id) => `${upper(id)}_MODULE`,
-                line: (id, exists, exported) => {
-                    const ui =
-                        exists(`systems/${id}/ui/index.ts`) &&
-                        exported(
-                            `systems/${id}/ui/index.ts`,
-                            `${upper(id)}_MODULE_UI`
-                        )
-                            ? `, ui: () => import("${at(id, `/ui`)}").then((m) => m.${upper(id)}_MODULE_UI)`
-                            : '';
-
-                    const ability =
-                        exists(abilityLayer(id)) &&
-                        exported(
-                            abilityLayer(id),
-                            `${upper(id)}_ABILITY_MODULE`
-                        )
-                            ? `, ability: () => import("${at(id, `/rules/ability-install`)}").then((m) => m.${upper(id)}_ABILITY_MODULE)`
-                            : '';
-
-                    return `${id}: { rules: () => import("${at(id)}").then((m) => m.${upper(id)}_MODULE)${ui}${ability} },`;
-                },
-            },
-        ],
-    },
-    {
-        file: 'lib/workers/battle-sim/systems.ts',
-        blocks: [
-            {
-                layer: (id) => `systems/${id}/index.ts`,
-                name: (id) => `${upper(id)}_MODULE`,
-                line: (id, exists, exported) => {
-                    const ability =
-                        exists(abilityLayer(id)) &&
-                        exported(
-                            abilityLayer(id),
-                            `${upper(id)}_ABILITY_MODULE`
-                        )
-                            ? `, ability: () => import("${at(id, `/rules/ability-install`)}").then((m) => m.${upper(id)}_ABILITY_MODULE)`
-                            : '';
-
-                    return `${id}: { rules: () => import("${at(id)}").then((m) => m.${upper(id)}_MODULE)${ability} },`;
-                },
-            },
-        ],
-    },
+    ...LAZY_ROOT_SPECS,
     {
         file: 'lib/server/systems/registry.ts',
         blocks: [

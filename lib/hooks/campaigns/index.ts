@@ -22,6 +22,7 @@ export { useAnswerDmRequest, useDmRequests } from './useDmRequests';
 export { useAdvanceClock, useGameClock } from './useGameClock';
 export { useHeroFigures } from './useHeroFigures';
 export { useMapLibraryEnabled } from './useMapLibraryEnabled';
+export { useNewCampaignRules } from './useNewCampaignRules';
 export { useActiveSessions } from '@/lib/hooks/campaigns/join/useActiveSessions';
 export { useJoinBattle } from '@/lib/hooks/campaigns/join/useJoinBattle';
 export { useWatchShow } from '@/lib/hooks/campaigns/join/useWatchShow';

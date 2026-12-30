@@ -117,6 +117,54 @@ function terrainFlags(effect: CreateTerrainEffect): Partial<TerrainCell> {
     };
 }
 
+function paintEffectSegments(
+    map: BattleMapConfig,
+    args: {
+        seg: NonNullable<CreateTerrainEffect['segment']>;
+        keys: string[];
+        caster: BattleParticipant;
+        cellFeet: number;
+        zoneId: string;
+        concentrationZoneId: string | undefined;
+        untilRound: number | undefined;
+    }
+): BattleMapConfig {
+    const { seg, keys, caster, zoneId, concentrationZoneId, untilRound } = args;
+
+    const hp = Math.max(
+        1,
+        Math.floor(
+            evaluateFormula(
+                expandDice(seg.hp.formula, 'average'),
+                formulaContext(caster, undefined, seg.hp.formula)
+            )
+        )
+    );
+
+    return paintSegments(
+        map,
+        sliceSegments(
+            keys,
+            Math.round(seg.feet / args.cellFeet),
+            {
+                ac: seg.ac,
+                hp,
+                maxHp: hp,
+                mods: {
+                    ...(seg.vulnerable && { vulnerable: seg.vulnerable }),
+                    ...(seg.resistant && { resistant: seg.resistant }),
+                    ...(seg.immune && { immune: seg.immune }),
+                },
+                ...(concentrationZoneId && { zoneId: concentrationZoneId }),
+                ...(concentrationZoneId &&
+                    seg.remnant && { remnant: true as const }),
+                ...(untilRound !== undefined && { untilRound }),
+            },
+            zoneId
+        )
+    );
+}
+
 export function spellTerrainEffects(
     input: TerrainEffectInput
 ): BattleMapConfig | null {
@@ -188,46 +236,16 @@ export function spellTerrainEffects(
 
         changed = true;
 
-        if (effect.segment) {
-            const seg = effect.segment;
-
-            const hp = Math.max(
-                1,
-                Math.floor(
-                    evaluateFormula(
-                        expandDice(seg.hp.formula, 'average'),
-                        formulaContext(caster, undefined, seg.hp.formula)
-                    )
-                )
-            );
-
-            next = paintSegments(
-                next,
-                sliceSegments(
-                    keys,
-                    Math.round(seg.feet / input.cellFeet),
-                    {
-                        ac: seg.ac,
-                        hp,
-                        maxHp: hp,
-                        mods: {
-                            ...(seg.vulnerable && {
-                                vulnerable: seg.vulnerable,
-                            }),
-                            ...(seg.resistant && { resistant: seg.resistant }),
-                            ...(seg.immune && { immune: seg.immune }),
-                        },
-                        ...(concentrationOf && { zoneId }),
-                        ...(concentrationOf &&
-                            seg.remnant && { remnant: true as const }),
-                        ...(cell.untilRound !== undefined && {
-                            untilRound: cell.untilRound,
-                        }),
-                    },
-                    zoneId
-                )
-            );
-        }
+        if (effect.segment)
+            next = paintEffectSegments(next, {
+                seg: effect.segment,
+                keys,
+                caster,
+                cellFeet: input.cellFeet,
+                concentrationZoneId: concentrationOf ? zoneId : undefined,
+                zoneId,
+                untilRound: cell.untilRound,
+            });
 
         const remnant = effect.segment?.remnant;
 

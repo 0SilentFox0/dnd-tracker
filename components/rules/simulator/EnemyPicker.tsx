@@ -21,7 +21,7 @@ export function EnemyPicker({ enemies }: { enemies: SimulationEnemies }) {
     const { source, picks, total } = enemies;
 
     return (
-        <div className="space-y-3 rounded-md border border-hud-rule p-3">
+        <div className="space-y-3 rounded-lg border border-hud-rule p-3">
             <div className="space-y-1">
                 <Label htmlFor="sim-source">{t('picker.source')}</Label>
                 <SelectField
@@ -65,7 +65,10 @@ export function EnemyPicker({ enemies }: { enemies: SimulationEnemies }) {
                     />
                     <ul className="space-y-2">
                         {picks.map(({ unitId, name, quantity }) => (
-                            <li key={unitId} className="flex items-center gap-2">
+                            <li
+                                key={unitId}
+                                className="flex items-center gap-2"
+                            >
                                 <span className="min-w-0 flex-1 truncate">
                                     {name}
                                 </span>

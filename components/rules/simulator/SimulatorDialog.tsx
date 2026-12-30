@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import Link from 'next/link';
 
 import { EnemyPicker } from './EnemyPicker';
@@ -74,11 +74,12 @@ function SimulatorSession({
 
     const enemies = useSimulationEnemies(campaignId, picking);
 
-    useEffect(() => {
+    const firstRun = useEffectEvent(() => {
         if (hasHeroes) run(patch, { from: 'auto' });
-        // the first run of the opened window, later ones are asked for
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    });
+
+    // only the opening starts a run by itself, later ones are asked for
+    useEffect(() => firstRun(), []);
 
     const busy = state.phase === 'loading' || state.phase === 'running';
 
@@ -92,9 +93,7 @@ function SimulatorSession({
         <Button
             type="button"
             disabled={!enemies.selection}
-            onClick={() =>
-                enemies.selection && run(patch, enemies.selection)
-            }
+            onClick={() => enemies.selection && run(patch, enemies.selection)}
         >
             {state.phase === 'idle' && !pack ? t('run') : t('rerun')}
         </Button>
