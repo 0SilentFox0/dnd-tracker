@@ -1,9 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
 
+import { useCharacterSubmit } from './useCharacterSubmit';
 import { useSkillEdits } from './useSkillEdits';
 
-import { basicInfoIssue } from '@/lib/utils/characters/form/basic-info-issue';
 import { buildCharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import {
     initialFormData,
@@ -22,15 +21,9 @@ interface UseCharacterFormOptions extends InitialFormOptions {
 }
 
 export function useCharacterForm(options: UseCharacterFormOptions) {
-    const t = useTranslations('characters.form.validation');
-
     const { heroForm } = options;
 
     const [formData, setFormData] = useState(() => initialFormData(options));
-
-    const [isLoading, setIsLoading] = useState(false);
-
-    const [error, setError] = useState<string | null>(null);
 
     const updateField = useCallback(
         <K extends keyof CharacterFormData>(
@@ -52,8 +45,6 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
 
     const suggestScores = heroForm?.suggestScores;
 
-    const { requireRace = true, requireClass = true } = options;
-
     const setWithRecommendation = useCallback<typeof setFormData>(
         (update) =>
             setFormData((prev) => {
@@ -67,35 +58,10 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
         [recommendScores, suggestScores]
     );
 
-    const handleSubmit = useCallback(
-        async (e: React.FormEvent) => {
-            e.preventDefault();
-            setError(null);
-
-            const issue = basicInfoIssue(formData.basicInfo, {
-                race: requireRace,
-                class: requireClass,
-            });
-
-            if (issue) {
-                setError(t(issue));
-
-                return;
-            }
-
-            setIsLoading(true);
-            try {
-                const next = await options.onSubmit(formData);
-
-                if (next) setFormData(next);
-            } catch (err) {
-                setError((err as Error).message);
-            } finally {
-                setIsLoading(false);
-            }
-        },
-        [formData, options, requireRace, requireClass, t]
-    );
+    const { status, handleSubmit } = useCharacterSubmit(formData, {
+        ...options,
+        setFormData,
+    });
 
     const handleCancel = useCallback(() => options.onCancel?.(), [options]);
 
@@ -133,7 +99,7 @@ export function useCharacterForm(options: UseCharacterFormOptions) {
 
     return {
         formData,
-        status: { isLoading, error },
+        status,
         ...bindings,
         actions: {
             updateField,

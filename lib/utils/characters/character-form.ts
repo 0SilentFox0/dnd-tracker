@@ -156,8 +156,17 @@ export function formDataToCharacter(
     formData: CharacterFormData
 ): Omit<
     Character,
-    'id' | 'campaignId' | 'createdAt' | 'updatedAt' | 'user' | 'inventory'
-> & { systemBaseline?: unknown } {
+    | 'id'
+    | 'campaignId'
+    | 'createdAt'
+    | 'updatedAt'
+    | 'user'
+    | 'inventory'
+    | 'goals'
+> & {
+    systemBaseline?: unknown;
+    goals?: CharacterFormData['basicInfo']['goals'];
+} {
     return {
         ...(formData.characteristics && {
             characteristics: formData.characteristics,
@@ -172,6 +181,9 @@ export function formDataToCharacter(
         subrace: formData.basicInfo.subrace,
         alignment: formData.basicInfo.alignment,
         background: formData.basicInfo.background,
+        ...(formData.basicInfo.goals?.length && {
+            goals: formData.basicInfo.goals,
+        }),
         avatar: formData.basicInfo.avatar,
         strength: formData.abilityScores.strength,
         dexterity: formData.abilityScores.dexterity,

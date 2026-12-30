@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useEffect, useMemo } from 'react';
+import { type Dispatch, type SetStateAction, useMemo } from 'react';
 
 import { useQuizBackground } from './useQuizBackground';
 import { useQuizBoard } from './useQuizBoard';
@@ -19,7 +19,7 @@ interface DmQuizChoicesOptions {
         set: Dispatch<SetStateAction<CharacterFormData>>;
         setSkillLevel: (skill: string, level: SkillLevel) => void;
     };
-    classMode: { enabled: boolean; hero: boolean };
+    classMode: { hero: boolean };
     issues: { list: readonly ChoiceIssue[]; clear: () => void };
 }
 
@@ -80,21 +80,6 @@ export function useDmQuizChoices({
     });
 
     const background = useQuizBackground(refs, choices);
-
-    const { name } = background;
-
-    useEffect(() => {
-        if (!classMode.enabled || name === undefined) return;
-
-        set((prev) =>
-            prev.basicInfo.background === name
-                ? prev
-                : {
-                      ...prev,
-                      basicInfo: { ...prev.basicInfo, background: name },
-                  }
-        );
-    }, [classMode.enabled, name, set]);
 
     return { board, ledger, background };
 }

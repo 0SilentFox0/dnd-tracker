@@ -2,16 +2,16 @@
 
 import { useTranslations } from 'next-intl';
 
+import { HeroStoryBoard } from '@/components/quiz/story/HeroStoryBoard';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import type { PlayerQuizView } from '@/systems/d20/hooks/hero';
 
-type Draft = PlayerQuizView['draft'];
-
-export function DraftBiographyQuestion({
+export function DraftStoryQuestion({
     draft,
+    story,
 }: {
-    draft: Pick<Draft, 'form' | 'generate' | 'ai' | 'reveal'>;
+    draft: Pick<PlayerQuizView['draft'], 'form' | 'generate' | 'ai' | 'reveal'>;
+    story: PlayerQuizView['story'];
 }) {
     const t = useTranslations('characters.draft');
 
@@ -19,7 +19,7 @@ export function DraftBiographyQuestion({
 
     const { form, generate, ai, reveal } = draft;
 
-    const { values, set } = form;
+    const { values } = form;
 
     const spinning =
         reveal.rolling &&
@@ -27,22 +27,10 @@ export function DraftBiographyQuestion({
         'background' in reveal.display;
 
     return (
-        <div data-slot="biography" className="flex flex-col gap-2">
-            <div
-                data-slot="biography-text"
-                data-settled={reveal.settled.has('background')}
-                className="hud-roll-fade"
-                style={spinning ? { opacity: 0 } : undefined}
-            >
-                <Textarea
-                    aria-label={t('biography')}
-                    rows={5}
-                    maxLength={4000}
-                    value={values.background ?? ''}
-                    onChange={(e) => set('background', e.target.value)}
-                    placeholder={t('biographyPlaceholder')}
-                />
-            </div>
+        <HeroStoryBoard
+            story={story}
+            fade={{ spinning, settled: reveal.settled.has('background') }}
+        >
             <div className="flex flex-wrap gap-2">
                 <Button
                     type="button"
@@ -68,6 +56,6 @@ export function DraftBiographyQuestion({
                     </Button>
                 )}
             </div>
-        </div>
+        </HeroStoryBoard>
     );
 }

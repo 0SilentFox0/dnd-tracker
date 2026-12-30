@@ -1,8 +1,10 @@
 'use client';
 
-import { type FormEvent, useMemo, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import { useCharacterQuiz } from './useCharacterQuiz';
+import { useDefaultQuizDef } from './useDefaultQuizDef';
+import { useDmStory } from './useDmStory';
 import { useFirstOption } from './useFirstOption';
 import { useQuizLeaveGuard } from './useQuizLeaveGuard';
 import { useStartInitiative } from './useStartInitiative';
@@ -16,10 +18,7 @@ import { useCharacterForm } from '@/lib/hooks/characters/editor/useCharacterForm
 import { useCreateCharacter } from '@/lib/hooks/characters/useCharacters';
 import { useNavigateFresh } from '@/lib/hooks/common';
 import { useRaces } from '@/lib/hooks/races';
-import {
-    buildDefaultQuiz,
-    type QuizCaps,
-} from '@/lib/utils/characters/quiz/default-quiz';
+import type { QuizCaps } from '@/lib/utils/characters/quiz/default-quiz';
 import { ruleSystemOf } from '@/lib/utils/rules/systems';
 import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { statColumnsOf } from '@/lib/utils/rules/systems/stats';
@@ -131,6 +130,8 @@ export function useDmQuiz({
 
     const { basicInfo, formData } = form;
 
+    const story = useDmStory(form);
+
     useStartInitiative(campaignId, form.combatStats);
 
     useFirstOption(
@@ -141,30 +142,15 @@ export function useDmQuiz({
 
     const race = races.find((r) => r.name === basicInfo.data.race);
 
-    const def = useMemo(
-        () =>
-            buildDefaultQuiz({
-                lineage: !!system.lineage,
-                alignments: !!system.identity?.alignments,
-                skills: !!system.progression.levels,
-                classes,
-                archetype,
-                extraBasics: raceQuestions?.(race),
-                backgrounds,
-                combat,
-                choices,
-            }),
-        [
-            system,
-            classes,
-            archetype,
-            race,
-            raceQuestions,
-            backgrounds,
-            combat,
-            choices,
-        ]
-    );
+    const def = useDefaultQuizDef(system, {
+        classes,
+        archetype,
+        raceQuestions,
+        race,
+        backgrounds,
+        combat,
+        choices,
+    });
 
     const quiz = useCharacterQuiz({
         def,
@@ -176,11 +162,14 @@ export function useDmQuiz({
     useQuizLeaveGuard(
         quiz.stepIndex > 0 ||
             !!basicInfo.data.name.trim() ||
-            !!basicInfo.data.avatar,
+            !!basicInfo.data.avatar ||
+            story.started,
         created
     );
 
-    const answers = useQuizSubmit(quiz, form.actions.handleSubmit);
+    const answers = useQuizSubmit(quiz, (e) =>
+        form.actions.handleSubmit(e, story.identity.apply())
+    );
 
     return {
         campaignId,
@@ -189,6 +178,7 @@ export function useDmQuiz({
         selection,
         hasClasses: classes,
         form,
+        story,
         quiz,
         races,
         race,

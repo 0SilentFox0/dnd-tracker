@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { scoresOf } from './form-helpers';
 
 import { createDraft, updateDraft } from '@/lib/api/systems-kit';
-import { characterKeys } from '@/lib/hooks/systems-kit';
+import { characterKeys, type StoryFields } from '@/lib/hooks/systems-kit';
 import { choiceIssuesOf } from '@/systems/d20/hooks/hero/choice-issues';
 import { pendingIssues } from '@/systems/d20/rules/choices/pending';
 import { classSkillChoice } from '@/systems/d20/rules/choices/sources/class-skills';
@@ -22,11 +22,44 @@ import type { ChoiceIssue } from '@/systems/d20/types/choices';
 import type { ChoiceRefs } from '@/systems/d20/types/owners';
 import type { DraftInput } from '@/types/characters';
 
+type DraftSend = { refs?: ChoiceRefs; story?: StoryFields };
+
 export interface PlayerDraftSubmitOptions {
     campaignId: string;
     characterId?: string;
     values: DraftInput;
     classBased: boolean;
+}
+
+/** The request of a draft: picks pruned to what the refs allow, the story as just settled */
+function draftBody(
+    values: DraftInput,
+    { classBased, refs, story }: DraftSend & { classBased: boolean }
+): DraftInput {
+    const state =
+        refs &&
+        prunePicks(
+            draftChoicesState(
+                values.choices,
+                classBased ? values.classId : undefined
+            ),
+            refs
+        ).state;
+
+    const sent = { ...values, ...story };
+
+    return {
+        ...sent,
+        ...(state &&
+            values.choices && { choices: stateDraftChoices(state) }),
+        ...(state && {
+            classSkills: classSkillChoice(state, refs, values.classSkills)
+                .picked,
+        }),
+        alignment: values.alignment || undefined,
+        background: sent.background || undefined,
+        avatar: values.avatar,
+    };
 }
 
 export function usePlayerDraftSubmit({
@@ -47,32 +80,8 @@ export function usePlayerDraftSubmit({
         });
 
     const submitMutation = useMutation({
-        mutationFn: (refs?: ChoiceRefs) => {
-            const state =
-                refs &&
-                prunePicks(
-                    draftChoicesState(
-                        values.choices,
-                        classBased ? values.classId : undefined
-                    ),
-                    refs
-                ).state;
-
-            const body: DraftInput = {
-                ...values,
-                ...(state &&
-                    values.choices && { choices: stateDraftChoices(state) }),
-                ...(state && {
-                    classSkills: classSkillChoice(
-                        state,
-                        refs,
-                        values.classSkills
-                    ).picked,
-                }),
-                alignment: values.alignment || undefined,
-                background: values.background || undefined,
-                avatar: values.avatar,
-            };
+        mutationFn: ({ refs, story }: DraftSend) => {
+            const body = draftBody(values, { classBased, refs, story });
 
             return characterId
                 ? updateDraft(campaignId, characterId, body)
@@ -99,7 +108,12 @@ export function usePlayerDraftSubmit({
     const [choiceIssues, setChoiceIssues] = useState<ChoiceIssue[]>([]);
 
     /** an incomplete quiz only gets its open choices marked, nothing is sent */
-    const run = (refs?: ChoiceRefs, complete = true) => {
+    const run = (
+        refs?: ChoiceRefs,
+        complete = true,
+        /** the story as settled by this very submit */
+        story?: StoryFields
+    ) => {
         if (!values.race) {
             setValidationError(t('raceRequired'));
 
@@ -141,7 +155,7 @@ export function usePlayerDraftSubmit({
         }
 
         setValidationError(null);
-        submitMutation.mutate(refs);
+        submitMutation.mutate({ refs, story });
     };
 
     const clearIssues = () => {

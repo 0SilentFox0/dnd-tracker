@@ -1,11 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Dices, Sparkles } from 'lucide-react';
 
 import { DraftRegenerateBar } from './DraftRegenerateBar';
 import { DraftSubmittedScreen } from './DraftSubmittedScreen';
 import { usePlayerQuizRenderers } from './usePlayerQuizRenderers';
+import { usePortraitActions } from './usePortraitActions';
 
 import { CharacterQuizBody } from '@/components/characters/quiz/CharacterQuizBody';
 import { QuizExtras } from '@/components/characters/quiz/extras/QuizExtras';
@@ -14,7 +14,6 @@ import { HudPage } from '@/components/hud/page';
 import { OnboardingHint } from '@/components/onboarding/OnboardingHint';
 import { QuizFooter } from '@/components/quiz/QuizFooter';
 import { QuizHeader } from '@/components/quiz/QuizHeader';
-import type { PortraitAction } from '@/components/quiz/QuizPortraitDialog';
 import { usePlayerQuiz } from '@/systems/d20/hooks/hero';
 import type { DraftInput } from '@/types/characters';
 
@@ -38,35 +37,13 @@ export function PlayerQuizForm({
     const { draft, quiz, revealed, blockedReason, footer, preview, onSubmit } =
         view;
 
-    const { form, generate, submit, reveal, ai } = draft;
+    const { form, generate, submit, reveal } = draft;
 
     const { values } = form;
 
     const renderers = usePlayerQuizRenderers(campaignId, view);
 
-    const portraitActions: PortraitAction[] = [
-        {
-            id: 'random',
-            label: tDraft('otherPortrait'),
-            icon: Dices,
-            disabled: !generate.canPortrait,
-            onClick: generate.portrait,
-        },
-        ...(ai.avatar.available
-            ? [
-                  {
-                      id: 'ai',
-                      label: tDraft(
-                          ai.avatar.isPending ? 'aiAvatarPending' : 'aiAvatar'
-                      ),
-                      icon: Sparkles,
-                      disabled:
-                          ai.avatar.isPending || !values.name || !values.race,
-                      onClick: ai.avatar.run,
-                  },
-              ]
-            : []),
-    ];
+    const portraitActions = usePortraitActions(draft);
 
     if (submit.isSuccess)
         return (
@@ -83,7 +60,13 @@ export function PlayerQuizForm({
                     quiz={quiz}
                     renderers={renderers}
                     revealed={revealed}
-                    busy={{ on: reveal.rolling, onSkip: reveal.skip }}
+                    busy={{
+                        on: reveal.rolling || view.story.rolling,
+                        onSkip: () => {
+                            reveal.skip();
+                            view.story.skip();
+                        },
+                    }}
                     slots={{
                         header: (
                             <QuizHeader

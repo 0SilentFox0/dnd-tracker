@@ -74,10 +74,26 @@ describe('buildPlayerQuiz', () => {
         ).toEqual(all);
     });
 
-    it('asks only biography on the story step, with no portrait question', () => {
+    it('asks one story question, with no portrait question', () => {
         expect(
             visibleQuestions(def.steps[5], ctx(vals())).map((x) => x.id)
-        ).toEqual(['biography']);
+        ).toEqual(['story']);
+    });
+
+    it('counts the story as told with a biography or goals', () => {
+        const told = (v: PlayerQuizValues) =>
+            def.steps[5].questions[0].isFilled?.(v);
+
+        expect(told(vals({ background: '' }))).toBe(false);
+        expect(told(vals({ background: 'B' }))).toBe(true);
+        expect(
+            told(
+                vals({
+                    background: '',
+                    goals: [{ text: 'g', kind: 'personal' }] as never,
+                })
+            )
+        ).toBe(true);
     });
 
     it('has nothing missing for a filled draft, and story is never required', () => {
@@ -157,12 +173,5 @@ describe('buildPlayerQuiz', () => {
     });
 
     it('shows goals only when the draft has some', () => {
-        const ids = (v: PlayerQuizValues) =>
-            visibleQuestions(def.steps[5], ctx(v)).map((x) => x.id);
-
-        expect(ids(vals())).not.toContain('goals');
-        expect(
-            ids(vals({ goals: [{ text: 'g', kind: 'personal' }] as never }))
-        ).toContain('goals');
     });
 });

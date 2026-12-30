@@ -275,7 +275,7 @@ describe('PlayerQuizForm', () => {
         expect(screen.getByText('choice board')).toBeTruthy();
         next();
         expect(
-            screen.getByText('characterQuiz.q.biography.title')
+            screen.getByRole('navigation', { name: 'heroStory.parts' })
         ).toBeTruthy();
         expect(
             screen.queryByRole('button', { name: /characterQuiz\.continue/ })

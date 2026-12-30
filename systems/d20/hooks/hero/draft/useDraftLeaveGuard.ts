@@ -15,10 +15,13 @@ export function useDraftLeaveGuard({
     values,
     stepIndex,
     saved,
+    answered = false,
 }: Pick<PlayerDraftFormOptions, 'initial'> & {
     values: DraftInput;
     stepIndex: number;
     saved: boolean;
+    /** Story answers that are not in the draft yet */
+    answered?: boolean;
 }) {
     const [rolled, setRolled] = useState<DraftInput | null>(null);
 
@@ -33,7 +36,8 @@ export function useDraftLeaveGuard({
     const waitsForRoll = initial === 'generate' && !rolled;
 
     useQuizLeaveGuard(
-        !waitsForRoll && (changed || (!stored && stepIndex > 0)),
+        !waitsForRoll &&
+            (changed || answered || (!stored && stepIndex > 0)),
         saved
     );
 }

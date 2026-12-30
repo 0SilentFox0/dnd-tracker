@@ -21,6 +21,7 @@ import {
     assertHeroInitiative,
     normalizeCharacterInput,
 } from '@/lib/server/characters/core/input/system-fields';
+import { mergeDraftGoals } from '@/lib/server/characters/draft-goals';
 import { grantStartingKit } from '@/lib/server/characters/kit/grant-kit';
 import { ContentError } from '@/lib/server/content/errors';
 import { systemServerOf } from '@/lib/server/systems/lookup';
@@ -102,6 +103,9 @@ function characterCreateData({
         name: data.name,
         race: data.race,
         ...bodyColumns(data),
+        ...(data.goals?.length && {
+            goals: mergeDraftGoals(undefined, data.goals),
+        }),
         class: data.class ?? '',
         avatar: avatar.avatar ?? undefined,
         initiative,

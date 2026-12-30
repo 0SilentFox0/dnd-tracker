@@ -88,6 +88,7 @@ export function DmQuizView({
                     quiz={quiz}
                     renderers={renderers}
                     revealed={revealed}
+                    busy={{ on: dm.story.rolling, onSkip: dm.story.skip }}
                     slots={{
                         header: (
                             <QuizHeader

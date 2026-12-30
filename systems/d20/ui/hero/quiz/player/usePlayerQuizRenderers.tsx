@@ -3,8 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { AbilityScoresPicker } from './AbilityScoresPicker';
-import { DraftBiographyQuestion } from './DraftBiographyQuestion';
-import { DraftGoalsQuestion } from './DraftGoalsQuestion';
+import { DraftStoryQuestion } from './DraftStoryQuestion';
 
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import {
@@ -27,7 +26,7 @@ import type { DraftInput } from '@/types/characters';
 /** Answers of the player quiz by question id */
 export function usePlayerQuizRenderers(
     campaignId: string,
-    { draft, board, skills, options, background }: PlayerQuizView
+    { draft, story, board, skills, options, background }: PlayerQuizView
 ): QuizRenderers {
     const t = useTranslations('characterQuiz');
 
@@ -115,7 +114,6 @@ export function usePlayerQuizRenderers(
         choices: () => (
             <QuizChoiceBoard campaignId={campaignId} board={board} />
         ),
-        biography: () => <DraftBiographyQuestion draft={draft} />,
-        goals: () => <DraftGoalsQuestion form={form} />,
+        story: () => <DraftStoryQuestion draft={draft} story={story} />,
     };
 }

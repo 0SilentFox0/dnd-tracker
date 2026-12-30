@@ -26,6 +26,22 @@ export const goalInputSchema = z.object({
     author: z.nativeEnum(GoalAuthor).optional(),
 });
 
+/** The goals a new hero or a draft is created with */
+export const draftGoalsSchema = z
+    .array(
+        z.object({
+            text: z.string().min(1).max(GOAL_TEXT_MAX),
+            kind: z.enum([
+                GoalKind.MAIN,
+                GoalKind.PERSONAL,
+                GoalKind.INNER,
+                GoalKind.SECRET,
+            ]),
+        })
+    )
+    // a re-save sends back what the sheet holds
+    .max(MAX_GOALS);
+
 export type GoalInput = z.infer<typeof goalInputSchema>;
 
 export const characterGoalsSchema = z

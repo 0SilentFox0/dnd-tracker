@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useEscape } from '@/lib/hooks/common';
-import type { CharacterQuizView } from '@/lib/hooks/systems-kit';
+import type { CharacterQuizView, HeroStory } from '@/lib/hooks/systems-kit';
 import type { usePlayerDraftForm } from '@/systems/d20/hooks/hero/draft/usePlayerDraftForm';
 import type { ChoiceRefsView } from '@/systems/d20/hooks/hero/useChoiceRefs';
 import { type BoardItem, issueStep } from '@/systems/d20/rules/quiz/board';
@@ -18,12 +18,14 @@ export function usePlayerQuizSubmit({
     quiz,
     refs,
     combat,
+    story,
     noRaces,
 }: {
     draft: ReturnType<typeof usePlayerDraftForm>;
     quiz: CharacterQuizView<PlayerQuizValues>;
     refs: ChoiceRefsView;
     combat: readonly BoardItem[];
+    story: HeroStory;
     noRaces: boolean;
 }) {
     const t = useTranslations('characters.draft');
@@ -79,7 +81,11 @@ export function usePlayerQuizSubmit({
             return;
         }
 
-        submit.run(refs.ready ? refs : undefined, quiz.canCreate);
+        submit.run(
+            refs.ready ? refs : undefined,
+            quiz.canCreate,
+            story.identity.apply()
+        );
     };
 
     return {

@@ -11,6 +11,7 @@ import { CharacterAbilitiesSection } from '@/components/characters/abilities/Cha
 import { AlignmentGrid } from '@/components/characters/basic/AlignmentGrid';
 import { SystemFormFields } from '@/components/characters/stats/SystemFormFields';
 import { SelectQuestion } from '@/components/quiz/SelectQuestion';
+import { HeroStoryBoard } from '@/components/quiz/story/HeroStoryBoard';
 import { ScaleStartFields } from '@/components/rules/scales/ScaleStartFields';
 import { systemUiOf } from '@/components/systems';
 import { Input } from '@/components/ui/input';
@@ -98,6 +99,7 @@ export function useDmQuizRenderers(
                 invalid={invalid}
             />
         ),
+        story: () => <HeroStoryBoard story={dm.story} />,
         controller: () => (
             <SelectField
                 id="controlledBy"
