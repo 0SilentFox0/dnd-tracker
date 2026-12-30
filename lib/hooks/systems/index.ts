@@ -1,4 +1,3 @@
-export { CampaignSystemProvider } from './campaign-system-context';
 export {
     type CampaignSystem,
     useCampaignSystem,

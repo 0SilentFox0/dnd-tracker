@@ -339,11 +339,7 @@
       "runs": "За {runs} прогонів",
       "notInDifficulty": "Підказка складності бою цю механіку ще не враховує",
       "strikesBack": "Удар у відповідь: {percent}%",
-      "strikeLine": "{name} б’є у відповідь",
-      "checkCriticalSuccess": "Критичний успіх перевірки: {percent}%",
-      "checkSuccess": "Успіх перевірки: {percent}%",
-      "checkFailure": "Провал перевірки: {percent}%",
-      "checkCriticalFailure": "Критичний провал перевірки: {percent}%"
+      "strikeLine": "{name} б’є у відповідь"
     },
     "conflicts": {
       "extraTurnTwice": "Додатковий хід для тих самих учасників дають кілька механік",

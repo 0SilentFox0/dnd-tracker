@@ -18,7 +18,7 @@ import {
     statFlag,
     type StatKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import { skillKeySchema } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 

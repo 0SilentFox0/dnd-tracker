@@ -6,24 +6,31 @@ import { CastingParameterFields } from '@/components/artifacts/casting/CastingPa
 import {
     type ItemSpell,
     ItemSpellFields,
-    type ItemSpellLimits,
 } from '@/components/artifacts/casting/ItemSpellFields';
 import { Button } from '@/components/ui/button';
+import { ITEM_LIMITS } from '@/lib/constants/content/artifacts';
+import { useCampaignRules } from '@/lib/hooks/campaigns';
 import { useSpellRefs } from '@/lib/hooks/spells';
+import { useSystemLimits } from '@/lib/hooks/systems';
 import type { ItemStats } from '@/lib/utils/items/item-stats';
+import { limitOf } from '@/lib/utils/rules/systems/limits';
+
+const ITEM_DC = { min: ITEM_LIMITS.dc[0], max: ITEM_LIMITS.dc[1] };
 
 export function ItemCastingFields({
     campaignId,
     value,
     onChange,
-    limits,
 }: {
     campaignId: string;
     value: ItemStats;
     onChange: (patch: Partial<ItemStats>) => void;
-    limits?: ItemSpellLimits;
 }) {
     const t = useTranslations('artifacts.casting');
+
+    const rules = useCampaignRules(campaignId).data;
+
+    const systemLimits = useSystemLimits(campaignId);
 
     const { data: library = [] } = useSpellRefs(campaignId);
 
@@ -65,7 +72,10 @@ export function ItemCastingFields({
                     key={spell.spellId}
                     spell={spell}
                     library={library}
-                    limits={limits}
+                    limits={{
+                        rank: systemLimits.spellRank.max,
+                        dc: limitOf(rules, 'dc', ITEM_DC),
+                    }}
                     onPatch={(patch) => patchSpell(index, patch)}
                     onRemove={() =>
                         onChange({

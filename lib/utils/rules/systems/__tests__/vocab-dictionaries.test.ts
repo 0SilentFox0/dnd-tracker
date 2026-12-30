@@ -12,10 +12,10 @@ import {
     damageTypesOf,
     isPhysicalType,
 } from '@/lib/utils/rules/systems/damage-types';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 import {
     isSkillKey,
     skillAbilityOf,
-    skillKeySchema,
 } from '@/lib/utils/rules/systems/skill-keys';
 import enGameTerms from '@/messages/en/gameTerms.json';
 import ukGameTerms from '@/messages/uk/gameTerms.json';

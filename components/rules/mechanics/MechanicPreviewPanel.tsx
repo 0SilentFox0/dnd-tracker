@@ -28,6 +28,8 @@ export function MechanicPreviewPanel({
 }) {
     const t = useTranslations('rules.customMechanics.preview');
 
+    const tOdds = useTranslations('rulesBuilder.checkOdds');
+
     const text = useText();
 
     const { result, rollAgain } = useMechanicPreview(mechanic, rules, scale);
@@ -78,7 +80,7 @@ export function MechanicPreviewPanel({
                             )}
                             {checkOddsOf(result.odds).map(({ key, share }) => (
                                 <p key={key}>
-                                    {t(key, { percent: percent(share) })}
+                                    {tOdds(key, { percent: percent(share) })}
                                 </p>
                             ))}
                             <p className="text-xs">

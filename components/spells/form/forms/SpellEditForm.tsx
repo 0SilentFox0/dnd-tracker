@@ -19,14 +19,14 @@ import {
     useDeleteSpell,
     useSpell,
     useSpellGroups,
-    useSpellIssueText,
     useUpdateSpell,
 } from '@/lib/hooks/spells';
-import { useSpellFormState } from '@/lib/hooks/spells/useSpellFormState';
-import { useSystemLimits } from '@/lib/hooks/systems';
+import {
+    useSpellFormCheck,
+    useSpellFormState,
+} from '@/lib/hooks/spells/useSpellFormState';
 import {
     spellEditPatch,
-    spellFormIssue,
     spellGroupsOf,
 } from '@/lib/utils/spells/model/form';
 
@@ -68,13 +68,11 @@ export function SpellEditForm({
 
     const viewHref = `${listHref}/${spellId}`;
 
-    const issueText = useSpellIssueText();
-
     const query = useSpell(id, spellId);
 
     const form = useSpellFormState(query.data);
 
-    const limits = useSystemLimits(id);
+    const checkForm = useSpellFormCheck(id);
 
     const { data: spellGroups = [] } = useSpellGroups(id);
 
@@ -94,10 +92,10 @@ export function SpellEditForm({
 
         if (updateSpellMutation.isPending) return;
 
-        const problem = spellFormIssue(form.data, limits, form.seed);
+        const problem = checkForm(form.data, form.seed);
 
         if (problem) {
-            void notify(issueText(problem));
+            void notify(problem);
 
             return;
         }

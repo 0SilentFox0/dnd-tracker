@@ -27,9 +27,12 @@ import {
 type Branch = CheckEffect['success'];
 
 const BRANCH_LABELS = {
-    criticalSuccess: ['branchCriticalSuccess', 'addCriticalSuccess'],
     success: ['branchSuccess', 'addSuccess'],
     failure: ['branchFailure', 'addFailure'],
+} as const;
+
+const CRITICAL_LABELS = {
+    criticalSuccess: ['branchCriticalSuccess', 'addCriticalSuccess'],
     criticalFailure: ['branchCriticalFailure', 'addCriticalFailure'],
 } as const;
 
@@ -58,6 +61,8 @@ export function CheckEditor({
 }: CheckEditorProps) {
     const t = useTranslations('abilities.effect');
 
+    const tDegrees = useTranslations('abilityEditor.checkDegrees');
+
     const offer = useAbilityComposition(useAbilityEditor().campaignId);
 
     const kinds = offer.kinds(trigger).filter((k) => !NOT_INSIDE.includes(k));
@@ -77,16 +82,22 @@ export function CheckEditor({
     // the editors are typed by the spell-compatible `Effect`
     const change = (next: AnyEffect) => onChange(next as Effect);
 
+    const labels = (key: CheckBranch) => {
+        const [heading, add] =
+            key === 'success' || key === 'failure'
+                ? BRANCH_LABELS[key].map((k) => t(k))
+                : CRITICAL_LABELS[key].map((k) => tDegrees(k));
+
+        return { heading, add };
+    };
+
     const branch = (key: CheckBranch) => (
         <NestedEffectsEditor
             key={key}
             effects={(effect[key] ?? []) as Effect[]}
             path={`${path}.${key}`}
             limits={{ min: 0, max: 4 }}
-            labels={{
-                heading: t(BRANCH_LABELS[key][0]),
-                add: t(BRANCH_LABELS[key][1]),
-            }}
+            labels={labels(key)}
             create={() => newEffect('heal', trigger)}
             onChange={(next) =>
                 change({
@@ -118,7 +129,7 @@ export function CheckEditor({
                 .map(({ key }) => branch(key))}
             {idle && (
                 <p className="col-span-full text-xs text-muted-foreground">
-                    {t('critIdle')}
+                    {tDegrees('critIdle')}
                 </p>
             )}
         </>

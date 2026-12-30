@@ -339,11 +339,7 @@
       "runs": "Over {runs} runs",
       "notInDifficulty": "The battle difficulty hint does not count this mechanic yet",
       "strikesBack": "Strikes back: {percent}%",
-      "strikeLine": "{name} strikes back",
-      "checkCriticalSuccess": "Check critical success: {percent}%",
-      "checkSuccess": "Check success: {percent}%",
-      "checkFailure": "Check failure: {percent}%",
-      "checkCriticalFailure": "Check critical failure: {percent}%"
+      "strikeLine": "{name} strikes back"
     },
     "conflicts": {
       "extraTurnTwice": "Several mechanics give an extra turn to the same participants",

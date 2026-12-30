@@ -216,7 +216,7 @@ function zone(die: number) {
     );
 
     return {
-        lost: 100 - hp(r.participants, 'e'),
+        lost: 100 - hp(r.participants, 'e')!,
         log: JSON.stringify(r.messages),
     };
 }
@@ -246,11 +246,11 @@ describe('the table without a verdict hook', () => {
     });
 
     it('an evasive target takes nothing or half', () => {
-        expect(saveVerdict(verdictInput(true, 'half', true))).toEqual({
+        expect(saveVerdict(verdictInput(true, 'half', true), 0)).toEqual({
             success: true,
             damageFactor: 0,
         });
-        expect(saveVerdict(verdictInput(false, 'half', true))).toEqual({
+        expect(saveVerdict(verdictInput(false, 'half', true), 0.5)).toEqual({
             success: false,
             damageFactor: 0.5,
         });

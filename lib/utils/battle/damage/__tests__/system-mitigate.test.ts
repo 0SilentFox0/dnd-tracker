@@ -110,7 +110,11 @@ const dealDamage = (target: BattleParticipant, killIfHpAtMost?: number) =>
     applyEffect({
         participants: [caster(), target],
         ability: resolved({
-            trigger: { event: 'spellCast' },
+            trigger: {
+                event: 'spellCast',
+                phase: 'after',
+                role: 'caster',
+            },
             effects: [],
         }),
         effectIndex: 0,

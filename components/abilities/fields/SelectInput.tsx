@@ -38,3 +38,23 @@ export function SelectInput({
         />
     );
 }
+
+/** A `numeric` field keeps a number while the control works with strings */
+export function MetaSelect({
+    value,
+    onChange,
+    ...props
+}: FieldProps<unknown> & { value: never }) {
+    if (!props.meta.numeric)
+        return <SelectInput {...props} value={value} onChange={onChange} />;
+
+    return (
+        <SelectInput
+            {...props}
+            value={String(value ?? '')}
+            onChange={(v) =>
+                onChange(v === undefined ? undefined : Number(v))
+            }
+        />
+    );
+}

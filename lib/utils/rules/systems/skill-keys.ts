@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 import type { SystemSelection } from './catalog';
 import { compositionVocab } from './composition-vocab';
 import { moduleVocab, type ModuleVocabId } from './vocab';
@@ -24,20 +22,12 @@ const ABILITY_OF = new Map<string, AbilityKey>(
 
 const PATTERNS = moduleVocab('skillPatterns').map((p) => p.id);
 
-const OPEN_KEY = PATTERNS.length
+export const OPEN_KEY = PATTERNS.length
     ? new RegExp(`^(?:${PATTERNS.join('|')})$`)
     : null;
 
 export const isSkillKey = (id: string): id is SkillKey =>
     ABILITY_OF.has(id) || !!OPEN_KEY?.test(id);
-
-/** A skill of stored data and requests: every listed one of any system, and the open keys */
-export const skillKeySchema: z.ZodType<SkillKey, SkillKey> = OPEN_KEY
-    ? (z.union([z.enum(SKILL_KEYS), z.string().regex(OPEN_KEY)]) as z.ZodType<
-          SkillKey,
-          SkillKey
-      >)
-    : z.enum(SKILL_KEYS);
 
 /** Of the skill in the campaign's system: the same id may roll another ability elsewhere */
 export const skillAbilityOf = (

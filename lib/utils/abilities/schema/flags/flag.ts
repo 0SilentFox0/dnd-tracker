@@ -18,7 +18,7 @@ import {
     SENSE_FLAG_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
 import { SYSTEM_FLAG_SCHEMAS } from '@/lib/utils/abilities/schema/system-flags';
-import { skillKeySchema } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 export const AbilityKeySchema = z.enum(ABILITY_KEYS);
 

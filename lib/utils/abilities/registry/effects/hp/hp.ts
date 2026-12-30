@@ -140,6 +140,27 @@ function rawDamage(
     return { amount, lethal };
 }
 
+/** Immunity left nothing, or else the system softened the damage away */
+const noDamageLine = (
+    ability: Parameters<typeof abilityLabel>[0],
+    target: BattleParticipant,
+    {
+        resisted,
+        damageType,
+    }: { resisted: number; damageType: string | undefined }
+) =>
+    resisted <= 0
+        ? textRef('abilityText.log.immuneTo', {
+              ability: abilityLabel(ability),
+              target: target.basicInfo.name,
+              type: damageType ?? '',
+          })
+        : textRef('abilityText.log.damage', {
+              ability: abilityLabel(ability),
+              target: target.basicInfo.name,
+              amount: 0,
+          });
+
 export function applyDealDamage(
     input: EffectApplyInput<Of<'dealDamage'>>
 ): EffectApplyResult {
@@ -204,17 +225,7 @@ export function applyDealDamage(
 
         if (dealt <= 0) {
             messages.push(
-                resisted <= 0
-                    ? textRef('abilityText.log.immuneTo', {
-                          ability: abilityLabel(ability),
-                          target: t.basicInfo.name,
-                          type: damageType ?? '',
-                      })
-                    : textRef('abilityText.log.damage', {
-                          ability: abilityLabel(ability),
-                          target: t.basicInfo.name,
-                          amount: 0,
-                      })
+                noDamageLine(ability, t, { resisted, damageType })
             );
             continue;
         }
@@ -250,13 +261,10 @@ export function applyDealDamage(
             downed.push({ victimId: id, actorId: input.ownerId });
 
         events.push(
-            ...damageEvents(
-                { before: t, after },
-                {
-                    actorId: input.ownerId,
-                    damageType,
-                }
-            )
+            ...damageEvents({ before: t, after }, {
+                actorId: input.ownerId,
+                damageType,
+            })
         );
     }
 

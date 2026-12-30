@@ -2,8 +2,7 @@
 
 import { useMemo } from 'react';
 
-import { usePageSystem } from './campaign-system-context';
-
+import { usePageSystem } from '@/lib/hooks/campaign-system';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import { damageTypesOf } from '@/lib/utils/rules/systems/damage-types';
 

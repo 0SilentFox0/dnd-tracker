@@ -20,6 +20,33 @@ import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
 
+const fireNote = ({
+    total,
+    dc,
+    dcOf,
+    success,
+    evasive,
+}: {
+    total: number;
+    dc?: number;
+    dcOf: string;
+    success: boolean;
+    evasive: boolean;
+}) => {
+    const evaded = success
+        ? 'battleLog.maneuver.evaded'
+        : 'battleLog.maneuver.evadedHalf';
+
+    const passed = success ? textRef('battleLog.maneuver.half') : '';
+
+    return textRef('battleLog.maneuver.fireNote', {
+        total,
+        dc: dc ?? '—',
+        dcOf,
+        detail: evasive ? textRef(evaded) : passed,
+    });
+};
+
 export function fireBurst(
     ps: BattleParticipant[],
     input: ManeuverInput
@@ -109,32 +136,24 @@ export function fireBurst(
 
         const evasive = saves.evasion.has(ps, t);
 
-        const { success, damageFactor } = saveVerdict({
-            result,
-            dc,
-            onSuccess: 'half',
-            evasive,
-            turned: !rolled.success && result.success,
-            target: participant,
-            rules: input.rules,
-        });
+        const { success, damageFactor } = saveVerdict(
+            {
+                result,
+                dc,
+                onSuccess: 'half',
+                evasive,
+                turned: !rolled.success && result.success,
+                target: participant,
+                rules: input.rules,
+            },
+            evasive ? saves.evasion.factor(result.success, true) : undefined
+        );
+
+        const dcOf = actor.basicInfo.id;
 
         notes.set(
             t.basicInfo.id,
-            textRef('battleLog.maneuver.fireNote', {
-                total: rolled.total,
-                dc: dc ?? '—',
-                dcOf: actor.basicInfo.id,
-                detail: evasive
-                    ? textRef(
-                          success
-                              ? 'battleLog.maneuver.evaded'
-                              : 'battleLog.maneuver.evadedHalf'
-                      )
-                    : success
-                      ? textRef('battleLog.maneuver.half')
-                      : '',
-            })
+            fireNote({ total: rolled.total, dc, dcOf, success, evasive })
         );
 
         return {

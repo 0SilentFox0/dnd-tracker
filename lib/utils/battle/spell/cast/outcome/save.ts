@@ -97,6 +97,31 @@ function applySaveCrit(
     return effect.effect;
 }
 
+/** Advantage, disadvantage and auto-fail the spell itself imposes on this target */
+function forcedModes({ state, target, resolution }: SaveCtx) {
+    const { flow } = state;
+
+    const modeIf = (resolution.saveModeIf ?? []).filter((e) =>
+        evaluateCondition(e.if, {
+            owner: state.caster,
+            participants: flow.ps,
+            event: narrowEventTarget(null, target.basicInfo.id),
+            rules: flow.ctx.rules,
+            map: flow.ctx.map,
+        })
+    );
+
+    return {
+        ...(modeIf.some((e) => e.mode === 'advantage') && {
+            advantage: true,
+        }),
+        ...(modeIf.some((e) => e.mode === 'disadvantage') && {
+            disadvantage: true,
+        }),
+        ...(modeIf.some((e) => e.mode === 'autoFail') && { autoFail: true }),
+    };
+}
+
 function rollTargetSave({ state, target, resolution }: SaveCtx) {
     const { flow } = state;
 
@@ -118,27 +143,11 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
 
     const dc = state.saveDc;
 
-    const modeIf = (resolution.saveModeIf ?? []).filter((e) =>
-        evaluateCondition(e.if, {
-            owner: state.caster,
-            participants: flow.ps,
-            event: narrowEventTarget(null, id),
-            rules: flow.ctx.rules,
-            map: flow.ctx.map,
-        })
-    );
-
     const r = saves.roll({
         target,
         ability: saveAbility,
         dc,
-        ...(modeIf.some((e) => e.mode === 'advantage') && {
-            advantage: true,
-        }),
-        ...(modeIf.some((e) => e.mode === 'disadvantage') && {
-            disadvantage: true,
-        }),
-        ...(modeIf.some((e) => e.mode === 'autoFail') && { autoFail: true }),
+        ...forcedModes({ state, target, resolution }),
         cover,
         participants: flow.ps,
         rules: flow.ctx.rules,
@@ -179,15 +188,20 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
         resolution.onSuccess === 'half' &&
         saves.evasion.has(flow.ps, target);
 
-    const verdict = saveVerdict({
-        result: resisted.result,
-        dc,
-        onSuccess: resolution.onSuccess,
-        evasive,
-        turned: !base.success && resisted.result.success,
-        target,
-        rules: flow.ctx.rules,
-    });
+    const verdict = saveVerdict(
+        {
+            result: resisted.result,
+            dc,
+            onSuccess: resolution.onSuccess,
+            evasive,
+            turned: !base.success && resisted.result.success,
+            target,
+            rules: flow.ctx.rules,
+        },
+        evasive
+            ? saves.evasion.factor(resisted.result.success, true)
+            : undefined
+    );
 
     const { success, degree, damageFactor: factor } = verdict;
 

@@ -43,6 +43,36 @@ export const recipeOptionKey = (p: ParamDef, value: string) => {
     return `${field === 'damageType' ? 'damageTypes' : optionSetKey(field)}.${value}`;
 };
 
+type Translate = ReturnType<typeof useTranslator>;
+
+function optionLabel(
+    p: ParamDef,
+    value: string,
+    {
+        recipe,
+        root,
+        tr,
+    }: { recipe: Recipe; root: Translate; tr: Translate }
+) {
+    if (recipe.textKey)
+        return root(`${recipe.textKey}.options.${p.key}.${value}`);
+
+    if (p.kind === 'damageType') {
+        const type = moduleVocab('damageTypes').find((t) => t.id === value);
+
+        // a type named elsewhere has no word in the registry texts
+        if (type && type.label !== `gameTerms.damageTypes.${value}`)
+            return root(type.label);
+    }
+
+    const key = recipeOptionKey(p, value);
+
+    if (!key)
+        return p.key === 'delta' && Number(value) > 0 ? `+${value}` : value;
+
+    return tr(key);
+}
+
 export function RecipeForm({
     recipe,
     values,
@@ -60,29 +90,6 @@ export function RecipeForm({
 
     const damageTypes = useDamageTypeOptions();
 
-    const optionsOf = (p: ParamDef) =>
-        p.kind === 'damageType' ? damageTypes.map((o) => o.value) : p.options;
-
-    const optionLabel = (p: ParamDef, value: string) => {
-        if (recipe.textKey)
-            return root(`${recipe.textKey}.options.${p.key}.${value}`);
-
-        if (p.kind === 'damageType') {
-            const type = moduleVocab('damageTypes').find((t) => t.id === value);
-
-            // a type named elsewhere has no word in the registry texts
-            if (type && type.label !== `gameTerms.damageTypes.${value}`)
-                return root(type.label);
-        }
-
-        const key = recipeOptionKey(p, value);
-
-        if (!key)
-            return p.key === 'delta' && Number(value) > 0 ? `+${value}` : value;
-
-        return tr(key);
-    };
-
     const diceIssues = issues.filter((i) => i === DICE_ISSUE);
 
     const diceErrorsId = `recipe-${recipe.id}-dice-errors`;
@@ -92,7 +99,10 @@ export function RecipeForm({
 
         const value = String(values[p.key] ?? '');
 
-        const options = optionsOf(p);
+        const options =
+            p.kind === 'damageType'
+                ? damageTypes.map((o) => o.value)
+                : p.options;
 
         if (options) {
             return (
@@ -102,7 +112,7 @@ export function RecipeForm({
                     onValueChange={(v) => onChange(p.key, v)}
                     options={options.map((o) => ({
                         value: o,
-                        label: optionLabel(p, o),
+                        label: optionLabel(p, o, { recipe, root, tr }),
                     }))}
                 />
             );

@@ -1,7 +1,7 @@
 import { API_ERRORS } from '@/lib/constants/api-errors';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells/spells';
 import { ContentError } from '@/lib/utils/api/content-error';
-import type { Ruleset } from '@/lib/utils/rules/schema';
+import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
 import type {
     LimitKind,
@@ -19,7 +19,7 @@ export const DEFAULT_LIMITS: Required<SystemLimits> = {
 };
 
 /** Rules that have not loaded yet have the default limits */
-export type LimitRules = Partial<Pick<Ruleset, 'system'>> | undefined;
+export type LimitRules = { system?: SystemSelection } | undefined;
 
 const declared = (rules: LimitRules): SystemLimits | undefined =>
     rules?.system
@@ -37,9 +37,10 @@ export function limitOf(
     kind: LimitKind,
     place?: Range
 ): Range {
-    const range = declared(rules)?.[kind] ?? place ?? DEFAULT_LIMITS[kind];
+    const range: { min?: number; max: number } =
+        declared(rules)?.[kind] ?? place ?? DEFAULT_LIMITS[kind];
 
-    return { min: 'min' in range ? range.min : 1, max: range.max };
+    return { min: range.min ?? 1, max: range.max };
 }
 
 export function assertWithinSystemLimits(

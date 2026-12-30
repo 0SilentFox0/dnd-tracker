@@ -14,9 +14,9 @@ import { GameSessionHost } from '@/components/sessions/GameSessionHost';
 import { getSessionUserId } from '@/lib/auth';
 import { CampaignRole, isDemoCopy } from '@/lib/constants/campaign/campaigns';
 import { RAIL_EXPANDED_COOKIE } from '@/lib/constants/campaign/rail';
+import { CampaignSystemProvider } from '@/lib/hooks/campaign-system';
 import { campaignKeys } from '@/lib/hooks/campaigns';
 import { DemoCopyProvider } from '@/lib/hooks/demo';
-import { CampaignSystemProvider } from '@/lib/hooks/systems';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
 import { ExtendLocaleScope } from '@/lib/i18n/scopes/extend-locale-scope';
 import { getTranslator } from '@/lib/i18n/translate/translator';
@@ -101,7 +101,13 @@ export default async function CampaignLayout({
 
     return (
         <PrefetchedQuery queryKey={campaignKeys.system(id)} data={scope}>
-            <CampaignSystemProvider system={scope ?? undefined}>
+            <CampaignSystemProvider
+                system={
+                    scope?.key
+                        ? { key: scope.key, modules: scope.modules }
+                        : undefined
+                }
+            >
                 <ScaleNamesProvider campaignId={member ? id : ''}>
                     {!isCopy && member ? (
                         <CallProvider campaignId={id} isDM={isDM}>

@@ -9,7 +9,7 @@ import {
     DICE_RE,
     DOT_TICKS,
 } from '@/lib/utils/abilities/schema/kinds';
-import { skillKeySchema } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-key-schema';
 
 const target = { target: AbilityTargetSchema.optional() };
 

@@ -154,7 +154,7 @@ describe('the rest of a move', () => {
         expect(remainingMovement(p, rules)).toBe(0);
         expect(p.battleData.movementUsed).toBe(3);
 
-        const again = economy().spend(economy().grant(p, 1, rules), MOVE, rules);
+        const again = economy().spend(economy().grant(p, 1), MOVE, rules);
 
         expect(remainingMovement(again, rules)).toBe(6);
     });

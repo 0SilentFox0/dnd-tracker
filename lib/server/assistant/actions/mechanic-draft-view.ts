@@ -85,7 +85,7 @@ function oddsLines(
             .filter((key) => odds[key] > 0)
             .map(line),
         ...checkOddsOf(odds).map(({ key, share }) =>
-            t(`rules.customMechanics.preview.${key}`, {
+            t(`rulesBuilder.checkOdds.${key}`, {
                 percent: Math.round(share * 100),
             })
         ),

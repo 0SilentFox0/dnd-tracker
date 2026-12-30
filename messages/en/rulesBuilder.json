@@ -418,5 +418,11 @@
   "lore": {
     "title": "World lore",
     "description": "Chapters about the world."
+  },
+  "checkOdds": {
+    "checkCriticalSuccess": "Check critical success: {percent}%",
+    "checkSuccess": "Check success: {percent}%",
+    "checkFailure": "Check failure: {percent}%",
+    "checkCriticalFailure": "Check critical failure: {percent}%"
   }
 }

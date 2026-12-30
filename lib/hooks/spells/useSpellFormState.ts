@@ -2,9 +2,15 @@
 
 import { useMemo, useState } from 'react';
 
+import { useSpellIssueText } from '@/lib/hooks/spells/text/useSpellIssueText';
+import { useSystemLimits } from '@/lib/hooks/systems';
 import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 import { rebaseForm } from '@/lib/utils/content/rebase-form';
-import { defaultSpellForm, spellToForm } from '@/lib/utils/spells/model/form';
+import {
+    defaultSpellForm,
+    spellFormIssue,
+    spellToForm,
+} from '@/lib/utils/spells/model/form';
 import type { Spell, SpellFormData } from '@/types/content/spells';
 
 /** Form of a new spell, or of a stored one: it follows the server until the first edit */
@@ -57,5 +63,20 @@ export function useSpellFormState(spell?: Spell) {
         /** the form as it was seeded, and the stored spell it came from */
         seed,
         stored: synced,
+    };
+}
+
+type CheckArgs = Parameters<typeof spellFormIssue>;
+
+/** The first problem of the spell form as a message, within the limits of the campaign's system */
+export function useSpellFormCheck(campaignId: string) {
+    const issueText = useSpellIssueText();
+
+    const limits = useSystemLimits(campaignId);
+
+    return (data: CheckArgs[0], stored?: CheckArgs[2]) => {
+        const problem = spellFormIssue(data, limits, stored);
+
+        return problem ? issueText(problem) : null;
     };
 }

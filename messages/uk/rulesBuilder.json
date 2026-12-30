@@ -418,5 +418,11 @@
   "lore": {
     "title": "Лор світу",
     "description": "Глави про світ."
+  },
+  "checkOdds": {
+    "checkCriticalSuccess": "Критичний успіх перевірки: {percent}%",
+    "checkSuccess": "Успіх перевірки: {percent}%",
+    "checkFailure": "Провал перевірки: {percent}%",
+    "checkCriticalFailure": "Критичний провал перевірки: {percent}%"
   }
 }
