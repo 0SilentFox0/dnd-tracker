@@ -35,4 +35,24 @@ describe('chooseMove', () => {
 
         expect(move?.body).toMatchObject({ attackId: 'claw' });
     });
+
+    it('keeps attacking a foe that is in the fight without health', () => {
+        const actor = duelist('a', ParticipantSide.ALLY);
+
+        const move = chooseMove(
+            {
+                actor,
+                order: [
+                    actor,
+                    duelist('b', ParticipantSide.ENEMY, { hp: 0 }),
+                ],
+                round: 1,
+                rules: DEFAULT_RULES,
+                spells: new Map(),
+            },
+            new Set()
+        );
+
+        expect(move?.body).toMatchObject({ targetIds: ['b'] });
+    });
 });

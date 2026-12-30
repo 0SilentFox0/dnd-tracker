@@ -214,9 +214,13 @@ export function damageSpell(
     return best;
 }
 
+/** Some systems leave a fighter without health in the fight until a later blow ends it */
+const isFighting = (p: BattleParticipant) =>
+    p.combatStats.status === 'active';
+
 const foesOf = ({ actor, order }: TacticView) =>
     order.filter(
-        (p) => p.basicInfo.side !== actor.basicInfo.side && isStanding(p)
+        (p) => p.basicInfo.side !== actor.basicInfo.side && isFighting(p)
     );
 
 function abilityMove(
@@ -319,7 +323,7 @@ export function chooseMove(
 
     const foes = foesOf(view);
 
-    if (!isStanding(view.actor) || !foes.length) return null;
+    if (!isFighting(view.actor) || !foes.length) return null;
 
     for (const [kind, move] of MOVES) {
         if (refused.has(kind)) continue;
