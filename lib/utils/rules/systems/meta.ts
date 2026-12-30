@@ -33,6 +33,7 @@ export type SystemPageScope =
 
 export type PackKey =
     | 'campaigns'
+    | 'heroColours'
     | 'dashboard'
     | 'rules'
     | 'rulesBuilder'
