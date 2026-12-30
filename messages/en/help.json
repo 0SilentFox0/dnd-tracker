@@ -893,15 +893,16 @@
       },
       "s3": {
         "heading": "Spellbook",
-        "b0": "The \"Magic\" tab holds your spellbook. The list is on the left, the chosen spell on the right. The same book opens in battle when you pick what to cast.",
+        "b0": "On the \"Magic\" tab press \"Spellbook\". The list is on the left, the chosen spell on the right. The same book opens in battle when you pick what to cast.",
         "b1": {
-          "i0": "The bookmarks of the book are spell levels.",
-          "i1": "Turn pages by clicking the edge of the book, by swiping, or with the ← and → keys.",
-          "i2": "Nothing scrolls: a long list and a long spell go on to the next pages.",
-          "i3": "A spell you pick in the list shows on the right at once.",
-          "i4": "On a phone you see one page: the list first, then the spell."
+          "i0": "The bookmarks on the right are spell levels. Under a level you see how many slots are left.",
+          "i1": "The coloured tabs above the list show the spells of one school.",
+          "i2": "Turn pages by clicking the edge of the book, by swiping, or with the ← and → keys.",
+          "i3": "Nothing scrolls: a long list and a long spell go on to the next pages.",
+          "i4": "A spell you pick in the list shows on the right at once.",
+          "i5": "On a phone you see one page: the list first, then the spell. The arrow on the spell page leads back."
         },
-        "b2": "The spellbook on the \"Magic\" tab."
+        "b2": "The spellbook: level bookmarks, school tabs and the page of a spell."
       }
     }
   },
@@ -1086,7 +1087,7 @@
           "i0": "Click the edge of the book: the left one goes back, the right one forward.",
           "i1": "On a phone or tablet, swipe sideways.",
           "i2": "On a keyboard, press ← or →.",
-          "i3": "Sections open with the bookmarks that stick out of the book. The first page of a section lists its rules: press a line to open the rule.",
+          "i3": "Sections open with the bookmarks on top of the book. A long section starts with an \"In this section\" list: press a line to open the rule.",
           "i4": "Search above the book finds a rule by its name or text and opens its page."
         }
       },

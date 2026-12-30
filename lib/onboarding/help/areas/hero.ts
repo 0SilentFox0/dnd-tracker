@@ -32,7 +32,7 @@ export const HERO_ARTICLES: HelpArticleDef[] = [
             {
                 icon: 'spells', blocks: [
                     { kind: 'p' },
-                    { kind: 'list', count: 5 },
+                    { kind: 'list', count: 6 },
                     { kind: 'shot', id: 'spell-book' },
                 ],
             },

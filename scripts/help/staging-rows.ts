@@ -1,14 +1,17 @@
 import { Prisma } from '@prisma/client';
 
+import { LORE_TEMPLATES } from '@/lib/constants/campaign/lore';
 import { CharacterType } from '@/lib/constants/characters';
 import { prisma } from '@/lib/db';
 import { createCharacter } from '@/lib/server/characters/operations/create';
 import { demoIds } from '@/lib/server/demo/seed/ids';
 import { sessionDmActor } from '@/lib/utils/api/access/actor';
+import { jsonContentInput } from '@/lib/utils/common/records/json';
 import { notificationHref } from '@/lib/utils/notifications/href';
 import { READY_SCALES } from '@/lib/utils/rules/scales/ready/catalog';
 import { parseRules } from '@/lib/utils/rules/schema';
 import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import type { LoreChapter, LoreTemplate } from '@/types/campaign/lore';
 
 const GRIM_HERO = 'Gerda Thornwood';
 
@@ -197,3 +200,44 @@ export async function ensureScale(campaignId: string) {
         },
     });
 }
+
+const loreChapter = (
+    template: LoreTemplate,
+    ...paragraphs: string[]
+): LoreChapter => ({
+    id: template,
+    template,
+    title: '',
+    doc: {
+        type: 'doc',
+        content: paragraphs.map((text) => ({
+            type: 'paragraph',
+            ...(text && { content: [{ type: 'text', text }] }),
+        })),
+    },
+});
+
+const LORE_TEXTS: Partial<Record<LoreTemplate, string[]>> = {
+    world: [
+        'The Vale is a long green valley between two mountain ridges. Its villages live by the river and trade at the autumn fair.',
+        'Old stone markers stand along every road. Nobody remembers who raised them, but travellers still leave bread at their feet.',
+    ],
+    history: [
+        'Forty winters ago the river flooded and the lower town was rebuilt on the hill. The drowned streets are still there on a clear day.',
+    ],
+};
+
+/** The lore editor and the first section of the rule book */
+export const ensureLore = (campaignId: string) => {
+    const chapters = jsonContentInput(
+        LORE_TEMPLATES.map((template) =>
+            loreChapter(template, ...(LORE_TEXTS[template] ?? ['']))
+        )
+    );
+
+    return prisma.campaignLore.upsert({
+        where: { campaignId },
+        create: { campaignId, chapters, version: 1 },
+        update: { chapters },
+    });
+};

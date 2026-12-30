@@ -40,7 +40,9 @@ export const RULES_SHOTS: ShotDef[] = [
         steps: [
             { click: "button:has-text('Create a mechanic')" },
             { click: "button:has-text('A check at the start')" },
-            { scroll: 'text=Yours' },
+            { waitFor: 'text=Explanation for players' },
+            { pause: 1500 },
+            { scroll: "button:has-text('Create a mechanic')" },
         ],
         target: null,
     },
@@ -165,7 +167,7 @@ export const RULES_SHOTS: ShotDef[] = [
         id: 'rules-book',
         fixture: 'demo',
         role: 'player',
-        path: '/campaigns/{id}/rules',
+        path: '/campaigns/{id}/rules#book-settings',
         steps: [{ waitFor: '.book-shell' }],
         target: null,
     },
@@ -182,8 +184,11 @@ export const RULES_SHOTS: ShotDef[] = [
         fixture: 'demo',
         role: 'player',
         path: '/campaigns/{id}/character?tab=magic',
-        steps: [{ scroll: '.book-shell' }],
-        target: '.book-shell',
+        steps: [
+            { click: "button:has-text('Spellbook')" },
+            { waitFor: '.book-shell' },
+        ],
+        target: '[role=dialog]',
         crop: true,
     },
     {
