@@ -659,6 +659,8 @@ describe.skipIf(!isLocalDevDatabaseEnv())(
                     const inside = await inWrite(id, async (tx) => {
                         // the first read of a write also asks for the base of the campaign
                         await tx[f.delegate].findMany(args);
+                        // query events arrive late: one of the first read must not count as the second's
+                        await new Promise((r) => setTimeout(r, 5));
                         queries.length = 0;
 
                         const rows = await tx[f.delegate].findMany(args);

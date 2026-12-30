@@ -62,6 +62,10 @@ try {
             {
                 name: 'next-browser-stubs',
                 setup(build) {
+                    // files of public/ have no path on disk to resolve
+                    build.onResolve({ filter: /^\// }, ({ kind, path }) =>
+                        kind === 'url-token' ? { path, external: true } : null
+                    );
                     // reached through the battle barrel, never called in the browser
                     build.onResolve({ filter: /^node:crypto$/ }, (args) => ({
                         path: args.path,
