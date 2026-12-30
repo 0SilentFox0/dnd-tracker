@@ -1,11 +1,14 @@
 'use client';
 
-import type { ReactNode, RefObject } from 'react';
+import { memo, type ReactNode, type RefObject } from 'react';
 
 import type { Piece } from '@/lib/utils/common/book/split';
 
-/** Laid out unseen: whole blocks, their partial prefixes and the final pieces, to be measured */
-export function BookMeasure({
+/**
+ * Laid out unseen: whole blocks, their partial prefixes and the final pieces, to be measured.
+ * Memoized: a page turn must not redraw the copies.
+ */
+export const BookMeasure = memo(function BookMeasure({
     sectionId,
     width,
     refs,
@@ -63,4 +66,4 @@ export function BookMeasure({
             </div>
         </div>
     );
-}
+});

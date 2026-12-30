@@ -1,6 +1,11 @@
 export interface SplitBlock {
     /** Parts the block may be divided into */
     atoms: number;
+    /**
+     * Selector of the elements that are the parts inside the whole block (the last `atoms` matches):
+     * a long block is measured by them instead of by one copy per prefix.
+     */
+    rows?: string;
     keepWithNext?: boolean;
     /** Height to spare on a continuation, for parts that do not add up exactly (text) */
     slack?: number;
@@ -86,6 +91,12 @@ function headingsBefore(
 
     return height;
 }
+
+/** Above this many parts one copy per prefix costs too much (quadratic) */
+const MAX_COPIED_ATOMS = 30;
+
+export const measuredByRows = ({ rows, atoms }: SplitBlock) =>
+    !!rows && atoms > MAX_COPIED_ATOMS;
 
 /** The blocks whose parts have to be measured; depends on the whole blocks only */
 export function probeBlocks(

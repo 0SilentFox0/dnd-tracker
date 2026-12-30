@@ -2,7 +2,6 @@ import '@/lib/server/systems/registry';
 import { CampaignGameShell } from '@/app/(app)/campaigns/[id]/campaign-game-shell';
 import { RuleBook } from '@/components/rule-book/RuleBook';
 import { getRequestLocale } from '@/lib/i18n/locale/request-locale';
-import { ExtendLocaleScope } from '@/lib/i18n/scopes/extend-locale-scope';
 import { getTranslator } from '@/lib/i18n/translate/translator';
 import { requireCampaignMember } from '@/lib/server/campaigns/access';
 import { readCampaignLore } from '@/lib/server/campaigns/lore/store';
@@ -40,9 +39,7 @@ export default async function RuleBookPage({
             active="rule-book"
             title={t('title')}
         >
-            <ExtendLocaleScope namespaces={['ruleBook']}>
-                <RuleBook campaignId={id} sections={sections} />
-            </ExtendLocaleScope>
+            <RuleBook campaignId={id} sections={sections} />
         </CampaignGameShell>
     );
 }

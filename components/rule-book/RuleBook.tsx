@@ -1,36 +1,22 @@
 'use client';
 
-import { type CSSProperties, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import type { CSSProperties } from 'react';
 
-import { BookBlockView } from './BookBlockView';
+import { BookBar } from './BookBar';
 import { BookMeasure } from './BookMeasure';
-import { BookSearch } from './BookSearch';
-import { SECTION_ICONS } from './section-icons';
+import { BookSheets } from './BookSheets';
+import { useBookCopies } from './useBookCopies';
 
 import './rule-book.css';
-import { BookBookmarks } from '@/components/common/book/BookBookmarks';
-import { BookSpread } from '@/components/common/book/BookSpread';
-import { FitPage } from '@/components/common/book/FitPage';
 import { roomAbove } from '@/components/common/book/room-above';
 import { useElementSize, useMediaQuery } from '@/lib/hooks/common';
-import { useRuleBook } from '@/lib/hooks/rule-book';
-import type { Piece } from '@/lib/utils/common/book/split';
-import type { BookSectionId, BookSectionView } from '@/types/rule-book';
+import { useBookNotes, useRuleBook } from '@/lib/hooks/rule-book';
+import type { BookSectionView } from '@/types/rule-book';
 
 const ONE_PAGE = '(max-width: 1023px), (max-height: 619px)';
 
 /** The row of bookmarks and search above the book */
 const BAR = 52;
-
-function SectionMark({ id }: { id: BookSectionId }) {
-    const Icon = SECTION_ICONS[id];
-
-    return <Icon aria-hidden />;
-}
-
-/** Sections that exist in every campaign */
-const ALWAYS: readonly BookSectionId[] = ['system', 'settings'];
 
 export function RuleBook({
     campaignId,
@@ -39,8 +25,6 @@ export function RuleBook({
     campaignId: string;
     sections: BookSectionView[];
 }) {
-    const t = useTranslations('ruleBook');
-
     const single = useMediaQuery(ONE_PAGE);
 
     const step = single ? 1 : 2;
@@ -51,19 +35,7 @@ export function RuleBook({
         contentBox: true,
     });
 
-    const notes = useMemo(() => {
-        const last = sections[sections.length - 1].id;
-
-        const empty = sections.every((s) => ALWAYS.includes(s.id));
-
-        return {
-            ...(empty && { system: [t('empty')] }),
-            [last]: [
-                ...(empty && last === 'system' ? [t('empty')] : []),
-                t('footnote'),
-            ],
-        };
-    }, [sections, t]);
+    const notes = useBookNotes(sections);
 
     const {
         section,
@@ -74,7 +46,7 @@ export function RuleBook({
         probes,
         paging,
         actions,
-        search,
+        openBlock,
         bookRef,
         headingRef,
         columnRef,
@@ -87,36 +59,21 @@ export function RuleBook({
         notes,
     });
 
-    const view = (piece: Piece) => (
-        <BookBlockView
-            key={`${section.id}:${piece.block}:${piece.from}`}
-            block={blocks[piece.block]}
-            from={piece.from}
-            to={piece.to}
-            section={{ id: section.id, number: sectionIndex + 1 }}
-            campaignId={campaignId}
-            onOpen={(block) => actions.open(section.id, block)}
-        />
-    );
-
-    const pageContent = (at: number) => {
-        const range = paging.pages[at];
-
-        return range ? (
-            <FitPage key={`${section.id}:${at}`}>
-                {pieces.slice(range.from, range.to).map(view)}
-            </FitPage>
-        ) : null;
-    };
+    const { view, refs, content } = useBookCopies({
+        campaignId,
+        section: { id: section.id, number: sectionIndex + 1 },
+        blocks,
+        atomsOf,
+        pieces,
+        probes,
+        openBlock,
+        columnRef,
+        probeRef,
+        measureRef,
+    });
 
     // keeps the turning sheet under the header
     const room = Math.max(BAR, roomAbove(area.height, area.width / step));
-
-    const bookmarks = sections.map(({ id, title }) => ({
-        id,
-        label: title,
-        mark: <SectionMark id={id} />,
-    }));
 
     return (
         <div
@@ -128,61 +85,26 @@ export function RuleBook({
             </h1>
             <div ref={areaRef} className="rb-main">
                 <div className="rb-stage" style={{ paddingTop: room }}>
-                    <div className="rb-bar" style={{ top: room - BAR }}>
-                        <BookBookmarks
-                            items={bookmarks}
-                            active={section.id}
-                            onOpen={(id) => actions.open(id as BookSectionId)}
-                            label={t('screen.sections')}
-                        />
-                        <BookSearch
-                            query={search.query}
-                            onQuery={search.setQuery}
-                            hits={search.hits}
-                            sections={sections}
-                            onPick={(hit) =>
-                                actions.open(hit.section, hit.block, hit.atom)
-                            }
-                        />
-                    </div>
-                    <BookSpread
+                    <BookBar
+                        top={room - BAR}
+                        sections={sections}
+                        active={section.id}
+                        onOpen={actions.open}
+                    />
+                    <BookSheets
                         bookRef={bookRef}
-                        className="rb-book"
-                        left={
-                            <div ref={pageRef} className="rb-page">
-                                {pageContent(paging.page)}
-                            </div>
-                        }
-                        right={
-                            single ? undefined : (
-                                <div className="rb-page">
-                                    {pageContent(paging.page + 1)}
-                                </div>
-                            )
-                        }
-                        numbers={{
-                            left: paging.page + 1,
-                            right:
-                                paging.page + 1 < paging.pages.length
-                                    ? paging.page + 2
-                                    : undefined,
-                        }}
-                        turning={{
-                            back: actions.prev,
-                            forward: actions.next,
-                            labels: {
-                                back: t('screen.previous'),
-                                forward: t('screen.next'),
-                            },
-                        }}
+                        pageRef={pageRef}
+                        single={single}
+                        section={{ id: section.id, paging, pieces, view }}
+                        turns={{ back: actions.prev, forward: actions.next }}
                     />
                 </div>
             </div>
             <BookMeasure
                 sectionId={section.id}
                 width={page.width}
-                refs={{ columnRef, probeRef, measureRef }}
-                content={{ blocks, pieces, probes, atomsOf, view }}
+                refs={refs}
+                content={content}
             />
         </div>
     );

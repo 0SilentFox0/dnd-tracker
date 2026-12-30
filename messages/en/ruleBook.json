@@ -175,7 +175,7 @@
   },
   "ready": {
     "courage": {
-      "gist": "An inspired fighter may act once more.",
+      "gist": "An inspired fighter may act once more at the end of the round.",
       "when": "At the start of your turn, if morale is 1 or higher.",
       "steps": {
         "0": "Roll a d10 and add your morale.",
@@ -184,14 +184,14 @@
       "results": {
         "success": {
           "label": "11 or more",
-          "text": "an extra turn."
+          "text": "an extra turn at the end of the round."
         },
         "fail": {
           "label": "Less",
           "text": "an ordinary turn."
         }
       },
-      "example": "Morale +2, the die shows 9. That makes 11: you go again."
+      "example": "Morale +2, the die shows 9. That makes 11: you go again at the end of the round."
     },
     "panic": {
       "gist": "A frightened fighter may freeze and lose the turn.",

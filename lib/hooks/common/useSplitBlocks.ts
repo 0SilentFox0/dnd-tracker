@@ -11,11 +11,13 @@ import {
 
 import {
     type Measured,
+    measuredByRows,
     type Piece,
     probeBlocks,
     type SplitBlock,
     splitIntoPieces,
 } from '@/lib/utils/common/book/split';
+import { jsonEqual } from '@/lib/utils/common/records/stable-stringify';
 
 export type { SplitBlock };
 
@@ -24,6 +26,21 @@ interface Keyed extends Measured {
 }
 
 const heightOf = (el: Element) => el.getBoundingClientRect().height;
+
+/** Prefix heights read off the rows of the whole block: what is not rows, plus the first k of them */
+function rowPrefixes(el: Element, { rows, atoms }: SplitBlock) {
+    const rects = Array.from(el.querySelectorAll(rows!), (row) =>
+        row.getBoundingClientRect()
+    ).slice(-atoms);
+
+    if (rects.length !== atoms) return undefined;
+
+    const { top } = rects[0];
+
+    const frame = heightOf(el) - (rects[atoms - 1].bottom - top);
+
+    return [frame, ...rects.map((rect) => frame + rect.bottom - top)];
+}
 
 /**
  * Divides the blocks that do not fit their page. `columnRef` holds every block whole; `probeRef` holds,
@@ -60,19 +77,43 @@ export function useSplitBlocks(opts: {
             (prefixes[block] ??= []).push(heightOf(el));
         }
 
+        const whole = Array.from(column.children);
+
+        blocks.forEach((block, i) => {
+            if (!measuredByRows(block) || !whole[i]) return;
+
+            const read = rowPrefixes(whole[i], block);
+
+            if (read) prefixes[i] = read;
+        });
+
         const next: Keyed = {
             key: resetKey,
             gap: parseFloat(getComputedStyle(column).rowGap) || 0,
-            heights: Array.from(column.children, heightOf),
+            heights: whole.map(heightOf),
             prefixes,
         };
 
-        setMeasured((prev) =>
-            JSON.stringify(prev) === JSON.stringify(next) ? prev : next
-        );
-    }, [pageHeight, resetKey]);
+        setMeasured((prev) => (jsonEqual(prev, next) ? prev : next));
+    }, [blocks, pageHeight, resetKey]);
 
-    useLayoutEffect(sync);
+    const current =
+        measured?.key === resetKey && measured.heights.length === blocks.length
+            ? measured
+            : null;
+
+    const probes = useMemo(
+        () =>
+            current
+                ? probeBlocks(blocks, current, pageHeight).filter(
+                      (i) => !measuredByRows(blocks[i])
+                  )
+                : [],
+        [blocks, current, pageHeight]
+    );
+
+    // a new set of copies has to be read; nothing else changes what is laid out
+    useLayoutEffect(sync, [sync, probes]);
 
     // pictures and fonts arrive after the first measure
     useLayoutEffect(() => {
@@ -83,16 +124,6 @@ export function useSplitBlocks(opts: {
 
         return () => observer.disconnect();
     }, [sync]);
-
-    const current =
-        measured?.key === resetKey && measured.heights.length === blocks.length
-            ? measured
-            : null;
-
-    const probes = useMemo(
-        () => (current ? probeBlocks(blocks, current, pageHeight) : []),
-        [blocks, current, pageHeight]
-    );
 
     const pieces = useMemo(
         () =>

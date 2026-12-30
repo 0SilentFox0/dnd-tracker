@@ -26,6 +26,10 @@ const ART: Record<BookSectionId, string> = {
     settings: 'advanced',
 };
 
+// a lazy picture out of sight never loads and is measured with the wrong ratio
+const loadNow = (figure: HTMLElement | null) =>
+    figure?.querySelector('img')?.setAttribute('loading', 'eager');
+
 function Picture({ node }: { node: RichNode }) {
     const src = String(node.attrs?.src ?? '');
 
@@ -34,7 +38,7 @@ function Picture({ node }: { node: RichNode }) {
     if (!src) return null;
 
     return (
-        <figure className="rb-figure">
+        <figure className="rb-figure" ref={loadNow}>
             <OptimizedImage
                 src={src}
                 alt={String(node.attrs?.alt ?? '')}
@@ -119,10 +123,7 @@ export function BookBlockView({
                 return <Picture node={block.node} />;
 
             return (
-                <div
-                    className="rb-rich"
-                    style={{ '--rb-start': from } as CSSProperties}
-                >
+                <div className="rb-rich">
                     <ScenarioRichText
                         doc={{
                             type: 'doc',

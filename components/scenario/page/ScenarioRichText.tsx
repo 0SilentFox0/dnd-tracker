@@ -204,7 +204,11 @@ function renderNode(node: RichNode, ctx: Ctx): ReactNode {
         case 'bulletList':
             return <ul>{children(node, ctx)}</ul>;
         case 'orderedList':
-            return <ol>{children(node, ctx)}</ol>;
+            return (
+                <ol start={Number(node.attrs?.start) || undefined}>
+                    {children(node, ctx)}
+                </ol>
+            );
         case 'listItem':
             return <li>{children(node, ctx)}</li>;
         case 'table': {

@@ -7,6 +7,7 @@ import { Search, X } from 'lucide-react';
 import { SearchInput } from '@/components/common/fields/SearchInput';
 import { Button } from '@/components/ui/button';
 import { useMediaQuery } from '@/lib/hooks/common';
+import { useBookSearch } from '@/lib/hooks/rule-book';
 import type { BookHit } from '@/lib/utils/rule-book/search';
 import type { BookSectionView } from '@/types/rule-book';
 
@@ -17,21 +18,17 @@ const SHOWN = 7;
 const ICON_ONLY = '(max-width: 640px), (max-height: 500px)';
 
 export function BookSearch({
-    query,
-    onQuery,
-    hits,
     sections,
     onPick,
 }: {
-    query: string;
-    onQuery: (query: string) => void;
-    hits: BookHit[];
     sections: BookSectionView[];
     onPick: (hit: BookHit) => void;
 }) {
     const t = useTranslations('ruleBook.screen');
 
     const compact = useMediaQuery(ICON_ONLY);
+
+    const { query, setQuery, hits } = useBookSearch(sections);
 
     const [open, setOpen] = useState(false);
 
@@ -41,7 +38,7 @@ export function BookSearch({
     );
 
     const close = () => {
-        onQuery('');
+        setQuery('');
         setOpen(false);
     };
 
@@ -70,7 +67,7 @@ export function BookSearch({
         >
             <SearchInput
                 value={query}
-                onChange={onQuery}
+                onChange={setQuery}
                 label={t('search')}
                 placeholder={t('search')}
             />

@@ -55,8 +55,6 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 .rb-rich h3 { font-size: 22px; font-weight: 700; line-height: 1.25; }
 .rb-rich ul { padding-left: 22px; list-style: disc; }
 .rb-rich ol { padding-left: 24px; list-style: decimal; }
-/* a continued list keeps its numbers */
-.rb-rich ol > li:first-child { counter-set: list-item calc(var(--rb-start, 0) + 1); }
 .rb-rich .say { font-style: italic; }
 .rb-rich .read, .rb-rich .mark { padding: 10px 16px; border: 1px solid var(--book-gold); border-radius: 6px; background: color-mix(in srgb, var(--book-gold) 16%, transparent); }
 .rb-rich .tag { display: block; color: var(--book-accent-ink); font-weight: 700; }
