@@ -895,14 +895,14 @@
         "heading": "Spellbook",
         "b0": "On the \"Magic\" tab press \"Spellbook\". The list is on the left, the chosen spell on the right. The same book opens in battle when you pick what to cast.",
         "b1": {
-          "i0": "The bookmarks on the right are spell levels. Under a level you see how many slots are left.",
-          "i1": "The coloured tabs above the list show the spells of one school.",
+          "i0": "The bookmarks on top are spell levels. Each shows how many slots are left, and the open one also names the level.",
+          "i1": "The bookmarks on the left are schools of magic: press one to see only that school, or \"All\". On a narrow screen a bookmark keeps the colour and the count, and the school is named beside the level.",
           "i2": "Turn pages by clicking the edge of the book, by swiping, or with the ← and → keys.",
           "i3": "Nothing scrolls: a long list and a long spell go on to the next pages.",
           "i4": "A spell you pick in the list shows on the right at once.",
           "i5": "On a phone you see one page: the list first, then the spell. The arrow on the spell page leads back."
         },
-        "b2": "The spellbook: level bookmarks, school tabs and the page of a spell."
+        "b2": "The spellbook: level and school bookmarks and the page of a spell."
       }
     }
   },

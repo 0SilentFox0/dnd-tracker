@@ -190,6 +190,16 @@ describe('UtilityCastButton', () => {
             };
         };
 
+        it('takes to the destination field that is still empty', () => {
+            withPlaces();
+            renderButton(travel());
+            fireEvent.click(
+                screen.getByRole('button', { name: /travelTo\?/ })
+            );
+
+            expect(document.activeElement).toBe(screen.getByRole('combobox'));
+        });
+
         it('needs a destination and sends it without the caster as a companion', () => {
             withPlaces();
             renderButton(travel());

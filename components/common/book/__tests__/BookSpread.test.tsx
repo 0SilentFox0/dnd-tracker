@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
-import { act, fireEvent, render, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    renderHook,
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BookSpread } from '@/components/common/book/BookSpread';
 import { usePageTurn } from '@/lib/hooks/common/usePageTurn';
@@ -28,6 +34,8 @@ function Book({ single }: { single?: boolean }) {
         </>
     );
 }
+
+afterEach(cleanup);
 
 describe('BookSpread', () => {
     it('renders two pages, or one without `right`', () => {

@@ -29,6 +29,9 @@ const TARGETS_LABEL: Partial<Record<SpellTargetMode, 'next' | 'template'>> = {
     template: 'template',
 };
 
+/** A longer reason is cut in the footer, so the page says it in full */
+const FOOTER_FITS = 80;
+
 const targetsKey = (mode: SpellTargetMode | undefined) =>
     (mode && TARGETS_LABEL[mode]) ?? 'pick';
 
@@ -101,10 +104,8 @@ function CastNotes({
                     })}
                 </p>
             )}
-            {state.error && (
-                <p role="alert" className="text-sm text-red-700">
-                    {text(state.error)}
-                </p>
+            {state.error && text(state.error).length > FOOTER_FITS && (
+                <p className="text-sm text-red-700">{text(state.error)}</p>
             )}
             {view.grantLabel(selected) && (
                 <p className="mt-3 text-sm font-semibold">
@@ -168,6 +169,11 @@ function CastActions({
                         : tw('startCasting')
                     : tw(`targets.${targetsKey(state.pick?.targetMode)}`)}
             </HudButton>
+            {state.error && (
+                <p role="alert" className="line-clamp-2 text-xs text-red-700">
+                    {text(state.error)}
+                </p>
+            )}
             {payBlock && (
                 <p className="text-xs text-red-700">{text(payBlock)}</p>
             )}

@@ -50,6 +50,51 @@ function Face({ item, named }: { item: BookBookmark; named: boolean }) {
     );
 }
 
+function Ribbon({
+    item,
+    current,
+    named,
+    side,
+    onOpen,
+}: {
+    item: BookBookmark;
+    current: boolean;
+    named: boolean;
+    side: 'top' | 'left';
+    onOpen: (id: string) => void;
+}) {
+    // the side ribbons may cut a long name short
+    const hinted = !named || side === 'left';
+
+    const mark = (
+        <Button
+            type="button"
+            variant="ghost"
+            className="book-mark"
+            aria-current={current ? 'true' : undefined}
+            aria-label={item.ariaLabel ?? (named ? undefined : item.label)}
+            onClick={() => onOpen(item.id)}
+        >
+            <Face item={item} named={named} />
+        </Button>
+    );
+
+    return (
+        <li data-active={current || undefined}>
+            {hinted ? (
+                <Tooltip>
+                    <TooltipTrigger asChild>{mark}</TooltipTrigger>
+                    <TooltipContent side={side === 'left' ? 'right' : 'top'}>
+                        {item.ariaLabel ?? item.label}
+                    </TooltipContent>
+                </Tooltip>
+            ) : (
+                mark
+            )}
+        </li>
+    );
+}
+
 export function BookBookmarks({
     items,
     active,
@@ -115,53 +160,16 @@ export function BookBookmarks({
                 data-compact={(probed && tight) || undefined}
             >
                 <ul>
-                    {items.map((item) => {
-                        const current = item.id === active;
-
-                        const named = isNamed(current);
-
-                        // the side ribbons may cut a long name short
-                        const hinted = !named || side === 'left';
-
-                        const mark = (
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                className="book-mark"
-                                aria-current={current ? 'true' : undefined}
-                                aria-label={
-                                    item.ariaLabel ??
-                                    (named ? undefined : item.label)
-                                }
-                                onClick={() => onOpen(item.id)}
-                            >
-                                <Face item={item} named={named} />
-                            </Button>
-                        );
-
-                        return (
-                            <li key={item.id} data-active={current || undefined}>
-                                {hinted ? (
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            {mark}
-                                        </TooltipTrigger>
-                                        <TooltipContent
-                                            side={
-                                                side === 'left'
-                                                    ? 'right'
-                                                    : 'top'
-                                            }
-                                        >
-                                            {item.ariaLabel ?? item.label}
-                                        </TooltipContent>
-                                    </Tooltip>
-                                ) : (
-                                    mark
-                                )}
-                            </li>
-                        );
-                    })}
+                    {items.map((item) => (
+                        <Ribbon
+                            key={item.id}
+                            item={item}
+                            current={item.id === active}
+                            named={isNamed(item.id === active)}
+                            side={side}
+                            onOpen={onOpen}
+                        />
+                    ))}
                 </ul>
                 {/* the names at once: tells whether they fit */}
                 {probed && (

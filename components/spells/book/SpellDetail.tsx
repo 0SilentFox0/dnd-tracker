@@ -20,33 +20,18 @@ import {
 } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/content/spells';
 
-export function SpellDetail({
+function SpellFacts({
     spell,
     formula,
-    children,
 }: {
     spell: BookSpell;
     formula?: string;
-    children?: ReactNode;
 }) {
     const t = useTranslations('spells.book');
-
-    const tg = useTranslator('gameTerms');
-
-    const locale = useLocale();
 
     const labels = useSpellLabels();
 
     const castingText = useCastingTimeText();
-
-    const campaignId = useParams<{ id?: string }>()?.id ?? '';
-
-    const description = useMemo(
-        () => markdownToDoc(spell.description ?? ''),
-        [spell.description]
-    );
-
-    const effectsOf = { effects: spell.spellEffects ?? [] };
 
     const rows = [
         ...(formula === ''
@@ -71,8 +56,54 @@ export function SpellDetail({
                 : labels.resolution({ kind: 'auto' }),
         ],
         [t('cost'), labels.cost(spell.cost ?? 'action')],
-        ...(spell.casting?.text ? [[t('time'), castingText(spell.casting.text)]] : []),
+        ...(spell.casting?.text
+            ? [[t('time'), castingText(spell.casting.text)]]
+            : []),
     ];
+
+    return (
+        <div
+            data-keep
+            className="sb-keep sb-facts spell-book-border mt-4 grid grid-cols-2 border-t"
+        >
+            {rows.map(([a, b]) => (
+                <div
+                    key={a}
+                    className="spell-book-border flex min-h-12 min-w-0 flex-col justify-center border-b py-1 odd:border-r odd:pr-3 even:pl-3"
+                >
+                    <span className="spell-book-muted text-base italic">
+                        {a}
+                    </span>
+                    <span className="text-base">{b}</span>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export function SpellDetail({
+    spell,
+    formula,
+    children,
+}: {
+    spell: BookSpell;
+    formula?: string;
+    children?: ReactNode;
+}) {
+    const t = useTranslations('spells.book');
+
+    const tg = useTranslator('gameTerms');
+
+    const locale = useLocale();
+
+    const campaignId = useParams<{ id?: string }>()?.id ?? '';
+
+    const description = useMemo(
+        () => markdownToDoc(spell.description ?? ''),
+        [spell.description]
+    );
+
+    const effectsOf = { effects: spell.spellEffects ?? [] };
 
     const dropCap =
         'first-letter:float-left first-letter:pt-1 first-letter:pr-1.5 first-letter:font-[family-name:var(--font-hud-sc)] first-letter:text-[52px] first-letter:leading-[44px]';
@@ -129,22 +160,7 @@ export function SpellDetail({
                 </div>
             )}
             {spell.executionMode !== 'manual' && (
-                <div
-                    data-keep
-                    className="sb-keep sb-facts spell-book-border mt-4 grid grid-cols-2 border-t"
-                >
-                    {rows.map(([a, b]) => (
-                        <div
-                            key={a}
-                            className="spell-book-border flex min-h-12 min-w-0 flex-col justify-center border-b py-1 odd:border-r odd:pr-3 even:pl-3"
-                        >
-                            <span className="spell-book-muted text-base italic">
-                                {a}
-                            </span>
-                            <span className="text-base">{b}</span>
-                        </div>
-                    ))}
-                </div>
+                <SpellFacts spell={spell} formula={formula} />
             )}
             {spell.appearanceDescription && (
                 <p

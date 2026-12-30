@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { useProfile } from '../ProfileContext';
@@ -65,6 +65,38 @@ function castBody({
     };
 }
 
+/** A longer reason is cut in the footer, so the page says it in full */
+const FOOTER_FITS = 80;
+
+/** Why a travel spell cannot be cast yet, with the way to the field */
+function MissingDestination({
+    any,
+    onChoose,
+}: {
+    any: boolean;
+    onChoose: () => void;
+}) {
+    const t = useTranslations('characterProfile.spellBook');
+
+    if (!any)
+        return (
+            <p className="mt-1 line-clamp-2 text-base text-hud-muted">
+                {t('travelNoDestinations')}
+            </p>
+        );
+
+    return (
+        <Button
+            type="button"
+            variant="link"
+            className="p-0 text-base"
+            onClick={onChoose}
+        >
+            {t('travelTo')}?
+        </Button>
+    );
+}
+
 function PaymentChips({
     payment,
 }: {
@@ -94,6 +126,78 @@ function PaymentChips({
     );
 }
 
+/** The button at the foot of every page, with why it is refused beside it */
+function CastFooter({
+    disabled,
+    onCast,
+    reason,
+    destination,
+}: {
+    disabled: boolean;
+    onCast: () => void;
+    reason: string | undefined;
+    destination?: { any: boolean; choose: () => void };
+}) {
+    const t = useTranslations('characterProfile.spellBook');
+
+    return (
+        <SpellPageFooter>
+            <Button type="button" disabled={disabled} onClick={onCast}>
+                {t('cast')}
+            </Button>
+            {reason && (
+                <p className="mt-1 line-clamp-2 text-base text-hud-muted">
+                    {reason}
+                </p>
+            )}
+            {destination && (
+                <MissingDestination
+                    any={destination.any}
+                    onChoose={destination.choose}
+                />
+            )}
+        </SpellPageFooter>
+    );
+}
+
+/** The level of the slot and, for a ritual spell, casting it without one */
+function CastOptions({
+    levels,
+    level,
+    ritual,
+}: {
+    levels: number[];
+    level: { value: string; set: (value: string) => void };
+    ritual?: { on: boolean; set: (on: boolean) => void };
+}) {
+    const t = useTranslations('characterProfile.spellBook');
+
+    return (
+        <>
+            {levels.length > 0 && (
+                <SelectField
+                    aria-label={t('castLevel')}
+                    value={level.value}
+                    onValueChange={level.set}
+                    options={levels.map((l) => ({
+                        value: String(l),
+                        label: spellLevelRoman(l),
+                    }))}
+                />
+            )}
+            {ritual && (
+                <Label className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                        checked={ritual.on}
+                        onCheckedChange={(v) => ritual.set(v === true)}
+                    />
+                    {t('castRitual')}
+                </Label>
+            )}
+        </>
+    );
+}
+
 export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     const { campaignId, characterId, sheet } = useProfile();
 
@@ -110,6 +214,14 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
     );
 
     const [markerId, setMarkerId] = useState('');
+
+    const destinationRef = useRef<HTMLDivElement | null>(null);
+
+    // focus takes the book to the page of the field
+    const focusDestination = () =>
+        destinationRef.current
+            ?.querySelector<HTMLElement>('button, select, input')
+            ?.focus({ preventScroll: true });
 
     const [picked, setPicked] = useState(String(spell.level));
 
@@ -139,31 +251,20 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
 
     return (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-            {picksLevel && (
-                <SelectField
-                    aria-label={t('castLevel')}
-                    value={level}
-                    onValueChange={setPicked}
-                    options={levels.map((l) => ({
-                        value: String(l),
-                        label: spellLevelRoman(l),
-                    }))}
-                />
-            )}
-            {spell.ritual && (
-                <Label className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                        checked={ritual}
-                        onCheckedChange={(v) => setRitual(v === true)}
-                    />
-                    {t('castRitual')}
-                </Label>
-            )}
-            <CastDestination
-                targets={targets}
-                destinations={destinations}
-                marker={{ id: markerId, set: setMarkerId }}
+            <CastOptions
+                levels={picksLevel ? levels : []}
+                level={{ value: level, set: setPicked }}
+                ritual={
+                    spell.ritual ? { on: ritual, set: setRitual } : undefined
+                }
             />
+            <div ref={destinationRef} className="contents">
+                <CastDestination
+                    targets={targets}
+                    destinations={destinations}
+                    marker={{ id: markerId, set: setMarkerId }}
+                />
+            </div>
             <CastHeroTargets targets={targets} />
             {targets.asksDm && (
                 <Textarea
@@ -175,39 +276,43 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                 />
             )}
             <PaymentChips payment={payment} />
-            {payment.reason && (
+            {payment.reason && payment.reason.length > FOOTER_FITS && (
                 <p className="w-full text-sm text-hud-muted">
                     {payment.reason}
                 </p>
             )}
-            <SpellPageFooter>
-                <Button
-                    type="button"
-                    disabled={
-                        isPending ||
-                        payment.blocked ||
-                        (targets.travels && !markerId)
-                    }
-                    onClick={() =>
-                        cast(
-                            castBody({
-                                spellId: spell.id,
-                                ritual,
-                                slotKey: payment.slotKey,
-                                castLevel: picksLevel
-                                    ? Number(level)
-                                    : undefined,
-                                targets,
-                                markerId,
-                                characterId,
-                                asked,
-                            })
-                        )
-                    }
-                >
-                    {t('cast')}
-                </Button>
-            </SpellPageFooter>
+            <CastFooter
+                disabled={
+                    isPending ||
+                    payment.blocked ||
+                    (targets.travels && !markerId)
+                }
+                onCast={() =>
+                    cast(
+                        castBody({
+                            spellId: spell.id,
+                            ritual,
+                            slotKey: payment.slotKey,
+                            castLevel: picksLevel ? Number(level) : undefined,
+                            targets,
+                            markerId,
+                            characterId,
+                            asked,
+                        })
+                    )
+                }
+                reason={payment.reason}
+                destination={
+                    targets.travels && !markerId && destinations.data
+                        ? {
+                              any: destinations.data.maps.some(
+                                  (m) => m.markers.length > 0
+                              ),
+                              choose: focusDestination,
+                          }
+                        : undefined
+                }
+            />
         </div>
     );
 }

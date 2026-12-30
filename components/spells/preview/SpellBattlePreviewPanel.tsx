@@ -30,6 +30,13 @@ import {
 // a preview has no queue to hold up, so it waits for the signature however long its chunk takes
 const [CASTER] = PREVIEW_UNITS;
 
+const BOOK_ARENA = {
+    background:
+        'radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--book-accent) 24%, var(--book-page)) 0%, var(--book-page) 72%)',
+    boxShadow:
+        'inset 0 0 22px 6px color-mix(in srgb, var(--book-ink) 15%, transparent)',
+};
+
 function Chip({
     label,
     book,
@@ -149,16 +156,7 @@ export default function SpellBattlePreviewPanel({
                                   ? 'grid-cols-1 @[18rem]:grid-cols-2'
                                   : 'grid-cols-2'
                         )}
-                        style={
-                            book
-                                ? {
-                                      background:
-                                          'radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--book-accent) 24%, var(--book-page)) 0%, var(--book-page) 72%)',
-                                      boxShadow:
-                                          'inset 0 0 22px 6px color-mix(in srgb, var(--book-ink) 15%, transparent)',
-                                  }
-                                : undefined
-                        }
+                        style={book ? BOOK_ARENA : undefined}
                     >
                         <div className="w-full max-w-[220px] self-center">
                             {row(CASTER)}

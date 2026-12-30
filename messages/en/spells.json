@@ -133,6 +133,7 @@
     "title": "Spellbook",
     "allSchools": "All",
     "schoolsAria": "Schools of magic",
+    "levelsAria": "Spell levels",
     "noSchool": "No school",
     "emptyLevel": "There are no spells on this level",
     "emptyLevelSchool": "There are no spells of this school on this level",

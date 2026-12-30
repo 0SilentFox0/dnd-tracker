@@ -1,21 +1,27 @@
 'use client';
 
-import { type ReactNode, useState } from 'react';
+import { type ComponentProps, type ReactNode, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen } from 'lucide-react';
 
 import './spell-book.css';
 import { BookSpread } from '@/components/common/book/BookSpread';
+import { roomAbove } from '@/components/common/book/room-above';
 import { LevelBookmarks } from '@/components/spells/book/LevelBookmarks';
+import { SchoolBookmarks } from '@/components/spells/book/SchoolBookmarks';
 import { SpellDetailPages } from '@/components/spells/book/SpellDetailPages';
 import { SpellListPage } from '@/components/spells/book/SpellListPage';
-import { useColumnPages } from '@/lib/hooks/common';
+import { useColumnPages, useElementSize } from '@/lib/hooks/common';
 import {
     useSchoolFilter,
     useSpellBookTurns,
     useSpellPages,
 } from '@/lib/hooks/spells';
+import { NO_SCHOOL } from '@/lib/utils/spells/group-by-school';
 import type { BookSpell } from '@/types/content/spells';
+
+/** A narrower book has no room for the names on the school ribbons */
+const NAMED_SCHOOLS_FROM = 1040;
 
 export interface SpellBookPagesProps {
     byLevel: Record<number, BookSpell[]>;
@@ -64,7 +70,10 @@ export function SpellBookPages({
         wide,
         headings: filter.isAll,
         resetKey: `${level}:${filter.school}`,
+        openAt: pick.pickedId,
     });
+
+    const { ref: sizeRef, ...room } = useBookRoom(filter);
 
     const { setFlow, ...columns } = useColumnPages(
         `${level}:${pick.pickedId ?? ''}`
@@ -84,8 +93,6 @@ export function SpellBookPages({
         turnMs,
     });
 
-    const detailShown = wide || showDetail;
-
     const listPage = (
         <SpellListPage
             level={level}
@@ -93,13 +100,13 @@ export function SpellBookPages({
             rows={list.rows}
             metrics={list.metrics}
             pick={{ ...pick, onPick: turns.toSpell }}
-            onSchool={turns.toSchool}
+            schoolName={room.schoolName}
             onRoom={setListRoom}
         />
     );
 
-    const detailPage = detail ? (
-        <SpellDetailPages
+    const detailPage = (
+        <DetailSide
             flowRef={setFlow}
             columns={columns}
             back={
@@ -109,34 +116,43 @@ export function SpellBookPages({
             }
         >
             {detail}
-        </SpellDetailPages>
-    ) : (
-        <div className="spell-book spell-book-muted flex h-full items-center justify-center italic">
-            {t('pick')}
-        </div>
+        </DetailSide>
     );
 
-    const listNumber = pageNumber(list);
-
-    const detailNumber = detail ? pageNumber(columns) : undefined;
-
     return (
-        <div ref={rootRef} className="sb" data-vaul-no-drag>
-            <LevelBookmarks
-                level={level}
-                slotOf={slotOf}
-                hideSlots={hideSlots}
-                onLevel={turns.toLevel}
+        <div
+            ref={(node) => {
+                rootRef.current = node;
+                sizeRef.current = node;
+            }}
+            className="sb"
+            data-narrow={room.narrow || undefined}
+            data-vaul-no-drag
+        >
+            <Bookmarks
+                levels={{
+                    level,
+                    slotOf,
+                    hideSlots,
+                    onLevel: turns.toLevel,
+                }}
+                filter={filter}
+                onSchool={turns.toSchool}
+                narrow={room.narrow}
+                rise={roomAbove(
+                    room.size.height,
+                    room.size.width / (wide ? 2 : 1)
+                )}
             />
             <BookSpread
                 bookRef={bookRef}
                 className="sb-book"
                 left={wide || !showDetail ? listPage : detailPage}
                 right={wide ? detailPage : undefined}
-                numbers={{
-                    left: wide || !showDetail ? listNumber : detailNumber,
-                    right: detailShown ? detailNumber : undefined,
-                }}
+                numbers={spreadNumbers(list, detail ? columns : undefined, {
+                    wide,
+                    showDetail,
+                })}
                 turning={{
                     back: turns.back,
                     forward: turns.forward,
@@ -150,8 +166,90 @@ export function SpellBookPages({
     );
 }
 
+/** The width of the book decides whether the school ribbons carry names */
+function useBookRoom(filter: ReturnType<typeof useSchoolFilter>) {
+    const t = useTranslations('spells.book');
+
+    const { ref, size } = useElementSize<HTMLDivElement>({
+        contentBox: true,
+    });
+
+    const narrow = size.width > 0 && size.width < NAMED_SCHOOLS_FROM;
+
+    const school =
+        filter.school === NO_SCHOOL ? t('noSchool') : filter.school;
+
+    return {
+        ref,
+        size,
+        narrow,
+        schoolName: narrow && !filter.isAll ? school : undefined,
+    };
+}
+
+/** Levels stick out of the top of the book, schools out of its left side */
+function Bookmarks({
+    levels,
+    filter,
+    onSchool,
+    narrow,
+    rise,
+}: {
+    levels: SpellBookPagesProps['page'];
+    filter: ReturnType<typeof useSchoolFilter>;
+    onSchool: (name: string) => void;
+    narrow: boolean;
+    /** Keeps the turning sheet inside the dialog */
+    rise: number;
+}) {
+    return (
+        <>
+            <div className="sb-top" style={{ '--sb-rise': `${rise}px` } as object}>
+                <LevelBookmarks {...levels} />
+            </div>
+            {filter.schools.length > 1 && (
+                <div className="sb-side">
+                    <SchoolBookmarks
+                        schools={filter.schools}
+                        active={filter.school}
+                        countOf={filter.countOf}
+                        onPick={onSchool}
+                        narrow={narrow}
+                    />
+                </div>
+            )}
+        </>
+    );
+}
+
+/** The page of the picked spell, or the word to pick one */
+function DetailSide(props: ComponentProps<typeof SpellDetailPages>) {
+    const t = useTranslations('spells.book');
+
+    if (props.children) return <SpellDetailPages {...props} />;
+
+    return (
+        <div className="spell-book spell-book-muted flex h-full items-center justify-center italic">
+            {t('pick')}
+        </div>
+    );
+}
+
 const pageNumber = ({ page, pages }: { page: number; pages: number }) =>
     pages > 1 ? `${page + 1} / ${pages}` : page + 1;
+
+function spreadNumbers(
+    list: { page: number; pages: number },
+    detail: { page: number; pages: number } | undefined,
+    { wide, showDetail }: { wide: boolean; showDetail: boolean }
+) {
+    const spell = detail && pageNumber(detail);
+
+    return {
+        left: wide || !showDetail ? pageNumber(list) : spell,
+        right: wide || showDetail ? spell : undefined,
+    };
+}
 
 export function EmptySpellBook({ text }: { text: string }) {
     const t = useTranslations('spells.book');

@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { SchoolHeading } from './SchoolHeading';
-import { SchoolTabs } from './SchoolTabs';
 import { SpellRow } from './SpellRow';
 
 import { FitPage } from '@/components/common/book/FitPage';
@@ -23,7 +22,7 @@ export function SpellListPage({
     rows,
     metrics,
     pick,
-    onSchool,
+    schoolName,
     onRoom,
 }: {
     level: number;
@@ -36,7 +35,8 @@ export function SpellListPage({
         formulaOf?: (spell: BookSpell) => string;
         badgeOf?: (spell: BookSpell) => string | undefined;
     };
-    onSchool: (name: string) => void;
+    /** The open school, where its ribbon has no name */
+    schoolName?: string;
     /** The room for the rows, kept by the book while this page is away */
     onRoom: (room: { height: number; width: number }) => void;
 }) {
@@ -54,21 +54,16 @@ export function SpellListPage({
     return (
         <div className="sb-list spell-book">
             <div className="sb-head">
-                {filter.schools.length > 1 && (
-                    <SchoolTabs
-                        schools={filter.schools}
-                        active={filter.school}
-                        countOf={filter.countOf}
-                        onPick={onSchool}
-                    />
-                )}
-                <div className="shrink-0">
-                    <div className="sb-list-title spell-book-muted text-base italic">
-                        {t('title')}
-                    </div>
-                    <div className="hud-sc text-2xl leading-8 font-bold">
-                        {tg(`spellLevels.${level}`)}
-                    </div>
+                <div className="sb-list-title spell-book-muted text-base italic">
+                    {t('title')}
+                </div>
+                <div className="sb-level-title hud-sc flex flex-wrap items-baseline gap-x-2 text-2xl leading-8 font-bold">
+                    <span>{tg(`spellLevels.${level}`)}</span>
+                    {schoolName && (
+                        <span className="min-w-0 truncate text-lg">
+                            {schoolName}
+                        </span>
+                    )}
                 </div>
             </div>
             <div className="spell-book-rule my-1 h-px shrink-0" />

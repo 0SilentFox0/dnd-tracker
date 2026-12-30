@@ -34,6 +34,5 @@ export { useComponentsLine } from '@/lib/hooks/spells/text/useComponentsLine';
 export { useSpellFacts } from '@/lib/hooks/spells/text/useSpellFacts';
 export { useSpellIssueText } from '@/lib/hooks/spells/text/useSpellIssueText';
 export { useSpellLabels } from '@/lib/hooks/spells/text/useSpellLabels';
-export { useSchoolTabsLayout } from '@/lib/hooks/spells/useSchoolTabsLayout';
 export { useSpellBookTurns } from '@/lib/hooks/spells/useSpellBookTurns';
 export { useSpellPages } from '@/lib/hooks/spells/useSpellPages';

@@ -44,8 +44,8 @@ export function CastDestination({
         }))
     );
 
-    if (!places.length)
-        return <span className="text-sm">{t('travelNoDestinations')}</span>;
+    // no places: said beside the cast button
+    if (!places.length) return null;
 
     return (
         <SelectField

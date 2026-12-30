@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { ProfileSpellBook } from '@/components/character-profile/hero/ProfileSpellBook';
 import { mockMatchMedia } from '@/components/ui/__tests__/match-media';
@@ -37,6 +37,8 @@ function Harness() {
     );
 }
 
+afterEach(cleanup);
+
 describe('ProfileSpellBook', () => {
     it('відкривається на першому колі зі слотами, показує деталь без дій бою', () => {
         mockMatchMedia(true);
@@ -58,8 +60,9 @@ describe('ProfileSpellBook', () => {
         mockMatchMedia(true);
         render(<Harness />);
 
+        // the ink comes with the page itself (book.css)
         expect(document.querySelector('.hud-book')?.className).toContain(
-            'text-[var(--book-ink,#2a2018)]'
+            'book-page'
         );
     });
 });
