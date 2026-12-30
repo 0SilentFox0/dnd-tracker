@@ -99,13 +99,17 @@ export function HudStage<Id extends string>({
                 className="absolute inset-0 flex overflow-auto"
             >
                 <div
-                    className={cn(HUD_FRAME_PANEL, 'ie-frame mx-auto mb-auto shrink-0')}
+                    className={cn(
+                        HUD_FRAME_PANEL,
+                        'ie-frame mx-auto mb-auto shrink-0'
+                    )}
                     style={{ padding: FRAME_PX }}
                 >
                     <div
                         ref={ref}
                         data-testid="hud-stage"
-                        className="relative overflow-hidden bg-hud-panel-2"
+                        // under reduced motion a size transition would hide the new size from the zoom anchor
+                        className="relative overflow-hidden bg-hud-panel-2 transition-none"
                         style={{
                             width: screen.w * scale,
                             height: screen.h * scale,
