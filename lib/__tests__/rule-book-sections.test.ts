@@ -4,6 +4,7 @@ import '@/lib/test/install-systems';
 import { WORLD_SESSION_COLORS } from '@/lib/constants/campaign/world';
 import { LOCALES } from '@/lib/i18n/config';
 import { buildRuleBook } from '@/lib/server/campaigns/rule-book';
+import { CORE_BOOKS } from '@/lib/server/campaigns/rule-book/sections/core-books';
 import { ELSEWHERE } from '@/lib/server/campaigns/rule-book/sections/settings';
 import { isPlain } from '@/lib/server/campaigns/rule-cards';
 import { sectionsOfSystem } from '@/lib/utils/rules/section-registry';
@@ -70,7 +71,7 @@ describe('cards of the rule book', () => {
                 ([name, s]) =>
                     s.mechanic && !s.playerHidden && !ELSEWHERE.has(name)
             )
-            .filter(([, s]) => s.book === undefined)
+            .filter(([name, s]) => s.book === undefined && !CORE_BOOKS[name])
             .map(([name]) => name);
 
         expect(undecided).toEqual([]);
@@ -85,7 +86,12 @@ describe('cards of the rule book', () => {
         );
 
         const texts = out.flatMap((s) =>
-            s.kind === 'cards' ? s.cards.flatMap(textsOf) : []
+            s.kind === 'cards'
+                ? s.cards.flatMap((card) =>
+                      // the titles of this section are catalog names, brackets included
+                      textsOf(s.id === 'system' ? { ...card, title: '' } : card)
+                  )
+                : []
         );
 
         expect(texts.length).toBeGreaterThan(0);

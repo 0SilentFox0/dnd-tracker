@@ -24,6 +24,7 @@ const NOT_IN_THE_TABLE: Record<string, string[]> = {
     ],
     'saved by hand or by a versioned draft, which sends only an edited document': [
         'campaigns/[id]/interface PUT',
+        'campaigns/[id]/lore PATCH',
         'campaigns/[id]/maps/[mapId]/art PUT',
         'campaigns/[id]/maps/[mapId]/terrain PUT',
         'campaigns/[id]/maps/[mapId]/tiles PUT',

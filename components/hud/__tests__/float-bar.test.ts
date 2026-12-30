@@ -93,8 +93,6 @@ describe('bars stuck to the bottom of a phone page', () => {
 });
 
 const NOT_A_BAR: Record<string, string> = {
-    'components/battle/wizards/spellbook/SpellDetailPage.tsx':
-        'button inside a modal layer drawn above the pill',
     'components/hud/shell/BottomBar.tsx': 'the rail itself, --rail-bottom-h',
     'components/quiz/picks.css': 'scrollable reading panel without buttons',
     'components/ui/responsive-dialog.tsx': 'modal sheet drawn above the pill',

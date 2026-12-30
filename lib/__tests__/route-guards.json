@@ -308,6 +308,8 @@
     "DELETE /api/campaigns/[id]/main-skills/[mainSkillId] (skilltrees)": "dm|token content:write",
     "GET /api/campaigns/[id]/main-skills/[mainSkillId] (skilltrees)": "dm|token content:read",
     "PATCH /api/campaigns/[id]/main-skills/[mainSkillId] (skilltrees)": "dm|token content:write",
+    "GET /api/campaigns/[id]/lore": "dm",
+    "PATCH /api/campaigns/[id]/lore": "dm",
     "GET /api/campaigns/[id]/maps": "dm",
     "POST /api/campaigns/[id]/maps": "dm; limit battleMaps",
     "DELETE /api/campaigns/[id]/maps/[mapId]": "dm",
