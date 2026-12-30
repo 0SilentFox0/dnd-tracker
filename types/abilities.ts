@@ -2,6 +2,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import { AttackType } from '@/lib/constants/battle';
 import type { OwnerKind } from '@/lib/utils/abilities/read';
 import type { Ability, StaticEffect } from '@/lib/utils/abilities/schema';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { ModuleVocabId } from '@/lib/utils/rules/systems/vocab';
 import type { GridPoint } from '@/types/battle/grid';
 import type { LogLine } from '@/types/text';
@@ -120,6 +121,7 @@ export type AbilityEvent =
           targetId: string;
           ability: AbilityKey;
           success: boolean;
+          degree?: Degree;
       }
     | {
           type: 'moved';

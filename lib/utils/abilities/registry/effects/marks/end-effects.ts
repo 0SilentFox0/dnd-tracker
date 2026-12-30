@@ -106,6 +106,7 @@ export function applyRepeatSave(
                     targetId: id,
                     ability: e.saveEnds.ability,
                     success: r.success,
+                    degree: r.degree,
                 })
             );
         }

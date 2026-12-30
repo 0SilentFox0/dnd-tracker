@@ -20,6 +20,7 @@ import { saveResolvedEvent } from '@/lib/utils/battle/common/emit-events';
 import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { absentSaveLine } from '@/lib/utils/battle/saves/none';
+import { saveVerdict } from '@/lib/utils/battle/saves/verdict';
 import { castCover } from '@/lib/utils/battle/spell/cast/outcome/cover';
 import { SKIPPED } from '@/lib/utils/battle/spell/cast/outcome/shared';
 import type {
@@ -173,13 +174,29 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
 
     if (r.rollModLines) flow.messages.push(...r.rollModLines);
 
-    const success = resisted.result.success;
+    const evasive =
+        saveAbility === 'dexterity' &&
+        resolution.onSuccess === 'half' &&
+        saves.evasion.has(flow.ps, target);
+
+    const verdict = saveVerdict({
+        result: resisted.result,
+        dc,
+        onSuccess: resolution.onSuccess,
+        evasive,
+        turned: !base.success && resisted.result.success,
+        target,
+        rules: flow.ctx.rules,
+    });
+
+    const { success, degree, damageFactor: factor } = verdict;
 
     const margin = r.autoFail ? -99 : dc === undefined ? 0 : r.total - dc;
 
     const saveInfo = {
         success,
         margin: success ? Math.max(0, margin) : Math.min(-1, margin),
+        ...(degree !== undefined && { degree }),
     };
 
     state.saves.push({
@@ -187,22 +204,10 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
         ability: saveAbility,
         roll: r.roll,
         result: success ? 'success' : 'fail',
+        ...(degree !== undefined && { degree }),
         ...(r.mode !== 'normal' && { mode: r.mode, rolls: r.rolls }),
         ...(r.autoFail && { autoFail: true }),
     });
-
-    const evasive =
-        saveAbility === 'dexterity' &&
-        resolution.onSuccess === 'half' &&
-        saves.evasion.has(flow.ps, target);
-
-    const factor = evasive
-        ? saves.evasion.factor(success, true)
-        : success
-          ? resolution.onSuccess === 'half'
-              ? 0.5
-              : 0
-          : 1;
 
     return {
         r,
@@ -214,6 +219,7 @@ function rollTargetSave({ state, target, resolution }: SaveCtx) {
         evasive,
         factor,
         dc,
+        line: verdict.line,
     };
 }
 
@@ -223,7 +229,7 @@ function logSaveResult(
 ) {
     const { flow } = state;
 
-    const { r, resisted, success, evasive, factor, dc } = rolled;
+    const { r, resisted, success, evasive, factor, dc, line } = rolled;
 
     const { roll, mod, bonus, total } = r;
 
@@ -243,7 +249,8 @@ function logSaveResult(
         flow.messages.push(diceBonusLine(target.basicInfo.name, r.bonusDice));
 
     flow.messages.push(
-        r.autoFail
+        line ??
+            (r.autoFail
             ? textRef('battleActions.spell.saveAutoFail', {
                   target: target.basicInfo.name,
                   dc: dc ?? '—',
@@ -260,7 +267,7 @@ function logSaveResult(
                   note,
                   outcome,
                   evasive: evasive ? 'yes' : 'no',
-              })
+              }))
     );
 
     if (resisted.message) flow.messages.push(resisted.message);
@@ -331,6 +338,7 @@ export function resolveSaveOutcome(
             targetId: id,
             ability: saveAbility,
             success,
+            degree: saveInfo.degree,
         })
     );
 

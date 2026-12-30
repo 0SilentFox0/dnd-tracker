@@ -37,14 +37,18 @@ function SystemLines({
     system,
     hit,
     exact,
+    saves,
 }: {
     system?: SystemSlot;
     hit: boolean;
     exact: boolean;
+    saves?: Extract<ActionResultFx, { kind: 'spell' }>['saves'];
 }) {
     const Result = system && systemUiByKey(system.key)?.ActionResult;
 
-    return Result ? <Result details={system} hit={hit} exact={exact} /> : null;
+    return Result ? (
+        <Result details={system} hit={hit} exact={exact} saves={saves} />
+    ) : null;
 }
 
 type AttackFx = Exclude<ActionResultFx, { kind: 'spell' }>;
@@ -166,7 +170,7 @@ function SpellBody({ fx }: { fx: Extract<ActionResultFx, { kind: 'spell' }> }) {
             <div className="hud-sc text-lg font-extrabold tracking-[.06em] text-hud-ink">
                 {fx.spellName}
             </div>
-            <SystemLines system={fx.system} hit exact />
+            <SystemLines system={fx.system} hit exact saves={fx.saves} />
             {fx.countered ? (
                 <div className="mt-1 text-sm text-[var(--hud-muted)]">
                     {t('countered')}

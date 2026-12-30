@@ -1,4 +1,5 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { AbilityEvent } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 
@@ -46,6 +47,7 @@ export function saveResolvedEvent(a: {
     targetId: string;
     ability: AbilityKey;
     success: boolean;
+    degree?: Degree;
 }): AbilityEvent {
     return {
         type: 'saveResolved',
@@ -53,6 +55,7 @@ export function saveResolvedEvent(a: {
         targetId: a.targetId,
         ability: a.ability,
         success: a.success,
+        ...(a.degree !== undefined && { degree: a.degree }),
     };
 }
 

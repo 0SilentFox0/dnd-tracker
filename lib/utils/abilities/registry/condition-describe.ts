@@ -75,13 +75,21 @@ export function describeCondition(c: Condition): Segment[] {
                     tags: listParam(c.tags),
                 }),
             ];
-        case 'saveResult':
+        case 'saveResult': {
+            const base = seg('summary.conditions.saveResult', {
+                result: c.result,
+                byAtLeast: c.byAtLeast ?? 0,
+            });
+
             return [
-                seg('summary.conditions.saveResult', {
-                    result: c.result,
-                    byAtLeast: c.byAtLeast ?? 0,
-                }),
+                c.degree === undefined
+                    ? base
+                    : seg('summary.conditions.saveResultDegree', {
+                          base,
+                          degree: seg(`summary.conditions.degrees.${c.degree}`),
+                      }),
             ];
+        }
         case 'onTerrain':
             return [
                 seg('summary.conditions.onTerrain', {

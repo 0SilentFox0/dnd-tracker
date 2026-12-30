@@ -559,7 +559,8 @@
     "saveResult": {
       "label": "Save result",
       "fields": {
-        "byAtLeast": "By at least"
+        "byAtLeast": "By at least",
+        "degree": "Degree"
       }
     },
     "onTerrain": {
@@ -908,6 +909,12 @@
       "add": "Add",
       "subtract": "Subtract",
       "set": "Set"
+    },
+    "degree": {
+      "0": "Critical failure",
+      "1": "Failure",
+      "2": "Success",
+      "3": "Critical success"
     }
   },
   "damageFilters": {
@@ -1224,7 +1231,14 @@
         "darkness": "darkness"
       },
       "scaleAtLeast": "{who}: scale {scale} ≥ {value}",
-      "freeTurn": "the turn is not lost and the participant acts on their own"
+      "freeTurn": "the turn is not lost and the participant acts on their own",
+      "saveResultDegree": "{base} ({degree})",
+      "degrees": {
+        "0": "critical failure",
+        "1": "failure",
+        "2": "success",
+        "3": "critical success"
+      }
     },
     "spellOnly": {
       "inputDice": "dice from input (up to {max}): {label}",

@@ -16,6 +16,7 @@ import {
 } from '@/lib/constants/content/monster';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { ScaleIdSchema } from '@/lib/utils/abilities/schema/common';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 
 export {
     CONDITION_SUBJECTS,
@@ -44,7 +45,12 @@ export type Condition =
           max?: CreatureSize;
       }
     | { type: 'targetHasTag'; who: ConditionSubject; tags: string[] }
-    | { type: 'saveResult'; result: 'fail' | 'success'; byAtLeast?: number }
+    | {
+          type: 'saveResult';
+          result: 'fail' | 'success';
+          byAtLeast?: number;
+          degree?: Degree;
+      }
     | { type: 'onTerrain'; who: ConditionSubject; kind: TerrainConditionKind }
     | { type: 'inLight'; who: ConditionSubject; level: LightLevel }
     | { type: 'targetDead' }
@@ -135,6 +141,9 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
             type: z.literal('saveResult'),
             result: z.enum(['fail', 'success']),
             byAtLeast: z.number().int().min(1).max(20).optional(),
+            degree: z
+                .union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)])
+                .optional(),
         }),
         z.object({
             type: z.literal('onTerrain'),

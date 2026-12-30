@@ -15,6 +15,7 @@ import {
 import { isAdjacentOnMap, isOnMap } from '@/lib/utils/battle/grid';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
+import { saveVerdict } from '@/lib/utils/battle/saves/verdict';
 import { spellSaveDc } from '@/lib/utils/battle/spell/numbers/save-dc';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -108,6 +109,16 @@ export function fireBurst(
 
         const evasive = saves.evasion.has(ps, t);
 
+        const { success, damageFactor } = saveVerdict({
+            result,
+            dc,
+            onSuccess: 'half',
+            evasive,
+            turned: !rolled.success && result.success,
+            target: participant,
+            rules: input.rules,
+        });
+
         notes.set(
             t.basicInfo.id,
             textRef('battleLog.maneuver.fireNote', {
@@ -116,11 +127,11 @@ export function fireBurst(
                 dcOf: actor.basicInfo.id,
                 detail: evasive
                     ? textRef(
-                          result.success
+                          success
                               ? 'battleLog.maneuver.evaded'
                               : 'battleLog.maneuver.evadedHalf'
                       )
-                    : result.success
+                    : success
                       ? textRef('battleLog.maneuver.half')
                       : '',
             })
@@ -128,9 +139,7 @@ export function fireBurst(
 
         return {
             targetId: t.basicInfo.id,
-            amount: Math.floor(
-                full * saves.evasion.factor(result.success, evasive)
-            ),
+            amount: Math.floor(full * damageFactor),
         };
     });
 

@@ -7,6 +7,7 @@ import type { SpellFormFieldsProps } from '@/components/spells/form/fields/Spell
 import type { CharacterTypeValue } from '@/lib/constants/characters';
 import { type TurnGateControls } from '@/lib/hooks/battle';
 import type { RulesFormState } from '@/lib/hooks/campaigns';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { SystemFx } from '@/lib/utils/battle/fx';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import type { MechanicKey } from '@/lib/utils/rules/registry';
@@ -199,6 +200,8 @@ export interface ActionResultProps {
     hit: boolean;
     /** The viewer may see the target's exact defense */
     exact: boolean;
+    /** Saves of a spell, when the system judged them by degrees */
+    saves?: { targetId: string; success: boolean; degree?: Degree }[];
 }
 
 export interface RulesSectionProps {

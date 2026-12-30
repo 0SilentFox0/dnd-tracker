@@ -38,7 +38,7 @@ import {
     MANEUVERS,
     STAT_KEYS,
 } from '@/lib/utils/abilities/schema/kinds';
-import { hasSaves } from '@/lib/utils/rules/saves';
+import { hasDegrees, hasSaves } from '@/lib/utils/rules/saves';
 import { hasSpellSlots } from '@/lib/utils/rules/spell-slots';
 import {
     type Composition,
@@ -63,6 +63,8 @@ export function useAbilityComposition(campaignId: string) {
         const saves = !system || hasSaves({ system });
 
         const slots = !system || hasSpellSlots({ system });
+
+        const degrees = !!system && hasDegrees({ system });
 
         const freeStrikes = !c || !!moduleMetaOf(c.base)?.freeStrikes;
 
@@ -89,6 +91,7 @@ export function useAbilityComposition(campaignId: string) {
         return {
             composition: c,
             tempHp,
+            degrees,
             /** Whether the word (a field, trigger, condition or option) means anything in these rules */
             offers,
             offersKind: (kind: string) => inside({ kind }),
@@ -97,6 +100,7 @@ export function useAbilityComposition(campaignId: string) {
                 fitted(changeEffectKind(...args)),
             offersField: (field: FieldMeta, effect: object) =>
                 ((tempHp || !field.needsTempHp) &&
+                    (degrees || !field.needsDegrees) &&
                     offers(field.name.split('.')[0])) ||
                 getAtPath(effect, field.name) !== undefined,
             narrowed: (field: FieldMeta, effect: object): FieldMeta =>

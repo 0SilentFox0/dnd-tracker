@@ -80,6 +80,14 @@ export const CONDITION_REGISTRY: Record<
                 options: [{ value: 'fail' }, { value: 'success' }],
             },
             { name: 'byAtLeast', input: 'number', optional: true },
+            {
+                name: 'degree',
+                input: 'select',
+                optional: true,
+                numeric: true,
+                needsDegrees: true,
+                options: ['0', '1', '2', '3'].map((value) => ({ value })),
+            },
         ],
     },
     onTerrain: {

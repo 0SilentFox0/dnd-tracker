@@ -1,9 +1,77 @@
 import { D6POOL_RESOLVED, D6POOL_SLOT } from './definition';
 
+import { textRef } from '@/lib/i18n/translate/text-ref';
+import { type Degree, isPass } from '@/lib/utils/battle/common/degree';
+import { noSaves } from '@/lib/utils/battle/saves/none';
+import type { RuleSystemSaves } from '@/lib/utils/battle/saves/types';
+import { rollDie } from '@/lib/utils/common/dice';
+import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
 import { budgetRow } from '@/lib/utils/rules/action-budgets/defaults';
 import type { ResolvedRuleSystem } from '@/lib/utils/rules/systems';
 import type { RuleSystemCombat } from '@/lib/utils/rules/systems/types/combat';
 import type { RuleSystemMagic } from '@/lib/utils/rules/systems/types/magic';
+
+export const d6Degree: NonNullable<RuleSystemCombat['degree']> = ({
+    total,
+    target,
+    natural,
+}) => {
+    const step =
+        total >= target + 3
+            ? 3
+            : total >= target
+              ? 2
+              : total <= target - 3
+                ? 0
+                : 1;
+
+    const shift = natural === 6 ? 1 : natural === 1 ? -1 : 0;
+
+    return Math.min(3, Math.max(0, step + shift)) as Degree;
+};
+
+/** Damage share of a degree, from the critical failure to the critical success */
+const DEGREE_FACTOR = [2, 1, 0.5, 0] as const;
+
+/** d6 saves judged by degrees: one die against the DC */
+export const D6POOL_SAVES: RuleSystemSaves = {
+    ...noSaves,
+    absent: undefined,
+    roll: ({ presetRoll, rng, dc = 4 }) => {
+        const roll = presetRoll ?? rollDie(6, rng);
+
+        return {
+            roll,
+            rolls: [roll],
+            mod: 0,
+            bonus: 0,
+            total: roll,
+            success: roll >= dc,
+            mode: 'normal',
+            autoFail: false,
+        };
+    },
+    verdict: ({ result, dc = 4, turned, target }) => {
+        const rolled = d6Degree({
+            total: result.total,
+            target: dc,
+            natural: result.roll,
+            rules: DEFAULT_RULES,
+        });
+
+        const degree = turned ? 2 : rolled;
+
+        return {
+            success: isPass(degree),
+            degree,
+            damageFactor: DEGREE_FACTOR[degree],
+            line: textRef('battleLog.diceBonus', {
+                who: target.basicInfo.name,
+                list: `degree ${degree}`,
+            }),
+        };
+    },
+};
 
 /** The d6pool base with some hooks replaced */
 export const d6poolWith = (patch: {
@@ -18,6 +86,8 @@ export const d6poolWith = (patch: {
 /** Every optional hook at once; grows with the core's seams */
 export const D6POOL_EXTENDED: ResolvedRuleSystem = d6poolWith({
     combat: {
+        degree: d6Degree,
+        saves: D6POOL_SAVES,
         actionRules: {
             budgets: [budgetRow('main', 0, 2)],
             costs: { move: { budget: 'main', amount: 1 } },

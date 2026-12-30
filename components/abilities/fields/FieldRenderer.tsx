@@ -96,7 +96,17 @@ export function FieldRenderer({
             case 'strings':
                 return <TextField {...props} />;
             case 'select':
-                return <SelectInput {...props} />;
+                return meta.numeric ? (
+                    <SelectInput
+                        {...props}
+                        value={String(value ?? '') as never}
+                        onChange={(v) =>
+                            onChange(v === undefined ? undefined : Number(v))
+                        }
+                    />
+                ) : (
+                    <SelectInput {...props} />
+                );
             case 'target':
                 return (
                     <SelectInput

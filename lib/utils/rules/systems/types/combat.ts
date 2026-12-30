@@ -31,6 +31,7 @@ import type { RuleSystemTurn } from './turn';
 import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 import type { Amount, StaticEffect } from '@/lib/utils/abilities/schema';
 import type { RollMode } from '@/lib/utils/battle/attack/bonus-math';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { DamageConsequencesResult } from '@/lib/utils/battle/damage/consequences';
 import type { ActionUse } from '@/lib/utils/battle/economy/types';
 import type { DieFx } from '@/lib/utils/battle/fx/dice/types';
@@ -278,6 +279,13 @@ export interface RuleSystemCombat {
     /** Absent means `noReactions` */
     reactions?: RuleSystemReactions;
     saves?: RuleSystemSaves;
+    /** Degrees of success of saves and checks; `natural` is the die of a single-die roll. Absent: pass or fail */
+    degree?(input: {
+        total: number;
+        target: number;
+        natural: number | null;
+        rules: Ruleset;
+    }): Degree;
     proficiency?: RuleSystemProficiency;
     /** Hooks after each strike of an attack, base first, then modules */
     afterAttack?: readonly AfterAttackHook[];

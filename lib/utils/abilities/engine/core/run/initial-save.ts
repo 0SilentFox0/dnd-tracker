@@ -12,6 +12,7 @@ import { isHostile } from '@/lib/utils/battle/modes/engine';
 import { savesOf } from '@/lib/utils/battle/saves/access';
 import { effectCover } from '@/lib/utils/battle/saves/cover';
 import { absentSaveLine } from '@/lib/utils/battle/saves/none';
+import { saveVerdict } from '@/lib/utils/battle/saves/verdict';
 import type { AbilityEvent, ResolvedAbility } from '@/types/abilities';
 import type { BattleParticipant } from '@/types/battle';
 import type { LogLine } from '@/types/text';
@@ -89,7 +90,15 @@ export function rollInitialSaves(
 
         if (roll.rollModLines) messages.push(...roll.rollModLines);
 
-        const success = resisted.result.success;
+        const { success, degree } = saveVerdict({
+            result: resisted.result,
+            dc: save.dc,
+            onSuccess: 'none',
+            evasive: false,
+            turned: !roll.success && resisted.result.success,
+            target: resisted.participant,
+            rules: ctx.rules,
+        });
 
         messages.push(
             textRef('abilityText.log.initialSave', {
@@ -109,6 +118,7 @@ export function rollInitialSaves(
                 targetId: id,
                 ability: save.ability,
                 success,
+                degree,
             })
         );
 

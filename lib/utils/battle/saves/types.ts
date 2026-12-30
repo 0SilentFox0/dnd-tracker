@@ -2,6 +2,7 @@ import type { AbilityKey } from '@/lib/constants/abilities';
 import type { BonusDieRoll } from '@/lib/utils/abilities/engine/core/dice-bonus';
 import type { RollModUse } from '@/lib/utils/abilities/engine/core/run/usage';
 import type { SaveSourceTag } from '@/lib/utils/abilities/schema/kinds';
+import type { Degree } from '@/lib/utils/battle/common/degree';
 import type { RiderPicker } from '@/lib/utils/battle/crit-choice/types';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { SkillKey } from '@/lib/utils/rules/systems/skill-keys';
@@ -55,6 +56,25 @@ export interface SaveRollResult {
     rollModLines?: LogLine[];
 }
 
+export interface SaveVerdict {
+    success: boolean;
+    damageFactor: number;
+    degree?: Degree;
+    /** Replaces the core's log line of the save */
+    line?: LogLine;
+}
+
+export interface SaveVerdictInput {
+    result: SaveRollResult;
+    dc?: number;
+    onSuccess: 'none' | 'half' | 'full';
+    evasive: boolean;
+    /** The target turned a failed save into a success after the roll */
+    turned: boolean;
+    target: BattleParticipant;
+    rules: Ruleset;
+}
+
 export interface SaveResolution<T> {
     result: T;
     participant: BattleParticipant;
@@ -92,6 +112,7 @@ export interface SaveEndsEntry {
     effectId: string;
     ability: AbilityKey;
     success: boolean;
+    degree?: Degree;
     sourceId?: string;
 }
 
@@ -109,6 +130,7 @@ export interface EffectEndsResult {
     messages: LogLine[];
     /** null: the effect has no end-save */
     success: boolean | null;
+    degree?: Degree;
     uses?: RollModUse[];
 }
 
@@ -126,6 +148,8 @@ export interface RuleSystemSaves {
         participant: BattleParticipant,
         result: T
     ): SaveResolution<T>;
+    /** Absent: pass or fail by the total, half or nothing as the source says */
+    verdict?(input: SaveVerdictInput): SaveVerdict;
     bestAbility(
         target: BattleParticipant,
         pair: [AbilityKey, AbilityKey],

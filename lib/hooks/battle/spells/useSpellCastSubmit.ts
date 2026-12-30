@@ -19,6 +19,7 @@ import {
 import {
     buildSpellResultFx,
     castDetailsOf,
+    castSavesOf,
     wasCountered,
 } from '@/lib/utils/battle/view';
 import type { BattleParticipant } from '@/types/battle';
@@ -69,7 +70,14 @@ export function useSpellCastSubmit({
                         scene.readBattle()?.battleLog ?? [],
                         seen,
                         caster.basicInfo.id
-                    )
+                    ),
+                caster
+                    ? castSavesOf(
+                          scene.readBattle()?.battleLog ?? [],
+                          seen,
+                          caster.basicInfo.id
+                      )
+                    : undefined
             )
         );
         onDone?.();
