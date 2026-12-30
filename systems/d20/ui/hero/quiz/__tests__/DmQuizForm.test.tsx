@@ -607,6 +607,39 @@ describe('DmQuizForm story step', () => {
         expect(info.goals).toBeUndefined();
     });
 
+    it('rolls the looks and opens the biography with them', async () => {
+        renderForm();
+        typeName();
+        toStory();
+        answer('origin', 'X');
+        part('blocks.appearance');
+        fireEvent.click(
+            screen.getByRole('button', { name: 'heroStory.rollAll' })
+        );
+        part('blocks.appearance');
+
+        const value = (q: string) =>
+            (
+                screen.getByLabelText(
+                    `heroStory.questions.${q}`
+                ) as HTMLTextAreaElement
+            ).value;
+
+        expect(Number(value('age'))).toBeGreaterThanOrEqual(19);
+        expect(Number(value('age'))).toBeLessThanOrEqual(46);
+        expect(Number(value('height'))).toBeGreaterThanOrEqual(155);
+        expect(Number(value('height'))).toBeLessThanOrEqual(201);
+        expect(value('eyes')).toContain('heroColours.colours.');
+        expect(value('hair')).toContain('heroColours.hairColours.');
+        create();
+
+        const [first] = ((await sent()).background ?? '').split('\n\n');
+
+        expect(first).toContain('heroStory.sentences.age');
+        expect(first).toContain('heroStory.sentences.hair');
+        expect(first).not.toContain('heroStory.sentences.origin');
+    });
+
     it('keeps a hand-typed biography and offers the story instead', async () => {
         renderForm();
         typeName();

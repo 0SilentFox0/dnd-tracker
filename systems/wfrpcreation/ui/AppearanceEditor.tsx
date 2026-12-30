@@ -8,7 +8,7 @@ import { FormField } from '@/components/ui/labeled-input';
 import {
     APPEARANCE_COLOURS,
     type AppearanceColour,
-} from '@/systems/wfrp/rules/public';
+} from '@/lib/utils/systems-kit/appearance';
 import type { SpeciesProfile } from '@/systems/wfrpcreation/rules';
 
 type Appearance = NonNullable<SpeciesProfile['appearance']>;
@@ -31,7 +31,7 @@ function ColourPicker({
     selected: AppearanceColour[];
     onToggle: (c: AppearanceColour) => void;
 }) {
-    const tc = useTranslations(`wfrpCreation.story.${names}`);
+    const tc = useTranslations(`heroColours.${names}`);
 
     return (
         <div role="group" aria-label={label} className="space-y-1">

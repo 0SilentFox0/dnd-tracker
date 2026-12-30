@@ -41,6 +41,7 @@ import type feedback from './messages/uk/feedback.json';
 import type gameTerms from './messages/uk/gameTerms.json';
 import type help from './messages/uk/help.json';
 import type helpPage from './messages/uk/helpPage.json';
+import type heroColours from './messages/uk/heroColours.json';
 import type heroStory from './messages/uk/heroStory.json';
 import type inventory from './messages/uk/inventory.json';
 import type maps from './messages/uk/maps.json';
@@ -149,6 +150,7 @@ declare module 'next-intl' {
             worldLocation: typeof worldLocation;
             richPage: typeof richPage;
             characterQuiz: typeof characterQuiz;
+            heroColours: typeof heroColours;
             heroStory: typeof heroStory;
             diceStyle: typeof diceStyle;
             // <systems:generated>

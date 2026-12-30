@@ -98,6 +98,7 @@ export {
     type StoryIdentityView,
     type StoryQuizView,
     useHeroStory,
+    useStoryAppearance,
     useStoryIdentity,
     useStoryQuiz,
 } from '@/lib/hooks/characters/story';

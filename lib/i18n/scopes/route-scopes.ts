@@ -95,7 +95,7 @@ export const PACKS = {
     worldLocation: ['worldLocation'],
     worldEditor: ['worldEditor'],
     richPage: ['richPage'],
-    characterQuiz: ['characterQuiz', 'heroStory'],
+    characterQuiz: ['characterQuiz', 'heroStory', 'heroColours'],
     battle: [...BATTLE_NAMESPACES, 'maps', 'tileLabels', 'music'],
     battlePlan: [...BATTLE_PLAN_NAMESPACES],
     battleInterface: ['battleInterface', 'interfaceEditor'],

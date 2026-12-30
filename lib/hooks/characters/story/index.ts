@@ -1,4 +1,5 @@
 export { type HeroStory, useHeroStory } from './useHeroStory';
+export { useStoryAppearance } from './useStoryAppearance';
 export {
     type StoryFields,
     type StoryIdentityView,

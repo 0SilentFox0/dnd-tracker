@@ -1,4 +1,10 @@
 export {
+    type AppearanceProfile,
+    DEFAULT_APPEARANCE,
+    rollAppearance,
+} from './appearance';
+export { APPEARANCE_COLOURS, type AppearanceColour } from './colours';
+export {
     BACKGROUND_LIMIT,
     type ComposedStory,
     composeStory,

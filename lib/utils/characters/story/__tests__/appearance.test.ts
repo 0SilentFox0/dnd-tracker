@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { rollAppearance } from '../appearance';
+import {
+    type AppearanceProfile,
+    DEFAULT_APPEARANCE,
+    rollAppearance,
+} from '../appearance';
 
-import type { SpeciesProfile } from '@/systems/wfrp/rules/species/profile';
 
-const a: NonNullable<SpeciesProfile['appearance']> = {
+const a: AppearanceProfile = {
     age: { base: 14, dice: 2 },
     heightCm: { base: 145, dice: 2 },
     eyes: ['blue', 'green', 'brown'],
@@ -50,5 +53,18 @@ describe('rollAppearance', () => {
                 fixed(0.3)
             ).value
         ).toBe('20');
+    });
+});
+
+describe('DEFAULT_APPEARANCE', () => {
+    it.each([
+        ['age', 0, 19],
+        ['age', 0.99, 46],
+        ['height', 0, 155],
+        ['height', 0.99, 201],
+    ] as const)('%s at rng %s is %s', (field, r, expected) => {
+        expect(
+            rollAppearance(DEFAULT_APPEARANCE, field, fixed(r)).value
+        ).toBe(String(expected));
     });
 });

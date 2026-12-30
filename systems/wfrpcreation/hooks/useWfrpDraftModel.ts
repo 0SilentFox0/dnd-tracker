@@ -1,4 +1,3 @@
-import { useStoryAppearance } from './useStoryAppearance';
 import { useWfrpDraftCatalog } from './useWfrpDraftCatalog';
 import { useWfrpDraftPicks } from './useWfrpDraftPicks';
 import { useWfrpDraftPlan } from './useWfrpDraftPlan';
@@ -9,6 +8,7 @@ import {
     useCampaignRules,
     useRollReveal,
     useRuleSystem,
+    useStoryAppearance,
     useStoryQuiz,
 } from '@/lib/hooks/systems-kit';
 import type { Rng } from '@/lib/utils/common/rng';

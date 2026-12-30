@@ -9,7 +9,7 @@ export const WFRPCREATION_META = {
     toggle: 'fixed',
     i18n: {
         server: ['wfrpTrappings'],
-        packs: { contentLibrary: ['wfrpCreation'] },
+        packs: { contentLibrary: ['wfrpCreation', 'heroColours'] },
         pages: { draft: ['wfrpCreation'] },
     },
     whatsNew: [

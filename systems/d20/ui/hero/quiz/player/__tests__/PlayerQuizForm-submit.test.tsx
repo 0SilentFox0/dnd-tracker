@@ -266,6 +266,43 @@ describe('PlayerQuizForm story step', () => {
         expect(body.goals).toEqual([{ text: 'S', kind: 'secret' }]);
     });
 
+    it('rolls the looks and opens the biography with them', async () => {
+        open();
+        part('blocks.appearance');
+
+        for (const q of ['age', 'height', 'eyes', 'hair'])
+            fireEvent.click(
+                screen.getByRole('button', {
+                    name: `heroStory.roll heroStory.questions.${q}`,
+                })
+            );
+        fireEvent.keyDown(window, { key: 'Escape' });
+
+        const value = (q: string) =>
+            (
+                screen.getByLabelText(
+                    `heroStory.questions.${q}`
+                ) as HTMLTextAreaElement
+            ).value;
+
+        expect(Number(value('age'))).toBeGreaterThanOrEqual(19);
+        expect(Number(value('age'))).toBeLessThanOrEqual(46);
+        expect(Number(value('height'))).toBeGreaterThanOrEqual(155);
+        expect(Number(value('height'))).toBeLessThanOrEqual(201);
+        expect(value('eyes')).toContain('heroColours.colours.');
+        expect(value('hair')).toContain('heroColours.hairColours.');
+        part('biography');
+        fireEvent.click(
+            screen.getByRole('button', { name: 'heroStory.replace' })
+        );
+        submit();
+
+        const [first] = ((await sent()).background ?? '').split('\n\n');
+
+        expect(first).toContain('heroStory.sentences.age');
+        expect(first).toContain('heroStory.sentences.hair');
+    });
+
     it('composes the biography into an emptied field only', async () => {
         open();
         part('biography');

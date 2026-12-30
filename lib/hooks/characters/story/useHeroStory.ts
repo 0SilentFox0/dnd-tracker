@@ -1,9 +1,11 @@
+import { useStoryAppearance } from './useStoryAppearance';
 import { type StoryFields, useStoryIdentity } from './useStoryIdentity';
 import { type StoryRollKey, useStoryQuiz } from './useStoryQuiz';
 
 import { MAX_GOALS } from '@/lib/constants/characters';
 import { useRollReveal } from '@/lib/hooks/characters/play/useRollReveal';
 import { useEscape } from '@/lib/hooks/common';
+import { DEFAULT_APPEARANCE } from '@/lib/utils/characters/story';
 import { cryptoRandom } from '@/lib/utils/common/dice';
 
 /** The story step of a hero quiz over the biography and goals of its form */
@@ -21,7 +23,9 @@ export function useHeroStory({
         observe: true,
     });
 
-    const quiz = useStoryQuiz({ rng: cryptoRandom, reveal });
+    const appearance = useStoryAppearance(DEFAULT_APPEARANCE, cryptoRandom);
+
+    const quiz = useStoryQuiz({ rng: cryptoRandom, appearance, reveal });
 
     const identity = useStoryIdentity({
         story: quiz,
