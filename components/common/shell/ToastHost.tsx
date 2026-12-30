@@ -21,6 +21,7 @@ export function ToastHost({
     return (
         <div
             role="status"
+            data-toasts
             aria-live="polite"
             aria-label={t('notifications.region')}
             className="pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--float-bottom,0px)+var(--call-dock-h,0px))] z-50 flex flex-col gap-2 sm:left-auto sm:w-80"

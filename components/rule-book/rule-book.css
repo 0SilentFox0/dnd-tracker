@@ -5,6 +5,8 @@ body:has([data-shell-fit]) { min-height: 100dvh; }
 [data-shell-fit] > .game-shell-header { flex: none; }
 
 .rb-screen { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0 16px 10px; overflow: clip; }
+/* under the header: at the bottom a toast lies over the turning corner */
+body:has(.rb-screen) [data-toasts] { top: 56px; bottom: auto; }
 .rb-strip { flex: none; margin-top: 8px; }
 .rb-main { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .rb-stage { position: relative; display: flex; flex-direction: column; width: 100%; min-height: 0; }
