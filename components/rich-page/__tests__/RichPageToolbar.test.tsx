@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RichPageToolbar } from '../RichPageToolbar';
@@ -32,5 +32,23 @@ describe('RichPageToolbar', () => {
         expect(bar.className).toContain('z-10');
         expect(bar.className).toContain('-mx-5');
         expect(bar.className).not.toMatch(/bg-hud-panel\/|rounded/);
+    });
+
+    it('starts with bold and italic and names the secret button in words', () => {
+        render(
+            <RichPageToolbar
+                editor={null}
+                image={{ busy: false, onInsert: vi.fn() }}
+            />
+        );
+
+        const names = screen
+            .getAllByRole('button')
+            .map((b) => b.getAttribute('aria-label'));
+
+        expect(names.slice(0, 2)).toEqual(['Жирний', 'Курсив']);
+        expect(
+            screen.getByRole('button', { name: 'Таємниця для ДМ' }).textContent
+        ).toBe('Таємниця');
     });
 });

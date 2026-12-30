@@ -19,7 +19,13 @@
     "previous": "Previous page",
     "next": "Next page",
     "close": "Close",
-    "preview": "What players will see"
+    "preview": "What players will see",
+    "playerView": {
+      "text": "This is what players see. Secrets and empty chapters are hidden.",
+      "short": "What players see. Secrets are hidden.",
+      "empty": "Players see no lore yet: every chapter is empty.",
+      "back": "Back to editing"
+    }
   },
   "sections": {
     "system": "System",
@@ -336,7 +342,7 @@
       "known": "Where does the adventure begin, and what does everyone know?"
     },
     "editor": {
-      "intro": "Players read this in the rule book. They see no secrets and no empty chapters.",
+      "intro": "Players read this in the book. Select text and press “Secret” to keep it to yourself. Empty chapters are hidden.",
       "autosave": "Saves by itself · {state}",
       "hasSecret": "Holds a secret",
       "hidden": {

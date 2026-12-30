@@ -6,9 +6,11 @@ import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import {
     AtSign,
+    Bold,
     Flag,
     Heading3,
     ImagePlus,
+    Italic,
     List,
     Megaphone,
     VenetianMask,
@@ -18,17 +20,24 @@ import { TableInsertPicker } from './table/TableInsertPicker';
 import { togglePageHeading } from './split-heading';
 
 import { HudIconButton, HudToolbar } from '@/components/hud';
-import { useCssVarHeight } from '@/lib/hooks/common';
+import { EDITOR_HOTKEYS } from '@/lib/constants/editor-hotkeys';
+import { useCssVarHeight, useIsMac } from '@/lib/hooks/common';
 import { cn } from '@/lib/utils';
+import { hotkeyLabel } from '@/lib/utils/common/browser/hotkey';
 
 function Tool({
     label,
+    hotkey,
+    text,
     active = false,
     disabled,
     onClick,
     children,
 }: {
     label: string;
+    hotkey?: string;
+    /** A word shown next to the icon */
+    text?: string;
     active?: boolean;
     disabled: boolean;
     onClick: () => void;
@@ -37,6 +46,8 @@ function Tool({
     return (
         <HudIconButton
             aria-label={label}
+            {...(hotkey && { title: `${label} (${hotkey})` })}
+            {...(text && { className: 'w-auto gap-1.5 px-2 text-sm' })}
             aria-pressed={active}
             disabled={disabled}
             tone={active ? 'gold' : 'muted'}
@@ -44,6 +55,7 @@ function Tool({
             onClick={onClick}
         >
             {children}
+            {text && <span>{text}</span>}
         </HudIconButton>
     );
 }
@@ -61,10 +73,16 @@ export function RichPageToolbar({
 
     const tCallouts = useTranslations('scenario.calloutKinds');
 
+    const tMarks = useTranslations('scenario.toolbar');
+
+    const mac = useIsMac();
+
     const state = useEditorState({
         editor,
         selector: ({ editor: e }) =>
             e && {
+                bold: e.isActive('bold'),
+                italic: e.isActive('italic'),
                 heading: e.isActive('heading', { level: 3 }),
                 list: e.isActive('bulletList'),
                 read: e.isActive('readAloud'),
@@ -94,6 +112,28 @@ export function RichPageToolbar({
                 label={t('formatting')}
                 className="rounded-none border-0 bg-transparent p-0"
             >
+                <Tool
+                    label={tMarks('bold')}
+                    hotkey={hotkeyLabel('Mod-b', mac)}
+                    active={state?.bold}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) => e.chain().focus().toggleBold().run())
+                    }
+                >
+                    <Bold className="size-4" />
+                </Tool>
+                <Tool
+                    label={tMarks('italic')}
+                    hotkey={hotkeyLabel('Mod-i', mac)}
+                    active={state?.italic}
+                    disabled={off}
+                    onClick={() =>
+                        run((e) => e.chain().focus().toggleItalic().run())
+                    }
+                >
+                    <Italic className="size-4" />
+                </Tool>
                 <Tool
                     label={t('heading')}
                     active={state?.heading}
@@ -130,6 +170,8 @@ export function RichPageToolbar({
                 />
                 <Tool
                     label={t('secret')}
+                    text={t('secretShort')}
+                    hotkey={hotkeyLabel(EDITOR_HOTKEYS.secret, mac)}
                     active={state?.secret}
                     disabled={off}
                     onClick={() =>
