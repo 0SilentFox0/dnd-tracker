@@ -55,13 +55,25 @@ function rowsOf(block: RuleBlock) {
         : undefined;
 }
 
-const splitBlockOf = (block: RuleBlock): SplitBlock => ({
+const isList = (block: RuleBlock | undefined) =>
+    block?.kind === 'node' &&
+    (block.node.type === 'bulletList' || block.node.type === 'orderedList');
+
+const splitBlockOf = (
+    block: RuleBlock,
+    at: number,
+    blocks: RuleBlock[]
+): SplitBlock => ({
     atoms: blockAtoms(block),
     rows: rowsOf(block),
     keepWithNext:
         block.kind === 'ribbon' ||
         block.kind === 'chapter' ||
         (block.kind === 'node' && block.node.type === 'heading'),
+    introduces:
+        block.kind === 'node' &&
+        block.node.type === 'paragraph' &&
+        isList(blocks[at + 1]),
     slack: block.kind === 'node' ? TEXT_SLACK : 0,
     splitInPlace: block.kind === 'node',
     ...(block.kind === 'contents' && {
@@ -108,7 +120,9 @@ export function useBookLayout(
         () =>
             new Set(
                 pieces.flatMap((piece, i) =>
-                    splitBlocks[piece.block]?.keepWithNext ? [i] : []
+                    piece.keep || splitBlocks[piece.block]?.keepWithNext
+                        ? [i]
+                        : []
                 )
             ),
         [pieces, splitBlocks]
