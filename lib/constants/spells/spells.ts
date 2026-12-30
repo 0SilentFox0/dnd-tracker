@@ -33,6 +33,9 @@ export function spellLevelName(
         : String(level);
 }
 
+/** A longer reason not to cast is cut in the footer, so the page says it in full */
+export const CAST_REASON_FOOTER_FITS = 80;
+
 /** Ribbon silk of the levels I to IX after the cantrips: from calm to rich */
 export const SPELL_LEVEL_SILK = [
     '#5d6b7d',

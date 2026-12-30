@@ -4,6 +4,7 @@ import {
     type CSSProperties,
     type ReactNode,
     useLayoutEffect,
+    useMemo,
     useRef,
     useState,
 } from 'react';
@@ -71,6 +72,9 @@ function Ribbon({
     side: 'top' | 'left';
     onOpen: (id: string) => void;
 }) {
+    // toning a colour takes many contrast steps
+    const dye = useMemo(() => dyeOf(item.color), [item.color]);
+
     // the side ribbons may cut a long name short
     const hinted = !named || side === 'left';
 
@@ -88,7 +92,7 @@ function Ribbon({
     );
 
     return (
-        <li data-active={current || undefined} style={dyeOf(item.color)}>
+        <li data-active={current || undefined} style={dye}>
             {hinted ? (
                 <Tooltip>
                     <TooltipTrigger asChild>{mark}</TooltipTrigger>

@@ -3,6 +3,7 @@ import {
     normalizeHexColor,
 } from '@/lib/theme/contrast-text-color';
 import { clamp } from '@/lib/utils/common/clamp';
+import { hexToRgb } from '@/lib/utils/terrain/color';
 
 /** The ink written on a silk ribbon */
 export const SILK_INK = '#fff2cf';
@@ -17,20 +18,14 @@ const CONTRAST = 4.8;
 
 type Rgb = [number, number, number];
 
-const rgbOf = (hex: string): Rgb => [
-    parseInt(hex.slice(1, 3), 16),
-    parseInt(hex.slice(3, 5), 16),
-    parseInt(hex.slice(5, 7), 16),
-];
-
 const hexOf = (rgb: Rgb) =>
     `#${rgb.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
 
 export const mixHex = (a: string, b: string, share: number) => {
-    const to = rgbOf(b);
+    const to = hexToRgb(b);
 
     return hexOf(
-        rgbOf(a).map((c, i) => c + ((to[i] ?? 0) - c) * share) as Rgb
+        hexToRgb(a).map((c, i) => c + ((to[i] ?? 0) - c) * share) as Rgb
     );
 };
 
@@ -75,7 +70,7 @@ function hexOfHsl(h: number, s: number, l: number) {
  * lives with the leather, and it is darkened until the ink reads even under the sheen.
  */
 export function silkTone(color: string) {
-    const { h, s, l } = hslOf(rgbOf(normalizeHexColor(color)));
+    const { h, s, l } = hslOf(hexToRgb(normalizeHexColor(color)));
 
     const saturation = s < 0.08 ? s : clamp(s, 0.4, 0.68);
 

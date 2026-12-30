@@ -8,6 +8,7 @@ import { CastDeclaration } from './CastDeclaration';
 import { HudButton } from '@/components/hud';
 import { SpellDetail } from '@/components/spells/book/SpellDetail';
 import { SpellPageFooter } from '@/components/spells/book/SpellPageFooter';
+import { CAST_REASON_FOOTER_FITS } from '@/lib/constants/spells/spells';
 import {
     castBlocked,
     preparingCast,
@@ -28,9 +29,6 @@ const TARGETS_LABEL: Partial<Record<SpellTargetMode, 'next' | 'template'>> = {
     all: 'next',
     template: 'template',
 };
-
-/** A longer reason is cut in the footer, so the page says it in full */
-const FOOTER_FITS = 80;
 
 const targetsKey = (mode: SpellTargetMode | undefined) =>
     (mode && TARGETS_LABEL[mode]) ?? 'pick';
@@ -104,7 +102,7 @@ function CastNotes({
                     })}
                 </p>
             )}
-            {state.error && text(state.error).length > FOOTER_FITS && (
+            {state.error && text(state.error).length > CAST_REASON_FOOTER_FITS && (
                 <p className="text-sm text-red-700">{text(state.error)}</p>
             )}
             {view.grantLabel(selected) && (

@@ -14,7 +14,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { Textarea } from '@/components/ui/textarea';
-import { spellLevelRoman } from '@/lib/constants/spells/spells';
+import {
+    CAST_REASON_FOOTER_FITS,
+    spellLevelRoman,
+} from '@/lib/constants/spells/spells';
 import {
     useCastTargets,
     useTravelDestinations,
@@ -64,9 +67,6 @@ function castBody({
         ...(targets.asksDm && asked && { question: asked }),
     };
 }
-
-/** A longer reason is cut in the footer, so the page says it in full */
-const FOOTER_FITS = 80;
 
 /** Why a travel spell cannot be cast yet, with the way to the field */
 function MissingDestination({
@@ -276,7 +276,7 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                 />
             )}
             <PaymentChips payment={payment} />
-            {payment.reason && payment.reason.length > FOOTER_FITS && (
+            {payment.reason && payment.reason.length > CAST_REASON_FOOTER_FITS && (
                 <p className="w-full text-sm text-hud-muted">
                     {payment.reason}
                 </p>
