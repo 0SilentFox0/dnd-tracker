@@ -266,7 +266,7 @@ describe('SpellBook', () => {
         render(<Harness caster={caster} />, { wrapper });
 
         expect(
-            await screen.findByRole('button', { name: /II коло, слотів 1/ })
+            await screen.findByRole('button', { name: /Друге коло, слотів 1/ })
         ).toBeTruthy();
         expect(screen.getByText('Палаючий промінь')).toBeTruthy();
         expect(screen.queryByText('Крижаний спис')).toBeNull();
@@ -540,7 +540,7 @@ describe('SpellBook', () => {
 
         render(<Harness caster={caster} />, { wrapper });
 
-        fireEvent.click(await screen.findByRole('button', { name: /^I коло/ }));
+        fireEvent.click(await screen.findByRole('button', { name: /^Перше коло/ }));
 
         expect(screen.getByText('Крижаний спис')).toBeTruthy();
     });
@@ -553,7 +553,7 @@ describe('SpellBook', () => {
 
         render(<Harness caster={caster} />, { wrapper });
 
-        fireEvent.click(await screen.findByRole('button', { name: /^I коло/ }));
+        fireEvent.click(await screen.findByRole('button', { name: /^Перше коло/ }));
 
         expect(await screen.findByText('Крижаний спис')).toBeTruthy();
         expect(useSpellsByIds).toHaveBeenLastCalledWith(

@@ -24,6 +24,7 @@ import {
     useUtilityCast,
 } from '@/lib/hooks/characters';
 import { cn } from '@/lib/utils';
+import { errorMessage } from '@/lib/utils/common/error-message';
 import { castableOutOfCombat } from '@/lib/utils/spells/model/execution';
 import type { BookSpell } from '@/types/content/spells';
 
@@ -223,6 +224,8 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
             ?.querySelector<HTMLElement>('button, select, input')
             ?.focus({ preventScroll: true });
 
+    const tStates = useTranslations('common.states');
+
     const [picked, setPicked] = useState(String(spell.level));
 
     const [ritual, setRitual] = useState(false);
@@ -301,7 +304,12 @@ export function UtilityCastButton({ spell }: { spell: BookSpell }) {
                         })
                     )
                 }
-                reason={payment.reason}
+                reason={
+                    payment.reason ??
+                    (targets.travels && destinations.isError
+                        ? errorMessage(destinations.error, tStates('error'))
+                        : undefined)
+                }
                 destination={
                     targets.travels && !markerId && destinations.data
                         ? {

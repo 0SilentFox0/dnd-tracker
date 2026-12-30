@@ -46,7 +46,7 @@ describe('ProfileSpellBook', () => {
 
         expect(
             screen.getByRole('button', {
-                name: /spells.book.bookmark.*"level":"I".*"slots":4/,
+                name: /spells.book.bookmark.*spellLevels\.1\b.*"slots":4/,
             })
         ).toBeTruthy();
         fireEvent.click(screen.getByText('Мітка мисливця'));

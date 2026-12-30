@@ -40,9 +40,9 @@ export function LevelBookmarks({
             </span>
         ),
         ariaLabel: hideSlots
-            ? spellLevelRoman(l)
+            ? tg(`spellLevels.${l}`)
             : t('bookmark', {
-                  level: spellLevelRoman(l),
+                  level: tg(`spellLevels.${l}`),
                   slots: slotLabel(l, slotOf(l)),
               }),
     }));

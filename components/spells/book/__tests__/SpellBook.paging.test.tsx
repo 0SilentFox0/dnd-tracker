@@ -49,7 +49,7 @@ describe('SpellBookPages turning', () => {
         const onLevel = vi.fn();
 
         render(<Book onLevel={onLevel} />);
-        fireEvent.click(screen.getByRole('button', { name: /level":"I"/ }));
+        fireEvent.click(screen.getByRole('button', { name: /spellLevels\.1\b/ }));
 
         expect(onLevel).toHaveBeenCalledTimes(1);
         expect(overlay().style.getPropertyValue('--turn-ms')).toBe('350ms');
@@ -85,5 +85,35 @@ describe('SpellBookPages on one page', () => {
 
         expect(screen.getAllByRole('button', { name: 'Back' })).toHaveLength(1);
     });
-});
 
+    it.each(['Evocation', 'spells.book.allSchools'])(
+        'the school %s leads from a spell back to the list',
+        (school) => {
+            const run = vi.fn();
+
+            render(
+                <SpellBookPages
+                    byLevel={{
+                        1: [
+                            { id: 'a', name: 'Alarm', level: 1, spellGroup: { name: 'Abjuration' } },
+                            { id: 'b', name: 'Bolt', level: 1, spellGroup: { name: 'Evocation' } },
+                        ] as unknown as BookSpell[],
+                    }}
+                    page={{ level: 1, slotOf: () => 1, onLevel: vi.fn() }}
+                    pick={{ pickedId: 'a', onPick: vi.fn() }}
+                    layout={{
+                        wide: false,
+                        showDetail: true,
+                        back: { label: 'Back', run },
+                    }}
+                    detail={<p>detail</p>}
+                />
+            );
+            fireEvent.click(
+                screen.getByRole('button', { name: new RegExp(school) })
+            );
+
+            expect(run).toHaveBeenCalledTimes(1);
+        }
+    );
+});

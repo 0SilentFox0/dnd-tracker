@@ -138,7 +138,7 @@
     "emptyLevel": "На цьому колі заклинань немає",
     "emptyLevelSchool": "На цьому колі заклинань цієї школи немає",
     "pick": "Оберіть заклинання",
-    "bookmark": "{level} коло, слотів {slots}",
+    "bookmark": "{level}, слотів {slots}",
     "schoolAndLevel": "{school} · {level}",
     "utility": "Поза боєм",
     "mapOnly": "Діє на бойовій мапі",

@@ -138,7 +138,7 @@
     "emptyLevel": "There are no spells on this level",
     "emptyLevelSchool": "There are no spells of this school on this level",
     "pick": "Pick a spell",
-    "bookmark": "Level {level}, slots: {slots}",
+    "bookmark": "{level}, slots: {slots}",
     "schoolAndLevel": "{school} · {level}",
     "utility": "Out of combat",
     "mapOnly": "Acts on the battle map",

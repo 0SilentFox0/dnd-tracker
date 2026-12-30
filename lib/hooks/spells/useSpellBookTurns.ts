@@ -83,8 +83,17 @@ export function useSpellBookTurns({
         });
     };
 
+    // one page: the spell covers the list that the school is about
+    const toList = listShown
+        ? undefined
+        : (leave ?? (() => level.set(level.current)));
+
     const toSchool = (next: string) => {
-        if (next === school.current) return;
+        if (next === school.current) {
+            if (toList) turn('back', toList);
+
+            return;
+        }
 
         const names = [ALL_SCHOOLS, ...school.all.map((s) => s.name)];
 
@@ -95,6 +104,7 @@ export function useSpellBookTurns({
             () => {
                 rewind();
                 school.set(next);
+                toList?.();
             }
         );
     };
