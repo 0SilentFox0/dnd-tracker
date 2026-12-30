@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SelectField } from '@/components/ui/select-field';
 import { useRecipeText } from '@/lib/hooks/abilities';
+import { useDamageTypeOptions } from '@/lib/hooks/systems';
 import { useTranslator } from '@/lib/i18n/react/use-translator';
 import type {
     ParamDef,
     Recipe,
     RecipeValues,
 } from '@/lib/utils/abilities/templates';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 interface RecipeFormProps {
     recipe: Recipe;
@@ -56,9 +58,22 @@ export function RecipeForm({
 
     const text = useRecipeText();
 
+    const damageTypes = useDamageTypeOptions();
+
+    const optionsOf = (p: ParamDef) =>
+        p.kind === 'damageType' ? damageTypes.map((o) => o.value) : p.options;
+
     const optionLabel = (p: ParamDef, value: string) => {
         if (recipe.textKey)
             return root(`${recipe.textKey}.options.${p.key}.${value}`);
+
+        if (p.kind === 'damageType') {
+            const type = moduleVocab('damageTypes').find((t) => t.id === value);
+
+            // a type named elsewhere has no word in the registry texts
+            if (type && type.label !== `gameTerms.damageTypes.${value}`)
+                return root(type.label);
+        }
 
         const key = recipeOptionKey(p, value);
 
@@ -77,13 +92,15 @@ export function RecipeForm({
 
         const value = String(values[p.key] ?? '');
 
-        if (p.options) {
+        const options = optionsOf(p);
+
+        if (options) {
             return (
                 <SelectField
                     id={id}
                     value={value}
                     onValueChange={(v) => onChange(p.key, v)}
-                    options={p.options.map((o) => ({
+                    options={options.map((o) => ({
                         value: o,
                         label: optionLabel(p, o),
                     }))}

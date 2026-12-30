@@ -3,13 +3,13 @@ import { describe } from 'vitest';
 import { expectLabelKeys } from '../test/label-keys';
 
 import { ABILITY_KEYS, STAT_SCORES } from '@/lib/constants/abilities';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import {
     MONSTER_SENSE_KEYS,
     MONSTER_SIZES,
 } from '@/lib/constants/content/monster';
 import { WEAPON_TRAITS } from '@/lib/constants/content/weapon-traits';
 import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const CREATURE_TYPES = [
     'aberration',
@@ -55,7 +55,7 @@ describe('game terms have translations', () => {
     expectLabelKeys(
         'gameTerms',
         'damageTypes',
-        DAMAGE_ELEMENT_OPTIONS.map((o) => o.value)
+        moduleVocab('damageTypes').map((o) => o.id)
     );
     expectLabelKeys('gameTerms', 'monster', [
         'fly',

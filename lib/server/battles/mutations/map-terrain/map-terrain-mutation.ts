@@ -14,6 +14,7 @@ import type {
 } from '@/lib/utils/battle/pipeline/run-battle-mutation';
 import { BattleRuleError } from '@/lib/utils/battle/store';
 import { REJECT } from '@/lib/utils/battle/store/reject';
+import { hasDamageType } from '@/lib/utils/rules/systems/damage-types';
 
 export type MapTerrainBody = z.infer<typeof mapTerrainSchema>;
 
@@ -52,6 +53,12 @@ export function mapTerrainMutation(
                 ),
             },
         };
+
+    if (
+        terrain.damage &&
+        !hasDamageType(ctx.meta.rules.system, terrain.damage.type)
+    )
+        throw new BattleRuleError('action_rejected', API_ERRORS.INVALID_BODY);
 
     const painted = applyTerrainCells(
         map,

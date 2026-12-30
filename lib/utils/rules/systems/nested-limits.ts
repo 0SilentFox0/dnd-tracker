@@ -46,9 +46,7 @@ export function nestedLimitValues(
     at: (string | number)[] = []
 ): LimitValue[] {
     if (Array.isArray(node))
-        return node.flatMap((n, i) =>
-            nestedLimitValues(n, parent, [...at, i])
-        );
+        return node.flatMap((n, i) => nestedLimitValues(n, parent, [...at, i]));
 
     if (!isRecord(node)) return [];
 
@@ -58,10 +56,7 @@ export function nestedLimitValues(
         if (RANK_KEYS.has(key))
             return Array.isArray(value)
                 ? value.flatMap((n, i) =>
-                      limitValueOf('spellRank', key, n, undefined, [
-                          ...path,
-                          i,
-                      ])
+                      limitValueOf('spellRank', key, n, undefined, [...path, i])
                   )
                 : limitValueOf('spellRank', key, value, undefined, path);
 
@@ -95,7 +90,8 @@ export function limitIssue(
     value: number,
     { min, max }: Range
 ): { message: string; params: ErrorParams } | undefined {
-    const issue = z.number().min(min).max(max).safeParse(value).error?.issues[0];
+    const issue = z.number().min(min).max(max).safeParse(value).error
+        ?.issues[0];
 
     return (
         issue && {

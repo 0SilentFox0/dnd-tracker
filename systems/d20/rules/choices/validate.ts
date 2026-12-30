@@ -1,9 +1,7 @@
 import { ABILITY_KEYS, type AbilityKey } from '@/lib/constants/abilities';
 import { API_ERRORS } from '@/lib/constants/api-errors';
-import {
-    SKILL_KEYS,
-    type SkillKey,
-} from '@/lib/utils/rules/systems/skill-keys';
+import { type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 import {
     isChoiceOpen,
     resolveChoiceCount,
@@ -131,7 +129,7 @@ function skillIssues(
     at: string
 ): ChoiceIssue[] {
     const allowed = new Set<string>(
-        choice.skills?.length ? choice.skills : SKILL_KEYS
+        choice.skills?.length ? choice.skills : D20_SKILL_KEYS
     );
 
     return picks.flatMap((p) => {

@@ -1,8 +1,8 @@
 import { expectLabelKeys } from '../test/label-keys';
 
 import { BattleStatus, ParticipantSide } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type { Margins, SetupTool } from '@/lib/utils/battle/grid';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 const TOOLS: Record<SetupTool, true> = {
     blocked: true,
@@ -40,5 +40,5 @@ expectLabelKeys(
 expectLabelKeys(
     'gameTerms',
     'damageTypes',
-    DAMAGE_ELEMENT_OPTIONS.map((o) => o.value)
+    moduleVocab('damageTypes').map((o) => o.id)
 );

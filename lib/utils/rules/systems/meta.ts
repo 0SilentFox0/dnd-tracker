@@ -1,5 +1,7 @@
 import type { AbilityKey } from '@/lib/constants/abilities';
+import type { AppMessageKey } from '@/lib/i18n/translate/text-ref';
 import type { HelpArticleDef, WhatsNewEntry } from '@/lib/onboarding/types';
+import type { FxElement } from '@/lib/utils/battle/fx/types';
 import type { ReadyMechanicId } from '@/lib/utils/rules/mechanics/ready/ids';
 import { i18nNamespaces } from '@/lib/utils/rules/systems/i18n-namespaces';
 // <systems:generated>
@@ -136,6 +138,15 @@ export interface ColumnRefMeta {
 export interface VocabShapes {
     /** Skill keys stored in heroes, classes, backgrounds and choices, in the order the sheet lists them */
     skills: { id: string; ability: AbilityKey };
+    /** Open skill ids besides the listed ones; `id` is a regex source without anchors */
+    skillPatterns: { id: string };
+    /** Damage types pickers offer, in their order */
+    damageTypes: {
+        id: string;
+        family?: 'physical';
+        fx?: FxElement;
+        label: AppMessageKey;
+    };
     /** Values the `cr` column may hold; `id` is how the rating is written */
     unitRatings: { id: string; value: number };
     abilitySources: { id: string; itemLike?: true; table?: string };

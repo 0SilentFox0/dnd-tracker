@@ -16,8 +16,8 @@ import { ABILITY_KEYS, ABILITY_SCORE_CAP } from '@/lib/constants/abilities';
 import { MAX_SPELL_LEVEL } from '@/lib/constants/spells/spells';
 import { useTranslator } from '@/lib/hooks/systems-kit';
 import { toggleItem } from '@/lib/utils/common/collections';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
 import { CHOICE_LIMITS, FEAT_TYPES } from '@/systems/d20/constants/choices';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 import type { Choice, ChoiceOwner } from '@/systems/d20/types/choices';
 import type { ClassColumn } from '@/systems/d20/types/classes';
 
@@ -61,7 +61,7 @@ export function SkillChoiceFields({ choice, onPatch }: KindFieldsProps) {
                 )}
             </p>
             <div className="flex flex-wrap gap-3 text-sm">
-                {SKILL_KEYS.map((s) => (
+                {D20_SKILL_KEYS.map((s) => (
                     <Label
                         variant="plain"
                         key={s}

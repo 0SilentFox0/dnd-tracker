@@ -18,7 +18,7 @@ import {
     statFlag,
     type StatKey,
 } from '@/lib/utils/abilities/schema/kinds';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-keys';
 
 const AT_LEAST_TIMED = ['armor', 'speed'] as const;
 
@@ -52,7 +52,7 @@ export const ModifyStatSchema = z
         atLeast: z.number().int().min(1).max(120).optional(),
         attackKind: z.enum(ATTACK_KINDS).optional(),
         saveAbility: z.enum(ABILITY_KEYS).optional(),
-        skill: z.enum(SKILL_KEYS).optional(),
+        skill: skillKeySchema.optional(),
         checkAbility: z.enum(ABILITY_KEYS).optional(),
         roll: DiceBonusSchema.optional(),
         spellLevels: z

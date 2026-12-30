@@ -9,7 +9,7 @@ import { HP_CHANGE_KINDS } from '@/lib/utils/characters/hp';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { MAX_MANA } from '@/lib/utils/rules/magic-layers/defaults';
 import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { skillKeySchema } from '@/lib/utils/rules/systems/skill-keys';
 
 const characterIds = z.array(z.string().min(1).max(100)).min(1).max(50);
 
@@ -29,7 +29,7 @@ const extra = boundedRecord(z.unknown(), LIST_LIMITS.parts).optional();
 export const sheetRollSchema = z.union([
     d20Roll.extend({
         kind: z.literal('check'),
-        skill: z.enum(SKILL_KEYS),
+        skill: skillKeySchema,
     }),
     d20Roll.extend({
         kind: z.literal('check'),

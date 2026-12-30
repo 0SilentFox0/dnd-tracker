@@ -46,6 +46,8 @@ import {
     moduleMetaOf,
 } from '@/lib/utils/rules/systems/catalog';
 import { limitOf } from '@/lib/utils/rules/systems/limits';
+import { ruleSystemOf } from '@/lib/utils/rules/systems/lookup';
+import { isSkillKey } from '@/lib/utils/rules/systems/skill-keys';
 import { hasTempHp } from '@/lib/utils/rules/temp-hp';
 
 const NO_LIMITS: ReadonlySet<string> = new Set();
@@ -80,6 +82,20 @@ export function useAbilityComposition(campaignId: string) {
             (tempHp || !needsTempHp(e)) &&
             offers(e.flag ?? e.kind);
 
+        const skills = system && ruleSystemOf({ system }).sheet?.skills;
+
+        const ownSkills = skills?.length
+            ? new Set<string>(skills.map((s) => s.id))
+            : null;
+
+        /** A skill picker offers the campaign's skills */
+        const offersOption = (field: FieldMeta, value: string) =>
+            offers(value) &&
+            (!ownSkills ||
+                !/(^|\.)skills?$/.test(field.name) ||
+                !isSkillKey(value) ||
+                ownSkills.has(value));
+
         /** A new effect whose default option means nothing here takes the first that does */
         const fitted = (effect: Effect): Effect =>
             effect.kind === 'maneuver' && !offers(effect.maneuver)
@@ -107,13 +123,17 @@ export function useAbilityComposition(campaignId: string) {
                     offers(field.name.split('.')[0])) ||
                 getAtPath(effect, field.name) !== undefined,
             narrowed: (field: FieldMeta, effect: object): FieldMeta =>
-                field.options?.some(({ value }) => !offers(value))
+                field.options?.some(
+                    ({ value }) => !offersOption(field, value)
+                )
                     ? {
                           ...field,
                           options: field.options.filter(
                               ({ value }) =>
-                                  offers(value) ||
-                                  value === getAtPath(effect, field.name)
+                                  offersOption(field, value) ||
+                                  [getAtPath(effect, field.name)]
+                                      .flat()
+                                      .includes(value)
                           ),
                       }
                     : field,

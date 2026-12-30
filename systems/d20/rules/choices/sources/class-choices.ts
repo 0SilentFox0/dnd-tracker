@@ -2,9 +2,9 @@ import { CLASS_NAMES_UK } from '@/lib/constants/import-aliases/class-names-uk';
 import { capitalize } from '@/lib/utils/common/format/text';
 import {
     isSkillKey,
-    SKILL_KEYS,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 import { featureChoices } from '@/systems/d20/rules/choices/rows';
 import type { Choice, ChoiceOption } from '@/systems/d20/types/choices';
 import type { GameClassData, Subclass } from '@/systems/d20/types/classes';
@@ -26,7 +26,7 @@ const multiclassSkillDefs = (cls: GameClassData): Choice[] => {
             level: 1,
             count: grant.count,
             kind: 'skill',
-            skills: skills.length > 0 ? skills : [...SKILL_KEYS],
+            skills: skills.length > 0 ? skills : [...D20_SKILL_KEYS],
         },
     ];
 };

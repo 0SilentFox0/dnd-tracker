@@ -3,7 +3,7 @@ import { issueParams } from '@/lib/i18n/translate/translate-issue';
 import { columnRefIssues } from '@/lib/utils/abilities/class-columns';
 import { AbilitiesSchema, AbilitySchema } from '@/lib/utils/abilities/schema';
 import { ITEM_CHARGES_KEY } from '@/lib/utils/items/pools';
-import { limitOf,type LimitRules } from '@/lib/utils/rules/systems/limits';
+import { limitOf, type LimitRules } from '@/lib/utils/rules/systems/limits';
 import {
     changedLimitValues,
     limitIssue,

@@ -18,7 +18,7 @@ import {
     stableJson,
 } from '@/lib/server/systems/kit/compendium';
 import { array, num, object, str } from '@/lib/utils/common/records/json-read';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 
 export const background: Adapter = (row, ctx) => {
     const issuesBefore = ctx.issues.length;
@@ -342,7 +342,7 @@ export const gameClass: Adapter = (row, ctx) => {
             spellcastingAbility:
                 ABILITIES[str(row.spellcastingAbility)] ?? null,
             skillChoices: anySkills
-                ? { count: anySkills, from: [...SKILL_KEYS] }
+                ? { count: anySkills, from: [...D20_SKILL_KEYS] }
                 : skillChoice(
                       skill.choose,
                       `${ctx.path}.startingProficiencies.skills[0].choose`,

@@ -1,18 +1,18 @@
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import {
     applyAuraZone,
     areaAuras,
 } from '@/lib/utils/abilities/engine/effects/area-aura';
 import { getCombinedResistancePercent } from '@/lib/utils/battle/resistance';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { damageTypesOf } from '@/lib/utils/rules/systems/damage-types';
 import type { BattleParticipant } from '@/types/battle';
 
 export const SPELL_DAMAGE_KEY = 'spell';
 
 const WEAPON_KINDS = ['melee', 'ranged'] as const;
 
-const DAMAGE_TYPES = [
-    ...DAMAGE_ELEMENT_OPTIONS.map((o) => o.value as string),
+const damageTypeIds = (rules: Ruleset) => [
+    ...damageTypesOf(rules.system).map((type) => type.id),
     'physical',
 ];
 
@@ -33,8 +33,10 @@ export function unitResistances(
 
     const out: Record<string, number> = {};
 
+    const types = damageTypeIds(rules);
+
     for (const kind of WEAPON_KINDS) {
-        for (const type of DAMAGE_TYPES) {
+        for (const type of types) {
             const percent = getCombinedResistancePercent(p, type, {
                 attackKind: kind,
                 rules,
@@ -60,7 +62,7 @@ export function spellResistances(
 ): Record<string, number> {
     const out: Record<string, number> = {};
 
-    for (const type of [...DAMAGE_TYPES, 'magic']) {
+    for (const type of [...damageTypeIds(rules), 'magic']) {
         const percent = getCombinedResistancePercent(p, type, {
             fromSpell: true,
             rules,

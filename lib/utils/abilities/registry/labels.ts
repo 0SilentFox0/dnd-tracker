@@ -1,4 +1,3 @@
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import type {
     AbilityTarget,
     Amount,
@@ -23,6 +22,7 @@ import {
 } from '@/lib/utils/abilities/segments';
 import { signed } from '@/lib/utils/common/format/format';
 import { allConditionKeys } from '@/lib/utils/rules/systems/lookup';
+import { moduleVocab } from '@/lib/utils/rules/systems/vocab';
 
 export const conditionKeysAll = (): readonly AnyConditionKey[] => [
     ...CONDITION_KEYS,
@@ -32,7 +32,10 @@ export const conditionKeysAll = (): readonly AnyConditionKey[] => [
 export const TARGET_KEYS: readonly AbilityTarget[] = ABILITY_TARGETS;
 
 export const damageTypeSegment = (type: string): Segment =>
-    DAMAGE_ELEMENT_OPTIONS.some((o) => o.value === type)
+    moduleVocab('damageTypes').some(
+        // a type named elsewhere has no word in the registry texts
+        (t) => t.id === type && t.label === `gameTerms.damageTypes.${type}`
+    )
         ? seg(`damageTypes.${type}`)
         : seg('summary.text', { value: type });
 

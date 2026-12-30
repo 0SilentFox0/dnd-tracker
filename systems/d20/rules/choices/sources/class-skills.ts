@@ -4,9 +4,9 @@ import {
 } from '@/lib/constants/characters/skill-levels';
 import {
     isSkillKey,
-    SKILL_KEYS,
     type SkillKey,
 } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 import { choiceIssue } from '@/systems/d20/rules/choices/validate';
 import { grantedSkills, visitPicks } from '@/systems/d20/rules/choices/walk';
 import type { ChoiceIssue, ChoicesState } from '@/systems/d20/types/choices';
@@ -27,7 +27,7 @@ export function classSkillPool(
     const { count, from } = cls.skillChoices;
 
     return count > 0 && from.length === 0
-        ? SKILL_KEYS
+        ? D20_SKILL_KEYS
         : from.filter(isSkillKey);
 }
 

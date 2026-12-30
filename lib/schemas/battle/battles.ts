@@ -5,7 +5,6 @@ import {
     MAP_EDGES_PER_OP,
     TURN_TIMER_RANGE,
 } from '@/lib/constants/battle';
-import { DAMAGE_ELEMENT_OPTIONS } from '@/lib/constants/battle/damage';
 import { BATTLE_SETUP_LIMITS } from '@/lib/constants/battle/units';
 import { LIST_LIMITS } from '@/lib/constants/list-limits';
 import { SPELL_RANK_CAP } from '@/lib/constants/spells/spells';
@@ -28,6 +27,7 @@ import { FOG_MAX_VISION_RADIUS } from '@/lib/utils/battle/fog/constants';
 import { REJECT } from '@/lib/utils/battle/store/reject';
 import { boundedRecord } from '@/lib/utils/common/records/bounded-record';
 import { SCALE_LIMIT } from '@/lib/utils/rules/scales/constants';
+import { vocabIds } from '@/lib/utils/rules/systems/vocab';
 
 export { attackBodyInputSchema, attackBodySchema } from '@/lib/schemas/battle/attack-body';
 export { edgeKeySchema, mapCellSchema } from '@/lib/schemas/maps/grid-keys';
@@ -109,10 +109,11 @@ export const moveSchema = z.object({
     returnToStart: z.literal(true).optional(),
 });
 
-const HAZARD_DAMAGE_TYPES = DAMAGE_ELEMENT_OPTIONS.map((o) => o.value) as [
-    string,
-    ...string[],
-];
+/** Any system's type; the write checks the one of the campaign */
+const hazardDamageType = z
+    .string()
+    .max(40)
+    .refine((id) => vocabIds('damageTypes').has(id));
 
 export const mapTerrainSchema = z.object({
     cells: z
@@ -129,7 +130,7 @@ export const mapTerrainSchema = z.object({
             damage: z
                 .object({
                     dice: z.string().regex(HAZARD_DICE_PATTERN),
-                    type: z.enum(HAZARD_DAMAGE_TYPES),
+                    type: hazardDamageType,
                 })
                 .optional(),
         })

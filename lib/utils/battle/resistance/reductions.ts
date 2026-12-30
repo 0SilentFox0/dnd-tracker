@@ -23,7 +23,12 @@ function matchingReductions(
         e.flag?.flag === 'damageReduction' &&
         (!e.flag.damageTypes ||
             e.flag.damageTypes.some((t) =>
-                matchesDamageType(t, damageType, opts.fromSpell === true)
+                matchesDamageType(
+                    t,
+                    damageType,
+                    opts.fromSpell === true,
+                    opts.rules?.system
+                )
             ))
             ? [{ label: e.label, amount: e.flag.amount, perTurn: !!e.flag.perTurn }]
             : []

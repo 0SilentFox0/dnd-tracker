@@ -16,6 +16,7 @@ import type { SystemSelection } from '@/lib/utils/rules/systems/catalog';
 import {
     skillCards,
 } from '@/lib/utils/systems-kit/hero';
+import { D20_SKILLS } from '@/systems/d20/constants/skills';
 import { useHeroQuiz } from '@/systems/d20/hooks/hero';
 import { previewScores } from '@/systems/d20/rules/quiz/preview-scores';
 import { QuizSubraceField } from '@/systems/d20/ui/hero/lineage/QuizSubraceField';
@@ -85,6 +86,7 @@ export function DmQuizForm(props: DmQuizFormProps) {
                     view: ledger.view,
                     scores: board.finalScores,
                     manual: skills.data.skills,
+                    skills: D20_SKILLS,
                     saves: {
                         manual: skills.data.savingThrows,
                         fromClass: skills.classSaves,

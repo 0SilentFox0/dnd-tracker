@@ -9,16 +9,19 @@ import { ABILITY_KEYS } from '@/lib/constants/abilities';
 import type { CharacterFormBindings } from '@/lib/utils/characters/form/bindings';
 import { skillLevelOf } from '@/lib/utils/characters/skills';
 import type { SkillLedgerView } from '@/lib/utils/characters/skills/ledger';
-import { SKILL_KEYS } from '@/lib/utils/rules/systems/skill-keys';
+import type { SystemSkill } from '@/lib/utils/rules/systems/skill-keys';
 
 interface CharacterSkillsSectionProps {
     skills: CharacterFormBindings['skills'];
     ledger?: { view: SkillLedgerView | null; cycle?: (skill: string) => void };
+    /** `sheet.skills` of the campaign's system, the list without a ledger */
+    list?: readonly SystemSkill[];
 }
 
 export function CharacterSkillsSection({
     skills: skillsGroup,
     ledger,
+    list = [],
 }: CharacterSkillsSectionProps) {
     const t = useTranslations('characters.form.sections');
 
@@ -74,7 +77,7 @@ export function CharacterSkillsSection({
             ) : (
                 <HudSection panel title={t('skills')}>
                     <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-                        {SKILL_KEYS.map((skill) => (
+                        {list.map(({ id: skill }) => (
                             <Label
                                 variant="plain"
                                 key={skill}

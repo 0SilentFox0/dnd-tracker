@@ -17,13 +17,16 @@ const issuesOf = (dc: number, stored?: unknown[]) =>
     }).errorsByPath['0.save.dc'];
 
 describe('validateAbilities: bounds of the system', () => {
-    it.each([45, 70])('a DC of %i is told the bound of the system once', (dc) => {
-        expect(issuesOf(dc)).toEqual([
-            expect.objectContaining({
-                params: expect.objectContaining({ maximum: 30 }),
-            }),
-        ]);
-    });
+    it.each([45, 70])(
+        'a DC of %i is told the bound of the system once',
+        (dc) => {
+            expect(issuesOf(dc)).toEqual([
+                expect.objectContaining({
+                    params: expect.objectContaining({ maximum: 30 }),
+                }),
+            ]);
+        }
+    );
 
     it('an unchanged stored value is not reported', () => {
         expect(issuesOf(45, [ability(45)])).toBeUndefined();

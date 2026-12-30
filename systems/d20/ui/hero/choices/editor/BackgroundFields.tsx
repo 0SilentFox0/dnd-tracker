@@ -9,7 +9,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { CORE_ABILITY_SCORES } from '@/lib/constants/abilities';
 import { cn } from '@/lib/utils';
 import { toggleItem } from '@/lib/utils/common/collections';
-import { SKILL_KEYS, skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { skillAbility, type SkillKey } from '@/lib/utils/rules/systems/skill-keys';
+import { D20_SKILL_KEYS } from '@/systems/d20/constants/skills';
 import type { BackgroundFormData } from '@/systems/d20/types/backgrounds';
 
 interface FieldProps {
@@ -19,7 +20,7 @@ interface FieldProps {
 
 const SKILL_GROUPS = CORE_ABILITY_SCORES.map(({ key }) => ({
     ability: key,
-    skills: SKILL_KEYS.filter((s) => skillAbility(s) === key),
+    skills: D20_SKILL_KEYS.filter((s) => skillAbility(s) === key),
 })).filter((g) => g.skills.length > 0);
 
 export function SkillsField({ data, patch }: FieldProps) {
@@ -27,7 +28,7 @@ export function SkillsField({ data, patch }: FieldProps) {
 
     const tg = useTranslations('gameTerms');
 
-    const selected = SKILL_KEYS.filter((s) =>
+    const selected = D20_SKILL_KEYS.filter((s) =>
         data.skillProficiencies.includes(s)
     );
 

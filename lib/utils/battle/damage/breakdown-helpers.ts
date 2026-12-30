@@ -1,28 +1,25 @@
 import { applyResistance, getCombinedResistancePercent } from '../resistance';
 
-import { PHYSICAL_DAMAGE_TYPES } from '@/lib/constants/battle/damage';
 import { textRef } from '@/lib/i18n/translate/text-ref';
 import { collectModifiers } from '@/lib/utils/abilities/engine/core/collect-modifiers';
 import { withSelf } from '@/lib/utils/abilities/engine/core/participants';
 import type { AttackKind } from '@/lib/utils/abilities/schema';
 import type { Ruleset } from '@/lib/utils/rules/schema';
+import { isPhysicalType } from '@/lib/utils/rules/systems/damage-types';
 import type { BattleParticipant } from '@/types/battle';
 import type { DamageStep } from '@/types/battle/actions';
 import type { LogLine } from '@/types/text';
 
-function isPhysicalDamageType(dt: string): boolean {
-    return PHYSICAL_DAMAGE_TYPES.includes(dt.toLowerCase());
-}
-
 function getResistanceSkillsHighestOnly(
     target: BattleParticipant,
     damageType: string,
-    participants: BattleParticipant[] = [target],
-    attackKind?: AttackKind
+    participants: BattleParticipant[],
+    attackKind: AttackKind | undefined,
+    rules: Ruleset
 ): Array<{ name: LogLine; percent: number }> {
-    const isPhysical = isPhysicalDamageType(damageType);
-
     const t = damageType.toLowerCase();
+
+    const isPhysical = isPhysicalType(rules.system, t);
 
     const mods = collectModifiers(
         withSelf(participants, target),
@@ -71,7 +68,8 @@ export function getDefenderResistanceBreakdown(
         target,
         damageType,
         everyone,
-        attackKind
+        attackKind,
+        rules
     );
 
     for (const s of resistanceSkills) {
