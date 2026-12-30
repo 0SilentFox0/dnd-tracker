@@ -25,21 +25,23 @@ const chapterSchema = z
 
 const unique = (values: string[]) => new Set(values).size === values.length;
 
+export const loreChaptersSchema = z
+    .array(chapterSchema)
+    .max(LORE_CHAPTERS_MAX)
+    .refine(
+        (list) =>
+            unique(list.map((c) => c.id)) &&
+            unique(list.flatMap((c) => c.template ?? [])),
+        { message: 'ruleBook.validation.loreDuplicate' }
+    )
+    .refine(
+        (list) =>
+            new TextEncoder().encode(JSON.stringify(list)).length <=
+            LORE_MAX_BYTES,
+        { message: 'ruleBook.validation.loreTooLarge' }
+    );
+
 export const updateCampaignLoreSchema = z.object({
     expectedVersion: z.number().int().min(0),
-    chapters: z
-        .array(chapterSchema)
-        .max(LORE_CHAPTERS_MAX)
-        .refine(
-            (list) =>
-                unique(list.map((c) => c.id)) &&
-                unique(list.flatMap((c) => c.template ?? [])),
-            { message: 'ruleBook.validation.loreDuplicate' }
-        )
-        .refine(
-            (list) =>
-                new TextEncoder().encode(JSON.stringify(list)).length <=
-                LORE_MAX_BYTES,
-            { message: 'ruleBook.validation.loreTooLarge' }
-        ),
+    chapters: loreChaptersSchema,
 });
