@@ -1054,7 +1054,7 @@
         "b0": "The “Presets” button is at the top of the rules screen. When you create a campaign, pick a set in the “Rules” block.",
         "b1": {
           "i0": "A set replaces actions per turn and spell payment and switches on its own scales and mechanics. Other sections and your own entries stay.",
-          "i1": "Entries of an earlier set go only if that set is whole and unchanged. The confirmation names what goes.",
+          "i1": "A set takes away what the earlier set added. Entries you changed or switched off stay. You see what goes before you agree.",
           "i2": "“Standard” brings back the rules of the template. Your mechanics and scales are switched off, not deleted."
         },
         "b2": "On the rules screen a set goes into the draft. It works after you press “Save”."
