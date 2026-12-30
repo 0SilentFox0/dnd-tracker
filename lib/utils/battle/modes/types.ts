@@ -58,7 +58,6 @@ export interface ModeServerHooks<C> {
         result: T;
     }): T;
     blockedText?(config: C): string | null;
-    autoSkipText?(config: C): LogLine | null;
     placeAll?(args: {
         map: BattleMapConfig;
         config: C;

@@ -138,7 +138,7 @@
       "generate": "Generate",
       "reshuffle": "Reshuffle",
       "edit": "Edit",
-      "dark": "Darkness (skips turns)",
+      "dark": "Darkness (nobody acts)",
       "scatterStarts": "Scatter starts",
       "asHero": "Through a player's eyes",
       "asHeroOff": "Off",
@@ -149,7 +149,7 @@
     "setup": {
       "placeAll": "Place everyone"
     },
-    "darkScreen": "Darkness — turns are skipped automatically",
+    "darkScreen": "Darkness — wait until the DM brings back the light",
     "marks": {
       "picker": "Mark",
       "group": "Mark symbol",

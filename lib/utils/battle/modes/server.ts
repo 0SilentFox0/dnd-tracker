@@ -4,7 +4,6 @@ import type { ModeAwareOutcome } from './types';
 import type { BattleSceneState } from '@/lib/utils/battle/store/types';
 import type { BattleParticipant } from '@/types/battle';
 import type { BattleMapConfig, GridPoint } from '@/types/battle/grid';
-import type { LogLine } from '@/types/text';
 
 export function modeStart(
     map: BattleMapConfig | null,
@@ -59,12 +58,6 @@ export function modeBlockedText(map: BattleMapConfig | null): string | null {
     const active = activeModeWithConfig(map);
 
     return active?.mode.server.blockedText?.(active.config) ?? null;
-}
-
-export function modeAutoSkipText(map: BattleMapConfig | null): LogLine | null {
-    const active = activeModeWithConfig(map);
-
-    return active?.mode.server.autoSkipText?.(active.config) ?? null;
 }
 
 export function modePlaceAll(

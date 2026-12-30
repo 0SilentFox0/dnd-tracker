@@ -6,7 +6,6 @@ import type {
 } from '@/lib/utils/battle/modes';
 import { registerTestMode } from '@/lib/utils/battle/modes';
 import {
-    modeAutoSkipText,
     modeBlockedText,
     modeEnter,
     modePlaceAll,
@@ -30,7 +29,6 @@ const hooks = {
         events: [...(result.events ?? []), { text: 'fake' }],
     })),
     blockedText: vi.fn((c: FakeConfig) => (c.dark ? 'темно' : null)),
-    autoSkipText: vi.fn(() => 'пропуск'),
     placeAll: vi.fn(({ participants }) => participants),
     onEnter: vi.fn(({ participant }) => ({
         ...participant,
@@ -75,7 +73,6 @@ describe('ядро викликає хуки активного режиму', (
             ).events
         ).toEqual([{ text: 'fake' }]);
         expect(modeBlockedText(map)).toBe('темно');
-        expect(modeAutoSkipText(map)).toBe('пропуск');
         expect(modePlaceAll(map, [hero])).toEqual([hero]);
         expect(modeEnter(map, hero).battleData.dormant).toBe(true);
         expect((modeReset(map) as FakeMap).fake).toEqual({ on: true });
@@ -97,7 +94,6 @@ describe('ядро викликає хуки активного режиму', (
 
         expect(modeStart(plain, [hero])).toBeNull();
         expect(modeBlockedText(plain)).toBeNull();
-        expect(modeAutoSkipText(null)).toBeNull();
         expect(modePlaceAll(plain, [hero])).toBeNull();
         expect(modeEnter(null, hero)).toBe(hero);
         expect(modeReset(plain)).toBe(plain);

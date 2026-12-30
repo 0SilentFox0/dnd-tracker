@@ -39,7 +39,6 @@ import {
     useBattleStartIntro,
     useCounterNudge,
     useFxEnabled,
-    useModeAutoSkip,
     usePrepRoster,
     useSpellBookPrefetch,
 } from '@/lib/hooks/battle';
@@ -127,13 +126,6 @@ const onFieldCount = (participants: BattlePreparationParticipant[]) =>
             s + (p.quantity ?? 1) - Math.min(p.reserved ?? 0, p.quantity ?? 1),
         0
     );
-
-/** Renders nothing: reads the pending state so that the screen does not have to. */
-function ModeAutoSkip() {
-    useModeAutoSkip();
-
-    return null;
-}
 
 /** Apart from the dialogs: a crash of one must not stop the timer that ends the wait. */
 function CounterNudge() {
@@ -270,7 +262,6 @@ export const BattleScreen = memo(function BattleScreen() {
     // one provider for both branches: its <audio> survives "Start battle"
     return (
         <BattleAudioProvider>
-            <ModeAutoSkip />
             {battle.status === BattleStatus.PREPARED ? (
                 <BattlePrepScreen />
             ) : (

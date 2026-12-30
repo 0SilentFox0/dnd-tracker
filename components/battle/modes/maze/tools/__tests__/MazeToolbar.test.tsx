@@ -222,7 +222,7 @@ describe('MazeToolbar', () => {
     it('«Темрява» перемикає світло', () => {
         const { getByRole, mutate } = panel({ maze: { dark: true } });
 
-        const dark = getByRole('button', { name: 'Темрява (пропуск ходів)' });
+        const dark = getByRole('button', { name: 'Темрява (ніхто не діє)' });
 
         expect(dark.getAttribute('aria-pressed')).toBe('true');
 
