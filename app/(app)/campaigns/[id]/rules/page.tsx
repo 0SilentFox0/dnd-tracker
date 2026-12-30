@@ -31,11 +31,15 @@ export default async function RuleBookPage({
         searchParams,
     ]);
 
-    const sections = await buildRuleBook(access.campaign.rules, locale, lore);
+    const asPlayer = view === 'player';
+
+    const sections = await buildRuleBook(access.campaign.rules, locale, lore, {
+        dm: access.isDM && !asPlayer,
+    });
 
     // unread lore is not the same as none written
     const preview =
-        access.isDM && view === 'player'
+        access.isDM && asPlayer
             ? { noLore: !!lore && !sections.some((s) => s.id === 'lore') }
             : undefined;
 
