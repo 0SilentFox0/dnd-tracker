@@ -24,6 +24,7 @@ import { projectFields } from '@/lib/utils/battle/view/redaction/field-rules';
 import {
     hiddenNamesOf,
     scrubHiddenNames,
+    scrubKnowledge,
 } from '@/lib/utils/battle/view/redaction/hidden-names';
 import {
     DELTA_FIELDS,
@@ -272,6 +273,9 @@ export function redactDeltaForPlayers(
                     ),
             }),
         log: logChanged ? entries : delta.log,
+        knowledge:
+            delta.knowledge &&
+            scrubKnowledge(delta.knowledge, hiddenNamesOf(rules), participants),
         upserted,
         patched,
         pending,

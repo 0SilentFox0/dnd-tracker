@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { mechanicVeil, namedStrike } from '../mechanic-lines';
+import { namedStrike } from '../mechanic-lines';
 
 import '@/lib/test/install-systems';
 import { withoutSecretNumbers } from '@/lib/utils/battle/view/redaction/log-secrets';
 import { DEFAULT_RULES } from '@/lib/utils/rules/__tests__/fixtures/default-rules';
+import { mechanicVeil } from '@/lib/utils/rules/mechanics/veil';
 import { crossedThresholds } from '@/lib/utils/rules/scales/conflicts';
 import { buildStarter } from '@/lib/utils/rules/scales/starters';
 import type { Ruleset } from '@/lib/utils/rules/schema';

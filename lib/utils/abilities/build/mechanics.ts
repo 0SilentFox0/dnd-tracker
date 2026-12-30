@@ -1,9 +1,7 @@
 import { resolveAbilities } from './resolve';
 
-import {
-    type CustomMechanic,
-    readyNameRef,
-} from '@/lib/utils/rules/mechanics/custom-mechanics';
+import type { CustomMechanic } from '@/lib/utils/rules/mechanics/custom-mechanics';
+import { readyNameRef } from '@/lib/utils/rules/mechanics/ready/name-ref';
 import type { Ruleset } from '@/lib/utils/rules/schema';
 import type { ResolvedAbility } from '@/types/abilities';
 

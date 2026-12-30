@@ -1,4 +1,4 @@
-import { hiddenNamesOf, scrubHiddenNames } from './hidden-names';
+import { hiddenNamesOf, scrubLogEntry } from './hidden-names';
 import { bucketOfHp } from './hp-bucket';
 import { type BattleKnowledge, resolveObservedTraits } from './knowledge';
 import { withoutSecretNumbers } from './log-secrets';
@@ -226,9 +226,10 @@ export function sanitizeLogEntry(
 ): BattleAction {
     if (viewer.isDM) return entry;
 
-    return scrubHiddenNames(
+    return scrubLogEntry(
         entryForPlayer(entry, viewer, ctx),
-        hiddenNamesOf(ctx.rules)
+        hiddenNamesOf(ctx.rules),
+        ctx.participants
     );
 }
 

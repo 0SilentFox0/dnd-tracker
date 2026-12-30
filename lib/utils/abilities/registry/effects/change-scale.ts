@@ -21,7 +21,7 @@ import {
 } from '@/lib/utils/abilities/registry/labels';
 import type { Effect } from '@/lib/utils/abilities/schema';
 import { seg, type Segment } from '@/lib/utils/abilities/segments';
-import { mechanicVeil } from '@/lib/utils/battle/log/mechanic-lines';
+import { mechanicVeil } from '@/lib/utils/rules/mechanics/veil';
 import { crossedThresholds } from '@/lib/utils/rules/scales/conflicts';
 import { scaleLabel, scaleVeil } from '@/lib/utils/rules/scales/label';
 

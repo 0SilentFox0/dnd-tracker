@@ -1,5 +1,5 @@
 import { projectFields } from './field-rules';
-import { hiddenNamesOf, scrubHiddenNames } from './hidden-names';
+import { hiddenNamesOf, scrubParticipant } from './hidden-names';
 import { HP_BUCKET, PROJECTED_MAX_HP } from './hp-bucket';
 import {
     ABILITY_FIELDS,
@@ -250,7 +250,7 @@ export function redactParticipantsForViewer(
     const redacted = participants.map((p) =>
         isExact(p, viewer)
             ? // the own check keeps its title, see `veiledCheck`
-              scrubHiddenNames(
+              scrubParticipant(
                   withShownScales(
                       withHiddenDcs(p),
                       rules,
@@ -259,7 +259,7 @@ export function redactParticipantsForViewer(
                   names.own,
                   { skip: 'fallback' }
               )
-            : scrubHiddenNames(redactOne(p, redact, rules), names.other)
+            : scrubParticipant(redactOne(p, redact, rules), names.other)
     );
 
     return redacted.some((p, i) => p !== participants[i])
@@ -397,11 +397,11 @@ export function redactPatchesForViewer(
         const owner = byId.get(patch.id);
 
         return owner && !isExact(owner, viewer)
-            ? scrubHiddenNames(
+            ? scrubParticipant(
                   redactPatch(patch, owner, redact, rules),
                   names.other
               )
-            : scrubHiddenNames(
+            : scrubParticipant(
                   withShownScales(
                       withHiddenDcs(patch),
                       rules,
