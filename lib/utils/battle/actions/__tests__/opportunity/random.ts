@@ -30,7 +30,6 @@ import {
 } from './kit';
 
 import { makeEffect } from '@/lib/utils/abilities/__tests__/fixtures';
-import { isCounterAction } from '@/lib/utils/battle/action-types';
 import {
     canStand,
     cellKey,
@@ -220,7 +219,7 @@ async function move(f: MapFight, random: () => number, seen: Seen) {
 
     const events = f.steps[from].events;
 
-    const strikes = events.filter((e) => isCounterAction(e.type));
+    const strikes = events.filter((e) => e.type === 'opportunity');
 
     seen.opportunity += strikes.length;
     seen.summonStrikes += strikes.filter((e) => e.actorId === WOLF_ID).length;
