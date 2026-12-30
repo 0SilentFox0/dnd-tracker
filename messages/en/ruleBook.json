@@ -12,7 +12,7 @@
   "screen": {
     "inSection": "In this section",
     "sections": "Sections",
-    "chapter": "Chapter {number}",
+    "chapter": "Part {number}",
     "search": "Search the book",
     "nothing": "Nothing found",
     "more": "{count} more — narrow the search",
